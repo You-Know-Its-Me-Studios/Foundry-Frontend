@@ -1,0 +1,115 @@
+import { SOFTWARE_ARTWORK } from "./project-artwork";
+import { ServiceError, type DomainData, type Profile } from "../domain/models";
+import type { OpennessKind } from "../domain/labels";
+export const DATA_SCHEMA_VERSION = 4;
+export const legacyOpenness = (values: string[] = []) =>
+  Array.from(
+    new Set(
+      values
+        .map(
+          (value) =>
+            (
+              ({
+                cash: "paid-work",
+                "revenue share": "revenue-share",
+                "profit share": "profit-share",
+                equity: "equity-ownership",
+                unpaid: "hobby-collaboration",
+                "skill exchange": "skill-exchange",
+              }) as Record<string, OpennessKind>
+            )[value],
+        )
+        .filter(Boolean),
+    ),
+  ).map((kind) => ({ kind, preferred: false, conditions: "" }));
+export function emptyProfessionalProfile(): Pick<
+  Profile,
+  | "technologyExperience"
+  | "professionalExperience"
+  | "shippedWork"
+  | "education"
+  | "openness"
+  | "opennessMatch"
+  | "projectInterests"
+> {
+  return {
+    technologyExperience: [],
+    professionalExperience: [],
+    shippedWork: [],
+    education: [],
+    openness: [],
+    opennessMatch: "any",
+    projectInterests: [],
+  };
+}
+/** Additive v1 → v2 migration. Unknown and user-created fields/records are retained. */
+export function migrateDomain(raw: unknown): DomainData {
+  if (!raw || typeof raw !== "object")
+    throw new ServiceError(
+      "STORAGE",
+      "Saved demo data is unreadable. Use Preview to restore the sample deliberately.",
+    );
+  const d = structuredClone(raw) as Record<string, any>;
+  if (![1, 2, 3, 4].includes(d.schemaVersion))
+    throw new ServiceError(
+      "STORAGE",
+      "This saved demo uses an unsupported data version. Reset it from Preview only if you want to remove those changes.",
+    );
+  d.expressionsOfInterest ??= [];
+  d.savedSearches ??= [];
+  const migrateHours = (record: any) => {
+    record.weeklyCommitment ??= { min: 0, max: record.hours, flexible: false };
+  };
+  for (const p of d.projects || []) {
+    p.applicationAccess ??= "open-applications";
+    p.recruitmentType ??= "fixed";
+    p.earlyAccess ??= false;
+    migrateHours(p.terms);
+    for (const t of p.termsHistory || []) migrateHours(t.terms);
+    const art = SOFTWARE_ARTWORK[p.id];
+    if (
+      d.schemaVersion < 3 &&
+      art &&
+      p.category === "software" &&
+      ["threadline", "relay", "software"].includes(p.preview) &&
+      [
+        "/media/threadline.webp",
+        "/media/relay.webp",
+        "/media/software.webp",
+      ].includes(p.cover)
+    ) {
+      p.cover = art.cover;
+      p.coverAlt = art.alt;
+      p.preview = "product";
+    }
+    if (!Array.isArray(p.categories)) {
+      p.categories = p.category === "game" ? ["games"] : [];
+      if (p.category) p.legacyCategory = p.category;
+    }
+  }
+  for (const p of d.profiles || []) {
+    migrateHours(p);
+    const missingOpenness = !Array.isArray(p.openness);
+    const defaults = emptyProfessionalProfile();
+    for (const key of Object.keys(defaults) as (keyof typeof defaults)[])
+      if (p[key] === undefined) p[key] = defaults[key];
+    if (!p.legacyInterests && Array.isArray(p.interests)) {
+      p.legacyInterests = [...p.interests];
+      if (p.interests.includes("game") && !p.projectInterests.length)
+        p.projectInterests = ["games"];
+    }
+    if (missingOpenness) p.openness = legacyOpenness(p.compensationPreferences);
+  }
+  for (const r of d.roles || []) {
+    r.opportunities ??= [];
+    r.disciplines ??= r.discipline ? [r.discipline] : [];
+    migrateHours(r.terms);
+  }
+  for (const o of d.offers || [])
+    for (const revision of o.revisions || []) {
+      revision.opportunities ??= [];
+      migrateHours(revision.terms);
+    }
+  d.schemaVersion = DATA_SCHEMA_VERSION;
+  return d as DomainData;
+}

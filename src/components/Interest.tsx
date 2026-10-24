@@ -1,0 +1,181 @@
+import { useState } from "react";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { useApp, usePerson, useTask } from "../app/state";
+import type { Project } from "../domain/models";
+import { recruitmentPolicy } from "../domain/collaboration";
+import { enumLabel } from "../domain/labels";
+import { Badge, Empty, ErrorBox, Field, Modal, Pending } from "./ui";
+
+export function InterestAction({ project }: { project: Project }) {
+  const { data, services } = useApp(),
+    person = usePerson(),
+    task = useTask();
+  const [params] = useSearchParams();
+  const [open, setOpen] = useState(!!person && params.get("interest") === "1");
+  const [message, setMessage] = useState("");
+  if (!recruitmentPolicy(project).interest || person?.id === project.ownerId)
+    return null;
+  const sent = data.expressionsOfInterest.some(
+    (e) =>
+      e.projectId === project.id &&
+      e.personId === person?.id &&
+      e.status !== "withdrawn",
+  );
+  if (sent)
+    return (
+      <Link className="button subtle" to="/workspace/recruitment?tab=interest">
+        View Introduction
+      </Link>
+    );
+  if (!person)
+    return (
+      <Link
+        className="button"
+        to={`/sign-in?next=${encodeURIComponent(`/projects/${project.id}?interest=1`)}`}
+      >
+        Express Interest
+      </Link>
+    );
+  return (
+    <>
+      <button className="button" onClick={() => setOpen(true)}>
+        Express Interest
+      </button>
+      {open && (
+        <Modal title="Introduce Yourself" onClose={() => setOpen(false)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void task.run(async () => {
+                await services.recruitment.expressInterest({
+                  projectId: project.id,
+                  message,
+                });
+                setOpen(false);
+              }, "Introduction added.");
+            }}
+          >
+            <Field
+              label="Your Introduction"
+              required
+              hint="Describe a contribution you could make. At least 30 characters."
+            >
+              <textarea
+                value={message}
+                rows={5}
+                minLength={30}
+                required
+                onChange={(e) => setMessage(e.target.value)}
+              />
+            </Field>
+            <ErrorBox error={task.error} />
+            <button className="button" disabled={task.pending}>
+              {task.pending ? <Pending /> : "Send Introduction"}
+            </button>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}
+export function InterestList({
+  projectId,
+  direction = "all",
+}: {
+  projectId?: string;
+  direction?: string;
+}) {
+  const { data, services } = useApp(),
+    person = usePerson()!,
+    task = useTask();
+  const navigate = useNavigate();
+  const items = data.expressionsOfInterest.filter(
+    (e) =>
+      (!projectId || e.projectId === projectId) &&
+      (direction === "all" ||
+        (direction === "outgoing"
+          ? e.personId === person.id
+          : e.personId !== person.id)),
+  );
+  if (!items.length)
+    return (
+      <Empty
+        title="No Introductions Yet"
+        body="Introductions to projects marked Open to Interest will appear here."
+      />
+    );
+  return (
+    <div className="interest-list">
+      <ErrorBox error={task.error} />
+      {items.map((e) => {
+        const p = data.projects.find((p) => p.id === e.projectId),
+          author = data.profiles.find((p) => p.id === e.personId),
+          owner = p?.ownerId === person.id;
+        return (
+          <article className="panel" key={e.id}>
+            <div className="section-heading">
+              <div>
+                <Link to={`/projects/${e.projectId}`}>
+                  {p?.name || "Unavailable Project"}
+                </Link>
+                <h3>{author?.name || "Private Profile"}</h3>
+              </div>
+              <Badge>{enumLabel(e.status)}</Badge>
+            </div>
+            <p>{e.message}</p>
+            <div className="actions">
+              {owner && (
+                <Link className="button subtle" to={`/people/${e.personId}`}>
+                  View Profile
+                </Link>
+              )}
+              {owner && e.status !== "withdrawn" && (
+                <button
+                  className="button subtle"
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(async () => {
+                      const c = await services.messaging.start(
+                        e.projectId,
+                        e.personId,
+                      );
+                      navigate(`/workspace/messages/${c.id}`);
+                    })
+                  }
+                >
+                  Begin Conversation
+                </button>
+              )}
+              {owner && e.status === "submitted" && (
+                <button
+                  className="button subtle"
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(() =>
+                      services.recruitment.reviewInterest(e.id, "reviewed"),
+                    )
+                  }
+                >
+                  Mark Reviewed
+                </button>
+              )}
+              {!owner && e.status !== "withdrawn" && (
+                <button
+                  className="button subtle"
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(() =>
+                      services.recruitment.reviewInterest(e.id, "withdrawn"),
+                    )
+                  }
+                >
+                  Withdraw Introduction
+                </button>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}

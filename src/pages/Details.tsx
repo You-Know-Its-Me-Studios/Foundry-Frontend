@@ -1,0 +1,909 @@
+import { InterestAction } from "../components/Interest";
+import {
+  weeklyLabel,
+  roleDisciplines as displayedRoleDisciplines,
+  recruitmentPolicy,
+} from "../domain/collaboration";
+import { enumLabel } from "../domain/labels";
+import { controlLabel } from "../components/ui";
+import {
+  ProfessionalSections,
+  PreferenceSummary,
+  OpportunitySummary,
+} from "../components/ProfileFeatures";
+import { categoryLabels } from "../domain/labels";
+import { useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCircle,
+  Clock,
+  FileText,
+  Users,
+} from "@phosphor-icons/react";
+import { useApp, usePerson, useTask } from "../app/state";
+import type { Profile, Role } from "../domain/models";
+import { compensationLabel } from "../domain/validation";
+import {
+  Avatar,
+  Badge,
+  Confirm,
+  DateLabel,
+  Empty,
+  ErrorBox,
+  Field,
+  MediaLink,
+  Modal,
+  PageHead,
+  Pending,
+  ProjectCard,
+  ProjectMedia,
+  ReportButton,
+  SaveButton,
+  Tags,
+  TermsSummary,
+  Unavailable,
+} from "../components/ui";
+export function ProjectDetail() {
+  const { projectId } = useParams();
+  const { data, services } = useApp();
+  const person = usePerson();
+  const p = data.projects.find((p) => p.id === projectId);
+  const task = useTask();
+  if (!p) return <Unavailable label="Project" />;
+  const roles = data.roles.filter((r) => r.projectId === p.id);
+  const owner = data.profiles.find((x) => x.id === p.ownerId);
+  const team = data.memberships.filter((m) => m.projectId === p.id);
+  const updates = data.updates.filter(
+    (u) => u.projectId === p.id && u.status === "published",
+  );
+  const milestones = data.milestones.filter((m) => m.projectId === p.id);
+  const follows = data.follows.some((f) => f.projectId === p.id);
+  return (
+    <>
+      <div className="container detail-top">
+        <Link className="back-link" to="/projects">
+          <ArrowLeft size={16} />
+          All Projects
+        </Link>
+        <div className="detail-heading">
+          <div>
+            <div className="tags">
+              {categoryLabels(p.categories, p.legacyCategory).map((c) => (
+                <Badge key={c}>{c}</Badge>
+              ))}
+              <Badge>{enumLabel(p.stage)}</Badge>
+              {p.earlyAccess && <Badge>Early Access</Badge>}
+              <Badge>
+                {enumLabel(p.applicationAccess || "open-applications")}
+              </Badge>
+              <Badge>{enumLabel(p.recruitmentType || "fixed")}</Badge>
+              <Badge tone={p.recruitment === "active" ? "active" : "neutral"}>
+                {p.status === "draft" ? "Draft" : enumLabel(p.recruitment)}
+              </Badge>
+            </div>
+            <h1>{p.name}</h1>
+            <p className="lede">{p.tagline}</p>
+          </div>
+          <div className="actions">
+            <SaveButton kind="project" targetId={p.id} />
+            <InterestAction project={p} />
+            {person?.id === p.ownerId ? (
+              <Link className="button" to={`/manage/${p.id}`}>
+                Manage Project <ArrowRight size={17} />
+              </Link>
+            ) : (
+              <a className="button" href="#roles">
+                View roles <ArrowRight size={17} />
+              </a>
+            )}
+          </div>
+        </div>
+        {p.status === "draft" && (
+          <div className="info-box">
+            This is your private draft preview.{" "}
+            <Link to={`/projects/${p.id}/edit`}>Return to Editing</Link> to
+            complete the publication checklist.
+          </div>
+        )}
+      </div>
+      <div className="container project-cover">
+        <ProjectMedia project={p} large />
+        <span className="cover-note">
+          {p.cover
+            ? p.category === "game"
+              ? "Environment reference · fictional sample project"
+              : "Product Interface · Sample Mockup"
+            : "Project Summary"}
+        </span>
+      </div>
+      <div className="container project-detail-body">
+        <div className="project-content">
+          <nav className="anchor-nav" aria-label="Project Sections">
+            <a href="#overview">Overview</a>
+            <a href="#evidence">Evidence</a>
+            <a href="#roles">
+              Roles ({roles.filter((r) => r.status === "open").length})
+            </a>
+            <a href="#updates">Updates</a>
+            <a href="#team">Team</a>
+          </nav>
+          <section id="overview" className="detail-section">
+            <p className="eyebrow">The Project</p>
+            <h2>What We’re Making</h2>
+            <p className="body-large">{p.overview}</p>
+            <div className="completed-block">
+              <CheckCircle size={24} />
+              <div>
+                <h3>What Already Exists</h3>
+                <p>{p.completed}</p>
+              </div>
+            </div>
+            <div className="next-block">
+              <span className="eyebrow">Next Milestone</span>
+              <h3>{p.nextMilestone}</h3>
+            </div>
+          </section>
+          <section id="evidence" className="detail-section">
+            <h2>Work You Can Inspect</h2>
+            <div className="evidence-list">
+              {p.evidence.map((e) => (
+                <article className="evidence-card" key={e.id}>
+                  <FileText size={25} />
+                  <div>
+                    <div className="tags">
+                      <Badge>{enumLabel(e.kind)}</Badge>
+                      {e.visibility === "private" && (
+                        <Badge>Private supporting material</Badge>
+                      )}
+                    </div>
+                    <h3>{e.title}</h3>
+                    <p>{e.description}</p>
+                    {e.mediaId ? (
+                      <MediaLink
+                        mediaId={e.mediaId}
+                        label="Open Stored Artifact"
+                      />
+                    ) : (
+                      e.url && (
+                        <a
+                          href={e.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-link"
+                        >
+                          Read artifact <ArrowUpRight size={16} />
+                        </a>
+                      )
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section id="roles" className="detail-section">
+            <div className="section-heading">
+              <h2>Where You Could Contribute</h2>
+              <Badge>
+                {roles.filter((r) => r.status === "open").length} open
+              </Badge>
+            </div>
+            {!recruitmentPolicy(p).apply && (
+              <div className="info-box">
+                {recruitmentPolicy(p).reason}
+                {p.interestNeeds && <p>{p.interestNeeds}</p>}
+              </div>
+            )}
+            {roles.length ? (
+              roles.map((r) => (
+                <article className="role-card" key={r.id}>
+                  <div>
+                    <div className="tags">
+                      {displayedRoleDisciplines(r).map((d) => (
+                        <Badge key={d}>{enumLabel(d)}</Badge>
+                      ))}
+                      <Badge>{enumLabel(r.relationship)}</Badge>
+                      {r.status === "closed" && <Badge>Closed</Badge>}
+                    </div>
+                    <h3>
+                      <Link to={`/projects/${p.id}/roles/${r.id}`}>
+                        {r.title}
+                      </Link>
+                    </h3>
+                    <p>{r.description}</p>
+                    <p className="role-pay">
+                      {compensationLabel(r.compensation)}
+                    </p>
+                    <span className="small muted">
+                      {weeklyLabel(r.terms)} · {r.terms.duration}
+                    </span>
+                  </div>
+                  <Link
+                    className="icon-button"
+                    aria-label={`View ${r.title} role`}
+                    to={`/projects/${p.id}/roles/${r.id}`}
+                  >
+                    <ArrowRight size={23} />
+                  </Link>
+                </article>
+              ))
+            ) : (
+              <Empty
+                title="No roles listed yet"
+                body="The owner is still defining the next contribution. Follow this project for updates."
+              />
+            )}
+          </section>
+          <section className="detail-section">
+            <h2>How AI Fits Into the Work</h2>
+            <dl className="editorial-dl">
+              <dt>Tools</dt>
+              <dd>{p.aiTools}</dd>
+              <dt>Contributor Responsibility</dt>
+              <dd>{p.aiResponsibilities}</dd>
+              <dt>Human Review</dt>
+              <dd>{p.humanReview}</dd>
+            </dl>
+          </section>
+          <section id="updates" className="detail-section">
+            <h2>Project Updates</h2>
+            {updates.length ? (
+              updates.map((u) => (
+                <article className="update-card" key={u.id}>
+                  <DateLabel value={u.createdAt} />
+                  <h3>{u.title}</h3>
+                  <p>{u.body}</p>
+                </article>
+              ))
+            ) : (
+              <Empty
+                title="No public updates yet"
+                body="Published progress notes will appear here when the owner shares them."
+              />
+            )}
+          </section>
+          <section id="team" className="detail-section">
+            <h2>The People Responsible</h2>
+            <div className="team-grid">
+              {team.map((m) => {
+                const profile = data.profiles.find((p) => p.id === m.profileId);
+                return (
+                  <div className="team-person" key={m.id}>
+                    <Avatar person={profile} />
+                    <div>
+                      {profile ? (
+                        <Link to={`/people/${profile.id}`}>{profile.name}</Link>
+                      ) : (
+                        <span>Private profile</span>
+                      )}
+                      <p>{m.title}</p>
+                      <Badge>
+                        {m.permission === "owner"
+                          ? "Project owner"
+                          : "Team member"}
+                      </Badge>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+          <section className="detail-section">
+            <h2>Collaboration Expectations</h2>
+            <p>{p.expectations}</p>
+            <details>
+              <summary>Contribution Ownership, Access and Departure</summary>
+              <dl className="editorial-dl">
+                {(
+                  [
+                    "ownership",
+                    "portfolioUse",
+                    "credit",
+                    "access",
+                    "departure",
+                  ] as const
+                ).map((k) => (
+                  <div key={k}>
+                    <dt>
+                      {k === "portfolioUse" ? "Portfolio Use" : enumLabel(k)}
+                    </dt>
+                    <dd>{p.terms[k]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          </section>
+        </div>
+        <aside className="project-sidebar">
+          <div className="sidebar-box">
+            <p className="eyebrow">Project Details</p>
+            <dl>
+              <dt>Development</dt>
+              <dd>{enumLabel(p.stage)}</dd>
+              <dt>Funding Source</dt>
+              <dd>{enumLabel(p.funding)}</dd>
+              <dt>Platform</dt>
+              <dd>{p.platforms}</dd>
+              <dt>Engine & Stack</dt>
+              <dd>
+                <Tags items={p.stack} />
+              </dd>
+            </dl>
+            <div className="sidebar-owner">
+              <Avatar person={owner} size="small" />
+              <div>
+                <span className="small muted">Project owner</span>
+                <br />
+                {owner ? (
+                  <Link to={`/people/${owner.id}`}>{owner.name}</Link>
+                ) : (
+                  "Private profile"
+                )}
+              </div>
+            </div>
+            <button
+              className="button subtle full"
+              disabled={task.pending}
+              onClick={() => {
+                if (!person) {
+                  window.location.assign(
+                    `/sign-in?next=${encodeURIComponent(`/projects/${p.id}`)}`,
+                  );
+                  return;
+                }
+                void task.run(
+                  () => services.library.follow(p.id, !follows),
+                  follows
+                    ? "Unfollowed project."
+                    : "Following project updates.",
+                );
+              }}
+            >
+              {controlLabel(
+                follows ? <Check size={18} /> : <Users size={18} />,
+              )}
+              {controlLabel(" ")}
+              {controlLabel(follows ? "Following updates" : "Follow updates")}
+            </button>
+            <ErrorBox error={task.error} />
+          </div>
+          <div className="sidebar-box">
+            <h3>Milestones</h3>
+            {milestones.length ? (
+              milestones.map((m) => (
+                <div className="milestone-mini" key={m.id}>
+                  <span>
+                    {m.status === "complete" ? (
+                      <CheckCircle size={18} />
+                    ) : (
+                      <Clock size={18} />
+                    )}
+                  </span>
+                  <div>
+                    {m.title}
+                    <small>
+                      {enumLabel(m.status)} · {m.dueAt}
+                    </small>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="small muted">
+                The owner has not added a milestone yet.
+              </p>
+            )}
+          </div>
+          <ReportButton kind="project" targetId={p.id} />
+        </aside>
+      </div>
+    </>
+  );
+}
+export function RoleDetail() {
+  const { projectId, roleId } = useParams();
+  const { data } = useApp();
+  const person = usePerson();
+  const r = data.roles.find(
+    (r) => r.id === roleId && r.projectId === projectId,
+  );
+  const p = data.projects.find((p) => p.id === projectId);
+  if (!r || !p) return <Unavailable label="Role" />;
+  const available = recruitmentPolicy(p, r).apply;
+  const application = data.applications.find(
+    (a) =>
+      a.roleId === r.id &&
+      a.applicantId === person?.id &&
+      !["withdrawn", "declined"].includes(a.status),
+  );
+  const member = data.memberships.some(
+    (m) => m.projectId === p.id && m.profileId === person?.id,
+  );
+  return (
+    <div className="container role-detail section">
+      <Link className="back-link" to={`/projects/${p.id}#roles`}>
+        <ArrowLeft size={16} />
+        {p.name} / Roles
+      </Link>
+      <div className="two-column">
+        <div>
+          <div className="tags">
+            {displayedRoleDisciplines(r).map((d) => (
+              <Badge key={d}>{enumLabel(d)}</Badge>
+            ))}
+            <Badge>{enumLabel(r.relationship)}</Badge>
+            <Badge tone={available ? "active" : "neutral"}>
+              {available
+                ? "Accepting applications"
+                : r.status === "closed"
+                  ? "Role closed"
+                  : enumLabel(p.recruitment)}
+            </Badge>
+          </div>
+          <h1>{r.title}</h1>
+          <p className="lede">
+            {p.name} · {p.tagline}
+          </p>
+          <section className="detail-section">
+            <h2>The Contribution</h2>
+            <p>{r.description}</p>
+            <h3>What You’d Be Responsible For</h3>
+            <p>{r.responsibilities}</p>
+            <Tags items={r.skills} />
+          </section>
+          <section className="detail-section">
+            <p className="eyebrow">Compensation & Expectations</p>
+            <TermsSummary
+              compensation={r.compensation}
+              terms={r.terms}
+              opportunities={r.opportunities}
+            />
+          </section>
+          <section className="detail-section">
+            <h2>After You Apply</h2>
+            <ol className="process-list">
+              <li>
+                The owner reviews your relevant examples and working
+                availability.
+              </li>
+              <li>
+                You can discuss the scope in a project conversation. A trial
+                needs its own stated work and compensation.
+              </li>
+              <li>
+                If there’s a fit, you’ll receive an offer with explicit terms.
+                Joining the team requires acceptance of the current revision.
+              </li>
+            </ol>
+          </section>
+        </div>
+        <aside className="application-panel">
+          <h2>Apply to This Role</h2>
+          {!available ? (
+            <Empty
+              title={
+                r.status === "closed"
+                  ? "This role is closed"
+                  : p.applicationAccess === "invite-only"
+                    ? "Invite Only"
+                    : enumLabel(p.recruitment)
+              }
+              body={
+                recruitmentPolicy(p, r).reason ||
+                "This role is not accepting applications."
+              }
+              action={
+                <Link className="button subtle" to={`/projects/${p.id}`}>
+                  View Project
+                </Link>
+              }
+            />
+          ) : !person ? (
+            <>
+              <p className="muted">Choose a demo persona to apply.</p>
+              <Link
+                className="button full"
+                to={`/sign-in?next=${encodeURIComponent(`/projects/${p.id}/roles/${r.id}`)}`}
+              >
+                Enter Demo & Apply <ArrowRight size={18} />
+              </Link>
+            </>
+          ) : member ? (
+            <>
+              <p>You’re already part of this project.</p>
+              <Link className="button subtle" to={`/manage/${p.id}/team`}>
+                View Your Team
+              </Link>
+            </>
+          ) : application ? (
+            <>
+              <Badge tone="active">
+                Application {enumLabel(application.status)}
+              </Badge>
+              <Link
+                className="button full"
+                to={`/workspace/applications/${application.id}`}
+              >
+                View Application <ArrowRight size={18} />
+              </Link>
+            </>
+          ) : (
+            <ApplicationForm role={r} />
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+function ApplicationForm({ role }: { role: Role }) {
+  const person = usePerson()!;
+  const { services } = useApp();
+  const task = useTask();
+  const navigate = useNavigate();
+  const [message, setMessage] = useState("");
+  const [availability, setAvailability] = useState(
+    `${weeklyLabel(person)}. ${person.workingHours}`,
+  );
+  const [portfolioIds, setPortfolioIds] = useState<string[]>(
+    person.portfolio.slice(0, 1).map((p) => p.id),
+  );
+  return (
+    <form
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        void task.run(async () => {
+          const a = await services.recruitment.apply({
+            roleId: role.id,
+            message,
+            availability,
+            portfolioIds,
+          });
+          navigate(`/workspace/applications/${a.id}`);
+        }, "Application submitted in this demo.");
+      }}
+    >
+      <Field
+        label="Why this role?"
+        required
+        hint="At least 40 characters. Refer to the existing work and the part you could take on."
+      >
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          rows={6}
+          required
+          minLength={40}
+          maxLength={5000}
+          placeholder="I can help with…"
+        />
+      </Field>
+      <fieldset>
+        <legend>
+          Relevant Portfolio Evidence <span className="required">*</span>
+        </legend>
+        {person.portfolio.length ? (
+          person.portfolio.map((p) => (
+            <label className="check-row" key={p.id}>
+              <input
+                type="checkbox"
+                checked={portfolioIds.includes(p.id)}
+                onChange={(e) =>
+                  setPortfolioIds((ids) =>
+                    e.target.checked
+                      ? [...ids, p.id]
+                      : ids.filter((id) => id !== p.id),
+                  )
+                }
+              />
+              <span>
+                {p.title}
+                <small>{p.description}</small>
+              </span>
+            </label>
+          ))
+        ) : (
+          <p className="small">
+            Add an example in <Link to="/workspace/settings">Edit Profile</Link>{" "}
+            before applying.
+          </p>
+        )}
+      </fieldset>
+      <Field label="Working Availability" required>
+        <textarea
+          value={availability}
+          onChange={(e) => setAvailability(e.target.value)}
+          rows={3}
+          minLength={8}
+          required
+        />
+      </Field>
+      <ErrorBox error={task.error} />
+      <button
+        className="button full"
+        disabled={task.pending || !person.portfolio.length}
+      >
+        {controlLabel(
+          task.pending ? (
+            <Pending label="Submitting…" />
+          ) : (
+            <>
+              Submit application <ArrowRight size={18} />
+            </>
+          ),
+        )}
+      </button>
+    </form>
+  );
+}
+export function InviteModal({
+  person,
+  onClose,
+}: {
+  person: Profile;
+  onClose: () => void;
+}) {
+  const { data, services } = useApp();
+  const actor = usePerson();
+  const navigate = useNavigate();
+  const task = useTask();
+  const roles = data.roles
+    .filter(
+      (r) =>
+        r.status === "open" &&
+        data.projects.some(
+          (p) =>
+            p.id === r.projectId &&
+            p.ownerId === actor?.id &&
+            recruitmentPolicy(p, r).invite,
+        ) &&
+        !data.memberships.some(
+          (m) => m.projectId === r.projectId && m.profileId === person.id,
+        ),
+    )
+    .sort(
+      (a, b) =>
+        Number(
+          displayedRoleDisciplines(b).some((d) =>
+            person.disciplines.includes(d),
+          ),
+        ) -
+        Number(
+          displayedRoleDisciplines(a).some((d) =>
+            person.disciplines.includes(d),
+          ),
+        ),
+    );
+  const [roleId, setRoleId] = useState(roles[0]?.id || "");
+  const [message, setMessage] = useState("");
+  const selected = roles.find((r) => r.id === roleId);
+  return (
+    <Modal
+      title={`Invite ${person.name.split(" ")[0]} to a Project`}
+      onClose={onClose}
+      wide
+    >
+      {!roles.length ? (
+        <Empty
+          title="No eligible roles yet"
+          body="An invitation needs an open role on a published project you own. Complete a project’s evidence and role details, then return here."
+          action={
+            <Link className="button" to="/projects/new">
+              Start a Project
+            </Link>
+          }
+        />
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void task.run(async () => {
+              const i = await services.recruitment.invite({
+                roleId,
+                recipientId: person.id,
+                message,
+              });
+              onClose();
+              navigate(`/workspace/invitations/${i.id}`);
+            }, "Invitation added to the recipient’s workspace.");
+          }}
+        >
+          <Field label="Project and Role">
+            <select value={roleId} onChange={(e) => setRoleId(e.target.value)}>
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {enumLabel(
+                    data.projects.find((p) => p.id === r.projectId)?.name,
+                  )}
+                  {enumLabel(" ")}— {enumLabel(r.title)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {selected && (
+            <div className="info-box">
+              <strong>{compensationLabel(selected.compensation)}</strong>
+              <p>
+                {weeklyLabel(selected.terms)} · {selected.terms.duration}
+              </p>
+            </div>
+          )}
+          <Field
+            label="Personal Invitation"
+            required
+            hint="Explain why their work is relevant and what you’d like to discuss. At least 30 characters."
+          >
+            <textarea
+              rows={5}
+              minLength={30}
+              required
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Your work on…"
+            />
+          </Field>
+          <ErrorBox error={task.error} />
+          <button className="button" disabled={task.pending}>
+            {controlLabel(
+              task.pending ? <Pending label="Sending…" /> : "Send invitation",
+            )}
+          </button>
+        </form>
+      )}
+    </Modal>
+  );
+}
+export function PersonDetail() {
+  const { personId } = useParams();
+  const { data, services } = useApp();
+  const actor = usePerson();
+  const profile = data.profiles.find((p) => p.id === personId);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [invite, setInvite] = useState(false);
+  const [block, setBlock] = useState(false);
+  if (!profile) return <Unavailable label="Profile" />;
+  const current = data.memberships.filter((m) => m.profileId === profile.id);
+  const owned = data.projects.filter((p) => p.ownerId === profile.id);
+  const memberProjects = data.projects.filter((p) =>
+    current.some((m) => m.projectId === p.id),
+  );
+  const blocked = actor?.blockedIds.includes(profile.id);
+  return (
+    <div className="container person-detail section">
+      <Link className="back-link" to="/people">
+        <ArrowLeft size={16} />
+        All People
+      </Link>
+      <div className="profile-header">
+        <Avatar person={profile} size="hero" />
+        <div className="profile-heading">
+          <p className="eyebrow">
+            {profile.disciplines.map(enumLabel).join(" / ")}
+          </p>
+          <h1>{profile.name}</h1>
+          <p className="lede">{profile.headline}</p>
+          <span className="muted">@{profile.handle}</span>
+        </div>
+        <div className="actions">
+          <SaveButton kind="person" targetId={profile.id} />
+          {actor?.id === profile.id ? (
+            <Link className="button" to="/workspace/settings">
+              Edit Profile
+            </Link>
+          ) : (
+            <button
+              className="button"
+              disabled={profile.availability === "unavailable"}
+              onClick={() => {
+                if (!actor) {
+                  navigate(
+                    `/sign-in?next=${encodeURIComponent(location.pathname)}`,
+                  );
+                  return;
+                }
+                setInvite(true);
+              }}
+            >
+              Invite to Project <ArrowRight size={17} />
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="profile-body">
+        <div>
+          <section className="detail-section">
+            <h2>About {profile.name.split(" ")[0]}</h2>
+            <p className="body-large">
+              {profile.bio || "This contributor has not added a bio yet."}
+            </p>
+            <Tags items={profile.skills} />
+          </section>
+          <ProfessionalSections profile={profile} />
+          {memberProjects.length > 0 && (
+            <section className="detail-section">
+              <h2>Foundry Projects</h2>
+              {memberProjects.length ? (
+                <div className="project-grid two">
+                  {memberProjects.map((p) => (
+                    <ProjectCard project={p} key={p.id} compact />
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">
+                  No current Foundry project memberships. Portfolio examples
+                  above can include work outside this sample platform.
+                </p>
+              )}
+            </section>
+          )}
+        </div>
+        <aside className="project-sidebar">
+          <div className="sidebar-box">
+            <Badge
+              tone={profile.availability === "open" ? "active" : "neutral"}
+            >
+              {profile.availability === "open"
+                ? "Open to projects"
+                : profile.availability === "limited"
+                  ? "Limited availability"
+                  : "Unavailable"}
+            </Badge>
+            <dl>
+              <dt>Weekly Commitment</dt>
+              <dd>{weeklyLabel(profile)}</dd>
+              <dt>Working Availability</dt>
+              <dd>{profile.workingHours}</dd>
+              {profile.showTimezone && (
+                <>
+                  <dt>Listed Timezone</dt>
+                  <dd>{profile.timezone}</dd>
+                </>
+              )}
+              <dt>Project Interests</dt>
+              <dd>
+                <Tags
+                  items={categoryLabels(
+                    profile.projectInterests,
+                    profile.legacyInterests?.includes("software")
+                      ? "software"
+                      : undefined,
+                  )}
+                />
+              </dd>
+            </dl>
+          </div>
+          {actor?.id !== profile.id && (
+            <div className="report-actions">
+              <ReportButton kind="person" targetId={profile.id} />
+              {actor && (
+                <button
+                  className="text-link muted"
+                  onClick={() => setBlock(true)}
+                >
+                  {controlLabel(blocked ? "Unblock" : "Block")} Person
+                </button>
+              )}
+            </div>
+          )}
+        </aside>
+      </div>
+      {invite && (
+        <InviteModal person={profile} onClose={() => setInvite(false)} />
+      )}{" "}
+      {block && (
+        <Confirm
+          title={`${blocked ? "Unblock" : "Block"} ${profile.name}?`}
+          body="Blocking removes this profile from your discovery and prevents invitations and conversations between these personas. You can undo it in Settings."
+          confirmLabel={blocked ? "Unblock person" : "Block person"}
+          onClose={() => setBlock(false)}
+          onConfirm={async () => {
+            await services.profiles.block(profile.id, !blocked);
+            navigate("/people");
+          }}
+        />
+      )}
+    </div>
+  );
+}

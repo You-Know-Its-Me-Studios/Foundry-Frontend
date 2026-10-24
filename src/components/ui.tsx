@@ -1,0 +1,902 @@
+import {
+  weeklyLabel,
+  roleDisciplines as displayedRoleDisciplines,
+  recruitmentPolicy,
+} from "../domain/collaboration";
+import { PreferenceSummary, OpportunitySummary } from "./ProfileFeatures";
+import { categoryLabels, enumLabel, uiLabel } from "../domain/labels";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  ArrowRight,
+  BookmarkSimple,
+  Check,
+  X,
+  ArrowUpRight,
+  WarningCircle,
+  FileText,
+  Plus,
+  CircleNotch,
+} from "@phosphor-icons/react";
+import type {
+  CollaborationTerms,
+  Compensation,
+  Id,
+  Opportunity,
+  Profile,
+  Project,
+  ServiceError,
+} from "../domain/models";
+import { compensationLabel } from "../domain/validation";
+import { useApp, usePerson, useTask } from "../app/state";
+export const Arrow = ({ up = false }: { up?: boolean }) =>
+  up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
+export function Field({
+  label,
+  children,
+  hint,
+  required = false,
+}: {
+  label: string;
+  children: ReactNode;
+  hint?: string;
+  required?: boolean;
+}) {
+  label = uiLabel(label);
+  const fieldId = useId();
+  const labelId = fieldId + "-label";
+  const hintId = fieldId + "-hint";
+  const controls = (nodes: ReactNode): ReactNode =>
+    Children.map(nodes, (node) => {
+      if (!isValidElement(node)) return node;
+      const el = node as ReactElement<{
+        children?: ReactNode;
+        [key: string]: unknown;
+      }>;
+      if (
+        typeof el.type === "string" &&
+        ["input", "select", "textarea"].includes(el.type)
+      )
+        return cloneElement(el, {
+          id: fieldId,
+          "aria-label": label,
+          "aria-labelledby": labelId,
+          "aria-describedby": hint ? hintId : undefined,
+        });
+      if (el.props.children)
+        return cloneElement(el, {}, controls(el.props.children));
+      return el;
+    });
+  return (
+    <div className="field">
+      <label htmlFor={fieldId}>
+        <span id={labelId}>{label}</span>
+        {required && (
+          <span className="required" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
+      </label>
+      {controls(children)}
+      {hint && <small id={hintId}>{hint}</small>}
+    </div>
+  );
+}
+export function ErrorBox({ error }: { error?: ServiceError | Error | string }) {
+  if (!error) return null;
+  const fields =
+    typeof error === "object" && "fields" in error
+      ? Object.values(error.fields as Record<string, string>)
+      : [];
+  return (
+    <div className="error-box" role="alert">
+      <WarningCircle size={22} />
+      <div>
+        <strong>{typeof error === "string" ? error : error.message}</strong>
+        {fields.length > 0 && (
+          <ul>
+            {fields.map((v, i) => (
+              <li key={i}>{v}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+export function Pending({ label = "Saving…" }: { label?: string }) {
+  return (
+    <span className="pending">
+      <CircleNotch className="spin" size={18} />
+      {label}
+    </span>
+  );
+}
+export function Empty({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="empty">
+      <div className="empty-icon">
+        <FileText size={30} />
+      </div>
+      <h2>{title}</h2>
+      {body && <p>{body}</p>}
+      {action}
+    </div>
+  );
+}
+export function Loading() {
+  return (
+    <div className="skeleton-grid" aria-label="Loading Results" role="status">
+      {[1, 2, 3].map((x) => (
+        <div className="skeleton" key={x} />
+      ))}
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
+}
+export function PageHead({
+  eyebrow,
+  title,
+  body,
+  actions,
+}: {
+  eyebrow?: string;
+  title: string;
+  body?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="page-head">
+      <div>
+        {eyebrow && <p className="eyebrow">{uiLabel(eyebrow)}</p>}
+        <h1>{title}</h1>
+        {body && <p className="lede">{body}</p>}
+      </div>
+      {actions && <div className="actions">{actions}</div>}
+    </div>
+  );
+}
+export function Badge({
+  children,
+  tone = "neutral",
+}: {
+  children: ReactNode;
+  tone?: string;
+}) {
+  return (
+    <span className={`badge ${tone}`}>
+      {tone === "active" && <span className="status-dot" />}
+      {typeof children === "string"
+        ? enumLabel(children)
+        : Array.isArray(children)
+          ? children.map((child) =>
+              typeof child === "string" ? uiLabel(child) : child,
+            )
+          : children}
+    </span>
+  );
+}
+export function Tags({ items }: { items: string[] }) {
+  return (
+    <div className="tags">
+      {items.map((x, i) => (
+        <span key={`${x}-${i}`}>{enumLabel(x)}</span>
+      ))}
+    </div>
+  );
+}
+export function Avatar({
+  person,
+  size = "medium",
+}: {
+  person?: Profile;
+  size?: string;
+}) {
+  return person?.avatar ? (
+    <img className={`avatar ${size}`} src={person.avatar} alt="" />
+  ) : (
+    <span className={`avatar initials ${size}`} aria-hidden="true">
+      {person?.name
+        .split(" ")
+        .map((s) => s[0])
+        .slice(0, 2)
+        .join("") || "?"}
+    </span>
+  );
+}
+export function DateLabel({ value }: { value: string }) {
+  return (
+    <time dateTime={value}>
+      {new Date(value).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })}
+    </time>
+  );
+}
+export function Modal({
+  title,
+  children,
+  onClose,
+  wide = false,
+}: {
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
+  wide?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const el = ref.current;
+    if (!opener.current) opener.current = document.activeElement as HTMLElement;
+    el?.showModal();
+    return () => {
+      if (el?.open) el.close();
+      queueMicrotask(() => {
+        if (!el?.isConnected) opener.current?.focus();
+      });
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      className={wide ? "wide" : ""}
+      onCancel={onClose}
+      onClose={() => {
+        if (ref.current && !ref.current.open) onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+    >
+      <header className="dialog-head">
+        <h2 id={titleId}>{title}</h2>
+        <button
+          className="icon-button"
+          aria-label="Close Dialog"
+          onClick={onClose}
+        >
+          <X size={22} />
+        </button>
+      </header>
+      {children}
+    </dialog>
+  );
+}
+export function Confirm({
+  title,
+  body,
+  confirmLabel,
+  onClose,
+  onConfirm,
+}: {
+  title: string;
+  body: string;
+  confirmLabel: string;
+  onClose: () => void;
+  onConfirm: () => Promise<unknown>;
+}) {
+  const task = useTask();
+  return (
+    <Modal title={title} onClose={onClose}>
+      <p className="muted">{body}</p>
+      <ErrorBox error={task.error} />
+      <div className="actions end">
+        <button className="button subtle" onClick={onClose}>
+          Cancel
+        </button>
+        <button
+          className="button danger"
+          disabled={task.pending}
+          onClick={() => {
+            void task.run(async () => {
+              await onConfirm();
+              onClose();
+            });
+          }}
+        >
+          {controlLabel(task.pending ? <Pending /> : confirmLabel)}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+export function RequireSession({
+  children,
+  moderator = false,
+}: {
+  children: ReactNode;
+  moderator?: boolean;
+}) {
+  const person = usePerson();
+  const location = useLocation();
+  if (!person)
+    return (
+      <div className="container narrow section">
+        <Empty
+          title="Enter a demo workspace"
+          body="Choose a sample persona to manage projects, apply to roles, or review an invitation. Your destination will be kept."
+          action={
+            <Link
+              className="button"
+              to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`}
+            >
+              Choose a Persona <Arrow />
+            </Link>
+          }
+        />
+      </div>
+    );
+  if (moderator && !person.moderator)
+    return (
+      <div className="container narrow section">
+        <Empty
+          title="Moderator access required"
+          body="Report decisions are available to the moderator preview persona. Switch in the preview area to review the queue."
+          action={
+            <Link className="button" to="/preview">
+              Open Preview Controls
+            </Link>
+          }
+        />
+      </div>
+    );
+  return <>{children}</>;
+}
+export function Unavailable({ label = "Page" }: { label?: string }) {
+  return (
+    <div className="container narrow section">
+      <Empty
+        title={`${label} is unavailable`}
+        body="The record may be private, archived, hidden by a moderator, or no longer available to this persona."
+        action={
+          <Link className="button" to="/projects">
+            Browse Projects <Arrow />
+          </Link>
+        }
+      />
+    </div>
+  );
+}
+export function SaveButton({
+  kind,
+  targetId,
+  compact = false,
+}: {
+  kind: "project" | "person";
+  targetId: Id;
+  compact?: boolean;
+}) {
+  const { data, services } = useApp();
+  const person = usePerson();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const task = useTask();
+  const saved = data.saved.some(
+    (s) => s.targetId === targetId && s.kind === kind,
+  );
+  return (
+    <span className="save-control">
+      <button
+        className={
+          compact
+            ? "icon-button save-button"
+            : `button subtle ${saved ? "selected" : ""}`
+        }
+        aria-label={`${saved ? "Unsave" : "Save"} ${kind}`}
+        aria-pressed={saved}
+        disabled={task.pending}
+        onClick={() => {
+          if (!person) {
+            navigate(`/sign-in?next=${encodeURIComponent(location.pathname)}`);
+            return;
+          }
+          void task.run(
+            () => services.library.save(kind, targetId, !saved),
+            saved ? "Removed from saved items." : "Added to saved items.",
+          );
+        }}
+      >
+        {controlLabel(
+          task.pending ? (
+            <CircleNotch className="spin" size={19} />
+          ) : (
+            <BookmarkSimple size={19} weight={saved ? "fill" : "regular"} />
+          ),
+        )}
+        {controlLabel(
+          !compact && (task.pending ? "Saving…" : saved ? "Saved" : "Save"),
+        )}
+      </button>
+      {task.error && (
+        <span className="inline-error" role="alert">
+          {task.error.message}
+        </span>
+      )}
+    </span>
+  );
+}
+export function ProjectMedia({
+  project,
+  large = false,
+}: {
+  project: Project;
+  large?: boolean;
+}) {
+  if (
+    project.cover &&
+    (project.preview === "image" || project.preview === "product")
+  )
+    return (
+      <img
+        className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`}
+        src={project.cover}
+        alt={project.coverAlt || `${project.name} environment reference`}
+        loading={large ? "eager" : "lazy"}
+      />
+    );
+  return (
+    <div className="project-evidence-preview">
+      <span>{project.name}</span>
+      <p>{project.completed || project.tagline}</p>
+    </div>
+  );
+}
+export function ProjectCard({
+  project,
+  compact = false,
+}: {
+  project: Project;
+  compact?: boolean;
+}) {
+  const { data } = useApp();
+  const roles = data.roles.filter(
+    (r) => r.projectId === project.id && r.status === "open",
+  );
+  return (
+    <article className={`project-card ${compact ? "compact" : ""}`}>
+      <Link className="project-image-link" to={`/projects/${project.id}`}>
+        <ProjectMedia project={project} />
+        <span className="image-label">
+          {categoryLabels(project.categories, project.legacyCategory)
+            .slice(0, 2)
+            .join(" / ")}
+        </span>
+        <span className="image-open">
+          <Arrow up />
+        </span>
+      </Link>
+      <div className="card-title">
+        <h3>
+          <Link to={`/projects/${project.id}`}>{project.name}</Link>
+        </h3>
+        <SaveButton kind="project" targetId={project.id} compact />
+      </div>
+      <p>{project.tagline}</p>
+      <div className="project-meta">
+        <span>
+          {enumLabel(project.stage)}
+          {project.earlyAccess && " · Early Access"}
+        </span>
+        <span className={project.recruitment === "active" ? "accent" : ""}>
+          {project.recruitment === "active"
+            ? `${roles.length} Open ${roles.length === 1 ? "Role" : "Roles"}`
+            : enumLabel(project.recruitment)}
+          {project.recruitment === "active" &&
+            project.applicationAccess === "invite-only" &&
+            " · Invite Only"}
+        </span>
+      </div>
+      {!compact && (
+        <>
+          <p className="card-evidence">
+            <Check size={15} />
+            {project.completed}
+          </p>
+          <div className="tags">
+            {Array.from(
+              new Set(roles.flatMap((r) => r.compensation.kinds)),
+            ).map((k) => (
+              <span key={k}>{enumLabel(k)}</span>
+            ))}
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
+export function PersonCard({
+  person,
+  compact = false,
+}: {
+  person: Profile;
+  compact?: boolean;
+}) {
+  return (
+    <article className={`person-card ${compact ? "compact" : ""}`}>
+      <div className="person-card-head">
+        <Link to={`/people/${person.id}`}>
+          <Avatar person={person} size={compact ? "medium" : "large"} />
+        </Link>
+        <div>
+          <h3>
+            <Link to={`/people/${person.id}`}>{person.name}</Link>
+          </h3>
+          <p>
+            {compact && person.id === "morgan"
+              ? "Unreal developer"
+              : person.headline}
+          </p>
+          <span className={person.availability === "open" ? "accent" : "muted"}>
+            {compact && person.id === "morgan"
+              ? `${weeklyLabel(person)}`
+              : person.availability === "open"
+                ? "Open to Projects"
+                : person.availability === "limited"
+                  ? "Limited Availability"
+                  : "Unavailable"}
+          </span>
+        </div>
+        {!compact && <SaveButton kind="person" targetId={person.id} compact />}
+      </div>
+      {!compact && (
+        <>
+          <p className="person-bio">{person.bio}</p>
+          <div className="profile-signals">
+            {person.technologyExperience.slice(0, 2).map((t) => (
+              <span key={t.id}>
+                {t.name} · {enumLabel(t.proficiency)}
+              </span>
+            ))}
+            {person.shippedWork.length > 0 && (
+              <span>
+                {person.shippedWork.length}{" "}
+                {person.shippedWork.length === 1 ? "Release" : "Releases"}
+              </span>
+            )}
+          </div>
+          <PreferenceSummary profile={person} />
+          <Tags items={person.skills.slice(0, 3)} />
+          <div className="person-card-footer">
+            <span>{weeklyLabel(person)}</span>
+            <Link className="text-link" to={`/people/${person.id}`}>
+              View Profile <Arrow />
+            </Link>
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
+export function TermsSummary({
+  compensation,
+  terms,
+  opportunities = [],
+}: {
+  compensation: Compensation;
+  terms: CollaborationTerms;
+  opportunities?: Opportunity[];
+}) {
+  const c = compensation;
+  return (
+    <div className="terms-summary">
+      <h3>{compensationLabel(c)}</h3>
+      <div className="tags">
+        <span>
+          {c.kinds.includes("cash")
+            ? "Guaranteed Cash Included"
+            : "No Guaranteed Cash"}
+        </span>
+        {c.negotiable && <span>Stated terms negotiable</span>}
+      </div>
+      <dl>
+        {c.kinds.includes("cash") && (
+          <>
+            <dt>Cash Schedule</dt>
+            <dd>{c.paymentSchedule}</dd>
+          </>
+        )}
+        {c.kinds.includes("revenue share") && (
+          <>
+            <dt>Revenue Basis</dt>
+            <dd>{c.revenueBasis}</dd>
+            <dt>Deductions</dt>
+            <dd>{c.revenueDeductions}</dd>
+            <dt>Share Duration</dt>
+            <dd>{c.revenueDuration}</dd>
+          </>
+        )}
+        {c.kinds.includes("profit share") && (
+          <>
+            <dt>Profit Expense Basis</dt>
+            <dd>{c.profitExpenses}</dd>
+          </>
+        )}
+        {c.kinds.includes("equity") && (
+          <>
+            <dt>Proposed Vesting</dt>
+            <dd>{c.vesting}</dd>
+          </>
+        )}
+        {c.kinds.includes("deferred cash") && (
+          <>
+            <dt>Conditional Payment</dt>
+            <dd>{c.deferredTrigger}</dd>
+          </>
+        )}
+        {c.kinds.includes("skill exchange") && (
+          <>
+            <dt>Your Scope</dt>
+            <dd>{c.exchangeScope}</dd>
+            <dt>In Return</dt>
+            <dd>{c.reciprocalObligations}</dd>
+          </>
+        )}
+        {c.kinds.includes("unpaid") && (
+          <>
+            <dt>Unpaid Contribution & Credit</dt>
+            <dd>{c.unpaidCredit}</dd>
+          </>
+        )}
+        <dt>Commitment</dt>
+        <dd>
+          {weeklyLabel(terms)} · {terms.duration}
+        </dd>
+        <dt>Deliverables</dt>
+        <dd>{terms.deliverables}</dd>
+        <dt>Review Process</dt>
+        <dd>{terms.review}</dd>
+      </dl>
+      <details>
+        <summary>Ownership, Credit & Departure</summary>
+        <dl>
+          {(
+            [
+              "ownership",
+              "portfolioUse",
+              "credit",
+              "access",
+              "departure",
+            ] as const
+          ).map((k) => (
+            <div key={k}>
+              <dt>
+                {k === "portfolioUse"
+                  ? "Portfolio Use"
+                  : k.charAt(0).toUpperCase() + k.slice(1)}
+              </dt>
+              <dd>{terms[k]}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      <OpportunitySummary items={opportunities} />
+    </div>
+  );
+}
+export function MediaLink({
+  mediaId,
+  label,
+}: {
+  mediaId: string;
+  label: string;
+}) {
+  const { services } = useApp();
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let alive = true;
+    let objectUrl = "";
+    void services.media
+      .url(mediaId)
+      .then((u) => {
+        objectUrl = u;
+        if (alive) setUrl(u);
+        else URL.revokeObjectURL(u);
+      })
+      .catch((e) => {
+        if (alive) setError(e.message);
+      });
+    return () => {
+      alive = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [mediaId, services]);
+  return error ? (
+    <span role="alert" className="inline-error">
+      {error}
+    </span>
+  ) : url ? (
+    <a href={url} target="_blank" rel="noreferrer" className="text-link">
+      {label}
+      <Arrow up />
+    </a>
+  ) : (
+    <span className="muted">Loading attachment…</span>
+  );
+}
+export function UploadField({
+  onStored,
+}: {
+  onStored: (mediaId: Id, name: string) => void;
+}) {
+  const { services } = useApp();
+  const task = useTask();
+  const [preview, setPreview] = useState("");
+  const [name, setName] = useState("");
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+  return (
+    <div className="upload-field">
+      <Field
+        label="Upload Supporting Material"
+        hint="Images, PDF, text or Markdown · up to 10 MB."
+      >
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md"
+          disabled={task.pending}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            setName(file.name);
+            setPreview(
+              file.type.startsWith("image/") ? URL.createObjectURL(file) : "",
+            );
+            void task.run(async () => {
+              const m = await services.media.upload(file);
+              onStored(m.id, m.name);
+            });
+          }}
+        />
+      </Field>
+      {name && (
+        <div className="attachment-preview">
+          {preview && <img src={preview} alt={`Local preview of ${name}`} />}
+          <span>
+            {name} ·{" "}
+            {task.pending
+              ? "Pending storage"
+              : task.error
+                ? "Not stored; retry upload"
+                : "Stored"}
+          </span>
+        </div>
+      )}
+      <ErrorBox error={task.error} />
+    </div>
+  );
+}
+export function ReportButton({
+  kind,
+  targetId,
+}: {
+  kind: "project" | "person";
+  targetId: string;
+}) {
+  const person = usePerson();
+  const { services } = useApp();
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("Misleading project information");
+  const [details, setDetails] = useState("");
+  const task = useTask();
+  const navigate = useNavigate();
+  return (
+    <>
+      <button
+        className="text-link muted"
+        onClick={() => {
+          if (!person) {
+            navigate(`/sign-in?next=${encodeURIComponent(location.pathname)}`);
+            return;
+          }
+          setOpen(true);
+        }}
+      >
+        Report {controlLabel(kind === "project" ? "listing" : "profile")}
+      </button>
+      {open && (
+        <Modal
+          title={kind === "project" ? "Report Listing" : "Report Profile"}
+          onClose={() => setOpen(false)}
+        >
+          <p className="muted">
+            Describe the specific concern. The report goes to the local
+            moderator queue.
+          </p>
+          <form
+            onSubmit={(e: FormEvent) => {
+              e.preventDefault();
+              void task.run(async () => {
+                await services.moderation.report({
+                  kind,
+                  targetId,
+                  reason,
+                  details,
+                });
+                setOpen(false);
+              }, "Report added to the moderator queue.");
+            }}
+          >
+            <Field label="Reason">
+              <select
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              >
+                {[
+                  "Misleading project information",
+                  "Unclear compensation",
+                  "Harassment or abuse",
+                  "Rights or attribution concern",
+                  "Spam",
+                ].map((x) => (
+                  <option value={x} key={x}>
+                    {uiLabel(x)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field
+              label="Details"
+              required
+              hint="At least 20 characters. Include what a moderator should inspect."
+            >
+              <textarea
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                minLength={20}
+                required
+                rows={5}
+              />
+            </Field>
+            <ErrorBox error={task.error} />
+            <button className="button" disabled={task.pending}>
+              {controlLabel(task.pending ? <Pending /> : "Submit report")}
+            </button>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}
+export function AddLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link className="button" to={to}>
+      <Plus size={17} />
+      {children}
+    </Link>
+  );
+}
+
+export function controlLabel(value: ReactNode): ReactNode {
+  return typeof value === "string" ? uiLabel(value) : value;
+}

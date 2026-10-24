@@ -1,0 +1,8 @@
+import { chromium, expect } from '@playwright/test';
+const b=await chromium.launch({channel:'chrome',headless:true});const p=await b.newPage({viewport:{width:1440,height:1000}});
+const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto('http://127.0.0.1:4173/sign-in?next=/projects/new');await p.getByRole('button',{name:/Morgan Vale/}).click();
+await p.getByLabel('Project Name',{exact:true}).fill('Signal Garden');await p.getByRole('checkbox',{name:'Games',exact:true}).check();await p.getByRole('button',{name:'Save Draft',exact:true}).click();await expect(p.locator('.toast')).toContainText('Draft saved.');await p.reload();await expect(p.getByLabel('Project Name',{exact:true})).toHaveValue('Signal Garden');
+const id=new URL(p.url()).pathname.split('/')[2];await p.goto(`http://127.0.0.1:4173/projects/${id}`);await expect(p.locator('.project-cover .project-evidence-preview')).toContainText('Signal Garden');await expect(p.locator('.project-cover img')).toHaveCount(0);await p.screenshot({path:'screenshots/new-game-draft-summary.png',fullPage:true});
+await p.goto('http://127.0.0.1:4173/projects/relay/edit');await expect(p.getByRole('button',{name:'Save Changes',exact:true})).toBeVisible();await expect(p.locator('main')).toContainText('Saved changes appear on the public project page.');await p.getByRole('button',{name:'Save Changes',exact:true}).click();await expect(p.locator('.toast')).toContainText('Changes saved.');
+console.log(JSON.stringify({draftReload:true,noBorrowedArtwork:true,publishedSaveLabel:true,errors}));await b.close();if(errors.length)process.exitCode=1;

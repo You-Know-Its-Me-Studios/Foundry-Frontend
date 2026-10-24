@@ -1,0 +1,1077 @@
+import {
+  weeklyLabel,
+  roleDisciplines as displayedRoleDisciplines,
+  recruitmentPolicy,
+} from "../domain/collaboration";
+import {
+  DisciplineSelect,
+  StageFields,
+  RecruitmentFields,
+} from "../components/CollaborationFields";
+import { roleDisciplines } from "../domain/collaboration";
+import { enumLabel, uiLabel } from "../domain/labels";
+import { controlLabel } from "../components/ui";
+import {
+  categoryOptions,
+  MultiSelect,
+  OpportunityEditor,
+} from "../components/ProfileFeatures";
+import type { ProjectCategory } from "../domain/labels";
+import { useEffect, useRef, useState } from "react";
+import {
+  Link,
+  useBeforeUnload,
+  useBlocker,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle,
+  Plus,
+  Trash,
+} from "@phosphor-icons/react";
+import { useApp, usePerson, useTask } from "../app/state";
+import type {
+  Evidence,
+  Project,
+  ProjectInput,
+  RoleInput,
+} from "../domain/models";
+import {
+  defaultCompensation,
+  defaultTerms,
+  DISCIPLINES,
+  recruitmentChecklist,
+} from "../domain/validation";
+import {
+  Avatar,
+  Badge,
+  ErrorBox,
+  Field,
+  MediaLink,
+  Modal,
+  PageHead,
+  Pending,
+  ProjectMedia,
+  RequireSession,
+  TermsSummary,
+  Unavailable,
+  UploadField,
+} from "../components/ui";
+import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
+const steps = [
+  "Basics",
+  "Existing work",
+  "Evidence",
+  "Scope",
+  "Workflow",
+  "Team",
+  "Open roles",
+  "Publish",
+];
+const blank = (): ProjectInput => ({
+  name: "",
+  categories: [],
+  tagline: "",
+  overview: "",
+  category: "software",
+  stage: "prototype",
+  recruitment: "active",
+  applicationAccess: "open-applications",
+  recruitmentType: "fixed",
+  earlyAccess: false,
+  funding: "self-funded",
+  status: "draft",
+  visibility: "public",
+  stack: [],
+  platforms: "Web",
+  cover: "",
+  preview: "software",
+  completed: "",
+  nextMilestone: "",
+  aiTools: "",
+  aiResponsibilities: "",
+  humanReview: "",
+  expectations:
+    "Weekly asynchronous progress notes, a written review of deliverables and advance notice for changes in scope.",
+  evidence: [],
+  terms: defaultTerms(),
+});
+const newRole = (): RoleInput => ({
+  title: "",
+  discipline: "Programming",
+  disciplines: ["Programming"],
+  skills: [],
+  description: "",
+  responsibilities: "",
+  relationship: "scoped contributor",
+  status: "open",
+  compensation: defaultCompensation(),
+  terms: {
+    ...defaultTerms(),
+    weeklyCommitment: { min: 8, max: 8, flexible: false },
+  },
+  seats: 1,
+  opportunities: [],
+});
+export function ProjectEditor() {
+  return (
+    <RequireSession>
+      <Editor />
+    </RequireSession>
+  );
+}
+function Editor() {
+  const { projectId } = useParams();
+  const { data, services } = useApp();
+  const person = usePerson()!;
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const existing = data.projects.find((p) => p.id === projectId);
+  const [savedId, setSavedId] = useState(projectId);
+  const task = useTask();
+  const [input, setInput] = useState<ProjectInput>(
+    existing ? structuredClone(existing) : blank(),
+  );
+  const [roles, setRoles] = useState<RoleInput[]>(
+    data.roles
+      .filter((r) => r.projectId === projectId)
+      .map((r) => structuredClone(r)),
+  );
+  const [baseline, setBaseline] = useState(() =>
+    JSON.stringify({
+      input: existing ? structuredClone(existing) : blank(),
+      roles: data.roles
+        .filter((r) => r.projectId === projectId)
+        .map((r) => structuredClone(r)),
+    }),
+  );
+  const allowLeave = useRef(false);
+  const step = Math.max(0, Math.min(7, Number(params.get("step")) || 0));
+  const dirty = JSON.stringify({ input, roles }) !== baseline;
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty &&
+      !allowLeave.current &&
+      currentLocation.pathname !== nextLocation.pathname,
+  );
+  useBeforeUnload((e) => {
+    if (dirty) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  const set = (p: Partial<ProjectInput>) => setInput((v) => ({ ...v, ...p }));
+  const move = (s: number) => setParams({ step: String(s) });
+  const model = {
+    ...input,
+    id: savedId || "draft-preview",
+    ownerId: person.id,
+    hidden: false,
+    termsHistory: [],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  } as Project;
+  const modeledRoles = roles.map((r, i) => ({
+    ...r,
+    id: `draft-role-${i}`,
+    projectId: model.id,
+  }));
+  const missing = recruitmentChecklist(model, modeledRoles);
+  const save = async (publish = false) => {
+    const current = {
+      ...input,
+      terms: {
+        ...input.terms,
+        deliverables: input.nextMilestone || input.terms.deliverables,
+      },
+    };
+    const p = await services.projects.save(current, roles, savedId);
+    const savedRoles = (await services.view()).roles.filter(
+      (r) => r.projectId === p.id,
+    );
+    setSavedId(p.id);
+    setInput(current);
+    setRoles(savedRoles);
+    setBaseline(JSON.stringify({ input: current, roles: savedRoles }));
+    if (publish) {
+      await services.projects.publish(p.id);
+      allowLeave.current = true;
+      navigate(`/projects/${p.id}`);
+    } else if (!savedId) {
+      allowLeave.current = true;
+      navigate(`/projects/${p.id}/edit?step=${step}`, { replace: true });
+      setTimeout(() => {
+        allowLeave.current = false;
+      }, 0);
+    }
+    return p;
+  };
+  if (projectId && !existing) return <Unavailable label="Project Draft" />;
+  if (existing && existing.ownerId !== person.id)
+    return (
+      <div className="container narrow section">
+        <ErrorBox error="Only the project owner can edit this draft." />
+        <Link className="button subtle" to={`/projects/${existing.id}`}>
+          View Project
+        </Link>
+      </div>
+    );
+  return (
+    <div className="container section editor-page">
+      <Link className="back-link" to="/workspace/projects?tab=drafts">
+        <ArrowLeft size={16} />
+        Your Projects
+      </Link>
+      <PageHead
+        eyebrow={
+          existing?.status === "published"
+            ? "EDIT PROJECT"
+            : "PROJECT SUBMISSION"
+        }
+        title={input.name || "Give your project a place to start."}
+        body={
+          existing?.status === "published"
+            ? "Saved changes appear on the public project page."
+            : "Save at any stage. Recruitment opens only when the evidence, scope and role terms are ready."
+        }
+        actions={
+          <>
+            <span className="small muted" role="status">
+              {dirty
+                ? "Unsaved changes"
+                : savedId
+                  ? existing?.status === "published"
+                    ? "Changes Saved"
+                    : "Draft Saved"
+                  : "New draft"}
+            </span>
+            <button
+              className="button subtle"
+              disabled={task.pending}
+              onClick={() => {
+                void task.run(
+                  () => save(),
+                  existing?.status === "published"
+                    ? "Changes saved."
+                    : "Draft saved.",
+                );
+              }}
+            >
+              {controlLabel(
+                task.pending ? (
+                  <Pending />
+                ) : existing?.status === "published" ? (
+                  "Save Changes"
+                ) : (
+                  "Save Draft"
+                ),
+              )}
+            </button>
+          </>
+        }
+      />
+      <div className="editor-layout">
+        <nav className="editor-steps" aria-label="Project Submission Steps">
+          {steps.map((s, i) => (
+            <button
+              className={step === i ? "active" : ""}
+              key={s}
+              aria-current={step === i ? "step" : undefined}
+              onClick={() => move(i)}
+            >
+              <span>{i + 1}</span>
+              {controlLabel(s)}
+            </button>
+          ))}
+        </nav>
+        <div className="editor-content">
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (step < 7) move(step + 1);
+              else
+                void task.run(
+                  () => save(true),
+                  "Project published and recruiting.",
+                );
+            }}
+          >
+            <p className="eyebrow">
+              Step {step + 1} / {steps.length}
+            </p>
+            <h2>{uiLabel(steps[step])}</h2>
+            {step === 0 ? (
+              <>
+                <Field label="Project Name" required>
+                  <input
+                    value={input.name}
+                    onChange={(e) => set({ name: e.target.value })}
+                    maxLength={80}
+                    placeholder="Your project’s name"
+                  />
+                </Field>
+                <Field
+                  label="One-Sentence Pitch"
+                  required
+                  hint="What is being made? At least 15 characters."
+                >
+                  <input
+                    value={input.tagline}
+                    onChange={(e) => set({ tagline: e.target.value })}
+                    maxLength={200}
+                  />
+                </Field>
+                <div className="form-row">
+                  <MultiSelect
+                    label="Project Categories"
+                    options={categoryOptions}
+                    value={input.categories}
+                    onChange={(values) =>
+                      set({
+                        categories: values as ProjectCategory[],
+                        category: values.includes("games")
+                          ? "game"
+                          : "software",
+                        preview:
+                          input.preview === "product"
+                            ? "product"
+                            : values.includes("games")
+                              ? "image"
+                              : "software",
+                      })
+                    }
+                  />
+                  <StageFields value={input} onChange={set} />
+                </div>
+                <Field
+                  label="Overview"
+                  required
+                  hint="At least 80 characters. Describe the product, its audience and the next contribution."
+                >
+                  <textarea
+                    value={input.overview}
+                    onChange={(e) => set({ overview: e.target.value })}
+                    rows={6}
+                  />
+                </Field>
+                <Field label="Funding Source">
+                  <select
+                    value={input.funding}
+                    onChange={(e) =>
+                      set({ funding: e.target.value as Project["funding"] })
+                    }
+                  >
+                    {["self-funded", "crowdfunded", "grant", "unfunded"].map(
+                      (s) => (
+                        <option value={s} key={s}>
+                          {enumLabel(s)}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </Field>
+              </>
+            ) : step === 1 ? (
+              <>
+                <Field
+                  label="What Already Exists"
+                  required
+                  hint="At least 30 characters. Name the working systems, completed assets or substantive design work."
+                >
+                  <textarea
+                    rows={7}
+                    value={input.completed}
+                    onChange={(e) => set({ completed: e.target.value })}
+                  />
+                </Field>
+                <div className="info-box">
+                  <strong>A pitch alone can remain a draft.</strong>
+                </div>
+              </>
+            ) : step === 2 ? (
+              <>
+                <p className="muted">
+                  Recruitment requires a public work artifact. A cover image
+                  does not count.
+                </p>
+                {input.evidence.map((artifact, i) => (
+                  <div className="panel evidence-editor" key={artifact.id}>
+                    <div className="section-heading">
+                      <h3>Artifact {i + 1}</h3>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`Remove artifact ${i + 1}`}
+                        onClick={() =>
+                          set({
+                            evidence: input.evidence.filter(
+                              (e) => e.id !== artifact.id,
+                            ),
+                          })
+                        }
+                      >
+                        <Trash size={19} />
+                      </button>
+                    </div>
+                    <Field label={`Artifact title ${i + 1}`} required>
+                      <input
+                        value={artifact.title}
+                        onChange={(e) =>
+                          set({
+                            evidence: input.evidence.map((a) =>
+                              a.id === artifact.id
+                                ? { ...a, title: e.target.value }
+                                : a,
+                            ),
+                          })
+                        }
+                      />
+                    </Field>
+                    <div className="form-row">
+                      <Field label={`Artifact type ${i + 1}`}>
+                        <select
+                          value={artifact.kind}
+                          onChange={(e) =>
+                            set({
+                              evidence: input.evidence.map((a) =>
+                                a.id === artifact.id
+                                  ? {
+                                      ...a,
+                                      kind: e.target.value as Evidence["kind"],
+                                    }
+                                  : a,
+                              ),
+                            })
+                          }
+                        >
+                          {[
+                            "prototype",
+                            "walkthrough",
+                            "implemented interface",
+                            "completed assets",
+                            "technical / design work",
+                            "cover",
+                          ].map((x) => (
+                            <option value={x} key={x}>
+                              {enumLabel(x)}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field label={`Artifact visibility ${i + 1}`}>
+                        <select
+                          value={artifact.visibility}
+                          onChange={(e) =>
+                            set({
+                              evidence: input.evidence.map((a) =>
+                                a.id === artifact.id
+                                  ? {
+                                      ...a,
+                                      visibility: e.target
+                                        .value as Evidence["visibility"],
+                                    }
+                                  : a,
+                              ),
+                            })
+                          }
+                        >
+                          <option value="public">Public Evidence</option>
+                          <option value="private">
+                            Private Supporting Material
+                          </option>
+                        </select>
+                      </Field>
+                    </div>
+                    <Field
+                      label={`Artifact description ${i + 1}`}
+                      required
+                      hint="At least 30 characters; explain the work and what can be inspected."
+                    >
+                      <textarea
+                        value={artifact.description}
+                        rows={4}
+                        onChange={(e) =>
+                          set({
+                            evidence: input.evidence.map((a) =>
+                              a.id === artifact.id
+                                ? { ...a, description: e.target.value }
+                                : a,
+                            ),
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field
+                      label={`Artifact link ${i + 1}`}
+                      hint="HTTP(S) URL or a stored attachment below."
+                    >
+                      <input
+                        value={artifact.url || ""}
+                        onChange={(e) =>
+                          set({
+                            evidence: input.evidence.map((a) =>
+                              a.id === artifact.id
+                                ? { ...a, url: e.target.value }
+                                : a,
+                            ),
+                          })
+                        }
+                        placeholder="https://…"
+                      />
+                    </Field>
+                    {artifact.mediaId && (
+                      <MediaLink
+                        mediaId={artifact.mediaId}
+                        label="Open Stored Attachment"
+                      />
+                    )}
+                    <UploadField
+                      onStored={(mediaId, name) =>
+                        set({
+                          evidence: input.evidence.map((a) =>
+                            a.id === artifact.id
+                              ? { ...a, mediaId, title: a.title || name }
+                              : a,
+                          ),
+                        })
+                      }
+                    />
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="button subtle"
+                  onClick={() =>
+                    set({
+                      evidence: [
+                        ...input.evidence,
+                        {
+                          id: `evidence-${crypto.randomUUID()}`,
+                          title: "",
+                          kind: "technical / design work",
+                          description: "",
+                          visibility: "public",
+                        },
+                      ],
+                    })
+                  }
+                >
+                  <Plus size={17} />
+                  Add Evidence Artifact
+                </button>
+              </>
+            ) : step === 3 ? (
+              <>
+                <Field
+                  label="Next Milestone"
+                  required
+                  hint="Make it small enough that a new contributor can understand the result."
+                >
+                  <textarea
+                    value={input.nextMilestone}
+                    rows={4}
+                    onChange={(e) => set({ nextMilestone: e.target.value })}
+                  />
+                </Field>
+                <Field label="Public Collaboration Expectations">
+                  <textarea
+                    rows={5}
+                    value={input.expectations}
+                    onChange={(e) => set({ expectations: e.target.value })}
+                  />
+                </Field>
+                <h3>Project-Wide Contribution Principles</h3>
+                <TermsEditor
+                  value={{
+                    ...input.terms,
+                    deliverables:
+                      input.nextMilestone || input.terms.deliverables,
+                  }}
+                  onChange={(terms) => set({ terms })}
+                />
+              </>
+            ) : step === 4 ? (
+              <>
+                <Field
+                  label="Engine or Stack"
+                  required
+                  hint="Separate tools with commas."
+                >
+                  <input
+                    value={input.stack.join(", ")}
+                    onChange={(e) =>
+                      set({
+                        stack: e.target.value
+                          .split(",")
+                          .map((s) => s.trimStart()),
+                      })
+                    }
+                    placeholder="React, TypeScript, or Unreal Engine…"
+                  />
+                </Field>
+                <Field label="Platforms" required>
+                  <input
+                    value={input.platforms}
+                    onChange={(e) => set({ platforms: e.target.value })}
+                  />
+                </Field>
+                <Field label="AI Tools" required>
+                  <textarea
+                    value={input.aiTools}
+                    rows={3}
+                    onChange={(e) => set({ aiTools: e.target.value })}
+                  />
+                </Field>
+                <Field
+                  label="AI and Contributor Responsibilities"
+                  required
+                  hint="Who owns tasks? How is generated material identified?"
+                >
+                  <textarea
+                    rows={4}
+                    value={input.aiResponsibilities}
+                    onChange={(e) =>
+                      set({ aiResponsibilities: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field label="Human Review Process" required>
+                  <textarea
+                    rows={4}
+                    value={input.humanReview}
+                    onChange={(e) => set({ humanReview: e.target.value })}
+                  />
+                </Field>
+              </>
+            ) : step === 5 ? (
+              <>
+                <div className="team-person panel">
+                  <Avatar person={person} />
+                  <div>
+                    <h3>{person.name}</h3>
+                    <Badge>Project owner · full management access</Badge>
+                  </div>
+                </div>
+                {data.memberships
+                  .filter(
+                    (m) => m.projectId === savedId && m.permission !== "owner",
+                  )
+                  .map((m) => (
+                    <div className="team-person panel" key={m.id}>
+                      <Avatar
+                        person={data.profiles.find((p) => p.id === m.profileId)}
+                      />
+                      <div>
+                        <h3>
+                          {data.profiles.find((p) => p.id === m.profileId)
+                            ?.name || "Private profile"}
+                        </h3>
+                        <p>{m.title}</p>
+                        <Badge>Member</Badge>
+                      </div>
+                    </div>
+                  ))}
+                <div className="info-box">
+                  You can invite people to a specific open role once the project
+                  is publicly recruiting. An invitation alone does not add a
+                  team member.
+                </div>
+              </>
+            ) : step === 6 ? (
+              <>
+                {roles.map((r, i) => (
+                  <div className="panel role-editor" key={i}>
+                    <div className="section-heading">
+                      <h3>
+                        Role {i + 1}
+                        {r.title ? ` · ${r.title}` : ""}
+                      </h3>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`Remove role ${i + 1}`}
+                        onClick={() =>
+                          setRoles(roles.filter((_, n) => n !== i))
+                        }
+                      >
+                        <Trash size={18} />
+                      </button>
+                    </div>
+                    <Field label={`Role title ${i + 1}`} required>
+                      <input
+                        value={r.title}
+                        onChange={(e) =>
+                          setRoles(
+                            roles.map((x, n) =>
+                              n === i ? { ...x, title: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                    </Field>
+                    <div className="form-row">
+                      <DisciplineSelect
+                        label={`Disciplines ${i + 1}`}
+                        value={roleDisciplines(r)}
+                        onChange={(disciplines) =>
+                          setRoles(
+                            roles.map((x, n) =>
+                              n === i
+                                ? {
+                                    ...x,
+                                    disciplines,
+                                    discipline: disciplines[0] || "",
+                                  }
+                                : x,
+                            ),
+                          )
+                        }
+                      />
+                      <Field label={`Relationship ${i + 1}`}>
+                        <select
+                          value={r.relationship}
+                          onChange={(e) =>
+                            setRoles(
+                              roles.map((x, n) =>
+                                n === i
+                                  ? {
+                                      ...x,
+                                      relationship: e.target
+                                        .value as RoleInput["relationship"],
+                                    }
+                                  : x,
+                              ),
+                            )
+                          }
+                        >
+                          {[
+                            "cofounder",
+                            "ongoing collaborator",
+                            "contractor",
+                            "scoped contributor",
+                          ].map((s) => (
+                            <option value={s} key={s}>
+                              {enumLabel(s)}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    </div>
+                    <Field
+                      label={`Relevant skills ${i + 1}`}
+                      required
+                      hint="Comma-separated"
+                    >
+                      <input
+                        value={r.skills.join(", ")}
+                        onChange={(e) =>
+                          setRoles(
+                            roles.map((x, n) =>
+                              n === i
+                                ? {
+                                    ...x,
+                                    skills: e.target.value
+                                      .split(",")
+                                      .map((x) => x.trimStart()),
+                                  }
+                                : x,
+                            ),
+                          )
+                        }
+                      />
+                    </Field>
+                    <Field label={`Role scope ${i + 1}`} required>
+                      <textarea
+                        rows={3}
+                        value={r.description}
+                        onChange={(e) =>
+                          setRoles(
+                            roles.map((x, n) =>
+                              n === i
+                                ? { ...x, description: e.target.value }
+                                : x,
+                            ),
+                          )
+                        }
+                      />
+                    </Field>
+                    <Field label={`Responsibilities ${i + 1}`} required>
+                      <textarea
+                        rows={3}
+                        value={r.responsibilities}
+                        onChange={(e) =>
+                          setRoles(
+                            roles.map((x, n) =>
+                              n === i
+                                ? { ...x, responsibilities: e.target.value }
+                                : x,
+                            ),
+                          )
+                        }
+                      />
+                    </Field>
+                    <details open>
+                      <summary>Compensation</summary>
+                      <CompensationEditor
+                        value={r.compensation}
+                        onChange={(compensation) =>
+                          setRoles(
+                            roles.map((x, n) =>
+                              n === i ? { ...x, compensation } : x,
+                            ),
+                          )
+                        }
+                      />
+                      <OpportunityEditor
+                        value={r.opportunities}
+                        onChange={(opportunities) =>
+                          setRoles(
+                            roles.map((x, n) =>
+                              n === i ? { ...x, opportunities } : x,
+                            ),
+                          )
+                        }
+                      />
+                    </details>
+                    <details>
+                      <summary>Hours, Deliverables & Terms</summary>
+                      <TermsEditor
+                        value={r.terms}
+                        onChange={(terms) =>
+                          setRoles(
+                            roles.map((x, n) =>
+                              n === i ? { ...x, terms } : x,
+                            ),
+                          )
+                        }
+                      />
+                    </details>
+                    <div className="form-row">
+                      <Field label={`Role status ${i + 1}`}>
+                        <select
+                          value={r.status}
+                          onChange={(e) =>
+                            setRoles(
+                              roles.map((x, n) =>
+                                n === i
+                                  ? {
+                                      ...x,
+                                      status: e.target
+                                        .value as RoleInput["status"],
+                                    }
+                                  : x,
+                              ),
+                            )
+                          }
+                        >
+                          <option value="open">Open</option>
+                          <option value="closed">Closed</option>
+                        </select>
+                      </Field>
+                      {input.recruitmentType !== "ongoing" && (
+                        <Field label={`Seats ${i + 1}`}>
+                          <input
+                            type="number"
+                            min={1}
+                            max={20}
+                            value={r.seats}
+                            onChange={(e) =>
+                              setRoles(
+                                roles.map((x, n) =>
+                                  n === i
+                                    ? { ...x, seats: Number(e.target.value) }
+                                    : x,
+                                ),
+                              )
+                            }
+                          />
+                        </Field>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="button subtle"
+                  onClick={() =>
+                    setRoles([
+                      ...roles,
+                      {
+                        ...newRole(),
+                        terms: {
+                          ...defaultTerms(),
+                          deliverables: input.nextMilestone,
+                        },
+                      },
+                    ])
+                  }
+                >
+                  <Plus size={17} />
+                  Add Open Role
+                </button>
+              </>
+            ) : (
+              <>
+                <Field label="Project Visibility">
+                  <select
+                    value={input.visibility}
+                    onChange={(e) =>
+                      set({
+                        visibility: e.target.value as Project["visibility"],
+                      })
+                    }
+                  >
+                    <option value="public">Public</option>
+                    <option value="private">Private Draft / Owner Only</option>
+                  </select>
+                </Field>
+                <RecruitmentFields value={input} onChange={set} />
+                <section className="publication-checklist">
+                  <h3>Recruitment Checklist</h3>
+                  {missing.length ? (
+                    <>
+                      <ul>
+                        {missing.map((m) => (
+                          <li key={m}>{m}</li>
+                        ))}
+                        {input.visibility !== "public" && (
+                          <li>Public project visibility</li>
+                        )}
+                      </ul>
+                    </>
+                  ) : (
+                    <div className="success-box">
+                      <CheckCircle size={23} />
+                      <span>
+                        Required details are complete.
+                        {input.visibility !== "public"
+                          ? " Choose public visibility to publish."
+                          : " Ready for your review."}
+                      </span>
+                    </div>
+                  )}
+                  <p className="small muted">
+                    Evidence is supplied by the owner; it is not independently
+                    verified.
+                  </p>
+                </section>
+                <details className="draft-preview" open>
+                  <summary>Public Page Preview</summary>
+                  <ProjectMedia project={model} />
+                  <h2>{input.name || "Untitled project"}</h2>
+                  <p className="lede">
+                    {input.tagline || "Add a one-sentence pitch in Basics."}
+                  </p>
+                  <p>
+                    {input.overview ||
+                      "Your project overview will appear here."}
+                  </p>
+                  <h3>Work Completed</h3>
+                  <p>
+                    {input.completed ||
+                      "Describe completed work in Existing work."}
+                  </p>
+                  {input.evidence
+                    .filter((e) => e.visibility === "public")
+                    .map((e) => (
+                      <div className="evidence-card" key={e.id}>
+                        <div>
+                          <strong>{e.title || "Untitled evidence"}</strong>
+                          <p>{e.description}</p>
+                          <Badge>{enumLabel(e.kind)}</Badge>
+                        </div>
+                      </div>
+                    ))}
+                  {roles
+                    .filter((r) => r.status === "open")
+                    .map((r, i) => (
+                      <div className="role-card" key={i}>
+                        <div>
+                          <h3>{r.title || "Untitled role"}</h3>
+                          <p>{r.description}</p>
+                          <TermsSummary
+                            compensation={r.compensation}
+                            terms={r.terms}
+                            opportunities={r.opportunities}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                </details>
+              </>
+            )}
+            <ErrorBox error={task.error} />
+            <div className="editor-footer">
+              <button
+                type="button"
+                className="button subtle"
+                onClick={() => move(step - 1)}
+                disabled={step === 0}
+              >
+                Back
+              </button>
+              <div className="actions">
+                {step === 7 && (
+                  <button
+                    type="button"
+                    className="button subtle"
+                    disabled={task.pending}
+                    onClick={() => {
+                      void task.run(
+                        () => save(),
+                        existing?.status === "published"
+                          ? "Changes saved."
+                          : "Draft saved.",
+                      );
+                    }}
+                  >
+                    {existing?.status === "published"
+                      ? "Save Changes"
+                      : "Save Draft"}
+                  </button>
+                )}
+                <button className="button" disabled={task.pending}>
+                  {controlLabel(
+                    task.pending ? (
+                      <Pending />
+                    ) : step === 7 ? (
+                      "Publish project"
+                    ) : (
+                      "Continue"
+                    ),
+                  )}
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      {blocker.state === "blocked" && (
+        <Modal
+          title="Leave with unsaved changes?"
+          onClose={() => blocker.reset?.()}
+        >
+          <p className="muted">Your latest edits have not been saved.</p>
+          <div className="actions end">
+            <button className="button subtle" onClick={() => blocker.reset?.()}>
+              Keep Editing
+            </button>
+            <button
+              className="button danger"
+              onClick={() => blocker.proceed?.()}
+            >
+              Leave Without Saving
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}

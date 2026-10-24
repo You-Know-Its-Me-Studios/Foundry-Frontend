@@ -1,0 +1,190 @@
+import { controlLabel } from "../components/ui";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  ArrowRight,
+  Bell,
+  List,
+  X,
+  SquaresFour,
+  Folder,
+  Users,
+  ChatCircle,
+  BookmarkSimple,
+  Gear,
+  Rss,
+  Flask,
+} from "@phosphor-icons/react";
+import { useApp, usePerson } from "./state";
+import { Avatar, RequireSession } from "../components/ui";
+export function Layout() {
+  const person = usePerson();
+  const { data } = useApp();
+  const [menu, setMenu] = useState(false);
+  const location = useLocation();
+  useEffect(() => {
+    setMenu(false);
+    document.title = `Foundry${location.pathname === "/" ? " — Collaborate on AI-led projects" : ` — ${location.pathname.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}`}`;
+    if (!location.hash) window.scrollTo(0, 0);
+    else
+      setTimeout(
+        () => document.getElementById(location.hash.slice(1))?.scrollIntoView(),
+        100,
+      );
+  }, [location.pathname, location.hash]);
+  const unread = data.notifications.filter((n) => !n.read).length;
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="site-header">
+        <Link className="brand" to="/" aria-label="Foundry Home">
+          <img src="/media/foundry-mark.webp" alt="" />
+          <span>foundry</span>
+        </Link>
+        <nav className="desktop-nav" aria-label="Main Navigation">
+          <NavLink to="/projects">Projects</NavLink>
+          <NavLink to="/people">People</NavLink>
+          <NavLink to="/how-it-works">How It Works</NavLink>
+        </nav>
+        <div className="header-actions">
+          {person ? (
+            <>
+              <Link
+                className="icon-button notification-link"
+                to="/workspace/notifications"
+                aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
+              >
+                <Bell size={21} />
+                {unread > 0 && <span className="notification-dot" />}
+              </Link>
+              <Link className="account-link" to="/workspace">
+                <Avatar person={person} size="small" />
+                <span>Workspace</span>
+              </Link>
+            </>
+          ) : (
+            <Link className="login-link" to="/sign-in">
+              Log In
+            </Link>
+          )}
+          <Link className="button header-cta" to="/projects/new">
+            Start a Project <ArrowRight size={17} />
+          </Link>
+          <button
+            className="icon-button mobile-menu-button"
+            aria-label={menu ? "Close Navigation" : "Open Navigation"}
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
+            {controlLabel(menu ? <X size={25} /> : <List size={25} />)}
+          </button>
+        </div>
+        {menu && (
+          <nav className="mobile-nav" aria-label="Mobile Navigation">
+            <NavLink to="/projects">Projects</NavLink>
+            <NavLink to="/people">People</NavLink>
+            <NavLink to="/how-it-works">How It Works</NavLink>
+            <NavLink to={person ? "/workspace" : "/sign-in"}>
+              {controlLabel(person ? "Workspace" : "Log In")}
+            </NavLink>
+            <NavLink to="/projects/new">Start a Project</NavLink>
+            <NavLink to="/preview">Preview Controls</NavLink>
+          </nav>
+        )}
+      </header>
+      <main id="main">
+        <Outlet />
+      </main>
+      <footer className="site-footer">
+        <div className="footer-top">
+          <div>
+            <Link className="wordmark" to="/">
+              Foundry
+            </Link>
+          </div>
+          <div>
+            <strong>Explore</strong>
+            <Link to="/projects">Projects</Link>
+            <Link to="/people">People</Link>
+            <Link to="/how-it-works">How It Works</Link>
+          </div>
+          <div>
+            <strong>Foundry</strong>
+            <Link to="/about">About</Link>
+            <Link to="/help">Help & FAQ</Link>
+            <Link to="/guidelines">Community Guidelines</Link>
+          </div>
+          <div>
+            <strong>The Details</strong>
+            <Link to="/terms">Terms Draft</Link>
+            <Link to="/privacy">Privacy Draft</Link>
+            <Link to="/preview">About This Preview</Link>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>Foundry Concept · 2026</span>
+          <span>Sample Content</span>
+        </div>
+      </footer>
+      <aside className="demo-ribbon" aria-label="Prototype Status">
+        <span>
+          <span className="status-dot" />
+          Concept Preview <span className="ribbon-detail">· Sample Data</span>
+        </span>
+        <Link to="/preview">
+          <Flask size={14} />
+          {person
+            ? `${person.name.split(" ")[0]} · Switch Persona`
+            : "Explore Demo Personas"}
+          <ArrowRight size={14} />
+        </Link>
+      </aside>
+    </>
+  );
+}
+export function WorkspaceLayout() {
+  const person = usePerson();
+  return (
+    <RequireSession>
+      <div className="workspace-shell">
+        <aside className="workspace-nav">
+          <Link to="/workspace" className="workspace-label">
+            Your Workspace
+          </Link>
+          <nav aria-label="Workspace">
+            {[
+              ["/workspace", "Dashboard", SquaresFour],
+              ["/workspace/projects", "Projects", Folder],
+              ["/workspace/recruitment", "Recruitment", Users],
+              ["/workspace/messages", "Messages", ChatCircle],
+              ["/workspace/saved", "Saved", BookmarkSimple],
+              ["/workspace/updates", "Following", Rss],
+              ["/workspace/notifications", "Notifications", Bell],
+              ["/workspace/settings", "Settings", Gear],
+            ].map(([path, label, Icon]) => (
+              <NavLink
+                key={String(path)}
+                to={String(path)}
+                end={path === "/workspace"}
+              >
+                {typeof Icon !== "string" && <Icon size={18} />}
+                <span>{String(label)}</span>
+              </NavLink>
+            ))}
+            {person?.moderator && (
+              <NavLink to="/moderation">
+                <Users size={18} />
+                <span>Moderation</span>
+              </NavLink>
+            )}
+          </nav>
+        </aside>
+        <div className="workspace-main">
+          <Outlet />
+        </div>
+      </div>
+    </RequireSession>
+  );
+}

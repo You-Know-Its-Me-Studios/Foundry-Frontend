@@ -1,0 +1,1016 @@
+import { InterestList } from "../components/Interest";
+import { recruitmentPolicy } from "../domain/collaboration";
+import { enumLabel } from "../domain/labels";
+import { controlLabel } from "../components/ui";
+import {
+  OpportunityEditor,
+  PreferenceSummary,
+} from "../components/ProfileFeatures";
+import { useEffect, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle,
+  FileText,
+} from "@phosphor-icons/react";
+import { useApp, usePerson, useTask } from "../app/state";
+import type {
+  Application,
+  Invitation,
+  Offer,
+  OfferInput,
+} from "../domain/models";
+import {
+  Avatar,
+  Badge,
+  Confirm,
+  DateLabel,
+  Empty,
+  ErrorBox,
+  Field,
+  MediaLink,
+  Modal,
+  PageHead,
+  Pending,
+  TermsSummary,
+  Unavailable,
+} from "../components/ui";
+import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
+export function Recruitment() {
+  const { data } = useApp();
+  const person = usePerson()!;
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") || "applications";
+  const direction = params.get("direction") || "all";
+  const project = params.get("project") || "";
+  const set = (key: string, value: string) =>
+    setParams((p) => {
+      const q = new URLSearchParams(p);
+      value ? q.set(key, value) : q.delete(key);
+      return q;
+    });
+  const owned = data.projects.filter((p) => p.ownerId === person.id);
+  const applications = data.applications.filter(
+    (a) =>
+      (!project || a.projectId === project) &&
+      (direction === "all" ||
+        (direction === "outgoing"
+          ? a.applicantId === person.id
+          : a.applicantId !== person.id)),
+  );
+  const invitations = data.invitations.filter(
+    (i) =>
+      (!project || i.projectId === project) &&
+      (direction === "all" ||
+        (direction === "outgoing"
+          ? i.senderId === person.id
+          : i.recipientId === person.id)),
+  );
+  const offers = data.offers.filter(
+    (o) =>
+      (!project || o.projectId === project) &&
+      (direction === "all" ||
+        (direction === "outgoing"
+          ? o.senderId === person.id
+          : o.recipientId === person.id)),
+  );
+  const items =
+    tab === "invitations"
+      ? invitations
+      : tab === "offers"
+        ? offers
+        : applications;
+  return (
+    <>
+      <PageHead
+        eyebrow="APPLICATIONS, INVITATIONS & OFFERS"
+        title="Recruitment"
+      />
+      <div className="tab-bar" role="tablist" aria-label="Recruitment Type">
+        {["applications", "invitations", "offers", "interest"].map((t) => (
+          <button
+            role="tab"
+            aria-selected={tab === t}
+            key={t}
+            onClick={() => set("tab", t)}
+          >
+            {t === "interest" ? "Introductions" : controlLabel(t)}
+            <span>
+              {t === "applications"
+                ? data.applications.length
+                : t === "invitations"
+                  ? data.invitations.length
+                  : t === "interest"
+                    ? data.expressionsOfInterest.length
+                    : data.offers.length}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="recruitment-filters">
+        <Field label="Direction">
+          <select
+            value={direction}
+            onChange={(e) => set("direction", e.target.value)}
+          >
+            <option value="all">All Activity</option>
+            <option value="incoming">Incoming</option>
+            <option value="outgoing">Outgoing</option>
+          </select>
+        </Field>
+        <Field label="Project">
+          <select
+            value={project}
+            onChange={(e) => set("project", e.target.value)}
+          >
+            <option value="">All Projects</option>
+            {Array.from(
+              new Set([
+                ...owned.map((p) => p.id),
+                ...data.applications.map((a) => a.projectId),
+                ...data.expressionsOfInterest.map((e) => e.projectId),
+                ...data.invitations.map((i) => i.projectId),
+                ...data.offers.map((o) => o.projectId),
+              ]),
+            ).map((id) => (
+              <option key={id} value={id}>
+                {enumLabel(
+                  data.projects.find((p) => p.id === id)?.name ||
+                    "Unavailable project",
+                )}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      {tab === "interest" ? (
+        <InterestList projectId={project || undefined} direction={direction} />
+      ) : items.length ? (
+        <div className="activity-list">
+          {items.map((item) => {
+            const applicant = "applicantId" in item;
+            const invitation = "message" in item && !applicant;
+            const senderId = applicant
+              ? item.applicantId
+              : (item as Invitation | Offer).senderId;
+            const recipientId = applicant
+              ? data.projects.find((p) => p.id === item.projectId)?.ownerId
+              : (item as Invitation | Offer).recipientId;
+            const other = data.profiles.find(
+              (p) => p.id === (senderId === person.id ? recipientId : senderId),
+            );
+            const role = data.roles.find((r) => r.id === item.roleId);
+            const path = applicant
+              ? "applications"
+              : invitation
+                ? "invitations"
+                : "offers";
+            return (
+              <Link
+                className="activity-row"
+                key={item.id}
+                to={`/workspace/${path}/${item.id}`}
+              >
+                <Avatar person={other} />
+                <div className="activity-copy">
+                  <span className="small muted">
+                    {data.projects.find((p) => p.id === item.projectId)?.name ||
+                      "Unavailable project"}{" "}
+                    · {senderId === person.id ? "Outgoing" : "Incoming"}
+                  </span>
+                  <h3>{role?.title || "Unavailable role"}</h3>
+                  <p>
+                    {applicant
+                      ? `${other?.name || "Private profile"} · ${item.message.slice(0, 95)}`
+                      : invitation
+                        ? (item as Invitation).message.slice(0, 120)
+                        : `Offer for ${data.profiles.find((p) => p.id === (item as Offer).recipientId)?.name || "recipient"} · revision ${(item as Offer).revisions.length}`}
+                  </p>
+                </div>
+                <Badge tone={item.status === "accepted" ? "active" : "neutral"}>
+                  {enumLabel(item.status)}
+                </Badge>
+                <ArrowRight size={19} />
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <Empty
+          title={`No ${tab} in this view`}
+          body={
+            tab === "applications"
+              ? "Applications you submit and applications to projects you own will appear here. Adjust the filters or find a role to apply for."
+              : tab === "invitations"
+                ? "Owners can invite someone from a profile to a specific open role. Received and sent invitations will appear here."
+                : "Offers appear after an owner proposes explicit terms to an applicant or someone who has accepted an invitation conversation."
+          }
+          action={
+            <Link
+              className="button"
+              to={tab === "invitations" ? "/people" : "/projects"}
+            >
+              {controlLabel(
+                tab === "invitations" ? "Explore people" : "Explore projects",
+              )}
+              <ArrowRight size={17} />
+            </Link>
+          }
+        />
+      )}
+    </>
+  );
+}
+export function OfferEditor({
+  application,
+  invitation,
+  offer,
+  onClose,
+}: {
+  application?: Application;
+  invitation?: Invitation;
+  offer?: Offer;
+  onClose: () => void;
+}) {
+  const { data, services } = useApp();
+  const navigate = useNavigate();
+  const task = useTask();
+  const role = data.roles.find(
+    (r) =>
+      r.id === (application?.roleId || invitation?.roleId || offer?.roleId),
+  )!;
+  const latest = offer?.revisions.at(-1);
+  const [compensation, setCompensation] = useState(
+    latest?.compensation || role.compensation,
+  );
+  const [terms, setTerms] = useState(latest?.terms || role.terms);
+  const [opportunities, setOpportunities] = useState(
+    latest?.opportunities || role.opportunities,
+  );
+  const [note, setNote] = useState(
+    latest?.note ||
+      `Proposed scope for ${role.title}. Please review each part of the terms and flag anything that needs discussion.`,
+  );
+  const recipientId =
+    application?.applicantId || invitation?.recipientId || offer!.recipientId;
+  return (
+    <Modal
+      title={
+        offer
+          ? `Revise offer · revision ${offer.revisions.length + 1}`
+          : "Propose an Offer"
+      }
+      onClose={onClose}
+      wide
+    >
+      <p className="muted">
+        {role.title} · {data.profiles.find((p) => p.id === recipientId)?.name}
+      </p>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void task.run(
+            async () => {
+              const input: OfferInput = {
+                roleId: role.id,
+                recipientId,
+                applicationId: application?.id || offer?.applicationId,
+                invitationId: invitation?.id || offer?.invitationId,
+                compensation,
+                terms,
+                opportunities,
+                note,
+              };
+              const o = await services.recruitment.offer(input, offer?.id);
+              onClose();
+              navigate(`/workspace/offers/${o.id}`);
+            },
+            offer
+              ? "New offer revision sent."
+              : "Offer created for the recipient to review.",
+          );
+        }}
+      >
+        <CompensationEditor value={compensation} onChange={setCompensation} />
+        <OpportunityEditor value={opportunities} onChange={setOpportunities} />
+        <h3 className="form-section-title">Work and Collaboration Terms</h3>
+        <TermsEditor value={terms} onChange={setTerms} />
+        <Field label="Offer Note" required>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+          />
+        </Field>
+        <ErrorBox error={task.error} />
+        <div className="actions end">
+          <button type="button" className="button subtle" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="button" disabled={task.pending}>
+            {controlLabel(
+              task.pending ? (
+                <Pending label="Sending…" />
+              ) : offer ? (
+                "Send new revision"
+              ) : (
+                "Send offer"
+              ),
+            )}
+            <ArrowRight size={17} />
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+export function ApplicationDetail() {
+  const { applicationId } = useParams();
+  const { data, services } = useApp();
+  const person = usePerson()!;
+  const navigate = useNavigate();
+  const a = data.applications.find((a) => a.id === applicationId);
+  const task = useTask();
+  const [compose, setCompose] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [showTrial, setShowTrial] = useState(false);
+  const [trial, setTrial] = useState("");
+  if (!a) return <Unavailable label="Application" />;
+  const p = data.projects.find((p) => p.id === a.projectId);
+  const r = data.roles.find((r) => r.id === a.roleId);
+  const applicant = data.profiles.find((p) => p.id === a.applicantId);
+  const owner = p?.ownerId === person.id;
+  const offers = data.offers.filter((o) => o.applicationId === a.id);
+  const active = ["submitted", "shortlisted"].includes(a.status);
+  return (
+    <>
+      <Link className="back-link" to="/workspace/recruitment">
+        <ArrowLeft size={16} />
+        Recruitment
+      </Link>
+      <PageHead
+        eyebrow={owner ? "INCOMING APPLICATION" : "YOUR APPLICATION"}
+        title={r?.title || "Application"}
+        body={`${p?.name || "Unavailable project"} · submitted ${new Date(a.createdAt).toLocaleDateString()}`}
+        actions={
+          <Badge tone={a.status === "accepted" ? "active" : "neutral"}>
+            {enumLabel(a.status)}
+          </Badge>
+        }
+      />
+      <div className="recruitment-detail">
+        <div>
+          <section className="panel">
+            <div className="team-person">
+              <Avatar person={applicant} />
+              <div>
+                <h2>{applicant?.name || "Private profile"}</h2>
+                <p>{applicant?.headline}</p>
+                {applicant && (
+                  <Link
+                    className="text-link small"
+                    to={`/people/${applicant.id}`}
+                  >
+                    View Profile <ArrowRight size={15} />
+                  </Link>
+                )}
+              </div>
+            </div>
+            {applicant && <PreferenceSummary profile={applicant} />}
+            <h3>Application</h3>
+            <p className="preserve-lines">{a.message}</p>
+            <h3>Availability</h3>
+            <p>{enumLabel(a.availability)}</p>
+            <h3>Submitted Evidence</h3>
+            {a.portfolioIds.map((id) => {
+              const item = applicant?.portfolio.find((p) => p.id === id);
+              return (
+                <div className="portfolio-item" key={id}>
+                  <FileText size={20} />
+                  <div>
+                    <strong>
+                      {item?.title || "Portfolio example no longer public"}
+                    </strong>
+                    <p>{item?.description}</p>
+                    {item?.url && (
+                      <a
+                        className="text-link small"
+                        href={item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Read example <ArrowRight size={14} />
+                      </a>
+                    )}
+                    {item?.mediaId && (
+                      <MediaLink
+                        mediaId={item.mediaId}
+                        label="Open Attachment"
+                      />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+            {a.trial && (
+              <div className="info-box">
+                <h3>Proposed Scoped Trial</h3>
+                <p>{a.trial}</p>
+                <p className="small muted">
+                  Discuss and agree on the scope and compensation before
+                  starting. This note is not acceptance.
+                </p>
+              </div>
+            )}
+          </section>
+          {offers.length > 0 && (
+            <section className="panel">
+              <h2>Offers for This Application</h2>
+              {offers.map((o) => (
+                <Link
+                  className="activity-row"
+                  key={o.id}
+                  to={`/workspace/offers/${o.id}`}
+                >
+                  <div>
+                    <h3>Offer Revision {o.revisions.length}</h3>
+                    <span className="muted">{o.revisions.at(-1)?.note}</span>
+                  </div>
+                  <Badge>{enumLabel(o.status)}</Badge>
+                  <ArrowRight size={18} />
+                </Link>
+              ))}
+            </section>
+          )}
+        </div>
+        <aside>
+          <section className="panel">
+            <h2>{owner ? "Review Application" : "Application Status"}</h2>
+            {owner ? (
+              <>
+                {active && (
+                  <>
+                    <div className="actions wrap">
+                      <button
+                        className="button subtle"
+                        disabled={task.pending || a.status === "shortlisted"}
+                        onClick={() => {
+                          void task.run(
+                            () =>
+                              services.recruitment.review(a.id, "shortlisted"),
+                            "Applicant shortlisted.",
+                          );
+                        }}
+                      >
+                        Shortlist
+                      </button>
+                      <button
+                        className="button subtle"
+                        disabled={task.pending}
+                        onClick={() => setConfirm(true)}
+                      >
+                        Decline
+                      </button>
+                    </div>
+                    <button
+                      className="button full"
+                      onClick={() => setCompose(true)}
+                      disabled={
+                        task.pending ||
+                        !(p && r && recruitmentPolicy(p, r).offer) ||
+                        r?.status !== "open"
+                      }
+                    >
+                      Send Offer <ArrowRight size={17} />
+                    </button>
+                    <button
+                      className="text-link"
+                      onClick={() => setShowTrial(!showTrial)}
+                    >
+                      Propose a Scoped Trial
+                    </button>
+                    {showTrial && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void task.run(
+                            () =>
+                              services.recruitment.review(
+                                a.id,
+                                "shortlisted",
+                                trial,
+                              ),
+                            "Trial scope recorded for discussion.",
+                          );
+                        }}
+                      >
+                        <Field
+                          label="Trial Scope, Duration, Pay and Review"
+                          required
+                          hint="At least 20 characters. A trial needs stated compensation."
+                        >
+                          <textarea
+                            value={trial}
+                            onChange={(e) => setTrial(e.target.value)}
+                            rows={5}
+                            minLength={20}
+                            required
+                          />
+                        </Field>
+                        <button
+                          className="button subtle"
+                          disabled={task.pending}
+                        >
+                          Record Proposed Trial
+                        </button>
+                      </form>
+                    )}
+                  </>
+                )}
+                <button
+                  className="button subtle full"
+                  disabled={task.pending}
+                  onClick={() => {
+                    void task.run(async () => {
+                      const c = await services.messaging.start(
+                        a.projectId,
+                        a.applicantId,
+                        a.roleId,
+                      );
+                      navigate(`/workspace/messages/${c.id}`);
+                    });
+                  }}
+                >
+                  Begin a Conversation
+                </button>
+              </>
+            ) : (
+              <>
+                {["submitted", "shortlisted", "offered"].includes(a.status) && (
+                  <button
+                    className="button subtle full"
+                    onClick={() => setConfirm(true)}
+                  >
+                    Withdraw Application
+                  </button>
+                )}
+              </>
+            )}
+            <ErrorBox error={task.error} />
+            {p && r && (
+              <Link
+                className="text-link"
+                to={`/projects/${p.id}/roles/${r.id}`}
+              >
+                Read the Role <ArrowRight size={16} />
+              </Link>
+            )}
+          </section>
+        </aside>
+      </div>
+      {compose && (
+        <OfferEditor application={a} onClose={() => setCompose(false)} />
+      )}{" "}
+      {confirm && (
+        <Confirm
+          title={
+            owner ? "Decline this application?" : "Withdraw your application?"
+          }
+          body={
+            owner
+              ? "The applicant will see the decision and receive a notification."
+              : "Your application will no longer be active. Any open offer for it will be withdrawn."
+          }
+          confirmLabel={owner ? "Decline application" : "Withdraw application"}
+          onClose={() => setConfirm(false)}
+          onConfirm={() =>
+            owner
+              ? services.recruitment.review(a.id, "declined")
+              : services.recruitment.withdraw(a.id)
+          }
+        />
+      )}
+    </>
+  );
+}
+export function InvitationDetail() {
+  const { invitationId } = useParams();
+  const { data, services } = useApp();
+  const person = usePerson()!;
+  const task = useTask();
+  const navigate = useNavigate();
+  const [compose, setCompose] = useState(false);
+  const i = data.invitations.find((i) => i.id === invitationId);
+  if (!i) return <Unavailable label="Invitation" />;
+  const p = data.projects.find((p) => p.id === i.projectId);
+  const r = data.roles.find((r) => r.id === i.roleId);
+  const recipient = i.recipientId === person.id;
+  const sender = data.profiles.find((p) => p.id === i.senderId);
+  const to = data.profiles.find((p) => p.id === i.recipientId);
+  const offers = data.offers.filter((o) => o.invitationId === i.id);
+  return (
+    <>
+      <Link className="back-link" to="/workspace/recruitment?tab=invitations">
+        <ArrowLeft size={16} />
+        Invitations
+      </Link>
+      <PageHead
+        eyebrow={recipient ? "YOUR INVITATION" : "SENT INVITATION"}
+        title={r?.title || "Invitation"}
+        body={`${p?.name || "Unavailable project"} · ${sender?.name} → ${to?.name}`}
+        actions={<Badge>{enumLabel(i.status)}</Badge>}
+      />
+      <div className="recruitment-detail">
+        <section className="panel">
+          <h2>A Note From {sender?.name.split(" ")[0]}</h2>
+          {to && <PreferenceSummary profile={to} />}
+          <p className="body-large preserve-lines">{i.message}</p>
+          <DateLabel value={i.createdAt} />
+          {r && (
+            <>
+              <hr />
+              <TermsSummary
+                compensation={r.compensation}
+                terms={r.terms}
+                opportunities={r.opportunities}
+              />
+            </>
+          )}
+          {offers.map((o) => (
+            <Link
+              className="activity-row"
+              to={`/workspace/offers/${o.id}`}
+              key={o.id}
+            >
+              <span>Offer revision {o.revisions.length}</span>
+              <Badge>{enumLabel(o.status)}</Badge>
+              <ArrowRight size={17} />
+            </Link>
+          ))}
+        </section>
+        <aside className="panel fit">
+          <h2>{recipient ? "Review the invitation" : "What happens next"}</h2>
+          {recipient && i.status === "pending" && (
+            <div className="stack-actions">
+              <button
+                className="button"
+                disabled={task.pending || p?.status !== "published" || p.hidden}
+                onClick={() => {
+                  void task.run(async () => {
+                    const c = await services.recruitment.respondInvitation(
+                      i.id,
+                      true,
+                    );
+                    if (c) navigate(`/workspace/messages/${c.id}`);
+                  }, "Conversation invitation accepted.");
+                }}
+              >
+                Accept a Conversation <ArrowRight size={17} />
+              </button>
+              <button
+                className="button subtle"
+                disabled={task.pending}
+                onClick={() => {
+                  void task.run(
+                    () => services.recruitment.respondInvitation(i.id, false),
+                    "Invitation declined.",
+                  );
+                }}
+              >
+                Decline Invitation
+              </button>
+            </div>
+          )}
+          {i.status === "conversation" && (
+            <>
+              <button
+                className="button subtle full"
+                disabled={task.pending}
+                onClick={() => {
+                  void task.run(async () => {
+                    const c = await services.messaging.start(
+                      i.projectId,
+                      recipient ? i.senderId : i.recipientId,
+                      i.roleId,
+                    );
+                    navigate(`/workspace/messages/${c.id}`);
+                  });
+                }}
+              >
+                Open Conversation
+              </button>
+              {!recipient &&
+                !offers.some((o) =>
+                  ["pending", "changes requested", "accepted"].includes(
+                    o.status,
+                  ),
+                ) && (
+                  <button
+                    className="button full"
+                    onClick={() => setCompose(true)}
+                    disabled={
+                      !(p && r && recruitmentPolicy(p, r).offer) ||
+                      r?.status !== "open"
+                    }
+                  >
+                    Propose an Offer
+                  </button>
+                )}
+            </>
+          )}
+          <ErrorBox error={task.error} />
+          {p && (
+            <Link className="text-link" to={`/projects/${p.id}`}>
+              Review Project <ArrowRight size={16} />
+            </Link>
+          )}
+        </aside>
+      </div>
+      {compose && (
+        <OfferEditor invitation={i} onClose={() => setCompose(false)} />
+      )}
+    </>
+  );
+}
+export function OfferDetail() {
+  const { offerId } = useParams();
+  const { data, services } = useApp();
+  const person = usePerson()!;
+  const o = data.offers.find((o) => o.id === offerId);
+  const task = useTask();
+  const [revision, setRevision] = useState<number>();
+  const [reviewed, setReviewed] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const [request, setRequest] = useState(false);
+  const [note, setNote] = useState("");
+  const [confirm, setConfirm] = useState<"decline" | "withdraw">();
+  useEffect(() => {
+    setReviewed(false);
+  }, [o?.revisions.length]);
+  if (!o) return <Unavailable label="Offer" />;
+  const selected =
+    o.revisions.find((r) => r.revision === (revision || o.revisions.length)) ||
+    o.revisions.at(-1)!;
+  const latest = selected.revision === o.revisions.length;
+  const p = data.projects.find((p) => p.id === o.projectId);
+  const r = data.roles.find((r) => r.id === o.roleId);
+  const recipient = o.recipientId === person.id;
+  const available = !!p && !!r && recruitmentPolicy(p, r).offer;
+  return (
+    <>
+      <Link className="back-link" to="/workspace/recruitment?tab=offers">
+        <ArrowLeft size={16} />
+        Offers
+      </Link>
+      <PageHead
+        eyebrow="Offer Terms"
+        title={r?.title || "Offer"}
+        body={`${p?.name} · for ${data.profiles.find((p) => p.id === o.recipientId)?.name}`}
+        actions={
+          <Badge tone={o.status === "accepted" ? "active" : "neutral"}>
+            {enumLabel(o.status)}
+          </Badge>
+        }
+      />
+      {o.status === "accepted" && (
+        <div className="success-box">
+          <CheckCircle size={24} />
+          <div>
+            <strong>Revision {o.acceptedRevision} accepted</strong>
+            <p>
+              Membership is recorded.{" "}
+              <Link to={`/manage/${o.projectId}/team`}>
+                View the Project Team
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+      )}
+      {!available && o.status === "pending" && (
+        <div className="info-box">
+          The project is not currently accepting this role. Acceptance stays
+          disabled until recruitment and the role are open.
+        </div>
+      )}
+      <div className="recruitment-detail">
+        <div>
+          <section className="panel">
+            <div className="section-heading">
+              <h2>Offer Terms</h2>
+              <Field label="Offer Revision">
+                <select
+                  value={selected.revision}
+                  onChange={(e) => {
+                    setRevision(Number(e.target.value));
+                    setReviewed(false);
+                  }}
+                >
+                  {o.revisions.map((rev) => (
+                    <option key={rev.revision} value={rev.revision}>
+                      Revision {enumLabel(rev.revision)}
+                      {enumLabel(
+                        rev.revision === o.revisions.length ? " · Current" : "",
+                      )}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            {!latest && (
+              <div className="info-box">
+                You’re reading a previous revision. Only the current revision
+                can be accepted.
+              </div>
+            )}
+            <p className="preserve-lines">{selected.note}</p>
+            <p className="small muted">
+              <DateLabel value={selected.createdAt} />
+            </p>
+            <TermsSummary
+              compensation={selected.compensation}
+              terms={selected.terms}
+              opportunities={selected.opportunities}
+            />
+          </section>
+          <section className="panel">
+            <h2>Revision History</h2>
+            {o.revisions.map((rev) => (
+              <div className="revision-row" key={rev.revision}>
+                <span className="revision-number">{rev.revision}</span>
+                <div>
+                  <strong>
+                    {rev.revision === 1
+                      ? "Initial Proposal"
+                      : `Revised Proposal ${rev.revision}`}
+                  </strong>
+                  <p>{rev.note}</p>
+                  <DateLabel value={rev.createdAt} />
+                </div>
+                <button
+                  className="text-link small"
+                  onClick={() => {
+                    setRevision(rev.revision);
+                    setReviewed(false);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                >
+                  Read Revision
+                </button>
+              </div>
+            ))}
+          </section>
+        </div>
+        <aside className="panel fit">
+          <h2>{recipient ? "Your Decision" : "Offer Management"}</h2>
+          <p className="small muted">
+            Expires <DateLabel value={o.expiresAt} />.{" "}
+          </p>
+          {o.changeRequest && (
+            <div className="info-box">
+              <strong>Requested changes</strong>
+              <p>{o.changeRequest}</p>
+            </div>
+          )}
+          {recipient && o.status === "pending" && (
+            <>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={reviewed}
+                  onChange={(e) => setReviewed(e.target.checked)}
+                />
+                <span>
+                  I’ve reviewed revision {selected.revision}, including the
+                  compensation conditions and contribution terms.
+                </span>
+              </label>
+              <button
+                className="button full"
+                disabled={task.pending || !reviewed || !latest || !available}
+                onClick={() => {
+                  void task.run(
+                    () =>
+                      services.recruitment.respondOffer(
+                        o.id,
+                        selected.revision,
+                        "accept",
+                      ),
+                    "Offer accepted. Your team membership is recorded.",
+                  );
+                }}
+              >
+                {controlLabel(
+                  task.pending ? (
+                    <Pending label="Accepting…" />
+                  ) : (
+                    `Accept revision ${selected.revision}`
+                  ),
+                )}
+              </button>
+              <div className="actions wrap">
+                <button
+                  className="text-link"
+                  onClick={() => setRequest(!request)}
+                >
+                  Request Changes
+                </button>
+                <button
+                  className="text-link muted"
+                  onClick={() => setConfirm("decline")}
+                >
+                  Decline Offer
+                </button>
+              </div>
+              {request && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void task.run(
+                      () =>
+                        services.recruitment.respondOffer(
+                          o.id,
+                          o.revisions.length,
+                          "changes",
+                          note,
+                        ),
+                      "Change request recorded.",
+                    );
+                  }}
+                >
+                  <Field label="What needs changing?" required>
+                    <textarea
+                      rows={4}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      minLength={10}
+                      required
+                    />
+                  </Field>
+                  <button className="button subtle" disabled={task.pending}>
+                    Send Change Request
+                  </button>
+                </form>
+              )}
+            </>
+          )}
+          {!recipient &&
+            ["pending", "changes requested"].includes(o.status) && (
+              <>
+                <button
+                  className="button full"
+                  onClick={() => setEdit(true)}
+                  disabled={!available}
+                >
+                  Edit and Send New Revision
+                </button>
+                <button
+                  className="text-link muted"
+                  onClick={() => setConfirm("withdraw")}
+                >
+                  Withdraw Offer
+                </button>
+              </>
+            )}
+          <ErrorBox error={task.error} />
+          {p && (
+            <Link className="text-link" to={`/projects/${p.id}`}>
+              View Project <ArrowRight size={16} />
+            </Link>
+          )}
+        </aside>
+      </div>
+      {edit && <OfferEditor offer={o} onClose={() => setEdit(false)} />}{" "}
+      {confirm && (
+        <Confirm
+          title={
+            confirm === "decline"
+              ? "Decline this offer?"
+              : "Withdraw this offer?"
+          }
+          body="The offer will close and the other persona will receive a notification. No team membership will be created."
+          confirmLabel={
+            confirm === "decline" ? "Decline offer" : "Withdraw offer"
+          }
+          onClose={() => setConfirm(undefined)}
+          onConfirm={() =>
+            confirm === "decline"
+              ? services.recruitment.respondOffer(
+                  o.id,
+                  o.revisions.length,
+                  "decline",
+                )
+              : services.recruitment.withdrawOffer(o.id)
+          }
+        />
+      )}
+    </>
+  );
+}
