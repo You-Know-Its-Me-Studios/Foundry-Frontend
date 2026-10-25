@@ -23,4 +23,6 @@ The live hero, footer, and disabled checkout no longer contain Explore the Demo/
 
 Existing frontend unit tests and production build pass. There is no lint script configured. The build retains its existing large-bundle advisory; it does not indicate a failed build.
 
+The deployed read-only Chrome check (`FOUNDRY_LIVE_READONLY=1 npx playwright test --config playwright.api.config.ts integration/public-live.spec.ts`) also passed on the actual production and demo hostnames. It loaded all six live pages at 1440 and 375 pixels, checked metadata and the published policy version, confirmed live demo links are absent, and confirmed the demo still exposes its sample project and demo status. Screenshots `artifacts/discord/live-{page}-{width}.png` and their `-viewport.png` counterparts were opened and examined. It makes no purchases or content mutations.
+
 Backend policy tests verify owner facts, immutable/idempotent publication, historical reads, validation, and that publication never records consent for a member. Account closure/export and broad deletion remain manual support requests, not a self-service feature. Payment activation and an approved financial policy remain separate work.

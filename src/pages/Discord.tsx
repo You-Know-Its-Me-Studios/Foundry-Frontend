@@ -6,6 +6,7 @@ import { discordClient } from "../services/discord";
 import { discordCategories, type DiscordReport } from "../domain/discord";
 import { Badge, DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
+import { isDemoSite } from "../services/api";
 const reportStatuses: Record<string, string> = {
   open: "Open",
   dismissed: "Dismissed",
@@ -56,9 +57,11 @@ export function DiscordModeration() {
               <div className="section-heading">
                 <h2>Bot Status</h2>
                 <Badge>
-                  {gateway?.connected
-                    ? "Gateway Connected"
-                    : "Gateway Unavailable"}
+                  {isDemoSite
+                    ? "Demo Simulation"
+                    : gateway?.connected
+                      ? "Gateway Connected"
+                      : "Gateway Unavailable"}
                 </Badge>
               </div>
               <p>{state.data.operations.pending} queued actions</p>

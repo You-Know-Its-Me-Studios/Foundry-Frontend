@@ -17,3 +17,5 @@ Typed client and display states: `src/services/discord.ts`, `src/domain/discord.
 Screenshots are saved under `artifacts/discord/`: connected/disconnected, shared role/card, screening, outage, moderation, suspension; representative desktop 1440, tablet 768, and mobile 375 widths. Mobile overflow found in account actions and long moderation identifiers was corrected and retested. The ignored artifacts folder holds browser evidence without committing session traces or temporary test files.
 
 Live Gateway, webhook registration, and transport verification must be recorded separately. Render's existing free plan does not guarantee continuous bot availability. No hosting upgrade was approved or made.
+
+The backend's live transport test now passed create/update/reconnect/close/private-alert behavior and cleaned its temporary records. Discord accepted the deauthorization Webhook Events endpoint. Human account consent and ordinary-member role/thread/command checks remain unverified live; transport-only success is not presented as full user-journey acceptance. See Backend `docs/DISCORD-ACCEPTANCE.md`.
