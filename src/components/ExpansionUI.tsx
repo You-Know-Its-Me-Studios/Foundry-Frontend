@@ -442,8 +442,7 @@ export function PurchaseButton({
             </details>
             {config.data?.mode === "disabled" && (
               <p className="info-box">
-                Purchases are disabled while payment setup is completed.{" "}
-                <a href="https://demo.joinfoundry.xyz/pricing">Try the Demo</a>
+                Purchases are currently unavailable. No payment will be collected.
               </p>
             )}
             {config.data?.mode === "demo" && (

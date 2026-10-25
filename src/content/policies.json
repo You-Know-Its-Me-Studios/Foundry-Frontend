@@ -1,0 +1,257 @@
+[
+  {
+    "kind": "terms",
+    "title": "Terms of Service",
+    "version": "2026-10-25",
+    "effectiveAt": "2026-10-25T00:00:00.000Z",
+    "operator": {
+      "name": "You Know Its Me Studios",
+      "location": "Saint Augustine, Florida, United States",
+      "contact": "youknowitsmestudios@gmail.com",
+      "minimumAge": 18
+    },
+    "sections": [
+      {
+        "id": "service",
+        "title": "Foundry and These Terms",
+        "paragraphs": [
+          "Foundry is operated by You Know Its Me Studios, based in Saint Augustine, Florida, United States. These terms govern your use of Foundry’s website, accounts, collaboration tools, and connected community features. Contact us at youknowitsmestudios@gmail.com.",
+          "Foundry helps people present their work, find projects and collaborators, and organize AI-assisted development. By creating an account or using the service, you agree to these terms and the Community Guidelines. Our Privacy Policy explains how we handle personal information."
+        ]
+      },
+      {
+        "id": "eligibility",
+        "title": "Account Eligibility",
+        "paragraphs": [
+          "You must be at least 18 years old and able to agree to these terms. If you act for a team or organization, you must have authority for the actions you take on its behalf.",
+          "Provide accurate account information, keep your sign-in credentials secure, and use only accounts and connected identities you are authorized to control. Do not impersonate someone else, share an account to evade a restriction, or create accounts to manipulate activity. Tell us if you believe your account has been compromised."
+        ]
+      },
+      {
+        "id": "participation",
+        "title": "Your Responsibilities",
+        "paragraphs": [
+          "Represent your experience, availability, work, and role in team projects honestly. Explain material AI involvement and human review where it affects how someone evaluates the work. A self-assessed skill level, linked portfolio, or length of experience is not independent verification.",
+          "Publish projects with a meaningful brief, evidence of preparation, and specific contributor needs before recruiting. Keep recruitment status, responsibilities, commitments, and compensation current. Do not claim guaranteed payment, ownership, credentials, partnerships, or outcomes you cannot support."
+        ]
+      },
+      {
+        "id": "acceptable-use",
+        "title": "Acceptable Use",
+        "paragraphs": [
+          "Follow the Community Guidelines. Do not harass, discriminate, threaten, scam, spam, mislead, or solicit sensitive credentials. Do not upload unlawful material, malware, stolen work, or confidential information you lack permission to disclose.",
+          "Do not bypass access controls, interfere with the service, harvest private member information, manipulate introductions or engagement, or use automated access to evade limits. Do not use reports, reviews, or contribution confirmations to retaliate against another person."
+        ]
+      },
+      {
+        "id": "ownership",
+        "title": "Your Content and Rights",
+        "paragraphs": [
+          "You retain the rights you hold in the material you submit. Listing work on Foundry does not transfer its ownership to Foundry or another member. You are responsible for having the rights needed to upload, display, share, or license it, including permissions for team work, third-party assets, and AI-assisted material.",
+          "You give Foundry permission to host, store, process, reproduce, format, and display your content as needed to operate the service and carry out your sharing choices. Public material may appear in discovery and previews. Private material should remain restricted to the audiences authorized by its workflow. This permission does not give Foundry ownership of your work or permission to sell it as its own product.",
+          "Remove or correct content you are not authorized to share. Copies already received by other members, public links, screenshots, and records legitimately retained for collaboration or moderation may remain after you remove a public item."
+        ]
+      },
+      {
+        "id": "collaboration",
+        "title": "Agreements Between Members",
+        "paragraphs": [
+          "Project owners and contributors decide whether to work together and are responsible for their own arrangements. Foundry is not a party to your project agreement and does not become your employer, agent, partner, or legal adviser by providing collaboration tools.",
+          "Discuss scope, deliverables, hours, review, access, payment conditions, ownership, credit, portfolio use, and departure before beginning work. Cash, deferred cash, revenue share, profit share, equity, unpaid collaboration, and skill exchange are different arrangements. Possible future employment or funding is not an existing job or guaranteed payment.",
+          "An invitation or conversation does not make someone a team member. Accepting the current offer revision records membership and the agreed revision in Foundry. That record is not a substitute for any separate agreement, tax, employment, securities, or other legal requirements that apply to your collaboration. A new proposed revision requires fresh acceptance."
+        ]
+      },
+      {
+        "id": "commercial",
+        "title": "Commercial Features and Payments",
+        "paragraphs": [
+          "Live purchases, paid memberships, credit-pack purchases, and platform payment collection are currently unavailable. Displayed development pricing and disabled checkout controls do not create a completed purchase or subscription. No card is required for free registration.",
+          "Members may describe cash-paid work or other collaboration terms in roles and offers. A listing or accepted offer does not mean Foundry has collected funds or guaranteed payment. Foundry does not currently provide escrow, insured payments, payment protection, guaranteed payouts, or a guaranteed dispute outcome.",
+          "Any future paid feature must show its actual price, deliverable, renewal conditions where relevant, and applicable purchase policies before payment. These terms do not invent a refund entitlement or take away rights provided by applicable law. Do not send card details, banking credentials, or identity documents through ordinary conversations."
+        ]
+      },
+      {
+        "id": "credibility",
+        "title": "Credits, Feedback, and Learning",
+        "paragraphs": [
+          "Attribute contributions to the person and work involved. Collaborator confirmation concerns the recorded contribution; it does not certify someone’s entire skill set. References and reviews should describe genuine relevant experience and respect confidentiality.",
+          "Only publish a breakdown, portfolio example, practice submission, or review response when you have permission to disclose its contents. Learning resources and community feedback are provided for members to evaluate and use with their own judgment; they do not guarantee a qualification, job, or project outcome."
+        ]
+      },
+      {
+        "id": "discord",
+        "title": "Discord and External Services",
+        "paragraphs": [
+          "Connecting Discord links an existing Foundry account to the Discord identity you authorize. Commercial Discord access also requires account eligibility, acceptance of the current published terms, membership in the configured server, and completion of Discord’s membership screening. Connecting an account does not join the server or bypass screening.",
+          "Discussion and discovery can take place on Discord. Paid-service offers and requests shared in the community must link to the relevant Foundry listing; formal applications, scope, deliverables, and any available purchase workflow belong there. This does not imply that checkout is currently available.",
+          "Disconnecting Discord removes linked commercial access. A moderation suspension remains effective after disconnecting or relinking. Discord and other external services have their own terms and privacy practices. The bot cannot inspect private conversations between Discord members."
+        ]
+      },
+      {
+        "id": "moderation",
+        "title": "Reporting and Moderation",
+        "paragraphs": [
+          "Use Report on a project or profile for a concern about that content. Connected members can use Private Discord Report in Account Settings or /foundry report in the configured server. For account, privacy, rights, or other support concerns, contact youknowitsmestudios@gmail.com with the relevant URL and a concise description.",
+          "We may review reports, request context, restrict content or access, pause a listing, suspend commercial Discord access, or disable an account for a violation, abuse, or security concern. Outcomes depend on the information available; a report does not guarantee removal, repayment, or a particular enforcement action. Automated flags are prompts for human review, not automatic findings of misconduct.",
+          "You may ask for a moderation decision to be reviewed by contacting us with its case identifier and relevant additional information. Do not include unnecessary personal information or publish private reports to pressure another member."
+        ]
+      },
+      {
+        "id": "ending",
+        "title": "Ending Your Use",
+        "paragraphs": [
+          "You may stop using Foundry, sign out, change your visibility, withdraw eligible applications, and disconnect Discord through the available controls. Contact us to request account closure or personal-data removal; these requests are handled manually and may require identity confirmation.",
+          "Account closure or suspension does not cancel obligations you have agreed with another member, transfer ownership, erase another person’s legitimate contribution, or guarantee removal of copies already shared. We may retain records needed for existing collaborations, security, reports, legal obligations, and resolving a request, as described in the Privacy Policy."
+        ]
+      },
+      {
+        "id": "availability",
+        "title": "Service Availability and Limits",
+        "paragraphs": [
+          "Evaluate members, evidence, external links, and proposed arrangements before relying on them. Foundry does not guarantee a person’s ability, the accuracy of member content, project completion, uninterrupted service, or the outcome of a collaboration.",
+          "Features may change, be interrupted, or be restricted to address maintenance, security, or abuse. Keep your own copies of important work and agreements. Nothing in these terms excludes rights or responsibilities that applicable law does not allow to be excluded."
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "Changes and Contact",
+        "paragraphs": [
+          "The effective date and version appear on this page. We will publish revised terms when the service or its rules materially change. Continued use after a revision takes effect is subject to that revision; access that requires explicit consent, including commercial Discord access, requires acceptance of the current published version.",
+          "Questions about these terms, a rights concern, or an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "privacy",
+    "title": "Privacy Policy",
+    "version": "2026-10-25",
+    "effectiveAt": "2026-10-25T00:00:00.000Z",
+    "operator": {
+      "name": "You Know Its Me Studios",
+      "location": "Saint Augustine, Florida, United States",
+      "contact": "youknowitsmestudios@gmail.com",
+      "minimumAge": 18
+    },
+    "sections": [
+      {
+        "id": "operator",
+        "title": "Who Handles Your Information",
+        "paragraphs": [
+          "You Know Its Me Studios, based in Saint Augustine, Florida, United States, operates Foundry. Contact youknowitsmestudios@gmail.com for privacy questions and requests. This policy covers the Foundry website, account and collaboration features, and the information processed by our Discord integration.",
+          "Foundry is for adults aged 18 and older. We do not offer accounts for children. If you believe a child has provided personal information, contact us so we can review and address it."
+        ]
+      },
+      {
+        "id": "accounts",
+        "title": "Account and Sign-In Information",
+        "paragraphs": [
+          "We store your email address, account identifiers, verification status, account settings, and security-related account records. Email/password registration stores a password hash rather than a readable password. Verification and password recovery use expiring tokens.",
+          "If you choose Google or GitHub, we process the provider identifier and identity information needed for sign-in, including the email information the provider supplies. Provider access and refresh tokens for these sign-in methods are discarded after the identity flow; Foundry uses its own session. Linking another sign-in method requires the existing account’s authorization."
+        ]
+      },
+      {
+        "id": "member-content",
+        "title": "Profiles, Projects, and Collaboration Records",
+        "paragraphs": [
+          "We process information you add to your profile, including your name, handle, biography, skills, self-assessed tool experience, professional history, education, portfolio, interests, availability, and collaboration preferences. You choose which optional information to provide and the available visibility settings.",
+          "We store projects, evidence, uploaded files, roles, applications, invitations, offers and their revisions, memberships, milestones, updates, saved items, follows, messages, and notifications to provide those workflows. Learning contributions, review requests, credits, references, crew membership, and publishing records are stored when you use the corresponding features.",
+          "Avoid including sensitive personal information in a public profile, evidence artifact, application, or message. A visibility setting cannot retrieve copies another person already received or prevent someone from taking a screenshot."
+        ]
+      },
+      {
+        "id": "purposes",
+        "title": "How We Use Information",
+        "paragraphs": [
+          "We use this information to operate accounts, display the material you choose to share, support discovery and recruitment, deliver conversations and notifications, preserve collaboration records, and respond to support requests. We also use account and activity records to enforce permissions, prevent duplicates and abuse, investigate reports, and maintain the service.",
+          "Foundry does not call an AI model to process your uploads, messages, or profile as part of the current service. AI tools you or another member use outside Foundry have their own data practices; do not send another person’s private work to those tools without permission."
+        ]
+      },
+      {
+        "id": "visibility",
+        "title": "Who Can See Your Content",
+        "paragraphs": [
+          "Public profiles, published public projects, public evidence, and published public Learning or portfolio content can be viewed by visitors and may be indexed by search engines. Member-only and private settings restrict access through Foundry’s authorization rules.",
+          "Project owners can see applications submitted to their projects and the supporting material you share in that workflow. Conversation participants can read their conversations. Team and project controls determine access to the associated records. Reporting and moderation records are restricted to authorized staff; they are not public reviews.",
+          "Authorized staff may access relevant records to operate the service, investigate abuse, handle a request, or meet legal obligations. We may disclose relevant information when required by law or necessary to address fraud, security threats, or rights claims. We do not operate an advertising-data marketplace or sell member contact lists."
+        ]
+      },
+      {
+        "id": "providers",
+        "title": "Service Providers and External Links",
+        "paragraphs": [
+          "Foundry uses Netlify to host the website, Render to run the API, MongoDB Atlas to store application records and sessions, Cloudflare R2 for private uploaded objects, and Resend for transactional email. These providers process the information needed to deliver their service, including requests, stored content, recipient addresses, or operational logs as relevant.",
+          "Google and GitHub process sign-in when you choose them. Discord processes connected-account and server activity when you use that integration. External portfolio, repository, store, meeting, and evidence links take you to services with their own practices. We do not control those services.",
+          "Our operator is in the United States. Providers may process information in the United States and other locations according to their service arrangements. This policy does not claim a certification or a particular international-transfer mechanism that has not been established."
+        ]
+      },
+      {
+        "id": "discord",
+        "title": "Discord Account Linking and Community Reports",
+        "paragraphs": [
+          "When you connect Discord, we request the identify permission, receive your Discord user identifier and username, and retain encrypted authorization credentials so the backend can check and maintain the connection. We also store the association with your Foundry account, consent version, server membership and screening state, desired access, synchronization outcomes, and relevant authorization-revocation events.",
+          "The bot checks the configured server’s roles and permissions and manages the Foundry Linked role according to account eligibility and current consent. It stores shared listing message and discussion-thread identifiers to update the same post. Only eligible public listings selected by their authorized owners can be sent to the production Discord server; private material and demo listings are excluded.",
+          "For reports, we store the description, relevant Discord identifiers and message links, voluntarily supplied evidence, case status, and staff decisions. The bot can flag suspected commercial abuse in server messages it can access for human review. It cannot inspect private member-to-member DMs. Private reports alert staff with a case link, not a public post of the report’s contents.",
+          "Disconnecting invalidates the connection and queues credential revocation and role removal. Synchronization may be delayed during an outage. We retain necessary account-association, consent, moderation, and synchronization records; disconnecting does not erase a suspension or automatically delete a report."
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "Cookies and Browser Storage",
+        "paragraphs": [
+          "An HTTP-only session cookie keeps you signed in and supports request security. Live and demo sessions use separate cookie names. The live session has a rolling seven-day lifetime; signing out ends the current session. Blocking essential cookies prevents signed-in features from working.",
+          "The normal website uses the backend for persistent records. Browser preferences and temporary interface state may be kept locally. The separate developer-only browser mock mode uses IndexedDB for its sample records and uploaded blobs; it is not the live account system. We do not currently use advertising cookies or a third-party behavioral analytics tracker."
+        ]
+      },
+      {
+        "id": "activity",
+        "title": "Activity, Security, and Analytics",
+        "paragraphs": [
+          "The application records relevant account, recruitment, introduction, content, and commercial events to operate features and report activity. Signed-in views of public profiles, projects, and portfolios can be recorded with the viewer, target, and date and deduplicated for that day. Owner-facing engagement reports show aggregates rather than message contents.",
+          "We also keep moderation and administrative audit records and request-security records, including hashed rate-limit keys derived from request IP information. Hosting and infrastructure providers may maintain request and operational logs. We do not include message bodies in business analytics. Demo and internal activity are separated from real financial and conversion reporting."
+        ]
+      },
+      {
+        "id": "payments",
+        "title": "Payments and Financial Information",
+        "paragraphs": [
+          "Live payment collection, paid subscriptions, and seller payouts are currently unavailable. Foundry does not currently collect card or bank details through a live checkout. Do not put payment credentials in messages or uploads.",
+          "Commercial records you create, such as a proposed price, collaboration offer, or seller draft, may still be stored. A future enabled payment service will need to identify the provider, explain its handling of payment and seller information, and display the applicable purchase terms before collecting money. Demo payment records are simulations and do not represent charges or earnings."
+        ]
+      },
+      {
+        "id": "retention",
+        "title": "Retention and Removal",
+        "paragraphs": [
+          "We retain account, project, collaboration, and content records while needed to provide the associated service and handle security, moderation, rights, and legal matters. There is no general automatic account-and-content deletion schedule at present. Expiring sessions, authentication tokens, and temporary upload records have their own cleanup behavior; expiration of those records does not delete your account.",
+          "You can edit your profile and visibility, withdraw eligible activity, remove supported content, and delete an unreferenced upload through the available controls. Account closure, access/export requests, and broader deletion requests are handled manually through the contact below. Some records may need to remain for another member’s collaboration history, contribution credit, a dispute, abuse prevention, or legal obligations. We review those needs when handling a request rather than promise that every copy will disappear immediately.",
+          "Private uploads use authorized, short-lived retrieval links. A link can remain usable until it expires, and someone who has already downloaded a file may retain a copy. Removing public visibility is not a guarantee of removing search-engine caches, shared copies, or provider backups."
+        ]
+      },
+      {
+        "id": "choices",
+        "title": "Your Choices and Privacy Requests",
+        "paragraphs": [
+          "Use Profile Settings for visibility and availability, Account Settings for email notifications and connected Discord access, and the project and conversation controls for the relevant work. Turning off optional notifications does not remove messages needed for sign-in, verification, recovery, or an essential account notice.",
+          "For access, correction, export, deletion, account closure, or a privacy concern, email youknowitsmestudios@gmail.com from your account address where possible. Include your handle and the type of request; do not email a password or unnecessary identity documents. We may ask for proportionate information to confirm account ownership before acting.",
+          "Privacy rights and available remedies depend on the law that applies to you. We will assess your request under applicable requirements; this policy does not require you to waive those rights or prevent you from contacting a relevant regulator."
+        ]
+      },
+      {
+        "id": "demo",
+        "title": "The Separate Demo Environment",
+        "paragraphs": [
+          "The demo uses a separate database and sample sessions. Fictional profiles, projects, and commercial activity are marked as demo content. Production accounts, provider credentials, and financial transactions are not copied into the demo. Demo Discord actions use a simulated transport and do not contact the production server.",
+          "Do not submit private or sensitive information to the demo. Other visitors can use the shared sample personas, and the demo can be reset. Browser cookies and information you voluntarily add to the demo are still processed to operate it, even though the seeded identities and purchases are fictional."
+        ]
+      },
+      {
+        "id": "updates",
+        "title": "Policy Updates and Contact",
+        "paragraphs": [
+          "The effective date and version appear on this page. We will update the policy when data handling materially changes, including before enabling a new payment integration. Questions can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
+        ]
+      }
+    ]
+  }
+]

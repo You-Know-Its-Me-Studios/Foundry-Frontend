@@ -2483,6 +2483,28 @@ dialog > .actions {
   font-size: 28px;
   margin-bottom: 18px;
 }
+.prose-sections > section > div { min-width: 0; }
+.prose-page p a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.prose-page p + p { margin-top: 14px; }
+.information-contents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.information-contents a { font-size: 12px; line-height: 1.65; color: var(--muted); }
+.information-contents a:hover { color: var(--orange); }
+.policy-version { margin: 24px 0 0; color: var(--muted); font-size: 12px; }
+.prose-page section[id] { scroll-margin-top: 100px; }
+.faq-list > section { padding: 30px 0 12px; border-bottom: 1px solid var(--line); }
+.faq-list > section > h2 { font-size: 28px; margin-bottom: 8px; }
+.discord-account .compact-definition { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0; }
+.discord-account .compact-definition dt { font-size: 11px; color: var(--muted); }
+.discord-account .compact-definition dd { font-size: 13px; margin: 7px 0 0; }
+.discord-account .check-label { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: 13px; }
+.discord-account .check-label input { width: auto; margin-top: 2px; }
+.discord-share { margin: 20px 0; }
+.discord-account .actions, .discord-share .actions { flex-wrap: wrap; gap: 14px; }
+.discord-account .setting-row { flex-wrap: wrap; gap: 12px; }
+.discord-account .actions > .text-link { white-space: normal; }
+.discord-moderation .section-heading { flex-wrap: wrap; gap: 16px; }
+.discord-moderation h2 { min-width: 0; overflow-wrap: anywhere; }
+@media(max-width:600px) { .information-contents { grid-template-columns: 1fr; gap: 9px; padding: 22px 0; } .discord-account .compact-definition { grid-template-columns: 1fr; } }
 .prose-sections p {
   font-size: 14px;
   line-height: 1.95;

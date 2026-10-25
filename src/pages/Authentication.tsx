@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { DiscordAccount } from "../components/Discord";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
-import { authClient, isDemoSite,type AuthSession } from "../services/api";
+import { authClient, isDemoSite, type AuthSession } from "../services/api";
 import { ErrorBox, Field, Pending } from "../components/ui";
 import type { Profile } from "../domain/models";
 import { UploadLibrary } from "../components/UploadLibrary";
@@ -43,6 +44,14 @@ export function Authentication({ register = false }: { register?: boolean }) {
       </div>
       <div className="account-form panel">
         <h2>{register ? "Create an Account" : "Sign In"}</h2>
+        {register && (
+          <p className="small muted">
+            Accounts are for adults aged 18 and older. By creating an account,
+            you agree to the <Link to="/terms">Terms of Service</Link> and{" "}
+            <Link to="/guidelines">Community Guidelines</Link>. See our{" "}
+            <Link to="/privacy">Privacy Policy</Link>.
+          </p>
+        )}
         {params.get("error") && (
           <p role="alert" className="error-box">
             {providerErrors[params.get("error")!] ||
@@ -327,7 +336,12 @@ export function AccountSettings() {
   return (
     <>
       <h1>Account Settings</h1>
-      {isDemoSite&&<p className="demo-note">Demo Account · Passwords Are Not Stored · <Link to="/demo/inbox">Demo Inbox</Link></p>}
+      {isDemoSite && (
+        <p className="demo-note">
+          Demo Account · Passwords Are Not Stored ·{" "}
+          <Link to="/demo/inbox">Demo Inbox</Link>
+        </p>
+      )}
       {a ? (
         <>
           <div className="panel">
@@ -429,6 +443,7 @@ export function AccountSettings() {
               </Link>
             )}
           </form>
+          <DiscordAccount />
           <ErrorBox error={task.error} />
           <UploadLibrary />
         </>

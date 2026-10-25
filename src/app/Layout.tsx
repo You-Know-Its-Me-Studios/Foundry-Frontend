@@ -18,6 +18,7 @@ import {
 import { useApp, usePerson } from "./state";
 import { Avatar, RequireSession } from "../components/ui";
 import { isDemoMode, isDemoSite } from "../services/api";
+import { informationMetadata } from "../content/information-metadata";
 export function Layout() {
   const person = usePerson();
   const { data } = useApp();
@@ -39,6 +40,36 @@ export function Layout() {
   useEffect(() => {
     setMenu(false);
     document.title = `Foundry${location.pathname === "/" ? " — Collaborate on AI-led projects" : ` — ${location.pathname.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}`}`;
+    const information = informationMetadata[location.pathname];
+    if (information) document.title = `${information.title} | Foundry`;
+    const description =
+      information?.description ||
+      "Find collaborators for AI-led software and games. Explore project evidence, roles, and professional profiles on Foundry.";
+    for (const [attribute, name, value] of [
+      ["name", "description", description],
+      ["property", "og:title", document.title],
+      ["property", "og:description", description],
+      ["property", "og:url", `${window.location.origin}${location.pathname}`],
+    ]) {
+      let tag = document.head.querySelector<HTMLMetaElement>(
+        `meta[${attribute}="${name}"]`,
+      );
+      if (!tag) {
+        tag = document.createElement("meta");
+        tag.setAttribute(attribute, name);
+        document.head.append(tag);
+      }
+      tag.content = value;
+    }
+    let canonical = document.head.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]',
+    );
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.append(canonical);
+    }
+    canonical.href = `${window.location.origin}${location.pathname}`;
     if (!location.hash) window.scrollTo(0, 0);
     else
       setTimeout(
@@ -138,18 +169,10 @@ export function Layout() {
           </div>
           <div>
             <strong>The Details</strong>
-            <Link to="/terms">Terms Draft</Link>
-            <Link to="/privacy">Privacy Draft</Link>
+            <Link to="/terms">Terms of Service</Link>
+            <Link to="/privacy">Privacy Policy</Link>
             <Link to="/pricing">Pricing</Link>
-            <a
-              href={
-                isDemoSite
-                  ? "https://joinfoundry.xyz"
-                  : "https://demo.joinfoundry.xyz"
-              }
-            >
-              {isDemoSite ? "Live Foundry" : "Explore the Demo"}
-            </a>
+            {isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}
             {isDemoMode && <Link to="/preview">About This Preview</Link>}
           </div>
         </div>

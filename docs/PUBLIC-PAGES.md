@@ -1,0 +1,26 @@
+# Public Pages Release
+
+| Route | Content and Behavior |
+| --- | --- |
+| `/about` | Purpose, individual creators/contributors, evidence, AI responsibility, arrangements, learning, actual operator/contact |
+| `/how-it-works` | Both recruitment journeys, meaningful evidence, roles/terms, discovery, applications, revision acceptance, progress |
+| `/help` | Grouped keyboard-operable native FAQ: accounts, profiles, filters, drafts, recruitment, messages, terms, uploads, privacy, reports, Discord, unavailable payments |
+| `/guidelines` | Respect, honest work, AI transparency, IP/confidentiality, recruitment/scope, spam/scams, Discord listing process, reporting and human moderation |
+| `/terms` | Complete immutable published Terms of Service, owner-supplied operator/contact and 18+ eligibility |
+| `/privacy` | Actual collection, visibility, providers, cookies, analytics, Discord, unavailable payments, retention and manual data-request process |
+
+The owner supplied You Know Its Me Studios, Saint Augustine, Florida, United States, youknowitsmestudios@gmail.com, and 18+ eligibility. No entity suffix, address, arbitration/governing-law decision, refund entitlement, or compliance certification was invented. Paid purchases remain unavailable; neither these pages nor Discord cards advertise escrow or guaranteed payment.
+
+Policies load through `src/services/policies.ts` from the public API's immutable `policyVersions` records. `?version=...` supports the exact version linked by consent. The source release is `src/content/policies.json` and the identical Backend `policies/public-policies.json`. Publish a new reviewed version through Backend `npm run policies:publish`; never silently replace accepted text. Failed loads show a recoverable error rather than a draft or fabricated fallback.
+
+Other content is in `src/pages/LiveInformation.tsx`. `Information.tsx` directs all environments to these pages; stale browser-only prototype explanations were removed. `src/content/information-metadata.ts` supplies page-specific title/description/social metadata and Layout sets canonical URLs. Footer destinations use actual titles. Registration states 18+ and links to the policies and guidelines.
+
+The live hero, footer, and disabled checkout no longer contain Explore the Demo/Try the Demo or equivalent demo-promotion links. The demo hostname still selects its isolated adapter and exposes its own Preview Controls and Live Foundry link. The privacy description of demo data is disclosure, not a promotional call to action.
+
+## Verification
+
+`integration/discord.spec.ts` directly loaded all six routes in Chrome at 1440, 768, and 375 pixels, checked headings, document titles, description tags, in-page link targets, absence of live demo links, no horizontal overflow, keyboard FAQ expansion, and the separate demo's status/behavior. Full-page screenshots for every page are in `artifacts/discord/page-{about,how-it-works,guidelines,terms,privacy,help}-{width}.png`; first-viewport counterparts make text and focus easier to inspect. Footer links use the same verified routes. Live-domain checks are recorded separately after deployment.
+
+Existing frontend unit tests and production build pass. There is no lint script configured. The build retains its existing large-bundle advisory; it does not indicate a failed build.
+
+Backend policy tests verify owner facts, immutable/idempotent publication, historical reads, validation, and that publication never records consent for a member. Account closure/export and broad deletion remain manual support requests, not a self-service feature. Payment activation and an approved financial policy remain separate work.

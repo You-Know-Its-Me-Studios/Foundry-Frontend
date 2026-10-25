@@ -1,5 +1,7 @@
 # Foundry
 
+Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Discord linking, listing sharing, reporting, demo isolation, and verification limits: [Discord](docs/DISCORD.md).
+
 Current live/demo deployment, evidence and verification: [Release](docs/RELEASE.md).
 
 A React, TypeScript, and Vite frontend for finding collaborators on AI-led software and game projects. **Foundry** is the platform; **hivecoding** describes people developing together with AI.

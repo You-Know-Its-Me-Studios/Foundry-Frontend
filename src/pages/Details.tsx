@@ -1,4 +1,5 @@
 import { isDemoMode } from "../services/api";
+import {DiscordShare} from "../components/Discord";
 import { InterestAction } from "../components/Interest";
 import {RolePlanPanel,FitPanel,ProjectExtras,ProfileExtras,useIntroductionCost,IntroductionCost,introductionAllowed} from "../components/CollaborationExtras";
 import {Freshness,useEngagementTracking} from "../components/CollaborationUtilities";
@@ -451,6 +452,7 @@ export function RoleDetail() {
             </Badge>
           </div>
           <h1>{r.title}</h1>
+          <DiscordShare kind="role" id={r.id} owner={p.ownerId===person?.id} eligible={r.compensation.kinds.includes("cash")}/>
           <p className="lede">
             {p.name} · {p.tagline}
           </p>

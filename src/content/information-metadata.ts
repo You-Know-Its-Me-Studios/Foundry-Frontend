@@ -1,0 +1,35 @@
+export const informationMetadata: Record<
+  string,
+  { title: string; description: string }
+> = {
+  "/about": {
+    title: "About Foundry",
+    description:
+      "A professional community for people building software and games with AI. Present your work, evaluate collaborators, and agree clear terms.",
+  },
+  "/how-it-works": {
+    title: "How It Works",
+    description:
+      "Prepare a meaningful project, present your skills, find collaborators, apply to openings, and agree the work on Foundry.",
+  },
+  "/help": {
+    title: "Help & FAQ",
+    description:
+      "Help with Foundry accounts, profiles, project publication, applications, offers, privacy controls, and Discord.",
+  },
+  "/guidelines": {
+    title: "Community Guidelines",
+    description:
+      "Foundry’s standards for honest work, respectful collaboration, AI transparency, recruitment, reporting, and Discord participation.",
+  },
+  "/terms": {
+    title: "Terms of Service",
+    description:
+      "Terms for Foundry accounts, user content, collaboration, community access, reporting, and moderation. Operated by You Know Its Me Studios.",
+  },
+  "/privacy": {
+    title: "Privacy Policy",
+    description:
+      "How Foundry handles account, profile, project, conversation, upload, activity, and Discord information, and how to make a privacy request.",
+  },
+};

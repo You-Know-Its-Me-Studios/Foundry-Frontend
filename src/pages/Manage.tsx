@@ -797,6 +797,7 @@ function ModerationQueue() {
         body="Hiding a listing removes it from public discovery."
       />
       <CommunityModeration/>
+      <p><Link className="text-link" to="/moderation/discord">Discord Reports & Operations</Link></p>
       <div className="tab-bar">
         {["open", "all"].map((t) => (
           <button

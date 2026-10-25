@@ -1,4 +1,5 @@
 import React from "react";
+import {DiscordModeration,DemoDiscordPost,DemoDiscordPolicy} from "./pages/Discord";
 import ReactDOM from "react-dom/client";
 import {
   createBrowserRouter,
@@ -108,6 +109,7 @@ const router = createBrowserRouter([
       { path: "community/:kind/:id", element: <CommunityDetail /> },
       { path: "portfolio/:personId", element: <PublicPortfolio /> },
       { path: "pricing", element: <Pricing /> },
+      { path: "moderation/discord",element:<RequireSession><DiscordModeration/></RequireSession> },
       {
         path: "administration",
         element: (
@@ -118,6 +120,8 @@ const router = createBrowserRouter([
       },
       ...(isDemoSite
         ? [
+            {path:"demo/discord-post/:reference",element:<DemoDiscordPost/>},
+            {path:"demo/discord-policy",element:<DemoDiscordPolicy/>},
             {
               path: "demo/checkout/:id",
               element: <CommercialDemo page="checkout" />,
