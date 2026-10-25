@@ -1,5 +1,7 @@
 # Foundry
 
+Current live/demo deployment, evidence and verification: [Release](docs/RELEASE.md).
+
 A React, TypeScript, and Vite frontend for finding collaborators on AI-led software and game projects. **Foundry** is the platform; **hivecoding** describes people developing together with AI.
 
 The default adapter connects to the authenticated API. **https://joinfoundry.xyz** uses real live data; payments remain disabled pending setup. **https://demo.joinfoundry.xyz** runs the same application with sample personas and working simulations in a separate MongoDB database. See [Expansion](docs/EXPANSION.md), [Contracts](docs/EXPANSION-CONTRACTS.md), [Data Isolation](docs/DEMO-DATA.md) and [Commercial Activation](docs/COMMERCIAL.md). The optional browser-local adapter described below is retained for baseline development tests.

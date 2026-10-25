@@ -1,0 +1,31 @@
+# Live and Demo Release
+
+Verified October 25, 2026. Feature commits: Backend `86d943718c16a9609089fbebb2dd5463ff9730f0`; Frontend `a94c63e27f990bcf758ea5aac286682d322fec23`. Both were pushed to the correct private repositories on main, remote hashes matched, and their GitHub checks passed. Render deployed the backend commit; the frontend Action deployed the prebuilt Vite bundle and portfolio metadata Edge Function to the existing Netlify project.
+
+| Environment | Website | MongoDB | Financial Behavior |
+| --- | --- | --- | --- |
+| Live | https://joinfoundry.xyz | Foundry | Real persisted workflows; payments disabled |
+| Demo | https://demo.joinfoundry.xyz | Foundry_Demo | Same application; persistent simulated providers/personas |
+| API | https://api.joinfoundry.xyz | Explicit store per namespace | Live `/api`; demo `/api/showcase/domain` |
+
+The authorized original batch moved transactionally: 12 projects, 16 profiles and their linked recruitment/messages. No real accounts or credentials were copied. Live has no showcase members, projects, orders or credit transactions. Demo has 16 explicitly fictional accounts/profiles and 12 projects; 15 profiles are publicly discoverable because the moderator is excluded. Financial, session, upload and activity collections also remain separate. No production database was reset. Original artwork and category-badge placement were preserved.
+
+Connected scope includes Learning/screening, contributions and confirmations, breakdowns, reviews/practice, mentoring, references, crews, sessions/challenges, contribution plans, fit/feedback/comparison/freshness/wrap-ups, all ten commercial channels, author/seller administration, reporting, private delivery and explicit provider activation gates. See [Scope](EXPANSION-SCOPE.md) and [Contracts](EXPANSION-CONTRACTS.md).
+
+## Verification
+
+- Backend: 35 tests, type checks and production build passed. Frontend: 72 unit tests, type checks and production build passed.
+- Browser: original 22 journeys passed; two connected-account/R2 journeys and four expansion journeys passed against isolated MongoDB and captured email. The two purchase/publication browser journeys passed again after final interface changes.
+- Actual deployed main/demo pages were opened in installed Chrome at 375, 768, 1280 and 1440 pixels. Checked home, discovery, Learning, pricing, Help, Threadline detail, demo product/resource, public portfolio and demo billing. Saved captures include populated, empty, pending and disabled states; isolated captures additionally show successful and failed checkout, refund/cancellation, preserved form input and cross-persona messages.
+- Main returned seven authored free resources and no demo records. Demo returned its sample projects, people and eight resources. Its sign-in selected Avery while the live session stayed signed out in the same browser context.
+- Both API cookies were host-only, Secure, HTTP-only and SameSite=Lax, with distinct names. Unrelated origins received 403. HTTPS, the www canonical redirect, direct SPA routes and server-rendered portfolio social metadata passed. No browser exceptions or failed image/font/script/style requests occurred in the deployed route check.
+- A tablet-header spacing issue found in the screenshots was corrected; keyboard Enter, Escape and focus return were checked at 768 pixels. No horizontal overflow was detected at representative widths.
+- Actual isolated R2 QA uploads were cleaned. Hosted checks did not create live test users, publish fake live commercial inventory, reset the shared demo or initiate real financial transactions.
+
+Frontend `scripts/verify-release.mjs` repeats the non-destructive hosted checks and writes `artifacts/release/checks.json` plus captures. Curated, opened evidence is retained in Frontend `screenshots/expansion/production/`; broader local-flow evidence is in `screenshots/expansion/`.
+
+## Activation and Limits
+
+Live Stripe configuration is absent and payments remain disabled. Current provider test results are deterministic adapters and local SDK signature checks, not real Stripe network transactions. [Commercial Activation](COMMERCIAL.md) provides the consolidated checklist for test keys/webhooks, Billing/Connect setup, actual pricing/minima/tax/refund policy approval, seller and inventory review, and optional real portfolio-domain binding. The owner must create and verify a live account before an explicit administrator grant; no first-user admin rule exists.
+
+Human Google/GitHub consent, provider-console Testing-mode settings, human email receipt, real custom-domain attachment, Safari/Firefox, screen readers, penetration tests and load tests remain unverified. Aggregate domain reads/global revisions need query-level scaling before high traffic. The frontend build reports a non-blocking chunk-size advisory. Existing core provider integrations are retained; none of these limitations is presented as completed verification.

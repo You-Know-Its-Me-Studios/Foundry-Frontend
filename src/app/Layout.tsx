@@ -1,5 +1,5 @@
 import { controlLabel } from "../components/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowRight,
@@ -24,6 +24,17 @@ export function Layout() {
   const hasDemoData =
     data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenu(false);
+      menuToggle.current?.focus();
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [menu]);
   const location = useLocation();
   useEffect(() => {
     setMenu(false);
@@ -78,6 +89,7 @@ export function Layout() {
             Start a Project <ArrowRight size={17} />
           </Link>
           <button
+            ref={menuToggle}
             className="icon-button mobile-menu-button"
             aria-label={menu ? "Close Navigation" : "Open Navigation"}
             aria-expanded={menu}
