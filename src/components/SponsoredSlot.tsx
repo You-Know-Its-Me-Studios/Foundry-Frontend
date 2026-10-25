@@ -1,0 +1,67 @@
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { useExpansion, expansionServices } from "../app/expansion";
+import { isLocalMockMode } from "../services/api";
+export function SponsoredSlot({
+  placement,
+  categories = [],
+  disciplines = [],
+}: {
+  placement: "learning" | "people" | "project-discovery";
+  categories?: string[];
+  disciplines?: string[];
+}) {
+  const state = useExpansion(
+      `placement:${placement}:${categories.join()}:${disciplines.join()}`,
+      async () =>
+        isLocalMockMode
+          ? []
+          : expansionServices.promotion.placements(
+              placement,
+              categories,
+              disciplines,
+            ),
+    ),
+    ref = useRef<HTMLElement>(null),
+    recorded = useRef<string>("");
+  const p = state.data?.[0];
+  useEffect(() => {
+    if (!p || !ref.current) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && recorded.current !== p.ticket) {
+          timer = setTimeout(() => {
+            recorded.current = p.ticket;
+            void expansionServices.promotion
+              .event(p.ticket, "impression")
+              .catch(() => {});
+          }, 1000);
+        } else if (timer) clearTimeout(timer);
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(ref.current);
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, [p?.ticket]);
+  if (!p) return null;
+  return (
+    <aside ref={ref} className="sponsored-slot">
+      <span className="eyebrow">Sponsored{p.demo ? " · Demo" : ""}</span>
+      <Link
+        to={p.url}
+        onClick={() => {
+          void expansionServices.promotion
+            .event(p.ticket, "click")
+            .catch(() => {});
+        }}
+      >
+        <strong>{p.title}</strong>
+        <p>{p.summary}</p>
+      </Link>
+    </aside>
+  );
+}

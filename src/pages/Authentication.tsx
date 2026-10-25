@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
-import { authClient, type AuthSession } from "../services/api";
+import { authClient, isDemoSite,type AuthSession } from "../services/api";
 import { ErrorBox, Field, Pending } from "../components/ui";
 import type { Profile } from "../domain/models";
 import { UploadLibrary } from "../components/UploadLibrary";
@@ -327,6 +327,7 @@ export function AccountSettings() {
   return (
     <>
       <h1>Account Settings</h1>
+      {isDemoSite&&<p className="demo-note">Demo Account · Passwords Are Not Stored · <Link to="/demo/inbox">Demo Inbox</Link></p>}
       {a ? (
         <>
           <div className="panel">

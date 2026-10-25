@@ -1,0 +1,363 @@
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowUpRight } from "@phosphor-icons/react";
+import { useTask, usePerson } from "../app/state";
+import { useExpansion, expansionServices } from "../app/expansion";
+import type { Order } from "../domain/expansion";
+import {
+  PageHead,
+  Badge,
+  DateLabel,
+  Empty,
+  Confirm,
+  Modal,
+  Field,
+  Pending,
+  ErrorBox,
+} from "../components/ui";
+import {
+  DataState,
+  PurchaseButton,
+  dollars,
+  label,
+} from "../components/ExpansionUI";
+export function Billing() {
+  const state = useExpansion("billing", () =>
+      expansionServices.commerce.account(),
+    ),
+    task = useTask(),
+    person = usePerson(),
+    [params] = useSearchParams(),
+    [cancel, setCancel] = useState(false),
+    [refund, setRefund] = useState<Order>(),
+    [decline, setDecline] = useState(false),
+    [reason, setReason] = useState("");
+  const a = state.data,
+    sub = a?.subscription;
+  return (
+    <>
+      <PageHead
+        eyebrow="Account"
+        title="Billing & Introductions"
+        actions={
+          <Link className="button subtle" to="/pricing">
+            Plans & Pricing
+          </Link>
+        }
+      />
+      <DataState
+        loading={state.loading}
+        error={state.error}
+        retry={() => void state.refresh()}
+      >
+        {a && (
+          <>
+            {a.mode === "demo" && (
+              <p className="demo-note">Demo Account · No Real Payments</p>
+            )}
+            {params.get("cancelled") && (
+              <p className="info-box">
+                Checkout was cancelled. No access is granted from a return link.
+              </p>
+            )}
+            <div className="billing-summary">
+              <section className="panel">
+                <div className="section-heading">
+                  <h2>{a.entitlements.plus ? "Foundry Plus" : "Free"}</h2>
+                  <Badge>{sub ? label(sub.status) : "Active"}</Badge>
+                </div>
+                {sub ? (
+                  <>
+                    <p>
+                      {label(sub.plan)} ·{" "}
+                      {sub.cancelAtPeriodEnd ? "Ends" : "Renews After"}{" "}
+                      <DateLabel value={sub.paidThrough} />
+                    </p>
+                    <div className="actions">
+                      <button
+                        className="button subtle"
+                        disabled={task.pending}
+                        onClick={() =>
+                          void task.run(async () => {
+                            const r = await expansionServices.commerce.portal();
+                            window.location.assign(r.url);
+                          })
+                        }
+                      >
+                        Manage Payment Method & Invoices
+                        <ArrowUpRight size={16} />
+                      </button>
+                      {!sub.cancelAtPeriodEnd && (
+                        <button
+                          className="text-link"
+                          onClick={() => setCancel(true)}
+                        >
+                          Cancel Membership
+                        </button>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Your profile, projects, applications and existing
+                      conversations remain available on Free.
+                    </p>
+                    <Link className="text-link" to="/pricing">
+                      Compare Plus
+                    </Link>
+                  </>
+                )}
+              </section>
+              <section className="panel">
+                <h2>{a.entitlements.introductions} Introductions Available</h2>
+                <dl className="compact-definition">
+                  <div>
+                    <dt>Included</dt>
+                    <dd>{a.entitlements.included}</dd>
+                  </div>
+                  <div>
+                    <dt>Purchased / Adjusted</dt>
+                    <dd>{a.entitlements.purchased}</dd>
+                  </div>
+                  <div>
+                    <dt>Allowance Resets</dt>
+                    <dd>
+                      <DateLabel value={a.entitlements.resetAt} />
+                    </dd>
+                  </div>
+                </dl>
+                <PurchaseButton
+                  kind="introductions"
+                  title="Review Credit Pack"
+                />
+              </section>
+            </div>
+            <ErrorBox error={task.error} />
+            <section className="billing-section">
+              <h2>Purchase History</h2>
+              {!a.orders.length ? (
+                <Empty
+                  title="No Purchases"
+                  body="Completed and pending orders will appear here."
+                />
+              ) : (
+                <div className="order-list">
+                  {a.orders.map((o) => (
+                    <article className="order-row" key={o.id}>
+                      <div>
+                        <strong>{o.quote.title}</strong>
+                        <p className="small muted">
+                          <DateLabel value={o.createdAt} /> · {o.id.slice(-8)}
+                        </p>
+                      </div>
+                      <Badge>{label(o.status)}</Badge>
+                      <strong>{dollars(o.totalPaid || o.quote.total)}</strong>
+                      <div className="actions">
+                        {o.receiptUrl && (
+                          <a
+                            className="text-link"
+                            href={o.receiptUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {a.mode === "demo" ? "Demo Receipt" : "Receipt"}
+                            <ArrowUpRight size={14} />
+                          </a>
+                        )}
+                        {["pending", "refund-pending", "disputed"].includes(
+                          o.status,
+                        ) && (
+                          <button
+                            className="button subtle small"
+                            disabled={task.pending}
+                            onClick={() =>
+                              void task.run(async () => {
+                                await expansionServices.orders.reconcile(o.id);
+                                await state.refresh();
+                              })
+                            }
+                          >
+                            Check Status
+                          </button>
+                        )}
+                        {o.buyerId === person?.id && o.status === "pending" && (
+                          <button
+                            className="text-link"
+                            disabled={task.pending}
+                            onClick={() =>
+                              void task.run(async () => {
+                                const result =
+                                  await expansionServices.orders.resume(o.id);
+                                window.location.assign(result.url);
+                              })
+                            }
+                          >
+                            {a.mode === "demo"
+                              ? "Resume Demo Checkout"
+                              : "Resume Checkout"}
+                          </button>
+                        )}
+                        {["paid", "partially-refunded"].includes(o.status) && (
+                          <button
+                            className="text-link"
+                            onClick={() => {
+                              setRefund(o);
+                              setDecline(false);
+                              setReason("");
+                            }}
+                          >
+                            Request or Approve Refund
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+            {a.refunds.length > 0 && (
+              <section className="billing-section">
+                <h2>Refund Requests</h2>
+                {a.refunds.map((r) => {
+                  const order = a.orders.find((o) => o.id === r.orderId);
+                  return (
+                    <article className="panel" key={r.key}>
+                      <strong>
+                        {order?.quote.title || "Order"} · {dollars(r.amount)}
+                      </strong>
+                      <Badge>{label(r.status)}</Badge>
+                      <p>{r.reason}</p>
+                      {r.decision && <p>{r.decision}</p>}
+                      {r.status === "needs-review" &&
+                        order &&
+                        (order.sellerId === person?.id ||
+                          (a as any).administrator) && (
+                          <div className="actions">
+                            <button
+                              className="button subtle"
+                              onClick={() => {
+                                setRefund(order);
+                                setReason(r.reason);
+                                setDecline(false);
+                              }}
+                            >
+                              Approve Refund
+                            </button>
+                            <button
+                              className="text-link"
+                              onClick={() => {
+                                setRefund(order);
+                                setReason("");
+                                setDecline(true);
+                              }}
+                            >
+                              Decline With a Reason
+                            </button>
+                          </div>
+                        )}
+                    </article>
+                  );
+                })}
+              </section>
+            )}
+            <section className="billing-section">
+              <h2>Introduction Ledger</h2>
+              {!a.credits.length ? (
+                <p>No introduction activity yet.</p>
+              ) : (
+                <div className="ledger-list">
+                  {a.credits.map((c) => (
+                    <article className="ledger-row" key={c.id}>
+                      <div>
+                        <strong>{label(c.kind)}</strong>
+                        <p className="small muted">{c.reason}</p>
+                      </div>
+                      <span>
+                        {c.amount > 0 ? "+" : ""}
+                        {c.amount}
+                      </span>
+                      <span className="small muted">
+                        {c.expiresAt ? (
+                          <>
+                            Expires <DateLabel value={c.expiresAt} />
+                          </>
+                        ) : c.kind === "purchase" ? (
+                          "No Expiry"
+                        ) : (
+                          <DateLabel value={c.createdAt} />
+                        )}
+                      </span>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </DataState>
+      {cancel && (
+        <Confirm
+          title="Cancel Plus Renewal?"
+          body="Plus continues through the paid period. Your profile, projects, messages, purchases and unused purchased credits are preserved."
+          confirmLabel="Cancel Renewal"
+          onClose={() => setCancel(false)}
+          onConfirm={async () => {
+            await expansionServices.commerce.cancel();
+            await state.refresh();
+          }}
+        />
+      )}
+      {refund && (
+        <Modal
+          title={a?.mode === "demo" ? "Demo Refund Request" : "Refund Request"}
+          onClose={() => setRefund(undefined)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void task.run(async () => {
+                if (decline)
+                  await expansionServices.orders.declineRefund(
+                    refund.id,
+                    reason,
+                  );
+                else await expansionServices.commerce.refund(refund.id, reason);
+                await state.refresh();
+                setRefund(undefined);
+              });
+            }}
+          >
+            <p>
+              {refund.quote.title} ·{" "}
+              {dollars(refund.totalPaid - refund.refunded)} Remaining
+            </p>
+            <Field label="Reason" required>
+              <textarea
+                required
+                minLength={15}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={5}
+              />
+            </Field>
+            <p className="small muted">
+              Buyers submit a request. Sellers and administrators can approve
+              eligible refunds.
+            </p>
+            <ErrorBox error={task.error} />
+            <button className="button" disabled={task.pending}>
+              {task.pending ? (
+                <Pending />
+              ) : decline ? (
+                "Decline Refund Request"
+              ) : (
+                "Submit Refund Review"
+              )}
+            </button>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}

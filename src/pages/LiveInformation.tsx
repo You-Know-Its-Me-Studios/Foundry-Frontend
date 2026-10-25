@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { PageHead } from "../components/ui";
+import { isDemoSite } from "../services/api";
 type Content = { title: string; intro: string; sections: [string, string][] };
 const copy: Record<string, Content> = {
   "how-it-works": {
@@ -50,7 +51,7 @@ const copy: Record<string, Content> = {
       ],
       [
         "Collaboration Arrangements",
-        "Roles and accepted offer revisions record proposed terms. Foundry does not process payments, provide legal advice, or electronically sign contracts.",
+        "Roles and accepted offer revisions record collaboration terms. Live purchases remain disabled until financial setup and policies are approved. Foundry does not provide legal advice or electronically sign contracts.",
       ],
       [
         "Community Standards",
@@ -121,7 +122,7 @@ const copy: Record<string, Content> = {
     sections: [
       [
         "Demo Data",
-        "Projects and profiles marked Demo are fictional examples. They do not accept applications or invitations. Accounts you create are separate from the sample data.",
+        isDemoSite ? "This site uses fictional personas and a separate demo dataset. Recruitment, messages, purchases and payouts are simulations. Use Preview to switch personas or reset the demo." : "The separate demo at demo.joinfoundry.xyz has fictional projects and working simulations. Live accounts, projects, messages and purchases stay separate.",
       ],
       [
         "What Counts as Project Groundwork?",

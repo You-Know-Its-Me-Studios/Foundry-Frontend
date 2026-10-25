@@ -1,0 +1,135 @@
+.freshness {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  color: var(--muted);
+  margin: 20px 0;
+}
+.freshness .text-link {
+  font-size: inherit;
+}
+.sponsored-slot {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 16px;
+  border: 1px solid var(--line);
+  padding: 18px 22px;
+  margin: 20px 0 26px;
+  background: var(--panel);
+}
+.sponsored-slot > a {
+  display: block;
+}
+.sponsored-slot p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sponsored-slot .eyebrow {
+  font-size: 10px;
+}
+.discovery-alert-link {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 18px;
+  font-size: 12px;
+}
+.home-projects .home-starter {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.home-starter > h3,
+.home-starter > .text-link {
+  grid-column: 1/-1;
+}
+.home-starter .learning-card {
+  min-height: 240px;
+}
+.demo-entry {
+  margin-top: 18px;
+  width: fit-content;
+  color: var(--muted);
+}
+.support-totals progress {
+  width: 100%;
+  height: 7px;
+  accent-color: var(--orange);
+  margin-bottom: 20px;
+}
+.support-totals .ledger-row {
+  font-size: 12px;
+}
+.community-moderation {
+  margin: 28px 0;
+}
+.dns-records code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.admin-page .order-row {
+  overflow-wrap: anywhere;
+}
+.admin-page .business-totals dd {
+  font-variant-numeric: tabular-nums;
+}
+.public-portfolio.compact .portfolio-header {
+  max-width: 850px;
+}
+.public-portfolio.gallery .portfolio-work {
+  min-height: 260px;
+}
+.public-portfolio .portfolio-work h3 {
+  font-size: 30px;
+  line-height: 1.2;
+}
+.public-portfolio h1 {
+  line-height: 1.12;
+}
+.demo-provider-page .panel .text-link {
+  margin: 12px 14px 0 0;
+}
+@media (max-width: 600px) {
+  .sponsored-slot {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 8px;
+  }
+  .home-projects .home-starter {
+    grid-template-columns: 1fr;
+  }
+  .home-starter .learning-card {
+    min-height: 0;
+  }
+  .freshness {
+    gap: 10px 16px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .support-totals .ledger-row {
+    grid-template-columns: 1fr auto;
+  }
+  .support-totals .ledger-row time {
+    grid-column: 1/-1;
+  }
+  .public-portfolio .portfolio-work h3 {
+    font-size: 26px;
+  }
+  .discovery-alert-link {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 600px) {
+  .expansion-page > nav.tab-bar {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+    gap: 10px 18px;
+  }
+  .expansion-page > nav.tab-bar > a {
+    padding-bottom: 9px;
+    line-height: 1.5;
+  }
+}

@@ -2,7 +2,7 @@
 
 A React, TypeScript, and Vite frontend for finding collaborators on AI-led software and game projects. **Foundry** is the platform; **hivecoding** describes people developing together with AI.
 
-The default adapter now connects to the authenticated API. The public showcase includes MongoDB records explicitly marked Demo; they are fictional projects and profiles, separate from real accounts. See [API Integration](docs/API-INTEGRATION.md) for services, tests, and automatic Netlify deployment. Persona switching and browser-local reset controls below apply only to explicit `npm run dev:demo` mode.
+The default adapter connects to the authenticated API. **https://joinfoundry.xyz** uses real live data; payments remain disabled pending setup. **https://demo.joinfoundry.xyz** runs the same application with sample personas and working simulations in a separate MongoDB database. See [Expansion](docs/EXPANSION.md), [Contracts](docs/EXPANSION-CONTRACTS.md), [Data Isolation](docs/DEMO-DATA.md) and [Commercial Activation](docs/COMMERCIAL.md). The optional browser-local adapter described below is retained for baseline development tests.
 
 This directory is the independent frontend Git repository. The sibling `Backend/` directory has its own repository; there is no shared parent repository.
 
@@ -15,7 +15,7 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Open **http://localhost:5173/**. Start the sibling backend separately at localhost:3000. The existing ignored frontend environment supplies `VITE_API_BASE_URL`, including `/api`. Direct routes, reload, and browser history use SPA fallback. Explicit demo mode runs at **http://127.0.0.1:4175/**.
+Open **http://localhost:5173/**. Start the sibling backend separately at localhost:3000. The existing ignored frontend environment supplies `VITE_API_BASE_URL`, including `/api`. Direct routes, reload, and browser history use SPA fallback. `npm run dev:showcase` opens the connected demo at **http://localhost:5176/**. The older `npm run dev:demo` adapter runs at **http://127.0.0.1:4175/** for baseline tests.
 
 ```sh
 npm run typecheck
@@ -29,7 +29,7 @@ Browser tests use the installed Chrome channel. Production output is `dist/`. Pu
 
 ## Explore the browser-local demo
 
-Run `npm run dev:demo` for the isolated browser-local concept. In that mode, use **Log In** for a seeded persona, or **Create a Demo Profile** for a local fictional profile. These controls are absent from the deployed API-backed application.
+The hosted/connected demo has the same sample persona controls and additional commercial, email and domain simulations. Its reset affects the shared demo database, with confirmation, while live Foundry remains untouched. `npm run dev:demo` retains the original isolated browser-local concept for baseline test coverage.
 
 | Persona     | Purpose                                                                                 |
 | ----------- | --------------------------------------------------------------------------------------- |

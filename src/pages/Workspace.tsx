@@ -1,4 +1,5 @@
 import {isDemoMode} from "../services/api";
+import {Freshness} from "../components/CollaborationUtilities";
 import { SavedSearchList } from "../components/SavedSearches";
 import {
   DisciplineSelect,
@@ -373,7 +374,7 @@ export function Saved() {
   );
   return (
     <>
-      <PageHead title="Saved" />
+      <PageHead title="Saved" actions={<Link className="button subtle" to="/workspace/compare">Compare Opportunities</Link>}/>
       <div className="tab-bar">
         <button
           className={tab === "projects" ? "active" : ""}
@@ -913,6 +914,7 @@ export function Settings() {
           <ProfessionalEditor value={draft} onChange={set} section={tab} />
         ) : tab === "availability" ? (
           <>
+            <Freshness personId={person.id}/>
             <div className="form-row">
               <Field label="Availability">
                 <select

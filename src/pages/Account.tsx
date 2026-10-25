@@ -10,6 +10,7 @@ import { categoryOptions, MultiSelect } from "../components/ProfileFeatures";
 import { OPENNESS_OPTIONS } from "../domain/labels";
 import type { ProjectCategory, OpennessKind } from "../domain/labels";
 import { useState } from "react";
+import { isDemoSite } from "../services/api";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -34,7 +35,7 @@ import {
 const destination = (value: string | null) =>
   value?.startsWith("/") && !value.startsWith("//") ? value : "/workspace";
 export function SignIn({ register = false }: { register?: boolean }) {
-  const { data, services } = useApp();
+  const { data, services, refresh } = useApp();
   const [params] = useSearchParams();
   const next = destination(params.get("next"));
   const task = useTask();
@@ -64,6 +65,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
               e.preventDefault();
               void task.run(async () => {
                 await services.session.register({ name, handle, intent });
+                await refresh();
                 navigate(`/onboarding?next=${encodeURIComponent(next)}`);
               });
             }}
@@ -143,13 +145,21 @@ export function SignIn({ register = false }: { register?: boolean }) {
                     onClick={() => {
                       void task.run(async () => {
                         await services.session.enter(id);
+                        await refresh();
                         navigate(next);
                       });
                     }}
                   >
                     <Avatar person={p} />
                     <span>
-                      <strong>{p.name}</strong>
+                      <strong>
+                        {p?.name ||
+                          {
+                            morgan: "Morgan Vale",
+                            avery: "Avery Chen",
+                            jules: "Jules Reed",
+                          }[id]}
+                      </strong>
                       <span className="accent small">{enumLabel(title)}</span>
                       <small>{description}</small>
                     </span>
@@ -162,6 +172,16 @@ export function SignIn({ register = false }: { register?: boolean }) {
           </>
         )}
         <div className="account-bottom">
+          {isDemoSite && (
+            <div className="actions">
+              <Link className="button subtle" to="/demo/identity/google">
+                Demo Google Sign-In
+              </Link>
+              <Link className="button subtle" to="/demo/identity/github">
+                Demo GitHub Sign-In
+              </Link>
+            </div>
+          )}
           {register ? "Already exploring?" : "Want your own sample profile?"}{" "}
           <Link
             to={`${register ? "/sign-in" : "/register"}?next=${encodeURIComponent(next)}`}
@@ -420,11 +440,36 @@ export function Preview() {
   return (
     <div className="container section preview-page">
       <PageHead
-        eyebrow="LOCAL CONCEPT · SAMPLE DATA"
-        title="Explore both sides of the collaboration."
-        body="These controls change this browser’s shared demo. They are kept here so the rest of Foundry can show an ordinary product experience."
+        eyebrow={
+          isDemoSite ? "DEMO · SAMPLE DATA" : "LOCAL CONCEPT · SAMPLE DATA"
+        }
+        title="Preview Controls"
+        body={
+          isDemoSite
+            ? "This shared demo is separate from live Foundry. Do not enter personal or confidential information."
+            : "Controls for this browser’s demo."
+        }
       />
       <div className="preview-grid">
+        {isDemoSite && (
+          <section className="panel">
+            <h2>Demo Features</h2>
+            <div className="control-list">
+              <Link className="button subtle" to="/demo/controls">
+                Commercial Scenarios
+              </Link>
+              <Link className="button subtle" to="/demo/inbox">
+                Demo Inbox
+              </Link>
+              <Link className="button subtle" to="/administration">
+                Administration · Morgan Persona
+              </Link>
+              <a className="text-link" href="https://joinfoundry.xyz">
+                Open Live Foundry
+              </a>
+            </div>
+          </section>
+        )}
         <section className="panel">
           <h2>Preview Persona</h2>
           <p className="muted">
@@ -602,9 +647,9 @@ export function Preview() {
         <section className="panel reset-panel">
           <h2>Restore the Original Sample</h2>
           <p className="muted">
-            Reset removes local drafts, profiles, messages, reports and uploaded
-            blobs, then restores the seeded people and projects. It also ends
-            the active demo session.
+            {isDemoSite
+              ? "Reset removes shared demo changes, simulated purchases and demo attachments for everyone. Live Foundry is unaffected."
+              : "Reset removes local changes and attachments, then restores the sample data."}
           </p>
           <button className="button danger" onClick={() => setReset(true)}>
             Reset Demo Data
@@ -617,8 +662,14 @@ export function Preview() {
       <ErrorBox error={task.error} />
       {reset && (
         <Confirm
-          title="Reset this browser’s Foundry demo?"
-          body="All local changes and stored attachments will be removed. The original fictional sample data will be restored. This cannot be undone."
+          title={
+            isDemoSite ? "Reset the Shared Demo?" : "Reset This Browser’s Demo?"
+          }
+          body={
+            isDemoSite
+              ? "All shared demo changes and attachments will be removed. Sample data will be restored. This cannot be undone."
+              : "All local changes and stored attachments will be removed. The original sample data will be restored."
+          }
           confirmLabel="Reset demo data"
           onClose={() => setReset(false)}
           onConfirm={async () => {

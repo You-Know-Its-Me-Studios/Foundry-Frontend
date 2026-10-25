@@ -2,8 +2,11 @@ import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import type { FoundryServices } from "./contracts";
 const configured =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
-export const API_BASE = configured.replace(/\/+$/, "");
-export const isDemoMode = import.meta.env.VITE_DATA_SOURCE === "mock";
+export const API_ROOT = configured.replace(/\/+$/, "");
+export const isLocalMockMode = import.meta.env.VITE_DATA_SOURCE === "mock";
+export const isDemoSite = (typeof window !== "undefined" && window.location.hostname === "demo.joinfoundry.xyz") || (import.meta.env.DEV && (import.meta.env.VITE_SHOWCASE === "true" || import.meta.env.MODE === "showcase"));
+export const API_BASE = API_ROOT + (isDemoSite ? "/showcase/domain" : "");
+export const isDemoMode = isLocalMockMode || isDemoSite;
 type Account = {
   email: string;
   emailVerified: boolean;
@@ -154,11 +157,13 @@ export class HttpFoundry implements FoundryServices {
     return request<Awaited<ReturnType<FoundryServices["view"]>>>("/view");
   }
   session: FoundryServices["session"] = {
-    enter: async () => {
+    enter: async (profileId) => {
+      if(isDemoSite){await request("/auth/demo","POST",{profileId});await reinitialize();return;}
       throw new ServiceError("PERMISSION", "Sign in with your account.");
     },
     leave: () => authClient.logout(),
-    register: async () => {
+    register: async (input) => {
+      if(isDemoSite){const result=await request<Profile>("/auth/demo-register","POST",input);await reinitialize();return result;}
       throw new ServiceError(
         "PERMISSION",
         "Create an account with an email address.",
@@ -255,10 +260,12 @@ export class HttpFoundry implements FoundryServices {
       request(`/reports/${id}/resolve`, "POST", { outcome, note }),
   };
   preview: FoundryServices["preview"] = {
-    configure: async () => {
+    configure: async (input) => {
+      if(isDemoSite){await request("/preview/configure","POST",input);return;}
       throw new ServiceError("PERMISSION", "Preview controls are unavailable.");
     },
     reset: async () => {
+      if(isDemoSite){await request("/preview/reset","POST",{confirm:true});await reinitialize();return;}
       throw new ServiceError("PERMISSION", "Reset is unavailable.");
     },
   };

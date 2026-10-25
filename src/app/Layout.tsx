@@ -17,7 +17,7 @@ import {
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
 import { Avatar, RequireSession } from "../components/ui";
-import { isDemoMode } from "../services/api";
+import { isDemoMode, isDemoSite } from "../services/api";
 export function Layout() {
   const person = usePerson();
   const { data } = useApp();
@@ -49,6 +49,8 @@ export function Layout() {
         <nav className="desktop-nav" aria-label="Main Navigation">
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to="/people">People</NavLink>
+          <NavLink to="/learning">Learning</NavLink>
+          <NavLink to="/pricing">Pricing</NavLink>
           <NavLink to="/how-it-works">How It Works</NavLink>
         </nav>
         <div className="header-actions">
@@ -88,6 +90,8 @@ export function Layout() {
           <nav className="mobile-nav" aria-label="Mobile Navigation">
             <NavLink to="/projects">Projects</NavLink>
             <NavLink to="/people">People</NavLink>
+            <NavLink to="/learning">Learning</NavLink>
+            <NavLink to="/pricing">Pricing</NavLink>
             <NavLink to="/how-it-works">How It Works</NavLink>
             <NavLink to={person ? "/workspace" : "/sign-in"}>
               {controlLabel(person ? "Workspace" : "Log In")}
@@ -111,6 +115,7 @@ export function Layout() {
             <strong>Explore</strong>
             <Link to="/projects">Projects</Link>
             <Link to="/people">People</Link>
+            <Link to="/learning">Learning</Link>
             <Link to="/how-it-works">How It Works</Link>
           </div>
           <div>
@@ -123,6 +128,16 @@ export function Layout() {
             <strong>The Details</strong>
             <Link to="/terms">Terms Draft</Link>
             <Link to="/privacy">Privacy Draft</Link>
+            <Link to="/pricing">Pricing</Link>
+            <a
+              href={
+                isDemoSite
+                  ? "https://joinfoundry.xyz"
+                  : "https://demo.joinfoundry.xyz"
+              }
+            >
+              {isDemoSite ? "Live Foundry" : "Explore the Demo"}
+            </a>
             {isDemoMode && <Link to="/preview">About This Preview</Link>}
           </div>
         </div>
@@ -135,8 +150,17 @@ export function Layout() {
         <aside className="demo-ribbon" aria-label="Prototype Status">
           <span>
             <span className="status-dot" />
-            {isDemoMode ? "Concept Preview" : "Demo Preview"}{" "}
-            <span className="ribbon-detail">· Fictional Sample Data</span>
+            {isDemoSite
+              ? "Demo Site"
+              : isDemoMode
+                ? "Concept Preview"
+                : "Demo Preview"}{" "}
+            <span className="ribbon-detail">
+              ·{" "}
+              {isDemoSite
+                ? "Sample Data & Simulated Payments"
+                : "Fictional Sample Data"}
+            </span>
           </span>
           <Link to={isDemoMode ? "/preview" : "/help#demo-data"}>
             <Flask size={14} />
@@ -170,6 +194,11 @@ export function WorkspaceLayout() {
               ["/workspace/saved", "Saved", BookmarkSimple],
               ["/workspace/updates", "Following", Rss],
               ["/workspace/notifications", "Notifications", Bell],
+              ["/workspace/learning", "Learning & Work", Users],
+              ["/workspace/creator", "Creator Studio", Folder],
+              ["/workspace/publishing", "Portfolio Publishing", Rss],
+              ["/workspace/billing", "Billing & Credits", Gear],
+              ["/workspace/analytics", "Analytics", SquaresFour],
               ["/workspace/settings", "Settings", Gear],
             ].map(([path, label, Icon]) => (
               <NavLink
@@ -181,7 +210,7 @@ export function WorkspaceLayout() {
                 <span>{String(label)}</span>
               </NavLink>
             ))}
-            {!isDemoMode && (
+            {(!isDemoMode || isDemoSite) && (
               <NavLink to="/workspace/account">
                 <Gear size={18} />
                 <span>Account</span>

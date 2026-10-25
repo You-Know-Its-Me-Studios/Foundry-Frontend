@@ -1,0 +1,891 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+  useBlocker,
+} from "react-router-dom";
+import {
+  Plus,
+  Trash,
+  ArrowUp,
+  ArrowDown,
+  ArrowRight,
+} from "@phosphor-icons/react";
+import { useApp, usePerson, useTask } from "../app/state";
+import { useExpansion, expansionServices } from "../app/expansion";
+import type {
+  CommunityKind,
+  CommunityInput,
+  LearningResource,
+} from "../domain/expansion";
+import {
+  communityFields,
+  type FieldDefinition,
+} from "../components/CommunityFields";
+import {
+  label,
+  recordPath,
+  DataState,
+  MoneyInput,
+} from "../components/ExpansionUI";
+import { MultiSelect, categoryOptions } from "../components/ProfileFeatures";
+import { DisciplineSelect } from "../components/CollaborationFields";
+import {
+  PageHead,
+  Field,
+  ErrorBox,
+  Pending,
+  Badge,
+  Confirm,
+  UploadField,
+  Unavailable,
+} from "../components/ui";
+function ArrayEditor({
+  type,
+  value,
+  onChange,
+}: {
+  type: string;
+  value: any[];
+  onChange: (v: any[]) => void;
+}) {
+  const definition: Record<
+    string,
+    { key: string; title: string; options?: string[]; type?: string }[]
+  > = {
+    sections: [
+      { key: "heading", title: "Heading" },
+      { key: "body", title: "Content", type: "area" },
+    ],
+    questions: [
+      { key: "question", title: "Question", type: "area" },
+      { key: "rationale", title: "Why It Matters", type: "area" },
+      { key: "evidence", title: "Evidence to Request", type: "area" },
+      { key: "strongAnswer", title: "Strong Answer Indicators", type: "area" },
+      { key: "followUp", title: "Follow-Up Questions", type: "area" },
+      {
+        key: "qualification",
+        title: "Qualification",
+        options: ["required", "preferred"],
+      },
+    ],
+    rubric: [
+      { key: "label", title: "Criterion" },
+      { key: "weight", title: "Weight", type: "number" },
+      { key: "guidance", title: "Evaluation Guidance", type: "area" },
+    ],
+    files: [
+      { key: "version", title: "Version" },
+      { key: "notes", title: "Release Notes", type: "area" },
+    ],
+    requirements: [
+      { key: "name", title: "Requirement" },
+      {
+        key: "kind",
+        title: "Type",
+        options: ["tool", "subscription", "hardware", "access"],
+      },
+      { key: "provided", title: "Access Provided", type: "boolean" },
+      {
+        key: "costPayer",
+        title: "Usage Costs Paid By",
+        options: ["owner", "contributor", "none"],
+      },
+      { key: "details", title: "Details", type: "area" },
+    ],
+  };
+  const update = (i: number, patch: object) =>
+    onChange(value.map((v, n) => (n === i ? { ...v, ...patch } : v)));
+  const add = () =>
+    onChange([
+      ...value,
+      {
+        id: crypto.randomUUID(),
+        ...(type === "questions"
+          ? { qualification: "required" }
+          : type === "rubric"
+            ? { weight: 1 }
+            : type === "requirements"
+              ? { kind: "tool", provided: false, costPayer: "none" }
+              : {}),
+      },
+    ]);
+  return (
+    <div className="array-editor">
+      {value.map((item, i) => (
+        <details
+          key={item.id || i}
+          className="editor-record"
+          open={value.length < 3}
+        >
+          <summary>
+            {item.heading ||
+              item.question ||
+              item.label ||
+              item.name ||
+              item.version ||
+              `Entry ${i + 1}`}
+          </summary>
+          <div className="actions end">
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`Move Entry ${i + 1} Up`}
+              disabled={!i}
+              onClick={() => {
+                const n = [...value];
+                [n[i - 1], n[i]] = [n[i], n[i - 1]];
+                onChange(n);
+              }}
+            >
+              <ArrowUp size={17} />
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`Move Entry ${i + 1} Down`}
+              disabled={i === value.length - 1}
+              onClick={() => {
+                const n = [...value];
+                [n[i + 1], n[i]] = [n[i], n[i + 1]];
+                onChange(n);
+              }}
+            >
+              <ArrowDown size={17} />
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`Remove Entry ${i + 1}`}
+              onClick={() => onChange(value.filter((_, n) => n !== i))}
+            >
+              <Trash size={17} />
+            </button>
+          </div>
+          {definition[type]?.map((f) => (
+            <Field key={f.key} label={f.title}>
+              {f.options ? (
+                <select
+                  value={item[f.key] || f.options[0]}
+                  onChange={(e) => update(i, { [f.key]: e.target.value })}
+                >
+                  {f.options.map((v) => (
+                    <option key={v} value={v}>
+                      {label(v)}
+                    </option>
+                  ))}
+                </select>
+              ) : f.type === "area" ? (
+                <textarea
+                  rows={3}
+                  value={item[f.key] || ""}
+                  onChange={(e) => update(i, { [f.key]: e.target.value })}
+                />
+              ) : f.type === "boolean" ? (
+                <input
+                  type="checkbox"
+                  checked={!!item[f.key]}
+                  onChange={(e) => update(i, { [f.key]: e.target.checked })}
+                />
+              ) : (
+                <input
+                  type={f.type || "text"}
+                  value={item[f.key] ?? ""}
+                  min={f.type === "number" ? 1 : undefined}
+                  max={f.type === "number" ? 100 : undefined}
+                  step={f.type === "number" ? 1 : undefined}
+                  onChange={(e) =>
+                    update(i, {
+                      [f.key]:
+                        f.type === "number"
+                          ? Number(e.target.value)
+                          : e.target.value,
+                    })
+                  }
+                />
+              )}
+            </Field>
+          ))}
+          {type === "files" && (
+            <>
+              <p className="small">
+                {item.mediaId ? "Stored File Attached" : "Choose a File"}
+              </p>
+              <UploadField
+                archive
+                onStored={(mediaId, name) =>
+                  update(i, {
+                    mediaId,
+                    notes: item.notes || name,
+                    createdAt: new Date().toISOString(),
+                  })
+                }
+              />
+            </>
+          )}
+        </details>
+      ))}
+      <button type="button" className="button subtle" onClick={add}>
+        <Plus size={16} />
+        {type === "questions"
+          ? "Add Question"
+          : type === "rubric"
+            ? "Add Criterion"
+            : type === "files"
+              ? "Add File Version"
+              : type === "requirements"
+                ? "Add Requirement"
+                : "Add Section"}
+      </button>
+    </div>
+  );
+}
+export function CommunityEditor() {
+  const { kind: rawKind, id = "new" } = useParams(),
+    kind = rawKind as CommunityKind,
+    person = usePerson()!,
+    { data: app } = useApp(),
+    [params] = useSearchParams(),
+    navigate = useNavigate(),
+    task = useTask();
+  const dirty = useRef(false),
+    [form, setForm] = useState<Record<string, any>>(),
+    [notice, setNotice] = useState("");
+  const state = useExpansion(`editor:${kind}:${id}`, async () =>
+    id === "new" ? undefined : expansionServices.community.get(kind, id),
+  );
+  const resources = useExpansion(`editor-resources:${kind}`, () =>
+    expansionServices.community.list("resources", { pageSize: 50 }),
+  );
+  const account = useExpansion("editor-account", () =>
+    expansionServices.commerce.account(),
+  );
+  const related = useExpansion(`editor-related:${kind}`, async () => {
+    const kinds: CommunityKind[] =
+      kind === "campaigns"
+        ? ["products", "portfolios", "inventory"]
+        : kind === "wrapUps"
+          ? ["contributions"]
+          : kind === "sessions"
+            ? ["sponsorships"]
+            : kind === "sponsorships"
+              ? ["sessions"]
+              : kind === "engagements"
+                ? ["reviews"]
+                : [];
+    const values = await Promise.all(
+      kinds.map((k) =>
+        expansionServices.community.list(k, {
+          mine: !["inventory", "contributions"].includes(k),
+          pageSize: 50,
+        }),
+      ),
+    );
+    return Object.fromEntries(
+      kinds.map((k, i) => [k, values[i].items]),
+    ) as Record<string, any[]>;
+  });
+  useEffect(() => {
+    if (!communityFields[kind]) return;
+    if (id === "new") {
+      const initial: Record<string, any> = {
+        title: "",
+        summary: "",
+        visibility: kind === "engagements" ? "private" : "public",
+      };
+      for (const f of communityFields[kind])
+        if (f.type === "select") initial[f.key] = f.options?.[0];
+      for (const key of [
+        "projectId",
+        "roleId",
+        "milestoneId",
+        "offerId",
+        "reviewId",
+        "resourceId",
+        "sellerId",
+        "buyerId",
+      ])
+        if (params.get(key)) initial[key] = params.get(key);
+      if (params.get("kind")) initial.kind = params.get("kind");
+      if (params.get("offerRevision"))
+        initial.offerRevision = Number(params.get("offerRevision"));
+      if (params.get("inventoryId"))
+        initial.inventoryId = params.get("inventoryId");
+      if (kind === "alerts" && params.has("query"))
+        initial.query = params.get("query");
+      if (kind === "contributions") initial.memberId = person.id;
+      if (kind === "engagements") initial.buyerId ||= person.id;
+      if (kind === "sessions") initial.capacity = 20;
+      if (kind === "references" && initial.projectId)
+        initial.subjectId = app.projects.find(
+          (p) => p.id === initial.projectId,
+        )?.ownerId;
+      const source = person.portfolio.find(
+        (p) => p.id === params.get("portfolioId"),
+      );
+      if (source && kind === "resources") {
+        Object.assign(initial, {
+          kind: "breakdown",
+          title: source.title,
+          summary: source.description,
+          aiInvolvement: source.aiContribution || "",
+          humanDecisions: source.humanContribution || "",
+          verification: source.review || "",
+          visibility: "private",
+        });
+      }
+      setForm(initial);
+      dirty.current = false;
+    } else if (state.data) {
+      setForm(state.data as any);
+      dirty.current = false;
+    }
+  }, [kind, id, state.data, person.id]);
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (dirty.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty.current && currentLocation.pathname !== nextLocation.pathname,
+  );
+  const update = (key: string, value: unknown) => {
+    dirty.current = true;
+    setNotice("");
+    setForm((v) => {
+      const next = { ...v };
+      if (
+        value === undefined ||
+        (value === "" &&
+          [
+            "projectId",
+            "roleId",
+            "milestoneId",
+            "resourceId",
+            "mentorId",
+            "expertId",
+            "portfolioId",
+            "offerId",
+            "reviewId",
+            "sponsorId",
+            "sessionId",
+          ].includes(key))
+      )
+        delete next[key];
+      else next[key] = value;
+      if (key === "roleId") {
+        const role = app.roles.find((r) => r.id === value);
+        if (role) next.projectId = role.projectId;
+      }
+      if (key === "projectId" && kind === "references")
+        next.subjectId = app.projects.find((p) => p.id === value)?.ownerId;
+      if (key === "offerId" && kind === "engagements") {
+        const offer = app.offers.find((o) => o.id === value);
+        if (offer) {
+          next.projectId = offer.projectId;
+          next.buyerId = offer.senderId;
+          next.sellerId = offer.recipientId;
+          next.offerRevision = offer.acceptedRevision;
+          delete next.reviewId;
+        }
+      }
+      if (key === "reviewId" && kind === "engagements") {
+        const review = related.data?.reviews?.find((r) => r.id === value);
+        if (review) {
+          next.buyerId = review.ownerId;
+          next.sellerId = review.expertId;
+          next.price = review.price;
+          delete next.offerId;
+          delete next.offerRevision;
+        }
+      }
+      return next;
+    });
+  };
+  if (!communityFields[kind]) return <Unavailable label="Editor" />;
+  const ownedProjects = app.projects.filter((p) => p.ownerId === person.id),
+    projects = ["rolePlans", "wrapUps", "support"].includes(kind)
+      ? ownedProjects
+      : app.projects.filter(
+          (p) =>
+            p.ownerId === person.id ||
+            app.memberships.some(
+              (m) => m.projectId === p.id && m.profileId === person.id,
+            ),
+        );
+  const save = async (publish = false) => {
+    const saved = await expansionServices.community.save(
+      kind,
+      form as CommunityInput<typeof kind>,
+      form?.id || (id === "new" ? undefined : id),
+    );
+    dirty.current = false;
+    setForm(saved as any);
+    setNotice("Saved.");
+    if (publish) {
+      try {
+        const next = await expansionServices.community.action(
+          kind,
+          saved.id,
+          "publish",
+        );
+        navigate(recordPath(kind, next.id));
+      } catch (error) {
+        if (id === "new")
+          navigate(`/workspace/editor/${kind}/${saved.id}`, { replace: true });
+        throw error;
+      }
+    } else if (id === "new")
+      navigate(`/workspace/editor/${kind}/${saved.id}`, { replace: true });
+    return saved;
+  };
+  const render = (f: FieldDefinition) => {
+    const value = form?.[f.key];
+    let options: { value: string; label: string }[] = [];
+    if (["learningIds", "resourceIds"].includes(f.key))
+      return (
+        <MultiSelect
+          key={f.key}
+          label={
+            f.key === "learningIds"
+              ? "Onboarding Resources"
+              : "Related Resources"
+          }
+          options={(resources.data?.items || [])
+            .filter((r) => r.state === "published")
+            .map((r) => ({ value: r.id, label: r.title }))}
+          value={value || []}
+          onChange={(v) => update(f.key, v)}
+          searchable
+        />
+      );
+    if (f.key === "contributionIds")
+      return (
+        <MultiSelect
+          key={f.key}
+          label="Project Credits"
+          options={(related.data?.contributions || [])
+            .filter(
+              (r) => r.projectId === form?.projectId && r.state === "published",
+            )
+            .map((r) => ({ value: r.id, label: r.title }))}
+          value={value || []}
+          onChange={(v) => update(f.key, v)}
+          searchable
+        />
+      );
+    if (f.type === "project")
+      options = projects.map((p) => ({ value: p.id, label: p.name }));
+    if (f.type === "person")
+      options = app.profiles
+        .filter(
+          (p) =>
+            f.key === "buyerId" ||
+            p.id !== person.id ||
+            ["mentorId", "subjectId", "sellerId"].includes(f.key),
+        )
+        .map((p) => ({ value: p.id, label: p.name }));
+    if (f.type === "milestone")
+      options = app.milestones
+        .filter((m) => m.projectId === form?.projectId)
+        .map((m) => ({ value: m.id, label: m.title }));
+    if (f.type === "role")
+      options = app.roles
+        .filter((r) => r.projectId === form?.projectId)
+        .map((r) => ({ value: r.id, label: r.title }));
+    if (f.type === "resource")
+      options = (resources.data?.items || [])
+        .filter(
+          (r) =>
+            f.key !== "resourceId" ||
+            kind !== "submissions" ||
+            r.kind === "practice",
+        )
+        .map((r) => ({ value: r.id, label: r.title }));
+    if (f.type === "disciplines")
+      return (
+        <DisciplineSelect
+          key={f.key}
+          label={f.label}
+          value={value || []}
+          onChange={(v) => update(f.key, v)}
+        />
+      );
+    if (f.type === "categories")
+      return (
+        <MultiSelect
+          key={f.key}
+          label={f.label}
+          options={categoryOptions}
+          value={value || []}
+          onChange={(v) => update(f.key, v)}
+          searchable
+        />
+      );
+    if (f.type === "work")
+      return (
+        <MultiSelect
+          key={f.key}
+          label={f.label}
+          options={projects.map((p) => ({ value: p.id, label: p.name }))}
+          value={value || []}
+          onChange={(v) => update(f.key, v)}
+          searchable
+        />
+      );
+    if (f.type === "portfolio" && f.key === "selectedWorkIds")
+      return (
+        <MultiSelect
+          key={f.key}
+          label={f.label}
+          options={person.portfolio.map((p) => ({
+            value: p.id,
+            label: p.title,
+          }))}
+          value={value || []}
+          onChange={(v) => update(f.key, v)}
+          searchable
+        />
+      );
+    if (f.type === "portfolio")
+      options = person.portfolio.map((p) => ({ value: p.id, label: p.title }));
+    if (
+      ["sections", "questions", "rubric", "files", "requirements"].includes(
+        f.type || "",
+      )
+    )
+      return (
+        <div key={f.key} className="field array-field">
+          <h3>{f.label}</h3>
+          <ArrayEditor
+            type={f.type!}
+            value={value || []}
+            onChange={(v) => update(f.key, v)}
+          />
+        </div>
+      );
+    if (f.key === "inventoryId")
+      options = (related.data?.inventory || []).map((r) => ({
+        value: r.id,
+        label: `${r.title} · ${r.unitPrice} Cents / ${label(r.billing)}`,
+      }));
+    if (f.key === "offerId")
+      options = app.offers
+        .filter(
+          (o) =>
+            o.status === "accepted" &&
+            (o.senderId === person.id || o.recipientId === person.id),
+        )
+        .map((o) => ({
+          value: o.id,
+          label:
+            app.roles.find((r) => r.id === o.roleId)?.title || "Accepted Offer",
+        }));
+    if (f.key === "reviewId")
+      options = (related.data?.reviews || [])
+        .filter((r) => r.reviewMode === "professional")
+        .map((r) => ({ value: r.id, label: r.title }));
+    if (f.key === "sponsorId")
+      options = (related.data?.sponsorships || [])
+        .filter((r) => r.confirmed && ["paid", "fulfilled"].includes(r.status))
+        .map((r) => ({ value: r.id, label: r.title }));
+    if (f.key === "sessionId")
+      options = (related.data?.sessions || []).map((r) => ({
+        value: r.id,
+        label: r.title,
+      }));
+    if (f.key === "targetId")
+      options =
+        form?.targetKind === "project"
+          ? ownedProjects.map((p) => ({ value: p.id, label: p.name }))
+          : form?.targetKind === "product"
+            ? (related.data?.products || []).map((p) => ({
+                value: p.id,
+                label: p.title,
+              }))
+            : (related.data?.portfolios || []).map((p) => ({
+                value: p.id,
+                label: p.title,
+              }));
+    return (
+      <Field key={f.key} label={f.label}>
+        {options.length ||
+        [
+          "project",
+          "person",
+          "milestone",
+          "role",
+          "resource",
+          "portfolio",
+        ].includes(f.type || "") ||
+        [
+          "inventoryId",
+          "targetId",
+          "offerId",
+          "reviewId",
+          "sponsorId",
+          "sessionId",
+        ].includes(f.key) ? (
+          <select
+            value={value || ""}
+            onChange={(e) => update(f.key, e.target.value)}
+          >
+            <option value="">Select…</option>
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        ) : f.type === "select" ? (
+          <select
+            value={value || f.options?.[0]}
+            onChange={(e) => update(f.key, e.target.value)}
+          >
+            {f.options?.map((v) => (
+              <option key={v} value={v}>
+                {label(v)}
+              </option>
+            ))}
+          </select>
+        ) : f.type === "area" || f.type === "list" ? (
+          <textarea
+            rows={f.type === "list" ? 3 : 5}
+            value={f.type === "list" ? (value || []).join("\n") : value || ""}
+            onChange={(e) =>
+              update(
+                f.key,
+                f.type === "list" ? e.target.value.split("\n") : e.target.value,
+              )
+            }
+            aria-description={
+              f.type === "list" ? "One entry per line" : undefined
+            }
+          />
+        ) : f.type === "boolean" ? (
+          <input
+            type="checkbox"
+            checked={!!value}
+            onChange={(e) => update(f.key, e.target.checked)}
+          />
+        ) : f.type === "money" ? (
+          <MoneyInput value={value} onChange={(v) => update(f.key, v)} />
+        ) : f.type === "date" ? (
+          <input
+            type="datetime-local"
+            value={value ? new Date(value).toISOString().slice(0, 16) : ""}
+            onChange={(e) =>
+              update(f.key, e.target.value ? e.target.value + ":00.000Z" : "")
+            }
+          />
+        ) : (
+          <input
+            type={
+              f.type === "number" ? "number" : f.type === "url" ? "url" : "text"
+            }
+            value={value ?? ""}
+            min={f.type === "number" ? 0 : undefined}
+            step={f.type === "number" ? 1 : undefined}
+            onChange={(e) =>
+              update(
+                f.key,
+                f.type === "number"
+                  ? e.target.value
+                    ? Number(e.target.value)
+                    : undefined
+                  : e.target.value,
+              )
+            }
+          />
+        )}
+      </Field>
+    );
+  };
+  const fields = communityFields[kind].filter((f) => {
+    if (kind === "resources") {
+      if (f.group === "Screening")
+        return f.key === "rubric"
+          ? ["screening", "practice"].includes(form?.kind)
+          : form?.kind === "screening";
+      if (f.group === "Practice") return form?.kind === "practice";
+      if (f.group === "Breakdown") return form?.kind === "breakdown";
+      if (f.key === "price") return form?.access !== "free";
+    }
+    if (kind === "reviews" && ["expertId", "price"].includes(f.key))
+      return form?.reviewMode === "professional";
+    if (
+      kind === "rolePlans" &&
+      f.group === "Mentoring" &&
+      f.key !== "mentoring"
+    )
+      return !!form?.mentoring;
+    return true;
+  });
+  return (
+    <div className="editor-page expansion-editor">
+      <Link className="back-link" to="/workspace/learning">
+        Workspace
+      </Link>
+      <PageHead
+        eyebrow={id === "new" ? "New Draft" : "Edit"}
+        title={label(kind)}
+        actions={
+          state.data ? <Badge>{label(state.data.state)}</Badge> : undefined
+        }
+      />
+      <DataState
+        loading={state.loading && id !== "new"}
+        error={state.error}
+        retry={() => void state.refresh()}
+      >
+        {form && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void task.run(() => save());
+            }}
+          >
+            <section className="panel">
+              <Field label="Title" required>
+                <input
+                  required
+                  maxLength={180}
+                  value={form.title || ""}
+                  onChange={(e) => update("title", e.target.value)}
+                />
+              </Field>
+              <Field label="Summary" required>
+                <textarea
+                  rows={3}
+                  maxLength={2000}
+                  value={form.summary || ""}
+                  onChange={(e) => update("summary", e.target.value)}
+                />
+              </Field>
+              {kind === "resources" && (account.data as any)?.administrator && (
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={form.authorKind === "foundry"}
+                    onChange={(e) =>
+                      update(
+                        "authorKind",
+                        e.target.checked ? "foundry" : "member",
+                      )
+                    }
+                  />
+                  Publish as Foundry
+                </label>
+              )}
+              <Field label="Visibility">
+                <select
+                  value={form.visibility || "public"}
+                  onChange={(e) => update("visibility", e.target.value)}
+                >
+                  {["public", "members", "private"].map((v) => (
+                    <option key={v} value={v}>
+                      {label(v)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </section>
+            {[...new Set(fields.map((f) => f.group || "Details"))].map(
+              (group) => (
+                <fieldset className="panel editor-fieldset" key={group}>
+                  <legend>{group}</legend>
+                  {group === "Screening" && kind === "rolePlans" && (
+                    <Field label="Use a Screening Template">
+                      <select
+                        value={form.screeningTemplateId || ""}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          if (!id) return;
+                          void task.run(async () => {
+                            const resource =
+                              (await expansionServices.community.get(
+                                "resources",
+                                id,
+                              )) as LearningResource & {
+                                accessGranted: boolean;
+                              };
+                            if (!resource.accessGranted)
+                              throw new Error(
+                                "Purchase access to this pack or select a free template.",
+                              );
+                            update("screeningTemplateId", id);
+                            update("questions", resource.questions);
+                            update("rubric", resource.rubric);
+                          });
+                        }}
+                      >
+                        <option value="">Choose a Template</option>
+                        {resources.data?.items
+                          .filter((r) => r.kind === "screening")
+                          .map((r) => (
+                            <option value={r.id} key={r.id}>
+                              {r.title}
+                            </option>
+                          ))}
+                      </select>
+                    </Field>
+                  )}
+                  {fields
+                    .filter((f) => (f.group || "Details") === group)
+                    .map(render)}
+                </fieldset>
+              ),
+            )}
+            <ErrorBox error={task.error} />
+            {notice && <p role="status">{notice}</p>}
+            <div className="editor-save-bar">
+              <button className="button" disabled={task.pending}>
+                {task.pending ? (
+                  <Pending />
+                ) : id === "new" ? (
+                  "Save Draft"
+                ) : (
+                  "Save Changes"
+                )}
+              </button>
+              {id !== "new" && (
+                <Link className="button subtle" to={recordPath(kind, id)}>
+                  Preview
+                </Link>
+              )}
+              <button
+                type="button"
+                className="button subtle"
+                disabled={task.pending}
+                onClick={() => void task.run(() => save(true))}
+              >
+                Publish
+                <ArrowRight size={17} />
+              </button>
+            </div>
+          </form>
+        )}
+      </DataState>
+      {blocker.state === "blocked" && (
+        <Confirm
+          title="Leave Unsaved Changes?"
+          body="Your changes have not been saved."
+          confirmLabel="Leave Editor"
+          onClose={() => blocker.reset()}
+          onConfirm={async () => {
+            dirty.current = false;
+            blocker.proceed();
+          }}
+        />
+      )}
+    </div>
+  );
+}

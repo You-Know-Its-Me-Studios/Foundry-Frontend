@@ -4,7 +4,7 @@
 
 `VITE_API_BASE_URL` includes `/api`. Local development uses the existing ignored `.env` value, normally `http://localhost:3000/api`. `npm run dev` starts Vite at `http://localhost:5173`. The backend starts separately from the independent Backend repository.
 
-`npm run dev:demo` explicitly selects the browser-local fixture adapter at port 4175. Production builds exclude that adapter. The owner has also authorized the backend to seed tagged fictional records into MongoDB for the current public showcase. These are read through the real API, labeled Demo, and removable as a batch. No sample login accounts are created. Existing browser-local changes remain untouched.
+`npm run dev:demo` explicitly selects the browser-local fixture adapter at port 4175. Production builds exclude that adapter. The hosted demo now uses its own MongoDB database and namespace, with tagged fictional records and fake personas. Live accounts/data remain in Foundry. See DEMO-DATA.md and EXPANSION-CONTRACTS.md. Existing browser-local changes remain untouched.
 
 ## Account and Workflow Routes
 

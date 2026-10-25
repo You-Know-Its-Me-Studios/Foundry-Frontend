@@ -1,0 +1,52 @@
+# Commercial Services and Activation
+
+Live Foundry and the hosted demo run the same routes and contracts. Live financial mode is **disabled**. The demo uses deterministic provider records only in Foundry_Demo. Missing live credentials never select a simulated success path.
+
+## Implemented Channels
+
+| Channel | Member Interface | Server Authority |
+| --- | --- | --- |
+| Introductions | Invitation/interest/crew cost, Billing, packs | Transactional allowance ledger, relationship deduplication, debit only with successful creation, refunds/reservations/reversals |
+| Membership | Pricing, monthly/annual Checkout, Billing/Portal, cancellation | Canonical subscriptions, monthly anniversary allowances even for annual billing, entitlements and downgrade |
+| Paid Work and Services | Accepted offer/review to scoped engagement, agreement, payment, delivery/review | Immutable accepted financials, party permissions, payment state, refunds/disputes, provider-managed payouts |
+| Premium Learning | Resource preview, contents, author, price/Plus, private downloads | Review/publication rules, purchases and active Plus eligibility; funded creator bundle requires explicit consent |
+| Creator Products | Public direct URL, license, preview, versions, creator management | Seller readiness, commission, retained file versions and purchased update policy, authorized download, refunds |
+| Portfolio Publishing | Curated work, themes, publishing settings, custom-domain verification | Plus gating, unique ownership claims, DNS proof and hosting adapter; free profile survives downgrade |
+| Tools and Deals | Learning-linked directory and disclosures | Actual confirmed offers only, eligibility/expiry, clicks distinct from confirmed conversions |
+| Promotions | Available inventory, creative/dates/targeting/budget, approval, reporting | Prepaid funding, atomic budget limits, signed actor-bound events, daily deduplication, invalid/self exclusion |
+| Sponsorships | Proposal, sponsor confirmation, invoice checkout and fulfillment | Controlled approval, confirmed sponsor, payment and fulfillment records; no invented inventory or sponsors |
+| Project Support | Purpose, amount, donor privacy, funding history | Successful payments less refunds/tax, cash-only fee, seller readiness, no investment claim |
+
+Free registration needs no card. Browsing, applications, replies and existing collaboration conversations remain free. A paid plan does not certify competence. Compensation preferences, role/offer terms and paid engagement financials remain separate.
+
+## Pricing and Money
+
+`src/expansion/pricing.ts` supplies the initial **unapproved development defaults**. Revisions are server-owned, immutable versions managed through Administration. Defaults: Free 10 introductions/month; pack 20/$4.99; Plus 50/month including Free, $9.99/month or $99/year; eligible seller transactions 10%; support 5%. These are not approved live prices. No invented paid catalog, discount, sponsor, partner or promotional inventory is automatically published in Foundry.
+
+Money uses integer USD cents. Quotes expire after 15 minutes and snapshot the accepted price, fee, seller proceeds, policy, version and update access. Customer tax is disclosed before payment and, when configured, calculated at Checkout. The platform pays the configured processing/account/payout costs from its receipts; no hidden processing surcharge is added to the buyer or silently deducted from the quoted seller proceeds.
+
+The indicative US cost defaults are 2.9% + 30 cents for card processing, 0.7% for Billing, and Connect platform-set pricing of $2/month per active seller plus 0.25% + 25 cents per payout. Administration shows conservative one-transaction/one-payout allocations. A $5 cash transaction at 10% yields a roughly **-$2.21** margin under that conservative allocation; a $1 support payment at 5% yields roughly **-$2.53**. These illustrate why the minimums/fee policy require owner selection. Actual account, country, card, tax-service and dispute fees may differ. Known provider costs and estimated margins are labeled separately; marketplace volume and platform fees are never labeled net profit.
+
+Primary references checked during implementation: [Connect pricing](https://stripe.com/connect/pricing), [Payments pricing](https://stripe.com/pricing), [Billing pricing](https://stripe.com/billing/pricing).
+
+## Selected Stripe Flow
+
+The adapter uses Checkout, Billing and Express Connect with destination charges for seller transactions. A platform application fee is retained and the remainder transfers to the onboarded seller account. Stripe controls payout timing/readiness; Foundry does not hold milestone funds in escrow. The platform is responsible for its charges, processing costs, refunds and disputes under this selected flow. Stripe is not assumed to be merchant of record.
+
+The raw webhook endpoint is `/api/payments/webhook`. Signatures, mode and canonical provider state are checked. Checkout redirects never grant access. Stable idempotency keys, unique database records, wallet transactions and reconciliation leases handle retries/duplicates. Delayed events re-read canonical state. Purchased credits do not expire; included allowances expire and are spent first. Refunds reserve unused pack credits and pause campaign spending before contacting the provider. Used packs require individual review. Won disputes restore unused suspended credits once per dispute cycle.
+
+Refund requests are distinct from provider-confirmed refunds. Provider failures leave a recoverable pending request, not a fake success. Purchased access is revoked on confirmed full refund/dispute; prior paid file versions remain available while entitled. Failed renewal removes Plus benefits while preserving profiles, projects, messages, purchases and unused purchased credits. Subscription invoices/payment methods are managed through the provider Billing Portal; the app also retains its accepted checkout/order history.
+
+Provider guidance: [Connect](https://docs.stripe.com/connect), [Destination charges](https://docs.stripe.com/connect/destination-charges), [Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment), [Subscriptions](https://docs.stripe.com/billing/subscriptions/overview), [Webhooks](https://docs.stripe.com/webhooks).
+
+## Consolidated Activation Checklist
+
+1. Keep using the existing ignored Backend `.env`. Add `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `PAYMENTS_MODE=test` when the Stripe account/test environment is ready. No separate credentials file is needed. The frontend never receives these keys.
+2. Configure the Stripe webhook at `https://api.joinfoundry.xyz/api/payments/webhook` for Checkout completion/async outcomes, subscription/invoice changes, charge refunds/disputes, connected-account updates and payouts. Enable the matching connected-account events. Configure Billing Portal cancellation, payment methods and invoice history; complete Express Connect platform and seller requirements.
+3. Run real provider **test-mode** checkout, renewal/failure, refund, dispute and onboarding checks. Current automated provider tests are isolated deterministic adapters plus local Stripe signature verification; they are not evidence of a Stripe test charge. Never use live charges, refunds or payouts as tests.
+4. Approve actual prices, minima, refund/dispute policy, fee payer, tax handling/registrations, seller eligibility and consumer terms. Confirm real account/country fees, including tax-service and cross-border costs. Set the reviewed pricing version approved and configure tax before selecting `PAYMENTS_MODE=live` and `STRIPE_LIVE_APPROVED=true`. The server rejects live checkout without all these gates.
+5. Optional real portfolio domains require a dedicated runtime `PORTFOLIO_NETLIFY_TOKEN` and `PORTFOLIO_NETLIFY_SITE_ID`, plus owner DNS proof. They deliberately do not reuse a deployment token. Without them, DNS verification can finish and hosting remains pending. `PORTFOLIO_CNAME_TARGET` defaults to the existing Netlify target. No domains or paid hosting plans are purchased automatically.
+6. Publish actual creator products/resources, partner agreements, promotional inventory and sponsor arrangements through Administration. Drafts and demo examples do not establish real offers or revenue. Resource bundles require creator acceptance and an operator-recorded existing funding reference; recording one does not initiate a payment.
+7. Create/verify the owner's live account, then explicitly grant its handle with `npm run administrator -- handle grant`. No first-user administrator rule exists. Moderator grants remain a separate operator command.
+
+Google/GitHub human consent and provider-console access, human email receipt, actual custom-domain attachment and Stripe network test-mode flows remain unverified unless separately recorded in Verification. Existing authentication, Resend, R2 and MongoDB integrations are preserved.

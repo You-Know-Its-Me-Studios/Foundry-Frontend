@@ -98,7 +98,7 @@ export function MultiSelect({
         </Field>
       )}
       {searchable && !visible.length && (
-        <p className="small muted">No matching disciplines.</p>
+        <p className="small muted">No matching options.</p>
       )}
       <div className="option-grid" id={searchId}>
         {visible.map((o, index) => (

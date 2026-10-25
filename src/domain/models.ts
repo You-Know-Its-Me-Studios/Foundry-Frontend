@@ -141,6 +141,9 @@ export interface Profile extends DemoMetadata {
   tools: string[];
   interests: Category[];
   availability: "open" | "limited" | "unavailable";
+  availabilityConfirmedAt?: ISODate;
+  updatedAt?: ISODate;
+  createdAt?: ISODate;
   hours: number;
   weeklyCommitment?: WeeklyCommitment;
   timezone: string;
@@ -192,6 +195,7 @@ export interface Project extends DemoMetadata {
   stage: Stage;
   recruitment: Recruitment;
   earlyAccess?: boolean;
+  recruitmentConfirmedAt?: ISODate;
   interestNeeds?: string;
   applicationAccess?: "open-applications" | "invite-only";
   recruitmentType?: "fixed" | "ongoing";
@@ -319,6 +323,9 @@ export interface Membership {
   permission: "owner" | "member";
   title: string;
   joinedAt: ISODate;
+  firstDeliverable?: string;
+  onboardingMilestoneId?: Id;
+  onboardingResourceIds?: Id[];
   offerId?: Id;
   acceptedRevision?: number;
 }

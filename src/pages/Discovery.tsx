@@ -1,4 +1,6 @@
 import { SaveSearchButton } from "../components/SavedSearches";
+import {SponsoredSlot} from "../components/SponsoredSlot";
+import {Link} from "react-router-dom";
 import { DisciplineSelect } from "../components/CollaborationFields";
 import {
   COMMITMENT_OPTIONS,
@@ -147,6 +149,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
           />
         }
       />
+      <SponsoredSlot placement={people?"people":"project-discovery"} categories={params.get("categories")?.split(",")||[]} disciplines={params.get("disciplines")?.split(",")||[]}/>
+      {data.session.profileId&&<p className="discovery-alert-link"><Link className="text-link" to={`/workspace/editor/alerts/new?kind=${people?"people":"projects"}&query=${encodeURIComponent(params.toString())}`}>Create a Matching Alert</Link></p>}
       <div className="discovery-toolbar">
         <label className="search-input">
           <MagnifyingGlass size={21} />

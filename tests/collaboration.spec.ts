@@ -243,7 +243,7 @@ test("expanded controls, long labels, empty results and reset remain usable at f
       .getByRole("searchbox", { name: "Search Disciplines", exact: true })
       .fill("zzzz");
     await expect(
-      page.getByText("No matching disciplines.", { exact: true }),
+      page.getByText("No matching options.", { exact: true }),
     ).toBeVisible();
     await page.screenshot({
       path: `screenshots/expanded-disciplines-${width}.png`,

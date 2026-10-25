@@ -1,0 +1,801 @@
+// Shared API types, mirrored in the independent frontend repository.
+export type Money = { amount: number; currency: "usd" };
+export type RecordState = "draft" | "published" | "withdrawn" | "hidden";
+export type PaymentMode = "disabled" | "test" | "live" | "demo";
+export interface RecordBase {
+  revision?: number;
+  id: string;
+  ownerId: string;
+  title: string;
+  summary: string;
+  visibility: "public" | "members" | "private";
+  state: RecordState;
+  createdAt: string;
+  updatedAt: string;
+  demo?: boolean;
+  demoBatch?: string;
+}
+export interface FileVersion {
+  id: string;
+  version: string;
+  mediaId: string;
+  notes: string;
+  createdAt: string;
+}
+export interface ContentSection {
+  heading: string;
+  body: string;
+}
+export interface ScreeningQuestion {
+  id: string;
+  question: string;
+  rationale: string;
+  evidence: string;
+  strongAnswer: string;
+  followUp: string;
+  qualification: "required" | "preferred";
+}
+export interface RubricCriterion {
+  id: string;
+  label: string;
+  weight: number;
+  guidance: string;
+}
+export interface LearningResource extends RecordBase {
+  kind:
+    "guide" | "screening" | "workflow" | "breakdown" | "practice" | "workshop";
+  authorKind: "member" | "foundry";
+  disciplines: string[];
+  categories: string[];
+  tools: string[];
+  difficulty: "introductory" | "intermediate" | "advanced";
+  format: "article" | "template" | "files" | "video" | "course" | "exercise";
+  access: "free" | "paid" | "plus";
+  price: Money;
+  plusIncluded: boolean;
+  sections: ContentSection[];
+  contents: string[];
+  files: FileVersion[];
+  sources: string[];
+  relatedProjectIds: string[];
+  contributorIds: string[];
+  questions: ScreeningQuestion[];
+  rubric: RubricCriterion[];
+  objectives: string[];
+  constraints: string;
+  deliverables: string;
+  reviewState: "unsubmitted" | "pending" | "approved" | "rejected";
+  problem: string;
+  approach: string;
+  aiInvolvement: string;
+  humanDecisions: string;
+  failures: string;
+  verification: string;
+  outcome: string;
+}
+export interface Contribution extends RecordBase {
+  projectId: string;
+  memberId: string;
+  milestoneId?: string;
+  deliverable: string;
+  evidenceIds: string[];
+  evidenceUrl: string;
+  status: "self-reported" | "pending" | "confirmed" | "withdrawn" | "moderated";
+  confirmations: { personId: string; note: string; at: string }[];
+  confirmationHistory?: {
+    personId: string;
+    note: string;
+    at: string;
+    deliverable: string;
+    correctedAt: string;
+  }[];
+  corrections: { personId: string; text: string; at: string }[];
+}
+export interface Feedback {
+  id: string;
+  personId: string;
+  text: string;
+  resourceIds: string[];
+  at: string;
+}
+export interface ReviewRequest extends RecordBase {
+  projectId?: string;
+  targetKind:
+    "portfolio" | "prototype" | "technical-approach" | "scope" | "recruitment";
+  question: string;
+  evidenceUrl: string;
+  mediaIds: string[];
+  reviewMode: "community" | "professional";
+  expertId?: string;
+  price: Money;
+  status: "open" | "in-progress" | "resolved" | "closed";
+  responses: Feedback[];
+  resolution: string;
+}
+export interface PracticeSubmission extends RecordBase {
+  resourceId: string;
+  evidenceUrl: string;
+  mediaIds: string[];
+  selfAssessment: string;
+  status: "submitted" | "completed" | "peer-reviewed";
+  feedback: Feedback[];
+  portfolioId?: string;
+}
+export interface OwnerReference extends RecordBase {
+  projectId: string;
+  subjectId: string;
+  communication: string;
+  clarity: string;
+  feedback: string;
+  scope: string;
+  response: string;
+  reported: boolean;
+}
+export interface Crew extends RecordBase {
+  kind: "crew" | "studio";
+  website: string;
+  projectIds: string[];
+  members: {
+    personId: string;
+    permission: "owner" | "manager" | "member";
+    status: "invited" | "active";
+    at: string;
+  }[];
+}
+export interface MemberSession extends RecordBase {
+  kind: "demonstration" | "workshop" | "troubleshooting" | "challenge";
+  projectId?: string;
+  resourceId?: string;
+  startsAt: string;
+  endsAt: string;
+  meetingUrl: string;
+  capacity: number;
+  eligibility: string;
+  deliverables: string;
+  price: Money;
+  sponsorId?: string;
+  prize: string;
+  sponsorConfirmed: boolean;
+  registrations: {
+    personId: string;
+    status: "registered" | "cancelled" | "attended";
+    at: string;
+  }[];
+  submissions: {
+    personId: string;
+    url: string;
+    notes: string;
+    feedback: string;
+    at: string;
+  }[];
+}
+export interface WorkingRequirement {
+  name: string;
+  kind: "tool" | "subscription" | "hardware" | "access";
+  provided: boolean;
+  costPayer: "owner" | "contributor" | "none";
+  details: string;
+}
+export interface RolePlan extends RecordBase {
+  projectId: string;
+  roleId: string;
+  milestoneId?: string;
+  firstDeliverable: string;
+  learningIds: string[];
+  mentoring: boolean;
+  mentorId?: string;
+  startingAbility: string;
+  objectives: string[];
+  responsibilities: string;
+  supportAvailability: string;
+  requirements: WorkingRequirement[];
+  screeningTemplateId?: string;
+  questions: ScreeningQuestion[];
+  rubric: RubricCriterion[];
+  reconfirmedAt?: string;
+}
+export interface ProjectWrapUp extends RecordBase {
+  projectId: string;
+  outcome: "released" | "paused" | "ended";
+  result: string;
+  lessons: string;
+  remainingWork: string;
+  contributionIds: string[];
+  evidenceIds: string[];
+}
+export interface Product extends RecordBase {
+  preview?: string;
+  projectId?: string;
+  portfolioId?: string;
+  previewUrl: string;
+  price: Money;
+  license: string;
+  updateTerms: string;
+  files: FileVersion[];
+  updateAccess: "all-versions" | "purchased-version" | "one-year";
+  reviewState: "unsubmitted" | "pending" | "approved" | "rejected";
+}
+export interface PortfolioSite extends RecordBase {
+  publishingActive?: boolean;
+  theme: "editorial" | "compact" | "gallery";
+  selectedWorkIds: string[];
+  contactUrl: string;
+  description: string;
+  domain: string;
+  domainState:
+    "none" | "pending" | "verified" | "hosting-pending" | "connected";
+  domainToken?: string;
+  domainExpiresAt?: string;
+  hostingId?: string;
+}
+export interface PartnerOffer extends RecordBase {
+  kind: "recommended" | "affiliate" | "sponsored" | "discount";
+  tool: string;
+  url: string;
+  disclosure: string;
+  eligibility: string;
+  expiresAt?: string;
+  plusOnly: boolean;
+  resourceIds: string[];
+  agreementReference: string;
+  confirmed: boolean;
+}
+export interface PromotionInventory extends RecordBase {
+  placement: "project-discovery" | "learning" | "people";
+  billing: "cpc" | "cpm" | "flat";
+  unitPrice: number;
+  capacity: number;
+  availableFrom: string;
+  availableUntil: string;
+}
+export interface Campaign extends RecordBase {
+  rate?: { billing: "cpc" | "cpm" | "flat"; unitPrice: number };
+  targetKind: "project" | "product" | "portfolio";
+  targetId: string;
+  inventoryId: string;
+  disciplines: string[];
+  categories: string[];
+  startsAt: string;
+  endsAt: string;
+  budget: number;
+  status:
+    | "draft"
+    | "submitted"
+    | "approved"
+    | "running"
+    | "paused"
+    | "complete"
+    | "rejected";
+  spent: number;
+  funded: number;
+  impressions: number;
+  clicks: number;
+}
+export interface Sponsorship extends RecordBase {
+  sponsorName: string;
+  sponsorUrl: string;
+  confirmationReference: string;
+  sessionId?: string;
+  startsAt: string;
+  endsAt: string;
+  deliverables: string;
+  eligibility: string;
+  prize: string;
+  price: Money;
+  status:
+    "proposal" | "approved" | "invoiced" | "paid" | "fulfilled" | "closed";
+  confirmed: boolean;
+  fulfillment: string;
+}
+export interface SupportPurpose extends RecordBase {
+  projectId: string;
+  milestoneId?: string;
+  purpose: string;
+  supporterReceives: string;
+  target: number;
+  refundsPolicy: string;
+}
+export interface Engagement extends RecordBase {
+  financials?: Pick<
+    Quote,
+    | "currency"
+    | "pricingVersion"
+    | "platformFee"
+    | "sellerProceeds"
+    | "processingEstimate"
+    | "connectEstimate"
+    | "platformMarginEstimate"
+  > & { amount: number; refundPolicy: string; disputePolicy: string };
+  projectId?: string;
+  offerId?: string;
+  offerRevision?: number;
+  reviewId?: string;
+  buyerId: string;
+  sellerId: string;
+  deliverables: string;
+  reviewProcess: string;
+  dueAt: string;
+  price: Money;
+  status:
+    | "proposed"
+    | "agreed"
+    | "funded"
+    | "delivered"
+    | "accepted"
+    | "changes-requested"
+    | "disputed"
+    | "refunded"
+    | "cancelled";
+  deliveries: {
+    id: string;
+    text: string;
+    mediaIds: string[];
+    url: string;
+    at: string;
+  }[];
+  reviewNotes: string;
+  orderId?: string;
+}
+export interface MatchingAlert extends RecordBase {
+  kind: "projects" | "people";
+  query: string;
+  enabled: boolean;
+  lastRunAt?: string;
+}
+export interface CommunityMap {
+  resources: LearningResource;
+  contributions: Contribution;
+  reviews: ReviewRequest;
+  submissions: PracticeSubmission;
+  references: OwnerReference;
+  crews: Crew;
+  sessions: MemberSession;
+  rolePlans: RolePlan;
+  wrapUps: ProjectWrapUp;
+  products: Product;
+  portfolios: PortfolioSite;
+  partners: PartnerOffer;
+  inventory: PromotionInventory;
+  campaigns: Campaign;
+  sponsorships: Sponsorship;
+  support: SupportPurpose;
+  engagements: Engagement;
+  alerts: MatchingAlert;
+}
+export type CommunityKind = keyof CommunityMap;
+export type CommunityInput<K extends CommunityKind> = Partial<
+  Omit<
+    CommunityMap[K],
+    | keyof RecordBase
+    | "confirmations"
+    | "corrections"
+    | "responses"
+    | "members"
+    | "registrations"
+    | "submissions"
+    | "domainState"
+    | "domainToken"
+    | "domainExpiresAt"
+    | "hostingId"
+    | "spent"
+    | "funded"
+    | "impressions"
+    | "clicks"
+    | "deliveries"
+    | "orderId"
+    | "lastRunAt"
+  >
+> &
+  Pick<RecordBase, "title" | "summary" | "visibility">;
+export interface CommunityFilters {
+  q?: string;
+  kind?: string;
+  discipline?: string[];
+  categories?: string[];
+  tools?: string[];
+  access?: string[];
+  difficulty?: string[];
+  ownerId?: string;
+  subjectId?: string;
+  projectId?: string;
+  mine?: boolean;
+  page?: number;
+  pageSize?: number;
+  sort?: "recent" | "title";
+}
+export interface ListResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+export interface PricingConfig {
+  id: string;
+  version: number;
+  approved: boolean;
+  currency: "usd";
+  effectiveAt: string;
+  freeIntroductions: number;
+  plusIntroductions: number;
+  packCredits: number;
+  packPrice: number;
+  plusMonthly: number;
+  plusAnnual: number;
+  marketplaceFeeBps: number;
+  supportFeeBps: number;
+  minimumCash: number;
+  minimumSupport: number;
+  processingBps: number;
+  processingFixed: number;
+  billingBps: number;
+  connectMonthlyActive: number;
+  payoutBps: number;
+  payoutFixed: number;
+  tax: "pending" | "stripe";
+  refundPolicy: string;
+  disputePolicy: string;
+  discounts: {
+    code: string;
+    percent: number;
+    expiresAt: string;
+    kinds: OrderKind[];
+  }[];
+}
+export type OrderKind =
+  | "introductions"
+  | "plus-monthly"
+  | "plus-annual"
+  | "resource"
+  | "product"
+  | "engagement"
+  | "session"
+  | "campaign"
+  | "sponsorship"
+  | "support";
+export interface Quote {
+  id: string;
+  kind: OrderKind;
+  targetId?: string;
+  title: string;
+  currency: "usd";
+  subtotal: number;
+  discount: number;
+  total: number;
+  platformFee: number;
+  sellerProceeds: number;
+  processingEstimate: number;
+  connectEstimate: number;
+  platformMarginEstimate: number;
+  tax: "pending" | "stripe";
+  pricingVersion: number;
+  expiresAt: string;
+  sellerId?: string;
+  terms: string;
+  credits?: number;
+  recurring?: "month" | "year";
+  fileVersionIds?: string[];
+  updateAccess?: "all-versions" | "purchased-version" | "one-year";
+}
+export interface Order {
+  suspendedCredits?: number;
+  suspensionRevision?: number;
+  id: string;
+  buyerId: string;
+  sellerId?: string;
+  kind: OrderKind;
+  targetId?: string;
+  quote: Quote;
+  status:
+    | "pending"
+    | "paid"
+    | "failed"
+    | "expired"
+    | "refund-pending"
+    | "partially-refunded"
+    | "refunded"
+    | "disputed";
+  providerSessionId?: string;
+  providerPaymentId?: string;
+  receiptUrl?: string;
+  totalPaid: number;
+  taxPaid: number;
+  refunded: number;
+  actualProcessingFee?: number;
+  payoutStatus:
+    "not-applicable" | "pending" | "provider-managed" | "paid" | "failed";
+  anonymous?: boolean;
+  donorName?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface CreditEntry {
+  frozenBy?: string;
+  id: string;
+  profileId: string;
+  kind: "included" | "purchase" | "spend" | "reversal" | "adjustment";
+  amount: number;
+  remaining?: number;
+  expiresAt?: string;
+  source: string;
+  reason: string;
+  createdAt: string;
+  allocations?: { grantId: string; amount: number }[];
+}
+export interface Subscription {
+  profileId: string;
+  providerId: string;
+  customerId: string;
+  plan: "monthly" | "annual";
+  status: "active" | "past_due" | "cancelled" | "incomplete" | "unpaid";
+  startsAt: string;
+  paidThrough: string;
+  cancelAtPeriodEnd: boolean;
+  updatedAt: string;
+}
+export interface Entitlements {
+  plus: boolean;
+  introductions: number;
+  included: number;
+  purchased: number;
+  resetAt: string;
+  premiumResources: boolean;
+  portfolioPublishing: boolean;
+  engagementAnalytics: boolean;
+  matchingAlerts: boolean;
+}
+export interface CommerceAccount {
+  refunds: RefundRequest[];
+  pricing: PricingConfig;
+  mode: PaymentMode;
+  entitlements: Entitlements;
+  subscription: Subscription | null;
+  orders: Order[];
+  credits: CreditEntry[];
+  seller: {
+    status: "not-started" | "pending" | "ready" | "restricted";
+    chargesEnabled: boolean;
+    payoutsEnabled: boolean;
+  };
+}
+export interface RefundRequest {
+  key: string;
+  orderId: string;
+  actorId: string;
+  reason: string;
+  amount: number;
+  status:
+    | "needs-review"
+    | "requested"
+    | "approved"
+    | "provider-pending"
+    | "completed"
+    | "declined";
+  createdAt: string;
+  decision?: string;
+}
+export interface CommunityReport {
+  id: string;
+  kind: CommunityKind;
+  targetId: string;
+  reporterId: string;
+  reason: string;
+  status: string;
+  createdAt: string;
+  note?: string;
+}
+export interface FitExplanation {
+  skills: { skill: string; declared: boolean }[];
+  disciplines: string[];
+  weeklyOverlap: boolean | null;
+  roleHours: { min?: number; max?: number; flexible: boolean };
+  personHours: { min?: number; max?: number; flexible: boolean };
+  compensation: { kind: string; acceptable: boolean }[];
+  conditions: { kind: string; conditions: string }[];
+  evidence: { id: string; title: string; url: string }[];
+  availability: string;
+}
+export interface SponsoredPlacement {
+  id: string;
+  title: string;
+  summary: string;
+  url: string;
+  ticket: string;
+  label: string;
+  demo?: boolean;
+}
+export interface DomainInstructions {
+  domain: string;
+  txtName: string;
+  txtValue: string;
+  cname: string;
+  apexAddress: string;
+  expiresAt: string;
+}
+export interface AdministrationReport {
+  demo: boolean;
+  pricing: PricingConfig;
+  mode: PaymentMode;
+  totals: Record<string, number>;
+  events: { _id: string; count: number }[];
+  partners: { _id: string; count: number; confirmedCommission: number }[];
+  marginExamples: {
+    amount: number;
+    work: Pick<Quote, "platformMarginEstimate">;
+    support: Pick<Quote, "platformMarginEstimate">;
+  }[];
+  orders: Order[];
+  refunds: RefundRequest[];
+  reports: CommunityReport[];
+  audit: {
+    id: string;
+    action: string;
+    targetId: string;
+    reason: string;
+    createdAt: string;
+  }[];
+  subscriptions: Omit<Subscription, "providerId" | "customerId">[];
+  payouts: {
+    id: string;
+    status: string;
+    amount: number;
+    currency: string;
+    updatedAt: string;
+  }[];
+}
+export interface ExpansionServices {
+  bundles: {
+    list(): Promise<BundleAgreement[]>;
+    propose(
+      input: Pick<
+        BundleAgreement,
+        "resourceId" | "terms" | "amount" | "startsAt" | "endsAt"
+      >,
+    ): Promise<BundleAgreement>;
+    action(
+      id: string,
+      action: "accept" | "fund" | "withdraw",
+      reference?: string,
+    ): Promise<BundleAgreement>;
+  };
+  administration: {
+    report(): Promise<AdministrationReport>;
+    pricing(input: unknown): Promise<unknown>;
+    reconcile(): Promise<unknown>;
+    credits(input: unknown): Promise<void>;
+    reverse(spendId: string, reason: string): Promise<void>;
+    conversion(input: unknown): Promise<void>;
+    reportAction(id: string, outcome: string, text: string): Promise<void>;
+  };
+  collaboration: {
+    support(
+      id: string,
+    ): Promise<{
+      total: number;
+      contributions: { amount: number; name: string; createdAt: string }[];
+      refunds: number;
+    }>;
+    fit(roleId: string, personId: string): Promise<FitExplanation>;
+    reconfirm(): Promise<void>;
+    reconfirmProject(id: string): Promise<void>;
+    feedback(
+      id: string,
+    ): Promise<{ text: string; resourceIds: string[] } | null>;
+    saveFeedback(
+      id: string,
+      text: string,
+      resourceIds: string[],
+    ): Promise<unknown>;
+    breakdown(id: string): Promise<LearningResource>;
+  };
+  moderation: {
+    list(): Promise<CommunityReport[]>;
+    resolve(id: string, outcome: string, note: string): Promise<void>;
+  };
+  domains: {
+    claim(id: string, domain: string): Promise<DomainInstructions>;
+    verify(id: string): Promise<{ state: string }>;
+    disconnect(id: string): Promise<void>;
+  };
+  promotion: {
+    placements(
+      placement: string,
+      categories?: string[],
+      disciplines?: string[],
+    ): Promise<SponsoredPlacement[]>;
+    event(
+      ticket: string,
+      type: "impression" | "click",
+    ): Promise<{ billable: boolean; cost: number }>;
+    partner(id: string): Promise<{ url: string }>;
+  };
+  analytics: {
+    view(kind: string, targetId: string): Promise<void>;
+    read(
+      kind: string,
+      id: string,
+    ): Promise<{
+      kind: string;
+      targetId: string;
+      days: { _id: string; views: number }[];
+    }>;
+  };
+  orders: {
+    get(id: string): Promise<Order>;
+    reconcile(id: string): Promise<void>;
+    resume(id: string): Promise<{ order: Order; url: string }>;
+    declineRefund(id: string, reason: string): Promise<void>;
+  };
+  demo: {
+    checkout(id: string): Promise<Order>;
+    pay(id: string, fail?: boolean): Promise<unknown>;
+    onboard(): Promise<unknown>;
+    control(action: string): Promise<unknown>;
+    method(last4: string): Promise<unknown>;
+    readMethod(): Promise<{ last4: string }>;
+    inbox(): Promise<
+      { id: string; title: string; url: string; createdAt: string }[]
+    >;
+    link(provider: string): Promise<void>;
+  };
+  community: {
+    list<K extends CommunityKind>(
+      kind: K,
+      filters?: CommunityFilters,
+    ): Promise<ListResult<CommunityMap[K]>>;
+    get<K extends CommunityKind>(kind: K, id: string): Promise<CommunityMap[K]>;
+    save<K extends CommunityKind>(
+      kind: K,
+      input: CommunityInput<K>,
+      id?: string,
+    ): Promise<CommunityMap[K]>;
+    action<K extends CommunityKind>(
+      kind: K,
+      id: string,
+      action: string,
+      input?: Record<string, unknown>,
+    ): Promise<CommunityMap[K]>;
+    download(
+      kind: "resources" | "products",
+      id: string,
+      versionId: string,
+    ): Promise<{ url: string; expiresAt: string }>;
+  };
+  commerce: {
+    pricing(): Promise<{ pricing: PricingConfig; mode: PaymentMode }>;
+    account(): Promise<CommerceAccount>;
+    quote(input: {
+      kind: OrderKind;
+      targetId?: string;
+      amount?: number;
+      discountCode?: string;
+    }): Promise<Quote>;
+    checkout(
+      quoteId: string,
+      requestId: string,
+      anonymous?: boolean,
+    ): Promise<{ order: Order; url: string }>;
+    portal(): Promise<{ url: string }>;
+    cancel(): Promise<void>;
+    seller(
+      action: "onboard" | "dashboard" | "refresh",
+    ): Promise<{ url?: string; status: string }>;
+    refund(orderId: string, reason: string, amount?: number): Promise<Order>;
+    introduction(
+      recipientId: string,
+    ): Promise<{ cost: number; remaining: number; resetAt: string }>;
+  };
+}
+export interface BundleAgreement {
+  id: string;
+  resourceId: string;
+  creatorId: string;
+  terms: string;
+  amount: number;
+  currency: "usd";
+  startsAt: string;
+  endsAt: string;
+  status: "proposed" | "accepted" | "funded" | "withdrawn";
+  consent: boolean;
+  createdAt: string;
+  fundingReference?: string;
+}

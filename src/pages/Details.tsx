@@ -1,5 +1,7 @@
 import { isDemoMode } from "../services/api";
 import { InterestAction } from "../components/Interest";
+import {RolePlanPanel,FitPanel,ProjectExtras,ProfileExtras,useIntroductionCost,IntroductionCost,introductionAllowed} from "../components/CollaborationExtras";
+import {Freshness,useEngagementTracking} from "../components/CollaborationUtilities";
 import {
   weeklyLabel,
   roleDisciplines as displayedRoleDisciplines,
@@ -53,6 +55,7 @@ export function ProjectDetail() {
   const { data, services } = useApp();
   const person = usePerson();
   const p = data.projects.find((p) => p.id === projectId);
+  useEngagementTracking("project",p?.id);
   const task = useTask();
   if (!p) return <Unavailable label="Project" />;
   const roles = data.roles.filter((r) => r.projectId === p.id);
@@ -320,6 +323,7 @@ export function ProjectDetail() {
               </dl>
             </details>
           </section>
+          <Freshness projectId={p.id}/><ProjectExtras projectId={p.id}/>
         </div>
         <aside className="project-sidebar">
           <div className="sidebar-box">
@@ -457,6 +461,8 @@ export function RoleDetail() {
             <p>{r.responsibilities}</p>
             <Tags items={r.skills} />
           </section>
+          <RolePlanPanel projectId={p.id} roleId={r.id}/>
+          <FitPanel roleId={r.id} personId={person?.id}/>
           <section className="detail-section">
             <p className="eyebrow">Compensation & Expectations</p>
             <TermsSummary
@@ -485,7 +491,7 @@ export function RoleDetail() {
         </div>
         <aside className="application-panel">
           <h2>Apply to This Role</h2>
-          {p.demo ? (
+          {p.demo && !isDemoMode ? (
             <Empty
               title="Demo Role"
               body="This fictional project does not accept applications."
@@ -661,6 +667,7 @@ export function InviteModal({
 }) {
   const { data, services } = useApp();
   const actor = usePerson();
+  const allowance = useIntroductionCost(person.id);
   const navigate = useNavigate();
   const task = useTask();
   const roles = data.roles
@@ -759,7 +766,8 @@ export function InviteModal({
             />
           </Field>
           <ErrorBox error={task.error} />
-          <button className="button" disabled={task.pending}>
+          <IntroductionCost state={allowance}/>
+          <button className="button" disabled={task.pending || !introductionAllowed(allowance)}>
             {controlLabel(
               task.pending ? <Pending label="Sending…" /> : "Send invitation",
             )}
@@ -774,6 +782,7 @@ export function PersonDetail() {
   const { data, services } = useApp();
   const actor = usePerson();
   const profile = data.profiles.find((p) => p.id === personId);
+  useEngagementTracking("profile",profile?.id);
   const location = useLocation();
   const navigate = useNavigate();
   const [invite, setInvite] = useState(false);
@@ -808,7 +817,7 @@ export function PersonDetail() {
             <Link className="button" to="/workspace/settings">
               Edit Profile
             </Link>
-          ) : profile.demo ? (
+          ) : profile.demo && !isDemoMode ? (
             <span className="muted small">Fictional Sample Profile</span>
           ) : (
             <button
@@ -839,6 +848,7 @@ export function PersonDetail() {
             <Tags items={profile.skills} />
           </section>
           <ProfessionalSections profile={profile} />
+          <Freshness personId={profile.id}/><ProfileExtras personId={profile.id}/>
           {memberProjects.length > 0 && (
             <section className="detail-section">
               <h2>Foundry Projects</h2>

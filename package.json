@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "preview": "vite preview --host localhost --port 5173",
-    "dev:demo": "vite --mode demo --host 127.0.0.1 --port 4175 --strictPort"
+    "dev:demo": "vite --mode demo --host 127.0.0.1 --port 4175 --strictPort",
+    "dev:showcase": "vite --mode showcase --host localhost --port 5176 --strictPort"
   },
   "dependencies": {
     "@fontsource/anton": "^5.2.0",

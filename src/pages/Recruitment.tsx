@@ -578,6 +578,8 @@ export function ApplicationDetail() {
       {compose && (
         <OfferEditor application={a} onClose={() => setCompose(false)} />
       )}{" "}
+      {r&&<FitPanel roleId={r.id} personId={a.applicantId}/>}
+      <ApplicationFeedback applicationId={a.id} owner={owner}/>
       {confirm && (
         <Confirm
           title={
@@ -794,6 +796,7 @@ export function OfferDetail() {
           </div>
         </div>
       )}
+      {o.status==="accepted"&&selected.compensation.kinds.includes("cash")&&<p><Link className="button subtle" to={`/workspace/editor/engagements/new?projectId=${o.projectId}&offerId=${o.id}&offerRevision=${o.acceptedRevision}&buyerId=${o.senderId}&sellerId=${o.recipientId}`}>Define a Paid Engagement<ArrowRight size={16}/></Link></p>}
       {!available && o.status === "pending" && (
         <div className="info-box">
           The project is not currently accepting this role. Acceptance stays
@@ -1014,3 +1017,4 @@ export function OfferDetail() {
     </>
   );
 }
+import {ApplicationFeedback,FitPanel} from "../components/CollaborationExtras";

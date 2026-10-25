@@ -12,6 +12,7 @@ import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
 import "@fontsource/anton/latin-400.css";
 import "./styles.css";
+import "./expansion.css";
 import { AppProvider } from "./app/state";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { Home } from "./pages/Home";
@@ -36,10 +37,30 @@ import {
 } from "./pages/Recruitment";
 import { ProjectEditor } from "./pages/ProjectEditor";
 import { Manage, Moderation } from "./pages/Manage";
-import { Unavailable } from "./components/ui";
-import {Authentication,EmailVerification,PasswordRecovery,AccountSettings} from './pages/Authentication';
-import {isDemoMode} from './services/api';
-const SignIn=isDemoMode?DemoSignIn:Authentication;
+import { Unavailable, RequireSession } from "./components/ui";
+import { Learning } from "./pages/Learning";
+import { Pricing } from "./pages/Pricing";
+import { Billing } from "./pages/Billing";
+import { WorkHub } from "./pages/WorkHub";
+import { CommunityEditor } from "./pages/CommunityEditor";
+import { CommunityDetail } from "./pages/CommunityDetail";
+import { PublicPortfolio, Publishing } from "./pages/Portfolio";
+import { CustomPortfolio } from "./pages/CustomPortfolio";
+import { CommercialDemo } from "./pages/CommercialDemo";
+import { Administration } from "./pages/Administration";
+import {
+  OpportunityComparison,
+  EngagementAnalytics,
+} from "./pages/OpportunityComparison";
+import { DemoIdentity } from "./pages/DemoIdentity";
+import {
+  Authentication,
+  EmailVerification,
+  PasswordRecovery,
+  AccountSettings,
+} from "./pages/Authentication";
+import { isDemoMode, isDemoSite } from "./services/api";
+const SignIn = isDemoMode ? DemoSignIn : Authentication;
 function RouteError() {
   const error = useRouteError();
   return (
@@ -72,6 +93,59 @@ const router = createBrowserRouter([
       { path: "projects/:projectId", element: <ProjectDetail /> },
       { path: "projects/:projectId/roles/:roleId", element: <RoleDetail /> },
       { path: "people/:personId", element: <PersonDetail /> },
+      { path: "learning", element: <Learning /> },
+      { path: "learning/sessions", element: <Learning kind="sessions" /> },
+      {
+        path: "learning/sessions/:id",
+        element: <CommunityDetail kind="sessions" />,
+      },
+      { path: "learning/reviews", element: <Learning kind="reviews" /> },
+      { path: "learning/tools", element: <Learning kind="partners" /> },
+      { path: "learning/:id", element: <CommunityDetail kind="resources" /> },
+      { path: "products/:id", element: <CommunityDetail kind="products" /> },
+      { path: "crews", element: <Learning kind="crews" /> },
+      { path: "crews/:id", element: <CommunityDetail kind="crews" /> },
+      { path: "community/:kind/:id", element: <CommunityDetail /> },
+      { path: "portfolio/:personId", element: <PublicPortfolio /> },
+      { path: "pricing", element: <Pricing /> },
+      {
+        path: "administration",
+        element: (
+          <RequireSession>
+            <Administration />
+          </RequireSession>
+        ),
+      },
+      ...(isDemoSite
+        ? [
+            {
+              path: "demo/checkout/:id",
+              element: <CommercialDemo page="checkout" />,
+            },
+            {
+              path: "demo/billing-portal",
+              element: <CommercialDemo page="portal" />,
+            },
+            {
+              path: "demo/seller-onboarding",
+              element: <CommercialDemo page="onboarding" />,
+            },
+            {
+              path: "demo/seller-dashboard",
+              element: <CommercialDemo page="seller" />,
+            },
+            {
+              path: "demo/controls",
+              element: <CommercialDemo page="controls" />,
+            },
+            {
+              path: "demo/session-room/:id",
+              element: <CommercialDemo page="meeting" />,
+            },
+            { path: "demo/identity/:provider", element: <DemoIdentity /> },
+            { path: "demo/inbox", element: <DemoIdentity inbox /> },
+          ]
+        : []),
       ...["how-it-works", "about", "guidelines", "terms", "privacy"].map(
         (page) => ({ path: page, element: <Information page={page} /> }),
       ),
@@ -79,10 +153,10 @@ const router = createBrowserRouter([
       { path: "sign-in", element: <SignIn /> },
       { path: "register", element: <SignIn register /> },
       { path: "onboarding", element: <Onboarding /> },
-      ...(isDemoMode?[{ path: "preview", element: <Preview /> }]:[]),
-      {path:'verify-email',element:<EmailVerification/>},
-      {path:'forgot-password',element:<PasswordRecovery/>},
-      {path:'reset-password',element:<PasswordRecovery reset/>},
+      ...(isDemoMode ? [{ path: "preview", element: <Preview /> }] : []),
+      { path: "verify-email", element: <EmailVerification /> },
+      { path: "forgot-password", element: <PasswordRecovery /> },
+      { path: "reset-password", element: <PasswordRecovery reset /> },
       {
         path: "workspace",
         element: <WorkspaceLayout />,
@@ -102,7 +176,14 @@ const router = createBrowserRouter([
           { path: "updates", element: <Following /> },
           { path: "notifications", element: <Notifications /> },
           { path: "settings", element: <Settings /> },
-          {path:"account",element:<AccountSettings/>},
+          { path: "account", element: <AccountSettings /> },
+          { path: "learning", element: <WorkHub /> },
+          { path: "creator", element: <WorkHub creator /> },
+          { path: "editor/:kind/:id", element: <CommunityEditor /> },
+          { path: "publishing", element: <Publishing /> },
+          { path: "billing", element: <Billing /> },
+          { path: "compare", element: <OpportunityComparison /> },
+          { path: "analytics", element: <EngagementAnalytics /> },
         ],
       },
       { path: "manage/:projectId/:tab?", element: <Manage /> },
@@ -113,8 +194,20 @@ const router = createBrowserRouter([
 ]);
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <AppProvider>
-      <RouterProvider router={router} />
-    </AppProvider>
+    {![
+      "localhost",
+      "127.0.0.1",
+      "[::1]",
+      "joinfoundry.xyz",
+      "www.joinfoundry.xyz",
+      "demo.joinfoundry.xyz",
+    ].includes(window.location.hostname) &&
+    !window.location.hostname.endsWith(".netlify.app") ? (
+      <CustomPortfolio />
+    ) : (
+      <AppProvider>
+        <RouterProvider router={router} />
+      </AppProvider>
+    )}
   </React.StrictMode>,
 );

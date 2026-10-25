@@ -5,6 +5,7 @@ import type { Project } from "../domain/models";
 import { recruitmentPolicy } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { Badge, Empty, ErrorBox, Field, Modal, Pending } from "./ui";
+import {useIntroductionCost,IntroductionCost,introductionAllowed} from "./CollaborationExtras";
 
 export function InterestAction({ project }: { project: Project }) {
   const { data, services } = useApp(),
@@ -13,6 +14,7 @@ export function InterestAction({ project }: { project: Project }) {
   const [params] = useSearchParams();
   const [open, setOpen] = useState(!!person && params.get("interest") === "1");
   const [message, setMessage] = useState("");
+  const allowance = useIntroductionCost(project.ownerId);
   if (!recruitmentPolicy(project).interest || person?.id === project.ownerId)
     return null;
   const sent = data.expressionsOfInterest.some(
@@ -69,7 +71,8 @@ export function InterestAction({ project }: { project: Project }) {
               />
             </Field>
             <ErrorBox error={task.error} />
-            <button className="button" disabled={task.pending}>
+            <IntroductionCost state={allowance}/>
+            <button className="button" disabled={task.pending||!introductionAllowed(allowance)}>
               {task.pending ? <Pending /> : "Send Introduction"}
             </button>
           </form>

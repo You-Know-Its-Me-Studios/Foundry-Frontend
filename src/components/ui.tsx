@@ -1,4 +1,4 @@
-import { isDemoMode } from "../services/api";
+import { isDemoMode,isDemoSite } from "../services/api";
 import {
   weeklyLabel,
   roleDisciplines as displayedRoleDisciplines,
@@ -771,8 +771,10 @@ export function MediaLink({
 }
 export function UploadField({
   onStored,
+  archive=false,
 }: {
   onStored: (mediaId: Id, name: string) => void;
+  archive?:boolean;
 }) {
   const { services } = useApp();
   const task = useTask();
@@ -788,11 +790,11 @@ export function UploadField({
     <div className="upload-field">
       <Field
         label="Upload Supporting Material"
-        hint="Images, PDF, text or Markdown · up to 10 MB."
+        hint={`${archive?"ZIP, images, PDF, text or Markdown":"Images, PDF, text or Markdown"} · up to ${isDemoSite?2:10} MB.`}
       >
         <input
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md"
+          accept={`image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md${archive?",application/zip,application/x-zip-compressed,.zip":""}`}
           disabled={task.pending}
           onChange={(e) => {
             const file = e.target.files?.[0];

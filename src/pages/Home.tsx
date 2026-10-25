@@ -3,6 +3,9 @@ import { ArrowRight, ArrowUpRight, Check } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { PersonCard, ProjectCard, ProjectMedia } from "../components/ui";
 import { enumLabel } from "../domain/labels";
+import {isDemoMode} from "../services/api";
+import {useExpansion,expansionServices} from "../app/expansion";
+import {ResourceCard,DataState} from "../components/ExpansionUI";
 export function Home() {
   const { data } = useApp();
   const featured =
@@ -63,6 +66,7 @@ export function Home() {
               Find Collaborators <ArrowRight size={18} />
             </Link>
           </div>
+          {!isDemoMode&&<a className="text-link small demo-entry" href="https://demo.joinfoundry.xyz">Explore the Demo<ArrowUpRight size={15}/></a>}
         </div>
         {!featured && (
           <Link className="featured-project" to="/projects/new">
@@ -120,12 +124,7 @@ export function Home() {
         </div>
         <div className="home-preview-grid">
           <div className="home-projects">
-            {!projects.length && (
-              <p>
-                No public projects yet.{" "}
-                <Link to="/projects/new">Create the first project.</Link>
-              </p>
-            )}
+            {!projects.length && <HomeStarterResources/>}
             {projects.map((p) => (
               <ProjectCard project={p} key={p.id} compact />
             ))}
@@ -172,4 +171,8 @@ export function Home() {
       </section>
     </>
   );
+}
+function HomeStarterResources(){
+  const state=useExpansion("home-starter-resources",()=>expansionServices.community.list("resources",{access:["free"],pageSize:2}));
+  return <div className="home-starter"><h3>Prepare Your First Collaboration</h3><DataState loading={state.loading} error={state.error} retry={()=>void state.refresh()}>{state.data?.items.map(r=><ResourceCard resource={r} key={r.id}/>)}</DataState><Link className="text-link" to="/projects/new">Start a Project<ArrowRight size={16}/></Link></div>;
 }

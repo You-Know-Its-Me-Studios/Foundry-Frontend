@@ -1,0 +1,520 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, Check, Plus } from "@phosphor-icons/react";
+import { useApp, usePerson, useTask } from "../app/state";
+import { useExpansion, expansionServices } from "../app/expansion";
+import type {
+  CommunityKind,
+  LearningResource,
+  OrderKind,
+  Quote,
+} from "../domain/expansion";
+import { Badge, DateLabel, ErrorBox, Modal, Pending, Field } from "./ui";
+export const displayLabels: Record<string, string> = {
+  resources: "Resources",
+  contributions: "Project Credits",
+  reviews: "Review Requests",
+  submissions: "Practice Submissions",
+  references: "Owner References",
+  crews: "Crews & Studios",
+  sessions: "Sessions & Challenges",
+  rolePlans: "Contribution Plans",
+  wrapUps: "Project Wrap-Ups",
+  products: "Products",
+  portfolios: "Portfolio Publishing",
+  partners: "Tools & Deals",
+  inventory: "Promotional Inventory",
+  campaigns: "Promotions",
+  sponsorships: "Sponsorships",
+  support: "Project Support",
+  engagements: "Paid Engagements",
+  alerts: "Matching Alerts",
+  guide: "Guide",
+  screening: "Screening Template",
+  workflow: "AI Workflow",
+  breakdown: "Build Breakdown",
+  practice: "Practice Brief",
+  workshop: "Workshop",
+  article: "Article",
+  template: "Template",
+  files: "Files",
+  video: "Video",
+  course: "Course",
+  exercise: "Exercise",
+  introductory: "Introductory",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+  free: "Free",
+  paid: "Paid",
+  plus: "Plus",
+  draft: "Draft",
+  published: "Published",
+  withdrawn: "Withdrawn",
+  hidden: "Hidden",
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
+  unsubmitted: "Unsubmitted",
+  community: "Community",
+  professional: "Professional",
+  portfolio: "Portfolio",
+  prototype: "Prototype",
+  "technical-approach": "Technical Approach",
+  scope: "Scope",
+  recruitment: "Recruitment",
+  "in-progress": "In Progress",
+  resolved: "Resolved",
+  closed: "Closed",
+  open: "Open",
+  "self-reported": "Self-Reported",
+  confirmed: "Collaborator-Confirmed",
+  moderated: "Moderated",
+  submitted: "Submitted",
+  completed: "Self-Reported Completion",
+  "peer-reviewed": "Peer-Reviewed",
+  crew: "Crew",
+  studio: "Studio",
+  demonstration: "Demonstration",
+  troubleshooting: "Troubleshooting",
+  challenge: "Challenge",
+  editorial: "Editorial",
+  compact: "Compact",
+  gallery: "Gallery",
+  recommended: "Recommended",
+  affiliate: "Affiliate",
+  sponsored: "Sponsored",
+  discount: "Member Discount",
+  project: "Project",
+  product: "Product",
+  proposed: "Proposed",
+  agreed: "Agreed",
+  funded: "Funded",
+  delivered: "Delivered",
+  accepted: "Accepted",
+  "changes-requested": "Changes Requested",
+  disputed: "Disputed",
+  refunded: "Refunded",
+  cancelled: "Cancelled",
+  running: "Running",
+  paused: "Paused",
+  complete: "Complete",
+  proposal: "Proposal",
+  invoiced: "Invoiced",
+  fulfilled: "Fulfilled",
+  public: "Public",
+  members: "Members",
+  private: "Private",
+  "plus-monthly": "Plus Monthly",
+  "plus-annual": "Plus Annual",
+  introductions: "Introduction Pack",
+  resource: "Resource",
+  engagement: "Engagement",
+  session: "Session",
+  campaign: "Campaign",
+  sponsorship: "Sponsorship",
+  failed: "Failed",
+  expired: "Expired",
+  "refund-pending": "Refund Pending",
+  "partially-refunded": "Partially Refunded",
+  included: "Included Allowance",
+  purchase: "Purchased Credits",
+  spend: "Introduction",
+  reversal: "Reversal",
+  adjustment: "Adjustment",
+  active: "Active",
+  past_due: "Past Due",
+  unpaid: "Unpaid",
+  monthly: "Monthly",
+  annual: "Annual",
+  owner: "Owner",
+  manager: "Manager",
+  member: "Member",
+  invited: "Invited",
+  registered: "Registered",
+  attended: "Attended",
+  "not-started": "Not Started",
+  ready: "Ready",
+  restricted: "Restricted",
+  required: "Required",
+  preferred: "Preferred",
+  tool: "Tool",
+  subscription: "Subscription",
+  hardware: "Hardware",
+  access: "Access",
+  contributor: "Contributor",
+  none: "None",
+  released: "Released",
+  ended: "Ended",
+  cpc: "Per Click",
+  cpm: "Per 1,000 Impressions",
+  flat: "Flat Placement",
+  "project-discovery": "Project Discovery",
+  learning: "Learning",
+  people: "People",
+  "hosting-pending": "Hosting Pending",
+  verified: "DNS Verified",
+  connected: "Connected",
+  "not-applicable": "Not Applicable",
+  "provider-managed": "Managed by Provider",
+  "purchased-version": "Purchased Version",
+  "all-versions": "All Versions",
+  "one-year": "One Year",
+  incomplete: "Incomplete",
+  "needs-review": "Needs Review",
+  requested: "Requested",
+  "provider-pending": "Provider Pending",
+  declined: "Declined",
+  dismissed: "Dismissed",
+  enabled: "Enabled",
+  disabled: "Disabled",
+};
+export const label = (value: string) => displayLabels[value] || value;
+export const dollars = (amount: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    amount / 100,
+  );
+export const decimalCents = (value: string) =>
+  /^\d*(\.\d{0,2})?$/.test(value)
+    ? Math.round(Number(value || 0) * 100)
+    : undefined;
+export function MoneyInput({
+  value,
+  onChange,
+}: {
+  value?: { amount: number; currency: string };
+  onChange: (v: { amount: number; currency: "usd" }) => void;
+}) {
+  const [raw, setRaw] = useState(value ? String(value.amount / 100) : ""),
+    focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setRaw(value ? String(value.amount / 100) : "");
+  }, [value?.amount]);
+  return (
+    <input
+      inputMode="decimal"
+      pattern="[0-9]+([.][0-9]{1,2})?"
+      value={raw}
+      onFocus={() => {
+        focused.current = true;
+      }}
+      onBlur={() => {
+        focused.current = false;
+      }}
+      onChange={(e) => {
+        setRaw(e.target.value);
+        const n = decimalCents(e.target.value);
+        if (n !== undefined) onChange({ amount: n, currency: "usd" });
+      }}
+    />
+  );
+}
+export const recordPath = (kind: CommunityKind, id: string) =>
+  kind === "resources"
+    ? `/learning/${id}`
+    : kind === "sessions"
+      ? `/learning/sessions/${id}`
+      : kind === "products"
+        ? `/products/${id}`
+        : kind === "crews"
+          ? `/crews/${id}`
+          : `/community/${kind}/${id}`;
+export function DataState({
+  loading,
+  error,
+  retry,
+  children,
+}: {
+  loading: boolean;
+  error?: Error;
+  retry: () => void;
+  children?: ReactNode;
+}) {
+  if (error)
+    return (
+      <div className="panel">
+        <ErrorBox error={error} />
+        <button className="button subtle" onClick={retry}>
+          Retry
+        </button>
+      </div>
+    );
+  if (loading && !children)
+    return (
+      <div className="panel" role="status">
+        Loading…
+      </div>
+    );
+  return <>{children}</>;
+}
+export function ResourceCard({ resource: r }: { resource: LearningResource }) {
+  const { data } = useApp(),
+    author = data.profiles.find((p) => p.id === r.ownerId);
+  return (
+    <article className="learning-card">
+      <div className="tags">
+        <span>{label(r.kind)}</span>
+        <span>{label(r.difficulty)}</span>
+        {r.demo && <span>Demo</span>}
+      </div>
+      <h2>
+        <Link to={recordPath("resources", r.id)}>{r.title}</Link>
+      </h2>
+      <p>{r.summary}</p>
+      <div className="learning-card-foot">
+        <span>
+          {r.authorKind === "foundry"
+            ? "Foundry"
+            : author?.name || "Member Resource"}
+        </span>
+        <strong>
+          {r.access === "free"
+            ? "Free"
+            : r.plusIncluded
+              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus`
+              : dollars(r.price.amount)}
+        </strong>
+        <ArrowUpRight size={18} />
+      </div>
+    </article>
+  );
+}
+export function PurchaseButton({
+  kind,
+  targetId,
+  amount,
+  title = "Review Purchase",
+  className = "button",
+  onComplete,
+}: {
+  kind: OrderKind;
+  targetId?: string;
+  amount?: number;
+  title?: string;
+  className?: string;
+  onComplete?: () => void;
+}) {
+  const person = usePerson(),
+    location = useLocation(),
+    task = useTask(),
+    requestId = useRef(crypto.randomUUID());
+  const [quote, setQuote] = useState<Quote>(),
+    [open, setOpen] = useState(false),
+    [anonymous, setAnonymous] = useState(true),
+    [discount, setDiscount] = useState("");
+  const config = useExpansion("purchase-pricing", () =>
+    expansionServices.commerce.pricing(),
+  );
+  const load = async () => {
+    const q = await expansionServices.commerce.quote({
+      kind,
+      targetId,
+      amount,
+      ...(discount ? { discountCode: discount } : {}),
+    });
+    setQuote(q);
+    requestId.current = crypto.randomUUID();
+    setOpen(true);
+  };
+  if (!person)
+    return (
+      <Link
+        className={className}
+        to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`}
+      >
+        {title}
+        <ArrowRight size={17} />
+      </Link>
+    );
+  return (
+    <>
+      <button
+        className={className}
+        disabled={task.pending}
+        onClick={() => void task.run(load)}
+      >
+        {task.pending ? <Pending /> : title}
+      </button>
+      {!open && <ErrorBox error={task.error} />}
+      {open && quote && (
+        <Modal
+          title={
+            config.data?.mode === "demo"
+              ? "Review Demo Purchase"
+              : "Review Purchase"
+          }
+          onClose={() => setOpen(false)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void task.run(async () => {
+                const result = await expansionServices.commerce.checkout(
+                  quote.id,
+                  requestId.current,
+                  anonymous,
+                );
+                window.location.assign(result.url);
+                onComplete?.();
+              });
+            }}
+          >
+            <p className="eyebrow">{quote.title}</p>
+            <dl className="price-breakdown">
+              <div>
+                <dt>Price</dt>
+                <dd>{dollars(quote.subtotal)}</dd>
+              </div>
+              {quote.discount > 0 && (
+                <div>
+                  <dt>Discount</dt>
+                  <dd>−{dollars(quote.discount)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Tax</dt>
+                <dd>
+                  {config.data?.mode === "demo"
+                    ? "$0.00 · Demo"
+                    : quote.tax === "stripe"
+                      ? "Calculated at Checkout"
+                      : "Pending Activation"}
+                </dd>
+              </div>
+              <div className="price-total">
+                <dt>
+                  {quote.tax === "stripe" ? "Subtotal Before Tax" : "Total"}
+                </dt>
+                <dd>
+                  {dollars(quote.total)}
+                  {quote.recurring && ` / ${quote.recurring}`}
+                </dd>
+              </div>
+              {quote.sellerId && (
+                <>
+                  <div>
+                    <dt>Platform Fee</dt>
+                    <dd>{dollars(quote.platformFee)}</dd>
+                  </div>
+                  <div>
+                    <dt>Seller Proceeds</dt>
+                    <dd>{dollars(quote.sellerProceeds)}</dd>
+                  </div>
+                </>
+              )}
+            </dl>
+            {quote.recurring && (
+              <p className="small">
+                Renews {quote.recurring === "year" ? "annually" : "monthly"}.
+                Cancel in Billing before renewal.
+              </p>
+            )}
+            <details>
+              <summary>Purchase Terms</summary>
+              <p className="preserve-lines small">{quote.terms}</p>
+            </details>
+            {kind === "support" && (
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={anonymous}
+                  onChange={(e) => setAnonymous(e.target.checked)}
+                />
+                Keep My Name Private
+              </label>
+            )}
+            <details className="purchase-discount">
+              <summary>Discount Code</summary>
+              <Field label="Code">
+                <input
+                  value={discount}
+                  onChange={(e) => setDiscount(e.target.value)}
+                  maxLength={40}
+                />
+              </Field>
+              <button
+                type="button"
+                className="button subtle"
+                disabled={task.pending}
+                onClick={() => void task.run(load)}
+              >
+                Apply Code
+              </button>
+            </details>
+            {config.data?.mode === "disabled" && (
+              <p className="info-box">
+                Purchases are disabled while payment setup is completed.{" "}
+                <a href="https://demo.joinfoundry.xyz/pricing">Try the Demo</a>
+              </p>
+            )}
+            {config.data?.mode === "demo" && (
+              <p className="demo-note">
+                Simulated purchase. No card, charge or payout.
+              </p>
+            )}
+            <ErrorBox error={task.error} />
+            <button
+              className="button full"
+              disabled={
+                task.pending ||
+                config.loading ||
+                !!config.error ||
+                !config.data ||
+                config.data?.mode === "disabled"
+              }
+            >
+              {task.pending ? (
+                <Pending />
+              ) : config.data?.mode === "demo" ? (
+                "Continue to Demo Checkout"
+              ) : (
+                "Continue to Checkout"
+              )}
+              <ArrowRight size={18} />
+            </button>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}
+export function LinkedRecords({
+  kind,
+  projectId,
+  ownerId,
+  subjectId,
+  title,
+}: {
+  kind: CommunityKind;
+  projectId?: string;
+  ownerId?: string;
+  subjectId?: string;
+  title?: string;
+}) {
+  const state = useExpansion(
+    `linked:${kind}:${projectId}:${ownerId}:${subjectId}`,
+    () =>
+      expansionServices.community.list(kind, {
+        projectId,
+        ownerId,
+        subjectId,
+        pageSize: 6,
+      }),
+  );
+  if (!state.data?.items.length) return null;
+  return (
+    <section className="linked-records">
+      <h2>{title || label(kind)}</h2>
+      {state.data.items.map((r) => (
+        <article className="record-row" key={r.id}>
+          <div>
+            <Link to={recordPath(kind, r.id)}>
+              <strong>{r.title}</strong>
+            </Link>
+            <p>{r.summary}</p>
+          </div>
+          <ArrowUpRight size={18} />
+        </article>
+      ))}
+    </section>
+  );
+}
