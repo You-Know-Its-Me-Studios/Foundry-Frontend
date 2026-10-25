@@ -1,6 +1,8 @@
 # Foundry
 
-A complete browser-local frontend concept for finding collaborators on AI-led software and game projects. **Foundry** is the platform; **hivecoding** describes people developing together with AI.
+A React, TypeScript, and Vite frontend for finding collaborators on AI-led software and game projects. **Foundry** is the platform; **hivecoding** describes people developing together with AI.
+
+The default adapter now connects to the authenticated API. See [API Integration](docs/API-INTEGRATION.md) for real accounts, service boundaries, tests, and automatic Netlify deployment. The demo-specific notes below apply only to explicit `npm run dev:demo` mode.
 
 This directory is the independent frontend Git repository. The sibling `Backend/` directory has its own repository; there is no shared parent repository.
 
@@ -9,11 +11,11 @@ This directory is the independent frontend Git repository. The sibling `Backend/
 Run these commands from the `Frontend/` directory. Requires Node.js 22.12+ (verified with 22.23.4) and npm.
 
 ```sh
-npm ci
+npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Open **http://127.0.0.1:4173/**. The Vite server must remain running. Direct routes, reload and browser history work through its SPA fallback. No hosting, remote repository, external services or server API are required.
+Open **http://localhost:5173/**. Start the sibling backend separately at localhost:3000. The existing ignored frontend environment supplies `VITE_API_BASE_URL`, including `/api`. Direct routes, reload, and browser history use SPA fallback. Explicit demo mode runs at **http://127.0.0.1:4175/**.
 
 ```sh
 npm run typecheck
@@ -23,7 +25,7 @@ npm run build
 npm run preview
 ```
 
-Browser tests use the installed Chrome channel. On a machine without Chrome, install a Playwright Chromium browser and change `channel` in `playwright.config.ts`. Production output is `dist/`. A future static host needs an `index.html` fallback for client routes; no hosting is configured here.
+Browser tests use the installed Chrome channel. Production output is `dist/`. Pushes to `main` verify, build against https://api.joinfoundry.xyz/api, and deploy the prebuilt output to the existing Netlify project through GitHub Actions. `netlify.toml` configures SPA fallback and the canonical www redirect. Deployment secrets are supplied only to the deploy step.
 
 ## Explore the demo
 

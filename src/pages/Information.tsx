@@ -1,3 +1,5 @@
+import { isDemoMode } from "../services/api";
+import { LiveInformation } from "./LiveInformation";
 import { uiLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { Link, useParams } from "react-router-dom";
@@ -142,6 +144,7 @@ const content: Record<
   },
 };
 export function Information({ page }: { page: string }) {
+  if (!isDemoMode) return <LiveInformation page={page} />;
   const c = content[page];
   return (
     <div className="container prose-page section">
@@ -177,6 +180,7 @@ export function Information({ page }: { page: string }) {
   );
 }
 export function Help() {
+  if (!isDemoMode) return <LiveInformation page="help" />;
   const questions = [
     [
       "What counts as project groundwork?",

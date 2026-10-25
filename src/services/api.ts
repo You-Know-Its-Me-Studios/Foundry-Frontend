@@ -1,71 +1,255 @@
-import {ServiceError,type ErrorCode,type Profile} from '../domain/models';
-import type {FoundryServices} from './contracts';
-const configured=import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
-export const API_BASE=configured.replace(/\/+$/,'');
-export const isDemoMode=import.meta.env.VITE_DATA_SOURCE==='mock';
-type Account={email:string;emailVerified:boolean;hasPassword:boolean;providers:string[];emailNotifications:boolean};
-export type AuthSession={profileId:string|null;csrfToken:string;account:Account|null};
-let csrfToken:string|undefined;
-let initialization:Promise<AuthSession>|undefined;
-async function session():Promise<AuthSession>{
-  const response=await fetch(`${API_BASE}/auth/session`,{credentials:'include'});
-  if(!response.ok)throw new ServiceError('STORAGE','Foundry could not open your session. Please retry.');
-  const value=await response.json() as AuthSession;csrfToken=value.csrfToken;return value;
+import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
+import type { FoundryServices } from "./contracts";
+const configured =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+export const API_BASE = configured.replace(/\/+$/, "");
+export const isDemoMode = import.meta.env.VITE_DATA_SOURCE === "mock";
+type Account = {
+  email: string;
+  emailVerified: boolean;
+  hasPassword: boolean;
+  providers: string[];
+  emailNotifications: boolean;
+};
+export type AuthSession = {
+  profileId: string | null;
+  csrfToken: string;
+  account: Account | null;
+};
+let csrfToken: string | undefined;
+let initialization: Promise<AuthSession> | undefined;
+async function session(): Promise<AuthSession> {
+  const response = await fetch(`${API_BASE}/auth/session`, {
+    credentials: "include",
+  });
+  if (!response.ok)
+    throw new ServiceError(
+      "STORAGE",
+      "Foundry could not open your session. Please retry.",
+    );
+  const value = (await response.json()) as AuthSession;
+  csrfToken = value.csrfToken;
+  return value;
 }
-async function ready(){initialization??=session().catch(e=>{initialization=undefined;throw e;});return initialization;}
-export async function request<T=void>(path:string,method='GET',body?:unknown):Promise<T>{
-  if(!csrfToken)await ready();
-  let response:Response;
-  try {response=await fetch(`${API_BASE}${path}`,{method,credentials:'include',headers:{...(body instanceof FormData?{}:body===undefined?{}:{'Content-Type':'application/json'}),...(method==='GET'?{}:{'X-CSRF-Token':csrfToken!})},...(body===undefined?{}:{body:body instanceof FormData?body:JSON.stringify(body)})});}
-  catch{throw new ServiceError('STORAGE','Foundry could not be reached. Check your connection and retry.');}
-  if(!response.ok){
-    const result=await response.json().catch(()=>undefined);const error=result?.error;
-    if(response.status===401){csrfToken=undefined;initialization=undefined;window.dispatchEvent(new Event('foundry-session-expired'));}
-    throw new ServiceError((error?.code||'STORAGE') as ErrorCode,error?.message||'The request failed. Please retry.',error?.fields||{});
+async function ready() {
+  initialization ??= session().catch((e) => {
+    initialization = undefined;
+    throw e;
+  });
+  return initialization;
+}
+export async function request<T = void>(
+  path: string,
+  method = "GET",
+  body?: unknown,
+): Promise<T> {
+  if (!csrfToken) await ready();
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      credentials: "include",
+      headers: {
+        ...(body instanceof FormData
+          ? {}
+          : body === undefined
+            ? {}
+            : { "Content-Type": "application/json" }),
+        ...(method === "GET" ? {} : { "X-CSRF-Token": csrfToken! }),
+      },
+      ...(body === undefined
+        ? {}
+        : { body: body instanceof FormData ? body : JSON.stringify(body) }),
+    });
+  } catch {
+    throw new ServiceError(
+      "STORAGE",
+      "Foundry could not be reached. Check your connection and retry.",
+    );
   }
-  return response.status===204?undefined as T:response.json();
+  if (!response.ok) {
+    const result = await response.json().catch(() => undefined);
+    const error = result?.error;
+    if (response.status === 401) {
+      csrfToken = undefined;
+      initialization = undefined;
+      window.dispatchEvent(new Event("foundry-session-expired"));
+    }
+    throw new ServiceError(
+      (error?.code || "STORAGE") as ErrorCode,
+      error?.message || "The request failed. Please retry.",
+      error?.fields || {},
+    );
+  }
+  return response.status === 204 ? (undefined as T) : response.json();
 }
-const reinitialize=async()=>{csrfToken=undefined;initialization=undefined;return ready();};
-export const authClient={
-  session:()=>session(),
-  async login(email:string,password:string){const value=await request<{profileId:string;emailVerified:boolean}>('/auth/login','POST',{email,password});await reinitialize();return value;},
-  async register(input:{email:string;password:string;name:string;handle:string;intent:Profile['intent']}){const value=await request<{profile:Profile;emailStatus:'sent'|'failed'}>('/auth/register','POST',input);await reinitialize();return value;},
-  async logout(){await request('/auth/logout','POST');await reinitialize();},
-  verify:(token:string)=>request('/auth/verify','POST',{token}),
-  resend:()=>request('/auth/verification','POST'),
-  forgot:(email:string)=>request<{message:string}>('/auth/forgot-password','POST',{email}),
-  async reset(token:string,password:string){await request('/auth/reset-password','POST',{token,password});await reinitialize();},
-  async password(currentPassword:string,password:string){await request('/auth/password','POST',{currentPassword,password});await reinitialize();},
-  settings:(emailNotifications:boolean)=>request('/auth/settings','PATCH',{emailNotifications}),
-  reauthenticate:(password:string)=>request('/auth/reauthenticate','POST',{password}),
-  link:(provider:'google'|'github')=>request<{url:string}>(`/auth/link/${provider}`,'POST'),
-  providerURL:(provider:'google'|'github',next:string)=>`${API_BASE}/auth/${provider}?next=${encodeURIComponent(next)}`,
+const reinitialize = async () => {
+  csrfToken = undefined;
+  initialization = undefined;
+  return ready();
+};
+export const authClient = {
+  session: () => session(),
+  async login(email: string, password: string) {
+    const value = await request<{ profileId: string; emailVerified: boolean }>(
+      "/auth/login",
+      "POST",
+      { email, password },
+    );
+    await reinitialize();
+    return value;
+  },
+  async register(input: {
+    email: string;
+    password: string;
+    name: string;
+    handle: string;
+    intent: Profile["intent"];
+  }) {
+    const value = await request<{
+      profile: Profile;
+      emailStatus: "sent" | "failed";
+    }>("/auth/register", "POST", input);
+    await reinitialize();
+    return value;
+  },
+  async logout() {
+    await request("/auth/logout", "POST");
+    await reinitialize();
+  },
+  verify: (token: string) => request("/auth/verify", "POST", { token }),
+  resend: () => request("/auth/verification", "POST"),
+  forgot: (email: string) =>
+    request<{ message: string }>("/auth/forgot-password", "POST", { email }),
+  async reset(token: string, password: string) {
+    await request("/auth/reset-password", "POST", { token, password });
+    await reinitialize();
+  },
+  async password(currentPassword: string, password: string) {
+    await request("/auth/password", "POST", { currentPassword, password });
+    await reinitialize();
+  },
+  settings: (emailNotifications: boolean) =>
+    request("/auth/settings", "PATCH", { emailNotifications }),
+  reauthenticate: (password: string) =>
+    request("/auth/reauthenticate", "POST", { password }),
+  link: (provider: "google" | "github") =>
+    request<{ url: string }>(`/auth/link/${provider}`, "POST"),
+  providerURL: (provider: "google" | "github", next: string) =>
+    `${API_BASE}/auth/${provider}?next=${encodeURIComponent(next)}`,
 };
 export class HttpFoundry implements FoundryServices {
-  async view(){await ready();return request<Awaited<ReturnType<FoundryServices['view']>>>('/view');}
-  session:FoundryServices['session']={
-    enter:async()=>{throw new ServiceError('PERMISSION','Sign in with your account.');},
-    leave:()=>authClient.logout(),
-    register:async()=>{throw new ServiceError('PERMISSION','Create an account with an email address.');},
+  async view() {
+    await ready();
+    return request<Awaited<ReturnType<FoundryServices["view"]>>>("/view");
+  }
+  session: FoundryServices["session"] = {
+    enter: async () => {
+      throw new ServiceError("PERMISSION", "Sign in with your account.");
+    },
+    leave: () => authClient.logout(),
+    register: async () => {
+      throw new ServiceError(
+        "PERMISSION",
+        "Create an account with an email address.",
+      );
+    },
   };
-  catalog:FoundryServices['catalog']={projects:f=>request('/catalog/projects','POST',f||{}),people:f=>request('/catalog/people','POST',f||{})};
-  profiles:FoundryServices['profiles']={update:b=>request('/profiles/me','PATCH',b),block:(id,blocked)=>request(`/profiles/${id}/block`,'POST',{blocked})};
-  projects:FoundryServices['projects']={
-    save:(input,roles,id)=>request(`/projects${id?`/${id}`:''}`,id?'PATCH':'POST',{input,roles}),
-    publish:id=>request(`/projects/${id}/publish`,'POST'),setRecruitment:(id,state)=>request(`/projects/${id}/recruitment`,'PATCH',{state}),
-    archive:id=>request(`/projects/${id}/archive`,'POST'),setRoleStatus:(id,state)=>request(`/roles/${id}`,'PATCH',{state}),updateTerms:(id,b)=>request(`/projects/${id}/terms`,'POST',b),
+  catalog: FoundryServices["catalog"] = {
+    projects: (f) => request("/catalog/projects", "POST", f || {}),
+    people: (f) => request("/catalog/people", "POST", f || {}),
   };
-  recruitment:FoundryServices['recruitment']={
-    expressInterest:b=>request('/interest','POST',b),reviewInterest:(id,action)=>request(`/interest/${id}`,'PATCH',{action}),
-    apply:b=>request('/applications','POST',b),review:(id,status,trial)=>request(`/applications/${id}`,'PATCH',{status,trial}),withdraw:id=>request(`/applications/${id}/withdraw`,'POST'),
-    invite:b=>request('/invitations','POST',b),respondInvitation:(id,accept)=>request(`/invitations/${id}/respond`,'POST',{accept}),
-    offer:(b,id)=>request(`/offers${id?`/${id}/revisions`:''}`,'POST',b),respondOffer:(id,revision,action,note)=>request(`/offers/${id}/respond`,'POST',{revision,action,note}),withdrawOffer:id=>request(`/offers/${id}/withdraw`,'POST'),
+  profiles: FoundryServices["profiles"] = {
+    update: (b) => request("/profiles/me", "PATCH", b),
+    block: (id, blocked) =>
+      request(`/profiles/${id}/block`, "POST", { blocked }),
   };
-  progress:FoundryServices['progress']={saveUpdate:(pid,b,id)=>request(`/projects/${pid}/updates${id?`/${id}`:''}`,id?'PATCH':'POST',b),milestone:(pid,b,id)=>request(`/projects/${pid}/milestones${id?`/${id}`:''}`,id?'PATCH':'POST',b)};
-  messaging:FoundryServices['messaging']={start:(projectId,personId,roleId)=>request('/conversations','POST',{projectId,personId,roleId}),send:(id,body,mediaIds,clientId)=>request(`/conversations/${id}/messages`,'POST',{body,mediaIds,clientId}),read:id=>request(`/conversations/${id}/read`,'POST')};
-  library:FoundryServices['library']={saveSearch:b=>request('/saved-searches','POST',b),removeSearch:id=>request(`/saved-searches/${id}`,'DELETE'),save:(kind,targetId,saved)=>request('/saved','POST',{kind,targetId,saved}),follow:(projectId,followed)=>request('/follows','POST',{projectId,followed})};
-  notifications:FoundryServices['notifications']={read:id=>request('/notifications/read','POST',{id})};
-  media:FoundryServices['media']={upload:file=>{const body=new FormData();body.set('file',file);return request('/media','POST',body);},url:async id=>(await request<{url:string}>(`/media/${id}/url`)).url,remove:id=>request(`/media/${id}`,'DELETE')};
-  moderation:FoundryServices['moderation']={report:b=>request('/reports','POST',b),resolve:(id,outcome,note)=>request(`/reports/${id}/resolve`,'POST',{outcome,note})};
-  preview:FoundryServices['preview']={configure:async()=>{throw new ServiceError('PERMISSION','Preview controls are unavailable.');},reset:async()=>{throw new ServiceError('PERMISSION','Reset is unavailable.');}};
+  projects: FoundryServices["projects"] = {
+    save: (input, roles, id) =>
+      request(`/projects${id ? `/${id}` : ""}`, id ? "PATCH" : "POST", {
+        input,
+        roles,
+      }),
+    publish: (id) => request(`/projects/${id}/publish`, "POST"),
+    setRecruitment: (id, state) =>
+      request(`/projects/${id}/recruitment`, "PATCH", { state }),
+    archive: (id) => request(`/projects/${id}/archive`, "POST"),
+    setRoleStatus: (id, state) => request(`/roles/${id}`, "PATCH", { state }),
+    updateTerms: (id, b) => request(`/projects/${id}/terms`, "POST", b),
+  };
+  recruitment: FoundryServices["recruitment"] = {
+    expressInterest: (b) => request("/interest", "POST", b),
+    reviewInterest: (id, action) =>
+      request(`/interest/${id}`, "PATCH", { action }),
+    apply: (b) => request("/applications", "POST", b),
+    review: (id, status, trial) =>
+      request(`/applications/${id}`, "PATCH", { status, trial }),
+    withdraw: (id) => request(`/applications/${id}/withdraw`, "POST"),
+    invite: (b) => request("/invitations", "POST", b),
+    respondInvitation: (id, accept) =>
+      request(`/invitations/${id}/respond`, "POST", { accept }),
+    offer: (b, id) =>
+      request(`/offers${id ? `/${id}/revisions` : ""}`, "POST", b),
+    respondOffer: (id, revision, action, note) =>
+      request(`/offers/${id}/respond`, "POST", { revision, action, note }),
+    withdrawOffer: (id) => request(`/offers/${id}/withdraw`, "POST"),
+  };
+  progress: FoundryServices["progress"] = {
+    saveUpdate: (pid, b, id) =>
+      request(
+        `/projects/${pid}/updates${id ? `/${id}` : ""}`,
+        id ? "PATCH" : "POST",
+        b,
+      ),
+    milestone: (pid, b, id) =>
+      request(
+        `/projects/${pid}/milestones${id ? `/${id}` : ""}`,
+        id ? "PATCH" : "POST",
+        b,
+      ),
+  };
+  messaging: FoundryServices["messaging"] = {
+    start: (projectId, personId, roleId) =>
+      request("/conversations", "POST", { projectId, personId, roleId }),
+    send: (id, body, mediaIds, clientId) =>
+      request(`/conversations/${id}/messages`, "POST", {
+        body,
+        mediaIds,
+        clientId,
+      }),
+    read: (id) => request(`/conversations/${id}/read`, "POST"),
+  };
+  library: FoundryServices["library"] = {
+    saveSearch: (b) => request("/saved-searches", "POST", b),
+    removeSearch: (id) => request(`/saved-searches/${id}`, "DELETE"),
+    save: (kind, targetId, saved) =>
+      request("/saved", "POST", { kind, targetId, saved }),
+    follow: (projectId, followed) =>
+      request("/follows", "POST", { projectId, followed }),
+  };
+  notifications: FoundryServices["notifications"] = {
+    read: (id) => request("/notifications/read", "POST", { id }),
+  };
+  media: FoundryServices["media"] = {
+    upload: (file) => {
+      const body = new FormData();
+      body.set("file", file);
+      return request("/media", "POST", body);
+    },
+    url: async (id) => (await request<{ url: string }>(`/media/${id}/url`)).url,
+    remove: (id) => request(`/media/${id}`, "DELETE"),
+  };
+  moderation: FoundryServices["moderation"] = {
+    report: (b) => request("/reports", "POST", b),
+    resolve: (id, outcome, note) =>
+      request(`/reports/${id}/resolve`, "POST", { outcome, note }),
+  };
+  preview: FoundryServices["preview"] = {
+    configure: async () => {
+      throw new ServiceError("PERMISSION", "Preview controls are unavailable.");
+    },
+    reset: async () => {
+      throw new ServiceError("PERMISSION", "Reset is unavailable.");
+    },
+  };
 }

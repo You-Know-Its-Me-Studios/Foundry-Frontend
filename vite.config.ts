@@ -1,18 +1,21 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-export default defineConfig(({mode})=>({
-  define: mode === "demo" ? {"import.meta.env.VITE_DATA_SOURCE":JSON.stringify("mock")} : {},
+export default defineConfig(({ mode }) => ({
+  define:
+    mode === "demo"
+      ? { "import.meta.env.VITE_DATA_SOURCE": JSON.stringify("mock") }
+      : {},
   plugins: [react()],
   server: { host: "127.0.0.1", port: 5173 },
   build: {
-    target:"es2022",
+    target: "es2022",
     outDir: "dist",
     rollupOptions: {
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],
           icons: ["@phosphor-icons/react"],
-          "services": ["./src/services/index.ts"],
+          services: ["./src/services/index.ts"],
         },
       },
     },

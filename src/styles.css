@@ -6849,3 +6849,4 @@ dialog > .actions {
 }
 
 .auth-providers{display:grid;gap:10px}.form-divider{text-align:center;margin:22px 0;color:var(--muted);font-size:.8rem}.auth-links{margin:20px 0}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:18px 0}.founding-feature{position:relative;min-height:490px}.founding-feature>img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.55}.founding-feature .featured-caption{padding:32px;position:absolute;bottom:0}.founding-feature .button{margin-top:20px}
+.founding-feature .featured-caption h2{font-family:var(--display);font-size:clamp(30px,3.2vw,46px);line-height:1.2;letter-spacing:0;font-weight:400}

@@ -17,7 +17,7 @@ import {
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
 import { Avatar, RequireSession } from "../components/ui";
-import {isDemoMode} from "../services/api";
+import { isDemoMode } from "../services/api";
 export function Layout() {
   const person = usePerson();
   const { data } = useApp();
@@ -91,7 +91,7 @@ export function Layout() {
               {controlLabel(person ? "Workspace" : "Log In")}
             </NavLink>
             <NavLink to="/projects/new">Start a Project</NavLink>
-            {isDemoMode&&<NavLink to="/preview">Preview Controls</NavLink>}
+            {isDemoMode && <NavLink to="/preview">Preview Controls</NavLink>}
           </nav>
         )}
       </header>
@@ -121,27 +121,29 @@ export function Layout() {
             <strong>The Details</strong>
             <Link to="/terms">Terms Draft</Link>
             <Link to="/privacy">Privacy Draft</Link>
-            {isDemoMode&&<Link to="/preview">About This Preview</Link>}
+            {isDemoMode && <Link to="/preview">About This Preview</Link>}
           </div>
         </div>
         <div className="footer-bottom">
-          <span>Foundry Concept · 2026</span>
-          {isDemoMode&&<span>Sample Content</span>}
+          <span>Foundry · 2026</span>
+          {isDemoMode && <span>Sample Content</span>}
         </div>
       </footer>
-      {isDemoMode&&<aside className="demo-ribbon" aria-label="Prototype Status">
-        <span>
-          <span className="status-dot" />
-          Concept Preview <span className="ribbon-detail">· Sample Data</span>
-        </span>
-        <Link to="/preview">
-          <Flask size={14} />
-          {person
-            ? `${person.name.split(" ")[0]} · Switch Persona`
-            : "Explore Demo Personas"}
-          <ArrowRight size={14} />
-        </Link>
-      </aside>}
+      {isDemoMode && (
+        <aside className="demo-ribbon" aria-label="Prototype Status">
+          <span>
+            <span className="status-dot" />
+            Concept Preview <span className="ribbon-detail">· Sample Data</span>
+          </span>
+          <Link to="/preview">
+            <Flask size={14} />
+            {person
+              ? `${person.name.split(" ")[0]} · Switch Persona`
+              : "Explore Demo Personas"}
+            <ArrowRight size={14} />
+          </Link>
+        </aside>
+      )}
     </>
   );
 }
@@ -174,7 +176,12 @@ export function WorkspaceLayout() {
                 <span>{String(label)}</span>
               </NavLink>
             ))}
-            {!isDemoMode&&<NavLink to="/workspace/account"><Gear size={18}/><span>Account</span></NavLink>}
+            {!isDemoMode && (
+              <NavLink to="/workspace/account">
+                <Gear size={18} />
+                <span>Account</span>
+              </NavLink>
+            )}
             {person?.moderator && (
               <NavLink to="/moderation">
                 <Users size={18} />

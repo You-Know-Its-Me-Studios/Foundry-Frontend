@@ -1,3 +1,4 @@
+import { isDemoMode } from "../services/api";
 import { InterestAction } from "../components/Interest";
 import {
   weeklyLabel,
@@ -113,11 +114,13 @@ export function ProjectDetail() {
       <div className="container project-cover">
         <ProjectMedia project={p} large />
         <span className="cover-note">
-          {p.cover
-            ? p.category === "game"
-              ? "Environment reference · fictional sample project"
-              : "Product Interface · Sample Mockup"
-            : "Project Summary"}
+          {!isDemoMode
+            ? "Project Media"
+            : p.cover
+              ? p.category === "game"
+                ? "Environment reference · fictional sample project"
+                : "Product Interface · Sample Mockup"
+              : "Project Summary"}
         </span>
       </div>
       <div className="container project-detail-body">
@@ -502,12 +505,13 @@ export function RoleDetail() {
             />
           ) : !person ? (
             <>
-              <p className="muted">Choose a demo persona to apply.</p>
+              <p className="muted">Sign in to apply.</p>
               <Link
                 className="button full"
                 to={`/sign-in?next=${encodeURIComponent(`/projects/${p.id}/roles/${r.id}`)}`}
               >
-                Enter Demo & Apply <ArrowRight size={18} />
+                {isDemoMode ? "Enter Demo & Apply" : "Sign In & Apply"}{" "}
+                <ArrowRight size={18} />
               </Link>
             </>
           ) : member ? (
@@ -561,7 +565,7 @@ function ApplicationForm({ role }: { role: Role }) {
             portfolioIds,
           });
           navigate(`/workspace/applications/${a.id}`);
-        }, "Application submitted in this demo.");
+        }, "Application submitted.");
       }}
     >
       <Field
@@ -629,7 +633,7 @@ function ApplicationForm({ role }: { role: Role }) {
             <Pending label="Submitting…" />
           ) : (
             <>
-              Submit application <ArrowRight size={18} />
+              Submit Application <ArrowRight size={18} />
             </>
           ),
         )}
@@ -833,7 +837,7 @@ export function PersonDetail() {
               ) : (
                 <p className="muted">
                   No current Foundry project memberships. Portfolio examples
-                  above can include work outside this sample platform.
+                  above can include work outside Foundry.
                 </p>
               )}
             </section>

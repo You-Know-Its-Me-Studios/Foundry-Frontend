@@ -6,3 +6,6 @@ playwright-report/
 *.log
 .env*
 !.env.example
+
+test-results-api/
+.netlify/

@@ -129,7 +129,7 @@ export function validateWeekly(c: WeeklyCommitment, allowZero = false) {
     hasMax = c.max !== undefined;
   if (
     hasMin !== hasMax ||
-    (!hasMin && !c.flexible) ||
+    (!hasMin && !c.flexible && !allowZero) ||
     (hasMin &&
       (!Number.isInteger(c.min) ||
         !Number.isInteger(c.max) ||

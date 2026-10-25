@@ -1,4 +1,4 @@
-import {isDemoMode} from "../services/api";
+import { isDemoMode } from "../services/api";
 import {
   weeklyLabel,
   roleDisciplines as displayedRoleDisciplines,
@@ -339,14 +339,14 @@ export function RequireSession({
     return (
       <div className="container narrow section">
         <Empty
-          title={isDemoMode?"Enter a Demo Workspace":"Sign In to Continue"}
-          body={isDemoMode?"Choose a sample persona.":""}
+          title={isDemoMode ? "Enter a Demo Workspace" : "Sign In to Continue"}
+          body={isDemoMode ? "Choose a sample persona." : ""}
           action={
             <Link
               className="button"
               to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`}
             >
-              Choose a Persona <Arrow />
+              {isDemoMode ? "Choose a Persona" : "Sign In"} <Arrow />
             </Link>
           }
         />
@@ -359,7 +359,10 @@ export function RequireSession({
           title="Moderator access required"
           body="Your account does not have permission to review reports."
           action={
-            <Link className="button" to={isDemoMode?"/preview":"/workspace"}>
+            <Link
+              className="button"
+              to={isDemoMode ? "/preview" : "/workspace"}
+            >
               Return to Workspace
             </Link>
           }
@@ -732,7 +735,31 @@ export function MediaLink({
       {error}
     </span>
   ) : url ? (
-    <a href={url} target="_blank" rel="noreferrer" className="text-link">
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="text-link"
+      onClick={
+        isDemoMode
+          ? undefined
+          : (event) => {
+              event.preventDefault();
+              const popup = window.open("about:blank", "_blank");
+              if (popup) popup.opener = null;
+              void services.media
+                .url(mediaId)
+                .then((fresh) => {
+                  setUrl(fresh);
+                  if (popup) popup.location.href = fresh;
+                })
+                .catch((e) => {
+                  popup?.close();
+                  setError(e.message);
+                });
+            }
+      }
+    >
       {label}
       <Arrow up />
     </a>
@@ -830,10 +857,7 @@ export function ReportButton({
           title={kind === "project" ? "Report Listing" : "Report Profile"}
           onClose={() => setOpen(false)}
         >
-          <p className="muted">
-            Describe the specific concern. The report goes to the local
-            moderator queue.
-          </p>
+          <p className="muted">Describe the specific concern.</p>
           <form
             onSubmit={(e: FormEvent) => {
               e.preventDefault();

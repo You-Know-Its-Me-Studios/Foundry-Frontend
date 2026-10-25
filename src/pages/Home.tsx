@@ -17,8 +17,14 @@ export function Home() {
   )
     .map(enumLabel)
     .join(" / ");
-  const projects=data.projects.filter(p=>p.status==='published'&&!p.hidden&&p.id!==featured?.id).slice(0,2);
-  const people=data.profiles.filter(p=>!p.moderator&&p.visibility==='public').slice(0,2);
+  const projects = data.projects
+    .filter(
+      (p) => p.status === "published" && !p.hidden && p.id !== featured?.id,
+    )
+    .slice(0, 2);
+  const people = data.profiles
+    .filter((p) => !p.moderator && p.visibility === "public")
+    .slice(0, 2);
   return (
     <>
       <section className="home-hero">
@@ -42,7 +48,24 @@ export function Home() {
             </Link>
           </div>
         </div>
-        {!featured&&<div className="featured-project founding-feature"><img src="/media/afterlight.webp" alt="An illustrated science-fiction landscape"/><div className="featured-caption"><div><p className="eyebrow">Start with Your Work</p><h2>Show What You’re Making</h2><p>Add evidence, define a role, and invite collaborators.</p><Link className="button" to="/projects/new">Start a Project</Link></div></div></div>}
+        {!featured && (
+          <div className="featured-project founding-feature">
+            <img
+              src="/media/afterlight.webp"
+              alt="An illustrated science-fiction landscape"
+            />
+            <div className="featured-caption">
+              <div>
+                <p className="eyebrow">Start with Your Work</p>
+                <h2>Show What Youâ€™re Making</h2>
+                <p>Add evidence, define a role, and invite collaborators.</p>
+                <Link className="button" to="/projects/new">
+                  Start a Project
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
         {featured && (
           <Link className="featured-project" to={`/projects/${featured.id}`}>
             <ProjectMedia project={featured} large />
@@ -80,14 +103,21 @@ export function Home() {
         </div>
         <div className="home-preview-grid">
           <div className="home-projects">
-            {!projects.length&&<p>No public projects yet. <Link to="/projects/new">Create the first project.</Link></p>}
+            {!projects.length && (
+              <p>
+                No public projects yet.{" "}
+                <Link to="/projects/new">Create the first project.</Link>
+              </p>
+            )}
             {projects.map((p) => (
               <ProjectCard project={p} key={p.id} compact />
             ))}
           </div>
           <aside className="home-people">
             <h2>People You Could Work With</h2>
-            {!people.length&&<p>Member profiles will appear here as people join.</p>}
+            {!people.length && (
+              <p>Member profiles will appear here as people join.</p>
+            )}
             {people.map((p) => (
               <PersonCard person={p} key={p.id} compact />
             ))}

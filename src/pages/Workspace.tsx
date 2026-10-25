@@ -773,7 +773,7 @@ export function Messages() {
           ) : conversationId ? (
             <Empty
               title="This conversation is unavailable"
-              body="It may belong to another persona or be hidden by a block. Choose a conversation you participate in."
+              body="Choose a conversation you participate in."
               action={
                 <Link className="button subtle" to="/workspace/messages">
                   All Conversations

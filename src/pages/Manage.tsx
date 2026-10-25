@@ -418,7 +418,7 @@ function ProjectManagement() {
           body={
             confirm === "pause"
               ? "The project will show as paused. New applications, invitations, offers and offer acceptance will be disabled until you resume."
-              : "The project will leave discovery, recruitment will stop and open offers will be withdrawn. Its local workspace remains accessible to the team."
+              : "The project will leave discovery, recruitment will stop and open offers will be withdrawn. Its workspace remains accessible to the team."
           }
           confirmLabel={
             confirm === "pause" ? "Pause recruitment" : "Archive project"

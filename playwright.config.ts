@@ -7,7 +7,7 @@ export default defineConfig({
   expect: { timeout: 10000 },
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: "http://127.0.0.1:4175",
     channel: "chrome",
     headless: true,
     viewport: { width: 1440, height: 1000 },
@@ -16,7 +16,7 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run dev:demo",
-    url: "http://127.0.0.1:4173",
+    url: "http://127.0.0.1:4175",
     reuseExistingServer: true,
     timeout: 30000,
   },
