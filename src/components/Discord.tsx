@@ -13,6 +13,7 @@ import {
 import { Badge, Confirm, ErrorBox, Field, Modal, Pending } from "./ui";
 import { DataState } from "./ExpansionUI";
 export function DiscordAccount() {
+  if (isDemoMode) return null;
   const person = usePerson(),
     task = useTask(),
     [params, setParams] = useSearchParams(),
@@ -404,6 +405,7 @@ export function DiscordShare({
   owner: boolean;
   eligible?: boolean;
 }) {
+  if (isDemoMode) return null;
   const { data } = useApp(),
     task = useTask(),
     state = useExpansion(

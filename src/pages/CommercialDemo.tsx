@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import {DiscordDemoControls} from "../components/Discord";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight } from "@phosphor-icons/react";
 import { usePerson, useTask } from "../app/state";
@@ -344,7 +343,6 @@ export function CommercialDemo({
           )}
         </DataState>
       )}
-      {page==="controls"&&<DiscordDemoControls/>}
       {page!=="checkout"&&<ErrorBox error={task.error} />}
       <p>
         <Link className="text-link" to="/workspace/billing">
