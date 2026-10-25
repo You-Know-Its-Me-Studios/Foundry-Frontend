@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isDemoMode } from "../services/api";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -139,7 +140,11 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
               <input
                 value={params.get("q") || ""}
                 onChange={(e) => set("q", e.target.value)}
-                placeholder="Search Resources"
+                placeholder={
+                  isDemoMode
+                    ? "Search Resources"
+                    : `Search ${kind === "resources" ? "Resources" : kind === "sessions" ? "Sessions" : kind === "reviews" ? "Review Requests" : kind === "crews" ? "Crews" : "Tools & Deals"}`
+                }
               />
             </div>
           </Field>
@@ -232,7 +237,20 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
             {state.data &&
               (!state.data.items.length ? (
                 <Empty
-                  title="No Matching Results"
+                  title={
+                    !isDemoMode &&
+                    ![
+                      "q",
+                      "kind",
+                      "disciplines",
+                      "categories",
+                      "access",
+                      "difficulty",
+                      "tools",
+                    ].some((k) => params.get(k))
+                      ? `No ${kind === "resources" ? "Resources" : kind === "sessions" ? "Sessions" : kind === "reviews" ? "Review Requests" : kind === "crews" ? "Crews" : "Deals"} Published Yet`
+                      : "No Matching Results"
+                  }
                   body={
                     params.size
                       ? "Try fewer filters or reset your search."
@@ -248,6 +266,19 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                       >
                         Reset Filters
                       </button>
+                    ) : !isDemoMode && kind !== "partners" ? (
+                      <Link
+                        className="button subtle"
+                        to={`/workspace/editor/${kind}/new`}
+                      >
+                        {kind === "sessions"
+                          ? "Host a Session"
+                          : kind === "reviews"
+                            ? "Request Feedback"
+                            : kind === "crews"
+                              ? "Create a Crew"
+                              : "Write a Resource"}
+                      </Link>
                     ) : undefined
                   }
                 />

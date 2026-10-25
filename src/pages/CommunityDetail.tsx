@@ -1,5 +1,7 @@
-import { useState } from "react";
-import {DiscordShare} from "../components/Discord";
+import { useState, useEffect } from "react";
+import { isDemoMode } from "../services/api";
+import { editorReturn } from "../domain/live-ux";
+import { DiscordShare } from "../components/Discord";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -68,6 +70,14 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     await state.refresh();
     return result;
   };
+  useEffect(() => {
+    if (!isDemoMode && r?.title) {
+      document.title = `${r.title} | Foundry`;
+      document
+        .querySelector('meta[property="og:title"]')
+        ?.setAttribute("content", document.title);
+    }
+  }, [r?.title]);
   const open = (action: string, recipient?: string) => {
     setText("");
     setUrl("");
@@ -84,7 +94,9 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             ? "/learning"
             : kind === "sessions"
               ? "/learning/sessions"
-              : "/workspace/learning"
+              : !isDemoMode
+                ? editorReturn(kind).to
+                : "/workspace/learning"
         }
       >
         Back to{" "}
@@ -101,7 +113,25 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
       >
         {r && (
           <>
-            {["reviews","sessions","products","resources"].includes(kind)&&<DiscordShare kind={({reviews:"review",sessions:"session",products:"product",resources:"resource"} as const)[kind as "reviews"|"sessions"|"products"|"resources"]} id={id} owner={!!own} eligible={r.state==="published"&&r.price?.amount>0}/>}
+            {["reviews", "sessions", "products", "resources"].includes(
+              kind,
+            ) && (
+              <DiscordShare
+                kind={
+                  (
+                    {
+                      reviews: "review",
+                      sessions: "session",
+                      products: "product",
+                      resources: "resource",
+                    } as const
+                  )[kind as "reviews" | "sessions" | "products" | "resources"]
+                }
+                id={id}
+                owner={!!own}
+                eligible={r.state === "published" && r.price?.amount > 0}
+              />
+            )}
             <div className="tags">
               {r.demo && <span>Demo</span>}
               <span>{label(kind)}</span>
@@ -116,7 +146,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 own ? (
                   <Link
                     className="button subtle"
-                    to={`/workspace/editor/${kind}/${r.id}`}
+                    to={`/workspace/editor/${kind}/${r.id}${!isDemoMode ? `?returnTo=${encodeURIComponent(recordPath(kind, r.id))}` : ""}`}
                   >
                     Edit
                   </Link>
@@ -144,7 +174,9 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 </Link>
               )}
             </div>
-            <div className="resource-layout">
+            <div
+              className={`resource-layout${!isDemoMode && kind === "resources" && r.accessGranted ? " live-readable-resource" : ""}`}
+            >
               <article className="resource-body">
                 <CommunityBody
                   kind={kind}
@@ -167,7 +199,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                         {r.access === "free"
                           ? "Free"
                           : r.plusIncluded
-                            ? `${r.price.amount>0?dollars(r.price.amount)+" · ":""}Included With Plus`
+                            ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus`
                             : dollars(r.price.amount)}
                       </h2>
                       <div className="tags">
@@ -179,7 +211,11 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       {r.kind === "screening" && r.accessGranted && (
                         <Link
                           className="button subtle"
-                          to="/workspace/creator?tab=rolePlans"
+                          to={
+                            isDemoMode
+                              ? "/workspace/creator?tab=rolePlans"
+                              : `/workspace/editor/rolePlans/new?templateId=${r.id}&returnTo=${encodeURIComponent(`/learning/${r.id}`)}`
+                          }
                         >
                           Use in Recruitment
                           <ArrowRight size={16} />

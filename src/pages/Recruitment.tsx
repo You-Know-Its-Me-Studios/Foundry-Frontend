@@ -1,6 +1,7 @@
 import { InterestList } from "../components/Interest";
+import { isDemoMode } from "../services/api";
 import { recruitmentPolicy } from "../domain/collaboration";
-import { enumLabel } from "../domain/labels";
+import { enumLabel, uiLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import {
   OpportunityEditor,
@@ -100,7 +101,11 @@ export function Recruitment() {
             key={t}
             onClick={() => set("tab", t)}
           >
-            {t === "interest" ? "Introductions" : controlLabel(t)}
+            {t === "interest"
+              ? isDemoMode
+                ? "Introductions"
+                : "Expressions of Interest"
+              : controlLabel(t)}
             <span>
               {t === "applications"
                 ? data.applications.length
@@ -203,13 +208,19 @@ export function Recruitment() {
         </div>
       ) : (
         <Empty
-          title={`No ${tab} in this view`}
+          title={
+            isDemoMode
+              ? `No ${tab} in this view`
+              : `No ${params.size > (params.has("tab") ? 1 : 0) ? "Matching " : ""}${uiLabel(tab)}`
+          }
           body={
-            tab === "applications"
-              ? "Applications you submit and applications to projects you own will appear here. Adjust the filters or find a role to apply for."
-              : tab === "invitations"
-                ? "Owners can invite someone from a profile to a specific open role. Received and sent invitations will appear here."
-                : "Offers appear after an owner proposes explicit terms to an applicant or someone who has accepted an invitation conversation."
+            !isDemoMode
+              ? ""
+              : tab === "applications"
+                ? "Applications you submit and applications to projects you own will appear here. Adjust the filters or find a role to apply for."
+                : tab === "invitations"
+                  ? "Owners can invite someone from a profile to a specific open role. Received and sent invitations will appear here."
+                  : "Offers appear after an owner proposes explicit terms to an applicant or someone who has accepted an invitation conversation."
           }
           action={
             <Link
@@ -578,8 +589,8 @@ export function ApplicationDetail() {
       {compose && (
         <OfferEditor application={a} onClose={() => setCompose(false)} />
       )}{" "}
-      {r&&<FitPanel roleId={r.id} personId={a.applicantId}/>}
-      <ApplicationFeedback applicationId={a.id} owner={owner}/>
+      {r && <FitPanel roleId={r.id} personId={a.applicantId} />}
+      <ApplicationFeedback applicationId={a.id} owner={owner} />
       {confirm && (
         <Confirm
           title={
@@ -796,7 +807,18 @@ export function OfferDetail() {
           </div>
         </div>
       )}
-      {o.status==="accepted"&&selected.compensation.kinds.includes("cash")&&<p><Link className="button subtle" to={`/workspace/editor/engagements/new?projectId=${o.projectId}&offerId=${o.id}&offerRevision=${o.acceptedRevision}&buyerId=${o.senderId}&sellerId=${o.recipientId}`}>Define a Paid Engagement<ArrowRight size={16}/></Link></p>}
+      {o.status === "accepted" &&
+        selected.compensation.kinds.includes("cash") && (
+          <p>
+            <Link
+              className="button subtle"
+              to={`/workspace/editor/engagements/new?projectId=${o.projectId}&offerId=${o.id}&offerRevision=${o.acceptedRevision}&buyerId=${o.senderId}&sellerId=${o.recipientId}`}
+            >
+              Define a Paid Engagement
+              <ArrowRight size={16} />
+            </Link>
+          </p>
+        )}
       {!available && o.status === "pending" && (
         <div className="info-box">
           The project is not currently accepting this role. Acceptance stays
@@ -1017,4 +1039,7 @@ export function OfferDetail() {
     </>
   );
 }
-import {ApplicationFeedback,FitPanel} from "../components/CollaborationExtras";
+import {
+  ApplicationFeedback,
+  FitPanel,
+} from "../components/CollaborationExtras";

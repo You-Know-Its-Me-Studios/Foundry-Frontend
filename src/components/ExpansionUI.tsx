@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type InputHTMLAttributes,
+} from "react";
+import { isDemoMode } from "../services/api";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -9,7 +16,15 @@ import type {
   OrderKind,
   Quote,
 } from "../domain/expansion";
-import { Badge, DateLabel, ErrorBox, Modal, Pending, Field } from "./ui";
+import {
+  Badge,
+  DateLabel,
+  ErrorBox,
+  Modal,
+  Pending,
+  Field,
+  useFieldControl,
+} from "./ui";
 export const displayLabels: Record<string, string> = {
   resources: "Resources",
   contributions: "Project Credits",
@@ -168,7 +183,10 @@ export const displayLabels: Record<string, string> = {
   enabled: "Enabled",
   disabled: "Disabled",
 };
-export const label = (value: string) => displayLabels[value] || value;
+export const label = (value: string) =>
+  !isDemoMode && value === "projects"
+    ? "Projects"
+    : displayLabels[value] || value;
 export const dollars = (amount: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     amount / 100,
@@ -180,10 +198,12 @@ export const decimalCents = (value: string) =>
 export function MoneyInput({
   value,
   onChange,
+  ...attributes
 }: {
   value?: { amount: number; currency: string };
   onChange: (v: { amount: number; currency: "usd" }) => void;
-}) {
+} & Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
+  const fieldControl = useFieldControl();
   const [raw, setRaw] = useState(value ? String(value.amount / 100) : ""),
     focused = useRef(false);
   useEffect(() => {
@@ -191,6 +211,8 @@ export function MoneyInput({
   }, [value?.amount]);
   return (
     <input
+      {...(!isDemoMode ? attributes : {})}
+      {...(!isDemoMode ? fieldControl : {})}
       inputMode="decimal"
       pattern="[0-9]+([.][0-9]{1,2})?"
       value={raw}
@@ -203,6 +225,12 @@ export function MoneyInput({
       onChange={(e) => {
         setRaw(e.target.value);
         const n = decimalCents(e.target.value);
+        if (!isDemoMode)
+          e.currentTarget.setCustomValidity(
+            n === undefined
+              ? "Use an amount with up to two decimal places."
+              : "",
+          );
         if (n !== undefined) onChange({ amount: n, currency: "usd" });
       }}
     />
@@ -229,6 +257,25 @@ export function DataState({
   retry: () => void;
   children?: ReactNode;
 }) {
+  if (
+    error &&
+    !isDemoMode &&
+    "code" in error &&
+    ["PERMISSION", "NOT_FOUND", "UNAUTHENTICATED"].includes(String(error.code))
+  )
+    return (
+      <div className="panel">
+        <h2>
+          {String(error.code) === "NOT_FOUND"
+            ? "Unavailable"
+            : "Access Required"}
+        </h2>
+        <p>{error.message}</p>
+        <Link className="text-link" to="/workspace">
+          Return to Workspace
+        </Link>
+      </div>
+    );
   if (error)
     return (
       <div className="panel">
@@ -315,6 +362,12 @@ export function PurchaseButton({
     requestId.current = crypto.randomUUID();
     setOpen(true);
   };
+  if (!isDemoMode && config.data?.mode === "disabled")
+    return (
+      <p className="small muted" role="status">
+        Purchases Are Currently Unavailable
+      </p>
+    );
   if (!person)
     return (
       <Link
@@ -329,7 +382,7 @@ export function PurchaseButton({
     <>
       <button
         className={className}
-        disabled={task.pending}
+        disabled={task.pending || (!isDemoMode && config.loading)}
         onClick={() => void task.run(load)}
       >
         {task.pending ? <Pending /> : title}
@@ -442,7 +495,8 @@ export function PurchaseButton({
             </details>
             {config.data?.mode === "disabled" && (
               <p className="info-box">
-                Purchases are currently unavailable. No payment will be collected.
+                Purchases are currently unavailable. No payment will be
+                collected.
               </p>
             )}
             {config.data?.mode === "demo" && (

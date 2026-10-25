@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isDemoMode } from "../services/api";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -13,9 +14,17 @@ import {
   decimalCents,
   DataState,
 } from "./ExpansionUI";
-export function TextSection({ title, text }: { title: string; text?: string }) {
+export function TextSection({
+  title,
+  text,
+  id,
+}: {
+  title: string;
+  text?: string;
+  id?: string;
+}) {
   return text ? (
-    <section className="resource-section">
+    <section className="resource-section" id={id}>
       <h2>{title}</h2>
       <p className="preserve-lines">{text}</p>
     </section>
@@ -443,29 +452,54 @@ function ExtendedBody(props: any) {
             )}
           </section>
         )}
-        {r.requirements.length>0&&<h2>Working Setup</h2>}
-        {r.requirements.length ? (
-          r.requirements.map((q: any, i: number) => (
-            <article className="record-row" key={i}>
-              <div>
-                <strong>{q.name}</strong>
-                <p>{q.details}</p>
-                <span>
-                  {q.provided ? "Access Provided" : "Bring Your Own Access"} ·
-                  Costs: {label(q.costPayer)}
-                </span>
-              </div>
-            </article>
-          ))
-        ) : null}
+        {r.requirements.length > 0 && <h2>Working Setup</h2>}
+        {r.requirements.length
+          ? r.requirements.map((q: any, i: number) => (
+              <article className="record-row" key={i}>
+                <div>
+                  <strong>{q.name}</strong>
+                  <p>{q.details}</p>
+                  <span>
+                    {q.provided ? "Access Provided" : "Bring Your Own Access"} ·
+                    Costs: {label(q.costPayer)}
+                  </span>
+                </div>
+              </article>
+            ))
+          : null}
         <h2>Screening</h2>
         {r.questions.map((q: any) => (
           <details className="screening-question" key={q.id}>
-            <summary>{q.question}<Badge>{label(q.qualification)}</Badge></summary>
-            <dl><dt>Why It Matters</dt><dd>{q.rationale}</dd><dt>Evidence to Request</dt><dd>{q.evidence}</dd><dt>Strong Answer Indicators</dt><dd>{q.strongAnswer}</dd><dt>Follow-Up</dt><dd>{q.followUp}</dd></dl>
+            <summary>
+              {q.question}
+              <Badge>{label(q.qualification)}</Badge>
+            </summary>
+            <dl>
+              <dt>Why It Matters</dt>
+              <dd>{q.rationale}</dd>
+              <dt>Evidence to Request</dt>
+              <dd>{q.evidence}</dd>
+              <dt>Strong Answer Indicators</dt>
+              <dd>{q.strongAnswer}</dd>
+              <dt>Follow-Up</dt>
+              <dd>{q.followUp}</dd>
+            </dl>
           </details>
         ))}
-        {r.rubric.length>0&&<section className="resource-section"><h2>Evaluation Rubric</h2>{r.rubric.map((c:any)=><article className="rubric-row" key={c.id}><strong>{c.label}<span>Weight {c.weight}</span></strong><p>{c.guidance}</p></article>)}</section>}
+        {r.rubric.length > 0 && (
+          <section className="resource-section">
+            <h2>Evaluation Rubric</h2>
+            {r.rubric.map((c: any) => (
+              <article className="rubric-row" key={c.id}>
+                <strong>
+                  {c.label}
+                  <span>Weight {c.weight}</span>
+                </strong>
+                <p>{c.guidance}</p>
+              </article>
+            ))}
+          </section>
+        )}
         {own && (
           <div className="actions">
             <Link
@@ -533,20 +567,53 @@ function ResourceBody({
 }) {
   return (
     <>
-      {r.contents.length > 0 && (
-        <section className="resource-contents">
-          <h2>Contents</h2>
-          <ol>
-            {r.contents.map((c: string, i: number) => (
-              <li key={i}>{c}</li>
-            ))}
-          </ol>
-        </section>
-      )}
+      {r.contents.length > 0 &&
+        (isDemoMode || !r.accessGranted || r.sections.length > 4) && (
+          <section
+            className={
+              !isDemoMode
+                ? "resource-contents live-resource-contents"
+                : "resource-contents"
+            }
+          >
+            <h2>Contents</h2>
+            <ol>
+              {(isDemoMode || !r.accessGranted
+                ? r.contents
+                : r.sections.map((s: any) => s.heading)
+              ).map((c: string, i: number) => (
+                <li key={i}>
+                  {!isDemoMode && r.accessGranted ? (
+                    <a href={`#resource-section-${i}`}>{c}</a>
+                  ) : (
+                    c
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
       {r.accessGranted ? (
         <>
+          {!isDemoMode && r.kind === "practice" && (
+            <>
+              <h2>Objectives</h2>
+              <ul>
+                {r.objectives.map((o: string, i: number) => (
+                  <li key={i}>{o}</li>
+                ))}
+              </ul>
+              <TextSection title="Constraints" text={r.constraints} />
+              <TextSection title="Deliverables" text={r.deliverables} />
+            </>
+          )}
           {r.sections.map((s: any, i: number) => (
-            <TextSection title={s.heading} text={s.body} key={i} />
+            <TextSection
+              id={!isDemoMode ? `resource-section-${i}` : undefined}
+              title={s.heading}
+              text={s.body}
+              key={i}
+            />
           ))}
           {r.questions.length > 0 && (
             <section className="resource-section">
@@ -589,7 +656,7 @@ function ResourceBody({
               ))}
             </section>
           )}
-          {r.kind === "practice" && (
+          {r.kind === "practice" && isDemoMode && (
             <>
               <h2>Objectives</h2>
               <ul>
@@ -607,6 +674,15 @@ function ResourceBody({
                 <ArrowRight size={17} />
               </Link>
             </>
+          )}
+          {r.kind === "practice" && !isDemoMode && (
+            <Link
+              className="button"
+              to={`/workspace/editor/submissions/new?resourceId=${r.id}&returnTo=${encodeURIComponent(`/learning/${r.id}`)}`}
+            >
+              Submit Practice Work
+              <ArrowRight size={17} />
+            </Link>
           )}
           {r.kind === "breakdown" &&
             Object.entries({

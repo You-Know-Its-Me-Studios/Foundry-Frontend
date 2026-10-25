@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { isLocalMockMode } from "../services/api";
+import { isLocalMockMode, isDemoMode } from "../services/api";
 import { weeklyLabel } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { Badge, DateLabel, ErrorBox, Field, Pending } from "./ui";
@@ -293,14 +293,47 @@ export function ProfileExtras({ personId }: { personId: string }) {
       <LinkedRecords kind="references" subjectId={personId} />
       <LinkedRecords kind="resources" ownerId={personId} />
       <LinkedRecords kind="products" ownerId={personId} />
+      {!isDemoMode ? (
+        <PublishedPortfolioLink personId={personId} />
+      ) : (
+        <p>
+          <Link className="text-link" to={`/portfolio/${personId}`}>
+            Selected Portfolio
+            <ArrowRight size={16} />
+          </Link>
+        </p>
+      )}
+    </>
+  );
+}
+function PublishedPortfolioLink({ personId }: { personId: string }) {
+  const person = usePerson();
+  const state = useExpansion(`profile-portfolio:${personId}`, () =>
+    expansionServices.community.list("portfolios", {
+      ownerId: personId,
+      pageSize: 10,
+    }),
+  );
+  const published = state.data?.items.find(
+    (site: any) =>
+      site.state === "published" && site.publishingActive !== false,
+  );
+  if (published)
+    return (
       <p>
         <Link className="text-link" to={`/portfolio/${personId}`}>
-          Selected Portfolio
+          View Portfolio
           <ArrowRight size={16} />
         </Link>
       </p>
-    </>
-  );
+    );
+  return person?.id === personId ? (
+    <p>
+      <Link className="text-link" to="/workspace/settings?tab=portfolio">
+        Edit Work Samples
+      </Link>
+    </p>
+  ) : null;
 }
 export function ApplicationFeedback({
   applicationId,

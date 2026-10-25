@@ -1,8 +1,20 @@
 import { isDemoMode } from "../services/api";
-import {DiscordShare} from "../components/Discord";
+import { localClock, utcWindow } from "../domain/working-time";
+import { DiscordShare } from "../components/Discord";
 import { InterestAction } from "../components/Interest";
-import {RolePlanPanel,FitPanel,ProjectExtras,ProfileExtras,useIntroductionCost,IntroductionCost,introductionAllowed} from "../components/CollaborationExtras";
-import {Freshness,useEngagementTracking} from "../components/CollaborationUtilities";
+import {
+  RolePlanPanel,
+  FitPanel,
+  ProjectExtras,
+  ProfileExtras,
+  useIntroductionCost,
+  IntroductionCost,
+  introductionAllowed,
+} from "../components/CollaborationExtras";
+import {
+  Freshness,
+  useEngagementTracking,
+} from "../components/CollaborationUtilities";
 import {
   weeklyLabel,
   roleDisciplines as displayedRoleDisciplines,
@@ -56,7 +68,7 @@ export function ProjectDetail() {
   const { data, services } = useApp();
   const person = usePerson();
   const p = data.projects.find((p) => p.id === projectId);
-  useEngagementTracking("project",p?.id);
+  useEngagementTracking("project", p?.id);
   const task = useTask();
   if (!p) return <Unavailable label="Project" />;
   const roles = data.roles.filter((r) => r.projectId === p.id);
@@ -324,7 +336,8 @@ export function ProjectDetail() {
               </dl>
             </details>
           </section>
-          <Freshness projectId={p.id}/><ProjectExtras projectId={p.id}/>
+          <Freshness projectId={p.id} />
+          <ProjectExtras projectId={p.id} />
         </div>
         <aside className="project-sidebar">
           <div className="sidebar-box">
@@ -452,7 +465,12 @@ export function RoleDetail() {
             </Badge>
           </div>
           <h1>{r.title}</h1>
-          <DiscordShare kind="role" id={r.id} owner={p.ownerId===person?.id} eligible={r.compensation.kinds.includes("cash")}/>
+          <DiscordShare
+            kind="role"
+            id={r.id}
+            owner={p.ownerId === person?.id}
+            eligible={r.compensation.kinds.includes("cash")}
+          />
           <p className="lede">
             {p.name} · {p.tagline}
           </p>
@@ -463,8 +481,8 @@ export function RoleDetail() {
             <p>{r.responsibilities}</p>
             <Tags items={r.skills} />
           </section>
-          <RolePlanPanel projectId={p.id} roleId={r.id}/>
-          <FitPanel roleId={r.id} personId={person?.id}/>
+          <RolePlanPanel projectId={p.id} roleId={r.id} />
+          <FitPanel roleId={r.id} personId={person?.id} />
           <section className="detail-section">
             <p className="eyebrow">Compensation & Expectations</p>
             <TermsSummary
@@ -768,8 +786,11 @@ export function InviteModal({
             />
           </Field>
           <ErrorBox error={task.error} />
-          <IntroductionCost state={allowance}/>
-          <button className="button" disabled={task.pending || !introductionAllowed(allowance)}>
+          <IntroductionCost state={allowance} />
+          <button
+            className="button"
+            disabled={task.pending || !introductionAllowed(allowance)}
+          >
             {controlLabel(
               task.pending ? <Pending label="Sending…" /> : "Send invitation",
             )}
@@ -784,7 +805,7 @@ export function PersonDetail() {
   const { data, services } = useApp();
   const actor = usePerson();
   const profile = data.profiles.find((p) => p.id === personId);
-  useEngagementTracking("profile",profile?.id);
+  useEngagementTracking("profile", profile?.id);
   const location = useLocation();
   const navigate = useNavigate();
   const [invite, setInvite] = useState(false);
@@ -850,7 +871,8 @@ export function PersonDetail() {
             <Tags items={profile.skills} />
           </section>
           <ProfessionalSections profile={profile} />
-          <Freshness personId={profile.id}/><ProfileExtras personId={profile.id}/>
+          <Freshness personId={profile.id} />
+          <ProfileExtras personId={profile.id} />
           {memberProjects.length > 0 && (
             <section className="detail-section">
               <h2>Foundry Projects</h2>
@@ -883,25 +905,45 @@ export function PersonDetail() {
             <dl>
               <dt>Weekly Commitment</dt>
               <dd>{weeklyLabel(profile)}</dd>
-              <dt>Working Availability</dt>
-              <dd>{profile.workingHours}</dd>
+              {!isDemoMode && profile.workingWindow && (
+                <>
+                  <dt>Working Window</dt>
+                  <dd>
+                    {profile.showTimezone
+                      ? `${profile.workingWindow.start}–${profile.workingWindow.end} ${profile.workingWindow.timeZone}`
+                      : `${localClock(utcWindow(profile.workingWindow)[0], "UTC")}–${localClock(utcWindow(profile.workingWindow)[1], "UTC")} UTC`}
+                  </dd>
+                </>
+              )}
+              {(isDemoMode || profile.workingHours.trim()) && (
+                <>
+                  <dt>Working Availability</dt>
+                  <dd>{profile.workingHours}</dd>
+                </>
+              )}
               {profile.showTimezone && (
                 <>
                   <dt>Listed Timezone</dt>
                   <dd>{profile.timezone}</dd>
                 </>
               )}
-              <dt>Project Interests</dt>
-              <dd>
-                <Tags
-                  items={categoryLabels(
-                    profile.projectInterests,
-                    profile.legacyInterests?.includes("software")
-                      ? "software"
-                      : undefined,
-                  )}
-                />
-              </dd>
+              {(isDemoMode ||
+                profile.projectInterests.length > 0 ||
+                profile.legacyInterests?.length) && (
+                <>
+                  <dt>Project Interests</dt>
+                  <dd>
+                    <Tags
+                      items={categoryLabels(
+                        profile.projectInterests,
+                        profile.legacyInterests?.includes("software")
+                          ? "software"
+                          : undefined,
+                      )}
+                    />
+                  </dd>
+                </>
+              )}
             </dl>
           </div>
           {actor?.id !== profile.id && (

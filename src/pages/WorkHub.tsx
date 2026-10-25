@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { isDemoMode } from "../services/api";
 import { ResourceBundles } from "../components/ResourceBundles";
 import { ArrowRight, Plus } from "@phosphor-icons/react";
 import { usePerson, useTask } from "../app/state";
@@ -38,9 +39,10 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
         "engagements",
         "wrapUps",
       ];
-  const kind = tabs.includes(params.get("tab") as CommunityKind)
+  const shownTabs = tabs.filter((t) => isDemoMode || t !== "portfolios");
+  const kind = shownTabs.includes(params.get("tab") as CommunityKind)
     ? (params.get("tab") as CommunityKind)
-    : tabs[0];
+    : shownTabs[0];
   const state = useExpansion(`workhub:${kind}`, () =>
     expansionServices.community.list(kind, { mine: true, pageSize: 50 }),
   );
@@ -65,13 +67,18 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
     support: "Add a Support Purpose",
     alerts: "Create a Matching Alert",
   };
+  if (!isDemoMode && creator && params.get("tab") === "portfolios")
+    return <Navigate to="/workspace/publishing" replace />;
   return (
     <>
       <PageHead
         eyebrow="Member Workspace"
         title={creator ? "Creator Studio" : "Learning & Work"}
         actions={
-          <Link className="button" to={`/workspace/editor/${kind}/new`}>
+          <Link
+            className="button"
+            to={`/workspace/editor/${kind}/new${!isDemoMode ? `?returnTo=${encodeURIComponent(`/workspace/${creator ? "creator" : "learning"}?tab=${kind}`)}` : ""}`}
+          >
             {createLabels[kind]}
             <Plus size={17} />
           </Link>
@@ -83,7 +90,7 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
           creator ? "Creator Management" : "Learning and Collaboration"
         }
       >
-        {tabs.map((t) => (
+        {shownTabs.map((t) => (
           <button
             className={kind === t ? "active" : ""}
             key={t}
@@ -161,7 +168,7 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
               action={
                 <Link
                   className="button subtle"
-                  to={`/workspace/editor/${kind}/new`}
+                  to={`/workspace/editor/${kind}/new${!isDemoMode ? `?returnTo=${encodeURIComponent(`/workspace/${creator ? "creator" : "learning"}?tab=${kind}`)}` : ""}`}
                 >
                   {createLabels[kind]}
                   <Plus size={16} />

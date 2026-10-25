@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isDemoMode } from "../services/api";
 import type { Project, WeeklyCommitment } from "../domain/models";
 import {
   APPLICATION_ACCESS,
@@ -51,7 +52,9 @@ export function WeeklyEditor({
 }) {
   const [mode, setMode] = useState(
     value.min === undefined
-      ? "flexible"
+      ? !isDemoMode && !value.flexible
+        ? "unspecified"
+        : "flexible"
       : value.min === value.max
         ? "exact"
         : "range",
@@ -65,25 +68,30 @@ export function WeeklyEditor({
           onChange={(e) => {
             setMode(e.target.value);
             onChange(
-              e.target.value === "flexible"
-                ? { flexible: true }
-                : e.target.value === "exact"
-                  ? {
-                      min: value.max ?? 8,
-                      max: value.max ?? 8,
-                      flexible: value.flexible,
-                    }
-                  : {
-                      min: value.min ?? 1,
-                      max: Math.min(
-                        168,
-                        Math.max(value.max ?? 10, (value.min ?? 1) + 1),
-                      ),
-                      flexible: value.flexible,
-                    },
+              e.target.value === "unspecified"
+                ? { flexible: false }
+                : e.target.value === "flexible"
+                  ? { flexible: true }
+                  : e.target.value === "exact"
+                    ? {
+                        min: value.max ?? (isDemoMode ? 8 : undefined),
+                        max: value.max ?? (isDemoMode ? 8 : undefined),
+                        flexible: value.flexible,
+                      }
+                    : {
+                        min: value.min ?? (isDemoMode ? 1 : undefined),
+                        max: isDemoMode
+                          ? Math.min(
+                              168,
+                              Math.max(value.max ?? 10, (value.min ?? 1) + 1),
+                            )
+                          : value.max,
+                        flexible: value.flexible,
+                      },
             );
           }}
         >
+          {!isDemoMode && <option value="unspecified">Not Specified</option>}
           <option value="exact">Exact Hours</option>
           <option value="range">Custom Range</option>
           <option value="flexible">Flexible Only</option>
@@ -145,7 +153,7 @@ export function WeeklyEditor({
           </Field>
         </div>
       ) : null}
-      {mode !== "flexible" && (
+      {mode !== "flexible" && mode !== "unspecified" && (
         <label className="checkbox-label">
           <input
             type="checkbox"

@@ -193,53 +193,62 @@ export function TermsEditor({
   value,
   onChange,
   full = true,
+  principlesOnly = false,
 }: {
   value: CollaborationTerms;
   onChange: (value: CollaborationTerms) => void;
   full?: boolean;
+  principlesOnly?: boolean;
 }) {
   const set = (key: keyof CollaborationTerms, v: string | number) =>
     onChange({ ...value, [key]: v });
   return (
     <div className="terms-editor">
-      <div className="form-row">
-        <WeeklyEditor
-          value={weeklyOf(value)}
-          onChange={(weeklyCommitment) =>
-            onChange({
-              ...value,
-              weeklyCommitment,
-              hours: weeklyCommitment.max ?? 0,
-            })
-          }
-        />
-        <Field label="Expected Duration" required>
-          <input
-            value={value.duration}
-            onChange={(e) => set("duration", e.target.value)}
-            required
-            placeholder="e.g. 6 weeks"
-          />
-        </Field>
-      </div>
-      <Field label="Deliverables" required>
-        <textarea
-          rows={3}
-          value={value.deliverables}
-          onChange={(e) => set("deliverables", e.target.value)}
-          required
-        />
-      </Field>
-      <Field label="Review Process" required>
-        <textarea
-          rows={2}
-          value={value.review}
-          onChange={(e) => set("review", e.target.value)}
-          required
-        />
-      </Field>
+      {!principlesOnly && (
+        <>
+          <div className="form-row">
+            <WeeklyEditor
+              value={weeklyOf(value)}
+              onChange={(weeklyCommitment) =>
+                onChange({
+                  ...value,
+                  weeklyCommitment,
+                  hours: weeklyCommitment.max ?? 0,
+                })
+              }
+            />
+            <Field label="Expected Duration" required>
+              <input
+                value={value.duration}
+                onChange={(e) => set("duration", e.target.value)}
+                required
+                placeholder="e.g. 6 weeks"
+              />
+            </Field>
+          </div>
+          <Field label="Deliverables" required>
+            <textarea
+              rows={3}
+              value={value.deliverables}
+              onChange={(e) => set("deliverables", e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Review Process" required>
+            <textarea
+              rows={2}
+              value={value.review}
+              onChange={(e) => set("review", e.target.value)}
+              required
+            />
+          </Field>
+        </>
+      )}
       {full && (
-        <details className="terms-editor-details">
+        <details
+          className="terms-editor-details"
+          open={principlesOnly || undefined}
+        >
           <summary>Contribution Ownership, Credit, Access & Departure</summary>
           {(
             [

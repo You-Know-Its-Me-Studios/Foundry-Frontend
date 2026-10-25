@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { isDemoMode } from "../services/api";
 import { useApp, usePerson } from "../app/state";
 import {
   PageHead,
@@ -141,9 +142,16 @@ export function EngagementAnalytics() {
     [params, setParams] = useSearchParams(),
     kind = params.get("kind") || "profile",
     target = params.get("target") || person.id;
-  const state = useExpansion(`analytics:${kind}:${target}`, () =>
-    expansionServices.analytics.read(kind, target),
-  );
+  const state = useExpansion(`analytics:${kind}:${target}`, async () => {
+    if (!isDemoMode) {
+      const account = await expansionServices.commerce.account();
+      if (!account.entitlements.plus) return { access: false, days: [] };
+    }
+    return {
+      ...(await expansionServices.analytics.read(kind, target)),
+      access: true,
+    };
+  });
   const options = [
     { value: `profile:${person.id}`, label: "My Profile" },
     ...data.projects
@@ -173,25 +181,37 @@ export function EngagementAnalytics() {
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {state.data && (
-          <>
-            <p className="small muted">
-              Recorded member views; your own visits and demo activity are
-              excluded from live reporting.
+        {state.data?.access === false ? (
+          <section className="panel">
+            <h2>Included With Foundry Plus</h2>
+            <p>
+              Profile and project engagement reports are included with Plus.
             </p>
-            {state.data.days.length ? (
-              <div className="analytics-days">
-                {state.data.days.map((d: any) => (
-                  <div className="ledger-row" key={d._id}>
-                    <span>{d._id}</span>
-                    <strong>{d.views} Views</strong>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <Empty title="No Recorded Views Yet" body="" />
-            )}
-          </>
+            <Link className="text-link" to="/pricing">
+              View Plans & Availability
+            </Link>
+          </section>
+        ) : (
+          state.data && (
+            <>
+              <p className="small muted">
+                Recorded member views; your own visits and demo activity are
+                excluded from live reporting.
+              </p>
+              {state.data.days.length ? (
+                <div className="analytics-days">
+                  {state.data.days.map((d: any) => (
+                    <div className="ledger-row" key={d._id}>
+                      <span>{d._id}</span>
+                      <strong>{d.views} Views</strong>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <Empty title="No Recorded Views Yet" body="" />
+              )}
+            </>
+          )
         )}
       </DataState>
       <Link className="text-link" to="/pricing">

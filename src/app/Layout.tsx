@@ -1,6 +1,12 @@
 import { controlLabel } from "../components/ui";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import {
   ArrowRight,
   Bell,
@@ -16,7 +22,9 @@ import {
   Flask,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
-import { Avatar, RequireSession } from "../components/ui";
+import { Avatar, RequireSession, Field } from "../components/ui";
+import { editorTitles } from "../domain/live-ux";
+import type { CommunityKind } from "../domain/expansion";
 import { isDemoMode, isDemoSite } from "../services/api";
 import { informationMetadata } from "../content/information-metadata";
 export function Layout() {
@@ -42,6 +50,69 @@ export function Layout() {
     document.title = `Foundry${location.pathname === "/" ? " — Collaborate on AI-led projects" : ` — ${location.pathname.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}`}`;
     const information = informationMetadata[location.pathname];
     if (information) document.title = `${information.title} | Foundry`;
+    if (!isDemoMode && !information) {
+      const paths: Record<string, string> = {
+        "/": "Collaborate on AI-Led Projects",
+        "/projects": "Projects",
+        "/projects/new": "Start a Project",
+        "/people": "People",
+        "/learning": "Learning",
+        "/learning/sessions": "Member Sessions",
+        "/learning/reviews": "Review Requests",
+        "/learning/tools": "Tools & Deals",
+        "/crews": "Crews & Studios",
+        "/pricing": "Plans & Pricing",
+        "/sign-in": "Log In",
+        "/register": "Create an Account",
+        "/forgot-password": "Recover Your Account",
+        "/reset-password": "Choose a New Password",
+        "/verify-email": "Verify Your Email",
+        "/onboarding": "Set Up Your Profile",
+        "/workspace": "Dashboard",
+        "/workspace/projects": "Your Projects",
+        "/workspace/recruitment": "Recruitment",
+        "/workspace/messages": "Messages",
+        "/workspace/saved": "Saved Items",
+        "/workspace/updates": "Followed Updates",
+        "/workspace/notifications": "Notifications",
+        "/workspace/settings": "Profile & Preferences",
+        "/workspace/account": "Account",
+        "/workspace/billing": "Billing & Credits",
+        "/workspace/analytics": "Engagement Analytics",
+        "/workspace/learning": "Learning & Work",
+        "/workspace/creator": "Creator Studio",
+        "/workspace/publishing": "Portfolio Publishing",
+        "/moderation": "Moderation",
+        "/moderation/discord": "Discord Reports & Operations",
+        "/administration": "Administration",
+      };
+      const parts = location.pathname.split("/").filter(Boolean);
+      let title = paths[location.pathname];
+      if (!title && parts[0] === "people")
+        title = data.profiles.find((p) => p.id === parts[1])?.name || "Profile";
+      if (!title && parts[0] === "projects")
+        title =
+          (parts[2] === "roles"
+            ? data.roles.find((r) => r.id === parts[3])?.title
+            : data.projects.find((p) => p.id === parts[1])?.name) || "Project";
+      if (!title && parts[0] === "workspace" && parts[1] === "editor")
+        title =
+          parts[3] === "new"
+            ? editorTitles[parts[2] as CommunityKind]
+            : "Edit Your Work";
+      if (!title)
+        title =
+          (
+            {
+              learning: "Learning Resource",
+              products: "Product",
+              community: "Community Work",
+              portfolio: "Portfolio",
+              workspace: "Workspace",
+            } as Record<string, string>
+          )[parts[0]] || "Foundry";
+      document.title = `${title} | Foundry`;
+    }
     const description =
       information?.description ||
       "Find collaborators for AI-led software and games. Explore project evidence, roles, and professional profiles on Foundry.";
@@ -106,7 +177,11 @@ export function Layout() {
                 <Bell size={21} />
                 {unread > 0 && <span className="notification-dot" />}
               </Link>
-              <Link className="account-link" to="/workspace">
+              <Link
+                className="account-link"
+                to="/workspace"
+                aria-label={!isDemoMode ? "Workspace" : undefined}
+              >
                 <Avatar person={person} size="small" />
                 <span>Workspace</span>
               </Link>
@@ -213,10 +288,64 @@ export function Layout() {
 }
 export function WorkspaceLayout() {
   const person = usePerson();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const destinations = [
+    ["/workspace", "Dashboard"],
+    ["/workspace/projects", "Projects"],
+    ["/workspace/recruitment", "Recruitment"],
+    ["/workspace/messages", "Messages"],
+    ["/workspace/saved", "Saved"],
+    ["/workspace/updates", "Following"],
+    ["/workspace/notifications", "Notifications"],
+    ["/workspace/learning", "Learning & Work"],
+    ["/workspace/creator", "Creator Studio"],
+    ["/workspace/publishing", "Portfolio Publishing"],
+    ["/workspace/billing", "Billing & Credits"],
+    ["/workspace/analytics", "Analytics"],
+    ["/workspace/settings", "Profile & Preferences"],
+    ["/workspace/account", "Account"],
+    ...(person?.moderator ? [["/moderation", "Moderation"]] : []),
+  ];
+  const selected =
+    destinations.find(
+      ([path]) => path !== "/workspace" && location.pathname.startsWith(path),
+    )?.[0] ||
+    (location.pathname.includes("/editor/")
+      ? [
+          "products",
+          "resources",
+          "rolePlans",
+          "campaigns",
+          "support",
+          "alerts",
+          "sponsorships",
+        ].includes(location.pathname.split("/")[3])
+        ? "/workspace/creator"
+        : location.pathname.includes("/portfolios/")
+          ? "/workspace/publishing"
+          : "/workspace/learning"
+      : "/workspace");
   return (
     <RequireSession>
       <div className="workspace-shell">
         <aside className="workspace-nav">
+          {!isDemoMode && (
+            <div className="workspace-mobile-nav">
+              <Field label="Workspace Section">
+                <select
+                  value={selected}
+                  onChange={(e) => navigate(e.target.value)}
+                >
+                  {destinations.map(([path, title]) => (
+                    <option value={path} key={path}>
+                      {title}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          )}
           <Link to="/workspace" className="workspace-label">
             Your Workspace
           </Link>
@@ -234,7 +363,11 @@ export function WorkspaceLayout() {
               ["/workspace/publishing", "Portfolio Publishing", Rss],
               ["/workspace/billing", "Billing & Credits", Gear],
               ["/workspace/analytics", "Analytics", SquaresFour],
-              ["/workspace/settings", "Settings", Gear],
+              [
+                "/workspace/settings",
+                isDemoMode ? "Settings" : "Profile & Preferences",
+                Gear,
+              ],
             ].map(([path, label, Icon]) => (
               <NavLink
                 key={String(path)}

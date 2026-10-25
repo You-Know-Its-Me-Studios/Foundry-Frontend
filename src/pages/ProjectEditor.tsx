@@ -63,6 +63,13 @@ import {
   UploadField,
 } from "../components/ui";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
+import { isDemoMode } from "../services/api";
+import {
+  blankRole,
+  blankTerms,
+  liveProjectDraft,
+  checklistDestination,
+} from "../domain/live-ux";
 const steps = [
   "Basics",
   "Existing work",
@@ -135,7 +142,11 @@ function Editor() {
   const [savedId, setSavedId] = useState(projectId);
   const task = useTask();
   const [input, setInput] = useState<ProjectInput>(
-    existing ? structuredClone(existing) : blank(),
+    existing
+      ? structuredClone(existing)
+      : isDemoMode
+        ? blank()
+        : liveProjectDraft(blank()),
   );
   const [roles, setRoles] = useState<RoleInput[]>(
     data.roles
@@ -144,14 +155,35 @@ function Editor() {
   );
   const [baseline, setBaseline] = useState(() =>
     JSON.stringify({
-      input: existing ? structuredClone(existing) : blank(),
+      input: existing
+        ? structuredClone(existing)
+        : isDemoMode
+          ? blank()
+          : liveProjectDraft(blank()),
       roles: data.roles
         .filter((r) => r.projectId === projectId)
         .map((r) => structuredClone(r)),
     }),
   );
   const allowLeave = useRef(false);
-  const step = Math.max(0, Math.min(7, Number(params.get("step")) || 0));
+  const rawStep = Math.max(0, Math.min(7, Number(params.get("step")) || 0));
+  const step = !isDemoMode && rawStep === 5 ? 6 : rawStep;
+  const visibleSteps = steps
+    .map((label, index) => ({ label, index }))
+    .filter((s) => isDemoMode || s.index !== 5);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (!isDemoMode && previousStep.current !== step) {
+      requestAnimationFrame(() => {
+        const heading = document.querySelector<HTMLElement>(
+          ".editor-content form > h2",
+        );
+        heading?.scrollIntoView({ block: "start" });
+        heading?.focus({ preventScroll: true });
+      });
+    }
+    previousStep.current = step;
+  }, [step]);
   const dirty = JSON.stringify({ input, roles }) !== baseline;
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -166,7 +198,10 @@ function Editor() {
     }
   });
   const set = (p: Partial<ProjectInput>) => setInput((v) => ({ ...v, ...p }));
-  const move = (s: number) => setParams({ step: String(s) });
+  const move = (s: number) =>
+    setParams({
+      step: String(!isDemoMode && s === 5 ? (step > 5 ? 4 : 6) : s),
+    });
   const model = {
     ...input,
     id: savedId || "draft-preview",
@@ -183,6 +218,15 @@ function Editor() {
   }));
   const missing = recruitmentChecklist(model, modeledRoles);
   const save = async (publish = false) => {
+    if (
+      !isDemoMode &&
+      publish &&
+      (missing.length || input.visibility !== "public")
+    ) {
+      throw new Error(
+        "Complete the linked recruitment requirements before publishing.",
+      );
+    }
     const current = {
       ...input,
       terms: {
@@ -277,14 +321,14 @@ function Editor() {
       />
       <div className="editor-layout">
         <nav className="editor-steps" aria-label="Project Submission Steps">
-          {steps.map((s, i) => (
+          {visibleSteps.map(({ label: s, index: i }, position) => (
             <button
               className={step === i ? "active" : ""}
               key={s}
               aria-current={step === i ? "step" : undefined}
               onClick={() => move(i)}
             >
-              <span>{i + 1}</span>
+              <span>{position + 1}</span>
               {controlLabel(s)}
             </button>
           ))}
@@ -303,9 +347,12 @@ function Editor() {
             }}
           >
             <p className="eyebrow">
-              Step {step + 1} / {steps.length}
+              Step {visibleSteps.findIndex((s) => s.index === step) + 1} /{" "}
+              {visibleSteps.length}
             </p>
-            <h2>{uiLabel(steps[step])}</h2>
+            <h2 tabIndex={!isDemoMode ? -1 : undefined}>
+              {uiLabel(steps[step])}
+            </h2>
             {step === 0 ? (
               <>
                 <Field label="Project Name" required>
@@ -591,8 +638,13 @@ function Editor() {
                     onChange={(e) => set({ expectations: e.target.value })}
                   />
                 </Field>
-                <h3>Project-Wide Contribution Principles</h3>
+                <h3>
+                  {isDemoMode
+                    ? "Project-Wide Contribution Principles"
+                    : "Shared Ownership & Access Terms"}
+                </h3>
                 <TermsEditor
+                  principlesOnly={!isDemoMode}
                   value={{
                     ...input.terms,
                     deliverables:
@@ -846,7 +898,7 @@ function Editor() {
                         }
                       />
                     </details>
-                    <details>
+                    <details open={!isDemoMode || undefined}>
                       <summary>Hours, Deliverables & Terms</summary>
                       <TermsEditor
                         value={r.terms}
@@ -910,9 +962,18 @@ function Editor() {
                     setRoles([
                       ...roles,
                       {
-                        ...newRole(),
+                        ...(isDemoMode ? newRole() : blankRole()),
                         terms: {
-                          ...defaultTerms(),
+                          ...(isDemoMode
+                            ? defaultTerms()
+                            : {
+                                ...blankTerms(),
+                                ownership: input.terms.ownership,
+                                portfolioUse: input.terms.portfolioUse,
+                                credit: input.terms.credit,
+                                access: input.terms.access,
+                                departure: input.terms.departure,
+                              }),
                           deliverables: input.nextMilestone,
                         },
                       },
@@ -945,7 +1006,19 @@ function Editor() {
                     <>
                       <ul>
                         {missing.map((m) => (
-                          <li key={m}>{m}</li>
+                          <li key={m}>
+                            {isDemoMode ? (
+                              m
+                            ) : (
+                              <button
+                                className="checklist-link"
+                                type="button"
+                                onClick={() => move(checklistDestination(m))}
+                              >
+                                {m}
+                              </button>
+                            )}
+                          </li>
                         ))}
                         {input.visibility !== "public" && (
                           <li>Public project visibility</li>
@@ -1043,7 +1116,15 @@ function Editor() {
                       : "Save Draft"}
                   </button>
                 )}
-                <button className="button" disabled={task.pending}>
+                <button
+                  className="button"
+                  disabled={
+                    task.pending ||
+                    (!isDemoMode &&
+                      step === 7 &&
+                      (missing.length > 0 || input.visibility !== "public"))
+                  }
+                >
                   {controlLabel(
                     task.pending ? (
                       <Pending />

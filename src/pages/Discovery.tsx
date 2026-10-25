@@ -1,6 +1,6 @@
 import { SaveSearchButton } from "../components/SavedSearches";
-import {SponsoredSlot} from "../components/SponsoredSlot";
-import {Link} from "react-router-dom";
+import { SponsoredSlot } from "../components/SponsoredSlot";
+import { Link } from "react-router-dom";
 import { DisciplineSelect } from "../components/CollaborationFields";
 import {
   COMMITMENT_OPTIONS,
@@ -22,7 +22,16 @@ import type {
   OpennessKind,
   Proficiency,
 } from "../domain/labels";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { isDemoMode } from "../services/api";
+import {
+  FilterPanel,
+  ActiveFilters,
+  WorkingWindowFields,
+  searchSummary,
+  profileWorkingWindow,
+} from "../components/LiveControls";
+import { utcWindow } from "../domain/working-time";
 import { useSearchParams } from "react-router-dom";
 import { MagnifyingGlass, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
@@ -47,6 +56,50 @@ export function Discovery({ people = false }: { people?: boolean }) {
   const [retry, setRetry] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [filterReset, setFilterReset] = useState(0);
+  const filterToggle = useRef<HTMLButtonElement>(null);
+  const closeFilters = () => {
+    setShowFilters(false);
+    if (!isDemoMode) requestAnimationFrame(() => filterToggle.current?.focus());
+  };
+  const workingKey = [
+    params.get("workingStart"),
+    params.get("workingEnd"),
+    params.get("workingTimezone"),
+  ].join("|");
+  const viewer = data.profiles.find((p) => p.id === data.session.profileId);
+  const preferredWindow =
+    params.has("overlap") && !params.has("workingStart")
+      ? { start: "14:00", end: "18:00", timeZone: "UTC" }
+      : viewer
+        ? profileWorkingWindow(viewer)
+        : {
+            start: "09:00",
+            end: "17:00",
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          };
+  const defaultWindow = {
+    start: params.get("workingStart") || preferredWindow.start,
+    end: params.get("workingEnd") || preferredWindow.end,
+    timeZone: params.get("workingTimezone") || preferredWindow.timeZone,
+  };
+  const [windowDraft, setWindowDraft] = useState(defaultWindow);
+  useEffect(() => setWindowDraft(defaultWindow), [workingKey]);
+  const setOverlap = (hours: string, window = windowDraft) => {
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    if (!hours)
+      ["overlap", "workingStart", "workingEnd", "workingTimezone"].forEach(
+        (k) => next.delete(k),
+      );
+    else {
+      utcWindow(window);
+      next.set("overlap", hours);
+      next.set("workingStart", window.start);
+      next.set("workingEnd", window.end);
+      next.set("workingTimezone", window.timeZone);
+    }
+    setParams(next);
+  };
   const resetFilters = () => {
     setParams({});
     setFilterReset((n) => n + 1);
@@ -134,23 +187,40 @@ export function Discovery({ people = false }: { people?: boolean }) {
       </select>
     </Field>
   );
-  const filterCount = Array.from(params.keys()).filter(
-    (k) => !["search", "sort", "page"].includes(k),
-  ).length;
+  const filterCount = !isDemoMode
+    ? searchSummary(params.toString()).filter((f) => f.key !== "search").length
+    : Array.from(params.keys()).filter(
+        (k) => !["search", "sort", "page"].includes(k),
+      ).length;
   return (
     <div className="container discovery section">
       <PageHead
         eyebrow={people ? "FIND A COLLABORATOR" : "FIND YOUR NEXT CONTRIBUTION"}
         title={people ? "People" : "Projects"}
         actions={
-          <SaveSearchButton
-            kind={people ? "people" : "projects"}
-            query={params.toString()}
-          />
+          isDemoMode ? (
+            <SaveSearchButton
+              kind={people ? "people" : "projects"}
+              query={params.toString()}
+            />
+          ) : undefined
         }
       />
-      <SponsoredSlot placement={people?"people":"project-discovery"} categories={params.get("categories")?.split(",")||[]} disciplines={params.get("disciplines")?.split(",")||[]}/>
-      {data.session.profileId&&<p className="discovery-alert-link"><Link className="text-link" to={`/workspace/editor/alerts/new?kind=${people?"people":"projects"}&query=${encodeURIComponent(params.toString())}`}>Create a Matching Alert</Link></p>}
+      <SponsoredSlot
+        placement={people ? "people" : "project-discovery"}
+        categories={params.get("categories")?.split(",") || []}
+        disciplines={params.get("disciplines")?.split(",") || []}
+      />
+      {isDemoMode && data.session.profileId && (
+        <p className="discovery-alert-link">
+          <Link
+            className="text-link"
+            to={`/workspace/editor/alerts/new?kind=${people ? "people" : "projects"}&query=${encodeURIComponent(params.toString())}`}
+          >
+            Create a Matching Alert
+          </Link>
+        </p>
+      )}
       <div className="discovery-toolbar">
         <label className="search-input">
           <MagnifyingGlass size={21} />
@@ -179,6 +249,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
         </label>
         <button
           className="button subtle filter-toggle"
+          ref={filterToggle}
           aria-expanded={showFilters}
           aria-controls="discovery-filters"
           onClick={() => setShowFilters(!showFilters)}
@@ -208,11 +279,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
           </select>
         </label>
       </div>
+      {!isDemoMode && <ActiveFilters />}
       <div className="discovery-body">
-        <aside
-          className={`filters ${showFilters ? "show" : ""}`}
-          id="discovery-filters"
-        >
+        <FilterPanel open={showFilters} onClose={closeFilters}>
           <div className="filters-title">
             <h2>Filters {filterCount > 0 && <span>{filterCount}</span>}</h2>
             <button className="text-link small" onClick={resetFilters}>
@@ -299,10 +368,47 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 />
               </Field>
               {select("compensation", "Compensation", [...COMPENSATION_KINDS])}
-              {select("overlap", "Working overlap", [
-                { value: "2", label: "2+ hours with 14–18 UTC" },
-                { value: "4", label: "4 hours with 14–18 UTC" },
-              ])}
+              {isDemoMode ? (
+                select("overlap", "Working overlap", [
+                  { value: "2", label: "2+ hours with 14–18 UTC" },
+                  { value: "4", label: "4 hours with 14–18 UTC" },
+                ])
+              ) : (
+                <>
+                  <Field label="Minimum Working Overlap">
+                    <select
+                      value={params.get("overlap") || ""}
+                      onChange={(e) => {
+                        try {
+                          setOverlap(e.target.value);
+                        } catch {
+                          /* Keep unfinished input. */
+                        }
+                      }}
+                    >
+                      <option value="">Any Working Window</option>
+                      {[1, 2, 3, 4, 6, 8].map((n) => (
+                        <option key={n} value={n}>
+                          {n}+ Hours
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  {params.has("overlap") && (
+                    <WorkingWindowFields
+                      value={windowDraft}
+                      onChange={(w) => {
+                        setWindowDraft(w);
+                        try {
+                          setOverlap(params.get("overlap") || "2", w);
+                        } catch {
+                          /* Keep unfinished input. */
+                        }
+                      }}
+                    />
+                  )}
+                </>
+              )}
             </>
           ) : (
             <>
@@ -400,25 +506,29 @@ export function Discovery({ people = false }: { people?: boolean }) {
               )}
             </>
           )}
-          <button
-            className="button mobile-filter-done"
-            onClick={() => setShowFilters(false)}
-          >
-            Show Results
-          </button>
-        </aside>
+          <div className={!isDemoMode ? "live-filter-footer" : undefined}>
+            <button
+              className="button mobile-filter-done"
+              onClick={closeFilters}
+            >
+              Show Results
+            </button>
+          </div>
+        </FilterPanel>
         <div className="discovery-results">
           <div className="results-summary">
             <span>
               {pending
                 ? "Finding matches…"
-                : `${result?.total || 0} ${people ? "people" : "projects"}`}
+                : `${result?.total || 0} ${isDemoMode ? (people ? "people" : "projects") : people ? (result?.total === 1 ? "Person" : "People") : result?.total === 1 ? "Project" : "Projects"}`}
             </span>
-            <span className="small muted">
-              {people
-                ? "Fictional contributor profiles"
-                : "Sample projects · Local preview"}
-            </span>
+            {isDemoMode && (
+              <span className="small muted">
+                {people
+                  ? "Fictional contributor profiles"
+                  : "Sample projects · Local preview"}
+              </span>
+            )}
           </div>
           {pending ? (
             <Loading />
@@ -433,18 +543,35 @@ export function Discovery({ people = false }: { people?: boolean }) {
             <Empty
               title={
                 people
-                  ? "No people match these filters"
-                  : "No projects match these filters"
+                  ? !isDemoMode && !filterCount && !params.get("search")
+                    ? "No Public Profiles Yet"
+                    : "No people match these filters"
+                  : !isDemoMode && !filterCount && !params.get("search")
+                    ? "No Public Projects Yet"
+                    : "No projects match these filters"
               }
               body={
                 people
-                  ? "Try another skill or a wider weekly commitment."
-                  : "Try fewer filters or a broader search."
+                  ? !isDemoMode && !filterCount && !params.get("search")
+                    ? ""
+                    : "Try another skill or a wider weekly commitment."
+                  : !isDemoMode && !filterCount && !params.get("search")
+                    ? "Publish the first project when its groundwork is ready."
+                    : "Try fewer filters or a broader search."
               }
               action={
-                <button className="button" onClick={resetFilters}>
-                  Reset Search and Filters
-                </button>
+                !isDemoMode && !filterCount && !params.get("search") ? (
+                  <Link
+                    className="button"
+                    to={people ? "/workspace/settings" : "/projects/new"}
+                  >
+                    {people ? "Edit Your Profile" : "Start a Project"}
+                  </Link>
+                ) : (
+                  <button className="button" onClick={resetFilters}>
+                    Reset Search and Filters
+                  </button>
+                )
               }
             />
           ) : (
@@ -484,6 +611,20 @@ export function Discovery({ people = false }: { people?: boolean }) {
           )}
         </div>
       </div>
+      {!isDemoMode && data.session.profileId && (
+        <div className="actions discovery-search-actions">
+          <SaveSearchButton
+            kind={people ? "people" : "projects"}
+            query={params.toString()}
+          />
+          <Link
+            className="text-link"
+            to={`/workspace/editor/alerts/new?kind=${people ? "people" : "projects"}&query=${encodeURIComponent(params.toString())}&returnTo=${encodeURIComponent((people ? "/people" : "/projects") + (params.size ? "?" + params.toString() : ""))}`}
+          >
+            Create a Matching Alert
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

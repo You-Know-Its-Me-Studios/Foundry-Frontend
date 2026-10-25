@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { isDemoMode } from "../services/api";
 import { ArrowRight, ArrowUpRight, Check } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { PersonCard, ProjectCard, ProjectMedia } from "../components/ui";
@@ -73,8 +74,10 @@ export function Home() {
               src="/media/afterlight.webp"
               alt="An illustrated science-fiction landscape"
             />
-            <div className="featured-top">
-              <span>Start a Project</span>
+            <div
+              className={`featured-top${!isDemoMode ? " live-featured-action" : ""}`}
+            >
+              {isDemoMode && <span>Start a Project</span>}
               <ArrowUpRight size={21} />
             </div>
             <div className="featured-caption">
@@ -115,9 +118,19 @@ export function Home() {
       </section>
       <section className="home-discovery">
         <div className="section-heading">
-          <h2>Take a closer look at the work.</h2>
-          <Link className="text-link" to="/projects">
-            View All Projects <ArrowRight size={16} />
+          <h2>
+            {!isDemoMode && !projects.length
+              ? "Prepare Your First Collaboration"
+              : "Take a closer look at the work."}
+          </h2>
+          <Link
+            className="text-link"
+            to={!isDemoMode && !projects.length ? "/learning" : "/projects"}
+          >
+            {!isDemoMode && !projects.length
+              ? "Explore Learning"
+              : "View All Projects"}{" "}
+            <ArrowRight size={16} />
           </Link>
         </div>
         <div className="home-preview-grid">
@@ -179,7 +192,7 @@ function HomeStarterResources() {
   );
   return (
     <div className="home-starter">
-      <h3>Prepare Your First Collaboration</h3>
+      {isDemoMode && <h3>Prepare Your First Collaboration</h3>}
       <DataState
         loading={state.loading}
         error={state.error}

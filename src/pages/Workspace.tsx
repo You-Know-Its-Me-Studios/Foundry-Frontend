@@ -1,5 +1,10 @@
-import {isDemoMode} from "../services/api";
-import {Freshness} from "../components/CollaborationUtilities";
+import { isDemoMode } from "../services/api";
+import {
+  WorkingWindowFields,
+  profileWorkingWindow,
+} from "../components/LiveControls";
+import { utcWindow } from "../domain/working-time";
+import { Freshness } from "../components/CollaborationUtilities";
 import { SavedSearchList } from "../components/SavedSearches";
 import {
   DisciplineSelect,
@@ -100,7 +105,7 @@ export function Dashboard() {
         {[
           ["Owned projects", owned.length, "/workspace/projects"],
           [
-            "Introductions",
+            isDemoMode ? "Introductions" : "Expressions of Interest",
             data.expressionsOfInterest.filter((e) => e.status === "submitted")
               .length,
             "/workspace/recruitment?tab=interest",
@@ -163,7 +168,11 @@ export function Dashboard() {
           ) : (
             <Empty
               title="You’re not on a project yet"
-              body="Explore open roles or start a project draft. Joining through an accepted offer will add the project here."
+              body={
+                isDemoMode
+                  ? "Explore open roles or start a project draft. Joining through an accepted offer will add the project here."
+                  : "Explore open roles or start a project draft."
+              }
               action={
                 <Link className="button" to="/projects">
                   Find a Project
@@ -334,7 +343,9 @@ export function WorkspaceProjects() {
           }
           body={
             tab === "joined"
-              ? "An accepted offer creates a team membership and adds that project here. Explore a role that fits your skills."
+              ? isDemoMode
+                ? "An accepted offer creates a team membership and adds that project here. Explore a role that fits your skills."
+                : "Explore a role that fits your skills."
               : "Start with a project name and save a draft. You can return to the evidence, scope and recruitment details later."
           }
           action={
@@ -374,7 +385,14 @@ export function Saved() {
   );
   return (
     <>
-      <PageHead title="Saved" actions={<Link className="button subtle" to="/workspace/compare">Compare Opportunities</Link>}/>
+      <PageHead
+        title="Saved"
+        actions={
+          <Link className="button subtle" to="/workspace/compare">
+            Compare Opportunities
+          </Link>
+        }
+      />
       <div className="tab-bar">
         <button
           className={tab === "projects" ? "active" : ""}
@@ -406,13 +424,21 @@ export function Saved() {
       ) : (
         <Empty
           title={`No saved ${tab} yet`}
-          body={`Use Save on a ${tab === "projects" ? "project" : "person’s profile"} to keep it here for later. Private or hidden records are omitted from this view.`}
+          body={
+            isDemoMode
+              ? `Use Save on a ${tab === "projects" ? "project" : "person’s profile"} to keep it here for later. Private or hidden records are omitted from this view.`
+              : ""
+          }
           action={
             <Link
               className="button"
               to={tab === "projects" ? "/projects" : "/people"}
             >
-              Explore {tab}
+              {isDemoMode
+                ? `Explore ${tab}`
+                : tab === "projects"
+                  ? "Explore Projects"
+                  : "Explore People"}
               <ArrowRight size={17} />
             </Link>
           }
@@ -538,7 +564,11 @@ export function Notifications() {
       ) : (
         <Empty
           title={unreadOnly ? "You’re up to date" : "No notifications yet"}
-          body="Notifications will appear when there’s recruitment activity, a new message, or an update to a project you follow. Preferences affect future notifications."
+          body={
+            isDemoMode
+              ? "Notifications will appear when there’s recruitment activity, a new message, or an update to a project you follow. Preferences affect future notifications."
+              : ""
+          }
           action={
             <Link
               className="text-link"
@@ -587,6 +617,21 @@ export function Messages() {
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "nearest" });
   }, [messages.length]);
+  if (!isDemoMode && !data.conversations.length && !conversationId)
+    return (
+      <>
+        <PageHead title="Messages" />
+        <Empty
+          title="No Conversations Yet"
+          body=""
+          action={
+            <Link className="button" to="/projects">
+              Explore Projects
+            </Link>
+          }
+        />
+      </>
+    );
   return (
     <>
       <PageHead title="Messages" />
@@ -782,7 +827,23 @@ export function Messages() {
               }
             />
           ) : (
-            <Empty title="Open a project conversation" body="" />
+            <Empty
+              title={
+                isDemoMode
+                  ? "Open a project conversation"
+                  : data.conversations.length
+                    ? "Choose a Conversation"
+                    : "No Conversations Yet"
+              }
+              body=""
+              action={
+                !isDemoMode && !data.conversations.length ? (
+                  <Link className="button" to="/projects">
+                    Explore Projects
+                  </Link>
+                ) : undefined
+              }
+            />
           )}
         </section>
       </div>
@@ -796,6 +857,10 @@ export function Settings() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") || "profile";
+  useEffect(() => {
+    if (!isDemoMode && tab === "account")
+      navigate("/workspace/account", { replace: true });
+  }, [tab, navigate]);
   const [draft, setDraft] = useState<Profile>(person);
   const [skills, setSkills] = useState(person.skills.join(", "));
   const [tools, setTools] = useState(person.tools.join(", "));
@@ -839,15 +904,19 @@ export function Settings() {
           "availability",
           "preferences",
           "account",
-        ].map((t) => (
-          <button
-            className={tab === t ? "active" : ""}
-            key={t}
-            onClick={() => setParams({ tab: t })}
-          >
-            {controlLabel(t)}
-          </button>
-        ))}
+        ]
+          .filter((t) => isDemoMode || t !== "account")
+          .map((t) => (
+            <button
+              className={tab === t ? "active" : ""}
+              key={t}
+              onClick={() => setParams({ tab: t })}
+            >
+              {controlLabel(
+                !isDemoMode && t === "portfolio" ? "Work Samples" : t,
+              )}
+            </button>
+          ))}
       </div>
       <form
         className="settings-form"
@@ -914,7 +983,7 @@ export function Settings() {
           <ProfessionalEditor value={draft} onChange={set} section={tab} />
         ) : tab === "availability" ? (
           <>
-            <Freshness personId={person.id}/>
+            <Freshness personId={person.id} />
             <div className="form-row">
               <Field label="Availability">
                 <select
@@ -937,41 +1006,68 @@ export function Settings() {
                 }
               />
             </div>
-            <Field label="Working Availability">
+            <Field
+              label={
+                isDemoMode ? "Working Availability" : "Working Days & Calls"
+              }
+            >
               <textarea
                 value={draft.workingHours}
                 onChange={(e) => set({ workingHours: e.target.value })}
                 rows={3}
               />
             </Field>
-            <div className="form-row">
-              <Field label="UTC Working Start">
-                <input
-                  type="number"
-                  min={0}
-                  max={23}
-                  value={draft.overlapStart}
-                  onChange={(e) =>
-                    set({ overlapStart: Number(e.target.value) })
+            {!isDemoMode ? (
+              <WorkingWindowFields
+                value={profileWorkingWindow(draft)}
+                onChange={(workingWindow) => {
+                  const patch: Partial<Profile> = {
+                    workingWindow,
+                    timezone: workingWindow.timeZone,
+                  };
+                  try {
+                    [patch.overlapStart, patch.overlapEnd] =
+                      utcWindow(workingWindow);
+                  } catch {
+                    /* Preserve input for validation. */
                   }
-                />
-              </Field>
-              <Field label="UTC Working End">
-                <input
-                  type="number"
-                  min={1}
-                  max={24}
-                  value={draft.overlapEnd}
-                  onChange={(e) => set({ overlapEnd: Number(e.target.value) })}
-                />
-              </Field>
-            </div>
-            <Field label="Listed Timezone">
-              <input
-                value={draft.timezone}
-                onChange={(e) => set({ timezone: e.target.value })}
+                  set(patch);
+                }}
               />
-            </Field>
+            ) : (
+              <>
+                <div className="form-row">
+                  <Field label="UTC Working Start">
+                    <input
+                      type="number"
+                      min={0}
+                      max={23}
+                      value={draft.overlapStart}
+                      onChange={(e) =>
+                        set({ overlapStart: Number(e.target.value) })
+                      }
+                    />
+                  </Field>
+                  <Field label="UTC Working End">
+                    <input
+                      type="number"
+                      min={1}
+                      max={24}
+                      value={draft.overlapEnd}
+                      onChange={(e) =>
+                        set({ overlapEnd: Number(e.target.value) })
+                      }
+                    />
+                  </Field>
+                </div>
+                <Field label="Listed Timezone">
+                  <input
+                    value={draft.timezone}
+                    onChange={(e) => set({ timezone: e.target.value })}
+                  />
+                </Field>
+              </>
+            )}
             <MultiSelect
               label="Project Interests"
               options={categoryOptions}
@@ -1011,7 +1107,9 @@ export function Settings() {
               <span>Show Listed Timezone</span>
             </label>
             <h2>Notification Preferences</h2>
-            <p className="muted">Applies to new notifications.</p>
+            {isDemoMode && (
+              <p className="muted">Applies to new notifications.</p>
+            )}
             {(
               [
                 ["recruitment", "Applications, invitations and offers"],
@@ -1063,7 +1161,7 @@ export function Settings() {
           </>
         ) : (
           <>
-            <h2>{isDemoMode?"Demo Account":"Account"}</h2>
+            <h2>{isDemoMode ? "Demo Account" : "Account"}</h2>
             <div className="team-person">
               <Avatar person={person} />
               <div>
@@ -1092,7 +1190,11 @@ export function Settings() {
         )}
         <ErrorBox error={task.error} />
         {tab !== "account" && (
-          <div className="form-footer">
+          <div
+            className={
+              isDemoMode ? "form-footer" : "form-footer settings-save-bar"
+            }
+          >
             <button className="button" disabled={task.pending}>
               {controlLabel(task.pending ? <Pending /> : "Save changes")}
             </button>

@@ -1,5 +1,6 @@
 import { controlLabel } from "./ui";
-import { useEffect, useState, useId, type ReactNode } from "react";
+import { isDemoMode } from "../services/api";
+import { useEffect, useState, useId, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDown,
@@ -50,6 +51,7 @@ export function MultiSelect({
 }) {
   const [query, setQuery] = useState("");
   const searchId = useId();
+  const selector = useRef<HTMLDetailsElement>(null);
   useEffect(() => setQuery(""), [resetKey]);
   const visible = options.filter(
     (o) =>
@@ -65,29 +67,13 @@ export function MultiSelect({
     setSelected(next);
     onChange(next);
   };
-  return (
-    <fieldset className={`multi-select ${searchable ? "searchable" : ""}`}>
-      <legend>{uiLabel(label)}</legend>
-      {selected.length > 0 && (
-        <div className="selected-values">
-          {selected.map((v) => (
-            <span key={v}>
-              {options.find((o) => o.value === v)?.label || enumLabel(v)}
-              <button
-                type="button"
-                aria-label={`Remove ${options.find((o) => o.value === v)?.label || v}`}
-                onClick={() => choose(selected.filter((x) => x !== v))}
-              >
-                <X size={13} />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
+  const choices = (
+    <>
       {searchable && (
-        <Field label={`Search ${label}`}>
+        <Field label={`Search ${label}`} labelHidden={!isDemoMode}>
           <input
             type="search"
+            placeholder={!isDemoMode ? "Search Options" : undefined}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-controls={searchId}
@@ -109,7 +95,6 @@ export function MultiSelect({
               )}
             <label
               className={`choice-chip ${selected.includes(o.value) ? "selected" : ""}`}
-              key={o.value}
             >
               <input
                 type="checkbox"
@@ -127,6 +112,89 @@ export function MultiSelect({
           </div>
         ))}
       </div>
+    </>
+  );
+  return (
+    <fieldset className={`multi-select ${searchable ? "searchable" : ""}`}>
+      <legend>{uiLabel(label)}</legend>
+      {selected.length > 0 && (
+        <div className="selected-values">
+          {selected.map((v) => (
+            <span key={v}>
+              {options.find((o) => o.value === v)?.label || enumLabel(v)}
+              <button
+                type="button"
+                aria-label={`Remove ${options.find((o) => o.value === v)?.label || v}`}
+                onClick={() => {
+                  choose(selected.filter((x) => x !== v));
+                  if (!isDemoMode)
+                    requestAnimationFrame(() =>
+                      selector.current
+                        ?.querySelector<HTMLElement>("summary")
+                        ?.focus(),
+                    );
+                }}
+              >
+                <X size={13} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      {!isDemoMode ? (
+        <details ref={selector}>
+          <summary aria-label={`Choose ${label}`}>
+            {selected.length ? "Edit Selections" : "Select"}
+          </summary>
+          {choices}
+        </details>
+      ) : (
+        <>
+          {searchable && (
+            <Field label={`Search ${label}`}>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-controls={searchId}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.preventDefault();
+                }}
+              />
+            </Field>
+          )}
+          {searchable && !visible.length && (
+            <p className="small muted">No matching options.</p>
+          )}
+          <div className="option-grid" id={searchId}>
+            {visible.map((o, index) => (
+              <div className="multi-option" key={o.value}>
+                {o.group &&
+                  (index === 0 || visible[index - 1].group !== o.group) && (
+                    <h4>{o.group}</h4>
+                  )}
+                <label
+                  className={`choice-chip ${selected.includes(o.value) ? "selected" : ""}`}
+                  key={o.value}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(o.value)}
+                    onChange={(e) =>
+                      choose(
+                        e.target.checked
+                          ? [...selected, o.value]
+                          : selected.filter((v) => v !== o.value),
+                      )
+                    }
+                  />
+                  {o.label}
+                </label>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </fieldset>
   );
 }

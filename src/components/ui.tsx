@@ -1,4 +1,5 @@
-import { isDemoMode,isDemoSite } from "../services/api";
+import { isDemoMode, isDemoSite } from "../services/api";
+import { interfaceLabel } from "../domain/live-ux";
 import {
   weeklyLabel,
   roleDisciplines as displayedRoleDisciplines,
@@ -8,6 +9,8 @@ import { PreferenceSummary, OpportunitySummary } from "./ProfileFeatures";
 import { categoryLabels, enumLabel, uiLabel } from "../domain/labels";
 import {
   Children,
+  createContext,
+  useContext,
   cloneElement,
   isValidElement,
   useEffect,
@@ -43,18 +46,26 @@ import { compensationLabel } from "../domain/validation";
 import { useApp, usePerson, useTask } from "../app/state";
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
+const FieldControlContext = createContext<
+  | { id: string; "aria-labelledby": string; "aria-describedby"?: string }
+  | undefined
+>(undefined);
+export const useFieldControl = () => useContext(FieldControlContext);
 export function Field({
   label,
   children,
   hint,
   required = false,
+  labelHidden = false,
 }: {
   label: string;
   children: ReactNode;
   hint?: string;
   required?: boolean;
+  labelHidden?: boolean;
 }) {
   label = uiLabel(label);
+  if (!isDemoMode) label = interfaceLabel(label);
   const fieldId = useId();
   const labelId = fieldId + "-label";
   const hintId = fieldId + "-hint";
@@ -74,6 +85,7 @@ export function Field({
           "aria-label": label,
           "aria-labelledby": labelId,
           "aria-describedby": hint ? hintId : undefined,
+          ...(!isDemoMode && required ? { "aria-required": true } : {}),
         });
       if (el.props.children)
         return cloneElement(el, {}, controls(el.props.children));
@@ -81,7 +93,7 @@ export function Field({
     });
   return (
     <div className="field">
-      <label htmlFor={fieldId}>
+      <label htmlFor={fieldId} className={labelHidden ? "sr-only" : undefined}>
         <span id={labelId}>{label}</span>
         {required && (
           <span className="required" aria-hidden="true">
@@ -90,7 +102,19 @@ export function Field({
           </span>
         )}
       </label>
-      {controls(children)}
+      <FieldControlContext.Provider
+        value={
+          !isDemoMode
+            ? {
+                id: fieldId,
+                "aria-labelledby": labelId,
+                "aria-describedby": hint ? hintId : undefined,
+              }
+            : undefined
+        }
+      >
+        {controls(children)}
+      </FieldControlContext.Provider>
       {hint && <small id={hintId}>{hint}</small>}
     </div>
   );
@@ -771,10 +795,12 @@ export function MediaLink({
 }
 export function UploadField({
   onStored,
-  archive=false,
+  archive = false,
+  label = "Upload Supporting Material",
 }: {
   onStored: (mediaId: Id, name: string) => void;
-  archive?:boolean;
+  archive?: boolean;
+  label?: string;
 }) {
   const { services } = useApp();
   const task = useTask();
@@ -789,12 +815,12 @@ export function UploadField({
   return (
     <div className="upload-field">
       <Field
-        label="Upload Supporting Material"
-        hint={`${archive?"ZIP, images, PDF, text or Markdown":"Images, PDF, text or Markdown"} · up to ${isDemoSite?2:10} MB.`}
+        label={label}
+        hint={`${archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${isDemoSite ? 2 : 10} MB.`}
       >
         <input
           type="file"
-          accept={`image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md${archive?",application/zip,application/x-zip-compressed,.zip":""}`}
+          accept={`image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md${archive ? ",application/zip,application/x-zip-compressed,.zip" : ""}`}
           disabled={task.pending}
           onChange={(e) => {
             const file = e.target.files?.[0];

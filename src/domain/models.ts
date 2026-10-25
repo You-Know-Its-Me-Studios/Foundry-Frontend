@@ -150,6 +150,7 @@ export interface Profile extends DemoMetadata {
   workingHours: string;
   overlapStart: number;
   overlapEnd: number;
+  workingWindow?: { start: string; end: string; timeZone: string };
   compensationPreferences: CompensationKind[];
   aiWorkflow: string;
   portfolio: PortfolioItem[];
@@ -480,6 +481,9 @@ export interface PeopleFilters {
   opennessMode?: "any" | "all";
   compensation?: string;
   overlap?: string;
+  workingStart?: string;
+  workingEnd?: string;
+  workingTimezone?: string;
   sort?: string;
   page?: number;
   pageSize?: number;

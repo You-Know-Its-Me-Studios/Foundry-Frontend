@@ -1,11 +1,16 @@
 import { useState } from "react";
+import { isDemoMode } from "../services/api";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Project } from "../domain/models";
 import { recruitmentPolicy } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { Badge, Empty, ErrorBox, Field, Modal, Pending } from "./ui";
-import {useIntroductionCost,IntroductionCost,introductionAllowed} from "./CollaborationExtras";
+import {
+  useIntroductionCost,
+  IntroductionCost,
+  introductionAllowed,
+} from "./CollaborationExtras";
 
 export function InterestAction({ project }: { project: Project }) {
   const { data, services } = useApp(),
@@ -26,7 +31,7 @@ export function InterestAction({ project }: { project: Project }) {
   if (sent)
     return (
       <Link className="button subtle" to="/workspace/recruitment?tab=interest">
-        View Introduction
+        {isDemoMode ? "View Introduction" : "View Interest"}
       </Link>
     );
   if (!person)
@@ -71,8 +76,11 @@ export function InterestAction({ project }: { project: Project }) {
               />
             </Field>
             <ErrorBox error={task.error} />
-            <IntroductionCost state={allowance}/>
-            <button className="button" disabled={task.pending||!introductionAllowed(allowance)}>
+            <IntroductionCost state={allowance} />
+            <button
+              className="button"
+              disabled={task.pending || !introductionAllowed(allowance)}
+            >
               {task.pending ? <Pending /> : "Send Introduction"}
             </button>
           </form>
@@ -103,8 +111,21 @@ export function InterestList({
   if (!items.length)
     return (
       <Empty
-        title="No Introductions Yet"
-        body="Introductions to projects marked Open to Interest will appear here."
+        title={
+          isDemoMode ? "No Introductions Yet" : "No Expressions of Interest Yet"
+        }
+        body={
+          isDemoMode
+            ? "Introductions to projects marked Open to Interest will appear here."
+            : ""
+        }
+        action={
+          !isDemoMode ? (
+            <Link className="button" to="/projects?recruitments=interest">
+              Explore Projects Open to Interest
+            </Link>
+          ) : undefined
+        }
       />
     );
   return (
@@ -172,7 +193,7 @@ export function InterestList({
                     )
                   }
                 >
-                  Withdraw Introduction
+                  {isDemoMode ? "Withdraw Introduction" : "Withdraw Interest"}
                 </button>
               )}
             </div>

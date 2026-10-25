@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { PageHead } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { useExpansion } from "../app/expansion";
-import { isDemoSite } from "../services/api";
+import { isDemoSite, isDemoMode } from "../services/api";
 import { policyClient } from "../services/policies";
 import type { PolicySection } from "../domain/policies";
 const contact = (
@@ -809,7 +809,13 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
     ],
   },
 ];
-function SectionList({ sections }: { sections: Section[] }) {
+function SectionList({
+  sections,
+  nested = false,
+}: {
+  sections: Section[];
+  nested?: boolean;
+}) {
   return (
     <div className="prose-sections">
       {sections.map((s, i) => (
@@ -818,7 +824,7 @@ function SectionList({ sections }: { sections: Section[] }) {
             {String(i + 1).padStart(2, "0")}
           </span>
           <div>
-            <h2>{s.title}</h2>
+            {nested ? <h3>{s.title}</h3> : <h2>{s.title}</h2>}
             {s.body}
           </div>
         </section>
@@ -955,6 +961,37 @@ export function LiveInformation({ page }: { page: string }) {
   if (page === "terms" || page === "privacy") return <PolicyPage kind={page} />;
   if (page === "help") return <HelpPage />;
   const c = pages[page] || pages.about;
+  if (!isDemoMode && page === "how-it-works") {
+    const groups = [
+      {
+        id: "creators",
+        title: "For Project Creators",
+        sections: c.sections.slice(0, 3),
+      },
+      {
+        id: "contributors",
+        title: "For Contributors",
+        sections: c.sections.slice(3, 5),
+      },
+      {
+        id: "collaboration",
+        title: "Once You Agree to Work Together",
+        sections: c.sections.slice(5),
+      },
+    ];
+    return (
+      <div className="container prose-page section">
+        <PageHead title={c.title} body={c.intro} />
+        <Contents sections={groups} />
+        {groups.map((group) => (
+          <section className="how-it-works-path" id={group.id} key={group.id}>
+            <h2>{group.title}</h2>
+            <SectionList sections={group.sections} nested />
+          </section>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="container prose-page section">
       <PageHead title={c.title} body={c.intro} />

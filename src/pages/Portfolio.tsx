@@ -14,7 +14,7 @@ import {
   Unavailable,
 } from "../components/ui";
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
-import { isDemoSite } from "../services/api";
+import { isDemoSite, isDemoMode } from "../services/api";
 export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   const { personId } = useParams(),
     { data } = useApp();
@@ -42,7 +42,16 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   }, [site?.id, profile?.id]);
   if (state.data && !profile) return <Unavailable label="Portfolio" />;
   if (state.data && (!site || site.publishingActive === false) && !custom)
-    return <PersonDetail />;
+    return isDemoMode ? (
+      <PersonDetail />
+    ) : (
+      <div className="container section narrow">
+        <PageHead title="Portfolio Not Published" />
+        <Link className="button" to={`/people/${personId}`}>
+          View Foundry Profile
+        </Link>
+      </div>
+    );
   return (
     <div
       className={`container section public-portfolio ${site?.theme || "editorial"}`}
@@ -152,7 +161,7 @@ export function Publishing() {
     <>
       <PageHead
         eyebrow="Professional Portfolio"
-        title="Publishing"
+        title={isDemoMode ? "Publishing" : "Portfolio Publishing"}
         actions={
           <Link className="button subtle" to="/workspace/editor/portfolios/new">
             Create a Portfolio
@@ -185,8 +194,15 @@ export function Publishing() {
                 </article>
               ))}
               {!person.portfolio.length && (
-                <Link className="text-link" to="/workspace/settings">
-                  Add Portfolio Work
+                <Link
+                  className="text-link"
+                  to={
+                    isDemoMode
+                      ? "/workspace/settings"
+                      : "/workspace/settings?tab=portfolio"
+                  }
+                >
+                  {isDemoMode ? "Add Portfolio Work" : "Add Work Samples"}
                 </Link>
               )}
             </div>

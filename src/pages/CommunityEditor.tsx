@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { isDemoMode } from "../services/api";
+import { editorTitles, editorReturn, safeReturnPath } from "../domain/live-ux";
+import { searchSummary } from "../components/LiveControls";
 import {
   Link,
   useNavigate,
@@ -41,6 +44,7 @@ import {
   Confirm,
   UploadField,
   Unavailable,
+  Empty,
 } from "../components/ui";
 function ArrayEditor({
   type,
@@ -126,7 +130,17 @@ function ArrayEditor({
               item.label ||
               item.name ||
               item.version ||
-              "New Entry"}
+              (!isDemoMode
+                ? (
+                    {
+                      sections: "New Section",
+                      questions: "New Question",
+                      rubric: "New Criterion",
+                      files: "New File Version",
+                      requirements: "New Requirement",
+                    } as Record<string, string>
+                  )[type]
+                : "New Entry")}
           </summary>
           <div className="actions end">
             <button
@@ -210,11 +224,14 @@ function ArrayEditor({
           ))}
           {type === "files" && (
             <>
-              <p className="small">
-                {item.mediaId ? "Stored File Attached" : "Choose a File"}
-              </p>
+              {(isDemoMode || item.mediaId) && (
+                <p className="small">
+                  {item.mediaId ? "Stored File Attached" : "Choose a File"}
+                </p>
+              )}
               <UploadField
                 archive
+                label={!isDemoMode ? "File" : undefined}
                 onStored={(mediaId, name) =>
                   update(i, {
                     mediaId,
@@ -253,12 +270,46 @@ export function CommunityEditor() {
   const dirty = useRef(false),
     [form, setForm] = useState<Record<string, any>>(),
     [notice, setNotice] = useState("");
+  const [engagementSource, setEngagementSource] = useState(
+    params.get("reviewId") ? "review" : "offer",
+  );
+  const back = editorReturn(kind);
+  const backPath = !isDemoMode
+    ? safeReturnPath(params.get("returnTo"), back.to)
+    : "/workspace/learning";
+  const editorPath = (recordId: string) =>
+    `/workspace/editor/${kind}/${recordId}${!isDemoMode ? `?returnTo=${encodeURIComponent(backPath)}` : ""}`;
   const state = useExpansion(`editor:${kind}:${id}`, async () =>
     id === "new" ? undefined : expansionServices.community.get(kind, id),
   );
   const resources = useExpansion(`editor-resources:${kind}`, () =>
     expansionServices.community.list("resources", { pageSize: 50 }),
   );
+  const selectedTemplate = useExpansion(
+    `editor-template:${params.get("templateId")}`,
+    async () =>
+      !isDemoMode && kind === "rolePlans" && params.get("templateId")
+        ? expansionServices.community.get(
+            "resources",
+            params.get("templateId")!,
+          )
+        : undefined,
+  );
+  useEffect(() => {
+    const template = selectedTemplate.data as
+      (LearningResource & { accessGranted: boolean }) | undefined;
+    if (template?.accessGranted && id === "new" && !dirty.current)
+      setForm((current) =>
+        current
+          ? {
+              ...current,
+              screeningTemplateId: template.id,
+              questions: template.questions,
+              rubric: template.rubric,
+            }
+          : current,
+      );
+  }, [selectedTemplate.data, !!form]);
   const account = useExpansion("editor-account", () =>
     expansionServices.commerce.account(),
   );
@@ -315,6 +366,24 @@ export function CommunityEditor() {
         initial.inventoryId = params.get("inventoryId");
       if (kind === "alerts" && params.has("query"))
         initial.query = params.get("query");
+      if (!isDemoMode && kind === "alerts")
+        Object.assign(initial, {
+          visibility: "private",
+          title: `${initial.kind === "people" ? "People" : "Project"} Search`,
+          summary: "New matches for the selected discovery filters.",
+          enabled: true,
+        });
+      if (!isDemoMode && params.get("templateId") && kind === "rolePlans") {
+        const template = resources.data?.items.find(
+          (r) => r.id === params.get("templateId") && r.access === "free",
+        );
+        if (template)
+          Object.assign(initial, {
+            screeningTemplateId: template.id,
+            questions: template.questions,
+            rubric: template.rubric,
+          });
+      }
       if (kind === "contributions") initial.memberId = person.id;
       if (kind === "engagements") initial.buyerId ||= person.id;
       if (kind === "sessions") initial.capacity = 20;
@@ -343,6 +412,10 @@ export function CommunityEditor() {
       dirty.current = false;
     }
   }, [kind, id, state.data, person.id]);
+  useEffect(() => {
+    if (!isDemoMode)
+      document.title = `${id === "new" ? editorTitles[kind] || "Editor" : form?.title || "Edit"} | Foundry`;
+  }, [kind, id, form?.title]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty.current) {
@@ -385,6 +458,10 @@ export function CommunityEditor() {
         const role = app.roles.find((r) => r.id === value);
         if (role) next.projectId = role.projectId;
       }
+      if (!isDemoMode && key === "projectId") {
+        delete next.milestoneId;
+        delete next.roleId;
+      }
       if (key === "projectId" && kind === "references")
         next.subjectId = app.projects.find((p) => p.id === value)?.ownerId;
       if (key === "offerId" && kind === "engagements") {
@@ -394,6 +471,13 @@ export function CommunityEditor() {
           next.buyerId = offer.senderId;
           next.sellerId = offer.recipientId;
           next.offerRevision = offer.acceptedRevision;
+          if (!isDemoMode) {
+            const revision = offer.revisions.find(
+              (r) => r.revision === offer.acceptedRevision,
+            );
+            next.deliverables = revision?.terms.deliverables || "";
+            next.reviewProcess = revision?.terms.review || "";
+          }
           delete next.reviewId;
         }
       }
@@ -414,13 +498,18 @@ export function CommunityEditor() {
   const ownedProjects = app.projects.filter((p) => p.ownerId === person.id),
     projects = ["rolePlans", "wrapUps", "support"].includes(kind)
       ? ownedProjects
-      : app.projects.filter(
-          (p) =>
-            p.ownerId === person.id ||
-            app.memberships.some(
-              (m) => m.projectId === p.id && m.profileId === person.id,
-            ),
-        );
+      : app.projects
+          .filter(
+            (p) =>
+              p.ownerId === person.id ||
+              app.memberships.some(
+                (m) => m.projectId === p.id && m.profileId === person.id,
+              ),
+          )
+          .filter(
+            (p) =>
+              isDemoMode || kind !== "references" || p.ownerId !== person.id,
+          );
   const save = async (publish = false) => {
     const saved = await expansionServices.community.save(
       kind,
@@ -439,12 +528,10 @@ export function CommunityEditor() {
         );
         navigate(recordPath(kind, next.id));
       } catch (error) {
-        if (id === "new")
-          navigate(`/workspace/editor/${kind}/${saved.id}`, { replace: true });
+        if (id === "new") navigate(editorPath(saved.id), { replace: true });
         throw error;
       }
-    } else if (id === "new")
-      navigate(`/workspace/editor/${kind}/${saved.id}`, { replace: true });
+    } else if (id === "new") navigate(editorPath(saved.id), { replace: true });
     return saved;
   };
   const render = (f: FieldDefinition) => {
@@ -575,7 +662,7 @@ export function CommunityEditor() {
     if (f.key === "inventoryId")
       options = (related.data?.inventory || []).map((r) => ({
         value: r.id,
-        label: `${r.title} · ${r.unitPrice} Cents / ${label(r.billing)}`,
+        label: `${r.title} · ${isDemoMode ? r.unitPrice + " Cents" : "$" + (r.unitPrice / 100).toFixed(2)} / ${label(r.billing)}`,
       }));
     if (f.key === "offerId")
       options = app.offers
@@ -616,7 +703,31 @@ export function CommunityEditor() {
                 label: p.title,
               }));
     return (
-      <Field key={f.key} label={f.label}>
+      <Field
+        key={f.key}
+        hint={
+          !isDemoMode && options.length === 0 && f.key === "offerId"
+            ? "No accepted offers. Choose Direct Agreement to prepare separate work."
+            : !isDemoMode &&
+                related.data &&
+                options.length === 0 &&
+                f.key === "inventoryId"
+              ? "No promotion placements are available."
+              : undefined
+        }
+        label={
+          !isDemoMode
+            ? f.type === "date"
+              ? f.label.replace(
+                  "(UTC)",
+                  `(${Intl.DateTimeFormat().resolvedOptions().timeZone})`,
+                )
+              : f.label
+                  .replace("(Cents)", "(USD)")
+                  .replace("(Cents Per Unit)", "(USD Per Unit)")
+            : f.label
+        }
+      >
         {options.length ||
         [
           "project",
@@ -658,7 +769,7 @@ export function CommunityEditor() {
           </select>
         ) : f.type === "area" || f.type === "list" ? (
           <textarea
-            rows={f.type === "list" ? 3 : 5}
+            rows={f.type === "list" || !isDemoMode ? 3 : 5}
             value={f.type === "list" ? (value || []).join("\n") : value || ""}
             onChange={(e) =>
               update(
@@ -678,12 +789,39 @@ export function CommunityEditor() {
           />
         ) : f.type === "money" ? (
           <MoneyInput value={value} onChange={(v) => update(f.key, v)} />
+        ) : !isDemoMode && ["budget", "target", "unitPrice"].includes(f.key) ? (
+          <MoneyInput
+            value={
+              value === undefined
+                ? undefined
+                : { amount: value, currency: "usd" }
+            }
+            onChange={(v) => update(f.key, v.amount)}
+          />
         ) : f.type === "date" ? (
           <input
             type="datetime-local"
-            value={value ? new Date(value).toISOString().slice(0, 16) : ""}
+            value={
+              value
+                ? isDemoMode
+                  ? new Date(value).toISOString().slice(0, 16)
+                  : new Date(
+                      new Date(value).getTime() -
+                        new Date(value).getTimezoneOffset() * 60000,
+                    )
+                      .toISOString()
+                      .slice(0, 16)
+                : ""
+            }
             onChange={(e) =>
-              update(f.key, e.target.value ? e.target.value + ":00.000Z" : "")
+              update(
+                f.key,
+                e.target.value
+                  ? isDemoMode
+                    ? e.target.value + ":00.000Z"
+                    : new Date(e.target.value).toISOString()
+                  : "",
+              )
             }
           />
         ) : (
@@ -710,6 +848,19 @@ export function CommunityEditor() {
     );
   };
   const fields = communityFields[kind].filter((f) => {
+    if (!isDemoMode) {
+      if (kind === "alerts") return false;
+      if (kind === "references" && f.key === "subjectId") return false;
+      if (kind === "engagements") {
+        if (f.key === "offerRevision" || f.key === "buyerId") return false;
+        if (["projectId", "sellerId"].includes(f.key))
+          return engagementSource === "direct";
+        if (f.key === "offerId") return engagementSource === "offer";
+        if (f.key === "reviewId") return engagementSource === "review";
+      }
+      if (kind === "sessions" && ["prize", "sponsorId"].includes(f.key))
+        return form?.kind === "challenge";
+    }
     if (kind === "resources") {
       if (f.group === "Screening")
         return f.key === "rubric"
@@ -731,12 +882,22 @@ export function CommunityEditor() {
   });
   return (
     <div className="editor-page expansion-editor">
-      <Link className="back-link" to="/workspace/learning">
-        Workspace
+      <Link className="back-link" to={backPath}>
+        {isDemoMode
+          ? "Workspace"
+          : params.has("returnTo")
+            ? "Back"
+            : back.label}
       </Link>
       <PageHead
         eyebrow={id === "new" ? "New Draft" : "Edit"}
-        title={label(kind)}
+        title={
+          isDemoMode
+            ? label(kind)
+            : id === "new"
+              ? editorTitles[kind]
+              : `Edit ${form?.title || label(kind)}`
+        }
         actions={
           state.data ? <Badge>{label(state.data.state)}</Badge> : undefined
         }
@@ -746,132 +907,295 @@ export function CommunityEditor() {
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {form && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void task.run(() => save());
-            }}
-          >
-            <section className="panel">
-              <Field label="Title" required>
-                <input
-                  required
-                  maxLength={180}
-                  value={form.title || ""}
-                  onChange={(e) => update("title", e.target.value)}
-                />
-              </Field>
-              <Field label="Summary" required>
-                <textarea
-                  rows={3}
-                  maxLength={2000}
-                  value={form.summary || ""}
-                  onChange={(e) => update("summary", e.target.value)}
-                />
-              </Field>
-              {kind === "resources" && (account.data as any)?.administrator && (
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    checked={form.authorKind === "foundry"}
-                    onChange={(e) =>
-                      update(
-                        "authorKind",
-                        e.target.checked ? "foundry" : "member",
-                      )
-                    }
-                  />
-                  Publish as Foundry
-                </label>
-              )}
-              <Field label="Visibility">
-                <select
-                  value={form.visibility || "public"}
-                  onChange={(e) => update("visibility", e.target.value)}
-                >
-                  {["public", "members", "private"].map((v) => (
-                    <option key={v} value={v}>
-                      {label(v)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </section>
-            {[...new Set(fields.map((f) => f.group || "Details"))].map(
-              (group) => (
-                <fieldset className="panel editor-fieldset" key={group}>
-                  <legend>{group}</legend>
-                  {group === "Screening" && kind === "rolePlans" && (
-                    <Field label="Use a Screening Template">
-                      <select
-                        value={form.screeningTemplateId || ""}
-                        onChange={(e) => {
-                          const id = e.target.value;
-                          if (!id) return;
-                          void task.run(async () => {
-                            const resource =
-                              (await expansionServices.community.get(
-                                "resources",
-                                id,
-                              )) as LearningResource & {
-                                accessGranted: boolean;
-                              };
-                            if (!resource.accessGranted)
-                              throw new Error(
-                                "Purchase access to this pack or select a free template.",
-                              );
-                            update("screeningTemplateId", id);
-                            update("questions", resource.questions);
-                            update("rubric", resource.rubric);
-                          });
-                        }}
-                      >
-                        <option value="">Choose a Template</option>
-                        {resources.data?.items
-                          .filter((r) => r.kind === "screening")
-                          .map((r) => (
-                            <option value={r.id} key={r.id}>
-                              {r.title}
-                            </option>
-                          ))}
-                      </select>
-                    </Field>
-                  )}
-                  {fields
-                    .filter((f) => (f.group || "Details") === group)
-                    .map(render)}
-                </fieldset>
-              ),
-            )}
-            <ErrorBox error={task.error} />
-            {notice && <p role="status">{notice}</p>}
-            <div className="editor-save-bar">
-              <button className="button" disabled={task.pending}>
-                {task.pending ? (
-                  <Pending />
-                ) : id === "new" ? (
-                  "Save Draft"
-                ) : (
-                  "Save Changes"
-                )}
-              </button>
-              {id !== "new" && (
-                <Link className="button subtle" to={recordPath(kind, id)}>
-                  Preview
-                </Link>
-              )}
-              <button
-                type="button"
-                className="button subtle"
-                disabled={task.pending}
-                onClick={() => void task.run(() => save(true))}
+        {!isDemoMode &&
+        [
+          "contributions",
+          "references",
+          "rolePlans",
+          "wrapUps",
+          "support",
+        ].includes(kind) &&
+        !projects.length ? (
+          <Empty
+            title="No Eligible Projects"
+            body={
+              ["contributions", "references"].includes(kind)
+                ? "Join a project before recording collaboration work."
+                : "Create a project before adding this work."
+            }
+            action={
+              <Link
+                className="button"
+                to={
+                  ["contributions", "references"].includes(kind)
+                    ? "/projects"
+                    : "/projects/new"
+                }
               >
-                Publish
-                <ArrowRight size={17} />
-              </button>
-            </div>
-          </form>
+                {["contributions", "references"].includes(kind)
+                  ? "Explore Projects"
+                  : "Start a Project"}
+              </Link>
+            }
+          />
+        ) : (
+          form && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void task.run(() => save());
+              }}
+            >
+              <section className="panel">
+                <Field
+                  label={
+                    !isDemoMode && kind === "alerts" ? "Alert Name" : "Title"
+                  }
+                  required
+                >
+                  <input
+                    required
+                    maxLength={180}
+                    value={form.title || ""}
+                    onChange={(e) => update("title", e.target.value)}
+                  />
+                </Field>
+                {(isDemoMode || kind !== "alerts") && (
+                  <Field label="Summary" required>
+                    <textarea
+                      rows={3}
+                      maxLength={2000}
+                      value={form.summary || ""}
+                      onChange={(e) => update("summary", e.target.value)}
+                    />
+                  </Field>
+                )}
+                {kind === "resources" &&
+                  (account.data as any)?.administrator && (
+                    <label className="check-label">
+                      <input
+                        type="checkbox"
+                        checked={form.authorKind === "foundry"}
+                        onChange={(e) =>
+                          update(
+                            "authorKind",
+                            e.target.checked ? "foundry" : "member",
+                          )
+                        }
+                      />
+                      Publish as Foundry
+                    </label>
+                  )}
+                {(isDemoMode || !["alerts", "engagements"].includes(kind)) && (
+                  <Field label="Visibility">
+                    <select
+                      value={form.visibility || "public"}
+                      onChange={(e) => update("visibility", e.target.value)}
+                    >
+                      {["public", "members", "private"].map((v) => (
+                        <option key={v} value={v}>
+                          {label(v)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+              </section>
+              {!isDemoMode && kind === "alerts" && (
+                <section className="panel">
+                  <h2>
+                    {form.kind === "people"
+                      ? "People Search"
+                      : "Project Search"}
+                  </h2>
+                  <div className="tags">
+                    {searchSummary(form.query || "").length ? (
+                      searchSummary(form.query || "").map((f) => (
+                        <span key={`${f.key}:${f.value}`}>{f.label}</span>
+                      ))
+                    ) : (
+                      <span>
+                        All Public{" "}
+                        {form.kind === "people" ? "Profiles" : "Projects"}
+                      </span>
+                    )}
+                  </div>
+                  <Link
+                    className="text-link"
+                    to={`${form.kind === "people" ? "/people" : "/projects"}${form.query ? "?" + form.query : ""}`}
+                  >
+                    Edit Search Filters
+                  </Link>
+                  <Field label="Enable Matching Alert">
+                    <input
+                      type="checkbox"
+                      checked={!!form.enabled}
+                      onChange={(e) => update("enabled", e.target.checked)}
+                    />
+                  </Field>
+                  {account.data &&
+                    !account.data.entitlements.matchingAlerts && (
+                      <p>
+                        Matching alerts are included with Plus.{" "}
+                        <Link to="/pricing">View Plans & Availability</Link>
+                      </p>
+                    )}
+                </section>
+              )}
+              {!isDemoMode && kind === "engagements" && (
+                <section className="panel">
+                  <Field label="Agreement Source">
+                    <select
+                      value={engagementSource}
+                      onChange={(e) => {
+                        setEngagementSource(e.target.value);
+                        update("offerId", undefined);
+                        update("offerRevision", undefined);
+                        update("reviewId", undefined);
+                        update("buyerId", person.id);
+                      }}
+                    >
+                      <option value="offer">Accepted Project Offer</option>
+                      <option value="review">
+                        Professional Review Request
+                      </option>
+                      <option value="direct">Direct Agreement</option>
+                    </select>
+                  </Field>
+                  {(form.offerId || form.reviewId) && (
+                    <dl className="compact-definition">
+                      <div>
+                        <dt>Buyer</dt>
+                        <dd>
+                          {
+                            app.profiles.find((p) => p.id === form.buyerId)
+                              ?.name
+                          }
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Contributor / Expert</dt>
+                        <dd>
+                          {
+                            app.profiles.find((p) => p.id === form.sellerId)
+                              ?.name
+                          }
+                        </dd>
+                      </div>
+                    </dl>
+                  )}
+                  {account.data?.mode === "disabled" && (
+                    <p className="small muted">
+                      Live payments are currently unavailable. You can prepare a
+                      proposal.
+                    </p>
+                  )}
+                </section>
+              )}
+              {[...new Set(fields.map((f) => f.group || "Details"))].map(
+                (group) => (
+                  <fieldset className="panel editor-fieldset" key={group}>
+                    <legend>
+                      {!isDemoMode && group === "Details"
+                        ? kind === "engagements"
+                          ? "Work & Fee"
+                          : kind === "sessions"
+                            ? "Session Details"
+                            : "Requirements"
+                        : group}
+                    </legend>
+                    {group === "Screening" && kind === "rolePlans" && (
+                      <Field label="Use a Screening Template">
+                        <select
+                          value={form.screeningTemplateId || ""}
+                          onChange={(e) => {
+                            const id = e.target.value;
+                            if (!id) return;
+                            void task.run(async () => {
+                              const resource =
+                                (await expansionServices.community.get(
+                                  "resources",
+                                  id,
+                                )) as LearningResource & {
+                                  accessGranted: boolean;
+                                };
+                              if (!resource.accessGranted)
+                                throw new Error(
+                                  "Purchase access to this pack or select a free template.",
+                                );
+                              update("screeningTemplateId", id);
+                              update("questions", resource.questions);
+                              update("rubric", resource.rubric);
+                            });
+                          }}
+                        >
+                          <option value="">Choose a Template</option>
+                          {resources.data?.items
+                            .filter((r) => r.kind === "screening")
+                            .map((r) => (
+                              <option value={r.id} key={r.id}>
+                                {r.title}
+                              </option>
+                            ))}
+                        </select>
+                      </Field>
+                    )}
+                    {fields
+                      .filter((f) => (f.group || "Details") === group)
+                      .map(render)}
+                  </fieldset>
+                ),
+              )}
+              <ErrorBox error={task.error} />
+              {notice && <p role="status">{notice}</p>}
+              <div className="editor-save-bar">
+                <button
+                  className="button"
+                  disabled={
+                    task.pending ||
+                    (!isDemoMode &&
+                      kind === "alerts" &&
+                      (!account.data ||
+                        !account.data.entitlements.matchingAlerts))
+                  }
+                >
+                  {task.pending ? (
+                    <Pending />
+                  ) : id === "new" ? (
+                    "Save Draft"
+                  ) : (
+                    "Save Changes"
+                  )}
+                </button>
+                {id !== "new" && (
+                  <Link className="button subtle" to={recordPath(kind, id)}>
+                    Preview
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  className="button subtle"
+                  disabled={
+                    task.pending ||
+                    (!isDemoMode &&
+                      kind === "alerts" &&
+                      (!account.data ||
+                        !account.data.entitlements.matchingAlerts))
+                  }
+                  onClick={(e) => {
+                    if (!isDemoMode && !e.currentTarget.form?.reportValidity())
+                      return;
+                    void task.run(() => save(true));
+                  }}
+                >
+                  {!isDemoMode && kind === "alerts"
+                    ? "Activate Alert"
+                    : "Publish"}
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+            </form>
+          )
         )}
       </DataState>
       {blocker.state === "blocked" && (

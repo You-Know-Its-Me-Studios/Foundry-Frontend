@@ -1,0 +1,46 @@
+# Live-Site UX Corrections
+
+These changes are enabled only when the existing `isDemoMode` flag is false. The hosted demo and browser-local mock keep their previous presentation, sample defaults, navigation, and workflow behavior. `main.tsx` sets the experience attribute; `live.css` scopes the added layout rules. No demo records are migrated or reset.
+
+## Audit Completion Matrix
+
+| Finding                             | Implementation                                                                                                                                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Invented role terms                 | New live roles use blank compensation, disciplines, commitment, duration, review, and ownership terms. Publication still validates every role. Incomplete live drafts can be saved.                             |
+| Production preview language         | Discovery preview captions are limited to demo mode.                                                                                                                                                            |
+| Split Account controls              | Live Profile & Preferences omits the duplicate Account tab; old URLs redirect to Account.                                                                                                                       |
+| Generic/technical editors           | Action-specific headings, private alert controls, readable search summaries, contextual engagement sources, derived parties/revisions, currency inputs, local date/time inputs, and useful prerequisite states. |
+| Incorrect editor return destination | Kind-specific destinations and validated internal return paths survive draft saves.                                                                                                                             |
+| Mobile workspace navigation         | A labeled section selector replaces the scrolling sidebar on narrow live layouts. Settings tabs wrap.                                                                                                           |
+| Redundant project step and terms    | Seven live steps omit the non-editable Team step. Shared ownership/access terms are separate from per-role workload and deliverables.                                                                           |
+| Checklist dead ends                 | Missing requirements link to their step, move keyboard focus, and block publication until resolved.                                                                                                             |
+| Long mobile filters                 | Native modal dialog, collapsed option groups, sticky Show Results, Escape handling, and focus restoration.                                                                                                      |
+| Hidden selections                   | Removable filter chips remain beside the results and preserve URL/history behavior.                                                                                                                             |
+| Misleading empty catalogues         | Empty catalogues and filtered searches use distinct titles and relevant actions. Learning search placeholders identify the actual content type.                                                                 |
+| Fixed UTC availability              | Local working-window editor, IANA/fixed-offset timezones, overnight support, and configurable discovery overlap. Legacy saved searches retain their old meaning.                                                |
+| Portfolio overlap/self-link         | Work Samples identifies profile evidence; Portfolio Publishing is the single publishing destination. Public links require a published portfolio. Missing portfolios link to the profile.                        |
+| Analytics/billing failures          | Plus access is shown as a plan state. Disabled purchases are identified before quote/checkout actions.                                                                                                          |
+| Messaging dead end                  | An empty inbox provides an Explore Projects action. Existing populated threads retain their workflow.                                                                                                           |
+| Ambiguous introductions             | Recruitment records use Expressions of Interest; purchased outreach keeps Introduction terminology.                                                                                                             |
+| Learning scaffolding                | Short accessible resources omit redundant contents. Longer resources use real section anchors. Practice objectives precede criteria; mobile readers reach material before secondary controls.                   |
+| Accessibility                       | Named account link, associated custom money controls, required-field semantics, adjacent checkbox labels, focus handling, and keyboard-operated native selectors/dialogs.                                       |
+| Homepage fallback                   | The heading and link identify Learning when project previews are unavailable. The hero card avoids repeating its action label.                                                                                  |
+| Labels/titles                       | Live USD/UTC labels, plural counts, explicit Projects labels, meaningful route and record titles.                                                                                                               |
+
+Redundant saved-item, notification, joined-project and recruitment explanations were shortened. Requirements, payment availability, compensation conditions, and legal policies remain substantive. No legal policy text or pricing was changed.
+
+## Service and Data Boundaries
+
+The existing typed HTTP services remain the persistence boundary. The optional profile `workingWindow` stores local start/end and timezone; older profiles remain valid. The backend derives UTC hours and evaluates seasonal timezone offsets. Numeric commitment remains independent. Hidden listed timezones are not disclosed in the new public window; public matching uses UTC equivalents. No credentials or new external services are needed.
+
+## Verification
+
+Run `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:live-ux`. The live UX suite starts the sibling backend's isolated MongoDB test harness on port 3001 and a live-mode frontend on port 5174. Emails are captured on the test-only mailbox; uploads use test storage. It never uses the production database, Discord, or real payment providers.
+
+The empty-catalogue browser case uses deterministic empty API responses. Other live UX browser cases use the real isolated Express/MongoDB service, including profile persistence, publication, application, offer acceptance, membership, notifications, and a conversation viewed by both users.
+
+Run `npm run test:e2e` for the unchanged browser-local demo baseline. Its public-policy rendering case uses the checked-in policy fixture because the browser-local adapter has no API server; production policy retrieval is separate. Baseline screenshot files generated by that suite must not be included as demo changes.
+
+Before screenshots: `artifacts/ux-audit-2026-10-25/`. Local after screenshots: `artifacts/live-ux/local/`. Live deployment screenshots and acceptance records belong in `artifacts/live-ux/production/`; these local artifacts are ignored by Git. Live payment activation remains outside this UX correction.
+
+Local acceptance on October 25, 2026: frontend type check and build passed; 82 frontend unit tests, 64 backend tests, 10 live-mode browser tests, and all 23 browser-local baseline tests passed. Representative screenshots were opened and inspected at 375, 768, 1280 and 1440 pixels. The baseline screenshots generated by regression tests were restored and are not part of this release.

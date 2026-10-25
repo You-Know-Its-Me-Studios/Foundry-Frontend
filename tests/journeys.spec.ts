@@ -11,7 +11,7 @@ const N = (value: string) =>
   );
 import { test, expect, type Page } from "@playwright/test";
 import { resolve } from "node:path";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 const rolePath = "/projects/afterlight/roles/role-afterlight-1";
 async function enter(page: Page, persona = "Avery Chen", next = "/workspace") {
   await page.goto(`/sign-in?next=${encodeURIComponent(next)}`);
@@ -577,6 +577,28 @@ test("responsive routes, recovery states, images, keyboard dialog and console ch
   page,
 }) => {
   test.setTimeout(120000);
+  // The browser-local baseline has no API server. Keep policy rendering deterministic;
+  // the live UX suite separately exercises the real isolated API and published policies.
+  const policies = JSON.parse(
+    await readFile(resolve("src/content/policies.json"), "utf8"),
+  );
+  await page.route("**/api/policies/**", async (route) => {
+    const kind = new URL(route.request().url()).pathname.split("/").at(-1);
+    const policy = policies.find((p: any) => p.kind === kind);
+    await route.fulfill({
+      status: policy ? 200 : 404,
+      headers: { "access-control-allow-origin": "http://127.0.0.1:4175" },
+      json: policy
+        ? {
+            ...policy,
+            id: `test-${kind}`,
+            digest: "test-policy",
+            status: "published",
+            url: `http://127.0.0.1:4175/${kind}`,
+          }
+        : {},
+    });
+  });
   await mkdir("screenshots", { recursive: true });
   const errors: string[] = [];
   const failed: string[] = [];

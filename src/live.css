@@ -1,0 +1,155 @@
+/* Opt-in refinements for live Foundry. The demo retains its existing presentation. */
+html[data-experience="live"] .live-featured-action {
+  justify-content: flex-end;
+}
+html[data-experience="live"] .field > label.sr-only {
+  position: absolute;
+}
+html[data-experience="live"] .multi-select > details {
+  border: 1px solid var(--border, #3a3932);
+  padding: 12px;
+}
+html[data-experience="live"] .multi-select > details > summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+html[data-experience="live"] .multi-select > details[open] > summary {
+  margin-bottom: 14px;
+}
+html[data-experience="live"] .multi-select .selected-values {
+  margin-bottom: 10px;
+}
+html[data-experience="live"] .multi-select .option-grid {
+  max-height: 250px;
+  overflow-y: auto;
+}
+html[data-experience="live"] .field:has(> input[type="checkbox"]) {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+html[data-experience="live"] .field:has(> input[type="checkbox"]) label {
+  margin: 0;
+}
+html[data-experience="live"] .field > input[type="checkbox"] {
+  width: 17px;
+  min-height: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  margin: 0;
+}
+html[data-experience="live"] .live-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+html[data-experience="live"] .live-active-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border, #3a3932);
+  padding: 7px 10px;
+  background: #211f19;
+  font-size: 12px;
+}
+html[data-experience="live"] .checklist-link {
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-experience="live"] .workspace-mobile-nav {
+  display: none;
+}
+html[data-experience="live"] .live-context-summary {
+  margin: 0 0 24px;
+}
+html[data-experience="live"] .live-context-summary dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+}
+html[data-experience="live"] .live-context-summary dd {
+  margin: 0;
+}
+html[data-experience="live"] .live-resource-contents {
+  margin: 24px 0;
+  padding: 0;
+  border: 0;
+}
+html[data-experience="live"] .resource-section {
+  scroll-margin-top: 32px;
+}
+html[data-experience="live"] .live-filter-footer {
+  position: sticky;
+  bottom: 0;
+  background: #191813;
+  padding: 16px 0 0;
+  z-index: 2;
+}
+@media (max-width: 900px) {
+  html[data-experience="live"] .live-readable-resource .resource-body {
+    grid-row: 1;
+  }
+  html[data-experience="live"] .live-readable-resource .resource-aside {
+    grid-row: auto;
+  }
+  html[data-experience="live"] .workspace-nav {
+    padding: 16px 20px;
+    overflow: visible;
+  }
+  html[data-experience="live"] .workspace-nav > nav,
+  html[data-experience="live"] .workspace-nav > .workspace-label {
+    display: none;
+  }
+  html[data-experience="live"] .workspace-mobile-nav {
+    display: block;
+    width: 100%;
+  }
+  html[data-experience="live"] .workspace-mobile-nav .field {
+    margin: 0;
+  }
+  html[data-experience="live"] .workspace-shell {
+    display: block;
+  }
+  html[data-experience="live"] .workspace-main .tab-bar:not(.wrapped-tabs) {
+    flex-wrap: wrap;
+    overflow: visible;
+    white-space: normal;
+    gap: 0;
+  }
+  html[data-experience="live"] .workspace-main .tab-bar button {
+    white-space: normal;
+  }
+  html[data-experience="live"] .discovery .filter-toggle {
+    display: inline-flex;
+  }
+  html[data-experience="live"] .discovery-body {
+    display: block;
+  }
+  html[data-experience="live"] .live-filter-content {
+    padding-bottom: 0;
+  }
+  html[data-experience="live"] .live-filter-content .mobile-filter-done {
+    display: inline-flex;
+    width: 100%;
+    justify-content: center;
+  }
+  html[data-experience="live"] .live-filter-content .filters-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  html[data-experience="live"] .live-filter-content .filters-title h2 {
+    display: none;
+  }
+  html[data-experience="live"] .live-filter-content .filters-title {
+    justify-content: flex-end;
+  }
+  html[data-experience="live"] .discovery-toolbar {
+    flex-wrap: wrap;
+  }
+}

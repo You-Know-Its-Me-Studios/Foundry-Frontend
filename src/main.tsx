@@ -1,5 +1,9 @@
 import React from "react";
-import {DiscordModeration,DemoDiscordPost,DemoDiscordPolicy} from "./pages/Discord";
+import {
+  DiscordModeration,
+  DemoDiscordPost,
+  DemoDiscordPolicy,
+} from "./pages/Discord";
 import ReactDOM from "react-dom/client";
 import {
   createBrowserRouter,
@@ -14,6 +18,7 @@ import "@fontsource/inter/latin-700.css";
 import "@fontsource/anton/latin-400.css";
 import "./styles.css";
 import "./expansion.css";
+import "./live.css";
 import { AppProvider } from "./app/state";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { Home } from "./pages/Home";
@@ -61,6 +66,7 @@ import {
   AccountSettings,
 } from "./pages/Authentication";
 import { isDemoMode, isDemoSite } from "./services/api";
+document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
 function RouteError() {
   const error = useRouteError();
@@ -109,7 +115,14 @@ const router = createBrowserRouter([
       { path: "community/:kind/:id", element: <CommunityDetail /> },
       { path: "portfolio/:personId", element: <PublicPortfolio /> },
       { path: "pricing", element: <Pricing /> },
-      { path: "moderation/discord",element:<RequireSession><DiscordModeration/></RequireSession> },
+      {
+        path: "moderation/discord",
+        element: (
+          <RequireSession>
+            <DiscordModeration />
+          </RequireSession>
+        ),
+      },
       {
         path: "administration",
         element: (
@@ -120,8 +133,11 @@ const router = createBrowserRouter([
       },
       ...(isDemoSite
         ? [
-            {path:"demo/discord-post/:reference",element:<DemoDiscordPost/>},
-            {path:"demo/discord-policy",element:<DemoDiscordPolicy/>},
+            {
+              path: "demo/discord-post/:reference",
+              element: <DemoDiscordPost />,
+            },
+            { path: "demo/discord-policy", element: <DemoDiscordPolicy /> },
             {
               path: "demo/checkout/:id",
               element: <CommercialDemo page="checkout" />,
