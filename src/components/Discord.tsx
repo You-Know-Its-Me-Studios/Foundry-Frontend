@@ -3,7 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { usePerson, useTask, useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { discordClient } from "../services/discord";
-import { isDemoSite, isLocalMockMode } from "../services/api";
+import { isDemoSite, isDemoMode, isLocalMockMode } from "../services/api";
+import { DiscordEntry } from "./DiscordEntry";
 import {
   discordAccessLabels,
   discordCategories,
@@ -30,10 +31,16 @@ export function DiscordAccount() {
     demoConfirm = isDemoSite && params.get("discord") === "demo-confirm",
     flow = params.get("discord");
   useEffect(() => {
+    if (value && params.get("connect") === "discord")
+      document.getElementById("discord")?.scrollIntoView({ block: "start" });
+  }, [!!value]);
+  useEffect(() => {
     if (
-      value?.sync !== "pending" ||
+      (value?.sync !== "pending" && value?.join?.state !== "pending") ||
       !value.available ||
-      (!value.connected && value.actualAccess !== true)
+      (!value.connected &&
+        value.actualAccess !== true &&
+        value.actualLinkedAccess !== true)
     )
       return;
     let count = 0;
@@ -42,7 +49,7 @@ export function DiscordAccount() {
       else void state.refresh();
     }, 5000);
     return () => clearInterval(t);
-  }, [value?.sync, value?.connected, value?.available]);
+  }, [value?.sync, value?.connected, value?.available, value?.join?.state]);
   const finish = async (denied = false) => {
     await discordClient.demoComplete(params.get("state") || "", denied);
     const p = new URLSearchParams(params);
@@ -52,210 +59,237 @@ export function DiscordAccount() {
     await state.refresh();
   };
   return (
-    <section className="panel discord-account" aria-label="Discord Connection">
+    <section
+      id="discord"
+      className="panel discord-account"
+      aria-label="Discord Connection"
+    >
       <div className="section-heading">
         <h2>Discord</h2>
         {value?.mode === "mock" && <Badge>Demo Simulation</Badge>}
       </div>
-      {flow && ["denied", "expired", "failed", "connected"].includes(flow) && (
-        <p
-          role={flow === "connected" ? "status" : "alert"}
-          className={flow === "connected" ? "info-box" : "error-box"}
-        >
-          {
-            (
-              {
-                denied:
-                  "Discord connection canceled. Your existing account is unchanged.",
-                expired:
-                  "This connection request expired. Connect Discord again.",
-                failed:
-                  "Discord could not be connected. Retry from this account.",
-                connected:
-                  "Discord connected. Commercial access is checked separately.",
-              } as Record<string, string>
-            )[flow]
-          }
-        </p>
-      )}
+      {flow &&
+        (isDemoMode
+          ? ["denied", "expired", "failed", "connected"]
+          : ["denied", "expired", "failed"]
+        ).includes(flow) && (
+          <p
+            role={flow === "connected" ? "status" : "alert"}
+            className={flow === "connected" ? "info-box" : "error-box"}
+          >
+            {
+              (
+                {
+                  denied:
+                    "Discord connection canceled. Your existing account is unchanged.",
+                  expired:
+                    "This connection request expired. Connect Discord again.",
+                  failed:
+                    "Discord could not be connected. Retry from this account.",
+                  connected: isDemoMode
+                    ? "Discord connected. Commercial access is checked separately."
+                    : "Discord connected.",
+                } as Record<string, string>
+              )[flow]
+            }
+          </p>
+        )}
       <DataState
         loading={state.loading}
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {value && (
-          <>
-            <div className="setting-row">
-              <strong>
-                {value.connected ? value.username : "Not Connected"}
-              </strong>
-              <Badge>
-                {value.sync === "pending" && value.connected
-                  ? "Role Sync Pending"
-                  : value.sync === "failed"
-                    ? "Role Sync Failed"
-                    : discordAccessLabels[value.reason]}
-              </Badge>
-            </div>
-            {value.connected && (
-              <dl className="compact-definition">
-                <div>
-                  <dt>Server Membership</dt>
-                  <dd>
-                    {value.inServer === true
-                      ? "Joined"
-                      : value.inServer === false
-                        ? "Not Joined"
-                        : "Checking"}
-                  </dd>
-                </div>
-                {value.screeningComplete !== null &&
-                  value.screeningComplete !== undefined && (
-                    <div>
-                      <dt>Membership Screening</dt>
-                      <dd>
-                        {value.screeningComplete ? "Complete" : "Incomplete"}
-                      </dd>
-                    </div>
-                  )}
-                <div>
-                  <dt>Commercial Role</dt>
-                  <dd>
-                    {value.actualAccess === true
-                      ? "Assigned"
-                      : value.sync === "pending"
-                        ? "Pending"
-                        : "Not Assigned"}
-                  </dd>
-                </div>
-              </dl>
-            )}
-            {!value.policy && value.connected && (
-              <p className="info-box">
-                Commercial access requires approved, published terms. The
-                current terms are a draft.
-              </p>
-            )}
-            {value.connected && value.policy && !value.accepted && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (accepted)
-                    void task.run(async () => {
-                      await discordClient.consent(value.policy!);
-                      await state.refresh();
-                    });
-                }}
-              >
-                <p>
-                  <a
-                    className="text-link"
-                    href={value.policy.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {value.policy.title} · {value.policy.version}
-                  </a>
+        {value &&
+          (!isDemoMode ? (
+            <DiscordEntry
+              value={value}
+              pending={task.pending}
+              onAction={(action) => {
+                void task.run(async () => {
+                  await action();
+                  await state.refresh();
+                });
+              }}
+              onDisconnect={() => setDisconnect(true)}
+              onReport={() => setReport(true)}
+            />
+          ) : (
+            <>
+              <div className="setting-row">
+                <strong>
+                  {value.connected ? value.username : "Not Connected"}
+                </strong>
+                <Badge>
+                  {value.sync === "pending" && value.connected
+                    ? "Role Sync Pending"
+                    : value.sync === "failed"
+                      ? "Role Sync Failed"
+                      : discordAccessLabels[value.reason]}
+                </Badge>
+              </div>
+              {value.connected && (
+                <dl className="compact-definition">
+                  <div>
+                    <dt>Server Membership</dt>
+                    <dd>
+                      {value.inServer === true
+                        ? "Joined"
+                        : value.inServer === false
+                          ? "Not Joined"
+                          : "Checking"}
+                    </dd>
+                  </div>
+                  {value.screeningComplete !== null &&
+                    value.screeningComplete !== undefined && (
+                      <div>
+                        <dt>Membership Screening</dt>
+                        <dd>
+                          {value.screeningComplete ? "Complete" : "Incomplete"}
+                        </dd>
+                      </div>
+                    )}
+                  <div>
+                    <dt>Commercial Role</dt>
+                    <dd>
+                      {value.actualAccess === true
+                        ? "Assigned"
+                        : value.sync === "pending"
+                          ? "Pending"
+                          : "Not Assigned"}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+              {!value.policy && value.connected && (
+                <p className="info-box">
+                  Commercial access requires approved, published terms. The
+                  current terms are a draft.
                 </p>
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    checked={accepted}
-                    onChange={(e) => setAccepted(e.target.checked)}
-                    required
-                  />
-                  {value.policy.demo
-                    ? "Confirm the Demo Access Step"
-                    : "I Accept These Published Terms"}
-                </label>
-                <button
-                  className="button subtle"
-                  disabled={!accepted || task.pending}
+              )}
+              {value.connected && value.policy && !value.accepted && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (accepted)
+                      void task.run(async () => {
+                        await discordClient.consent(value.policy!);
+                        await state.refresh();
+                      });
+                  }}
                 >
-                  Save Acceptance
-                </button>
-              </form>
-            )}
-            {value.reason === "screening-pending" && (
-              <p className="small muted">
-                Complete the server's membership screening in Discord, then
-                check access.
-              </p>
-            )}
-            {value.reason === "suspended" && (
-              <p className="info-box">
-                Commercial access remains suspended when accounts are
-                disconnected or relinked. Staff review is required.
-              </p>
-            )}
-            {value.error && (
-              <p role="alert" className="error-box">
-                {value.error}
-              </p>
-            )}
-            {!value.available && value.mode !== "mock" && (
-              <p className="small muted">
-                Discord is temporarily unavailable. Saved connections and
-                requests are retained.
-              </p>
-            )}
-            <div className="actions">
-              {value.connected ? (
-                <>
+                  <p>
+                    <a
+                      className="text-link"
+                      href={value.policy.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {value.policy.title} · {value.policy.version}
+                    </a>
+                  </p>
+                  <label className="check-label">
+                    <input
+                      type="checkbox"
+                      checked={accepted}
+                      onChange={(e) => setAccepted(e.target.checked)}
+                      required
+                    />
+                    {value.policy.demo
+                      ? "Confirm the Demo Access Step"
+                      : "I Accept These Published Terms"}
+                  </label>
                   <button
                     className="button subtle"
-                    disabled={task.pending}
+                    disabled={!accepted || task.pending}
+                  >
+                    Save Acceptance
+                  </button>
+                </form>
+              )}
+              {value.reason === "screening-pending" && (
+                <p className="small muted">
+                  Complete the server's membership screening in Discord, then
+                  check access.
+                </p>
+              )}
+              {value.reason === "suspended" && (
+                <p className="info-box">
+                  Commercial access remains suspended when accounts are
+                  disconnected or relinked. Staff review is required.
+                </p>
+              )}
+              {value.error && (
+                <p role="alert" className="error-box">
+                  {value.error}
+                </p>
+              )}
+              {!value.available && value.mode !== "mock" && (
+                <p className="small muted">
+                  Discord is temporarily unavailable. Saved connections and
+                  requests are retained.
+                </p>
+              )}
+              <div className="actions">
+                {value.connected ? (
+                  <>
+                    <button
+                      className="button subtle"
+                      disabled={task.pending}
+                      onClick={() =>
+                        void task.run(async () => {
+                          await discordClient.sync();
+                          await state.refresh();
+                        })
+                      }
+                    >
+                      Check Access
+                    </button>
+                    <button
+                      className="button subtle"
+                      onClick={() => setDisconnect(true)}
+                    >
+                      Disconnect Discord
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    className="button subtle"
+                    disabled={task.pending || value.mode === "disabled"}
                     onClick={() =>
-                      void task.run(async () => {
-                        await discordClient.sync();
-                        await state.refresh();
-                      })
+                      void task.run(async () =>
+                        window.location.assign(
+                          (await discordClient.connect()).url,
+                        ),
+                      )
                     }
                   >
-                    Check Access
+                    {task.pending ? <Pending /> : "Connect Discord"}
                   </button>
-                  <button
-                    className="button subtle"
-                    onClick={() => setDisconnect(true)}
-                  >
-                    Disconnect Discord
+                )}
+                {value.connected && (
+                  <button className="text-link" onClick={() => setReport(true)}>
+                    Report a Discord Issue
                   </button>
-                </>
-              ) : (
-                <button
-                  className="button subtle"
-                  disabled={task.pending || value.mode === "disabled"}
-                  onClick={() =>
-                    void task.run(async () =>
-                      window.location.assign(
-                        (await discordClient.connect()).url,
-                      ),
-                    )
-                  }
-                >
-                  {task.pending ? <Pending /> : "Connect Discord"}
-                </button>
-              )}
-              {value.connected && (
-                <button className="text-link" onClick={() => setReport(true)}>
-                  Report a Discord Issue
-                </button>
-              )}
-              {value.staff && (
-                <Link className="text-link" to="/moderation/discord">
-                  Discord Reports & Operations
-                </Link>
-              )}
-            </div>
-            {caseId && <p role="status">Report {caseId} saved privately.</p>}
-          </>
-        )}
+                )}
+                {value.staff && (
+                  <Link className="text-link" to="/moderation/discord">
+                    Discord Reports & Operations
+                  </Link>
+                )}
+              </div>
+              {caseId && <p role="status">Report {caseId} saved privately.</p>}
+            </>
+          ))}
       </DataState>
       <ErrorBox error={task.error} />
       {disconnect && (
         <Confirm
           title="Disconnect Discord?"
-          body="Commercial Discord access will be removed. Any moderation suspension remains in place."
+          body={
+            isDemoMode
+              ? "Commercial Discord access will be removed. Any moderation suspension remains in place."
+              : "Both Foundry roles will be removed. Server membership, recorded acceptance, and any moderation suspension remain."
+          }
           confirmLabel="Disconnect Discord"
           onClose={() => setDisconnect(false)}
           onConfirm={async () => {

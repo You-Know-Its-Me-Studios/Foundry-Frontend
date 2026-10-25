@@ -9,15 +9,19 @@ import type {
 export const discordClient = {
   account: () => request<DiscordAccountStatus>("/discord/account"),
   connect: () => request<{ url: string }>("/discord/connect", "POST"),
+  join: () =>
+    request<{ url?: string; queued?: boolean }>("/discord/join", "POST"),
+  skip: () => request<DiscordAccountStatus>("/discord/skip", "POST"),
   disconnect: () =>
     request<DiscordAccountStatus>("/discord/disconnect", "POST"),
   sync: () => request<DiscordAccountStatus>("/discord/sync", "POST"),
-  consent: (p: DiscordPolicy) =>
+  consent: (p: DiscordPolicy, discordUserId?: string) =>
     request<DiscordAccountStatus>("/discord/consent", "POST", {
       policyId: p.id,
       version: p.version,
       digest: p.digest,
       accepted: true,
+      discordUserId,
     }),
   share: (kind: DiscordListingKind, id: string) =>
     request<DiscordShareStatus>(`/discord/shares/${kind}/${id}`, "POST"),

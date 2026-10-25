@@ -241,6 +241,11 @@ export function Layout() {
             <Link to="/about">About</Link>
             <Link to="/help">Help & FAQ</Link>
             <Link to="/guidelines">Community Guidelines</Link>
+            {!isDemoMode && (
+              <Link to="/workspace/account?connect=discord#discord">
+                Discord
+              </Link>
+            )}
           </div>
           <div>
             <strong>The Details</strong>

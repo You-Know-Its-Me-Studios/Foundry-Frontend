@@ -725,20 +725,27 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
         "How Do I Connect Discord?",
         <p>
           Sign in and open <Link to="/workspace/account">Account Settings</Link>
-          , then Connect Discord. Authorize the Discord identity you intend to
-          link. This links your existing Foundry account; it does not create
-          another Foundry account or join the server.
+          , then Connect Discord. Authorize account linking and joining the
+          server. Complete Discord’s Onboarding and rules screening.
         </p>,
       ],
       [
-        "Why Hasn’t Foundry Linked Been Assigned?",
+        "Which Discord Access Can I Choose?",
         <p>
-          Account Settings shows the reason. You need an eligible account,
-          explicit acceptance of the current published terms, server membership,
-          and completed membership screening. Choose Check Access after
-          completing screening. A pending sync or temporary outage can delay a
-          role change. A suspension requires staff review and survives
-          relinking.
+          Continue Without Signing gives an eligible, screened member Foundry
+          Linked for public channels. Review and sign the agreement to also
+          receive Agreement Signed for paid-opportunities and
+          find-collaborators. You can sign later in Account Settings. Genuine
+          unpaid collaboration remains free.
+        </p>,
+      ],
+      [
+        "Why Is a Discord Role Still Pending?",
+        <p>
+          Account Settings shows membership, screening, and role-sync status.
+          Complete screening in Discord, then choose Check Access. Use Retry
+          Joining after a failed server join. Commercial suspensions require
+          staff review and remain in place after reconnecting.
         </p>,
       ],
       [

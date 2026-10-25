@@ -18,6 +18,7 @@ export interface DiscordPolicy {
   digest: string;
   status: "published";
   effectiveAt: string;
+  sections?: { id: string; title: string; paragraphs: string[] }[];
   demo?: boolean;
 }
 export interface DiscordAccountStatus {
@@ -35,6 +36,17 @@ export interface DiscordAccountStatus {
   available: boolean;
   inServer?: boolean | null;
   screeningComplete?: boolean | null;
+  discordUserId?: string;
+  desiredLinkedAccess: boolean;
+  actualLinkedAccess: boolean | null;
+  acceptedAt?: string;
+  agreementSkipped: boolean;
+  serverUrl?: string;
+  join: {
+    state: "not-requested" | "pending" | "complete" | "failed";
+    error?: string;
+    needsAuthorization: boolean;
+  };
 }
 export interface DiscordShareStatus {
   sync: "not-shared" | "pending" | "complete" | "failed";

@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-10-25",
-    "effectiveAt": "2026-10-25T00:00:00.000Z",
+    "version": "2026-10-25-discord-entry",
+    "effectiveAt": "2026-10-25T21:09:47.453Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -82,9 +82,9 @@
         "id": "discord",
         "title": "Discord and External Services",
         "paragraphs": [
-          "Connecting Discord links an existing Foundry account to the Discord identity you authorize. Commercial Discord access also requires account eligibility, acceptance of the current published terms, membership in the configured server, and completion of Discord’s membership screening. Connecting an account does not join the server or bypass screening.",
+          "Connecting Discord links an existing Foundry account to the Discord identity you authorize. With your permission, Foundry adds that identity to the configured server. Foundry Linked provides public-channel access after account eligibility and Discord membership screening are complete. Signing the current published agreement is optional for public-channel access; Agreement Signed additionally requires your explicit acceptance and commercial eligibility. Neither connection nor role assignment bypasses Discord’s rules screening or Onboarding.",
           "Discussion and discovery can take place on Discord. Paid-service offers and requests shared in the community must link to the relevant Foundry listing; formal applications, scope, deliverables, and any available purchase workflow belong there. This does not imply that checkout is currently available.",
-          "Disconnecting Discord removes linked commercial access. A moderation suspension remains effective after disconnecting or relinking. Discord and other external services have their own terms and privacy practices. The bot cannot inspect private conversations between Discord members."
+          "Disconnecting Discord removes both Foundry-managed access roles without removing you from the server. Recorded acceptance remains associated with the Foundry account and Discord identity that accepted it. A moderation suspension remains effective after disconnecting or relinking. Discord and other external services have their own terms and privacy practices. The bot cannot inspect private conversations between Discord members. Genuine unpaid collaboration remains free."
         ]
       },
       {
@@ -125,8 +125,8 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-10-25",
-    "effectiveAt": "2026-10-25T00:00:00.000Z",
+    "version": "2026-10-25-discord-entry",
+    "effectiveAt": "2026-10-25T21:09:47.453Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -189,8 +189,8 @@
         "id": "discord",
         "title": "Discord Account Linking and Community Reports",
         "paragraphs": [
-          "When you connect Discord, we request the identify permission, receive your Discord user identifier and username, and retain encrypted authorization credentials so the backend can check and maintain the connection. We also store the association with your Foundry account, consent version, server membership and screening state, desired access, synchronization outcomes, and relevant authorization-revocation events.",
-          "The bot checks the configured server’s roles and permissions and manages the Foundry Linked role according to account eligibility and current consent. It stores shared listing message and discussion-thread identifiers to update the same post. Only eligible public listings selected by their authorized owners can be sent to the production Discord server; private material and demo listings are excluded.",
+          "When you connect Discord, we request the identify and guilds.join permissions to link your Discord identity and add it to the configured server with your authorization. We receive your Discord user identifier and username and retain encrypted authorization credentials so the backend can check and maintain the connection. We store agreement acceptance with the Foundry account, Discord identity, document version and content hash, and timestamp; we also store your decision to continue without signing, server membership and screening state, desired roles, synchronization outcomes, and relevant authorization-revocation events.",
+          "The bot checks the configured server’s roles and permissions. It manages Foundry Linked according to account eligibility and membership screening, and Agreement Signed according to persisted acceptance and commercial eligibility. It stores shared listing message and discussion-thread identifiers to update the same post. Only eligible public listings selected by their authorized owners can be sent to the production Discord server; private material and demo listings are excluded.",
           "For reports, we store the description, relevant Discord identifiers and message links, voluntarily supplied evidence, case status, and staff decisions. The bot can flag suspected commercial abuse in server messages it can access for human review. It cannot inspect private member-to-member DMs. Private reports alert staff with a case link, not a public post of the report’s contents.",
           "Disconnecting invalidates the connection and queues credential revocation and role removal. Synchronization may be delayed during an outage. We retain necessary account-association, consent, moderation, and synchronization records; disconnecting does not erase a suspension or automatically delete a report."
         ]

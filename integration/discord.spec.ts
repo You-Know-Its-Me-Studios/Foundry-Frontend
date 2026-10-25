@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import policies from "../src/content/policies.json";
 const demo = "http://localhost:5178",
   api = "http://localhost:3001/api/showcase/domain";
 const errors: string[] = [];
@@ -217,7 +218,9 @@ test("Public pages: content, metadata, keyboard FAQ, links and production/demo s
     ).toBeVisible();
     if (["terms", "privacy"].includes(path))
       await expect(
-        page.getByText("Effective October 25, 2026 · Version 2026-10-25"),
+        page.getByText(
+          `Effective October 25, 2026 · Version ${policies.find((p) => p.kind === path)!.version}`,
+        ),
       ).toBeVisible();
     await expect(page).toHaveTitle(`${title} | Foundry`);
     expect(
