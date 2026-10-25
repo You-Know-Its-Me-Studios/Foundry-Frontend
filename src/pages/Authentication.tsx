@@ -4,6 +4,7 @@ import { useApp, useTask } from "../app/state";
 import { authClient, type AuthSession } from "../services/api";
 import { ErrorBox, Field, Pending } from "../components/ui";
 import type { Profile } from "../domain/models";
+import { UploadLibrary } from "../components/UploadLibrary";
 const destination = (v: string | null) =>
   v?.startsWith("/") && !v.startsWith("//") && !v.includes("\\")
     ? v
@@ -314,8 +315,13 @@ export function AccountSettings() {
     task = useTask(),
     { refresh } = useApp(),
     navigate = useNavigate();
+  const [loadError, setLoadError] = useState<Error>();
+  const load = () => {
+    setLoadError(undefined);
+    void authClient.session().then(setSession).catch(setLoadError);
+  };
   useEffect(() => {
-    void authClient.session().then(setSession);
+    load();
   }, []);
   const a = session?.account;
   return (
@@ -423,7 +429,19 @@ export function AccountSettings() {
             )}
           </form>
           <ErrorBox error={task.error} />
+          <UploadLibrary />
         </>
+      ) : loadError ? (
+        <>
+          <ErrorBox error={loadError} />
+          <button className="button" onClick={load}>
+            Retry Loading
+          </button>
+        </>
+      ) : session ? (
+        <Link className="button" to="/sign-in?next=%2Fworkspace%2Faccount">
+          Sign In
+        </Link>
       ) : (
         <p>Loading account…</p>
       )}

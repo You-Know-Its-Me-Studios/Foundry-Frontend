@@ -498,6 +498,7 @@ export function ProjectCard({
         <h3>
           <Link to={`/projects/${project.id}`}>{project.name}</Link>
         </h3>
+        {project.demo && <span className="demo-label">Demo</span>}
         <SaveButton kind="project" targetId={project.id} compact />
       </div>
       <p>{project.tagline}</p>
@@ -550,6 +551,7 @@ export function PersonCard({
           <h3>
             <Link to={`/people/${person.id}`}>{person.name}</Link>
           </h3>
+          {person.demo && <span className="demo-label">Demo</span>}
           <p>
             {compact && person.id === "morgan"
               ? "Unreal developer"

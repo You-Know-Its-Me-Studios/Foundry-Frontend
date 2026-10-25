@@ -19,9 +19,18 @@ export type AuthSession = {
 let csrfToken: string | undefined;
 let initialization: Promise<AuthSession> | undefined;
 async function session(): Promise<AuthSession> {
-  const response = await fetch(`${API_BASE}/auth/session`, {
-    credentials: "include",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}/auth/session`, {
+      credentials: "include",
+      signal: AbortSignal.timeout(45000),
+    });
+  } catch {
+    throw new ServiceError(
+      "STORAGE",
+      "Foundry could not open your session. Please retry.",
+    );
+  }
   if (!response.ok)
     throw new ServiceError(
       "STORAGE",
@@ -49,6 +58,7 @@ export async function request<T = void>(
     response = await fetch(`${API_BASE}${path}`, {
       method,
       credentials: "include",
+      signal: AbortSignal.timeout(45000),
       headers: {
         ...(body instanceof FormData
           ? {}

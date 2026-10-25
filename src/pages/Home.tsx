@@ -17,14 +17,30 @@ export function Home() {
   )
     .map(enumLabel)
     .join(" / ");
-  const projects = data.projects
-    .filter(
-      (p) => p.status === "published" && !p.hidden && p.id !== featured?.id,
+  const projects = ["threadline", "relay"]
+    .map((id) =>
+      data.projects.find(
+        (p) => p.id === id && p.status === "published" && !p.hidden,
+      ),
     )
-    .slice(0, 2);
-  const people = data.profiles
-    .filter((p) => !p.moderator && p.visibility === "public")
-    .slice(0, 2);
+    .filter((p) => !!p);
+  if (!projects.length)
+    projects.push(
+      ...data.projects
+        .filter(
+          (p) => p.status === "published" && !p.hidden && p.id !== featured?.id,
+        )
+        .slice(0, 2),
+    );
+  const people = ["avery", "morgan"]
+    .map((id) => data.profiles.find((p) => p.id === id))
+    .filter((p) => !!p);
+  if (!people.length)
+    people.push(
+      ...data.profiles
+        .filter((p) => !p.moderator && p.visibility === "public")
+        .slice(0, 2),
+    );
   return (
     <>
       <section className="home-hero">
@@ -49,28 +65,29 @@ export function Home() {
           </div>
         </div>
         {!featured && (
-          <div className="featured-project founding-feature">
+          <Link className="featured-project" to="/projects/new">
             <img
+              className="project-art large"
               src="/media/afterlight.webp"
               alt="An illustrated science-fiction landscape"
             />
+            <div className="featured-top">
+              <span>Start a Project</span>
+              <ArrowUpRight size={21} />
+            </div>
             <div className="featured-caption">
               <div>
-                <p className="eyebrow">Start with Your Work</p>
-                <h2>Show What You’re Making</h2>
-                <p>Add evidence, define a role, and invite collaborators.</p>
-                <Link className="button" to="/projects/new">
-                  Start a Project
-                </Link>
+                <h2>Start a Project</h2>
+                <p>Share the work you already have.</p>
               </div>
             </div>
-          </div>
+          </Link>
         )}
         {featured && (
           <Link className="featured-project" to={`/projects/${featured.id}`}>
             <ProjectMedia project={featured} large />
             <div className="featured-top">
-              <span>Featured Project</span>
+              <span>Featured Project{featured.demo ? " · Demo" : ""}</span>
               <ArrowUpRight size={21} />
             </div>
             <div className="featured-caption">

@@ -120,6 +120,10 @@ const copy: Record<string, Content> = {
     intro: "",
     sections: [
       [
+        "Demo Data",
+        "Projects and profiles marked Demo are fictional examples. They do not accept applications or invitations. Accounts you create are separate from the sample data.",
+      ],
+      [
         "What Counts as Project Groundwork?",
         "A public artifact with enough detail to inspect, such as a prototype, walkthrough, implemented interface, completed assets, or substantive technical work. A cover image alone does not qualify.",
       ],
@@ -165,7 +169,7 @@ export function LiveInformation({ page }: { page: string }) {
       />
       <div className="prose-sections">
         {c.sections.map(([title, body], i) => (
-          <section key={title}>
+          <section key={title} id={title.toLowerCase().replaceAll(" ", "-")}>
             <span className="section-number">
               {String(i + 1).padStart(2, "0")}
             </span>

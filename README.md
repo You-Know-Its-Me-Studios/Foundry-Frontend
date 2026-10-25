@@ -2,7 +2,7 @@
 
 A React, TypeScript, and Vite frontend for finding collaborators on AI-led software and game projects. **Foundry** is the platform; **hivecoding** describes people developing together with AI.
 
-The default adapter now connects to the authenticated API. See [API Integration](docs/API-INTEGRATION.md) for real accounts, service boundaries, tests, and automatic Netlify deployment. The demo-specific notes below apply only to explicit `npm run dev:demo` mode.
+The default adapter now connects to the authenticated API. The public showcase includes MongoDB records explicitly marked Demo; they are fictional projects and profiles, separate from real accounts. See [API Integration](docs/API-INTEGRATION.md) for services, tests, and automatic Netlify deployment. Persona switching and browser-local reset controls below apply only to explicit `npm run dev:demo` mode.
 
 This directory is the independent frontend Git repository. The sibling `Backend/` directory has its own repository; there is no shared parent repository.
 

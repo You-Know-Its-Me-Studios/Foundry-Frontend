@@ -24,12 +24,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState("");
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const refreshGeneration = useRef(0);
   const refresh = useCallback(async () => {
+    const generation = ++refreshGeneration.current;
     try {
       const next = await services.view();
+      if (generation !== refreshGeneration.current) return;
       setData(next);
       setError(undefined);
     } catch (e) {
+      if (generation !== refreshGeneration.current) return;
       setError(
         e instanceof Error
           ? e.message
@@ -67,7 +71,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         <span className="wordmark">foundry</span>
         {error ? (
           <>
-            <h1>The preview couldn’t load</h1>
+            <h1>
+              {isDemoMode
+                ? "The Preview Couldn’t Load"
+                : "Foundry Couldn’t Load"}
+            </h1>
             <p role="alert">{error}</p>
             <button className="button" onClick={() => void refresh()}>
               Retry Loading

@@ -21,6 +21,8 @@ import { isDemoMode } from "../services/api";
 export function Layout() {
   const person = usePerson();
   const { data } = useApp();
+  const hasDemoData =
+    data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
   const location = useLocation();
   useEffect(() => {
@@ -126,20 +128,23 @@ export function Layout() {
         </div>
         <div className="footer-bottom">
           <span>Foundry · 2026</span>
-          {isDemoMode && <span>Sample Content</span>}
+          {(isDemoMode || hasDemoData) && <span>Demo Content Included</span>}
         </div>
       </footer>
-      {isDemoMode && (
+      {(isDemoMode || hasDemoData) && (
         <aside className="demo-ribbon" aria-label="Prototype Status">
           <span>
             <span className="status-dot" />
-            Concept Preview <span className="ribbon-detail">· Sample Data</span>
+            {isDemoMode ? "Concept Preview" : "Demo Preview"}{" "}
+            <span className="ribbon-detail">· Fictional Sample Data</span>
           </span>
-          <Link to="/preview">
+          <Link to={isDemoMode ? "/preview" : "/help#demo-data"}>
             <Flask size={14} />
-            {person
-              ? `${person.name.split(" ")[0]} · Switch Persona`
-              : "Explore Demo Personas"}
+            {!isDemoMode
+              ? "About Demo Data"
+              : person
+                ? `${person.name.split(" ")[0]} · Switch Persona`
+                : "Explore Demo Personas"}
             <ArrowRight size={14} />
           </Link>
         </aside>

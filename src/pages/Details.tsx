@@ -73,6 +73,7 @@ export function ProjectDetail() {
         <div className="detail-heading">
           <div>
             <div className="tags">
+              {p.demo && <Badge>Demo Project</Badge>}
               {categoryLabels(p.categories, p.legacyCategory).map((c) => (
                 <Badge key={c}>{c}</Badge>
               ))}
@@ -484,7 +485,17 @@ export function RoleDetail() {
         </div>
         <aside className="application-panel">
           <h2>Apply to This Role</h2>
-          {!available ? (
+          {p.demo ? (
+            <Empty
+              title="Demo Role"
+              body="This fictional project does not accept applications."
+              action={
+                <Link className="button subtle" to="/projects/new">
+                  Start a Project
+                </Link>
+              }
+            />
+          ) : !available ? (
             <Empty
               title={
                 r.status === "closed"
@@ -789,6 +800,7 @@ export function PersonDetail() {
           <h1>{profile.name}</h1>
           <p className="lede">{profile.headline}</p>
           <span className="muted">@{profile.handle}</span>
+          {profile.demo && <span className="demo-label">Demo Profile</span>}
         </div>
         <div className="actions">
           <SaveButton kind="person" targetId={profile.id} />
@@ -796,6 +808,8 @@ export function PersonDetail() {
             <Link className="button" to="/workspace/settings">
               Edit Profile
             </Link>
+          ) : profile.demo ? (
+            <span className="muted small">Fictional Sample Profile</span>
           ) : (
             <button
               className="button"
@@ -899,7 +913,7 @@ export function PersonDetail() {
       {block && (
         <Confirm
           title={`${blocked ? "Unblock" : "Block"} ${profile.name}?`}
-          body="Blocking removes this profile from your discovery and prevents invitations and conversations between these personas. You can undo it in Settings."
+          body="Blocking removes this profile from your discovery and prevents invitations and conversations. You can undo it in Settings."
           confirmLabel={blocked ? "Unblock person" : "Block person"}
           onClose={() => setBlock(false)}
           onConfirm={async () => {

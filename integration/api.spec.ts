@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 const suffix = Date.now().toString(36),
   projectName = `Browser Review Queue ${suffix}`,
   password = "Browser integration password 2026";
+test.describe.configure({ mode: "serial" });
+let createdProjectPath = "";
 const owner = {
   name: "Integration Owner",
   handle: `owner_${suffix}`,
@@ -37,8 +39,12 @@ async function register(page: Page, person: typeof owner) {
 test("real API: registration, portfolio, draft, publication, recruitment, revision, team and messaging", async ({
   browser,
 }) => {
-  const ownerContext = await browser.newContext(),
-    memberContext = await browser.newContext(),
+  const ownerContext = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+    }),
+    memberContext = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+    }),
     op = await ownerContext.newPage(),
     mp = await memberContext.newPage();
   const errors: string[] = [];
@@ -162,6 +168,10 @@ test("real API: registration, portfolio, draft, publication, recruitment, revisi
     .click();
   await expect(op).toHaveURL(/projects\/project-[^/]+$/);
   const projectPath = new URL(op.url()).pathname;
+  createdProjectPath = projectPath;
+  await expect(
+    op.getByRole("link", { name: "Open Stored Artifact", exact: true }),
+  ).toBeVisible();
   await op.screenshot({
     path: "artifacts/backend-integration/api-project-1440.png",
     fullPage: true,
@@ -264,13 +274,34 @@ test("real API: registration, portfolio, draft, publication, recruitment, revisi
     await op
       .getByLabel("Message", { exact: true })
       .fill("The review branch is ready for your first pass.");
+    let failed = false;
+    await op.route("**/api/conversations/*/messages", (route) => {
+      if (!failed && route.request().method() === "POST") {
+        failed = true;
+        return route.abort("failed");
+      }
+      return route.continue();
+    });
     await op.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(op.getByRole("alert")).toContainText("could not be reached");
+    await expect(op.getByLabel("Message", { exact: true })).toHaveValue(
+      "The review branch is ready for your first pass.",
+    );
+    await op.getByRole("button", { name: "Retry Send", exact: true }).click();
     await expect(
-      op.getByText("The review branch is ready for your first pass."),
+      op
+        .getByText("The review branch is ready for your first pass.", {
+          exact: true,
+        })
+        .last(),
     ).toBeVisible();
     await mp.goto(new URL(op.url()).pathname);
     await expect(
-      mp.getByText("The review branch is ready for your first pass."),
+      mp
+        .getByText("The review branch is ready for your first pass.", {
+          exact: true,
+        })
+        .last(),
     ).toBeVisible();
   }
   for (const width of [375, 768, 1280, 1440]) {
@@ -284,6 +315,9 @@ test("real API: registration, portfolio, draft, publication, recruitment, revisi
         () => document.documentElement.scrollWidth > innerWidth,
       ),
     ).toBe(false);
+    await expect(
+      mp.getByRole("link", { name: "Open Stored Artifact", exact: true }),
+    ).toBeVisible();
     await mp.screenshot({
       path: `artifacts/backend-integration/api-project-${width}.png`,
       fullPage: true,
@@ -293,3 +327,218 @@ test("real API: registration, portfolio, draft, publication, recruitment, revisi
   await ownerContext.close();
   await memberContext.close();
 });
+
+test("real API: experience, invitations, uploads, saved items and published updates", async ({
+  browser,
+}) => {
+  const oc = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+    }),
+    rc = await browser.newContext({ viewport: { width: 1440, height: 1000 } }),
+    op = await oc.newPage(),
+    rp = await rc.newPage();
+  const recipient = {
+    name: `Invited Collaborator ${suffix}`,
+    handle: `invited_${suffix}`,
+    email: `invited_${suffix}@example.test`,
+  };
+  await register(rp, recipient);
+  await op.goto("/sign-in");
+  await op.getByLabel("Email", { exact: true }).fill(owner.email);
+  await op.getByLabel("Password", { exact: true }).fill(password);
+  await op.getByRole("button", { name: "Sign In", exact: true }).click();
+  await expect(op).toHaveURL(/workspace$/);
+  await rp.goto("/workspace/settings?tab=experience");
+  await rp
+    .getByRole("button", { name: "Add Tool or Technology", exact: true })
+    .click();
+  await rp.getByLabel("Tool or Technology", { exact: true }).fill("Ollama");
+  await rp.getByLabel("Started Using", { exact: true }).fill("2024-01");
+  await rp.getByLabel("Active Months", { exact: true }).fill("24");
+  await rp
+    .getByLabel("Self-Assessed Proficiency", { exact: true })
+    .selectOption("confident");
+  await rp
+    .getByLabel("What I Use It For", { exact: true })
+    .fill("Run local models against reproducible evaluation cases.");
+  await rp.getByRole("button", { name: "Add Position", exact: true }).click();
+  await rp.getByLabel("Role", { exact: true }).fill("Evaluation Engineer");
+  await rp
+    .getByLabel("Organization, Studio or Independent Work", { exact: true })
+    .fill("Independent Sample Work");
+  await rp.getByLabel("Start Date", { exact: true }).fill("2024-01");
+  await rp
+    .getByLabel("Responsibilities", { exact: true })
+    .fill("Implement and review model evaluation cases.");
+  await rp
+    .getByLabel("Specific Accomplishments or Contributions", { exact: true })
+    .fill(
+      "Built a reproducible local evaluation runner and documented failure cases.",
+    );
+  await rp.getByRole("button", { name: "Save Changes", exact: true }).click();
+  await expect(rp.getByRole("status")).toContainText(
+    "Profile and preferences saved.",
+  );
+  await rp.reload();
+  await expect(rp.getByText("Ollama", { exact: true }).first()).toBeVisible();
+  await rp.getByRole("button", { name: "Portfolio", exact: true }).click();
+  await rp.getByRole("button", { name: "Add Case Study", exact: true }).click();
+  await rp
+    .getByLabel("Case Study Title", { exact: true })
+    .fill("Interface Capture");
+  await rp
+    .getByLabel("Contribution & Result", { exact: true })
+    .fill(
+      "A sample image attachment used to verify portfolio upload and replacement.",
+    );
+  await rp
+    .getByLabel("Upload Supporting Material")
+    .setInputFiles(resolve("public/media/foundry-mark.webp"));
+  await expect(rp.getByText(/foundry-mark.webp · Stored/)).toBeVisible();
+  await rp.getByRole("button", { name: "Save Changes", exact: true }).click();
+  await expect(rp.getByRole("status")).toContainText(
+    "Profile and preferences saved.",
+  );
+  const original = await rp.evaluate(async () => {
+    const d = await (
+      await fetch("http://localhost:3001/api/view", { credentials: "include" })
+    ).json();
+    return d.profiles.find((p: any) => p.id === d.session.profileId)
+      .portfolio[0].mediaId as string;
+  });
+  const popupPromise = rp.waitForEvent("popup");
+  await rp.getByRole("link", { name: "Open Attachment", exact: true }).click();
+  const popup = await popupPromise;
+  await expect.poll(() => popup.url().startsWith("https://")).toBe(true);
+  await expect
+    .poll(() =>
+      popup.evaluate(() =>
+        Array.from(document.images).some((i) => i.naturalWidth > 0),
+      ),
+    )
+    .toBe(true);
+  await popup.close();
+  await rp
+    .getByLabel("Upload Supporting Material")
+    .setInputFiles(resolve("public/media/avery.webp"));
+  await expect(rp.getByText(/avery.webp · Stored/)).toBeVisible();
+  await rp.getByRole("button", { name: "Save Changes", exact: true }).click();
+  await expect(rp.getByRole("status")).toContainText(
+    "Profile and preferences saved.",
+  );
+  await rp.goto("/workspace/account");
+  await rp
+    .locator(`[data-media-id="${original}"]`)
+    .getByRole("button", { name: /Delete/ })
+    .click();
+  await rp
+    .getByRole("dialog")
+    .getByRole("button", { name: "Delete Attachment", exact: true })
+    .click();
+  await expect(rp.locator(`[data-media-id="${original}"]`)).toHaveCount(0);
+  await rp.screenshot({
+    path: "artifacts/backend-integration/api-uploads-1440.png",
+    fullPage: true,
+  });
+  await op.goto(`${createdProjectPath}/edit`);
+  await op.getByRole("button", { name: "7 Open Roles", exact: true }).click();
+  await op.getByLabel("Seats 1", { exact: true }).fill("2");
+  await op.getByLabel("Role Status 1", { exact: true }).selectOption("open");
+  await op.getByRole("button", { name: "8 Publish", exact: true }).click();
+  await op
+    .getByLabel("Recruitment Status", { exact: true })
+    .selectOption("active");
+  await op
+    .getByRole("button", { name: "Save Changes", exact: true })
+    .first()
+    .click();
+  await expect(op.locator(".toast")).toContainText("saved");
+  await op.goto(`/people?search=${encodeURIComponent(recipient.name)}&technology=Ollama&proficiency=confident`);
+  await expect(op.locator(".person-card")).toHaveCount(1);
+  await op.getByRole("link", { name: "View Profile", exact: true }).click();
+  const recipientPath = new URL(op.url()).pathname;
+  await op
+    .getByRole("button", { name: "Invite to Project", exact: true })
+    .click();
+  await op
+    .getByLabel("Personal Invitation")
+    .fill(
+      "Your local model evaluation work would help us review this queue. Can we discuss the test cases and availability?",
+    );
+  await op
+    .getByRole("button", { name: "Send Invitation", exact: true })
+    .click();
+  await expect(op).toHaveURL(/workspace\/invitations\//);
+  const invitationPath = new URL(op.url()).pathname;
+  await rp.goto(invitationPath);
+  await rp
+    .getByRole("button", { name: "Accept a Conversation", exact: true })
+    .click();
+  await expect(rp).toHaveURL(/workspace\/messages\//);
+  await expect(rp.getByLabel("Message", { exact: true })).toBeVisible();
+  const memberships = await rp.evaluate(async () => {
+    const d = await (
+      await fetch("http://localhost:3001/api/view", { credentials: "include" })
+    ).json();
+    return d.memberships.filter((m: any) => m.profileId === d.session.profileId)
+      .length;
+  });
+  expect(memberships).toBe(0);
+  await rp.goto(createdProjectPath);
+  await rp.getByRole("button", { name: "Save project", exact: true }).click();
+  await rp.getByRole("button", { name: "Follow Updates", exact: true }).click();
+  await rp.reload();
+  await expect(
+    rp.getByRole("button", { name: "Unsave project", exact: true }),
+  ).toBeVisible();
+  await op.goto(recipientPath);
+  await op.getByRole("button", { name: "Save person", exact: true }).click();
+  await op.reload();
+  await expect(
+    op.getByRole("button", { name: "Unsave person", exact: true }),
+  ).toBeVisible();
+  const projectId = createdProjectPath.split("/").at(-1)!;
+  await op.goto(`/manage/${projectId}/updates`);
+  await op
+    .getByLabel("Update Title", { exact: true })
+    .fill("Keyboard Review Complete");
+  await op
+    .getByLabel("Progress and Next Steps", { exact: true })
+    .fill(
+      "The source inspector now supports complete keyboard navigation and preserves selection across review decisions.",
+    );
+  await op.getByRole("button", { name: "Publish Update", exact: true }).click();
+  await rp.goto(createdProjectPath);
+  await expect(
+    rp.getByRole("heading", { name: "Keyboard Review Complete", exact: true }),
+  ).toBeVisible();
+  await op.goto(`/manage/${projectId}/settings`);
+  await op
+    .getByRole("button", { name: "Pause Recruitment", exact: true })
+    .click();
+  await op
+    .getByRole("dialog")
+    .getByRole("button", { name: "Pause Recruitment", exact: true })
+    .click();
+  await rp.goto(createdProjectPath);
+  await expect(rp.getByText("Paused", { exact: true }).first()).toBeVisible();
+  for (const width of [375, 768, 1280, 1440]) {
+    await op.setViewportSize({ width, height: 900 });
+    await op.goto(recipientPath);
+    await expect(
+      op.getByRole("heading", { name: recipient.name, exact: true }),
+    ).toBeVisible();
+    expect(
+      await op.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      ),
+    ).toBe(false);
+    await op.screenshot({
+      path: `artifacts/backend-integration/api-professional-profile-${width}.png`,
+      fullPage: true,
+    });
+  }
+  await oc.close();
+  await rc.close();
+});
+

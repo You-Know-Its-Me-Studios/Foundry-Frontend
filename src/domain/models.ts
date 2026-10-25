@@ -3,6 +3,10 @@ export type { Stage, Recruitment, WeeklyCommitment } from "./collaboration";
 import type { OpennessKind, Proficiency, ProjectCategory } from "./labels";
 export type Id = string;
 export type ISODate = string;
+export interface DemoMetadata {
+  demo?: boolean;
+  demoBatch?: string;
+}
 export type Category = "game" | "software";
 export type Relationship =
   "cofounder" | "ongoing collaborator" | "contractor" | "scoped contributor";
@@ -126,7 +130,7 @@ export interface NotificationPreferences {
   messages: boolean;
   updates: boolean;
 }
-export interface Profile {
+export interface Profile extends DemoMetadata {
   id: Id;
   name: string;
   handle: string;
@@ -178,7 +182,7 @@ export interface Evidence {
   url?: string;
   mediaId?: Id;
 }
-export interface Project {
+export interface Project extends DemoMetadata {
   id: Id;
   ownerId: Id;
   name: string;
