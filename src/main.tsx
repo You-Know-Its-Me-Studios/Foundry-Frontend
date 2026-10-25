@@ -166,9 +166,14 @@ const router = createBrowserRouter([
             { path: "demo/inbox", element: <DemoIdentity inbox /> },
           ]
         : []),
-      ...["how-it-works", "about", "guidelines", "terms", "privacy"].map(
-        (page) => ({ path: page, element: <Information page={page} /> }),
-      ),
+      ...[
+        "how-it-works",
+        "about",
+        "guidelines",
+        "terms",
+        "privacy",
+        "commercial-access-agreement",
+      ].map((page) => ({ path: page, element: <Information page={page} /> })),
       { path: "help", element: <Help /> },
       { path: "sign-in", element: <SignIn /> },
       { path: "register", element: <SignIn register /> },

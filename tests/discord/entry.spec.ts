@@ -69,7 +69,7 @@ async function register(page: Page, id: string, denied = false) {
     .click();
 }
 async function capture(page: Page, name: string, width: number) {
-  await mkdir("artifacts/discord-entry/local", { recursive: true });
+  await mkdir("artifacts/commercial-agreement/local", { recursive: true });
   await page.setViewportSize({ width, height: 1000 });
   await page.evaluate(() => document.fonts.ready);
   await page.locator(".discord-account").scrollIntoViewIfNeeded();
@@ -79,10 +79,10 @@ async function capture(page: Page, name: string, width: number) {
     )
     .toBe(true);
   await page.screenshot({
-    path: `artifacts/discord-entry/local/${name}-${width}.png`,
+    path: `artifacts/commercial-agreement/local/${name}-${width}.png`,
   });
   await page.screenshot({
-    path: `artifacts/discord-entry/local/${name}-${width}-full.png`,
+    path: `artifacts/commercial-agreement/local/${name}-${width}-full.png`,
     fullPage: true,
   });
 }
@@ -94,11 +94,52 @@ test("skip, public access, later signing, reload, unlink and reconnect preserve 
   await expect(
     page.getByRole("region", { name: "Agreement Text", exact: true }),
   ).toContainText("You Know Its Me Studios");
+  const panel = page.locator(".discord-account"),
+    displayed = page.getByRole("region", {
+      name: "Agreement Text",
+      exact: true,
+    });
+  await expect(
+    panel.getByRole("heading", {
+      name: "Foundry Commercial Access Agreement",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    displayed.getByRole("heading", {
+      name: "About This Agreement",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(panel).toContainText("Version 1.0");
+  const document = (await status(page)).policy;
+  expect(document.kind).toBe("commercial-access");
+  await expect(panel).not.toContainText(document.version);
+  for (const section of document.sections)
+    for (const paragraph of section.paragraphs)
+      await expect(displayed).toContainText(paragraph);
+  await scenario(page, { id, pending: false, legacyTerms: true });
+  await expect.poll(async () => (await status(page)).actualAccess).toBe(false);
+  const general = await (
+    await page.request.get(api + "/policies/terms")
+  ).json();
+  const session = await (await page.request.get(api + "/auth/session")).json();
+  const rejected = await page.request.post(api + "/discord/consent", {
+    headers: { "X-CSRF-Token": session.csrfToken },
+    data: {
+      policyId: general.id,
+      version: general.version,
+      digest: general.digest,
+      accepted: true,
+      discordUserId: id,
+    },
+  });
+  expect(rejected.status()).toBe(409);
   await expect(
     page.getByRole("button", { name: "Sign Agreement", exact: true }),
   ).toBeDisabled();
   const checkbox = page.getByLabel(
-    "I Have Read and Accept the Terms of Service",
+    "I Have Read and Accept the Foundry Commercial Access Agreement",
     { exact: true },
   );
   await page
@@ -128,10 +169,16 @@ test("skip, public access, later signing, reload, unlink and reconnect preserve 
   await capture(page, "public-only", 375);
   expect((await status(page)).actualAccess).toBe(false);
   await page
-    .getByRole("button", { name: "Review and Sign Agreement", exact: true })
+    .getByRole("button", {
+      name: "Review Foundry Commercial Access Agreement",
+      exact: true,
+    })
     .click();
   await page
-    .getByLabel("I Have Read and Accept the Terms of Service", { exact: true })
+    .getByLabel(
+      "I Have Read and Accept the Foundry Commercial Access Agreement",
+      { exact: true },
+    )
     .check();
   await page
     .getByRole("button", { name: "Sign Agreement", exact: true })
@@ -165,7 +212,10 @@ test("screening prevents both grants; failed agreement sync recovers without re-
   const id = "400000000000000002";
   await register(page, id);
   await page
-    .getByLabel("I Have Read and Accept the Terms of Service", { exact: true })
+    .getByLabel(
+      "I Have Read and Accept the Foundry Commercial Access Agreement",
+      { exact: true },
+    )
     .check();
   await page
     .getByRole("button", { name: "Sign Agreement", exact: true })
@@ -227,4 +277,52 @@ test("denied authorization leaves the Foundry account disconnected", async ({
   ).toBeVisible();
   expect((await status(page)).connected).toBe(false);
   await capture(page, "denied", 375);
+});
+test("public agreement, Terms and Guidelines show consistent conduct and consequences", async ({
+  page,
+}) => {
+  await page.goto("/commercial-access-agreement?version=1.0");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Foundry Commercial Access Agreement",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle(
+    "Foundry Commercial Access Agreement | Foundry",
+  );
+  await expect(page.locator(".policy-version")).toContainText("Version 1.0");
+  await expect(
+    page.getByRole("heading", { name: "About This Agreement", exact: true }),
+  ).toBeVisible();
+  for (const width of [1440, 768, 375]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: `artifacts/commercial-agreement/local/public-agreement-${width}.png`,
+      fullPage: true,
+    });
+  }
+  for (const path of ["terms", "guidelines"]) {
+    await page.goto("/" + path);
+    await expect(page.locator("main")).toContainText(
+      "public-channel users who have not signed",
+    );
+    await expect(page.locator("main")).toContainText(
+      "temporary or permanent ban",
+    );
+    await expect(page.locator("main")).toContainText(
+      "suspension or permanent deactivation",
+    );
+    await expect(page.locator("main")).toContainText("civil legal proceedings");
+    await expect(page.locator("main")).toContainText(
+      "does not require proving financial loss",
+    );
+  }
 });

@@ -20,6 +20,10 @@ html[data-experience="live"] .discord-role-grid p {
 html[data-experience="live"] .discord-agreement {
   margin: 28px 0;
 }
+html[data-experience="live"] .discord-agreement .button {
+  max-width: 100%;
+  white-space: normal;
+}
 html[data-experience="live"] .discord-agreement-text {
   max-height: 360px;
   overflow-y: auto;

@@ -2,6 +2,11 @@ export const informationMetadata: Record<
   string,
   { title: string; description: string }
 > = {
+  "/commercial-access-agreement": {
+    title: "Foundry Commercial Access Agreement",
+    description:
+      "Commercial-access commitments for Foundry-originated opportunities, applicable workflows and fees, moderation, and civil remedies.",
+  },
   "/about": {
     title: "About Foundry",
     description:

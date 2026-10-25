@@ -250,6 +250,9 @@ export function Layout() {
           <div>
             <strong>The Details</strong>
             <Link to="/terms">Terms of Service</Link>
+            <Link to="/commercial-access-agreement">
+              Foundry Commercial Access Agreement
+            </Link>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/pricing">Pricing</Link>
             {isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}

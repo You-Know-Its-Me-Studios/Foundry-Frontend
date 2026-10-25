@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-10-25-discord-entry",
-    "effectiveAt": "2026-10-25T21:09:47.453Z",
+    "version": "2026-10-25-commercial-rules",
+    "effectiveAt": "2026-10-25T22:05:06.610Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -67,7 +67,11 @@
         "paragraphs": [
           "Live purchases, paid memberships, credit-pack purchases, and platform payment collection are currently unavailable. Displayed development pricing and disabled checkout controls do not create a completed purchase or subscription. No card is required for free registration.",
           "Members may describe cash-paid work or other collaboration terms in roles and offers. A listing or accepted offer does not mean Foundry has collected funds or guaranteed payment. Foundry does not currently provide escrow, insured payments, payment protection, guaranteed payouts, or a guaranteed dispute outcome.",
-          "Any future paid feature must show its actual price, deliverable, renewal conditions where relevant, and applicable purchase policies before payment. These terms do not invent a refund entitlement or take away rights provided by applicable law. Do not send card details, banking credentials, or identity documents through ordinary conversations."
+          "Any future paid feature must show its actual price, deliverable, renewal conditions where relevant, and applicable purchase policies before payment. These terms do not invent a refund entitlement or take away rights provided by applicable law. Do not send card details, banking credentials, or identity documents through ordinary conversations.",
+          "For a specific commercial opportunity first established through Foundry’s website or connected Discord community, do not deliberately divert the arrangement to avoid an applicable, previously disclosed Foundry fee or a required workflow that is actually available. This includes diversion through DMs, external services, direct payments, intermediaries, or falsely describing paid work as unpaid. The rule applies to all users, including public-channel users who have not signed the optional Foundry Commercial Access Agreement.",
+          "The restriction follows that identified opportunity and the agreed scope or expressly agreed changes subject to its disclosed obligations. It does not cover every future transaction between members. Genuine unpaid collaboration remains free. An independently established relationship or unrelated later project is not covered merely because both people use Foundry.",
+          "Currently, paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing, and members must use available application, invitation, offer, scope, and delivery controls for that opportunity. Discussions may use Discord or other communication tools. Foundry payment collection is currently unavailable: there is no requirement to use an unavailable checkout and no fee created solely by arranging a direct payment during that period. Future processing requirements and fees apply only when available, clearly disclosed, and agreed before becoming payable; they cannot be imposed retroactively on earlier free activity.",
+          "The optional Foundry Commercial Access Agreement explains the commitments for agreement-gated access. It requires separate explicit acceptance; general Terms acceptance does not sign that agreement. The basic anti-circumvention rule and moderation standards in these Terms and the Community Guidelines apply whether or not you choose optional commercial access."
         ]
       },
       {
@@ -82,7 +86,7 @@
         "id": "discord",
         "title": "Discord and External Services",
         "paragraphs": [
-          "Connecting Discord links an existing Foundry account to the Discord identity you authorize. With your permission, Foundry adds that identity to the configured server. Foundry Linked provides public-channel access after account eligibility and Discord membership screening are complete. Signing the current published agreement is optional for public-channel access; Agreement Signed additionally requires your explicit acceptance and commercial eligibility. Neither connection nor role assignment bypasses Discord’s rules screening or Onboarding.",
+          "Connecting Discord links an existing Foundry account to the Discord identity you authorize. With your permission, Foundry adds that identity to the configured server. Foundry Linked provides public-channel access after account eligibility and Discord membership screening are complete. Signing the Foundry Commercial Access Agreement is optional for public-channel access. Agreement Signed additionally requires explicit acceptance of the current required commercial agreement version and commercial eligibility. Neither connection nor role assignment bypasses Discord’s rules screening or Onboarding.",
           "Discussion and discovery can take place on Discord. Paid-service offers and requests shared in the community must link to the relevant Foundry listing; formal applications, scope, deliverables, and any available purchase workflow belong there. This does not imply that checkout is currently available.",
           "Disconnecting Discord removes both Foundry-managed access roles without removing you from the server. Recorded acceptance remains associated with the Foundry account and Discord identity that accepted it. A moderation suspension remains effective after disconnecting or relinking. Discord and other external services have their own terms and privacy practices. The bot cannot inspect private conversations between Discord members. Genuine unpaid collaboration remains free."
         ]
@@ -92,8 +96,9 @@
         "title": "Reporting and Moderation",
         "paragraphs": [
           "Use Report on a project or profile for a concern about that content. Connected members can use Private Discord Report in Account Settings or /foundry report in the configured server. For account, privacy, rights, or other support concerns, contact youknowitsmestudios@gmail.com with the relevant URL and a concise description.",
-          "We may review reports, request context, restrict content or access, pause a listing, suspend commercial Discord access, or disable an account for a violation, abuse, or security concern. Outcomes depend on the information available; a report does not guarantee removal, repayment, or a particular enforcement action. Automated flags are prompts for human review, not automatic findings of misconduct.",
-          "You may ask for a moderation decision to be reviewed by contacting us with its case identifier and relevant additional information. Do not include unnecessary personal information or publish private reports to pressure another member."
+          "We may review reports, request context, restrict content or access, pause a listing, or take account or community moderation action for a violation, attempted circumvention, abuse, or security concern. Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent ban from Foundry’s Discord server, and suspension or permanent deactivation of the Foundry account. Moderation does not require proving financial loss. Reports and automated flags are prompts for human review, not automatic findings of misconduct, and no report guarantees a particular outcome.",
+          "You may ask for a moderation decision to be reviewed by contacting us with its case identifier and relevant additional information. Do not include unnecessary personal information or publish private reports to pressure another member.",
+          "Separately from moderation, You Know Its Me Studios, operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable. A claim and any recovery depend on the facts, applicable law, required proof, and available defenses. These Terms impose no automatic fine, preset damages, criminal consequence, or guaranteed recovery of legal costs."
         ]
       },
       {
@@ -120,13 +125,14 @@
           "Questions about these terms, a rights concern, or an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
         ]
       }
-    ]
+    ],
+    "publicVersion": "3.0"
   },
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-10-25-discord-entry",
-    "effectiveAt": "2026-10-25T21:09:47.453Z",
+    "version": "2026-10-25-public-version",
+    "effectiveAt": "2026-10-25T22:05:06.610Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -250,6 +256,90 @@
         "title": "Policy Updates and Contact",
         "paragraphs": [
           "The effective date and version appear on this page. We will update the policy when data handling materially changes, including before enabling a new payment integration. Questions can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
+        ]
+      }
+    ],
+    "publicVersion": "3.0"
+  },
+  {
+    "kind": "commercial-access",
+    "title": "Foundry Commercial Access Agreement",
+    "version": "2026-10-25-commercial-access-1",
+    "publicVersion": "1.0",
+    "effectiveAt": "2026-10-25T22:05:06.610Z",
+    "operator": {
+      "name": "You Know Its Me Studios",
+      "location": "Saint Augustine, Florida, United States",
+      "contact": "youknowitsmestudios@gmail.com",
+      "minimumAge": 18
+    },
+    "sections": [
+      {
+        "id": "about",
+        "title": "About This Agreement",
+        "paragraphs": [
+          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, operating Foundry from Saint Augustine, Florida, United States. It sets the commitments for optional agreement-gated commercial access on Foundry and its connected Discord community. Contact youknowitsmestudios@gmail.com with questions.",
+          "You may continue without signing and retain otherwise eligible public-channel access through Foundry Linked. Signing is required for Agreement Signed and does not promise a job, paid work, payment protection, or a successful collaboration. The general Terms of Service and Community Guidelines continue to apply to everyone."
+        ]
+      },
+      {
+        "id": "covered-opportunities",
+        "title": "Covered Connections and Transactions",
+        "paragraphs": [
+          "A Foundry-originated opportunity is a specific commercial opportunity for which the parties first establish a relevant commercial connection through Foundry’s website or connected Discord community. This includes a response to a project role or paid-service listing, an application, invitation, tailored introduction, workshop or review request, or a discussion seeking a particular commercial contribution. Merely viewing a profile, sharing server membership, or having an unrelated conversation is not enough.",
+          "A covered arrangement is the work, service, resource, product, or event purchase arising from that identified opportunity, its agreed scope and deliverables, and expressly agreed changes governed by its disclosed obligations. The restriction is tied to that arrangement, not every future transaction between the parties. A separate later project is not automatically covered.",
+          "An independently established relationship is not converted into a Foundry-originated opportunity merely because the parties later join Foundry. If existing collaborators separately choose a specific new opportunity through Foundry, only that new opportunity and the obligations disclosed for it are covered. Represent the origin and scope honestly."
+        ]
+      },
+      {
+        "id": "workflows-and-fees",
+        "title": "Available Workflows and Applicable Fees",
+        "paragraphs": [
+          "Paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing. For a Foundry-originated opportunity, use the application, invitation, offer, scope, and delivery controls that are actually available for the arrangement. Keep the responsibilities, consideration, and material changes accurate. Discord discussion and other communication tools remain permitted; they must not be used to conceal the arrangement or bypass an applicable requirement.",
+          "An applicable Foundry fee is a fee specifically disclosed for the covered arrangement and agreed before it becomes payable. This agreement does not itself set a percentage, subscription price, minimum charge, or new payment obligation. Development prices, demo transactions, and disabled controls do not establish an applicable live fee.",
+          "Foundry’s live payment collection and checkout are currently unavailable. You are not required to use an unavailable checkout. An independently arranged direct payment during that period does not, by itself, create a Foundry processing fee or establish fee evasion; the available listing and offer requirements still apply. Do not describe that payment as collected, guaranteed, protected, or held in escrow by Foundry.",
+          "If Foundry later activates a payment service or paid workflow, its requirements and actual fees must be available and clearly disclosed before the parties agree to the affected transaction or change. They apply only on those disclosed terms. No undisclosed or retroactive fee is imposed on earlier free activity or an earlier arrangement for which it was not agreed."
+        ]
+      },
+      {
+        "id": "anti-circumvention",
+        "title": "No Deliberate Circumvention",
+        "paragraphs": [
+          "You must not deliberately avoid an applicable Foundry fee or a required available paid workflow for a covered arrangement. You must not use Foundry’s website or connected Discord community to establish the commercial connection and then divert that arrangement through DMs, external services, direct payments, intermediaries, substitute accounts, or another party to evade those obligations.",
+          "Prohibited conduct includes proposing an off-platform arrangement to avoid a disclosed applicable fee; concealing a paid agreement behind an unpaid listing, sham skill exchange, gift, or separate invoice; or splitting or misdescribing the same covered work to bypass an applicable requirement. Attempts and solicitations to circumvent the rule may be moderated even if no payment or recoverable loss occurs."
+        ]
+      },
+      {
+        "id": "unpaid-and-independent",
+        "title": "Unpaid Collaboration and Independent Relationships",
+        "paragraphs": [
+          "Genuine unpaid collaboration remains free. Credit, learning, portfolio experience, and a genuinely reciprocal skill exchange must be described accurately and do not become cash compensation merely because they are useful. Do not falsely label an arrangement unpaid when payment or other consideration has actually been agreed.",
+          "If genuinely unpaid work later becomes a paid arrangement, update its terms honestly and use the available workflow. Any fee must have been disclosed and agreed for that new paid arrangement or change; it is not assessed retroactively against earlier unpaid contributions. Independent relationships and unrelated later work remain outside this agreement’s opportunity-specific restriction."
+        ]
+      },
+      {
+        "id": "moderation",
+        "title": "Access, Discord Bans, and Account Deactivation",
+        "paragraphs": [
+          "Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent ban from Foundry’s Discord server, and suspension or permanent deactivation of the Foundry account. These consequences can apply to attempts as well as completed diversion.",
+          "Moderation protects the platform and community and does not require proving financial loss. Staff may review reports and relevant voluntarily supplied evidence; an automated flag is not an automatic finding. Disconnecting Discord, changing accounts, or signing again does not bypass a suspension. You may request review by contacting youknowitsmestudios@gmail.com with the case identifier and relevant context."
+        ]
+      },
+      {
+        "id": "civil-proceedings",
+        "title": "Civil Proceedings and Recoverable Losses",
+        "paragraphs": [
+          "Separately from moderation, You Know Its Me Studios, operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable.",
+          "Monetary recovery depends on the facts, applicable law, required proof of loss and causation, available defenses, and the outcome of any proceeding. Moderation is not a ruling that money is owed. This agreement imposes no automatic fine or preset damages, makes no claim of criminal consequences, and does not guarantee recovery of damages or legal costs."
+        ]
+      },
+      {
+        "id": "acceptance-and-versions",
+        "title": "Acceptance, Versions, and Contact",
+        "paragraphs": [
+          "Review this document before selecting its acceptance checkbox and Sign Agreement. That explicit action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and authorized Discord identity. Acceptance of general Terms of Service or a different document or version does not count.",
+          "Foundry records the document identity, version, content hash, acceptance timestamp, Foundry account, and authorized Discord identity. Historical records are preserved. A required replacement version needs fresh explicit acceptance before Agreement Signed eligibility continues. Otherwise eligible Foundry Linked access remains available without signing.",
+          "The effective date and public version appear with this document. Questions about the agreement or requests to review an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com. Nothing here promises an outcome or removes rights that applicable law does not permit to be waived."
         ]
       }
     ]

@@ -1,11 +1,8 @@
 import { API_ROOT } from "./api";
 import { ServiceError } from "../domain/models";
-import type { PublishedPolicy } from "../domain/policies";
+import type { PublishedPolicy, PolicyKind } from "../domain/policies";
 export const policyClient = {
-  async get(
-    kind: "terms" | "privacy",
-    version?: string,
-  ): Promise<PublishedPolicy> {
+  async get(kind: PolicyKind, version?: string): Promise<PublishedPolicy> {
     let r: Response;
     try {
       r = await fetch(

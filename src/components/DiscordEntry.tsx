@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { DiscordAccountStatus } from "../domain/discord";
 import { discordClient } from "../services/discord";
 import { Badge, DateLabel } from "./ui";
+import { COMMERCIAL_ACCESS_TITLE, policyDate } from "../domain/policies";
 
 export function DiscordEntry({
   value,
@@ -19,10 +20,21 @@ export function DiscordEntry({
 }) {
   const [review, setReview] = useState(!value.agreementSkipped);
   const [checked, setChecked] = useState(false);
-  const policy = value.policy;
+  const policy =
+    value.policy?.kind === "commercial-access" &&
+    value.policy.title === COMMERCIAL_ACCESS_TITLE &&
+    value.policy.publicVersion
+      ? value.policy
+      : undefined;
+  const accepted = !!policy && value.accepted;
   useEffect(() => setChecked(false), [policy?.digest, value.discordUserId]);
   const roleState = (actual: boolean | null, desired: boolean) => {
-    if (actual === true) return desired ? "Assigned" : "Removal Pending";
+    if (actual === true)
+      return desired
+        ? "Assigned"
+        : value.sync === "failed"
+          ? "Removal Failed"
+          : "Removal Pending";
     if (value.sync === "failed") return "Sync Failed";
     if (desired || value.sync === "pending") return "Pending";
     return "Not Assigned";
@@ -87,9 +99,11 @@ export function DiscordEntry({
             <div>
               <h3>Agreement Signed</h3>
               <Badge>
-                {value.accepted
+                {accepted
                   ? roleState(value.actualAccess, value.desiredAccess)
-                  : "Not Signed"}
+                  : value.actualAccess
+                    ? roleState(true, false)
+                    : "Not Signed"}
               </Badge>
               <p>Paid Opportunities & Find Collaborators</p>
             </div>
@@ -144,14 +158,14 @@ export function DiscordEntry({
               does not remove the suspension.
             </p>
           )}
-          {!value.accepted ? (
+          {!accepted ? (
             <section className="discord-agreement">
-              <h3>Community Agreement</h3>
+              <h3>{COMMERCIAL_ACCESS_TITLE}</h3>
               {!policy ? (
                 <>
                   <p className="info-box">
-                    Agreement signing is unavailable until approved terms are
-                    published. Public-channel access remains available.
+                    The commercial agreement is not available to sign yet.
+                    Public-channel access remains available.
                   </p>
                   <button
                     className="button subtle"
@@ -169,7 +183,8 @@ export function DiscordEntry({
               ) : review ? (
                 <>
                   <p>
-                    {policy.title} · Version {policy.version}
+                    Effective {policyDate(policy.effectiveAt)} · Version{" "}
+                    {policy.publicVersion}
                   </p>
                   <div
                     className="discord-agreement-text"
@@ -188,7 +203,7 @@ export function DiscordEntry({
                   </div>
                   <p className="small">
                     <a className="text-link" href={policy.url}>
-                      Read Full Terms
+                      {COMMERCIAL_ACCESS_TITLE}
                     </a>
                   </p>
                   <form
@@ -215,7 +230,7 @@ export function DiscordEntry({
                         checked={checked}
                         onChange={(e) => setChecked(e.target.checked)}
                       />
-                      I Have Read and Accept the {policy.title}
+                      I Have Read and Accept the {COMMERCIAL_ACCESS_TITLE}
                     </label>
                     <div className="actions">
                       <button
@@ -253,7 +268,7 @@ export function DiscordEntry({
                     disabled={pending}
                     onClick={() => setReview(true)}
                   >
-                    Review and Sign Agreement
+                    Review {COMMERCIAL_ACCESS_TITLE}
                   </button>
                 </>
               )}
@@ -263,11 +278,12 @@ export function DiscordEntry({
             </section>
           ) : (
             <p role="status" className="info-box">
-              Agreement Signed · Version {policy?.version}
+              {COMMERCIAL_ACCESS_TITLE} Signed · Version {policy?.publicVersion}
+              {policy && <> · Effective {policyDate(policy.effectiveAt)}</>}
               {value.acceptedAt && (
                 <>
                   {" "}
-                  · <DateLabel value={value.acceptedAt} />
+                  · Accepted <DateLabel value={value.acceptedAt} />
                 </>
               )}
             </p>

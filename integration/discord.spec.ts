@@ -219,7 +219,7 @@ test("Public pages: content, metadata, keyboard FAQ, links and production/demo s
     if (["terms", "privacy"].includes(path))
       await expect(
         page.getByText(
-          `Effective October 25, 2026 · Version ${policies.find((p) => p.kind === path)!.version}`,
+          `Effective October 25, 2026 · Version ${policies.find((p) => p.kind === path)!.publicVersion || policies.find((p) => p.kind === path)!.version}`,
         ),
       ).toBeVisible();
     await expect(page).toHaveTitle(`${title} | Foundry`);

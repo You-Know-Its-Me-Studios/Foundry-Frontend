@@ -6,6 +6,12 @@ import { useExpansion } from "../app/expansion";
 import { isDemoSite, isDemoMode } from "../services/api";
 import { policyClient } from "../services/policies";
 import type { PolicySection } from "../domain/policies";
+import {
+  POLICY_TITLES,
+  COMMERCIAL_ACCESS_TITLE,
+  policyDate,
+  type PolicyKind,
+} from "../domain/policies";
 const contact = (
   <a href="mailto:youknowitsmestudios@gmail.com">
     youknowitsmestudios@gmail.com
@@ -416,6 +422,44 @@ const pages: Record<string, PageCopy> = {
         ),
       },
       {
+        id: "commercial-conduct",
+        title: "Do Not Circumvent Applicable Fees or Workflows",
+        body: (
+          <>
+            <p>
+              For a specific commercial opportunity first established through
+              Foundry’s website or connected Discord community, do not
+              deliberately divert the arrangement through DMs, external
+              services, direct payments, intermediaries, or a false unpaid label
+              to evade an applicable, previously disclosed Foundry fee or a
+              required available paid workflow. This basic rule applies to
+              everyone, including public-channel users who have not signed the
+              optional agreement.
+            </p>
+            <p>
+              The restriction follows that identified opportunity and its agreed
+              scope or expressly agreed changes, not every future transaction
+              between members. Genuine unpaid collaboration remains free.
+              Independently established relationships and unrelated later work
+              are not covered merely because both people use Foundry.
+            </p>
+            <p>
+              Use the relevant Foundry listing and available application, offer,
+              scope, and delivery controls. Checkout is currently unavailable:
+              no one must use an unavailable checkout, and arranging a direct
+              payment during that period does not itself create a Foundry
+              processing fee. Future fees and processing requirements must be
+              available, disclosed, and agreed before applying; they are not
+              retroactive. Read the{" "}
+              <Link to="/commercial-access-agreement">
+                {COMMERCIAL_ACCESS_TITLE}
+              </Link>{" "}
+              for the optional commercial-access commitments.
+            </p>
+          </>
+        ),
+      },
+      {
         id: "discord",
         title: "Use Discord for the Right Part of the Conversation",
         body: (
@@ -431,7 +475,7 @@ const pages: Record<string, PageCopy> = {
             </p>
             <p>
               Only the bot or staff create paid-opportunity listing posts and
-              threads. Eligible Foundry Linked members can discuss them in
+              threads. Eligible Agreement Signed members can discuss them in
               threads. Complete membership screening before receiving access. Do
               not use unsolicited DMs or payment-diversion pitches to bypass the
               community’s listing process.
@@ -482,14 +526,26 @@ const pages: Record<string, PageCopy> = {
         id: "moderation",
         title: "Moderation and Review",
         body: (
-          <p>
-            Staff review context and can restrict content, listings, accounts,
-            or commercial Discord access as appropriate. Reports and automated
-            flags do not establish guilt or guarantee a particular result. A
-            commercial suspension persists through disconnecting or relinking.
-            Do not retaliate against a reporter or submit a knowingly false
-            report.
-          </p>
+          <>
+            <p>
+              Violations or attempted circumvention may result in removal of
+              commercial access, a temporary or permanent ban from Foundry’s
+              Discord server, and suspension or permanent deactivation of the
+              Foundry account. Moderation does not require proving financial
+              loss. Staff review context; reports and automated flags do not
+              establish guilt or guarantee an outcome. A suspension persists
+              through disconnecting or relinking. Do not retaliate against a
+              reporter or submit a knowingly false report.
+            </p>
+            <p>
+              Separately from moderation, You Know Its Me Studios, operating
+              Foundry, may pursue civil legal proceedings and legally available
+              remedies for recoverable losses caused by a violation, including
+              applicable unpaid fees where recoverable. There are no automatic
+              fines or guaranteed damages, criminal consequences, or guaranteed
+              recovery of legal costs.
+            </p>
+          </>
         ),
       },
     ],
@@ -733,8 +789,11 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
         "Which Discord Access Can I Choose?",
         <p>
           Continue Without Signing gives an eligible, screened member Foundry
-          Linked for public channels. Review and sign the agreement to also
-          receive Agreement Signed for paid-opportunities and
+          Linked for public channels. Review and sign the{" "}
+          <Link to="/commercial-access-agreement">
+            {COMMERCIAL_ACCESS_TITLE}
+          </Link>{" "}
+          to also receive Agreement Signed for paid-opportunities and
           find-collaborators. You can sign later in Account Settings. Genuine
           unpaid collaboration remains free.
         </p>,
@@ -850,7 +909,7 @@ function Contents({ sections }: { sections: { id: string; title: string }[] }) {
     </nav>
   );
 }
-function PolicyPage({ kind }: { kind: "terms" | "privacy" }) {
+function PolicyPage({ kind }: { kind: PolicyKind }) {
   const [params] = useSearchParams(),
     version = params.get("version") || undefined,
     state = useExpansion(`policy:${kind}:${version}`, () =>
@@ -859,9 +918,7 @@ function PolicyPage({ kind }: { kind: "terms" | "privacy" }) {
   const p = state.data;
   return (
     <div className="container prose-page section">
-      <PageHead
-        title={kind === "terms" ? "Terms of Service" : "Privacy Policy"}
-      />
+      <PageHead title={POLICY_TITLES[kind]} />
       <DataState
         loading={state.loading}
         error={state.error}
@@ -870,14 +927,8 @@ function PolicyPage({ kind }: { kind: "terms" | "privacy" }) {
         {p && (
           <>
             <p className="policy-version">
-              Effective{" "}
-              {new Date(p.effectiveAt).toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-                timeZone: "UTC",
-              })}{" "}
-              · Version {p.version}
+              Effective {policyDate(p.effectiveAt)} · Version{" "}
+              {p.publicVersion || p.version}
             </p>
             <Contents sections={p.sections} />
             <SectionList
@@ -911,6 +962,16 @@ function PolicyPage({ kind }: { kind: "terms" | "privacy" }) {
               <Link className="text-link" to="/guidelines">
                 Community Guidelines
               </Link>
+              {kind !== "commercial-access" && (
+                <Link className="text-link" to="/commercial-access-agreement">
+                  {COMMERCIAL_ACCESS_TITLE}
+                </Link>
+              )}
+              {kind === "commercial-access" && (
+                <Link className="text-link" to="/privacy">
+                  Privacy Policy
+                </Link>
+              )}
               <Link className="text-link" to="/help">
                 Help & FAQ
               </Link>
@@ -965,6 +1026,8 @@ function HelpPage() {
   );
 }
 export function LiveInformation({ page }: { page: string }) {
+  if (page === "commercial-access-agreement")
+    return <PolicyPage kind="commercial-access" />;
   if (page === "terms" || page === "privacy") return <PolicyPage kind={page} />;
   if (page === "help") return <HelpPage />;
   const c = pages[page] || pages.about;

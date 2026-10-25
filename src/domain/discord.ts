@@ -11,8 +11,10 @@ export type DiscordAccessReason =
   | "eligible"
   | "unavailable";
 export interface DiscordPolicy {
+  kind?: "commercial-access" | "demo";
   id: string;
   version: string;
+  publicVersion?: string;
   title: string;
   url: string;
   digest: string;
