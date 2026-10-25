@@ -1,3 +1,4 @@
+import {isDemoMode} from "../services/api";
 import {
   weeklyLabel,
   roleDisciplines as displayedRoleDisciplines,
@@ -338,8 +339,8 @@ export function RequireSession({
     return (
       <div className="container narrow section">
         <Empty
-          title="Enter a demo workspace"
-          body="Choose a sample persona to manage projects, apply to roles, or review an invitation. Your destination will be kept."
+          title={isDemoMode?"Enter a Demo Workspace":"Sign In to Continue"}
+          body={isDemoMode?"Choose a sample persona.":""}
           action={
             <Link
               className="button"
@@ -356,10 +357,10 @@ export function RequireSession({
       <div className="container narrow section">
         <Empty
           title="Moderator access required"
-          body="Report decisions are available to the moderator preview persona. Switch in the preview area to review the queue."
+          body="Your account does not have permission to review reports."
           action={
-            <Link className="button" to="/preview">
-              Open Preview Controls
+            <Link className="button" to={isDemoMode?"/preview":"/workspace"}>
+              Return to Workspace
             </Link>
           }
         />

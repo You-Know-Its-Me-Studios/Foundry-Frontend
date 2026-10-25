@@ -18,7 +18,7 @@ import { Home } from "./pages/Home";
 import { Discovery } from "./pages/Discovery";
 import { ProjectDetail, RoleDetail, PersonDetail } from "./pages/Details";
 import { Information, Help } from "./pages/Information";
-import { SignIn, Onboarding, Preview } from "./pages/Account";
+import { SignIn as DemoSignIn, Onboarding, Preview } from "./pages/Account";
 import {
   Dashboard,
   WorkspaceProjects,
@@ -37,6 +37,9 @@ import {
 import { ProjectEditor } from "./pages/ProjectEditor";
 import { Manage, Moderation } from "./pages/Manage";
 import { Unavailable } from "./components/ui";
+import {Authentication,EmailVerification,PasswordRecovery,AccountSettings} from './pages/Authentication';
+import {isDemoMode} from './services/api';
+const SignIn=isDemoMode?DemoSignIn:Authentication;
 function RouteError() {
   const error = useRouteError();
   return (
@@ -76,7 +79,10 @@ const router = createBrowserRouter([
       { path: "sign-in", element: <SignIn /> },
       { path: "register", element: <SignIn register /> },
       { path: "onboarding", element: <Onboarding /> },
-      { path: "preview", element: <Preview /> },
+      ...(isDemoMode?[{ path: "preview", element: <Preview /> }]:[]),
+      {path:'verify-email',element:<EmailVerification/>},
+      {path:'forgot-password',element:<PasswordRecovery/>},
+      {path:'reset-password',element:<PasswordRecovery reset/>},
       {
         path: "workspace",
         element: <WorkspaceLayout />,
@@ -96,6 +102,7 @@ const router = createBrowserRouter([
           { path: "updates", element: <Following /> },
           { path: "notifications", element: <Notifications /> },
           { path: "settings", element: <Settings /> },
+          {path:"account",element:<AccountSettings/>},
         ],
       },
       { path: "manage/:projectId/:tab?", element: <Manage /> },

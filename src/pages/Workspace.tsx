@@ -1,3 +1,4 @@
+import {isDemoMode} from "../services/api";
 import { SavedSearchList } from "../components/SavedSearches";
 import {
   DisciplineSelect,
@@ -1060,7 +1061,7 @@ export function Settings() {
           </>
         ) : (
           <>
-            <h2>Demo Account</h2>
+            <h2>{isDemoMode?"Demo Account":"Account"}</h2>
             <div className="team-person">
               <Avatar person={person} />
               <div>

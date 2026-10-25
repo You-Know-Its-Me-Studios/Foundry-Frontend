@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ServiceError, type ViewData } from "../domain/models";
 import { services } from "../services";
+import {isDemoMode} from "../services/api";
 import type { FoundryServices } from "../services/contracts";
 interface AppState {
   data: ViewData;
@@ -32,7 +33,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setError(
         e instanceof Error
           ? e.message
-          : "The demo could not load. Retry to recover.",
+          : "Foundry could not load. Please retry.",
       );
     }
   }, []);
@@ -40,7 +41,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void refresh();
     const focus = () => void refresh();
     window.addEventListener("focus", focus);
-    return () => window.removeEventListener("focus", focus);
+    window.addEventListener("foundry-session-expired",focus);
+    return () => {window.removeEventListener("focus", focus);window.removeEventListener("foundry-session-expired",focus);};
   }, [refresh]);
   const toast = useCallback((message: string) => {
     setNotice(message);
@@ -67,7 +69,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             <button className="button" onClick={() => void refresh()}>
               Retry Loading
             </button>
-            <button
+            {isDemoMode && <button
               className="button subtle"
               onClick={() => {
                 void services.preview
@@ -77,7 +79,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               }}
             >
               Reset Local Demo Data
-            </button>
+            </button>}
           </>
         ) : (
           <>

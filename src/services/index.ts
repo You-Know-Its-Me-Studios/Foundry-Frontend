@@ -1,8 +1,6 @@
-import { BrowserPersistence } from "./persistence";
-import { MockFoundry } from "./mock";
+import {HttpFoundry,isDemoMode} from './api';
 import type { FoundryServices } from "./contracts";
-// Replace this construction with an HTTP implementation of FoundryServices.
-// Screens, forms and hooks depend only on the contract, never on the adapter.
-export const services: FoundryServices = new MockFoundry(
-  new BrowserPersistence(),
-);
+// The mock adapter is available only when explicitly selected for development.
+export const services: FoundryServices = isDemoMode
+  ? new (await import('./mock')).MockFoundry(new (await import('./persistence')).BrowserPersistence())
+  : new HttpFoundry();

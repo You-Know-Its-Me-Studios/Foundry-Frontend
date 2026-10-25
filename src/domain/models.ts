@@ -500,6 +500,10 @@ export type ProjectInput = Omit<
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =
+  | "UNAUTHENTICATED"
+  | "EMAIL_UNVERIFIED"
+  | "UNAVAILABLE"
+  | "RATE_LIMIT"
   | "VALIDATION"
   | "NOT_FOUND"
   | "CONFLICT"

@@ -17,6 +17,7 @@ import {
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
 import { Avatar, RequireSession } from "../components/ui";
+import {isDemoMode} from "../services/api";
 export function Layout() {
   const person = usePerson();
   const { data } = useApp();
@@ -90,7 +91,7 @@ export function Layout() {
               {controlLabel(person ? "Workspace" : "Log In")}
             </NavLink>
             <NavLink to="/projects/new">Start a Project</NavLink>
-            <NavLink to="/preview">Preview Controls</NavLink>
+            {isDemoMode&&<NavLink to="/preview">Preview Controls</NavLink>}
           </nav>
         )}
       </header>
@@ -120,15 +121,15 @@ export function Layout() {
             <strong>The Details</strong>
             <Link to="/terms">Terms Draft</Link>
             <Link to="/privacy">Privacy Draft</Link>
-            <Link to="/preview">About This Preview</Link>
+            {isDemoMode&&<Link to="/preview">About This Preview</Link>}
           </div>
         </div>
         <div className="footer-bottom">
           <span>Foundry Concept · 2026</span>
-          <span>Sample Content</span>
+          {isDemoMode&&<span>Sample Content</span>}
         </div>
       </footer>
-      <aside className="demo-ribbon" aria-label="Prototype Status">
+      {isDemoMode&&<aside className="demo-ribbon" aria-label="Prototype Status">
         <span>
           <span className="status-dot" />
           Concept Preview <span className="ribbon-detail">· Sample Data</span>
@@ -140,7 +141,7 @@ export function Layout() {
             : "Explore Demo Personas"}
           <ArrowRight size={14} />
         </Link>
-      </aside>
+      </aside>}
     </>
   );
 }
@@ -173,6 +174,7 @@ export function WorkspaceLayout() {
                 <span>{String(label)}</span>
               </NavLink>
             ))}
+            {!isDemoMode&&<NavLink to="/workspace/account"><Gear size={18}/><span>Account</span></NavLink>}
             {person?.moderator && (
               <NavLink to="/moderation">
                 <Users size={18} />
