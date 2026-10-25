@@ -103,7 +103,7 @@ test("stage, Early Access, multiple role disciplines and whole-hour boundaries s
   await page.goto("/projects/relay/edit?step=6");
   const role = page.locator(".role-editor").first();
   const disciplines = role.getByRole("group", {
-    name: "Disciplines 1",
+    name: "Disciplines",
     exact: true,
   });
   await disciplines.getByRole("searchbox").fill("Workflow Automation");

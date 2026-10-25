@@ -118,9 +118,11 @@ test("real API: registration, portfolio, draft, publication, recruitment, revisi
     );
   await op.getByRole("button", { name: "Continue", exact: true }).click();
   await op.getByRole("button", { name: "Add Evidence Artifact" }).click();
-  await op.getByLabel("Artifact Title 1").fill("Review Queue Architecture");
   await op
-    .getByLabel("Artifact Description 1")
+    .getByLabel("Artifact Title", { exact: true })
+    .fill("Review Queue Architecture");
+  await op
+    .getByLabel("Artifact Description")
     .fill(
       "A substantive architecture and acceptance checklist for the implemented source-linked review queue.",
     );
@@ -150,15 +152,17 @@ test("real API: registration, portfolio, draft, publication, recruitment, revisi
   await op.getByRole("button", { name: "Continue", exact: true }).click();
   await op.getByRole("button", { name: "Continue", exact: true }).click();
   await op.getByRole("button", { name: "Add Open Role" }).click();
-  await op.getByLabel("Role Title 1").fill("Frontend Reviewer");
-  await op.getByLabel("Relevant Skills 1").fill("React, TypeScript");
+  await op.getByLabel("Role Title", { exact: true }).fill("Frontend Reviewer");
   await op
-    .getByLabel("Role Scope 1")
+    .getByLabel("Relevant Skills", { exact: true })
+    .fill("React, TypeScript");
+  await op
+    .getByLabel("Role Scope", { exact: true })
     .fill(
       "Own keyboard navigation through the review queue and source inspector.",
     );
   await op
-    .getByLabel("Responsibilities 1")
+    .getByLabel("Responsibilities", { exact: true })
     .fill(
       "Implement focus movement and preserve selection across review states.",
     );
@@ -442,8 +446,8 @@ test("real API: experience, invitations, uploads, saved items and published upda
   });
   await op.goto(`${createdProjectPath}/edit`);
   await op.getByRole("button", { name: "7 Open Roles", exact: true }).click();
-  await op.getByLabel("Seats 1", { exact: true }).fill("2");
-  await op.getByLabel("Role Status 1", { exact: true }).selectOption("open");
+  await op.getByLabel("Seats", { exact: true }).fill("2");
+  await op.getByLabel("Role Status", { exact: true }).selectOption("open");
   await op.getByRole("button", { name: "8 Publish", exact: true }).click();
   await op
     .getByLabel("Recruitment Status", { exact: true })
@@ -453,7 +457,9 @@ test("real API: experience, invitations, uploads, saved items and published upda
     .first()
     .click();
   await expect(op.locator(".toast")).toContainText("saved");
-  await op.goto(`/people?search=${encodeURIComponent(recipient.name)}&technology=Ollama&proficiency=confident`);
+  await op.goto(
+    `/people?search=${encodeURIComponent(recipient.name)}&technology=Ollama&proficiency=confident`,
+  );
   await expect(op.locator(".person-card")).toHaveCount(1);
   await op.getByRole("link", { name: "View Profile", exact: true }).click();
   const recipientPath = new URL(op.url()).pathname;

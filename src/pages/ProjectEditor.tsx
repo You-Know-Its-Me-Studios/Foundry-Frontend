@@ -400,14 +400,19 @@ function Editor() {
                   Recruitment requires a public work artifact. A cover image
                   does not count.
                 </p>
-                {input.evidence.map((artifact, i) => (
-                  <div className="panel evidence-editor" key={artifact.id}>
+                {input.evidence.map((artifact) => (
+                  <div
+                    className="panel evidence-editor"
+                    key={artifact.id}
+                    role="group"
+                    aria-label={artifact.title || "Evidence Artifact"}
+                  >
                     <div className="section-heading">
-                      <h3>Artifact {i + 1}</h3>
+                      <h3>{artifact.title || "Evidence Artifact"}</h3>
                       <button
                         type="button"
                         className="icon-button"
-                        aria-label={`Remove artifact ${i + 1}`}
+                        aria-label={`Remove ${artifact.title || "Evidence Artifact"}`}
                         onClick={() =>
                           set({
                             evidence: input.evidence.filter(
@@ -419,7 +424,7 @@ function Editor() {
                         <Trash size={19} />
                       </button>
                     </div>
-                    <Field label={`Artifact title ${i + 1}`} required>
+                    <Field label="Artifact Title" required>
                       <input
                         value={artifact.title}
                         onChange={(e) =>
@@ -434,7 +439,7 @@ function Editor() {
                       />
                     </Field>
                     <div className="form-row">
-                      <Field label={`Artifact type ${i + 1}`}>
+                      <Field label="Artifact Type">
                         <select
                           value={artifact.kind}
                           onChange={(e) =>
@@ -464,7 +469,7 @@ function Editor() {
                           ))}
                         </select>
                       </Field>
-                      <Field label={`Artifact visibility ${i + 1}`}>
+                      <Field label="Artifact Visibility">
                         <select
                           value={artifact.visibility}
                           onChange={(e) =>
@@ -489,7 +494,7 @@ function Editor() {
                       </Field>
                     </div>
                     <Field
-                      label={`Artifact description ${i + 1}`}
+                      label="Artifact Description"
                       required
                       hint="At least 30 characters; explain the work and what can be inspected."
                     >
@@ -508,7 +513,7 @@ function Editor() {
                       />
                     </Field>
                     <Field
-                      label={`Artifact link ${i + 1}`}
+                      label="Artifact Link"
                       hint="HTTP(S) URL or a stored attachment below."
                     >
                       <input
@@ -686,16 +691,18 @@ function Editor() {
             ) : step === 6 ? (
               <>
                 {roles.map((r, i) => (
-                  <div className="panel role-editor" key={i}>
+                  <div
+                    className="panel role-editor"
+                    key={i}
+                    role="group"
+                    aria-label={r.title || "Open Role"}
+                  >
                     <div className="section-heading">
-                      <h3>
-                        Role {i + 1}
-                        {r.title ? ` · ${r.title}` : ""}
-                      </h3>
+                      <h3>{r.title || "Open Role"}</h3>
                       <button
                         type="button"
                         className="icon-button"
-                        aria-label={`Remove role ${i + 1}`}
+                        aria-label={`Remove ${r.title || "Open Role"}`}
                         onClick={() =>
                           setRoles(roles.filter((_, n) => n !== i))
                         }
@@ -703,7 +710,7 @@ function Editor() {
                         <Trash size={18} />
                       </button>
                     </div>
-                    <Field label={`Role title ${i + 1}`} required>
+                    <Field label="Role Title" required>
                       <input
                         value={r.title}
                         onChange={(e) =>
@@ -717,7 +724,7 @@ function Editor() {
                     </Field>
                     <div className="form-row">
                       <DisciplineSelect
-                        label={`Disciplines ${i + 1}`}
+                        label="Disciplines"
                         value={roleDisciplines(r)}
                         onChange={(disciplines) =>
                           setRoles(
@@ -733,7 +740,7 @@ function Editor() {
                           )
                         }
                       />
-                      <Field label={`Relationship ${i + 1}`}>
+                      <Field label="Relationship">
                         <select
                           value={r.relationship}
                           onChange={(e) =>
@@ -764,7 +771,7 @@ function Editor() {
                       </Field>
                     </div>
                     <Field
-                      label={`Relevant skills ${i + 1}`}
+                      label="Relevant Skills"
                       required
                       hint="Comma-separated"
                     >
@@ -786,7 +793,7 @@ function Editor() {
                         }
                       />
                     </Field>
-                    <Field label={`Role scope ${i + 1}`} required>
+                    <Field label="Role Scope" required>
                       <textarea
                         rows={3}
                         value={r.description}
@@ -801,7 +808,7 @@ function Editor() {
                         }
                       />
                     </Field>
-                    <Field label={`Responsibilities ${i + 1}`} required>
+                    <Field label="Responsibilities" required>
                       <textarea
                         rows={3}
                         value={r.responsibilities}
@@ -853,7 +860,7 @@ function Editor() {
                       />
                     </details>
                     <div className="form-row">
-                      <Field label={`Role status ${i + 1}`}>
+                      <Field label="Role Status">
                         <select
                           value={r.status}
                           onChange={(e) =>
@@ -875,7 +882,7 @@ function Editor() {
                         </select>
                       </Field>
                       {input.recruitmentType !== "ongoing" && (
-                        <Field label={`Seats ${i + 1}`}>
+                        <Field label="Seats">
                           <input
                             type="number"
                             min={1}

@@ -130,7 +130,7 @@ export function DiscordModeration() {
                     });
                   }}
                 >
-                  <Field label={`Outcome for ${r.id}`}>
+                  <Field label="Outcome">
                     <select
                       value={outcome[r.id] || "resolved"}
                       onChange={(e) =>
@@ -143,7 +143,7 @@ export function DiscordModeration() {
                       <option value="restore">Restore Commercial Access</option>
                     </select>
                   </Field>
-                  <Field label={`Reported Discord User ID for ${r.id}`}>
+                  <Field label="Reported Discord User ID">
                     <input
                       value={subject[r.id] ?? r.subjectDiscordId ?? ""}
                       onChange={(e) =>
@@ -151,7 +151,7 @@ export function DiscordModeration() {
                       }
                     />
                   </Field>
-                  <Field label={`Review Reason for ${r.id}`} required>
+                  <Field label="Review Reason" required>
                     <textarea
                       value={reason[r.id] || ""}
                       onChange={(e) =>

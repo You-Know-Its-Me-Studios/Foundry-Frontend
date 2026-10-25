@@ -336,7 +336,9 @@ test("conditional opportunities remain separate from cash through an offer revis
     .click();
   const dialog = page.getByRole("dialog");
   await dialog
-    .getByLabel("Availability 2", { exact: true })
+    .locator(".opportunity-row")
+    .nth(1)
+    .getByLabel("Availability", { exact: true })
     .selectOption("current");
   await dialog
     .getByRole("button", { name: "Send New Revision", exact: true })
@@ -345,9 +347,15 @@ test("conditional opportunities remain separate from cash through an offer revis
     "An existing full-time position needs salary compensation",
   );
   await dialog
-    .getByLabel("Availability 2", { exact: true })
+    .locator(".opportunity-row")
+    .nth(1)
+    .getByLabel("Availability", { exact: true })
     .selectOption("potential");
-  await dialog.getByLabel("Opportunity Conditions 2", { exact: true }).fill("");
+  await dialog
+    .locator(".opportunity-row")
+    .nth(1)
+    .getByLabel("Opportunity Conditions", { exact: true })
+    .fill("");
   await dialog
     .getByRole("button", { name: "Send New Revision", exact: true })
     .click();
@@ -355,7 +363,9 @@ test("conditional opportunities remain separate from cash through an offer revis
     "A potential opportunity needs",
   );
   await dialog
-    .getByLabel("Opportunity Conditions 2", { exact: true })
+    .locator(".opportunity-row")
+    .nth(1)
+    .getByLabel("Opportunity Conditions", { exact: true })
     .fill(
       "Only if the studio receives external funding; no current job offer.",
     );

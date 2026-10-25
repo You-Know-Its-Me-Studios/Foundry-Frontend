@@ -15,7 +15,7 @@ test.beforeAll(async ({ request }) => {
 async function capture(page: Page, name: string, width: number) {
   await page.setViewportSize({ width, height: 1000 });
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.evaluate(() => window.scrollTo(0, 0));
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -25,7 +25,9 @@ async function capture(page: Page, name: string, width: number) {
     path: `artifacts/discord/${name}-${width}.png`,
     fullPage: true,
   });
-  await page.screenshot({path:`artifacts/discord/${name}-${width}-viewport.png`});
+  await page.screenshot({
+    path: `artifacts/discord/${name}-${width}-viewport.png`,
+  });
 }
 async function enter(page: Page, persona: string) {
   await page.goto(`${demo}/sign-in?next=/workspace/account`);
@@ -142,10 +144,12 @@ test("Discord demo: consent, screening, sharing, private reporting, suspension a
     .locator("article.panel")
     .filter({ hasText: "Isolated browser verification" });
   await expect(report).toBeVisible();
-  await report.getByLabel(/Reported Discord User ID/).fill("demo_avery");
-  await report.getByLabel(/Outcome for/).selectOption("suspend");
   await report
-    .getByLabel(/Review Reason/)
+    .getByLabel("Reported Discord User ID", { exact: true })
+    .fill("demo_avery");
+  await report.getByLabel("Outcome", { exact: true }).selectOption("suspend");
+  await report
+    .getByLabel("Review Reason", { exact: true })
     .fill(
       "Isolated test review: restrict commercial access pending a staff decision.",
     );
@@ -179,9 +183,9 @@ test("Discord demo: consent, screening, sharing, private reporting, suspension a
   const restored = owner
     .locator("article.panel")
     .filter({ hasText: "Isolated browser verification" });
-  await restored.getByLabel(/Outcome for/).selectOption("restore");
+  await restored.getByLabel("Outcome", { exact: true }).selectOption("restore");
   await restored
-    .getByLabel(/Review Reason/)
+    .getByLabel("Review Reason", { exact: true })
     .fill(
       "Isolated test review complete; restore access for this simulated account.",
     );

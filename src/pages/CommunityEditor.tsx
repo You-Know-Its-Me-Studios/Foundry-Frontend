@@ -126,7 +126,7 @@ function ArrayEditor({
               item.label ||
               item.name ||
               item.version ||
-              `Entry ${i + 1}`}
+              "New Entry"}
           </summary>
           <div className="actions end">
             <button

@@ -241,10 +241,10 @@ test("4 & 5. incomplete draft persists, checklist prevents publication, evidence
   await page.getByRole("button", { name: N("Continue"), exact: true }).click();
   await page.getByRole("button", { name: N("Add evidence artifact") }).click();
   await page
-    .getByLabel(N("Artifact title 1"))
+    .getByLabel(N("Artifact title"))
     .fill("Review queue architecture and acceptance notes");
   await page
-    .getByLabel(N("Artifact description 1"))
+    .getByLabel(N("Artifact description"))
     .fill(
       "A working design artifact describing queue states, source relationships, keyboard behavior and a concrete review checklist.",
     );
@@ -276,15 +276,15 @@ test("4 & 5. incomplete draft persists, checklist prevents publication, evidence
   await page.getByRole("button", { name: N("Continue"), exact: true }).click();
   await page.getByRole("button", { name: N("Continue"), exact: true }).click();
   await page.getByRole("button", { name: N("Add open role") }).click();
-  await page.getByLabel(N("Role title 1")).fill("Frontend reviewer");
-  await page.getByLabel(N("Relevant skills 1")).fill("React, TypeScript");
+  await page.getByLabel(N("Role title")).fill("Frontend reviewer");
+  await page.getByLabel(N("Relevant skills")).fill("React, TypeScript");
   await page
-    .getByLabel(N("Role scope 1"))
+    .getByLabel(N("Role scope"))
     .fill(
       "Own keyboard navigation through the review queue and source inspector.",
     );
   await page
-    .getByLabel(N("Responsibilities 1"))
+    .getByLabel(N("Responsibilities"))
     .fill(
       "Implement focus movement, preserve selection and record a keyboard test pass.",
     );

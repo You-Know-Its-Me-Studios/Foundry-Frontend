@@ -309,7 +309,7 @@ export function Administration() {
                   <summary>Discounts</summary>
                   {price.discounts.map((d: any, i: number) => (
                     <fieldset className="editor-record" key={i}>
-                      <legend>Discount {i + 1}</legend>
+                      <legend>{d.code || "Discount"}</legend>
                       <Field label="Code">
                         <input
                           required

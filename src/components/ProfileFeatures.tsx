@@ -287,10 +287,15 @@ export function OpportunityEditor({
   return (
     <section className="opportunity-editor">
       <h3>Additional Opportunities</h3>
-      {value.map((item, i) => (
-        <div className="opportunity-row" key={item.id}>
+      {value.map((item) => (
+        <div
+          className="opportunity-row"
+          key={item.id}
+          role="group"
+          aria-label={`${enumLabel(item.kind)} Opportunity`}
+        >
           <div className="form-row">
-            <Field label={`Opportunity ${i + 1}`}>
+            <Field label="Opportunity">
               <select
                 value={item.kind}
                 onChange={(e) =>
@@ -310,7 +315,7 @@ export function OpportunityEditor({
                 ))}
               </select>
             </Field>
-            <Field label={`Availability ${i + 1}`}>
+            <Field label="Availability">
               <select
                 value={item.timing}
                 onChange={(e) =>
@@ -332,7 +337,7 @@ export function OpportunityEditor({
             </Field>
           </div>
           <Field
-            label={`Opportunity Conditions ${i + 1}`}
+            label="Opportunity Conditions"
             required={item.timing === "potential"}
           >
             <textarea
