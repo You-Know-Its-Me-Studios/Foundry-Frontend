@@ -1,0 +1,67 @@
+{
+  "checkedAt": "2026-10-25T05:02:54.784Z",
+  "pages": [
+    "https://joinfoundry.xyz/learning",
+    "https://joinfoundry.xyz/pricing",
+    "https://joinfoundry.xyz/projects",
+    "https://joinfoundry.xyz/people",
+    "https://joinfoundry.xyz/help",
+    "https://demo.joinfoundry.xyz/learning",
+    "https://demo.joinfoundry.xyz/pricing",
+    "https://demo.joinfoundry.xyz/projects",
+    "https://demo.joinfoundry.xyz/people",
+    "https://demo.joinfoundry.xyz/help",
+    "https://demo.joinfoundry.xyz/projects/threadline",
+    "https://demo.joinfoundry.xyz/products/demo-component-kit",
+    "https://demo.joinfoundry.xyz/learning/screening-software",
+    "https://demo.joinfoundry.xyz/portfolio/avery"
+  ],
+  "checks": {
+    "live": {
+      "profileId": null,
+      "mode": "disabled",
+      "pricingApproved": false,
+      "projects": 0,
+      "demoProjects": 0,
+      "people": 0,
+      "demoPeople": 0,
+      "resources": 7
+    },
+    "demo": {
+      "profileId": null,
+      "mode": "demo",
+      "pricingApproved": false,
+      "projects": 12,
+      "demoProjects": 12,
+      "people": 15,
+      "demoPeople": 15,
+      "resources": 8
+    },
+    "demoSession": "avery",
+    "liveSessionAfterDemo": null,
+    "cookies": [
+      {
+        "name": "__Host-foundry.sid",
+        "path": "/",
+        "domain": "api.joinfoundry.xyz",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "Lax"
+      },
+      {
+        "name": "__Host-foundry.demo.sid",
+        "path": "/",
+        "domain": "api.joinfoundry.xyz",
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "Lax"
+      }
+    ],
+    "socialMetadata": true,
+    "unrelatedOriginBlocked": true,
+    "canonicalRedirect": true
+  },
+  "errors": [],
+  "failedAssets": [],
+  "failures": []
+}
