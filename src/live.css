@@ -133,6 +133,12 @@ html[data-experience="live"] .live-filter-footer {
   html[data-experience="live"] .live-filter-content {
     padding-bottom: 0;
   }
+  html[data-experience="live"] dialog:has(> .live-filter-content) {
+    padding-bottom: 0;
+  }
+  html[data-experience="live"] .live-filter-content .live-filter-footer {
+    padding-bottom: 23px;
+  }
   html[data-experience="live"] .live-filter-content .mobile-filter-done {
     display: inline-flex;
     width: 100%;
