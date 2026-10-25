@@ -27,9 +27,9 @@ npm run preview
 
 Browser tests use the installed Chrome channel. Production output is `dist/`. Pushes to `main` verify, build against https://api.joinfoundry.xyz/api, and deploy the prebuilt output to the existing Netlify project through GitHub Actions. `netlify.toml` configures SPA fallback and the canonical www redirect. Deployment secrets are supplied only to the deploy step.
 
-## Explore the demo
+## Explore the browser-local demo
 
-Use **Log In** for a seeded persona, or **Create a Demo Profile** for a local fictional profile. No real credentials are requested or stored.
+Run `npm run dev:demo` for the isolated browser-local concept. In that mode, use **Log In** for a seeded persona, or **Create a Demo Profile** for a local fictional profile. These controls are absent from the deployed API-backed application.
 
 | Persona     | Purpose                                                                                 |
 | ----------- | --------------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ A useful recruitment example is **Afterlight → Interface designer**. Apply as 
 - Responsive public discovery, detailed profiles/projects/roles, demo registration and onboarding, an eight-step persistent project editor and publication checklist.
 - A member workspace for both owned and joined projects, applications, invitations, offer revisions, team, updates, milestones, messages, saves, follows and preferences.
 - Structured cash, revenue/profit shares, equity, deferred cash, unpaid work, skill exchange and hybrids. Every conditional category has its own required fields.
-- IndexedDB persistence and blob storage. Components never read fixtures or browser storage directly.
+- Production domain data and sessions persist through the API in MongoDB; uploads use private R2 storage. Explicit browser-local demo mode uses IndexedDB and blob storage. Components never read fixtures or browser storage directly.
 - Locally bundled fonts and assets. No runtime remote image dependency. Six distinct generated software interface previews are documented in ASSETS.md.
 - Professional portfolios with ordered case studies, AI/human contribution notes, technology history, self-assessed proficiency, experience, shipped work and education. All records can be added, edited, reordered and removed in Settings.
 - “What I’m Open To” preferences have preferred choices and conditions. Alternatives are the default; required combinations are explicit. Actual role compensation stays separate from current and potential professional opportunities.
@@ -61,23 +61,24 @@ A useful recruitment example is **Afterlight → Interface designer**. Apply as 
 
 Existing data upgrades through domain schema 4 without a reset. The migration preserves user changes and relationships. Ambiguous legacy software classifications stay labeled **Software** until explicitly reclassified; optional professional records start empty rather than inventing a history.
 
-## Backend replacement
+## Service boundary
 
-Start at [`src/services/index.ts`](src/services/index.ts), the single construction point. Replace `MockFoundry` with an HTTP implementation of [`FoundryServices`](src/services/contracts.ts). Hooks and screens consume that interface; persistence and fixtures are adapter internals. See [architecture and transitions](docs/ARCHITECTURE.md).
+[`src/services/index.ts`](src/services/index.ts) constructs `HttpFoundry` by default and selects `MockFoundry` only for explicit demo mode. [`src/services/api.ts`](src/services/api.ts) maps the typed [`FoundryServices`](src/services/contracts.ts) contract to credentialed HTTP requests. Hooks and screens consume that interface. Requests never silently fall back to fixtures.
 
-The mock checks permissions and workflow rules to demonstrate intended behavior. A real server must independently enforce authentication, authorization, validation, unique constraints, offer revision checks and transactional updates. Browser-side checks are not a security boundary.
+The independent backend enforces authentication, authorization, validation, unique constraints, offer revision checks and transactional updates. Browser-side checks remain presentation behavior. See [API Integration](docs/API-INTEGRATION.md) for authentication, media, configuration and deployment. The original [concept architecture](docs/ARCHITECTURE.md) documents the retained local adapter.
 
 ## Documentation
 
 - [Route inventory and completion](docs/ROUTES.md)
 - [Contracts, storage and domain transitions](docs/ARCHITECTURE.md)
 - [Test and visual verification](docs/VERIFICATION.md)
+- [API and production verification](docs/PRODUCTION-VERIFICATION.md)
 - [Visual comparison](design-qa.md)
 - [Asset provenance](ASSETS.md)
 - [Editorial review](docs/EDITORIAL.md)
 
-## Deliberate simulation limits
+## Current limits
 
-No real authentication, OAuth, server/database, emails, external messaging, payments, electronic signatures, repository integration or AI calls. Offer acceptance changes local membership only. Sample evidence describes fictional work; it is not independently authenticated. Media is limited to 10 MB per file and uses this browser’s available storage. Failed storage writes surface an error and leave the last committed state intact.
+Public sample records are fictional, marked Demo, and have no login accounts. Sample roles do not accept real applications or introductions, and sample people do not accept invitations. Real accounts and their projects use persisted API workflows. Full sample-persona recruitment remains available in explicit browser-local demo mode.
 
-Browser verification covers Chromium at representative desktop, tablet and mobile widths. Safari, Firefox, real assistive technology and a production hosting environment are not claimed as tested. Cross-tab simultaneous edits use revision conflicts and refresh on focus rather than live synchronization.
+Payment processing, electronic signatures, repository integrations and AI model calls are outside the implementation. Uploads are limited to 10 MB. Policy drafts are labeled. Human completion of Google/GitHub consent and receipt of verification/reset email remain unverified; provider authorization pages and Resend test acceptance were checked separately. Browser verification covers installed Chrome at desktop, tablet and mobile widths; Safari, Firefox and assistive technology remain untested. See the current verification report for precise scope.
