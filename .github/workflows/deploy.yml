@@ -1,4 +1,4 @@
-name: Verify and Deploy Frontend
+name: Verify Frontend
 on:
   push:
     branches: [main]
@@ -29,10 +29,5 @@ jobs:
           VITE_DATA_SOURCE: api
       - name: Verify Local Cloudflare Routing
         run: npm run test:worker
-      - name: Deploy Built Files to Existing Netlify Project
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip netlify]')
-        run: npx --no-install netlify deploy --prod --dir=dist --no-build
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-          NETLIFY_TELEMETRY_DISABLED: "1"
+      # The existing Cloudflare Workers Git integration deploys main.
+      # Netlify has been retired; this workflow never deploys to it.

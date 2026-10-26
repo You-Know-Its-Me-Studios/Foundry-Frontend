@@ -2,7 +2,7 @@
 
 Account Settings (`/workspace/account`) reuses Discord OAuth, authorized joining, independent Foundry Linked/Agreement Signed status, rules screening, retries, unlinking, and private reporting. The footer points to authenticated website entry. No reusable invite is exposed. The demo has no Discord account, sharing, simulation, or entry controls; its corresponding backend routes return 403.
 
-Continue Without Signing preserves otherwise eligible public access without Didit. Commercial access additionally needs approved identity evidence and an explicit signature of the required Foundry Commercial Access Agreement. The local candidate is Version 1.1; general Terms and previous checkbox acceptance cannot satisfy its signing requirements. Historical acceptance is retained.
+Continue Without Signing preserves otherwise eligible public access without Didit. Commercial access additionally needs approved identity evidence and an explicit signature of the required Foundry Commercial Access Agreement, Version 1.1. General Terms and previous checkbox acceptance cannot satisfy its signing requirements. Historical acceptance is retained.
 
 The signing panel presents the complete current document and an unsigned download, Full Legal Name, identity privacy disclosure, hosted verification, clear provider/name states, an unchecked electronic-consent checkbox, and deliberate Sign Agreement. Verification alone never signs. A correction path supports Unicode/international and single names; unsupported differences use the existing support contact. Names remain private. A confirmed signature exposes Download Signed Agreement and retained history, including after unlink. The backend stores exact immutable content, evidence, timestamps and encrypted backup before role work.
 
@@ -14,6 +14,6 @@ Typed boundaries: `src/domain/signing.ts`, `src/domain/discord.ts`, `src/service
 
 Only the human signer may perform the real Didit flow, liveness and acceptance. No real identity documents or live verification sessions are used by the agent. Provider workflow inspection and private R2 synthetic-object checks are recorded separately from identity-journey acceptance.
 
-## Release Hold
+## Authorized Release
 
-The candidate remains local until the owner explicitly authorizes release. Do not push, deploy a preview or production release, publish policies, sync Render configuration, or activate Didit before that instruction. After approval, batch finished changes, use one deliberate preview review, and make one combined production release. Preview traffic also consumes credits. Pushing frontend main triggers the existing production Netlify workflow; no intermediate push belongs there.
+The owner explicitly authorized the Didit release and production configuration. Check the deployed backend, webhook configuration, private storage and published policies before pushing the frontend. The existing Cloudflare Workers Git integration deploys main. GitHub Actions verifies the frontend without a Netlify deployment: that project has been deleted. Keep Learning changes and unrelated work intact, and combine completed frontend changes into one release. Human ID/liveness verification and deliberate signing remain the signer's acceptance check.
