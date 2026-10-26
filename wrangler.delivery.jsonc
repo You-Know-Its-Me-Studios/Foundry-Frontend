@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "foundry-delivery",
+  "main": "delivery-worker/index.ts",
+  "compatibility_date": "2026-10-26",
+  "workers_dev": true,
+  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "foundry-uploads" }],
+  "vars": {
+    "API_URL": "https://api.joinfoundry.xyz",
+    "LIVE_ORIGIN": "https://joinfoundry.xyz",
+    "DEMO_ORIGIN": "https://demo.joinfoundry.xyz",
+  },
+}

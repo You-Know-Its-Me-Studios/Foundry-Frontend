@@ -1,5 +1,7 @@
 # Foundry
 
+Marketplace browsing, storefront management, buyer access and current activation limits: [Marketplace](docs/MARKETPLACE.md).
+
 Learning directories, publishing rules and isolated browser checks: [Learning](docs/LEARNING.md).
 
 Cloudflare Workers setup, static routing, portfolio metadata, and cutover limits: [Cloudflare](docs/CLOUDFLARE.md).
@@ -33,7 +35,7 @@ npm run build
 npm run preview
 ```
 
-Browser tests use the installed Chrome channel. Production output is `dist/`. Pushes to `main` verify, build against https://api.joinfoundry.xyz/api, and deploy the prebuilt output to the existing Netlify project through GitHub Actions. `netlify.toml` configures SPA fallback and the canonical www redirect. Deployment secrets are supplied only to the deploy step.
+Browser tests use the installed Chrome channel. Production output is `dist/`. Pushes to `main` run GitHub verification and the existing Cloudflare Workers Git build, using https://api.joinfoundry.xyz/api. `wrangler.jsonc` preserves SPA routing, live/demo host selection, security headers and portfolio metadata. Netlify is retired.
 
 ## Explore the browser-local demo
 

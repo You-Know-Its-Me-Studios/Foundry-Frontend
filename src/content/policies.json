@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-10-25-identity-terms-1",
-    "effectiveAt": "2026-10-25T23:07:32.930Z",
+    "version": "2026-10-26-marketplace-terms-1",
+    "effectiveAt": "2026-10-26T04:53:39.808Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -125,15 +125,27 @@
           "The effective date and version appear on this page. We will publish revised terms when the service or its rules materially change. Continued use after a revision takes effect is subject to that revision; access that requires explicit consent, including commercial Discord access, requires acceptance of the current published version.",
           "Questions about these terms, a rights concern, or an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
         ]
+      },
+      {
+        "id": "marketplace",
+        "title": "Marketplace Products and Storefronts",
+        "paragraphs": [
+          "Marketplace products are acquired through a Foundry account and delivered through Foundry. Free claims do not require a payment card. Product listings identify the seller, release state, deliverables, compatibility, AI involvement, license, update entitlement and refund policy. A preorder is a commitment to a future charge after the promised usable product is available; a demo or placeholder does not fulfil that promise. Buyers may cancel before release charging, receive delay notices and retain the agreed terms. Payment recovery does not grant access before a successful payment.",
+          "Identity-verified adults may operate one owned storefront after expressly signing the separate Marketplace Seller Agreement. Discord linking is not required. Invited verified staff can manage products and support; only the storefront owner controls payment accounts, subscriptions, billing and refund decisions. One recipient receives proceeds and handles collaborator distributions. Sellers must hold distribution rights, preserve upstream licenses and notices, describe AI involvement honestly, and avoid malicious or misleading files and manipulated reviews. Plugins for major corporate ecosystems are outside the launch scope; standalone games made with commercial engines are permitted.",
+          "Standard has unlimited releases, no listing charge and a 10% Foundry commission. Launch is $5 monthly with five new paid products per subscription year; Growth is $10 monthly with twenty; Unlimited is $20 monthly with unlimited paid releases. An active paid tier applies 5% commission to the entire paid catalog. Extra slots cost $5 once and unused purchased slots do not expire. Monthly billing is separate from the original annual allowance anniversary. Updates and builds do not count as new products. Plan changes preserve history and disclose any extra-slot shortfall. Cancellation preserves listings and acquired rights; future sales return to Standard after paid benefits end. Marketplace plans are separate from Foundry Plus.",
+          "Commission is calculated on the product amount after discounts and before separately collected tax. Processing and applicable account or payout costs are separate seller expenses; transaction records distinguish them from Foundry fees. Seller-specific checkouts preserve accepted prices and policies. Live paid transactions remain unavailable until the displayed payment capability is enabled and provider and tax requirements are met. No unavailable payment workflow or undisclosed retroactive fee is imposed.",
+          "The selected versioned license and update policy remain attached to an acquisition. Ordinary delisting stops new acquisitions while preserving entitled access. Security, rights or legal removals can suspend affected files with a support path. Contact the seller first for ordinary product support; an unanswered request is eligible for Foundry escalation after seven calendar days. An automated acknowledgment is not a substantive response. Fraud, safety, security and rights reports can go directly to Foundry.",
+          "Foundry refund templates distinguish a 14-day change-of-mind window before full-product access from individually reviewed exceptions after access. The post-delivery window does not run while waiting for a preorder. Nondelivery, faults, misrepresentation, duplicate charges and mandatory consumer rights are separate. Any legally applicable loss of withdrawal rights requires explicit consent to immediate digital delivery and acknowledgment before delivery begins. Downloading alone is not a universal waiver. Foundry cannot measure offline playtime, stop copying or erase local files. Foundry returns its commission proportionally on completed product refunds; processing costs may not be recoverable. Pending or failed refunds do not constitute completed returns."
+        ]
       }
     ],
-    "publicVersion": "3.1"
+    "publicVersion": "3.2"
   },
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-10-25-identity-privacy-1",
-    "effectiveAt": "2026-10-25T23:07:32.930Z",
+    "version": "2026-10-26-marketplace-privacy-1",
+    "effectiveAt": "2026-10-26T04:53:39.809Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -268,9 +280,20 @@
         "paragraphs": [
           "The effective date and version appear on this page. We will update the policy when data handling materially changes, including before enabling a new payment integration. Questions can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
         ]
+      },
+      {
+        "id": "marketplace",
+        "title": "Marketplace Identity, Orders and Product Access",
+        "paragraphs": [
+          "For storefronts we store owner and staff relationships, branding, support details, catalog and release files, prices, selected licenses and policies, subscription and release-slot history, orders, preorder commitments and consent, refunds, support conversations, reviews, wishlists, follows and notification choices. Public storefronts show the seller disclosures supplied for the listing. Staff do not gain payment-account authority by invitation.",
+          "Foundry seller identity verification can be completed without linking Discord. Didit hosts identity-document and selfie collection. Foundry stores the limited verification evidence described above and encrypts private legal-name and signature evidence. A Marketplace Seller Agreement signature records the exact accepted document, version, hash, verified identity association, typed legal name, consent and signing time, with an encrypted private archive and a signer-accessible copy. Discord agreement acceptance does not substitute for this separate seller consent.",
+          "Stripe is the selected payment and seller-onboarding provider. Live paid Marketplace checkout is currently disabled. When enabled, Stripe hosts payment and onboarding forms; Foundry stores provider references, capability status and accounting and entitlement records rather than full card or bank credentials. A preorder saves a provider payment-method reference and explicit future-charge consent, not a long-lived card authorization. Enabling payments requires corresponding published notices and actual account and tax configuration.",
+          "Private product files use Cloudflare R2. Server-authorized, short-lived access links and delivery events record when a link was issued and when a response began, completed or was interrupted. A completed server response does not prove a buyer saved, opened or played the file. Malware and archive validation inspect uploaded bytes without executing uploaded programs on the application server. Browser-playable products run on a separate isolated delivery origin and do not inherit Foundry account cookies or application storage. Creators may allow anonymous free play or demo play; that does not create an acquisition, library entitlement or review eligibility.",
+          "Product access, support, financial audit and signing records may remain after delisting, cancellation, Discord disconnection or an account privacy request where needed to preserve acquired rights, administer refunds, investigate abuse or meet legal obligations. There is no promised automatic erasure schedule for those records. Send access, correction or deletion requests to youknowitsmestudios@gmail.com. Creator-follow emails are optional and have an unsubscribe control; important order and preorder notices are separate. Demo commerce remains in the isolated demo database, does not charge money or send real marketing messages, and is excluded from business revenue reporting."
+        ]
       }
     ],
-    "publicVersion": "3.1"
+    "publicVersion": "3.2"
   },
   {
     "kind": "commercial-access",

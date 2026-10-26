@@ -60,6 +60,12 @@ export function Layout() {
         "/learning/sessions": "Sessions & Challenges",
         "/learning/reviews": "Get Feedback",
         "/learning/tools": "Tools",
+        "/marketplace": "Marketplace",
+        "/marketplace/cart": "Cart",
+        "/workspace/storefront": "Your Storefront",
+        "/workspace/library": "Your Library",
+        "/workspace/marketplace-support": "Product Support",
+        "/administration/marketplace": "Marketplace Administration",
         "/crews": "Crews & Studios",
         "/pricing": "Plans & Pricing",
         "/sign-in": "Log In",
@@ -162,6 +168,7 @@ export function Layout() {
         <nav className="desktop-nav" aria-label="Main Navigation">
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to="/people">People</NavLink>
+          <NavLink to="/marketplace">Marketplace</NavLink>
           <NavLink to="/learning">Learning</NavLink>
           <NavLink to="/pricing">Pricing</NavLink>
           <NavLink to="/how-it-works">How It Works</NavLink>
@@ -208,6 +215,7 @@ export function Layout() {
           <nav className="mobile-nav" aria-label="Mobile Navigation">
             <NavLink to="/projects">Projects</NavLink>
             <NavLink to="/people">People</NavLink>
+            <NavLink to="/marketplace">Marketplace</NavLink>
             <NavLink to="/learning">Learning</NavLink>
             <NavLink to="/pricing">Pricing</NavLink>
             <NavLink to="/how-it-works">How It Works</NavLink>
@@ -234,6 +242,7 @@ export function Layout() {
             <Link to="/projects">Projects</Link>
             <Link to="/people">People</Link>
             <Link to="/learning">Learning</Link>
+            <Link to="/marketplace">Marketplace</Link>
             <Link to="/how-it-works">How It Works</Link>
           </div>
           <div>
@@ -308,6 +317,9 @@ export function WorkspaceLayout() {
     ["/workspace/notifications", "Notifications"],
     ["/workspace/learning", "Learning & Work"],
     ["/workspace/creator", "Creator Studio"],
+    ["/workspace/storefront", "Your Storefront"],
+    ["/workspace/library", "Your Library"],
+    ["/workspace/marketplace-support", "Product Support"],
     ["/workspace/publishing", "Portfolio Publishing"],
     ["/workspace/billing", "Billing & Credits"],
     ["/workspace/analytics", "Analytics"],
@@ -368,6 +380,9 @@ export function WorkspaceLayout() {
               ["/workspace/notifications", "Notifications", Bell],
               ["/workspace/learning", "Learning & Work", Users],
               ["/workspace/creator", "Creator Studio", Folder],
+              ["/workspace/storefront", "Your Storefront", Folder],
+              ["/workspace/library", "Your Library", BookmarkSimple],
+              ["/workspace/marketplace-support", "Product Support", ChatCircle],
               ["/workspace/publishing", "Portfolio Publishing", Rss],
               ["/workspace/billing", "Billing & Credits", Gear],
               ["/workspace/analytics", "Analytics", SquaresFour],

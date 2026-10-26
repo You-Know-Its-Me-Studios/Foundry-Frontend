@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ResourceBundles } from "../components/ResourceBundles";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, PricingConfig, Order } from "../domain/expansion";
@@ -58,6 +58,7 @@ export function Administration() {
     if (state.data?.pricing && !price) setPrice(state.data.pricing);
   }, [state.data]);
   const p = state.data;
+  if(["products","partners"].includes(tab))return <Navigate replace to="/administration/marketplace"/>;
   return (
     <div className="container section expansion-page admin-page">
       <PageHead
@@ -86,10 +87,8 @@ export function Administration() {
                 "overview",
                 "pricing",
                 "resources",
-                "products",
                 "orders",
                 "credits",
-                "partners",
                 "inventory",
                 "campaigns",
                 "sponsorships",
@@ -113,6 +112,7 @@ export function Administration() {
                             : label(t)}
                 </button>
               ))}
+              <Link to="/administration/marketplace">Marketplace</Link>
             </nav>
             {tab === "overview" && (
               <>
@@ -164,7 +164,7 @@ export function Administration() {
                 ) : (
                   <p>No measured activity yet.</p>
                 )}
-                <h2>Affiliate Reporting</h2>
+                <h2>Historical Referral Activity</h2>
                 {p.partners.length ? (
                   p.partners.map((e: any) => (
                     <div className="ledger-row" key={e._id}>

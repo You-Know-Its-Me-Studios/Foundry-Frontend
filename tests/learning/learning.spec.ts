@@ -30,7 +30,7 @@ async function screen(page: Page, name: string, width: number) {
   });
 }
 
-test("all four directories explain their purpose and render populated and empty states", async ({
+test("all three Learning directories explain their purpose and render populated and empty states", async ({
   page,
 }) => {
   const tabs = [
@@ -57,14 +57,6 @@ test("all four directories explain their purpose and render populated and empty 
         "Request feedback on your portfolio, prototype, technical approach, or project brief.",
       search: "Search Feedback Requests",
       slug: "feedback",
-    },
-    {
-      path: "/learning/tools",
-      title: "Tools",
-      intro:
-        "Explore tools recommended for software and game development, including available discounts.",
-      search: "Search Tools",
-      slug: "tools",
     },
   ];
   for (const tab of tabs) {
@@ -325,86 +317,20 @@ test("community feedback stays available while Professional creation is unavaila
   expect(data.member.id).not.toBe(data.reviewer.id);
 });
 
-test("administrators add tools, related resources stay private, and directory search finds providers", async ({
-  page,
-}) => {
-  const data = await fixtures(page);
-  await login(page, "admin", "/learning/tools");
-  await expect(
-    page.getByRole("link", { name: "Add Tool", exact: true }),
-  ).toBeVisible();
-  await screen(page, "tools-admin", 1440);
-  await page.getByRole("link", { name: "Add Tool", exact: true }).click();
-  await page
-    .getByLabel("Title", { exact: true })
-    .fill("QA: Browser Tool Recommendation");
-  await page
-    .getByLabel("Summary", { exact: true })
-    .fill(
-      "A curated recommendation published through the existing administrator workflow.",
-    );
-  await page
-    .getByLabel("Tool / Provider", { exact: true })
-    .fill("Orbital Inspector");
-  await page
-    .getByLabel("Tool / Offer URL", { exact: true })
-    .fill("https://example.test/browser-tool");
-  await page
-    .getByLabel("Disclosure", { exact: true })
-    .fill(
-      "An isolated recommendation with no affiliate relationship or discount.",
-    );
-  await page.getByRole("button", { name: "Save Draft", exact: true }).click();
-  await page.getByRole("link", { name: "Preview", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Confirm Tool Listing", exact: true })
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Confirm", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Withdraw Listing", exact: true }),
-  ).toBeVisible();
-  await page.goto("/learning/tools?q=orbital");
-  await expect(page.locator(".directory-list .record-row")).toHaveCount(1);
-  await page.goto(`/community/partners/${data.tool}`);
-  await expect(
-    page.getByRole("heading", { name: "Related Resources", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", {
-      name: "QA: Recovery Review Workflow",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "QA: Private Review Notes", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("link", {
-      name: "QA: Unpublished Local Resource",
-      exact: true,
-    }),
-  ).toHaveCount(0);
-  await screen(page, "tool-related-resources", 1440);
-  await screen(page, "tool-related-resources", 375);
-  await page.goto("/administration?tab=partners");
-  await expect(
-    page.getByRole("link", { name: "Add Tool", exact: true }),
-  ).toBeVisible();
+test("retired tool entry points redirect to Marketplace", async({page})=>{
+ await page.goto("/learning/tools");await expect(page).toHaveURL(/marketplace\?categories=tools-utilities/);await expect(page.getByRole("heading",{name:"Products From Independent Creators",exact:true})).toBeVisible();
+ await login(page,"admin","/administration?tab=partners");await expect(page).toHaveURL(/administration\/marketplace/);await expect(page.getByRole("heading",{name:"Marketplace Administration",exact:true})).toBeVisible();
 });
 
-test("unfiltered empty directories use accurate labels and keep administrator tool creation available", async ({
+test("unfiltered empty Learning directories use accurate labels", async ({
   page,
   browser,
 }) => {
-  await login(page, "admin", "/administration?tab=partners");
+  await login(page, "admin", "/learning");
   const session = await (
     await page.request.get("http://localhost:3011/api/auth/session")
   ).json();
-  for (const kind of ["resources", "sessions", "reviews", "partners"]) {
+  for (const kind of ["resources", "sessions", "reviews"]) {
     const listed = await page.request.post(
       `http://localhost:3011/api/community/${kind}/search`,
       {
@@ -434,7 +360,6 @@ test("unfiltered empty directories use accurate labels and keep administrator to
       "sessions",
     ],
     ["/learning/reviews", "No Feedback Requests Published Yet", "feedback"],
-    ["/learning/tools", "No Tools Published Yet", "tools"],
   ]) {
     await page.goto(path);
     await expect(
@@ -443,20 +368,5 @@ test("unfiltered empty directories use accurate labels and keep administrator to
     for (const width of [1440, 375])
       await screen(page, `${slug}-unpublished-empty`, width);
   }
-  await expect(
-    page.getByRole("link", { name: "Add Tool", exact: true }).first(),
-  ).toBeVisible();
-  const context = await browser.newContext();
-  const visitor = await context.newPage();
-  await visitor.goto("http://localhost:5184/learning/tools");
-  await expect(
-    visitor.getByRole("heading", {
-      name: "No Tools Published Yet",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(
-    visitor.getByRole("link", { name: "Add Tool", exact: true }),
-  ).toHaveCount(0);
-  await context.close();
+  const context=await browser.newContext();const visitor=await context.newPage();await visitor.goto("http://localhost:5184/learning/tools");await expect(visitor).toHaveURL(/marketplace/);await expect(visitor.getByRole("link",{name:"Add Tool",exact:true})).toHaveCount(0);await context.close();
 });

@@ -7,6 +7,8 @@ import {
   RouterProvider,
   useRouteError,
   Link,
+  Navigate,
+  useParams,
 } from "react-router-dom";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
@@ -63,8 +65,16 @@ import {
   AccountSettings,
 } from "./pages/Authentication";
 import { isDemoMode, isDemoSite } from "./services/api";
+import { Marketplace, MarketplaceProduct, MarketplaceStore, MarketplaceCart } from "./pages/Marketplace";
+import { MarketplaceStudio, MarketplaceEditor } from "./pages/MarketplaceStudio";
+import { MarketplaceLibrary, MarketplaceSupport, MarketplaceAdministration } from "./pages/MarketplaceWorkspace";
+import "./marketplace.css";
+import { MarketplaceDemo } from "./pages/MarketplaceDemo";
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
+function LegacyProduct(){const {id}=useParams();return <Navigate replace to={`/marketplace/products/${id}`}/>;}
+function ExistingCommunityRoute(){const {kind,id}=useParams();return kind==="products"?<Navigate replace to={`/marketplace/products/${id}`}/>:kind==="partners"?<Navigate replace to="/marketplace?categories=tools-utilities"/>:<CommunityDetail/>;}
+function ExistingEditorRoute(){const {kind,id}=useParams();return kind==="products"?<Navigate replace to={`/workspace/marketplace/products/${id}`}/>:kind==="partners"?<Navigate replace to="/marketplace"/>:<CommunityEditor/>;}
 function RouteError() {
   const error = useRouteError();
   return (
@@ -104,12 +114,17 @@ const router = createBrowserRouter([
         element: <CommunityDetail kind="sessions" />,
       },
       { path: "learning/reviews", element: <Learning kind="reviews" /> },
-      { path: "learning/tools", element: <Learning kind="partners" /> },
+      { path: "learning/tools", element: <Navigate replace to="/marketplace?categories=tools-utilities" /> },
+      { path: "marketplace", element: <Marketplace /> },
+      { path: "marketplace/products/:id", element: <MarketplaceProduct /> },
+      { path: "stores/:id", element: <MarketplaceStore /> },
+      { path: "marketplace/cart", element: <RequireSession><MarketplaceCart /></RequireSession> },
+      { path: "workspace/marketplace/products/:id/preview", element: <RequireSession><MarketplaceProduct preview /></RequireSession> },
       { path: "learning/:id", element: <CommunityDetail kind="resources" /> },
-      { path: "products/:id", element: <CommunityDetail kind="products" /> },
+      { path: "products/:id", element: <LegacyProduct /> },
       { path: "crews", element: <Learning kind="crews" /> },
       { path: "crews/:id", element: <CommunityDetail kind="crews" /> },
-      { path: "community/:kind/:id", element: <CommunityDetail /> },
+      { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
       { path: "portfolio/:personId", element: <PublicPortfolio /> },
       { path: "pricing", element: <Pricing /> },
       {
@@ -128,8 +143,10 @@ const router = createBrowserRouter([
           </RequireSession>
         ),
       },
+      { path: "administration/marketplace", element: <RequireSession><MarketplaceAdministration /></RequireSession> },
       ...(isDemoSite
         ? [
+            {path:"demo/marketplace-checkout/:id",element:<RequireSession><MarketplaceDemo/></RequireSession>},
             {
               path: "demo/checkout/:id",
               element: <CommercialDemo page="checkout" />,
@@ -196,7 +213,11 @@ const router = createBrowserRouter([
           { path: "account", element: <AccountSettings /> },
           { path: "learning", element: <WorkHub /> },
           { path: "creator", element: <WorkHub creator /> },
-          { path: "editor/:kind/:id", element: <CommunityEditor /> },
+          { path: "storefront", element: <MarketplaceStudio /> },
+          { path: "marketplace/products/:id", element: <MarketplaceEditor /> },
+          { path: "library", element: <MarketplaceLibrary /> },
+          { path: "marketplace-support", element: <MarketplaceSupport /> },
+          { path: "editor/:kind/:id", element: <ExistingEditorRoute /> },
           { path: "publishing", element: <Publishing /> },
           { path: "billing", element: <Billing /> },
           { path: "compare", element: <OpportunityComparison /> },

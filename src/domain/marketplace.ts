@@ -1,0 +1,545 @@
+export const MARKET_CATEGORIES = [
+  { value: "small-games", label: "Small Games" },
+  { value: "tools-utilities", label: "Tools & Utilities" },
+  { value: "game-assets", label: "Game Assets" },
+  { value: "plugins-extensions", label: "Plugins & Extensions" },
+  { value: "templates-starters", label: "Templates & Starter Projects" },
+  { value: "code-components", label: "Code Components" },
+  { value: "ai-workflows", label: "AI Workflows & Automations" },
+  { value: "audio", label: "Audio" },
+] as const;
+export type MarketCategory = (typeof MARKET_CATEGORIES)[number]["value"];
+export type MarketPlan = "standard" | "launch" | "growth" | "unlimited";
+export const SELLER_PLANS = {
+  standard: {
+    name: "Standard",
+    monthly: 0,
+    allowance: null,
+    commissionBps: 1000,
+  },
+  launch: { name: "Launch", monthly: 500, allowance: 5, commissionBps: 500 },
+  growth: { name: "Growth", monthly: 1000, allowance: 20, commissionBps: 500 },
+  unlimited: {
+    name: "Unlimited",
+    monthly: 2000,
+    allowance: null,
+    commissionBps: 500,
+  },
+} as const;
+export const MARKET_DEFAULTS = {
+  version: 1,
+  currency: "usd" as const,
+  extraSlotPrice: 500,
+  downloadLimit: 5 * 1000 ** 3,
+  browserLimit: 500 * 1000 ** 2,
+  partSize: 16 * 1024 ** 2,
+  minimumCharge: 50,
+  preorderDays: 180,
+  supportDays: 7,
+  recoveryDays: 14,
+  downloadSeconds: 300,
+  discountStacking: "best-single" as const,
+};
+export type MarketState = "draft" | "published" | "delisted" | "hidden";
+export type ReleaseState = "finished" | "early-access" | "preorder";
+export type PricingMode = "free" | "fixed" | "pay-what-you-want";
+export type LicenseKind =
+  | "game-personal"
+  | "asset-personal"
+  | "asset-commercial"
+  | "code-commercial"
+  | "audio-personal"
+  | "audio-commercial"
+  | "upstream";
+export interface MarketLicense {
+  id: string;
+  kind: LicenseKind;
+  price: number;
+  minimum: number;
+  upstreamName: string;
+  upstreamText: string;
+  attribution: string;
+  templateVersion?: string;
+}
+export interface UpdatePolicy {
+  kind: "purchased-release" | "one-year" | "all-updates" | "major-version";
+  majorVersion: string;
+}
+export interface MarketProduct {
+  id: string;
+  marketplace: true;
+  schemaVersion: 1;
+  revision: number;
+  ownerId: string;
+  storefrontId: string;
+  title: string;
+  summary: string;
+  description: string;
+  category: MarketCategory;
+  state: MarketState;
+  releaseState: ReleaseState;
+  pricing: PricingMode;
+  currency: "usd";
+  licenses: MarketLicense[];
+  updatePolicy: UpdatePolicy;
+  refundPolicyId: string;
+  deliverables: string;
+  compatibility: string;
+  platforms: string[];
+  previews: { kind: "image" | "video"; url: string; alt: string }[];
+  documentationUrl: string;
+  dependencies: { name: string; url: string; license: string }[];
+  aiDisclosure: string;
+  rightsConfirmed: boolean;
+  ecosystem: "standalone" | "independent" | "open-source" | "corporate";
+  taxCode?: string;
+  releaseDate: string | null;
+  releaseDateHistory: { date: string; changedAt: string; reason: string }[];
+  bundleProductIds: string[];
+  freePlay: "anonymous" | "members";
+  demoPlay: "anonymous" | "members";
+  projectId?: string;
+  portfolioId?: string;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt?: string;
+  removalReason?: string;
+  demo?: boolean;
+  demoBatch?: string;
+}
+export type MarketProductInput = Omit<
+  MarketProduct,
+  | "id"
+  | "marketplace"
+  | "schemaVersion"
+  | "ownerId"
+  | "storefrontId"
+  | "state"
+  | "createdAt"
+  | "updatedAt"
+  | "releaseDateHistory"
+  | "publishedAt"
+  | "demo"
+  | "demoBatch"
+  | "removalReason"
+>;
+export interface MarketStore {
+  id: string;
+  ownerId: string;
+  ownerAccountId: string;
+  handle: string;
+  name: string;
+  description: string;
+  brandingUrl: string;
+  website: string;
+  supportEmail: string;
+  supportText: string;
+  state: "active" | "suspended";
+  staff: {
+    profileId: string;
+    status: "invited" | "active" | "revoked";
+    invitedAt: string;
+    acceptedAt?: string;
+  }[];
+  plan: MarketPlan;
+  originalAnniversary: string | null;
+  paidThrough: string | null;
+  subscriptionStatus:
+    "none" | "active" | "past-due" | "cancelled" | "incomplete";
+  cancelAtPeriodEnd: boolean;
+  pendingPlan: MarketPlan | null;
+  planChangeStatus?: "pending" | "synced" | "failed";
+  stripeAccountId?: string;
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  paymentStatus:
+    "not-started" | "pending" | "ready" | "restricted" | "disconnected";
+  country?: string;
+  sellerDisclosure: string;
+  taxStatus?: string;
+  processingDebt?: number;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+  demo?: boolean;
+}
+export interface MarketRelease {
+  productState?: "finished" | "early-access";
+  id: string;
+  productId: string;
+  storefrontId: string;
+  version: string;
+  majorVersion: string;
+  changelog: string;
+  state: "draft" | "scheduled" | "published" | "removed";
+  availableAt: string | null;
+  publishedAt?: string;
+  createdAt: string;
+  files: string[];
+  demoFiles: string[];
+  removedReason?: string;
+}
+export interface MarketFile {
+  id: string;
+  storefrontId: string;
+  productId: string;
+  releaseId: string;
+  name: string;
+  size: number;
+  mime: string;
+  platform: string;
+  purpose: "full" | "demo" | "browser";
+  objectKey: string;
+  uploadId?: string;
+  partCount: number;
+  state:
+    "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted";
+  scan: {
+    engine: string;
+    signatureVersion?: string;
+    checkedAt?: string;
+    reason?: string;
+    sha256?: string;
+  };
+  archive?: {
+    prefix: string;
+    entry: string;
+    extractedBytes: number;
+    fileCount: number;
+  };
+  createdAt: string;
+  updatedAt: string;
+  expiresAt?: string;
+}
+export interface MarketDiscount {
+  id: string;
+  storefrontId: string;
+  code: string;
+  kind: "code" | "sale";
+  percent: number;
+  startsAt: string;
+  endsAt: string;
+  productIds: string[];
+  maximumUses: number | null;
+  perBuyer: number;
+  active: boolean;
+  uses: number;
+}
+export interface MarketOrderLine {
+  id: string;
+  productId: string;
+  title: string;
+  licenseId: string;
+  gross: number;
+  discount: number;
+  productAmount: number;
+  tax: number;
+  commission: number;
+  refundedProduct: number;
+  refundedTax: number;
+  returnedCommission: number;
+  license: { id: string; version: string; title: string; text: string };
+  updatePolicy: UpdatePolicy;
+  refundPolicy: { id: string; version: string; title: string; text: string };
+  releaseState: ReleaseState;
+  releaseDate: string | null;
+  deliverables: string;
+  committedReleaseId?: string;
+  deliveredReleaseId?: string;
+  deliveredAt?: string;
+  discountId?: string;
+  bundleParentId?: string;
+  entitlementProductIds: string[];
+  taxCode: string;
+}
+export interface MarketOrder {
+  id: string;
+  buyerId: string;
+  storefrontId: string;
+  sellerId: string;
+  kind: "purchase" | "preorder" | "seller-plan" | "extra-slots";
+  state:
+    | "pending"
+    | "awaiting-release"
+    | "processing"
+    | "requires-action"
+    | "paid"
+    | "failed"
+    | "cancelled"
+    | "cancelling"
+    | "partially-refunded"
+    | "refunded"
+    | "disputed";
+  currency: "usd";
+  lines: MarketOrderLine[];
+  subtotal: number;
+  discount: number;
+  productAmount: number;
+  tax: number;
+  total: number;
+  commissionRate: number;
+  commission: number;
+  processingCost: number | null;
+  sellerProceeds: number | null;
+  debtOffset?: number;
+  settlementReservedAt?: string;
+  providerAccountId?: string;
+  providerSessionId?: string;
+  providerPaymentId?: string;
+  providerIntentId?:string;
+  providerChargeId?:string;
+  providerInvoiceId?:string;
+  providerSetupId?: string;
+  providerCustomerId?: string;
+  paymentMethodId?: string;
+  providerSubscriptionId?: string;
+  checkoutUrl?: string;
+  recoveryUntil?: string;
+  receiptUrl?: string;
+  amountRefunded: number;
+  requestId: string;
+  consent: {
+    text: string;
+    acceptedAt: string;
+    immediateDelivery: boolean;
+    withdrawalAcknowledged: boolean;
+    preorder: boolean;
+  };
+  plan?: MarketPlan;
+  slotQuantity?: number;
+  pricingVersion: number;
+  createdAt: string;
+  updatedAt: string;
+  paidAt?: string;
+  demo?: boolean;
+  error?: string;
+}
+export interface MarketEntitlement {
+  id: string;
+  buyerId: string;
+  productId: string;
+  orderId: string;
+  lineId: string;
+  license: MarketOrderLine["license"];
+  updatePolicy: UpdatePolicy;
+  acquiredAt: string;
+  firstReleaseId: string;
+  firstMajorVersion: string;
+  updatesUntil?: string;
+  state: "active" | "revoked" | "suspended";
+  fullAccessAt?: string;
+}
+export interface MarketSupport {
+  id: string;
+  buyerId: string;
+  storefrontId: string;
+  productId: string;
+  orderId?: string;
+  kind: "support" | "refund" | "fraud" | "safety" | "security" | "rights";
+  subject: string;
+  state: "open" | "answered" | "escalated" | "resolved";
+  messages: {
+    id: string;
+    authorId: string;
+    text: string;
+    automated: boolean;
+    at: string;
+  }[];
+  createdAt: string;
+  updatedAt: string;
+  firstSubstantiveReplyAt?: string;
+  decisions: { actorId: string; outcome: string; reason: string; at: string }[];
+}
+export interface MarketSearch {
+  minimumPrice?: number;
+  maximumPrice?: number;
+  q?: string;
+  categories?: MarketCategory[];
+  pricing?: PricingMode[];
+  platforms?: string[];
+  releases?: ReleaseState[];
+  storefrontId?: string;
+  page?: number;
+  pageSize?: number;
+  sort?: "recent" | "price-low" | "title";
+}
+export interface MarketPage<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+export interface MarketAllowance {
+  plan: MarketPlan;
+  commissionBps: number;
+  allowance: number | null;
+  consumed: number;
+  purchased: number;
+  purchasedUnused: number;
+  extraCoverage: number;
+  remaining: number | null;
+  periodStart: string | null;
+  resetAt: string | null;
+  paidThrough: string | null;
+}
+export interface MarketQuote {
+  id: string;
+  storefrontId: string;
+  buyerId: string;
+  kind: MarketOrder["kind"];
+  lines: MarketOrderLine[];
+  productAmount: number;
+  tax: "calculated-at-checkout" | 0;
+  subtotal: number;
+  discount: number;
+  commission: number;
+  commissionRate: number;
+  total: number;
+  currency: "usd";
+  expiresAt: string;
+  pricingVersion: number;
+  plan?: MarketPlan;
+  slotQuantity?: number;
+  preorderConsent: string;
+  acceptanceText: string;
+  immediateConsent: string;
+}
+export interface MarketVerification {
+  available: boolean;
+  verified: boolean;
+  verification: string;
+  attemptId?: string;
+  providerStatus?: string;
+  reason?: string;
+  typedName?: string;
+  verifiedName?: string;
+  matches?: boolean;
+  checkedAt?: string;
+  disclosure?: {
+    version: string;
+    text: string;
+    privacyUrl: string;
+    providerPrivacyUrl: string;
+  };
+}
+export interface PublicMarketStore {
+  id: string;
+  handle: string;
+  name: string;
+  description: string;
+  brandingUrl: string;
+  website: string;
+  supportEmail: string;
+  supportText: string;
+  sellerDisclosure: string;
+  ownerId: string;
+  state: string;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+  demo?: boolean;
+  permission: "owner" | "manager" | "visitor";
+  staff?: MarketStore["staff"];
+  plan?: MarketPlan;
+  subscriptionStatus?: string;
+  paidThrough?: string | null;
+  pendingPlan?: MarketPlan | null;
+  planChangeStatus?: "pending" | "synced" | "failed";
+  cancelAtPeriodEnd?: boolean;
+  paymentStatus?: string;
+  country?: string;
+  allowance?: MarketAllowance;
+  processingDebt?: number;
+}
+export interface MarketConfiguration {
+  taxCodes: { id: string; label: string }[];
+  categories: readonly { value: MarketCategory; label: string }[];
+  pricing: typeof MARKET_DEFAULTS & { plans: typeof SELLER_PLANS };
+  licenses: { id: string; version: string; title: string; text: string }[];
+  refunds: { id: string; version: string; title: string; text: string }[];
+  agreement: {
+    id: string;
+    version: string;
+    title: string;
+    effectiveAt: string;
+    digest: string;
+    sections: { title: string; text: string }[];
+  };
+  consent: string;
+  immediateConsent: string;
+  paymentMode: string;
+  paidAvailable: boolean;
+  paymentReason: string;
+  uploadAvailable: boolean;
+  scannerAvailable: boolean;
+  deliveryAvailable: boolean;
+  demo: boolean;
+}
+export interface MarketAccount extends MarketConfiguration {
+  stores: PublicMarketStore[];
+  verification: MarketVerification;
+  signatures: {
+    id: string;
+    policyId: string;
+    digest: string;
+    signedAt: string;
+    version: string;
+  }[];
+  agreementSigned: boolean;
+}
+export interface MarketProductDetail extends MarketConfiguration {
+  playables: {
+    id: string;
+    name: string;
+    purpose: string;
+    kind: "play" | "demo";
+    signInRequired: boolean;
+    acquisitionRequired: boolean;
+  }[];
+  product: MarketProduct;
+  store: PublicMarketStore;
+  owner: { id: string; name: string; handle: string; avatar: string } | null;
+  releases: MarketRelease[];
+  reviews: MarketReview[];
+  files?: Omit<MarketFile, "objectKey" | "uploadId" | "archive">[];
+  wishlisted: boolean;
+  acquired: boolean;
+}
+export interface MarketReview {
+  id: string;
+  buyerId: string;
+  productId: string;
+  rating: number;
+  text: string;
+  authorName: string;
+  acquisition: string;
+  refunded: boolean;
+  state: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface MarketCartLine {
+  productId: string;
+  licenseId: string;
+  amount?: number;
+}
+export interface MarketCart {
+  items: {
+    selection: MarketCartLine;
+    product: MarketProduct | null;
+    store: PublicMarketStore | null;
+  }[];
+  revision: number;
+}
+export interface MarketLibrary {
+  items: {
+    entitlement: MarketEntitlement;
+    product: MarketProduct;
+    release: MarketRelease | null;
+    available: boolean;
+    files: Pick<MarketFile, "id" | "name" | "size" | "platform" | "purpose">[];
+  }[];
+  orders: MarketOrder[];
+  legacyOrders: any[];
+  demo: boolean;
+}

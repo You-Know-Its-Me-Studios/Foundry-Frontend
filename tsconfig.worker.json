@@ -10,5 +10,5 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["worker/**/*.ts", "src/domain/site-hosts.ts"]
+  "include": ["worker/**/*.ts", "delivery-worker/**/*.ts", "src/domain/site-hosts.ts"]
 }

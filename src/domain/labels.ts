@@ -222,6 +222,10 @@ const protectedWords: Record<string, string> = {
   qa: "QA",
   utc: "UTC",
   usd: "USD",
+  gb: "GB",
+  mb: "MB",
+  gib: "GiB",
+  mib: "MiB",
   eur: "EUR",
   gbp: "GBP",
   cad: "CAD",
@@ -294,6 +298,11 @@ export function uiLabel(value: string): string {
       if (!word.trim()) return word;
       const lower = word.toLowerCase();
       if (protectedWords[lower]) return protectedWords[lower];
+      const wrapped = /^([([]*)(.+?)([)\],:]*)$/.exec(word);
+      if (wrapped && protectedWords[wrapped[2].toLowerCase()])
+        return (
+          wrapped[1] + protectedWords[wrapped[2].toLowerCase()] + wrapped[3]
+        );
       if (smallWords.has(lower) && index !== 0 && index !== all.length - 1)
         return lower;
       if (/[a-z][A-Z]/.test(word)) return word;

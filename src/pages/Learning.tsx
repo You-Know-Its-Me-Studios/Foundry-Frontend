@@ -132,12 +132,6 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
         >
           Get Feedback
         </Link>
-        <Link
-          to="/learning/tools"
-          className={kind === "partners" ? "active" : ""}
-        >
-          Tools
-        </Link>
       </nav>
       <div className="learning-layout">
         <details

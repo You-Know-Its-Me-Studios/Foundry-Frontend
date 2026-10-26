@@ -69,6 +69,7 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
   };
   if (!isDemoMode && creator && params.get("tab") === "portfolios")
     return <Navigate to="/workspace/publishing" replace />;
+  if(creator&&kind==="products")return <Navigate to="/workspace/storefront?tab=products" replace/>;
   return (
     <>
       <PageHead
@@ -96,7 +97,7 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
             key={t}
             onClick={() => setParams({ tab: t })}
           >
-            {label(t)}
+            {t === "products" ? "Marketplace Products" : label(t)}
           </button>
         ))}
       </nav>

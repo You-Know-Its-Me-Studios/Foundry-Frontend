@@ -774,6 +774,18 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
     ],
   },
   {
+    id:"marketplace",
+    title:"Marketplace",
+    items:[
+      ["How Do I Get a Product?",<p>Open <Link to="/marketplace">Marketplace</Link>, review the deliverables, license, compatibility, updates and refund policy, then add your selection to the cart. Each seller has a separate checkout. Free claims require an account and appear in <Link to="/workspace/library">Your Library</Link>. Paid checkout is currently unavailable on the live site.</p>],
+      ["How Do I Publish a Product?",<p>Open <Link to="/workspace/storefront">Your Storefront</Link>. Complete identity verification and sign the separate Marketplace Seller Agreement. Discord is optional. Create a draft, add previews and policies, then upload a usable release. Files stay quarantined until validation and malware scanning pass. Preorders need an announced date within 180 days and clearly describe the future deliverable.</p>],
+      ["What Are the Seller Plans?",<p>Standard has no listing fee, unlimited paid releases and 10% commission. Paid Marketplace plans reduce commission to 5% while active. Their annual paid-release allowances and extra slots are separate from monthly billing and Foundry Plus. <Link to="/pricing#marketplace-plans">Compare Seller Plans</Link>.</p>],
+      ["How Do Updates and Preorders Work?",<p>Your order preserves its license, update policy and refund terms. The library offers the latest covered release. A preorder is not charged until its promised usable product is available; cancel before charging from your order. Delays keep the agreed price and rights. A demo does not fulfil the full product.</p>],
+      ["Where Do I Request Product Help or a Refund?",<p>Use <Link to="/workspace/marketplace-support">Product Support</Link> to contact the seller. An unanswered ordinary request can escalate after seven calendar days. Fraud, safety, security and rights reports can go directly to Foundry. The selected refund policy and mandatory consumer rights apply; provider-pending refunds are not completed refunds.</p>],
+      ["Who Can Manage a Storefront?",<p>One member owns the storefront and its payment recipient. Verified invited staff may manage products and support. Payment accounts, subscriptions, billing and financial refund decisions remain owner-only. Foundry does not split collaborator payouts.</p>],
+    ],
+  },
+  {
     id: "discord",
     title: "Discord",
     items: [

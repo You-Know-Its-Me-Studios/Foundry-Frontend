@@ -62,3 +62,7 @@ After reviewing the generated outputs at full resolution, five interfaces were r
 Threadline has exactly four explicit relationships, attached at visible ports: Interview 04 to Recovery, Usability Notes to Trust, then Recovery and Trust to their matching Linked Evidence records. Quotes and references match verbatim. Accessibility is an unconnected researcher observation. Quiet Hours' UTC bars, current time and five-hour overlap agree. Relay's failed evaluation leaves human review waiting and output blocked; executed durations total 1,471 ms. Patchwork's primary contrast is calculated from its displayed color, and its preview dimensions match the drawn component. Waypoint uses 16/20 and 18/20 pass counts, matching 80% and 90% bars, with a selected review matching the result table. Category badges retain their original image-overlay placement for all projects.
 
 The complete image audit is recorded in `qa/project-image-audit.md`.
+
+## Marketplace Showcase Previews
+
+`public/media/products/release-notes-template.svg` and `workflow-handover-template.svg` are original, code-authored interface diagrams created for Foundry's explicitly labeled demo downloads. They illustrate the Markdown documents actually delivered by those sample listings. No generated imagery or external photographs were added. The Component Review Kit reuses the existing licensed/project-owned Patchwork component-inspector preview; it does not imply that the kit delivers the Patchwork application.

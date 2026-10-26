@@ -1,5 +1,7 @@
 # Foundry route inventory
 
+Marketplace browsing, seller setup, product/release editing, buyer library, support and administration routes are listed in [Marketplace](MARKETPLACE.md). `/learning/tools` and historical product URLs redirect into that area; Learning has three public tabs.
+
 Implementation checklist, established before implementation. All routes use real client-side navigation and share the Foundry design system.
 
 | Route                                                                | Screen                                                                                   | Completion  |
