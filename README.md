@@ -1,5 +1,7 @@
 # Foundry
 
+Cloudflare Workers setup, static routing, portfolio metadata, and cutover limits: [Cloudflare](docs/CLOUDFLARE.md).
+
 Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Discord linking, listing sharing, reporting, demo isolation, and verification limits: [Discord](docs/DISCORD.md).
 
 Current live/demo deployment, evidence and verification: [Release](docs/RELEASE.md).

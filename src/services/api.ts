@@ -1,10 +1,11 @@
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
+import { isDemoHost } from "../domain/site-hosts";
 import type { FoundryServices } from "./contracts";
 const configured =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
 export const API_ROOT = configured.replace(/\/+$/, "");
 export const isLocalMockMode = import.meta.env.VITE_DATA_SOURCE === "mock";
-export const isDemoSite = (typeof window !== "undefined" && window.location.hostname === "demo.joinfoundry.xyz") || (import.meta.env.DEV && (import.meta.env.VITE_SHOWCASE === "true" || import.meta.env.MODE === "showcase"));
+export const isDemoSite = (typeof window !== "undefined" && isDemoHost(window.location.hostname)) || (import.meta.env.DEV && (import.meta.env.VITE_SHOWCASE === "true" || import.meta.env.MODE === "showcase"));
 export const API_BASE = API_ROOT + (isDemoSite ? "/showcase/domain" : "");
 export const isDemoMode = isLocalMockMode || isDemoSite;
 type Account = {
