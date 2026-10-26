@@ -89,15 +89,14 @@ async function startIdentity(page: Page) {
   await expect(page).toHaveURL(/identity=return/);
   await expect(
     page.getByRole("button", { name: "Check Verification", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 }
 async function approve(page: Page, id: string) {
   await scenario(page, { id, identityStatus: "Approved" });
-  await page
-    .getByRole("button", { name: "Check Verification", exact: true })
-    .click();
   await expect(
-    page.getByText("Identity Verified", { exact: true }),
+    page
+      .locator(".discord-account")
+      .getByText("Identity Verified", { exact: true }),
   ).toBeVisible();
 }
 async function sign(page: Page) {
@@ -127,11 +126,9 @@ async function capture(page: Page, name: string, width: number) {
     fullPage: true,
   });
   if (await page.locator(".electronic-signing").count())
-    await page
-      .locator(".electronic-signing")
-      .screenshot({
-        path: `artifacts/didit/local/${name}-signing-panel-${width}.png`,
-      });
+    await page.locator(".electronic-signing").screenshot({
+      path: `artifacts/didit/local/${name}-signing-panel-${width}.png`,
+    });
 }
 test("public access, later identity verification, explicit signing, private copy, reload and reconnect", async ({
   page,
@@ -235,9 +232,6 @@ test("name mismatch has a correction path and preserves input after server valid
     identityStatus: "Approved",
     identityName: "Renée O’Connor",
   });
-  await page
-    .getByRole("button", { name: "Check Verification", exact: true })
-    .click();
   await expect(
     page.getByText("Name Needs Correction", { exact: true }),
   ).toBeVisible();
@@ -248,16 +242,6 @@ test("name mismatch has a correction path and preserves input after server valid
   await page
     .getByRole("textbox", { name: "Full Legal Name", exact: true })
     .fill("Renee O'Connor");
-  await page
-    .getByLabel(
-      "I Have Reviewed the Identity Verification Privacy Disclosure",
-      { exact: true },
-    )
-    .check();
-  await page.getByRole("button", { name: "Correct Name", exact: true }).click();
-  await expect(
-    page.getByText("Identity Verified", { exact: true }),
-  ).toBeVisible();
   await page
     .getByRole("textbox", { name: "Full Legal Name", exact: true })
     .fill("A Different Person");
@@ -328,9 +312,7 @@ test("screening, underage and incomplete checks prevent signing", async ({
   await capture(page, "screening-required", 375);
   await screened(page, id);
   await scenario(page, { id, identityUnderage: true });
-  await page
-    .getByRole("button", { name: "Check Verification", exact: true })
-    .click();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect(page.getByText(/verified age of 18/)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Sign Agreement", exact: true }),
@@ -346,23 +328,25 @@ test("storage and provider failures preserve input, then role synchronization re
   await startIdentity(page);
   await approve(page, id);
   await scenario(page, { failIdentity: true });
+  await expect(
+    page
+      .locator(".discord-account")
+      .getByText("Identity Verified", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel(consentText, { exact: true })).toBeEnabled();
+  await page.getByLabel(consentText, { exact: true }).check();
   await page
-    .getByRole("button", { name: "Check Verification", exact: true })
+    .getByRole("button", { name: "Sign Agreement", exact: true })
     .click();
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: "Full Legal Name", exact: true }),
   ).toHaveValue("María García López");
-  await expect(
-    page.getByRole("button", { name: "Sign Agreement", exact: true }),
-  ).toBeDisabled();
+  expect(
+    (await (await page.request.get(api + "/auth/session")).json()).account
+      .identityVerified,
+  ).toBe(true);
   await scenario(page, { failIdentity: false });
-  await page
-    .getByRole("button", { name: "Check Verification", exact: true })
-    .click();
-  await expect(
-    page.getByText("Identity Verified", { exact: true }),
-  ).toBeVisible();
   await scenario(page, { failArchive: true });
   await page.getByLabel(consentText, { exact: true }).check();
   await page

@@ -32,7 +32,9 @@ Live Foundry uses real accounts and the live database. Paid controls reflect the
 
 The separate demo database contains three labeled sample products with actual sample Markdown downloads. Demo purchases, seller onboarding, plans, slots and refunds are explicit local simulations. No real identity check, payment, seller payout or email is performed. Demo uploads are limited to 8 MiB; production release limits are 5 GB total and 500 MB extracted browser content (decimal units).
 
-The isolated production delivery Worker, browser-upload CORS and real malware scanner require the external activation described in the backend document. Pending or failed scans remain quarantined. Do not describe these dependencies or Stripe checkout as verified live until their respective provider checks pass.
+The isolated production delivery Worker and browser-upload CORS are activated. Real headless-Chrome multipart uploads from both site origins passed ETag and byte-for-byte readback checks. The real malware scanner and Stripe remain separate activation dependencies; pending or failed scans stay quarantined.
+
+Identity is shared private account state, refreshed automatically on return/focus and pending verification. Seller Setup retains entered form values, removes Check Verification and enables consent only when the server confirms eligibility. Consent stays unchecked until selected. See the backend [Identity State](../../Backend/docs/IDENTITY-STATE.md) for reconciliation and evidence. Local screenshots are in `artifacts/identity/`.
 
 ## Service Boundaries
 

@@ -485,6 +485,7 @@ export interface MarketConfiguration {
 export interface MarketAccount extends MarketConfiguration {
   stores: PublicMarketStore[];
   verification: MarketVerification;
+  sellerEligibility?: { allowed: boolean; reason?: string };
   signatures: {
     id: string;
     policyId: string;

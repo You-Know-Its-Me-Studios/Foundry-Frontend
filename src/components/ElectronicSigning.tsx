@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { DiscordAccountStatus, DiscordPolicy } from "../domain/discord";
+import { useApp } from "../app/state";
 import { verificationLabels } from "../domain/signing";
 import { discordClient } from "../services/discord";
 import { Badge, Field } from "./ui";
@@ -15,7 +16,8 @@ export function ElectronicSigning({
   pending: boolean;
   onAction: (action: () => Promise<unknown>) => void;
 }) {
-  const identity = value.signing;
+  const identity = value.signing,
+    { account: sharedAccount } = useApp();
   const [name, setName] = useState(identity?.typedName || ""),
     [disclosure, setDisclosure] = useState(false),
     [consent, setConsent] = useState(false);
@@ -44,7 +46,7 @@ export function ElectronicSigning({
         signing for public-channel access.
       </p>
     );
-  const verified = identity.verification === "approved",
+  const verified = sharedAccount?.identityVerified === true,
     mismatch = identity.verification === "name-mismatch";
   return (
     <div className="electronic-signing">
@@ -150,16 +152,6 @@ export function ElectronicSigning({
             >
               {mismatch ? "Correct Name" : "Verify Identity With Didit"}
             </button>
-            {identity.attemptId && (
-              <button
-                type="button"
-                className="button subtle"
-                disabled={pending}
-                onClick={() => onAction(() => discordClient.checkIdentity())}
-              >
-                Check Verification
-              </button>
-            )}
           </div>
         </>
       )}
@@ -173,6 +165,7 @@ export function ElectronicSigning({
                 attemptId: identity.attemptId!,
                 legalName: name,
                 consentText: identity.consentText,
+                authorization: identity.authorization,
               });
               setConsent(false);
             });
@@ -207,16 +200,6 @@ export function ElectronicSigning({
           Complete Discord’s membership screening and check access before
           signing.
         </p>
-      )}
-      {verified && (
-        <button
-          type="button"
-          className="text-link"
-          disabled={pending}
-          onClick={() => onAction(() => discordClient.checkIdentity())}
-        >
-          Check Verification
-        </button>
       )}
     </div>
   );

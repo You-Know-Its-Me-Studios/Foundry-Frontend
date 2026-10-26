@@ -7,6 +7,8 @@ import {
 } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
+import { useIdentitySync } from "../app/identity";
+import { identityLabels } from "../domain/identity";
 import {
   marketplaceServices as market,
   type StoreInput,
@@ -63,6 +65,7 @@ function localDateTime(value: string) {
     : "";
 }
 export function MarketplaceStudio() {
+  const identitySync = useIdentitySync();
   const person = usePerson()!,
     [params, setParams] = useSearchParams(),
     state = useExpansion(`market-studio:${person.id}`, () => market.account()),
@@ -95,6 +98,17 @@ export function MarketplaceStudio() {
           </Link>
         }
       />
+      {identitySync.error && (
+        <p className="error-box" role="alert">
+          {identitySync.error}{" "}
+          <button
+            className="text-link"
+            onClick={() => void identitySync.retry()}
+          >
+            Retry Status Update
+          </button>
+        </p>
+      )}
       <DataState
         loading={state.loading}
         error={state.error}
@@ -169,6 +183,7 @@ export function MarketplaceStudio() {
                   }}
                 />
                 <SellerIdentity
+                  key={person.id}
                   account={state.data}
                   onSaved={() => state.refresh()}
                 />
@@ -357,23 +372,34 @@ function SellerIdentity({
     [privacy, setPrivacy] = useState(false),
     [consent, setConsent] = useState(false),
     task = useTask(),
-    v = account.verification;
+    { account: sharedAccount } = useApp(),
+    v = account.verification,
+    verified = account.demo
+      ? v.verified
+      : sharedAccount?.identityVerified === true,
+    eligible = verified && account.sellerEligibility?.allowed !== false;
+  useEffect(() => {
+    if (!name && v.typedName) setName(v.typedName);
+  }, [v.typedName]);
+  useEffect(() => {
+    setConsent(false);
+  }, [account.agreement.digest, sharedAccount?.identityStatus]);
   return (
     <section className="panel market-form">
       <h2>Seller Identity & Agreement</h2>
       <div className="setting-row">
         <strong>Identity Verification</strong>
         <Badge>
-          {v.verified
+          {verified
             ? account.demo
               ? "Demo Identity"
               : "Identity Verified"
             : v.verification === "name-mismatch"
               ? "Name Mismatch"
-              : "Verification Required"}
+              : identityLabels[sharedAccount?.identityStatus || "not-started"]}
         </Badge>
       </div>
-      {v.reason && !v.verified && <p className="info-box">{v.reason}</p>}
+      {v.reason && !verified && <p className="info-box">{v.reason}</p>}
       <Field label="Full Legal Name" required>
         <input
           autoComplete="name"
@@ -385,7 +411,7 @@ function SellerIdentity({
           }}
         />
       </Field>
-      {!v.verified && !account.demo && (
+      {!verified && !account.demo && (
         <>
           <section className="identity-disclosure">
             <h3>Identity Verification and Privacy</h3>
@@ -434,20 +460,14 @@ function SellerIdentity({
           </button>
         </>
       )}{" "}
-      {v.attemptId && !account.demo && (
-        <button
-          className="text-link"
-          disabled={task.pending}
-          onClick={() =>
-            void task.run(async () => {
-              await market.checkIdentity();
-              await onSaved();
-            })
-          }
-        >
-          Check Verification
-        </button>
-      )}
+      {!verified &&
+        ["pending", "in-review"].includes(
+          sharedAccount?.identityStatus || "",
+        ) && (
+          <p className="info-box" role="status">
+            Verification Pending. This page updates automatically.
+          </p>
+        )}
       <h3>{account.agreement.title}</h3>
       <a className="text-link" href={market.agreementUrl()} download>
         Download Seller Agreement
@@ -469,6 +489,16 @@ function SellerIdentity({
           </section>
         ))}
       </div>
+      {account.sellerEligibility?.allowed === false && (
+        <p className="info-box" role="status">
+          {account.sellerEligibility.reason}
+        </p>
+      )}
+      {!verified && (
+        <p className="small">
+          Complete identity verification to sign the seller agreement.
+        </p>
+      )}
       {!account.agreementSigned ? (
         <>
           <label className="checkbox-label market-consent">
@@ -476,13 +506,13 @@ function SellerIdentity({
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              disabled={!v.verified}
+              disabled={!eligible || task.pending}
             />
             {account.consent}
           </label>
           <button
             className="button"
-            disabled={task.pending || !v.verified || !consent || !name.trim()}
+            disabled={task.pending || !eligible || !consent || !name.trim()}
             onClick={() =>
               void task.run(async () => {
                 await market.sign(name, account.agreement, account.consent);

@@ -1,0 +1,67 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useApp, usePerson } from "./state";
+import { isDemoMode } from "../services/api";
+
+/** Watches only identity-dependent screens. Provider reconciliation is bounded and
+ * pauses in hidden tabs; focus/return checks also catch work on another device. */
+export function useIdentitySync(enabled = true) {
+  const person = usePerson(),
+    { account, refreshAccount } = useApp();
+  const current = useRef(account),
+    inFlight = useRef(false);
+  current.current = account;
+  const [error, setError] = useState<string>();
+  const retry = useCallback(
+    async (reconcile = true) => {
+      if (inFlight.current || !person || isDemoMode || !enabled) return;
+      inFlight.current = true;
+      try {
+        await refreshAccount(reconcile);
+        setError(undefined);
+      } catch (e) {
+        setError(
+          e instanceof Error
+            ? e.message
+            : "Identity status could not be updated. Retry shortly.",
+        );
+      } finally {
+        inFlight.current = false;
+      }
+    },
+    [person?.id, enabled, refreshAccount],
+  );
+  useEffect(() => {
+    setError(undefined);
+    if (!person || isDemoMode || !enabled) return;
+    let cancelled = false,
+      timer: ReturnType<typeof setTimeout> | undefined,
+      startedAt = Date.now();
+    const tick = async () => {
+      if (cancelled || document.visibilityState === "hidden") return;
+      const pending =
+        !current.current?.identityVerified || current.current.identityPending;
+      const reconcile = !!pending && Date.now() - startedAt < 10 * 60000;
+      await retry(reconcile);
+      if (!cancelled)
+        timer = setTimeout(
+          () => void tick(),
+          !reconcile ? 60000 : Date.now() - startedAt < 120000 ? 5000 : 15000,
+        );
+    };
+    const focus = () => {
+      clearTimeout(timer);
+      startedAt = Date.now();
+      void tick();
+    };
+    void tick();
+    window.addEventListener("focus", focus);
+    document.addEventListener("visibilitychange", focus);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener("focus", focus);
+      document.removeEventListener("visibilitychange", focus);
+    };
+  }, [person?.id, enabled, retry]);
+  return { error: error || account?.identityError, retry };
+}

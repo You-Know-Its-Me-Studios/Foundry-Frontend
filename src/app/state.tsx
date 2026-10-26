@@ -9,10 +9,18 @@ import {
 } from "react";
 import { ServiceError, type ViewData } from "../domain/models";
 import { services } from "../services";
-import { isDemoMode } from "../services/api";
+import {
+  authClient,
+  isDemoMode,
+  isLocalMockMode,
+  type AuthSession,
+} from "../services/api";
+import { newestIdentity } from "../domain/identity";
 import type { FoundryServices } from "../services/contracts";
 interface AppState {
   data: ViewData;
+  account: AuthSession["account"];
+  refreshAccount: (reconcile?: boolean) => Promise<void>;
   services: FoundryServices;
   refresh: () => Promise<void>;
   act: <T>(task: () => Promise<T>, message?: string) => Promise<T>;
@@ -21,6 +29,39 @@ interface AppState {
 const Context = createContext<AppState | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<ViewData>();
+  const [session, setSession] = useState<AuthSession>();
+  const accountGeneration = useRef(0),
+    currentProfile = useRef<string | null>(null);
+  const installSession = useCallback((next: AuthSession) => {
+    setSession((previous) => ({
+      ...next,
+      account:
+        next.account && previous?.profileId === next.profileId
+          ? newestIdentity(previous.account, next.account)
+          : next.account,
+    }));
+  }, []);
+  const refreshAccount = useCallback(
+    async (reconcile = false) => {
+      if (isLocalMockMode) return;
+      const generation = ++accountGeneration.current,
+        profileId = currentProfile.current;
+      if (reconcile && profileId && !isDemoMode)
+        await authClient.reconcileIdentity();
+      const next = await authClient.session();
+      if (
+        generation !== accountGeneration.current ||
+        currentProfile.current !== profileId
+      )
+        return;
+      if (next.profileId !== profileId) {
+        window.dispatchEvent(new Event("foundry-account-changed"));
+        return;
+      }
+      installSession(next);
+    },
+    [installSession],
+  );
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState("");
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -30,7 +71,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const next = await services.view();
       if (generation !== refreshGeneration.current) return;
+      currentProfile.current = next.session.profileId;
       setData(next);
+      if (!isLocalMockMode) {
+        const accountEpoch = ++accountGeneration.current;
+        const nextSession = await authClient.session();
+        if (
+          generation !== refreshGeneration.current ||
+          accountEpoch !== accountGeneration.current
+        )
+          return;
+        if (nextSession.profileId === next.session.profileId)
+          installSession(nextSession);
+      }
       setError(undefined);
     } catch (e) {
       if (generation !== refreshGeneration.current) return;
@@ -40,15 +93,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : "Foundry could not load. Please retry.",
       );
     }
-  }, []);
+  }, [installSession]);
   useEffect(() => {
     void refresh();
     const focus = () => void refresh();
     window.addEventListener("focus", focus);
-    window.addEventListener("foundry-session-expired", focus);
+    const accountChanged = () => {
+      accountGeneration.current++;
+      setSession(undefined);
+      void refresh();
+    };
+    window.addEventListener("foundry-session-expired", accountChanged);
+    window.addEventListener("foundry-account-changed", accountChanged);
     return () => {
       window.removeEventListener("focus", focus);
-      window.removeEventListener("foundry-session-expired", focus);
+      window.removeEventListener("foundry-session-expired", accountChanged);
+      window.removeEventListener("foundry-account-changed", accountChanged);
     };
   }, [refresh]);
   const toast = useCallback((message: string) => {
@@ -103,7 +163,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       </div>
     );
   return (
-    <Context.Provider value={{ data, services, refresh, act, toast }}>
+    <Context.Provider
+      value={{
+        data,
+        account:
+          session?.profileId === data.session.profileId
+            ? session.account
+            : null,
+        refreshAccount,
+        services,
+        refresh,
+        act,
+        toast,
+      }}
+    >
       {error && (
         <div className="global-error" role="alert">
           {error} <button onClick={() => void refresh()}>Retry Loading</button>

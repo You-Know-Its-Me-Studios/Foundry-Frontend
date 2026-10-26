@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePerson, useTask, useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
+import { useIdentitySync } from "../app/identity";
 import { discordClient } from "../services/discord";
 import { isDemoSite, isDemoMode, isLocalMockMode } from "../services/api";
 import { DiscordEntry } from "./DiscordEntry";
@@ -14,6 +15,7 @@ import { Badge, Confirm, ErrorBox, Field, Modal, Pending } from "./ui";
 import { DataState } from "./ExpansionUI";
 export function DiscordAccount() {
   if (isDemoMode) return null;
+  const identitySync = useIdentitySync();
   const person = usePerson(),
     task = useTask(),
     [params, setParams] = useSearchParams(),
@@ -95,6 +97,17 @@ export function DiscordAccount() {
             }
           </p>
         )}
+      {identitySync.error && (
+        <p className="error-box" role="alert">
+          {identitySync.error}{" "}
+          <button
+            className="text-link"
+            onClick={() => void identitySync.retry()}
+          >
+            Retry Status Update
+          </button>
+        </p>
+      )}
       <DataState
         loading={state.loading}
         error={state.error}

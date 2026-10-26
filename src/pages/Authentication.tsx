@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { DiscordAccount } from "../components/Discord";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
+import { identityLabels } from "../domain/identity";
 import { authClient, isDemoSite, type AuthSession } from "../services/api";
 import { ErrorBox, Field, Pending } from "../components/ui";
 import type { Profile } from "../domain/models";
@@ -322,7 +323,7 @@ export function AccountSettings() {
     [current, setCurrent] = useState(""),
     [password, setPassword] = useState(""),
     task = useTask(),
-    { refresh } = useApp(),
+    { refresh, account: sharedAccount } = useApp(),
     navigate = useNavigate();
   const [loadError, setLoadError] = useState<Error>();
   const load = () => {
@@ -372,6 +373,19 @@ export function AccountSettings() {
               Email Notifications
             </label>
           </div>
+          {!isDemoSite && (
+            <section className="panel" aria-label="Account Identity">
+              <h2>Identity Verification</h2>
+              <p role="status">
+                {identityLabels[sharedAccount?.identityStatus || "not-started"]}
+              </p>
+              {!sharedAccount?.identityVerified && (
+                <Link className="text-link" to="/workspace/storefront">
+                  Verify Identity
+                </Link>
+              )}
+            </section>
+          )}
           <div className="panel">
             <h2>Connected Accounts</h2>
             {(["google", "github"] as const).map((p) => (

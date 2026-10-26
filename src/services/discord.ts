@@ -18,7 +18,12 @@ export const discordClient = {
   consent: (
     p: DiscordPolicy,
     discordUserId?: string,
-    signing?: { attemptId: string; legalName: string; consentText: string },
+    signing?: {
+      attemptId: string;
+      legalName: string;
+      consentText: string;
+      authorization?: string;
+    },
   ) =>
     request<DiscordAccountStatus>("/discord/consent", "POST", {
       policyId: p.id,

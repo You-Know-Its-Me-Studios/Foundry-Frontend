@@ -1,4 +1,5 @@
 export interface SigningStatus {
+  authorization?: string;
   available: boolean;
   reason?: string;
   verification:

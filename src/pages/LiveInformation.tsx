@@ -821,7 +821,9 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
           the current agreement, select its electronic-signature consent
           checkbox, then choose Sign Agreement. Your private signed copy and
           receipt remain in Account Settings, including after disconnecting
-          Discord. A new agreement version can reuse a still-valid verification.
+          Discord. Your verified identity is shared across Foundry; Marketplace
+          selling does not require Discord. The page updates when verification
+          completes. Signing remains a separate action for each agreement.
           Do not email ID photographs or selfies; use the support contact for a
           name review.
         </p>,
