@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePerson, useTask, useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
@@ -10,6 +10,7 @@ import {
   discordAccessLabels,
   discordCategories,
   type DiscordListingKind,
+  type DiscordAccountStatus,
 } from "../domain/discord";
 import { Badge, Confirm, ErrorBox, Field, Modal, Pending } from "./ui";
 import { DataState } from "./ExpansionUI";
@@ -37,22 +38,69 @@ export function DiscordAccount() {
     if (value && params.get("connect") === "discord")
       document.getElementById("discord")?.scrollIntoView({ block: "start" });
   }, [!!value]);
+  const syncing = useRef(false),
+    lastSync = useRef(0);
+  useEffect(() => {
+    let active = true;
+    lastSync.current = 0;
+    const refreshAccess = async () => {
+      if (
+        document.visibilityState === "hidden" ||
+        syncing.current ||
+        Date.now() - lastSync.current < 15000
+      )
+        return;
+      syncing.current = true;
+      lastSync.current = Date.now();
+      const requestGeneration = state.requestGeneration();
+      try {
+        const next = await discordClient.sync();
+        if (active) state.update(next, requestGeneration);
+      } catch {
+        // Read status without discarding the last known receipt or form values.
+        if (active)
+          await state.refresh({ background: true, reportError: true });
+      } finally {
+        syncing.current = false;
+      }
+    };
+    void refreshAccess();
+    window.addEventListener("focus", refreshAccess);
+    document.addEventListener("visibilitychange", refreshAccess);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshAccess);
+      document.removeEventListener("visibilitychange", refreshAccess);
+    };
+  }, [person?.id, state.update, state.refresh]);
   useEffect(() => {
     if (
-      (value?.sync !== "pending" && value?.join?.state !== "pending") ||
-      !value.available ||
-      (!value.connected &&
-        value.actualAccess !== true &&
-        value.actualLinkedAccess !== true)
+      !value ||
+      (!value.connected && !value.actualAccess && !value.actualLinkedAccess)
+    )
+      return;
+    if (
+      value.sync !== "pending" &&
+      value.join.state !== "pending" &&
+      value.available &&
+      value.reason !== "screening-pending"
     )
       return;
     let count = 0;
     const t = setInterval(() => {
-      if (++count >= 24) clearInterval(t);
-      else void state.refresh();
+      if (++count > 24) clearInterval(t);
+      else if (document.visibilityState !== "hidden")
+        void state.refresh({ background: true, reportError: true });
     }, 5000);
     return () => clearInterval(t);
-  }, [value?.sync, value?.connected, value?.available, value?.join?.state]);
+  }, [
+    value?.sync,
+    value?.connected,
+    value?.available,
+    value?.reason,
+    value?.join?.state,
+    state.refresh,
+  ]);
   const finish = async (denied = false) => {
     await discordClient.demoComplete(params.get("state") || "", denied);
     const p = new URLSearchParams(params);
@@ -109,8 +157,8 @@ export function DiscordAccount() {
         </p>
       )}
       <DataState
-        loading={state.loading}
-        error={state.error}
+        loading={!value && state.loading}
+        error={!value ? state.error : undefined}
         retry={() => void state.refresh()}
       >
         {value &&
@@ -121,14 +169,32 @@ export function DiscordAccount() {
               onAction={(action) => {
                 void task.run(async () => {
                   try {
-                    await action();
+                    const result = await action();
+                    if (
+                      result &&
+                      typeof result === "object" &&
+                      "connected" in result
+                    )
+                      state.update(result as DiscordAccountStatus);
+                    else
+                      await state.refresh({
+                        background: true,
+                        reportError: true,
+                      });
                   } catch (error) {
-                    await state.refresh().catch(() => undefined);
+                    await state.refresh({ background: true });
                     throw error;
                   }
-                  await state.refresh();
                 });
               }}
+              onRetry={() =>
+                void task.run(async () => {
+                  state.update(await discordClient.sync());
+                })
+              }
+              onRefresh={() =>
+                void state.refresh({ background: true, reportError: true })
+              }
               onDisconnect={() => setDisconnect(true)}
               onReport={() => setReport(true)}
             />
@@ -300,6 +366,20 @@ export function DiscordAccount() {
             </>
           ))}
       </DataState>
+      {value && state.error && (
+        <div role="alert" className="error-box">
+          Access status could not be refreshed. Your saved agreement is
+          unchanged.{" "}
+          <button
+            className="text-link"
+            onClick={() =>
+              void state.refresh({ background: true, reportError: true })
+            }
+          >
+            Retry Status Update
+          </button>
+        </div>
+      )}
       <ErrorBox error={task.error} />
       {disconnect && (
         <Confirm
@@ -312,8 +392,7 @@ export function DiscordAccount() {
           confirmLabel="Disconnect Discord"
           onClose={() => setDisconnect(false)}
           onConfirm={async () => {
-            await discordClient.disconnect();
-            await state.refresh();
+            state.update(await discordClient.disconnect());
           }}
         />
       )}

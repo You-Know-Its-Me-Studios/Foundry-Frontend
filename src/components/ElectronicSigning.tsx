@@ -42,8 +42,8 @@ export function ElectronicSigning({
   if (!identity?.available)
     return (
       <p className="info-box" role="status">
-        Identity verification is not available yet. You can continue without
-        signing for public-channel access.
+        Identity verification could not be opened. Try again later.
+        Public-channel access does not require signing.
       </p>
     );
   const verified = sharedAccount?.identityVerified === true,
@@ -161,13 +161,18 @@ export function ElectronicSigning({
             e.preventDefault();
             if (!consent || !identity.attemptId || !value.discordUserId) return;
             onAction(async () => {
-              await discordClient.consent(policy, value.discordUserId, {
-                attemptId: identity.attemptId!,
-                legalName: name,
-                consentText: identity.consentText,
-                authorization: identity.authorization,
-              });
+              const result = await discordClient.consent(
+                policy,
+                value.discordUserId,
+                {
+                  attemptId: identity.attemptId!,
+                  legalName: name,
+                  consentText: identity.consentText,
+                  authorization: identity.authorization,
+                },
+              );
               setConsent(false);
+              return result;
             });
           }}
         >
@@ -197,8 +202,8 @@ export function ElectronicSigning({
       )}
       {verified && !identity.canSign && !value.accepted && (
         <p className="info-box">
-          Complete Discord’s membership screening and check access before
-          signing.
+          {identity.reason ||
+            "Your signing eligibility could not be confirmed. Refresh your access status and retry."}
         </p>
       )}
     </div>

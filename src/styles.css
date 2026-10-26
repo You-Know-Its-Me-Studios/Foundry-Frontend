@@ -7044,3 +7044,7 @@ dialog > .actions {
   .mobile-nav a { padding: 15px 7px; border-bottom: 1px solid var(--line); }
   .mobile-nav a.active { color: var(--orange); }
 }
+
+/* Keep recovery actions readable beside concise Discord status messages. */
+.discord-account .error-box { display: block; }
+.discord-account .error-box .text-link { display: block; margin-top: 0.5rem; }

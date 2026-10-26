@@ -5,6 +5,11 @@ const api = "http://localhost:3003/api",
 const consentText =
   "I have read and agree to the Foundry Commercial Access Agreement. I consent to sign it electronically using my full legal name.";
 let serial = 0;
+test.beforeEach(async ({ page }) => {
+  expect(
+    (await page.request.post(controls + "/begin-isolated-journey")).ok(),
+  ).toBe(true);
+});
 async function scenario(page: Page, data: unknown) {
   expect((await page.request.post(controls + "/scenario", { data })).ok()).toBe(
     true,
@@ -68,7 +73,7 @@ async function register(page: Page, id: string, denied = false) {
 }
 async function screened(page: Page, id: string) {
   await scenario(page, { id, pending: false });
-  await page.getByRole("button", { name: "Check Access", exact: true }).click();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect
     .poll(async () => (await status(page)).actualLinkedAccess)
     .toBe(true);
@@ -98,6 +103,7 @@ async function approve(page: Page, id: string) {
       .locator(".discord-account")
       .getByText("Identity Verified", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByLabel(consentText, { exact: true })).toBeEnabled();
 }
 async function sign(page: Page) {
   const checkbox = page.getByLabel(consentText, { exact: true });
@@ -109,6 +115,15 @@ async function sign(page: Page) {
   await expect(
     page.getByRole("link", { name: "Download Signed Agreement", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Continue Without Signing", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Sign Agreement", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Check Access", exact: true }),
+  ).toHaveCount(0);
 }
 async function capture(page: Page, name: string, width: number) {
   await mkdir("artifacts/didit/local", { recursive: true });
@@ -274,7 +289,7 @@ test("legacy consent and spoofed callback cannot grant commercial access", async
   await register(page, id);
   await screened(page, id);
   await scenario(page, { id, legacyTerms: true });
-  await page.getByRole("button", { name: "Check Access", exact: true }).click();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await page.goto(
     "/workspace/account?identity=return&status=Approved&verificationSessionId=forged#discord",
   );
@@ -370,8 +385,13 @@ test("storage and provider failures preserve input, then role synchronization re
   ).toBeVisible();
   await expect.poll(async () => (await status(page)).sync).toBe("failed");
   const signedAt = (await status(page)).acceptedAt;
+  await expect(
+    page.getByRole("button", { name: "Retry Access Update", exact: true }),
+  ).toBeVisible();
   await scenario(page, { failAgreement: false });
-  await page.getByRole("button", { name: "Check Access", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Retry Access Update", exact: true })
+    .click();
   await expect.poll(async () => (await status(page)).actualAccess).toBe(true);
   expect((await status(page)).acceptedAt).toBe(signedAt);
 });
@@ -413,4 +433,228 @@ test("public agreement, privacy and help describe identity-backed signing withou
   await expect(page.locator("details[open]")).toContainText(
     "Enter your full legal name",
   );
+});
+
+test("missing document does not imply unsigned, retains signed copy, and retries without losing history", async ({
+  page,
+}) => {
+  const id = "400000000000000008";
+  await register(page, id);
+  await screened(page, id);
+  await scenario(page, { policy: "missing" });
+  try {
+    await page.reload();
+    const panel = page.locator(".discord-account");
+    await expect(panel).toContainText(
+      "Your signing status cannot be confirmed",
+    );
+    await expect(panel.getByText("Not Signed", { exact: true })).toHaveCount(0);
+    await expect(
+      panel.getByRole("button", { name: "Continue Without Signing" }),
+    ).toHaveCount(0);
+    await capture(page, "missing-document-unsigned", 1440);
+    await capture(page, "missing-document-unsigned", 375);
+    await scenario(page, { policy: "restore" });
+    await page.getByRole("button", { name: "Retry Loading Agreement" }).click();
+    await startIdentity(page);
+    await approve(page, id);
+    await sign(page);
+    const signature = (await status(page)).signing.agreement.signed;
+    await scenario(page, { policy: "missing" });
+    await page.reload();
+    await expect(panel).toContainText("Your signed copy is retained");
+    await expect(panel).toContainText("Previously Signed · Version 1.1");
+    await expect(
+      panel.getByRole("link", {
+        name: "Download Signed Agreement",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      panel.getByRole("button", { name: "Continue Without Signing" }),
+    ).toHaveCount(0);
+    const downloaded = await page.request.get(api + signature.downloadUrl);
+    expect(downloaded.ok()).toBe(true);
+    expect(await downloaded.text()).toContain(signature.id);
+    await capture(page, "missing-document-signed", 1440);
+    await capture(page, "missing-document-signed", 375);
+    await scenario(page, { policy: "restore" });
+    await page.getByRole("button", { name: "Retry Loading Agreement" }).click();
+    await expect(
+      panel.getByText("Signed · Version 1.1", { exact: true }),
+    ).toBeVisible();
+  } finally {
+    await scenario(page, { policy: "restore" });
+  }
+});
+
+test("older agreement preserves its copy through fresh signing and pending or failed role synchronization", async ({
+  page,
+}) => {
+  const id = "400000000000000009";
+  await register(page, id);
+  await screened(page, id);
+  await startIdentity(page);
+  await approve(page, id);
+  await sign(page);
+  await scenario(page, { id, olderAgreement: true });
+  await page.reload();
+  const panel = page.locator(".discord-account");
+  await expect(panel).toContainText("Previously Signed · Version 1.0");
+  await expect(panel).toContainText("Version 1.1 requires a new signature");
+  await expect(page.getByLabel(consentText, { exact: true })).not.toBeChecked();
+  await capture(page, "older-agreement", 1440);
+  await capture(page, "older-agreement", 375);
+  await scenario(page, { pauseDiscord: true });
+  try {
+    await sign(page);
+    await expect(panel).toContainText(
+      "Discord access is updating automatically",
+    );
+    await expect(panel).toContainText("Signed · Version 1.1");
+    await expect(
+      panel.getByRole("button", { name: "Continue Without Signing" }),
+    ).toHaveCount(0);
+    await panel.getByText("Signed Agreement History", { exact: true }).click();
+    await expect(
+      panel.getByRole("link", { name: /Version 1.0/ }),
+    ).toBeVisible();
+    await capture(page, "signed-pending-sync", 1440);
+    await capture(page, "signed-pending-sync", 375);
+    await scenario(page, { pauseDiscord: false, failAgreement: true });
+    await expect(
+      panel.getByRole("button", { name: "Retry Access Update" }),
+    ).toBeVisible();
+    await capture(page, "signed-failed-sync", 1440);
+    await capture(page, "signed-failed-sync", 375);
+    await scenario(page, { failAgreement: false });
+    await panel.getByRole("button", { name: "Retry Access Update" }).click();
+    await expect.poll(async () => (await status(page)).actualAccess).toBe(true);
+    await expect(
+      panel.getByRole("button", { name: "Retry Access Update" }),
+    ).toHaveCount(0);
+    const external = panel.getByRole("link", {
+      name: "Open Discord",
+      exact: true,
+    });
+    await expect(external).toHaveAttribute("target", "_blank");
+    await expect(external).toHaveAttribute("rel", "noopener noreferrer");
+    await page.context().route("https://discord.com/channels/**", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: "<h1>Isolated External Discord Destination</h1>",
+      }),
+    );
+    const original = page.url();
+    const opened = page.context().waitForEvent("page");
+    await external.click();
+    const other = await opened;
+    await expect(
+      other.getByRole("heading", {
+        name: "Isolated External Discord Destination",
+      }),
+    ).toBeVisible();
+    expect(page.url()).toBe(original);
+    expect(await other.evaluate(() => window.opener === null)).toBe(true);
+    await other.close();
+  } finally {
+    await scenario(page, { pauseDiscord: false, failAgreement: false });
+  }
+});
+
+test("initial loading and failed status reads never show an unsigned choice", async ({
+  page,
+}) => {
+  const id = "400000000000000010";
+  await register(page, id);
+  await screened(page, id);
+  await page.route("**/api/discord/account", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: {
+          code: "STORAGE",
+          message: "Isolated status unavailable. Retry.",
+        },
+      }),
+    });
+  });
+  await page.route("**/api/discord/sync", (route) => route.abort("failed"));
+  await page.reload();
+  const panel = page.locator(".discord-account");
+  await expect(
+    panel.getByRole("button", { name: "Continue Without Signing" }),
+  ).toHaveCount(0);
+  await expect(panel.getByText("Not Signed", { exact: true })).toHaveCount(0);
+  await expect(
+    panel.getByRole("status").filter({ hasText: "Loading" }),
+  ).toBeVisible();
+  await capture(page, "status-loading", 375);
+  await expect(
+    panel.getByRole("button", { name: "Retry", exact: true }),
+  ).toBeVisible();
+  await capture(page, "status-read-failed", 375);
+  await page.unroute("**/api/discord/account");
+  await page.unroute("**/api/discord/sync");
+  await panel.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(
+    panel.getByRole("heading", { name: "Foundry Commercial Access Agreement" }),
+  ).toBeVisible();
+});
+
+test("a delayed access refresh cannot overwrite a newly signed receipt", async ({
+  page,
+}) => {
+  const id = "400000000000000011";
+  await register(page, id);
+  await screened(page, id);
+  await startIdentity(page);
+  await approve(page, id);
+  let release!: () => void, started!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const began = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  await page.route(
+    "**/api/discord/sync",
+    async (route) => {
+      const old = await route.fetch();
+      expect((await old.json()).accepted).toBe(false);
+      started();
+      await held;
+      await route.fulfill({ response: old });
+    },
+    { times: 1 },
+  );
+  await page.clock.install();
+  await page.clock.fastForward(16000);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await began;
+  try {
+    await sign(page);
+    const before = (await status(page)).signing.agreement.signed.id;
+    const response = page.waitForResponse((r) =>
+      r.url().endsWith("/api/discord/sync"),
+    );
+    release();
+    await response;
+    await expect(
+      page.getByRole("link", {
+        name: "Download Signed Agreement",
+        exact: true,
+      }),
+    ).toHaveAttribute("href", new RegExp(before));
+    await expect(
+      page.getByRole("button", {
+        name: "Continue Without Signing",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+  } finally {
+    release();
+  }
 });

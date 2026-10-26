@@ -1,4 +1,16 @@
+export interface SignedAgreementSummary {
+  id: string;
+  signedAt: string;
+  publicVersion?: string;
+  downloadUrl: string;
+}
+export interface AgreementStatus {
+  state: "unsigned" | "signed-current" | "signed-older" | "unavailable";
+  unavailableReason?: "document" | "receipt";
+  signed?: SignedAgreementSummary;
+}
 export interface SigningStatus {
+  agreement: AgreementStatus;
   authorization?: string;
   available: boolean;
   reason?: string;
@@ -26,18 +38,8 @@ export interface SigningStatus {
     privacyUrl: string;
     providerPrivacyUrl: string;
   };
-  signed?: {
-    id: string;
-    signedAt: string;
-    publicVersion?: string;
-    downloadUrl: string;
-  };
-  history: {
-    id: string;
-    signedAt: string;
-    publicVersion?: string;
-    downloadUrl: string;
-  }[];
+  signed?: SignedAgreementSummary;
+  history: SignedAgreementSummary[];
   legacyAcceptance: boolean;
 }
 export const verificationLabels: Record<SigningStatus["verification"], string> =

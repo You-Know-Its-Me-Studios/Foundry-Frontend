@@ -89,3 +89,7 @@ Production smoke evidence is generated after release at Frontend/artifacts/ux/pr
 ## Remaining Activation and Review
 
 See PRODUCT-STATUS.md for scanner and Stripe/tax activation, human identity/signature acceptance and hosting uptime decisions. None is changed or disguised as successful by this UX release. Stored agreement contents, signatures, versions/hashes, Discord screening/role requirements and payment mode are untouched. Policy changes here are presentation headings/section placement only. The separate game-focused marketplace remains excluded.
+
+## Discord Account State Correction — 2026-10-26
+
+See [Discord Account States](DISCORD-ACCOUNT-STATES.md). This follow-up changes account presentation and automatic refresh, not identity/signature requirements or role eligibility. Current acceptance, historical receipts, document availability, and observed Discord roles are separate. Browser acceptance includes invalid/unavailable states and recovery; no real identity submission or signature is performed for the owner.

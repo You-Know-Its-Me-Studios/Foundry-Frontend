@@ -39,7 +39,7 @@ If metadata alone is unexpectedly missing, the next readiness/API check performs
 | Database recreation while running | Complete | Isolated MongoDB only; unchanged running API recovers registration, publication and readiness. Separate metadata-loss, stale snapshot, concurrency and malformed-revision tests |
 | Portfolio prerequisite and return | Complete | Explanation before navigation, saved case study, destination-specific return to editor |
 | Get Feedback and account navigation | Complete | Real desktop/mobile pages, no empty filters, compact account menu, clear privacy controls, Escape/focus recovery |
-| Production release | Pending Provider Confirmation | Record deployed revisions and public checks after push; no fake production account or publication will be created for acceptance |
+| Production release | Confirmed Live | Confirmed live: Backend `7835f051c6de3999c35da06d21dc5e7e2a795b50` (Render `dep-dbfrvgks728c739onqq0`); Frontend `59d051e62a4d748d263adc9126dd9dc46ac02e21` (Cloudflare build `5d0f2c56-38c6-4dbe-ae60-f23ac88dfe00`). Live public Chrome checks passed at 1440 and 375; readiness and recovered metadata verified while the existing account/profile counts remained one each. Authenticated negative/recovery journeys use isolated records. |
 
 ## Checks and Evidence
 
