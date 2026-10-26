@@ -18,16 +18,28 @@ export function DisciplineSelect({
   label = "Disciplines",
   includeLegacy = false,
   resetKey,
+  name,
+  error,
+  hint,
+  required,
 }: {
   value: readonly string[];
   onChange: (value: string[]) => void;
   label?: string;
   includeLegacy?: boolean;
   resetKey?: number;
+  name?: string;
+  error?: string;
+  hint?: string;
+  required?: boolean;
 }) {
   return (
     <MultiSelect
       label={label}
+      name={name}
+      error={error}
+      hint={hint}
+      required={required}
       options={
         includeLegacy
           ? [

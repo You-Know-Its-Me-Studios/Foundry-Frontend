@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
-import type { Profile } from "../domain/models";
-import { Field, Modal, Avatar } from "./ui";
+import { Link, useLocation } from "react-router-dom";
+import type { Profile, ServiceError } from "../domain/models";
+import { Field, Modal, Avatar, ErrorBox, Pending } from "./ui";
 export const intentionOptions = [
   ["collaborate", "Collaborating on Projects"],
   ["recruit", "Recruiting Collaborators"],
@@ -70,11 +70,15 @@ export function ProfilePreview({
   onClose,
   onPublish,
   pending,
+  error,
+  onCorrect,
 }: {
   profile: Profile;
   onClose: () => void;
   onPublish?: () => void;
   pending?: boolean;
+  error?: ServiceError;
+  onCorrect?: (field: string) => void;
 }) {
   return (
     <Modal title="Preview Your Profile" onClose={onClose} wide>
@@ -110,8 +114,23 @@ export function ProfilePreview({
             : "Your profile will appear in People for signed-in members."}
         </p>
       )}
+      <ErrorBox error={error} />
+      {error?.fields && Object.keys(error.fields).length > 0 && onCorrect && (
+        <button
+          type="button"
+          className="button subtle"
+          onClick={() => onCorrect(Object.keys(error.fields!)[0])}
+        >
+          Edit Highlighted Fields
+        </button>
+      )}
       <div className="actions">
-        <button type="button" className="button subtle" onClick={onClose}>
+        <button
+          type="button"
+          className="button subtle"
+          disabled={pending}
+          onClick={onClose}
+        >
           Continue Editing
         </button>
         {onPublish && (
@@ -121,7 +140,13 @@ export function ProfilePreview({
             disabled={pending}
             onClick={onPublish}
           >
-            Publish Profile
+            {pending ? (
+              <Pending label="Publishing…" />
+            ) : error && !Object.keys(error.fields || {}).length ? (
+              "Retry Publication"
+            ) : (
+              "Publish Profile"
+            )}
           </button>
         )}
       </div>
@@ -129,16 +154,29 @@ export function ProfilePreview({
   );
 }
 export function AccountNavigation() {
+  const { pathname } = useLocation();
+  const links = [
+    ["/workspace/settings", "Profile & Privacy"],
+    ["/workspace/account", "Account & Sign-In"],
+    ["/workspace/notifications/preferences", "Notification Preferences"],
+    ["/workspace/billing", "Billing & Introductions"],
+    ["/workspace/publishing", "Portfolio Publishing"],
+  ];
   return (
-    <nav className="account-links" aria-label="Profile and Account">
-      <Link to="/workspace/settings">Profile</Link>
-      <Link to="/workspace/account">Account</Link>
-      <Link to="/workspace/notifications/preferences">
-        Notification Preferences
-      </Link>
-      <Link to="/workspace/billing">Billing & Introductions</Link>
-      <Link to="/workspace/publishing">Portfolio Publishing</Link>
-    </nav>
+    <details className="account-menu">
+      <summary>Profile & Account</summary>
+      <nav aria-label="Profile and Account">
+        {links.map(([to, label]) => (
+          <Link
+            key={to}
+            to={to}
+            aria-current={pathname === to ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </details>
   );
 }
 export function Prerequisite({

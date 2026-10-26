@@ -4,7 +4,7 @@ Read this document and UX-JOURNEYS.md before assessing unfinished work. Distingu
 
 | Capability | Status | Remaining Action | Completion Evidence |
 | --- | --- | --- | --- |
-| UX/user-journey correction | Implemented; Locally Verified | Check release/provider revisions and generated production smoke evidence | UX-JOURNEYS.md requirement matrix; isolated browser suites; artifacts/ux/production-verification.json after release |
+| UX/user-journey correction | Previous acceptance overstated publication coverage; corrections verified locally | Confirm this correction’s Render/Cloudflare revisions and public smoke | PROFILE-PUBLICATION.md: incident, negative/recovery browser matrix, supported reset procedure; UX-JOURNEYS.md historical coverage |
 | Durable identity and electronic agreements | Deployed; Preserved | Each member completes genuine verification and deliberate acceptance as needed | IDENTITY-STATE.md, DIDIT-SIGNING.md; identity/Discord regression tests. No signature is performed on the owner's behalf |
 | Private product delivery and browser upload CORS | Activated; Preserved | Normal entitlement checks and storage maintenance | Existing private delivery Worker, previous real-browser CORS/download checks; Marketplace browser regression suite |
 | Marketplace malware scanning | Adapter Implemented; Not Configured | Supply an authorized private scanner; validate genuine scan/failure recovery | MARKETPLACE.md activation record; real uploads remain quarantined until accepted |

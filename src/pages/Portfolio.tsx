@@ -11,6 +11,7 @@ import {
   Field,
   PageHead,
   Pending,
+  Modal,
   Unavailable,
 } from "../components/ui";
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
@@ -152,6 +153,7 @@ export function Publishing() {
     account = useExpansion("publishing-account", () =>
       expansionServices.commerce.account(),
     );
+  const [workPrompt, setWorkPrompt] = useState(false);
   const [selected, setSelected] = useState(""),
     [domain, setDomain] = useState(""),
     [dns, setDns] = useState<any>();
@@ -163,19 +165,53 @@ export function Publishing() {
         eyebrow="Professional Portfolio"
         title={isDemoMode ? "Publishing" : "Portfolio Publishing"}
         actions={
-          <Link
-            className="button subtle"
-            to={
-              person.portfolio.length
-                ? "/workspace/editor/portfolios/new"
-                : "/workspace/settings?tab=portfolio&returnTo=" +
-                  encodeURIComponent("/workspace/editor/portfolios/new")
-            }
-          >
-            Create a Portfolio
-          </Link>
+          person.portfolio.length ? (
+            <Link
+              className="button subtle"
+              to="/workspace/editor/portfolios/new"
+            >
+              Create a Portfolio
+            </Link>
+          ) : (
+            <button
+              className="button subtle"
+              onClick={() => setWorkPrompt(true)}
+            >
+              Create a Portfolio
+            </button>
+          )
         }
       />
+      {workPrompt && (
+        <Modal
+          title="Add a Work Sample First"
+          onClose={() => setWorkPrompt(false)}
+        >
+          <p>
+            Your portfolio presents work samples from your profile. Add a case
+            study, code sample or other example, then choose your portfolio’s
+            layout.
+          </p>
+          <div className="actions">
+            <Link
+              className="button"
+              to={
+                "/workspace/settings?tab=portfolio&returnTo=" +
+                encodeURIComponent("/workspace/editor/portfolios/new")
+              }
+            >
+              Add Work Sample
+            </Link>
+            <button
+              className="button subtle"
+              onClick={() => setWorkPrompt(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </Modal>
+      )}
+
       {!account.data?.entitlements.plus && (
         <div className="info-box">
           Preview your own work below. Publishing and custom domains are

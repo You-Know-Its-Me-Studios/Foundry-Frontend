@@ -1,3 +1,4 @@
+import { textIssue } from "./profile-publication";
 import {
   DISCIPLINE_OPTIONS,
   roleDisciplines,
@@ -232,12 +233,8 @@ export function assertText(
   label: string,
   max = 10000,
 ) {
-  if (!value || value.trim().length < min || value.length > max)
-    throw new ServiceError(
-      "VALIDATION",
-      `${label} must contain ${min}–${max} characters.`,
-      { [label]: `Please write at least ${min} characters.` },
-    );
+  const issue = textIssue(value || "", min, max, label);
+  if (issue) throw new ServiceError("VALIDATION", issue, { [label]: issue });
 }
 export function safeUrl(url: string) {
   try {

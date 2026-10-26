@@ -148,85 +148,89 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
           </div>
         </Field>
       </div>
-      <div className="learning-layout">
-        <details
-          className="learning-filters"
-          open={filtersOpen}
-          onToggle={(e) => setFiltersOpen(e.currentTarget.open)}
-        >
-          <summary>Filters</summary>
+      <div
+        className={`learning-layout ${kind === "reviews" ? "without-filters" : ""}`}
+      >
+        {kind !== "reviews" && (
+          <details
+            className="learning-filters"
+            open={filtersOpen}
+            onToggle={(e) => setFiltersOpen(e.currentTarget.open)}
+          >
+            <summary>Filters</summary>
 
-          {kind === "resources" && (
-            <>
-              <Field label="Resource Type">
+            {kind === "resources" && (
+              <>
+                <Field label="Resource Type">
+                  <select
+                    value={f.kind || ""}
+                    onChange={(e) => set("kind", e.target.value)}
+                  >
+                    <option value="">All Types</option>
+                    {RESOURCE_TYPES.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <DisciplineSelect
+                  value={f.discipline || []}
+                  onChange={(v) => set("disciplines", v)}
+                />
+                <MultiSelect
+                  label="Project Categories"
+                  options={categoryOptions}
+                  value={f.categories || []}
+                  onChange={(v) => set("categories", v)}
+                  searchable
+                />
+                <MultiSelect
+                  label="Access"
+                  options={["free", "paid", "plus"].map((value) => ({
+                    value,
+                    label: label(value),
+                  }))}
+                  value={f.access || []}
+                  onChange={(v) => set("access", v)}
+                />
+                <MultiSelect
+                  label="Difficulty"
+                  options={["introductory", "intermediate", "advanced"].map(
+                    (value) => ({ value, label: label(value) }),
+                  )}
+                  value={f.difficulty || []}
+                  onChange={(v) => set("difficulty", v)}
+                />
+                <Field label="Tools">
+                  <input
+                    value={params.get("tools") || ""}
+                    onChange={(e) => set("tools", e.target.value)}
+                    placeholder="TypeScript, Blender"
+                  />
+                </Field>
+              </>
+            )}
+            {kind === "sessions" && (
+              <Field label="Session / Challenge Type">
                 <select
                   value={f.kind || ""}
-                  onChange={(e) => set("kind", e.target.value)}
+                  onChange={(event) => set("kind", event.target.value)}
                 >
                   <option value="">All Types</option>
-                  {RESOURCE_TYPES.map((option) => (
+                  {SESSION_TYPES.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
                 </select>
               </Field>
-              <DisciplineSelect
-                value={f.discipline || []}
-                onChange={(v) => set("disciplines", v)}
-              />
-              <MultiSelect
-                label="Project Categories"
-                options={categoryOptions}
-                value={f.categories || []}
-                onChange={(v) => set("categories", v)}
-                searchable
-              />
-              <MultiSelect
-                label="Access"
-                options={["free", "paid", "plus"].map((value) => ({
-                  value,
-                  label: label(value),
-                }))}
-                value={f.access || []}
-                onChange={(v) => set("access", v)}
-              />
-              <MultiSelect
-                label="Difficulty"
-                options={["introductory", "intermediate", "advanced"].map(
-                  (value) => ({ value, label: label(value) }),
-                )}
-                value={f.difficulty || []}
-                onChange={(v) => set("difficulty", v)}
-              />
-              <Field label="Tools">
-                <input
-                  value={params.get("tools") || ""}
-                  onChange={(e) => set("tools", e.target.value)}
-                  placeholder="TypeScript, Blender"
-                />
-              </Field>
-            </>
-          )}
-          {kind === "sessions" && (
-            <Field label="Session / Challenge Type">
-              <select
-                value={f.kind || ""}
-                onChange={(event) => set("kind", event.target.value)}
-              >
-                <option value="">All Types</option>
-                {SESSION_TYPES.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-          <button className="text-link" onClick={() => setParams({})}>
-            Reset Filters
-          </button>
-        </details>
+            )}
+            <button className="text-link" onClick={() => setParams({})}>
+              Reset Filters
+            </button>
+          </details>
+        )}
         <section aria-live="polite">
           {kind === "reviews" && (
             <p className="learning-context">

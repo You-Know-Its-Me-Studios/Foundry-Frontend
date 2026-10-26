@@ -304,7 +304,13 @@ test("optional onboarding, profile preview, work samples and setup return", asyn
   );
   await page.goto("/workspace/publishing");
   await page
-    .getByRole("link", { name: "Create a Portfolio", exact: true })
+    .getByRole("button", { name: "Create a Portfolio", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Add a Work Sample First" }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Add Work Sample", exact: true })
     .click();
   await expect(page).toHaveURL(/settings\?tab=portfolio/);
   await page
@@ -326,7 +332,7 @@ test("optional onboarding, profile preview, work samples and setup return", asyn
     await (await page.request.get(api + "/workspace/preferences")).json(),
   ).toMatchObject({ emailEnabled: false, updates: false, messages: false });
   await page
-    .getByRole("link", { name: "Continue to Previous Step", exact: true })
+    .getByRole("link", { name: "Continue to Portfolio Editor", exact: true })
     .click();
   await expect(page).toHaveURL(/editor\/portfolios\/new/);
   await expect(
@@ -340,11 +346,13 @@ test("optional onboarding, profile preview, work samples and setup return", asyn
   await page
     .getByLabel("Bio", { exact: true })
     .fill("I make accessible interfaces and show the tests behind my work.");
-  await page.getByRole("button", { name: "Preferences", exact: true }).click();
   await page
-    .getByLabel("Profile Visibility", { exact: true })
-    .selectOption("public");
-  await page.getByRole("button", { name: "Save Changes", exact: true }).click();
+    .getByRole("button", { name: "Privacy & Visibility", exact: true })
+    .click();
+  await page.getByRole("radio", { name: "Everyone in People" }).check();
+  await page
+    .getByRole("button", { name: "Preview & Publish Profile", exact: true })
+    .click();
   await expect(
     page.getByRole("dialog", { name: "Preview Your Profile" }),
   ).toBeVisible();
@@ -354,8 +362,8 @@ test("optional onboarding, profile preview, work samples and setup return", asyn
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
   await expect(
-    page.getByLabel("Profile Visibility", { exact: true }),
-  ).toHaveValue("public");
+    page.getByRole("radio", { name: "Everyone in People" }),
+  ).toBeChecked();
   for (const w of [1440, 768, 375])
     await capture(page, "profile-visibility", w);
 });

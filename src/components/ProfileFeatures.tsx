@@ -41,10 +41,18 @@ export function MultiSelect({
   onChange,
   searchable = false,
   resetKey,
+  name,
+  error,
+  hint,
+  required,
 }: {
   label: string;
   searchable?: boolean;
   resetKey?: number;
+  name?: string;
+  error?: string;
+  hint?: string;
+  required?: boolean;
   options: readonly { value: string; label: string; group?: string }[];
   value: readonly string[];
   onChange: (value: string[]) => void;
@@ -115,8 +123,29 @@ export function MultiSelect({
     </>
   );
   return (
-    <fieldset className={`multi-select ${searchable ? "searchable" : ""}`}>
-      <legend>{uiLabel(label)}</legend>
+    <fieldset
+      className={`multi-select ${searchable ? "searchable" : ""} ${error ? "field-invalid" : ""}`}
+      data-field={name}
+    >
+      <legend>
+        {uiLabel(label)}
+        {required && (
+          <span className="required" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
+      </legend>
+      {hint && (
+        <p className="small muted" id={searchId + "-hint"}>
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p className="field-error" id={searchId + "-error"}>
+          {error}
+        </p>
+      )}
       {selected.length > 0 && (
         <div className="selected-values">
           {selected.map((v) => (
@@ -143,7 +172,16 @@ export function MultiSelect({
       )}
       {!isDemoMode ? (
         <details ref={selector}>
-          <summary aria-label={`Choose ${label}`}>
+          <summary
+            aria-label={`Choose ${label}`}
+            aria-required={required || undefined}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={
+              [hint && searchId + "-hint", error && searchId + "-error"]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+          >
             {selected.length ? "Edit Selections" : "Select"}
           </summary>
           {choices}

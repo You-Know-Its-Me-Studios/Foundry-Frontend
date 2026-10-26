@@ -1,3 +1,5 @@
+import { ProfileBasics, focusProfileField } from "../components/ProfileBasics";
+import { profileIssues } from "../domain/profile-publication";
 import {
   Intentions,
   ProfileVisibility,
@@ -214,15 +216,48 @@ function OnboardingForm() {
     navigate = useNavigate(),
     [params] = useSearchParams();
   const [draft, setDraft] = useState(profile),
-    [preview, setPreview] = useState(false);
+    [preview, setPreview] = useState(false),
+    [issues, setIssues] = useState<Record<string, string>>({});
   const next = destination(params.get("next"));
-  const save = async () => {
-    const { notifications: _notifications, ...profileInput } = draft;
-    await services.profiles.update({
-      ...profileInput,
-      onboardingComplete: true,
-    });
-    navigate(next);
+  const errors = { ...issues, ...task.error?.fields };
+  const change = (patch: Partial<Profile>) => {
+    const updated = { ...draft, ...patch };
+    setDraft(updated);
+    task.clearError();
+    if (Object.keys(errors).length)
+      setIssues(profileIssues(updated, updated.visibility !== "private"));
+  };
+  const save = async (later = false) => {
+    const result = await task.run(
+      async () => {
+        const { notifications: _notifications, ...profileInput } = draft;
+        return services.profiles.update(
+          later
+            ? { onboardingComplete: true }
+            : { ...profileInput, onboardingComplete: true },
+        );
+      },
+      later
+        ? "You can finish your profile whenever you’re ready."
+        : draft.visibility === "private"
+          ? "Preferences saved. Your profile is private."
+          : "Profile published.",
+    );
+    if (result) {
+      setPreview(false);
+      navigate(next);
+    }
+  };
+  const submit = () => {
+    task.clearError();
+    const fields = profileIssues(draft, draft.visibility !== "private");
+    setIssues(fields);
+    if (Object.keys(fields).length) {
+      focusProfileField(Object.keys(fields)[0]);
+      return;
+    }
+    if (draft.visibility !== "private") setPreview(true);
+    else void save();
   };
   return (
     <div className="container narrow section">
@@ -231,67 +266,58 @@ function OnboardingForm() {
         body="You can change these preferences later."
       />
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (draft.visibility !== "private") setPreview(true);
-          else void task.run(save);
+          submit();
         }}
       >
         <Intentions
           value={draft.intentions || []}
-          onChange={(intentions) => setDraft((v) => ({ ...v, intentions }))}
+          onChange={(intentions) => change({ intentions })}
         />
         <ProfileVisibility
           value={draft.visibility}
-          onChange={(visibility) => setDraft((v) => ({ ...v, visibility }))}
+          onChange={(visibility) => change({ visibility })}
         />
         {draft.visibility !== "private" && (
           <section className="panel">
             <h2>Introduce Your Work</h2>
             <p>
-              A headline, short bio and a discipline or work sample help people
-              evaluate your profile.
+              To publish, add a headline, a bio and at least one discipline or
+              work sample. Fields marked * are required.
             </p>
-            <Field label="Headline">
-              <input
-                value={draft.headline}
-                onChange={(e) =>
-                  setDraft((v) => ({ ...v, headline: e.target.value }))
-                }
-              />
-            </Field>
-            <Field label="Bio">
-              <textarea
-                value={draft.bio}
-                onChange={(e) =>
-                  setDraft((v) => ({ ...v, bio: e.target.value }))
-                }
-              />
-            </Field>
-            <DisciplineSelect
-              value={draft.disciplines}
-              onChange={(disciplines) =>
-                setDraft((v) => ({ ...v, disciplines }))
-              }
+            <ProfileBasics
+              value={draft}
+              onChange={change}
+              errors={errors}
+              publication
             />
           </section>
         )}
-        <ErrorBox error={task.error} />
+        {!preview && (
+          <ErrorBox error={task.error} hideFields={!!task.error?.fields} />
+        )}
+        {!!Object.keys(issues).length && !task.error && (
+          <p role="alert" className="field-error">
+            Review the highlighted fields before previewing your profile.
+          </p>
+        )}
         <div className="actions">
           <button className="button" disabled={task.pending}>
-            {draft.visibility === "private"
-              ? "Save Preferences"
-              : "Preview Profile"}
+            {task.pending ? (
+              <Pending />
+            ) : draft.visibility === "private" ? (
+              "Save Preferences"
+            ) : (
+              "Preview Profile"
+            )}
           </button>
           <button
             className="text-link"
             type="button"
-            onClick={() =>
-              void task.run(async () => {
-                await services.profiles.update({ onboardingComplete: true });
-                navigate(next);
-              })
-            }
+            disabled={task.pending}
+            onClick={() => void save(true)}
           >
             Choose Later
           </button>
@@ -301,8 +327,13 @@ function OnboardingForm() {
         <ProfilePreview
           profile={draft}
           onClose={() => setPreview(false)}
-          onPublish={() => void task.run(save)}
+          onPublish={() => void save()}
           pending={task.pending}
+          error={task.error}
+          onCorrect={(field) => {
+            setPreview(false);
+            focusProfileField(field);
+          }}
         />
       )}
     </div>

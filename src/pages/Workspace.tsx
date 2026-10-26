@@ -1,8 +1,14 @@
+import { ProfileBasics, focusProfileField } from "../components/ProfileBasics";
+import {
+  profileIssues,
+  needsPublicationRequirements,
+} from "../domain/profile-publication";
 import { safeReturnPath } from "../domain/live-ux";
 import {
   AccountNavigation,
   Intentions,
   ProfilePreview,
+  ProfileVisibility,
 } from "../components/JourneyControls";
 import { isDemoMode } from "../services/api";
 import {
@@ -725,7 +731,10 @@ export function Settings() {
   const task = useTask();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") || "profile";
+  const tab =
+    params.get("tab") === "preferences"
+      ? "privacy"
+      : params.get("tab") || "profile";
   useEffect(() => {
     if (!isDemoMode && tab === "account")
       navigate("/workspace/account", { replace: true });
@@ -737,7 +746,62 @@ export function Settings() {
     );
   const [skills, setSkills] = useState(person.skills.join(", "));
   const [tools, setTools] = useState(person.tools.join(", "));
-  const set = (p: Partial<Profile>) => setDraft((v) => ({ ...v, ...p }));
+  const [issues, setIssues] = useState<Record<string, string>>({});
+  const errors = { ...issues, ...task.error?.fields };
+  const publication = needsPublicationRequirements(person, draft);
+  const set = (patch: Partial<Profile>) => {
+    const updated = { ...draft, ...patch };
+    setDraft(updated);
+    task.clearError();
+    if (Object.keys(errors).length)
+      setIssues(
+        profileIssues(updated, needsPublicationRequirements(person, updated)),
+      );
+  };
+  const [focusTarget, setFocusTarget] = useState<{
+    key: string;
+    tab: string;
+  }>();
+  useEffect(() => {
+    if (focusTarget && focusTarget.tab === tab && !previewProfile) {
+      focusProfileField(focusTarget.key);
+      setFocusTarget(undefined);
+    }
+  }, [focusTarget, tab, previewProfile]);
+  const focusField = (key: string) => {
+    const destination = [
+      "name",
+      "handle",
+      "headline",
+      "bio",
+      "disciplines",
+    ].includes(key)
+      ? "profile"
+      : key.startsWith("portfolio")
+        ? "portfolio"
+        : key.includes("visibility")
+          ? "privacy"
+          : tab;
+    setParams((p) => {
+      const next = new URLSearchParams(p);
+      next.set("tab", destination);
+      return next;
+    });
+    setFocusTarget({ key, tab: destination });
+  };
+  const validate = () => {
+    task.clearError();
+    const fields = profileIssues(draft, publication);
+    setIssues(fields);
+    if (Object.keys(fields).length) {
+      focusField(Object.keys(fields)[0]);
+      return false;
+    }
+    return true;
+  };
+  const openPreview = () => {
+    if (validate()) setPreviewProfile(true);
+  };
   const addPortfolio = () =>
     set({
       portfolio: [
@@ -774,6 +838,7 @@ export function Settings() {
       const { notifications: _notifications, ...profileInput } = draft;
       const saved = await services.profiles.update({
         ...profileInput,
+        ...(publication ? { onboardingComplete: true } : {}),
         skills: skills
           .split(",")
           .map((x) => x.trim())
@@ -793,11 +858,7 @@ export function Settings() {
       <PageHead
         title="Your Profile"
         actions={
-          <button
-            className="button subtle"
-            type="button"
-            onClick={() => setPreviewProfile(true)}
-          >
+          <button className="button subtle" type="button" onClick={openPreview}>
             Preview Profile
           </button>
         }
@@ -824,15 +885,20 @@ export function Settings() {
               : undefined
           }
           pending={task.pending}
+          error={task.error}
+          onCorrect={(field) => {
+            setPreviewProfile(false);
+            focusField(field);
+          }}
         />
       )}
-      <div className="tab-bar">
+      <div className="tab-bar" role="navigation" aria-label="Profile Sections">
         {[
           "profile",
           "portfolio",
           "experience",
           "availability",
-          "preferences",
+          "privacy",
           "account",
         ]
           .filter((t) => isDemoMode || t !== "account")
@@ -849,15 +915,21 @@ export function Settings() {
               }
             >
               {controlLabel(
-                !isDemoMode && t === "portfolio" ? "Work Samples" : t,
+                t === "portfolio"
+                  ? "Work Samples"
+                  : t === "privacy"
+                    ? "Privacy & Visibility"
+                    : t,
               )}
             </button>
           ))}
       </div>
       <form
         className="settings-form"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          if (!validate()) return;
           if (draft.visibility !== "private" && person.visibility === "private")
             setPreviewProfile(true);
           else void save();
@@ -874,7 +946,13 @@ export function Settings() {
               Experience and education are optional.
             </p>
             <div className="form-row">
-              <Field label="Display Name" required>
+              <Field
+                name="name"
+                label="Display Name"
+                required
+                hint="2–80 characters."
+                error={errors.name}
+              >
                 <input
                   value={draft.name}
                   onChange={(e) => set({ name: e.target.value })}
@@ -882,7 +960,13 @@ export function Settings() {
                   required
                 />
               </Field>
-              <Field label="Handle" required>
+              <Field
+                name="handle"
+                label="Handle"
+                required
+                hint="3–30 lowercase letters, numbers or underscores."
+                error={errors.handle}
+              >
                 <input
                   value={draft.handle}
                   onChange={(e) => set({ handle: e.target.value })}
@@ -891,22 +975,11 @@ export function Settings() {
                 />
               </Field>
             </div>
-            <Field label="Headline">
-              <input
-                value={draft.headline}
-                onChange={(e) => set({ headline: e.target.value })}
-              />
-            </Field>
-            <Field label="Bio">
-              <textarea
-                value={draft.bio}
-                onChange={(e) => set({ bio: e.target.value })}
-                rows={5}
-              />
-            </Field>
-            <DisciplineSelect
-              value={draft.disciplines}
-              onChange={(disciplines) => set({ disciplines })}
+            <ProfileBasics
+              value={draft}
+              onChange={set}
+              errors={errors}
+              publication={publication}
             />
             <Field label="Skills" hint="Separate skills with commas.">
               <input
@@ -1047,21 +1120,20 @@ export function Settings() {
               onModeChange={(opennessMatch) => set({ opennessMatch })}
             />
           </>
-        ) : tab === "preferences" ? (
+        ) : tab === "privacy" ? (
           <>
-            <h2>Privacy</h2>
-            <Field label="Profile Visibility">
-              <select
-                value={draft.visibility}
-                onChange={(e) =>
-                  set({ visibility: e.target.value as Profile["visibility"] })
-                }
-              >
-                <option value="public">Public</option>
-                <option value="members">Signed-In Members</option>
-                <option value="private">Private</option>
-              </select>
-            </Field>
+            <h2>Profile Visibility</h2>
+            <ProfileVisibility
+              value={draft.visibility}
+              onChange={(visibility) => set({ visibility })}
+            />
+            {publication && (
+              <p className="small">
+                Before publishing, add a headline, a bio and a discipline or
+                work sample. You’ll review your profile before it appears in
+                People.
+              </p>
+            )}
             <label className="check-row">
               <input
                 type="checkbox"
@@ -1131,7 +1203,24 @@ export function Settings() {
             </div>
           </>
         )}
-        <ErrorBox error={task.error} />
+        {!previewProfile && (
+          <ErrorBox
+            error={task.error}
+            hideFields={
+              !!task.error?.fields &&
+              Object.keys(task.error.fields).every((key) =>
+                ["name", "handle", "headline", "bio", "disciplines"].includes(
+                  key,
+                ),
+              )
+            }
+          />
+        )}
+        {Object.keys(issues).length > 0 && !task.error && (
+          <p role="alert" className="field-error">
+            Review the highlighted fields before continuing.
+          </p>
+        )}
         {tab !== "account" && (
           <div
             className={
@@ -1139,14 +1228,26 @@ export function Settings() {
             }
           >
             <button className="button" disabled={task.pending}>
-              {controlLabel(task.pending ? <Pending /> : "Save changes")}
+              {controlLabel(
+                task.pending ? (
+                  <Pending />
+                ) : publication ? (
+                  "Preview & Publish Profile"
+                ) : (
+                  "Save Changes"
+                ),
+              )}
             </button>
             {params.get("returnTo") && (
               <Link
                 className="text-link"
                 to={safeReturnPath(params.get("returnTo"), "/workspace")}
               >
-                Continue to Previous Step
+                {params.get("returnTo")?.includes("editor/portfolios")
+                  ? "Continue to Portfolio Editor"
+                  : params.get("returnTo")?.includes("publishing")
+                    ? "Return to Portfolio Publishing"
+                    : "Return to Workspace"}
               </Link>
             )}
             <Link className="text-link" to={`/people/${person.id}`}>

@@ -285,3 +285,60 @@
   font-size: 1.6rem;
   line-height: 1.3;
 }
+
+/* Profile errors stay attached to the editable controls and visible dialog. */
+.field-error {
+  color: #ffb4a2;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.field-invalid input,
+.field-invalid textarea,
+.field-invalid select,
+.field-invalid > details > summary {
+  border-color: #ff9d84;
+}
+.field-invalid > details > summary {
+  outline: 1px solid #ff9d84;
+}
+.account-menu {
+  margin: 0 0 1.5rem;
+  border-bottom: 1px solid var(--line, #3b3933);
+  padding-bottom: 0.8rem;
+}
+.account-menu > summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.account-menu nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.5rem;
+  padding-top: 1rem;
+}
+.account-menu [aria-current="page"] {
+  color: var(--orange, #ff5a1f);
+}
+.learning-layout.without-filters {
+  grid-template-columns: minmax(0, 1fr);
+}
+.profile-preview {
+  overflow-wrap: anywhere;
+}
+.profile-preview p {
+  white-space: pre-wrap;
+}
+
+.field small.field-error {
+  color: #ffb4a2;
+  font-size: 0.875rem;
+}
+.field[data-field] > small:not(.field-error) {
+  font-size: 0.8rem;
+  color: #bcb8ad;
+}
+.skip-link:not(:focus) {
+  opacity: 0;
+  pointer-events: none;
+}

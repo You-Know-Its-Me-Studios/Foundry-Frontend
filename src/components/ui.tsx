@@ -1,3 +1,4 @@
+import { PROFILE_FIELD_LABELS } from "../domain/profile-publication";
 import { isDemoMode, isDemoSite } from "../services/api";
 import { interfaceLabel } from "../domain/live-ux";
 import {
@@ -57,18 +58,25 @@ export function Field({
   hint,
   required = false,
   labelHidden = false,
+  name,
+  error,
 }: {
   label: string;
   children: ReactNode;
   hint?: string;
   required?: boolean;
   labelHidden?: boolean;
+  name?: string;
+  error?: string;
 }) {
   label = uiLabel(label);
   if (!isDemoMode) label = interfaceLabel(label);
   const fieldId = useId();
   const labelId = fieldId + "-label";
   const hintId = fieldId + "-hint";
+  const errorId = fieldId + "-error";
+  const describedBy =
+    [hint && hintId, error && errorId].filter(Boolean).join(" ") || undefined;
   const controls = (nodes: ReactNode): ReactNode =>
     Children.map(nodes, (node) => {
       if (!isValidElement(node)) return node;
@@ -84,7 +92,8 @@ export function Field({
           id: fieldId,
           "aria-label": label,
           "aria-labelledby": labelId,
-          "aria-describedby": hint ? hintId : undefined,
+          "aria-describedby": describedBy,
+          "aria-invalid": error ? true : undefined,
           ...(!isDemoMode && required ? { "aria-required": true } : {}),
         });
       if (el.props.children)
@@ -92,7 +101,7 @@ export function Field({
       return el;
     });
   return (
-    <div className="field">
+    <div className={`field${error ? " field-invalid" : ""}`} data-field={name}>
       <label htmlFor={fieldId} className={labelHidden ? "sr-only" : undefined}>
         <span id={labelId}>{label}</span>
         {required && (
@@ -116,24 +125,49 @@ export function Field({
         {controls(children)}
       </FieldControlContext.Provider>
       {hint && <small id={hintId}>{hint}</small>}
+      {error && (
+        <small className="field-error" id={errorId}>
+          {error}
+        </small>
+      )}
     </div>
   );
 }
-export function ErrorBox({ error }: { error?: ServiceError | Error | string }) {
+export function ErrorBox({
+  error,
+  hideFields = false,
+}: {
+  error?: ServiceError | Error | string;
+  hideFields?: boolean;
+}) {
   if (!error) return null;
   const fields =
     typeof error === "object" && "fields" in error
-      ? Object.values(error.fields as Record<string, string>)
+      ? (Object.entries(error.fields || {}) as [string, string][])
       : [];
+  const message = typeof error === "string" ? error : error.message;
+  const distinct = fields.filter(
+    ([key, value], index) =>
+      fields.findIndex(([k, v]) => k === key && v === value) === index,
+  );
   return (
     <div className="error-box" role="alert">
       <WarningCircle size={22} />
       <div>
-        <strong>{typeof error === "string" ? error : error.message}</strong>
-        {fields.length > 0 && (
+        {(hideFields || !distinct.some(([, value]) => value === message)) && (
+          <strong>{message}</strong>
+        )}
+        {!hideFields && distinct.length > 0 && (
           <ul>
-            {fields.map((v, i) => (
-              <li key={i}>{v}</li>
+            {distinct.map(([key, value]) => (
+              <li key={key} data-error-field={key}>
+                <strong>
+                  {PROFILE_FIELD_LABELS[key] ||
+                    uiLabel(key.replaceAll(".", " · "))}
+                  :
+                </strong>{" "}
+                {value}
+              </li>
             ))}
           </ul>
         )}

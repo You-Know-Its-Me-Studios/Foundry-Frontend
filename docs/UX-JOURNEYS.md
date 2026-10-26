@@ -2,6 +2,10 @@
 
 This is the current implementation and acceptance checklist for the UX correction. Read it with PRODUCT-STATUS.md. Earlier release notes are historical, not a list of current limitations. Tests use isolated MongoDB databases and captured outbound email; no fictional production activity is added.
 
+## Publication Acceptance Correction — 2026-10-26
+
+The earlier acceptance below omitted invalid onboarding and publication-dialog failures. Do not treat those historical happy-path checks as complete coverage. See [Profile Publication and Database Recovery](PROFILE-PUBLICATION.md) for reproduced live metadata loss, corrected validation/recovery, the new negative/success browser matrix and the supported reset procedure. Authenticated browser checks use isolated data; production checks are recorded separately.
+
 ## Requirement Checklist
 
 | Requirement | Implementation | Verification / Evidence |
@@ -9,7 +13,7 @@ This is the current implementation and acceptance checklist for the UX correctio
 | 1. Existing visual identity and Marketplace scope | Complete; existing typography, artwork, colors and product rules retained | Before/after workspace and storefront screenshots; no separate game marketplace |
 | 2. Progressive workspace | Complete; Home, Messages, Notifications, Saved, Profile & Account form the core. Persisted activity enables project, recruitment, Learning, content, storefront, library, team and portfolio management | Backend tests/workspace.test.ts; Frontend tests/ux/journeys.spec.ts; Marketplace staff browser journey |
 | 3. Explicit storefront creation | Complete; Start Selling, minimum name/handle creation, private draft, URL preview, uploaded branding, setup checklist and explicit publication | Fresh-account browser journey, image upload/reload, private-store and owner/staff authorization tests |
-| 4. Fresh-profile defaults | Complete; new profiles private, availability unset, no invented window, optional collaboration/recruiting/learning/buying/selling intentions; preview before listing in People | Onboarding/profile browser journey and backend workspace tests; established profiles unchanged |
+| 4. Fresh-profile defaults | Corrected; see PROFILE-PUBLICATION.md; new profiles private, availability unset, no invented window, optional collaboration/recruiting/learning/buying/selling intentions; preview before listing in People | Onboarding/profile browser journey and backend workspace tests; established profiles unchanged |
 | 5. Contextual hubs | Complete; project work under its project, Learning participation separate from authored resources, storefront product/support/team controls, matching alerts in Saved, dedicated crews/studios | Legacy URL browser checks; project recruitment browser suite; staff management journey |
 | 6. Prerequisites and returns | Complete; project/role requirements, practice context, portfolio work samples, eligible cash offers/reviews and available promotion placements checked before unusable forms | Setup-return browser journey, contextual editor checks and backend permissions |
 | 7. Small private project start | Complete; one name saves a private draft, followed by the existing preparation steps and unchanged publication checklist. Shared ownership terms are inherited only by explicitly opted-in roles | Draft/resume/unsaved-change/publication browser checks; backend live-ux.test.ts inheritance/override checks |
@@ -24,7 +28,7 @@ This is the current implementation and acceptance checklist for the UX correctio
 | 16. Learning next actions | Complete; beginner guides for joining, starting and presenting work in Learning and the empty-project homepage; resource saving; clearer contents/sections/access; existing Plus inclusion approval preserved | Learning publishing/participation suite and resource saved-content journey |
 | 17. Customer copy | Complete; internal pricing/status banners removed; pricing and safeguards unchanged; consistent billing/recruitment/funding/cart/profile/report/password wording | Rendered page review and public journey checks; paid controls remain server-gated |
 | 18. Public explanations and readiness | Complete; Home, About, How It Works, Help and policy navigation reflect collaboration, Learning and Marketplace. Policy presentation changes do not alter stored agreement content or hashes | Public pages at desktop/mobile, metadata/footer/FAQ tests; PRODUCT-STATUS.md and repository AGENTS.md |
-| 19. Acceptance | Complete locally; fresh and populated roles, permissions, recovery, refresh/deep links and responsive layouts | Commands and evidence below; production smoke has separate evidence |
+| 19. Acceptance | Historical coverage; publication gaps corrected in PROFILE-PUBLICATION.md; fresh and populated roles, permissions, recovery, refresh/deep links and responsive layouts | Commands and evidence below; production smoke has separate evidence |
 | 20. Release | Separate private repositories; established Render and Cloudflare main-branch deployment workflow | Compare provider-deployed revisions to the release commit; production-verification.json is generated after release |
 
 ## Persisted Navigation Rules
