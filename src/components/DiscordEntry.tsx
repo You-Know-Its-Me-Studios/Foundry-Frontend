@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { ElectronicSigning } from "./ElectronicSigning";
+import { Link, useSearchParams } from "react-router-dom";
 import type { DiscordAccountStatus } from "../domain/discord";
 import { discordClient } from "../services/discord";
 import { Badge, DateLabel } from "./ui";
@@ -18,8 +19,10 @@ export function DiscordEntry({
   onDisconnect: () => void;
   onReport: () => void;
 }) {
-  const [review, setReview] = useState(!value.agreementSkipped);
-  const [checked, setChecked] = useState(false);
+  const [params] = useSearchParams();
+  const [review, setReview] = useState(
+    !value.agreementSkipped || params.get("identity") === "return",
+  );
   const policy =
     value.policy?.kind === "commercial-access" &&
     value.policy.title === COMMERCIAL_ACCESS_TITLE &&
@@ -27,7 +30,6 @@ export function DiscordEntry({
       ? value.policy
       : undefined;
   const accepted = !!policy && value.accepted;
-  useEffect(() => setChecked(false), [policy?.digest, value.discordUserId]);
   const roleState = (actual: boolean | null, desired: boolean) => {
     if (actual === true)
       return desired
@@ -205,60 +207,35 @@ export function DiscordEntry({
                     <a className="text-link" href={policy.url}>
                       {COMMERCIAL_ACCESS_TITLE}
                     </a>
+                    {" · "}
+                    <a
+                      className="text-link"
+                      href={discordClient.agreementDownloadUrl(policy.digest)}
+                    >
+                      Download Agreement
+                    </a>
                   </p>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (
-                        checked &&
-                        value.discordUserId &&
-                        policy.sections?.length
-                      )
+                  <ElectronicSigning
+                    value={value}
+                    policy={policy}
+                    pending={pending}
+                    onAction={onAction}
+                  />
+                  <div className="actions">
+                    <button
+                      className="button subtle"
+                      type="button"
+                      disabled={pending}
+                      onClick={() =>
                         onAction(async () => {
-                          await discordClient.consent(
-                            policy,
-                            value.discordUserId,
-                          );
-                          setChecked(false);
-                        });
-                    }}
-                  >
-                    <label className="check-label">
-                      <input
-                        type="checkbox"
-                        required
-                        checked={checked}
-                        onChange={(e) => setChecked(e.target.checked)}
-                      />
-                      I Have Read and Accept the {COMMERCIAL_ACCESS_TITLE}
-                    </label>
-                    <div className="actions">
-                      <button
-                        className="button"
-                        disabled={
-                          pending ||
-                          !checked ||
-                          !policy.sections?.length ||
-                          value.reason === "account-ineligible"
-                        }
-                      >
-                        Sign Agreement
-                      </button>
-                      <button
-                        className="button subtle"
-                        type="button"
-                        disabled={pending}
-                        onClick={() =>
-                          onAction(async () => {
-                            await discordClient.skip();
-                            setReview(false);
-                          })
-                        }
-                      >
-                        Continue Without Signing
-                      </button>
-                    </div>
-                  </form>
+                          await discordClient.skip();
+                          setReview(false);
+                        })
+                      }
+                    >
+                      Continue Without Signing
+                    </button>
+                  </div>
                 </>
               ) : (
                 <>
@@ -277,7 +254,7 @@ export function DiscordEntry({
               </p>
             </section>
           ) : (
-            <p role="status" className="info-box">
+            <div role="status" className="info-box">
               {COMMERCIAL_ACCESS_TITLE} Signed · Version {policy?.publicVersion}
               {policy && <> · Effective {policyDate(policy.effectiveAt)}</>}
               {value.acceptedAt && (
@@ -286,7 +263,33 @@ export function DiscordEntry({
                   · Accepted <DateLabel value={value.acceptedAt} />
                 </>
               )}
-            </p>
+              {value.signing?.signed && (
+                <p>
+                  <a
+                    className="text-link"
+                    href={discordClient.signedDownloadUrl(
+                      value.signing.signed.id,
+                    )}
+                  >
+                    Download Signed Agreement
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+          {value.reason === "verification-required" && policy && (
+            <>
+              <p className="info-box">
+                Your signed agreement is retained. Identity verification must be
+                current before agreement-channel access is restored.
+              </p>
+              <ElectronicSigning
+                value={value}
+                policy={policy}
+                pending={pending}
+                onAction={onAction}
+              />
+            </>
           )}
           {(value.error || value.join.error) && (
             <p role="alert" className="error-box">
@@ -342,6 +345,24 @@ export function DiscordEntry({
             )}
           </div>
         </>
+      )}
+      {!!value.signing?.history.length && (
+        <details className="signed-agreement-history">
+          <summary>Signed Agreement History</summary>
+          <ul>
+            {value.signing.history.map((record) => (
+              <li key={record.id}>
+                <a
+                  className="text-link"
+                  href={discordClient.signedDownloadUrl(record.id)}
+                >
+                  Version {record.publicVersion} ·{" "}
+                  <DateLabel value={record.signedAt} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {value.mode === "disabled" && (
         <p className="small muted">

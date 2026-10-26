@@ -1,4 +1,6 @@
 import { defineConfig } from "@playwright/test";
+process.env.FOUNDRY_INFO_DEMO = "http://localhost:5188";
+process.env.FOUNDRY_INFO_API = "http://localhost:3003/api/showcase/domain";
 export default defineConfig({
   testDir: "./tests/discord",
   workers: 1,
@@ -16,6 +18,17 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: [
+    {
+      command: "npm run dev -- --port 5188",
+      url: "http://localhost:5188",
+      timeout: 30000,
+      reuseExistingServer: false,
+      env: {
+        VITE_API_BASE_URL: "http://localhost:3003/api",
+        VITE_DATA_SOURCE: "api",
+        VITE_SHOWCASE: "true",
+      },
+    },
     {
       command: "npx tsx tests/discord-browser-server.ts",
       cwd: "../Backend",

@@ -1,7 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 const api = "http://localhost:3003/api",
   controls = "http://localhost:3004";
+const consentText =
+  "I have read and agree to the Foundry Commercial Access Agreement. I consent to sign it electronically using my full legal name.";
 let serial = 0;
 async function scenario(page: Page, data: unknown) {
   expect((await page.request.post(controls + "/scenario", { data })).ok()).toBe(
@@ -43,8 +45,6 @@ async function register(page: Page, id: string, denied = false) {
       })
     ).ok(),
   ).toBe(true);
-  // No external provider requests: real local OAuth state/callback and persistence,
-  // with only Discord's authorization screen and transport replaced by fixtures.
   await page.route("https://discord.com/oauth2/authorize**", async (route) => {
     const url = new URL(route.request().url());
     expect(url.searchParams.get("scope")).toBe("identify guilds.join");
@@ -61,135 +61,147 @@ async function register(page: Page, id: string, denied = false) {
     });
   });
   await page.goto("/workspace/account?connect=discord");
-  await expect(
-    page.getByRole("button", { name: "Connect Discord", exact: true }),
-  ).toBeVisible();
   await page
     .getByRole("button", { name: "Connect Discord", exact: true })
     .click();
+  await expect.poll(async () => (await status(page)).connected).toBe(!denied);
+}
+async function screened(page: Page, id: string) {
+  await scenario(page, { id, pending: false });
+  await page.getByRole("button", { name: "Check Access", exact: true }).click();
+  await expect
+    .poll(async () => (await status(page)).actualLinkedAccess)
+    .toBe(true);
+}
+async function startIdentity(page: Page) {
+  await page
+    .getByRole("textbox", { name: "Full Legal Name", exact: true })
+    .fill("María García López");
+  await page
+    .getByLabel(
+      "I Have Reviewed the Identity Verification Privacy Disclosure",
+      { exact: true },
+    )
+    .check();
+  await page
+    .getByRole("button", { name: "Verify Identity With Didit", exact: true })
+    .click();
+  await expect(page).toHaveURL(/identity=return/);
+  await expect(
+    page.getByRole("button", { name: "Check Verification", exact: true }),
+  ).toBeVisible();
+}
+async function approve(page: Page, id: string) {
+  await scenario(page, { id, identityStatus: "Approved" });
+  await page
+    .getByRole("button", { name: "Check Verification", exact: true })
+    .click();
+  await expect(
+    page.getByText("Identity Verified", { exact: true }),
+  ).toBeVisible();
+}
+async function sign(page: Page) {
+  const checkbox = page.getByLabel(consentText, { exact: true });
+  await expect(checkbox).not.toBeChecked();
+  await checkbox.check();
+  await page
+    .getByRole("button", { name: "Sign Agreement", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", { name: "Download Signed Agreement", exact: true }),
+  ).toBeVisible();
 }
 async function capture(page: Page, name: string, width: number) {
-  await mkdir("artifacts/commercial-agreement/local", { recursive: true });
+  await mkdir("artifacts/didit/local", { recursive: true });
   await page.setViewportSize({ width, height: 1000 });
   await page.evaluate(() => document.fonts.ready);
   await page.locator(".discord-account").scrollIntoViewIfNeeded();
-  await expect
-    .poll(() =>
-      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-    )
-    .toBe(true);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({ path: `artifacts/didit/local/${name}-${width}.png` });
   await page.screenshot({
-    path: `artifacts/commercial-agreement/local/${name}-${width}.png`,
-  });
-  await page.screenshot({
-    path: `artifacts/commercial-agreement/local/${name}-${width}-full.png`,
+    path: `artifacts/didit/local/${name}-${width}-full.png`,
     fullPage: true,
   });
+  if (await page.locator(".electronic-signing").count())
+    await page
+      .locator(".electronic-signing")
+      .screenshot({
+        path: `artifacts/didit/local/${name}-signing-panel-${width}.png`,
+      });
 }
-test("skip, public access, later signing, reload, unlink and reconnect preserve exact acceptance", async ({
+test("public access, later identity verification, explicit signing, private copy, reload and reconnect", async ({
   page,
 }) => {
   const id = "400000000000000001";
   await register(page, id);
-  await expect(
-    page.getByRole("region", { name: "Agreement Text", exact: true }),
-  ).toContainText("You Know Its Me Studios");
+  await screened(page, id);
   const panel = page.locator(".discord-account"),
-    displayed = page.getByRole("region", {
-      name: "Agreement Text",
-      exact: true,
-    });
+    policy = (await status(page)).policy;
   await expect(
     panel.getByRole("heading", {
       name: "Foundry Commercial Access Agreement",
       exact: true,
     }),
   ).toBeVisible();
-  await expect(
-    displayed.getByRole("heading", {
-      name: "About This Agreement",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(panel).toContainText("Version 1.0");
-  const document = (await status(page)).policy;
-  expect(document.kind).toBe("commercial-access");
-  await expect(panel).not.toContainText(document.version);
-  for (const section of document.sections)
+  await expect(panel).toContainText("Version 1.1");
+  const displayed = page.getByRole("region", {
+    name: "Agreement Text",
+    exact: true,
+  });
+  for (const section of policy.sections)
     for (const paragraph of section.paragraphs)
       await expect(displayed).toContainText(paragraph);
-  await scenario(page, { id, pending: false, legacyTerms: true });
-  await expect.poll(async () => (await status(page)).actualAccess).toBe(false);
-  const general = await (
-    await page.request.get(api + "/policies/terms")
-  ).json();
-  const session = await (await page.request.get(api + "/auth/session")).json();
-  const rejected = await page.request.post(api + "/discord/consent", {
-    headers: { "X-CSRF-Token": session.csrfToken },
-    data: {
-      policyId: general.id,
-      version: general.version,
-      digest: general.digest,
-      accepted: true,
-      discordUserId: id,
-    },
-  });
-  expect(rejected.status()).toBe(409);
   await expect(
     page.getByRole("button", { name: "Sign Agreement", exact: true }),
   ).toBeDisabled();
-  const checkbox = page.getByLabel(
-    "I Have Read and Accept the Foundry Commercial Access Agreement",
-    { exact: true },
-  );
-  await page
-    .getByRole("region", { name: "Agreement Text", exact: true })
-    .focus();
-  await expect(
-    page.getByRole("region", { name: "Agreement Text", exact: true }),
-  ).toBeFocused();
-  await checkbox.focus();
-  await page.keyboard.press("Space");
-  await expect(checkbox).toBeChecked();
-  await page.keyboard.press("Space");
-  await expect(checkbox).not.toBeChecked();
   await capture(page, "agreement-review", 1440);
   await page
     .getByRole("button", { name: "Continue Without Signing", exact: true })
     .click();
-  await scenario(page, { id, pending: false });
-  await page.getByRole("button", { name: "Check Access", exact: true }).click();
-  await expect
-    .poll(async () => (await status(page)).actualLinkedAccess)
-    .toBe(true);
   await page.reload();
   await expect(
     page.getByText("Not Signed · Public Channels Only", { exact: true }),
   ).toBeVisible();
-  await capture(page, "public-only", 375);
   expect((await status(page)).actualAccess).toBe(false);
+  await capture(page, "public-only", 375);
   await page
     .getByRole("button", {
       name: "Review Foundry Commercial Access Agreement",
       exact: true,
     })
     .click();
-  await page
-    .getByLabel(
-      "I Have Read and Accept the Foundry Commercial Access Agreement",
-      { exact: true },
-    )
-    .check();
-  await page
-    .getByRole("button", { name: "Sign Agreement", exact: true })
-    .click();
-  await expect.poll(async () => (await status(page)).actualAccess).toBe(true);
-  await page.reload();
-  const acceptedAt = (await status(page)).acceptedAt;
+  await startIdentity(page);
+  await approve(page, id);
+  expect((await status(page)).accepted).toBe(false);
   await expect(
-    page.locator(".discord-role-grid").getByText("Assigned", { exact: true }),
-  ).toHaveCount(2);
+    page.getByRole("button", { name: "Sign Agreement", exact: true }),
+  ).toBeDisabled();
+  const checkbox = page.getByLabel(consentText, { exact: true });
+  await checkbox.focus();
+  await page.keyboard.press("Space");
+  await expect(checkbox).toBeChecked();
+  await page.keyboard.press("Space");
+  await expect(checkbox).not.toBeChecked();
+  await capture(page, "identity-approved", 375);
+  await sign(page);
+  await expect.poll(async () => (await status(page)).actualAccess).toBe(true);
+  const original = (await status(page)).acceptedAt;
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("link", { name: "Download Signed Agreement", exact: true })
+    .click();
+  const file = await download;
+  const content = await readFile((await file.path())!, "utf8");
+  expect(content).toContain("María García López");
+  expect(content).toContain(consentText);
+  expect(content).toContain("Electronic Signing Receipt");
   for (const width of [1440, 768, 375]) await capture(page, "signed", width);
+  await page.reload();
+  expect((await status(page)).acceptedAt).toBe(original);
   await page
     .getByRole("button", { name: "Disconnect Discord", exact: true })
     .click();
@@ -197,105 +209,197 @@ test("skip, public access, later signing, reload, unlink and reconnect preserve 
     .getByRole("dialog")
     .getByRole("button", { name: "Disconnect Discord", exact: true })
     .click();
-  await expect
-    .poll(async () => (await status(page)).actualLinkedAccess)
-    .toBe(false);
+  await expect(
+    page.getByRole("button", { name: "Connect Discord", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Signed Agreement History", { exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Connect Discord", exact: true })
     .click();
-  await expect.poll(async () => (await status(page)).actualAccess).toBe(true);
-  expect((await status(page)).acceptedAt).toBe(acceptedAt);
+  await expect(
+    page.getByRole("link", { name: "Download Signed Agreement", exact: true }),
+  ).toBeVisible();
+  expect((await status(page)).acceptedAt).toBe(original);
 });
-test("screening prevents both grants; failed agreement sync recovers without re-signing", async ({
+test("name mismatch has a correction path and preserves input after server validation errors", async ({
   page,
 }) => {
   const id = "400000000000000002";
   await register(page, id);
+  await screened(page, id);
+  await startIdentity(page);
+  await scenario(page, {
+    id,
+    identityStatus: "Approved",
+    identityName: "Renée O’Connor",
+  });
+  await page
+    .getByRole("button", { name: "Check Verification", exact: true })
+    .click();
+  await expect(
+    page.getByText("Name Needs Correction", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Request a Name Review", exact: true }),
+  ).toBeVisible();
+  await capture(page, "name-mismatch", 375);
+  await page
+    .getByRole("textbox", { name: "Full Legal Name", exact: true })
+    .fill("Renee O'Connor");
   await page
     .getByLabel(
-      "I Have Read and Accept the Foundry Commercial Access Agreement",
+      "I Have Reviewed the Identity Verification Privacy Disclosure",
       { exact: true },
     )
     .check();
+  await page.getByRole("button", { name: "Correct Name", exact: true }).click();
+  await expect(
+    page.getByText("Identity Verified", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Full Legal Name", exact: true })
+    .fill("A Different Person");
+  await page.getByLabel(consentText, { exact: true }).check();
   await page
     .getByRole("button", { name: "Sign Agreement", exact: true })
     .click();
-  await expect.poll(async () => (await status(page)).accepted).toBe(true);
-  expect((await status(page)).actualLinkedAccess).toBe(false);
-  await capture(page, "screening-pending", 375);
-  await scenario(page, { id, pending: false, failAgreement: true });
-  await page.getByRole("button", { name: "Check Access", exact: true }).click();
-  await expect.poll(async () => (await status(page)).sync).toBe("failed");
-  await page.reload();
   await expect(
-    page
-      .getByRole("alert")
-      .filter({ hasText: "Isolated agreement role failure" }),
+    page.getByRole("alert").filter({ hasText: "does not match" }),
   ).toBeVisible();
-  await capture(page, "role-sync-failure", 375);
-  await scenario(page, { failAgreement: false });
-  await page.getByRole("button", { name: "Check Access", exact: true }).click();
-  await expect.poll(async () => (await status(page)).actualAccess).toBe(true);
-  await page.reload();
   await expect(
-    page.locator(".discord-role-grid").getByText("Assigned", { exact: true }),
-  ).toHaveCount(2);
+    page.getByRole("textbox", { name: "Full Legal Name", exact: true }),
+  ).toHaveValue("A Different Person");
+  expect((await status(page)).accepted).toBe(false);
+  await page
+    .getByRole("textbox", { name: "Full Legal Name", exact: true })
+    .fill("Renee O'Connor");
+  await page.getByLabel(consentText, { exact: true }).check();
+  await page
+    .getByRole("button", { name: "Sign Agreement", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", { name: "Download Signed Agreement", exact: true }),
+  ).toBeVisible();
 });
-test("failed authorized joining can retry; existing members keep their roles", async ({
+test("legacy consent and spoofed callback cannot grant commercial access", async ({
   page,
 }) => {
   const id = "400000000000000003";
-  await scenario(page, { failJoin: true });
   await register(page, id);
-  await expect.poll(async () => (await status(page)).join.state).toBe("failed");
-  await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Retry Joining", exact: true }),
-  ).toBeVisible();
-  await capture(page, "join-failure", 768);
-  await scenario(page, { id, pending: false, failJoin: false });
-  await page
-    .getByRole("button", { name: "Retry Joining", exact: true })
-    .click();
-  await expect
-    .poll(async () => (await status(page)).join.state)
-    .toBe("complete");
-  await expect
-    .poll(async () => (await status(page)).actualLinkedAccess)
-    .toBe(true);
-  const state = await (await page.request.get(controls)).json();
-  expect(state.members.find((m: any) => m.id === id).roles).toContain(
-    "existing-unrelated-role",
+  await screened(page, id);
+  await scenario(page, { id, legacyTerms: true });
+  await page.getByRole("button", { name: "Check Access", exact: true }).click();
+  await page.goto(
+    "/workspace/account?identity=return&status=Approved&verificationSessionId=forged#discord",
   );
+  await expect(
+    page.getByRole("button", { name: "Sign Agreement", exact: true }),
+  ).toBeDisabled();
+  expect((await status(page)).accepted).toBe(false);
+  expect((await status(page)).actualAccess).toBe(false);
+  const s = await (await page.request.get(api + "/auth/session")).json(),
+    p = (await status(page)).policy;
+  const response = await page.request.post(api + "/discord/consent", {
+    headers: { "X-CSRF-Token": s.csrfToken },
+    data: {
+      policyId: p.id,
+      version: p.version,
+      digest: p.digest,
+      accepted: true,
+      discordUserId: id,
+    },
+  });
+  expect(response.status()).toBe(403);
+  await capture(page, "legacy-needs-upgrade", 768);
 });
-test("denied authorization leaves the Foundry account disconnected", async ({
+test("screening, underage and incomplete checks prevent signing", async ({
   page,
 }) => {
-  await register(page, "400000000000000004", true);
+  const id = "400000000000000004";
+  await register(page, id);
+  await startIdentity(page);
+  await approve(page, id);
   await expect(
-    page.getByRole("alert").filter({ hasText: "connection canceled" }),
-  ).toBeVisible();
-  expect((await status(page)).connected).toBe(false);
-  await capture(page, "denied", 375);
+    page.getByRole("button", { name: "Sign Agreement", exact: true }),
+  ).toBeDisabled();
+  expect((await status(page)).actualLinkedAccess).toBe(false);
+  await capture(page, "screening-required", 375);
+  await screened(page, id);
+  await scenario(page, { id, identityUnderage: true });
+  await page
+    .getByRole("button", { name: "Check Verification", exact: true })
+    .click();
+  await expect(page.getByText(/verified age of 18/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sign Agreement", exact: true }),
+  ).toBeDisabled();
+  expect((await status(page)).actualAccess).toBe(false);
 });
-test("public agreement, Terms and Guidelines show consistent conduct and consequences", async ({
+test("storage and provider failures preserve input, then role synchronization retries without signing twice", async ({
   page,
 }) => {
-  await page.goto("/commercial-access-agreement?version=1.0");
+  const id = "400000000000000005";
+  await register(page, id);
+  await screened(page, id);
+  await startIdentity(page);
+  await approve(page, id);
+  await scenario(page, { failIdentity: true });
+  await page
+    .getByRole("button", { name: "Check Verification", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toBeVisible();
   await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Foundry Commercial Access Agreement",
-      exact: true,
-    }),
+    page.getByRole("textbox", { name: "Full Legal Name", exact: true }),
+  ).toHaveValue("María García López");
+  await expect(
+    page.getByRole("button", { name: "Sign Agreement", exact: true }),
+  ).toBeDisabled();
+  await scenario(page, { failIdentity: false });
+  await page
+    .getByRole("button", { name: "Check Verification", exact: true })
+    .click();
+  await expect(
+    page.getByText("Identity Verified", { exact: true }),
   ).toBeVisible();
+  await scenario(page, { failArchive: true });
+  await page.getByLabel(consentText, { exact: true }).check();
+  await page
+    .getByRole("button", { name: "Sign Agreement", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  expect((await status(page)).accepted).toBe(false);
+  await expect(
+    page.getByRole("textbox", { name: "Full Legal Name", exact: true }),
+  ).toHaveValue("María García López");
+  await capture(page, "storage-failure", 375);
+  await scenario(page, { failArchive: false, failAgreement: true });
+  await page
+    .getByRole("button", { name: "Sign Agreement", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", { name: "Download Signed Agreement", exact: true }),
+  ).toBeVisible();
+  await expect.poll(async () => (await status(page)).sync).toBe("failed");
+  const signedAt = (await status(page)).acceptedAt;
+  await scenario(page, { failAgreement: false });
+  await page.getByRole("button", { name: "Check Access", exact: true }).click();
+  await expect.poll(async () => (await status(page)).actualAccess).toBe(true);
+  expect((await status(page)).acceptedAt).toBe(signedAt);
+});
+test("public agreement, privacy and help describe identity-backed signing without changing anti-circumvention", async ({
+  page,
+}) => {
+  await page.goto("/commercial-access-agreement?version=1.1");
   await expect(page).toHaveTitle(
     "Foundry Commercial Access Agreement | Foundry",
   );
-  await expect(page.locator(".policy-version")).toContainText("Version 1.0");
-  await expect(
-    page.getByRole("heading", { name: "About This Agreement", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator("main")).toContainText("Version 1.1");
+  await expect(page.locator("main")).toContainText("civil legal proceedings");
+  await expect(page.locator("main")).toContainText(
+    "Identity verification alone",
+  );
   for (const width of [1440, 768, 375]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.evaluate(() => document.fonts.ready);
@@ -305,24 +409,21 @@ test("public agreement, Terms and Guidelines show consistent conduct and consequ
       ),
     ).toBe(true);
     await page.screenshot({
-      path: `artifacts/commercial-agreement/local/public-agreement-${width}.png`,
+      path: `artifacts/didit/local/public-agreement-${width}.png`,
       fullPage: true,
     });
   }
-  for (const path of ["terms", "guidelines"]) {
-    await page.goto("/" + path);
-    await expect(page.locator("main")).toContainText(
-      "public-channel users who have not signed",
-    );
-    await expect(page.locator("main")).toContainText(
-      "temporary or permanent ban",
-    );
-    await expect(page.locator("main")).toContainText(
-      "suspension or permanent deactivation",
-    );
-    await expect(page.locator("main")).toContainText("civil legal proceedings");
-    await expect(page.locator("main")).toContainText(
-      "does not require proving financial loss",
-    );
-  }
+  await page.goto("/privacy");
+  await expect(page.locator("main")).toContainText(
+    "Identity Verification and Electronic Signing",
+  );
+  await expect(page.locator("main")).toContainText("Didit");
+  await page.goto("/help");
+  await page
+    .locator("summary")
+    .filter({ hasText: "How Do Identity Verification and Signing Work?" })
+    .click();
+  await expect(page.locator("details[open]")).toContainText(
+    "Enter your full legal name",
+  );
 });

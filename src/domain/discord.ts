@@ -1,9 +1,11 @@
+import type { SigningStatus } from "./signing";
 export type DiscordListingKind =
   "role" | "review" | "session" | "product" | "resource";
 export type DiscordAccessReason =
   | "disconnected"
   | "account-ineligible"
   | "terms-required"
+  | "verification-required"
   | "terms-unpublished"
   | "not-in-server"
   | "screening-pending"
@@ -42,6 +44,7 @@ export interface DiscordAccountStatus {
   desiredLinkedAccess: boolean;
   actualLinkedAccess: boolean | null;
   acceptedAt?: string;
+  signing?: SigningStatus;
   agreementSkipped: boolean;
   serverUrl?: string;
   join: {
@@ -72,6 +75,7 @@ export const discordAccessLabels: Record<DiscordAccessReason, string> = {
   disconnected: "Discord Not Connected",
   "account-ineligible": "Account Not Eligible",
   "terms-required": "Terms Acceptance Required",
+  "verification-required": "Identity Verification Required",
   "terms-unpublished": "Commercial Terms Await Publication",
   "not-in-server": "Not in the Foundry Server",
   "screening-pending": "Membership Screening Incomplete",

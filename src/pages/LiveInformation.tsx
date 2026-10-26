@@ -789,13 +789,29 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
         "Which Discord Access Can I Choose?",
         <p>
           Continue Without Signing gives an eligible, screened member Foundry
-          Linked for public channels. Review and sign the{" "}
+          Linked for public channels, without identity verification. Verify your
+          identity with Didit, then review and electronically sign the{" "}
           <Link to="/commercial-access-agreement">
             {COMMERCIAL_ACCESS_TITLE}
           </Link>{" "}
           to also receive Agreement Signed for paid-opportunities and
           find-collaborators. You can sign later in Account Settings. Genuine
-          unpaid collaboration remains free.
+          unpaid collaboration remains free. Verification alone does not sign
+          the agreement.
+        </p>,
+      ],
+      [
+        "How Do Identity Verification and Signing Work?",
+        <p>
+          Enter your full legal name, review the privacy disclosure, and
+          complete Didit’s hosted ID, liveness, face-match, and device/IP
+          checks. Correct a name mismatch before signing. Review and download
+          the current agreement, select its electronic-signature consent
+          checkbox, then choose Sign Agreement. Your private signed copy and
+          receipt remain in Account Settings, including after disconnecting
+          Discord. A new agreement version can reuse a still-valid verification.
+          Do not email ID photographs or selfies; use the support contact for a
+          name review.
         </p>,
       ],
       [
@@ -989,30 +1005,34 @@ function HelpPage() {
         title="Help & FAQ"
         body="Practical answers for accounts, recruitment, collaboration, and support."
       />
-      <Contents sections={faq} />
+      <Contents
+        sections={faq.filter((group) => !isDemoSite || group.id !== "discord")}
+      />
       {isDemoSite && (
         <aside className="demo-note">
           <strong>Demo Environment</strong>
           <p>
             Sample personas share a separate dataset. Recruitment, messages,
-            purchases, payouts, and Discord actions are simulations. Do not
-            enter private information.{" "}
+            purchases and payouts are simulations. Discord is unavailable here.
+            Do not enter private information.{" "}
             <Link to="/preview">Preview Controls</Link>
           </p>
         </aside>
       )}
       <div className="faq-list">
-        {faq.map((group) => (
-          <section id={group.id} key={group.id}>
-            <h2>{group.title}</h2>
-            {group.items.map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                {a}
-              </details>
-            ))}
-          </section>
-        ))}
+        {faq
+          .filter((group) => !isDemoSite || group.id !== "discord")
+          .map((group) => (
+            <section id={group.id} key={group.id}>
+              <h2>{group.title}</h2>
+              {group.items.map(([q, a]) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  {a}
+                </details>
+              ))}
+            </section>
+          ))}
       </div>
       <div className="actions">
         <Link className="button subtle" to="/how-it-works">

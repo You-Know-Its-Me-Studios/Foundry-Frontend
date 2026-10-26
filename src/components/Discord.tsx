@@ -107,7 +107,12 @@ export function DiscordAccount() {
               pending={task.pending}
               onAction={(action) => {
                 void task.run(async () => {
-                  await action();
+                  try {
+                    await action();
+                  } catch (error) {
+                    await state.refresh().catch(() => undefined);
+                    throw error;
+                  }
                   await state.refresh();
                 });
               }}

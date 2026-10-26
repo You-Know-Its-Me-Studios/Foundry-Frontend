@@ -204,3 +204,13 @@ html[data-experience="live"] .live-filter-footer {
     flex-wrap: wrap;
   }
 }
+.electronic-signing { margin-block: 1.5rem; }
+.electronic-signing > h4 { margin-bottom: .5rem; }
+.electronic-signing input:not([type="checkbox"]) { width: 100%; }
+.identity-disclosure { margin-block: 1.2rem; padding: 1rem; border: 1px solid var(--border, #403e36); }
+.identity-disclosure p { margin-block: .7rem; }
+.electronic-signing .check-label { align-items: flex-start; margin-block: 1.2rem; line-height: 1.6; }
+.electronic-signing .check-label input { flex-shrink: 0; margin-top: .3rem; }
+.electronic-signing .actions button { white-space: normal; }
+.signed-agreement-history { margin-top: 1.4rem; }
+.signed-agreement-history summary { cursor: pointer; }

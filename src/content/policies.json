@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-10-25-commercial-rules",
-    "effectiveAt": "2026-10-25T22:05:06.610Z",
+    "version": "2026-10-25-identity-terms-1",
+    "effectiveAt": "2026-10-25T23:07:32.930Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -88,7 +88,8 @@
         "paragraphs": [
           "Connecting Discord links an existing Foundry account to the Discord identity you authorize. With your permission, Foundry adds that identity to the configured server. Foundry Linked provides public-channel access after account eligibility and Discord membership screening are complete. Signing the Foundry Commercial Access Agreement is optional for public-channel access. Agreement Signed additionally requires explicit acceptance of the current required commercial agreement version and commercial eligibility. Neither connection nor role assignment bypasses Discord’s rules screening or Onboarding.",
           "Discussion and discovery can take place on Discord. Paid-service offers and requests shared in the community must link to the relevant Foundry listing; formal applications, scope, deliverables, and any available purchase workflow belong there. This does not imply that checkout is currently available.",
-          "Disconnecting Discord removes both Foundry-managed access roles without removing you from the server. Recorded acceptance remains associated with the Foundry account and Discord identity that accepted it. A moderation suspension remains effective after disconnecting or relinking. Discord and other external services have their own terms and privacy practices. The bot cannot inspect private conversations between Discord members. Genuine unpaid collaboration remains free."
+          "Disconnecting Discord removes both Foundry-managed access roles without removing you from the server. Recorded acceptance remains associated with the Foundry account and Discord identity that accepted it. A moderation suspension remains effective after disconnecting or relinking. Discord and other external services have their own terms and privacy practices. The bot cannot inspect private conversations between Discord members. Genuine unpaid collaboration remains free.",
+          "Optional agreement-channel access requires an approved identity verification and explicit electronic signing of the current Foundry Commercial Access Agreement. Identity verification alone is not signing. Otherwise eligible public-channel access remains available without either. We retain historical signing evidence as described in the Privacy Policy."
         ]
       },
       {
@@ -126,13 +127,13 @@
         ]
       }
     ],
-    "publicVersion": "3.0"
+    "publicVersion": "3.1"
   },
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-10-25-public-version",
-    "effectiveAt": "2026-10-25T22:05:06.610Z",
+    "version": "2026-10-25-identity-privacy-1",
+    "effectiveAt": "2026-10-25T23:07:32.930Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -202,6 +203,16 @@
         ]
       },
       {
+        "id": "identity-signing",
+        "title": "Identity Verification and Electronic Signing",
+        "paragraphs": [
+          "Optional commercial Discord access requires identity verification and electronic signing. Public-channel access through Foundry Linked does not require either. Before opening Didit, we show an identity privacy disclosure. Didit processes your identity document, passive liveness, face comparison, and device/IP analysis in its hosted verification flow. Those checks may involve sensitive identity and biometric information. Review Didit’s privacy information before choosing to proceed.",
+          "Foundry receives authenticated verification results and the verified legal name to check who is signing and whether they are at least 18. We store the typed name, verified name, relevant check outcomes, provider session and workflow references, relevant timestamps, and a keyed identity fingerprint. We do not copy ID photographs, selfies, raw document numbers, birth dates, or full provider reports into Foundry’s identity records. A browser return or approved verification by itself is not agreement acceptance.",
+          "After explicit electronic signing, Foundry retains the exact agreement and a reproducible signed copy, document identity/version/hash, typed and verified names, account and Discord identities, verification references and relevant results, exact consent and disclosure version, acceptance identifier, and server timestamp. Private signing evidence is encrypted in MongoDB and backed up as encrypted objects in private Cloudflare R2 storage. Downloads are restricted to the signer and authorized administrators. Legal names and signing evidence do not appear on public profiles or in Discord posts.",
+          "Verification status is rechecked to maintain access, including after relevant Didit events. Failed, incomplete, expired, invalidated, or otherwise unapproved verification cannot grant commercial access. Signing history remains when terms change, verification expires, or Discord is disconnected. Retention follows the agreement, security, moderation, rights, and legal needs described below; there is no promise that disconnecting deletes the record. Contact us to request access, correction, or deletion. Didit has its own privacy terms and retention settings; Foundry does not claim a verified deletion schedule for provider-held material."
+        ]
+      },
+      {
         "id": "cookies",
         "title": "Cookies and Browser Storage",
         "paragraphs": [
@@ -247,7 +258,7 @@
         "id": "demo",
         "title": "The Separate Demo Environment",
         "paragraphs": [
-          "The demo uses a separate database and sample sessions. Fictional profiles, projects, and commercial activity are marked as demo content. Production accounts, provider credentials, and financial transactions are not copied into the demo. Demo Discord actions use a simulated transport and do not contact the production server.",
+          "The demo uses a separate database and sample sessions. Fictional profiles, projects, and commercial activity are marked as demo content. Production accounts, provider credentials, and financial transactions are not copied into the demo. Discord entry and sharing are unavailable in the demo; demo accounts cannot join the production server through it.",
           "Do not submit private or sensitive information to the demo. Other visitors can use the shared sample personas, and the demo can be reset. Browser cookies and information you voluntarily add to the demo are still processed to operate it, even though the seeded identities and purchases are fictional."
         ]
       },
@@ -259,14 +270,14 @@
         ]
       }
     ],
-    "publicVersion": "3.0"
+    "publicVersion": "3.1"
   },
   {
     "kind": "commercial-access",
     "title": "Foundry Commercial Access Agreement",
-    "version": "2026-10-25-commercial-access-1",
-    "publicVersion": "1.0",
-    "effectiveAt": "2026-10-25T22:05:06.610Z",
+    "version": "2026-10-25-identity-signature-1",
+    "publicVersion": "1.1",
+    "effectiveAt": "2026-10-25T23:07:32.930Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -337,9 +348,11 @@
         "id": "acceptance-and-versions",
         "title": "Acceptance, Versions, and Contact",
         "paragraphs": [
-          "Review this document before selecting its acceptance checkbox and Sign Agreement. That explicit action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and authorized Discord identity. Acceptance of general Terms of Service or a different document or version does not count.",
-          "Foundry records the document identity, version, content hash, acceptance timestamp, Foundry account, and authorized Discord identity. Historical records are preserved. A required replacement version needs fresh explicit acceptance before Agreement Signed eligibility continues. Otherwise eligible Foundry Linked access remains available without signing.",
-          "The effective date and public version appear with this document. Questions about the agreement or requests to review an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com. Nothing here promises an outcome or removes rights that applicable law does not permit to be waived."
+          "Before signing, enter your full legal name and review the identity-verification privacy disclosure. Didit verifies identity in its hosted flow; Foundry checks the authenticated result and your signature name. Identity verification alone does not accept this agreement. Review the complete current document, select the unchecked electronic-signature consent box, and deliberately select Sign Agreement. Your legal name and signed record remain private to you and authorized administrators.",
+          "That signing action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and authorized Discord identity. Acceptance of general Terms, an older acceptance without the required identity and signature evidence, or a different document or required version does not count. Your electronic signature is an evidence-backed acceptance; it is not notarized or a qualified signature and is not a cryptographic signature made by you.",
+          "Foundry preserves the exact accepted agreement, document identity, published and internal versions, content hash, typed signature name and verified legal name, account and Discord identity, verification references and relevant results, exact consent text, explicit acceptance, unique acceptance identifier, and server signing timestamp. The encrypted record and private backup support a downloadable signed copy with its receipt. Historical copies are preserved rather than regenerated from revised terms.",
+          "A required replacement agreement needs fresh explicit signing before Agreement Signed eligibility continues. A still-valid identity verification may be reused; a new document version does not automatically require another identity check. Otherwise eligible Foundry Linked access remains available without verification or signing. Discord screening, account eligibility, current verification, and moderation restrictions still apply. Disconnecting Discord removes managed roles but does not erase signing or moderation history; see the Privacy Policy for retention and requests.",
+          "The effective date and public version appear with this document. Questions about identity-name corrections, the agreement, or review of an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com. Do not email identity photographs or selfies. Nothing here promises an outcome or removes rights that applicable law does not permit to be waived."
         ]
       }
     ]

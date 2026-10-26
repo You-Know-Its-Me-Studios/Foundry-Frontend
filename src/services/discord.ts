@@ -1,4 +1,4 @@
-import { request } from "./api";
+import { request, API_BASE } from "./api";
 import type {
   DiscordAccountStatus,
   DiscordListingKind,
@@ -15,14 +15,31 @@ export const discordClient = {
   disconnect: () =>
     request<DiscordAccountStatus>("/discord/disconnect", "POST"),
   sync: () => request<DiscordAccountStatus>("/discord/sync", "POST"),
-  consent: (p: DiscordPolicy, discordUserId?: string) =>
+  consent: (
+    p: DiscordPolicy,
+    discordUserId?: string,
+    signing?: { attemptId: string; legalName: string; consentText: string },
+  ) =>
     request<DiscordAccountStatus>("/discord/consent", "POST", {
       policyId: p.id,
       version: p.version,
       digest: p.digest,
       accepted: true,
       discordUserId,
+      ...signing,
     }),
+  startIdentity: (legalName: string, disclosureVersion: string) =>
+    request<{ attemptId: string; url?: string }>(
+      "/discord/identity/start",
+      "POST",
+      { legalName, disclosureVersion, disclosureAccepted: true },
+    ),
+  checkIdentity: () =>
+    request<DiscordAccountStatus>("/discord/identity/check", "POST"),
+  agreementDownloadUrl: (digest: string) =>
+    `${API_BASE}/discord/agreement/download?digest=${encodeURIComponent(digest)}`,
+  signedDownloadUrl: (id: string) =>
+    `${API_BASE}/discord/signatures/${encodeURIComponent(id)}/download`,
   share: (kind: DiscordListingKind, id: string) =>
     request<DiscordShareStatus>(`/discord/shares/${kind}/${id}`, "POST"),
   shareStatus: (kind: DiscordListingKind, id: string) =>
