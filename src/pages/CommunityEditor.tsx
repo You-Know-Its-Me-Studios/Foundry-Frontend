@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { isDemoMode } from "../services/api";
 import { editorTitles, editorReturn, safeReturnPath } from "../domain/live-ux";
+import {
+  RESOURCE_TYPES,
+  resourceFormats,
+  sessionTypeFromEntry,
+  professionalFeedbackAvailable,
+} from "../domain/learning";
 import { searchSummary } from "../components/LiveControls";
 import {
   Link,
@@ -386,7 +392,12 @@ export function CommunityEditor() {
       }
       if (kind === "contributions") initial.memberId = person.id;
       if (kind === "engagements") initial.buyerId ||= person.id;
-      if (kind === "sessions") initial.capacity = 20;
+      if (kind === "sessions") {
+        initial.capacity = 20;
+        initial.kind = sessionTypeFromEntry(
+          params.get("sessionType") || params.get("kind"),
+        );
+      }
       if (kind === "references" && initial.projectId)
         initial.subjectId = app.projects.find(
           (p) => p.id === initial.projectId,
@@ -413,9 +424,12 @@ export function CommunityEditor() {
     }
   }, [kind, id, state.data, person.id]);
   useEffect(() => {
-    if (!isDemoMode)
-      document.title = `${id === "new" ? editorTitles[kind] || "Editor" : form?.title || "Edit"} | Foundry`;
-  }, [kind, id, form?.title]);
+    if (
+      !isDemoMode ||
+      ["resources", "sessions", "reviews", "partners"].includes(kind)
+    )
+      document.title = `${id === "new" ? (kind === "sessions" && form?.kind === "challenge" ? "Create a Challenge" : editorTitles[kind] || "Editor") : form?.title || "Edit"} | Foundry`;
+  }, [kind, id, form?.title, form?.kind]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty.current) {
@@ -536,6 +550,33 @@ export function CommunityEditor() {
   };
   const render = (f: FieldDefinition) => {
     const value = form?.[f.key];
+    const selectOptions: {
+      value: string;
+      label: string;
+      disabled?: boolean;
+    }[] =
+      kind === "resources" && f.key === "format"
+        ? resourceFormats(form?.format)
+        : (f.options || [])
+            .filter(
+              (option) =>
+                !(
+                  kind === "reviews" &&
+                  f.key === "reviewMode" &&
+                  option === "professional" &&
+                  !professionalFeedbackAvailable(account.data?.mode) &&
+                  form?.reviewMode !== "professional"
+                ),
+            )
+            .map((option) => ({
+              value: option,
+              label: label(option),
+              disabled:
+                kind === "reviews" &&
+                f.key === "reviewMode" &&
+                option === "professional" &&
+                !professionalFeedbackAvailable(account.data?.mode),
+            }));
     let options: { value: string; label: string }[] = [];
     if (["learningIds", "resourceIds"].includes(f.key))
       return (
@@ -706,14 +747,20 @@ export function CommunityEditor() {
       <Field
         key={f.key}
         hint={
-          !isDemoMode && options.length === 0 && f.key === "offerId"
-            ? "No accepted offers. Choose Direct Agreement to prepare separate work."
-            : !isDemoMode &&
-                related.data &&
-                options.length === 0 &&
-                f.key === "inventoryId"
-              ? "No promotion placements are available."
-              : undefined
+          kind === "resources" && f.key === "format" && form?.format === "video"
+            ? "Add the video URL under Source Links. Videos open on the linked site; files are available as downloads."
+            : kind === "reviews" &&
+                f.key === "reviewMode" &&
+                account.data?.mode === "disabled"
+              ? "Professional feedback is currently unavailable."
+              : !isDemoMode && options.length === 0 && f.key === "offerId"
+                ? "No accepted offers. Choose Direct Agreement to prepare separate work."
+                : !isDemoMode &&
+                    related.data &&
+                    options.length === 0 &&
+                    f.key === "inventoryId"
+                  ? "No promotion placements are available."
+                  : undefined
         }
         label={
           !isDemoMode
@@ -761,9 +808,13 @@ export function CommunityEditor() {
             value={value || f.options?.[0]}
             onChange={(e) => update(f.key, e.target.value)}
           >
-            {f.options?.map((v) => (
-              <option key={v} value={v}>
-                {label(v)}
+            {selectOptions.map((option) => (
+              <option
+                key={option.value}
+                value={option.value}
+                disabled={option.disabled}
+              >
+                {option.label}
               </option>
             ))}
           </select>
@@ -862,6 +913,7 @@ export function CommunityEditor() {
         return form?.kind === "challenge";
     }
     if (kind === "resources") {
+      if (f.key === "kind") return false;
       if (f.group === "Screening")
         return f.key === "rubric"
           ? ["screening", "practice"].includes(form?.kind)
@@ -892,10 +944,13 @@ export function CommunityEditor() {
       <PageHead
         eyebrow={id === "new" ? "New Draft" : "Edit"}
         title={
-          isDemoMode
+          isDemoMode &&
+          !["resources", "sessions", "reviews", "partners"].includes(kind)
             ? label(kind)
             : id === "new"
-              ? editorTitles[kind]
+              ? kind === "sessions" && form?.kind === "challenge"
+                ? "Create a Challenge"
+                : editorTitles[kind]
               : `Edit ${form?.title || label(kind)}`
         }
         actions={
@@ -946,6 +1001,32 @@ export function CommunityEditor() {
                 void task.run(() => save());
               }}
             >
+              {kind === "resources" && (
+                <fieldset className="panel resource-type-fieldset">
+                  <legend>Resource Type</legend>
+                  <div className="resource-type-options">
+                    {RESOURCE_TYPES.map((option) => (
+                      <label
+                        key={option.value}
+                        className={form.kind === option.value ? "selected" : ""}
+                      >
+                        <input
+                          type="radio"
+                          name="resource-type"
+                          value={option.value}
+                          aria-label={option.label}
+                          checked={form.kind === option.value}
+                          onChange={() => update("kind", option.value)}
+                        />
+                        <span>
+                          <strong>{option.label}</strong>
+                          <span>{option.description}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
               <section className="panel">
                 <Field
                   label={
@@ -1100,7 +1181,9 @@ export function CommunityEditor() {
                         ? kind === "engagements"
                           ? "Work & Fee"
                           : kind === "sessions"
-                            ? "Session Details"
+                            ? form.kind === "challenge"
+                              ? "Challenge Details"
+                              : "Session Details"
                             : "Requirements"
                         : group}
                     </legend>

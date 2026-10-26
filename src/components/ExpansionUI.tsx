@@ -7,6 +7,7 @@ import {
 } from "react";
 import { isDemoMode } from "../services/api";
 import { Link, useLocation } from "react-router-dom";
+import { resourceTypeLabel } from "../domain/learning";
 import { ArrowRight, ArrowUpRight, Check, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
@@ -28,7 +29,7 @@ import {
 export const displayLabels: Record<string, string> = {
   resources: "Resources",
   contributions: "Project Credits",
-  reviews: "Review Requests",
+  reviews: "Get Feedback",
   submissions: "Practice Submissions",
   references: "Owner References",
   crews: "Crews & Studios",
@@ -37,7 +38,7 @@ export const displayLabels: Record<string, string> = {
   wrapUps: "Project Wrap-Ups",
   products: "Products",
   portfolios: "Portfolio Publishing",
-  partners: "Tools & Deals",
+  partners: "Tools",
   inventory: "Promotional Inventory",
   campaigns: "Promotions",
   sponsorships: "Sponsorships",
@@ -299,7 +300,7 @@ export function ResourceCard({ resource: r }: { resource: LearningResource }) {
   return (
     <article className="learning-card">
       <div className="tags">
-        <span>{label(r.kind)}</span>
+        <span>{resourceTypeLabel(r.kind)}</span>
         <span>{label(r.difficulty)}</span>
         {r.demo && <span>Demo</span>}
       </div>

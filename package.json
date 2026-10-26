@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
     "dev:worker": "wrangler dev --local",
     "test:worker": "node scripts/test-worker.mjs",
+    "test:learning": "playwright test --config playwright.learning.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

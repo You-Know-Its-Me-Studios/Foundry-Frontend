@@ -43,7 +43,7 @@ export function liveProjectDraft(input: ProjectInput): ProjectInput {
   return { ...input, expectations: "", terms: blankTerms() };
 }
 export const editorTitles: Record<CommunityKind, string> = {
-  resources: "Write a Resource",
+  resources: "Create Resource",
   contributions: "Record a Contribution",
   reviews: "Request Feedback",
   submissions: "Submit Practice Work",
@@ -54,7 +54,7 @@ export const editorTitles: Record<CommunityKind, string> = {
   wrapUps: "Write a Project Wrap-Up",
   products: "Create a Product",
   portfolios: "Design Your Portfolio",
-  partners: "Add a Tool or Deal",
+  partners: "Add Tool",
   inventory: "Add Promotional Inventory",
   campaigns: "Promote a Listing",
   sponsorships: "Propose a Sponsorship",
@@ -77,6 +77,8 @@ export function editorReturn(kind: CommunityKind): {
 } {
   if (kind === "portfolios")
     return { to: "/workspace/publishing", label: "Portfolio Publishing" };
+  if (kind === "partners")
+    return { to: "/administration?tab=partners", label: "Tools" };
   const creator = creatorKinds.includes(kind);
   return {
     to: `/workspace/${creator ? "creator" : "learning"}?tab=${kind}`,

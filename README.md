@@ -1,5 +1,7 @@
 # Foundry
 
+Learning directories, publishing rules and isolated browser checks: [Learning](docs/LEARNING.md).
+
 Cloudflare Workers setup, static routing, portfolio metadata, and cutover limits: [Cloudflare](docs/CLOUDFLARE.md).
 
 Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Discord linking, listing sharing, reporting, demo isolation, and verification limits: [Discord](docs/DISCORD.md).

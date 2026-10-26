@@ -13,6 +13,7 @@ import {
   recordPath,
   decimalCents,
   DataState,
+  ResourceCard,
 } from "./ExpansionUI";
 export function TextSection({
   title,
@@ -219,7 +220,7 @@ export function CommunityBody({
         {person &&
           r.ownerId !== person.id &&
           r.status !== "resolved" &&
-          button("respond", "Respond to Review Request")}
+          button("respond", "Give Feedback")}
         {own && r.status !== "resolved" && button("resolve", "Resolve Request")}
         <TextSection title="Resolution" text={r.resolution} />
       </>
@@ -1087,9 +1088,9 @@ function CommercialBody({
   if (kind === "partners")
     return (
       <>
-        <Badge>{label(r.kind)}</Badge>
+        <TextSection title="Tool / Provider" text={r.tool} />
         <TextSection title="Disclosure" text={r.disclosure} />
-        <TextSection title="Eligibility" text={r.eligibility} />
+        <TextSection title="Access / Discount Details" text={r.eligibility} />
         {r.expiresAt && (
           <p>
             Expires <DateLabel value={r.expiresAt} />
@@ -1105,9 +1106,19 @@ function CommercialBody({
             })
           }
         >
-          Open Offer
+          {r.kind === "discount" ? "View Offer" : "Visit Tool"}
           <ArrowUpRight size={16} />
         </button>
+        {!!r.relatedResources?.length && (
+          <section className="resource-section">
+            <h2>Related Resources</h2>
+            <div className="learning-grid">
+              {r.relatedResources.map((resource: any) => (
+                <ResourceCard key={resource.id} resource={resource} />
+              ))}
+            </div>
+          </section>
+        )}
       </>
     );
   if (kind === "inventory")

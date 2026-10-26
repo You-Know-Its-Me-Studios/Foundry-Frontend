@@ -239,6 +239,7 @@ export interface PartnerOffer extends RecordBase {
   resourceIds: string[];
   agreementReference: string;
   confirmed: boolean;
+  relatedResources?: LearningResource[];
 }
 export interface PromotionInventory extends RecordBase {
   placement: "project-discovery" | "learning" | "people";
@@ -388,6 +389,7 @@ export type CommunityInput<K extends CommunityKind> = Partial<
 > &
   Pick<RecordBase, "title" | "summary" | "visibility">;
 export interface CommunityFilters {
+  scope?: "directory" | "management";
   q?: string;
   kind?: string;
   discipline?: string[];
@@ -544,6 +546,7 @@ export interface Entitlements {
   matchingAlerts: boolean;
 }
 export interface CommerceAccount {
+  administrator?: boolean;
   refunds: RefundRequest[];
   pricing: PricingConfig;
   mode: PaymentMode;

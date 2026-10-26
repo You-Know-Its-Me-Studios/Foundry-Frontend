@@ -41,7 +41,10 @@ export function Administration() {
               ? "campaigns"
               : "resources";
   const content = useExpansion(`administration-content:${contentKind}`, () =>
-    expansionServices.community.list(contentKind, { pageSize: 50 }),
+    expansionServices.community.list(contentKind, {
+      pageSize: 50,
+      scope: "management",
+    }),
   );
   const [price, setPrice] = useState<Record<string, any>>(),
     [reason, setReason] = useState(""),
@@ -474,7 +477,9 @@ export function Administration() {
                     className="button subtle"
                     to={`/workspace/editor/${contentKind}/new`}
                   >
-                    Create {label(contentKind)}
+                    {contentKind === "partners"
+                      ? "Add Tool"
+                      : `Create ${label(contentKind)}`}
                   </Link>
                 </div>
                 <DataState

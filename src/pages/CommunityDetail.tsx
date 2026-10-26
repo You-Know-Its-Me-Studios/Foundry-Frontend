@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { isDemoMode } from "../services/api";
 import { editorReturn } from "../domain/live-ux";
+import { resourceTypeLabel, resourceFormatLabel } from "../domain/learning";
 import { DiscordShare } from "../components/Discord";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
@@ -94,17 +95,25 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             ? "/learning"
             : kind === "sessions"
               ? "/learning/sessions"
-              : !isDemoMode
-                ? editorReturn(kind).to
-                : "/workspace/learning"
+              : kind === "reviews"
+                ? "/learning/reviews"
+                : kind === "partners"
+                  ? "/learning/tools"
+                  : !isDemoMode
+                    ? editorReturn(kind).to
+                    : "/workspace/learning"
         }
       >
         Back to{" "}
         {kind === "resources"
           ? "Learning"
           : kind === "sessions"
-            ? "Sessions"
-            : "Workspace"}
+            ? "Sessions & Challenges"
+            : kind === "reviews"
+              ? "Get Feedback"
+              : kind === "partners"
+                ? "Tools"
+                : "Workspace"}
       </Link>
       <DataState
         loading={state.loading}
@@ -135,7 +144,13 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             <div className="tags">
               {r.demo && <span>Demo</span>}
               <span>{label(kind)}</span>
-              {r.kind && <span>{label(r.kind)}</span>}
+              {r.kind && (
+                <span>
+                  {kind === "resources"
+                    ? resourceTypeLabel(r.kind)
+                    : label(r.kind)}
+                </span>
+              )}
               {r.state !== "published" && <span>{label(r.state)}</span>}
               {r.status && <span>{label(r.status)}</span>}
             </div>
@@ -194,7 +209,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 <section className="panel">
                   {kind === "resources" ? (
                     <>
-                      <p className="eyebrow">{label(r.format)}</p>
+                      <p className="eyebrow">{resourceFormatLabel(r.format)}</p>
                       <h2>
                         {r.access === "free"
                           ? "Free"
@@ -305,7 +320,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           className="button subtle"
                           onClick={() => open("confirm-offer")}
                         >
-                          Confirm Actual Offer
+                          Confirm Tool Listing
                         </button>
                       )}
                     </div>
@@ -336,6 +351,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               transfer: "Transfer Crew Ownership",
               deliver: "Submit Delivery",
               report: "Report Listing",
+              "confirm-offer": "Confirm Tool Listing",
             }[dialog] || label(dialog)
           }
           onClose={() => setDialog(undefined)}
