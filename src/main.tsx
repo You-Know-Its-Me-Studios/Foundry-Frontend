@@ -1,4 +1,5 @@
 import React from "react";
+import { isFoundryHost } from "./domain/site-hosts";
 import { DiscordModeration } from "./pages/Discord";
 import ReactDOM from "react-dom/client";
 import {
@@ -210,15 +211,7 @@ const router = createBrowserRouter([
 ]);
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    {![
-      "localhost",
-      "127.0.0.1",
-      "[::1]",
-      "joinfoundry.xyz",
-      "www.joinfoundry.xyz",
-      "demo.joinfoundry.xyz",
-    ].includes(window.location.hostname) &&
-    !window.location.hostname.endsWith(".netlify.app") ? (
+    {!isFoundryHost(window.location.hostname) ? (
       <CustomPortfolio />
     ) : (
       <AppProvider>

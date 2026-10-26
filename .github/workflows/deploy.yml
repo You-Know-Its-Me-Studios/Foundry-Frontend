@@ -27,8 +27,10 @@ jobs:
         env:
           VITE_API_BASE_URL: https://api.joinfoundry.xyz/api
           VITE_DATA_SOURCE: api
+      - name: Verify Local Cloudflare Routing
+        run: npm run test:worker
       - name: Deploy Built Files to Existing Netlify Project
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip netlify]')
         run: npx --no-install netlify deploy --prod --dir=dist --no-build
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
