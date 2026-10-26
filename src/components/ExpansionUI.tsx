@@ -34,7 +34,7 @@ export const displayLabels: Record<string, string> = {
   references: "Owner References",
   crews: "Crews & Studios",
   sessions: "Sessions & Challenges",
-  rolePlans: "Contribution Plans",
+  rolePlans: "Recruitment Plans",
   wrapUps: "Project Wrap-Ups",
   products: "Products",
   portfolios: "Portfolio Publishing",
@@ -42,7 +42,7 @@ export const displayLabels: Record<string, string> = {
   inventory: "Promotional Inventory",
   campaigns: "Promotions",
   sponsorships: "Sponsorships",
-  support: "Project Support",
+  support: "Project Funding",
   engagements: "Paid Engagements",
   alerts: "Matching Alerts",
   guide: "Guide",
@@ -365,9 +365,9 @@ export function PurchaseButton({
   };
   if (!isDemoMode && config.data?.mode === "disabled")
     return (
-      <p className="small muted" role="status">
-        Purchases Are Currently Unavailable
-      </p>
+      <button className={className} disabled>
+        Checkout Unavailable
+      </button>
     );
   if (!person)
     return (
@@ -494,12 +494,6 @@ export function PurchaseButton({
                 Apply Code
               </button>
             </details>
-            {config.data?.mode === "disabled" && (
-              <p className="info-box">
-                Purchases are currently unavailable. No payment will be
-                collected.
-              </p>
-            )}
             {config.data?.mode === "demo" && (
               <p className="demo-note">
                 Simulated purchase. No card, charge or payout.

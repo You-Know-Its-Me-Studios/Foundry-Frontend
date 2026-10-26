@@ -5,8 +5,8 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { DataState, PurchaseButton, dollars } from "../components/ExpansionUI";
 import { PageHead, Badge } from "../components/ui";
-import {marketplaceServices as market} from "../services/marketplace";
-import {money} from "../components/MarketplaceUI";
+import { marketplaceServices as market } from "../services/marketplace";
+import { money } from "../components/MarketplaceUI";
 export function Pricing() {
   const state = useExpansion("pricing", () =>
       expansionServices.commerce.pricing(),
@@ -15,7 +15,9 @@ export function Pricing() {
     person = usePerson();
   const p = state.data?.pricing,
     mode = state.data?.mode;
-  const marketplace=useExpansion("public-market-pricing",()=>market.configuration());
+  const marketplace = useExpansion("public-market-pricing", () =>
+    market.configuration(),
+  );
   return (
     <div className="container section expansion-page pricing-page">
       <PageHead
@@ -30,13 +32,9 @@ export function Pricing() {
       >
         {p && (
           <>
-            <p className={mode === "demo" ? "demo-note" : "info-box"}>
-              {mode === "demo"
-                ? "Demo Pricing · Simulated Purchases"
-                : !p.approved
-                  ? "Proposed Pricing · Payments Inactive"
-                  : "Current Pricing"}
-            </p>
+            {mode === "demo" && (
+              <p className="demo-note">Demo Pricing · Simulated Purchases</p>
+            )}
             <div className="pricing-columns">
               <section className="plan-column">
                 <p className="eyebrow">Free</p>
@@ -174,15 +172,16 @@ export function Pricing() {
               </dl>
               <h2>Paid Work and Products</h2>
               <p>
-                The proposed platform fee is {p.marketplaceFeeBps / 100}% on
-                eligible cash work, paid services and creator sales; voluntary
-                project support uses {p.supportFeeBps / 100}%. Every checkout
-                shows the accepted price and seller proceeds. No fee applies to
-                promised equity or hypothetical future earnings.
+                The fee on eligible cash work and paid services is{" "}
+                {p.marketplaceFeeBps / 100}%. Voluntary project support uses{" "}
+                {p.supportFeeBps / 100}%. Marketplace commission follows the
+                seller plan below. Every checkout shows the accepted price and
+                seller proceeds. No fee applies to promised equity or
+                hypothetical future earnings.
               </p>
               <p className="small muted">
                 Creator products are separate purchases unless explicitly
-                included. Plus is a paid plan, not a certification.
+                included.
               </p>
               <div className="actions">
                 <Link className="text-link" to="/learning">
@@ -198,7 +197,57 @@ export function Pricing() {
           </>
         )}
       </DataState>
-      <section id="marketplace-plans" className="market-section"><h2>Marketplace Seller Plans</h2><DataState loading={marketplace.loading} error={marketplace.error} retry={()=>void marketplace.refresh()}>{marketplace.data&&<><p>Separate from Foundry Plus. Free-only products do not use paid-release slots.</p><div className="market-plan-grid">{Object.entries(marketplace.data.pricing.plans).map(([id,plan])=><article className="panel" key={id}><h3>{plan.name}</h3><strong>{money(plan.monthly)}{plan.monthly>0?" / Month":""}</strong><p>{plan.allowance===null?"Unlimited":plan.allowance} New Paid Products / Subscription Year</p><p>{plan.commissionBps/100}% Commission on the Entire Paid Catalog</p></article>)}</div><p>Extra Slots: {money(marketplace.data.pricing.extraSlotPrice)} Each · Unused Purchases Do Not Expire</p><p>Annual allowances follow the original subscription anniversary. Processing costs and applicable tax are separate. Paid benefits end after cancellation’s paid period; listings stay available under Standard.</p>{!marketplace.data.paidAvailable&&<p className="info-box">Live seller subscriptions and paid checkout are not available yet. Free storefront setup and free claims remain available.</p>}<Link className="button subtle" to="/workspace/storefront">Your Storefront</Link></>}</DataState></section>
+      <section id="marketplace-plans" className="market-section">
+        <h2>Marketplace Seller Plans</h2>
+        <DataState
+          loading={marketplace.loading}
+          error={marketplace.error}
+          retry={() => void marketplace.refresh()}
+        >
+          {marketplace.data && (
+            <>
+              <p>
+                Separate from Foundry Plus. Free-only products do not use
+                paid-release slots.
+              </p>
+              <div className="market-plan-grid">
+                {Object.entries(marketplace.data.pricing.plans).map(
+                  ([id, plan]) => (
+                    <article className="panel" key={id}>
+                      <h3>{plan.name}</h3>
+                      <strong>
+                        {money(plan.monthly)}
+                        {plan.monthly > 0 ? " / Month" : ""}
+                      </strong>
+                      <p>
+                        {plan.allowance === null ? "Unlimited" : plan.allowance}{" "}
+                        New Paid Products / Subscription Year
+                      </p>
+                      <p>
+                        {plan.commissionBps / 100}% Commission on the Entire
+                        Paid Catalog
+                      </p>
+                    </article>
+                  ),
+                )}
+              </div>
+              <p>
+                Extra Slots: {money(marketplace.data.pricing.extraSlotPrice)}{" "}
+                Each · Unused Purchases Do Not Expire
+              </p>
+              <p>
+                Annual allowances follow the original subscription anniversary.
+                Processing costs and applicable tax are separate. Paid benefits
+                end after cancellation’s paid period; listings stay available
+                under Standard.
+              </p>
+              <Link className="button subtle" to="/marketplace/sell">
+                Start Selling
+              </Link>
+            </>
+          )}
+        </DataState>
+      </section>
     </div>
   );
 }

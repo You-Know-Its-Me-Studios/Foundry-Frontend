@@ -728,11 +728,21 @@ export function InviteModal({
     >
       {!roles.length ? (
         <Empty
-          title="No eligible roles yet"
+          title="Prepare an Opening Before Inviting"
           body="An invitation needs an open role on a published project you own. Complete a project’s evidence and role details, then return here."
           action={
-            <Link className="button" to="/projects/new">
-              Start a Project
+            <Link
+              className="button"
+              to={
+                (data.projects.find(
+                  (p) => p.ownerId === actor?.id && p.status === "draft",
+                )
+                  ? `/projects/${data.projects.find((p) => p.ownerId === actor?.id && p.status === "draft")!.id}/edit`
+                  : "/projects/new") +
+                `?returnTo=${encodeURIComponent(`/people/${person.id}?invite=1`)}`
+              }
+            >
+              Prepare a Project
             </Link>
           }
         />
@@ -808,7 +818,9 @@ export function PersonDetail() {
   useEngagementTracking("profile", profile?.id);
   const location = useLocation();
   const navigate = useNavigate();
-  const [invite, setInvite] = useState(false);
+  const [invite, setInvite] = useState(
+    new URLSearchParams(location.search).get("invite") === "1",
+  );
   const [block, setBlock] = useState(false);
   if (!profile) return <Unavailable label="Profile" />;
   const current = data.memberships.filter((m) => m.profileId === profile.id);
@@ -861,6 +873,12 @@ export function PersonDetail() {
           )}
         </div>
       </div>
+      {actor?.id !== profile.id && !profile.demo && (
+        <p className="small muted">
+          Invite this person to a specific opening you manage. Applications and
+          accepted invitations provide the context for conversations.
+        </p>
+      )}
       <div className="profile-body">
         <div>
           <section className="detail-section">

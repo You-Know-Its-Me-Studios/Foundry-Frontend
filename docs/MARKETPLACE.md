@@ -1,3 +1,5 @@
+Current UX, explicit private storefront creation, contextual support and staff controls: [User Journeys](UX-JOURNEYS.md). Read [Product Status](PRODUCT-STATUS.md) for actual activation requirements.
+
 # Marketplace
 
 Marketplace extends the existing React/TypeScript frontend and typed API services. It replaces the public Tools directory; Learning retains Resources, Sessions & Challenges, and Get Feedback. Historical tool records are retained privately, rather than converted into invented products. No existing Learning resource or identity/Discord agreement is replaced.

@@ -24,6 +24,7 @@ export function ResourceBundles({
     [startsAt, setStartsAt] = useState(""),
     [endsAt, setEndsAt] = useState(""),
     [references, setReferences] = useState<Record<string, string>>({});
+  if (!administrator && state.data && !state.data.length) return null;
   return (
     <section className="resource-bundles">
       <h2>Creator Resource Bundles</h2>

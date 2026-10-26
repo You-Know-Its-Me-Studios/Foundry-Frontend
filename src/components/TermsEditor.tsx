@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { WeeklyEditor } from "./CollaborationFields";
 import { weeklyOf } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
@@ -194,12 +195,19 @@ export function TermsEditor({
   onChange,
   full = true,
   principlesOnly = false,
+  ownershipDefaults,
+  ownershipOverride,
+  onOverrideChange,
 }: {
   value: CollaborationTerms;
   onChange: (value: CollaborationTerms) => void;
   full?: boolean;
   principlesOnly?: boolean;
+  ownershipDefaults?: CollaborationTerms;
+  ownershipOverride?: boolean;
+  onOverrideChange?: (value: boolean) => void;
 }) {
+  const [overrides, setOverrides] = useState(() => ownershipOverride !== false);
   const set = (key: keyof CollaborationTerms, v: string | number) =>
     onChange({ ...value, [key]: v });
   return (
@@ -244,7 +252,36 @@ export function TermsEditor({
           </Field>
         </>
       )}
-      {full && (
+      {full && ownershipDefaults && (
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={overrides}
+            onChange={(e) => {
+              setOverrides(e.target.checked);
+              onOverrideChange?.(e.target.checked);
+              if (!e.target.checked)
+                onChange({
+                  ...value,
+                  ...Object.fromEntries(
+                    [
+                      "ownership",
+                      "portfolioUse",
+                      "credit",
+                      "access",
+                      "departure",
+                    ].map((k) => [
+                      k,
+                      ownershipDefaults[k as keyof CollaborationTerms],
+                    ]),
+                  ),
+                });
+            }}
+          />
+          <span>Use Different Ownership & Access Terms for This Role</span>
+        </label>
+      )}
+      {full && overrides && (
         <details
           className="terms-editor-details"
           open={principlesOnly || undefined}

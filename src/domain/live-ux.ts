@@ -35,12 +35,18 @@ export function blankRole(): RoleInput {
     status: "open",
     compensation: blankCompensation(),
     terms: blankTerms(),
+    ownershipOverride: false,
     seats: 1,
     opportunities: [],
   };
 }
 export function liveProjectDraft(input: ProjectInput): ProjectInput {
-  return { ...input, expectations: "", terms: blankTerms() };
+  return {
+    ...input,
+    visibility: "private",
+    expectations: "",
+    terms: blankTerms(),
+  };
 }
 export const editorTitles: Record<CommunityKind, string> = {
   resources: "Create Resource",
@@ -50,7 +56,7 @@ export const editorTitles: Record<CommunityKind, string> = {
   references: "Write an Owner Reference",
   crews: "Create a Crew",
   sessions: "Host a Session",
-  rolePlans: "Plan an Opening",
+  rolePlans: "Create Recruitment Plan",
   wrapUps: "Write a Project Wrap-Up",
   products: "Create a Product",
   portfolios: "Design Your Portfolio",
@@ -58,7 +64,7 @@ export const editorTitles: Record<CommunityKind, string> = {
   inventory: "Add Promotional Inventory",
   campaigns: "Promote a Listing",
   sponsorships: "Propose a Sponsorship",
-  support: "Add a Support Purpose",
+  support: "Add a Project Funding Purpose",
   engagements: "Propose Paid Work",
   alerts: "Create a Matching Alert",
 };
@@ -79,10 +85,28 @@ export function editorReturn(kind: CommunityKind): {
     return { to: "/workspace/publishing", label: "Portfolio Publishing" };
   if (kind === "partners")
     return { to: "/administration?tab=partners", label: "Tools" };
+  if (
+    [
+      "contributions",
+      "references",
+      "rolePlans",
+      "wrapUps",
+      "support",
+      "engagements",
+    ].includes(kind)
+  )
+    return {
+      to: `/workspace/projects?activity=${kind}`,
+      label: "Your Projects",
+    };
+  if (kind === "crews")
+    return { to: "/workspace/teams", label: "Crews & Studios" };
+  if (kind === "alerts")
+    return { to: "/workspace/saved?tab=searches", label: "Saved Searches" };
   const creator = creatorKinds.includes(kind);
   return {
     to: `/workspace/${creator ? "creator" : "learning"}?tab=${kind}`,
-    label: creator ? "Creator Studio" : "Learning & Work",
+    label: creator ? "Your Content" : "Learning Activity",
   };
 }
 export function safeReturnPath(value: string | null, fallback: string): string {

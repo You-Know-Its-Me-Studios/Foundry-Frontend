@@ -177,7 +177,7 @@ export function MarketCheckout({
           ? "Review Preorder"
           : subscription
             ? "Review Seller Subscription"
-            : "Review Acquisition"
+            : "Review Your Cart"
       }
       onClose={onClose}
       wide
@@ -286,12 +286,6 @@ export function MarketCheckout({
         />
         {quote.acceptanceText}
       </label>
-      {unavailable && (
-        <p className="info-box">
-          Paid checkout is not available yet. Free acquisitions remain
-          available.
-        </p>
-      )}
       <ErrorBox error={task.error} />
       <div className="actions">
         <button
@@ -329,6 +323,8 @@ export function MarketCheckout({
         >
           {task.pending ? (
             <Pending />
+          ) : unavailable ? (
+            "Checkout Unavailable"
           ) : preorder ? (
             "Confirm Preorder"
           ) : subscription ? (

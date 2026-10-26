@@ -118,6 +118,19 @@ const pages: Record<string, PageCopy> = {
         ),
       },
       {
+        id: "marketplace",
+        title: "Products from the People Who Make Them",
+        body: (
+          <p>
+            <Link to="/marketplace">Marketplace</Link> connects games, tools,
+            assets and other digital products with their creators. Review the
+            deliverables, compatibility, license and update terms, then keep
+            acquired products in your Library. Creators start with a private
+            storefront draft and complete seller setup before publishing.
+          </p>
+        ),
+      },
+      {
         id: "operator",
         title: "Who Runs Foundry",
         body: (
@@ -143,6 +156,21 @@ const pages: Record<string, PageCopy> = {
     intro:
       "Start with the work you can show and the collaboration you need. Foundry supports people looking for contributors and people looking for a project to join.",
     sections: [
+      {
+        id: "choose",
+        title: "Choose Where to Start",
+        body: (
+          <p>
+            You can collaborate, recruit, learn, buy or sell with the same
+            account. <Link to="/learning">Learning</Link> has guides for your
+            first project and work sample.{" "}
+            <Link to="/marketplace">Marketplace</Link> offers products with
+            clear delivery and license terms. Your workspace adds management
+            areas as you use them.
+          </p>
+        ),
+      },
+
       {
         id: "prepare",
         title: "Prepare a Project People Can Evaluate",
@@ -269,9 +297,8 @@ const pages: Record<string, PageCopy> = {
             <p>
               Accepting the current offer revision adds the contributor to the
               team and records that revision. Changes proposed before acceptance
-              require another review. Live platform checkout is currently
-              unavailable; a role advertising cash does not mean Foundry has
-              collected or guaranteed payment.
+              require another review. A role advertising cash does not mean
+              Foundry has collected or guaranteed payment.
             </p>
           </>
         ),
@@ -445,12 +472,11 @@ const pages: Record<string, PageCopy> = {
             </p>
             <p>
               Use the relevant Foundry listing and available application, offer,
-              scope, and delivery controls. Checkout is currently unavailable:
-              no one must use an unavailable checkout, and arranging a direct
-              payment during that period does not itself create a Foundry
-              processing fee. Future fees and processing requirements must be
-              available, disclosed, and agreed before applying; they are not
-              retroactive. Read the{" "}
+              scope, and delivery controls. A required checkout must be
+              available; arranging a direct payment while it is unavailable does
+              not itself create a Foundry processing fee. Future fees and
+              processing requirements must be available, disclosed, and agreed
+              before applying; they are not retroactive. Read the{" "}
               <Link to="/commercial-access-agreement">
                 {COMMERCIAL_ACCESS_TITLE}
               </Link>{" "}
@@ -469,9 +495,8 @@ const pages: Record<string, PageCopy> = {
               configured Foundry server. Paid-service offers and requests must
               link through the relevant Foundry listing. Use its actual
               application, scope, delivery, and purchase controls where
-              available. Checkout is currently unavailable; do not claim Foundry
-              payment protection or ask for sensitive payment credentials in
-              chat.
+              available. Do not claim Foundry payment protection or ask for
+              sensitive payment credentials in chat.
             </p>
             <p>
               Only the bot or staff create paid-opportunity listing posts and
@@ -747,19 +772,19 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
         <p>
           Register without a card, browse projects and people, publish a
           prepared project, apply to openings, receive invitations, reply, and
-          communicate within existing collaborations. Free Learning resources
-          remain available. New proactive introductions use the allowance shown
-          before sending.
+          communicate within existing collaborations. Use free guides and work
+          samples to prepare. New proactive introductions use the allowance
+          shown before sending.
         </p>,
       ],
       [
-        "Can I Buy Credits, Plus, or Paid Work?",
+        "What Should I Check Before Paying?",
         <p>
-          Live purchases and platform payment collection are currently
-          unavailable. Plus, introduction packs, and other paid features cannot
-          be purchased on the live site. <Link to="/pricing">Pricing</Link>{" "}
-          identifies proposed prices and current availability. A cash-paid role
-          or accepted offer does not mean money has been collected or protected.
+          Review the total, renewal terms, deliverables and cancellation or
+          refund conditions before confirming.{" "}
+          <Link to="/pricing">Compare plans and fees</Link>. An accepted
+          collaboration offer does not itself collect money or provide payment
+          protection.
         </p>,
       ],
       [
@@ -774,15 +799,72 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
     ],
   },
   {
-    id:"marketplace",
-    title:"Marketplace",
-    items:[
-      ["How Do I Get a Product?",<p>Open <Link to="/marketplace">Marketplace</Link>, review the deliverables, license, compatibility, updates and refund policy, then add your selection to the cart. Each seller has a separate checkout. Free claims require an account and appear in <Link to="/workspace/library">Your Library</Link>. Paid checkout is currently unavailable on the live site.</p>],
-      ["How Do I Publish a Product?",<p>Open <Link to="/workspace/storefront">Your Storefront</Link>. Complete identity verification and sign the separate Marketplace Seller Agreement. Discord is optional. Create a draft, add previews and policies, then upload a usable release. Files stay quarantined until validation and malware scanning pass. Preorders need an announced date within 180 days and clearly describe the future deliverable.</p>],
-      ["What Are the Seller Plans?",<p>Standard has no listing fee, unlimited paid releases and 10% commission. Paid Marketplace plans reduce commission to 5% while active. Their annual paid-release allowances and extra slots are separate from monthly billing and Foundry Plus. <Link to="/pricing#marketplace-plans">Compare Seller Plans</Link>.</p>],
-      ["How Do Updates and Preorders Work?",<p>Your order preserves its license, update policy and refund terms. The library offers the latest covered release. A preorder is not charged until its promised usable product is available; cancel before charging from your order. Delays keep the agreed price and rights. A demo does not fulfil the full product.</p>],
-      ["Where Do I Request Product Help or a Refund?",<p>Use <Link to="/workspace/marketplace-support">Product Support</Link> to contact the seller. An unanswered ordinary request can escalate after seven calendar days. Fraud, safety, security and rights reports can go directly to Foundry. The selected refund policy and mandatory consumer rights apply; provider-pending refunds are not completed refunds.</p>],
-      ["Who Can Manage a Storefront?",<p>One member owns the storefront and its payment recipient. Verified invited staff may manage products and support. Payment accounts, subscriptions, billing and financial refund decisions remain owner-only. Foundry does not split collaborator payouts.</p>],
+    id: "marketplace",
+    title: "Marketplace",
+    items: [
+      [
+        "How Do I Get a Product?",
+        <p>
+          Open <Link to="/marketplace">Marketplace</Link>, review the
+          deliverables, license, compatibility, updates and refund policy, then
+          add your selection to the cart. Each seller has a separate checkout.
+          Free claims require an account and appear in{" "}
+          <Link to="/workspace/library">Your Library</Link>.
+        </p>,
+      ],
+      [
+        "How Do I Publish a Product?",
+        <p>
+          Choose <Link to="/marketplace/sell">Start Selling</Link> and create a
+          private storefront with a name and address. Complete identity
+          verification and sign the separate Marketplace Seller Agreement.
+          Discord is optional. Create a draft, add previews and policies, then
+          upload a usable release. Files stay quarantined until validation and
+          malware scanning pass. Preorders need an announced date within 180
+          days and clearly describe the future deliverable.
+        </p>,
+      ],
+      [
+        "What Are the Seller Plans?",
+        <p>
+          Standard has no listing fee, unlimited paid releases and 10%
+          commission. Paid Marketplace plans reduce commission to 5% while
+          active. Their annual paid-release allowances and extra slots are
+          separate from monthly billing and Foundry Plus.{" "}
+          <Link to="/pricing#marketplace-plans">Compare Seller Plans</Link>.
+        </p>,
+      ],
+      [
+        "How Do Updates and Preorders Work?",
+        <p>
+          Your order preserves its license, update policy and refund terms. The
+          library offers the latest covered release. A preorder is not charged
+          until its promised usable product is available; cancel before charging
+          from your order. Delays keep the agreed price and rights. A demo does
+          not fulfil the full product.
+        </p>,
+      ],
+      [
+        "Where Do I Request Product Help or a Refund?",
+        <p>
+          Open the product or its order in{" "}
+          <Link to="/workspace/library">Your Library</Link>, then choose Product
+          Support to contact the seller. An unanswered ordinary request can
+          escalate after seven calendar days. Fraud, safety, security and rights
+          reports can go directly to Foundry. The selected refund policy and
+          mandatory consumer rights apply; provider-pending refunds are not
+          completed refunds.
+        </p>,
+      ],
+      [
+        "Who Can Manage a Storefront?",
+        <p>
+          One member owns the storefront and its payment recipient. Verified
+          invited staff may manage products and support. Payment accounts,
+          subscriptions, billing and financial refund decisions remain
+          owner-only. Foundry does not split collaborator payouts.
+        </p>,
+      ],
     ],
   },
   {
@@ -823,8 +905,8 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
           receipt remain in Account Settings, including after disconnecting
           Discord. Your verified identity is shared across Foundry; Marketplace
           selling does not require Discord. The page updates when verification
-          completes. Signing remains a separate action for each agreement.
-          Do not email ID photographs or selfies; use the support contact for a
+          completes. Signing remains a separate action for each agreement. Do
+          not email ID photographs or selfies; use the support contact for a
           name review.
         </p>,
       ],
@@ -844,8 +926,8 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
           cash-paid opening. The bot maintains one listing card and discussion
           thread. Private, unpublished, and demo listings are excluded.
           Discussion can happen there; applications and formal scope should use
-          the linked Foundry page. Paid purchase listings remain unavailable
-          while live checkout is inactive.
+          the linked Foundry page. Listing terms must accurately reflect the
+          available purchase workflow.
         </p>,
       ],
       [
@@ -920,7 +1002,15 @@ function SectionList({
             {String(i + 1).padStart(2, "0")}
           </span>
           <div>
-            {nested ? <h3>{s.title}</h3> : <h2>{s.title}</h2>}
+            {nested ? (
+              <h3>{s.title}</h3>
+            ) : (
+              <h2>
+                {s.title === "Foundry and These Terms"
+                  ? "About These Terms"
+                  : s.title}
+              </h2>
+            )}
             {s.body}
           </div>
         </section>
@@ -933,11 +1023,25 @@ function Contents({ sections }: { sections: { id: string; title: string }[] }) {
     <nav className="information-contents" aria-label="On This Page">
       {sections.map((s) => (
         <a key={s.id} href={`#${s.id}`}>
-          {s.title}
+          {s.title === "Foundry and These Terms"
+            ? "About These Terms"
+            : s.title}
         </a>
       ))}
     </nav>
   );
+}
+function orderedPolicySections(kind: PolicyKind, sections: PolicySection[]) {
+  if (kind === "commercial-access") return sections;
+  const result = sections.filter((s) => s.id !== "marketplace"),
+    marketplace = sections.find((s) => s.id === "marketplace");
+  if (marketplace) {
+    const anchor = result.findIndex(
+      (s) => s.id === (kind === "terms" ? "commercial" : "payments"),
+    );
+    result.splice(anchor < 0 ? result.length : anchor + 1, 0, marketplace);
+  }
+  return result;
 }
 function PolicyPage({ kind }: { kind: PolicyKind }) {
   const [params] = useSearchParams(),
@@ -960,27 +1064,29 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
               Effective {policyDate(p.effectiveAt)} · Version{" "}
               {p.publicVersion || p.version}
             </p>
-            <Contents sections={p.sections} />
+            <Contents sections={orderedPolicySections(kind, p.sections)} />
             <SectionList
-              sections={p.sections.map((s: PolicySection) => ({
-                ...s,
-                body: s.paragraphs.map((text, i) => (
-                  <p key={i}>
-                    {text.includes(p.operator.contact)
-                      ? text.split(p.operator.contact).map((part, j, all) => (
-                          <span key={j}>
-                            {part}
-                            {j < all.length - 1 && (
-                              <a href={`mailto:${p.operator.contact}`}>
-                                {p.operator.contact}
-                              </a>
-                            )}
-                          </span>
-                        ))
-                      : text}
-                  </p>
-                )),
-              }))}
+              sections={orderedPolicySections(kind, p.sections).map(
+                (s: PolicySection) => ({
+                  ...s,
+                  body: s.paragraphs.map((text, i) => (
+                    <p key={i}>
+                      {text.includes(p.operator.contact)
+                        ? text.split(p.operator.contact).map((part, j, all) => (
+                            <span key={j}>
+                              {part}
+                              {j < all.length - 1 && (
+                                <a href={`mailto:${p.operator.contact}`}>
+                                  {p.operator.contact}
+                                </a>
+                              )}
+                            </span>
+                          ))
+                        : text}
+                    </p>
+                  )),
+                }),
+              )}
             />
             <div className="actions">
               <Link
@@ -1070,23 +1176,28 @@ export function LiveInformation({ page }: { page: string }) {
       {
         id: "creators",
         title: "For Project Creators",
-        sections: c.sections.slice(0, 3),
+        sections: c.sections.filter((s) =>
+          ["prepare", "define", "find"].includes(s.id),
+        ),
       },
       {
         id: "contributors",
         title: "For Contributors",
-        sections: c.sections.slice(3, 5),
+        sections: c.sections.filter((s) => ["profile", "apply"].includes(s.id)),
       },
       {
         id: "collaboration",
         title: "Once You Agree to Work Together",
-        sections: c.sections.slice(5),
+        sections: c.sections.filter((s) =>
+          ["agreement", "progress"].includes(s.id),
+        ),
       },
     ];
     return (
       <div className="container prose-page section">
         <PageHead title={c.title} body={c.intro} />
         <Contents sections={groups} />
+        <SectionList sections={c.sections.filter((s) => s.id === "choose")} />
         {groups.map((group) => (
           <section className="how-it-works-path" id={group.id} key={group.id}>
             <h2>{group.title}</h2>

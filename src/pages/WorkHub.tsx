@@ -1,161 +1,214 @@
-import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { isDemoMode } from "../services/api";
 import { ResourceBundles } from "../components/ResourceBundles";
-import { ArrowRight, Plus } from "@phosphor-icons/react";
-import { usePerson, useTask } from "../app/state";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { useApp, usePerson } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind } from "../domain/expansion";
-import {
-  Badge,
-  DateLabel,
-  Empty,
-  ErrorBox,
-  PageHead,
-  Pending,
-} from "../components/ui";
+import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
 import { DataState, label, recordPath } from "../components/ExpansionUI";
-export function WorkHub({ creator = false }: { creator?: boolean }) {
+const titles: Partial<Record<CommunityKind, string>> = {
+  resources: "Your Resources",
+  sessions: "Sessions & Challenges",
+  reviews: "Feedback Activity",
+  submissions: "Practice Work",
+  crews: "Crews & Studios",
+  contributions: "Project Credits",
+  references: "Owner References",
+  engagements: "Paid Engagements",
+  rolePlans: "Recruitment Plans",
+  support: "Project Funding",
+  wrapUps: "Project Wrap-Ups",
+  alerts: "Matching Alerts",
+  sponsorships: "Sponsor Proposals",
+  campaigns: "Promotions",
+};
+const actions: Partial<Record<CommunityKind, string>> = {
+  resources: "Create Resource",
+  sessions: "Host a Session",
+  reviews: "Request Feedback",
+  submissions: "Find a Practice Brief",
+  crews: "Create a Crew",
+  contributions: "Record a Contribution",
+  references: "Write an Owner Reference",
+  engagements: "Propose Paid Work",
+  rolePlans: "Create Recruitment Plan",
+  support: "Add a Funding Purpose",
+  wrapUps: "Write a Wrap-Up",
+  alerts: "Create a Matching Alert",
+  sponsorships: "Propose a Sponsorship",
+  campaigns: "Create a Promotion",
+};
+const projectKinds: CommunityKind[] = [
+  "contributions",
+  "references",
+  "engagements",
+  "rolePlans",
+  "support",
+  "wrapUps",
+];
+export function WorkHub({
+  creator = false,
+  section,
+  projectId: givenProject,
+}: {
+  creator?: boolean;
+  section?: "teams" | "project" | "alerts" | "commercial";
+  projectId?: string;
+}) {
   const [params, setParams] = useSearchParams(),
     person = usePerson()!,
-    task = useTask();
-  const tabs: CommunityKind[] = creator
-    ? [
-        "resources",
-        "products",
-        "rolePlans",
-        "portfolios",
-        "campaigns",
-        "sponsorships",
-        "support",
-        "alerts",
-      ]
-    : [
-        "reviews",
-        "contributions",
-        "submissions",
-        "references",
-        "crews",
-        "sessions",
-        "engagements",
-        "wrapUps",
-      ];
-  const shownTabs = tabs.filter((t) => isDemoMode || t !== "portfolios");
-  const kind = shownTabs.includes(params.get("tab") as CommunityKind)
-    ? (params.get("tab") as CommunityKind)
-    : shownTabs[0];
-  const state = useExpansion(`workhub:${kind}`, () =>
-    expansionServices.community.list(kind, { mine: true, pageSize: 50 }),
+    { workspace, data: app } = useApp(),
+    route = useParams();
+  const projectId =
+      givenProject || route.projectId || params.get("projectId") || undefined,
+    legacy = params.get("tab") as CommunityKind;
+  const tabs: CommunityKind[] =
+    section === "commercial"
+      ? ["campaigns", "sponsorships"]
+      : section === "teams"
+        ? ["crews"]
+        : section === "project"
+          ? projectKinds
+          : section === "alerts"
+            ? ["alerts"]
+            : creator
+              ? ["resources"]
+              : ["sessions", "reviews", "submissions"];
+  const kind = tabs.includes(legacy) ? legacy : tabs[0];
+  const state = useExpansion(`workhub:${person.id}:${kind}:${projectId}`, () =>
+    expansionServices.community.list(kind, {
+      mine: true,
+      projectId,
+      pageSize: 50,
+    }),
   );
-  const account = useExpansion("creator-account", () =>
-    expansionServices.commerce.account(),
-  );
-  const createLabels: Partial<Record<CommunityKind, string>> = {
-    reviews: "Request Feedback",
-    contributions: "Submit a Contribution",
-    submissions: "Submit Practice Work",
-    references: "Write an Owner Reference",
-    crews: "Create a Crew",
-    sessions: "Host a Session",
-    engagements: "Propose Paid Work",
-    wrapUps: "Write a Wrap-Up",
-    resources: "Create Resource",
-    products: "Create a Product",
-    rolePlans: "Plan an Opening",
-    portfolios: "Create a Portfolio",
-    campaigns: "Draft a Campaign",
-    sponsorships: "Propose a Sponsorship",
-    support: "Add a Support Purpose",
-    alerts: "Create a Matching Alert",
-  };
-  if (!isDemoMode && creator && params.get("tab") === "portfolios")
-    return <Navigate to="/workspace/publishing" replace />;
-  if(creator&&kind==="products")return <Navigate to="/workspace/storefront?tab=products" replace/>;
+  if (creator && legacy && legacy !== "resources" && section !== "commercial") {
+    if (["campaigns", "sponsorships"].includes(legacy))
+      return <WorkHub section="commercial" />;
+    if (legacy === "crews") return <Navigate replace to="/workspace/teams" />;
+    if (legacy === "products")
+      return (
+        <Navigate
+          replace
+          to={
+            workspace?.stores.some((s) => !s.invitation)
+              ? "/workspace/storefront?tab=products"
+              : "/marketplace/sell"
+          }
+        />
+      );
+    if (legacy === "portfolios")
+      return <Navigate replace to="/workspace/publishing" />;
+    if (legacy === "alerts")
+      return <Navigate replace to="/workspace/saved?tab=searches" />;
+    if (projectKinds.includes(legacy))
+      return (
+        <Navigate
+          replace
+          to={
+            projectId
+              ? `/manage/${projectId}/work?tab=${legacy}`
+              : `/workspace/projects?activity=${legacy}`
+          }
+        />
+      );
+  }
+  if (!creator && !section && legacy && projectKinds.includes(legacy))
+    return (
+      <Navigate
+        replace
+        to={
+          projectId
+            ? `/manage/${projectId}/work?tab=${legacy}`
+            : `/workspace/projects?activity=${legacy}`
+        }
+      />
+    );
+  if (!creator && !section && ["campaigns", "sponsorships"].includes(legacy))
+    return <WorkHub section="commercial" />;
+  if (!creator && !section && legacy === "crews")
+    return <Navigate replace to="/workspace/teams" />;
+  const contextProject = app.projects.find((p) => p.id === projectId),
+    ownsProject = contextProject?.ownerId === person.id;
+  const canCreate =
+    section !== "project" ||
+    (kind === "references"
+      ? !ownsProject
+      : !["rolePlans", "support", "wrapUps"].includes(kind) || ownsProject);
+  const create =
+    kind === "submissions"
+      ? "/learning?kind=practice"
+      : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "teams" ? "/workspace/teams" : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
     <>
       <PageHead
-        eyebrow="Member Workspace"
-        title={creator ? "Creator Studio" : "Learning & Work"}
+        title={
+          section === "commercial"
+            ? "Promotions & Sponsorships"
+            : section === "project"
+              ? titles[kind]!
+              : section === "teams"
+                ? "Crews & Studios"
+                : creator
+                  ? "Your Content"
+                  : "Learning Activity"
+        }
         actions={
-          <Link
-            className="button"
-            to={`/workspace/editor/${kind}/new${!isDemoMode ? `?returnTo=${encodeURIComponent(`/workspace/${creator ? "creator" : "learning"}?tab=${kind}`)}` : ""}`}
-          >
-            {createLabels[kind]}
-            <Plus size={17} />
-          </Link>
+          canCreate ? (
+            <Link className="button subtle" to={create}>
+              {actions[kind]}
+            </Link>
+          ) : undefined
         }
       />
-      <nav
-        className="tab-bar wrapped-tabs"
-        aria-label={
-          creator ? "Creator Management" : "Learning and Collaboration"
-        }
-      >
-        {shownTabs.map((t) => (
-          <button
-            className={kind === t ? "active" : ""}
-            key={t}
-            onClick={() => setParams({ tab: t })}
-          >
-            {t === "products" ? "Marketplace Products" : label(t)}
-          </button>
-        ))}
-      </nav>
-      {creator && kind === "products" && (
-        <section className="seller-setup panel">
-          <div>
-            <h2>Seller Payments</h2>
-            <Badge>{label(account.data?.seller.status || "not-started")}</Badge>
-          </div>
-          <div className="actions">
-            <button
-              className="button subtle"
-              disabled={task.pending || account.data?.mode === "disabled"}
-              onClick={() =>
-                void task.run(async () => {
-                  const result = await expansionServices.commerce.seller(
-                    account.data?.seller.status === "ready"
-                      ? "dashboard"
-                      : "onboard",
-                  );
-                  if (result.url) window.location.assign(result.url);
-                })
-              }
-            >
-              {account.data?.seller.status === "ready"
-                ? "Seller Dashboard"
-                : "Set Up Seller Payments"}
-            </button>
-            <button
-              className="text-link"
-              disabled={task.pending || account.data?.mode === "disabled"}
-              onClick={() =>
-                void task.run(async () => {
-                  await expansionServices.commerce.seller("refresh");
-                  await account.refresh();
-                })
-              }
-            >
-              Refresh Status
-            </button>
-          </div>
-          {account.data?.mode === "disabled" && (
-            <p className="small muted">
-              Live seller payments are awaiting provider setup.
-            </p>
-          )}
-          <ErrorBox error={task.error} />
-        </section>
-      )}
-      {creator && kind === "portfolios" && (
+      {creator &&
+      !section &&
+      (workspace?.counts.promotions || workspace?.counts.sponsorships) ? (
+        <Link className="text-link" to="/workspace/creator?tab=campaigns">
+          Promotions & Sponsorships
+        </Link>
+      ) : null}
+      {creator && kind === "resources" && <ResourceBundles />}
+      {section === "teams" && (
         <p>
-          <Link className="text-link" to="/workspace/publishing">
-            Portfolio Presentation & Custom Domains
-            <ArrowRight size={16} />
-          </Link>
+          Keep a crew or studio together across projects, with shared membership
+          and individual credits. You can join projects without creating one.
         </p>
       )}
-      {creator && kind === "resources" && <ResourceBundles />}
+      {section === "project" ? (
+        <Field label="Project Activity">
+          <select
+            value={kind}
+            onChange={(e) => setParams({ tab: e.target.value })}
+          >
+            {tabs.map((t) => (
+              <option key={t} value={t}>
+                {titles[t]}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : (
+        tabs.length > 1 && (
+          <nav
+            className="tab-bar"
+            aria-label={
+              section === "commercial"
+                ? "Promotions & Sponsorships"
+                : "Learning Activity"
+            }
+          >
+            {tabs.map((t) => (
+              <button
+                key={t}
+                className={kind === t ? "active" : ""}
+                onClick={() => setParams({ tab: t })}
+              >
+                {titles[t]}
+              </button>
+            ))}
+          </nav>
+        )
+      )}
       <DataState
         loading={state.loading}
         error={state.error}
@@ -165,18 +218,47 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
           (!state.data.items.length ? (
             <Empty
               title={
-                kind === "reviews"
-                  ? "No Feedback Requests Yet"
-                  : `No ${label(kind)} Yet`
+                kind === "sessions"
+                  ? "No Session Activity Yet"
+                  : kind === "submissions"
+                    ? "No Practice Work Yet"
+                    : kind === "resources"
+                      ? "No Resources Started Yet"
+                      : `No ${titles[kind]} Yet`
               }
-              body=""
+              body={
+                !canCreate
+                  ? kind === "references"
+                    ? "Collaborators can write references about the project owner."
+                    : "This activity is managed by the project owner."
+                  : kind === "sessions"
+                    ? "Sessions you host or join appear here."
+                    : kind === "submissions"
+                      ? "Choose a practice brief and submit your work from its page."
+                      : kind === "resources"
+                        ? "Draft a guide, template, workflow or project breakdown."
+                        : "Your saved drafts and previous activity stay here."
+              }
               action={
                 <Link
-                  className="button subtle"
-                  to={`/workspace/editor/${kind}/new${!isDemoMode ? `?returnTo=${encodeURIComponent(`/workspace/${creator ? "creator" : "learning"}?tab=${kind}`)}` : ""}`}
+                  className="button"
+                  to={
+                    !canCreate
+                      ? `/manage/${projectId}/team`
+                      : kind === "sessions"
+                        ? "/learning/sessions"
+                        : kind === "reviews"
+                          ? "/learning/reviews"
+                          : create
+                  }
                 >
-                  {createLabels[kind]}
-                  <Plus size={16} />
+                  {!canCreate
+                    ? "View the Team"
+                    : kind === "sessions"
+                      ? "Explore Sessions & Challenges"
+                      : kind === "reviews"
+                        ? "Explore Feedback Requests"
+                        : actions[kind]}
                 </Link>
               }
             />
@@ -185,29 +267,21 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
               {state.data.items.map((r: any) => (
                 <article className="managed-record" key={r.id}>
                   <div>
-                    <div className="tags">
-                      <span>{label(r.state)}</span>
-                      {r.status && <span>{label(r.status)}</span>}
-                      {r.reviewState && <span>{label(r.reviewState)}</span>}
-                      {r.demo && <span>Demo</span>}
-                    </div>
+                    <Badge>{label(r.state)}</Badge>
                     <h2>
                       <Link to={recordPath(kind, r.id)}>{r.title}</Link>
                     </h2>
-                    <p>{r.summary}</p>
-                    <p className="small muted">
-                      <DateLabel value={r.updatedAt} />
-                    </p>
+                    {r.summary && <p>{r.summary}</p>}
+                    <DateLabel value={r.updatedAt} />
                   </div>
                   <div className="actions">
-                    <Link className="button subtle" to={recordPath(kind, r.id)}>
+                    <Link className="text-link" to={recordPath(kind, r.id)}>
                       Open
-                      <ArrowRight size={16} />
                     </Link>
                     {r.ownerId === person.id && (
                       <Link
-                        className="text-link"
-                        to={`/workspace/editor/${kind}/${r.id}`}
+                        className="button subtle"
+                        to={`/workspace/editor/${kind}/${r.id}?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
                       >
                         Edit
                       </Link>

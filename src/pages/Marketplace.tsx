@@ -7,7 +7,7 @@ import {
 } from "react-router-dom";
 import { ArrowRight, ShoppingCart } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
-import { usePerson, useTask } from "../app/state";
+import { useApp, usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
 import {
   MARKET_CATEGORIES,
@@ -23,6 +23,7 @@ import {
   ErrorBox,
   Pending,
   DateLabel,
+  MediaImage,
 } from "../components/ui";
 import { MultiSelect } from "../components/ProfileFeatures";
 import { DataState } from "../components/ExpansionUI";
@@ -36,6 +37,7 @@ import {
   productPrice,
 } from "../components/MarketplaceUI";
 export function Marketplace() {
+  const { workspace } = useApp();
   const [params, setParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(
     () => window.innerWidth >= 900,
@@ -83,8 +85,19 @@ export function Marketplace() {
         body="Games, tools and creative assets delivered through Foundry."
         actions={
           <>
-            <Link className="button subtle" to="/workspace/storefront">
-              Open Your Storefront
+            <Link
+              className="button subtle"
+              to={
+                workspace?.stores.some((s) => !s.invitation)
+                  ? "/workspace/storefront"
+                  : "/marketplace/sell"
+              }
+            >
+              {workspace?.stores.some((s) => s.owner)
+                ? "Your Storefront"
+                : workspace?.stores.some((s) => !s.invitation)
+                  ? "Managed Storefronts"
+                  : "Start Selling"}
             </Link>
             <Link className="button" to="/marketplace/cart">
               <ShoppingCart size={18} />
@@ -93,6 +106,16 @@ export function Marketplace() {
           </>
         }
       />
+      <div className="directory-search">
+        {" "}
+        <Field label="Search">
+          <input
+            value={params.get("q") || ""}
+            placeholder="Products, Platforms or Compatibility"
+            onChange={(e) => set("q", e.target.value)}
+          />
+        </Field>
+      </div>
       <div className="market-directory">
         <details
           className="market-filters"
@@ -100,13 +123,7 @@ export function Marketplace() {
           onToggle={(e) => setFiltersOpen(e.currentTarget.open)}
         >
           <summary>Filters</summary>
-          <Field label="Search">
-            <input
-              value={params.get("q") || ""}
-              placeholder="Products, Platforms or Compatibility"
-              onChange={(e) => set("q", e.target.value)}
-            />
-          </Field>
+
           <MultiSelect
             label="Categories"
             searchable
@@ -123,42 +140,47 @@ export function Marketplace() {
             value={get("pricing")}
             onChange={(v) => set("pricing", v)}
           />
-          <MultiSelect
-            label="Release State"
-            options={["finished", "early-access", "preorder"].map((value) => ({
-              value,
-              label: marketLabel(value),
-            }))}
-            value={get("releases")}
-            onChange={(v) => set("releases", v)}
-          />
-          <div className="form-grid">
-            <Field label="Minimum Price (USD)">
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                value={params.get("min") || ""}
-                onChange={(e) => set("min", e.target.value)}
-              />
-            </Field>
-            <Field label="Maximum Price (USD)">
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                value={params.get("max") || ""}
-                onChange={(e) => set("max", e.target.value)}
-              />
-            </Field>
-          </div>
-          <Field label="Platform / Compatibility">
-            <input
-              value={params.get("platforms") || ""}
-              placeholder="Windows, macOS, Browser"
-              onChange={(e) => set("platforms", e.target.value)}
+          <details className="advanced-filters">
+            <summary>Advanced Filters</summary>
+            <MultiSelect
+              label="Release State"
+              options={["finished", "early-access", "preorder"].map(
+                (value) => ({
+                  value,
+                  label: marketLabel(value),
+                }),
+              )}
+              value={get("releases")}
+              onChange={(v) => set("releases", v)}
             />
-          </Field>
+            <div className="form-grid">
+              <Field label="Minimum Price (USD)">
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={params.get("min") || ""}
+                  onChange={(e) => set("min", e.target.value)}
+                />
+              </Field>
+              <Field label="Maximum Price (USD)">
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={params.get("max") || ""}
+                  onChange={(e) => set("max", e.target.value)}
+                />
+              </Field>
+            </div>
+            <Field label="Platform / Compatibility">
+              <input
+                value={params.get("platforms") || ""}
+                placeholder="Windows, macOS, Browser"
+                onChange={(e) => set("platforms", e.target.value)}
+              />
+            </Field>
+          </details>
           <button className="text-link" onClick={() => setParams({})}>
             Reset Filters
           </button>
@@ -207,8 +229,8 @@ export function Marketplace() {
                       Reset Filters
                     </button>
                   ) : (
-                    <Link className="button subtle" to="/workspace/storefront">
-                      Set Up Your Storefront
+                    <Link className="button subtle" to="/learning">
+                      Explore Resources
                     </Link>
                   )
                 }
@@ -493,7 +515,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         });
                       }}
                     >
-                      <h3>Review Your Acquisition</h3>
+                      <h3>Review Your Purchase</h3>
                       <Field label="Rating">
                         <select
                           value={rating}
@@ -616,14 +638,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     <br />
                     Your payment is collected when the promised product is
                     available.
-                  </p>
-                )}
-                {p.pricing !== "free" && !d.paidAvailable && (
-                  <p className="info-box">
-                    Paid checkout is not available yet.
-                    {p.pricing === "pay-what-you-want" && option?.minimum === 0
-                      ? " A zero-cost claim remains available."
-                      : ""}
                   </p>
                 )}
                 {d.acquired && (
@@ -758,15 +772,27 @@ export function MarketplaceStore() {
       >
         {s && (
           <>
-            {s.brandingUrl && (
-              <img
-                className="market-store-banner"
-                src={s.brandingUrl}
-                alt={`${s.name} Branding`}
+            {s.brandingMediaId ? (
+              <MediaImage
+                mediaId={s.brandingMediaId}
+                alt={`${s.name} branding`}
+                className="store-branding"
               />
+            ) : (
+              s.brandingUrl && (
+                <img
+                  className="market-store-banner"
+                  src={s.brandingUrl}
+                  alt={`${s.name} Branding`}
+                />
+              )
             )}
             <PageHead
-              eyebrow="Creator Storefront"
+              eyebrow={
+                s.visibility === "private"
+                  ? "Draft Storefront"
+                  : "Creator Storefront"
+              }
               title={s.name}
               body={s.description}
               actions={
@@ -866,7 +892,7 @@ export function MarketplaceCart() {
         {!state.data?.items.length ? (
           <Empty
             title="Your Cart Is Empty"
-            body="Choose a product and license to start an acquisition."
+            body="Add a product and license option from its listing."
             action={
               <Link className="button" to="/marketplace">
                 Browse Marketplace

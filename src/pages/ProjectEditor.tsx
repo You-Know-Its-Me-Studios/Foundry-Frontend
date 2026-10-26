@@ -69,6 +69,7 @@ import {
   blankTerms,
   liveProjectDraft,
   checklistDestination,
+  safeReturnPath,
 } from "../domain/live-ux";
 const steps = [
   "Basics",
@@ -134,7 +135,7 @@ export function ProjectEditor() {
 }
 function Editor() {
   const { projectId } = useParams();
-  const { data, services } = useApp();
+  const { data, services, refresh } = useApp();
   const person = usePerson()!;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -197,9 +198,34 @@ function Editor() {
       e.returnValue = "";
     }
   });
-  const set = (p: Partial<ProjectInput>) => setInput((v) => ({ ...v, ...p }));
+  const set = (p: Partial<ProjectInput>) => {
+    if (p.terms)
+      setRoles((current) =>
+        current.map((r) =>
+          r.ownershipOverride === false
+            ? {
+                ...r,
+                terms: {
+                  ...r.terms,
+                  ...Object.fromEntries(
+                    [
+                      "ownership",
+                      "portfolioUse",
+                      "credit",
+                      "access",
+                      "departure",
+                    ].map((k) => [k, p.terms![k as keyof typeof p.terms]]),
+                  ),
+                },
+              }
+            : r,
+        ),
+      );
+    setInput((v) => ({ ...v, ...p }));
+  };
   const move = (s: number) =>
     setParams({
+      ...(params.get("returnTo") ? { returnTo: params.get("returnTo")! } : {}),
       step: String(!isDemoMode && s === 5 ? (step > 5 ? 4 : 6) : s),
     });
   const model = {
@@ -242,13 +268,18 @@ function Editor() {
     setInput(current);
     setRoles(savedRoles);
     setBaseline(JSON.stringify({ input: current, roles: savedRoles }));
+    await refresh();
     if (publish) {
       await services.projects.publish(p.id);
+      await refresh();
       allowLeave.current = true;
-      navigate(`/projects/${p.id}`);
+      navigate(safeReturnPath(params.get("returnTo"), `/projects/${p.id}`));
     } else if (!savedId) {
       allowLeave.current = true;
-      navigate(`/projects/${p.id}/edit?step=${step}`, { replace: true });
+      navigate(
+        `/projects/${p.id}/edit?step=${step}${params.get("returnTo") ? `&returnTo=${encodeURIComponent(params.get("returnTo")!)}` : ""}`,
+        { replace: true },
+      );
       setTimeout(() => {
         allowLeave.current = false;
       }, 0);
@@ -265,6 +296,51 @@ function Editor() {
         </Link>
       </div>
     );
+  if (!savedId)
+    return (
+      <div className="container section narrow">
+        <PageHead
+          title="Start a Project"
+          body="Give it a name to save a private draft. Prepare the evidence and opening when you are ready."
+        />
+        <form
+          className="panel"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void task.run(() => save(), "Private draft created.");
+          }}
+        >
+          <Field label="Project Name" required>
+            <input
+              value={input.name}
+              minLength={3}
+              maxLength={80}
+              required
+              onChange={(e) => set({ name: e.target.value })}
+              autoFocus
+            />
+          </Field>
+          <ErrorBox error={task.error} />
+          <button className="button" disabled={task.pending}>
+            {task.pending ? <Pending /> : "Save Private Draft"}
+          </button>
+        </form>
+        {blocker.state === "blocked" && (
+          <Modal title="Leave Unsaved Draft?" onClose={() => blocker.reset()}>
+            <p>Your project name has not been saved.</p>
+            <button
+              className="button"
+              onClick={() => {
+                allowLeave.current = true;
+                blocker.proceed();
+              }}
+            >
+              Leave Without Saving
+            </button>
+          </Modal>
+        )}
+      </div>
+    );
   return (
     <div className="container section editor-page">
       <Link className="back-link" to="/workspace/projects?tab=drafts">
@@ -277,7 +353,7 @@ function Editor() {
             ? "EDIT PROJECT"
             : "PROJECT SUBMISSION"
         }
-        title={input.name || "Give your project a place to start."}
+        title={input.name || "Prepare Your Project"}
         body={
           existing?.status === "published"
             ? "Saved changes appear on the public project page."
@@ -366,7 +442,7 @@ function Editor() {
                 <Field
                   label="One-Sentence Pitch"
                   required
-                  hint="What is being made? At least 15 characters."
+                  hint="For example: an offline field notebook for environmental researchers."
                 >
                   <input
                     value={input.tagline}
@@ -399,7 +475,7 @@ function Editor() {
                 <Field
                   label="Overview"
                   required
-                  hint="At least 80 characters. Describe the product, its audience and the next contribution."
+                  hint="Describe the product, who it serves and the work a collaborator would take on."
                 >
                   <textarea
                     value={input.overview}
@@ -429,7 +505,7 @@ function Editor() {
                 <Field
                   label="What Already Exists"
                   required
-                  hint="At least 30 characters. Name the working systems, completed assets or substantive design work."
+                  hint="Name working systems, completed assets or substantive design work. For example: a playable movement prototype with three tested levels."
                 >
                   <textarea
                     rows={7}
@@ -444,8 +520,9 @@ function Editor() {
             ) : step === 2 ? (
               <>
                 <p className="muted">
-                  Recruitment requires a public work artifact. A cover image
-                  does not count.
+                  Add a playable build, interface walkthrough, completed asset
+                  set or technical design. Recruitment needs at least one public
+                  artifact showing substantive work.
                 </p>
                 {input.evidence.map((artifact) => (
                   <div
@@ -623,7 +700,7 @@ function Editor() {
                 <Field
                   label="Next Milestone"
                   required
-                  hint="Make it small enough that a new contributor can understand the result."
+                  hint="For example: implement keyboard navigation for the existing inventory screen, with a short usability check."
                 >
                   <textarea
                     value={input.nextMilestone}
@@ -901,10 +978,19 @@ function Editor() {
                     <details open={!isDemoMode || undefined}>
                       <summary>Hours, Deliverables & Terms</summary>
                       <TermsEditor
+                        ownershipDefaults={input.terms}
+                        ownershipOverride={r.ownershipOverride}
+                        onOverrideChange={(ownershipOverride) =>
+                          setRoles((current) =>
+                            current.map((role, n) =>
+                              n === i ? { ...role, ownershipOverride } : role,
+                            ),
+                          )
+                        }
                         value={r.terms}
                         onChange={(terms) =>
-                          setRoles(
-                            roles.map((x, n) =>
+                          setRoles((current) =>
+                            current.map((x, n) =>
                               n === i ? { ...x, terms } : x,
                             ),
                           )

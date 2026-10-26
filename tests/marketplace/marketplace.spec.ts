@@ -63,7 +63,7 @@ test("catalog, free claim, library, download, review and support persist through
     page.getByRole("heading", { name: "No Matching Products", exact: true }),
   ).toBeVisible();
   await screen(page, "empty", 375);
-  const filters = page.locator("summary").filter({ hasText: "Filters" });
+  const filters = page.locator("summary").filter({ hasText: /^Filters$/ });
   await filters.focus();
   await filters.press("Enter");
   const category = page.getByRole("checkbox", {
@@ -455,4 +455,52 @@ test("a seller saves, uploads, validates, publishes and delivers a complete prod
   await screen(page, "published-product", 768);
   await page.goto("/marketplace?q=Browser-Published");
   await expect(page.locator(".market-card")).toHaveCount(1);
+});
+
+test("storefront invitations reveal management without granting financial controls", async ({
+  page,
+}) => {
+  await persona(page, "morgan", "/workspace/storefront?tab=team");
+  await page.getByLabel("Member", { exact: true }).selectOption("avery");
+  await page
+    .getByRole("button", { name: "Invite Verified Member", exact: true })
+    .click();
+  await expect(page.getByText("Invited", { exact: true })).toBeVisible();
+  await persona(page, "avery", "/workspace");
+  await expect(
+    page.getByRole("link", { name: /Storefront Invitations/ }).first(),
+  ).toBeVisible();
+  await page.goto("/workspace/storefront");
+  await expect(
+    page.getByRole("heading", { name: "Storefront Invitations", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Accept Invitation", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Manage Storefront", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Payments & Plan", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Sign Seller Agreement", exact: true }),
+  ).toHaveCount(0);
+  for (const width of [1440, 375])
+    await screen(page, "staff-storefront", width);
+  await page.goto("/workspace/storefront?tab=billing");
+  await expect(
+    page.getByRole("heading", {
+      name: "Managed by the Storefront Owner",
+      exact: true,
+    }),
+  ).toBeVisible();
+  const blocked = await page.request.get(
+    "http://localhost:3013/api/showcase/domain/marketplace/stores/demo-maker-store/billing",
+  );
+  expect(blocked.status()).toBe(403);
+  await page.goto("/marketplace/sell");
+  await expect(
+    page.getByRole("link", { name: "Create a Storefront", exact: true }),
+  ).toBeVisible();
 });

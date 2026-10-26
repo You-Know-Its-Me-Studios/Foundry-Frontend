@@ -1,5 +1,7 @@
 # Foundry
 
+Current readiness and external activation: [Product Status](docs/PRODUCT-STATUS.md). Current journeys, routes, service contracts and acceptance evidence: [User Journeys](docs/UX-JOURNEYS.md). The browser-local description below is historical baseline context; it does not describe the connected application’s full capabilities.
+
 Marketplace browsing, storefront management, buyer access and current activation limits: [Marketplace](docs/MARKETPLACE.md).
 
 Learning directories, publishing rules and isolated browser checks: [Learning](docs/LEARNING.md).
@@ -18,7 +20,7 @@ This directory is the independent frontend Git repository. The sibling `Backend/
 
 ## Run locally
 
-Run these commands from the `Frontend/` directory. Requires Node.js 22.12+ (verified with 22.23.4) and npm.
+Run these commands from the `Frontend/` directory. Requires the pinned Node.js 22.23.4 and npm.
 
 ```sh
 npm ci --legacy-peer-deps

@@ -1,3 +1,4 @@
+import { BeginnerPaths } from "./BeginLearning";
 import { useEffect, useState } from "react";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { Link, useSearchParams } from "react-router-dom";
@@ -133,6 +134,20 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
           Get Feedback
         </Link>
       </nav>
+      {kind === "resources" && !params.size && <BeginnerPaths />}
+      <div className="directory-search">
+        {" "}
+        <Field label="Search">
+          <div className="search-input">
+            <MagnifyingGlass size={18} />
+            <input
+              value={params.get("q") || ""}
+              onChange={(e) => set("q", e.target.value)}
+              placeholder={directory?.search || "Search Crews"}
+            />
+          </div>
+        </Field>
+      </div>
       <div className="learning-layout">
         <details
           className="learning-filters"
@@ -140,16 +155,7 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
           onToggle={(e) => setFiltersOpen(e.currentTarget.open)}
         >
           <summary>Filters</summary>
-          <Field label="Search">
-            <div className="search-input">
-              <MagnifyingGlass size={18} />
-              <input
-                value={params.get("q") || ""}
-                onChange={(e) => set("q", e.target.value)}
-                placeholder={directory?.search || "Search Crews"}
-              />
-            </div>
-          </Field>
+
           {kind === "resources" && (
             <>
               <Field label="Resource Type">
@@ -279,11 +285,28 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                       >
                         Reset Filters
                       </button>
-                    ) : canCreate ? (
-                      <Link className="button subtle" to={entry()}>
-                        {createLabel}
+                    ) : (
+                      <Link
+                        className="button subtle"
+                        to={
+                          kind === "resources"
+                            ? "/learning/start/join"
+                            : kind === "sessions"
+                              ? "/learning"
+                              : kind === "reviews"
+                                ? entry()
+                                : "/projects"
+                        }
+                      >
+                        {kind === "resources"
+                          ? "Prepare to Join a Project"
+                          : kind === "sessions"
+                            ? "Explore Resources"
+                            : kind === "reviews"
+                              ? "Request Feedback"
+                              : "Explore Projects"}
                       </Link>
-                    ) : undefined
+                    )
                   }
                 />
               ) : (

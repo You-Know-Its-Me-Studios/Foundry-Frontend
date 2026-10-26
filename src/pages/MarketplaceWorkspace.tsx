@@ -34,10 +34,6 @@ export function MarketplaceLibrary() {
     config = useExpansion("market-library-config", () =>
       market.configuration(),
     ),
-    saved = useExpansion(`market-saved:${person.id}`, () => market.saved()),
-    prefs = useExpansion(`market-preferences:${person.id}`, () =>
-      market.preferences(),
-    ),
     task = useTask(),
     [params] = useSearchParams(),
     [access, setAccess] = useState<{
@@ -177,8 +173,8 @@ export function MarketplaceLibrary() {
                     )}
                     {!config.data?.deliveryAvailable && (
                       <p className="info-box">
-                        Secure delivery is not available yet. Your acquired
-                        rights remain recorded.
+                        Delivery could not be opened. Contact product support
+                        for help.
                       </p>
                     )}
                     <Link
@@ -191,139 +187,145 @@ export function MarketplaceLibrary() {
                 ))}
               </div>
             )}
-            <section className="market-section">
-              <h2>Orders & Preorders</h2>
-              {!state.data.orders.length ? (
-                <p>No orders yet.</p>
-              ) : (
-                state.data.orders.map((order) => (
-                  <details
-                    className="market-order"
-                    key={order.id}
-                    open={params.get("order") === order.id}
-                  >
-                    <summary>
-                      {order.lines.map((l) => l.title).join(", ") ||
-                        (order.kind === "seller-plan"
-                          ? "Seller Subscription"
-                          : "Extra Release Slots")}{" "}
-                      · {money(order.total)} · {marketLabel(order.state)}
-                    </summary>
-                    <p>
-                      Order {order.id} · <DateLabel value={order.createdAt} />
-                    </p>
-                    {order.kind === "preorder" &&
-                      ["pending", "awaiting-release"].includes(order.state) && (
-                        <p className="info-box">
-                          No Product Charge Yet. Cancellation Is Available
-                          Before Charging.
-                        </p>
-                      )}
-                    {order.error && <p className="error-box">{order.error}</p>}
-                    {order.lines.map((line) => (
-                      <section key={line.id}>
-                        <h3>{line.title}</h3>
-                        <p>{line.deliverables}</p>
-                        <p>
-                          {line.license.title} ·{" "}
-                          {marketLabel(line.updatePolicy.kind)}
-                        </p>
-                        <details>
-                          <summary>Accepted License</summary>
-                          <p>{line.license.text}</p>
-                        </details>
-                        <details>
-                          <summary>Accepted Refund Policy</summary>
-                          <p>{line.refundPolicy.text}</p>
-                        </details>
-                        <p>
-                          Product {money(line.productAmount)} · Tax{" "}
-                          {money(line.tax)}
-                          {line.refundedProduct > 0
-                            ? ` · Refunded ${money(line.refundedProduct + line.refundedTax)}`
-                            : ""}
-                        </p>
-                      </section>
-                    ))}
-                    {order.consent.preorder && (
-                      <details>
-                        <summary>Future-Charge Consent</summary>
-                        <p>{order.consent.text}</p>
-                        <p>
-                          Accepted{" "}
-                          <DateLabel value={order.consent.acceptedAt} />
-                        </p>
-                      </details>
-                    )}
-                    <div className="actions">
-                      {["pending", "processing", "requires-action"].includes(
-                        order.state,
-                      ) && (
-                        <button
-                          className="button subtle"
-                          disabled={task.pending}
-                          onClick={() =>
-                            void task.run(async () => {
-                              const result = await market.retry(order.id);
-                              if ("url" in result)
-                                window.location.assign(result.url);
-                              else if (result.checkoutUrl)
-                                window.location.assign(result.checkoutUrl);
-                              else await state.refresh();
-                            })
-                          }
-                        >
-                          {order.state === "requires-action"
-                            ? "Update or Authenticate Payment"
-                            : "Resume Order"}
-                        </button>
-                      )}
+            {!!state.data.orders.length && (
+              <section className="market-section">
+                <h2>Orders & Preorders</h2>
+                {!state.data.orders.length ? (
+                  <p>No orders yet.</p>
+                ) : (
+                  state.data.orders.map((order) => (
+                    <details
+                      className="market-order"
+                      key={order.id}
+                      open={params.get("order") === order.id}
+                    >
+                      <summary>
+                        {order.lines.map((l) => l.title).join(", ") ||
+                          (order.kind === "seller-plan"
+                            ? "Seller Subscription"
+                            : "Extra Release Slots")}{" "}
+                        · {money(order.total)} · {marketLabel(order.state)}
+                      </summary>
+                      <p>
+                        Order {order.id} · <DateLabel value={order.createdAt} />
+                      </p>
                       {order.kind === "preorder" &&
                         ["pending", "awaiting-release"].includes(
                           order.state,
                         ) && (
+                          <p className="info-box">
+                            No Product Charge Yet. Cancellation Is Available
+                            Before Charging.
+                          </p>
+                        )}
+                      {order.error && (
+                        <p className="error-box">{order.error}</p>
+                      )}
+                      {order.lines.map((line) => (
+                        <section key={line.id}>
+                          <h3>{line.title}</h3>
+                          <p>{line.deliverables}</p>
+                          <p>
+                            {line.license.title} ·{" "}
+                            {marketLabel(line.updatePolicy.kind)}
+                          </p>
+                          <details>
+                            <summary>Accepted License</summary>
+                            <p>{line.license.text}</p>
+                          </details>
+                          <details>
+                            <summary>Accepted Refund Policy</summary>
+                            <p>{line.refundPolicy.text}</p>
+                          </details>
+                          <p>
+                            Product {money(line.productAmount)} · Tax{" "}
+                            {money(line.tax)}
+                            {line.refundedProduct > 0
+                              ? ` · Refunded ${money(line.refundedProduct + line.refundedTax)}`
+                              : ""}
+                          </p>
+                        </section>
+                      ))}
+                      {order.consent.preorder && (
+                        <details>
+                          <summary>Future-Charge Consent</summary>
+                          <p>{order.consent.text}</p>
+                          <p>
+                            Accepted{" "}
+                            <DateLabel value={order.consent.acceptedAt} />
+                          </p>
+                        </details>
+                      )}
+                      <div className="actions">
+                        {["pending", "processing", "requires-action"].includes(
+                          order.state,
+                        ) && (
                           <button
-                            className="text-link"
-                            onClick={() => setCancel(order.id)}
+                            className="button subtle"
+                            disabled={task.pending}
+                            onClick={() =>
+                              void task.run(async () => {
+                                const result = await market.retry(order.id);
+                                if ("url" in result)
+                                  window.location.assign(result.url);
+                                else if (result.checkoutUrl)
+                                  window.location.assign(result.checkoutUrl);
+                                else await state.refresh();
+                              })
+                            }
                           >
-                            Cancel Preorder
+                            {order.state === "requires-action"
+                              ? "Update or Authenticate Payment"
+                              : "Resume Order"}
                           </button>
                         )}
-                      <button
-                        className="text-link"
-                        disabled={task.pending}
-                        onClick={() =>
-                          void task.run(async () => {
-                            await market.reconcile(order.id);
-                            await state.refresh();
-                          })
-                        }
-                      >
-                        Check Order Status
-                      </button>
-                      {order.receiptUrl && (
-                        <a
+                        {order.kind === "preorder" &&
+                          ["pending", "awaiting-release"].includes(
+                            order.state,
+                          ) && (
+                            <button
+                              className="text-link"
+                              onClick={() => setCancel(order.id)}
+                            >
+                              Cancel Preorder
+                            </button>
+                          )}
+                        <button
                           className="text-link"
-                          href={order.receiptUrl}
-                          rel="noreferrer"
-                          target="_blank"
+                          disabled={task.pending}
+                          onClick={() =>
+                            void task.run(async () => {
+                              await market.reconcile(order.id);
+                              await state.refresh();
+                            })
+                          }
                         >
-                          Stripe Receipt
-                        </a>
-                      )}
-                      {order.lines[0] && (
-                        <Link
-                          className="text-link"
-                          to={`/workspace/marketplace-support?product=${order.lines[0].productId}&order=${order.id}`}
-                        >
-                          Support or Refund Request
-                        </Link>
-                      )}
-                    </div>
-                  </details>
-                ))
-              )}
-            </section>
+                          Check Order Status
+                        </button>
+                        {order.receiptUrl && (
+                          <a
+                            className="text-link"
+                            href={order.receiptUrl}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
+                            Stripe Receipt
+                          </a>
+                        )}
+                        {order.lines[0] && (
+                          <Link
+                            className="text-link"
+                            to={`/workspace/marketplace-support?product=${order.lines[0].productId}&order=${order.id}`}
+                          >
+                            Support or Refund Request
+                          </Link>
+                        )}
+                      </div>
+                    </details>
+                  ))
+                )}
+              </section>
+            )}
             {state.data.legacyOrders.length > 0 && (
               <section className="market-section">
                 <h2>Earlier Product Purchases</h2>
@@ -340,89 +342,17 @@ export function MarketplaceLibrary() {
           </>
         )}
       </DataState>
-      <section className="market-section">
-        <h2>Your Wishlist</h2>
-        <DataState
-          loading={saved.loading}
-          error={saved.error}
-          retry={() => void saved.refresh()}
-        >
-          {saved.data?.products.length ? (
-            <div className="market-grid">
-              {saved.data.products.map((p) => (
-                <MarketCard key={p.id} product={p} />
-              ))}
-            </div>
-          ) : (
-            <p>No saved products.</p>
-          )}
-        </DataState>
-        <h3>Creators You Follow</h3>
-        {saved.data?.stores.length ? (
-          saved.data.stores.map((s) => (
-            <div className="setting-row" key={s.id}>
-              <Link className="text-link" to={`/stores/${s.id}`}>
-                {s.name}
-              </Link>
-              <button
-                className="text-link"
-                disabled={task.pending}
-                onClick={() =>
-                  void task.run(async () => {
-                    await market.follow(s.id, false);
-                    await saved.refresh();
-                  })
-                }
-              >
-                Unfollow
-              </button>
-            </div>
-          ))
-        ) : (
-          <p>No followed storefronts.</p>
-        )}
-        <h3>Creator Release Notifications</h3>
-        {prefs.data && (
-          <>
-            <label className="checkbox-label market-consent">
-              <input
-                type="checkbox"
-                checked={prefs.data.creatorInApp}
-                onChange={(e) =>
-                  void task.run(async () => {
-                    await market.preferences({
-                      ...prefs.data!,
-                      creatorInApp: e.target.checked,
-                    });
-                    await prefs.refresh();
-                  })
-                }
-              />
-              In-App Creator Updates
-            </label>
-            <label className="checkbox-label market-consent">
-              <input
-                type="checkbox"
-                checked={prefs.data.creatorEmail}
-                onChange={(e) =>
-                  void task.run(async () => {
-                    await market.preferences({
-                      ...prefs.data!,
-                      creatorEmail: e.target.checked,
-                    });
-                    await prefs.refresh();
-                  })
-                }
-              />
-              Email Creator Updates
-            </label>
-            <p className="small muted">
-              Order, release-payment and support notices are separate from
-              optional creator updates.
-            </p>
-          </>
-        )}
-      </section>
+      <div className="actions mt">
+        <Link className="text-link" to="/workspace/saved?tab=products">
+          Product Wishlist
+        </Link>
+        <Link className="text-link" to="/workspace/marketplace-support">
+          Product Support
+        </Link>
+        <Link className="text-link" to="/workspace/notifications/preferences">
+          Notification Preferences
+        </Link>
+      </div>
       <ErrorBox error={task.error} />
       {access && (
         <MarketAccess {...access} onClose={() => setAccess(undefined)} />
@@ -739,113 +669,150 @@ export function MarketplaceSupport() {
               body="Start with the seller for ordinary product issues. Foundry receives escalated and direct safety or rights reports."
             />
           )}
-          <form
-            className="panel market-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void task.run(async () => {
-                const ticket = await market.createSupport({
-                  productId,
-                  orderId: orderId || undefined,
-                  reviewId: params.get("review") || undefined,
-                  kind,
-                  subject,
-                  text,
+          {library.loading || (productId && productContext.loading) ? (
+            <Pending label="Loading Product Context…" />
+          ) : library.error ||
+            (productId &&
+              productContext.error &&
+              !productChoices.has(productId)) ? (
+            <DataState
+              loading={false}
+              error={library.error || productContext.error}
+              retry={() => {
+                void library.refresh();
+                void productContext.refresh();
+              }}
+            >
+              {null}
+            </DataState>
+          ) : !productChoices.size && !productId ? (
+            <Empty
+              title="Choose the Product You Need Help With"
+              body="Open a product for a pre-purchase question, or start from an order in your Library. Fraud, safety, security and rights concerns can be reported directly from a product."
+              action={
+                <Link className="button" to="/marketplace">
+                  Browse Products
+                </Link>
+              }
+            />
+          ) : (
+            <form
+              className="panel market-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void task.run(async () => {
+                  const ticket = await market.createSupport({
+                    productId,
+                    orderId: orderId || undefined,
+                    reviewId: params.get("review") || undefined,
+                    kind,
+                    subject,
+                    text,
+                  });
+                  setSubject("");
+                  setText("");
+                  setParams({ case: ticket.id });
+                  await state.refresh();
                 });
-                setSubject("");
-                setText("");
-                setParams({ case: ticket.id });
-                await state.refresh();
-              });
-            }}
-          >
-            <h2>New Support Request</h2>
-            <Field label="Product" required>
-              <select
-                value={productId}
-                required
-                onChange={(e) => setProductId(e.target.value)}
-              >
-                <option value="">Choose a Product</option>
-                {productId && !productChoices.has(productId) && (
-                  <option value={productId}>Selected Product</option>
-                )}
-                {[...productChoices].map(([id, title]) => (
-                  <option value={id} key={id}>
-                    {title}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Order">
-              <select
-                value={orderId}
-                onChange={(e) => {
-                  setOrderId(e.target.value);
-                  const order = library.data?.orders.find(
-                    (o) => o.id === e.target.value,
-                  );
-                  if (order?.lines[0]) setProductId(order.lines[0].productId);
-                }}
-              >
-                <option value="">No Order / Product Question</option>
-                {library.data?.orders
-                  .filter((o) => o.lines.length)
-                  .map((o) => (
-                    <option value={o.id} key={o.id}>
-                      {o.lines.map((l) => l.title).join(", ")} ·{" "}
-                      {money(o.total)}
+              }}
+            >
+              <h2>
+                {kind === "refund"
+                  ? "Request a Refund"
+                  : "Contact Product Support"}
+              </h2>
+              <p className="small muted">
+                Product questions go to the seller. Unanswered support requests
+                can be escalated after seven calendar days; fraud, safety,
+                security and rights reports go directly to Foundry.
+              </p>
+              <Field label="Product" required>
+                <select
+                  value={productId}
+                  required
+                  onChange={(e) => setProductId(e.target.value)}
+                >
+                  <option value="">Choose a Product</option>
+                  {productId && !productChoices.has(productId) && (
+                    <option value={productId}>Selected Product</option>
+                  )}
+                  {[...productChoices].map(([id, title]) => (
+                    <option value={id} key={id}>
+                      {title}
                     </option>
                   ))}
-              </select>
-            </Field>
-            <Field label="Request Type">
-              <select
-                value={kind}
-                onChange={(e) =>
-                  setKind(e.target.value as MarketSupport["kind"])
-                }
-              >
-                {(params.get("review")
-                  ? ["fraud", "safety", "security", "rights"]
-                  : [
-                      "support",
-                      "refund",
-                      "fraud",
-                      "safety",
-                      "security",
-                      "rights",
-                    ]
-                ).map((v) => (
-                  <option value={v} key={v}>
-                    {marketLabel(v)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Subject" required>
-              <input
-                value={subject}
-                minLength={5}
-                maxLength={160}
-                required
-                onChange={(e) => setSubject(e.target.value)}
-              />
-            </Field>
-            <Field label="Details" required>
-              <textarea
-                value={text}
-                minLength={10}
-                maxLength={10000}
-                required
-                rows={5}
-                onChange={(e) => setText(e.target.value)}
-              />
-            </Field>
-            <button className="button" disabled={task.pending}>
-              {task.pending ? <Pending /> : "Submit Request"}
-            </button>
-          </form>
+                </select>
+              </Field>
+              <Field label="Order">
+                <select
+                  value={orderId}
+                  onChange={(e) => {
+                    setOrderId(e.target.value);
+                    const order = library.data?.orders.find(
+                      (o) => o.id === e.target.value,
+                    );
+                    if (order?.lines[0]) setProductId(order.lines[0].productId);
+                  }}
+                >
+                  <option value="">No Order / Product Question</option>
+                  {library.data?.orders
+                    .filter((o) => o.lines.length)
+                    .map((o) => (
+                      <option value={o.id} key={o.id}>
+                        {o.lines.map((l) => l.title).join(", ")} ·{" "}
+                        {money(o.total)}
+                      </option>
+                    ))}
+                </select>
+              </Field>
+              <Field label="Request Type">
+                <select
+                  value={kind}
+                  onChange={(e) =>
+                    setKind(e.target.value as MarketSupport["kind"])
+                  }
+                >
+                  {(params.get("review")
+                    ? ["fraud", "safety", "security", "rights"]
+                    : [
+                        "support",
+                        "refund",
+                        "fraud",
+                        "safety",
+                        "security",
+                        "rights",
+                      ]
+                  ).map((v) => (
+                    <option value={v} key={v}>
+                      {marketLabel(v)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Subject" required>
+                <input
+                  value={subject}
+                  minLength={5}
+                  maxLength={160}
+                  required
+                  onChange={(e) => setSubject(e.target.value)}
+                />
+              </Field>
+              <Field label="Details" required>
+                <textarea
+                  value={text}
+                  minLength={10}
+                  maxLength={10000}
+                  required
+                  rows={5}
+                  onChange={(e) => setText(e.target.value)}
+                />
+              </Field>
+              <button className="button" disabled={task.pending}>
+                {task.pending ? <Pending /> : "Submit Request"}
+              </button>
+            </form>
+          )}
         </div>
       </div>
       <ErrorBox error={task.error} />

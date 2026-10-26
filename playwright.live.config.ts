@@ -17,6 +17,7 @@ export default defineConfig({
     baseURL: "http://localhost:5174",
     channel: "chrome",
     headless: true,
+    actionTimeout: 15000,
     viewport: { width: 1440, height: 1000 },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
@@ -26,13 +27,13 @@ export default defineConfig({
       command: "npx tsx tests/browser-server.ts",
       cwd: "../Backend",
       url: "http://localhost:3001/health",
-      reuseExistingServer: true,
+      reuseExistingServer: false,
       timeout: 180000,
     },
     {
       command: "npm run dev -- --port 5174",
       url: "http://localhost:5174",
-      reuseExistingServer: true,
+      reuseExistingServer: false,
       timeout: 30000,
       env: {
         VITE_API_BASE_URL: "http://localhost:3001/api",

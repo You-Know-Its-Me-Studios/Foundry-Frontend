@@ -1,3 +1,4 @@
+import { workspaceServices } from "../services/workspace";
 import { useState, useEffect } from "react";
 import { isDemoMode } from "../services/api";
 import { editorReturn } from "../domain/live-ux";
@@ -38,7 +39,11 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     id = params.id!,
     person = usePerson(),
     { data: app } = useApp(),
-    task = useTask();
+    task = useTask(),
+    navigate = useNavigate();
+  const savedResources = useExpansion(`saved-resources:${person?.id}`, () =>
+    person ? workspaceServices.resources() : Promise.resolve([]),
+  );
   const state = useExpansion(`record:${kind}:${id}`, () =>
     expansionServices.community.get(kind, id),
   );
@@ -100,7 +105,17 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 : kind === "partners"
                   ? "/learning/tools"
                   : !isDemoMode
-                    ? editorReturn(kind).to
+                    ? r?.projectId &&
+                      [
+                        "contributions",
+                        "references",
+                        "rolePlans",
+                        "wrapUps",
+                        "support",
+                        "engagements",
+                      ].includes(kind)
+                      ? `/manage/${r.projectId}/work?tab=${kind}`
+                      : editorReturn(kind).to
                     : "/workspace/learning"
         }
       >
@@ -168,6 +183,41 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 ) : undefined
               }
             />
+            {kind === "resources" && (
+              <div className="actions">
+                <button
+                  className="button subtle"
+                  disabled={task.pending}
+                  onClick={() => {
+                    if (!person) {
+                      navigate(
+                        `/sign-in?next=${encodeURIComponent(`/learning/${id}`)}`,
+                      );
+                      return;
+                    }
+                    void task.run(async () => {
+                      await workspaceServices.saveResource(
+                        id,
+                        !savedResources.data?.some((s) => s.id === id),
+                      );
+                      await savedResources.refresh();
+                    });
+                  }}
+                >
+                  {savedResources.data?.some((s) => s.id === id)
+                    ? "Remove from Saved"
+                    : "Save Resource"}
+                </button>
+              </div>
+            )}
+            {kind === "sessions" && own && (
+              <Link
+                className="text-link"
+                to={`/workspace/editor/sponsorships/new?sessionId=${id}&returnTo=${encodeURIComponent(`/learning/sessions/${id}`)}`}
+              >
+                Propose a Sponsorship
+              </Link>
+            )}
             <div className="resource-byline">
               {r.authorKind === "foundry" ? (
                 <strong>Foundry</strong>

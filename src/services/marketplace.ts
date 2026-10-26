@@ -25,6 +25,7 @@ export interface StoreInput {
   name: string;
   description: string;
   brandingUrl: string;
+  brandingMediaId?: string;
   website: string;
   supportEmail: string;
   supportText: string;
@@ -112,6 +113,7 @@ export interface MarketplaceServices {
     }
   >;
   saveStore(input: StoreInput, id?: string): Promise<PublicMarketStore>;
+  publishStore(id: string): Promise<void>;
   products(storeId: string): Promise<MarketProduct[]>;
   saveProduct(
     storeId: string,
@@ -300,6 +302,8 @@ export class HttpMarketplace implements MarketplaceServices {
       id ? "PATCH" : "POST",
       input,
     );
+  publishStore = (id: string) =>
+    request<void>(`/marketplace/stores/${id}/publish`, "POST");
   products = (id: string) =>
     request<MarketProduct[]>(`/marketplace/stores/${id}/products`);
   saveProduct = (storeId: string, input: MarketProductInput, id?: string) =>

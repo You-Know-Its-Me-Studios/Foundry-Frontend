@@ -36,7 +36,19 @@ test("account identity completes automatically without Discord, preserves consen
       })
     ).ok(),
   ).toBe(true);
-  await page.goto("/workspace/storefront");
+  await page.goto("/workspace/storefront?create=true");
+  await page
+    .getByLabel("Storefront Name", { exact: true })
+    .fill("Isolated Identity Store");
+  await page
+    .getByLabel("Storefront Handle", { exact: true })
+    .fill(`identity-store-${Date.now()}`);
+  await page
+    .getByRole("button", { name: "Create Storefront", exact: true })
+    .click();
+  await expect(
+    page.getByText("Draft Storefront", { exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("textbox", { name: "Full Legal Name", exact: true })
     .fill("Maria Garcia Lopez");
@@ -53,14 +65,12 @@ test("account identity completes automatically without Discord, preserves consen
   await expect(
     page.getByText("Verification Pending", { exact: true }),
   ).toBeVisible();
-  const agreement = page
-    .locator(".market-form")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "Seller Identity & Agreement",
-        exact: true,
-      }),
-    });
+  const agreement = page.locator(".market-form").filter({
+    has: page.getByRole("heading", {
+      name: "Seller Identity & Agreement",
+      exact: true,
+    }),
+  });
   const consent = agreement.locator('input[type="checkbox"]').last();
   await expect(consent).toBeDisabled();
   await expect(consent).not.toBeChecked();
@@ -138,6 +148,12 @@ test("account identity completes automatically without Discord, preserves consen
   await expect(
     page.getByText("Marketplace Seller Agreement Signed", { exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Save Storefront Changes", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Save Storefront Changes", exact: true }),
+  ).toBeEnabled();
   await page.reload();
   await expect(
     page.getByText("Identity Verified", { exact: true }),

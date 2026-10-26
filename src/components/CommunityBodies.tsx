@@ -201,7 +201,7 @@ export function CommunityBody({
         {r.reviewMode === "professional" && (
           <div className="panel">
             <p>Requested Reviewer: {memberName(r.expertId)}</p>
-            <p>Proposed Fee: {dollars(r.price.amount)}</p>
+            <p>Review Fee: {dollars(r.price.amount)}</p>
             {own && (
               <Link
                 className="button subtle"

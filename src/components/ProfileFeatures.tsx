@@ -518,7 +518,12 @@ function OrderedRecords<T extends { id: string }>({
             else if (openId === item.id) setOpenId(undefined);
           }}
         >
-          <summary>{label(item) || `New ${title.replace(/s$/, "")}`}</summary>
+          <summary>
+            {label(item) ||
+              (title === "Portfolio & Case Studies"
+                ? "New Case Study"
+                : `New ${title.replace(/s$/, "")}`)}
+          </summary>
           <div className="record-actions">
             <button
               className="icon-button"
@@ -593,6 +598,10 @@ export function ProfessionalEditor({
   const recordId = () => crypto.randomUUID();
   return section === "experience" ? (
     <>
+      <p className="muted">
+        Add tools you use and link examples. Employment and training are
+        optional.
+      </p>
       <OrderedRecords<TechnologyExperience>
         title="Technology Experience"
         items={p.technologyExperience}
@@ -715,160 +724,171 @@ export function ProfessionalEditor({
           </>
         )}
       />
-      <OrderedRecords<ProfessionalExperience>
-        title="Professional Experience"
-        items={p.professionalExperience}
-        label={(x) => x.role}
-        onChange={(professionalExperience) =>
-          onChange({ professionalExperience })
-        }
-        create={() => ({
-          id: recordId(),
-          role: "",
-          organization: "",
-          startDate: "",
-          current: true,
-          responsibilities: "",
-          accomplishments: "",
-        })}
-        render={(x, set) => (
-          <>
-            <Field label="Role" required>
-              <input
-                value={x.role}
-                onChange={(e) => set({ role: e.target.value })}
-              />
-            </Field>
-            <Field label="Organization, Studio or Independent Work" required>
-              <input
-                value={x.organization}
-                onChange={(e) => set({ organization: e.target.value })}
-              />
-            </Field>
-            <div className="form-row">
-              <Field label="Start Date" required>
+      <details>
+        <summary>Employment & Professional Experience</summary>
+        <OrderedRecords<ProfessionalExperience>
+          title="Professional Experience"
+          items={p.professionalExperience}
+          label={(x) => x.role}
+          onChange={(professionalExperience) =>
+            onChange({ professionalExperience })
+          }
+          create={() => ({
+            id: recordId(),
+            role: "",
+            organization: "",
+            startDate: "",
+            current: true,
+            responsibilities: "",
+            accomplishments: "",
+          })}
+          render={(x, set) => (
+            <>
+              <Field label="Role" required>
                 <input
-                  type="month"
-                  value={x.startDate}
-                  onChange={(e) => set({ startDate: e.target.value })}
+                  value={x.role}
+                  onChange={(e) => set({ role: e.target.value })}
                 />
               </Field>
-              {!x.current && (
-                <Field label="End Date" required>
+              <Field label="Organization, Studio or Independent Work" required>
+                <input
+                  value={x.organization}
+                  onChange={(e) => set({ organization: e.target.value })}
+                />
+              </Field>
+              <div className="form-row">
+                <Field label="Start Date" required>
+                  <input
+                    type="month"
+                    value={x.startDate}
+                    onChange={(e) => set({ startDate: e.target.value })}
+                  />
+                </Field>
+                {!x.current && (
+                  <Field label="End Date" required>
+                    <input
+                      type="month"
+                      value={x.endDate || ""}
+                      onChange={(e) => set({ endDate: e.target.value })}
+                    />
+                  </Field>
+                )}
+              </div>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={x.current}
+                  onChange={(e) =>
+                    set({ current: e.target.checked, endDate: undefined })
+                  }
+                />
+                <span>Current Position</span>
+              </label>
+              <Field label="Responsibilities" required>
+                <textarea
+                  rows={3}
+                  value={x.responsibilities}
+                  onChange={(e) => set({ responsibilities: e.target.value })}
+                />
+              </Field>
+              <Field label="Specific Accomplishments or Contributions" required>
+                <textarea
+                  rows={3}
+                  value={x.accomplishments}
+                  onChange={(e) => set({ accomplishments: e.target.value })}
+                />
+              </Field>
+              <Field label="Supporting Link">
+                <input
+                  value={x.url || ""}
+                  onChange={(e) => set({ url: e.target.value })}
+                />
+              </Field>
+            </>
+          )}
+        />
+      </details>
+      <details>
+        <summary>Education & Training</summary>
+        <OrderedRecords<EducationRecord>
+          title="Education & Training"
+          items={p.education}
+          label={(x) => x.title}
+          onChange={(education) => onChange({ education })}
+          create={() => ({
+            id: recordId(),
+            kind: "independent-study",
+            title: "",
+            provider: "",
+            startDate: "",
+          })}
+          render={(x, set) => (
+            <>
+              <Field label="Education Type">
+                <select
+                  value={x.kind}
+                  onChange={(e) =>
+                    set({ kind: e.target.value as EducationRecord["kind"] })
+                  }
+                >
+                  {[
+                    "education",
+                    "certification",
+                    "course",
+                    "independent-study",
+                  ].map((v) => (
+                    <option key={v} value={v}>
+                      {enumLabel(v)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Title" required>
+                <input
+                  value={x.title}
+                  onChange={(e) => set({ title: e.target.value })}
+                />
+              </Field>
+              <Field label="Provider or Institution" required>
+                <input
+                  value={x.provider}
+                  onChange={(e) => set({ provider: e.target.value })}
+                />
+              </Field>
+              <div className="form-row">
+                <Field label="Start Date" required>
+                  <input
+                    type="month"
+                    value={x.startDate}
+                    onChange={(e) => set({ startDate: e.target.value })}
+                  />
+                </Field>
+                <Field label="End Date">
                   <input
                     type="month"
                     value={x.endDate || ""}
                     onChange={(e) => set({ endDate: e.target.value })}
                   />
                 </Field>
-              )}
-            </div>
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={x.current}
-                onChange={(e) =>
-                  set({ current: e.target.checked, endDate: undefined })
-                }
-              />
-              <span>Current Position</span>
-            </label>
-            <Field label="Responsibilities" required>
-              <textarea
-                rows={3}
-                value={x.responsibilities}
-                onChange={(e) => set({ responsibilities: e.target.value })}
-              />
-            </Field>
-            <Field label="Specific Accomplishments or Contributions" required>
-              <textarea
-                rows={3}
-                value={x.accomplishments}
-                onChange={(e) => set({ accomplishments: e.target.value })}
-              />
-            </Field>
-            <Field label="Supporting Link">
-              <input
-                value={x.url || ""}
-                onChange={(e) => set({ url: e.target.value })}
-              />
-            </Field>
-          </>
-        )}
-      />
-      <OrderedRecords<EducationRecord>
-        title="Education & Training"
-        items={p.education}
-        label={(x) => x.title}
-        onChange={(education) => onChange({ education })}
-        create={() => ({
-          id: recordId(),
-          kind: "independent-study",
-          title: "",
-          provider: "",
-          startDate: "",
-        })}
-        render={(x, set) => (
-          <>
-            <Field label="Education Type">
-              <select
-                value={x.kind}
-                onChange={(e) =>
-                  set({ kind: e.target.value as EducationRecord["kind"] })
-                }
-              >
-                {[
-                  "education",
-                  "certification",
-                  "course",
-                  "independent-study",
-                ].map((v) => (
-                  <option key={v} value={v}>
-                    {enumLabel(v)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Title" required>
-              <input
-                value={x.title}
-                onChange={(e) => set({ title: e.target.value })}
-              />
-            </Field>
-            <Field label="Provider or Institution" required>
-              <input
-                value={x.provider}
-                onChange={(e) => set({ provider: e.target.value })}
-              />
-            </Field>
-            <div className="form-row">
-              <Field label="Start Date" required>
+              </div>
+              <Field label="Supporting Link">
                 <input
-                  type="month"
-                  value={x.startDate}
-                  onChange={(e) => set({ startDate: e.target.value })}
+                  value={x.url || ""}
+                  onChange={(e) => set({ url: e.target.value })}
                 />
               </Field>
-              <Field label="End Date">
-                <input
-                  type="month"
-                  value={x.endDate || ""}
-                  onChange={(e) => set({ endDate: e.target.value })}
-                />
-              </Field>
-            </div>
-            <Field label="Supporting Link">
-              <input
-                value={x.url || ""}
-                onChange={(e) => set({ url: e.target.value })}
-              />
-            </Field>
-          </>
-        )}
-      />
+            </>
+          )}
+        />
+      </details>
     </>
   ) : (
     <>
+      <p className="muted">
+        A case study explains one piece of work and your contribution. Add a
+        shipped release below when it has been released. These samples are part
+        of your free profile.
+      </p>
       <OrderedRecords<PortfolioItem>
         title="Portfolio & Case Studies"
         items={p.portfolio}

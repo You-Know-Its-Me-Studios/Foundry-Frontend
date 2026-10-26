@@ -3,7 +3,7 @@ import { useApp } from "./state";
 import { expansionServices } from "../services";
 export { expansionServices };
 export function useExpansion<T>(key: string, loader: () => Promise<T>) {
-  const { data: app, account } = useApp(),
+  const { data: app, account, mutationRevision } = useApp(),
     load = useRef(loader);
   load.current = loader;
   const [data, setData] = useState<T>(),
@@ -44,5 +44,13 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
       void refresh({ background: true });
     }
   }, [account?.identityRevision, refresh]);
+  const previousMutation = useRef(mutationRevision);
+  useEffect(() => {
+    if (previousMutation.current !== mutationRevision) {
+      previousMutation.current = mutationRevision;
+      if (!/^(editor:|market-editor:)/.test(key))
+        void refresh({ background: true });
+    }
+  }, [mutationRevision, refresh]);
   return { data, error, loading, refresh };
 }

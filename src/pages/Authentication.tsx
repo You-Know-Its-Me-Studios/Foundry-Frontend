@@ -1,3 +1,4 @@
+import { AccountNavigation } from "../components/JourneyControls";
 import { useEffect, useState } from "react";
 import { DiscordAccount } from "../components/Discord";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -30,7 +31,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     [password, setPassword] = useState(""),
     [name, setName] = useState(""),
     [handle, setHandle] = useState(""),
-    [intent, setIntent] = useState<Profile["intent"]>("both");
+    [intent, setIntent] = useState<Profile["intent"]>("explore");
   return (
     <div className="account-page container section">
       <div className="account-intro">
@@ -147,18 +148,6 @@ export function Authentication({ register = false }: { register?: boolean }) {
               required
             />
           </Field>
-          {register && (
-            <Field label="What Brings You Here?">
-              <select
-                value={intent}
-                onChange={(e) => setIntent(e.target.value as Profile["intent"])}
-              >
-                <option value="contribute">Looking for Projects</option>
-                <option value="recruit">Recruiting Collaborators</option>
-                <option value="both">Both</option>
-              </select>
-            </Field>
-          )}
           <ErrorBox error={task.error} />
           <button className="button full" disabled={task.pending}>
             {task.pending ? (
@@ -256,7 +245,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
   return (
     <div className="container narrow section">
       <p className="eyebrow">Account Recovery</p>
-      <h1>{reset ? "Choose a New Password" : "Reset Your Password"}</h1>
+      <h1>{reset ? "Choose Your Password" : "Set or Reset Your Password"}</h1>
       {message ? (
         <>
           <p role="status">{message}</p>
@@ -346,6 +335,7 @@ export function AccountSettings() {
       {a ? (
         <>
           <div className="panel">
+            <AccountNavigation />
             <h2>Email</h2>
             <p>
               {a.email} · {a.emailVerified ? "Verified" : "Unverified"}
@@ -355,23 +345,12 @@ export function AccountSettings() {
                 Verify Email
               </Link>
             )}
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={a.emailNotifications}
-                onChange={(e) => {
-                  const value = e.target.checked;
-                  void task.run(async () => {
-                    await authClient.settings(value);
-                    setSession({
-                      ...session,
-                      account: { ...a, emailNotifications: value },
-                    });
-                  });
-                }}
-              />{" "}
-              Email Notifications
-            </label>
+            <Link
+              className="text-link"
+              to="/workspace/notifications/preferences"
+            >
+              Notification Preferences
+            </Link>
           </div>
           {!isDemoSite && (
             <section className="panel" aria-label="Account Identity">
@@ -433,7 +412,7 @@ export function AccountSettings() {
               });
             }}
           >
-            <h2>Change Password</h2>
+            <h2>{a.hasPassword ? "Change Password" : "Set a Password"}</h2>
             {a.hasPassword ? (
               <>
                 <Field label="New Password" required>

@@ -1,3 +1,5 @@
+import { editorGuidance, resourceHints } from "../domain/editor-guidance";
+import { Prerequisite } from "../components/JourneyControls";
 import { useEffect, useRef, useState } from "react";
 import { isDemoMode } from "../services/api";
 import { editorTitles, editorReturn, safeReturnPath } from "../domain/live-ux";
@@ -361,11 +363,20 @@ export function CommunityEditor() {
         "offerId",
         "reviewId",
         "resourceId",
+        "sessionId",
         "sellerId",
         "buyerId",
+        "targetId",
       ])
         if (params.get(key)) initial[key] = params.get(key);
       if (params.get("kind")) initial.kind = params.get("kind");
+      if (
+        kind === "campaigns" &&
+        ["project", "product", "portfolio"].includes(
+          params.get("targetKind") || "",
+        )
+      )
+        initial.targetKind = params.get("targetKind");
       if (params.get("offerRevision"))
         initial.offerRevision = Number(params.get("offerRevision"));
       if (params.get("inventoryId"))
@@ -468,6 +479,13 @@ export function CommunityEditor() {
       )
         delete next[key];
       else next[key] = value;
+      if (kind === "resources" && key === "access") {
+        if (value === "free") {
+          next.price = { amount: 0, currency: "USD" };
+          next.plusIncluded = false;
+        }
+        if (value === "plus") next.plusIncluded = true;
+      }
       if (key === "roleId") {
         const role = app.roles.find((r) => r.id === value);
         if (role) next.projectId = role.projectId;
@@ -669,6 +687,16 @@ export function CommunityEditor() {
           searchable
         />
       );
+    if (f.type === "portfolio" && !person.portfolio.length)
+      return (
+        <Prerequisite
+          key={f.key}
+          title="Add a Work Sample"
+          body="Choose an existing work sample for this portfolio."
+          to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(editorPath(id))}`}
+          action="Add Work Sample"
+        />
+      );
     if (f.type === "portfolio" && f.key === "selectedWorkIds")
       return (
         <MultiSelect
@@ -693,6 +721,9 @@ export function CommunityEditor() {
       return (
         <div key={f.key} className="field array-field">
           <h3>{f.label}</h3>
+          {resourceHints[f.key] && (
+            <p className="small muted">{resourceHints[f.key]}</p>
+          )}
           <ArrayEditor
             type={f.type!}
             value={value || []}
@@ -710,6 +741,11 @@ export function CommunityEditor() {
         .filter(
           (o) =>
             o.status === "accepted" &&
+            o.revisions.some(
+              (r) =>
+                r.revision === o.acceptedRevision &&
+                r.compensation.kinds.includes("cash"),
+            ) &&
             (o.senderId === person.id || o.recipientId === person.id),
         )
         .map((o) => ({
@@ -752,15 +788,15 @@ export function CommunityEditor() {
             : kind === "reviews" &&
                 f.key === "reviewMode" &&
                 account.data?.mode === "disabled"
-              ? "Professional feedback is currently unavailable."
+              ? undefined
               : !isDemoMode && options.length === 0 && f.key === "offerId"
-                ? "No accepted offers. Choose Direct Agreement to prepare separate work."
+                ? "Choose an accepted cash offer, or a professional review assigned to a reviewer."
                 : !isDemoMode &&
                     related.data &&
                     options.length === 0 &&
                     f.key === "inventoryId"
                   ? "No promotion placements are available."
-                  : undefined
+                  : resourceHints[f.key]
         }
         label={
           !isDemoMode
@@ -920,7 +956,12 @@ export function CommunityEditor() {
           : form?.kind === "screening";
       if (f.group === "Practice") return form?.kind === "practice";
       if (f.group === "Breakdown") return form?.kind === "breakdown";
-      if (f.key === "price") return form?.access !== "free";
+      if (f.key === "price") return form?.access === "paid";
+      if (f.key === "plusIncluded")
+        return (
+          form?.access !== "free" &&
+          (!!account.data?.administrator || !!form?.plusIncluded)
+        );
     }
     if (kind === "reviews" && ["expertId", "price"].includes(f.key))
       return form?.reviewMode === "professional";
@@ -953,6 +994,7 @@ export function CommunityEditor() {
                 : editorTitles[kind]
               : `Edit ${form?.title || label(kind)}`
         }
+        body={editorGuidance[kind]?.body}
         actions={
           state.data ? <Badge>{label(state.data.state)}</Badge> : undefined
         }
@@ -963,16 +1005,83 @@ export function CommunityEditor() {
         retry={() => void state.refresh()}
       >
         {!isDemoMode &&
-        [
-          "contributions",
-          "references",
-          "rolePlans",
-          "wrapUps",
-          "support",
-        ].includes(kind) &&
-        !projects.length ? (
+        id === "new" &&
+        kind === "portfolios" &&
+        !person.portfolio.length ? (
+          <Prerequisite
+            title="Add Your First Work Sample"
+            body="A portfolio curates samples from your profile. Add one, then return to choose your presentation."
+            to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(editorPath(id))}`}
+            action="Add Work Sample"
+          />
+        ) : !isDemoMode &&
+          id === "new" &&
+          kind === "submissions" &&
+          !params.get("resourceId") ? (
+          <Prerequisite
+            title="Choose a Practice Brief"
+            body="Open the brief to see its objectives, constraints and deliverables before submitting work."
+            to="/learning?kind=practice"
+            action="Find a Practice Brief"
+          />
+        ) : !isDemoMode &&
+          id === "new" &&
+          kind === "engagements" &&
+          related.data &&
+          !app.offers.some(
+            (o) =>
+              o.status === "accepted" &&
+              o.revisions.some(
+                (r) =>
+                  r.revision === o.acceptedRevision &&
+                  r.compensation.kinds.includes("cash"),
+              ),
+          ) &&
+          !(related.data.reviews || []).some(
+            (r) => r.reviewMode === "professional" && r.expertId,
+          ) ? (
+          <Prerequisite
+            title="Agree the Work First"
+            body="Paid engagements start from an accepted cash offer or a professional feedback request with an assigned reviewer."
+            to="/workspace/recruitment?tab=offers&direction=all"
+            action="Review Your Offers"
+          />
+        ) : !isDemoMode &&
+          id === "new" &&
+          kind === "campaigns" &&
+          related.data &&
+          !related.data.inventory?.length ? (
+          <Prerequisite
+            title="Choose an Available Placement"
+            body="A promotion needs a published listing you manage and available placement inventory."
+            to={
+              account.data?.administrator
+                ? "/administration?tab=inventory"
+                : backPath
+            }
+            action={
+              account.data?.administrator
+                ? "Manage Placements"
+                : "Return to Your Listings"
+            }
+          />
+        ) : !isDemoMode &&
+          [
+            "contributions",
+            "references",
+            "rolePlans",
+            "wrapUps",
+            "support",
+          ].includes(kind) &&
+          !projects.length ? (
           <Empty
-            title="No Eligible Projects"
+            title={
+              kind === "references"
+                ? "Join a Project Before Writing a Reference"
+                : ["contributions"].includes(kind)
+                  ? "Choose a Project You Contribute To"
+                  : "Start with a Project"
+            }
             body={
               ["contributions", "references"].includes(kind)
                 ? "Join a project before recording collaboration work."
@@ -984,7 +1093,7 @@ export function CommunityEditor() {
                 to={
                   ["contributions", "references"].includes(kind)
                     ? "/projects"
-                    : "/projects/new"
+                    : `/projects/new?returnTo=${encodeURIComponent(editorPath(id))}`
                 }
               >
                 {["contributions", "references"].includes(kind)
@@ -1140,7 +1249,6 @@ export function CommunityEditor() {
                       <option value="review">
                         Professional Review Request
                       </option>
-                      <option value="direct">Direct Agreement</option>
                     </select>
                   </Field>
                   {(form.offerId || form.reviewId) && (
@@ -1164,12 +1272,6 @@ export function CommunityEditor() {
                         </dd>
                       </div>
                     </dl>
-                  )}
-                  {account.data?.mode === "disabled" && (
-                    <p className="small muted">
-                      Live payments are currently unavailable. You can prepare a
-                      proposal.
-                    </p>
                   )}
                 </section>
               )}
@@ -1229,6 +1331,24 @@ export function CommunityEditor() {
                   </fieldset>
                 ),
               )}
+              {kind === "resources" && (
+                <details className="panel">
+                  <summary>Preview Resource</summary>
+                  <h2>{form.title || "Untitled Resource"}</h2>
+                  <p>{form.summary}</p>
+                  <ul>
+                    {(form.contents || []).map((v: string, i: number) => (
+                      <li key={i}>{v}</li>
+                    ))}
+                  </ul>
+                  {(form.sections || []).map((v: any, i: number) => (
+                    <section key={v.id || i}>
+                      <h3>{v.heading}</h3>
+                      <p className="preserve-lines">{v.body}</p>
+                    </section>
+                  ))}
+                </details>
+              )}
               <ErrorBox error={task.error} />
               {notice && <p role="status">{notice}</p>}
               <div className="editor-save-bar">
@@ -1271,9 +1391,9 @@ export function CommunityEditor() {
                     void task.run(() => save(true));
                   }}
                 >
-                  {!isDemoMode && kind === "alerts"
-                    ? "Activate Alert"
-                    : "Publish"}
+                  {kind === "sessions" && form?.kind === "challenge"
+                    ? "Publish Challenge"
+                    : editorGuidance[kind]?.action || "Publish"}
                   <ArrowRight size={17} />
                 </button>
               </div>

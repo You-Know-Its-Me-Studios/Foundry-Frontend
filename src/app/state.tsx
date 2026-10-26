@@ -16,9 +16,15 @@ import {
   type AuthSession,
 } from "../services/api";
 import { newestIdentity } from "../domain/identity";
+import {
+  workspaceServices,
+  type WorkspaceSummary,
+} from "../services/workspace";
 import type { FoundryServices } from "../services/contracts";
 interface AppState {
   data: ViewData;
+  workspace?: WorkspaceSummary;
+  mutationRevision: number;
   account: AuthSession["account"];
   refreshAccount: (reconcile?: boolean) => Promise<void>;
   services: FoundryServices;
@@ -29,6 +35,8 @@ interface AppState {
 const Context = createContext<AppState | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<ViewData>();
+  const [workspace, setWorkspace] = useState<WorkspaceSummary>();
+  const [mutationRevision, setMutationRevision] = useState(0);
   const [session, setSession] = useState<AuthSession>();
   const accountGeneration = useRef(0),
     currentProfile = useRef<string | null>(null);
@@ -84,7 +92,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (nextSession.profileId === next.session.profileId)
           installSession(nextSession);
       }
+      if (next.session.profileId) {
+        const summary = await workspaceServices.summary();
+        if (generation !== refreshGeneration.current) return;
+        setWorkspace(summary);
+      } else setWorkspace(undefined);
       setError(undefined);
+      setMutationRevision((n) => n + 1);
     } catch (e) {
       if (generation !== refreshGeneration.current) return;
       setError(
@@ -125,7 +139,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [refresh, toast],
   );
-  if (!data)
+  if (
+    !data ||
+    (data.session.profileId && workspace?.profileId !== data.session.profileId)
+  )
     return (
       <div className="startup">
         <span className="wordmark">foundry</span>
@@ -157,7 +174,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ) : (
           <>
             <div className="loading-line" />
-            <p>Opening the project workspace…</p>
+            <p>Loading Foundry…</p>
           </>
         )}
       </div>
@@ -166,6 +183,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <Context.Provider
       value={{
         data,
+        workspace:
+          workspace?.profileId === data.session.profileId
+            ? workspace
+            : undefined,
+        mutationRevision,
         account:
           session?.profileId === data.session.profileId
             ? session.account

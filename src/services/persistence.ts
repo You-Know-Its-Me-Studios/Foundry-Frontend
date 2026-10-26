@@ -1,3 +1,4 @@
+import type { NotificationSettings } from "./workspace";
 import { openDB } from "idb";
 import {
   ServiceError,
@@ -87,6 +88,20 @@ export class BrowserPersistence implements PersistenceAdapter {
   setConfig(value: PreviewConfig) {
     return this.storage(async () => {
       await (await this.database).put("state", value, "config");
+    });
+  }
+  notificationPreferences(profileId: string, value?: NotificationSettings) {
+    return this.storage(async () => {
+      const db = await this.database,
+        key = `notification-preferences:${profileId}`;
+      if (value) await db.put("state", { schemaVersion: 1, value }, key);
+      const record = await db.get("state", key);
+      if (record && record.schemaVersion !== 1)
+        throw new ServiceError(
+          "STORAGE",
+          "Saved preferences need a newer Foundry version.",
+        );
+      return record?.value as NotificationSettings | undefined;
     });
   }
   putBlob(id: string, blob: Blob) {

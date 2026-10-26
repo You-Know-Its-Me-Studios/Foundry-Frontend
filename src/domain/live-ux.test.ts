@@ -43,9 +43,9 @@ describe("Live UX Defaults and Navigation", () => {
     expect(blankRole().compensation.kinds).toEqual([]);
   });
   it("returns to the correct workspace section and preserves publishing as one destination", () => {
-    expect(editorReturn("alerts").to).toBe("/workspace/creator?tab=alerts");
+    expect(editorReturn("alerts").to).toBe("/workspace/saved?tab=searches");
     expect(editorReturn("engagements").to).toBe(
-      "/workspace/learning?tab=engagements",
+      "/workspace/projects?activity=engagements",
     );
     expect(editorReturn("portfolios").to).toBe("/workspace/publishing");
   });

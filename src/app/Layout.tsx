@@ -57,12 +57,15 @@ export function Layout() {
         "/projects/new": "Start a Project",
         "/people": "People",
         "/learning": "Resources",
+        "/learning/start/join": "Join Your First Project",
+        "/learning/start/project": "Prepare a Project for Collaborators",
+        "/learning/start/work": "Present Work Someone Can Evaluate",
         "/learning/sessions": "Sessions & Challenges",
         "/learning/reviews": "Get Feedback",
         "/learning/tools": "Tools",
         "/marketplace": "Marketplace",
         "/marketplace/cart": "Cart",
-        "/workspace/storefront": "Your Storefront",
+        "/workspace/storefront": "Marketplace Selling",
         "/workspace/library": "Your Library",
         "/workspace/marketplace-support": "Product Support",
         "/administration/marketplace": "Marketplace Administration",
@@ -73,20 +76,23 @@ export function Layout() {
         "/forgot-password": "Recover Your Account",
         "/reset-password": "Choose a New Password",
         "/verify-email": "Verify Your Email",
-        "/onboarding": "Set Up Your Profile",
-        "/workspace": "Dashboard",
+        "/onboarding": "Choose Your Starting Point",
+        "/workspace": "Home",
         "/workspace/projects": "Your Projects",
         "/workspace/recruitment": "Recruitment",
         "/workspace/messages": "Messages",
         "/workspace/saved": "Saved Items",
         "/workspace/updates": "Followed Updates",
         "/workspace/notifications": "Notifications",
-        "/workspace/settings": "Profile & Preferences",
+        "/workspace/settings": "Your Profile",
         "/workspace/account": "Account",
-        "/workspace/billing": "Billing & Credits",
+        "/workspace/teams": "Crews & Studios",
+        "/workspace/notifications/preferences": "Notification Preferences",
+        "/marketplace/sell": "Start Selling",
+        "/workspace/billing": "Billing & Introductions",
         "/workspace/analytics": "Engagement Analytics",
-        "/workspace/learning": "Learning & Work",
-        "/workspace/creator": "Creator Studio",
+        "/workspace/learning": "Learning Activity",
+        "/workspace/creator": "Your Content",
         "/workspace/publishing": "Portfolio Publishing",
         "/moderation": "Moderation",
         "/moderation/discord": "Discord Reports & Operations",
@@ -304,109 +310,87 @@ export function Layout() {
   );
 }
 export function WorkspaceLayout() {
-  const person = usePerson();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const destinations = [
-    ["/workspace", "Dashboard"],
-    ["/workspace/projects", "Projects"],
-    ["/workspace/recruitment", "Recruitment"],
-    ["/workspace/messages", "Messages"],
-    ["/workspace/saved", "Saved"],
-    ["/workspace/updates", "Following"],
-    ["/workspace/notifications", "Notifications"],
-    ["/workspace/learning", "Learning & Work"],
-    ["/workspace/creator", "Creator Studio"],
-    ["/workspace/storefront", "Your Storefront"],
-    ["/workspace/library", "Your Library"],
-    ["/workspace/marketplace-support", "Product Support"],
-    ["/workspace/publishing", "Portfolio Publishing"],
-    ["/workspace/billing", "Billing & Credits"],
-    ["/workspace/analytics", "Analytics"],
-    ["/workspace/settings", "Profile & Preferences"],
-    ["/workspace/account", "Account"],
-    ...(person?.moderator ? [["/moderation", "Moderation"]] : []),
+  const person = usePerson(),
+    { workspace } = useApp(),
+    navigate = useNavigate(),
+    location = useLocation();
+  const core = [
+    ["/workspace", "Home", SquaresFour],
+    ["/workspace/messages", "Messages", ChatCircle],
+    ["/workspace/notifications", "Notifications", Bell],
+    ["/workspace/saved", "Saved", BookmarkSimple],
+    ["/workspace/settings", "Profile & Account", Gear],
+  ] as const;
+  const activity = [
+    ["projects", "/workspace/projects", "Your Projects", Folder],
+    ["recruitment", "/workspace/recruitment", "Recruitment", Users],
+    ["learning", "/workspace/learning", "Learning Activity", Rss],
+    ["content", "/workspace/creator", "Your Content", Folder],
+    [
+      "storefront",
+      "/workspace/storefront",
+      workspace?.stores.length && workspace.stores.every((s) => s.invitation)
+        ? "Storefront Invitations"
+        : workspace?.stores.some((s) => s.owner)
+          ? "Your Storefront"
+          : workspace?.stores.length
+            ? "Managed Storefronts"
+            : "Storefront Activity",
+      Folder,
+    ],
+    ["library", "/workspace/library", "Library", BookmarkSimple],
+    ["teams", "/workspace/teams", "Crews & Studios", Users],
+    ["publishing", "/workspace/publishing", "Portfolio Publishing", Rss],
+  ] as const;
+  const links = [
+    ...core,
+    ...activity
+      .filter(([area]) => workspace?.areas.includes(area))
+      .map(([, path, title, icon]) => [path, title, icon] as const),
   ];
   const selected =
-    destinations.find(
+    links.find(
       ([path]) => path !== "/workspace" && location.pathname.startsWith(path),
-    )?.[0] ||
-    (location.pathname.includes("/editor/")
-      ? [
-          "products",
-          "resources",
-          "rolePlans",
-          "campaigns",
-          "support",
-          "alerts",
-          "sponsorships",
-        ].includes(location.pathname.split("/")[3])
-        ? "/workspace/creator"
-        : location.pathname.includes("/portfolios/")
-          ? "/workspace/publishing"
-          : "/workspace/learning"
-      : "/workspace");
+    )?.[0] || "/workspace";
   return (
     <RequireSession>
       <div className="workspace-shell">
         <aside className="workspace-nav">
-          {!isDemoMode && (
-            <div className="workspace-mobile-nav">
-              <Field label="Workspace Section">
-                <select
-                  value={selected}
-                  onChange={(e) => navigate(e.target.value)}
-                >
-                  {destinations.map(([path, title]) => (
-                    <option value={path} key={path}>
-                      {title}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-          )}
+          <div className="workspace-mobile-nav">
+            <Field label="Workspace Section">
+              <select
+                value={selected}
+                onChange={(e) => navigate(e.target.value)}
+              >
+                {links.map(([path, title]) => (
+                  <option value={path} key={path}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
           <Link to="/workspace" className="workspace-label">
             Your Workspace
           </Link>
           <nav aria-label="Workspace">
-            {[
-              ["/workspace", "Dashboard", SquaresFour],
-              ["/workspace/projects", "Projects", Folder],
-              ["/workspace/recruitment", "Recruitment", Users],
-              ["/workspace/messages", "Messages", ChatCircle],
-              ["/workspace/saved", "Saved", BookmarkSimple],
-              ["/workspace/updates", "Following", Rss],
-              ["/workspace/notifications", "Notifications", Bell],
-              ["/workspace/learning", "Learning & Work", Users],
-              ["/workspace/creator", "Creator Studio", Folder],
-              ["/workspace/storefront", "Your Storefront", Folder],
-              ["/workspace/library", "Your Library", BookmarkSimple],
-              ["/workspace/marketplace-support", "Product Support", ChatCircle],
-              ["/workspace/publishing", "Portfolio Publishing", Rss],
-              ["/workspace/billing", "Billing & Credits", Gear],
-              ["/workspace/analytics", "Analytics", SquaresFour],
-              [
-                "/workspace/settings",
-                isDemoMode ? "Settings" : "Profile & Preferences",
-                Gear,
-              ],
-            ].map(([path, label, Icon]) => (
-              <NavLink
-                key={String(path)}
-                to={String(path)}
-                end={path === "/workspace"}
-              >
-                {typeof Icon !== "string" && <Icon size={18} />}
-                <span>{String(label)}</span>
+            {core.map(([path, title, Icon]) => (
+              <NavLink key={path} to={path} end={path === "/workspace"}>
+                <Icon size={18} />
+                <span>{title}</span>
               </NavLink>
             ))}
-            {(!isDemoMode || isDemoSite) && (
-              <NavLink to="/workspace/account">
-                <Gear size={18} />
-                <span>Account</span>
-              </NavLink>
+            {activity.some(([area]) => workspace?.areas.includes(area)) && (
+              <span className="workspace-group-label">Your Activity</span>
             )}
+            {activity
+              .filter(([area]) => workspace?.areas.includes(area))
+              .map(([, path, title, Icon]) => (
+                <NavLink key={path} to={path}>
+                  <Icon size={18} />
+                  <span>{title}</span>
+                </NavLink>
+              ))}
             {person?.moderator && (
               <NavLink to="/moderation">
                 <Users size={18} />

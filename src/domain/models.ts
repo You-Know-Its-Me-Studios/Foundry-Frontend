@@ -140,7 +140,7 @@ export interface Profile extends DemoMetadata {
   skills: string[];
   tools: string[];
   interests: Category[];
-  availability: "open" | "limited" | "unavailable";
+  availability: "unset" | "open" | "limited" | "unavailable";
   availabilityConfirmedAt?: ISODate;
   updatedAt?: ISODate;
   createdAt?: ISODate;
@@ -160,8 +160,12 @@ export interface Profile extends DemoMetadata {
   notifications: NotificationPreferences;
   blockedIds: Id[];
   onboardingComplete: boolean;
-  intent: "contribute" | "recruit" | "both";
+  intent: "explore" | "contribute" | "recruit" | "both";
+  intentions?: ("collaborate" | "recruit" | "learn" | "buy" | "sell")[];
+  profileSetupVersion?: number;
+  visibilityChosenAt?: ISODate;
   moderator?: boolean;
+  moderationHidden?: boolean;
   projectInterests: ProjectCategory[];
   legacyInterests?: Category[];
   technologyExperience: TechnologyExperience[];
@@ -241,6 +245,7 @@ export interface Role {
   status: "open" | "closed";
   compensation: Compensation;
   terms: CollaborationTerms;
+  ownershipOverride?: boolean;
   seats: number;
   opportunities: Opportunity[];
 }
@@ -515,10 +520,6 @@ export type ProjectInput = Omit<
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =
-  | "UNAUTHENTICATED"
-  | "EMAIL_UNVERIFIED"
-  | "UNAVAILABLE"
-  | "RATE_LIMIT"
   | "VALIDATION"
   | "NOT_FOUND"
   | "CONFLICT"

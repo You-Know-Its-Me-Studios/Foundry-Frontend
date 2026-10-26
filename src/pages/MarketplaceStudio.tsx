@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type SetStateAction } from "react";
 import {
   Link,
   useNavigate,
   useParams,
   useSearchParams,
+  useBeforeUnload,
+  useBlocker,
 } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -35,6 +37,8 @@ import {
   DateLabel,
   Confirm,
   Modal,
+  UploadField,
+  MediaImage,
 } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import {
@@ -64,6 +68,60 @@ function localDateTime(value: string) {
         .slice(0, 16)
     : "";
 }
+export function StartSelling() {
+  const person = usePerson(),
+    { workspace } = useApp();
+  const owned = workspace?.stores.some((s) => s.owner),
+    managed = workspace?.stores.some((s) => !s.invitation);
+  return (
+    <div className="container section narrow">
+      <PageHead
+        eyebrow="Marketplace"
+        title="Start Selling"
+        body="Distribute your games, tools and creative assets through Foundry."
+      />
+      <div className="journey-steps">
+        <article>
+          <h2>Create a Storefront</h2>
+          <p>Choose its name and public address. Your draft stays private.</p>
+        </article>
+        <article>
+          <h2>Complete Seller Setup</h2>
+          <p>
+            Verify your identity and review the Marketplace Seller Agreement.
+            Discord is optional.
+          </p>
+        </article>
+        <article>
+          <h2>Publish a Product</h2>
+          <p>Add previews, license terms and a validated release.</p>
+        </article>
+      </div>
+      <div className="actions">
+        <Link
+          className="button"
+          to={
+            owned
+              ? "/workspace/storefront"
+              : person
+                ? "/workspace/storefront?create=true"
+                : "/sign-in?next=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue"
+          }
+        >
+          {owned ? "Your Storefront" : "Create a Storefront"}
+        </Link>
+        {managed && !owned && (
+          <Link className="text-link" to="/workspace/storefront">
+            Manage Another Storefront
+          </Link>
+        )}
+        <Link className="text-link" to="/pricing#marketplace-plans">
+          Seller Plans & Fees
+        </Link>
+      </div>
+    </div>
+  );
+}
 export function MarketplaceStudio() {
   const identitySync = useIdentitySync();
   const person = usePerson()!,
@@ -78,24 +136,52 @@ export function MarketplaceStudio() {
         await state.refresh();
       });
   }, [params.get("order")]);
-  const selected =
-      state.data?.stores.find((s) => s.id === params.get("store")) ||
-      state.data?.stores[0],
-    tab = params.get("tab") || "setup";
+  const creating =
+    params.get("create") === "true" &&
+    !state.data?.stores.some((s) => s.permission === "owner");
+  const selected = creating
+      ? undefined
+      : state.data?.stores.find((s) => s.id === params.get("store")) ||
+        state.data?.stores[0],
+    tab =
+      params.get("tab") ||
+      (selected?.permission === "manager" ? "products" : "setup");
   const select = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     next.set(key, value);
     setParams(next);
   };
+  if (
+    state.data &&
+    !state.data.stores.length &&
+    params.get("create") !== "true"
+  )
+    return <StartSelling />;
   return (
     <>
       <PageHead
         eyebrow="Marketplace"
-        title="Your Storefront"
+        title={
+          selected?.permission === "visitor"
+            ? "Storefront Invitations"
+            : selected
+              ? selected.permission === "manager"
+                ? "Manage Storefront"
+                : "Your Storefront"
+              : "Create a Storefront"
+        }
         actions={
-          <Link className="button subtle" to="/workspace/library">
-            Buyer Library
-          </Link>
+          <>
+            <Link className="button subtle" to="/marketplace">
+              Browse Marketplace
+            </Link>
+            {selected?.permission === "manager" &&
+              !state.data?.stores.some((s) => s.permission === "owner") && (
+                <Link className="text-link" to="/marketplace/sell">
+                  Start Your Own Storefront
+                </Link>
+              )}
+          </>
         }
       />
       {identitySync.error && (
@@ -121,6 +207,42 @@ export function MarketplaceStudio() {
                 Demo Storefront · Simulated Identity and Payments
               </p>
             )}
+            {selected && selected.permission !== "visitor" && (
+              <div className="section-heading">
+                <Badge>
+                  {selected.visibility === "private"
+                    ? "Draft Storefront"
+                    : "Published Storefront"}
+                </Badge>
+                <Link className="text-link" to={`/stores/${selected.handle}`}>
+                  {selected.visibility === "private"
+                    ? "Preview Storefront"
+                    : "View Storefront"}
+                </Link>
+              </div>
+            )}
+            {selected?.visibility === "private" &&
+              selected.permission === "owner" && (
+                <section className="panel">
+                  <h2>Complete Your Seller Setup</h2>
+                  <p>
+                    Add your storefront details, verify your identity and sign
+                    the seller agreement before publishing.
+                  </p>
+                  <button
+                    className="button"
+                    disabled={task.pending}
+                    onClick={() =>
+                      void task.run(async () => {
+                        await market.publishStore(selected.id);
+                        await state.refresh();
+                      })
+                    }
+                  >
+                    Publish Storefront
+                  </button>
+                </section>
+              )}
             {state.data.stores.length > 1 && (
               <Field label="Manage Storefront">
                 <select
@@ -146,7 +268,9 @@ export function MarketplaceStudio() {
                   "transactions",
                 ]
                   .filter(
-                    (t) => t !== "billing" || selected.permission === "owner",
+                    (t) =>
+                      !["billing", "setup"].includes(t) ||
+                      selected.permission === "owner",
                   )
                   .map((t) => (
                     <button
@@ -170,42 +294,70 @@ export function MarketplaceStudio() {
             )}
             {(!selected || tab === "setup") && (
               <>
-                <StorefrontForm
-                  store={
-                    selected?.permission === "owner" ? selected : undefined
-                  }
-                  canCreate={
-                    !state.data.stores.some((s) => s.permission === "owner")
-                  }
-                  onSaved={async (id) => {
-                    await state.refresh();
-                    select("store", id);
-                  }}
-                />
-                <SellerIdentity
-                  key={person.id}
-                  account={state.data}
-                  onSaved={() => state.refresh()}
-                />
+                {(!selected || selected.permission === "owner") && (
+                  <StorefrontForm
+                    store={
+                      selected?.permission === "owner" ? selected : undefined
+                    }
+                    canCreate={
+                      !state.data.stores.some((s) => s.permission === "owner")
+                    }
+                    onSaved={async (id) => {
+                      await state.refresh();
+                      setParams((p) => {
+                        const q = new URLSearchParams(p);
+                        q.delete("create");
+                        q.set("store", id);
+                        return q;
+                      });
+                    }}
+                  />
+                )}
+                {selected?.permission === "owner" && (
+                  <SellerIdentity
+                    key={person.id}
+                    account={state.data}
+                    onSaved={() => state.refresh()}
+                  />
+                )}
               </>
             )}
-            {selected && tab === "products" && (
-              <StoreProducts store={selected} />
-            )}{" "}
-            {selected && tab === "team" && (
-              <StoreTeam store={selected} onSaved={() => state.refresh()} />
-            )}{" "}
+            {selected?.permission === "manager" &&
+              ["setup", "billing"].includes(tab) && (
+                <Empty
+                  title="Managed by the Storefront Owner"
+                  body="Storefront details, seller agreements, payment accounts and subscriptions are controlled by the owner."
+                  action={
+                    <Link
+                      className="button subtle"
+                      to={`/workspace/storefront?store=${selected.id}&tab=products`}
+                    >
+                      Manage Products
+                    </Link>
+                  }
+                />
+              )}
+            {selected &&
+              selected.permission !== "visitor" &&
+              tab === "products" && <StoreProducts store={selected} />}{" "}
+            {selected &&
+              selected.permission !== "visitor" &&
+              tab === "team" && (
+                <StoreTeam store={selected} onSaved={() => state.refresh()} />
+              )}{" "}
             {selected &&
               tab === "billing" &&
               selected.permission === "owner" && (
                 <StoreBilling store={selected} />
               )}{" "}
-            {selected && tab === "discounts" && (
-              <StoreDiscounts store={selected} />
-            )}{" "}
-            {selected && tab === "transactions" && (
-              <StoreTransactions store={selected} />
-            )}{" "}
+            {selected &&
+              selected.permission !== "visitor" &&
+              tab === "discounts" && <StoreDiscounts store={selected} />}{" "}
+            {selected &&
+              selected.permission !== "visitor" &&
+              tab === "transactions" && (
+                <StoreTransactions store={selected} />
+              )}{" "}
             {state.data.stores
               .filter((s) => s.permission === "visitor")
               .map((s) => (
@@ -243,15 +395,37 @@ function StorefrontForm({
   onSaved: (id: string) => Promise<void>;
 }) {
   const task = useTask(),
-    [form, setForm] = useState<StoreInput>(storeBlank);
+    [form, installForm] = useState<StoreInput>(storeBlank);
+  const dirty = useRef(false),
+    loadedId = useRef(store?.id);
+  const setForm = (value: SetStateAction<StoreInput>) => {
+    dirty.current = true;
+    installForm(value);
+  };
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty.current &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        currentLocation.search !== nextLocation.search),
+  );
+  useBeforeUnload((e) => {
+    if (dirty.current) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
   useEffect(() => {
-    setForm(
+    if (loadedId.current === store?.id && dirty.current) return;
+    loadedId.current = store?.id;
+    dirty.current = false;
+    installForm(
       store
         ? {
             handle: store.handle,
             name: store.name,
             description: store.description,
             brandingUrl: store.brandingUrl,
+            brandingMediaId: store.brandingMediaId,
             website: store.website,
             supportEmail: store.supportEmail,
             supportText: store.supportText,
@@ -263,102 +437,169 @@ function StorefrontForm({
   }, [store?.id, store?.revision]);
   if (!store && !canCreate) return null;
   return (
-    <form
-      className="panel market-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void task.run(async () => {
-          const s = await market.saveStore(form, store?.id);
-          await onSaved(s.id);
-        });
-      }}
-    >
-      <h2>{store ? "Storefront Details" : "Create Your Storefront"}</h2>
-      <div className="form-grid">
-        <Field label="Storefront Name" required>
-          <input
-            value={form.name}
-            required
-            minLength={2}
-            maxLength={100}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-        </Field>
-        <Field label="Storefront Handle" required>
-          <input
-            value={form.handle}
-            required
-            pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-            minLength={3}
-            maxLength={60}
-            onChange={(e) =>
-              setForm({ ...form, handle: e.target.value.toLowerCase() })
-            }
-          />
-        </Field>
-      </div>
-      <Field label="Description">
-        <textarea
-          value={form.description}
-          maxLength={3000}
-          onChange={(e) => setForm({ ...form, description: e.target.value })}
-        />
-      </Field>
-      <div className="form-grid">
-        <Field label="Branding Image URL">
-          <input
-            value={form.brandingUrl}
-            type="url"
-            placeholder="https://"
-            onChange={(e) => setForm({ ...form, brandingUrl: e.target.value })}
-          />
-        </Field>
-        <Field label="Creator Website">
-          <input
-            value={form.website}
-            type="url"
-            placeholder="https://"
-            onChange={(e) => setForm({ ...form, website: e.target.value })}
-          />
-        </Field>
-        <Field label="Public Support Email" required>
-          <input
-            type="email"
-            value={form.supportEmail}
-            required
-            onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
-          />
-        </Field>
-        <Field label="Support Arrangements">
-          <input
-            value={form.supportText}
-            maxLength={1500}
-            onChange={(e) => setForm({ ...form, supportText: e.target.value })}
-          />
-        </Field>
-      </div>
-      <Field
-        label="Public Seller Disclosures"
-        hint="Include the business or trader information required for your selling status. Identity-verification data stays private."
+    <>
+      <form
+        className="panel market-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void task.run(async () => {
+            const s = await market.saveStore(form, store?.id);
+            dirty.current = false;
+            await onSaved(s.id);
+          });
+        }}
       >
-        <textarea
-          value={form.sellerDisclosure}
-          maxLength={2000}
-          onChange={(e) =>
-            setForm({ ...form, sellerDisclosure: e.target.value })
-          }
+        <h2>
+          {store ? "Storefront Details" : "Your Storefront Name and Address"}
+        </h2>
+        <div className="form-grid">
+          <Field label="Storefront Name" required>
+            <input
+              value={form.name}
+              required
+              minLength={2}
+              maxLength={100}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </Field>
+          <Field label="Storefront Handle" required>
+            <input
+              value={form.handle}
+              required
+              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+              minLength={3}
+              maxLength={60}
+              onChange={(e) =>
+                setForm({ ...form, handle: e.target.value.toLowerCase() })
+              }
+            />
+          </Field>
+        </div>
+        <p className="journey-url">
+          Public URL: {window.location.origin}/stores/
+          {form.handle || "your-handle"}
+        </p>
+        {store && (
+          <>
+            <Field label="Description">
+              <textarea
+                value={form.description}
+                maxLength={3000}
+                onChange={(e) =>
+                  setForm({ ...form, description: e.target.value })
+                }
+              />
+            </Field>
+            <div className="form-grid">
+              <div>
+                {form.brandingMediaId && (
+                  <MediaImage
+                    mediaId={form.brandingMediaId}
+                    alt={`${form.name} branding`}
+                    className="store-branding"
+                  />
+                )}
+                <UploadField
+                  imageOnly
+                  label="Storefront Branding"
+                  onStored={(id) =>
+                    setForm((v) => ({ ...v, brandingMediaId: id }))
+                  }
+                />
+                <details>
+                  <summary>Use an Image Link</summary>
+                  <Field label="Branding Image Link">
+                    <input
+                      value={form.brandingUrl}
+                      type="url"
+                      onChange={(e) =>
+                        setForm({ ...form, brandingUrl: e.target.value })
+                      }
+                    />
+                  </Field>
+                </details>
+              </div>
+              <Field label="Creator Website">
+                <input
+                  value={form.website}
+                  type="url"
+                  placeholder="https://"
+                  onChange={(e) =>
+                    setForm({ ...form, website: e.target.value })
+                  }
+                />
+              </Field>
+              <Field
+                label="Public Support Email"
+                required={store.visibility !== "private"}
+                hint={
+                  store.visibility === "private"
+                    ? "Required to publish your storefront."
+                    : undefined
+                }
+              >
+                <input
+                  type="email"
+                  value={form.supportEmail}
+                  required={store.visibility !== "private"}
+                  onChange={(e) =>
+                    setForm({ ...form, supportEmail: e.target.value })
+                  }
+                />
+              </Field>
+              <Field label="Support Arrangements">
+                <input
+                  value={form.supportText}
+                  maxLength={1500}
+                  onChange={(e) =>
+                    setForm({ ...form, supportText: e.target.value })
+                  }
+                />
+              </Field>
+            </div>
+            <Field
+              label="Public Seller Disclosures"
+              hint="Include the business or trader information required for your selling status. Identity-verification data stays private."
+            >
+              <textarea
+                value={form.sellerDisclosure}
+                maxLength={2000}
+                onChange={(e) =>
+                  setForm({ ...form, sellerDisclosure: e.target.value })
+                }
+              />
+            </Field>
+          </>
+        )}
+        <ErrorBox error={task.error} />
+        <button className="button" disabled={task.pending}>
+          {task.pending ? (
+            <Pending />
+          ) : store ? (
+            "Save Storefront Changes"
+          ) : (
+            "Create Storefront"
+          )}
+        </button>
+        {store && (
+          <Link className="text-link" to={`/stores/${store.id}`}>
+            View Storefront
+          </Link>
+        )}
+      </form>
+      {blocker.state === "blocked" && (
+        <Confirm
+          title="Leave Unsaved Storefront Changes?"
+          body="Your changes have not been saved."
+          confirmLabel="Leave Without Saving"
+          onClose={() => blocker.reset()}
+          onConfirm={async () => {
+            dirty.current = false;
+            blocker.proceed();
+          }}
         />
-      </Field>
-      <ErrorBox error={task.error} />
-      <button className="button" disabled={task.pending}>
-        {task.pending ? <Pending /> : "Save Storefront"}
-      </button>
-      {store && (
-        <Link className="text-link" to={`/stores/${store.id}`}>
-          View Storefront
-        </Link>
       )}
-    </form>
+    </>
   );
 }
 function SellerIdentity({
@@ -1436,7 +1677,7 @@ export function MarketplaceEditor() {
   return (
     <>
       <PageHead
-        eyebrow="Creator Studio"
+        eyebrow="Storefront Products"
         title={
           id === "new"
             ? "Create Product"
@@ -1474,8 +1715,8 @@ export function MarketplaceEditor() {
             title="Create a Storefront First"
             body="A storefront holds your catalog, collaborators and support details."
             action={
-              <Link className="button" to="/workspace/storefront">
-                Set Up Storefront
+              <Link className="button" to="/marketplace/sell">
+                Start Selling
               </Link>
             }
           />
@@ -2216,6 +2457,12 @@ export function MarketplaceEditor() {
             {state.data?.product.state === "published" && (
               <section className="panel">
                 <h2>Listing Status</h2>
+                <Link
+                  className="text-link"
+                  to={`/workspace/editor/campaigns/new?targetKind=product&targetId=${id}&returnTo=${encodeURIComponent(`/workspace/marketplace/products/${id}`)}`}
+                >
+                  Promote Product
+                </Link>
                 <div className="actions">
                   <button
                     className="button subtle"

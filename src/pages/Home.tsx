@@ -169,6 +169,20 @@ export function Home() {
           </Link>
         </div>
       </section>
+      <section className="container section">
+        <div className="journey-actions">
+          <Link className="panel journey-action" to="/learning">
+            <h2>Learn from Practical Work</h2>
+            <p>Use a guide, try a brief or get feedback on your approach.</p>
+          </Link>
+          <Link className="panel journey-action" to="/marketplace">
+            <h2>Find Products for Your Work</h2>
+            <p>
+              Explore games, tools, assets and workflows from their creators.
+            </p>
+          </Link>
+        </div>
+      </section>
       <section className="start-section container">
         <div>
           <h2>Start a Project</h2>

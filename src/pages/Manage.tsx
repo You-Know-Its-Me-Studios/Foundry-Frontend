@@ -1,3 +1,4 @@
+import { WorkHub } from "./WorkHub";
 import { RecruitmentFields } from "../components/CollaborationFields";
 import { InterestList } from "../components/Interest";
 import type { Project } from "../domain/models";
@@ -36,7 +37,10 @@ import {
   Unavailable,
 } from "../components/ui";
 import { TermsEditor } from "../components/TermsEditor";
-import {Freshness,CommunityModeration} from "../components/CollaborationUtilities";
+import {
+  Freshness,
+  CommunityModeration,
+} from "../components/CollaborationUtilities";
 export function Manage() {
   return (
     <RequireSession>
@@ -92,6 +96,14 @@ function ProjectManagement() {
                   ? "Archived"
                   : enumLabel(p.recruitment)}
             </Badge>
+            {owner && p.status === "published" && (
+              <Link
+                className="text-link"
+                to={`/workspace/editor/campaigns/new?targetKind=project&targetId=${p.id}&returnTo=${encodeURIComponent(`/manage/${p.id}`)}`}
+              >
+                Promote Project
+              </Link>
+            )}
             <Link className="button subtle" to={`/projects/${p.id}`}>
               Public Page <ArrowRight size={16} />
             </Link>
@@ -106,6 +118,7 @@ function ProjectManagement() {
           "updates",
           "milestones",
           "terms",
+          "work",
           ...(owner ? ["settings"] : []),
         ].map((t) => (
           <Link
@@ -113,14 +126,39 @@ function ProjectManagement() {
             key={t}
             to={`/manage/${p.id}/${t}`}
           >
-            {enumLabel(t)}
+            {t === "work" ? "Project Activity" : enumLabel(t)}
           </Link>
         ))}
       </nav>
-      {tab === "overview" ? (
+      {tab === "work" ? (
+        <WorkHub section="project" projectId={p.id} />
+      ) : tab === "overview" ? (
         <>
-          <Freshness projectId={p.id}/>
-          <div className="actions"><Link className="text-link" to={`/workspace/editor/contributions/new?projectId=${p.id}`}>Submit a Contribution</Link>{owner&&<Link className="text-link" to={`/workspace/editor/wrapUps/new?projectId=${p.id}`}>Write a Project Wrap-Up</Link>}{!owner&&<Link className="text-link" to={`/workspace/editor/references/new?projectId=${p.id}`}>Write an Owner Reference</Link>}</div>
+          <Freshness projectId={p.id} />
+          <div className="actions">
+            <Link
+              className="text-link"
+              to={`/workspace/editor/contributions/new?projectId=${p.id}`}
+            >
+              Submit a Contribution
+            </Link>
+            {owner && (
+              <Link
+                className="text-link"
+                to={`/workspace/editor/wrapUps/new?projectId=${p.id}`}
+              >
+                Write a Project Wrap-Up
+              </Link>
+            )}
+            {!owner && (
+              <Link
+                className="text-link"
+                to={`/workspace/editor/references/new?projectId=${p.id}`}
+              >
+                Write an Owner Reference
+              </Link>
+            )}
+          </div>
           <div className="management-overview">
             <section className="panel">
               <p className="eyebrow">Next Milestone</p>
@@ -212,7 +250,14 @@ function ProjectManagement() {
                     </span>
                   </div>
                   <div className="actions">
-                  {owner&&<Link className="button subtle small" to={`/workspace/editor/rolePlans/new?projectId=${p.id}&roleId=${r.id}`}>Contribution Plan & Screening</Link>}
+                    {owner && (
+                      <Link
+                        className="button subtle small"
+                        to={`/workspace/editor/rolePlans/new?projectId=${p.id}&roleId=${r.id}`}
+                      >
+                        Recruitment Plan & Screening
+                      </Link>
+                    )}
                     <Badge>{enumLabel(r.status)}</Badge>
                     {owner && (
                       <button
@@ -306,8 +351,18 @@ function ProjectManagement() {
                     )}
                   </h3>
                   <p>{m.title}</p>
-                  {m.firstDeliverable&&<p className="small"><strong>First Contribution</strong> · {m.firstDeliverable}</p>}
-                  {(m.onboardingResourceIds||[]).map(id=><p key={id}><Link className="text-link small" to={`/learning/${id}`}>Onboarding Resource</Link></p>)}
+                  {m.firstDeliverable && (
+                    <p className="small">
+                      <strong>First Contribution</strong> · {m.firstDeliverable}
+                    </p>
+                  )}
+                  {(m.onboardingResourceIds || []).map((id) => (
+                    <p key={id}>
+                      <Link className="text-link small" to={`/learning/${id}`}>
+                        Onboarding Resource
+                      </Link>
+                    </p>
+                  ))}
                   <span className="small muted">
                     Joined <DateLabel value={m.joinedAt} />
                   </span>
@@ -796,8 +851,12 @@ function ModerationQueue() {
         title="Reports Requiring a Decision"
         body="Hiding a listing removes it from public discovery."
       />
-      <CommunityModeration/>
-      <p><Link className="text-link" to="/moderation/discord">Discord Reports & Operations</Link></p>
+      <CommunityModeration />
+      <p>
+        <Link className="text-link" to="/moderation/discord">
+          Discord Reports & Operations
+        </Link>
+      </p>
       <div className="tab-bar">
         {["open", "all"].map((t) => (
           <button

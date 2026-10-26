@@ -1,4 +1,9 @@
 import {
+  Intentions,
+  ProfileVisibility,
+  ProfilePreview,
+} from "../components/JourneyControls";
+import {
   DisciplineSelect,
   WeeklyEditor,
 } from "../components/CollaborationFields";
@@ -42,7 +47,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
-  const [intent, setIntent] = useState<Profile["intent"]>("both");
+  const [intent, setIntent] = useState<Profile["intent"]>("explore");
   return (
     <div className="account-page container section">
       <div className="account-intro">
@@ -203,228 +208,99 @@ export function Onboarding() {
   );
 }
 function OnboardingForm() {
-  const profile = usePerson()!;
-  const { services } = useApp();
-  const task = useTask();
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const profile = usePerson()!,
+    { services } = useApp(),
+    task = useTask(),
+    navigate = useNavigate(),
+    [params] = useSearchParams();
+  const [draft, setDraft] = useState(profile),
+    [preview, setPreview] = useState(false);
   const next = destination(params.get("next"));
-  const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState(profile);
-  const update = (p: Partial<Profile>) => setDraft((v) => ({ ...v, ...p }));
+  const save = async () => {
+    await services.profiles.update({ ...draft, onboardingComplete: true });
+    navigate(next);
+  };
   return (
     <div className="container narrow section">
-      <p className="eyebrow">A Few Useful Details · {step + 1} Of 3</p>
       <PageHead
-        title={
-          [
-            "How would you like to take part?",
-            "What would you bring to a project?",
-            "What working arrangement fits?",
-          ][step]
-        }
+        title="Choose Your Starting Point"
+        body="You can change these preferences later."
       />
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void task.run(async () => {
-            await services.profiles.update({
-              ...draft,
-              onboardingComplete: step === 2,
-            });
-            if (step < 2) setStep(step + 1);
-            else navigate(next);
-          });
+          if (draft.visibility !== "private") setPreview(true);
+          else void task.run(save);
         }}
       >
-        {step === 0 ? (
-          <>
-            <fieldset>
-              <legend>I’m Here For</legend>
-              {(
-                [
-                  ["contribute", "Looking for projects"],
-                  ["recruit", "Recruiting collaborators"],
-                  ["both", "Both"],
-                ] as const
-              ).map(([v, label]) => (
-                <label className="radio-option" key={v}>
-                  <input
-                    type="radio"
-                    checked={draft.intent === v}
-                    onChange={() => update({ intent: v })}
-                  />
-                  <span>{uiLabel(label)}</span>
-                </label>
-              ))}
-            </fieldset>
-            <div className="form-row">
-              <Field label="Display Name">
-                <input
-                  value={draft.name}
-                  required
-                  minLength={2}
-                  onChange={(e) => update({ name: e.target.value })}
-                />
-              </Field>
-              <Field label="Handle">
-                <input
-                  value={draft.handle}
-                  required
-                  pattern="[a-z0-9_]{3,30}"
-                  onChange={(e) => update({ handle: e.target.value })}
-                />
-              </Field>
-            </div>
-          </>
-        ) : step === 1 ? (
-          <>
-            <Field label="A Short Bio">
+        <Intentions
+          value={draft.intentions || []}
+          onChange={(intentions) => setDraft((v) => ({ ...v, intentions }))}
+        />
+        <ProfileVisibility
+          value={draft.visibility}
+          onChange={(visibility) => setDraft((v) => ({ ...v, visibility }))}
+        />
+        {draft.visibility !== "private" && (
+          <section className="panel">
+            <h2>Introduce Your Work</h2>
+            <p>
+              A headline, short bio and a discipline or work sample help people
+              evaluate your profile.
+            </p>
+            <Field label="Headline">
+              <input
+                value={draft.headline}
+                onChange={(e) =>
+                  setDraft((v) => ({ ...v, headline: e.target.value }))
+                }
+              />
+            </Field>
+            <Field label="Bio">
               <textarea
                 value={draft.bio}
-                rows={4}
-                onChange={(e) => update({ bio: e.target.value })}
-                placeholder="The work you enjoy and a contribution you could own…"
+                onChange={(e) =>
+                  setDraft((v) => ({ ...v, bio: e.target.value }))
+                }
               />
             </Field>
             <DisciplineSelect
               value={draft.disciplines}
-              onChange={(disciplines) => update({ disciplines })}
-            />
-            <Field label="Skills" hint="Comma-separated">
-              <input
-                value={draft.skills.join(", ")}
-                onChange={(e) =>
-                  update({
-                    skills: e.target.value.split(",").map((x) => x.trimStart()),
-                  })
-                }
-              />
-            </Field>
-            <Field label="Tools and AI Workflow">
-              <textarea
-                value={draft.aiWorkflow}
-                rows={3}
-                onChange={(e) => update({ aiWorkflow: e.target.value })}
-              />
-            </Field>
-          </>
-        ) : (
-          <>
-            <div className="form-row">
-              <WeeklyEditor
-                value={weeklyOf(draft)}
-                onChange={(weeklyCommitment) =>
-                  update({ weeklyCommitment, hours: weeklyCommitment.max ?? 0 })
-                }
-              />
-              <Field label="Availability">
-                <select
-                  value={draft.availability}
-                  onChange={(e) =>
-                    update({
-                      availability: e.target.value as Profile["availability"],
-                    })
-                  }
-                >
-                  <option value="open">Open to Projects</option>
-                  <option value="limited">Limited</option>
-                  <option value="unavailable">Unavailable</option>
-                </select>
-              </Field>
-            </div>
-            <Field
-              label="Working Window"
-              hint="Describe actual availability, including UTC hours if possible."
-            >
-              <input
-                value={draft.workingHours}
-                onChange={(e) => update({ workingHours: e.target.value })}
-              />
-            </Field>
-            <MultiSelect
-              label="Project Interests"
-              options={categoryOptions}
-              value={draft.projectInterests}
-              onChange={(values) =>
-                update({ projectInterests: values as ProjectCategory[] })
+              onChange={(disciplines) =>
+                setDraft((v) => ({ ...v, disciplines }))
               }
             />
-            <MultiSelect
-              label="What I’m Open To"
-              options={OPENNESS_OPTIONS.map(([value, label]) => ({
-                value,
-                label,
-              }))}
-              value={draft.openness.map((p) => p.kind)}
-              onChange={(values) =>
-                update({
-                  openness: values.map(
-                    (kind) =>
-                      draft.openness.find((x) => x.kind === kind) || {
-                        kind: kind as OpennessKind,
-                        preferred: false,
-                        conditions: "",
-                      },
-                  ),
-                })
-              }
-            />
-            <Field label="Profile Visibility">
-              <select
-                value={draft.visibility}
-                onChange={(e) =>
-                  update({
-                    visibility: e.target.value as Profile["visibility"],
-                  })
-                }
-              >
-                <option value="public">Public</option>
-                <option value="members">Signed-In Members</option>
-                <option value="private">Private</option>
-              </select>
-            </Field>
-          </>
+          </section>
         )}
         <ErrorBox error={task.error} />
-        <div className="actions between">
+        <div className="actions">
+          <button className="button" disabled={task.pending}>
+            {draft.visibility === "private"
+              ? "Save Preferences"
+              : "Preview Profile"}
+          </button>
           <button
-            type="button"
             className="text-link"
-            onClick={() => {
+            type="button"
+            onClick={() =>
               void task.run(async () => {
                 await services.profiles.update({ onboardingComplete: true });
                 navigate(next);
-              });
-            }}
+              })
+            }
           >
-            Finish Later
+            Choose Later
           </button>
-          <div className="actions">
-            {step > 0 && (
-              <button
-                type="button"
-                className="button subtle"
-                onClick={() => setStep(step - 1)}
-              >
-                Back
-              </button>
-            )}
-            <button className="button" disabled={task.pending}>
-              {controlLabel(
-                task.pending ? (
-                  <Pending />
-                ) : step === 2 ? (
-                  "Open workspace"
-                ) : (
-                  "Continue"
-                ),
-              )}
-              <ArrowRight size={17} />
-            </button>
-          </div>
         </div>
       </form>
+      {preview && (
+        <ProfilePreview
+          profile={draft}
+          onClose={() => setPreview(false)}
+          onPublish={() => void task.run(save)}
+          pending={task.pending}
+        />
+      )}
     </div>
   );
 }

@@ -47,8 +47,13 @@ export function Recruitment() {
   const { data } = useApp();
   const person = usePerson()!;
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") || "applications";
-  const direction = params.get("direction") || "all";
+  const tab =
+    params.get("tab") === "incoming"
+      ? "applications"
+      : params.get("tab") || "applications";
+  const direction =
+    params.get("direction") ||
+    (params.get("tab") === "incoming" ? "incoming" : "outgoing");
   const project = params.get("project") || "";
   const set = (key: string, value: string) =>
     setParams((p) => {
@@ -92,6 +97,7 @@ export function Recruitment() {
       <PageHead
         eyebrow="APPLICATIONS, INVITATIONS & OFFERS"
         title="Recruitment"
+        body="Apply or invite, discuss the work, review an offer and accept its terms to join."
       />
       <div className="tab-bar" role="tablist" aria-label="Recruitment Type">
         {["applications", "invitations", "offers", "interest"].map((t) => (
@@ -118,6 +124,15 @@ export function Recruitment() {
           </button>
         ))}
       </div>
+      <p className="small muted">
+        {tab === "invitations"
+          ? "An invitation opens a conversation about a role; it does not add someone to a team."
+          : tab === "offers"
+            ? "An offer sets the actual work and terms. Accept the current revision to join."
+            : tab === "interest"
+              ? "Express interest before a specific opening exists. This is not a role application."
+              : "Applications are requests to join a published role."}
+      </p>
       <div className="recruitment-filters">
         <Field label="Direction">
           <select
@@ -125,8 +140,14 @@ export function Recruitment() {
             onChange={(e) => set("direction", e.target.value)}
           >
             <option value="all">All Activity</option>
-            <option value="incoming">Incoming</option>
-            <option value="outgoing">Outgoing</option>
+            <option value="incoming">
+              {tab === "applications"
+                ? "Applicants to My Projects"
+                : "Received by Me"}
+            </option>
+            <option value="outgoing">
+              {tab === "applications" ? "My Applications" : "Sent by Me"}
+            </option>
           </select>
         </Field>
         <Field label="Project">

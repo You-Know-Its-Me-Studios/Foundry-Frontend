@@ -333,82 +333,91 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   set("disciplines", values.join(","));
                 }}
               />
-              <Field label="AI Tool or Technology">
-                <input
-                  value={params.get("technology") || ""}
-                  onChange={(e) => set("technology", e.target.value)}
-                  placeholder="e.g. Claude, React"
+              <details className="advanced-filters">
+                <summary>Advanced Filters</summary>
+                <Field label="Experience with AI or Technology">
+                  <input
+                    value={params.get("technology") || ""}
+                    onChange={(e) => set("technology", e.target.value)}
+                    placeholder="e.g. Claude, React"
+                  />
+                </Field>
+                {select(
+                  "proficiency",
+                  "Stated Proficiency for This Technology",
+                  PROFICIENCIES.map(([value, label]) => ({ value, label })),
+                )}
+                <MultiSelect
+                  label="Accepted Collaboration Arrangements"
+                  options={OPENNESS_OPTIONS.map(([value, label]) => ({
+                    value,
+                    label,
+                  }))}
+                  value={(params.get("openness") || "")
+                    .split(",")
+                    .filter(Boolean)}
+                  onChange={(values) => set("openness", values.join(","))}
                 />
-              </Field>
-              {select(
-                "proficiency",
-                "Self-Assessed Proficiency",
-                PROFICIENCIES.map(([value, label]) => ({ value, label })),
-              )}
-              <MultiSelect
-                label="What I’m Open To"
-                options={OPENNESS_OPTIONS.map(([value, label]) => ({
-                  value,
-                  label,
-                }))}
-                value={(params.get("openness") || "")
-                  .split(",")
-                  .filter(Boolean)}
-                onChange={(values) => set("openness", values.join(","))}
-              />
-              {select("opennessMode", "Preference Matching", [
-                { value: "any", label: "Match Any" },
-                { value: "all", label: "Match All" },
-              ])}
-              <Field label="Skills or Tools">
-                <input
-                  value={params.get("skill") || ""}
-                  onChange={(e) => set("skill", e.target.value)}
-                  placeholder="e.g. Figma, Godot"
-                />
-              </Field>
-              {select("compensation", "Compensation", [...COMPENSATION_KINDS])}
-              {isDemoMode ? (
-                select("overlap", "Working overlap", [
-                  { value: "2", label: "2+ hours with 14–18 UTC" },
-                  { value: "4", label: "4 hours with 14–18 UTC" },
-                ])
-              ) : (
-                <>
-                  <Field label="Minimum Working Overlap">
-                    <select
-                      value={params.get("overlap") || ""}
-                      onChange={(e) => {
-                        try {
-                          setOverlap(e.target.value);
-                        } catch {
-                          /* Keep unfinished input. */
-                        }
-                      }}
-                    >
-                      <option value="">Any Working Window</option>
-                      {[1, 2, 3, 4, 6, 8].map((n) => (
-                        <option key={n} value={n}>
-                          {n}+ Hours
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  {params.has("overlap") && (
-                    <WorkingWindowFields
-                      value={windowDraft}
-                      onChange={(w) => {
-                        setWindowDraft(w);
-                        try {
-                          setOverlap(params.get("overlap") || "2", w);
-                        } catch {
-                          /* Keep unfinished input. */
-                        }
-                      }}
-                    />
-                  )}
-                </>
-              )}
+                {select("opennessMode", "Preference Matching", [
+                  { value: "any", label: "Match Any" },
+                  { value: "all", label: "Match All" },
+                ])}
+                <p className="small muted">
+                  Match Any accepts alternatives; Match All requires every
+                  selected arrangement.
+                </p>
+                <Field label="Other Skills & Tools">
+                  <input
+                    value={params.get("skill") || ""}
+                    onChange={(e) => set("skill", e.target.value)}
+                    placeholder="e.g. Figma, Godot"
+                  />
+                </Field>
+                {select("compensation", "Preferred Payment Arrangements", [
+                  ...COMPENSATION_KINDS,
+                ])}
+                {isDemoMode ? (
+                  select("overlap", "Working overlap", [
+                    { value: "2", label: "2+ hours with 14–18 UTC" },
+                    { value: "4", label: "4 hours with 14–18 UTC" },
+                  ])
+                ) : (
+                  <>
+                    <Field label="Minimum Working Overlap">
+                      <select
+                        value={params.get("overlap") || ""}
+                        onChange={(e) => {
+                          try {
+                            setOverlap(e.target.value);
+                          } catch {
+                            /* Keep unfinished input. */
+                          }
+                        }}
+                      >
+                        <option value="">Any Working Window</option>
+                        {[1, 2, 3, 4, 6, 8].map((n) => (
+                          <option key={n} value={n}>
+                            {n}+ Hours
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    {params.has("overlap") && (
+                      <WorkingWindowFields
+                        value={windowDraft}
+                        onChange={(w) => {
+                          setWindowDraft(w);
+                          try {
+                            setOverlap(params.get("overlap") || "2", w);
+                          } catch {
+                            /* Keep unfinished input. */
+                          }
+                        }}
+                      />
+                    )}
+                  </>
+                )}
+              </details>
             </>
           ) : (
             <>
@@ -439,71 +448,82 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   set("disciplines", values.join(","));
                 }}
               />
-              <Field label="Engine or Stack">
-                <input
-                  value={params.get("stack") || ""}
-                  onChange={(e) => set("stack", e.target.value)}
-                  placeholder="e.g. Unreal Engine"
+              <details className="advanced-filters">
+                <summary>Advanced Filters</summary>
+                <Field label="Engine or Stack">
+                  <input
+                    value={params.get("stack") || ""}
+                    onChange={(e) => set("stack", e.target.value)}
+                    placeholder="e.g. Unreal Engine"
+                  />
+                </Field>
+                <MultiSelect
+                  label="Development Stage"
+                  options={[
+                    ...STAGE_OPTIONS,
+                    ["beta", "Beta"],
+                    ["released / maintenance", "Released / Maintenance"],
+                  ].map(([value, label]) => ({ value, label }))}
+                  value={(params.get("stages") || params.get("stage") || "")
+                    .split(",")
+                    .filter(Boolean)}
+                  onChange={(values) => {
+                    params.delete("stage");
+                    set("stages", values.join(","));
+                  }}
                 />
-              </Field>
-              <MultiSelect
-                label="Development Stage"
-                options={[
-                  ...STAGE_OPTIONS,
-                  ["beta", "Beta"],
-                  ["released / maintenance", "Released / Maintenance"],
-                ].map(([value, label]) => ({ value, label }))}
-                value={(params.get("stages") || params.get("stage") || "")
-                  .split(",")
-                  .filter(Boolean)}
-                onChange={(values) => {
-                  params.delete("stage");
-                  set("stages", values.join(","));
-                }}
-              />
-              {select("earlyAccess", "Release Label", [
-                { value: "true", label: "Early Access" },
-              ])}
-              {select("compensation", "Compensation", [...COMPENSATION_KINDS])}
-              <MultiSelect
-                label="Weekly Commitment"
-                options={COMMITMENT_OPTIONS}
-                value={(params.get("commitments") || "")
-                  .split(",")
-                  .filter(Boolean)}
-                onChange={(values) => {
-                  params.delete("hours");
-                  set("commitments", values.join(","));
-                }}
-              />
-              <MultiSelect
-                label="Recruitment Status"
-                options={RECRUITMENT_OPTIONS.map(([value, label]) => ({
-                  value,
-                  label,
-                }))}
-                value={(
-                  params.get("recruitments") ||
-                  params.get("recruitment") ||
-                  ""
-                )
-                  .split(",")
-                  .filter(Boolean)}
-                onChange={(values) => {
-                  params.delete("recruitment");
-                  set("recruitments", values.join(","));
-                }}
-              />
-              {select(
-                "applicationAccess",
-                "Application Access",
-                APPLICATION_ACCESS.map(([value, label]) => ({ value, label })),
-              )}
-              {select(
-                "recruitmentType",
-                "Recruitment Type",
-                RECRUITMENT_TYPES.map(([value, label]) => ({ value, label })),
-              )}
+                {select("earlyAccess", "Release Label", [
+                  { value: "true", label: "Early Access" },
+                ])}
+                {select("compensation", "Compensation", [
+                  ...COMPENSATION_KINDS,
+                ])}
+                <MultiSelect
+                  label="Weekly Commitment"
+                  options={COMMITMENT_OPTIONS}
+                  value={(params.get("commitments") || "")
+                    .split(",")
+                    .filter(Boolean)}
+                  onChange={(values) => {
+                    params.delete("hours");
+                    set("commitments", values.join(","));
+                  }}
+                />
+                <MultiSelect
+                  label="Recruitment Status"
+                  options={RECRUITMENT_OPTIONS.map(([value, label]) => ({
+                    value,
+                    label,
+                  }))}
+                  value={(
+                    params.get("recruitments") ||
+                    params.get("recruitment") ||
+                    ""
+                  )
+                    .split(",")
+                    .filter(Boolean)}
+                  onChange={(values) => {
+                    params.delete("recruitment");
+                    set("recruitments", values.join(","));
+                  }}
+                />
+                {select(
+                  "applicationAccess",
+                  "Application Access",
+                  APPLICATION_ACCESS.map(([value, label]) => ({
+                    value,
+                    label,
+                  })),
+                )}
+                {select(
+                  "recruitmentType",
+                  "Recruitment Type",
+                  RECRUITMENT_TYPES.map(([value, label]) => ({ value, label })),
+                )}
+                <p className="small muted">
+                  Discipline and hours must match the same opening.
+                </p>
+              </details>
             </>
           )}
           <div className={!isDemoMode ? "live-filter-footer" : undefined}>
@@ -556,16 +576,16 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     ? ""
                     : "Try another skill or a wider weekly commitment."
                   : !isDemoMode && !filterCount && !params.get("search")
-                    ? "Publish the first project when its groundwork is ready."
+                    ? "Browse practical guides while new project openings are added."
                     : "Try fewer filters or a broader search."
               }
               action={
                 !isDemoMode && !filterCount && !params.get("search") ? (
                   <Link
                     className="button"
-                    to={people ? "/workspace/settings" : "/projects/new"}
+                    to={people ? "/projects" : "/learning/start/join"}
                   >
-                    {people ? "Edit Your Profile" : "Start a Project"}
+                    {people ? "Explore Projects" : "Prepare to Join a Project"}
                   </Link>
                 ) : (
                   <button className="button" onClick={resetFilters}>

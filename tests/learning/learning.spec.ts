@@ -210,7 +210,9 @@ test("resource creation starts with types, preserves drafts and publishes throug
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
     "QA: Browser-Published Guide",
   );
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Publish Resource", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", {
       name: "QA: Browser-Published Guide",
@@ -249,8 +251,8 @@ test("community feedback stays available while Professional creation is unavaila
     page.getByRole("option", { name: "Professional", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByText("Professional feedback is currently unavailable."),
-  ).toBeVisible();
+    page.getByRole("option", { name: "Professional", exact: true }),
+  ).toHaveCount(0);
   await screen(page, "feedback-editor", 375);
   await page
     .getByLabel("Title", { exact: true })
@@ -268,7 +270,9 @@ test("community feedback stays available while Professional creation is unavaila
   await page
     .getByLabel("Evidence Link", { exact: true })
     .fill("https://example.test/browser-review");
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Request Feedback", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", {
       name: "QA: Browser Feedback Request",
@@ -317,9 +321,23 @@ test("community feedback stays available while Professional creation is unavaila
   expect(data.member.id).not.toBe(data.reviewer.id);
 });
 
-test("retired tool entry points redirect to Marketplace", async({page})=>{
- await page.goto("/learning/tools");await expect(page).toHaveURL(/marketplace\?categories=tools-utilities/);await expect(page.getByRole("heading",{name:"Products From Independent Creators",exact:true})).toBeVisible();
- await login(page,"admin","/administration?tab=partners");await expect(page).toHaveURL(/administration\/marketplace/);await expect(page.getByRole("heading",{name:"Marketplace Administration",exact:true})).toBeVisible();
+test("retired tool entry points redirect to Marketplace", async ({ page }) => {
+  await page.goto("/learning/tools");
+  await expect(page).toHaveURL(/marketplace\?categories=tools-utilities/);
+  await expect(
+    page.getByRole("heading", {
+      name: "Products From Independent Creators",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await login(page, "admin", "/administration?tab=partners");
+  await expect(page).toHaveURL(/administration\/marketplace/);
+  await expect(
+    page.getByRole("heading", {
+      name: "Marketplace Administration",
+      exact: true,
+    }),
+  ).toBeVisible();
 });
 
 test("unfiltered empty Learning directories use accurate labels", async ({
@@ -368,5 +386,12 @@ test("unfiltered empty Learning directories use accurate labels", async ({
     for (const width of [1440, 375])
       await screen(page, `${slug}-unpublished-empty`, width);
   }
-  const context=await browser.newContext();const visitor=await context.newPage();await visitor.goto("http://localhost:5184/learning/tools");await expect(visitor).toHaveURL(/marketplace/);await expect(visitor.getByRole("link",{name:"Add Tool",exact:true})).toHaveCount(0);await context.close();
+  const context = await browser.newContext();
+  const visitor = await context.newPage();
+  await visitor.goto("http://localhost:5184/learning/tools");
+  await expect(visitor).toHaveURL(/marketplace/);
+  await expect(
+    visitor.getByRole("link", { name: "Add Tool", exact: true }),
+  ).toHaveCount(0);
+  await context.close();
 });

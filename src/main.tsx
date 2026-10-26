@@ -1,3 +1,6 @@
+import { LearningStart } from "./pages/BeginLearning";
+import { NotificationPreferences } from "./pages/NotificationPreferences";
+import { StartSelling } from "./pages/MarketplaceStudio";
 import React from "react";
 import { isFoundryHost } from "./domain/site-hosts";
 import { DiscordModeration } from "./pages/Discord";
@@ -65,16 +68,50 @@ import {
   AccountSettings,
 } from "./pages/Authentication";
 import { isDemoMode, isDemoSite } from "./services/api";
-import { Marketplace, MarketplaceProduct, MarketplaceStore, MarketplaceCart } from "./pages/Marketplace";
-import { MarketplaceStudio, MarketplaceEditor } from "./pages/MarketplaceStudio";
-import { MarketplaceLibrary, MarketplaceSupport, MarketplaceAdministration } from "./pages/MarketplaceWorkspace";
+import {
+  Marketplace,
+  MarketplaceProduct,
+  MarketplaceStore,
+  MarketplaceCart,
+} from "./pages/Marketplace";
+import {
+  MarketplaceStudio,
+  MarketplaceEditor,
+} from "./pages/MarketplaceStudio";
+import {
+  MarketplaceLibrary,
+  MarketplaceSupport,
+  MarketplaceAdministration,
+} from "./pages/MarketplaceWorkspace";
 import "./marketplace.css";
+import "./journeys.css";
 import { MarketplaceDemo } from "./pages/MarketplaceDemo";
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
-function LegacyProduct(){const {id}=useParams();return <Navigate replace to={`/marketplace/products/${id}`}/>;}
-function ExistingCommunityRoute(){const {kind,id}=useParams();return kind==="products"?<Navigate replace to={`/marketplace/products/${id}`}/>:kind==="partners"?<Navigate replace to="/marketplace?categories=tools-utilities"/>:<CommunityDetail/>;}
-function ExistingEditorRoute(){const {kind,id}=useParams();return kind==="products"?<Navigate replace to={`/workspace/marketplace/products/${id}`}/>:kind==="partners"?<Navigate replace to="/marketplace"/>:<CommunityEditor/>;}
+function LegacyProduct() {
+  const { id } = useParams();
+  return <Navigate replace to={`/marketplace/products/${id}`} />;
+}
+function ExistingCommunityRoute() {
+  const { kind, id } = useParams();
+  return kind === "products" ? (
+    <Navigate replace to={`/marketplace/products/${id}`} />
+  ) : kind === "partners" ? (
+    <Navigate replace to="/marketplace?categories=tools-utilities" />
+  ) : (
+    <CommunityDetail />
+  );
+}
+function ExistingEditorRoute() {
+  const { kind, id } = useParams();
+  return kind === "products" ? (
+    <Navigate replace to={`/workspace/marketplace/products/${id}`} />
+  ) : kind === "partners" ? (
+    <Navigate replace to="/marketplace" />
+  ) : (
+    <CommunityEditor />
+  );
+}
 function RouteError() {
   const error = useRouteError();
   return (
@@ -114,12 +151,33 @@ const router = createBrowserRouter([
         element: <CommunityDetail kind="sessions" />,
       },
       { path: "learning/reviews", element: <Learning kind="reviews" /> },
-      { path: "learning/tools", element: <Navigate replace to="/marketplace?categories=tools-utilities" /> },
+      {
+        path: "learning/tools",
+        element: (
+          <Navigate replace to="/marketplace?categories=tools-utilities" />
+        ),
+      },
       { path: "marketplace", element: <Marketplace /> },
+      { path: "marketplace/sell", element: <StartSelling /> },
       { path: "marketplace/products/:id", element: <MarketplaceProduct /> },
       { path: "stores/:id", element: <MarketplaceStore /> },
-      { path: "marketplace/cart", element: <RequireSession><MarketplaceCart /></RequireSession> },
-      { path: "workspace/marketplace/products/:id/preview", element: <RequireSession><MarketplaceProduct preview /></RequireSession> },
+      {
+        path: "marketplace/cart",
+        element: (
+          <RequireSession>
+            <MarketplaceCart />
+          </RequireSession>
+        ),
+      },
+      {
+        path: "workspace/marketplace/products/:id/preview",
+        element: (
+          <RequireSession>
+            <MarketplaceProduct preview />
+          </RequireSession>
+        ),
+      },
+      { path: "learning/start/:path", element: <LearningStart /> },
       { path: "learning/:id", element: <CommunityDetail kind="resources" /> },
       { path: "products/:id", element: <LegacyProduct /> },
       { path: "crews", element: <Learning kind="crews" /> },
@@ -143,10 +201,24 @@ const router = createBrowserRouter([
           </RequireSession>
         ),
       },
-      { path: "administration/marketplace", element: <RequireSession><MarketplaceAdministration /></RequireSession> },
+      {
+        path: "administration/marketplace",
+        element: (
+          <RequireSession>
+            <MarketplaceAdministration />
+          </RequireSession>
+        ),
+      },
       ...(isDemoSite
         ? [
-            {path:"demo/marketplace-checkout/:id",element:<RequireSession><MarketplaceDemo/></RequireSession>},
+            {
+              path: "demo/marketplace-checkout/:id",
+              element: (
+                <RequireSession>
+                  <MarketplaceDemo />
+                </RequireSession>
+              ),
+            },
             {
               path: "demo/checkout/:id",
               element: <CommercialDemo page="checkout" />,
@@ -209,10 +281,15 @@ const router = createBrowserRouter([
           { path: "saved", element: <Saved /> },
           { path: "updates", element: <Following /> },
           { path: "notifications", element: <Notifications /> },
+          {
+            path: "notifications/preferences",
+            element: <NotificationPreferences />,
+          },
           { path: "settings", element: <Settings /> },
           { path: "account", element: <AccountSettings /> },
           { path: "learning", element: <WorkHub /> },
           { path: "creator", element: <WorkHub creator /> },
+          { path: "teams", element: <WorkHub section="teams" /> },
           { path: "storefront", element: <MarketplaceStudio /> },
           { path: "marketplace/products/:id", element: <MarketplaceEditor /> },
           { path: "library", element: <MarketplaceLibrary /> },

@@ -131,6 +131,9 @@ export interface MarketStore {
   name: string;
   description: string;
   brandingUrl: string;
+  brandingMediaId?: string;
+  visibility?: "private" | "public";
+  publishedAt?: string;
   website: string;
   supportEmail: string;
   supportText: string;
@@ -435,6 +438,9 @@ export interface PublicMarketStore {
   name: string;
   description: string;
   brandingUrl: string;
+  brandingMediaId?: string;
+  visibility?: "private" | "public";
+  publishedAt?: string;
   website: string;
   supportEmail: string;
   supportText: string;

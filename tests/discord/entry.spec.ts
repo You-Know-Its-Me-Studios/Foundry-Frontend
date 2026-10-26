@@ -312,6 +312,9 @@ test("screening, underage and incomplete checks prevent signing", async ({
   await capture(page, "screening-required", 375);
   await screened(page, id);
   await scenario(page, { id, identityUnderage: true });
+  await expect
+    .poll(async () => JSON.stringify((await status(page)).signing))
+    .toMatch(/verified age of 18/);
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect(page.getByText(/verified age of 18/)).toBeVisible();
   await expect(

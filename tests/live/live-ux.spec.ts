@@ -358,6 +358,18 @@ test("live recruitment still creates membership and two-way conversations", asyn
     "first deliverable",
   );
   await screen(page, "conversation", 375);
+  await contributor.goto(
+    `http://localhost:5174/manage/${p.id}/work?tab=rolePlans`,
+  );
+  await expect(
+    contributor.getByRole("link", {
+      name: "Create Recruitment Plan",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  await expect(
+    contributor.getByRole("link", { name: "View the Team", exact: true }),
+  ).toBeVisible();
   await contributorContext.close();
 });
 test("new live roles stay blank, incomplete drafts survive reload, and publication requirements navigate", async ({
@@ -366,6 +378,12 @@ test("new live roles stay blank, incomplete drafts survive reload, and publicati
 }) => {
   await user(page.request);
   await page.goto("/projects/new?step=6");
+  await page
+    .getByLabel("Project Name", { exact: true })
+    .fill("UX Resumable Private Draft");
+  await page
+    .getByRole("button", { name: "Save Private Draft", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "Add Open Role", exact: true })
     .click();
@@ -476,7 +494,22 @@ test("local working times persist and discovery accepts a chosen window", async 
   request,
 }) => {
   const actor = await user(page.request);
+  await send(
+    page.request,
+    actor.csrf,
+    "/profiles/me",
+    {
+      visibility: "public",
+      headline: "Availability Tester",
+      bio: "An isolated collaborator testing local working times.",
+      disciplines: ["Programming"],
+    },
+    "PATCH",
+  );
   await page.goto("/workspace/settings?tab=availability");
+  await page
+    .getByRole("button", { name: "Add Working Hours", exact: true })
+    .click();
   await page.getByLabel("Timezone", { exact: true }).fill("America/New_York");
   await page.getByLabel("Start Time", { exact: true }).fill("22:00");
   await page.getByLabel("End Time", { exact: true }).fill("06:00");
@@ -529,8 +562,8 @@ test("matching alerts keep search context, account redirects, billing and analyt
   await screen(page, "analytics");
   await page.goto("/workspace/billing");
   await expect(
-    page.getByText("Purchases Are Currently Unavailable"),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Checkout Unavailable" }).first(),
+  ).toBeDisabled();
   await expect(
     page.getByRole("button", { name: "Review Credit Pack" }),
   ).toHaveCount(0);
@@ -548,11 +581,10 @@ test("task forms use currencies, named price inputs and contextual agreement sou
   await expect(page.getByLabel("Budget (Cents)")).toHaveCount(0);
   await screen(page, "promotion");
   await page.goto("/workspace/editor/engagements/new");
-  await expect(page.getByLabel("Agreement Source")).toBeVisible();
-  await expect(page.getByLabel("Accepted Revision")).toHaveCount(0);
-  await expect(page.getByLabel("Buyer", { exact: true })).toHaveCount(0);
-  await page.getByLabel("Agreement Source").selectOption("direct");
-  await expect(page.getByLabel("Contributor / Expert")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Agree the Work First", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Agreement Source")).toHaveCount(0);
   await screen(page, "paid-work");
   await page.goto("/workspace/editor/sessions/new");
   await expect(

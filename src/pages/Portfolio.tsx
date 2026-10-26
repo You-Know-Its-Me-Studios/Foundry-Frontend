@@ -163,7 +163,15 @@ export function Publishing() {
         eyebrow="Professional Portfolio"
         title={isDemoMode ? "Publishing" : "Portfolio Publishing"}
         actions={
-          <Link className="button subtle" to="/workspace/editor/portfolios/new">
+          <Link
+            className="button subtle"
+            to={
+              person.portfolio.length
+                ? "/workspace/editor/portfolios/new"
+                : "/workspace/settings?tab=portfolio&returnTo=" +
+                  encodeURIComponent("/workspace/editor/portfolios/new")
+            }
+          >
             Create a Portfolio
           </Link>
         }
@@ -199,7 +207,8 @@ export function Publishing() {
                   to={
                     isDemoMode
                       ? "/workspace/settings"
-                      : "/workspace/settings?tab=portfolio"
+                      : "/workspace/settings?tab=portfolio&returnTo=" +
+                        encodeURIComponent("/workspace/publishing")
                   }
                 >
                   {isDemoMode ? "Add Portfolio Work" : "Add Work Samples"}

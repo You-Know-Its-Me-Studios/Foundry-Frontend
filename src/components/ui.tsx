@@ -588,7 +588,9 @@ export function PersonCard({
                 ? "Open to Projects"
                 : person.availability === "limited"
                   ? "Limited Availability"
-                  : "Unavailable"}
+                  : person.availability === "unset"
+                    ? "Availability Not Set"
+                    : "Unavailable"}
           </span>
         </div>
         {!compact && <SaveButton kind="person" targetId={person.id} compact />}
@@ -612,7 +614,10 @@ export function PersonCard({
           <PreferenceSummary profile={person} />
           <Tags items={person.skills.slice(0, 3)} />
           <div className="person-card-footer">
-            <span>{weeklyLabel(person)}</span>
+            {(person.weeklyCommitment?.min !== undefined ||
+              person.weeklyCommitment?.max !== undefined ||
+              person.weeklyCommitment?.flexible ||
+              person.hours > 0) && <span>{weeklyLabel(person)}</span>}
             <Link className="text-link" to={`/people/${person.id}`}>
               View Profile <Arrow />
             </Link>
@@ -796,10 +801,12 @@ export function MediaLink({
 export function UploadField({
   onStored,
   archive = false,
+  imageOnly = false,
   label = "Upload Supporting Material",
 }: {
   onStored: (mediaId: Id, name: string) => void;
   archive?: boolean;
+  imageOnly?: boolean;
   label?: string;
 }) {
   const { services } = useApp();
@@ -816,15 +823,28 @@ export function UploadField({
     <div className="upload-field">
       <Field
         label={label}
-        hint={`${archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${isDemoSite ? 2 : 10} MB.`}
+        hint={`${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${isDemoSite ? 2 : 10} MB.`}
       >
         <input
           type="file"
-          accept={`image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md${archive ? ",application/zip,application/x-zip-compressed,.zip" : ""}`}
+          accept={
+            imageOnly
+              ? "image/png,image/jpeg,image/webp"
+              : `image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md${archive ? ",application/zip,application/x-zip-compressed,.zip" : ""}`
+          }
           disabled={task.pending}
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (!file) return;
+            if (
+              imageOnly &&
+              !["image/png", "image/jpeg", "image/webp"].includes(file.type)
+            ) {
+              void task.run(async () => {
+                throw new Error("Choose a PNG, JPEG or WebP image.");
+              });
+              return;
+            }
             setName(file.name);
             setPreview(
               file.type.startsWith("image/") ? URL.createObjectURL(file) : "",
@@ -864,7 +884,11 @@ export function ReportButton({
   const { services } = useApp();
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("Misleading project information");
+  const [reason, setReason] = useState(
+    kind === "project"
+      ? "Misleading project information"
+      : "Misleading profile or work claims",
+  );
   const [details, setDetails] = useState("");
   const task = useTask();
   const navigate = useNavigate();
@@ -954,4 +978,56 @@ export function AddLink({ to, children }: { to: string; children: ReactNode }) {
 
 export function controlLabel(value: ReactNode): ReactNode {
   return typeof value === "string" ? uiLabel(value) : value;
+}
+
+export function MediaImage({
+  mediaId,
+  alt,
+  className,
+}: {
+  mediaId: string;
+  alt: string;
+  className?: string;
+}) {
+  const { services } = useApp(),
+    [url, setUrl] = useState(""),
+    [error, setError] = useState(false),
+    [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setError(false);
+    void services.media
+      .url(mediaId)
+      .then((value) => {
+        if (active) setUrl(value);
+      })
+      .catch(() => {
+        if (active) {
+          setError(true);
+          setUrl("");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [mediaId, services, retry]);
+  return error ? (
+    <button
+      type="button"
+      className="text-link"
+      onClick={() => setRetry((n) => n + 1)}
+    >
+      Retry Loading Image
+    </button>
+  ) : url ? (
+    <img
+      src={url}
+      alt={alt}
+      className={className}
+      onError={() => {
+        setUrl("");
+        setError(true);
+      }}
+    />
+  ) : null;
 }

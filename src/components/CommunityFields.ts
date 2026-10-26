@@ -134,7 +134,7 @@ export const communityFields: Record<CommunityKind, FieldDefinition[]> = {
     field("projectId", "Related Project", "project"),
     field("reviewMode", "Review Type", "select", ["community", "professional"]),
     field("expertId", "Reviewer", "person"),
-    field("price", "Proposed Review Fee (USD)", "money"),
+    field("price", "Review Fee (USD)", "money"),
   ],
   submissions: [
     field("resourceId", "Practice Brief", "resource"),
