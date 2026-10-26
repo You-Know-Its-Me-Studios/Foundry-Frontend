@@ -1,4 +1,9 @@
 import type { CommunityKind } from "../domain/expansion";
+import {
+  RESOURCE_TYPES,
+  SESSION_TYPES,
+  resourceFormats,
+} from "../domain/learning";
 export type FieldDefinition = {
   key: string;
   label: string;
@@ -44,22 +49,18 @@ const context = [
 ];
 export const communityFields: Record<CommunityKind, FieldDefinition[]> = {
   resources: [
-    field("kind", "Resource Type", "select", [
-      "guide",
-      "screening",
-      "workflow",
-      "breakdown",
-      "practice",
-      "workshop",
-    ]),
-    field("format", "Format", "select", [
-      "article",
-      "template",
-      "files",
-      "video",
-      "course",
-      "exercise",
-    ]),
+    field(
+      "kind",
+      "Resource Type",
+      "select",
+      RESOURCE_TYPES.map((option) => option.value),
+    ),
+    field(
+      "format",
+      "Format",
+      "select",
+      resourceFormats().map((option) => option.value),
+    ),
     field("difficulty", "Difficulty", "select", [
       "introductory",
       "intermediate",
@@ -154,12 +155,12 @@ export const communityFields: Record<CommunityKind, FieldDefinition[]> = {
     field("projectIds", "Collective Projects", "work"),
   ],
   sessions: [
-    field("kind", "Session Type", "select", [
-      "demonstration",
-      "workshop",
-      "troubleshooting",
-      "challenge",
-    ]),
+    field(
+      "kind",
+      "Session / Challenge Type",
+      "select",
+      SESSION_TYPES.map((option) => option.value),
+    ),
     field("projectId", "Related Project", "project"),
     field("resourceId", "Related Resource", "resource"),
     field("startsAt", "Starts At (UTC)", "date"),
@@ -256,9 +257,9 @@ export const communityFields: Record<CommunityKind, FieldDefinition[]> = {
       "discount",
     ]),
     field("tool", "Tool / Provider"),
-    field("url", "Offer URL", "url"),
+    field("url", "Tool / Offer URL", "url"),
     field("disclosure", "Disclosure", "area"),
-    field("eligibility", "Eligibility & Actual Benefit", "area"),
+    field("eligibility", "Access / Discount Details", "area"),
     field("expiresAt", "Expires At (UTC)", "date"),
     field("plusOnly", "Plus Eligibility Required", "boolean"),
     field("resourceIds", "Related Resource IDs", "list"),

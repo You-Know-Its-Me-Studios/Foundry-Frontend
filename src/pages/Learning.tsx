@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { isDemoMode } from "../services/api";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -10,6 +9,12 @@ import {
 } from "@phosphor-icons/react";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { usePerson } from "../app/state";
+import {
+  LEARNING_TABS,
+  RESOURCE_TYPES,
+  SESSION_TYPES,
+  directoryCountLabel,
+} from "../domain/learning";
 import type {
   CommunityKind,
   CommunityFilters,
@@ -48,6 +53,7 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
     setParams(next, { replace: true });
   };
   const f: CommunityFilters = {
+    scope: "directory",
     q: params.get("q") || undefined,
     kind: params.get("kind") || undefined,
     discipline: get("disciplines"),
@@ -62,47 +68,53 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
   const state = useExpansion(`learning:${kind}:${params}`, () =>
     expansionServices.community.list(kind, f),
   );
-  const heading =
+  const account = useExpansion(`learning-account:${person?.id}`, async () =>
+    person ? expansionServices.commerce.account() : undefined,
+  );
+  const directory = LEARNING_TABS[kind as keyof typeof LEARNING_TABS];
+  const heading = directory?.title || "Crews & Studios";
+  const canCreate = kind !== "partners" || !!account.data?.administrator;
+  const createLabel =
     kind === "resources"
-      ? "Learning"
-      : kind === "partners"
-        ? "Tools & Deals"
-        : kind === "reviews"
-          ? "Review Requests"
-          : kind === "crews"
-            ? "Crews & Studios"
-            : "Member Sessions";
+      ? "Create Resource"
+      : kind === "reviews"
+        ? "Request Feedback"
+        : kind === "crews"
+          ? "Create a Crew"
+          : kind === "partners"
+            ? "Add Tool"
+            : "Host a Session";
+  const entry = (challenge = false) => {
+    const path = `/workspace/editor/${kind}/new${kind === "sessions" ? `?sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
+    return person ? path : `/sign-in?next=${encodeURIComponent(path)}`;
+  };
   return (
-    <div className="container section expansion-page">
+    <div className="container section expansion-page learning-page">
       <PageHead
         eyebrow={kind === "resources" ? "Foundry Learning" : "Community"}
         title={heading}
+        body={directory?.intro}
         actions={
-          kind === "partners" ? undefined : (
-            <Link
-              className="button subtle"
-              to={
-                person
-                  ? `/workspace/editor/${kind}/new`
-                  : `/sign-in?next=${encodeURIComponent(`/workspace/editor/${kind}/new`)}`
-              }
-            >
-              {kind === "resources"
-                ? "Write a Resource"
-                : kind === "reviews"
-                  ? "Request Feedback"
-                  : kind === "crews"
-                    ? "Create a Crew"
-                    : "Host a Session"}
-              <Plus size={17} />
-            </Link>
-          )
+          canCreate ? (
+            <>
+              <Link className="button subtle" to={entry()}>
+                {createLabel}
+                <Plus size={17} />
+              </Link>
+              {kind === "sessions" && (
+                <Link className="button subtle" to={entry(true)}>
+                  Create a Challenge
+                  <Plus size={17} />
+                </Link>
+              )}
+            </>
+          ) : undefined
         }
       />
       <SponsoredSlot
         placement="learning"
         categories={params.get("categories")?.split(",") || []}
-        disciplines={params.get("discipline")?.split(",") || []}
+        disciplines={params.get("disciplines")?.split(",") || []}
       />
       <nav className="tab-bar" aria-label="Learning">
         <Link to="/learning" className={kind === "resources" ? "active" : ""}>
@@ -118,13 +130,13 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
           to="/learning/reviews"
           className={kind === "reviews" ? "active" : ""}
         >
-          Review Requests
+          Get Feedback
         </Link>
         <Link
           to="/learning/tools"
           className={kind === "partners" ? "active" : ""}
         >
-          Tools & Deals
+          Tools
         </Link>
       </nav>
       <div className="learning-layout">
@@ -140,11 +152,7 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
               <input
                 value={params.get("q") || ""}
                 onChange={(e) => set("q", e.target.value)}
-                placeholder={
-                  isDemoMode
-                    ? "Search Resources"
-                    : `Search ${kind === "resources" ? "Resources" : kind === "sessions" ? "Sessions" : kind === "reviews" ? "Review Requests" : kind === "crews" ? "Crews" : "Tools & Deals"}`
-                }
+                placeholder={directory?.search || "Search Crews"}
               />
             </div>
           </Field>
@@ -156,16 +164,9 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                   onChange={(e) => set("kind", e.target.value)}
                 >
                   <option value="">All Types</option>
-                  {[
-                    "guide",
-                    "screening",
-                    "workflow",
-                    "breakdown",
-                    "practice",
-                    "workshop",
-                  ].map((v) => (
-                    <option key={v} value={v}>
-                      {label(v)}
+                  {RESOURCE_TYPES.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
                 </select>
@@ -207,15 +208,36 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
               </Field>
             </>
           )}
+          {kind === "sessions" && (
+            <Field label="Session / Challenge Type">
+              <select
+                value={f.kind || ""}
+                onChange={(event) => set("kind", event.target.value)}
+              >
+                <option value="">All Types</option>
+                {SESSION_TYPES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <button className="text-link" onClick={() => setParams({})}>
             Reset Filters
           </button>
         </details>
         <section aria-live="polite">
+          {kind === "reviews" && (
+            <p className="learning-context">
+              Other members can respond to community requests. You can mark your
+              request resolved.
+            </p>
+          )}
           <div className="results-toolbar">
             <p>
               {state.data?.total ?? 0}{" "}
-              {kind === "resources" ? "Resources" : "Results"}
+              {directoryCountLabel(kind, state.data?.total || 0)}
             </p>
             <label>
               Sort By{" "}
@@ -238,7 +260,6 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
               (!state.data.items.length ? (
                 <Empty
                   title={
-                    !isDemoMode &&
                     ![
                       "q",
                       "kind",
@@ -248,15 +269,13 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                       "difficulty",
                       "tools",
                     ].some((k) => params.get(k))
-                      ? `No ${kind === "resources" ? "Resources" : kind === "sessions" ? "Sessions" : kind === "reviews" ? "Review Requests" : kind === "crews" ? "Crews" : "Deals"} Published Yet`
-                      : "No Matching Results"
+                      ? directory?.empty || "No Crews Published Yet"
+                      : kind === "sessions"
+                        ? "No Matching Sessions or Challenges"
+                        : "No Matching Results"
                   }
                   body={
-                    params.size
-                      ? "Try fewer filters or reset your search."
-                      : kind === "partners"
-                        ? "No current offers are published."
-                        : "No published entries are available yet."
+                    params.size ? "Try fewer filters or reset your search." : ""
                   }
                   action={
                     params.size ? (
@@ -266,18 +285,9 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                       >
                         Reset Filters
                       </button>
-                    ) : !isDemoMode && kind !== "partners" ? (
-                      <Link
-                        className="button subtle"
-                        to={`/workspace/editor/${kind}/new`}
-                      >
-                        {kind === "sessions"
-                          ? "Host a Session"
-                          : kind === "reviews"
-                            ? "Request Feedback"
-                            : kind === "crews"
-                              ? "Create a Crew"
-                              : "Write a Resource"}
+                    ) : canCreate ? (
+                      <Link className="button subtle" to={entry()}>
+                        {createLabel}
                       </Link>
                     ) : undefined
                   }
@@ -303,6 +313,12 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                               <span>
                                 {label(r.kind || r.status || "published")}
                               </span>
+                              {kind === "reviews" && (
+                                <>
+                                  <span>{label(r.targetKind)}</span>
+                                  <span>{label(r.reviewMode)}</span>
+                                </>
+                              )}
                               {r.price && (
                                 <span>
                                   {r.price.amount
@@ -314,6 +330,11 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                             <h2>
                               <Link to={recordPath(kind, r.id)}>{r.title}</Link>
                             </h2>
+                            {kind === "partners" &&
+                              r.tool &&
+                              r.tool !== r.title && (
+                                <p className="small muted">{r.tool}</p>
+                              )}
                             <p>{r.summary}</p>
                             {r.startsAt && <DateLabel value={r.startsAt} />}
                           </div>

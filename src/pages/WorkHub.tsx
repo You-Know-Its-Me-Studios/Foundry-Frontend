@@ -58,7 +58,7 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
     sessions: "Host a Session",
     engagements: "Propose Paid Work",
     wrapUps: "Write a Wrap-Up",
-    resources: "Write a Resource",
+    resources: "Create Resource",
     products: "Create a Product",
     rolePlans: "Plan an Opening",
     portfolios: "Create a Portfolio",
@@ -163,7 +163,11 @@ export function WorkHub({ creator = false }: { creator?: boolean }) {
         {state.data &&
           (!state.data.items.length ? (
             <Empty
-              title={`No ${label(kind)} Yet`}
+              title={
+                kind === "reviews"
+                  ? "No Feedback Requests Yet"
+                  : `No ${label(kind)} Yet`
+              }
               body=""
               action={
                 <Link
