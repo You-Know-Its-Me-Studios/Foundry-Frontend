@@ -683,13 +683,18 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
             <div className="form-grid">
               <Field label="Seller Country">
                 <select
-                  value={country}
+                  value={country || b.store.country || ""}
+                  disabled={
+                    b.store.paymentStatus !== "not-started" && !!b.store.country
+                  }
                   onChange={(e) => setCountry(e.target.value)}
                 >
-                  <option value="">Choose During Supported Onboarding</option>
+                  <option value="">Choose Seller Country</option>
                   {countries.data?.map((c) => (
                     <option key={c} value={c}>
-                      {c}
+                      {new Intl.DisplayNames(["en"], { type: "region" }).of(
+                        c,
+                      ) || c}
                     </option>
                   ))}
                 </select>
@@ -698,12 +703,22 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
             <div className="actions">
               <button
                 className="button subtle"
-                disabled={task.pending || !b.paidAvailable}
+                disabled={
+                  task.pending ||
+                  !b.paidAvailable ||
+                  (!country &&
+                    !b.store.country &&
+                    b.store.paymentStatus === "not-started")
+                }
                 onClick={() =>
                   void task.run(async () =>
                     window.location.assign(
-                      (await market.onboard(store.id, country || undefined))
-                        .url,
+                      (
+                        await market.onboard(
+                          store.id,
+                          country || b.store.country || undefined,
+                        )
+                      ).url,
                     ),
                   )
                 }

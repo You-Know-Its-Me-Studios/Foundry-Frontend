@@ -235,7 +235,11 @@ export function MarketCheckout({
           <dd>
             {quote.tax === 0
               ? money(0)
-              : "Calculated in Stripe Before Confirmation"}
+              : preorder
+                ? "Calculated at Release"
+                : isDemoSite
+                  ? "Calculated in Demo Checkout"
+                  : "Calculated in Stripe Before Confirmation"}
           </dd>
         </div>
         <div>

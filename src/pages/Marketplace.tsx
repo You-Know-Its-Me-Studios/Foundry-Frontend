@@ -449,7 +449,11 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <h2>Ratings & Reviews</h2>
                   {d.reviews.length ? (
                     d.reviews.map((r) => (
-                      <article className="market-review" key={r.id}>
+                      <article
+                        className="market-review"
+                        id={`review-${r.id}`}
+                        key={r.id}
+                      >
                         <div className="section-heading">
                           <Link
                             className="text-link"
@@ -465,7 +469,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         <p>{r.text}</p>
                         <Link
                           className="text-link small"
-                          to={`/workspace/marketplace-support?product=${id}&kind=fraud&review=${r.id}`}
+                          to={`/workspace/marketplace-support?product=${id}&kind=safety&review=${r.id}`}
                         >
                           Report Review
                         </Link>
@@ -473,12 +477,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                           {r.acquisition}
                           {r.refunded ? " · Refunded" : ""}
                         </span>
-                        <Link
-                          className="text-link small"
-                          to={`/workspace/marketplace-support?product=${id}&kind=safety`}
-                        >
-                          Report Review
-                        </Link>
                       </article>
                     ))
                   ) : (

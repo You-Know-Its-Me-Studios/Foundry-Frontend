@@ -467,12 +467,18 @@ export function MarketplaceSupport() {
     [text, setText] = useState(""),
     [reply, setReply] = useState(""),
     [refund, setRefund] = useState<{ order: MarketOrder; ticketId?: string }>();
-  const selected = state.data?.find((t) => t.id === params.get("case")),
+  const caseId = params.get("case"),
+    caseState = useExpansion(`support-case:${person.id}:${caseId}`, () =>
+      caseId ? market.support(caseId) : Promise.resolve(null),
+    );
+  const selected = caseState.data,
     [refundAmount, setRefundAmount] = useState<Record<string, string>>({}),
     [reason, setReason] = useState("");
   const inspectedOrder = selected?.orderId || params.get("order");
-  const currentOrder = useExpansion(`support-order:${inspectedOrder}`, () =>
-    inspectedOrder ? market.order(inspectedOrder) : Promise.resolve(null),
+  const currentOrder = useExpansion(
+    `support-order:${person.id}:${inspectedOrder}`,
+    () =>
+      inspectedOrder ? market.order(inspectedOrder) : Promise.resolve(null),
   );
   const productContext = useExpansion(`support-product:${productId}`, () =>
     productId ? market.product(productId) : Promise.resolve(null),
@@ -548,6 +554,15 @@ export function MarketplaceSupport() {
           </DataState>
         </aside>
         <div>
+          {caseId && (
+            <DataState
+              loading={caseState.loading}
+              error={caseState.error}
+              retry={() => void caseState.refresh()}
+            >
+              {null}
+            </DataState>
+          )}
           {currentOrder.data && !selected && (
             <section className="panel">
               <h2>Order Review</h2>
@@ -580,6 +595,27 @@ export function MarketplaceSupport() {
               <p className="small">
                 Case {selected.id} · {marketLabel(selected.kind)}
               </p>
+              <Link
+                className="text-link"
+                to={`/marketplace/products/${selected.productId}`}
+              >
+                {selected.productTitle || "View Product"}
+              </Link>
+              {selected.reportedReview && (
+                <details>
+                  <summary>Reported Review</summary>
+                  <p>{selected.reportedReview.rating} of 5 Stars</p>
+                  <blockquote className="preserve-lines">
+                    {selected.reportedReview.text}
+                  </blockquote>
+                  <Link
+                    className="text-link"
+                    to={`/marketplace/products/${selected.productId}#review-${selected.reportedReview.id}`}
+                  >
+                    View Review
+                  </Link>
+                </details>
+              )}
               {selected.messages.map((message) => (
                 <article className="market-support-message" key={message.id}>
                   <strong>
@@ -602,7 +638,7 @@ export function MarketplaceSupport() {
                   void task.run(async () => {
                     await market.reply(selected.id, reply);
                     setReply("");
-                    await state.refresh();
+                    await Promise.all([state.refresh(), caseState.refresh()]);
                   });
                 }}
               >
@@ -629,7 +665,10 @@ export function MarketplaceSupport() {
                       onClick={() =>
                         void task.run(async () => {
                           await market.escalate(selected.id);
-                          await state.refresh();
+                          await Promise.all([
+                            state.refresh(),
+                            caseState.refresh(),
+                          ]);
                         })
                       }
                     >
@@ -647,7 +686,7 @@ export function MarketplaceSupport() {
                           "The requester or support team marked this request resolved.",
                       );
                       setReply("");
-                      await state.refresh();
+                      await Promise.all([state.refresh(), caseState.refresh()]);
                     })
                   }
                 >
@@ -708,6 +747,7 @@ export function MarketplaceSupport() {
                 const ticket = await market.createSupport({
                   productId,
                   orderId: orderId || undefined,
+                  reviewId: params.get("review") || undefined,
                   kind,
                   subject,
                   text,
@@ -766,14 +806,17 @@ export function MarketplaceSupport() {
                   setKind(e.target.value as MarketSupport["kind"])
                 }
               >
-                {[
-                  "support",
-                  "refund",
-                  "fraud",
-                  "safety",
-                  "security",
-                  "rights",
-                ].map((v) => (
+                {(params.get("review")
+                  ? ["fraud", "safety", "security", "rights"]
+                  : [
+                      "support",
+                      "refund",
+                      "fraud",
+                      "safety",
+                      "security",
+                      "rights",
+                    ]
+                ).map((v) => (
                   <option value={v} key={v}>
                     {marketLabel(v)}
                   </option>

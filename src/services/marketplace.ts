@@ -228,6 +228,7 @@ export interface MarketplaceServices {
   createSupport(input: {
     productId: string;
     orderId?: string;
+    reviewId?: string;
     kind: MarketSupport["kind"];
     subject: string;
     text: string;
@@ -580,6 +581,7 @@ export class HttpMarketplace implements MarketplaceServices {
   createSupport = (input: {
     productId: string;
     orderId?: string;
+    reviewId?: string;
     kind: MarketSupport["kind"];
     subject: string;
     text: string;

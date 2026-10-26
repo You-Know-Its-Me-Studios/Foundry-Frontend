@@ -286,9 +286,9 @@ export interface MarketOrder {
   providerAccountId?: string;
   providerSessionId?: string;
   providerPaymentId?: string;
-  providerIntentId?:string;
-  providerChargeId?:string;
-  providerInvoiceId?:string;
+  providerIntentId?: string;
+  providerChargeId?: string;
+  providerInvoiceId?: string;
   providerSetupId?: string;
   providerCustomerId?: string;
   paymentMethodId?: string;
@@ -334,7 +334,14 @@ export interface MarketSupport {
   buyerId: string;
   storefrontId: string;
   productId: string;
+  productTitle?: string;
   orderId?: string;
+  reportedReview?: {
+    id: string;
+    authorId: string;
+    rating: number;
+    text: string;
+  };
   kind: "support" | "refund" | "fraud" | "safety" | "security" | "rights";
   subject: string;
   state: "open" | "answered" | "escalated" | "resolved";

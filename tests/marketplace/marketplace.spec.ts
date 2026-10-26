@@ -145,6 +145,37 @@ test("catalog, free claim, library, download, review and support persist through
       { exact: true },
     ),
   ).toBeVisible();
+  const reportReview = page.getByRole("link", {
+    name: "Report Review",
+    exact: true,
+  });
+  await expect(reportReview).toHaveCount(1);
+  await reportReview.click();
+  await expect(page.getByLabel("Request Type", { exact: true })).toHaveValue(
+    "safety",
+  );
+  await expect(
+    page.getByLabel("Product", { exact: true }).locator("option:checked"),
+  ).toHaveText("Demo Release Notes Template");
+  await page
+    .getByLabel("Subject", { exact: true })
+    .fill("Review Needs Moderation");
+  await page
+    .getByLabel("Details", { exact: true })
+    .fill(
+      "Please review this specific fictional example as an isolated moderation test.",
+    );
+  await page
+    .getByRole("button", { name: "Submit Request", exact: true })
+    .click();
+  await expect(
+    page.getByText("Reported Review", { exact: true }),
+  ).toBeVisible();
+  await page.getByText("Reported Review", { exact: true }).click();
+  await expect(page.locator("blockquote")).toContainText(
+    "The editable checklist makes the release requirements clear.",
+  );
+  await page.goto("/marketplace/products/demo-release-notes");
   await page.getByRole("link", { name: "Contact Seller", exact: true }).click();
   await page
     .getByLabel("Subject", { exact: true })
@@ -162,6 +193,23 @@ test("catalog, free claim, library, download, review and support persist through
       name: "Question About the Template",
       exact: true,
     }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Reply", { exact: true })
+    .fill("The question concerns a platform-specific installation problem.");
+  await page.getByRole("button", { name: "Send Reply", exact: true }).click();
+  await expect(
+    page.getByText(
+      "The question concerns a platform-specific installation problem.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByText(
+      "The question concerns a platform-specific installation problem.",
+      { exact: true },
+    ),
   ).toBeVisible();
   await screen(page, "support", 375);
 });
