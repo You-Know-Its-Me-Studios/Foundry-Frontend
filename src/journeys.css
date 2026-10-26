@@ -301,24 +301,24 @@
 .field-invalid > details > summary {
   outline: 1px solid #ff9d84;
 }
-.account-menu {
-  margin: 0 0 1.5rem;
-  border-bottom: 1px solid var(--line, #3b3933);
-  padding-bottom: 0.8rem;
-}
-.account-menu > summary {
-  width: fit-content;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-.account-menu nav {
+.account-navigation {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem 1.5rem;
-  padding-top: 1rem;
+  gap: 0 1.5rem;
+  margin: 0 0 1.5rem;
+  border-bottom: 1px solid var(--line, #3b3933);
 }
-.account-menu [aria-current="page"] {
+.account-navigation a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid transparent;
+  font-size: 0.8rem;
+}
+.account-navigation [aria-current="page"] {
   color: var(--orange, #ff5a1f);
+  border-bottom-color: currentColor;
 }
 .learning-layout.without-filters {
   grid-template-columns: minmax(0, 1fr);

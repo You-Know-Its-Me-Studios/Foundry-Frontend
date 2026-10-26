@@ -93,3 +93,15 @@ See PRODUCT-STATUS.md for scanner and Stripe/tax activation, human identity/sign
 ## Discord Account State Correction — 2026-10-26
 
 See [Discord Account States](DISCORD-ACCOUNT-STATES.md). This follow-up changes account presentation and automatic refresh, not identity/signature requirements or role eligibility. Current acceptance, historical receipts, document availability, and observed Discord roles are separate. Browser acceptance includes invalid/unavailable states and recovery; no real identity submission or signature is performed for the owner.
+
+## Persistent Account Navigation — 2026-10-26
+
+The shared `src/app/AccountLayout.tsx` route layout keeps these destinations visible above their content: Profile & Privacy, Account & Sign-In, Notification Preferences, Billing & Introductions, and Portfolio Publishing. This supersedes the earlier collapsible Profile & Account menu. There is no duplicate section heading or disclosure arrow. Links wrap on mobile and retain their orange active state and visible keyboard focus. The workspace section remains Profile & Account throughout the five destinations.
+
+Existing URLs are unchanged. Profile Sections and their query parameters remain within Profile & Privacy; legacy `tab=preferences` and `tab=account` destinations still work. Authentication, portfolio eligibility, profile publication and unsaved-change protection are unchanged. The shared navigation remains mounted when switching account pages. No backend, identity, agreement or payment behavior changes.
+
+Local acceptance uses installed Chrome with the real frontend, Express and an isolated MongoDB test database. `tests/ux/account-navigation.spec.ts` passes five journeys: every main tab and all five Profile subtabs at 375, 768, 1280 and 1440 pixels, plus keyboard activation, retained unsaved edits, saving and the portfolio prerequisite/return path. It checks direct navigation, reloads, browser back/forward, active links, content headings, absence of Profile subtabs elsewhere, document overflow and browser exceptions. All 12 existing UX/onboarding/publication browser journeys also pass, including invalid inputs, server/network/conflict recovery and persisted audience enforcement. No production accounts or activity were created.
+
+Checks: `npm run typecheck`; `npm test` (109); `npm run build`; `npm run test:worker` (16). The build's existing large-chunk warning remains. Screenshots are under `artifacts/account-navigation/before` and `artifacts/account-navigation/after`; each main destination and Profile subtab has an after capture at all four widths. Desktop/mobile main destinations and Profile subtabs, plus tablet and intermediate desktop layouts, were opened and visually inspected.
+
+Release evidence is recorded after deployment in `artifacts/account-navigation/production-verification.json`. Authenticated journeys above use isolated accounts; a production sign-in is not fabricated or borrowed from the owner. Production smoke checks distinguish deployed assets and protected-route delivery from authenticated local acceptance.

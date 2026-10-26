@@ -1,4 +1,3 @@
-import { AccountNavigation } from "../components/JourneyControls";
 import { useEffect, useState } from "react";
 import { DiscordAccount } from "../components/Discord";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -335,7 +334,6 @@ export function AccountSettings() {
       {a ? (
         <>
           <div className="panel">
-            <AccountNavigation />
             <h2>Email</h2>
             <p>
               {a.email} · {a.emailVerified ? "Verified" : "Unverified"}

@@ -23,6 +23,7 @@ import "./expansion.css";
 import "./live.css";
 import { AppProvider } from "./app/state";
 import { Layout, WorkspaceLayout } from "./app/Layout";
+import { AccountLayout } from "./app/AccountLayout";
 import { Home } from "./pages/Home";
 import { Discovery } from "./pages/Discovery";
 import { ProjectDetail, RoleDetail, PersonDetail } from "./pages/Details";
@@ -282,11 +283,18 @@ const router = createBrowserRouter([
           { path: "updates", element: <Following /> },
           { path: "notifications", element: <Notifications /> },
           {
-            path: "notifications/preferences",
-            element: <NotificationPreferences />,
+            element: <AccountLayout />,
+            children: [
+              { path: "settings", element: <Settings /> },
+              { path: "account", element: <AccountSettings /> },
+              {
+                path: "notifications/preferences",
+                element: <NotificationPreferences />,
+              },
+              { path: "billing", element: <Billing /> },
+              { path: "publishing", element: <Publishing /> },
+            ],
           },
-          { path: "settings", element: <Settings /> },
-          { path: "account", element: <AccountSettings /> },
           { path: "learning", element: <WorkHub /> },
           { path: "creator", element: <WorkHub creator /> },
           { path: "teams", element: <WorkHub section="teams" /> },
@@ -295,8 +303,6 @@ const router = createBrowserRouter([
           { path: "library", element: <MarketplaceLibrary /> },
           { path: "marketplace-support", element: <MarketplaceSupport /> },
           { path: "editor/:kind/:id", element: <ExistingEditorRoute /> },
-          { path: "publishing", element: <Publishing /> },
-          { path: "billing", element: <Billing /> },
           { path: "compare", element: <OpportunityComparison /> },
           { path: "analytics", element: <EngagementAnalytics /> },
         ],

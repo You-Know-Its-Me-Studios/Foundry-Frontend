@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { Profile, ServiceError } from "../domain/models";
 import { Field, Modal, Avatar, ErrorBox, Pending } from "./ui";
 export const intentionOptions = [
@@ -151,32 +151,6 @@ export function ProfilePreview({
         )}
       </div>
     </Modal>
-  );
-}
-export function AccountNavigation() {
-  const { pathname } = useLocation();
-  const links = [
-    ["/workspace/settings", "Profile & Privacy"],
-    ["/workspace/account", "Account & Sign-In"],
-    ["/workspace/notifications/preferences", "Notification Preferences"],
-    ["/workspace/billing", "Billing & Introductions"],
-    ["/workspace/publishing", "Portfolio Publishing"],
-  ];
-  return (
-    <details className="account-menu">
-      <summary>Profile & Account</summary>
-      <nav aria-label="Profile and Account">
-        {links.map(([to, label]) => (
-          <Link
-            key={to}
-            to={to}
-            aria-current={pathname === to ? "page" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-    </details>
   );
 }
 export function Prerequisite({

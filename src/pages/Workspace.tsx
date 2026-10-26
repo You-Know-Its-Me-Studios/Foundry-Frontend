@@ -5,7 +5,6 @@ import {
 } from "../domain/profile-publication";
 import { safeReturnPath } from "../domain/live-ux";
 import {
-  AccountNavigation,
   Intentions,
   ProfilePreview,
   ProfileVisibility,
@@ -863,7 +862,6 @@ export function Settings() {
           </button>
         }
       />
-      <AccountNavigation />
       {profileBlocker.state === "blocked" && (
         <Modal
           title="Leave Unsaved Profile Changes?"

@@ -27,6 +27,7 @@ import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
 import { isDemoMode, isDemoSite } from "../services/api";
 import { informationMetadata } from "../content/information-metadata";
+import { isAccountDestination } from "./AccountLayout";
 export function Layout() {
   const person = usePerson();
   const { data } = useApp();
@@ -348,10 +349,11 @@ export function WorkspaceLayout() {
       .filter(([area]) => workspace?.areas.includes(area))
       .map(([, path, title, icon]) => [path, title, icon] as const),
   ];
-  const selected =
-    links.find(
-      ([path]) => path !== "/workspace" && location.pathname.startsWith(path),
-    )?.[0] || "/workspace";
+  const selected = isAccountDestination(location.pathname)
+    ? "/workspace/settings"
+    : links.find(
+        ([path]) => path !== "/workspace" && location.pathname.startsWith(path),
+      )?.[0] || "/workspace";
   return (
     <RequireSession>
       <div className="workspace-shell">
@@ -375,10 +377,15 @@ export function WorkspaceLayout() {
           </Link>
           <nav aria-label="Workspace">
             {core.map(([path, title, Icon]) => (
-              <NavLink key={path} to={path} end={path === "/workspace"}>
+              <Link
+                key={path}
+                to={path}
+                className={selected === path ? "active" : undefined}
+                aria-current={selected === path ? "page" : undefined}
+              >
                 <Icon size={18} />
                 <span>{title}</span>
-              </NavLink>
+              </Link>
             ))}
             {activity.some(([area]) => workspace?.areas.includes(area)) && (
               <span className="workspace-group-label">Your Activity</span>

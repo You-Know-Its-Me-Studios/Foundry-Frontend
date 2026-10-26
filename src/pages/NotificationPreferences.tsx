@@ -5,7 +5,6 @@ import {
   workspaceServices,
   type NotificationSettings,
 } from "../services/workspace";
-import { AccountNavigation } from "../components/JourneyControls";
 import { DataState } from "../components/ExpansionUI";
 import { PageHead, ErrorBox, Pending } from "../components/ui";
 export function NotificationPreferences() {
@@ -16,7 +15,6 @@ export function NotificationPreferences() {
   return (
     <>
       <PageHead title="Notification Preferences" />
-      <AccountNavigation />
       <DataState
         loading={state.loading}
         error={state.error}
