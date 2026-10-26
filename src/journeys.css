@@ -251,3 +251,37 @@
     font-size: 0.8rem;
   }
 }
+
+.learning-guide {
+  display: grid;
+  gap: 28px;
+  margin: 32px 0;
+}
+.learning-guide h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+.learning-guide p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.home-projects .learning-start {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.home-projects .learning-start .journey-actions {
+  grid-template-columns: 1fr;
+  margin: 0;
+  gap: 0;
+}
+.home-projects .learning-start .journey-action {
+  border-width: 0 0 1px;
+  padding: 24px 0;
+}
+.home-projects .learning-start h3 {
+  font-family: "Anton", Impact, sans-serif;
+  font-size: 1.6rem;
+  line-height: 1.3;
+}

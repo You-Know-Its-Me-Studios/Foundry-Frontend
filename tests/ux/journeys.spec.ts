@@ -444,38 +444,41 @@ test("public journeys, page metadata, search recovery and keyboard navigation", 
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(page).not.toHaveTitle("Foundry Couldn’t Load");
+    if (name === "public-home") {
+      for (const route of ["join", "project", "work"])
+        await expect(
+          page.locator(`.home-projects a[href="/learning/start/${route}"]`),
+        ).toBeVisible();
+      await expect(
+        page
+          .locator(".home-projects")
+          .getByText("Intermediate", { exact: true }),
+      ).toHaveCount(0);
+    }
     if (name === "how-it-works") {
       await expect(
-        page
-          .locator("#creators")
-          .getByRole("heading", {
-            name: "Find and Review People",
-            exact: true,
-          }),
+        page.locator("#creators").getByRole("heading", {
+          name: "Find and Review People",
+          exact: true,
+        }),
       ).toBeVisible();
       await expect(
-        page
-          .locator("#contributors")
-          .getByRole("heading", {
-            name: "Choose a Project and Apply",
-            exact: true,
-          }),
+        page.locator("#contributors").getByRole("heading", {
+          name: "Choose a Project and Apply",
+          exact: true,
+        }),
       ).toBeVisible();
       await expect(
-        page
-          .locator("#collaboration")
-          .getByRole("heading", {
-            name: "Agree Before Beginning",
-            exact: true,
-          }),
+        page.locator("#collaboration").getByRole("heading", {
+          name: "Agree Before Beginning",
+          exact: true,
+        }),
       ).toBeVisible();
       await expect(
-        page
-          .locator("#collaboration")
-          .getByRole("heading", {
-            name: "Choose a Project and Apply",
-            exact: true,
-          }),
+        page.locator("#collaboration").getByRole("heading", {
+          name: "Choose a Project and Apply",
+          exact: true,
+        }),
       ).toHaveCount(0);
     }
     for (const w of [1440, 375]) await capture(page, name, w);

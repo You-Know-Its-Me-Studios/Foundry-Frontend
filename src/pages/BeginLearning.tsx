@@ -91,7 +91,7 @@ export function LearningStart() {
         title={guide.title}
         body={guide.intro}
       />
-      <article className="prose">
+      <article className="learning-guide">
         {guide.steps.map(([heading, body]) => (
           <section key={heading}>
             <h2>{heading}</h2>
@@ -105,10 +105,14 @@ export function LearningStart() {
     </div>
   );
 }
-export function BeginnerPaths() {
+export function BeginnerPaths({
+  showHeading = true,
+}: {
+  showHeading?: boolean;
+}) {
   return (
     <section className="learning-start">
-      <h2>Start Here</h2>
+      {showHeading && <h2>Start Here</h2>}
       <div className="journey-actions">
         {Object.entries(paths).map(([id, g]) => (
           <Link

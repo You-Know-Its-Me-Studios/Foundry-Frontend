@@ -4,8 +4,7 @@ import { ArrowRight, ArrowUpRight, Check } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { PersonCard, ProjectCard, ProjectMedia } from "../components/ui";
 import { enumLabel } from "../domain/labels";
-import { useExpansion, expansionServices } from "../app/expansion";
-import { ResourceCard, DataState } from "../components/ExpansionUI";
+import { BeginnerPaths } from "./BeginLearning";
 export function Home() {
   const { data } = useApp();
   const featured =
@@ -198,28 +197,5 @@ export function Home() {
   );
 }
 function HomeStarterResources() {
-  const state = useExpansion("home-starter-resources", () =>
-    expansionServices.community.list("resources", {
-      access: ["free"],
-      pageSize: 2,
-    }),
-  );
-  return (
-    <div className="home-starter">
-      {isDemoMode && <h3>Prepare Your First Collaboration</h3>}
-      <DataState
-        loading={state.loading}
-        error={state.error}
-        retry={() => void state.refresh()}
-      >
-        {state.data?.items.map((r) => (
-          <ResourceCard resource={r} key={r.id} />
-        ))}
-      </DataState>
-      <Link className="text-link" to="/projects/new">
-        Start a Project
-        <ArrowRight size={16} />
-      </Link>
-    </div>
-  );
+  return <BeginnerPaths showHeading={false} />;
 }
