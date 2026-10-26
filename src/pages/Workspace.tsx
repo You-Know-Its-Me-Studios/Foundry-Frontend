@@ -771,8 +771,9 @@ export function Settings() {
   });
   const save = () =>
     task.run(async () => {
+      const { notifications: _notifications, ...profileInput } = draft;
       const saved = await services.profiles.update({
-        ...draft,
+        ...profileInput,
         skills: skills
           .split(",")
           .map((x) => x.trim())

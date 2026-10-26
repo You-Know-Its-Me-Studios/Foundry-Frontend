@@ -217,7 +217,11 @@ function OnboardingForm() {
     [preview, setPreview] = useState(false);
   const next = destination(params.get("next"));
   const save = async () => {
-    await services.profiles.update({ ...draft, onboardingComplete: true });
+    const { notifications: _notifications, ...profileInput } = draft;
+    await services.profiles.update({
+      ...profileInput,
+      onboardingComplete: true,
+    });
     navigate(next);
   };
   return (
