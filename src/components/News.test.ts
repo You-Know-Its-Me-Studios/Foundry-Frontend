@@ -15,6 +15,40 @@ afterEach(async () => {
   root = undefined;
 });
 
+it.each([
+  ["chrome-developers", "Chrome for Developers", "Google", "CC BY 4.0", "by/4.0"],
+  ["web-dev", "web.dev", "Google", "CC BY 4.0", "by/4.0"],
+  ["android-developers", "Android Developers Blog", "Android Open Source Project", "CC BY 2.5", "by/2.5"],
+  ["mozilla-hacks", "Mozilla Hacks", "Mozilla and Contributors", "CC BY-SA 3.0", "by-sa/3.0"],
+  ["libre-arts", "Libre Arts", "Libre Arts", "CC BY-SA 3.0", "by-sa/3.0"],
+  ["tinqs", "Tinqs Studio", "Tinqs Studio", "CC BY 4.0", "by/4.0"],
+])("renders permitted attribution and text-only news from %s through the existing component", async (sourceId, publisher, attribution, label, licensePath) => {
+  root = createRoot(container);
+  const url = "https://publisher.example/original-article";
+  await act(() => root!.render(createElement(NewsStory, {
+    featured: true,
+    article: {
+      id: `fixture-${sourceId}`, sourceId, publisher, title: "AI-Assisted Game Creation",
+      url, publishedAt: "2026-10-27T12:00:00Z", topics: ["game-development"],
+      author: "Article Author", excerpt: "A short permitted excerpt.",
+      license: { attribution, attributionUrl: "https://publisher.example/license", label,
+        url: `https://creativecommons.org/licenses/${licensePath}/`, modified: true,
+        notice: "Required publisher attribution." },
+    },
+  })));
+  expect(container.querySelector("img,figure")).toBeNull();
+  expect(container.textContent).toContain(publisher);
+  expect(container.textContent).toContain("Article Author");
+  expect(container.textContent).toContain("Required publisher attribution.");
+  expect(container.textContent).toContain("Excerpt Adapted");
+  expect(container.querySelector("time")?.getAttribute("datetime")).toBe("2026-10-27T12:00:00Z");
+  expect(container.querySelector("h3 a")?.getAttribute("href")).toBe(url);
+  for (const anchor of container.querySelectorAll("a")) {
+    expect(anchor.target).toBe("_blank");
+    expect(anchor.rel).toBe("noopener noreferrer");
+  }
+});
+
 it("falls back to the same attributed text story when a reviewed image fails", async () => {
   root = createRoot(container);
   await act(() =>
