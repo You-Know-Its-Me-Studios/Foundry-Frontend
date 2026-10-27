@@ -7,15 +7,30 @@ it("restores multi-topic URLs and validates pagination", () => {
   expect(
     newsQuery(
       new URLSearchParams(
-        "topic=tools-models&topic=game-development&topic=tools-models&page=2",
+        "topic=software-development&topic=game-development&topic=software-development&page=2",
       ),
     ),
-  ).toEqual({ topics: ["game-development", "tools-models"], page: 2 });
+  ).toEqual({
+    topics: ["game-development", "software-development"],
+    page: 2,
+    invalidTopic: false,
+  });
   expect(newsQuery(new URLSearchParams("topic=invalid&page=-5"))).toEqual({
     topics: [],
     page: 1,
+    invalidTopic: true,
   });
 });
+it.each(["ai-news", "tools-models"])(
+  "rejects retired filter %s instead of treating it as All",
+  (topic) => {
+    expect(newsQuery(new URLSearchParams({ topic }))).toEqual({
+      topics: [],
+      page: 1,
+      invalidTopic: true,
+    });
+  },
+);
 it("renders untrusted headlines as text with secure original links and no missing-image box", () => {
   const html = renderToStaticMarkup(
     createElement(NewsStory, {
@@ -27,7 +42,7 @@ it("renders untrusted headlines as text with secure original links and no missin
         title: "<script>alert(1)</script>",
         url: "https://www.infoq.com/news/test",
         publishedAt: "2026-10-20T12:00:00Z",
-        topics: ["ai-news"],
+        topics: ["software-development"],
       },
     }),
   );

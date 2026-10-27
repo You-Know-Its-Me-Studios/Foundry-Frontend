@@ -119,7 +119,13 @@ describe("Homepage Content Composition", () => {
     await render();
     expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
     expect(container.querySelectorAll(".home-invitation a")).toHaveLength(1);
-    expect(container.querySelector(".has-learning")).toBeNull();
+    expect(container.querySelector(".home-resources")).toBeNull();
+    expect(
+      Array.from(
+        container.querySelector(".home-discovery-community")!.children,
+      ),
+    ).toEqual([container.querySelector(".home-invitation")]);
+    expect(container.querySelector(".home-page > .home-invitation")).toBeNull();
     expect(
       container.querySelector(".home-invitation a")?.getAttribute("href"),
     ).toBe("/projects/new");
@@ -150,8 +156,13 @@ describe("Homepage Content Composition", () => {
       container.querySelectorAll('a[href="/learning/isolated-workflow"]'),
     ).toHaveLength(1);
     expect(
-      container.querySelector(".home-discovery .home-invitation"),
-    ).toBeNull();
+      Array.from(
+        container.querySelector(".home-discovery-community")!.children,
+      ),
+    ).toEqual([
+      container.querySelector(".home-resources"),
+      container.querySelector(".home-invitation"),
+    ]);
     expect(container.querySelector(".home-collaborators")).toBeNull();
     expect(container.querySelector(".home-sessions")).toBeNull();
     expect(container.querySelector(".home-marketplace")).toBeNull();
@@ -162,7 +173,7 @@ describe("Homepage Content Composition", () => {
       pageSize: 2,
     });
   });
-  it("does not turn pending requests or failed primary refreshes into empty invitations", async () => {
+  it("keeps pending sections distinct from the permanent participation invitation", async () => {
     populatePrimary();
     for (const key of Object.keys(mocks.states))
       mocks.states[key] = {
@@ -171,18 +182,13 @@ describe("Homepage Content Composition", () => {
         refresh: vi.fn(),
       };
     await render();
-    expect(container.querySelector(".home-invitation")).toBeNull();
+    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(3);
     expect(
       container.querySelector('.home-resources [role="status"]'),
     ).not.toBeNull();
-    mocks.app.data.projects = [];
-    mocks.app.data.profiles = [];
-    mocks.app.loadError = "Refresh failed";
-    await render();
-    expect(container.querySelector(".home-invitation")).toBeNull();
   });
-  it("keeps failed sections and working retry controls, excluding failed stale-empty responses from empty detection", async () => {
+  it("keeps failed sections and working retry controls alongside the permanent invitation", async () => {
     populatePrimary();
     for (const key of Object.keys(mocks.states))
       mocks.states[key] = {
@@ -192,7 +198,7 @@ describe("Homepage Content Composition", () => {
         refresh: vi.fn(),
       };
     await render();
-    expect(container.querySelector(".home-invitation")).toBeNull();
+    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
     expect(container.querySelectorAll('[role="alert"]')).toHaveLength(3);
     expect(
       container.querySelector('.home-resources [role="alert"]'),
@@ -205,7 +211,7 @@ describe("Homepage Content Composition", () => {
     for (const state of Object.values(mocks.states))
       expect(state.refresh).toHaveBeenCalledOnce();
   });
-  it("releases the learning area after an empty response and restores real resources after refresh", async () => {
+  it("keeps only the compact invitation after an empty learning response and restores resources above it after refresh", async () => {
     mocks.states["home-resources"] = { ...successful(), loading: true };
     await render();
     expect(
@@ -214,7 +220,11 @@ describe("Homepage Content Composition", () => {
     mocks.states["home-resources"] = successful();
     await render();
     expect(container.querySelector(".home-resources")).toBeNull();
-    expect(container.querySelector(".has-learning")).toBeNull();
+    expect(
+      Array.from(
+        container.querySelector(".home-discovery-community")!.children,
+      ),
+    ).toEqual([container.querySelector(".home-invitation")]);
     mocks.states["home-resources"] = successful([resource]);
     await render();
     expect(
@@ -223,8 +233,16 @@ describe("Homepage Content Composition", () => {
     expect(container.querySelector(".home-resource")?.textContent).toContain(
       resource.title,
     );
+    expect(
+      Array.from(
+        container.querySelector(".home-discovery-community")!.children,
+      ),
+    ).toEqual([
+      container.querySelector(".home-resources"),
+      container.querySelector(".home-invitation"),
+    ]);
   });
-  it("renders real content links with a single directory destination per populated section", async () => {
+  it("retains the invitation once below Learning with every community section populated", async () => {
     populatePrimary();
     mocks.states["home-resources"] = successful([resource]);
     mocks.states["home-sessions"] = successful([
@@ -258,7 +276,11 @@ describe("Homepage Content Composition", () => {
       container.querySelector(".home-welcome"),
       container.querySelector("[data-news]"),
     ]);
-    expect(areas[1]).toBe(container.querySelector(".home-resources"));
+    expect(areas[1]).toBe(container.querySelector(".home-discovery-community"));
+    expect(Array.from(areas[1].children)).toEqual([
+      container.querySelector(".home-resources"),
+      container.querySelector(".home-invitation"),
+    ]);
     expect(ordered[1].querySelector("#home-project-heading")).not.toBeNull();
     expect(ordered[2]).toBe(container.querySelector(".home-collaborators"));
     expect(ordered[3]).toBe(container.querySelector(".home-sessions"));
@@ -268,7 +290,7 @@ describe("Homepage Content Composition", () => {
       resource.summary,
     );
     expect(container.querySelector("aside")).toBeNull();
-    expect(container.querySelector(".home-invitation")).toBeNull();
+    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
     for (const path of [
       "/projects",
       "/people",

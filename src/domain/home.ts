@@ -4,13 +4,10 @@ type HomeCollectionState = {
   loading: boolean;
   error?: Error;
 };
-export function homeCollectionEmpty(state: HomeCollectionState) {
-  return (
-    !!state.data && !state.loading && !state.error && !state.data.items.length
-  );
-}
 export function homeCollectionVisible(state: HomeCollectionState) {
-  return !homeCollectionEmpty(state);
+  return (
+    !state.data || state.loading || !!state.error || state.data.items.length > 0
+  );
 }
 export function projectSearchPath(query: string) {
   const value = query.trim();

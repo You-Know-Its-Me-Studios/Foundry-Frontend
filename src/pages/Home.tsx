@@ -13,7 +13,6 @@ import {
   homeProjects,
   homePeople,
   projectSearchPath,
-  homeCollectionEmpty,
   homeCollectionVisible,
 } from "../domain/home";
 
@@ -37,7 +36,7 @@ function SectionHeading({
   );
 }
 export function Home() {
-  const { data, loadError } = useApp(),
+  const { data } = useApp(),
     navigate = useNavigate();
   const [query, setQuery] = useState("");
   const excludedPeople = [
@@ -65,13 +64,10 @@ export function Home() {
   );
   const showResources = homeCollectionVisible(resources),
     showSessions = homeCollectionVisible(sessions),
-    showProducts = homeCollectionVisible(products),
-    showInvitation =
-      (!loadError && (!projects.length || !people.length)) ||
-      [resources, sessions, products].some(homeCollectionEmpty);
+    showProducts = homeCollectionVisible(products);
   return (
     <div className="home-page">
-      <div className={`home-discovery${showResources ? " has-learning" : ""}`}>
+      <div className="home-discovery">
         <div className="home-discovery-main">
           <header className="home-welcome">
             <h1>Welcome to Foundry</h1>
@@ -107,46 +103,60 @@ export function Home() {
           </header>
           <HomeNews />
         </div>
-        {showResources && (
-          <section className="home-section home-resources">
-            <SectionHeading
-              title="Practical Learning"
-              to="/learning"
-              action="View All"
-            />
-            <DataState
-              loading={resources.loading}
-              error={resources.error}
-              retry={() => void resources.refresh()}
-            >
-              {resources.data?.items.length ? (
-                <div className="home-resource-list">
-                  {resources.data.items.map((resource) => (
-                    <article className="home-resource" key={resource.id}>
-                      <BookOpen size={28} aria-hidden="true" />
-                      <div>
-                        <h3>
-                          <Link to={recordPath("resources", resource.id)}>
-                            {resource.title}
-                          </Link>
-                        </h3>
-                        {resource.summary && (
-                          <p className="home-resource-summary">
-                            {resource.summary}
+        <div className="home-discovery-community">
+          {showResources && (
+            <section className="home-section home-resources">
+              <SectionHeading
+                title="Practical Learning"
+                to="/learning"
+                action="View All"
+              />
+              <DataState
+                loading={resources.loading}
+                error={resources.error}
+                retry={() => void resources.refresh()}
+              >
+                {resources.data?.items.length ? (
+                  <div className="home-resource-list">
+                    {resources.data.items.map((resource) => (
+                      <article className="home-resource" key={resource.id}>
+                        <BookOpen size={28} aria-hidden="true" />
+                        <div>
+                          <h3>
+                            <Link to={recordPath("resources", resource.id)}>
+                              {resource.title}
+                            </Link>
+                          </h3>
+                          {resource.summary && (
+                            <p className="home-resource-summary">
+                              {resource.summary}
+                            </p>
+                          )}
+                          <p>
+                            {label(resource.kind)} · {label(resource.access)}
+                            {resource.demo ? " · Demo" : ""}
                           </p>
-                        )}
-                        <p>
-                          {label(resource.kind)} · {label(resource.access)}
-                          {resource.demo ? " · Demo" : ""}
-                        </p>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              ) : undefined}
-            </DataState>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : undefined}
+              </DataState>
+            </section>
+          )}
+          <section
+            className="home-section home-invitation"
+            aria-labelledby="home-invitation-heading"
+          >
+            <div>
+              <h2 id="home-invitation-heading">Make Something Together</h2>
+              <p>Share what you’re building and find people to join you.</p>
+            </div>
+            <Link className="text-link" to="/projects/new">
+              Start a Project <ArrowRight size={17} />
+            </Link>
           </section>
-        )}
+        </div>
       </div>
       {projects.length > 0 && (
         <section
@@ -230,20 +240,6 @@ export function Home() {
               </article>
             ))}
           </div>
-        </section>
-      )}
-      {showInvitation && (
-        <section
-          className="home-section home-invitation"
-          aria-labelledby="home-invitation-heading"
-        >
-          <div>
-            <h2 id="home-invitation-heading">Make Something Together</h2>
-            <p>Share what you’re building and find people to join you.</p>
-          </div>
-          <Link className="text-link" to="/projects/new">
-            Start a Project <ArrowRight size={17} />
-          </Link>
         </section>
       )}
       {showSessions && (

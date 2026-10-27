@@ -1,8 +1,6 @@
 export const NEWS_TOPICS = [
-  ["ai-news", "AI News"],
   ["game-development", "Game Development"],
   ["software-development", "Software Development"],
-  ["tools-models", "Tools & Models"],
 ] as const;
 export type NewsTopic = (typeof NEWS_TOPICS)[number][0];
 export interface NewsArticle {
@@ -32,9 +30,13 @@ export interface NewsPage {
   pageSize: number;
 }
 export function newsQuery(params: URLSearchParams) {
+  const requested = params.getAll("topic");
   return {
+    invalidTopic: requested.some(
+      (value) => !NEWS_TOPICS.some(([topic]) => topic === value),
+    ),
     topics: NEWS_TOPICS.map(([value]) => value).filter((value) =>
-      params.getAll("topic").includes(value),
+      requested.includes(value),
     ),
     page: Math.max(
       1,

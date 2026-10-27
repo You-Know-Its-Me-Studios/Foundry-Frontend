@@ -6,18 +6,23 @@ import { NewsStory } from "../components/News";
 import { ErrorBox, PageHead, Pending } from "../components/ui";
 export function News() {
   const [params, setParams] = useSearchParams(),
-    { topics, page } = newsQuery(params);
-  const state = useNews(`news:${topics.join(",")}:${page}`, () =>
-    newsService.list(topics, page),
+    { topics, page, invalidTopic } = newsQuery(params);
+  const state = useNews(
+    `news:${topics.join(",")}:${page}:${invalidTopic}`,
+    () =>
+      invalidTopic
+        ? Promise.reject(new Error("Choose a supported news category."))
+        : newsService.list(topics, page),
   );
   const select = (topic?: NewsTopic) => {
     const next = new URLSearchParams(params);
+    const selected = invalidTopic ? [] : topics;
     next.delete("topic");
     next.delete("page");
     if (topic)
-      (topics.includes(topic)
-        ? topics.filter((t) => t !== topic)
-        : [...topics, topic]
+      (selected.includes(topic)
+        ? selected.filter((t) => t !== topic)
+        : [...selected, topic]
       ).forEach((t) => next.append("topic", t));
     setParams(next);
   };
@@ -33,7 +38,7 @@ export function News() {
       <div className="news-topics" role="group" aria-label="News Topics">
         <button
           className="chip"
-          aria-pressed={!topics.length}
+          aria-pressed={!invalidTopic && !topics.length}
           onClick={() => select()}
         >
           All
@@ -41,7 +46,7 @@ export function News() {
         {NEWS_TOPICS.map(([value, label]) => (
           <button
             className="chip"
-            aria-pressed={topics.includes(value)}
+            aria-pressed={!invalidTopic && topics.includes(value)}
             key={value}
             onClick={() => select(value)}
           >
@@ -56,11 +61,14 @@ export function News() {
       )}
       <ErrorBox error={state.error} />
       {state.error && (
-        <button className="button subtle" onClick={() => void state.refresh()}>
-          Retry
+        <button
+          className="button subtle"
+          onClick={() => (invalidTopic ? select() : void state.refresh())}
+        >
+          {invalidTopic ? "View All News" : "Retry"}
         </button>
       )}
-      {!state.loading && !state.error && result && (
+      {!invalidTopic && !state.loading && !state.error && result && (
         <>
           {!result.items.length ? (
             <div className="news-empty">
