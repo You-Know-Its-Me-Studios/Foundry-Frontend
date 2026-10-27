@@ -92,7 +92,9 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     setDialog(action);
   };
   return (
-    <div className={`container section expansion-page ${kind === "sessions" ? "session-detail" : ""}`}>
+    <div
+      className={`container section expansion-page community-detail ${kind === "sessions" ? "session-detail" : ""}`}
+    >
       <Link
         className="back-link"
         to={
@@ -156,93 +158,95 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 eligible={r.state === "published" && r.price?.amount > 0}
               />
             )}
-            <div className="tags">
-              {r.demo && <span>Demo</span>}
-              <span>{label(kind)}</span>
-              {r.kind && (
-                <span>
-                  {kind === "resources"
-                    ? resourceTypeLabel(r.kind)
-                    : label(r.kind)}
-                </span>
-              )}
-              {r.state !== "published" && <span>{label(r.state)}</span>}
-              {r.status && <span>{label(r.status)}</span>}
-            </div>
-            <PageHead
-              title={r.title}
-              body={r.summary}
-              actions={
-                own ? (
-                  <Link
-                    className="button subtle"
-                    to={`/workspace/editor/${kind}/${r.id}${!isDemoMode ? `?returnTo=${encodeURIComponent(recordPath(kind, r.id))}` : ""}`}
-                  >
-                    Edit
-                  </Link>
-                ) : undefined
-              }
-            />
-            {kind === "resources" && (
-              <div className="actions">
-                <button
-                  className="button subtle"
-                  disabled={task.pending}
-                  onClick={() => {
-                    if (!person) {
-                      navigate(
-                        `/sign-in?next=${encodeURIComponent(`/learning/${id}`)}`,
-                      );
-                      return;
-                    }
-                    void task.run(async () => {
-                      await workspaceServices.saveResource(
-                        id,
-                        !savedResources.data?.some((s) => s.id === id),
-                      );
-                      await savedResources.refresh();
-                    });
-                  }}
-                >
-                  {savedResources.data?.some((s) => s.id === id)
-                    ? "Remove from Saved"
-                    : "Save Resource"}
-                </button>
+            <header className="community-header content-stack">
+              <div className="tags">
+                {r.demo && <span>Demo</span>}
+                <span>{label(kind)}</span>
+                {r.kind && (
+                  <span>
+                    {kind === "resources"
+                      ? resourceTypeLabel(r.kind)
+                      : label(r.kind)}
+                  </span>
+                )}
+                {r.state !== "published" && <span>{label(r.state)}</span>}
+                {r.status && <span>{label(r.status)}</span>}
               </div>
-            )}
-            {kind === "sessions" && own && (
-              <Link
-                className="text-link"
-                to={`/workspace/editor/sponsorships/new?sessionId=${id}&returnTo=${encodeURIComponent(`/learning/sessions/${id}`)}`}
-              >
-                Propose a Sponsorship
-              </Link>
-            )}
-            <div className="resource-byline">
-              {r.authorKind === "foundry" ? (
-                <strong>Foundry</strong>
-              ) : author ? (
-                <Link to={`/people/${author.id}`}>
-                  <Avatar person={author} size="small" />
-                  {author.name}
-                </Link>
-              ) : (
-                <span>Member</span>
+              <PageHead
+                title={r.title}
+                body={r.summary}
+                actions={
+                  own ? (
+                    <Link
+                      className="button subtle"
+                      to={`/workspace/editor/${kind}/${r.id}${!isDemoMode ? `?returnTo=${encodeURIComponent(recordPath(kind, r.id))}` : ""}`}
+                    >
+                      Edit
+                    </Link>
+                  ) : undefined
+                }
+              />
+              {kind === "resources" && (
+                <div className="actions">
+                  <button
+                    className="button subtle"
+                    disabled={task.pending}
+                    onClick={() => {
+                      if (!person) {
+                        navigate(
+                          `/sign-in?next=${encodeURIComponent(`/learning/${id}`)}`,
+                        );
+                        return;
+                      }
+                      void task.run(async () => {
+                        await workspaceServices.saveResource(
+                          id,
+                          !savedResources.data?.some((s) => s.id === id),
+                        );
+                        await savedResources.refresh();
+                      });
+                    }}
+                  >
+                    {savedResources.data?.some((s) => s.id === id)
+                      ? "Remove from Saved"
+                      : "Save Resource"}
+                  </button>
+                </div>
               )}
-              <span>
-                Updated <DateLabel value={r.updatedAt} />
-              </span>
-              {project && (
-                <Link to={`/projects/${project.id}`}>
-                  {project.name}
-                  <ArrowUpRight size={14} />
+              {kind === "sessions" && own && (
+                <Link
+                  className="text-link"
+                  to={`/workspace/editor/sponsorships/new?sessionId=${id}&returnTo=${encodeURIComponent(`/learning/sessions/${id}`)}`}
+                >
+                  Propose a Sponsorship
                 </Link>
               )}
-            </div>
+              <div className="resource-byline">
+                {r.authorKind === "foundry" ? (
+                  <strong>Foundry</strong>
+                ) : author ? (
+                  <Link to={`/people/${author.id}`}>
+                    <Avatar person={author} size="small" />
+                    {author.name}
+                  </Link>
+                ) : (
+                  <span>Member</span>
+                )}
+                <span>
+                  Updated <DateLabel value={r.updatedAt} />
+                </span>
+                {project && (
+                  <Link to={`/projects/${project.id}`}>
+                    {project.name}
+                    <ArrowUpRight size={14} />
+                  </Link>
+                )}
+              </div>
+            </header>
             <div
               className={`resource-layout${!isDemoMode && kind === "resources" && r.accessGranted ? " live-readable-resource" : ""}`}
             >
-              <article className="resource-body">
+              <article className="resource-body content-stack">
                 <CommunityBody
                   kind={kind}
                   record={r}
@@ -256,7 +260,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 <ErrorBox error={task.error} />
               </article>
               <aside className="resource-aside">
-                <section className="panel">
+                <section className="panel form-stack">
                   {kind === "resources" ? (
                     <>
                       <p className="eyebrow">{resourceFormatLabel(r.format)}</p>
@@ -407,6 +411,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
           onClose={() => setDialog(undefined)}
         >
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {

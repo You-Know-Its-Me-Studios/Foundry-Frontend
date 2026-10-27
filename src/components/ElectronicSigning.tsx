@@ -44,7 +44,7 @@ export function ElectronicSigning({
     return <p role="status">Signing could not be opened. Try again shortly.</p>;
   return (
     <form
-      className="electronic-signing"
+      className="electronic-signing form-stack"
       onSubmit={(e) => {
         e.preventDefault();
         if (!consent || !identity.attemptId || !value.discordUserId || pending)

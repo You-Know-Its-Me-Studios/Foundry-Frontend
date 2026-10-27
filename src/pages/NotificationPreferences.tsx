@@ -43,7 +43,7 @@ function PreferencesForm({ initial }: { initial: NotificationSettings }) {
   );
   return (
     <form
-      className="panel"
+      className="panel form-stack"
       onSubmit={(e) => {
         e.preventDefault();
         void task.run(

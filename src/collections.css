@@ -36,9 +36,9 @@
 }
 .market-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 36px 26px;
   align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 }
 .market-card-image {
   position: relative;
@@ -86,11 +86,6 @@
   aspect-ratio: 16 / 9;
   object-fit: contain;
 }
-.market-purchase {
-  padding: 24px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-}
 .market-store-banner {
   display: block;
   max-width: 100%;
@@ -115,6 +110,7 @@
   justify-content: space-between;
   gap: 20px;
   margin-top: 16px;
+  flex-wrap: wrap;
 }
 .storefront-feature p {
   color: var(--muted);
@@ -128,6 +124,7 @@
   padding-bottom: 32px;
   margin-bottom: 32px;
   border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
 }
 .portfolio-header h1 {
   margin-block: 8px 12px;
@@ -142,7 +139,7 @@
 .portfolio-work-grid,
 .profile-work-gallery {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 32px;
   align-items: start;
   margin-top: 24px;
@@ -218,15 +215,15 @@
 }
 .session-board {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
 }
 .session-card {
   display: grid;
   grid-template-columns: 58px minmax(0, 1fr);
   gap: 20px;
   align-content: start;
-  padding: 24px;
+  padding: var(--panel-padding);
   border: 1px solid var(--line);
   background: var(--panel);
 }
@@ -266,7 +263,7 @@
   padding: 22px 0;
   background: none;
   border-width: 0 0 1px;
-  margin-bottom: 16px;
+  margin-bottom: 0;
   gap: 16px;
 }
 .session-card.compact h3 {
@@ -284,42 +281,14 @@
   background: var(--panel);
   margin-top: 0;
 }
-@media (max-width: 1200px) {
-  .session-board {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .market-product-layout {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 24px;
-  }
-  .market-purchase {
-    padding: 20px;
-  }
-}
 @media (max-width: 1050px) and (min-width: 901px), (max-width: 760px) {
-  .market-product-layout {
-    display: flex;
-    flex-direction: column;
-  }
-  .market-product-layout > div,
-  .market-purchase {
-    width: 100%;
-  }
-  .market-purchase {
-    position: static;
-    order: -1;
-  }
   .portfolio-work-grid,
   .profile-work-gallery {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 600px) {
-  .market-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .portfolio-header {
-    flex-direction: column;
     align-items: flex-start;
   }
   .storefront-feature > div {
@@ -349,4 +318,14 @@
     padding: 20px 16px;
     grid-template-columns: 45px minmax(0, 1fr);
   }
+}
+.portfolio-header > div {
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+.portfolio-work details {
+  margin-top: var(--space-4);
+}
+.portfolio-work details > p {
+  margin-top: var(--space-3);
 }

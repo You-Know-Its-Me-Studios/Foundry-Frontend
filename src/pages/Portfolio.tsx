@@ -247,6 +247,7 @@ export function Publishing() {
                 <Badge>{label(site.domainState)}</Badge>
                 {site.domain && <p>{site.domain}</p>}
                 <form
+                  className="form-stack"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void task.run(async () => {

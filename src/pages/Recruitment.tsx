@@ -305,6 +305,7 @@ export function OfferEditor({
         {role.title} · {data.profiles.find((p) => p.id === recipientId)?.name}
       </p>
       <form
+        className="form-stack"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -530,6 +531,7 @@ export function ApplicationDetail() {
                     </button>
                     {showTrial && (
                       <form
+                        className="form-stack"
                         onSubmit={(e) => {
                           e.preventDefault();
                           void task.run(
@@ -977,6 +979,7 @@ export function OfferDetail() {
               </div>
               {request && (
                 <form
+                  className="form-stack"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void task.run(

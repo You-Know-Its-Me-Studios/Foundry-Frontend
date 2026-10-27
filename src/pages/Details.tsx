@@ -590,7 +590,7 @@ function ApplicationForm({ role }: { role: Role }) {
     person.portfolio.slice(0, 1).map((p) => p.id),
   );
   return (
-    <form
+    <form className="form-stack"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         void task.run(async () => {
@@ -746,7 +746,7 @@ export function InviteModal({
           }
         />
       ) : (
-        <form
+        <form className="form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {

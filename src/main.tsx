@@ -129,19 +129,21 @@ function ExistingEditorRoute() {
 function RouteError() {
   const error = useRouteError();
   return (
-    <div className="container narrow section">
+    <div className="container narrow section content-stack">
       <h1>This view couldn’t open</h1>
       <p role="alert">
         {error instanceof Error
           ? error.message
           : "An unexpected error interrupted the page."}
       </p>
-      <button className="button" onClick={() => window.location.reload()}>
-        Reload This Page
-      </button>
-      <Link className="text-link" to="/">
-        Return Home
-      </Link>
+      <div className="actions">
+        <button className="button" onClick={() => window.location.reload()}>
+          Reload This Page
+        </button>
+        <Link className="text-link" to="/">
+          Return Home
+        </Link>
+      </div>
     </div>
   );
 }
@@ -300,10 +302,10 @@ const router = createBrowserRouter([
           {
             path: "searches",
             element: (
-              <>
+              <div className="content-stack">
                 <h1>Saved Searches & Alerts</h1>
                 <SavedSearchList />
-              </>
+              </div>
             ),
           },
           { path: "updates", element: <Following /> },

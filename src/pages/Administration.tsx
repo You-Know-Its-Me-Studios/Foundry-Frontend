@@ -58,7 +58,8 @@ export function Administration() {
     if (state.data?.pricing && !price) setPrice(state.data.pricing);
   }, [state.data]);
   const p = state.data;
-  if(["products","partners"].includes(tab))return <Navigate replace to="/administration/marketplace"/>;
+  if (["products", "partners"].includes(tab))
+    return <Navigate replace to="/administration/marketplace" />;
   return (
     <div className="container section expansion-page admin-page">
       <PageHead
@@ -230,7 +231,7 @@ export function Administration() {
             )}
             {tab === "pricing" && price && (
               <form
-                className="panel"
+                className="panel form-stack"
                 onSubmit={(e) => {
                   e.preventDefault();
                   void task.run(async () => {
@@ -516,7 +517,7 @@ export function Administration() {
                 </DataState>
                 {tab === "partners" && (
                   <form
-                    className="panel"
+                    className="panel form-stack"
                     onSubmit={(e) => {
                       e.preventDefault();
                       void task.run(async () => {
@@ -626,7 +627,7 @@ export function Administration() {
             )}
             {tab === "credits" && (
               <form
-                className="panel"
+                className="panel form-stack"
                 onSubmit={(e) => {
                   e.preventDefault();
                   void task.run(async () => {

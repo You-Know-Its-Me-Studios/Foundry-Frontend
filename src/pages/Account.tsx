@@ -68,6 +68,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
         <h2>{register ? "Create a demo profile" : "Enter a demo workspace"}</h2>
         {register ? (
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {
@@ -266,6 +267,7 @@ function OnboardingForm() {
         body="You can change these preferences later."
       />
       <form
+        className="form-stack"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();

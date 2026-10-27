@@ -305,7 +305,7 @@ function Editor() {
           body="Give it a name to save a private draft. Prepare the evidence and opening when you are ready."
         />
         <form
-          className="panel"
+          className="panel form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(() => save(), "Private draft created.");
@@ -412,6 +412,7 @@ function Editor() {
         </nav>
         <div className="editor-content">
           <form
+            className="form-stack"
             noValidate
             onSubmit={(e) => {
               e.preventDefault();

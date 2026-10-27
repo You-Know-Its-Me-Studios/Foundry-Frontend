@@ -76,7 +76,6 @@
 }
 @media (max-width: 1000px) {
   .learning-page > .page-head {
-    flex-direction: column;
     align-items: flex-start;
     gap: 20px;
   }
@@ -87,8 +86,8 @@
 }
 .resource-type-options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 .resource-type-options > label {
   display: flex;
@@ -97,6 +96,7 @@
   padding: 16px;
   border: 1px solid var(--line);
   cursor: pointer;
+  min-width: 0;
 }
 .resource-type-options > label.selected {
   border-color: var(--orange);
@@ -120,16 +120,6 @@
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
-}
-@media (max-width: 900px) {
-  .resource-type-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 600px) {
-  .resource-type-options {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 600px) {
   .sponsored-slot {
@@ -164,3 +154,4 @@
     line-height: 1.5;
   }
 }
+.resource-type-options > label > span { min-width: 0; overflow-wrap: anywhere; }

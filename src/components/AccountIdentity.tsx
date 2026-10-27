@@ -49,7 +49,11 @@ function AccountIdentityForm() {
   const verified = account?.identityVerified,
     v = state.data;
   return (
-    <section className="panel" id="identity" aria-label="Account Identity">
+    <section
+      className="panel form-stack"
+      id="identity"
+      aria-label="Account Identity"
+    >
       <h2>Identity Verification</h2>
       <p role="status">
         {
@@ -60,6 +64,7 @@ function AccountIdentityForm() {
       </p>
       {!verified && v && (
         <form
+          className="form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {

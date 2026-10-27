@@ -1162,13 +1162,15 @@ function CommercialBody({
     return (
       <>
         <p>Presentation: {label(r.theme)}</p>
-        <Link className="button" to={`/portfolio/${r.ownerId}`}>
-          Preview Portfolio
-          <ArrowRight size={17} />
-        </Link>
-        <Link className="text-link" to="/workspace/publishing">
-          Publishing & Domain Settings
-        </Link>
+        <div className="actions">
+          <Link className="button" to={`/portfolio/${r.ownerId}`}>
+            Preview Portfolio
+            <ArrowRight size={17} />
+          </Link>
+          <Link className="text-link" to="/workspace/publishing">
+            Publishing & Domain Settings
+          </Link>
+        </div>
       </>
     );
   return <p>{r.summary}</p>;

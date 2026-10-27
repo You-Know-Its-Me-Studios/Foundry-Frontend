@@ -314,6 +314,7 @@ export function Billing() {
           onClose={() => setRefund(undefined)}
         >
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {

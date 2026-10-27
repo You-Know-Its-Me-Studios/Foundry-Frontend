@@ -171,7 +171,7 @@ export function DiscordEntry({
             </p>
           )}
           <section
-            className="discord-agreement"
+            className="discord-agreement form-stack"
             aria-label="Commercial Agreement Status"
           >
             <h3>{COMMERCIAL_ACCESS_TITLE}</h3>

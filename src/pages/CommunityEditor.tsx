@@ -1082,6 +1082,7 @@ export function CommunityEditor() {
         ) : (
           form && (
             <form
+              className="form-stack"
               onSubmit={(e) => {
                 e.preventDefault();
                 void task.run(() => save());

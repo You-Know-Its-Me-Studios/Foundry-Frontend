@@ -51,6 +51,7 @@ export function InterestAction({ project }: { project: Project }) {
       {open && (
         <Modal title="Introduce Yourself" onClose={() => setOpen(false)}>
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {

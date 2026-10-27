@@ -118,6 +118,7 @@ export function DiscordModeration() {
                   </p>
                 ))}
                 <form
+                  className="form-stack"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void task.run(async () => {

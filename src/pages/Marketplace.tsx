@@ -505,7 +505,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     <p>No reviews yet.</p>
                   )}
                   {person && (
-                    <form
+                    <form className="form-stack"
                       onSubmit={(e) => {
                         e.preventDefault();
                         void task.run(async () => {

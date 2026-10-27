@@ -379,6 +379,7 @@ export function ApplicationFeedback({
       ) : null}
       {owner && (
         <form
+          className="form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {

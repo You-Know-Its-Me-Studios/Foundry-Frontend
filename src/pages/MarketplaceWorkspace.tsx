@@ -563,6 +563,7 @@ export function MarketplaceSupport() {
                 </article>
               ))}
               <form
+                className="form-stack"
                 onSubmit={(e) => {
                   e.preventDefault();
                   void task.run(async () => {
@@ -1089,6 +1090,7 @@ export function MarketplaceAdministration() {
             <section className="panel market-form">
               <h2>Download Limit Exception</h2>
               <form
+                className="form-stack"
                 onSubmit={(e) => {
                   e.preventDefault();
                   void task.run(async () => {

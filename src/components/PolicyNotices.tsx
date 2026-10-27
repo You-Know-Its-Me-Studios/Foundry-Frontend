@@ -62,7 +62,10 @@ function MemberNotices() {
   }, [state.data]);
   if (state.error)
     return (
-      <aside className="container section" aria-label="Policy Updates">
+      <aside
+        className="container policy-notices form-stack"
+        aria-label="Policy Updates"
+      >
         <ErrorBox error={state.error} />
         <button className="text-link" onClick={() => void state.refresh()}>
           Retry Policy Updates
@@ -71,9 +74,12 @@ function MemberNotices() {
     );
   if (!state.data?.length) return null;
   return (
-    <aside className="container section" aria-label="Policy Updates">
+    <aside
+      className="container policy-notices form-stack"
+      aria-label="Policy Updates"
+    >
       {state.data.map((n) => (
-        <section className="info-box" key={n.id}>
+        <section className="info-box form-stack" key={n.id}>
           <strong>
             {n.title} Updated · Version {n.version}
           </strong>

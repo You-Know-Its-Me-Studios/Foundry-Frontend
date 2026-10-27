@@ -792,6 +792,7 @@ function StoreTeam({
       </p>
       {store.permission === "owner" && (
         <form
+          className="form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {
@@ -2415,6 +2416,7 @@ export function MarketplaceEditor() {
                 </div>
                 {state.data.product.releaseState === "preorder" && (
                   <form
+                    className="form-stack"
                     onSubmit={(e) => {
                       e.preventDefault();
                       void task.run(async () => {
@@ -2539,6 +2541,7 @@ function ReleaseManager({
         ))}
       </div>
       <form
+        className="form-stack"
         onSubmit={(e) => {
           e.preventDefault();
           void task.run(async () => {

@@ -86,6 +86,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
           </>
         )}
         <form
+          className="form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {
@@ -265,7 +266,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
         </>
       ) : (
         <form
-          className="panel"
+          className="panel form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {
@@ -401,7 +402,7 @@ export function AccountSettings() {
             )}
           </div>
           <form
-            className="panel"
+            className="panel form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {

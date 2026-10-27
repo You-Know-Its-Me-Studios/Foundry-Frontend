@@ -971,6 +971,7 @@ export function ReportButton({
         >
           <p className="muted">Describe the specific concern.</p>
           <form
+            className="form-stack"
             onSubmit={(e: FormEvent) => {
               e.preventDefault();
               void task.run(async () => {

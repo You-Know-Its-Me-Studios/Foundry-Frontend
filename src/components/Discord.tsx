@@ -112,7 +112,7 @@ export function DiscordAccount() {
   return (
     <section
       id="discord"
-      className="panel discord-account"
+      className="panel discord-account form-stack"
       aria-label="Discord Connection"
     >
       <div className="section-heading">
@@ -253,6 +253,7 @@ export function DiscordAccount() {
               )}
               {value.connected && value.policy && !value.accepted && (
                 <form
+                  className="form-stack"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (accepted)
@@ -427,6 +428,7 @@ export function DiscordAccount() {
       {report && (
         <Modal title="Private Discord Report" onClose={() => setReport(false)}>
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {

@@ -34,6 +34,7 @@ export function SaveSearchButton({
       {open && (
         <Modal title="Save Search" onClose={() => setOpen(false)}>
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {

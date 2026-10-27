@@ -1,33 +1,116 @@
-# Foundry route inventory
+# Foundry Route And Layout Inventory
 
-Marketplace browsing, seller setup, product/release editing, buyer library, support and administration routes are listed in [Marketplace](MARKETPLACE.md). `/learning/tools` and historical product URLs redirect into that area; Learning has three public tabs.
+Updated 2026-10-27 from `src/main.tsx`, all 67 TSX modules in app/pages/components, and every imported application stylesheet, including `pages/security.css`. This replaces the earlier prototype inventory. This is **code-inspection coverage, not rendered appearance approval**. The owner excluded browser interaction, screenshots and user-journey testing for this pass.
 
-Implementation checklist, established before implementation. All routes use real client-side navigation and share the Foundry design system.
+**Changed** includes a traced consumer of a shared rule. **Consistent** means the inspected component already supplies appropriate spacing/wrapping and its markup was retained. Conditional states were inspected in code, not populated in production.
 
-| Route                                                                | Screen                                                                                   | Completion  |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------- |
-| `/`                                                                  | Public homepage, featured project, project and person previews                           | implemented |
-| `/projects`                                                          | Search, URL filters, sort, pagination, saves                                             | implemented |
-| `/projects/:projectId`                                               | Overview, evidence, roles, team, updates                                                 | implemented |
-| `/projects/:projectId/roles/:roleId`                                 | Role, structured terms, application                                                      | implemented |
-| `/people`                                                            | Search, URL filters, sort, pagination                                                    | implemented |
-| `/people/:personId`                                                  | Profile, portfolio, availability, invitation                                             | implemented |
-| `/how-it-works`, `/about`, `/help`, `/guidelines`                    | Public product and community information                                                 | implemented |
-| `/terms`, `/privacy`                                                 | Clearly labeled prototype drafts                                                         | implemented |
-| `/sign-in`, `/register`, `/onboarding`                               | Demo entry, local registration, progressive profile                                      | implemented |
-| `/workspace`                                                         | State-derived dashboard                                                                  | implemented |
-| `/workspace/projects`                                                | Owned, joined and draft projects                                                         | implemented |
-| `/workspace/recruitment`                                             | Incoming/outgoing applications, introductions, invitations and offers                    | implemented |
-| `/workspace/applications/:applicationId`                             | Application review, conversation, offers and revisions                                   | implemented |
-| `/workspace/offers/:offerId`                                         | Terms revision review, acceptance and change requests                                    | implemented |
-| `/workspace/invitations/:invitationId`                               | Invitation review, conversation or decline                                               | implemented |
-| `/workspace/messages`, `/workspace/messages/:conversationId`         | Local conversations, read state and retry                                                | implemented |
-| `/workspace/saved`, `/workspace/updates`, `/workspace/notifications` | Saved projects/people/searches, followed progress, notifications                         | implemented |
-| `/workspace/settings`                                                | Profile, professional experience, portfolio, availability, privacy, preferences, session | implemented |
-| `/projects/new`, `/projects/:projectId/edit`                         | Persistent draft wizard, checklist, preview, publication                                 | implemented |
-| `/manage/:projectId/:tab?`                                           | Overview, recruitment, team, updates, milestones, terms, settings                        | implemented |
-| `/preview`                                                           | Persona switching, latency, targeted errors and confirmed reset                          | implemented |
-| `/moderation`                                                        | Moderator-only report decisions and listing visibility                                   | implemented |
-| `*`                                                                  | Unavailable route and useful recovery                                                    | implemented |
+## Shared Layout Coverage
 
-Every data screen includes pending, empty, recoverable error and unavailable/permission states appropriate to its domain. Mobile layouts are verified separately.
+| Area | Result |
+| --- | --- |
+| Layout, WorkspaceLayout, AccountLayout | Changed main-content container queries to account for the rail, adaptive footer tracks, notification padding and nested Workspace fallback gutters. Persistent settings navigation, sidebar and active routes retained. |
+| PageHead, section headings, back links | Changed wrapping title/action rows, bounded children and gaps. Removed narrow action-width overrides. Back links have vertical inset and following separation. |
+| Buttons, text links, actions, stack-actions | Changed shared wrapping gaps and bounded breakable labels; icons retain size. Existing button heights/type styles retained. Stack actions already supplied explicit gaps. |
+| Panels, form-stack, content-stack, fields | Changed shared spacing scale/padding; stack parents own gaps without accumulating child margins. Previously bare vertical forms now use form-stack. Field rows and grids fit the available width, including dialogs; zero-gap breakpoint overrides removed. |
+| Modal, Empty, ErrorBox, Loading, Unavailable, RequireSession, DataState | Changed boundary spacing: no negative close-button margin, long errors wrap, bounded empty-state padding. Loading/retry/permission behavior unchanged. |
+| Tags/chips, metadata, records, pagination, tabs | Changed explicit wrapping/gaps, bounded definition rows. General form-grid and product wishlist chips now use shared layouts. |
+| FilterPanel, NotificationMenu, selects | Existing interaction retained. FilterPanel's React 900px modal boundary remains authoritative; container queries do not hide its desktop form. Popovers keep viewport-bounded scrolling. |
+| Images, tables, browser games | Appropriate media ratios/fit, table-owned scrolling and game viewport retained. No new clipping used to conceal layout defects. |
+
+## Public Routes
+
+All Foundry-host routes below use Layout. Custom portfolio hosts deliberately bypass Foundry authentication initialization.
+
+| Routes | Page / Variants Reviewed | Result |
+| --- | --- | --- |
+| `/` | Home: permitted image/text news, secondary stories, learning, populated/empty community, loading/errors | Consistent homepage-specific layout. Home markup and home.css unchanged: equal 40rem maximum blocks, 64px minimum center gutter, centered 1px divider and stacking query preserved. Shared actions/tags inherit corrections. |
+| `/news` | News, NewsStory: categories, attribution/licenses, image/text, counts/pagination, empty/error | Changed adaptive directory tracks; homepage news arrangement and policy unchanged. |
+| `/projects`, `/people` | Discovery: filter/search/sort, saved searches, chips, cards, pagination | Changed shared grids/toolbars/rows; filter modal and long selected values inspected. |
+| `/projects/new`, `/projects/:projectId/edit` | ProjectEditor: initial draft, steps, terms/compensation, preview, validation/unsaved modal | Changed form stacks, responsive fields and editor step wrapping. |
+| `/projects/:projectId` | ProjectDetail: cover, anchors, evidence, roles, team, updates, sidebar | Changed available-width detail/sidebar layout, team grid and actions; media/navigation preserved. |
+| `/projects/:projectId/roles/:roleId` | RoleDetail, application fields/dialog, eligibility | Changed two-column/forms/action spacing. |
+| `/people/:personId` | PersonDetail: portfolio/experience, invitation/report dialogs | Changed wrapping profile actions and galleries; removed manual alignment offsets. |
+| `/learning` | Learning resources: types/formats, filters, cards, empty/error | Changed adaptive grids and shared headings/toolbar. |
+| `/learning/sessions`, `/learning/sessions/:id` | Sessions/challenges directory/detail, registration/submission/host states | Changed event-board tracks and detail stacks; dates and controls preserved. |
+| `/learning/reviews` | Feedback directory | Changed shared directory/record spacing. |
+| `/learning/start/:path` | LearningStart: join/project/work paths | Changed adaptive journey grids; guide content/next actions retained. |
+| `/learning/:id` | CommunityDetail resource: free/paid/Plus/locked, contents/sections/files, practice/screening | Changed one header stack for tags/title/intro/actions/byline. Save Resource separated from the divider. Removed the 38px byline margin plus 32px first-heading margin. Body/section stacks and side controls aligned. |
+| `/crews`, `/crews/:id` | Crew directory/detail/member actions | Changed shared directory/detail/record layouts. |
+| `/community/:kind/:id` | CommunityDetail and compatibility redirects | Changed shared bodies/modals. Inspected contributions, references, feedback, submissions, sessions, crews, engagements, recruitment plans, funding, wrap-ups, sponsorships, promotions and historical portfolio/alert variants. Product/partner redirects preserved. |
+| `/portfolio/:personId`, custom portfolio hosts | PublicPortfolio/CustomPortfolio: editorial/compact/gallery, work/contact, loading/error/permissions | Changed adaptive galleries and wrapping headers; standalone responsive layout retained. |
+| `/marketplace` | Product directory/search/filters/cards | Changed adaptive tracks, metadata and actions. |
+| `/marketplace/sell` | StartSelling: eligibility/explicit creation | Changed shared panels and creation fields. |
+| `/marketplace/products/:id`, `/workspace/marketplace/products/:id/preview` | Product/guarded preview: game/software media, licenses, purchase, reviews, support/report | Changed authoritative purchase layout/padding, width-based stacking, review forms. Prices and controls unchanged. |
+| `/stores/:id` | Store branding, featured game/catalog | Changed wrapping feature rows and catalog; branding bounded. |
+| `/marketplace/cart` | Guarded seller groups, free/paid/preorder/quote/error | Changed field/action/cart-row spacing; payment behavior unchanged. |
+| `/marketplace/seller-agreement` | SellerAgreement | Consistent prose; shared headings/actions inherit corrections. |
+| `/learning/tools`, `/products/:id` | Marketplace compatibility redirects | Consistent; routes unchanged. |
+| `/pricing` | Membership, introductions, seller plans, price/benefit definitions | Changed width-aware stacking and definition/plan tracks. Commercial rules unchanged. |
+| `/how-it-works`, `/about`, `/guidelines`, `/terms`, `/privacy`, `/commercial-access-agreement` | Information/LiveInformation: live/demo prose, contents/policies | Consistent section structure; shared headings/actions corrected. |
+| `/help` | Help sections, expanded details/support links | Consistent sections; shared controls corrected. |
+| `/sign-in`, `/register` | Authentication / isolated demo SignIn | Changed content-driven account grid and vertical forms. |
+| `/onboarding` | Optional onboarding, profile/privacy, Later, Preview Profile dialog | Changed field/action spacing; defaults and existing preview behavior retained. |
+| `/sign-in/mfa` | MfaChallenge: TOTP/recovery/error/retry | Existing form-stack/actions consistent; shared padding/gaps apply. |
+| `/verify-email`, `/forgot-password`, `/reset-password` | Confirmation/password setup/recovery/status/error | Changed account-status stack and forms. |
+| `*`, router error boundary | Unavailable/RouteError | Changed explicit separated recovery actions/content stack. |
+
+## Workspace And Privileged Routes
+
+All `/workspace` child routes use WorkspaceLayout. Account settings additionally use AccountLayout. Existing authorization is unchanged.
+
+| Routes | Page / Variants Reviewed | Result |
+| --- | --- | --- |
+| `/workspace` | Dashboard: first-use/activity/follows/incoming obligations | Changed responsive summary/dashboard tracks and rows; artificial summary heights removed. |
+| `/workspace/projects` | All/owned/joined/drafts | Changed adaptive cards; removed empty-description minimum height. |
+| `/workspace/recruitment` | Applications/applicants/invitations/offers/interest | Changed filters/records/actions. |
+| `/workspace/applications/:applicationId`, `/workspace/invitations/:invitationId`, `/workspace/offers/:offerId` | Review/discuss/offer/revise/accept/decline | Changed responsive columns, form stacks, revision rows; removed left-offset hacks. |
+| `/workspace/messages`, `/workspace/messages/:conversationId` | Conversation list/selected/empty thread, composer/attachments/errors | Changed content-driven outer frame; history/list retain bounded scrolling. Removed conflicting 600/650/500px minima. Mobile selection/read behavior unchanged. |
+| `/workspace/saved` | SavedItems: project/person/resource bookmarks, wishlist | Changed shared grids/tags/actions; saved data unchanged. |
+| `/workspace/following`, `/workspace/updates` | ManageFollowing and project updates | Changed shared control/list wrapping; timeline structure already consistent. |
+| `/workspace/searches` | SavedSearchList and alerts | Changed explicit heading/content stack and search editor form. |
+| `/workspace/notifications` | Read/unread lists/actions | Changed wrapping; removed fixed minimum text widths and badge offsets. |
+| `/workspace/settings` | Profile, Portfolio, Experience, Availability, Privacy subtabs | Changed shared field/selection/experience/gallery/action layouts. Preview Profile unchanged. |
+| `/workspace/account` | Account & Sign-In, password/email/providers, identity, dedicated Discord | Changed form stacks and identity/Discord/consent spacing only. |
+| `/workspace/security` | Initial/enabled MFA, password/provider/email confirmation, QR/manual key, code, replacement/recovery/cancellation/errors | Existing conditional markup consistently uses form-stack/actions. Shared gap/padding corrections apply to all states; security behavior unchanged. |
+| `/workspace/notifications/preferences` | Optional/essential event/channel rows | Changed form spacing and bounded grid tracks; preferences unchanged. |
+| `/workspace/billing` | Balance/orders/plans/purchase/refund/credit modals | Changed summaries/rows/forms. |
+| `/workspace/publishing`, `/workspace/portfolio/:id` | Domains, publishing, resumable wizard: choose/add work, presentation, arrange, preview | Changed fields/actions/gallery/domain form; state/entitlements preserved. |
+| `/workspace/learning` | WorkHub sessions/feedback/practice | Changed shared tabs, rows/forms/actions. |
+| `/workspace/creator` | Resources/bundles and retained commercial contexts | Changed bundle/proposal stacks and shared records. |
+| `/workspace/teams` | Crews & Studios | Changed shared panels/records/editor layout. |
+| `/workspace/storefront` | Setup/details/catalog/staff/plans/transactions/support | Changed grids, staff form and management rows; ownership/permissions unchanged. |
+| `/workspace/marketplace/products/:id` | Product/release/upload/scan/license/platform/promotion editor | Changed adaptive fields and explicit form stacks. |
+| `/workspace/library` | Acquisitions, versions/files, orders/preorders/access dialogs | Changed adaptive library grid/actions; entitlements unchanged. |
+| `/workspace/marketplace-support` | Prepurchase/product/order/refund/escalation contexts | Changed width-aware sidebar/thread/forms. |
+| `/workspace/editor/:kind/:id` | CommunityEditor: every kind, draft/settings, validation/unsaved modal | Changed form stack/type choices/field grids. Existing portfolio/product redirects retained. |
+| `/workspace/compare`, `/workspace/analytics` | Comparison columns/engagement summaries | Changed adaptive tracks/rows. |
+| `/manage/:projectId/:tab?` | Overview, recruitment/roles, roster, updates, milestones, terms/settings, project WorkHub | Changed split layouts, forms/roster/milestone wrapping; removed manual offsets. |
+| `/moderation`, `/moderation/discord` | Reports/decisions/Discord operations | Changed shared forms/rows only. |
+| `/administration` | Overview/pricing/resources/products/partners/inventory/sponsorships/campaigns/orders/credits/reports | Changed vertical forms, totals/rows; scoped tables retain scrolling. |
+| `/administration/marketplace` | Moderation/policies/limits/orders/jobs/investigation | Changed forms/rows/grids/actions; financial/administrative authority unchanged. |
+
+## Demo And Reusable Component Variants
+
+Inspected conditional routes: `/preview`, `/demo/marketplace-checkout/:id`, `/demo/checkout/:id`, `/demo/billing-portal`, `/demo/seller-onboarding`, `/demo/seller-dashboard`, `/demo/controls`, `/demo/session-room/:id`, `/demo/identity/:provider`, `/demo/inbox`. Preview, MarketplaceDemo, CommercialDemo and DemoIdentity keep their existing isolated data/registration. Shared panel/action/form/summary corrections apply. No demo interaction or reset was performed.
+
+| Modules | Coverage / Result |
+| --- | --- |
+| `ui` | Field labels/hints/errors; compact/full cards/media/fallback; saves; loading/empty/error; modal/report; upload/attachments; guards; badges/dates. Shared CSS and report form changed. Obsolete software-preview CSS deleted after tracing ProjectMedia's actual media/evidence renderer. |
+| `CollaborationFields`, `TermsEditor`, `ProfileBasics`, `ProfileFeatures`, `ProfileNames` | Discipline/search/custom tags, work/experience/education, compensation/ownership, availability/name validation, expanded details. Shared adaptive fields/gaps changed; selection behavior retained. |
+| `CollaborationExtras`, `CollaborationUtilities`, `Interest` | Participation/offers/interests/project utility controls; form-stack added where absent; shared action wrapping. |
+| `CommunityBodies`, `ExpansionUI`, `ResourceBundles` | Every record-kind body, accessible/locked resources, sections/questions/rubrics, cards, purchase/bundle proposals. Changed stacks/forms, grouped portfolio links. |
+| `AccountIdentity`, `ElectronicSigning`, `Discord`, `DiscordEntry`, `PolicyNotices` | Pending/verified/error/retry, consent, signed/current/older/unavailable, synchronization/notices/history. Changed spacing-only markup; evidence/enforcement unchanged. |
+| `JourneyControls`, `LiveControls`, `SavedSearches` | Profile preview preserved; prerequisites, filter variants, saved-query form. Shared grids/gaps changed; query/navigation behavior preserved. |
+| `MarketplaceUI`, `UploadLibrary` | Product links/cards/chips, upload selectors/progress/errors/file controls. Shared wrapping/grids and bounded branding; storage unchanged. |
+| `NotificationMenu`, `ActivityTimeline` | Pending/empty/error/recent/unread, date/content entries. Existing interaction retained; shared padding/wrapping applies. |
+| `News`, `SessionCard`, `SponsoredSlot` | Image/text/attribution, compact/full events, media/no-media/disclosures. Adaptive tracks/padding; content policy unchanged. |
+| `app/state` | State/Toast consumer inspected, state logic unchanged. Toast now bounds long messages at every width. |
+
+No inline style attributes were found in the 67-module inspection. Retained intentional constraints include avatar/icon sizes, control hit heights, input minima, readable prose widths, media ratios, independently scrollable tables/menus and game viewports. Removed obsolete mock-preview rules, table-specific preference rules, empty rules and competing form/card/purchase breakpoint declarations. No features or user data were removed.
+
+## Evidence And Limitations
+
+- Consumer inventory: ignored `artifacts/layout-inventory.json`; durable route/component coverage above.
+- Technical logs: `artifacts/site-spacing-tests.log`, `artifacts/site-spacing-build.log`, `artifacts/site-spacing-technical.json`.
+- Release receipt: `artifacts/site-spacing-release.json` after deployment, separate from local build success.
+- Owner appearance review remains outstanding. Code inspection/tests do not establish visual quality, 200% zoom behavior or completed browser journeys. No browser operations were performed.

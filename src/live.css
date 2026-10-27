@@ -76,14 +76,14 @@ html[data-experience="live"] .live-context-summary {
 }
 html[data-experience="live"] .live-context-summary dl {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   gap: 8px 18px;
 }
 html[data-experience="live"] .live-context-summary dd {
   margin: 0;
 }
 html[data-experience="live"] .live-resource-contents {
-  margin: 24px 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
@@ -103,15 +103,6 @@ html[data-experience="live"] .live-filter-footer {
   }
   html[data-experience="live"] .live-readable-resource .resource-aside {
     grid-row: auto;
-  }
-  html[data-experience="live"] .workspace-main .tab-bar:not(.wrapped-tabs) {
-    flex-wrap: wrap;
-    overflow: visible;
-    white-space: normal;
-    gap: 0;
-  }
-  html[data-experience="live"] .workspace-main .tab-bar button {
-    white-space: normal;
   }
   html[data-experience="live"] .discovery .filter-toggle {
     display: inline-flex;
@@ -149,9 +140,11 @@ html[data-experience="live"] .live-filter-footer {
   }
 }
 .electronic-signing { margin-block: 1.5rem; }
-.electronic-signing > h4 { margin-bottom: .5rem; }
 .electronic-signing input:not([type="checkbox"]) { width: 100%; }
 .identity-disclosure { margin-block: 1.2rem; padding: 1rem; border: 1px solid var(--line); }
 .identity-disclosure p { margin-block: .7rem; }
 .signed-agreement-history { margin-top: 1.4rem; }
 .signed-agreement-history summary { cursor: pointer; }
+html[data-experience="live"] .live-context-summary dt { margin: 0; }
+.identity-disclosure > :first-child { margin-top: 0; }
+.identity-disclosure > :last-child { margin-bottom: 0; }

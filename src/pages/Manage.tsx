@@ -518,7 +518,7 @@ function UpdateManager({
       <section>
         {owner && (
           <form
-            className="panel"
+            className="panel form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(
@@ -709,7 +709,7 @@ function MilestoneManager({
       </section>
       {owner && (
         <form
-          className="panel fit"
+          className="panel fit form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {
@@ -764,7 +764,7 @@ function ProjectTerms({
   return (
     <div className="manage-split">
       <form
-        className="panel"
+        className="panel form-stack"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -977,7 +977,7 @@ function RecruitmentSettings({ project }: { project: Project }) {
   const [value, setValue] = useState(project);
   return (
     <form
-      className="recruitment-settings"
+      className="recruitment-settings form-stack"
       onSubmit={(e) => {
         e.preventDefault();
         void task.run(

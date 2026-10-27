@@ -402,6 +402,7 @@ export function PurchaseButton({
           onClose={() => setOpen(false)}
         >
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {

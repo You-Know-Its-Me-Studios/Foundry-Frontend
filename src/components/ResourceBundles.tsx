@@ -26,7 +26,7 @@ export function ResourceBundles({
     [references, setReferences] = useState<Record<string, string>>({});
   if (!administrator && state.data && !state.data.length) return null;
   return (
-    <section className="resource-bundles">
+    <section className="resource-bundles content-stack">
       <h2>Creator Resource Bundles</h2>
       <DataState
         loading={state.loading}
@@ -37,7 +37,7 @@ export function ResourceBundles({
           <p>No bundle proposals.</p>
         ) : (
           state.data.map((b) => (
-            <article className="panel" key={b.id}>
+            <article className="panel form-stack" key={b.id}>
               <Link className="text-link" to={`/learning/${b.resourceId}`}>
                 {resources.data?.items.find((r) => r.id === b.resourceId)
                   ?.title || "Creator Resource"}
@@ -123,6 +123,7 @@ export function ResourceBundles({
         <details className="panel">
           <summary>Propose a Funded Resource Bundle</summary>
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               void task.run(async () => {
