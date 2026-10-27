@@ -172,7 +172,7 @@ export function Layout() {
       </a>
       <header className="app-brand">
         <Link className="brand" to="/" aria-label="Foundry Home">
-          <img src="/media/foundry-mark.webp" alt="" />
+          <img src="/media/foundry-mark.webp?v=transparent" alt="" />
           <span>foundry</span>
         </Link>
         <button

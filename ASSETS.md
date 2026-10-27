@@ -34,7 +34,9 @@ The image CDN retrieval parameters were `auto=format&fit=crop&w=1400&q=90`; the 
 
 Software projects now use individually generated interface mockups, documented below. Foundry itself remains real HTML, CSS and interactive React components. Other contributor avatars use initials.
 
-The Foundry mark at `public/media/foundry-mark.webp` is a 32 × 32 crop from the supplied reference, coordinates (62, 18, 94, 50). It preserves the supplied identity and is also used as the favicon.
+The Foundry mark at `public/media/foundry-mark.webp` originates from the supplied reference crop (62, 18, 94, 50). The owner requested removal of its baked-in dark background after the redesign. The built-in image-editing tool prepared the transparent cutout; the selected output was optimized to a 128 × 128 lossless WebP with alpha. The shared navigation and favicon use this same asset, with a version query to avoid retaining the earlier opaque image in browser caches. The original reference remains unchanged.
+
+Background-removal prompt: remove only the dark background, including the gap between bars; preserve the orange Foundry mark, with no added text, outlines, shadows or background. Transparent pixels and the served asset are checked independently of layout or visual acceptance.
 
 Source Serif 4 and Inter are locally bundled from their Fontsource packages under the SIL Open Font License 1.1. Their license texts are bundled at `public/licenses/source-serif-4-ofl.txt` and `public/licenses/inter-ofl.txt`. Phosphor Icons are provided by `@phosphor-icons/react` under its MIT license, included at `public/licenses/phosphor-mit.txt`. No runtime remote font service is used. News images, if individually approved, retain their publisher-hosted source and attribution.
 
