@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
-import { useExpansion } from "../app/expansion";
+import { useNews } from "../app/useNews";
 import { newsService } from "../services/news";
 import type { NewsArticle } from "../domain/news";
 import { ErrorBox, Pending } from "./ui";
@@ -111,7 +111,7 @@ export function NewsStory({
   );
 }
 export function HomeNews() {
-  const state = useExpansion("home-news", newsService.home);
+  const state = useNews("home-news", newsService.home);
   const [featured, ...headlines] = state.data?.items || [];
   return (
     <section className="home-news" aria-labelledby="home-news-heading">

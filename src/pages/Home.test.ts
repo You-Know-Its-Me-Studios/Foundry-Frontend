@@ -51,7 +51,8 @@ const person = {
 };
 const resource = {
   id: "isolated-resource",
-  title: "Plan a Small First Contribution",
+  title: "Build a Small Browser Game",
+  summary: "Create and test a playable prototype.",
   kind: "guide",
   access: "free",
 };
@@ -114,10 +115,11 @@ afterEach(async () => {
   container.remove();
 });
 describe("Homepage Content Composition", () => {
-  it("consolidates confirmed empty areas into one invitation without retaining blank sections or an aside", async () => {
+  it("consolidates confirmed empty areas into one invitation without reserving a learning area", async () => {
     await render();
     expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
     expect(container.querySelectorAll(".home-invitation a")).toHaveLength(1);
+    expect(container.querySelector(".has-learning")).toBeNull();
     expect(
       container.querySelector(".home-invitation a")?.getAttribute("href"),
     ).toBe("/projects/new");
@@ -130,12 +132,26 @@ describe("Homepage Content Composition", () => {
     );
   });
   it("keeps practical learning while replacing the other empty sections with a single invitation", async () => {
-    mocks.states["home-resources"] = successful([resource]);
+    mocks.states["home-resources"] = successful([
+      resource,
+      {
+        ...resource,
+        id: "isolated-workflow",
+        title: "Test an AI-Assisted Feature",
+      },
+    ]);
     await render();
     expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
     expect(container.querySelector(".home-resources")?.textContent).toContain(
       resource.title,
     );
+    expect(container.querySelectorAll(".home-resource")).toHaveLength(2);
+    expect(
+      container.querySelectorAll('a[href="/learning/isolated-workflow"]'),
+    ).toHaveLength(1);
+    expect(
+      container.querySelector(".home-discovery .home-invitation"),
+    ).toBeNull();
     expect(container.querySelector(".home-collaborators")).toBeNull();
     expect(container.querySelector(".home-sessions")).toBeNull();
     expect(container.querySelector(".home-marketplace")).toBeNull();
@@ -157,6 +173,9 @@ describe("Homepage Content Composition", () => {
     await render();
     expect(container.querySelector(".home-invitation")).toBeNull();
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(3);
+    expect(
+      container.querySelector('.home-resources [role="status"]'),
+    ).not.toBeNull();
     mocks.app.data.projects = [];
     mocks.app.data.profiles = [];
     mocks.app.loadError = "Refresh failed";
@@ -175,6 +194,9 @@ describe("Homepage Content Composition", () => {
     await render();
     expect(container.querySelector(".home-invitation")).toBeNull();
     expect(container.querySelectorAll('[role="alert"]')).toHaveLength(3);
+    expect(
+      container.querySelector('.home-resources [role="alert"]'),
+    ).not.toBeNull();
     const buttons = Array.from(container.querySelectorAll("button")).filter(
       (button) => button.textContent === "Retry",
     );
@@ -182,6 +204,25 @@ describe("Homepage Content Composition", () => {
     await act(async () => buttons.forEach((button) => button.click()));
     for (const state of Object.values(mocks.states))
       expect(state.refresh).toHaveBeenCalledOnce();
+  });
+  it("releases the learning area after an empty response and restores real resources after refresh", async () => {
+    mocks.states["home-resources"] = { ...successful(), loading: true };
+    await render();
+    expect(
+      container.querySelector('.home-resources [role="status"]'),
+    ).not.toBeNull();
+    mocks.states["home-resources"] = successful();
+    await render();
+    expect(container.querySelector(".home-resources")).toBeNull();
+    expect(container.querySelector(".has-learning")).toBeNull();
+    mocks.states["home-resources"] = successful([resource]);
+    await render();
+    expect(
+      container.querySelectorAll(".home-discovery .home-resource"),
+    ).toHaveLength(1);
+    expect(container.querySelector(".home-resource")?.textContent).toContain(
+      resource.title,
+    );
   });
   it("renders real content links with a single directory destination per populated section", async () => {
     populatePrimary();
@@ -210,13 +251,22 @@ describe("Homepage Content Composition", () => {
     await render();
     const home = container.querySelector(".home-page")!;
     const ordered = Array.from(home.children);
-    expect(ordered[0]).toBe(container.querySelector(".home-welcome"));
-    expect(ordered[1]).toBe(container.querySelector("[data-news]"));
-    expect(ordered[2].querySelector("#home-project-heading")).not.toBeNull();
-    expect(ordered[3]).toBe(container.querySelector(".home-collaborators"));
-    expect(ordered[4]).toBe(container.querySelector(".home-resources"));
-    expect(ordered[5]).toBe(container.querySelector(".home-sessions"));
-    expect(ordered[6]).toBe(container.querySelector(".home-marketplace"));
+    const discovery = container.querySelector(".home-discovery")!;
+    expect(ordered[0]).toBe(discovery);
+    const areas = Array.from(discovery.children);
+    expect(Array.from(areas[0].children)).toEqual([
+      container.querySelector(".home-welcome"),
+      container.querySelector("[data-news]"),
+    ]);
+    expect(areas[1]).toBe(container.querySelector(".home-resources"));
+    expect(ordered[1].querySelector("#home-project-heading")).not.toBeNull();
+    expect(ordered[2]).toBe(container.querySelector(".home-collaborators"));
+    expect(ordered[3]).toBe(container.querySelector(".home-sessions"));
+    expect(ordered[4]).toBe(container.querySelector(".home-marketplace"));
+    expect(container.querySelectorAll(".home-resources")).toHaveLength(1);
+    expect(container.querySelector(".home-resource-summary")?.textContent).toBe(
+      resource.summary,
+    );
     expect(container.querySelector("aside")).toBeNull();
     expect(container.querySelector(".home-invitation")).toBeNull();
     for (const path of [

@@ -71,39 +71,83 @@ export function Home() {
       [resources, sessions, products].some(homeCollectionEmpty);
   return (
     <div className="home-page">
-      <header className="home-welcome">
-        <h1>Welcome to Foundry</h1>
-        <p>A place to make games, build software, and find your people.</p>
-        <form
-          className="home-search"
-          role="search"
-          aria-label="Find a Project"
-          onSubmit={(event) => {
-            event.preventDefault();
-            navigate(projectSearchPath(query));
-          }}
-        >
-          <MagnifyingGlass size={20} aria-hidden="true" />
-          <label className="sr-only" htmlFor="home-project-search">
-            Find a Project to Join
-          </label>
-          <input
-            id="home-project-search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find a Project to Join"
-            maxLength={200}
-          />
-          <button
-            type="submit"
-            className="icon-button"
-            aria-label="Search Projects"
-          >
-            <ArrowRight size={22} />
-          </button>
-        </form>
-      </header>
-      <HomeNews />
+      <div className={`home-discovery${showResources ? " has-learning" : ""}`}>
+        <div className="home-discovery-main">
+          <header className="home-welcome">
+            <h1>Welcome to Foundry</h1>
+            <p>A place to make games, build software, and find your people.</p>
+            <form
+              className="home-search"
+              role="search"
+              aria-label="Find a Project"
+              onSubmit={(event) => {
+                event.preventDefault();
+                navigate(projectSearchPath(query));
+              }}
+            >
+              <MagnifyingGlass size={20} aria-hidden="true" />
+              <label className="sr-only" htmlFor="home-project-search">
+                Find a Project to Join
+              </label>
+              <input
+                id="home-project-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Find a Project to Join"
+                maxLength={200}
+              />
+              <button
+                type="submit"
+                className="icon-button"
+                aria-label="Search Projects"
+              >
+                <ArrowRight size={22} />
+              </button>
+            </form>
+          </header>
+          <HomeNews />
+        </div>
+        {showResources && (
+          <section className="home-section home-resources">
+            <SectionHeading
+              title="Practical Learning"
+              to="/learning"
+              action="View All"
+            />
+            <DataState
+              loading={resources.loading}
+              error={resources.error}
+              retry={() => void resources.refresh()}
+            >
+              {resources.data?.items.length ? (
+                <div className="home-resource-list">
+                  {resources.data.items.map((resource) => (
+                    <article className="home-resource" key={resource.id}>
+                      <BookOpen size={28} aria-hidden="true" />
+                      <div>
+                        <h3>
+                          <Link to={recordPath("resources", resource.id)}>
+                            {resource.title}
+                          </Link>
+                        </h3>
+                        {resource.summary && (
+                          <p className="home-resource-summary">
+                            {resource.summary}
+                          </p>
+                        )}
+                        <p>
+                          {label(resource.kind)} · {label(resource.access)}
+                          {resource.demo ? " · Demo" : ""}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : undefined}
+            </DataState>
+          </section>
+        )}
+      </div>
       {projects.length > 0 && (
         <section
           className="home-section"
@@ -200,41 +244,6 @@ export function Home() {
           <Link className="text-link" to="/projects/new">
             Start a Project <ArrowRight size={17} />
           </Link>
-        </section>
-      )}
-      {showResources && (
-        <section className="home-section home-resources">
-          <SectionHeading
-            title="Practical Learning"
-            to="/learning"
-            action="View All"
-          />
-          <DataState
-            loading={resources.loading}
-            error={resources.error}
-            retry={() => void resources.refresh()}
-          >
-            {resources.data?.items.length ? (
-              <div className="home-resource-list">
-                {resources.data.items.map((resource) => (
-                  <article className="home-resource" key={resource.id}>
-                    <BookOpen size={28} aria-hidden="true" />
-                    <div>
-                      <h3>
-                        <Link to={recordPath("resources", resource.id)}>
-                          {resource.title}
-                        </Link>
-                      </h3>
-                      <p>
-                        {label(resource.kind)} · {label(resource.access)}
-                        {resource.demo ? " · Demo" : ""}
-                      </p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : undefined}
-          </DataState>
         </section>
       )}
       {showSessions && (

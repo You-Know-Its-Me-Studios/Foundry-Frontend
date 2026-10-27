@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { useExpansion } from "../app/expansion";
+import { useNews } from "../app/useNews";
 import { newsService } from "../services/news";
 import { NEWS_TOPICS, newsQuery, type NewsTopic } from "../domain/news";
 import { NewsStory } from "../components/News";
@@ -7,7 +7,7 @@ import { ErrorBox, PageHead, Pending } from "../components/ui";
 export function News() {
   const [params, setParams] = useSearchParams(),
     { topics, page } = newsQuery(params);
-  const state = useExpansion(`news:${topics.join(",")}:${page}`, () =>
+  const state = useNews(`news:${topics.join(",")}:${page}`, () =>
     newsService.list(topics, page),
   );
   const select = (topic?: NewsTopic) => {

@@ -5,6 +5,7 @@ async function publicNews<T>(path: string): Promise<T> {
   try {
     response = await fetch(`${API_ROOT}/news${path}`, {
       credentials: "omit",
+      cache: "no-store",
       signal: AbortSignal.timeout(20000),
     });
   } catch {
