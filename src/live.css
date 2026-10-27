@@ -24,9 +24,6 @@ html[data-experience="live"] .discord-agreement .button {
   max-width: 100%;
   white-space: normal;
 }
-html[data-experience="live"] .live-featured-action {
-  justify-content: flex-end;
-}
 html[data-experience="live"] .field > label.sr-only {
   position: absolute;
 }

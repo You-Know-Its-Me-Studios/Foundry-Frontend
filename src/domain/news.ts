@@ -1,0 +1,34 @@
+export const NEWS_TOPICS = [
+  ["ai-news", "AI News"],
+  ["game-development", "Game Development"],
+  ["software-development", "Software Development"],
+  ["tools-models", "Tools & Models"],
+] as const;
+export type NewsTopic = (typeof NEWS_TOPICS)[number][0];
+export interface NewsArticle {
+  id: string;
+  sourceId: string;
+  publisher: string;
+  title: string;
+  url: string;
+  publishedAt: string;
+  topics: NewsTopic[];
+  excerpt?: string;
+}
+export interface NewsPage {
+  items: NewsArticle[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+export function newsQuery(params: URLSearchParams) {
+  return {
+    topics: NEWS_TOPICS.map(([value]) => value).filter((value) =>
+      params.getAll("topic").includes(value),
+    ),
+    page: Math.max(
+      1,
+      Math.min(10000, Number.parseInt(params.get("page") || "1", 10) || 1),
+    ),
+  };
+}

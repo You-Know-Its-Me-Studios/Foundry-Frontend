@@ -696,83 +696,6 @@ hr {
 .hero-actions .text-link {
   font-size: 13px;
 }
-.featured-project {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  min-height: 477px;
-  background: #1b201f;
-}
-.featured-project > img {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  object-fit: cover;
-  object-position: 51% 50%;
-  filter: brightness(0.92);
-}
-.featured-top {
-  position: absolute;
-  top: 22px;
-  left: 27px;
-  right: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: #dfded4;
-  text-shadow: 0 1px 7px #0009;
-}
-.featured-top > span {
-  padding: 7px 9px;
-  background: #13171570;
-  backdrop-filter: blur(8px);
-  border: 1px solid #d4d2b51c;
-}
-.featured-caption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #0a0b09dc;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
-  padding: 23px 30px 25px;
-  color: #d5d2c6;
-  backdrop-filter: blur(9px);
-}
-.featured-caption h2 {
-  font-family: Inter, Arial, sans-serif;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  margin-bottom: 6px;
-}
-.featured-caption p {
-  font-size: 12px;
-  line-height: 1.5;
-  max-width: 260px;
-}
-.featured-caption > div + div {
-  border-left: 1px solid #6c6b5c;
-  padding-left: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  font-size: 12px;
-}
-.featured-caption strong {
-  font-weight: 500;
-  color: var(--orange);
-  font-size: 12px;
-}
-.featured-project:hover > img {
-  filter: brightness(1.03);
-}
 .home-discovery {
   padding: 26px 4.25% 27px;
   border-bottom: 1px solid var(--line);
@@ -3549,9 +3472,6 @@ dialog > .actions {
   .home-hero {
     min-height: 550px;
   }
-  .featured-project {
-    min-height: 515px;
-  }
   .hero-description {
     font-size: 20px;
   }
@@ -3605,21 +3525,6 @@ dialog > .actions {
     min-height: 50px;
   }
   .hero-actions .text-link {
-    font-size: 11px;
-  }
-  .featured-project {
-    min-height: 438px;
-  }
-  .featured-caption {
-    padding: 22px 25px;
-    gap: 20px;
-  }
-  .featured-caption > div + div {
-    padding-left: 20px;
-  }
-  .featured-caption p,
-  .featured-caption strong,
-  .featured-caption > div + div {
     font-size: 11px;
   }
   .home-discovery {
@@ -3785,35 +3690,6 @@ dialog > .actions {
   }
   .hero-actions .text-link {
     font-size: 11px;
-  }
-  .featured-project {
-    min-height: 397px;
-  }
-  .featured-caption {
-    grid-template-columns: 1fr;
-    padding: 20px 24px;
-    gap: 12px;
-  }
-  .featured-caption > div + div {
-    border-left: 0;
-    padding-left: 0;
-    border-top: 1px solid #a1a28650;
-    padding-top: 12px;
-    gap: 5px;
-  }
-  .featured-caption p {
-    max-width: 100%;
-  }
-  .featured-caption h2 {
-    font-size: 15px;
-    letter-spacing: 0.23em;
-  }
-  .featured-top {
-    left: 20px;
-    right: 20px;
-  }
-  .featured-top > span {
-    font-size: 8px;
   }
   .home-discovery {
     padding-inline: 28px;
@@ -4258,40 +4134,6 @@ dialog > .actions {
   }
   .hero-actions .text-link {
     font-size: 12px;
-  }
-  .featured-project {
-    min-height: 350px;
-    border-top: 1px solid #3c3b36;
-    border-bottom: 1px solid #3b3a35;
-  }
-  .featured-project > img {
-    object-position: 50% 50%;
-  }
-  .featured-top {
-    top: 16px;
-    left: 20px;
-    right: 20px;
-  }
-  .featured-caption {
-    grid-template-columns: 1fr 1fr;
-    padding: 19px 20px;
-    gap: 14px;
-  }
-  .featured-caption > div + div {
-    border-left: 1px solid #82836b;
-    border-top: 0;
-    padding: 0 0 0 16px;
-  }
-  .featured-caption h2 {
-    font-size: 14px;
-    letter-spacing: 0.2em;
-  }
-  .featured-caption p {
-    font-size: 10px;
-  }
-  .featured-caption > div + div,
-  .featured-caption strong {
-    font-size: 10px;
   }
   .home-discovery {
     padding: 30px 20px;
@@ -5711,29 +5553,6 @@ dialog > .actions {
   .hero-actions .button.large svg {
     width: 18px;
   }
-  .featured-project {
-    min-height: 317px;
-  }
-  .featured-caption {
-    padding: 18px 20px;
-    gap: 13px;
-    grid-template-columns: 1.05fr 1fr;
-  }
-  .featured-caption h2 {
-    font-size: 13px;
-    letter-spacing: 0.17em;
-  }
-  .featured-caption p {
-    font-size: 9px;
-  }
-  .featured-caption > div + div {
-    padding-left: 14px;
-    font-size: 9px;
-  }
-  .featured-caption strong {
-    font-size: 9px;
-    line-height: 1.5;
-  }
   .project-grid {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -6178,9 +5997,6 @@ dialog > .actions {
 
 .hero-copy h1 > span {
   display: block;
-}
-.featured-project > img {
-  height: calc(100% - 92px);
 }
 
 .threadline .preview-main {

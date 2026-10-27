@@ -1,3 +1,4 @@
+import { News } from "./pages/News";
 import { PortfolioWizard } from "./pages/PortfolioWizard";
 import { ManageFollowing } from "./pages/Following";
 import { SavedSearchList } from "./components/SavedSearches";
@@ -89,6 +90,7 @@ import {
 } from "./pages/MarketplaceWorkspace";
 import "./marketplace.css";
 import "./journeys.css";
+import "./news.css";
 import { MarketplaceDemo } from "./pages/MarketplaceDemo";
 import { SellerAgreement } from "./pages/SellerAgreement";
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
@@ -144,6 +146,7 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
+      { path: "news", element: <News /> },
       { path: "projects", element: <Discovery /> },
       { path: "people", element: <Discovery people /> },
       { path: "marketplace/seller-agreement", element: <SellerAgreement /> },

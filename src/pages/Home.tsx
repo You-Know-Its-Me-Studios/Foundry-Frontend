@@ -1,24 +1,12 @@
 import { Link } from "react-router-dom";
 import { isDemoMode } from "../services/api";
-import { ArrowRight, ArrowUpRight, Check } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
-import { PersonCard, ProjectCard, ProjectMedia } from "../components/ui";
-import { enumLabel } from "../domain/labels";
+import { PersonCard, ProjectCard } from "../components/ui";
+import { HomeNews } from "../components/News";
 import { BeginnerPaths } from "./BeginLearning";
 export function Home() {
   const { data } = useApp();
-  const featured =
-    data.projects.find(
-      (p) => p.id === "afterlight" && !p.hidden && p.status === "published",
-    ) || data.projects.find((p) => p.status === "published" && !p.hidden);
-  const featuredRoles = data.roles.filter(
-    (r) => r.projectId === featured?.id && r.status === "open",
-  );
-  const featuredCompensation = Array.from(
-    new Set(featuredRoles.flatMap((r) => r.compensation.kinds)),
-  )
-    .map(enumLabel)
-    .join(" / ");
   const projects = ["threadline", "relay"]
     .map((id) =>
       data.projects.find(
@@ -29,9 +17,7 @@ export function Home() {
   if (!projects.length)
     projects.push(
       ...data.projects
-        .filter(
-          (p) => p.status === "published" && !p.hidden && p.id !== featured?.id,
-        )
+        .filter((p) => p.status === "published" && !p.hidden)
         .slice(0, 2),
     );
   const people = ["avery", "morgan"]
@@ -66,54 +52,7 @@ export function Home() {
             </Link>
           </div>
         </div>
-        {!featured && (
-          <Link className="featured-project" to="/projects/new">
-            <img
-              className="project-art large"
-              src="/media/afterlight.webp"
-              alt="An illustrated science-fiction landscape"
-            />
-            <div
-              className={`featured-top${!isDemoMode ? " live-featured-action" : ""}`}
-            >
-              {isDemoMode && <span>Start a Project</span>}
-              <ArrowUpRight size={21} />
-            </div>
-            <div className="featured-caption">
-              <div>
-                <h2>Start a Project</h2>
-                <p>Share the work you already have.</p>
-              </div>
-            </div>
-          </Link>
-        )}
-        {featured && (
-          <Link className="featured-project" to={`/projects/${featured.id}`}>
-            <ProjectMedia project={featured} large />
-            <div className="featured-top">
-              <span>Featured Project{featured.demo ? " · Demo" : ""}</span>
-              <ArrowUpRight size={21} />
-            </div>
-            <div className="featured-caption">
-              <div>
-                <h2>{featured.name}</h2>
-                <p>{featured.tagline}</p>
-              </div>
-              <div>
-                <span>
-                  {featured.stage === "prototype"
-                    ? "Playable Prototype"
-                    : enumLabel(featured.stage)}
-                </span>
-                <strong>
-                  {featured.recruitment === "active"
-                    ? `${featuredRoles.length} Open Roles · ${featuredCompensation}`
-                    : "Recruitment " + enumLabel(featured.recruitment)}
-                </strong>
-              </div>
-            </div>
-          </Link>
-        )}
+        <HomeNews />
       </section>
       <section className="home-discovery">
         <div className="section-heading">

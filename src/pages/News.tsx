@@ -1,0 +1,123 @@
+import { useSearchParams } from "react-router-dom";
+import { useExpansion } from "../app/expansion";
+import { newsService } from "../services/news";
+import { NEWS_TOPICS, newsQuery, type NewsTopic } from "../domain/news";
+import { NewsStory } from "../components/News";
+import { ErrorBox, PageHead, Pending } from "../components/ui";
+export function News() {
+  const [params, setParams] = useSearchParams(),
+    { topics, page } = newsQuery(params);
+  const state = useExpansion(`news:${topics.join(",")}:${page}`, () =>
+    newsService.list(topics, page),
+  );
+  const select = (topic?: NewsTopic) => {
+    const next = new URLSearchParams(params);
+    next.delete("topic");
+    next.delete("page");
+    if (topic)
+      (topics.includes(topic)
+        ? topics.filter((t) => t !== topic)
+        : [...topics, topic]
+      ).forEach((t) => next.append("topic", t));
+    setParams(next);
+  };
+  const go = (value: number) => {
+    const next = new URLSearchParams(params);
+    next.set("page", String(value));
+    setParams(next);
+  };
+  const result = state.data;
+  return (
+    <div className="container news-directory section">
+      <PageHead title="AI Development News" />
+      <div className="news-topics" role="group" aria-label="News Topics">
+        <button
+          className="chip"
+          aria-pressed={!topics.length}
+          onClick={() => select()}
+        >
+          All
+        </button>
+        {NEWS_TOPICS.map(([value, label]) => (
+          <button
+            className="chip"
+            aria-pressed={topics.includes(value)}
+            key={value}
+            onClick={() => select(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {state.loading && (
+        <p role="status">
+          <Pending label="Loading News…" />
+        </p>
+      )}
+      <ErrorBox error={state.error} />
+      {state.error && (
+        <button className="button subtle" onClick={() => void state.refresh()}>
+          Retry
+        </button>
+      )}
+      {!state.loading && !state.error && result && (
+        <>
+          {!result.items.length ? (
+            <div className="news-empty">
+              <h2>
+                {page > 1
+                  ? "No Stories on This Page"
+                  : topics.length
+                    ? "No Stories for These Topics"
+                    : "No News Yet"}
+              </h2>
+              {(topics.length > 0 || page > 1) && (
+                <button
+                  className="text-link"
+                  onClick={() => {
+                    const next = new URLSearchParams();
+                    setParams(next);
+                  }}
+                >
+                  View All News
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <p className="news-count">
+                {result.total} {result.total === 1 ? "Story" : "Stories"}
+              </p>
+              <div className="news-list">
+                {result.items.map((article) => (
+                  <NewsStory key={article.id} article={article} featured />
+                ))}
+              </div>
+            </>
+          )}
+          {result.total > result.pageSize && (
+            <nav className="pagination" aria-label="News Pages">
+              <button
+                className="button subtle"
+                disabled={page === 1}
+                onClick={() => go(page - 1)}
+              >
+                Previous
+              </button>
+              <span>
+                Page {page} of {Math.ceil(result.total / result.pageSize)}
+              </span>
+              <button
+                className="button subtle"
+                disabled={page * result.pageSize >= result.total}
+                onClick={() => go(page + 1)}
+              >
+                Next
+              </button>
+            </nav>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

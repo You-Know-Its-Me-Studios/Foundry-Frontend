@@ -58,6 +58,7 @@ export function Layout() {
       const paths: Record<string, string> = {
         "/": "Collaborate on AI-Led Projects",
         "/projects": "Projects",
+        "/news": "AI Development News",
         "/projects/new": "Start a Project",
         "/people": "People",
         "/learning": "Resources",
@@ -261,6 +262,7 @@ export function Layout() {
           </div>
           <div>
             <strong>The Details</strong>
+            <Link to="/news">News</Link>
             <Link to="/terms">Terms of Service</Link>
             <Link to="/commercial-access-agreement">
               Foundry Commercial Access Agreement

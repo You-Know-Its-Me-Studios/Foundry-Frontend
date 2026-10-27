@@ -4,6 +4,7 @@ Read this document and UX-JOURNEYS.md before assessing unfinished work. Distingu
 
 | Capability | Status | Remaining Action | Completion Evidence |
 | --- | --- | --- | --- |
+| Public AI news | Implemented; technical checks and release tracked in NEWS.md | NVIDIA/Game Developer need commercial syndication permission; free Render hosting resumes jobs on wake | NEWS.md; isolated security/persistence tests; artifacts/news-release.json. No visual acceptance claimed |
 | UX/user-journey correction | Publication gaps corrected and deployed | Maintain negative/recovery coverage; owner-authenticated live edits are not performed by the agent | PROFILE-PUBLICATION.md: incident, negative/recovery browser matrix, supported reset procedure; UX-JOURNEYS.md historical coverage |
 | Durable identity and electronic agreements | Deployed; no live signature/identity records remain after the reported database reset | Each member needs retained valid evidence or a genuine new verification/signature; no evidence is inferred from Discord roles | IDENTITY-STATE.md, DIDIT-SIGNING.md; identity/Discord regression tests. No signature is performed on the owner's behalf |
 | Private product delivery and browser upload CORS | Activated; Preserved | Normal entitlement checks and storage maintenance | Existing private delivery Worker, previous real-browser CORS/download checks; Marketplace browser regression suite |
