@@ -1,24 +1,15 @@
 .security-settings {
   max-width: 52rem;
 }
-.security-settings > .panel,
-.security-settings > .security-enrollment {
-  margin-block: 1.5rem;
-}
 .security-reauth,
 .security-change {
   border-top: 1px solid var(--line);
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-}
-.security-reauth .actions {
-  margin-top: 1rem;
+  padding-top: 20px;
 }
 .authenticator-qr {
   display: block;
   max-width: 100%;
   height: auto;
-  margin-block: 1.25rem;
 }
 .authenticator-secret {
   font-family: ui-monospace, monospace;
@@ -29,12 +20,8 @@
   list-style: none;
   gap: 0.75rem 1.5rem;
   padding: 0;
-  margin-block: 1.5rem;
 }
 .recovery-codes code {
   overflow-wrap: anywhere;
   font-size: 1rem;
-}
-.security-settings .actions {
-  flex-wrap: wrap;
 }

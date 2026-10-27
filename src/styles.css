@@ -398,6 +398,18 @@ hr {
   border-top: 1px solid var(--line);
   margin: 28px 0;
 }
+/* Shared vertical rhythm for forms, conditional panels, and status content. */
+.form-stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.form-stack > *,
+.panel.form-stack > *,
+.panel .form-stack > * {
+  margin-block: 0;
+  min-width: 0;
+}
 .notification-link {
   position: relative;
 }

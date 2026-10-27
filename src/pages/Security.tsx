@@ -90,47 +90,51 @@ export function MfaChallenge() {
     <div className="container narrow section account-status">
       <PageHead title="Verify Your Sign-In" />
       {completed ? (
-        <div className="panel">
+        <div className="panel form-stack">
           <p role="status">Your code was accepted.</p>
           <ErrorBox error={error} />
-          <button
-            className="button"
-            disabled={busy}
-            onClick={() => {
-              if (lock.current) return;
-              lock.current = true;
-              setBusy(true);
-              setError(undefined);
-              void finishSignIn(completed)
-                .catch((e) => setError(asError(e)))
-                .finally(() => {
-                  lock.current = false;
-                  setBusy(false);
-                });
-            }}
-          >
-            {busy ? (
-              <Pending label="Opening Your Account…" />
-            ) : (
-              "Continue to Your Account"
-            )}
-          </button>
+          <div className="actions">
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() => {
+                if (lock.current) return;
+                lock.current = true;
+                setBusy(true);
+                setError(undefined);
+                void finishSignIn(completed)
+                  .catch((e) => setError(asError(e)))
+                  .finally(() => {
+                    lock.current = false;
+                    setBusy(false);
+                  });
+              }}
+            >
+              {busy ? (
+                <Pending label="Opening Your Account…" />
+              ) : (
+                "Continue to Your Account"
+              )}
+            </button>
+          </div>
         </div>
       ) : !mfaChallenge || expired ? (
-        <div className="panel">
+        <div className="panel form-stack">
           <p>Your sign-in request has expired. Sign in again to continue.</p>
           <ErrorBox error={error} />
-          <button
-            className="button"
-            disabled={busy}
-            onClick={() => void cancel()}
-          >
-            {busy ? <Pending label="Returning…" /> : "Return to Sign In"}
-          </button>
+          <div className="actions">
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() => void cancel()}
+            >
+              {busy ? <Pending label="Returning…" /> : "Return to Sign In"}
+            </button>
+          </div>
         </div>
       ) : (
         <form
-          className="panel"
+          className="panel form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             if (lock.current) return;
@@ -197,7 +201,7 @@ export function RecoveryCodes({
   ].join("\n");
   return (
     <section
-      className="panel security-recovery"
+      className="panel form-stack security-recovery"
       aria-labelledby="recovery-heading"
     >
       <h2 id="recovery-heading">Save Your Recovery Codes</h2>
@@ -305,7 +309,7 @@ export function EnrollmentSetup({
     };
   }, [enrollment]);
   return (
-    <section className="panel security-enrollment">
+    <section className="panel form-stack security-enrollment">
       <h2>
         {enrollment.replacing
           ? "Set Up Your New Authenticator"
@@ -315,14 +319,16 @@ export function EnrollmentSetup({
         <>
           <p role="alert">This setup key has expired. Start setup again.</p>
           <ErrorBox error={error} />
-          <button
-            className="button"
-            type="button"
-            disabled={busy}
-            onClick={onCancel}
-          >
-            Return to Security
-          </button>
+          <div className="actions">
+            <button
+              className="button"
+              type="button"
+              disabled={busy}
+              onClick={onCancel}
+            >
+              Return to Security
+            </button>
+          </div>
         </>
       ) : (
         <>
@@ -360,6 +366,7 @@ export function EnrollmentSetup({
           </Field>
           <p className="small muted">Time-Based · Six Digits · 30 Seconds</p>
           <form
+            className="form-stack"
             onSubmit={(e) => {
               e.preventDefault();
               if (!busy) onConfirm(code);
@@ -562,7 +569,7 @@ function SecuritySettings() {
       </>
     );
   return (
-    <div className="security-settings">
+    <div className="security-settings form-stack">
       <PageHead
         title="Security"
         body="Protect your account with an authenticator app."
@@ -581,19 +588,21 @@ function SecuritySettings() {
       )}
       {!status ? (
         error ? (
-          <button
-            className="button"
-            disabled={busy}
-            onClick={() => void run(load)}
-          >
-            Retry Loading
-          </button>
+          <div className="actions">
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() => void run(load)}
+            >
+              Retry Loading
+            </button>
+          </div>
         ) : (
           <p>Loading security settings…</p>
         )
       ) : (
         <>
-          <section className="panel">
+          <section className="panel form-stack">
             <h2>Multi-Factor Authentication</h2>
             <p role="status">{status.enabled ? "Enabled" : "Not Enabled"}</p>
             {status.enabled && (
@@ -622,7 +631,7 @@ function SecuritySettings() {
                       status.emailConfirmation ||
                       emailConfirmationStarted) && (
                       <section
-                        className="security-reauth"
+                        className="security-reauth form-stack"
                         aria-labelledby="confirm-signin-heading"
                       >
                         <h3 id="confirm-signin-heading">
@@ -636,6 +645,8 @@ function SecuritySettings() {
                         )}
                         {status.emailConfirmation && (
                           <form
+                            id="mfa-email-confirmation"
+                            className="form-stack"
                             onSubmit={(e) => {
                               e.preventDefault();
                               const confirmation = status.emailConfirmation!;
@@ -675,17 +686,12 @@ function SecuritySettings() {
                                 required
                               />
                             </Field>
-                            <button className="button" disabled={busy}>
-                              {busy ? (
-                                <Pending label="Confirming…" />
-                              ) : (
-                                "Confirm Code"
-                              )}
-                            </button>
                           </form>
                         )}
                         {account?.hasPassword && (
                           <form
+                            id="mfa-password-confirmation"
+                            className="form-stack"
                             onSubmit={(e) => {
                               e.preventDefault();
                               void run(async () => {
@@ -713,18 +719,37 @@ function SecuritySettings() {
                                 required
                               />
                             </Field>
-                            <button className="button" disabled={busy}>
+                          </form>
+                        )}
+                        <div className="actions">
+                          {status.emailConfirmation && (
+                            <button
+                              form="mfa-email-confirmation"
+                              className="button"
+                              disabled={busy}
+                            >
+                              {busy ? (
+                                <Pending label="Confirming…" />
+                              ) : (
+                                "Confirm Code"
+                              )}
+                            </button>
+                          )}
+                          {account?.hasPassword && (
+                            <button
+                              form="mfa-password-confirmation"
+                              className="button"
+                              disabled={busy}
+                            >
                               {busy ? (
                                 <Pending label="Confirming…" />
                               ) : (
                                 "Confirm Password"
                               )}
                             </button>
-                          </form>
-                        )}
-                        {!account?.hasPassword && (
-                          <div className="actions">
-                            {(["google", "github"] as const)
+                          )}
+                          {!account?.hasPassword &&
+                            (["google", "github"] as const)
                               .filter((provider) =>
                                 account?.providers.includes(provider),
                               )
@@ -740,38 +765,43 @@ function SecuritySettings() {
                                   {provider === "google" ? "Google" : "GitHub"}
                                 </a>
                               ))}
-                          </div>
-                        )}
-                        {status.enabled &&
-                          !action &&
-                          emailConfirmationStarted && (
+                          {((!status.enabled && status.setupPending) ||
+                            (status.enabled &&
+                              !action &&
+                              emailConfirmationStarted)) && (
                             <button
                               type="button"
                               className="button subtle"
                               disabled={busy}
                               onClick={() => void run(cancelSetup)}
                             >
-                              Cancel Confirmation
+                              {status.enabled
+                                ? "Cancel Confirmation"
+                                : "Cancel Setup"}
                             </button>
                           )}
+                        </div>
                       </section>
                     )}
                   {!status.enabled && !status.setupPending && (
-                    <button
-                      className="button"
-                      disabled={busy}
-                      onClick={() => void run(startEnrollment)}
-                    >
-                      {busy ? (
-                        <Pending label="Preparing…" />
-                      ) : (
-                        "Set Up Authenticator App"
-                      )}
-                    </button>
-                  )}
-                  {!status.enabled && status.setupPending && (
                     <div className="actions">
-                      {status.recentPrimaryAuthentication && (
+                      <button
+                        className="button"
+                        disabled={busy}
+                        onClick={() => void run(startEnrollment)}
+                      >
+                        {busy ? (
+                          <Pending label="Preparing…" />
+                        ) : (
+                          "Set Up Authenticator App"
+                        )}
+                      </button>
+                    </div>
+                  )}
+                  {!status.enabled &&
+                    status.setupPending &&
+                    status.recentPrimaryAuthentication && (
+                      <div className="actions">
                         <button
                           className="button"
                           disabled={busy}
@@ -783,17 +813,16 @@ function SecuritySettings() {
                             "Retry Setup"
                           )}
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        className="button subtle"
-                        disabled={busy}
-                        onClick={() => void run(cancelSetup)}
-                      >
-                        Cancel Setup
-                      </button>
-                    </div>
-                  )}
+                        <button
+                          type="button"
+                          className="button subtle"
+                          disabled={busy}
+                          onClick={() => void run(cancelSetup)}
+                        >
+                          Cancel Setup
+                        </button>
+                      </div>
+                    )}
                   {status.enabled && !action && (
                     <div className="actions">
                       <button
@@ -835,7 +864,7 @@ function SecuritySettings() {
                   )}
                   {action && (
                     <form
-                      className="security-change"
+                      className="security-change form-stack"
                       onSubmit={(e) => {
                         e.preventDefault();
                         void run(async () => {

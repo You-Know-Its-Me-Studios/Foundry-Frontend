@@ -171,3 +171,10 @@ Security initially presents status and Set Up Authenticator App. The backend cho
 Technical checks use isolated React/API/Mongo tests. No browser visual audit, owner enrollment, real provider login, real confirmation email, or user-journey certification was performed. Exact commit/deployment receipts and HTTP checks are recorded in ignored artifacts/homepage-mfa-entry-release.json. Historical signed documents and Didit/Discord/payment behavior are unchanged.
 
 Follow-up checks passed: 160 frontend tests across 24 files, TypeScript/Worker checks and production build, plus 16 local static-worker route/header checks. Independent security review cleared the final setup/confirmation UI. Deployment is verified separately; its exact receipt is recorded at release.
+
+
+### MFA Spacing Correction (2026-10-27)
+
+Provider confirmation and Cancel Setup were rendered in separate action groups, so the shared action gap could not separate them. Confirmation submits, provider links and cancellation now share one wrapping `.actions` row. Password/email buttons retain native form association through their explicit form IDs, with the existing submit handlers and validation unchanged. The shared `.button` height/alignment and `.panel` desktop/mobile padding remain authoritative.
+
+A reusable `.form-stack` supplies vertical spacing for initial status, confirmation, QR/manual-key setup, code forms, recovery-code display, enabled-state management, cancellation, sign-in and errors. It resets conflicting child margins; the old MFA panel/QR/recovery margins, action-margin workaround and duplicate wrapping rule are deleted. No authentication, authorization, recovery, API or backend behavior is changed. Existing isolated Security tests, full frontend tests, type checks and production build are the technical checks; no browser visual audit or appearance approval is claimed. Exact release state is recorded in ignored `artifacts/mfa-spacing-release.json`.
