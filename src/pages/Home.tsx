@@ -36,7 +36,7 @@ function SectionHeading({
   );
 }
 export function Home() {
-  const { data } = useApp(),
+  const { data, appLoading, loadError } = useApp(),
     navigate = useNavigate();
   const [query, setQuery] = useState("");
   const excludedPeople = [
@@ -158,6 +158,7 @@ export function Home() {
           </section>
         </div>
       </div>
+      {appLoading && !loadError && <p role="status">Loading Community…</p>}
       {projects.length > 0 && (
         <section
           className="home-section"

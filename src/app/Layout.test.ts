@@ -1,15 +1,26 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   person: undefined as any,
   workspace: { areas: [] as string[], stores: [] as any[] },
+  appLoading: false,
+  loadError: undefined as string | undefined,
+  mfaChallenge: undefined as { expiresAt: string; next: string } | undefined,
 }));
 vi.mock("./state", () => ({
   usePerson: () => state.person,
   useApp: () => ({
-    data: { projects: [], profiles: [], notifications: [] },
+    data: {
+      projects: [],
+      profiles: [],
+      notifications: [],
+      session: { profileId: state.person?.id || null },
+    },
+    appLoading: state.appLoading,
+    loadError: state.loadError,
+    mfaChallenge: state.mfaChallenge,
     workspace: state.workspace,
     services: {},
     account: null,
@@ -17,17 +28,65 @@ vi.mock("./state", () => ({
 }));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
 import { Layout } from "./Layout";
-const render = (route: string) =>
+const render = (route: string, content = "Route Content") =>
   renderToStaticMarkup(
     createElement(
       MemoryRouter,
       { initialEntries: [route] },
-      createElement(Layout),
+      createElement(
+        Routes,
+        {},
+        createElement(
+          Route,
+          { element: createElement(Layout) },
+          createElement(Route, {
+            path: "*",
+            element: createElement("p", {}, content),
+          }),
+        ),
+      ),
     ),
   );
 beforeEach(() => {
   state.person = undefined;
   state.workspace = { areas: [], stores: [] };
+  state.appLoading = false;
+  state.loadError = undefined;
+  state.mfaChallenge = undefined;
+});
+it("keeps navigation available without presenting an unresolved account as signed out", () => {
+  state.appLoading = true;
+  const html = render("/", "Welcome to Foundry");
+  expect(html).toContain('aria-label="Main Navigation"');
+  expect(html).toContain("Connecting to Foundry");
+  expect(html).not.toContain('href="/sign-in"');
+  expect(html).toContain('aria-busy="true"');
+  expect(html).toContain("Welcome to Foundry");
+});
+it("keeps unresolved direct routes gated instead of rendering false missing-record or sign-in states", () => {
+  state.appLoading = true;
+  const html = render("/projects/not-loaded", "This Project Is Unavailable");
+  expect(html).toContain('aria-label="Main Navigation"');
+  expect(html).toContain("Connecting to Foundry");
+  expect(html).not.toContain("This Project Is Unavailable");
+});
+it("shows one recoverable error while leaving already loaded page content mounted", () => {
+  state.loadError = "Connection interrupted";
+  const html = render("/workspace/settings", "Your Unfinished Profile");
+  expect(html).toContain("Your Unfinished Profile");
+  expect(html.match(/role="alert"/g)).toHaveLength(1);
+  expect(html).toContain("Connection interrupted");
+  expect(html).toContain(">Retry</button>");
+});
+it("shows a pending MFA completion action instead of normal account access", () => {
+  state.mfaChallenge = {
+    expiresAt: "2030-01-01T00:00:00Z",
+    next: "/workspace",
+  };
+  const html = render("/sign-in/mfa");
+  expect(html).toContain('href="/sign-in/mfa"');
+  expect(html).toContain("Complete Sign-In");
+  expect(html).not.toContain('aria-label="Workspace"');
 });
 it("provides one primary navigation and one responsive control for public destinations", () => {
   const html = render("/news");

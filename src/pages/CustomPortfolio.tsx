@@ -1,4 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  connectionRecovery,
+  isRequestCancelled,
+  subscribeRecoveryRetry,
+} from "../services/connection";
 import { HttpExpansion } from "../services/expansion";
 import type { Profile } from "../domain/models";
 import type { PortfolioSite } from "../domain/expansion";
@@ -6,6 +11,10 @@ import { Avatar, ErrorBox } from "../components/ui";
 
 // Custom domains do not initialize the Foundry session or call private APIs.
 export function CustomPortfolio() {
+  const connection = useSyncExternalStore(
+    connectionRecovery.subscribe,
+    connectionRecovery.getSnapshot,
+  );
   const [data, setData] = useState<{
       portfolio: PortfolioSite;
       profile: Profile;
@@ -13,20 +22,21 @@ export function CustomPortfolio() {
     [error, setError] = useState<Error>(),
     [retry, setRetry] = useState(0);
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     setError(undefined);
     new HttpExpansion()
-      .customPortfolio(window.location.hostname)
+      .customPortfolio(window.location.hostname, controller.signal)
       .then((r) => {
-        if (active) setData(r);
+        if (!controller.signal.aborted) setData(r);
       })
       .catch((e) => {
-        if (active) setError(e);
+        if (!controller.signal.aborted && !isRequestCancelled(e)) setError(e);
       });
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [retry]);
+  useEffect(() => subscribeRecoveryRetry(() => setRetry((n) => n + 1)), []);
   useEffect(() => {
     if (!data) return;
     document.title = `${data.profile.name} — ${data.portfolio.title}`;
@@ -49,13 +59,19 @@ export function CustomPortfolio() {
           <ErrorBox error={error} />
           <button
             className="button subtle"
-            onClick={() => setRetry((n) => n + 1)}
+            onClick={() => {
+              if (!connectionRecovery.retry()) setRetry((n) => n + 1);
+            }}
           >
             Retry
           </button>
         </>
       ) : !site || !person ? (
-        <p role="status">Loading Portfolio…</p>
+        <p role="status">
+          {connection.status === "connecting"
+            ? "Connecting to Foundry…"
+            : "Loading Portfolio…"}
+        </p>
       ) : (
         <>
           <header className="portfolio-header">

@@ -3,8 +3,180 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.resetModules();
+  vi.useRealTimers();
 });
 describe("HTTP Service Boundary", () => {
+  it.each([
+    {},
+    { error: "Proxy response" },
+    { csrfToken: "isolated", profileId: null },
+    { csrfToken: "isolated", profileId: "member", account: null },
+    {
+      csrfToken: "isolated",
+      profileId: null,
+      account: { emailVerified: true },
+    },
+    {
+      csrfToken: "isolated",
+      profileId: null,
+      account: null,
+      mfaChallenge: { expiresAt: "invalid", next: "/workspace" },
+    },
+  ])(
+    "does not expose malformed session JSON as signed-out state: %j",
+    async (value) => {
+      const fetcher = vi
+        .fn()
+        .mockResolvedValue(new Response(JSON.stringify(value)));
+      vi.stubGlobal("fetch", fetcher);
+      const { authClient } = await import("./api");
+      await expect(authClient.session()).rejects.toMatchObject({
+        code: "STORAGE",
+      });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    },
+  );
+  it("deduplicates session reads while letting subscribers cancel independently", async () => {
+    let resolveSession!: (response: Response) => void;
+    const fetcher = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveSession = resolve;
+        }),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const { authClient } = await import("./api");
+    const first = new AbortController(),
+      second = new AbortController();
+    const one = expect(authClient.session(first.signal)).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    const two = authClient.session(second.signal);
+    await Promise.resolve();
+    first.abort();
+    await one;
+    resolveSession(
+      new Response(
+        JSON.stringify({
+          csrfToken: "isolated",
+          profileId: null,
+          account: null,
+        }),
+      ),
+    );
+    await expect(two).resolves.toMatchObject({
+      profileId: null,
+      account: null,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it("does not let a pre-login session replace the new account's CSRF token", async () => {
+    vi.stubGlobal("window", {
+      location: { hostname: "localhost" },
+      dispatchEvent: vi.fn(),
+    });
+    let reads = 0,
+      resolveStale!: (value: Response) => void;
+    const fetcher = vi.fn(async (url: string, _init?: RequestInit) => {
+      if (url.endsWith("/auth/session")) {
+        reads++;
+        if (reads === 2)
+          return new Promise<Response>((resolve) => {
+            resolveStale = resolve;
+          });
+        return new Response(
+          JSON.stringify({
+            csrfToken: reads === 1 ? "old" : "current",
+            profileId: reads === 1 ? null : "member",
+            account: reads === 1 ? null : { emailVerified: true },
+          }),
+        );
+      }
+      if (url.endsWith("/auth/login"))
+        return new Response(
+          JSON.stringify({ profileId: "member", emailVerified: true }),
+        );
+      return new Response(undefined, { status: 204 });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const { authClient, request } = await import("./api");
+    await authClient.session();
+    const stale = expect(authClient.session()).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    await Promise.resolve();
+    await authClient.login("isolated@example.test", "isolated-password");
+    await stale;
+    resolveStale(
+      new Response(
+        JSON.stringify({ csrfToken: "stale", profileId: null, account: null }),
+      ),
+    );
+    await Promise.resolve();
+    await request("/profiles/me", "PATCH", { headline: "Keep this text" });
+    expect(fetcher.mock.calls.at(-1)?.[1]?.headers).toMatchObject({
+      "X-CSRF-Token": "current",
+    });
+    expect(reads).toBe(3);
+  });
+  it("preserves a real 401 and does not turn it into readiness polling", async () => {
+    const dispatch = vi.fn();
+    vi.stubGlobal("window", {
+      location: { hostname: "localhost" },
+      dispatchEvent: dispatch,
+    });
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            csrfToken: "isolated",
+            profileId: null,
+            account: null,
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { code: "PERMISSION", message: "Sign in again." },
+          }),
+          { status: 401 },
+        ),
+      );
+    vi.stubGlobal("fetch", fetcher);
+    const { request } = await import("./api");
+    await expect(request("/private")).rejects.toMatchObject({
+      code: "PERMISSION",
+      message: "Sign in again.",
+    });
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("does not replay an uncertain mutation gateway response", async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            csrfToken: "isolated",
+            profileId: null,
+            account: null,
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response("Gateway unavailable", { status: 503 }),
+      );
+    vi.stubGlobal("fetch", fetcher);
+    const { request } = await import("./api");
+    await expect(
+      request("/commerce/checkout", "POST", { quoteId: "isolated" }),
+    ).rejects.toMatchObject({
+      message: expect.stringContaining("outcome could not be confirmed"),
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it("keeps setup confirmation responses separate from enrollment secrets and submits only the bound email proof", async () => {
     const json = (value: unknown) => new Response(JSON.stringify(value));
     const fetcher = vi
@@ -13,7 +185,7 @@ describe("HTTP Service Boundary", () => {
         json({
           csrfToken: "isolated",
           profileId: "isolated-account",
-          account: null,
+          account: { emailVerified: true },
         }),
       )
       .mockResolvedValueOnce(json({ confirmationRequired: true }))
@@ -78,26 +250,29 @@ describe("HTTP Service Boundary", () => {
       body: JSON.stringify({ note: "Keep this input." }),
     });
   });
-  it("returns a recoverable network error without selecting sample data", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(
-        new Response(
+  it("returns a bounded recoverable network error without selecting sample data", async () => {
+    vi.useFakeTimers();
+    const fetcher = vi.fn(async (url: string) => {
+      if (url.endsWith("/auth/session"))
+        return new Response(
           JSON.stringify({
             csrfToken: "csrf-test-only",
             profileId: null,
             account: null,
           }),
-        ),
-      )
-      .mockRejectedValueOnce(new TypeError("Network error"));
+        );
+      throw new TypeError("Network error");
+    });
     vi.stubGlobal("fetch", fetcher);
     const { HttpFoundry, isDemoMode } = await import("./api");
     expect(isDemoMode).toBe(false);
-    await expect(new HttpFoundry().view()).rejects.toMatchObject({
-      code: "STORAGE",
-    });
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    const result = new HttpFoundry().view();
+    const rejection = expect(result).rejects.toMatchObject({ code: "STORAGE" });
+    await vi.advanceTimersByTimeAsync(120000);
+    await rejection;
+    expect(
+      fetcher.mock.calls.filter(([url]) => url.endsWith("/view")),
+    ).toHaveLength(1);
   });
   it("keeps pending MFA login separate from an authenticated account", async () => {
     vi.stubGlobal("window", {
@@ -147,7 +322,7 @@ describe("HTTP Service Boundary", () => {
         json({
           csrfToken: "isolated",
           profileId: "isolated-account",
-          account: null,
+          account: { emailVerified: true },
         }),
       )
       .mockResolvedValueOnce(json({ recoveryCodes: ["ISOLATED-CODE"] }));
@@ -183,7 +358,7 @@ describe("HTTP Service Boundary", () => {
         json({
           csrfToken: "rotated",
           profileId: "isolated-account",
-          account: null,
+          account: { emailVerified: true },
         }),
       )
       .mockResolvedValueOnce(json({ disabled: true }));

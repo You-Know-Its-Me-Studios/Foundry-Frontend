@@ -1,5 +1,17 @@
 > Current status: Cloudflare serves the live and demo Foundry domains. Its existing Git integration deploys main. GitHub Actions verifies the frontend; Netlify deployment is disabled and the Netlify project is deleted. The setup/cutover instructions below are the historical preparation record, not outstanding DNS work.
 
+## Backend Startup Recovery
+
+The browser calls the configured API origin directly; neither the current Worker nor the retired Netlify configuration proxies these application requests. The old one-shot 45-second session/API and 20-second news timeouts left loaders in terminal errors, and AppProvider withheld the entire page until initialization succeeded.
+
+`src/services/connection.ts` now coordinates safe reads through one demand-driven recovery cycle. The 120-second wall-clock budget includes initial request time, readiness probes, response-body parsing and replayed reads. Individual reads time out after 15 seconds; readiness probes use at most 10 seconds. Increasing backoff with jitter and exposed `Retry-After` headers applies within the shared budget. The cycle remains failed until explicit Retry; focus, rerenders and new consumers cannot reset an exhausted deadline. No periodic keepalive is installed.
+
+Recovery accepts only an uncached JSON readiness response from `${VITE_API_BASE_URL}/ready` with `status: "ready"`. Backend `/api/ready` checks the actual database, not merely HTTP liveness. HTML, invalid JSON, an unavailable status and gateway responses cannot establish readiness. Only safe GETs and inspected read-only catalog/community-search POSTs may replay. Mutations and OAuth/MFA operations never replay automatically; uncertain write outcomes tell the member to check before attempting the action again. Normal authentication, authorization and validation errors remain errors.
+
+AppProvider renders the shared shell immediately, with explicit unknown-account loading and an atomic session/view snapshot before protected content. The homepage welcome/search renders while individual sections wait. Last successful data and mounted forms remain during transient recovery; confirmed account changes clear account-specific data. Shared loaders cancel obsolete consumers, retain last-good content, and retry failed active reads after explicit Retry. Project/People search now uses this same loader rather than a separate non-cancellable pending-request map. Custom public portfolio hosts use the credential-free readiness probe without creating a Foundry session.
+
+Focused technical tests cover delayed startup, concurrent consumers, fixed deadline exhaustion, explicit Retry, invalid readiness bodies, cancellation, authentication errors, non-replayed writes, scoped budgets, session/CSRF races, retained form input and account isolation. Backend readiness tests use isolated MongoDB. These are technical checks, not browser visual or complete-journey certification. Deployment receipts and live HTTP/asset observations are recorded in ignored `artifacts/startup-recovery-release.json` after release. No provider configuration, MFA key, business rules or news policy changed.
+
 # Cloudflare Workers Frontend
 
 This is an additional hosting target for the existing Vite frontend. Render, MongoDB, backend-managed R2 uploads, Netlify, and DNS are unchanged. No backend credentials belong in this Worker or the Vite build.

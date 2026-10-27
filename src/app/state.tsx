@@ -21,8 +21,14 @@ import {
   type WorkspaceSummary,
 } from "../services/workspace";
 import type { FoundryServices } from "../services/contracts";
+import {
+  connectionRecovery,
+  isRequestCancelled,
+  withReadScope,
+} from "../services/connection";
 interface AppState {
   data: ViewData;
+  appLoading: boolean;
   workspace?: WorkspaceSummary;
   mutationRevision: number;
   loadError?: string;
@@ -31,126 +37,304 @@ interface AppState {
   refreshAccount: (reconcile?: boolean) => Promise<void>;
   services: FoundryServices;
   refresh: () => Promise<void>;
-  refreshNotifications: () => Promise<void>;
+  refreshNotifications: (signal?: AbortSignal) => Promise<void>;
   act: <T>(task: () => Promise<T>, message?: string) => Promise<T>;
   toast: (message: string) => void;
 }
 const Context = createContext<AppState | null>(null);
+// Shape only: consumers must use appLoading until a server snapshot is installed.
+const unloadedView: ViewData = {
+  schemaVersion: 6,
+  revision: 0,
+  profiles: [],
+  projects: [],
+  roles: [],
+  applications: [],
+  expressionsOfInterest: [],
+  savedSearches: [],
+  invitations: [],
+  offers: [],
+  memberships: [],
+  updates: [],
+  milestones: [],
+  conversations: [],
+  messages: [],
+  saved: [],
+  follows: [],
+  notifications: [],
+  media: [],
+  reports: [],
+  blockedPeople: [],
+  session: { profileId: null },
+  config: { latency: 0, failNext: null },
+};
+type AppSnapshot = {
+  data: ViewData;
+  session: AuthSession;
+  workspace?: WorkspaceSummary;
+};
+type RefreshRun = {
+  controller: AbortController;
+  promise: Promise<void>;
+  again: boolean;
+};
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<ViewData>();
-  const [workspace, setWorkspace] = useState<WorkspaceSummary>();
+  const [snapshot, setSnapshot] = useState<AppSnapshot>();
+  const installed = useRef<AppSnapshot>(undefined);
   const [mutationRevision, setMutationRevision] = useState(0);
-  const [session, setSession] = useState<AuthSession>();
-  const accountGeneration = useRef(0),
-    currentProfile = useRef<string | null>(null);
-  const installSession = useCallback((next: AuthSession) => {
-    setSession((previous) => ({
-      ...next,
-      account:
-        next.account && previous?.profileId === next.profileId
-          ? newestIdentity(previous.account, next.account)
-          : next.account,
-    }));
+  const [error, setError] = useState<string>();
+  const errorRef = useRef<string>(undefined);
+  const scope = useRef(0),
+    accountGeneration = useRef(0),
+    notificationGeneration = useRef(0),
+    activeRun = useRef<RefreshRun>(undefined),
+    auxiliary = useRef(new Set<AbortController>());
+  const install = useCallback((next: AppSnapshot | undefined) => {
+    installed.current = next;
+    setSnapshot(next);
   }, []);
+  const reportError = useCallback((value?: string) => {
+    errorRef.current = value;
+    setError(value);
+  }, []);
+  const requestRefresh = useCallback(
+    (fresh = false): Promise<void> => {
+      if (activeRun.current) {
+        if (fresh) activeRun.current.again = true;
+        return activeRun.current.promise;
+      }
+      if (connectionRecovery.getSnapshot().status !== "failed") reportError();
+      const epoch = scope.current;
+      const run: RefreshRun = {
+        controller: new AbortController(),
+        promise: Promise.resolve(),
+        again: false,
+      };
+      activeRun.current = run;
+      const valid = () =>
+        epoch === scope.current && !run.controller.signal.aborted;
+      run.promise = (async () => {
+        do {
+          run.again = false;
+          const notificationEpoch = ++notificationGeneration.current;
+          try {
+            await withReadScope(run.controller.signal, async () => {
+              const nextSession = isLocalMockMode
+                ? undefined
+                : await authClient.session(run.controller.signal);
+              if (!valid()) return;
+              if (
+                nextSession?.mfaChallenge &&
+                (nextSession.profileId || nextSession.account)
+              ) {
+                install(undefined);
+                throw new Error(
+                  "Your sign-in could not be confirmed. Please retry.",
+                );
+              }
+              if (
+                nextSession &&
+                installed.current &&
+                installed.current.data.session.profileId !==
+                  nextSession.profileId
+              ) {
+                accountGeneration.current++;
+                install(undefined);
+              }
+              const next = await services.view(run.controller.signal);
+              if (!valid()) return;
+              if (
+                nextSession &&
+                nextSession.profileId !== next.session.profileId
+              ) {
+                accountGeneration.current++;
+                install(undefined);
+                throw new Error("Your session changed. Please retry.");
+              }
+              const previous = installed.current;
+              const sameAccount =
+                previous?.data.session.profileId === next.session.profileId;
+              const session: AuthSession = nextSession || {
+                profileId: next.session.profileId,
+                account: null,
+                csrfToken: "",
+              };
+              install({
+                data:
+                  notificationEpoch === notificationGeneration.current ||
+                  !sameAccount
+                    ? next
+                    : { ...next, notifications: previous!.data.notifications },
+                session: {
+                  ...session,
+                  account:
+                    session.account && sameAccount
+                      ? newestIdentity(
+                          previous!.session.account,
+                          session.account,
+                        )
+                      : session.account,
+                },
+                workspace: sameAccount ? previous?.workspace : undefined,
+              });
+              if (next.session.profileId) {
+                const workspace = await workspaceServices.summary(
+                  run.controller.signal,
+                );
+                if (!valid()) return;
+                if (workspace.profileId !== next.session.profileId) {
+                  accountGeneration.current++;
+                  install(undefined);
+                  throw new Error("Your session changed. Please retry.");
+                }
+                const current = installed.current;
+                if (current?.data.session.profileId === workspace.profileId)
+                  install({ ...current, workspace });
+              }
+              if (valid()) reportError();
+            });
+          } catch (e) {
+            if (!valid() || isRequestCancelled(e)) return;
+            reportError(
+              e instanceof Error
+                ? e.message
+                : "Foundry could not load. Please retry.",
+            );
+          }
+        } while (
+          valid() &&
+          run.again &&
+          connectionRecovery.getSnapshot().status !== "failed"
+        );
+      })().finally(() => {
+        if (activeRun.current === run) activeRun.current = undefined;
+      });
+      return run.promise;
+    },
+    [install, reportError],
+  );
+  // Explicit refreshes following a mutation must run after any older read completes.
+  const refresh = useCallback(async () => {
+    const epoch = scope.current;
+    await requestRefresh(true);
+    if (epoch === scope.current && installed.current)
+      setMutationRevision((n) => n + 1);
+  }, [requestRefresh]);
   const refreshAccount = useCallback(
     async (reconcile = false) => {
-      if (isLocalMockMode) return;
+      if (isLocalMockMode || !installed.current) return;
       const generation = ++accountGeneration.current,
-        profileId = currentProfile.current;
-      if (reconcile && profileId && !isDemoMode)
-        await authClient.reconcileIdentity();
-      const next = await authClient.session();
-      if (
-        generation !== accountGeneration.current ||
-        currentProfile.current !== profileId
-      )
-        return;
-      if (next.profileId !== profileId) {
-        window.dispatchEvent(new Event("foundry-account-changed"));
-        return;
-      }
-      installSession(next);
-    },
-    [installSession],
-  );
-  const [error, setError] = useState<string>();
-  const [notice, setNotice] = useState("");
-  const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const refreshGeneration = useRef(0);
-  const notificationGeneration = useRef(0);
-  const refreshNotifications = useCallback(async () => {
-    const generation = ++notificationGeneration.current;
-    const profileId = currentProfile.current;
-    const next = await services.view();
-    if (
-      generation !== notificationGeneration.current ||
-      profileId !== currentProfile.current ||
-      next.session.profileId !== profileId
-    )
-      return;
-    setData((previous) =>
-      previous && previous.session.profileId === profileId
-        ? { ...previous, notifications: next.notifications }
-        : previous,
-    );
-  }, []);
-  const refresh = useCallback(async () => {
-    const generation = ++refreshGeneration.current;
-    const notificationEpoch = ++notificationGeneration.current;
-    try {
-      const next = await services.view();
-      if (generation !== refreshGeneration.current) return;
-      currentProfile.current = next.session.profileId;
-      setData((previous) =>
-        notificationEpoch === notificationGeneration.current ||
-        previous?.session.profileId !== next.session.profileId
-          ? next
-          : { ...next, notifications: previous.notifications },
-      );
-      if (!isLocalMockMode) {
-        const accountEpoch = ++accountGeneration.current;
-        const nextSession = await authClient.session();
+        profileId = installed.current.data.session.profileId,
+        controller = new AbortController();
+      auxiliary.current.add(controller);
+      try {
+        if (reconcile && profileId && !isDemoMode)
+          await authClient.reconcileIdentity();
+        if (controller.signal.aborted) return;
+        const next = await authClient.session(controller.signal);
+        const current = installed.current;
         if (
-          generation !== refreshGeneration.current ||
-          accountEpoch !== accountGeneration.current
+          generation !== accountGeneration.current ||
+          !current ||
+          current.data.session.profileId !== profileId
         )
           return;
-        if (nextSession.profileId === next.session.profileId)
-          installSession(nextSession);
+        if (next.profileId !== profileId) {
+          window.dispatchEvent(new Event("foundry-account-changed"));
+          return;
+        }
+        install({
+          ...current,
+          session: {
+            ...next,
+            account: next.account
+              ? newestIdentity(current.session.account, next.account)
+              : null,
+          },
+        });
+      } finally {
+        auxiliary.current.delete(controller);
       }
-      if (next.session.profileId) {
-        const summary = await workspaceServices.summary();
-        if (generation !== refreshGeneration.current) return;
-        setWorkspace(summary);
-      } else setWorkspace(undefined);
-      setError(undefined);
-      setMutationRevision((n) => n + 1);
-    } catch (e) {
-      if (generation !== refreshGeneration.current) return;
-      setError(
-        e instanceof Error
-          ? e.message
-          : "Foundry could not load. Please retry.",
-      );
-    }
-  }, [installSession]);
+    },
+    [install],
+  );
+  const [notice, setNotice] = useState("");
+  const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const refreshNotifications = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!installed.current || signal?.aborted) return;
+      const generation = ++notificationGeneration.current;
+      const profileId = installed.current.data.session.profileId;
+      const controller = new AbortController();
+      const cancel = () => controller.abort(signal?.reason);
+      signal?.addEventListener("abort", cancel, { once: true });
+      auxiliary.current.add(controller);
+      try {
+        const next = await services.view(controller.signal);
+        const current = installed.current;
+        if (
+          controller.signal.aborted ||
+          generation !== notificationGeneration.current ||
+          !current ||
+          profileId !== current.data.session.profileId
+        )
+          return;
+        if (next.session.profileId !== profileId) {
+          window.dispatchEvent(new Event("foundry-account-changed"));
+          return;
+        }
+        install({
+          ...current,
+          data: { ...current.data, notifications: next.notifications },
+        });
+      } catch (e) {
+        if (!isRequestCancelled(e)) throw e;
+      } finally {
+        signal?.removeEventListener("abort", cancel);
+        auxiliary.current.delete(controller);
+      }
+    },
+    [install],
+  );
   useEffect(() => {
-    void refresh();
-    const focus = () => void refresh();
+    void requestRefresh();
+    const focus = () => {
+      if (document.visibilityState !== "hidden") void requestRefresh();
+    };
     window.addEventListener("focus", focus);
     const accountChanged = () => {
+      scope.current++;
       accountGeneration.current++;
-      setSession(undefined);
-      void refresh();
+      notificationGeneration.current++;
+      activeRun.current?.controller.abort();
+      activeRun.current = undefined;
+      auxiliary.current.forEach((controller) => controller.abort());
+      auxiliary.current.clear();
+      install(undefined);
+      reportError();
+      void requestRefresh();
     };
     window.addEventListener("foundry-session-expired", accountChanged);
     window.addEventListener("foundry-account-changed", accountChanged);
+    const unsubscribeRetry = connectionRecovery.subscribeRetry(() => {
+      if (activeRun.current || !installed.current || errorRef.current)
+        void requestRefresh(true);
+    });
     return () => {
+      scope.current++;
+      accountGeneration.current++;
+      notificationGeneration.current++;
+      activeRun.current?.controller.abort();
+      activeRun.current = undefined;
+      auxiliary.current.forEach((controller) => controller.abort());
+      auxiliary.current.clear();
+      clearTimeout(timeout.current);
+      unsubscribeRetry();
       window.removeEventListener("focus", focus);
       window.removeEventListener("foundry-session-expired", accountChanged);
       window.removeEventListener("foundry-account-changed", accountChanged);
     };
-  }, [refresh]);
+  }, [install, reportError, requestRefresh]);
   const toast = useCallback((message: string) => {
     setNotice(message);
     clearTimeout(timeout.current);
@@ -165,61 +349,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [refresh, toast],
   );
-  if (
-    !data ||
-    (data.session.profileId && workspace?.profileId !== data.session.profileId)
-  )
-    return (
-      <div className="startup">
-        <span className="wordmark">foundry</span>
-        {error ? (
-          <>
-            <h1>
-              {isDemoMode
-                ? "The Preview Couldn’t Load"
-                : "Foundry Couldn’t Load"}
-            </h1>
-            <p role="alert">{error}</p>
-            <button className="button" onClick={() => void refresh()}>
-              Retry Loading
-            </button>
-            {isDemoMode && (
-              <button
-                className="button subtle"
-                onClick={() => {
-                  void services.preview
-                    .reset()
-                    .then(refresh)
-                    .catch((e) => setError(e.message));
-                }}
-              >
-                Reset Local Demo Data
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            <div className="loading-line" />
-            <p>Loading Foundry…</p>
-          </>
-        )}
-      </div>
-    );
   return (
     <Context.Provider
       value={{
-        data,
-        workspace:
-          workspace?.profileId === data.session.profileId
-            ? workspace
-            : undefined,
+        data: snapshot?.data || unloadedView,
+        appLoading: !snapshot,
+        workspace: snapshot?.workspace,
         mutationRevision,
         loadError: error,
-        mfaChallenge: session?.mfaChallenge,
-        account:
-          session?.profileId === data.session.profileId
-            ? session.account
-            : null,
+        mfaChallenge: snapshot?.session.mfaChallenge,
+        account: snapshot?.session.account || null,
         refreshAccount,
         services,
         refresh,
@@ -228,11 +367,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast,
       }}
     >
-      {error && (
-        <div className="global-error" role="alert">
-          {error} <button onClick={() => void refresh()}>Retry Loading</button>
-        </div>
-      )}
       {children}
       <div className={`toast ${notice ? "visible" : ""}`} role="status">
         {notice}

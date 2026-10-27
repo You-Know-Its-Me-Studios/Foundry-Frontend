@@ -3,6 +3,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, X } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { DateLabel, ErrorBox, Pending } from "./ui";
+import {
+  connectionRecovery,
+  isRequestCancelled,
+  subscribeRecoveryRetry,
+} from "../services/connection";
 export function NotificationMenu() {
   const { data, services, refreshNotifications } = useApp(),
     navigate = useNavigate(),
@@ -14,23 +19,29 @@ export function NotificationMenu() {
   const root = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
     panel = useRef<HTMLElement>(null),
+    controller = useRef<AbortController | undefined>(undefined),
     generation = useRef(0),
     id = useId();
   const unread = data.notifications.filter((n) => !n.read).length;
   const close = (focus = false) => {
     generation.current++;
+    controller.current?.abort();
     setOpen(false);
     setPending(undefined);
     if (focus) trigger.current?.focus();
   };
   const load = async () => {
+    controller.current?.abort();
+    const abort = new AbortController();
+    controller.current = abort;
     const request = ++generation.current;
     setLoading(true);
     setError(undefined);
     try {
-      await refreshNotifications();
+      await refreshNotifications(abort.signal);
     } catch (e) {
-      if (request === generation.current) setError(e as Error);
+      if (request === generation.current && !isRequestCancelled(e))
+        setError(e as Error);
     } finally {
       if (request === generation.current) setLoading(false);
     }
@@ -41,12 +52,14 @@ export function NotificationMenu() {
   useEffect(
     () => () => {
       generation.current++;
+      controller.current?.abort();
     },
     [],
   );
   useEffect(() => {
     if (!open) return;
     void load();
+    const unsubscribe = subscribeRecoveryRetry(() => void load());
     panel.current?.focus({ preventScroll: true });
     const outside = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) close();
@@ -60,6 +73,8 @@ export function NotificationMenu() {
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", keyboard);
     return () => {
+      unsubscribe();
+      controller.current?.abort();
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", keyboard);
     };
@@ -82,7 +97,10 @@ export function NotificationMenu() {
         aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (open) close();
+          else setOpen(true);
+        }}
       >
         <Bell size={21} />
         {unread > 0 && <span className="notification-dot" />}
@@ -112,14 +130,19 @@ export function NotificationMenu() {
           )}
           <ErrorBox error={error} />
           {error && (
-            <button className="text-link" onClick={() => void load()}>
+            <button
+              className="text-link"
+              onClick={() => {
+                if (!connectionRecovery.retry()) void load();
+              }}
+            >
               Retry
             </button>
           )}
           {!loading && !error && !data.notifications.length && (
             <p className="muted">No Notifications Yet</p>
           )}
-          {!loading && !error && (
+          {(!error || ("code" in error && error.code === "STORAGE")) && (
             <div className="notification-recent">
               {[...data.notifications]
                 .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -135,14 +158,16 @@ export function NotificationMenu() {
                       setError(undefined);
                       try {
                         await services.notifications.read(n.id);
-                        await refreshNotifications();
+                        await refreshNotifications(controller.current?.signal);
                         if (request !== generation.current) return;
                         close();
                         navigate(n.href);
                       } catch (e) {
-                        if (request === generation.current) setError(e as Error);
+                        if (request === generation.current)
+                          setError(e as Error);
                       } finally {
-                        if (request === generation.current) setPending(undefined);
+                        if (request === generation.current)
+                          setPending(undefined);
                       }
                     }}
                   >

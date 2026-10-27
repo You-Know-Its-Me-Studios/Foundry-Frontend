@@ -2,9 +2,14 @@ import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import { isDemoHost } from "../domain/site-hosts";
 import type { FoundryServices } from "./contracts";
 import type { AccountIdentity } from "../domain/identity";
-const configured =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
-export const API_ROOT = configured.replace(/\/+$/, "");
+import {
+  API_ROOT,
+  captureReadOptions,
+  fetchJsonWithRecovery,
+  withReadScope,
+  type RequestOptions,
+} from "./connection";
+export { API_ROOT } from "./connection";
 export const isLocalMockMode = import.meta.env.VITE_DATA_SOURCE === "mock";
 export const isDemoSite =
   (typeof window !== "undefined" && isDemoHost(window.location.hostname)) ||
@@ -49,86 +54,175 @@ export type LoginResult =
   | { profileId: string; emailVerified: boolean; mfaRequired?: false }
   | { mfaRequired: true; expiresAt: string; next: string };
 let csrfToken: string | undefined;
-let initialization: Promise<AuthSession> | undefined;
-async function session(): Promise<AuthSession> {
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE}/auth/session`, {
-      credentials: "include",
-      signal: AbortSignal.timeout(45000),
-    });
-  } catch {
-    throw new ServiceError(
-      "STORAGE",
-      "Foundry could not open your session. Please retry.",
-    );
-  }
-  if (!response.ok)
-    throw new ServiceError(
-      "STORAGE",
-      "Foundry could not open your session. Please retry.",
-    );
-  const value = (await response.json()) as AuthSession;
-  csrfToken = value.csrfToken;
-  return value;
+let sessionEpoch = 0;
+type SessionFlight = {
+  promise: Promise<AuthSession>;
+  controller: AbortController;
+  users: number;
+};
+let initialization: SessionFlight | undefined;
+const abortSession = () =>
+  new DOMException("The account request was superseded.", "AbortError");
+function clearSession() {
+  sessionEpoch++;
+  csrfToken = undefined;
+  initialization?.controller.abort(abortSession());
+  initialization = undefined;
 }
-async function ready() {
-  initialization ??= session().catch((e) => {
-    initialization = undefined;
-    throw e;
+function validSession(value: unknown): value is AuthSession {
+  if (!value || typeof value !== "object") return false;
+  const s = value as Partial<AuthSession>;
+  if (
+    typeof s.csrfToken !== "string" ||
+    !s.csrfToken ||
+    !(
+      s.profileId === null ||
+      (typeof s.profileId === "string" && !!s.profileId)
+    )
+  )
+    return false;
+  if (
+    s.profileId === null
+      ? s.account !== null
+      : !s.account || typeof s.account !== "object" || Array.isArray(s.account)
+  )
+    return false;
+  if (
+    s.mfaChallenge != null &&
+    (s.profileId !== null ||
+      typeof s.mfaChallenge !== "object" ||
+      typeof s.mfaChallenge.next !== "string" ||
+      !s.mfaChallenge.next.startsWith("/") ||
+      !Number.isFinite(Date.parse(s.mfaChallenge.expiresAt)))
+  )
+    return false;
+  return true;
+}
+async function session(
+  signal?: AbortSignal,
+  supplied?: RequestOptions,
+): Promise<AuthSession> {
+  const options = captureReadOptions({
+    ...supplied,
+    signal: signal || supplied?.signal,
   });
-  return initialization;
+  if (options.signal?.aborted) throw options.signal.reason || abortSession();
+  if (!initialization) {
+    const controller = new AbortController(),
+      epoch = sessionEpoch;
+    const promise = Promise.resolve()
+      .then(async () => {
+        const { response, data } = await fetchJsonWithRecovery<unknown>(
+          `${API_BASE}/auth/session`,
+          {
+            credentials: "include",
+            cache: "no-store",
+          },
+          { ...options, signal: controller.signal },
+        );
+        if (!response.ok || !validSession(data))
+          throw new ServiceError(
+            "STORAGE",
+            "Foundry could not open your session. Please retry.",
+          );
+        if (epoch !== sessionEpoch || controller.signal.aborted)
+          throw abortSession();
+        csrfToken = data.csrfToken;
+        return data;
+      })
+      .finally(() => {
+        if (initialization === flight) initialization = undefined;
+      });
+    const flight: SessionFlight = { controller, users: 0, promise };
+    initialization = flight;
+  }
+  const flight = initialization;
+  flight.users++;
+  return new Promise<AuthSession>((resolve, reject) => {
+    let finished = false;
+    const finish = (value?: AuthSession, error?: unknown) => {
+      if (finished) return;
+      finished = true;
+      options.signal?.removeEventListener("abort", abort);
+      flight.users--;
+      if (!flight.users && initialization === flight) {
+        initialization = undefined;
+        flight.controller.abort(abortSession());
+      }
+      if (error) reject(error);
+      else resolve(value!);
+    };
+    const abort = () =>
+      finish(undefined, options.signal?.reason || abortSession());
+    options.signal?.addEventListener("abort", abort, { once: true });
+    flight.promise.then(
+      (value) => finish(value),
+      (error) => finish(undefined, error),
+    );
+    if (options.signal?.aborted) abort();
+  });
+}
+async function ready(options?: RequestOptions) {
+  if (!csrfToken) await session(options?.signal, options);
 }
 export async function request<T = void>(
   path: string,
   method = "GET",
   body?: unknown,
+  supplied: RequestOptions = {},
 ): Promise<T> {
-  if (!csrfToken) await ready();
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE}${path}`, {
+  const options = captureReadOptions(supplied);
+  if (!options.scope && (method.toUpperCase() === "GET" || options.safeRead))
+    return withReadScope(options.signal, () =>
+      request<T>(path, method, body, options),
+    );
+  await ready(options);
+  const { response, data } = await fetchJsonWithRecovery<any>(
+    `${API_BASE}${path}`,
+    {
       method,
       credentials: "include",
-      signal: AbortSignal.timeout(45000),
       headers: {
-        ...(body instanceof FormData
+        ...(body instanceof FormData || body === undefined
           ? {}
-          : body === undefined
-            ? {}
-            : { "Content-Type": "application/json" }),
+          : { "Content-Type": "application/json" }),
         ...(method === "GET" ? {} : { "X-CSRF-Token": csrfToken! }),
       },
       ...(body === undefined
         ? {}
         : { body: body instanceof FormData ? body : JSON.stringify(body) }),
-    });
-  } catch {
-    throw new ServiceError(
-      "STORAGE",
-      "Foundry could not be reached. Check your connection and retry.",
-    );
-  }
+    },
+    options,
+  );
   if (!response.ok) {
-    const result = await response.json().catch(() => undefined);
-    const error = result?.error;
+    const error = data?.error;
     if (response.status === 401) {
-      csrfToken = undefined;
-      initialization = undefined;
+      clearSession();
       window.dispatchEvent(new Event("foundry-session-expired"));
     }
+    const uncertain =
+      method !== "GET" && [408, 502, 503, 504].includes(response.status);
     throw new ServiceError(
       (error?.code || "STORAGE") as ErrorCode,
-      error?.message || "The request failed. Please retry.",
+      error?.message ||
+        (uncertain
+          ? "The request outcome could not be confirmed. Check whether it completed before trying again."
+          : "The request failed. Please retry."),
       error?.fields || {},
     );
   }
-  return response.status === 204 ? (undefined as T) : response.json();
+  if (
+    method !== "GET" &&
+    /^\/auth\/(?:login|register|logout|reset-password|password|demo|demo-register|registration|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
+      path,
+    )
+  )
+    clearSession();
+  return data as T;
 }
 const reinitialize = async () => {
-  csrfToken = undefined;
-  initialization = undefined;
-  const value = await ready();
+  clearSession();
+  const value = await session();
   window.dispatchEvent(new Event("foundry-account-changed"));
   return value;
 };
@@ -148,7 +242,7 @@ export const authClient = {
     await reinitialize();
     return result;
   },
-  session: () => session(),
+  session: (signal?: AbortSignal) => session(signal),
   reconcileIdentity: () =>
     request<AccountIdentity>("/auth/identity/reconcile", "POST"),
   async login(email: string, password: string, next?: string) {
@@ -244,9 +338,13 @@ export const authClient = {
   },
 };
 export class HttpFoundry implements FoundryServices {
-  async view() {
-    await ready();
-    return request<Awaited<ReturnType<FoundryServices["view"]>>>("/view");
+  async view(signal?: AbortSignal) {
+    return request<Awaited<ReturnType<FoundryServices["view"]>>>(
+      "/view",
+      "GET",
+      undefined,
+      { signal },
+    );
   }
   session: FoundryServices["session"] = {
     enter: async (profileId) => {
@@ -275,8 +373,10 @@ export class HttpFoundry implements FoundryServices {
     },
   };
   catalog: FoundryServices["catalog"] = {
-    projects: (f) => request("/catalog/projects", "POST", f || {}),
-    people: (f) => request("/catalog/people", "POST", f || {}),
+    projects: (f) =>
+      request("/catalog/projects", "POST", f || {}, { safeRead: true }),
+    people: (f) =>
+      request("/catalog/people", "POST", f || {}, { safeRead: true }),
   };
   profiles: FoundryServices["profiles"] = {
     update: (b) => request("/profiles/me", "PATCH", b),

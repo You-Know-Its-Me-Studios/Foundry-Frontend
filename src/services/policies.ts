@@ -1,25 +1,22 @@
-import { API_ROOT } from "./api";
+import { API_ROOT, fetchJsonWithRecovery } from "./connection";
 import { ServiceError } from "../domain/models";
 import type { PublishedPolicy, PolicyKind } from "../domain/policies";
 export const policyClient = {
-  async get(kind: PolicyKind, version?: string): Promise<PublishedPolicy> {
-    let r: Response;
-    try {
-      r = await fetch(
-        `${API_ROOT}/policies/${kind}${version ? `?version=${encodeURIComponent(version)}` : ""}`,
-        { signal: AbortSignal.timeout(30000) },
-      );
-    } catch {
-      throw new ServiceError(
-        "STORAGE",
-        "The policy could not be loaded. Check your connection and retry.",
-      );
-    }
+  async get(
+    kind: PolicyKind,
+    version?: string,
+    signal?: AbortSignal,
+  ): Promise<PublishedPolicy> {
+    const { response: r, data } = await fetchJsonWithRecovery<PublishedPolicy>(
+      `${API_ROOT}/policies/${kind}${version ? `?version=${encodeURIComponent(version)}` : ""}`,
+      { credentials: "omit", cache: "no-store" },
+      { signal },
+    );
     if (!r.ok)
       throw new ServiceError(
         r.status === 404 ? "NOT_FOUND" : "STORAGE",
         "The published policy is unavailable. Please retry shortly.",
       );
-    return r.json();
+    return data;
   },
 };

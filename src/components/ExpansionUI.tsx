@@ -279,12 +279,15 @@ export function DataState({
     );
   if (error)
     return (
-      <div className="panel">
-        <ErrorBox error={error} />
-        <button className="button subtle" onClick={retry}>
-          Retry
-        </button>
-      </div>
+      <>
+        <div className="panel">
+          <ErrorBox error={error} />
+          <button className="button subtle" onClick={retry}>
+            Retry
+          </button>
+        </div>
+        {"code" in error && error.code === "STORAGE" ? children : null}
+      </>
     );
   if (loading && !children)
     return (

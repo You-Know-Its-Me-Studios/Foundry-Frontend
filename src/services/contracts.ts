@@ -41,7 +41,7 @@ export interface PersistenceAdapter {
   reset(data: DomainData): Promise<void>;
 }
 export interface FoundryServices {
-  view(): Promise<ViewData>;
+  view(signal?: AbortSignal): Promise<ViewData>;
   session: {
     enter(profileId: Id): Promise<void>;
     leave(): Promise<void>;

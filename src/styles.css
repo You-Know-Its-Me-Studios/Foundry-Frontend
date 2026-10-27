@@ -538,56 +538,6 @@ hr {
   opacity: 1;
   transform: translate(-50%, 0);
 }
-.global-error {
-  background: #48251c;
-  color: #ffcebb;
-  padding: 15px;
-  font-size: 13px;
-  position: relative;
-  z-index: 50;
-}
-.global-error button {
-  text-decoration: none;
-}
-.startup {
-  max-width: 680px;
-  padding: 100px 30px;
-  margin: auto;
-}
-.startup .wordmark {
-  display: block;
-  color: var(--orange);
-  margin-bottom: 50px;
-}
-.startup h1 {
-  margin-bottom: 20px;
-}
-.startup .button {
-  margin: 20px 10px 0 0;
-}
-.loading-line {
-  height: 3px;
-  width: 100%;
-  background: var(--line);
-  margin: 30px 0;
-  overflow: hidden;
-}
-.loading-line:after {
-  content: "";
-  display: block;
-  width: 25%;
-  height: 100%;
-  background: var(--orange);
-  animation: load 1.3s infinite linear;
-}
-@keyframes load {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(500%);
-  }
-}
 .project-card {
   min-width: 0;
 }

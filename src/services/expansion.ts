@@ -1,4 +1,6 @@
 import { request, API_ROOT, isDemoSite } from "./api";
+import { fetchJsonWithRecovery } from "./connection";
+import type { Profile } from "../domain/models";
 import type {
   ExpansionServices,
   CommunityKind,
@@ -9,6 +11,7 @@ import type {
   Order,
   OrderKind,
   Quote,
+  PortfolioSite,
 } from "../domain/expansion";
 export class HttpExpansion implements ExpansionServices {
   bundles: ExpansionServices["bundles"] = {
@@ -23,6 +26,7 @@ export class HttpExpansion implements ExpansionServices {
         `/community/${kind}/search`,
         "POST",
         filters,
+        { safeRead: true },
       ),
     get: <K extends CommunityKind>(kind: K, id: string) =>
       request<CommunityMap[K]>(`/community/${kind}/${id}`),
@@ -153,12 +157,16 @@ export class HttpExpansion implements ExpansionServices {
     link: (provider: string) =>
       request(`/auth/link/${provider}/confirm`, "POST"),
   };
-  async customPortfolio(host: string) {
-    const r = await fetch(
+  async customPortfolio(host: string, signal?: AbortSignal) {
+    const { response: r, data } = await fetchJsonWithRecovery<{
+      portfolio: PortfolioSite;
+      profile: Profile;
+    }>(
       `${API_ROOT}/portfolio-host/${encodeURIComponent(host)}`,
-      { credentials: "omit", signal: AbortSignal.timeout(15000) },
+      { credentials: "omit", cache: "no-store" },
+      { signal },
     );
     if (!r.ok) throw new Error("This portfolio is unavailable.");
-    return r.json();
+    return data;
   }
 }

@@ -38,6 +38,7 @@ import { utcWindow } from "../domain/working-time";
 import { useSearchParams } from "react-router-dom";
 import { MagnifyingGlass, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
+import { useExpansion } from "../app/expansion";
 import type { Page, Profile, Project } from "../domain/models";
 import { COMPENSATION_KINDS, DISCIPLINES } from "../domain/validation";
 import {
@@ -49,7 +50,6 @@ import {
   PersonCard,
   ProjectCard,
 } from "../components/ui";
-const pendingCatalog = new Map<string, Promise<Page<Project | Profile>>>();
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
   const [params, setParams] = useSearchParams();
@@ -60,10 +60,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
       setParams(next, { replace: true });
     }
   }, [params, setParams]);
-  const [result, setResult] = useState<Page<Project | Profile>>();
-  const [pending, setPending] = useState(true);
-  const [error, setError] = useState<Error>();
-  const [retry, setRetry] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [filterReset, setFilterReset] = useState(0);
   const filterToggle = useRef<HTMLButtonElement>(null);
@@ -115,10 +111,12 @@ export function Discovery({ people = false }: { people?: boolean }) {
     setFilterReset((n) => n + 1);
   };
   const key = params.toString();
-  useEffect(() => {
-    let active = true;
-    setPending(true);
-    setError(undefined);
+  const {
+    data: result,
+    loading: pending,
+    error,
+    refresh: retrySearch,
+  } = useExpansion<Page<Project | Profile>>(`catalog:${people}:${key}`, () => {
     const filters = Object.fromEntries(new URLSearchParams(key));
     const query = {
       ...filters,
@@ -135,30 +133,10 @@ export function Discovery({ people = false }: { people?: boolean }) {
       proficiency: filters.proficiency as Proficiency | undefined,
       page: Math.max(1, Number(filters.page) || 1),
     };
-    const requestKey = `${people}:${key}:${data.revision}:${data.session.profileId}:${retry}`;
-    let request = pendingCatalog.get(requestKey);
-    if (!request) {
-      request = people
-        ? services.catalog.people(query)
-        : services.catalog.projects(query);
-      pendingCatalog.set(requestKey, request);
-    }
-    void request
-      .then((r) => {
-        if (active) setResult(r);
-      })
-      .catch((e) => {
-        if (active) setError(e);
-      })
-      .finally(() => {
-        if (active) setPending(false);
-        if (pendingCatalog.get(requestKey) === request)
-          pendingCatalog.delete(requestKey);
-      });
-    return () => {
-      active = false;
-    };
-  }, [key, people, services, data.revision, retry]);
+    return people
+      ? services.catalog.people(query)
+      : services.catalog.projects(query);
+  });
   const set = (name: string, value: string) => {
     setParams(
       (previous) => {
@@ -545,16 +523,17 @@ export function Discovery({ people = false }: { people?: boolean }) {
               </span>
             )}
           </div>
-          {pending ? (
-            <Loading />
-          ) : error ? (
+          {error && (
             <>
               <ErrorBox error={error} />
-              <button className="button" onClick={() => setRetry((x) => x + 1)}>
+              <button className="button" onClick={() => void retrySearch()}>
                 Retry Search
               </button>
             </>
-          ) : !result?.items.length ? (
+          )}
+          {pending && !result ? (
+            <Loading />
+          ) : !result && error ? null : !result?.items.length ? (
             <Empty
               title={
                 people

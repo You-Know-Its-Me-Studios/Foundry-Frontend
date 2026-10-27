@@ -399,19 +399,36 @@ export function RequireSession({
   moderator?: boolean;
 }) {
   const person = usePerson();
+  const { appLoading, mfaChallenge } = useApp();
   const location = useLocation();
-  if (!person)
+  if (appLoading) return null;
+  if (!person || mfaChallenge)
     return (
       <div className="container narrow section">
         <Empty
-          title={isDemoMode ? "Enter a Demo Workspace" : "Sign In to Continue"}
+          title={
+            mfaChallenge
+              ? "Complete Your Sign-In"
+              : isDemoMode
+                ? "Enter a Demo Workspace"
+                : "Sign In to Continue"
+          }
           body={isDemoMode ? "Choose a sample persona." : ""}
           action={
             <Link
               className="button"
-              to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`}
+              to={
+                mfaChallenge
+                  ? "/sign-in/mfa"
+                  : `/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`
+              }
             >
-              {isDemoMode ? "Choose a Persona" : "Sign In"} <Arrow />
+              {mfaChallenge
+                ? "Verify Sign-In"
+                : isDemoMode
+                  ? "Choose a Persona"
+                  : "Sign In"}{" "}
+              <Arrow />
             </Link>
           }
         />

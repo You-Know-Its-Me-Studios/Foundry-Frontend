@@ -78,8 +78,9 @@ async function localPreferences(
   };
 }
 export const workspaceServices = {
-  async summary(): Promise<WorkspaceSummary> {
-    if (!isLocalMockMode) return request("/workspace/summary");
+  async summary(signal?: AbortSignal): Promise<WorkspaceSummary> {
+    if (!isLocalMockMode)
+      return request("/workspace/summary", "GET", undefined, { signal });
     const { services } = await import("./index"),
       d = await services.view(),
       id = d.session.profileId!;

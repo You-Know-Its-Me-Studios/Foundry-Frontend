@@ -4,7 +4,7 @@ import {
   publicDestination,
   workspaceContext,
 } from "../domain/workspace-navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowRight,
@@ -31,9 +31,39 @@ import type { CommunityKind } from "../domain/expansion";
 import { isDemoMode, isDemoSite } from "../services/api";
 import { informationMetadata } from "../content/information-metadata";
 import { isAccountDestination } from "./AccountLayout";
+import { connectionRecovery } from "../services/connection";
+function ConnectionStatus() {
+  const { appLoading, loadError, refresh } = useApp();
+  const connection = useSyncExternalStore(
+    connectionRecovery.subscribe,
+    connectionRecovery.getSnapshot,
+    connectionRecovery.getSnapshot,
+  );
+  const failed = connection.status === "failed" || !!loadError;
+  if (!failed && !appLoading && connection.status !== "connecting") return null;
+  return (
+    <aside className="connection-status" role={failed ? "alert" : "status"}>
+      <p>
+        {failed
+          ? loadError || "Foundry could not be reached. Please retry."
+          : "Connecting to Foundry…"}
+      </p>
+      {failed && (
+        <button
+          className="button subtle"
+          onClick={() => {
+            if (!connectionRecovery.retry()) void refresh();
+          }}
+        >
+          Retry
+        </button>
+      )}
+    </aside>
+  );
+}
 export function Layout() {
   const person = usePerson();
-  const { data } = useApp();
+  const { data, appLoading, mfaChallenge } = useApp();
   const hasDemoData =
     data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
@@ -244,7 +274,11 @@ export function Layout() {
         </div>
       </aside>
       <div className="rail-account">
-        {person ? (
+        {appLoading ? (
+          <span className="muted" aria-busy="true">
+            Account
+          </span>
+        ) : person ? (
           <>
             <Link
               className="account-link"
@@ -262,15 +296,21 @@ export function Layout() {
             <NotificationMenu key={person.id} />
           </>
         ) : (
-          <Link className="button subtle" to="/sign-in">
-            Log In
+          <Link
+            className="button subtle"
+            to={mfaChallenge ? "/sign-in/mfa" : "/sign-in"}
+          >
+            {mfaChallenge ? "Complete Sign-In" : "Log In"}
           </Link>
         )}
       </div>
       <div className="app-content">
         <main id="main">
+          <ConnectionStatus />
           <PolicyNotices />
-          <Outlet />
+          {!appLoading || location.pathname === "/" ? (
+            <Outlet key={data.session.profileId || "public"} />
+          ) : null}
         </main>
         <footer className="site-footer">
           <div className="footer-top">
