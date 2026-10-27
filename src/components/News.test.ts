@@ -41,6 +41,14 @@ it("falls back to the same attributed text story when a reviewed image fails", a
     ),
   );
   expect(container.querySelector("figure")).not.toBeNull();
+  const story = container.querySelector("article")!;
+  expect(story.children[0].tagName).toBe("FIGURE");
+  expect(story.children[1].className).toBe("news-story-copy");
+  expect(story.children[1].textContent).toContain("Geometry Workflow");
+  expect(story.children[1].textContent).toContain("Blender Developer Blog");
+  expect(container.querySelector("img")!.getAttribute("src")).toBe(
+    "https://code.blender.org/reviewed.png",
+  );
   await act(() =>
     container.querySelector("img")!.dispatchEvent(new Event("error")),
   );
@@ -51,4 +59,5 @@ it("falls back to the same attributed text story when a reviewed image fails", a
   expect(container.textContent).toContain("Geometry Workflow");
   expect(container.textContent).toContain("Blender Developer Blog");
   expect(container.textContent).toContain("A permitted short description.");
+  expect(container.querySelector(".news-story-copy")).not.toBeNull();
 });

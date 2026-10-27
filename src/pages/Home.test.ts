@@ -122,7 +122,6 @@ describe("Homepage Content Composition", () => {
       container.querySelector(".home-invitation a")?.getAttribute("href"),
     ).toBe("/projects/new");
     expect(container.querySelector("aside")).toBeNull();
-    expect(container.querySelector(".home-with-supporting")).toBeNull();
     expect(container.querySelectorAll(".home-section")).toHaveLength(1);
     expect(container.querySelector("[data-news]")).not.toBeNull();
     expect(container.querySelector(".home-search")).not.toBeNull();
@@ -209,6 +208,16 @@ describe("Homepage Content Composition", () => {
       },
     ]);
     await render();
+    const home = container.querySelector(".home-page")!;
+    const ordered = Array.from(home.children);
+    expect(ordered[0]).toBe(container.querySelector(".home-welcome"));
+    expect(ordered[1]).toBe(container.querySelector("[data-news]"));
+    expect(ordered[2].querySelector("#home-project-heading")).not.toBeNull();
+    expect(ordered[3]).toBe(container.querySelector(".home-collaborators"));
+    expect(ordered[4]).toBe(container.querySelector(".home-resources"));
+    expect(ordered[5]).toBe(container.querySelector(".home-sessions"));
+    expect(ordered[6]).toBe(container.querySelector(".home-marketplace"));
+    expect(container.querySelector("aside")).toBeNull();
     expect(container.querySelector(".home-invitation")).toBeNull();
     for (const path of [
       "/projects",

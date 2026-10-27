@@ -314,7 +314,13 @@ export function EnrollmentSetup({
       {expired ? (
         <>
           <p role="alert">This setup key has expired. Start setup again.</p>
-          <button className="button" type="button" onClick={onCancel}>
+          <ErrorBox error={error} />
+          <button
+            className="button"
+            type="button"
+            disabled={busy}
+            onClick={onCancel}
+          >
             Return to Security
           </button>
         </>
@@ -400,10 +406,14 @@ function SecuritySettings() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [emailConfirmationStarted, setEmailConfirmationStarted] =
+    useState(false);
   const [factor, setFactor] = useState("");
   const [action, setAction] = useState<"replace" | "recovery" | "disable">();
   const [enrollment, setEnrollment] = useState<MfaEnrollment>();
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>();
+  const resumeAttempted = useRef(false);
   const locked = useRef(false),
     generation = useRef(0),
     mounted = useRef(true);
@@ -429,6 +439,35 @@ function SecuritySettings() {
       window.removeEventListener("focus", reload);
     };
   }, [load]);
+  useEffect(() => {
+    const confirmation = status?.emailConfirmation;
+    if (!confirmation) {
+      setEmailCode("");
+      return;
+    }
+    setEmailConfirmationStarted(true);
+    const timeout = setTimeout(
+      () => {
+        setEmailCode("");
+        setStatus((current) =>
+          current?.emailConfirmation?.confirmationId ===
+          confirmation.confirmationId
+            ? { ...current, emailConfirmation: undefined }
+            : current,
+        );
+        setError(
+          new Error(
+            "Your email confirmation expired. Confirm with your connected account again.",
+          ),
+        );
+      },
+      Math.max(0, Date.parse(confirmation.expiresAt) - Date.now()),
+    );
+    return () => clearTimeout(timeout);
+  }, [
+    status?.emailConfirmation?.confirmationId,
+    status?.emailConfirmation?.expiresAt,
+  ]);
   async function run(task: () => Promise<void>) {
     if (locked.current) return;
     locked.current = true;
@@ -461,6 +500,57 @@ function SecuritySettings() {
     await refreshAccount();
     await load();
   }
+  async function startEnrollment() {
+    resumeAttempted.current = true;
+    const result = await authClient.mfa.enrollment();
+    if (!mounted.current) return;
+    if ("confirmationRequired" in result) {
+      setStatus((current) =>
+        current
+          ? {
+              ...current,
+              setupPending: true,
+              recentPrimaryAuthentication: false,
+            }
+          : current,
+      );
+    } else setEnrollment(result);
+  }
+  async function cancelSetup() {
+    await authClient.mfa.cancelEnrollment();
+    if (!mounted.current) return;
+    setEnrollment(undefined);
+    setFactor("");
+    setPassword("");
+    setEmailCode("");
+    setEmailConfirmationStarted(false);
+    resumeAttempted.current = false;
+    setStatus((current) =>
+      current
+        ? { ...current, setupPending: false, emailConfirmation: undefined }
+        : current,
+    );
+    await load();
+  }
+  useEffect(() => {
+    if (!status?.setupPending) resumeAttempted.current = false;
+    if (
+      isDemoMode ||
+      !status?.configured ||
+      status.enabled ||
+      !status.setupPending ||
+      !status.recentPrimaryAuthentication ||
+      enrollment ||
+      recoveryCodes ||
+      busy ||
+      error ||
+      resumeAttempted.current
+    )
+      return;
+    // Only the session-bound server intent and fresh server assurance resume setup.
+    // Redirect query parameters are not evidence of either.
+    void run(startEnrollment);
+  }, [status, enrollment, recoveryCodes, busy, error]);
   if (isDemoMode)
     return (
       <>
@@ -477,9 +567,10 @@ function SecuritySettings() {
         title="Security"
         body="Protect your account with an authenticator app."
       />
-      {params.get("reauth") === "failed" && (
-        <ErrorBox error="We could not confirm your sign-in. Try again with an account already connected to Foundry." />
-      )}
+      {params.get("reauth") === "failed" &&
+        !status?.recentPrimaryAuthentication && (
+          <ErrorBox error="We could not confirm your sign-in. Try again with an account already connected to Foundry." />
+        )}
       {!enrollment && <ErrorBox error={error} />}
       {message && <p role="status">{message}</p>}
       {recoveryCodes && (
@@ -525,76 +616,183 @@ function SecuritySettings() {
               !enrollment &&
               !recoveryCodes && (
                 <>
-                  {!status.recentPrimaryAuthentication && (
-                    <section
-                      className="security-reauth"
-                      aria-labelledby="confirm-signin-heading"
-                    >
-                      <h3 id="confirm-signin-heading">Confirm Your Sign-In</h3>
-                      {account?.hasPassword && (
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            void run(async () => {
-                              await authClient.reauthenticate(password);
-                              setPassword("");
-                              await refreshSecurity();
-                            });
-                          }}
-                        >
-                          <Field label="Current Password" required>
-                            <input
-                              type="password"
-                              autoComplete="current-password"
-                              value={password}
-                              maxLength={128}
-                              onChange={(e) => setPassword(e.target.value)}
-                              required
-                            />
-                          </Field>
-                          <button className="button" disabled={busy}>
-                            {busy ? (
-                              <Pending label="Confirming…" />
-                            ) : (
-                              "Confirm Password"
+                  {!status.recentPrimaryAuthentication &&
+                    (status.setupPending ||
+                      action ||
+                      status.emailConfirmation ||
+                      emailConfirmationStarted) && (
+                      <section
+                        className="security-reauth"
+                        aria-labelledby="confirm-signin-heading"
+                      >
+                        <h3 id="confirm-signin-heading">
+                          Confirm Your Sign-In
+                        </h3>
+                        {!status.enabled && (
+                          <p>
+                            Confirm it’s you before adding an authenticator to
+                            your account.
+                          </p>
+                        )}
+                        {status.emailConfirmation && (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const confirmation = status.emailConfirmation!;
+                              void run(async () => {
+                                await authClient.mfa.confirmEmail(
+                                  confirmation.confirmationId,
+                                  emailCode.trim(),
+                                );
+                                setEmailCode("");
+                                setEmailConfirmationStarted(false);
+                                setStatus((current) =>
+                                  current
+                                    ? {
+                                        ...current,
+                                        emailConfirmation: undefined,
+                                        recentPrimaryAuthentication: true,
+                                      }
+                                    : current,
+                                );
+                                if (!status.enabled && status.setupPending)
+                                  await startEnrollment();
+                                else await refreshSecurity();
+                              });
+                            }}
+                          >
+                            <p>
+                              Enter the 8-digit code sent to your account email.
+                            </p>
+                            <Field label="Email Confirmation Code" required>
+                              <input
+                                value={emailCode}
+                                onChange={(e) => setEmailCode(e.target.value)}
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                pattern="[0-9]{8}"
+                                maxLength={8}
+                                required
+                              />
+                            </Field>
+                            <button className="button" disabled={busy}>
+                              {busy ? (
+                                <Pending label="Confirming…" />
+                              ) : (
+                                "Confirm Code"
+                              )}
+                            </button>
+                          </form>
+                        )}
+                        {account?.hasPassword && (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              void run(async () => {
+                                await authClient.reauthenticate(password);
+                                setPassword("");
+                                if (!status.enabled && status.setupPending)
+                                  await startEnrollment();
+                                else await refreshSecurity();
+                              });
+                            }}
+                          >
+                            {params.get("reauth") === "password" && (
+                              <p>
+                                Confirm your current Foundry password to
+                                continue.
+                              </p>
                             )}
-                          </button>
-                        </form>
-                      )}
-                      <div className="actions">
-                        {(["google", "github"] as const)
-                          .filter((provider) =>
-                            account?.providers.includes(provider),
-                          )
-                          .map((provider) => (
-                            <a
+                            <Field label="Current Password" required>
+                              <input
+                                type="password"
+                                autoComplete="current-password"
+                                value={password}
+                                maxLength={128}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                              />
+                            </Field>
+                            <button className="button" disabled={busy}>
+                              {busy ? (
+                                <Pending label="Confirming…" />
+                              ) : (
+                                "Confirm Password"
+                              )}
+                            </button>
+                          </form>
+                        )}
+                        {!account?.hasPassword && (
+                          <div className="actions">
+                            {(["google", "github"] as const)
+                              .filter((provider) =>
+                                account?.providers.includes(provider),
+                              )
+                              .map((provider) => (
+                                <a
+                                  className="button subtle"
+                                  key={provider}
+                                  href={authClient.reauthenticationURL(
+                                    provider,
+                                  )}
+                                >
+                                  Confirm with{" "}
+                                  {provider === "google" ? "Google" : "GitHub"}
+                                </a>
+                              ))}
+                          </div>
+                        )}
+                        {status.enabled &&
+                          !action &&
+                          emailConfirmationStarted && (
+                            <button
+                              type="button"
                               className="button subtle"
-                              key={provider}
-                              href={authClient.reauthenticationURL(provider)}
+                              disabled={busy}
+                              onClick={() => void run(cancelSetup)}
                             >
-                              Confirm with{" "}
-                              {provider === "google" ? "Google" : "GitHub"}
-                            </a>
-                          ))}
-                      </div>
-                    </section>
-                  )}
-                  {status.recentPrimaryAuthentication && !status.enabled && (
+                              Cancel Confirmation
+                            </button>
+                          )}
+                      </section>
+                    )}
+                  {!status.enabled && !status.setupPending && (
                     <button
                       className="button"
                       disabled={busy}
-                      onClick={() =>
-                        void run(async () => {
-                          setEnrollment(await authClient.mfa.enrollment());
-                        })
-                      }
+                      onClick={() => void run(startEnrollment)}
                     >
                       {busy ? (
                         <Pending label="Preparing…" />
                       ) : (
-                        "Set Up Authenticator"
+                        "Set Up Authenticator App"
                       )}
                     </button>
+                  )}
+                  {!status.enabled && status.setupPending && (
+                    <div className="actions">
+                      {status.recentPrimaryAuthentication && (
+                        <button
+                          className="button"
+                          disabled={busy}
+                          onClick={() => void run(startEnrollment)}
+                        >
+                          {busy ? (
+                            <Pending label="Preparing Setup…" />
+                          ) : (
+                            "Retry Setup"
+                          )}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="button subtle"
+                        disabled={busy}
+                        onClick={() => void run(cancelSetup)}
+                      >
+                        Cancel Setup
+                      </button>
+                    </div>
                   )}
                   {status.enabled && !action && (
                     <div className="actions">
@@ -641,11 +839,17 @@ function SecuritySettings() {
                       onSubmit={(e) => {
                         e.preventDefault();
                         void run(async () => {
-                          if (action === "replace")
-                            setEnrollment(
-                              await authClient.mfa.enrollment(factor.trim()),
+                          if (action === "replace") {
+                            const result = await authClient.mfa.enrollment(
+                              factor.trim(),
                             );
-                          else if (action === "recovery") {
+                            if ("confirmationRequired" in result)
+                              throw new Error(
+                                "Confirm your sign-in again before replacing your authenticator.",
+                              );
+                            setError(undefined);
+                            setEnrollment(result);
+                          } else if (action === "recovery") {
                             const result = await authClient.mfa.recoveryCodes(
                               factor.trim(),
                             );
@@ -722,10 +926,12 @@ function SecuritySettings() {
                           type="button"
                           className="button subtle"
                           disabled={busy}
-                          onClick={() => {
-                            setAction(undefined);
-                            setFactor("");
-                          }}
+                          onClick={() =>
+                            void run(async () => {
+                              await cancelSetup();
+                              setAction(undefined);
+                            })
+                          }
                         >
                           Cancel
                         </button>
@@ -742,11 +948,7 @@ function SecuritySettings() {
               enrollment={enrollment}
               busy={busy}
               error={error}
-              onCancel={() => {
-                setEnrollment(undefined);
-                setFactor("");
-                setError(undefined);
-              }}
+              onCancel={() => void run(cancelSetup)}
               onConfirm={(code) =>
                 void run(async () => {
                   const result = await authClient.mfa.confirm(
@@ -759,6 +961,7 @@ function SecuritySettings() {
                       ? {
                           ...current,
                           enabled: true,
+                          setupPending: false,
                           recoveryRemaining: result.recoveryCodes.length,
                         }
                       : current,

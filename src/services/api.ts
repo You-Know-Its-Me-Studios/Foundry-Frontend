@@ -33,6 +33,8 @@ export type MfaStatus = {
   enrolledAt?: string;
   adminRequired: boolean;
   recentPrimaryAuthentication: boolean;
+  setupPending: boolean;
+  emailConfirmation?: { confirmationId: string; expiresAt: string };
   revision: number;
 };
 export type MfaEnrollment = {
@@ -42,6 +44,7 @@ export type MfaEnrollment = {
   expiresAt: string;
   replacing: boolean;
 };
+export type MfaEnrollmentStart = MfaEnrollment | { confirmationRequired: true };
 export type LoginResult =
   | { profileId: string; emailVerified: boolean; mfaRequired?: false }
   | { mfaRequired: true; expiresAt: string; next: string };
@@ -200,7 +203,13 @@ export const authClient = {
   mfa: {
     status: () => request<MfaStatus>("/auth/mfa"),
     enrollment: (code?: string) =>
-      request<MfaEnrollment>("/auth/mfa/enrollment", "POST", { code }),
+      request<MfaEnrollmentStart>("/auth/mfa/enrollment", "POST", { code }),
+    cancelEnrollment: () => request("/auth/mfa/enrollment/cancel", "POST"),
+    confirmEmail: (confirmationId: string, code: string) =>
+      request<{ confirmed: true }>("/auth/mfa/confirmation/email", "POST", {
+        confirmationId,
+        code,
+      }),
     async confirm(enrollmentId: string, code: string) {
       const result = await request<{ recoveryCodes: string[] }>(
         "/auth/mfa/enrollment/confirm",

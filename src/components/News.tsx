@@ -68,43 +68,45 @@ export function NewsStory({
           </figcaption>
         </figure>
       )}
-      <NewsAttribution article={article} />
-      <h3>
-        <a
-          href={article.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${article.title} (Opens in New Tab)`}
-        >
-          {article.title}
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </a>
-      </h3>
-      {featured && excerpt && <p>{excerpt}</p>}
-      {article.license && (
-        <small className="news-license">
+      <div className="news-story-copy">
+        <NewsAttribution article={article} />
+        <h3>
           <a
-            href={article.license.attributionUrl}
+            href={article.url}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={`${article.title} (Opens in New Tab)`}
           >
-            {article.license.attribution}
+            {article.title}
+            <ArrowUpRight size={18} aria-hidden="true" />
           </a>
-          {" · "}
-          <a
-            href={article.license.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {article.license.label}
-          </a>
-          {featured &&
-            excerpt &&
-            article.license.modified &&
-            " · Excerpt Adapted"}
-          {article.license.notice && <span>{article.license.notice}</span>}
-        </small>
-      )}
+        </h3>
+        {featured && excerpt && <p>{excerpt}</p>}
+        {article.license && (
+          <small className="news-license">
+            <a
+              href={article.license.attributionUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {article.license.attribution}
+            </a>
+            {" · "}
+            <a
+              href={article.license.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {article.license.label}
+            </a>
+            {featured &&
+              excerpt &&
+              article.license.modified &&
+              " · Excerpt Adapted"}
+            {article.license.notice && <span>{article.license.notice}</span>}
+          </small>
+        )}
+      </div>
     </article>
   );
 }

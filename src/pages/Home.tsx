@@ -66,223 +66,220 @@ export function Home() {
   const showResources = homeCollectionVisible(resources),
     showSessions = homeCollectionVisible(sessions),
     showProducts = homeCollectionVisible(products),
-    showSupporting = people.length > 0 || showResources || showSessions,
     showInvitation =
       (!loadError && (!projects.length || !people.length)) ||
       [resources, sessions, products].some(homeCollectionEmpty);
   return (
-    <div
-      className={`home-page${showSupporting ? " home-with-supporting" : ""}`}
-    >
-      <div className="home-main">
-        <header className="home-welcome">
-          <h1>Welcome to Foundry</h1>
-          <p>A place to make games, build software, and find your people.</p>
-          <form
-            className="home-search"
-            role="search"
-            aria-label="Find a Project"
-            onSubmit={(event) => {
-              event.preventDefault();
-              navigate(projectSearchPath(query));
-            }}
+    <div className="home-page">
+      <header className="home-welcome">
+        <h1>Welcome to Foundry</h1>
+        <p>A place to make games, build software, and find your people.</p>
+        <form
+          className="home-search"
+          role="search"
+          aria-label="Find a Project"
+          onSubmit={(event) => {
+            event.preventDefault();
+            navigate(projectSearchPath(query));
+          }}
+        >
+          <MagnifyingGlass size={20} aria-hidden="true" />
+          <label className="sr-only" htmlFor="home-project-search">
+            Find a Project to Join
+          </label>
+          <input
+            id="home-project-search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find a Project to Join"
+            maxLength={200}
+          />
+          <button
+            type="submit"
+            className="icon-button"
+            aria-label="Search Projects"
           >
-            <MagnifyingGlass size={20} aria-hidden="true" />
-            <label className="sr-only" htmlFor="home-project-search">
-              Find a Project to Join
-            </label>
-            <input
-              id="home-project-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Find a Project to Join"
-              maxLength={200}
-            />
-            <button
-              type="submit"
-              className="icon-button"
-              aria-label="Search Projects"
+            <ArrowRight size={22} />
+          </button>
+        </form>
+      </header>
+      <HomeNews />
+      {projects.length > 0 && (
+        <section
+          className="home-section"
+          aria-labelledby="home-project-heading"
+        >
+          <div className="section-heading">
+            <h2 id="home-project-heading">Open Projects</h2>
+            <Link className="text-link" to="/projects">
+              All Projects <ArrowRight size={17} />
+            </Link>
+          </div>
+          {projects.map(({ project, role }) => (
+            <article
+              className={`home-project-row ${project.cover ? "with-media" : ""}`}
+              key={project.id}
             >
-              <ArrowRight size={22} />
-            </button>
-          </form>
-        </header>
-        <HomeNews />
-        {projects.length > 0 && (
-          <section
-            className="home-section"
-            aria-labelledby="home-project-heading"
-          >
-            <div className="section-heading">
-              <h2 id="home-project-heading">Open Projects</h2>
-              <Link className="text-link" to="/projects">
-                All Projects <ArrowRight size={17} />
-              </Link>
-            </div>
-            {projects.map(({ project, role }) => (
-              <article
-                className={`home-project-row ${project.cover ? "with-media" : ""}`}
-                key={project.id}
-              >
-                {project.cover && (
-                  <Link
-                    className="home-project-media"
-                    to={`/projects/${project.id}`}
-                  >
-                    <ProjectMedia project={project} />
-                  </Link>
-                )}
-                <div className="home-project-copy">
+              {project.cover && (
+                <Link
+                  className="home-project-media"
+                  to={`/projects/${project.id}`}
+                >
+                  <ProjectMedia project={project} />
+                </Link>
+              )}
+              <div className="home-project-copy">
+                <h3>
+                  <Link to={`/projects/${project.id}`}>{project.name}</Link>
+                </h3>
+                <p>{project.tagline}</p>
+                {project.demo && <Badge>Demo Project</Badge>}
+              </div>
+              <div className="home-project-opening">
+                <Link
+                  className="text-link"
+                  to={
+                    role
+                      ? `/projects/${project.id}/roles/${role.id}`
+                      : `/projects/${project.id}#roles`
+                  }
+                >
+                  {role?.title || "Explore the Opportunity"}
+                  <ArrowRight size={18} />
+                </Link>
+                <p>{role?.description || project.interestNeeds}</p>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+      {people.length > 0 && (
+        <section className="home-section home-collaborators">
+          <SectionHeading
+            title="People to Meet"
+            to="/people"
+            action="View All"
+          />
+          <div className="home-people">
+            {people.map((person) => (
+              <article className="home-person" key={person.id}>
+                <Link
+                  to={`/people/${person.id}`}
+                  aria-label={`View ${person.name}`}
+                >
+                  <Avatar person={person} />
+                </Link>
+                <div>
                   <h3>
-                    <Link to={`/projects/${project.id}`}>{project.name}</Link>
+                    <Link to={`/people/${person.id}`}>{person.name}</Link>
                   </h3>
-                  <p>{project.tagline}</p>
-                  {project.demo && <Badge>Demo Project</Badge>}
+                  <p>{person.headline}</p>
+                  {person.demo && <Badge>Demo Profile</Badge>}
                 </div>
-                <div className="home-project-opening">
-                  <Link
-                    className="text-link"
-                    to={
-                      role
-                        ? `/projects/${project.id}/roles/${role.id}`
-                        : `/projects/${project.id}#roles`
-                    }
-                  >
-                    {role?.title || "Explore the Opportunity"}
-                    <ArrowRight size={18} />
-                  </Link>
-                  <p>{role?.description || project.interestNeeds}</p>
-                </div>
+                <Link
+                  className="icon-button"
+                  to={`/people/${person.id}`}
+                  aria-label={`View ${person.name}'s Profile`}
+                >
+                  <ArrowRight size={19} />
+                </Link>
               </article>
             ))}
-          </section>
-        )}
-        {showProducts && (
-          <section className="home-section home-marketplace">
-            <SectionHeading
-              title="Made by Members"
-              to="/marketplace"
-              action="Marketplace"
-            />
-            <DataState
-              loading={products.loading}
-              error={products.error}
-              retry={() => void products.refresh()}
-            >
-              {products.data?.items.length ? (
-                <div className="home-products">
-                  {products.data.items.map((product) => (
-                    <MarketCard product={product} key={product.id} />
-                  ))}
-                </div>
-              ) : undefined}
-            </DataState>
-          </section>
-        )}
-        {showInvitation && (
-          <section
-            className="home-section home-invitation"
-            aria-labelledby="home-invitation-heading"
+          </div>
+        </section>
+      )}
+      {showInvitation && (
+        <section
+          className="home-section home-invitation"
+          aria-labelledby="home-invitation-heading"
+        >
+          <div>
+            <h2 id="home-invitation-heading">Make Something Together</h2>
+            <p>Share what you’re building and find people to join you.</p>
+          </div>
+          <Link className="text-link" to="/projects/new">
+            Start a Project <ArrowRight size={17} />
+          </Link>
+        </section>
+      )}
+      {showResources && (
+        <section className="home-section home-resources">
+          <SectionHeading
+            title="Practical Learning"
+            to="/learning"
+            action="View All"
+          />
+          <DataState
+            loading={resources.loading}
+            error={resources.error}
+            retry={() => void resources.refresh()}
           >
-            <div>
-              <h2 id="home-invitation-heading">Make Something Together</h2>
-              <p>Share what you’re building and find people to join you.</p>
-            </div>
-            <Link className="text-link" to="/projects/new">
-              Start a Project <ArrowRight size={17} />
-            </Link>
-          </section>
-        )}
-      </div>
-      {showSupporting && (
-        <aside className="home-supporting">
-          {people.length > 0 && (
-            <section className="home-section home-collaborators">
-              <SectionHeading
-                title="People to Meet"
-                to="/people"
-                action="View All"
-              />
-              {people.map((person) => (
-                <article className="home-person" key={person.id}>
-                  <Link
-                    to={`/people/${person.id}`}
-                    aria-label={`View ${person.name}`}
-                  >
-                    <Avatar person={person} />
-                  </Link>
-                  <div>
-                    <h3>
-                      <Link to={`/people/${person.id}`}>{person.name}</Link>
-                    </h3>
-                    <p>{person.headline}</p>
-                    {person.demo && <Badge>Demo Profile</Badge>}
-                  </div>
-                  <Link
-                    className="icon-button"
-                    to={`/people/${person.id}`}
-                    aria-label={`View ${person.name}'s Profile`}
-                  >
-                    <ArrowRight size={19} />
-                  </Link>
-                </article>
-              ))}
-            </section>
-          )}
-          {showSessions && (
-            <section className="home-section home-sessions">
-              <SectionHeading
-                title="Sessions & Challenges"
-                to="/learning/sessions"
-                action="View All"
-              />
-              <DataState
-                loading={sessions.loading}
-                error={sessions.error}
-                retry={() => void sessions.refresh()}
-              >
-                {sessions.data?.items.length
-                  ? sessions.data.items.map((session) => (
-                      <SessionCard session={session} key={session.id} compact />
-                    ))
-                  : undefined}
-              </DataState>
-            </section>
-          )}
-          {showResources && (
-            <section className="home-section home-resources">
-              <SectionHeading
-                title="Practical Learning"
-                to="/learning"
-                action="View All"
-              />
-              <DataState
-                loading={resources.loading}
-                error={resources.error}
-                retry={() => void resources.refresh()}
-              >
-                {resources.data?.items.length
-                  ? resources.data.items.map((resource) => (
-                      <article className="home-resource" key={resource.id}>
-                        <BookOpen size={28} aria-hidden="true" />
-                        <div>
-                          <h3>
-                            <Link to={recordPath("resources", resource.id)}>
-                              {resource.title}
-                            </Link>
-                          </h3>
-                          <p>
-                            {label(resource.kind)} · {label(resource.access)}
-                            {resource.demo ? " · Demo" : ""}
-                          </p>
-                        </div>
-                      </article>
-                    ))
-                  : undefined}
-              </DataState>
-            </section>
-          )}
-        </aside>
+            {resources.data?.items.length ? (
+              <div className="home-resource-list">
+                {resources.data.items.map((resource) => (
+                  <article className="home-resource" key={resource.id}>
+                    <BookOpen size={28} aria-hidden="true" />
+                    <div>
+                      <h3>
+                        <Link to={recordPath("resources", resource.id)}>
+                          {resource.title}
+                        </Link>
+                      </h3>
+                      <p>
+                        {label(resource.kind)} · {label(resource.access)}
+                        {resource.demo ? " · Demo" : ""}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : undefined}
+          </DataState>
+        </section>
+      )}
+      {showSessions && (
+        <section className="home-section home-sessions">
+          <SectionHeading
+            title="Sessions & Challenges"
+            to="/learning/sessions"
+            action="View All"
+          />
+          <DataState
+            loading={sessions.loading}
+            error={sessions.error}
+            retry={() => void sessions.refresh()}
+          >
+            {sessions.data?.items.length ? (
+              <div className="home-session-list">
+                {sessions.data.items.map((session) => (
+                  <SessionCard session={session} key={session.id} compact />
+                ))}
+              </div>
+            ) : undefined}
+          </DataState>
+        </section>
+      )}
+      {showProducts && (
+        <section className="home-section home-marketplace">
+          <SectionHeading
+            title="Made by Members"
+            to="/marketplace"
+            action="Marketplace"
+          />
+          <DataState
+            loading={products.loading}
+            error={products.error}
+            retry={() => void products.refresh()}
+          >
+            {products.data?.items.length ? (
+              <div className="home-products">
+                {products.data.items.map((product) => (
+                  <MarketCard product={product} key={product.id} />
+                ))}
+              </div>
+            ) : undefined}
+          </DataState>
+        </section>
       )}
     </div>
   );

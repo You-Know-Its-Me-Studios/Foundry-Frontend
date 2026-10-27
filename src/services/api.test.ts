@@ -5,6 +5,39 @@ afterEach(() => {
   vi.resetModules();
 });
 describe("HTTP Service Boundary", () => {
+  it("keeps setup confirmation responses separate from enrollment secrets and submits only the bound email proof", async () => {
+    const json = (value: unknown) => new Response(JSON.stringify(value));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({
+          csrfToken: "isolated",
+          profileId: "isolated-account",
+          account: null,
+        }),
+      )
+      .mockResolvedValueOnce(json({ confirmationRequired: true }))
+      .mockResolvedValueOnce(json({ confirmed: true }))
+      .mockResolvedValueOnce(new Response(undefined, { status: 204 }));
+    vi.stubGlobal("fetch", fetcher);
+    const { authClient } = await import("./api");
+    await expect(authClient.mfa.enrollment()).resolves.toEqual({
+      confirmationRequired: true,
+    });
+    await authClient.mfa.confirmEmail("isolated-bound-id", "12345678");
+    expect(fetcher.mock.calls[2][0]).toMatch(
+      /\/auth\/mfa\/confirmation\/email$/,
+    );
+    expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({
+      confirmationId: "isolated-bound-id",
+      code: "12345678",
+    });
+    await authClient.mfa.cancelEnrollment();
+    expect(fetcher.mock.calls[3][0]).toMatch(
+      /\/auth\/mfa\/enrollment\/cancel$/,
+    );
+    expect(fetcher.mock.calls[3][1].headers["X-CSRF-Token"]).toBe("isolated");
+  });
   it("keeps one API prefix, sends credentials and CSRF, and preserves validation fields", async () => {
     vi.stubEnv("VITE_API_BASE_URL", "http://localhost:3000/api/");
     const fetcher = vi

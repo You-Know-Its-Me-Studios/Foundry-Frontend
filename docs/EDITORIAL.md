@@ -2,7 +2,7 @@
 
 ## Selected Direction
 
-The owner selected reference 1: a left navigation rail, a short welcome and project search, a news-led main column, and people/Learning to the right. This supersedes the previous large condensed heading, global top navigation, separate Workspace sidebar and promotional homepage composition. The supplied references are retained under `references/redesign/`; their fictional content is not production data.
+The owner selected reference 1 for the shared left navigation rail, warm visual system and news-led homepage. The subsequent homepage correction uses one content area: welcome/search, featured news and two headlines, then collaboration and practical Learning. It replaces the reference's separate right-hand column while retaining its visual language. The supplied references are retained under `references/redesign/`; their fictional content is not production data.
 
 | Reference | Applied To | Implementation |
 | --- | --- | --- |
@@ -32,11 +32,13 @@ Identity, agreements, payment modes, pricing, commissions, moderation, profile v
 
 Successfully empty project, collaborator, session, Marketplace and resource sections are omitted from the DOM. One compact invitation links to the existing `/projects/new` flow when any eligible area is confirmed empty, including when practical resources remain available. It does not enumerate missing activity or invent records. Loading and failed requests stay in their own sections with loading/retry controls; a failed primary read refresh does not count as a confirmed-empty project/people result. Cached empty results also retain the loading indicator while refreshing.
 
-The supporting column exists only when it has content or a pending/failed request to display. Without it, the homepage uses one content column. Homepage gutters are anchored next to the navigation rail instead of increasing through centered container margins on wide screens. Global rail/navigation rules are unchanged. Populated sections have short headings and one directory link; actual records retain their own detail links. The welcome, branding and real project search remain unchanged.
+The homepage now has one content area in DOM reading order. Collaboration, people, practical Learning, sessions and Marketplace follow the news, with no supporting aside or reserved right-hand column. Within those sections, actual records use responsive lists. Homepage gutters remain anchored next to the navigation rail, with a 1200px readable content bound. Global rail/navigation rules are unchanged. Populated sections have short headings and one directory link; actual records retain their own detail links. The welcome, branding and real project search remain unchanged.
+
+Permission-cleared images returned by the existing news API sit beside the featured story text on wide screens and stack above it on narrow screens. The text is grouped so attribution, title, permitted excerpt and license information stay together. A missing or failed image produces a compact text-only story without an empty media area; TechRepublic remains text-only. Images are not inferred from story URLs or substituted from unrelated content. Thin dividers separate selected story/list boundaries rather than every homepage heading.
 
 Homepage Learning requests `scope: "directory", placement: "home"`. The backend selects practical guides, workflows, breakdowns, practice and workshop materials before pagination, excludes screening/interview resources from this placement, and retains existing publication/audience checks. No document IDs or fabricated resources are embedded in the homepage. Ordinary Learning directories still contain their eligible screening resources.
 
-Technical evidence: `src/pages/Home.test.ts` covers consolidated empty/partial states, conditional sections/aside, loading/error/retry, directory/detail links, resource placement and search. `src/domain/home.test.ts` retains public recruitment/profile selection coverage. These are isolated React/data tests, not visual approval or an end-user journey certification. Release revision and live endpoint checks are recorded separately by the release workflow.
+Technical evidence: `src/pages/Home.test.ts` covers unified reading order, consolidated empty/partial states, conditional sections, loading/error/retry, directory/detail links, resource placement and search. `src/components/News.test.ts` covers grouped feature media/text and failed-image recovery; `src/domain/news.test.ts` retains source/image/license and text-only checks. `src/domain/home.test.ts` retains public recruitment/profile selection coverage. These are isolated React/data tests, not visual approval or an end-user journey certification. Release revision and live endpoint checks are recorded separately by the release workflow.
 
 ## Implementation and Technical Verification Checklist
 

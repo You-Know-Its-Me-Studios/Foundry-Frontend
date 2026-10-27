@@ -153,10 +153,21 @@ Security is a persistent Profile & Account destination at `/workspace/security`.
 
 | Behavior | Implementation | Verification |
 | --- | --- | --- |
-| Enrollment | Recent primary authentication through an existing password or linked Google/GitHub account; locally generated QR and manual key; explicit six-digit confirmation before activation | Isolated React tests check provider-only accounts, local QR calls, failed confirmation and configuration failure. No external QR service |
+| Enrollment | Action-first setup; fresh server proof opens QR immediately, otherwise password or account-bound provider plus email confirmation resumes setup; locally generated QR and manual key; explicit six-digit confirmation before activation | Isolated React tests check provider-only accounts, local QR calls, failed confirmation and configuration failure. No external QR service |
 | Recovery and replacement | Recovery codes are shown only from the successful mutation response, with Copy/Download; replacement retains the old factor until backend confirmation; administrators have no disable action | Recovery response retained even if the following status fetch fails; sensitive React state clears after dismissal/account switching; existing-factor replacement tested |
 | Sign-in | Password response/shared session carry a pending challenge; factor or recovery-code entry is required before returning to the server-approved destination | Duplicate submit lock, expired/failed challenge, safe internal returns and CSRF refresh tested with isolated mocked services |
 | Shared settings and errors | Security tab stays inside shared account navigation; pending-authentication errors link to the sign-in challenge | Account-navigation and error-control regression tests |
 | Delivery | Separate frontend/backend release through existing Cloudflare/Render workflows | Deployment revision and live endpoint status must be recorded by the release operator; local build success alone is not live activation |
 
 Technical checks are component/API tests and builds, not browser visual acceptance or a claim to have completed a human authenticator journey. The owner explicitly excluded visual reviews. No real account was enrolled, no real recovery codes were consumed, and no identity/signing/payment behavior was changed. The old duplicated safe-return function was consolidated into `domain/authentication.ts`; no prior MFA implementation was removed because this is a new capability.
+
+
+### Homepage And MFA Setup Follow-Up (2026-10-27)
+
+Homepage now follows one main reading order: welcome/search, featured news with optional cleared media beside the text, two supporting stories, then community and practical learning. The supporting aside and reserved-column CSS are deleted. Empty/loading/error distinctions and compact participation invitation remain. Backend image tracing found no fresh individually approved image to publish; no substitute image was generated. See EDITORIAL.md and Backend/docs/NEWS.md.
+
+Security initially presents status and Set Up Authenticator App. The backend chooses direct enrollment or confirmation. A server-bound setup intent plus qualifying recent proof resumes setup after confirmation; URL parameters alone never qualify. Passwordless members without fresh Google auth_time use the owner-approved account-bound provider check followed by a short-lived emailed code. This is first-party confirmation, not a claim that a provider chooser reauthenticated the user. Codes are entered only against the server-returned confirmation ID. Expiry, rejection and cancellation leave retry paths; account switching clears transient inputs. Existing-factor replacement, disabling and recovery-code regeneration keep their additional factor check.
+
+Technical checks use isolated React/API/Mongo tests. No browser visual audit, owner enrollment, real provider login, real confirmation email, or user-journey certification was performed. Exact commit/deployment receipts and HTTP checks are recorded in ignored artifacts/homepage-mfa-entry-release.json. Historical signed documents and Didit/Discord/payment behavior are unchanged.
+
+Follow-up checks passed: 160 frontend tests across 24 files, TypeScript/Worker checks and production build, plus 16 local static-worker route/header checks. Independent security review cleared the final setup/confirmation UI. Deployment is verified separately; its exact receipt is recorded at release.
