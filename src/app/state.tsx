@@ -26,6 +26,7 @@ interface AppState {
   workspace?: WorkspaceSummary;
   mutationRevision: number;
   account: AuthSession["account"];
+  mfaChallenge?: AuthSession["mfaChallenge"];
   refreshAccount: (reconcile?: boolean) => Promise<void>;
   services: FoundryServices;
   refresh: () => Promise<void>;
@@ -212,6 +213,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             ? workspace
             : undefined,
         mutationRevision,
+        mfaChallenge: session?.mfaChallenge,
         account:
           session?.profileId === data.session.profileId
             ? session.account

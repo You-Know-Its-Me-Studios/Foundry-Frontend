@@ -518,6 +518,7 @@ export type ProjectInput = Omit<
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =
+  | "MFA_REQUIRED"
   | "VALIDATION"
   | "NOT_FOUND"
   | "CONFLICT"

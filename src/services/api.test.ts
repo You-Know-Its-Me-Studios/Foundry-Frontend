@@ -66,4 +66,99 @@ describe("HTTP Service Boundary", () => {
     });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
+  it("keeps pending MFA login separate from an authenticated account", async () => {
+    vi.stubGlobal("window", {
+      location: { hostname: "localhost" },
+      dispatchEvent: vi.fn(),
+    });
+    const challenge = {
+      expiresAt: "2030-01-01T00:00:00Z",
+      next: "/workspace/messages",
+    };
+    const json = (value: unknown) => new Response(JSON.stringify(value));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({ csrfToken: "initial", profileId: null, account: null }),
+      )
+      .mockResolvedValueOnce(json({ mfaRequired: true, ...challenge }))
+      .mockResolvedValueOnce(
+        json({
+          csrfToken: "pending",
+          profileId: null,
+          account: null,
+          mfaChallenge: challenge,
+        }),
+      );
+    vi.stubGlobal("fetch", fetcher);
+    const { authClient } = await import("./api");
+    await expect(
+      authClient.login(
+        "isolated@example.test",
+        "isolated-password",
+        challenge.next,
+      ),
+    ).resolves.toEqual({ mfaRequired: true, ...challenge });
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({
+      email: "isolated@example.test",
+      password: "isolated-password",
+      next: challenge.next,
+    });
+    expect(fetcher.mock.calls[2][0]).toMatch(/\/auth\/session$/);
+  });
+  it("returns one-time recovery codes before any follow-up request can fail", async () => {
+    const json = (value: unknown) => new Response(JSON.stringify(value));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({
+          csrfToken: "isolated",
+          profileId: "isolated-account",
+          account: null,
+        }),
+      )
+      .mockResolvedValueOnce(json({ recoveryCodes: ["ISOLATED-CODE"] }));
+    vi.stubGlobal("fetch", fetcher);
+    const { authClient } = await import("./api");
+    await expect(
+      authClient.mfa.confirm("isolated-enrollment", "123456"),
+    ).resolves.toEqual({ recoveryCodes: ["ISOLATED-CODE"] });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[1][0]).toMatch(
+      /\/auth\/mfa\/enrollment\/confirm$/,
+    );
+    expect(fetcher.mock.calls[1][1]).toMatchObject({
+      credentials: "include",
+      headers: { "X-CSRF-Token": "isolated" },
+      body: JSON.stringify({
+        enrollmentId: "isolated-enrollment",
+        code: "123456",
+      }),
+    });
+  });
+  it("refreshes CSRF after challenge completion before the next mutation", async () => {
+    const json = (value: unknown) => new Response(JSON.stringify(value));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({ csrfToken: "pending", profileId: null, account: null }),
+      )
+      .mockResolvedValueOnce(
+        json({ profileId: "isolated-account", next: "/workspace" }),
+      )
+      .mockResolvedValueOnce(
+        json({
+          csrfToken: "rotated",
+          profileId: "isolated-account",
+          account: null,
+        }),
+      )
+      .mockResolvedValueOnce(json({ disabled: true }));
+    vi.stubGlobal("fetch", fetcher);
+    const { authClient } = await import("./api");
+    await authClient.mfa.challenge("ISOLATED-CODE");
+    await authClient.session();
+    await authClient.mfa.disable("123456");
+    expect(fetcher.mock.calls[3][1].headers["X-CSRF-Token"]).toBe("rotated");
+  });
 });

@@ -24,7 +24,27 @@ export type AuthSession = {
   profileId: string | null;
   csrfToken: string;
   account: Account | null;
+  mfaChallenge?: { expiresAt: string; next: string };
 };
+export type MfaStatus = {
+  enabled: boolean;
+  configured: boolean;
+  recoveryRemaining: number;
+  enrolledAt?: string;
+  adminRequired: boolean;
+  recentPrimaryAuthentication: boolean;
+  revision: number;
+};
+export type MfaEnrollment = {
+  enrollmentId: string;
+  secret: string;
+  uri: string;
+  expiresAt: string;
+  replacing: boolean;
+};
+export type LoginResult =
+  | { profileId: string; emailVerified: boolean; mfaRequired?: false }
+  | { mfaRequired: true; expiresAt: string; next: string };
 let csrfToken: string | undefined;
 let initialization: Promise<AuthSession> | undefined;
 async function session(): Promise<AuthSession> {
@@ -128,12 +148,12 @@ export const authClient = {
   session: () => session(),
   reconcileIdentity: () =>
     request<AccountIdentity>("/auth/identity/reconcile", "POST"),
-  async login(email: string, password: string) {
-    const value = await request<{ profileId: string; emailVerified: boolean }>(
-      "/auth/login",
-      "POST",
-      { email, password },
-    );
+  async login(email: string, password: string, next?: string) {
+    const value = await request<LoginResult>("/auth/login", "POST", {
+      email,
+      password,
+      ...(next ? { next } : {}),
+    });
     await reinitialize();
     return value;
   },
@@ -175,6 +195,44 @@ export const authClient = {
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
     `${API_BASE}/auth/${provider}?next=${encodeURIComponent(next)}`,
+  reauthenticationURL: (provider: "google" | "github") =>
+    `${API_BASE}/auth/${provider}?reauth=true&next=${encodeURIComponent("/workspace/security")}`,
+  mfa: {
+    status: () => request<MfaStatus>("/auth/mfa"),
+    enrollment: (code?: string) =>
+      request<MfaEnrollment>("/auth/mfa/enrollment", "POST", { code }),
+    async confirm(enrollmentId: string, code: string) {
+      const result = await request<{ recoveryCodes: string[] }>(
+        "/auth/mfa/enrollment/confirm",
+        "POST",
+        { enrollmentId, code },
+      );
+      return result;
+    },
+    async recoveryCodes(code: string) {
+      const result = await request<{ recoveryCodes: string[] }>(
+        "/auth/mfa/recovery-codes",
+        "POST",
+        { code },
+      );
+      return result;
+    },
+    async disable(code: string) {
+      await request("/auth/mfa/disable", "POST", { code });
+    },
+    async challenge(code: string) {
+      const result = await request<{ profileId: string; next: string }>(
+        "/auth/mfa/challenge",
+        "POST",
+        { code },
+      );
+      return result;
+    },
+    async cancel() {
+      await request("/auth/mfa/cancel", "POST");
+      await reinitialize();
+    },
+  },
 };
 export class HttpFoundry implements FoundryServices {
   async view() {

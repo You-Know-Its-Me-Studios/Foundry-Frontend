@@ -146,3 +146,17 @@ New automated checks are Backend/tests/profile-identity.test.ts and Frontend/src
 ## Reference Redesign (2026-10-26)
 
 The selected rail homepage and image-to-page mapping are authoritative in [EDITORIAL.md](EDITORIAL.md). Public/editor/account navigation now shares one rail; old Workspace selector/sidebar and hero-span test assertions were removed or updated. Existing account, draft, permission and progressive-disclosure behavior remains. Technical tests cover public/home selection, real search destinations, active editor context, retained store access and real chronological activity. Browser acceptance and screenshot auditing are explicitly excluded by the owner for this release; earlier browser records describe their respective historical revisions.
+
+## Authenticator MFA (2026-10-27)
+
+Security is a persistent Profile & Account destination at `/workspace/security`. `/sign-in/mfa` handles pending authentication separately from an ordinary signed-in account. Existing identity verification and Discord signing remain independent.
+
+| Behavior | Implementation | Verification |
+| --- | --- | --- |
+| Enrollment | Recent primary authentication through an existing password or linked Google/GitHub account; locally generated QR and manual key; explicit six-digit confirmation before activation | Isolated React tests check provider-only accounts, local QR calls, failed confirmation and configuration failure. No external QR service |
+| Recovery and replacement | Recovery codes are shown only from the successful mutation response, with Copy/Download; replacement retains the old factor until backend confirmation; administrators have no disable action | Recovery response retained even if the following status fetch fails; sensitive React state clears after dismissal/account switching; existing-factor replacement tested |
+| Sign-in | Password response/shared session carry a pending challenge; factor or recovery-code entry is required before returning to the server-approved destination | Duplicate submit lock, expired/failed challenge, safe internal returns and CSRF refresh tested with isolated mocked services |
+| Shared settings and errors | Security tab stays inside shared account navigation; pending-authentication errors link to the sign-in challenge | Account-navigation and error-control regression tests |
+| Delivery | Separate frontend/backend release through existing Cloudflare/Render workflows | Deployment revision and live endpoint status must be recorded by the release operator; local build success alone is not live activation |
+
+Technical checks are component/API tests and builds, not browser visual acceptance or a claim to have completed a human authenticator journey. The owner explicitly excluded visual reviews. No real account was enrolled, no real recovery codes were consumed, and no identity/signing/payment behavior was changed. The old duplicated safe-return function was consolidated into `domain/authentication.ts`; no prior MFA implementation was removed because this is a new capability.

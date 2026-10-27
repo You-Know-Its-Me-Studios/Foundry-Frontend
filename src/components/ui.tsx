@@ -171,6 +171,13 @@ export function ErrorBox({
             ))}
           </ul>
         )}
+        {typeof error === "object" &&
+          "code" in error &&
+          error.code === "MFA_REQUIRED" && (
+            <p>
+              <Link to="/sign-in/mfa">Complete Sign-In</Link>
+            </p>
+          )}
       </div>
     </div>
   );

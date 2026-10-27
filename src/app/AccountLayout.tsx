@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 const destinations = [
   ["/workspace/settings", "Profile & Privacy"],
   ["/workspace/account", "Account & Sign-In"],
+  ["/workspace/security", "Security"],
   ["/workspace/notifications/preferences", "Notification Preferences"],
   ["/workspace/billing", "Billing & Introductions"],
   ["/workspace/publishing", "Portfolio Publishing"],

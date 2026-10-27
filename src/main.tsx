@@ -1,4 +1,5 @@
 import { News } from "./pages/News";
+import { Security, MfaChallenge } from "./pages/Security";
 import { PortfolioWizard } from "./pages/PortfolioWizard";
 import { ManageFollowing } from "./pages/Following";
 import { SavedSearchList } from "./components/SavedSearches";
@@ -272,6 +273,7 @@ const router = createBrowserRouter([
       ].map((page) => ({ path: page, element: <Information page={page} /> })),
       { path: "help", element: <Help /> },
       { path: "sign-in", element: <SignIn /> },
+      { path: "sign-in/mfa", element: <MfaChallenge /> },
       { path: "register", element: <SignIn register /> },
       { path: "onboarding", element: <Onboarding /> },
       ...(isDemoMode ? [{ path: "preview", element: <Preview /> }] : []),
@@ -311,6 +313,7 @@ const router = createBrowserRouter([
             children: [
               { path: "settings", element: <Settings /> },
               { path: "account", element: <AccountSettings /> },
+              { path: "security", element: <Security /> },
               {
                 path: "notifications/preferences",
                 element: <NotificationPreferences />,

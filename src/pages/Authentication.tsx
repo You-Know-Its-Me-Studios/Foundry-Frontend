@@ -1,17 +1,14 @@
 import { ProfileNames } from "../components/ProfileNames";
 import { useEffect, useState } from "react";
 import { DiscordAccount } from "../components/Discord";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
 import { AccountIdentity } from "../components/AccountIdentity";
 import { authClient, isDemoSite, type AuthSession } from "../services/api";
 import { ErrorBox, Field, Pending, PageHead } from "../components/ui";
 import type { Profile } from "../domain/models";
 import { UploadLibrary } from "../components/UploadLibrary";
-const destination = (v: string | null) =>
-  v?.startsWith("/") && !v.startsWith("//") && !v.includes("\\")
-    ? v
-    : "/workspace";
+import { safeAuthenticationDestination as destination } from "../domain/authentication";
 const providerErrors: Record<string, string> = {
   "oauth-state": "Your sign-in request expired. Please try again.",
   "oauth-cancelled": "Sign-in was cancelled.",
@@ -24,7 +21,7 @@ const providerErrors: Record<string, string> = {
 export function Authentication({ register = false }: { register?: boolean }) {
   const [params] = useSearchParams(),
     navigate = useNavigate(),
-    { refresh } = useApp(),
+    { refresh, mfaChallenge } = useApp(),
     task = useTask();
   const next = destination(params.get("next"));
   const [providerError, setProviderError] = useState<Error>();
@@ -42,6 +39,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     [name, setName] = useState(""),
     [handle, setHandle] = useState(""),
     [intent, setIntent] = useState<Profile["intent"]>("explore");
+  if (mfaChallenge) return <Navigate replace to="/sign-in/mfa" />;
   return (
     <div className="account-page container section">
       <div className="account-intro">
@@ -111,9 +109,9 @@ export function Authentication({ register = false }: { register?: boolean }) {
                   `/verify-email?next=${encodeURIComponent(next)}${result.emailStatus === "failed" ? "&delivery=failed" : ""}`,
                 );
               } else {
-                await authClient.login(email, password);
+                const result = await authClient.login(email, password, next);
                 await refresh();
-                navigate(next);
+                navigate(result.mfaRequired ? "/sign-in/mfa" : next);
               }
             });
           }}
