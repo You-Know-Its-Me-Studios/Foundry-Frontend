@@ -6,18 +6,21 @@ import { newsService } from "../services/news";
 import type { NewsArticle } from "../domain/news";
 import { ErrorBox, Pending } from "./ui";
 export function NewsAttribution({ article }: { article: NewsArticle }) {
+  const date = new Date(article.publishedAt);
   return (
     <div className="news-attribution">
       <span>{article.publisher}</span>
       {article.author && <span className="news-author">{article.author}</span>}
-      <time dateTime={article.publishedAt}>
-        {new Date(article.publishedAt).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-          timeZone: "UTC",
-        })}
-      </time>
+      {Number.isFinite(date.getTime()) && (
+        <time dateTime={article.publishedAt}>
+          {date.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "UTC",
+          })}
+        </time>
+      )}
     </div>
   );
 }
@@ -30,9 +33,13 @@ export function NewsStory({
 }) {
   const [failedImage, setFailedImage] = useState<string>();
   const image = article.sourceId !== "techrepublic" && article.image;
+  const showImage = featured && image && failedImage !== image.url;
+  const excerpt = article.excerpt?.trim();
   return (
-    <article className={`news-story${featured ? " news-story-featured" : ""}`}>
-      {featured && image && failedImage !== image.url && (
+    <article
+      className={`news-story${featured ? " news-story-featured" : ""}${showImage ? " news-story-with-image" : " news-story-text-only"}`}
+    >
+      {showImage && (
         <figure className="news-image">
           <a
             href={article.url}
@@ -73,7 +80,7 @@ export function NewsStory({
           <ArrowUpRight size={18} aria-hidden="true" />
         </a>
       </h3>
-      {featured && article.excerpt && <p>{article.excerpt}</p>}
+      {featured && excerpt && <p>{excerpt}</p>}
       {article.license && (
         <small className="news-license">
           <a
@@ -92,7 +99,7 @@ export function NewsStory({
             {article.license.label}
           </a>
           {featured &&
-            article.excerpt &&
+            excerpt &&
             article.license.modified &&
             " · Excerpt Adapted"}
           {article.license.notice && <span>{article.license.notice}</span>}

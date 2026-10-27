@@ -402,6 +402,7 @@ export type CommunityInput<K extends CommunityKind> = Partial<
   Pick<RecordBase, "title" | "summary" | "visibility">;
 export interface CommunityFilters {
   scope?: "directory" | "management";
+  placement?: "home";
   q?: string;
   kind?: string;
   discipline?: string[];

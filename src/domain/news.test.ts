@@ -37,6 +37,8 @@ it("renders untrusted headlines as text with secure original links and no missin
   expect(html).toContain('rel="noopener noreferrer"');
   expect(html).toContain("Oct 20, 2026");
   expect(html).not.toContain("<img");
+  expect(html).toContain("news-story-text-only");
+  expect(html).not.toContain("<figure");
 });
 
 it("shows approved image credit and license, while TechRepublic remains text-only", () => {
@@ -72,6 +74,7 @@ it("shows approved image credit and license, while TechRepublic remains text-onl
   expect(html).toContain("Excerpt Adapted");
   expect(html).toContain("The Artist");
   expect(html).toContain("<img");
+  expect(html).toContain("news-story-with-image");
   expect(
     renderToStaticMarkup(
       createElement(NewsStory, {
@@ -80,4 +83,40 @@ it("shows approved image credit and license, while TechRepublic remains text-onl
       }),
     ),
   ).not.toContain("<img");
+});
+
+it("keeps a text-only feature useful without fabricating excerpts or dates", () => {
+  const article = {
+    id: "text-only",
+    sourceId: "github",
+    publisher: "GitHub AI & ML",
+    title: "A Development Update",
+    url: "https://github.blog/example/",
+    publishedAt: "",
+    topics: [] as any[],
+  };
+  const html = renderToStaticMarkup(
+    createElement(NewsStory, { featured: true, article }),
+  );
+  expect(html).toContain("GitHub AI &amp; ML");
+  expect(html).toContain("A Development Update");
+  expect(html).toContain("news-story-text-only");
+  expect(html).not.toMatch(/<time|Invalid Date|<p>|<figure/);
+  const excerpt = renderToStaticMarkup(
+    createElement(NewsStory, {
+      featured: true,
+      article: {
+        ...article,
+        sourceId: "techrepublic",
+        publisher: "TechRepublic",
+        publishedAt: "2026-10-20T12:00:00Z",
+        excerpt: "A short, permitted feed description <not HTML>.",
+      },
+    }),
+  );
+  expect(excerpt).toContain(
+    "A short, permitted feed description &lt;not HTML&gt;.",
+  );
+  expect(excerpt).toContain("Oct 20, 2026");
+  expect(excerpt).not.toContain("<img");
 });

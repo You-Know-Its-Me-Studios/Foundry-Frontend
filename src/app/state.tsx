@@ -25,6 +25,7 @@ interface AppState {
   data: ViewData;
   workspace?: WorkspaceSummary;
   mutationRevision: number;
+  loadError?: string;
   account: AuthSession["account"];
   mfaChallenge?: AuthSession["mfaChallenge"];
   refreshAccount: (reconcile?: boolean) => Promise<void>;
@@ -213,6 +214,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             ? workspace
             : undefined,
         mutationRevision,
+        loadError: error,
         mfaChallenge: session?.mfaChallenge,
         account:
           session?.profileId === data.session.profileId

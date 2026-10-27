@@ -1,4 +1,17 @@
 import type { Profile, Project, Role } from "./models";
+type HomeCollectionState = {
+  data?: { items: readonly unknown[] };
+  loading: boolean;
+  error?: Error;
+};
+export function homeCollectionEmpty(state: HomeCollectionState) {
+  return (
+    !!state.data && !state.loading && !state.error && !state.data.items.length
+  );
+}
+export function homeCollectionVisible(state: HomeCollectionState) {
+  return !homeCollectionEmpty(state);
+}
 export function projectSearchPath(query: string) {
   const value = query.trim();
   return value

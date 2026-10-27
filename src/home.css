@@ -1,8 +1,16 @@
 .home-page {
+  --home-gutter: clamp(20px, 2vw, 32px);
   display: grid;
-  grid-template-columns: minmax(0, 2.1fr) minmax(275px, 1fr);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 30px;
+  width: calc(100% - var(--home-gutter) * 2);
+  max-width: 1680px;
+  margin-inline: var(--home-gutter);
   padding-block: 26px 48px;
+}
+.home-page.home-with-supporting {
+  grid-template-columns: minmax(0, 2.1fr) minmax(275px, 1fr);
 }
 .home-main,
 .home-supporting {
@@ -60,6 +68,14 @@
   margin-bottom: 18px;
   align-items: baseline;
   gap: 14px;
+}
+.home-section h2 {
+  font-size: clamp(1.35rem, 1.6vw, 1.7rem);
+  text-wrap: balance;
+}
+.home-supporting .section-heading {
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 .home-section .section-heading .text-link,
 .home-news .section-heading .text-link {
@@ -127,9 +143,6 @@
 .home-supporting h2 {
   margin-bottom: 7px;
 }
-.home-collaborators > .muted {
-  font-size: 14px;
-}
 .home-person {
   display: flex;
   align-items: center;
@@ -156,25 +169,35 @@
   flex-shrink: 0;
   color: var(--accent);
 }
-.home-collaborators > .text-link {
-  margin-top: 18px;
-}
-.home-empty {
-  color: var(--muted);
-  font-size: 14px;
-  margin-block: 14px 18px;
-  line-height: 1.7;
-}
-.home-resources {
-  margin-block: 22px;
-  border-top: 1px solid var(--line);
-}
 .home-resource {
   display: flex;
   gap: 18px;
   align-items: flex-start;
   padding-block: 22px;
   border-bottom: 1px solid var(--line);
+}
+.home-resource:first-of-type {
+  padding-top: 0;
+}
+.home-resource:last-child,
+.home-person:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.home-invitation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+.home-invitation p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.home-invitation > .text-link {
+  flex-shrink: 0;
 }
 .home-resource > svg {
   color: var(--accent);
@@ -204,7 +227,7 @@
   margin-top: 10px;
 }
 @media (max-width: 1200px) {
-  .home-page {
+  .home-page.home-with-supporting {
     grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr);
     gap: 24px;
   }
@@ -228,7 +251,7 @@
   }
 }
 @media (max-width: 1050px) and (min-width: 901px), (max-width: 760px) {
-  .home-page {
+  .home-page.home-with-supporting {
     grid-template-columns: minmax(0, 1fr);
   }
   .home-supporting {

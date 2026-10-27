@@ -28,6 +28,16 @@ Homepage selection uses the scoped read model: public, published, non-hidden pro
 
 Identity, agreements, payment modes, pricing, commissions, moderation, profile visibility, storefront ownership/staff, purchase/download entitlements, notifications and demo data separation are unchanged. The redesign creates no production sample activity. Product/person/project images shown on their pages come from those actual records, not the reference illustrations.
 
+### Homepage Follow-Up (2026-10-27)
+
+Successfully empty project, collaborator, session, Marketplace and resource sections are omitted from the DOM. One compact invitation links to the existing `/projects/new` flow when any eligible area is confirmed empty, including when practical resources remain available. It does not enumerate missing activity or invent records. Loading and failed requests stay in their own sections with loading/retry controls; a failed primary read refresh does not count as a confirmed-empty project/people result. Cached empty results also retain the loading indicator while refreshing.
+
+The supporting column exists only when it has content or a pending/failed request to display. Without it, the homepage uses one content column. Homepage gutters are anchored next to the navigation rail instead of increasing through centered container margins on wide screens. Global rail/navigation rules are unchanged. Populated sections have short headings and one directory link; actual records retain their own detail links. The welcome, branding and real project search remain unchanged.
+
+Homepage Learning requests `scope: "directory", placement: "home"`. The backend selects practical guides, workflows, breakdowns, practice and workshop materials before pagination, excludes screening/interview resources from this placement, and retains existing publication/audience checks. No document IDs or fabricated resources are embedded in the homepage. Ordinary Learning directories still contain their eligible screening resources.
+
+Technical evidence: `src/pages/Home.test.ts` covers consolidated empty/partial states, conditional sections/aside, loading/error/retry, directory/detail links, resource placement and search. `src/domain/home.test.ts` retains public recruitment/profile selection coverage. These are isolated React/data tests, not visual approval or an end-user journey certification. Release revision and live endpoint checks are recorded separately by the release workflow.
+
 ## Implementation and Technical Verification Checklist
 
 | Area | Implementation | Technical Verification / Acceptance |
@@ -42,3 +52,5 @@ Identity, agreements, payment modes, pricing, commissions, moderation, profile v
 | Visual acceptance | Owner review | Explicitly not performed/certified by the agent; no browser journey or screenshot audit requested |
 
 Technical output: frontend `artifacts/redesign-tests.log`, `redesign-render-tests.log`, `redesign-build.log`, `redesign-worker.log`; backend `artifacts/redesign-tests.log`, `redesign-focused-tests.log`, `redesign-build.log`. These are technical checks, not visual approval. No payments, signatures, government ID submissions or external account configuration were exercised.
+
+Homepage refinement release checks: 145 frontend tests across 24 files, frontend typecheck/production build, 16 local Worker checks, and 34 backend Learning/news tests plus backend typecheck/build passed. The later independent logic review covered source permissions, conditional sections, and loading/error distinctions. Existing content is unchanged; no new image permission, identity, agreement, payment or configuration action was introduced. Exact release receipts and public API checks: artifacts/homepage-refinement-release.json. Appearance remains owner review.
