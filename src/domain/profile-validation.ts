@@ -122,8 +122,6 @@ export function validateProfessionalProfile(p: Profile) {
     p.openness.some((x) => !OPENNESS_OPTIONS.some(([id]) => id === x.kind))
   )
     errors.openness = "Select distinct collaboration preferences.";
-  if (p.openness.some((x) => x.conditions.length > 300))
-    errors.conditions = "Keep preference conditions to 300 characters.";
   if (Object.keys(errors).length)
     throw new ServiceError(
       "VALIDATION",
@@ -131,19 +129,13 @@ export function validateProfessionalProfile(p: Profile) {
       errors,
     );
 }
-export function matchesOpenness(
-  p: Pick<Profile, "openness" | "opennessMatch">,
+export function includesOpenness(
+  p: Pick<Profile, "openness">,
   selected: OpennessKind[] = [],
-  mode: "any" | "all" = "any",
 ) {
-  if (!selected.length) return true;
-  if (p.opennessMatch === "all")
-    return (
-      p.openness.length > 0 &&
-      p.openness.every((x) => selected.includes(x.kind))
-    );
-  return mode === "all"
-    ? selected.every((x) => p.openness.some((p) => p.kind === x))
-    : selected.some((x) => p.openness.some((p) => p.kind === x));
+  return (
+    !selected.length ||
+    selected.some((kind) => p.openness.some((item) => item.kind === kind))
+  );
 }
 export { validateOpportunities } from "./opportunities";

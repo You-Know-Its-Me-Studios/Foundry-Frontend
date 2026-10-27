@@ -10,7 +10,7 @@ import {
   DISCIPLINE_OPTIONS,
 } from "../domain/collaboration";
 import {
-  matchesOpenness,
+  includesOpenness,
   validateCategories,
   validateOpportunities,
   validateProfessionalProfile,
@@ -545,7 +545,7 @@ export class MockFoundry implements FoundryServices {
                   (!filters.proficiency ||
                     t.proficiency === filters.proficiency),
               )) &&
-            matchesOpenness(p, filters.openness, filters.opennessMode) &&
+            includesOpenness(p, filters.openness) &&
             (!filters.skill ||
               `${p.skills} ${p.tools}`
                 .toLowerCase()
@@ -603,7 +603,6 @@ export class MockFoundry implements FoundryServices {
           "shippedWork",
           "education",
           "openness",
-          "opennessMatch",
         ] as const;
         const next = { ...p };
         for (const key of allowed)

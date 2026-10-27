@@ -479,7 +479,6 @@ export function makeSeed(): DomainData {
         shippedWork: [],
         education: [],
         openness: [],
-        opennessMatch: "any" as const,
       },
       onboardingComplete: true,
       intent: id === "morgan" ? "both" : "contribute",
@@ -800,7 +799,7 @@ export function makeSeed(): DomainData {
     }),
   );
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     revision: 0,
     profiles: profiles.map(professionalSeed),
     projects,

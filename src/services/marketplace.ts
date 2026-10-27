@@ -16,7 +16,6 @@ import type {
   MarketRelease,
   MarketSearch,
   MarketSupport,
-  MarketVerification,
   PublicMarketStore,
   MarketAllowance,
 } from "../domain/marketplace";
@@ -140,11 +139,6 @@ export interface MarketplaceServices {
     id?: string,
   ): Promise<MarketRelease>;
   publishRelease(id: string, scheduled: boolean): Promise<MarketProductDetail>;
-  startIdentity(
-    name: string,
-    disclosureVersion: string,
-  ): Promise<{ attemptId: string; url?: string }>;
-  checkIdentity(): Promise<MarketVerification>;
   sign(
     name: string,
     agreement: MarketConfiguration["agreement"],
@@ -344,14 +338,6 @@ export class HttpMarketplace implements MarketplaceServices {
       "POST",
       { scheduled },
     );
-  startIdentity = (name: string, disclosureVersion: string) =>
-    request<{ attemptId: string; url?: string }>(
-      "/marketplace/identity/start",
-      "POST",
-      { legalName: name, disclosureVersion, disclosureAccepted: true },
-    );
-  checkIdentity = () =>
-    request<MarketVerification>("/marketplace/identity/check", "POST");
   sign = (
     name: string,
     agreement: MarketConfiguration["agreement"],

@@ -56,11 +56,9 @@ async function basics(page: Page) {
     .getByLabel("Headline", { exact: true })
     .fill("Indie Game Developer");
   await page.getByLabel("Bio", { exact: true }).fill(bio);
-  await page.getByLabel("Choose Disciplines", { exact: true }).click();
   await page
     .getByRole("checkbox", { name: "Programming", exact: true })
     .check();
-  await page.getByLabel("Choose Disciplines", { exact: true }).click();
 }
 test("fresh registration, captured email and Choose Later preserve private defaults", async ({
   page,
@@ -137,7 +135,7 @@ test("blank, partial, short and long publication inputs are corrected before Pre
   await expect(headline).toHaveAccessibleDescription(/Headline is required/);
   await expect(description).toHaveAccessibleDescription(/Bio is required/);
   await expect(
-    page.getByLabel("Choose Disciplines", { exact: true }),
+    page.getByRole("group", { name: "Disciplines", exact: true }),
   ).toHaveAccessibleDescription(/at least one discipline/);
   await capture(page, "blank-fields", [1440, 1280, 768, 375]);
   await headline.fill("ab");
@@ -157,7 +155,7 @@ test("blank, partial, short and long publication inputs are corrected before Pre
   await description.fill(bio);
   await preview();
   await expect(
-    page.getByLabel("Choose Disciplines", { exact: true }),
+    page.getByRole("searchbox", { name: "Search Disciplines", exact: true }),
   ).toBeFocused();
   expect(saves).toBe(0);
   expect((await own(page)).visibility).toBe("private");

@@ -50,6 +50,13 @@ test("account identity completes automatically without Discord, preserves consen
     page.getByText("Draft Storefront", { exact: true }),
   ).toBeVisible();
   await page
+    .getByRole("link", {
+      name: "Verify Identity in Account & Sign-In",
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/workspace\/account/);
+  await page
     .getByRole("textbox", { name: "Full Legal Name", exact: true })
     .fill("Maria Garcia Lopez");
   await page
@@ -59,12 +66,15 @@ test("account identity completes automatically without Discord, preserves consen
     )
     .check();
   await page
-    .getByRole("button", { name: "Verify Identity With Didit", exact: true })
+    .getByRole("button", { name: "Verify Identity", exact: true })
     .click();
   await expect(page).toHaveURL(/identity=return/);
   await expect(
     page.getByText("Verification Pending", { exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Return to Seller Setup", exact: true })
+    .click();
   const agreement = page.locator(".market-form").filter({
     has: page.getByRole("heading", {
       name: "Seller Identity & Agreement",
@@ -133,7 +143,7 @@ test("account identity completes automatically without Discord, preserves consen
         page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       )
       .toBe(true);
-    await page.locator(".market-agreement").scrollIntoViewIfNeeded();
+    await agreement.scrollIntoViewIfNeeded();
     await agreement.screenshot({
       path: `artifacts/identity/seller-verified-panel-${width}.png`,
     });
@@ -155,9 +165,10 @@ test("account identity completes automatically without Discord, preserves consen
     page.getByRole("button", { name: "Save Storefront Changes", exact: true }),
   ).toBeEnabled();
   await page.reload();
-  await expect(
-    page.getByText("Identity Verified", { exact: true }),
-  ).toBeVisible();
+  expect(
+    (await (await page.request.get(api + "/auth/session")).json()).account
+      .identityVerified,
+  ).toBe(true);
   const account = await (await page.request.get(api + "/auth/session")).json();
   expect(account.account.identityVerified).toBe(true);
   expect(account.account).not.toHaveProperty("verifiedName");
@@ -188,9 +199,11 @@ test("account identity completes automatically without Discord, preserves consen
     .getByLabel("Password", { exact: true })
     .fill("Isolated browser password 2026");
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
-  await expect(
-    page.getByText("Identity Verified", { exact: true }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/workspace\/storefront/);
+  expect(
+    (await (await page.request.get(api + "/auth/session")).json()).account
+      .identityVerified,
+  ).toBe(true);
   await expect(
     page.getByText("Marketplace Seller Agreement Signed", { exact: true }),
   ).toBeVisible();

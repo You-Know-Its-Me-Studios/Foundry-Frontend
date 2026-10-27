@@ -1113,9 +1113,7 @@ export function Settings() {
             />
             <OpennessEditor
               value={draft.openness}
-              mode={draft.opennessMatch}
               onChange={(openness) => set({ openness })}
-              onModeChange={(opennessMatch) => set({ opennessMatch })}
             />
           </>
         ) : tab === "privacy" ? (

@@ -114,10 +114,8 @@ export interface EducationRecord {
   endDate?: string;
   url?: string;
 }
-export interface OpennessPreference {
+export interface ProfileOpenness {
   kind: OpennessKind;
-  preferred: boolean;
-  conditions: string;
 }
 export interface Opportunity {
   id: Id;
@@ -172,8 +170,7 @@ export interface Profile extends DemoMetadata {
   professionalExperience: ProfessionalExperience[];
   shippedWork: ShippedWork[];
   education: EducationRecord[];
-  openness: OpennessPreference[];
-  opennessMatch: "any" | "all";
+  openness: ProfileOpenness[];
 }
 export interface Evidence {
   id: Id;
@@ -410,7 +407,7 @@ export interface Report {
   resolution?: string;
 }
 export interface DomainData {
-  schemaVersion: 4;
+  schemaVersion: 5;
   revision: number;
   profiles: Profile[];
   projects: Project[];
@@ -483,7 +480,6 @@ export interface PeopleFilters {
   technology?: string;
   proficiency?: Proficiency;
   openness?: OpennessKind[];
-  opennessMode?: "any" | "all";
   compensation?: string;
   overlap?: string;
   workingStart?: string;

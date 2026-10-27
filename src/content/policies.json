@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-10-26-marketplace-terms-1",
-    "effectiveAt": "2026-10-26T04:53:39.808Z",
+    "version": "2026-10-26-account-revisions-1",
+    "effectiveAt": "2026-10-26T23:54:01.000Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -86,7 +86,7 @@
         "id": "discord",
         "title": "Discord and External Services",
         "paragraphs": [
-          "Connecting Discord links an existing Foundry account to the Discord identity you authorize. With your permission, Foundry adds that identity to the configured server. Foundry Linked provides public-channel access after account eligibility and Discord membership screening are complete. Signing the Foundry Commercial Access Agreement is optional for public-channel access. Agreement Signed additionally requires explicit acceptance of the current required commercial agreement version and commercial eligibility. Neither connection nor role assignment bypasses Discord’s rules screening or Onboarding.",
+          "Connecting Discord links an existing Foundry account to the Discord identity you authorize. With your permission, Foundry adds that identity to the configured server. Foundry Linked provides public-channel access after account eligibility and Discord membership screening are complete. Signing the Foundry Commercial Access Agreement is optional for public-channel access. Agreement Signed additionally requires a valid electronic signature of the commercial agreement and commercial eligibility. Neither connection nor role assignment bypasses Discord’s rules screening or Onboarding.",
           "Discussion and discovery can take place on Discord. Paid-service offers and requests shared in the community must link to the relevant Foundry listing; formal applications, scope, deliverables, and any available purchase workflow belong there. This does not imply that checkout is currently available.",
           "Disconnecting Discord removes both Foundry-managed access roles without removing you from the server. Recorded acceptance remains associated with the Foundry account and Discord identity that accepted it. A moderation suspension remains effective after disconnecting or relinking. Discord and other external services have their own terms and privacy practices. The bot cannot inspect private conversations between Discord members. Genuine unpaid collaboration remains free.",
           "Optional agreement-channel access requires an approved identity verification and explicit electronic signing of the current Foundry Commercial Access Agreement. Identity verification alone is not signing. Otherwise eligible public-channel access remains available without either. We retain historical signing evidence as described in the Privacy Policy."
@@ -122,8 +122,10 @@
         "id": "changes",
         "title": "Changes and Contact",
         "paragraphs": [
-          "The effective date and version appear on this page. We will publish revised terms when the service or its rules materially change. Continued use after a revision takes effect is subject to that revision; access that requires explicit consent, including commercial Discord access, requires acceptance of the current published version.",
-          "Questions about these terms, a rights concern, or an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
+          "We may update these Terms and the Commercial Access Agreement. Each revised document will show its effective date.",
+          "For changes that materially affect your rights or obligations, we will provide at least 30 days’ advance notice by email or a prominent notice within Foundry. Changes required by law or urgently needed to address security or abuse may take effect sooner, with notice as soon as reasonably practicable.",
+          "By continuing to use the affected services after the revised terms take effect and the required notice has been provided, you agree to those changes, except where applicable law requires separate express agreement. If you do not agree, you must stop using the affected services.",
+          "Changes apply prospectively. Where separate express agreement is required, we will request it before applying the relevant change to you."
         ]
       },
       {
@@ -139,13 +141,17 @@
         ]
       }
     ],
-    "publicVersion": "3.2"
+    "publicVersion": "3.3",
+    "revision": {
+      "kind": "routine",
+      "previousId": "terms:2026-10-26-marketplace-terms-1"
+    }
   },
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-10-26-marketplace-privacy-1",
-    "effectiveAt": "2026-10-26T04:53:39.809Z",
+    "version": "2026-10-26-account-revisions-1",
+    "effectiveAt": "2026-10-26T23:54:01.000Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -278,7 +284,7 @@
         "id": "updates",
         "title": "Policy Updates and Contact",
         "paragraphs": [
-          "The effective date and version appear on this page. We will update the policy when data handling materially changes, including before enabling a new payment integration. Questions can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
+          "Questions can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
         ]
       },
       {
@@ -291,16 +297,28 @@
           "Private product files use Cloudflare R2. Server-authorized, short-lived access links and delivery events record when a link was issued and when a response began, completed or was interrupted. A completed server response does not prove a buyer saved, opened or played the file. Malware and archive validation inspect uploaded bytes without executing uploaded programs on the application server. Browser-playable products run on a separate isolated delivery origin and do not inherit Foundry account cookies or application storage. Creators may allow anonymous free play or demo play; that does not create an acquisition, library entitlement or review eligibility.",
           "Product access, support, financial audit and signing records may remain after delisting, cancellation, Discord disconnection or an account privacy request where needed to preserve acquired rights, administer refunds, investigate abuse or meet legal obligations. There is no promised automatic erasure schedule for those records. Send access, correction or deletion requests to youknowitsmestudios@gmail.com. Creator-follow emails are optional and have an unsubscribe control; important order and preorder notices are separate. Demo commerce remains in the isolated demo database, does not charge money or send real marketing messages, and is excluded from business revenue reporting."
         ]
+      },
+      {
+        "id": "changes",
+        "title": "Changes to This Policy",
+        "paragraphs": [
+          "We may update this Privacy Policy and will display its effective date. We will notify you of material changes by email or a prominent notice within Foundry before they take effect, except where an earlier change is required by law.",
+          "Where a new or changed use of your personal information requires consent, we will obtain that consent before beginning the relevant processing. Continued use of Foundry does not replace consent where the law requires it."
+        ]
       }
     ],
-    "publicVersion": "3.2"
+    "publicVersion": "3.3",
+    "revision": {
+      "kind": "routine",
+      "previousId": "privacy:2026-10-26-marketplace-privacy-1"
+    }
   },
   {
     "kind": "commercial-access",
     "title": "Foundry Commercial Access Agreement",
-    "version": "2026-10-25-identity-signature-1",
-    "publicVersion": "1.1",
-    "effectiveAt": "2026-10-25T23:07:32.930Z",
+    "version": "2026-10-26-account-revisions-1",
+    "publicVersion": "1.2",
+    "effectiveAt": "2026-10-26T23:54:01.000Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -372,12 +390,26 @@
         "title": "Acceptance, Versions, and Contact",
         "paragraphs": [
           "Before signing, enter your full legal name and review the identity-verification privacy disclosure. Didit verifies identity in its hosted flow; Foundry checks the authenticated result and your signature name. Identity verification alone does not accept this agreement. Review the complete current document, select the unchecked electronic-signature consent box, and deliberately select Sign Agreement. Your legal name and signed record remain private to you and authorized administrators.",
-          "That signing action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and authorized Discord identity. Acceptance of general Terms, an older acceptance without the required identity and signature evidence, or a different document or required version does not count. Your electronic signature is an evidence-backed acceptance; it is not notarized or a qualified signature and is not a cryptographic signature made by you.",
+          "That signing action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and authorized Discord identity. Acceptance of general Terms, an older acceptance without the required identity and signature evidence, or a different document does not count. Your electronic signature is an evidence-backed acceptance; it is not notarized or a qualified signature and is not a cryptographic signature made by you.",
           "Foundry preserves the exact accepted agreement, document identity, published and internal versions, content hash, typed signature name and verified legal name, account and Discord identity, verification references and relevant results, exact consent text, explicit acceptance, unique acceptance identifier, and server signing timestamp. The encrypted record and private backup support a downloadable signed copy with its receipt. Historical copies are preserved rather than regenerated from revised terms.",
-          "A required replacement agreement needs fresh explicit signing before Agreement Signed eligibility continues. A still-valid identity verification may be reused; a new document version does not automatically require another identity check. Otherwise eligible Foundry Linked access remains available without verification or signing. Discord screening, account eligibility, current verification, and moderation restrictions still apply. Disconnecting Discord removes managed roles but does not erase signing or moderation history; see the Privacy Policy for retention and requests.",
+          "Otherwise eligible Foundry Linked access remains available without verification or signing. Discord screening, account eligibility, current verification, and moderation restrictions still apply. Disconnecting Discord removes managed roles but does not erase signing or moderation history; see the Privacy Policy for retention and requests.",
           "The effective date and public version appear with this document. Questions about identity-name corrections, the agreement, or review of an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com. Do not email identity photographs or selfies. Nothing here promises an outcome or removes rights that applicable law does not permit to be waived."
         ]
+      },
+      {
+        "id": "changes",
+        "title": "Changes to This Agreement",
+        "paragraphs": [
+          "We may update these Terms and the Commercial Access Agreement. Each revised document will show its effective date.",
+          "For changes that materially affect your rights or obligations, we will provide at least 30 days’ advance notice by email or a prominent notice within Foundry. Changes required by law or urgently needed to address security or abuse may take effect sooner, with notice as soon as reasonably practicable.",
+          "By continuing to use the affected services after the revised terms take effect and the required notice has been provided, you agree to those changes, except where applicable law requires separate express agreement. If you do not agree, you must stop using the affected services.",
+          "Changes apply prospectively. Where separate express agreement is required, we will request it before applying the relevant change to you."
+        ]
       }
-    ]
+    ],
+    "revision": {
+      "kind": "routine",
+      "previousId": "commercial-access:2026-10-25-identity-signature-1"
+    }
   }
 ]

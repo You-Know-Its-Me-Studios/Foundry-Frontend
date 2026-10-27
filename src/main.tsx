@@ -87,6 +87,7 @@ import {
 import "./marketplace.css";
 import "./journeys.css";
 import { MarketplaceDemo } from "./pages/MarketplaceDemo";
+import { SellerAgreement } from "./pages/SellerAgreement";
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
 function LegacyProduct() {
@@ -140,6 +141,7 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "projects", element: <Discovery /> },
       { path: "people", element: <Discovery people /> },
+      { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
       { path: "projects/new", element: <ProjectEditor /> },
       { path: "projects/:projectId/edit", element: <ProjectEditor /> },
       { path: "projects/:projectId", element: <ProjectDetail /> },

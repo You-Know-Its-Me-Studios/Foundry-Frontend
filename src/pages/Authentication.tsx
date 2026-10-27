@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { DiscordAccount } from "../components/Discord";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
-import { identityLabels } from "../domain/identity";
+import { AccountIdentity } from "../components/AccountIdentity";
 import { authClient, isDemoSite, type AuthSession } from "../services/api";
-import { ErrorBox, Field, Pending } from "../components/ui";
+import { ErrorBox, Field, Pending, PageHead } from "../components/ui";
 import type { Profile } from "../domain/models";
 import { UploadLibrary } from "../components/UploadLibrary";
 const destination = (v: string | null) =>
@@ -182,9 +182,8 @@ export function EmailVerification() {
     { refresh } = useApp();
   const token = params.get("token");
   return (
-    <div className="container narrow section">
-      <p className="eyebrow">Account</p>
-      <h1>Verify Your Email</h1>
+    <div className="container narrow section account-status">
+      <PageHead eyebrow="Account" title="Verify Your Email" />
       {done ? (
         <>
           <p>Your email is verified.</p>
@@ -242,9 +241,11 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
     [message, setMessage] = useState(""),
     task = useTask();
   return (
-    <div className="container narrow section">
-      <p className="eyebrow">Account Recovery</p>
-      <h1>{reset ? "Choose Your Password" : "Set or Reset Your Password"}</h1>
+    <div className="container narrow section account-status">
+      <PageHead
+        eyebrow="Account Recovery"
+        title={reset ? "Choose Your Password" : "Set or Reset Your Password"}
+      />
       {message ? (
         <>
           <p role="status">{message}</p>
@@ -311,7 +312,7 @@ export function AccountSettings() {
     [current, setCurrent] = useState(""),
     [password, setPassword] = useState(""),
     task = useTask(),
-    { refresh, account: sharedAccount } = useApp(),
+    { refresh } = useApp(),
     navigate = useNavigate();
   const [loadError, setLoadError] = useState<Error>();
   const load = () => {
@@ -324,7 +325,7 @@ export function AccountSettings() {
   const a = session?.account;
   return (
     <>
-      <h1>Account Settings</h1>
+      <PageHead title="Account Settings" />
       {isDemoSite && (
         <p className="demo-note">
           Demo Account · Passwords Are Not Stored ·{" "}
@@ -338,31 +339,21 @@ export function AccountSettings() {
             <p>
               {a.email} · {a.emailVerified ? "Verified" : "Unverified"}
             </p>
-            {!a.emailVerified && (
-              <Link className="button subtle" to="/verify-email">
-                Verify Email
-              </Link>
-            )}
-            <Link
-              className="text-link"
-              to="/workspace/notifications/preferences"
-            >
-              Notification Preferences
-            </Link>
-          </div>
-          {!isDemoSite && (
-            <section className="panel" aria-label="Account Identity">
-              <h2>Identity Verification</h2>
-              <p role="status">
-                {identityLabels[sharedAccount?.identityStatus || "not-started"]}
-              </p>
-              {!sharedAccount?.identityVerified && (
-                <Link className="text-link" to="/workspace/storefront">
-                  Verify Identity
+            <div className="actions">
+              {!a.emailVerified && (
+                <Link className="button subtle" to="/verify-email">
+                  Verify Email
                 </Link>
               )}
-            </section>
-          )}
+              <Link
+                className="text-link"
+                to="/workspace/notifications/preferences"
+              >
+                Notification Preferences
+              </Link>
+            </div>
+          </div>
+          {!isDemoSite && <AccountIdentity />}
           <div className="panel">
             <h2>Connected Accounts</h2>
             {(["google", "github"] as const).map((p) => (

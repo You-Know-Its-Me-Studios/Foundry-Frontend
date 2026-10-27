@@ -315,8 +315,12 @@ small,
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
+}
+.actions > * {
+  max-width: 100%;
 }
 .stack-actions {
   display: flex;
@@ -343,6 +347,9 @@ small,
 }
 .page-head h1 {
   margin-bottom: 15px;
+}
+.page-head > div {
+  min-width: 0;
 }
 .page-head h1:last-child {
   margin-bottom: 0;
@@ -2496,8 +2503,6 @@ dialog > .actions {
 .discord-account .compact-definition { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0; }
 .discord-account .compact-definition dt { font-size: 11px; color: var(--muted); }
 .discord-account .compact-definition dd { font-size: 13px; margin: 7px 0 0; }
-.discord-account .check-label { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: 13px; }
-.discord-account .check-label input { width: auto; margin-top: 2px; }
 .discord-share { margin: 20px 0; }
 .discord-account .actions, .discord-share .actions { flex-wrap: wrap; gap: 14px; }
 .discord-account .setting-row { flex-wrap: wrap; gap: 12px; }
@@ -6439,26 +6444,9 @@ dialog > .actions {
   flex-wrap: wrap;
   margin-top: 19px;
 }
-.preference-conditions {
-  margin: 25px 0;
-}
 .preference-row {
   padding: 20px 0;
   border-bottom: 1px solid #3c392f;
-}
-.preference-row .section-heading {
-  margin-bottom: 14px;
-}
-.preference-row .section-heading > strong {
-  font-size: 13px;
-  font-weight: 500;
-}
-.preference-row .section-heading .check-row {
-  padding: 0;
-  font-size: 11px;
-}
-.preference-row .field {
-  margin-bottom: 0;
 }
 .openness-editor > h2 {
   font-size: 30px;
@@ -6616,13 +6604,6 @@ dialog > .actions {
     font-size: 20px !important;
   }
   .openness-item > div {
-    font-size: 13px;
-  }
-  .preference-row .section-heading {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .preference-row .field input {
     font-size: 13px;
   }
   .openness-editor .choice-chip {
@@ -6846,21 +6827,29 @@ dialog > .actions {
   }
 }
 
+.check-label,
 .checkbox-label {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
+.check-label { margin-block: 16px; }
+.check-label input[type="checkbox"],
 .checkbox-label input[type="checkbox"] {
   width: 16px;
   height: 16px;
   min-height: 0;
   flex: 0 0 16px;
-  margin: 0;
+  margin: 3px 0 0;
   accent-color: var(--orange);
 }
+.settings-form > p + .form-row,
+.settings-form > p + .record-group {
+  margin-top: 20px;
+}
+.account-status > p { margin-bottom: 24px; }
 .filters .multi-select .option-grid {
   max-height: 220px;
   overflow-y: auto;

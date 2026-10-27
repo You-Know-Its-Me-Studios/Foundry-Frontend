@@ -1,7 +1,7 @@
 import { SOFTWARE_ARTWORK } from "./project-artwork";
 import { ServiceError, type DomainData, type Profile } from "../domain/models";
 import type { OpennessKind } from "../domain/labels";
-export const DATA_SCHEMA_VERSION = 4;
+export const DATA_SCHEMA_VERSION = 5;
 export const legacyOpenness = (values: string[] = []) =>
   Array.from(
     new Set(
@@ -21,7 +21,7 @@ export const legacyOpenness = (values: string[] = []) =>
         )
         .filter(Boolean),
     ),
-  ).map((kind) => ({ kind, preferred: false, conditions: "" }));
+  ).map((kind) => ({ kind }));
 export function emptyProfessionalProfile(): Pick<
   Profile,
   | "technologyExperience"
@@ -29,7 +29,6 @@ export function emptyProfessionalProfile(): Pick<
   | "shippedWork"
   | "education"
   | "openness"
-  | "opennessMatch"
   | "projectInterests"
 > {
   return {
@@ -38,7 +37,6 @@ export function emptyProfessionalProfile(): Pick<
     shippedWork: [],
     education: [],
     openness: [],
-    opennessMatch: "any",
     projectInterests: [],
   };
 }
@@ -50,7 +48,7 @@ export function migrateDomain(raw: unknown): DomainData {
       "Saved demo data is unreadable. Use Preview to restore the sample deliberately.",
     );
   const d = structuredClone(raw) as Record<string, any>;
-  if (![1, 2, 3, 4].includes(d.schemaVersion))
+  if (![1, 2, 3, 4, 5].includes(d.schemaVersion))
     throw new ServiceError(
       "STORAGE",
       "This saved demo uses an unsupported data version. Reset it from Preview only if you want to remove those changes.",
@@ -110,6 +108,18 @@ export function migrateDomain(raw: unknown): DomainData {
       revision.opportunities ??= [];
       migrateHours(revision.terms);
     }
+  // v5 removes matching rules while retaining each selected arrangement.
+  for (const p of d.profiles || []) {
+    p.openness = Array.from(
+      new Set((p.openness || []).map((item: any) => item.kind)),
+    ).map((kind) => ({ kind }));
+    delete p.opennessMatch;
+  }
+  for (const saved of d.savedSearches || []) {
+    const query = new URLSearchParams(saved.query);
+    query.delete("opennessMode");
+    saved.query = query.toString();
+  }
   d.schemaVersion = DATA_SCHEMA_VERSION;
   return d as DomainData;
 }

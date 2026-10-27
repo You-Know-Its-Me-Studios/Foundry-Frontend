@@ -10,7 +10,7 @@ import {
   uiLabel,
 } from "../domain/labels";
 import {
-  matchesOpenness,
+  includesOpenness,
   validateOpportunities,
   validateProfessionalProfile,
 } from "../domain/profile-validation";
@@ -46,7 +46,7 @@ describe("non-destructive schema migration", () => {
       mediaIds: [],
     });
     const next = migrateDomain(old);
-    expect(next.schemaVersion).toBe(4);
+    expect(next.schemaVersion).toBe(5);
     expect(next.projects[0].categories).toEqual(["games"]);
     expect(next.projects[1]).toMatchObject({
       id: "threadline",
@@ -291,24 +291,15 @@ describe("categories, professional records and openness through contracts", () =
       ).total,
     ).toBe(1);
   });
-  it("persists preferred selections and conditions independently from compensation", async () => {
+  it("persists openness selections independently from offered compensation", async () => {
     await api.profiles.update({
-      openness: [
-        { kind: "paid-work", preferred: true, conditions: "Scoped work only." },
-        {
-          kind: "hobby-collaboration",
-          preferred: false,
-          conditions: "Up to five hours per week.",
-        },
-      ],
-      opennessMatch: "any",
+      openness: [{ kind: "paid-work" }, { kind: "hobby-collaboration" }],
     });
     const p = (await api.view()).profiles.find((p) => p.id === "avery")!;
-    expect(p.openness[0]).toEqual({
-      kind: "paid-work",
-      preferred: true,
-      conditions: "Scoped work only.",
-    });
+    expect(p.openness).toEqual([
+      { kind: "paid-work" },
+      { kind: "hobby-collaboration" },
+    ]);
     expect(p.compensationPreferences).toContain("cash");
     expect(
       (
@@ -320,26 +311,36 @@ describe("categories, professional records and openness through contracts", () =
     ).toBe(1);
   });
 });
-describe("alternatives, requirements and opportunity timing", () => {
-  it("does not turn multiple acceptable alternatives into a required hybrid", () => {
-    const p: Pick<Profile, "openness" | "opennessMatch"> = {
-      openness: [
-        { kind: "paid-work", preferred: true, conditions: "" },
-        { kind: "equity-ownership", preferred: false, conditions: "" },
-      ],
-      opennessMatch: "any",
-    };
-    expect(matchesOpenness(p, ["paid-work"])).toBe(true);
-    expect(matchesOpenness(p, ["equity-ownership"])).toBe(true);
-    expect(matchesOpenness({ ...p, opennessMatch: "all" }, ["paid-work"])).toBe(
-      false,
+describe("profile selections and offered opportunity timing", () => {
+  it("migrates legacy combination settings without discarding selections or imposing requirements", () => {
+    const original: any = makeSeed();
+    original.schemaVersion = 4;
+    original.profiles[0].opennessMatch = "all";
+    original.profiles[0].openness = [
+      { kind: "paid-work", preferred: true, conditions: "Former constraint" },
+      { kind: "equity-ownership", preferred: false, conditions: "" },
+    ];
+    original.savedSearches = [
+      {
+        id: "search",
+        query: "opennessMode=all&openness=paid-work&technology=TypeScript",
+      },
+    ];
+    const migrated = migrateDomain(original),
+      p = migrated.profiles[0];
+    expect(p).not.toHaveProperty("opennessMatch");
+    expect(p.openness).toEqual([
+      { kind: "paid-work" },
+      { kind: "equity-ownership" },
+    ]);
+    expect(includesOpenness(p, ["paid-work"])).toBe(true);
+    expect(includesOpenness(p, ["skill-exchange", "equity-ownership"])).toBe(
+      true,
     );
-    expect(
-      matchesOpenness({ ...p, opennessMatch: "all" }, [
-        "paid-work",
-        "equity-ownership",
-      ]),
-    ).toBe(true);
+    expect(migrated.savedSearches[0].query).toBe(
+      "openness=paid-work&technology=TypeScript",
+    );
+    expect(migrateDomain(migrated)).toEqual(migrated);
   });
   it("validates actual financial offers separately from potential opportunities", () => {
     const cash = makeSeed().roles[1].compensation;

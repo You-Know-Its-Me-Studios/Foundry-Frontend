@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
-import { verificationLabels } from "./signing";
 let calls: { url: string; init: RequestInit }[];
 beforeEach(() => {
   vi.resetModules();
@@ -29,10 +28,14 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 it("sends signing intent through credentialed CSRF-protected API requests with one /api prefix", async () => {
-  const { discordClient } = await import("../services/discord");
-  await discordClient.startIdentity("Renée O’Connor", "disclosure-v1");
+  const { request: apiRequest } = await import("../services/api");
+  await apiRequest("/auth/identity/start", "POST", {
+    legalName: "Renée O’Connor",
+    disclosureVersion: "disclosure-v1",
+    disclosureAccepted: true,
+  });
   const request = calls.at(-1)!;
-  expect(request.url).toMatch(/\/api\/discord\/identity\/start$/);
+  expect(request.url).toMatch(/\/api\/auth\/identity\/start$/);
   expect(request.url).not.toContain("/api/api");
   expect(request.init.credentials).toBe("include");
   expect(request.init.headers).toMatchObject({
@@ -84,9 +87,4 @@ it("keeps demo requests within the blocked demo API instead of production Discor
   expect(calls.at(-1)!.url).toMatch(
     /\/api\/showcase\/domain\/discord\/connect$/,
   );
-});
-it("keeps mismatch and review distinct from a successful identity check", () => {
-  expect(verificationLabels["name-mismatch"]).toBe("Name Needs Correction");
-  expect(verificationLabels["in-review"]).toBe("Verification Under Review");
-  expect(verificationLabels.approved).toBe("Identity Verified");
 });

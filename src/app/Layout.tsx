@@ -1,4 +1,5 @@
 import { controlLabel } from "../components/ui";
+import { PolicyNotices } from "../components/PolicyNotices";
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -235,6 +236,7 @@ export function Layout() {
         )}
       </header>
       <main id="main">
+        <PolicyNotices />
         <Outlet />
       </main>
       <footer className="site-footer">

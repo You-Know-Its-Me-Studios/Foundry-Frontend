@@ -248,11 +248,6 @@ export function FitPanel({
           ))}
         </dd>
       </dl>
-      {f.conditions.map((c: any, i: number) => (
-        <p className="small" key={i}>
-          {c.conditions}
-        </p>
-      ))}
       {f.evidence.length > 0 && (
         <div>
           <h3>Portfolio Evidence</h3>

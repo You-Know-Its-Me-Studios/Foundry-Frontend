@@ -33,14 +33,6 @@ export const discordClient = {
       discordUserId,
       ...signing,
     }),
-  startIdentity: (legalName: string, disclosureVersion: string) =>
-    request<{ attemptId: string; url?: string }>(
-      "/discord/identity/start",
-      "POST",
-      { legalName, disclosureVersion, disclosureAccepted: true },
-    ),
-  checkIdentity: () =>
-    request<DiscordAccountStatus>("/discord/identity/check", "POST"),
   agreementDownloadUrl: (digest: string) =>
     `${API_BASE}/discord/agreement/download?digest=${encodeURIComponent(digest)}`,
   signedDownloadUrl: (id: string) =>

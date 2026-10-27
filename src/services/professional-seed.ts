@@ -156,45 +156,14 @@ export function professionalSeed(p: Profile, index: number): Profile {
       },
     ],
     openness: [
-      {
-        kind: primary,
-        preferred: true,
-        conditions:
-          primary === "revenue-share"
-            ? "For projects with a playable prototype and defined deductions."
-            : primary === "paid-work"
-              ? "Scoped work with a stated review and payment schedule."
-              : primary === "mentorship-learning"
-                ? "A named reviewer and an agreed learning scope."
-                : "A bounded reciprocal scope agreed before work begins.",
-      },
-      {
-        kind: secondary,
-        preferred: false,
-        conditions:
-          secondary === "studio-partnership"
-            ? "Interested after a scoped first contribution."
-            : "",
-      },
+      { kind: primary },
+      { kind: secondary },
       ...(index % 4 === 0
-        ? [
-            {
-              kind: "hobby-collaboration" as const,
-              preferred: false,
-              conditions: "Unpaid projects up to five hours per week.",
-            },
-          ]
+        ? [{ kind: "hobby-collaboration" as const }]
         : index % 4 === 1
-          ? [
-              {
-                kind: "full-time" as const,
-                preferred: false,
-                conditions: "Interested if the studio secures funding.",
-              },
-            ]
+          ? [{ kind: "full-time" as const }]
           : []),
     ],
-    opennessMatch: "any",
     portfolio: p.portfolio.map((item, i) => ({
       ...item,
       kind:

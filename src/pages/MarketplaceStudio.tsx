@@ -10,7 +10,6 @@ import {
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useIdentitySync } from "../app/identity";
-import { identityLabels } from "../domain/identity";
 import {
   marketplaceServices as market,
   type StoreInput,
@@ -89,7 +88,6 @@ export function StartSelling() {
           <h2>Complete Seller Setup</h2>
           <p>
             Verify your identity and review the Marketplace Seller Agreement.
-            Discord is optional.
           </p>
         </article>
         <article>
@@ -610,7 +608,6 @@ function SellerIdentity({
   onSaved: () => Promise<void>;
 }) {
   const [name, setName] = useState(account.verification.typedName || ""),
-    [privacy, setPrivacy] = useState(false),
     [consent, setConsent] = useState(false),
     task = useTask(),
     { account: sharedAccount } = useApp(),
@@ -628,19 +625,6 @@ function SellerIdentity({
   return (
     <section className="panel market-form">
       <h2>Seller Identity & Agreement</h2>
-      <div className="setting-row">
-        <strong>Identity Verification</strong>
-        <Badge>
-          {verified
-            ? account.demo
-              ? "Demo Identity"
-              : "Identity Verified"
-            : v.verification === "name-mismatch"
-              ? "Name Mismatch"
-              : identityLabels[sharedAccount?.identityStatus || "not-started"]}
-        </Badge>
-      </div>
-      {v.reason && !verified && <p className="info-box">{v.reason}</p>}
       <Field label="Full Legal Name" required>
         <input
           autoComplete="name"
@@ -653,62 +637,15 @@ function SellerIdentity({
         />
       </Field>
       {!verified && !account.demo && (
-        <>
-          <section className="identity-disclosure">
-            <h3>Identity Verification and Privacy</h3>
-            <p>
-              {v.disclosure?.text ||
-                "Didit checks your identity in its hosted flow. Your legal name remains private to you and authorized administrators."}
-            </p>
-            <p>
-              <Link className="text-link" to="/privacy">
-                Foundry Privacy Policy
-              </Link>{" "}
-              ·{" "}
-              <a
-                className="text-link"
-                href="https://didit.me/terms/verification-privacy-notice/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Didit Verification Privacy Notice
-              </a>
-            </p>
-            <label className="checkbox-label market-consent">
-              <input
-                type="checkbox"
-                checked={privacy}
-                onChange={(e) => setPrivacy(e.target.checked)}
-              />
-              I Have Reviewed the Identity Verification Privacy Disclosure
-            </label>
-          </section>
-          <button
-            className="button subtle"
-            disabled={task.pending || !v.available || !privacy || !name.trim()}
-            onClick={() =>
-              void task.run(async () => {
-                const result = await market.startIdentity(
-                  name,
-                  v.disclosure!.version,
-                );
-                if (result.url) window.location.assign(result.url);
-                else await onSaved();
-              })
-            }
+        <p>
+          <Link
+            className="text-link"
+            to="/workspace/account?returnTo=%2Fworkspace%2Fstorefront#identity"
           >
-            Verify Identity With Didit
-          </button>
-        </>
-      )}{" "}
-      {!verified &&
-        ["pending", "in-review"].includes(
-          sharedAccount?.identityStatus || "",
-        ) && (
-          <p className="info-box" role="status">
-            Verification Pending. This page updates automatically.
-          </p>
-        )}
+            Verify Identity in Account & Sign-In
+          </Link>
+        </p>
+      )}
       <h3>{account.agreement.title}</h3>
       <a className="text-link" href={market.agreementUrl()} download>
         Download Seller Agreement
@@ -717,19 +654,16 @@ function SellerIdentity({
         Version {account.agreement.version} · Effective{" "}
         <DateLabel value={account.agreement.effectiveAt} />
       </p>
-      <div
-        className="market-agreement"
-        tabIndex={0}
-        role="region"
-        aria-label="Marketplace Seller Agreement Text"
-      >
-        {account.agreement.sections.map((s) => (
-          <section key={s.title}>
-            <h4>{s.title}</h4>
-            <p>{s.text}</p>
-          </section>
-        ))}
-      </div>
+      <p>
+        <Link
+          className="text-link"
+          to="/marketplace/seller-agreement"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Read the Seller Agreement
+        </Link>
+      </p>
       {account.sellerEligibility?.allowed === false && (
         <p className="info-box" role="status">
           {account.sellerEligibility.reason}

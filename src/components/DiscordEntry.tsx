@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ElectronicSigning } from "./ElectronicSigning";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import type { DiscordAccountStatus } from "../domain/discord";
 import { discordClient } from "../services/discord";
 import { Badge, DateLabel } from "./ui";
@@ -36,7 +36,9 @@ export function DiscordEntry({
   const agreement = value.signing?.agreement || {
       state: "unavailable" as const,
     },
-    signedCurrent = agreement.state === "signed-current",
+    signedCurrent = ["signed-current", "signed-valid"].includes(
+      agreement.state,
+    ),
     receipt = agreement.signed,
     unavailable = agreement.state === "unavailable" || !policy,
     canReview = !unavailable && !signedCurrent,
@@ -238,23 +240,13 @@ export function DiscordEntry({
                         Effective {policyDate(policy.effectiveAt)} · Version{" "}
                         {policy.publicVersion}
                       </p>
-                      <div
-                        className="discord-agreement-text"
-                        tabIndex={0}
-                        role="region"
-                        aria-label="Agreement Text"
-                      >
-                        {policy.sections?.map((section) => (
-                          <section key={section.id}>
-                            <h4>{section.title}</h4>
-                            {section.paragraphs.map((paragraph, index) => (
-                              <p key={index}>{paragraph}</p>
-                            ))}
-                          </section>
-                        ))}
-                      </div>
                       <p className="small">
-                        <a className="text-link" href={policy.url}>
+                        <a
+                          className="text-link"
+                          href={policy.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
                           {COMMERCIAL_ACCESS_TITLE}
                         </a>
                         {" · "}
@@ -385,11 +377,6 @@ export function DiscordEntry({
             <button className="text-link" onClick={onReport}>
               Report a Discord Issue
             </button>
-            {value.staff && (
-              <Link className="text-link" to="/moderation/discord">
-                Discord Reports & Operations
-              </Link>
-            )}
           </div>
         </>
       )}

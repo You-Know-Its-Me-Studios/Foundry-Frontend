@@ -215,27 +215,6 @@
 .market-form input[type="checkbox"] {
   width: auto;
 }
-.market-form .check-label {
-  align-items: flex-start;
-}
-.market-form input[type="checkbox"] {
-  flex-shrink: 0;
-}
-.market-agreement {
-  max-height: 350px;
-  overflow: auto;
-  padding: 1.1rem;
-  border: 1px solid #454438;
-  background: #141510;
-}
-.market-agreement section + section {
-  margin-top: 1.3rem;
-}
-.market-agreement p {
-  font-size: 0.9rem;
-  line-height: 1.7;
-  margin-top: 0.6rem;
-}
 .market-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -498,9 +477,6 @@
   }
   .market-card-heading {
     flex-wrap: wrap;
-  }
-  .market-agreement {
-    max-height: 300px;
   }
   .market-page .section-heading {
     align-items: start;

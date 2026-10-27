@@ -5,7 +5,12 @@ export interface SignedAgreementSummary {
   downloadUrl: string;
 }
 export interface AgreementStatus {
-  state: "unsigned" | "signed-current" | "signed-older" | "unavailable";
+  state:
+    | "unsigned"
+    | "signed-current"
+    | "signed-valid"
+    | "signed-older"
+    | "unavailable";
   unavailableReason?: "document" | "receipt";
   signed?: SignedAgreementSummary;
 }
@@ -32,25 +37,6 @@ export interface SigningStatus {
   checkedAt?: string;
   canSign: boolean;
   consentText: string;
-  disclosure: {
-    version: string;
-    text: string;
-    privacyUrl: string;
-    providerPrivacyUrl: string;
-  };
   signed?: SignedAgreementSummary;
   history: SignedAgreementSummary[];
-  legacyAcceptance: boolean;
 }
-export const verificationLabels: Record<SigningStatus["verification"], string> =
-  {
-    "not-started": "Not Verified",
-    pending: "Verification Pending",
-    approved: "Identity Verified",
-    declined: "Verification Declined",
-    "in-review": "Verification Under Review",
-    expired: "Verification Expired",
-    abandoned: "Verification Unfinished",
-    "name-mismatch": "Name Needs Correction",
-    failed: "Verification Unavailable",
-  };

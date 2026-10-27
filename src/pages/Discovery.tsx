@@ -50,6 +50,13 @@ const pendingCatalog = new Map<string, Promise<Page<Project | Profile>>>();
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
   const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.has("opennessMode")) {
+      const next = new URLSearchParams(params);
+      next.delete("opennessMode");
+      setParams(next, { replace: true });
+    }
+  }, [params, setParams]);
   const [result, setResult] = useState<Page<Project | Profile>>();
   const [pending, setPending] = useState(true);
   const [error, setError] = useState<Error>();
@@ -122,7 +129,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
         ProjectCategory[] | undefined,
       openness: filters.openness?.split(",").filter(Boolean) as
         OpennessKind[] | undefined,
-      opennessMode: filters.opennessMode as "any" | "all" | undefined,
       proficiency: filters.proficiency as Proficiency | undefined,
       page: Math.max(1, Number(filters.page) || 1),
     };
@@ -358,10 +364,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     .filter(Boolean)}
                   onChange={(values) => set("openness", values.join(","))}
                 />
-                {select("opennessMode", "Preference Matching", [
-                  { value: "any", label: "Match Any" },
-                  { value: "all", label: "Match All" },
-                ])}
+
                 <p className="small muted">
                   Match Any accepts alternatives; Match All requires every
                   selected arrangement.

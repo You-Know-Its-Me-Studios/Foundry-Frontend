@@ -602,8 +602,7 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
         <p>
           Add relevant work, your contribution to team releases, disciplines,
           tools, experience, and availability. Tool proficiency is
-          self-assessed. Set acceptable arrangements in What I’m Open To and
-          mark preferences or conditions.{" "}
+          self-assessed. Choose your arrangements in What I’m Open To.{" "}
           <Link to="/workspace/settings">Profile Settings</Link>
         </p>,
       ],
@@ -897,12 +896,12 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
       [
         "How Do Identity Verification and Signing Work?",
         <p>
-          Enter your full legal name, review the privacy disclosure, and
-          complete Didit’s hosted ID, liveness, face-match, and device/IP
-          checks. Correct a name mismatch before signing. Review and download
-          the current agreement, select its electronic-signature consent
-          checkbox, then choose Sign Agreement. Your private signed copy and
-          receipt remain in Account Settings, including after disconnecting
+          In Account & Sign-In, enter your full legal name, review the privacy
+          disclosure, and complete Didit’s hosted ID, liveness, face-match, and
+          device/IP checks. Correct a name mismatch before signing. Review and
+          download the current agreement, select its electronic-signature
+          consent checkbox, then choose Sign Agreement. Your private signed copy
+          and receipt remain in Account Settings, including after disconnecting
           Discord. Your verified identity is shared across Foundry; Marketplace
           selling does not require Discord. The page updates when verification
           completes. Signing remains a separate action for each agreement. Do
@@ -914,7 +913,7 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
         "Why Is a Discord Role Still Pending?",
         <p>
           Account Settings shows membership, screening, and role-sync status.
-          Complete screening in Discord, then choose Check Access. Use Retry
+          Complete screening in Discord; access updates automatically. Use Retry
           Joining after a failed server join. Commercial suspensions require
           staff review and remain in place after reconnecting.
         </p>,
@@ -1097,6 +1096,9 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
               </Link>
               <Link className="text-link" to="/guidelines">
                 Community Guidelines
+              </Link>
+              <Link className="text-link" to="/marketplace/seller-agreement">
+                Marketplace Seller Agreement
               </Link>
               {kind !== "commercial-access" && (
                 <Link className="text-link" to="/commercial-access-agreement">

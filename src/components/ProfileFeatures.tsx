@@ -1,19 +1,18 @@
 import { controlLabel } from "./ui";
 import { isDemoMode } from "../services/api";
-import { useEffect, useState, useId, useRef, type ReactNode } from "react";
+import { useEffect, useState, useId, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
   Plus,
-  Star,
   Trash,
   X,
 } from "@phosphor-icons/react";
 import type {
   EducationRecord,
-  OpennessPreference,
+  ProfileOpenness,
   Opportunity,
   PortfolioItem,
   ProfessionalExperience,
@@ -59,7 +58,6 @@ export function MultiSelect({
 }) {
   const [query, setQuery] = useState("");
   const searchId = useId();
-  const selector = useRef<HTMLDetailsElement>(null);
   useEffect(() => setQuery(""), [resetKey]);
   const visible = options.filter(
     (o) =>
@@ -126,6 +124,8 @@ export function MultiSelect({
     <fieldset
       className={`multi-select ${searchable ? "searchable" : ""} ${error ? "field-invalid" : ""}`}
       data-field={name}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? searchId + "-error" : undefined}
     >
       <legend>
         {uiLabel(label)}
@@ -156,12 +156,6 @@ export function MultiSelect({
                 aria-label={`Remove ${options.find((o) => o.value === v)?.label || v}`}
                 onClick={() => {
                   choose(selected.filter((x) => x !== v));
-                  if (!isDemoMode)
-                    requestAnimationFrame(() =>
-                      selector.current
-                        ?.querySelector<HTMLElement>("summary")
-                        ?.focus(),
-                    );
                 }}
               >
                 <X size={13} />
@@ -170,82 +164,16 @@ export function MultiSelect({
           ))}
         </div>
       )}
-      {!isDemoMode ? (
-        <details ref={selector}>
-          <summary
-            aria-label={`Choose ${label}`}
-            aria-required={required || undefined}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={
-              [hint && searchId + "-hint", error && searchId + "-error"]
-                .filter(Boolean)
-                .join(" ") || undefined
-            }
-          >
-            {selected.length ? "Edit Selections" : "Select"}
-          </summary>
-          {choices}
-        </details>
-      ) : (
-        <>
-          {searchable && (
-            <Field label={`Search ${label}`}>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-controls={searchId}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") e.preventDefault();
-                }}
-              />
-            </Field>
-          )}
-          {searchable && !visible.length && (
-            <p className="small muted">No matching options.</p>
-          )}
-          <div className="option-grid" id={searchId}>
-            {visible.map((o, index) => (
-              <div className="multi-option" key={o.value}>
-                {o.group &&
-                  (index === 0 || visible[index - 1].group !== o.group) && (
-                    <h4>{o.group}</h4>
-                  )}
-                <label
-                  className={`choice-chip ${selected.includes(o.value) ? "selected" : ""}`}
-                  key={o.value}
-                >
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(o.value)}
-                    onChange={(e) =>
-                      choose(
-                        e.target.checked
-                          ? [...selected, o.value]
-                          : selected.filter((v) => v !== o.value),
-                      )
-                    }
-                  />
-                  {o.label}
-                </label>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
+      {choices}
     </fieldset>
   );
 }
 export function OpennessEditor({
   value,
-  mode,
   onChange,
-  onModeChange,
 }: {
-  value: OpennessPreference[];
-  mode: Profile["opennessMatch"];
-  onChange: (value: OpennessPreference[]) => void;
-  onModeChange: (mode: Profile["opennessMatch"]) => void;
+  value: ProfileOpenness[];
+  onChange: (value: ProfileOpenness[]) => void;
 }) {
   return (
     <section className="openness-editor">
@@ -266,10 +194,7 @@ export function OpennessEditor({
                     onChange={(e) =>
                       onChange(
                         e.target.checked
-                          ? [
-                              ...value,
-                              { kind, preferred: false, conditions: "" },
-                            ]
+                          ? [...value, { kind }]
                           : value.filter((p) => p.kind !== kind),
                       )
                     }
@@ -281,63 +206,6 @@ export function OpennessEditor({
           </div>
         </fieldset>
       ))}
-      {value.length > 0 && (
-        <div className="preference-conditions">
-          {value.map((item) => (
-            <div className="preference-row" key={item.kind}>
-              <div className="section-heading">
-                <strong>{enumLabel(item.kind)}</strong>
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={item.preferred}
-                    onChange={(e) =>
-                      onChange(
-                        value.map((x) =>
-                          x.kind === item.kind
-                            ? { ...x, preferred: e.target.checked }
-                            : x,
-                        ),
-                      )
-                    }
-                  />
-                  <span>Preferred</span>
-                </label>
-              </div>
-              <Field label={`${enumLabel(item.kind)} Conditions`}>
-                <input
-                  value={item.conditions}
-                  maxLength={300}
-                  onChange={(e) =>
-                    onChange(
-                      value.map((x) =>
-                        x.kind === item.kind
-                          ? { ...x, conditions: e.target.value }
-                          : x,
-                      ),
-                    )
-                  }
-                  placeholder="Optional limits or conditions"
-                />
-              </Field>
-            </div>
-          ))}
-        </div>
-      )}
-      <Field
-        label="Preference Matching"
-        hint="Use a required combination only if every selected preference must be provided."
-      >
-        <select
-          value={mode}
-          onChange={(e) =>
-            onModeChange(e.target.value as Profile["opennessMatch"])
-          }
-        >
-          <option value="any">Accept Selected Alternatives</option>
-          <option value="all">Require the Selected Combination</option>
-        </select>
-      </Field>
     </section>
   );
 }
@@ -349,30 +217,19 @@ export function PreferenceSummary({
   full?: boolean;
 }) {
   if (!profile.openness.length) return null;
-  const preferred = profile.openness.filter((x) => x.preferred);
-  const visible = full
-    ? profile.openness
-    : (preferred.length ? preferred : profile.openness).slice(0, 2);
+  const visible = full ? profile.openness : profile.openness.slice(0, 2);
   return (
     <div className={full ? "openness-public" : "preference-summary"}>
       {full && (
         <>
           <h2>What I’m Open To</h2>
-          {profile.opennessMatch === "all" && (
-            <Badge>Required Combination</Badge>
-          )}
         </>
       )}
       {visible.map((p) => (
         <div className="openness-item" key={p.kind}>
           <div>
-            {p.preferred && (
-              <Star size={13} weight="fill" aria-label="Preferred" />
-            )}
             <span>{enumLabel(p.kind)}</span>
-            {full && p.preferred && <Badge>Preferred</Badge>}
           </div>
-          {full && p.conditions && <p>{p.conditions}</p>}
         </div>
       ))}
       {!full && profile.openness.length > visible.length && (
@@ -762,8 +619,7 @@ export function ProfessionalEditor({
           </>
         )}
       />
-      <details>
-        <summary>Employment & Professional Experience</summary>
+      <section>
         <OrderedRecords<ProfessionalExperience>
           title="Professional Experience"
           items={p.professionalExperience}
@@ -845,9 +701,8 @@ export function ProfessionalEditor({
             </>
           )}
         />
-      </details>
-      <details>
-        <summary>Education & Training</summary>
+      </section>
+      <section>
         <OrderedRecords<EducationRecord>
           title="Education & Training"
           items={p.education}
@@ -918,7 +773,7 @@ export function ProfessionalEditor({
             </>
           )}
         />
-      </details>
+      </section>
     </>
   ) : (
     <>
