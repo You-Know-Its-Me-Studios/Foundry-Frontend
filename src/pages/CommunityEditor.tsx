@@ -282,11 +282,9 @@ export function CommunityEditor() {
     params.get("reviewId") ? "review" : "offer",
   );
   const back = editorReturn(kind);
-  const backPath = !isDemoMode
-    ? safeReturnPath(params.get("returnTo"), back.to)
-    : "/workspace/learning";
+  const backPath = safeReturnPath(params.get("returnTo"), back.to);
   const editorPath = (recordId: string) =>
-    `/workspace/editor/${kind}/${recordId}${!isDemoMode ? `?returnTo=${encodeURIComponent(backPath)}` : ""}`;
+    `/workspace/editor/${kind}/${recordId}?returnTo=${encodeURIComponent(backPath)}`;
   const state = useExpansion(`editor:${kind}:${id}`, async () =>
     id === "new" ? undefined : expansionServices.community.get(kind, id),
   );
@@ -354,7 +352,7 @@ export function CommunityEditor() {
         summary: "",
         visibility: kind === "engagements" ? "private" : "public",
       };
-      for (const f of communityFields[kind])
+      for (const f of communityFields[kind]!)
         if (f.type === "select") initial[f.key] = f.options?.[0];
       for (const key of [
         "projectId",
@@ -386,7 +384,9 @@ export function CommunityEditor() {
       if (!isDemoMode && kind === "alerts")
         Object.assign(initial, {
           visibility: "private",
-          title: `${initial.kind === "people" ? "People" : "Project"} Search`,
+          title:
+            params.get("title") ||
+            `${initial.kind === "people" ? "People" : "Project"} Search`,
           summary: "New matches for the selected discovery filters.",
           enabled: true,
         });
@@ -692,25 +692,12 @@ export function CommunityEditor() {
         <Prerequisite
           key={f.key}
           title="Add a Work Sample"
-          body="Choose an existing work sample for this portfolio."
+          body="Add a work sample to your profile first."
           to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(editorPath(id))}`}
           action="Add Work Sample"
         />
       );
-    if (f.type === "portfolio" && f.key === "selectedWorkIds")
-      return (
-        <MultiSelect
-          key={f.key}
-          label={f.label}
-          options={person.portfolio.map((p) => ({
-            value: p.id,
-            label: p.title,
-          }))}
-          value={value || []}
-          onChange={(v) => update(f.key, v)}
-          searchable
-        />
-      );
+
     if (f.type === "portfolio")
       options = person.portfolio.map((p) => ({ value: p.id, label: p.title }));
     if (
@@ -934,7 +921,7 @@ export function CommunityEditor() {
       </Field>
     );
   };
-  const fields = communityFields[kind].filter((f) => {
+  const fields = communityFields[kind]!.filter((f) => {
     if (!isDemoMode) {
       if (kind === "alerts") return false;
       if (kind === "references" && f.key === "subjectId") return false;
@@ -1006,18 +993,8 @@ export function CommunityEditor() {
       >
         {!isDemoMode &&
         id === "new" &&
-        kind === "portfolios" &&
-        !person.portfolio.length ? (
-          <Prerequisite
-            title="Add Your First Work Sample"
-            body="A portfolio curates samples from your profile. Add one, then return to choose your presentation."
-            to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(editorPath(id))}`}
-            action="Add Work Sample"
-          />
-        ) : !isDemoMode &&
-          id === "new" &&
-          kind === "submissions" &&
-          !params.get("resourceId") ? (
+        kind === "submissions" &&
+        !params.get("resourceId") ? (
           <Prerequisite
             title="Choose a Practice Brief"
             body="Open the brief to see its objectives, constraints and deliverables before submitting work."

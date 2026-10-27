@@ -121,7 +121,7 @@ export function weeklyLabel(
   return (
     [hours, c.flexible ? "Flexible / Negotiable" : ""]
       .filter(Boolean)
-      .join(" · ") || "Not Specified"
+      .join(" · ") || "Weekly Hours Not Specified"
   );
 }
 export function validateWeekly(c: WeeklyCommitment, allowZero = false) {

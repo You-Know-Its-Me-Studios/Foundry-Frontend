@@ -55,6 +55,7 @@ export interface CollaborationTerms {
   duration: string;
 }
 export interface PortfolioItem {
+  presentation?: "sample" | "case-study";
   id: Id;
   title: string;
   description: string;
@@ -150,7 +151,8 @@ export interface Profile extends DemoMetadata {
   overlapEnd: number;
   workingWindow?: { start: string; end: string; timeZone: string };
   compensationPreferences: CompensationKind[];
-  aiWorkflow: string;
+  aiWorkflow: string[];
+  portfolioUrl?: string;
   portfolio: PortfolioItem[];
   avatar?: string;
   visibility: "public" | "members" | "private";
@@ -407,7 +409,7 @@ export interface Report {
   resolution?: string;
 }
 export interface DomainData {
-  schemaVersion: 5;
+  schemaVersion: 6;
   revision: number;
   profiles: Profile[];
   projects: Project[];

@@ -19,4 +19,4 @@ No production sample activity was added or reset. User-created records, explicit
 
 Current live/demo infrastructure: Cloudflare frontend, Render API, live Foundry and separate Foundry_Demo MongoDB databases, private R2 storage and Resend. Netlify is retired. Deploy through separate private repositories on main; never create a parent repository or expose backend credentials to frontend builds.
 
-Account/profile correction release candidate and the new navigation/portfolio follow-up are tracked separately in UX-JOURNEYS.md. The requested broad visual sweep is interrupted, not complete. Payments remain disabled.
+Account/profile corrections a3d6c0b / 71b2d5d were released successfully. The navigation, Bookmarks, unique-name and portfolio changes are documented in UX-JOURNEYS.md. The owner cancelled browser auditing for this follow-up; new visual/user-journey coverage is not claimed. Payments remain disabled. Release evidence: artifacts/navigation-release.json.

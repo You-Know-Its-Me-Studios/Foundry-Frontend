@@ -395,7 +395,14 @@ export class MockFoundry implements FoundryServices {
             "VALIDATION",
             "Use a handle of 3–30 lowercase letters, numbers or underscores.",
           );
-        if (d.profiles.some((p) => p.handle === input.handle))
+        if (
+          d.profiles.some(
+            (p) =>
+              p.handle.trim().toLowerCase() ===
+                input.handle.trim().toLowerCase() ||
+              p.name.trim().toLowerCase() === input.name.trim().toLowerCase(),
+          )
+        )
           throw new ServiceError(
             "CONFLICT",
             "That sample handle is already in use.",
@@ -419,7 +426,7 @@ export class MockFoundry implements FoundryServices {
           overlapStart: 13,
           overlapEnd: 17,
           compensationPreferences: ["cash"],
-          aiWorkflow: "",
+          aiWorkflow: [],
           portfolio: [],
           visibility: "public",
           showTimezone: true,
@@ -591,6 +598,7 @@ export class MockFoundry implements FoundryServices {
           "overlapEnd",
           "compensationPreferences",
           "aiWorkflow",
+          "portfolioUrl",
           "portfolio",
           "visibility",
           "showTimezone",
@@ -614,8 +622,19 @@ export class MockFoundry implements FoundryServices {
             "VALIDATION",
             "Use 3–30 lowercase letters, numbers or underscores for your handle.",
           );
-        if (d.profiles.some((x) => x.id !== p.id && x.handle === next.handle))
-          throw new ServiceError("CONFLICT", "That handle is already in use.");
+        if (
+          d.profiles.some(
+            (x) =>
+              x.id !== p.id &&
+              (x.handle.trim().toLowerCase() ===
+                next.handle.trim().toLowerCase() ||
+                x.name.trim().toLowerCase() === next.name.trim().toLowerCase()),
+          )
+        )
+          throw new ServiceError(
+            "CONFLICT",
+            "That display name or handle is already in use.",
+          );
         if (input.hours !== undefined && input.weeklyCommitment === undefined)
           next.weeklyCommitment = { min: 0, max: input.hours, flexible: false };
         validateWeekly(weeklyOf(next), true);

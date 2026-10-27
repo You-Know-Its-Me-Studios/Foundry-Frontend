@@ -128,6 +128,19 @@ export function ProjectDetail() {
           </div>
         )}
       </div>
+      <div className="project-section-navigation">
+        <div className="container">
+          <nav className="anchor-nav" aria-label="Project Sections">
+            <a href="#overview">Overview</a>
+            <a href="#evidence">Evidence</a>
+            <a href="#roles">
+              Roles ({roles.filter((r) => r.status === "open").length})
+            </a>
+            <a href="#updates">Updates</a>
+            <a href="#team">Team</a>
+          </nav>
+        </div>
+      </div>
       <div className="container project-cover">
         <ProjectMedia project={p} large />
         <span className="cover-note">
@@ -142,15 +155,6 @@ export function ProjectDetail() {
       </div>
       <div className="container project-detail-body">
         <div className="project-content">
-          <nav className="anchor-nav" aria-label="Project Sections">
-            <a href="#overview">Overview</a>
-            <a href="#evidence">Evidence</a>
-            <a href="#roles">
-              Roles ({roles.filter((r) => r.status === "open").length})
-            </a>
-            <a href="#updates">Updates</a>
-            <a href="#team">Team</a>
-          </nav>
           <section id="overview" className="detail-section">
             <p className="eyebrow">The Project</p>
             <h2>What We’re Making</h2>

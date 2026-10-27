@@ -112,17 +112,32 @@ Current release candidate preserves Preview Profile and its validation/recovery 
 
 The broad visual sweep was stopped at the owner's request to release the completed changes. Frontend/artifacts/visual/before contains 207 rendered route/state combinations at 1440, 768 and 375 pixels and true Chromium 200% zoom at 1280 pixels. This is baseline evidence, not a claim that the whole-site manual pass is complete. Public and account mobile captures were inspected; checkbox alignment, account heading gaps, action wrapping and seller-agreement section spacing were corrected.
 
-| Latest Requirement | Reconciled Status | Remaining Verification / Work |
+
+## Navigation, Bookmarks and Portfolio Release (2026-10-26)
+
+The owner explicitly cancelled the new browser journey audit and requested implementation. No new browser coverage, screenshots or 200% zoom result is claimed for this release. Earlier browser evidence above describes earlier revisions only.
+
+| Requirement | Implementation | Checks / Evidence |
 | --- | --- | --- |
-| Preserve main navigation, design, Preview Profile and service requirements | Existing behavior retained | Recheck after follow-up changes |
-| Workspace creation context, return paths and Home cards | Outstanding | Editors, active navigation and first-use actions |
-| Profile visibility shortcut | Outstanding | Link existing privacy settings |
-| Header notification quick view | Outstanding | Shared read state, keyboard and dismissal |
-| Bookmarks, saved searches, alerts and following | Outstanding | Preserve records, move entry points, correct alert context |
-| Unique normalized display names and handles | Partial: handle uniqueness exists | Inventory collisions, both constraints, concurrent writes and advisory availability |
-| Direct disciplines and simple openness | Implemented; local browser verified | New skills/tools/AI preference tag controls and migration outstanding |
-| External/hosted portfolios and separate case studies | Existing publishing foundation | Guided resumable integration outstanding; preserve entitlements |
-| Experience wrappers and account spacing | Implemented; local screenshots | Remaining directory/card/detail/resource refinements outstanding |
-| Obsolete implementation cleanup | Completed for removed openness and duplicate identity controls | Repeat consumer tracing for subsequent replacements |
-| Complete new browser matrix | Outstanding | Isolated fresh/established accounts, failures, persistence and responsive checks |
-| Release | Pending | Record exact commits and deployed revisions; do not infer deployment from local checks |
+| Reconcile existing work | Previous account correction is live: Frontend a3d6c0b, Backend 71b2d5d. Existing direct discipline selectors, simple openness, experience headings, account tabs and Preview Profile are preserved. | Git/remote comparison; unrelated Stripe work remains separately preserved. |
+| Workspace creation and management | First-use Learning/content/team entry points; editor-specific active navigation; challenge creation; safe return URLs retain discovery filters; five duplicate Home cards removed; Start Selling retained. Persisted activity still controls normal management navigation. | workspace-navigation tests; existing editor blockers and saved-draft handling retained. |
+| Profile visibility shortcut | Change Profile Visibility opens /workspace/settings?tab=privacy within Workspace. | Route/component inspection. |
+| Notification quick view | Bell opens anchored recent notifications with shared unread/read state, loading/error/retry, Escape, focus, outside dismissal and View All. | Type/build checks; manual interaction was waived. |
+| Bookmarks, searches and following | /workspace/saved retains projects, people, resources and wishlist only. Saved searches and their matching alerts are accessible beside Projects/People search. Home contains followed activity; /workspace/following manages project/creator follows. | Existing records are reused. Legacy saved?tab=searches/following and updates links redirect; old alert/Learning fallback removed. |
+| Unique account names | Independent NFKC/trim/lowercase display-name and handle keys; advisory debounced availability; final transaction and unique Mongo indexes; explicit name/handle selection for new Google/GitHub registrations. | Isolated Mongo/HTTP tests cover conflicts, unchanged self-owned values, concurrent creation, pending provider registration expiry/replay/retry. No live provider sign-in is claimed. |
+| Profile selections | Skills, Tools and AI Working Preferences use searchable removable custom tags. Equivalent project stack/role skills and shipped-work tool controls use the same component. | v6 migration preserves legacy AI prose as one value. Existing openness options remain simple selections. |
+| Portfolios and case studies | External portfolio link, separate work samples/case studies, and /workspace/portfolio/:id guided editor using existing Portfolio Publishing records and Plus entitlement. Progress/selection/order persist; images use existing upload delivery. | Draft edits to published work remain private until Publish. Normal/custom-host APIs exclude drafts; publish checks current work and profile audience. Independent security review plus isolated persistence/privacy regression tests. |
+| Shared layouts | Home journey inset; compact directory headings; consistent project frames; full-width Marketplace titles/prices; project section navigation above cover; readable license choices and compact purchase grouping; resource body hierarchy/size. | Compiled; manual visual reinspection waived. No images regenerated. |
+| Cleanup | Removed combined Saved/follow/search UI, obsolete alert WorkHub branch, old generic portfolio editor controls/prerequisite modal, separate comma-string form state and obsolete image-frame override. | Consumer/import search, type checks and focused tests. Historical data/signatures remain. |
+| Service boundaries | No Discord, Didit, signing, payment, moderation or commercial rule activation/change. Separate game marketplace and launcher remain backlog. | Independent security review limited to changed account/migration/portfolio boundaries. |
+| Release | Separate private repositories and existing Cloudflare/Render main workflows. | Exact provider revisions are recorded in ignored artifacts/navigation-release.json after deployment. |
+
+### Migration and Compatibility
+
+Backend startup backfills normalized keys and array-based AI preferences idempotently without renaming or resetting accounts. A collision aborts initialization with an actionable diagnostic; resolve the actual conflicting records deliberately. The read-only live preflight found one profile and no normalized collisions. Showcase imports now normalize before insertion so fresh imports cannot bypass the indexes. Retired selection metadata is removed from those imports as well.
+
+All authorized account-writing paths populate nameKey/handleKey. Their partial unique indexes allow isolated fixture imports before initialization; imports must use profileStorage or run initialization before accepting traffic. Do not run old and new account-writing servers concurrently. Release backend before frontend; old open clients should reload after deployment because v6 represents aiWorkflow as an array. Profile IDs, relationships, selections, availability and audience choices remain unchanged.
+
+Legacy /workspace/editor/portfolios/:id redirects to the guided editor for existing bookmarks. /workspace/saved keeps its URL intentionally. A published portfolio holds content edits in an owner-only draft; connected domain ownership stays top-level and is never changed by content publication. Original work-sample IDs are retained. Records without a presentation discriminator are existing case studies; new ordinary samples explicitly use sample.
+
+New automated checks are Backend/tests/profile-identity.test.ts and Frontend/src/domain/workspace-navigation.test.ts. Backend: 221 tests across 19 files passed, plus the production build. Frontend: 110 tests across 17 files passed, plus the production build. Existing publication fixtures now use distinct display names. Builds retain the pre-existing frontend large-chunk warning. Manual UI verification is deliberately not claimed; no production test accounts, signatures, payments or identity submissions were made.

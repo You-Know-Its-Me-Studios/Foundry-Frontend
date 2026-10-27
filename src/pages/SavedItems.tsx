@@ -1,19 +1,11 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { workspaceServices } from "../services/workspace";
 import { marketplaceServices as market } from "../services/marketplace";
-import { SavedSearchList } from "../components/SavedSearches";
-import { WorkHub } from "./WorkHub";
 import { MarketCard } from "../components/MarketplaceUI";
 import { DataState } from "../components/ExpansionUI";
-import {
-  PageHead,
-  Empty,
-  PersonCard,
-  ProjectCard,
-  DateLabel,
-} from "../components/ui";
+import { PageHead, Empty, PersonCard, ProjectCard } from "../components/ui";
 export function SavedItems() {
   const { data } = useApp(),
     person = usePerson()!,
@@ -30,9 +22,9 @@ export function SavedItems() {
     people = data.profiles.filter((p) =>
       data.saved.some((s) => s.kind === "person" && s.targetId === p.id),
     );
-  const followed = data.projects.filter((p) =>
-    data.follows.some((f) => f.projectId === p.id),
-  );
+  if (tab === "searches") return <Navigate replace to="/workspace/searches" />;
+  if (tab === "following")
+    return <Navigate replace to="/workspace/following" />;
   const empty = (title: string, to: string, action: string) => (
     <Empty
       title={title}
@@ -47,7 +39,7 @@ export function SavedItems() {
   return (
     <>
       <PageHead
-        title="Saved"
+        title="Bookmarks"
         actions={
           projects.length > 0 && (
             <Link className="button subtle" to="/workspace/compare">
@@ -56,14 +48,12 @@ export function SavedItems() {
           )
         }
       />
-      <nav className="tab-bar wrapped-tabs" aria-label="Saved Items">
+      <nav className="tab-bar wrapped-tabs" aria-label="Bookmarks">
         {[
           ["projects", "Projects"],
           ["people", "People"],
           ["resources", "Resources"],
           ["products", "Product Wishlist"],
-          ["searches", "Searches & Alerts"],
-          ["following", "Following"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -134,7 +124,7 @@ export function SavedItems() {
                       })
                     }
                   >
-                    Remove from Saved
+                    Remove Bookmark
                   </button>
                 </article>
               ))}
@@ -159,94 +149,7 @@ export function SavedItems() {
             empty("Your Wishlist Is Empty", "/marketplace", "Browse Products")
           )}
         </DataState>
-      ) : tab === "searches" ? (
-        <>
-          <SavedSearchList />
-          <section className="mt">
-            <WorkHub section="alerts" />
-          </section>
-        </>
-      ) : (
-        <>
-          <section>
-            <h2>Projects You Follow</h2>
-            {followed.length ? (
-              followed.map((p) => (
-                <div className="setting-row" key={p.id}>
-                  <Link to={`/projects/${p.id}`}>{p.name}</Link>
-                  <button
-                    className="text-link"
-                    disabled={task.pending}
-                    onClick={() => void task.run(() => servicesFollow(p.id))}
-                  >
-                    Unfollow
-                  </button>
-                </div>
-              ))
-            ) : (
-              <p>No Followed Projects</p>
-            )}
-          </section>
-          <section className="mt">
-            <h2>Creators You Follow</h2>
-            <DataState
-              loading={products.loading}
-              error={products.error}
-              retry={() => void products.refresh()}
-            >
-              {products.data?.stores.length ? (
-                products.data.stores.map((s) => (
-                  <div className="setting-row" key={s.id}>
-                    <Link to={`/stores/${s.id}`}>{s.name}</Link>
-                    <button
-                      className="text-link"
-                      disabled={task.pending}
-                      onClick={() =>
-                        void task.run(async () => {
-                          await market.follow(s.id, false);
-                          await products.refresh();
-                        })
-                      }
-                    >
-                      Unfollow
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <p>No Followed Creators</p>
-              )}
-            </DataState>
-          </section>
-          <section className="mt">
-            <h2>Project Updates</h2>
-            {data.updates
-              .filter(
-                (u) =>
-                  u.status === "published" &&
-                  followed.some((p) => p.id === u.projectId),
-              )
-              .map((u) => (
-                <article className="panel" key={u.id}>
-                  <Link
-                    className="text-link"
-                    to={`/projects/${u.projectId}#updates`}
-                  >
-                    {u.title}
-                  </Link>
-                  <p>{u.body}</p>
-                  <DateLabel value={u.createdAt} />
-                </article>
-              ))}
-          </section>
-          <Link className="text-link" to="/workspace/notifications/preferences">
-            Manage Update Notifications
-          </Link>
-        </>
-      )}
+      ) : null}
     </>
   );
-}
-async function servicesFollow(id: string) {
-  const { services } = await import("../services");
-  return services.library.follow(id, false);
 }

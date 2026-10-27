@@ -1,3 +1,4 @@
+import { ProfileNames } from "../components/ProfileNames";
 import { useEffect, useState } from "react";
 import { DiscordAccount } from "../components/Discord";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -26,6 +27,16 @@ export function Authentication({ register = false }: { register?: boolean }) {
     { refresh } = useApp(),
     task = useTask();
   const next = destination(params.get("next"));
+  const [providerError, setProviderError] = useState<Error>();
+  const providerRegistration =
+    register && params.get("provider") === "connected";
+  useEffect(() => {
+    if (providerRegistration)
+      void authClient
+        .registration()
+        .then((v) => setName(v.name))
+        .catch(setProviderError);
+  }, [providerRegistration]);
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [name, setName] = useState(""),
@@ -53,29 +64,41 @@ export function Authentication({ register = false }: { register?: boolean }) {
             <Link to="/privacy">Privacy Policy</Link>.
           </p>
         )}
+        <ErrorBox error={providerError} />
         {params.get("error") && (
           <p role="alert" className="error-box">
             {providerErrors[params.get("error")!] ||
               "Sign-in could not be completed."}
           </p>
         )}
-        <div className="auth-providers">
-          {(["google", "github"] as const).map((p) => (
-            <a
-              key={p}
-              className="button subtle full"
-              href={authClient.providerURL(p, next)}
-            >
-              Continue with {p === "google" ? "Google" : "GitHub"}
-            </a>
-          ))}
-        </div>
-        <div className="form-divider">Or Use Email</div>
+        {!providerRegistration && (
+          <>
+            <div className="auth-providers">
+              {(["google", "github"] as const).map((p) => (
+                <a
+                  key={p}
+                  className="button subtle full"
+                  href={authClient.providerURL(p, next)}
+                >
+                  Continue with {p === "google" ? "Google" : "GitHub"}
+                </a>
+              ))}
+            </div>
+            <div className="form-divider">Or Use Email</div>
+          </>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {
-              if (register) {
+              if (providerRegistration) {
+                const result = await authClient.completeRegistration(
+                  name,
+                  handle,
+                );
+                await refresh();
+                navigate(`/onboarding?next=${encodeURIComponent(result.next)}`);
+              } else if (register) {
                 const result = await authClient.register({
                   email,
                   password,
@@ -96,57 +119,46 @@ export function Authentication({ register = false }: { register?: boolean }) {
           }}
         >
           {register && (
+            <ProfileNames
+              name={name}
+              handle={handle}
+              errors={task.error?.fields}
+              onChange={(v) => {
+                if (v.name !== undefined) setName(v.name);
+                if (v.handle !== undefined) setHandle(v.handle);
+                task.clearError();
+              }}
+            />
+          )}
+          {!providerRegistration && (
             <>
-              <Field label="Display Name" required>
+              <Field label="Email" required>
                 <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  minLength={2}
-                  maxLength={80}
-                  autoComplete="name"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  maxLength={254}
                   required
                 />
               </Field>
               <Field
-                label="Handle"
+                label="Password"
                 required
-                hint="3–30 lowercase letters, numbers or underscores."
+                hint={register ? "At least 12 characters." : undefined}
               >
                 <input
-                  value={handle}
-                  onChange={(e) => setHandle(e.target.value.toLowerCase())}
-                  pattern="[a-z0-9_]{3,30}"
-                  autoComplete="username"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={12}
+                  maxLength={128}
+                  autoComplete={register ? "new-password" : "current-password"}
                   required
                 />
               </Field>
             </>
           )}
-          <Field label="Email" required>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              maxLength={254}
-              required
-            />
-          </Field>
-          <Field
-            label="Password"
-            required
-            hint={register ? "At least 12 characters." : undefined}
-          >
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={12}
-              maxLength={128}
-              autoComplete={register ? "new-password" : "current-password"}
-              required
-            />
-          </Field>
           <ErrorBox error={task.error} />
           <button className="button full" disabled={task.pending}>
             {task.pending ? (

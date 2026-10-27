@@ -17,7 +17,6 @@ const titles: Partial<Record<CommunityKind, string>> = {
   rolePlans: "Recruitment Plans",
   support: "Project Funding",
   wrapUps: "Project Wrap-Ups",
-  alerts: "Matching Alerts",
   sponsorships: "Sponsor Proposals",
   campaigns: "Promotions",
 };
@@ -33,7 +32,6 @@ const actions: Partial<Record<CommunityKind, string>> = {
   rolePlans: "Create Recruitment Plan",
   support: "Add a Funding Purpose",
   wrapUps: "Write a Wrap-Up",
-  alerts: "Create a Matching Alert",
   sponsorships: "Propose a Sponsorship",
   campaigns: "Create a Promotion",
 };
@@ -51,7 +49,7 @@ export function WorkHub({
   projectId: givenProject,
 }: {
   creator?: boolean;
-  section?: "teams" | "project" | "alerts" | "commercial";
+  section?: "teams" | "project" | "commercial";
   projectId?: string;
 }) {
   const [params, setParams] = useSearchParams(),
@@ -68,11 +66,9 @@ export function WorkHub({
         ? ["crews"]
         : section === "project"
           ? projectKinds
-          : section === "alerts"
-            ? ["alerts"]
-            : creator
-              ? ["resources"]
-              : ["sessions", "reviews", "submissions"];
+          : creator
+            ? ["resources"]
+            : ["sessions", "reviews", "submissions"];
   const kind = tabs.includes(legacy) ? legacy : tabs[0];
   const state = useExpansion(`workhub:${person.id}:${kind}:${projectId}`, () =>
     expansionServices.community.list(kind, {
@@ -99,7 +95,7 @@ export function WorkHub({
     if (legacy === "portfolios")
       return <Navigate replace to="/workspace/publishing" />;
     if (legacy === "alerts")
-      return <Navigate replace to="/workspace/saved?tab=searches" />;
+      return <Navigate replace to="/workspace/searches" />;
     if (projectKinds.includes(legacy))
       return (
         <Navigate
@@ -125,6 +121,8 @@ export function WorkHub({
     );
   if (!creator && !section && ["campaigns", "sponsorships"].includes(legacy))
     return <WorkHub section="commercial" />;
+  if (!creator && !section && legacy === "alerts")
+    return <Navigate replace to="/workspace/searches" />;
   if (!creator && !section && legacy === "crews")
     return <Navigate replace to="/workspace/teams" />;
   const contextProject = app.projects.find((p) => p.id === projectId),
@@ -154,9 +152,19 @@ export function WorkHub({
         }
         actions={
           canCreate ? (
-            <Link className="button subtle" to={create}>
-              {actions[kind]}
-            </Link>
+            <div className="actions">
+              <Link className="button subtle" to={create}>
+                {actions[kind]}
+              </Link>
+              {kind === "sessions" && (
+                <Link
+                  className="button subtle"
+                  to={`${create}&sessionType=challenge`}
+                >
+                  Create a Challenge
+                </Link>
+              )}
+            </div>
           ) : undefined
         }
       />
@@ -219,7 +227,7 @@ export function WorkHub({
             <Empty
               title={
                 kind === "sessions"
-                  ? "No Session Activity Yet"
+                  ? "No Session or Challenge Activity Yet"
                   : kind === "submissions"
                     ? "No Practice Work Yet"
                     : kind === "resources"
@@ -232,7 +240,7 @@ export function WorkHub({
                     ? "Collaborators can write references about the project owner."
                     : "This activity is managed by the project owner."
                   : kind === "sessions"
-                    ? "Sessions you host or join appear here."
+                    ? "Sessions and challenges you host or join appear here."
                     : kind === "submissions"
                       ? "Choose a practice brief and submit your work from its page."
                       : kind === "resources"

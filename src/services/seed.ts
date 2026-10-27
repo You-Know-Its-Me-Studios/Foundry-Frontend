@@ -445,12 +445,13 @@ export function makeSeed(): DomainData {
             : i % 4 === 2
               ? ["cash", "unpaid"]
               : ["cash", "profit share"],
-      aiWorkflow:
+      aiWorkflow: [
         i % 3 === 0
           ? "I use AI for code exploration and test scaffolding. I review diffs, run checks and document the source of included assets."
           : i % 3 === 1
             ? "I use AI to explore alternatives and organize research. Final interaction decisions and accessibility reviews are my responsibility."
             : "I welcome AI-assisted work when the team records its sources and a person reviews every deliverable. I do not upload private project material to tools without agreement.",
+      ],
       portfolio: [
         {
           id: `portfolio-${id}-1`,
@@ -799,7 +800,7 @@ export function makeSeed(): DomainData {
     }),
   );
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
     revision: 0,
     profiles: profiles.map(professionalSeed),
     projects,

@@ -1,3 +1,6 @@
+import { PortfolioWizard } from "./pages/PortfolioWizard";
+import { ManageFollowing } from "./pages/Following";
+import { SavedSearchList } from "./components/SavedSearches";
 import { LearningStart } from "./pages/BeginLearning";
 import { NotificationPreferences } from "./pages/NotificationPreferences";
 import { StartSelling } from "./pages/MarketplaceStudio";
@@ -106,6 +109,8 @@ function ExistingCommunityRoute() {
 }
 function ExistingEditorRoute() {
   const { kind, id } = useParams();
+  if (kind === "portfolios")
+    return <Navigate replace to={`/workspace/portfolio/${id}`} />;
   return kind === "products" ? (
     <Navigate replace to={`/workspace/marketplace/products/${id}`} />
   ) : kind === "partners" ? (
@@ -282,6 +287,16 @@ const router = createBrowserRouter([
           { path: "messages", element: <Messages /> },
           { path: "messages/:conversationId", element: <Messages /> },
           { path: "saved", element: <Saved /> },
+          { path: "following", element: <ManageFollowing /> },
+          {
+            path: "searches",
+            element: (
+              <>
+                <h1>Saved Searches & Alerts</h1>
+                <SavedSearchList />
+              </>
+            ),
+          },
           { path: "updates", element: <Following /> },
           { path: "notifications", element: <Notifications /> },
           {
@@ -295,6 +310,7 @@ const router = createBrowserRouter([
               },
               { path: "billing", element: <Billing /> },
               { path: "publishing", element: <Publishing /> },
+              { path: "portfolio/:id", element: <PortfolioWizard /> },
             ],
           },
           { path: "learning", element: <WorkHub /> },

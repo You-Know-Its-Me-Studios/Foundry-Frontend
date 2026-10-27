@@ -1,4 +1,7 @@
-import { SaveSearchButton } from "../components/SavedSearches";
+import {
+  SaveSearchButton,
+  SavedSearchAccess,
+} from "../components/SavedSearches";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { Link } from "react-router-dom";
 import { DisciplineSelect } from "../components/CollaborationFields";
@@ -203,30 +206,12 @@ export function Discovery({ people = false }: { people?: boolean }) {
       <PageHead
         eyebrow={people ? "FIND A COLLABORATOR" : "FIND YOUR NEXT CONTRIBUTION"}
         title={people ? "People" : "Projects"}
-        actions={
-          isDemoMode ? (
-            <SaveSearchButton
-              kind={people ? "people" : "projects"}
-              query={params.toString()}
-            />
-          ) : undefined
-        }
       />
       <SponsoredSlot
         placement={people ? "people" : "project-discovery"}
         categories={params.get("categories")?.split(",") || []}
         disciplines={params.get("disciplines")?.split(",") || []}
       />
-      {isDemoMode && data.session.profileId && (
-        <p className="discovery-alert-link">
-          <Link
-            className="text-link"
-            to={`/workspace/editor/alerts/new?kind=${people ? "people" : "projects"}&query=${encodeURIComponent(params.toString())}`}
-          >
-            Create a Matching Alert
-          </Link>
-        </p>
-      )}
       <div className="discovery-toolbar">
         <label className="search-input">
           <MagnifyingGlass size={21} />
@@ -284,6 +269,13 @@ export function Discovery({ people = false }: { people?: boolean }) {
             )}
           </select>
         </label>
+      </div>
+      <div className="actions discovery-search-actions">
+        <SaveSearchButton
+          kind={people ? "people" : "projects"}
+          query={params.toString()}
+        />
+        <SavedSearchAccess kind={people ? "people" : "projects"} />
       </div>
       {!isDemoMode && <ActiveFilters />}
       <div className="discovery-body">
@@ -634,20 +626,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
           )}
         </div>
       </div>
-      {!isDemoMode && data.session.profileId && (
-        <div className="actions discovery-search-actions">
-          <SaveSearchButton
-            kind={people ? "people" : "projects"}
-            query={params.toString()}
-          />
-          <Link
-            className="text-link"
-            to={`/workspace/editor/alerts/new?kind=${people ? "people" : "projects"}&query=${encodeURIComponent(params.toString())}&returnTo=${encodeURIComponent((people ? "/people" : "/projects") + (params.size ? "?" + params.toString() : ""))}`}
-          >
-            Create a Matching Alert
-          </Link>
-        </div>
-      )}
     </div>
   );
 }

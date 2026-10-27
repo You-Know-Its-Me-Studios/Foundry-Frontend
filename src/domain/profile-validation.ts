@@ -44,6 +44,9 @@ export function validateProfessionalProfile(p: Profile) {
     ["portfolio", p.portfolio],
   ] as const)
     unique(records, section);
+  if (p.portfolioUrl && !/^https?:\/\//i.test(p.portfolioUrl))
+    errors.portfolioUrl = "Use an HTTPS or HTTP portfolio URL.";
+  link(p.portfolioUrl, "portfolioUrl");
   p.technologyExperience.forEach((t, i) => {
     const key = `technology-${i + 1}`;
     require(t.name, key, "Tool or technology");

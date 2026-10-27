@@ -29,6 +29,7 @@ interface AppState {
   refreshAccount: (reconcile?: boolean) => Promise<void>;
   services: FoundryServices;
   refresh: () => Promise<void>;
+  refreshNotifications: () => Promise<void>;
   act: <T>(task: () => Promise<T>, message?: string) => Promise<T>;
   toast: (message: string) => void;
 }
@@ -74,13 +75,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState("");
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refreshGeneration = useRef(0);
+  const notificationGeneration = useRef(0);
+  const refreshNotifications = useCallback(async () => {
+    const generation = ++notificationGeneration.current;
+    const profileId = currentProfile.current;
+    const next = await services.view();
+    if (
+      generation !== notificationGeneration.current ||
+      profileId !== currentProfile.current ||
+      next.session.profileId !== profileId
+    )
+      return;
+    setData((previous) =>
+      previous && previous.session.profileId === profileId
+        ? { ...previous, notifications: next.notifications }
+        : previous,
+    );
+  }, []);
   const refresh = useCallback(async () => {
     const generation = ++refreshGeneration.current;
+    const notificationEpoch = ++notificationGeneration.current;
     try {
       const next = await services.view();
       if (generation !== refreshGeneration.current) return;
       currentProfile.current = next.session.profileId;
-      setData(next);
+      setData((previous) =>
+        notificationEpoch === notificationGeneration.current ||
+        previous?.session.profileId !== next.session.profileId
+          ? next
+          : { ...next, notifications: previous.notifications },
+      );
       if (!isLocalMockMode) {
         const accountEpoch = ++accountGeneration.current;
         const nextSession = await authClient.session();
@@ -195,6 +219,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         refreshAccount,
         services,
         refresh,
+        refreshNotifications,
         act,
         toast,
       }}

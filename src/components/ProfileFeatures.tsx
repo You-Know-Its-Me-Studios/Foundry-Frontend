@@ -1,3 +1,6 @@
+import { useApp } from "../app/state";
+import { toolOptions } from "../domain/profile-options";
+import { useExpansion, expansionServices } from "../app/expansion";
 import { controlLabel } from "./ui";
 import { isDemoMode } from "../services/api";
 import { useEffect, useState, useId, type ReactNode } from "react";
@@ -28,7 +31,15 @@ import {
   PROJECT_CATEGORIES,
   uiLabel,
 } from "../domain/labels";
-import { Badge, ErrorBox, Field, MediaLink, Tags, UploadField } from "./ui";
+import {
+  Badge,
+  ErrorBox,
+  Field,
+  MediaLink,
+  MediaImage,
+  Tags,
+  UploadField,
+} from "./ui";
 export const categoryOptions = PROJECT_CATEGORIES.map(([value, label]) => ({
   value,
   label,
@@ -39,6 +50,7 @@ export function MultiSelect({
   value,
   onChange,
   searchable = false,
+  allowCustom = false,
   resetKey,
   name,
   error,
@@ -47,6 +59,7 @@ export function MultiSelect({
 }: {
   label: string;
   searchable?: boolean;
+  allowCustom?: boolean;
   resetKey?: number;
   name?: string;
   error?: string;
@@ -84,12 +97,40 @@ export function MultiSelect({
             onChange={(e) => setQuery(e.target.value)}
             aria-controls={searchId}
             onKeyDown={(e) => {
-              if (e.key === "Enter") e.preventDefault();
+              if (e.key === "Enter") {
+                e.preventDefault();
+                if (
+                  allowCustom &&
+                  query.trim() &&
+                  !selected.some(
+                    (v) => v.toLowerCase() === query.trim().toLowerCase(),
+                  )
+                ) {
+                  choose([...selected, query.trim()]);
+                  setQuery("");
+                }
+              }
             }}
           />
         </Field>
       )}
-      {searchable && !visible.length && (
+      {allowCustom &&
+        query.trim() &&
+        !selected.some(
+          (v) => v.toLowerCase() === query.trim().toLowerCase(),
+        ) && (
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => {
+              choose([...selected, query.trim()]);
+              setQuery("");
+            }}
+          >
+            Add “{query.trim()}”
+          </button>
+        )}
+      {searchable && !visible.length && !allowCustom && (
         <p className="small muted">No matching options.</p>
       )}
       <div className="option-grid" id={searchId}>
@@ -415,7 +456,7 @@ function OrderedRecords<T extends { id: string }>({
         >
           <summary>
             {label(item) ||
-              (title === "Portfolio & Case Studies"
+              (title === "Case Studies"
                 ? "New Case Study"
                 : `New ${title.replace(/s$/, "")}`)}
           </summary>
@@ -474,7 +515,9 @@ function OrderedRecords<T extends { id: string }>({
                 ? "Release"
                 : title === "Education & Training"
                   ? "Education or Training"
-                  : "Case Study",
+                  : title === "Work Samples"
+                    ? "Work Sample"
+                    : "Case Study",
         )}
       </button>
     </section>
@@ -490,6 +533,7 @@ export function ProfessionalEditor({
   section: "experience" | "portfolio";
 }) {
   const p = value;
+  const [linkPortfolio, setLinkPortfolio] = useState(!!p.portfolioUrl);
   const recordId = () => crypto.randomUUID();
   return section === "experience" ? (
     <>
@@ -777,106 +821,70 @@ export function ProfessionalEditor({
     </>
   ) : (
     <>
-      <p className="muted">
-        A case study explains one piece of work and your contribution. Add a
-        shipped release below when it has been released. These samples are part
-        of your free profile.
-      </p>
-      <OrderedRecords<PortfolioItem>
-        title="Portfolio & Case Studies"
-        items={p.portfolio}
-        label={(x) => x.title}
-        onChange={(portfolio) =>
-          onChange({
-            portfolio,
-            technologyExperience: p.technologyExperience.map((t) => ({
-              ...t,
-              portfolioIds: t.portfolioIds.filter((id) =>
-                portfolio.some((x) => x.id === id),
-              ),
-            })),
-          })
-        }
-        create={() => ({
-          id: `portfolio-${recordId()}`,
-          title: "",
-          description: "",
-          kind: "demonstration",
-          url: "",
-        })}
-        render={(x, set) => (
-          <>
-            <Field label="Case Study Title" required>
-              <input
-                value={x.title}
-                onChange={(e) => set({ title: e.target.value })}
-              />
-            </Field>
-            <Field label="Work Type">
-              <select
-                value={x.kind || "other"}
-                onChange={(e) =>
-                  set({ kind: e.target.value as PortfolioItem["kind"] })
-                }
-              >
-                {[
-                  "code",
-                  "playable",
-                  "demonstration",
-                  "art-design",
-                  "technical-breakdown",
-                  "other",
-                ].map((v) => (
-                  <option key={v} value={v}>
-                    {enumLabel(v)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Contribution & Result" required>
-              <textarea
-                rows={4}
-                value={x.description}
-                onChange={(e) => set({ description: e.target.value })}
-              />
-            </Field>
-            <Field label="Work Link">
-              <input
-                value={x.url || ""}
-                onChange={(e) => set({ url: e.target.value })}
-              />
-            </Field>
-            <UploadField onStored={(mediaId) => set({ mediaId })} />
-            {x.mediaId && (
-              <MediaLink mediaId={x.mediaId} label="Open Attachment" />
-            )}
-            <details>
-              <summary>AI-Assisted Work</summary>
-              <Field label="What AI Handled">
-                <textarea
-                  rows={2}
-                  value={x.aiContribution || ""}
-                  onChange={(e) => set({ aiContribution: e.target.value })}
-                />
-              </Field>
-              <Field label="What I Handled">
-                <textarea
-                  rows={2}
-                  value={x.humanContribution || ""}
-                  onChange={(e) => set({ humanContribution: e.target.value })}
-                />
-              </Field>
-              <Field label="Review & Corrections">
-                <textarea
-                  rows={3}
-                  value={x.review || ""}
-                  onChange={(e) => set({ review: e.target.value })}
-                />
-              </Field>
-            </details>
-          </>
+      <section className="record-group">
+        <h2>Portfolio</h2>
+        <div className="actions">
+          <button
+            type="button"
+            className="button subtle"
+            onClick={() => setLinkPortfolio(true)}
+          >
+            Link an Existing Portfolio
+          </button>
+          <Link className="button subtle" to="/workspace/portfolio/new">
+            Create a Foundry Portfolio
+          </Link>
+          <Link className="text-link" to="/workspace/publishing">
+            Your Published Portfolios & Drafts
+          </Link>
+        </div>
+        {linkPortfolio && (
+          <Field name="portfolioUrl" label="Portfolio or Website URL">
+            <input
+              type="url"
+              value={p.portfolioUrl || ""}
+              placeholder="https://"
+              onChange={(e) => onChange({ portfolioUrl: e.target.value })}
+            />
+          </Field>
         )}
-      />
+      </section>
+      {(["sample", "case-study"] as const).map((presentation) => (
+        <OrderedRecords<PortfolioItem>
+          key={presentation}
+          title={presentation === "sample" ? "Work Samples" : "Case Studies"}
+          items={p.portfolio.filter(
+            (x) => (x.presentation || "case-study") === presentation,
+          )}
+          label={(x) => x.title}
+          onChange={(items) => {
+            const portfolio = [
+              ...p.portfolio.filter(
+                (x) => (x.presentation || "case-study") !== presentation,
+              ),
+              ...items,
+            ];
+            onChange({
+              portfolio,
+              technologyExperience: p.technologyExperience.map((t) => ({
+                ...t,
+                portfolioIds: t.portfolioIds.filter((id) =>
+                  portfolio.some((x) => x.id === id),
+                ),
+              })),
+            });
+          }}
+          create={() => ({
+            id: `portfolio-${recordId()}`,
+            title: "",
+            description: "",
+            kind: "demonstration",
+            presentation,
+            url: "",
+          })}
+          render={(x, set) => <WorkSampleFields value={x} onChange={set} />}
+        />
+      ))}
       <OrderedRecords<ShippedWork>
         title="Shipped Work"
         items={p.shippedWork}
@@ -971,16 +979,14 @@ export function ProfessionalEditor({
                 onChange={(e) => set({ contribution: e.target.value })}
               />
             </Field>
-            <Field label="Tools & Technology">
-              <input
-                value={x.tools.join(", ")}
-                onChange={(e) =>
-                  set({
-                    tools: e.target.value.split(",").map((x) => x.trimStart()),
-                  })
-                }
-              />
-            </Field>
+            <MultiSelect
+              label="Tools & Technology"
+              searchable
+              allowCustom
+              options={toolOptions}
+              value={x.tools}
+              onChange={(tools) => set({ tools })}
+            />
           </>
         )}
       />
@@ -990,11 +996,21 @@ export function ProfessionalEditor({
 export function ProfessionalSections({ profile: p }: { profile: Profile }) {
   return (
     <>
-      {p.portfolio.length > 0 && (
-        <section className="detail-section" id="portfolio">
-          <h2>Portfolio & Case Studies</h2>
-          {p.portfolio.map((item) => (
+      <ProfilePortfolioLinks profile={p} />
+      {p.aiWorkflow.length > 0 && (
+        <section className="detail-section">
+          <h2>AI Working Preferences</h2>
+          <Tags items={p.aiWorkflow} />
+        </section>
+      )}
+      {p.portfolio.length > 0 && <div id="portfolio">{(["sample","case-study"] as const).map(presentation=>p.portfolio.some(w=>(w.presentation||"case-study")===presentation) && (
+        <section className="detail-section" key={presentation}>
+          <h2>{presentation==="sample" ? "Work Samples" : "Case Studies"}</h2>
+          {p.portfolio.filter(w=>(w.presentation||"case-study")===presentation).map((item) => (
             <article className="professional-entry" key={item.id}>
+              <Badge>
+                {item.presentation === "sample" ? "Work Sample" : "Case Study"}
+              </Badge>{" "}
               <Badge>{enumLabel(item.kind || "other")}</Badge>
               <h3>{item.title}</h3>
               <p>{item.description}</p>
@@ -1043,7 +1059,7 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
             </article>
           ))}
         </section>
-      )}
+      ))}</div>}
       {p.shippedWork.length > 0 && (
         <section className="detail-section">
           <h2>Shipped Work</h2>
@@ -1174,5 +1190,143 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
         </section>
       )}
     </>
+  );
+}
+
+export function WorkSampleFields({
+  value: x,
+  onChange: set,
+}: {
+  value: PortfolioItem;
+  onChange: (change: Partial<PortfolioItem>) => void;
+}) {
+  return (
+    <>
+      <Field
+        label={x.presentation === "sample" ? "Work Title" : "Case Study Title"}
+        required
+      >
+        <input
+          value={x.title}
+          maxLength={200}
+          onChange={(e) => set({ title: e.target.value })}
+        />
+      </Field>
+      <Field label="Work Type">
+        <select
+          value={x.kind || "other"}
+          onChange={(e) =>
+            set({ kind: e.target.value as PortfolioItem["kind"] })
+          }
+        >
+          {[
+            "code",
+            "playable",
+            "demonstration",
+            "art-design",
+            "technical-breakdown",
+            "other",
+          ].map((v) => (
+            <option key={v} value={v}>
+              {enumLabel(v)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field
+        label={
+          x.presentation === "sample" ? "Description" : "Contribution & Result"
+        }
+        required
+      >
+        <textarea
+          rows={3}
+          value={x.description}
+          onChange={(e) => set({ description: e.target.value })}
+        />
+      </Field>
+      <Field label="Work Link">
+        <input
+          value={x.url || ""}
+          onChange={(e) => set({ url: e.target.value })}
+        />
+      </Field>
+      <UploadField
+        imageOnly
+        label="Add Work Image"
+        onStored={(mediaId) => set({ mediaId })}
+      />
+      {x.mediaId && <WorkSampleMedia item={x} />}
+      <details>
+        <summary>AI Contributions & Review</summary>
+        <Field label="What AI Handled">
+          <textarea
+            value={x.aiContribution || ""}
+            onChange={(e) => set({ aiContribution: e.target.value })}
+          />
+        </Field>
+        <Field label="What I Handled">
+          <textarea
+            value={x.humanContribution || ""}
+            onChange={(e) => set({ humanContribution: e.target.value })}
+          />
+        </Field>
+        <Field label="Review & Corrections">
+          <textarea
+            value={x.review || ""}
+            onChange={(e) => set({ review: e.target.value })}
+          />
+        </Field>
+      </details>
+    </>
+  );
+}
+
+function ProfilePortfolioLinks({ profile: p }: { profile: Profile }) {
+  const site = useExpansion(`profile-portfolios:${p.id}`, () =>
+    expansionServices.community.list("portfolios", {
+      ownerId: p.id,
+      pageSize: 1,
+    }),
+  );
+  const published = site.data?.items.some((s) => s.publishingActive);
+  if (!p.portfolioUrl && !published) return null;
+  return (
+    <section className="detail-section">
+      <h2>Portfolio</h2>
+      <div className="actions">
+        {p.portfolioUrl && (
+          <a
+            className="text-link"
+            href={p.portfolioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit Portfolio <ArrowUpRight size={15} />
+          </a>
+        )}
+        {published && (
+          <Link className="text-link" to={`/portfolio/${p.id}`}>
+            Foundry Portfolio
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function WorkSampleMedia({ item }: { item: PortfolioItem }) {
+  const { data } = useApp();
+  if (!item.mediaId) return null;
+  return data.media
+    .find((m) => m.id === item.mediaId)
+    ?.mime.startsWith("image/") ? (
+    <MediaImage
+      mediaId={item.mediaId}
+      alt={item.title}
+      className="work-sample-image"
+    />
+  ) : (
+    <MediaLink mediaId={item.mediaId} label="Open Attachment" />
   );
 }

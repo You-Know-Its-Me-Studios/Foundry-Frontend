@@ -1,3 +1,4 @@
+import { WorkSampleMedia } from "../components/ProfileFeatures";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
@@ -11,7 +12,6 @@ import {
   Field,
   PageHead,
   Pending,
-  Modal,
   Unavailable,
 } from "../components/ui";
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
@@ -69,7 +69,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
               <div>
                 <p className="eyebrow">{profile.headline}</p>
                 <h1>{profile.name}</h1>
-                <p>{profile.bio}</p>
+                <p>{site.summary}</p>
                 <div className="actions">
                   {site.contactUrl && (
                     <a
@@ -98,6 +98,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
                 .filter(Boolean)
                 .map((w: any) => (
                   <article className="portfolio-work" key={w.id}>
+                    {w.mediaId && <WorkSampleMedia item={w} />}
                     <h3>{w.title}</h3>
                     <p>{w.description}</p>
                     {w.aiContribution && (
@@ -153,7 +154,6 @@ export function Publishing() {
     account = useExpansion("publishing-account", () =>
       expansionServices.commerce.account(),
     );
-  const [workPrompt, setWorkPrompt] = useState(false);
   const [selected, setSelected] = useState(""),
     [domain, setDomain] = useState(""),
     [dns, setDns] = useState<any>();
@@ -165,53 +165,11 @@ export function Publishing() {
         eyebrow="Professional Portfolio"
         title={isDemoMode ? "Publishing" : "Portfolio Publishing"}
         actions={
-          person.portfolio.length ? (
-            <Link
-              className="button subtle"
-              to="/workspace/editor/portfolios/new"
-            >
-              Create a Portfolio
-            </Link>
-          ) : (
-            <button
-              className="button subtle"
-              onClick={() => setWorkPrompt(true)}
-            >
-              Create a Portfolio
-            </button>
-          )
+          <Link className="button subtle" to="/workspace/portfolio/new">
+            Create a Portfolio
+          </Link>
         }
       />
-      {workPrompt && (
-        <Modal
-          title="Add a Work Sample First"
-          onClose={() => setWorkPrompt(false)}
-        >
-          <p>
-            Your portfolio presents work samples from your profile. Add a case
-            study, code sample or other example, then choose your portfolio’s
-            layout.
-          </p>
-          <div className="actions">
-            <Link
-              className="button"
-              to={
-                "/workspace/settings?tab=portfolio&returnTo=" +
-                encodeURIComponent("/workspace/editor/portfolios/new")
-              }
-            >
-              Add Work Sample
-            </Link>
-            <button
-              className="button subtle"
-              onClick={() => setWorkPrompt(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        </Modal>
-      )}
-
       {!account.data?.entitlements.plus && (
         <div className="info-box">
           Preview your own work below. Publishing and custom domains are
@@ -271,7 +229,7 @@ export function Publishing() {
                 <div className="actions">
                   <Link
                     className="button subtle"
-                    to={`/workspace/editor/portfolios/${site.id}`}
+                    to={`/workspace/portfolio/${site.id}`}
                   >
                     Edit Presentation & Work
                   </Link>

@@ -47,7 +47,9 @@ const context = [
   field("projectId", "Project", "project"),
   field("milestoneId", "Milestone", "milestone"),
 ];
-export const communityFields: Record<CommunityKind, FieldDefinition[]> = {
+export const communityFields: Partial<
+  Record<CommunityKind, FieldDefinition[]>
+> = {
   resources: [
     field(
       "kind",
@@ -238,16 +240,6 @@ export const communityFields: Record<CommunityKind, FieldDefinition[]> = {
       "one-year",
     ]),
     field("files", "File Versions", "files"),
-  ],
-  portfolios: [
-    field("theme", "Presentation", "select", [
-      "editorial",
-      "compact",
-      "gallery",
-    ]),
-    field("selectedWorkIds", "Selected Work", "portfolio"),
-    field("contactUrl", "Contact Link", "url"),
-    field("description", "Search & Social Description", "area"),
   ],
   partners: [
     field("kind", "Link Type", "select", [

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useExpansion, expansionServices } from "../app/expansion";
+import { DataState } from "./ExpansionUI";
 import { Link } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
 import { Empty, ErrorBox, Field, Modal, Pending } from "./ui";
@@ -59,10 +61,21 @@ export function SaveSearchButton({
     </>
   );
 }
-export function SavedSearchList() {
+export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
   const { data, services } = useApp(),
     task = useTask();
-  if (!data.savedSearches.length)
+  const alerts = useExpansion(
+    `saved-search-alerts:${data.session.profileId}`,
+    () =>
+      expansionServices.community.list("alerts", { mine: true, pageSize: 100 }),
+  );
+  const searches = data.savedSearches.filter((s) => !kind || s.kind === kind);
+  if (
+    !alerts.loading &&
+    !alerts.error &&
+    !searches.length &&
+    !alerts.data?.items.length
+  )
     return (
       <Empty
         title="No Saved Searches"
@@ -77,7 +90,7 @@ export function SavedSearchList() {
   return (
     <div>
       <ErrorBox error={task.error} />
-      {data.savedSearches.map((s) => (
+      {searches.map((s) => (
         <article className="activity-row" key={s.id}>
           <div className="grow">
             <h3>
@@ -87,6 +100,9 @@ export function SavedSearchList() {
               {s.kind === "projects" ? "Projects" : "People"}
             </span>
           </div>
+          <Link className="text-link" to={alertPath(s, alerts.data?.items)}>
+            Matching Alert
+          </Link>
           <button
             className="button subtle small"
             disabled={task.pending}
@@ -98,6 +114,69 @@ export function SavedSearchList() {
           </button>
         </article>
       ))}
+      <DataState
+        loading={alerts.loading}
+        error={alerts.error}
+        retry={() => void alerts.refresh()}
+      >
+        {alerts.data?.items
+          .filter(
+            (a) =>
+              (!kind || a.kind === kind) &&
+              !searches.some(
+                (s) =>
+                  s.kind === a.kind &&
+                  canonicalQuery(s.query) === canonicalQuery(a.query),
+              ),
+          )
+          .map((a) => (
+            <article className="activity-row" key={a.id}>
+              <div className="grow">
+                <Link to={`/${a.kind}?${a.query}`}>{a.title}</Link>
+                <p>Matching Alert · {a.enabled ? "Enabled" : "Paused"}</p>
+              </div>
+              <Link
+                className="text-link"
+                to={`/workspace/editor/alerts/${a.id}?returnTo=${encodeURIComponent(`/${a.kind}?${a.query}`)}`}
+              >
+                Edit Alert
+              </Link>
+            </article>
+          ))}
+      </DataState>
     </div>
+  );
+}
+function canonicalQuery(query: string) {
+  const p = new URLSearchParams(query);
+  p.delete("page");
+  p.sort();
+  return p.toString();
+}
+function alertPath(
+  s: { kind: "projects" | "people"; query: string; name: string },
+  alerts?: { id: string; kind: "projects" | "people"; query: string }[],
+) {
+  const existing = alerts?.find(
+    (a) =>
+      a.kind === s.kind && canonicalQuery(a.query) === canonicalQuery(s.query),
+  );
+  return `/workspace/editor/alerts/${existing?.id || "new"}?kind=${s.kind}&query=${encodeURIComponent(s.query)}&title=${encodeURIComponent(s.name)}&returnTo=${encodeURIComponent(`/${s.kind}?${s.query}`)}`;
+}
+export function SavedSearchAccess({ kind }: { kind: "projects" | "people" }) {
+  const [open, setOpen] = useState(false);
+  const person = usePerson();
+  if (!person) return null;
+  return (
+    <>
+      <button className="text-link" onClick={() => setOpen(true)}>
+        Saved Searches
+      </button>
+      {open && (
+        <Modal title="Saved Searches & Alerts" onClose={() => setOpen(false)}>
+          <SavedSearchList kind={kind} />
+        </Modal>
+      )}
+    </>
   );
 }

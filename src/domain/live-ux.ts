@@ -102,7 +102,7 @@ export function editorReturn(kind: CommunityKind): {
   if (kind === "crews")
     return { to: "/workspace/teams", label: "Crews & Studios" };
   if (kind === "alerts")
-    return { to: "/workspace/saved?tab=searches", label: "Saved Searches" };
+    return { to: "/workspace/searches", label: "Saved Searches" };
   const creator = creatorKinds.includes(kind);
   return {
     to: `/workspace/${creator ? "creator" : "learning"}?tab=${kind}`,

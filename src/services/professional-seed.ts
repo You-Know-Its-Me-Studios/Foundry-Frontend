@@ -72,7 +72,9 @@ export function professionalSeed(p: Profile, index: number): Profile {
       activeMonths: ai(name) ? 12 + (index % 7) : 24 + index * 2,
       usage: i === 2 ? "recent" : "current",
       proficiency: i === 0 ? "confident" : i === 1 ? "working" : "exploring",
-      purpose: ai(name) ? p.aiWorkflow : contributorCopy[p.id].description,
+      purpose: ai(name)
+        ? p.aiWorkflow.join(" ")
+        : contributorCopy[p.id].description,
       portfolioIds: [`portfolio-${p.id}-1`],
     })),
     professionalExperience: [

@@ -567,28 +567,28 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     {d.store.name}
                   </Link>
                 </p>
-                <Field label="License" required>
-                  <select
-                    value={licenseId}
-                    onChange={(e) => {
-                      setLicenseId(e.target.value);
-                      setAmount(
-                        String(
-                          (p.licenses.find((l) => l.id === e.target.value)
-                            ?.price || 0) / 100,
-                        ),
-                      );
-                    }}
-                  >
-                    {p.licenses.map((l) => (
-                      <option value={l.id} key={l.id}>
+                <fieldset className="market-license-options">
+                  <legend>License</legend>
+                  {p.licenses.map((l) => (
+                    <label className="market-license-choice" key={l.id}>
+                      <input
+                        type="radio"
+                        name="product-license"
+                        value={l.id}
+                        checked={licenseId === l.id}
+                        onChange={() => {
+                          setLicenseId(l.id);
+                          setAmount(String(l.price / 100));
+                        }}
+                      />
+                      <span>
                         {d.licenses.find((t) => t.id === l.kind)?.title ||
-                          l.upstreamName}{" "}
-                        · {money(l.price)}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
+                          l.upstreamName}
+                        <strong>{money(l.price)}</strong>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
                 {p.pricing === "pay-what-you-want" && (
                   <Field
                     label="Your Price (USD)"
@@ -606,6 +606,48 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </Field>
                 )}
                 <p>{marketLabel(p.updatePolicy.kind)}</p>
+                <button
+                  className="button"
+                  disabled={
+                    preview ||
+                    p.state !== "published" ||
+                    task.pending ||
+                    !licenseId ||
+                    (p.pricing !== "free" &&
+                      !(
+                        p.pricing === "pay-what-you-want" &&
+                        Number(amount) === 0
+                      ) &&
+                      !d.paidAvailable)
+                  }
+                  onClick={() =>
+                    signedAction(async () => {
+                      const cents =
+                        p.pricing === "pay-what-you-want"
+                          ? Math.round(Number(amount) * 100)
+                          : undefined;
+                      if (
+                        cents !== undefined &&
+                        (!Number.isFinite(cents) ||
+                          cents < (option?.minimum || 0))
+                      )
+                        throw new Error(
+                          "Enter an amount at or above the minimum.",
+                        );
+                      await market.addCart({
+                        productId: id,
+                        licenseId,
+                        ...(cents !== undefined ? { amount: cents } : {}),
+                      });
+                      navigate("/marketplace/cart");
+                    })
+                  }
+                >
+                  <ShoppingCart size={18} />
+                  {p.releaseState === "preorder"
+                    ? "Add Preorder to Cart"
+                    : "Add to Cart"}
+                </button>
                 <details>
                   <summary>License Terms</summary>
                   <p>
@@ -668,74 +710,35 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         : "Play Product"}
                   </button>
                 ))}
-                <button
-                  className="button"
-                  disabled={
-                    preview ||
-                    p.state !== "published" ||
-                    task.pending ||
-                    !licenseId ||
-                    (p.pricing !== "free" &&
-                      !(
-                        p.pricing === "pay-what-you-want" &&
-                        Number(amount) === 0
-                      ) &&
-                      !d.paidAvailable)
-                  }
-                  onClick={() =>
-                    signedAction(async () => {
-                      const cents =
-                        p.pricing === "pay-what-you-want"
-                          ? Math.round(Number(amount) * 100)
-                          : undefined;
-                      if (
-                        cents !== undefined &&
-                        (!Number.isFinite(cents) ||
-                          cents < (option?.minimum || 0))
-                      )
-                        throw new Error(
-                          "Enter an amount at or above the minimum.",
-                        );
-                      await market.addCart({
-                        productId: id,
-                        licenseId,
-                        ...(cents !== undefined ? { amount: cents } : {}),
-                      });
-                      navigate("/marketplace/cart");
-                    })
-                  }
-                >
-                  <ShoppingCart size={18} />
-                  {p.releaseState === "preorder"
-                    ? "Add Preorder to Cart"
-                    : "Add to Cart"}
-                </button>
+
                 <ErrorBox error={task.error} />
-                <Link
-                  className="text-link"
-                  to={`/workspace/marketplace-support?product=${id}`}
-                >
-                  Contact Seller
-                </Link>
-                <Link
-                  className="text-link"
-                  to={`/workspace/marketplace-support?product=${id}&kind=rights`}
-                >
-                  Report Product
-                </Link>
-                {d.owner && (
-                  <Link className="text-link" to={`/people/${d.owner.id}`}>
-                    Creator Profile
-                  </Link>
-                )}
-                {d.store.permission !== "visitor" && (
+                <div className="market-purchase-secondary">
                   <Link
-                    className="button subtle"
-                    to={`/workspace/marketplace/products/${id}`}
+                    className="text-link"
+                    to={`/workspace/marketplace-support?product=${id}`}
                   >
-                    Manage Product
+                    Contact Seller
                   </Link>
-                )}
+                  <Link
+                    className="text-link"
+                    to={`/workspace/marketplace-support?product=${id}&kind=rights`}
+                  >
+                    Report Product
+                  </Link>
+                  {d.owner && (
+                    <Link className="text-link" to={`/people/${d.owner.id}`}>
+                      Creator Profile
+                    </Link>
+                  )}
+                  {d.store.permission !== "visitor" && (
+                    <Link
+                      className="button subtle"
+                      to={`/workspace/marketplace/products/${id}`}
+                    >
+                      Manage Product
+                    </Link>
+                  )}
+                </div>
               </aside>
             </div>
           </>

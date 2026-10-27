@@ -11,6 +11,7 @@ const destinations = [
 const normalizedPath = (pathname: string) => pathname.replace(/\/+$/, "");
 
 export function isAccountDestination(pathname: string) {
+  if (pathname.startsWith("/workspace/portfolio/")) return true;
   return destinations.some(([path]) => path === normalizedPath(pathname));
 }
 
@@ -23,7 +24,13 @@ export function AccountLayout() {
           <Link
             key={to}
             to={to}
-            aria-current={normalizedPath(pathname) === to ? "page" : undefined}
+            aria-current={
+              normalizedPath(pathname) === to ||
+              (to === "/workspace/publishing" &&
+                pathname.startsWith("/workspace/portfolio/"))
+                ? "page"
+                : undefined
+            }
           >
             {label}
           </Link>

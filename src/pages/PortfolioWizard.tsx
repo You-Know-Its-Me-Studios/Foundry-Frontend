@@ -1,0 +1,439 @@
+import { WorkSampleMedia } from "../components/ProfileFeatures";
+import { useEffect, useRef, useState } from "react";
+import {
+  Link,
+  useBeforeUnload,
+  useBlocker,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
+import { useApp, usePerson, useTask } from "../app/state";
+import { expansionServices, useExpansion } from "../app/expansion";
+import type { PortfolioItem } from "../domain/models";
+import type { PortfolioSite } from "../domain/expansion";
+import { WorkSampleFields } from "../components/ProfileFeatures";
+import { DataState } from "../components/ExpansionUI";
+import {
+  Badge,
+  ErrorBox,
+  Field,
+  Modal,
+  PageHead,
+  Pending,
+} from "../components/ui";
+
+type Draft = Pick<
+  PortfolioSite,
+  | "title"
+  | "summary"
+  | "visibility"
+  | "theme"
+  | "selectedWorkIds"
+  | "contactUrl"
+  | "description"
+  | "editingStep"
+>;
+const steps = [
+  "Choose Work",
+  "Presentation",
+  "Arrange Work",
+  "Review & Publish",
+];
+export function PortfolioWizard() {
+  const { id = "new" } = useParams(),
+    person = usePerson()!,
+    { services } = useApp(),
+    task = useTask(),
+    navigate = useNavigate();
+  const state = useExpansion(`editor:portfolio:${id}`, () =>
+    id === "new"
+      ? Promise.resolve(undefined)
+      : expansionServices.community.get("portfolios", id),
+  );
+  const [form, setForm] = useState<Draft>(),
+    [sample, setSample] = useState<PortfolioItem>(),
+    [notice, setNotice] = useState("");
+  const dirty = useRef(false),
+    [changed, setChanged] = useState(false);
+  useEffect(() => {
+    if (id !== "new" && !state.data) return;
+    const site = state.data?.draft || state.data;
+    setForm(
+      site
+        ? {
+            title: site.title,
+            summary: site.summary,
+            visibility: site.visibility,
+            theme: site.theme,
+            selectedWorkIds: site.selectedWorkIds,
+            contactUrl: site.contactUrl,
+            description: site.description,
+            editingStep: site.editingStep || 0,
+          }
+        : {
+            title: `${person.name} Portfolio`,
+            summary: "",
+            visibility: person.visibility === "public" ? "public" : "members",
+            theme: "editorial",
+            selectedWorkIds: [],
+            contactUrl: "",
+            description: "",
+            editingStep: 0,
+          },
+    );
+    dirty.current = false;
+    setChanged(false);
+  }, [id, state.data?.id]);
+  const update = (patch: Partial<Draft>) => {
+    setForm((v) => v && { ...v, ...patch });
+    dirty.current = true;
+    setChanged(true);
+    setNotice("");
+    task.clearError();
+  };
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty.current && currentLocation.pathname !== nextLocation.pathname,
+  );
+  useBeforeUnload((e) => {
+    if (dirty.current) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  const save = async (step = form?.editingStep || 0, publish = false) =>
+    task.run(async () => {
+      if (!form) throw new Error("Your portfolio has not loaded. Retry.");
+      const saved = await expansionServices.community.save(
+        "portfolios",
+        { ...form, editingStep: step },
+        id === "new" ? undefined : id,
+      );
+      dirty.current = false;
+      setChanged(false);
+      setForm({ ...form, ...saved.draft, editingStep: step });
+      state.update(saved);
+      // Keep the saved draft reachable even if publication fails.
+      if (id === "new")
+        navigate(`/workspace/portfolio/${saved.id}`, { replace: true });
+      if (publish) {
+        const published = await expansionServices.community.action(
+          "portfolios",
+          saved.id,
+          "publish",
+        );
+        state.update(published);
+        setNotice("Portfolio published.");
+      } else setNotice("Portfolio saved.");
+      return saved;
+    });
+  const addSample = () =>
+    void task.run(async () => {
+      if (!sample?.title.trim() || !sample.description.trim())
+        throw new Error("Add a title and description for this work sample.");
+      await services.profiles.update({
+        portfolio: [...person.portfolio, sample],
+      });
+      update({
+        selectedWorkIds: [...(form?.selectedWorkIds || []), sample.id],
+      });
+      setSample(undefined);
+    });
+  const step = form?.editingStep || 0;
+  const ordered = (form?.selectedWorkIds || [])
+    .map((id) => person.portfolio.find((w) => w.id === id))
+    .filter((w): w is PortfolioItem => !!w);
+  const move = (index: number, by: number) => {
+    const ids = [...(form?.selectedWorkIds || [])];
+    [ids[index], ids[index + by]] = [ids[index + by], ids[index]];
+    update({ selectedWorkIds: ids });
+  };
+  return (
+    <>
+      <Link className="back-link" to="/workspace/publishing">
+        Back to Portfolio Publishing
+      </Link>
+      <PageHead
+        title={
+          id === "new" ? "Create a Foundry Portfolio" : "Edit Your Portfolio"
+        }
+        actions={
+          <Badge>
+            {state.data?.draft
+              ? "Unpublished Changes"
+              : state.data?.state || "New Draft"}
+          </Badge>
+        }
+      />
+      <DataState
+        loading={state.loading && id !== "new"}
+        error={state.error}
+        retry={() => void state.refresh()}
+      >
+        {form && (
+          <>
+            <nav className="tab-bar wrapped-tabs" aria-label="Portfolio Steps">
+              {steps.map((label, i) => (
+                <button
+                  key={label}
+                  className={step === i ? "active" : ""}
+                  aria-current={step === i ? "step" : undefined}
+                  disabled={task.pending || !!sample}
+                  onClick={() => void save(i)}
+                >
+                  {i + 1}. {label}
+                </button>
+              ))}
+            </nav>
+            <fieldset className="portfolio-step" disabled={task.pending}><legend className="sr-only">{steps[step]}</legend>
+          {step === 0 && (
+              <section>
+                <h2>Choose Work</h2>
+                <div className="portfolio-selection">
+                  {person.portfolio.map((w) => (
+                    <label className="check-label" key={w.id}>
+                      <input
+                        type="checkbox"
+                        checked={form.selectedWorkIds.includes(w.id)}
+                        onChange={(e) =>
+                          update({
+                            selectedWorkIds: e.target.checked
+                              ? [...form.selectedWorkIds, w.id]
+                              : form.selectedWorkIds.filter((x) => x !== w.id),
+                          })
+                        }
+                      />
+                      <span>
+                        <strong>{w.title}</strong>
+                        <span className="small">{w.description}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {!person.portfolio.length && (
+                  <p>Add your first work sample to start your portfolio.</p>
+                )}
+                {!sample ? (
+                  <button
+                    className="button subtle"
+                    onClick={() => {
+                      setSample({
+                        id: `portfolio-${crypto.randomUUID()}`,
+                        title: "",
+                        description: "",
+                        presentation: "sample",
+                        kind: "demonstration",
+                      });
+                      dirty.current = true;
+                      setChanged(true);
+                    }}
+                  >
+                    Add Work Sample
+                  </button>
+                ) : (
+                  <section className="panel">
+                    <WorkSampleFields
+                      value={sample}
+                      onChange={(p) => setSample((v) => v && { ...v, ...p })}
+                    />
+                    <div className="actions">
+                      <button
+                        className="button"
+                        disabled={task.pending}
+                        onClick={addSample}
+                      >
+                        Save Work Sample
+                      </button>
+                      <button
+                        className="button subtle"
+                        onClick={() => setSample(undefined)}
+                      >
+                        Cancel Work Sample
+                      </button>
+                    </div>
+                  </section>
+                )}
+              </section>
+            )}
+            {step === 1 && (
+              <>
+                <Field label="Portfolio Title" required>
+                  <input
+                    value={form.title}
+                    maxLength={180}
+                    onChange={(e) => update({ title: e.target.value })}
+                  />
+                </Field>
+                <Field
+                  label="Introduction"
+                  required
+                  hint="At least 30 characters to publish."
+                >
+                  <textarea
+                    value={form.summary}
+                    rows={4}
+                    maxLength={2000}
+                    onChange={(e) => update({ summary: e.target.value })}
+                  />
+                </Field>
+                <Field label="Presentation">
+                  <select
+                    value={form.theme}
+                    onChange={(e) =>
+                      update({ theme: e.target.value as Draft["theme"] })
+                    }
+                  >
+                    {["editorial", "compact", "gallery"].map((t) => (
+                      <option key={t} value={t}>
+                        {t[0].toUpperCase() + t.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Audience">
+                  <select
+                    value={form.visibility}
+                    onChange={(e) =>
+                      update({
+                        visibility: e.target.value as Draft["visibility"],
+                      })
+                    }
+                  >
+                    <option value="members">Foundry Members</option>
+                    <option value="public">Everyone</option>
+                  </select>
+                </Field>
+                <Field label="Contact Link">
+                  <input
+                    type="url"
+                    value={form.contactUrl}
+                    onChange={(e) => update({ contactUrl: e.target.value })}
+                  />
+                </Field>
+                <Field label="Search & Social Description">
+                  <textarea
+                    value={form.description}
+                    rows={2}
+                    onChange={(e) => update({ description: e.target.value })}
+                  />
+                </Field>
+              </>
+            )}
+            {step === 2 && (
+              <section>
+                <h2>Arrange Work</h2>
+                {ordered.length ? (
+                  ordered.map((w, i) => (
+                    <article className="activity-row" key={w.id}>
+                      <strong className="grow">{w.title}</strong>
+                      <div className="actions">
+                        <button
+                          className="button subtle small"
+                          aria-label={`Move ${w.title} Up`}
+                          disabled={i === 0}
+                          onClick={() => move(i, -1)}
+                        >
+                          Up
+                        </button>
+                        <button
+                          className="button subtle small"
+                          aria-label={`Move ${w.title} Down`}
+                          disabled={i === ordered.length - 1}
+                          onClick={() => move(i, 1)}
+                        >
+                          Down
+                        </button>
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <p>Select work in Choose Work.</p>
+                )}
+              </section>
+            )}
+            {step === 3 && (
+              <>
+                <p className="small">Portfolio URL: /portfolio/{person.id}</p>
+                <div className={`public-portfolio ${form.theme} panel`}>
+                  <h2>{form.title}</h2>
+                  <p>{form.summary}</p>
+                  <div className="portfolio-work-grid">
+                    {ordered.map((w) => (
+                      <article className="portfolio-work" key={w.id}>
+                        {w.mediaId && <WorkSampleMedia item={w} />}
+                        <h3>{w.title}</h3>
+                        <p>{w.description}</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+                {person.visibility === "private" && (
+                  <p>
+                    Choose your profile audience before publishing.{" "}
+                    <Link to="/workspace/settings?tab=privacy">
+                      Profile & Privacy
+                    </Link>
+                  </p>
+                )}
+              </>
+            )}
+            </fieldset>
+          <ErrorBox error={task.error} />
+            {notice && (
+              <p role="status">
+                {notice}{" "}
+                {notice === "Portfolio published." && (
+                  <Link to={`/portfolio/${person.id}`}>View Portfolio</Link>
+                )}
+              </p>
+            )}
+            <div className="actions mt">
+              <button
+                className="button subtle"
+                disabled={task.pending || !!sample}
+                onClick={() => void save()}
+              >
+                {task.pending ? <Pending /> : "Save Draft"}
+              </button>
+              {step < 3 ? (
+                <button
+                  className="button"
+                  disabled={task.pending || !!sample}
+                  onClick={() => void save(step + 1)}
+                >
+                  Save & Continue
+                </button>
+              ) : (
+                <button
+                  className="button"
+                  disabled={task.pending || !!sample}
+                  onClick={() => void save(3, true)}
+                >
+                  Publish Portfolio
+                </button>
+              )}
+              <Link className="text-link" to="/workspace/publishing">
+                {changed ? "Cancel" : "Back to Portfolios"}
+              </Link>
+            </div>
+          </>
+        )}
+      </DataState>
+      {blocker.state === "blocked" && (
+        <Modal
+          title="Leave Unsaved Portfolio Changes?"
+          onClose={() => blocker.reset()}
+        >
+          <div className="actions">
+            <button className="button" onClick={() => blocker.reset()}>
+              Keep Editing
+            </button>
+            <button className="button subtle" onClick={() => blocker.proceed()}>
+              Leave Without Saving
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}

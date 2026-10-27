@@ -645,10 +645,10 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
         "Can I Save and Compare Opportunities?",
         <p>
           Use Save on a project or person, then open{" "}
-          <Link to="/workspace/saved">Saved</Link>. Saved roles can be reviewed
-          in <Link to="/workspace/compare">Opportunity Comparison</Link>,
-          including responsibilities, hours, compensation, and mentoring where
-          stated.
+          <Link to="/workspace/saved">Bookmarks</Link>. Saved roles can be
+          reviewed in{" "}
+          <Link to="/workspace/compare">Opportunity Comparison</Link>, including
+          responsibilities, hours, compensation, and mentoring where stated.
         </p>,
       ],
     ],

@@ -1,3 +1,5 @@
+> Current status: Cloudflare serves the live and demo Foundry domains. Its existing Git integration deploys main. GitHub Actions verifies the frontend; Netlify deployment is disabled and the Netlify project is deleted. The setup/cutover instructions below are the historical preparation record, not outstanding DNS work.
+
 # Cloudflare Workers Frontend
 
 This is an additional hosting target for the existing Vite frontend. Render, MongoDB, backend-managed R2 uploads, Netlify, and DNS are unchanged. No backend credentials belong in this Worker or the Vite build.

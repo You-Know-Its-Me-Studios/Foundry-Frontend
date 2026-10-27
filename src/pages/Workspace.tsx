@@ -1,3 +1,9 @@
+import { ProfileNames } from "../components/ProfileNames";
+import {
+  skillOptions,
+  toolOptions,
+  aiWorkingOptions,
+} from "../domain/profile-options";
 import { ProfileBasics, focusProfileField } from "../components/ProfileBasics";
 import {
   profileIssues,
@@ -16,7 +22,7 @@ import {
 } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
 import { Freshness } from "../components/CollaborationUtilities";
-import { SavedSearchList } from "../components/SavedSearches";
+import { FollowingActivity } from "./Following";
 import {
   DisciplineSelect,
   WeeklyEditor,
@@ -100,50 +106,25 @@ export function Dashboard() {
           </div>
         </section>
       )}
-      <div className="journey-actions">
-        {[
-          [
-            "Find a Project",
-            "Explore openings and the work behind them.",
-            "/projects",
-          ],
-          [
-            "Start a Project",
-            "Save a private draft and prepare your first opening.",
-            "/projects/new",
-          ],
-          [
-            "Find Collaborators",
-            "Review skills, work samples and availability.",
-            "/people",
-          ],
-          [
-            "Learn",
-            "Use a guide, join a session or request feedback.",
-            "/learning",
-          ],
-          [
-            "Browse Products",
-            "Find games, tools and assets for your work.",
-            "/marketplace",
-          ],
-          ...(workspace?.areas.includes("storefront")
-            ? []
-            : [
-                [
-                  "Start Selling",
-                  "Create a storefront for products you distribute through Foundry.",
-                  "/marketplace/sell",
-                ],
-              ]),
-        ].map(([title, body, path]) => (
-          <Link className="panel journey-action" key={path} to={path}>
-            <h2>{title}</h2>
-            <p>{body}</p>
-            <ArrowRight size={20} />
+      <section className="workspace-start">
+        <h2>Start Something</h2>
+        <div className="actions">
+          <Link className="text-link" to="/workspace/learning">
+            Sessions, Challenges & Feedback
           </Link>
-        ))}
-      </div>
+          <Link className="text-link" to="/workspace/creator">
+            Create a Resource
+          </Link>
+          <Link className="text-link" to="/workspace/teams">
+            Crews & Studios
+          </Link>
+          {!workspace?.areas.includes("storefront") && (
+            <Link className="text-link" to="/marketplace/sell">
+              Start Selling
+            </Link>
+          )}
+        </div>
+      </section>
       {!!projects.length && (
         <section className="mt">
           <div className="section-heading">
@@ -202,15 +183,16 @@ export function Dashboard() {
           ))}
         </section>
       )}
-      {!person.visibilityChosenAt && person.profileSetupVersion === 2 && (
+      <FollowingActivity />
+      {person.visibility === "private" && (
         <section className="panel mt">
           <h2>Your Profile Is Private</h2>
           <p>
             Choose whether to appear in People when you are ready to introduce
             your work.
           </p>
-          <Link className="text-link" to="/onboarding">
-            Choose Your Preferences
+          <Link className="text-link" to="/workspace/settings?tab=privacy">
+            Change Profile Visibility
           </Link>
         </section>
       )}
@@ -366,7 +348,7 @@ function TagsSummary({ stack }: { stack: string[] }) {
 }
 export { SavedItems as Saved } from "./SavedItems";
 export function Following() {
-  return <Navigate replace to="/workspace/saved?tab=following" />;
+  return <Navigate replace to="/workspace/following" />;
 }
 export function Notifications() {
   const { data, services } = useApp();
@@ -743,8 +725,6 @@ export function Settings() {
     [showWindow, setShowWindow] = useState(
       !!person.workingWindow || !!person.workingHours,
     );
-  const [skills, setSkills] = useState(person.skills.join(", "));
-  const [tools, setTools] = useState(person.tools.join(", "));
   const [issues, setIssues] = useState<Record<string, string>>({});
   const errors = { ...issues, ...task.error?.fields };
   const publication = needsPublicationRequirements(person, draft);
@@ -816,12 +796,9 @@ export function Settings() {
   const [savedSnapshot, setSavedSnapshot] = useState(() =>
     JSON.stringify({
       draft: person,
-      skills: person.skills.join(", "),
-      tools: person.tools.join(", "),
     }),
   );
-  const profileDirty =
-    JSON.stringify({ draft, skills, tools }) !== savedSnapshot;
+  const profileDirty = JSON.stringify({ draft }) !== savedSnapshot;
   const profileBlocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       profileDirty && currentLocation.pathname !== nextLocation.pathname,
@@ -838,17 +815,9 @@ export function Settings() {
       const saved = await services.profiles.update({
         ...profileInput,
         ...(publication ? { onboardingComplete: true } : {}),
-        skills: skills
-          .split(",")
-          .map((x) => x.trim())
-          .filter(Boolean),
-        tools: tools
-          .split(",")
-          .map((x) => x.trim())
-          .filter(Boolean),
       });
       setDraft(saved);
-      setSavedSnapshot(JSON.stringify({ draft: saved, skills, tools }));
+      setSavedSnapshot(JSON.stringify({ draft: saved }));
       setPreviewProfile(false);
       return saved;
     }, "Profile saved.");
@@ -943,58 +912,42 @@ export function Settings() {
               Start with an introduction and one example of your work.
               Experience and education are optional.
             </p>
-            <div className="form-row">
-              <Field
-                name="name"
-                label="Display Name"
-                required
-                hint="2–80 characters."
-                error={errors.name}
-              >
-                <input
-                  value={draft.name}
-                  onChange={(e) => set({ name: e.target.value })}
-                  minLength={2}
-                  required
-                />
-              </Field>
-              <Field
-                name="handle"
-                label="Handle"
-                required
-                hint="3–30 lowercase letters, numbers or underscores."
-                error={errors.handle}
-              >
-                <input
-                  value={draft.handle}
-                  onChange={(e) => set({ handle: e.target.value })}
-                  pattern="[a-z0-9_]{3,30}"
-                  required
-                />
-              </Field>
-            </div>
+            <ProfileNames
+              name={draft.name}
+              handle={draft.handle}
+              onChange={set}
+              errors={errors}
+            />
             <ProfileBasics
               value={draft}
               onChange={set}
               errors={errors}
               publication={publication}
             />
-            <Field label="Skills" hint="Separate skills with commas.">
-              <input
-                value={skills}
-                onChange={(e) => setSkills(e.target.value)}
-              />
-            </Field>
-            <Field label="Tools" hint="Separate tools with commas.">
-              <input value={tools} onChange={(e) => setTools(e.target.value)} />
-            </Field>
-            <Field label="AI Working Preferences">
-              <textarea
-                value={draft.aiWorkflow}
-                onChange={(e) => set({ aiWorkflow: e.target.value })}
-                rows={4}
-              />
-            </Field>
+            <MultiSelect
+              label="Skills"
+              searchable
+              allowCustom
+              options={skillOptions}
+              value={draft.skills}
+              onChange={(skills) => set({ skills })}
+            />
+            <MultiSelect
+              label="Tools"
+              searchable
+              allowCustom
+              options={toolOptions}
+              value={draft.tools}
+              onChange={(tools) => set({ tools })}
+            />
+            <MultiSelect
+              label="AI Working Preferences"
+              searchable
+              allowCustom
+              options={aiWorkingOptions}
+              value={draft.aiWorkflow}
+              onChange={(aiWorkflow) => set({ aiWorkflow })}
+            />
           </>
         ) : tab === "portfolio" || tab === "experience" ? (
           <ProfessionalEditor value={draft} onChange={set} section={tab} />

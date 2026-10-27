@@ -86,7 +86,7 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
             ? "Add Tool"
             : "Host a Session";
   const entry = (challenge = false) => {
-    const path = `/workspace/editor/${kind}/new${kind === "sessions" ? `?sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
+    const path = `/workspace/editor/${kind}/new?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}${kind === "sessions" ? `&sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
     return person ? path : `/sign-in?next=${encodeURIComponent(path)}`;
   };
   return (
@@ -134,7 +134,7 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
           Get Feedback
         </Link>
       </nav>
-      {kind === "resources" && !params.size && <BeginnerPaths />}
+
       <div className="directory-search">
         {" "}
         <Field label="Search">
@@ -403,6 +403,7 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
           </DataState>
         </section>
       </div>
+      {kind === "resources" && !params.size && <BeginnerPaths />}
     </div>
   );
 }

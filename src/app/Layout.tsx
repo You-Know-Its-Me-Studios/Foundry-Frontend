@@ -1,5 +1,7 @@
 import { controlLabel } from "../components/ui";
 import { PolicyNotices } from "../components/PolicyNotices";
+import { NotificationMenu } from "../components/NotificationMenu";
+import { workspaceContext } from "../domain/workspace-navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -83,7 +85,7 @@ export function Layout() {
         "/workspace/projects": "Your Projects",
         "/workspace/recruitment": "Recruitment",
         "/workspace/messages": "Messages",
-        "/workspace/saved": "Saved Items",
+        "/workspace/saved": "Bookmarks",
         "/workspace/updates": "Followed Updates",
         "/workspace/notifications": "Notifications",
         "/workspace/settings": "Your Profile",
@@ -162,7 +164,6 @@ export function Layout() {
         100,
       );
   }, [location.pathname, location.hash]);
-  const unread = data.notifications.filter((n) => !n.read).length;
   return (
     <>
       <a className="skip-link" href="#main">
@@ -184,14 +185,7 @@ export function Layout() {
         <div className="header-actions">
           {person ? (
             <>
-              <Link
-                className="icon-button notification-link"
-                to="/workspace/notifications"
-                aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
-              >
-                <Bell size={21} />
-                {unread > 0 && <span className="notification-dot" />}
-              </Link>
+              <NotificationMenu key={person.id} />
               <Link
                 className="account-link"
                 to="/workspace"
@@ -321,7 +315,7 @@ export function WorkspaceLayout() {
     ["/workspace", "Home", SquaresFour],
     ["/workspace/messages", "Messages", ChatCircle],
     ["/workspace/notifications", "Notifications", Bell],
-    ["/workspace/saved", "Saved", BookmarkSimple],
+    ["/workspace/saved", "Bookmarks", BookmarkSimple],
     ["/workspace/settings", "Profile & Account", Gear],
   ] as const;
   const activity = [
@@ -345,17 +339,23 @@ export function WorkspaceLayout() {
     ["teams", "/workspace/teams", "Crews & Studios", Users],
     ["publishing", "/workspace/publishing", "Portfolio Publishing", Rss],
   ] as const;
+  const context = workspaceContext(location.pathname);
+  const activeActivity = activity.filter(
+    ([area, path]) => workspace?.areas.includes(area) || context === path,
+  );
   const links = [
     ...core,
-    ...activity
-      .filter(([area]) => workspace?.areas.includes(area))
-      .map(([, path, title, icon]) => [path, title, icon] as const),
+    ...activeActivity.map(
+      ([, path, title, icon]) => [path, title, icon] as const,
+    ),
   ];
   const selected = isAccountDestination(location.pathname)
     ? "/workspace/settings"
-    : links.find(
+    : context ||
+      links.find(
         ([path]) => path !== "/workspace" && location.pathname.startsWith(path),
-      )?.[0] || "/workspace";
+      )?.[0] ||
+      "/workspace";
   return (
     <RequireSession>
       <div className="workspace-shell">
@@ -389,17 +389,20 @@ export function WorkspaceLayout() {
                 <span>{title}</span>
               </Link>
             ))}
-            {activity.some(([area]) => workspace?.areas.includes(area)) && (
+            {!!activeActivity.length && (
               <span className="workspace-group-label">Your Activity</span>
             )}
-            {activity
-              .filter(([area]) => workspace?.areas.includes(area))
-              .map(([, path, title, Icon]) => (
-                <NavLink key={path} to={path}>
-                  <Icon size={18} />
-                  <span>{title}</span>
-                </NavLink>
-              ))}
+            {activeActivity.map(([, path, title, Icon]) => (
+              <Link
+                key={path}
+                to={path}
+                className={selected === path ? "active" : undefined}
+                aria-current={selected === path ? "page" : undefined}
+              >
+                <Icon size={18} />
+                <span>{title}</span>
+              </Link>
+            ))}
             {person?.moderator && (
               <NavLink to="/moderation">
                 <Users size={18} />

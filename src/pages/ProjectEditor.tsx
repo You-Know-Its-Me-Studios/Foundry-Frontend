@@ -1,3 +1,4 @@
+import { skillOptions, toolOptions } from "../domain/profile-options";
 import {
   weeklyLabel,
   roleDisciplines as displayedRoleDisciplines,
@@ -732,23 +733,16 @@ function Editor() {
               </>
             ) : step === 4 ? (
               <>
-                <Field
+                <MultiSelect
                   label="Engine or Stack"
                   required
-                  hint="Separate tools with commas."
-                >
-                  <input
-                    value={input.stack.join(", ")}
-                    onChange={(e) =>
-                      set({
-                        stack: e.target.value
-                          .split(",")
-                          .map((s) => s.trimStart()),
-                      })
-                    }
-                    placeholder="React, TypeScript, or Unreal Engine…"
-                  />
-                </Field>
+                  searchable
+                  allowCustom
+                  options={toolOptions}
+                  value={input.stack}
+                  onChange={(stack) => set({ stack })}
+                />
+
                 <Field label="Platforms" required>
                   <input
                     value={input.platforms}
@@ -899,29 +893,19 @@ function Editor() {
                         </select>
                       </Field>
                     </div>
-                    <Field
+                    <MultiSelect
                       label="Relevant Skills"
                       required
-                      hint="Comma-separated"
-                    >
-                      <input
-                        value={r.skills.join(", ")}
-                        onChange={(e) =>
-                          setRoles(
-                            roles.map((x, n) =>
-                              n === i
-                                ? {
-                                    ...x,
-                                    skills: e.target.value
-                                      .split(",")
-                                      .map((x) => x.trimStart()),
-                                  }
-                                : x,
-                            ),
-                          )
-                        }
-                      />
-                    </Field>
+                      searchable
+                      allowCustom
+                      options={skillOptions}
+                      value={r.skills}
+                      onChange={(skills) =>
+                        setRoles(
+                          roles.map((x, n) => (n === i ? { ...x, skills } : x)),
+                        )
+                      }
+                    />
                     <Field label="Role Scope" required>
                       <textarea
                         rows={3}

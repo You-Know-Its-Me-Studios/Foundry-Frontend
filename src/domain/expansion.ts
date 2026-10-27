@@ -216,6 +216,18 @@ export interface Product extends RecordBase {
   reviewState: "unsubmitted" | "pending" | "approved" | "rejected";
 }
 export interface PortfolioSite extends RecordBase {
+  editingStep?: number;
+  draft?: Pick<
+    PortfolioSite,
+    | "title"
+    | "summary"
+    | "visibility"
+    | "theme"
+    | "selectedWorkIds"
+    | "contactUrl"
+    | "description"
+    | "editingStep"
+  >;
   publishingActive?: boolean;
   theme: "editorial" | "compact" | "gallery";
   selectedWorkIds: string[];
@@ -670,9 +682,7 @@ export interface ExpansionServices {
     reportAction(id: string, outcome: string, text: string): Promise<void>;
   };
   collaboration: {
-    support(
-      id: string,
-    ): Promise<{
+    support(id: string): Promise<{
       total: number;
       contributions: { amount: number; name: string; createdAt: string }[];
       refunds: number;

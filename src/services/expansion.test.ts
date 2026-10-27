@@ -46,7 +46,7 @@ describe("non-destructive schema migration", () => {
       mediaIds: [],
     });
     const next = migrateDomain(old);
-    expect(next.schemaVersion).toBe(5);
+    expect(next.schemaVersion).toBe(6);
     expect(next.projects[0].categories).toEqual(["games"]);
     expect(next.projects[1]).toMatchObject({
       id: "threadline",

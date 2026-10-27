@@ -110,6 +110,21 @@ const reinitialize = async () => {
   return value;
 };
 export const authClient = {
+  names: (name: string, handle: string) =>
+    request<{ name: boolean; handle: boolean }>(
+      `/auth/names?${new URLSearchParams({ name, handle })}`,
+    ),
+  registration: () =>
+    request<{ name: string; next: string }>("/auth/registration"),
+  async completeRegistration(name: string, handle: string) {
+    const result = await request<{ next: string }>(
+      "/auth/registration",
+      "POST",
+      { name, handle },
+    );
+    await reinitialize();
+    return result;
+  },
   session: () => session(),
   reconcileIdentity: () =>
     request<AccountIdentity>("/auth/identity/reconcile", "POST"),
