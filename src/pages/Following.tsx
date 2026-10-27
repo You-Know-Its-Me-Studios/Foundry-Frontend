@@ -1,9 +1,10 @@
+import { ActivityTimeline } from "../components/ActivityTimeline";
 import { Link } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market } from "../services/marketplace";
 import { DataState } from "../components/ExpansionUI";
-import { DateLabel, ErrorBox, PageHead } from "../components/ui";
+import { ErrorBox, PageHead } from "../components/ui";
 
 export function FollowingActivity() {
   const { data } = useApp();
@@ -17,6 +18,7 @@ export function FollowingActivity() {
     .slice(0, 5);
   const releases = data.notifications
     .filter((n) => n.kind === "updates" && n.href.startsWith("/marketplace/"))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 5);
   return (
     <section className="mt">
@@ -31,24 +33,26 @@ export function FollowingActivity() {
           Updates from projects and creators you follow appear here.
         </p>
       )}
-      {updates.map((u) => (
-        <article className="activity-row" key={u.id}>
-          <div>
-            <Link to={`/projects/${u.projectId}#updates`}>{u.title}</Link>
-            <p>{u.body}</p>
-            <DateLabel value={u.createdAt} />
-          </div>
-        </article>
-      ))}
-      {releases.map((n) => (
-        <article className="activity-row" key={n.id}>
-          <div>
-            <Link to={n.href}>{n.title}</Link>
-            <p>{n.body}</p>
-            <DateLabel value={n.createdAt} />
-          </div>
-        </article>
-      ))}
+      <ActivityTimeline
+        entries={[
+          ...updates.map((u) => ({
+            id: `update:${u.id}`,
+            at: u.createdAt,
+            title: u.title,
+            body: u.body,
+            label: "Project Update",
+            href: `/projects/${u.projectId}#updates`,
+          })),
+          ...releases.map((n) => ({
+            id: `release:${n.id}`,
+            at: n.createdAt,
+            title: n.title,
+            body: n.body,
+            label: "Release",
+            href: n.href,
+          })),
+        ]}
+      />
     </section>
   );
 }

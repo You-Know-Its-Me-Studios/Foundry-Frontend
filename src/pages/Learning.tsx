@@ -1,4 +1,5 @@
 import { BeginnerPaths } from "./BeginLearning";
+import { SessionCard } from "../components/SessionCard";
 import { useEffect, useState } from "react";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { Link, useSearchParams } from "react-router-dom";
@@ -317,7 +318,7 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                 <>
                   <div
                     className={
-                      kind === "resources" ? "learning-grid" : "directory-list"
+                      kind === "resources" ? "learning-grid" : kind === "sessions" ? "session-board" : "directory-list"
                     }
                   >
                     {state.data.items.map((r: any) =>
@@ -326,6 +327,8 @@ export function Learning({ kind = "resources" }: { kind?: CommunityKind }) {
                           key={r.id}
                           resource={r as LearningResource}
                         />
+                      ) : kind === "sessions" ? (
+                        <SessionCard session={r} key={r.id} />
                       ) : (
                         <article key={r.id} className="record-row">
                           <div>

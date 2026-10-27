@@ -1,7 +1,19 @@
 import { describe, it, expect } from "vitest";
-import { workspaceContext } from "./workspace-navigation";
+import { publicDestination, workspaceContext } from "./workspace-navigation";
 import { editorReturn, safeReturnPath } from "./live-ux";
 describe("workspace context", () => {
+  it("keeps public detail and compatible routes in their discovery destination", () => {
+    expect(publicDestination("/stores/real-store")).toBe("/marketplace");
+    expect(publicDestination("/marketplace/products/real-product")).toBe(
+      "/marketplace",
+    );
+    expect(publicDestination("/products/legacy-product")).toBe("/marketplace");
+    expect(publicDestination("/portfolio/member")).toBe("/people");
+    expect(publicDestination("/community/sessions/workshop")).toBe("/learning");
+    expect(publicDestination("/manage/project")).toBe("/projects");
+    expect(publicDestination("/workspace/account")).toBeUndefined();
+    expect(publicDestination("/marketplace-impostor")).toBeUndefined();
+  });
   it("locates first-time creation and direct hubs without persisted activity", () => {
     for (const kind of ["sessions", "reviews", "submissions"])
       expect(workspaceContext(`/workspace/editor/${kind}/new`)).toBe(
@@ -18,6 +30,16 @@ describe("workspace context", () => {
     expect(workspaceContext("/workspace/applications/123")).toBe(
       "/workspace/recruitment",
     );
+  });
+  it("keeps public project creation and management in the shared Workspace context", () => {
+    for (const path of [
+      "/projects/new",
+      "/projects/real-id/edit",
+      "/manage/real-id",
+      "/manage/real-id/recruitment",
+    ])
+      expect(workspaceContext(path)).toBe("/workspace/projects");
+    expect(workspaceContext("/projects/real-id")).toBeUndefined();
   });
   it("keeps matching alerts out of Learning and preserves safe discovery filters", () => {
     expect(editorReturn("alerts").to).toBe("/workspace/searches");

@@ -35,19 +35,6 @@
   margin: 0 0 18px;
   font-size: 12px;
 }
-.home-projects .home-starter {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-.home-starter > h3,
-.home-starter > .text-link {
-  grid-column: 1/-1;
-}
-.home-starter .learning-card {
-  min-height: 240px;
-}
 .demo-entry {
   margin-top: 18px;
   width: fit-content;
@@ -74,19 +61,6 @@
 }
 .admin-page .business-totals dd {
   font-variant-numeric: tabular-nums;
-}
-.public-portfolio.compact .portfolio-header {
-  max-width: 850px;
-}
-.public-portfolio.gallery .portfolio-work {
-  min-height: 260px;
-}
-.public-portfolio .portfolio-work h3 {
-  font-size: 30px;
-  line-height: 1.2;
-}
-.public-portfolio h1 {
-  line-height: 1.12;
 }
 .demo-provider-page .panel .text-link {
   margin: 12px 14px 0 0;
@@ -163,12 +137,6 @@
     padding: 16px;
     gap: 8px;
   }
-  .home-projects .home-starter {
-    grid-template-columns: 1fr;
-  }
-  .home-starter .learning-card {
-    min-height: 0;
-  }
   .freshness {
     gap: 10px 16px;
     align-items: flex-start;
@@ -179,9 +147,6 @@
   }
   .support-totals .ledger-row time {
     grid-column: 1/-1;
-  }
-  .public-portfolio .portfolio-work h3 {
-    font-size: 26px;
   }
   .discovery-alert-link {
     justify-content: flex-start;

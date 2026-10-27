@@ -14,6 +14,16 @@ export interface NewsArticle {
   publishedAt: string;
   topics: NewsTopic[];
   excerpt?: string;
+  author?: string;
+  license?: {
+    label: string;
+    url: string;
+    attribution: string;
+    attributionUrl: string;
+    notice?: string;
+    modified: boolean;
+  };
+  image?: { url: string; alt: string; credit: string; licenseUrl: string };
 }
 export interface NewsPage {
   items: NewsArticle[];

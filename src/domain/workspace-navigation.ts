@@ -1,5 +1,11 @@
 export function workspaceContext(path: string): string | undefined {
   if (
+    path === "/projects/new" ||
+    /^\/projects\/[^/]+\/edit\/?$/.test(path) ||
+    path.startsWith("/manage/")
+  )
+    return "/workspace/projects";
+  if (
     [
       "/workspace/learning",
       "/workspace/creator",
@@ -38,4 +44,17 @@ export function workspaceContext(path: string): string | undefined {
     ].includes(kind)
   )
     return "/workspace/projects";
+}
+export function publicDestination(path: string) {
+  if (path === "/") return "/";
+  if (/^\/(projects|manage)(\/|$)/.test(path)) return "/projects";
+  if (/^\/(people|portfolio|crews)(\/|$)/.test(path)) return "/people";
+  if (/^\/(marketplace|products|stores)(\/|$)/.test(path))
+    return "/marketplace";
+  if (
+    /^\/learning(\/|$)/.test(path) ||
+    /^\/community\/(resources|sessions|reviews|submissions)\//.test(path)
+  )
+    return "/learning";
+  if (path === "/news") return "/news";
 }

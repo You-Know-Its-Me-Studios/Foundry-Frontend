@@ -1,21 +1,44 @@
-# Editorial review
+# Foundry Visual System and Editorial Layout
 
-The first implementation review covered public navigation, discovery, project/person/role details, recruitment, account entry, onboarding, project creation, management, messages, notification events, empty/error states and legal drafts.
+## Selected Direction
 
-The homepage introduces Foundry as the platform and explains hivecoding once in context. The rejected reference slogans are absent. Project overviews identify implemented work and a specific next milestone; individual role scopes and deliverables are written separately. Contributor bios and contribution studies vary by discipline. Generic role and biography templates were replaced during review.
+The owner selected reference 1: a left navigation rail, a short welcome and project search, a news-led main column, and people/Learning to the right. This supersedes the previous large condensed heading, global top navigation, separate Workspace sidebar and promotional homepage composition. The supplied references are retained under `references/redesign/`; their fictional content is not production data.
 
-Compensation descriptions distinguish cash from conditional shares, equity and deferred payments. Funding is not presented as compensation. Invitation copy does not imply membership; offer acceptance refers to a named revision. Legal routes are explicitly prototype drafts, with no invented operating entity or production guarantees.
+| Reference | Applied To | Implementation |
+| --- | --- | --- |
+| [1 · Selected Homepage](../references/redesign/01-selected-homepage.png) | Shared desktop rail and homepage | `app/Layout.tsx`, `shell.css`, `pages/Home.tsx`, `home.css`; one responsive navigation structure, contextual Workspace links, existing notification quick view |
+| [2 · Cinematic](../references/redesign/02-cinematic.png) | Public projects, game product details and game storefront highlights | Actual project/product media; project section links remain before the cover; purchase controls retain permissions and price/terms logic |
+| [3 · Spatial Map](../references/redesign/03-spatial-future.png) | Future exploration only | A relationship graph needs a separate product decision, permissions model and implementation request; no graph code or invented relationships |
+| [4 · Gallery](../references/redesign/04-gallery.png) | Portfolios, profile work samples and Marketplace | Existing media, license/access controls and persisted portfolio selection; intrinsic media proportions for software/assets and cinematic frames for games |
+| [5 · Chronological](../references/redesign/05-chronological.png) | Followed activity on Workspace Home and project updates | `ActivityTimeline`; sorts real existing progress and creator releases by timestamp. Notification read state and messages remain separate |
+| [6 · Noticeboard](../references/redesign/06-noticeboard.png) | Sessions, challenges and event detail | `SessionCard`; actual date, type, price, registration destination; existing submissions/feedback and sponsored workshops retained |
 
-No real traction, customer, partnership, verified credential, testimonial or payout claims are included. Notifications describe local events that actually changed state. Error copy supports retry and forms retain input.
+## Shared Rules
 
-The follow-up review removed repeated card interpretations, familiar-label definitions, ordinary-flow storage/authentication explanations, repeated project pitches and redundant status instructions. Meaningful publication requirements, offer conditions, consequential-action notices and recovery instructions remain. Availability now displays one working window with its days/call arrangements, alongside separate weekly commitment and listed timezone.
+- `styles.css` owns warm charcoal surfaces, warm foreground, copper accents, spacing tokens, Source Serif 4 regular headings and Inter controls/body text. The `--orange` token remains an active alias used by existing business components, now pointing at copper.
+- `shell.css` owns the single global rail and compact navigation. `home.css` and `collections.css` own the named compositions, not duplicate theme overrides.
+- Links use copper with hover/focus feedback and no decorative underline. Headings share semantic sizes rather than heavy, condensed per-screen typography.
+- The actual `/media/foundry-mark.webp` remains the logo. Source Serif 4 is self-hosted; its OFL is shipped in `/licenses/`. No generated assets or stock portraits were added.
+- On narrow screens the same navigation opens from the compact header. Workspace areas still derive from persisted activity, plus the context of a direct editor link. Account settings retain their shared tabs; no duplicate Workspace sidebar remains.
+- Source descriptions are plain text; news media requires separate established permission. Missing images produce text-only stories, never an empty image box. See [News](NEWS.md).
 
-The rendered interface was inventoried across 38 public, account, workspace, recruitment, management and moderator routes in `qa/interface-review.json`. This caught additional dynamic labels after the initial static pass: discipline chips, management tabs, notification preference labels, count badges, term keys and preview operation choices. They now use shared labels. Names, bios, project/role titles, experience claims, messages, descriptions and normal sentences retain their original casing. FAQ questions remain questions rather than being forced into interface Title Case.
+## Data and Interaction Boundaries
 
-The original hero collision is preserved in `screenshots/before/`. The actual Anton display font now has explicit line clearance, with responsive sizes and shared overflow protection. An awkward isolated “AI” line in a lower heading was removed by shortening that section label to “Working with AI.”
+Homepage selection uses the scoped read model: public, published, non-hidden projects actively recruiting or open to interest; actual open roles; public profiles explicitly open/limited, excluding moderation-hidden, blocked and self records. Search uses the existing `/projects?search=` contract. Learning uses published directory queries; the backend selects upcoming sessions before its history cap and pagination, ordered by actual time including offsets. Marketplace uses its existing published search API. Loading, errors/retry and genuine empty states remain distinct.
 
-New profile claims are explicitly self-reported or self-assessed. Fictional organizations and sample releases are labeled; linked evidence does not receive a verification badge. Proposed future full-time work stays under Potential Opportunities with its conditions and is not represented as current salary or cash compensation.
+Identity, agreements, payment modes, pricing, commissions, moderation, profile visibility, storefront ownership/staff, purchase/download entitlements, notifications and demo data separation are unchanged. The redesign creates no production sample activity. Product/person/project images shown on their pages come from those actual records, not the reference illustrations.
 
-The collaboration expansion rechecked the same 38 route states (458 unique labels), plus the new introductions and saved-search flows. Discipline, stage, release and recruitment labels are shared explicitly. Weekly commitment keeps numeric ranges distinct from flexibility; concise restrictions explain closed application access. Simulation errors no longer expose service operation identifiers. The project editor uses Title Case step headings. No technical migration label is displayed, and category badges retain their established overlay placement.
+## Implementation and Technical Verification Checklist
 
-Published-project editors now use Save Changes and state the immediate public effect. New drafts retain Save Draft. New projects without artwork use their own content summary.
+| Area | Implementation | Technical Verification / Acceptance |
+| --- | --- | --- |
+| Shared colors/type/spacing | Complete; old heading overrides and Anton dependency/license removed | Type/build/CSS compilation; appearance remains owner review |
+| Shared navigation | Complete; global rail + contextual Workspace links; one compact menu and notification quick view | Render tests cover active public/editor/account routes, fresh-state management disclosure, staff scope; existing route tests retained |
+| Homepage | Complete; news + two headlines, recruitment, people, Learning, one Marketplace area | Selection/search/event-route tests; empty/error/loading paths inspected in code; no fictional content |
+| Cinematic/gallery/noticeboard/timeline layouts | Complete across listed existing pages | Types, render and data ordering checks; no new business authorization paths |
+| News replacements | Complete, repeat-safe source initialization and source controls | Backend parser/relevance/rights/media/source visibility tests; genuine replacement-feed HTTP checks |
+| Cleanup | Complete for replaced interface | No retired header/sidebar/homepage selectors or Anton runtime imports; surviving real media assets retained |
+| Production release | Recorded after Git-based Cloudflare/Render deployment | Exact revisions and public HTTP/data evidence in ignored `artifacts/redesign-release.json` |
+| Visual acceptance | Owner review | Explicitly not performed/certified by the agent; no browser journey or screenshot audit requested |
+
+Technical output: frontend `artifacts/redesign-tests.log`, `redesign-render-tests.log`, `redesign-build.log`, `redesign-worker.log`; backend `artifacts/redesign-tests.log`, `redesign-focused-tests.log`, `redesign-build.log`. These are technical checks, not visual approval. No payments, signatures, government ID submissions or external account configuration were exercised.

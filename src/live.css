@@ -6,11 +6,10 @@ html[data-experience="live"] .discord-role-grid {
   margin: 24px 0;
 }
 html[data-experience="live"] .discord-role-grid > div {
-  border: 1px solid var(--border, #3a3932);
+  border: 1px solid var(--line);
   padding: 18px;
 }
 html[data-experience="live"] .discord-role-grid h3 {
-  font-size: 24px;
   margin-bottom: 12px;
 }
 html[data-experience="live"] .discord-role-grid p {
@@ -61,19 +60,16 @@ html[data-experience="live"] .live-active-filters button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--border, #3a3932);
+  border: 1px solid var(--line);
   padding: 7px 10px;
-  background: #211f19;
+  background: var(--bg);
   font-size: 12px;
 }
 html[data-experience="live"] .checklist-link {
   color: inherit;
   text-align: left;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 3px;
-}
-html[data-experience="live"] .workspace-mobile-nav {
-  display: none;
 }
 html[data-experience="live"] .live-context-summary {
   margin: 0 0 24px;
@@ -97,7 +93,7 @@ html[data-experience="live"] .resource-section {
 html[data-experience="live"] .live-filter-footer {
   position: sticky;
   bottom: 0;
-  background: #191813;
+  background: var(--bg);
   padding: 16px 0 0;
   z-index: 2;
 }
@@ -107,24 +103,6 @@ html[data-experience="live"] .live-filter-footer {
   }
   html[data-experience="live"] .live-readable-resource .resource-aside {
     grid-row: auto;
-  }
-  html[data-experience="live"] .workspace-nav {
-    padding: 16px 20px;
-    overflow: visible;
-  }
-  html[data-experience="live"] .workspace-nav > nav,
-  html[data-experience="live"] .workspace-nav > .workspace-label {
-    display: none;
-  }
-  html[data-experience="live"] .workspace-mobile-nav {
-    display: block;
-    width: 100%;
-  }
-  html[data-experience="live"] .workspace-mobile-nav .field {
-    margin: 0;
-  }
-  html[data-experience="live"] .workspace-shell {
-    display: block;
   }
   html[data-experience="live"] .workspace-main .tab-bar:not(.wrapped-tabs) {
     flex-wrap: wrap;
@@ -173,7 +151,7 @@ html[data-experience="live"] .live-filter-footer {
 .electronic-signing { margin-block: 1.5rem; }
 .electronic-signing > h4 { margin-bottom: .5rem; }
 .electronic-signing input:not([type="checkbox"]) { width: 100%; }
-.identity-disclosure { margin-block: 1.2rem; padding: 1rem; border: 1px solid var(--border, #403e36); }
+.identity-disclosure { margin-block: 1.2rem; padding: 1rem; border: 1px solid var(--line); }
 .identity-disclosure p { margin-block: .7rem; }
 .signed-agreement-history { margin-top: 1.4rem; }
 .signed-agreement-history summary { cursor: pointer; }

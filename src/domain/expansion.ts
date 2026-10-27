@@ -413,6 +413,7 @@ export interface CommunityFilters {
   subjectId?: string;
   projectId?: string;
   mine?: boolean;
+  upcoming?: boolean;
   page?: number;
   pageSize?: number;
   sort?: "recent" | "title";

@@ -65,7 +65,7 @@ async function capture(page: Page, name: string, width: number) {
 test("fresh-account workspace and setup", async ({ page }) => {
   await member(page);
   await page.goto("/workspace");
-  await expect(page.locator(".workspace-shell")).toBeVisible();
+  await expect(page.locator(".workspace-main")).toBeVisible();
   for (const width of [1440, 1280, 768, 375])
     await capture(page, "home", width);
   if (process.env.FOUNDRY_UX_BASELINE) {
@@ -82,7 +82,7 @@ test("fresh-account workspace and setup", async ({ page }) => {
     return;
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
-  const nav = page.locator(".workspace-nav");
+  const nav = page.locator(".workspace-navigation");
   await expect(
     nav.getByRole("link", { name: "Your Storefront", exact: true }),
   ).toHaveCount(0);

@@ -92,7 +92,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     setDialog(action);
   };
   return (
-    <div className="container section expansion-page">
+    <div className={`container section expansion-page ${kind === "sessions" ? "session-detail" : ""}`}>
       <Link
         className="back-link"
         to={

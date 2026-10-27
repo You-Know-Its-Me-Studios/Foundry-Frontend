@@ -36,7 +36,7 @@ Software projects now use individually generated interface mockups, documented b
 
 The Foundry mark at `public/media/foundry-mark.webp` is a 32 × 32 crop from the supplied reference, coordinates (62, 18, 94, 50). It preserves the supplied identity and is also used as the favicon.
 
-Anton and Inter are locally bundled from their Fontsource packages under the SIL Open Font License 1.1. Their license texts are bundled at `public/licenses/anton-ofl.txt` and `public/licenses/inter-ofl.txt`. Phosphor Icons are provided by `@phosphor-icons/react` under its MIT license, included at `public/licenses/phosphor-mit.txt`. No runtime remote font/image service is used.
+Source Serif 4 and Inter are locally bundled from their Fontsource packages under the SIL Open Font License 1.1. Their license texts are bundled at `public/licenses/source-serif-4-ofl.txt` and `public/licenses/inter-ofl.txt`. Phosphor Icons are provided by `@phosphor-icons/react` under its MIT license, included at `public/licenses/phosphor-mit.txt`. No runtime remote font service is used. News images, if individually approved, retain their publisher-hosted source and attribution.
 
 
 ## Generated Software Previews
@@ -66,3 +66,8 @@ The complete image audit is recorded in `qa/project-image-audit.md`.
 ## Marketplace Showcase Previews
 
 `public/media/products/release-notes-template.svg` and `workflow-handover-template.svg` are original, code-authored interface diagrams created for Foundry's explicitly labeled demo downloads. They illustrate the Markdown documents actually delivered by those sample listings. No generated imagery or external photographs were added. The Component Review Kit reuses the existing licensed/project-owned Patchwork component-inspector preview; it does not imply that the kit delivers the Patchwork application.
+
+
+## 2026 Reference Redesign
+
+The six owner-supplied design references are in `references/redesign/`. These are design input only, excluded from Vite's public output. Their illustrated people, news, products and logos were not copied into production records or runtime assets. The existing Foundry mark is retained. Source Serif 4 replaces Anton; see `public/licenses/source-serif-4-ofl.txt`. Existing Inter and Phosphor licenses remain.

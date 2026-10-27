@@ -303,7 +303,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
             `/sign-in?next=${encodeURIComponent(`/marketplace/products/${id}`)}`,
           );
   return (
-    <div className="container section market-page">
+    <div className={`container section market-page market-product-page ${p?.category === "small-games" ? "game-product" : ""}`}>
       <Link className="text-link" to="/marketplace">
         Marketplace
       </Link>
@@ -765,8 +765,10 @@ export function MarketplaceStore() {
       market.store(id),
     );
   const s = state.data;
+  const featured = s?.products.items.find(p => p.category === "small-games" && p.previews.some(media => media.kind === "image"));
+  const featuredImage = featured?.previews.find(media => media.kind === "image");
   return (
-    <div className="container section market-page">
+    <div className="container section market-page storefront-page">
       <MarketLinks />
       <DataState
         loading={state.loading}
@@ -823,6 +825,10 @@ export function MarketplaceStore() {
                 {s.owner?.name || s.name}
               </Link>
             </p>
+            {featured && featuredImage && <section className="storefront-feature">
+              <Link to={`/marketplace/products/${featured.id}`}><img src={featuredImage.url} alt={featuredImage.alt} /></Link>
+              <div><div><h2><Link to={`/marketplace/products/${featured.id}`}>{featured.title}</Link></h2><p>{featured.summary}</p></div><Link className="button subtle" to={`/marketplace/products/${featured.id}`}>View Game<ArrowRight size={18} /></Link></div>
+            </section>}
             <div className="market-grid">
               {s.products.items.map((p) => (
                 <MarketCard product={p} key={p.id} />

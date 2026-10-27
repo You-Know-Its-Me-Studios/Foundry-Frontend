@@ -84,10 +84,7 @@ async function ready(page: Page, destination: (typeof destinations)[number]) {
   await expect(
     page.getByRole("navigation", { name: "Profile Sections", exact: true }),
   ).toHaveCount(label === "Profile & Privacy" ? 1 : 0);
-  if (await page.getByLabel("Workspace Section", { exact: true }).isVisible())
-    await expect(
-      page.getByLabel("Workspace Section", { exact: true }),
-    ).toHaveValue("/workspace/settings");
+  await expect(page.getByRole("navigation", { name: "Workspace", exact: true }).getByRole("link", { name: "Profile & Account", exact: true })).toHaveAttribute("aria-current", "page");
   return nav;
 }
 for (const width of [1440, 1280, 768, 375])

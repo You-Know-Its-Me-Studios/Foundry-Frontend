@@ -447,9 +447,9 @@ test("mobile navigation, filter dialog, chips, history, reset and focus", async 
   await user(page.request);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/workspace/settings?tab=preferences");
-  await expect(
-    page.getByRole("combobox", { name: "Workspace Section" }),
-  ).toHaveValue("/workspace/settings");
+  await page.getByRole("button", { name: "Open Navigation", exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Workspace", exact: true }).getByRole("link", { name: "Profile & Account", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Close Navigation", exact: true }).first().click();
   await expect(
     page.getByRole("button", { name: "Preferences", exact: true }),
   ).toBeVisible();

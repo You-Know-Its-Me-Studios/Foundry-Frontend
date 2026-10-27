@@ -256,7 +256,7 @@ test("existing browser data upgrades without a reset or loss of a draft and mess
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".site-header")).toBeVisible();
+  await expect(page.locator(".app-brand")).toBeVisible();
   await page.evaluate(async () => {
     const { makeSeed } = await import("/src/services/seed.ts");
     const old: any = makeSeed();
@@ -405,7 +405,7 @@ test("site-wide labels, heading metrics and expanded responsive screens", async 
       ["/projects?categories=games,developer-tools", "categories"],
     ] as const) {
       await page.goto(route);
-      await expect(page.locator(".site-header")).toBeVisible();
+      await expect(page.locator(".app-brand")).toBeVisible();
       await expect(page.locator(".skeleton")).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
       expect(
@@ -415,20 +415,8 @@ test("site-wide labels, heading metrics and expanded responsive screens", async 
         `${route} at ${width}`,
       ).toBe(true);
       if (name === "home") {
-        const metrics = await page.locator(".hero-copy h1").evaluate((el) => {
-          const s = getComputedStyle(el);
-          const spans = [...el.children].map((x) => x.getBoundingClientRect());
-          return {
-            font: s.fontFamily,
-            ratio: parseFloat(s.lineHeight) / parseFloat(s.fontSize),
-            gap: spans[1].top - spans[0].bottom,
-            lines: spans.map((x) => x.height / parseFloat(s.lineHeight)),
-          };
-        });
-        expect(metrics.font).toContain("Anton");
-        expect(metrics.ratio).toBeGreaterThanOrEqual(1.04);
-        expect(metrics.gap).toBeGreaterThanOrEqual(-0.1);
-        expect(metrics.lines.every((lines) => lines < 1.1)).toBe(true);
+        const font = await page.locator(".home-welcome h1").evaluate(el => getComputedStyle(el).fontFamily);
+        expect(font).toContain("Source Serif 4");
       }
       await page.screenshot({
         path: `screenshots/${name}-${width}-after.png`,
@@ -452,7 +440,7 @@ test("site-wide labels, heading metrics and expanded responsive screens", async 
     ["/workspace/settings?tab=availability", "openness-editor"],
   ] as const) {
     await page.goto(route);
-    await expect(page.locator(".site-header")).toBeVisible();
+    await expect(page.locator(".app-brand")).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

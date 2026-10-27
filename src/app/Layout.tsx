@@ -1,15 +1,11 @@
-import { controlLabel } from "../components/ui";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { NotificationMenu } from "../components/NotificationMenu";
-import { workspaceContext } from "../domain/workspace-navigation";
-import { useEffect, useRef, useState } from "react";
 import {
-  Link,
-  NavLink,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+  publicDestination,
+  workspaceContext,
+} from "../domain/workspace-navigation";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   Bell,
@@ -21,11 +17,15 @@ import {
   ChatCircle,
   BookmarkSimple,
   Gear,
+  House,
+  Storefront,
+  BookOpen,
+  Newspaper,
   Rss,
   Flask,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
-import { Avatar, RequireSession, Field } from "../components/ui";
+import { Avatar, RequireSession } from "../components/ui";
 import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
 import { isDemoMode, isDemoSite } from "../services/api";
@@ -170,114 +170,153 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="site-header">
+      <header className="app-brand">
         <Link className="brand" to="/" aria-label="Foundry Home">
           <img src="/media/foundry-mark.webp" alt="" />
           <span>foundry</span>
         </Link>
-        <nav className="desktop-nav" aria-label="Main Navigation">
-          <NavLink to="/projects">Projects</NavLink>
-          <NavLink to="/people">People</NavLink>
-          <NavLink to="/marketplace">Marketplace</NavLink>
-          <NavLink to="/learning">Learning</NavLink>
-          <NavLink to="/pricing">Pricing</NavLink>
-          <NavLink to="/how-it-works">How It Works</NavLink>
-        </nav>
-        <div className="header-actions">
-          {person ? (
-            <>
-              <NotificationMenu key={person.id} />
-              <Link
-                className="account-link"
-                to="/workspace"
-                aria-label={!isDemoMode ? "Workspace" : undefined}
-              >
-                <Avatar person={person} size="small" />
-                <span>Workspace</span>
-              </Link>
-            </>
-          ) : (
-            <Link className="login-link" to="/sign-in">
-              Log In
-            </Link>
-          )}
-          <Link className="button header-cta" to="/projects/new">
-            Start a Project <ArrowRight size={17} />
-          </Link>
-          <button
-            ref={menuToggle}
-            className="icon-button mobile-menu-button"
-            aria-label={menu ? "Close Navigation" : "Open Navigation"}
-            aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
-          >
-            {controlLabel(menu ? <X size={25} /> : <List size={25} />)}
-          </button>
-        </div>
-        {menu && (
-          <nav className="mobile-nav" aria-label="Mobile Navigation">
-            <NavLink to="/projects">Projects</NavLink>
-            <NavLink to="/people">People</NavLink>
-            <NavLink to="/marketplace">Marketplace</NavLink>
-            <NavLink to="/learning">Learning</NavLink>
+        <button
+          ref={menuToggle}
+          className="icon-button navigation-toggle"
+          aria-label={menu ? "Close Navigation" : "Open Navigation"}
+          aria-expanded={menu}
+          aria-controls="app-navigation"
+          onClick={() => setMenu(!menu)}
+        >
+          {menu ? <X size={24} /> : <List size={24} />}
+        </button>
+      </header>
+      {menu && (
+        <button
+          className="navigation-scrim"
+          aria-label="Close Navigation"
+          onClick={() => {
+            setMenu(false);
+            menuToggle.current?.focus();
+          }}
+        />
+      )}
+      <aside id="app-navigation" className="navigation-rail" data-open={menu}>
+        <div className="rail-scroll">
+          <nav className="primary-navigation" aria-label="Main Navigation">
+            {[
+              ["/", "Home", House],
+              ["/projects", "Projects", Folder],
+              ["/people", "People", Users],
+              ["/marketplace", "Marketplace", Storefront],
+              ["/learning", "Learning", BookOpen],
+              ["/news", "News", Newspaper],
+            ].map(([path, title, Icon]) => {
+              const NavIcon = Icon as typeof House;
+              return (
+                <Link
+                  key={String(path)}
+                  to={String(path)}
+                  className={
+                    publicDestination(location.pathname) === path
+                      ? "active"
+                      : undefined
+                  }
+                  aria-current={
+                    publicDestination(location.pathname) === path
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  <NavIcon size={19} />
+                  <span>{String(title)}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          {person &&
+            (location.pathname.startsWith("/workspace") ||
+              location.pathname.startsWith("/manage/") ||
+              location.pathname === "/projects/new" ||
+              /^\/projects\/[^/]+\/edit/.test(location.pathname)) && (
+              <WorkspaceNavigation />
+            )}
+          <nav className="secondary-navigation" aria-label="About Foundry">
             <NavLink to="/pricing">Pricing</NavLink>
             <NavLink to="/how-it-works">How It Works</NavLink>
-            <NavLink to={person ? "/workspace" : "/sign-in"}>
-              {controlLabel(person ? "Workspace" : "Log In")}
-            </NavLink>
-            <NavLink to="/projects/new">Start a Project</NavLink>
             {isDemoMode && <NavLink to="/preview">Preview Controls</NavLink>}
           </nav>
+        </div>
+      </aside>
+      <div className="rail-account">
+        {person ? (
+          <>
+            <Link
+              className="account-link"
+              to="/workspace"
+              aria-label={`${person.name} · Workspace`}
+            >
+              <Avatar person={person} size="small" />
+              <span className="account-info">
+                <strong>{person.name}</strong>
+                <span>
+                  Workspace <ArrowRight size={13} />
+                </span>
+              </span>
+            </Link>
+            <NotificationMenu key={person.id} />
+          </>
+        ) : (
+          <Link className="button subtle" to="/sign-in">
+            Log In
+          </Link>
         )}
-      </header>
-      <main id="main">
-        <PolicyNotices />
-        <Outlet />
-      </main>
-      <footer className="site-footer">
-        <div className="footer-top">
-          <div>
-            <Link className="wordmark" to="/">
-              Foundry
-            </Link>
-          </div>
-          <div>
-            <strong>Explore</strong>
-            <Link to="/projects">Projects</Link>
-            <Link to="/people">People</Link>
-            <Link to="/learning">Learning</Link>
-            <Link to="/marketplace">Marketplace</Link>
-            <Link to="/how-it-works">How It Works</Link>
-          </div>
-          <div>
-            <strong>Foundry</strong>
-            <Link to="/about">About</Link>
-            <Link to="/help">Help & FAQ</Link>
-            <Link to="/guidelines">Community Guidelines</Link>
-            {!isDemoMode && (
-              <Link to="/workspace/account?connect=discord#discord">
-                Discord
+      </div>
+      <div className="app-content">
+        <main id="main">
+          <PolicyNotices />
+          <Outlet />
+        </main>
+        <footer className="site-footer">
+          <div className="footer-top">
+            <div>
+              <Link className="wordmark" to="/">
+                Foundry
               </Link>
-            )}
+            </div>
+            <div>
+              <strong>Explore</strong>
+              <Link to="/projects">Projects</Link>
+              <Link to="/people">People</Link>
+              <Link to="/learning">Learning</Link>
+              <Link to="/marketplace">Marketplace</Link>
+              <Link to="/how-it-works">How It Works</Link>
+            </div>
+            <div>
+              <strong>Foundry</strong>
+              <Link to="/about">About</Link>
+              <Link to="/help">Help & FAQ</Link>
+              <Link to="/guidelines">Community Guidelines</Link>
+              {!isDemoMode && (
+                <Link to="/workspace/account?connect=discord#discord">
+                  Discord
+                </Link>
+              )}
+            </div>
+            <div>
+              <strong>The Details</strong>
+              <Link to="/news">News</Link>
+              <Link to="/terms">Terms of Service</Link>
+              <Link to="/commercial-access-agreement">
+                Foundry Commercial Access Agreement
+              </Link>
+              <Link to="/privacy">Privacy Policy</Link>
+              <Link to="/pricing">Pricing</Link>
+              {isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}
+              {isDemoMode && <Link to="/preview">About This Preview</Link>}
+            </div>
           </div>
-          <div>
-            <strong>The Details</strong>
-            <Link to="/news">News</Link>
-            <Link to="/terms">Terms of Service</Link>
-            <Link to="/commercial-access-agreement">
-              Foundry Commercial Access Agreement
-            </Link>
-            <Link to="/privacy">Privacy Policy</Link>
-            <Link to="/pricing">Pricing</Link>
-            {isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}
-            {isDemoMode && <Link to="/preview">About This Preview</Link>}
+          <div className="footer-bottom">
+            <span>Foundry · 2026</span>
+            {(isDemoMode || hasDemoData) && <span>Demo Content Included</span>}
           </div>
-        </div>
-        <div className="footer-bottom">
-          <span>Foundry · 2026</span>
-          {(isDemoMode || hasDemoData) && <span>Demo Content Included</span>}
-        </div>
-      </footer>
+        </footer>
+      </div>
       {(isDemoMode || hasDemoData) && (
         <aside className="demo-ribbon" aria-label="Prototype Status">
           <span>
@@ -308,10 +347,9 @@ export function Layout() {
     </>
   );
 }
-export function WorkspaceLayout() {
+function WorkspaceNavigation() {
   const person = usePerson(),
     { workspace } = useApp(),
-    navigate = useNavigate(),
     location = useLocation();
   const core = [
     ["/workspace", "Home", SquaresFour],
@@ -359,63 +397,51 @@ export function WorkspaceLayout() {
       )?.[0] ||
       "/workspace";
   return (
-    <RequireSession>
-      <div className="workspace-shell">
-        <aside className="workspace-nav">
-          <div className="workspace-mobile-nav">
-            <Field label="Workspace Section">
-              <select
-                value={selected}
-                onChange={(e) => navigate(e.target.value)}
-              >
-                {links.map(([path, title]) => (
-                  <option value={path} key={path}>
-                    {title}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          <Link to="/workspace" className="workspace-label">
-            Your Workspace
+    <section className="workspace-navigation">
+      <Link to="/workspace" className="workspace-label">
+        Your Workspace
+      </Link>
+      <nav aria-label="Workspace">
+        {core.map(([path, title, Icon]) => (
+          <Link
+            key={path}
+            to={path}
+            className={selected === path ? "active" : undefined}
+            aria-current={selected === path ? "page" : undefined}
+          >
+            <Icon size={18} />
+            <span>{title}</span>
           </Link>
-          <nav aria-label="Workspace">
-            {core.map(([path, title, Icon]) => (
-              <Link
-                key={path}
-                to={path}
-                className={selected === path ? "active" : undefined}
-                aria-current={selected === path ? "page" : undefined}
-              >
-                <Icon size={18} />
-                <span>{title}</span>
-              </Link>
-            ))}
-            {!!activeActivity.length && (
-              <span className="workspace-group-label">Your Activity</span>
-            )}
-            {activeActivity.map(([, path, title, Icon]) => (
-              <Link
-                key={path}
-                to={path}
-                className={selected === path ? "active" : undefined}
-                aria-current={selected === path ? "page" : undefined}
-              >
-                <Icon size={18} />
-                <span>{title}</span>
-              </Link>
-            ))}
-            {person?.moderator && (
-              <NavLink to="/moderation">
-                <Users size={18} />
-                <span>Moderation</span>
-              </NavLink>
-            )}
-          </nav>
-        </aside>
-        <div className="workspace-main">
-          <Outlet />
-        </div>
+        ))}
+        {!!activeActivity.length && (
+          <span className="workspace-group-label">Your Activity</span>
+        )}
+        {activeActivity.map(([, path, title, Icon]) => (
+          <Link
+            key={path}
+            to={path}
+            className={selected === path ? "active" : undefined}
+            aria-current={selected === path ? "page" : undefined}
+          >
+            <Icon size={18} />
+            <span>{title}</span>
+          </Link>
+        ))}
+        {person?.moderator && (
+          <NavLink to="/moderation">
+            <Users size={18} />
+            <span>Moderation</span>
+          </NavLink>
+        )}
+      </nav>
+    </section>
+  );
+}
+export function WorkspaceLayout() {
+  return (
+    <RequireSession>
+      <div className="workspace-main container section">
+        <Outlet />
       </div>
     </RequireSession>
   );

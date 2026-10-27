@@ -1006,8 +1006,9 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
       {p.portfolio.length > 0 && <div id="portfolio">{(["sample","case-study"] as const).map(presentation=>p.portfolio.some(w=>(w.presentation||"case-study")===presentation) && (
         <section className="detail-section" key={presentation}>
           <h2>{presentation==="sample" ? "Work Samples" : "Case Studies"}</h2>
-          {p.portfolio.filter(w=>(w.presentation||"case-study")===presentation).map((item) => (
+          <div className="profile-work-gallery">{p.portfolio.filter(w=>(w.presentation||"case-study")===presentation).map((item) => (
             <article className="professional-entry" key={item.id}>
+              {item.mediaId && <WorkSampleMedia item={item} />}
               <Badge>
                 {item.presentation === "sample" ? "Work Sample" : "Case Study"}
               </Badge>{" "}
@@ -1057,7 +1058,7 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
                 </details>
               )}
             </article>
-          ))}
+          ))}</div>
         </section>
       ))}</div>}
       {p.shippedWork.length > 0 && (

@@ -1,3 +1,4 @@
+import { ActivityTimeline } from "../components/ActivityTimeline";
 import { isDemoMode } from "../services/api";
 import { localClock, utcWindow } from "../domain/working-time";
 import { DiscordShare } from "../components/Discord";
@@ -141,9 +142,9 @@ export function ProjectDetail() {
           </nav>
         </div>
       </div>
-      <div className="container project-cover">
+      <figure className="container project-cover">
         <ProjectMedia project={p} large />
-        <span className="cover-note">
+        <figcaption className="cover-note">
           {!isDemoMode
             ? "Project Media"
             : p.cover
@@ -151,8 +152,8 @@ export function ProjectDetail() {
                 ? "Environment reference · fictional sample project"
                 : "Product Interface · Sample Mockup"
               : "Project Summary"}
-        </span>
-      </div>
+        </figcaption>
+      </figure>
       <div className="container project-detail-body">
         <div className="project-content">
           <section id="overview" className="detail-section">
@@ -275,13 +276,7 @@ export function ProjectDetail() {
           <section id="updates" className="detail-section">
             <h2>Project Updates</h2>
             {updates.length ? (
-              updates.map((u) => (
-                <article className="update-card" key={u.id}>
-                  <DateLabel value={u.createdAt} />
-                  <h3>{u.title}</h3>
-                  <p>{u.body}</p>
-                </article>
-              ))
+              <ActivityTimeline entries={updates.map(u => ({ id: u.id, at: u.createdAt, title: u.title, body: u.body, label: "Project Update" }))} />
             ) : (
               <Empty
                 title="No public updates yet"

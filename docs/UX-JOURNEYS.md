@@ -141,3 +141,8 @@ All authorized account-writing paths populate nameKey/handleKey. Their partial u
 Legacy /workspace/editor/portfolios/:id redirects to the guided editor for existing bookmarks. /workspace/saved keeps its URL intentionally. A published portfolio holds content edits in an owner-only draft; connected domain ownership stays top-level and is never changed by content publication. Original work-sample IDs are retained. Records without a presentation discriminator are existing case studies; new ordinary samples explicitly use sample.
 
 New automated checks are Backend/tests/profile-identity.test.ts and Frontend/src/domain/workspace-navigation.test.ts. Backend: 221 tests across 19 files passed, plus the production build. Frontend: 110 tests across 17 files passed, plus the production build. Existing publication fixtures now use distinct display names. Builds retain the pre-existing frontend large-chunk warning. Manual UI verification is deliberately not claimed; no production test accounts, signatures, payments or identity submissions were made.
+
+
+## Reference Redesign (2026-10-26)
+
+The selected rail homepage and image-to-page mapping are authoritative in [EDITORIAL.md](EDITORIAL.md). Public/editor/account navigation now shares one rail; old Workspace selector/sidebar and hero-span test assertions were removed or updated. Existing account, draft, permission and progressive-disclosure behavior remains. Technical tests cover public/home selection, real search destinations, active editor context, retained store access and real chronological activity. Browser acceptance and screenshot auditing are explicitly excluded by the owner for this release; earlier browser records describe their respective historical revisions.

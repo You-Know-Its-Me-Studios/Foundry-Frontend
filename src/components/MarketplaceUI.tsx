@@ -115,7 +115,7 @@ export function productPrice(product: MarketProduct) {
 export function MarketCard({ product }: { product: MarketProduct }) {
   const preview = product.previews.find((p) => p.kind === "image");
   return (
-    <article className="market-card">
+    <article className="market-card" data-category={product.category}>
       <Link
         className="market-card-image"
         to={`/marketplace/products/${product.id}`}
