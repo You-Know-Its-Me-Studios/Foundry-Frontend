@@ -5207,3 +5207,9 @@ dialog > .actions {
 .info-box.form-stack > * {
   margin-block: 0;
 }
+
+.finance-balances { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-4); margin: 0; }
+.finance-balances > div { padding: var(--space-4); border: 1px solid var(--border); min-width: 0; }
+.finance-balances dd { margin: .5rem 0 0; font-size: 1.5rem; overflow-wrap: anywhere; }
+.finance-history { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); border-bottom: 1px solid var(--border); }
+.finance-history > div { min-width: 0; overflow-wrap: anywhere; }

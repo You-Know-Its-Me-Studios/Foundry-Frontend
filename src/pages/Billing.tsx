@@ -1,3 +1,4 @@
+import { StorePayouts } from "../components/StorePayouts";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "@phosphor-icons/react";
@@ -299,6 +300,7 @@ export function Billing() {
           </>
         )}
       </DataState>
+      {a && (a.seller.status !== "not-started" || a.orders.some(order => order.sellerId === person?.id)) && <StorePayouts />}
       {cancel && (
         <Confirm
           title="Cancel Plus Renewal?"

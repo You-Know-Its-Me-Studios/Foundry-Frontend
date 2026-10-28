@@ -1,3 +1,4 @@
+import { StorePayouts } from "../components/StorePayouts";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import {
   Link,
@@ -262,12 +263,13 @@ export function MarketplaceStudio() {
                   "products",
                   "team",
                   "billing",
+                  "payouts",
                   "discounts",
                   "transactions",
                 ]
                   .filter(
                     (t) =>
-                      !["billing", "setup"].includes(t) ||
+                      !["billing", "setup", "payouts"].includes(t) ||
                       selected.permission === "owner",
                   )
                   .map((t) => (
@@ -282,6 +284,7 @@ export function MarketplaceStudio() {
                           products: "Products",
                           team: "Team",
                           billing: "Payments & Plan",
+                          payouts: "Payouts",
                           discounts: "Discounts",
                           transactions: "Orders & Transactions",
                         }[t]
@@ -348,6 +351,7 @@ export function MarketplaceStudio() {
               selected.permission === "owner" && (
                 <StoreBilling store={selected} />
               )}{" "}
+            {selected && tab === "payouts" && selected.permission === "owner" && <StorePayouts key={selected.id} storeId={selected.id} />}
             {selected &&
               selected.permission !== "visitor" &&
               tab === "discounts" && <StoreDiscounts store={selected} />}{" "}
