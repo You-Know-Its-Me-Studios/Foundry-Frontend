@@ -296,7 +296,7 @@ export interface Sponsorship extends RecordBase {
   prize: string;
   price: Money;
   status:
-    "proposal" | "approved" | "invoiced" | "paid" | "fulfilled" | "closed";
+    "proposal" | "approved" | "invoiced" | "paid" | "fulfilled" | "refunded" | "disputed" | "closed";
   confirmed: boolean;
   fulfillment: string;
 }
@@ -575,6 +575,8 @@ export interface CommerceAccount {
   };
 }
 export interface RefundRequest {
+  requestId?: string;
+  refundBefore?: number;
   key: string;
   orderId: string;
   actorId: string;
@@ -586,6 +588,7 @@ export interface RefundRequest {
     | "approved"
     | "provider-pending"
     | "completed"
+    | "failed"
     | "declined";
   createdAt: string;
   decision?: string;
@@ -794,7 +797,7 @@ export interface ExpansionServices {
     seller(
       action: "onboard" | "dashboard" | "refresh",
     ): Promise<{ url?: string; status: string }>;
-    refund(orderId: string, reason: string, amount?: number): Promise<Order>;
+    refund(orderId: string, requestId: string, reason: string, amount?: number): Promise<Order>;
     introduction(
       recipientId: string,
     ): Promise<{ cost: number; remaining: number; resetAt: string }>;
