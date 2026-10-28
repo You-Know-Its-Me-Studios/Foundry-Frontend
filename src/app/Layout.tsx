@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowRight,
+  ArrowUpRight,
   Bell,
   List,
   X,
@@ -32,6 +33,8 @@ import { isDemoMode, isDemoSite } from "../services/api";
 import { informationMetadata } from "../content/information-metadata";
 import { isAccountDestination } from "./AccountLayout";
 import { connectionRecovery } from "../services/connection";
+import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
+import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
 function ConnectionStatus() {
   const { appLoading, loadError, refresh } = useApp();
   const connection = useSyncExternalStore(
@@ -62,6 +65,7 @@ function ConnectionStatus() {
   );
 }
 export function Layout() {
+  const alloyUnread = useAlloyUnread(), alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
   const { data, appLoading, mfaChallenge } = useApp();
   const hasDemoData =
@@ -115,7 +119,6 @@ export function Layout() {
         "/workspace": "Home",
         "/workspace/projects": "Your Projects",
         "/workspace/recruitment": "Recruitment",
-        "/workspace/messages": "Messages",
         "/workspace/saved": "Bookmarks",
         "/workspace/updates": "Followed Updates",
         "/workspace/notifications": "Notifications",
@@ -130,7 +133,6 @@ export function Layout() {
         "/workspace/creator": "Your Content",
         "/workspace/publishing": "Portfolio Publishing",
         "/moderation": "Moderation",
-        "/moderation/discord": "Discord Reports & Operations",
         "/administration": "Administration",
       };
       const parts = location.pathname.split("/").filter(Boolean);
@@ -258,6 +260,9 @@ export function Layout() {
                 </Link>
               );
             })}
+            <a href={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} target="_blank" rel="noopener noreferrer" className="alloy-entry" aria-label={`Alloy, opens in a new tab${alloyUnreadError ? ", unread count unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`} title={alloyUnreadError || "Open Alloy in a new tab"}>
+              <ChatCircle size={19} /><span>Alloy</span><ArrowUpRight size={15} aria-hidden="true" />{alloyUnread > 0 && !alloyUnreadError && <span className="alloy-entry-unread" aria-hidden="true">{alloyUnread > 99 ? "99+" : alloyUnread}</span>}
+            </a>
           </nav>
           {person &&
             (location.pathname.startsWith("/workspace") ||
@@ -332,11 +337,6 @@ export function Layout() {
               <Link to="/about">About</Link>
               <Link to="/help">Help & FAQ</Link>
               <Link to="/guidelines">Community Guidelines</Link>
-              {!isDemoMode && (
-                <Link to="/workspace/account?connect=discord#discord">
-                  Discord
-                </Link>
-              )}
             </div>
             <div>
               <strong>The Details</strong>
@@ -393,7 +393,6 @@ function WorkspaceNavigation() {
     location = useLocation();
   const core = [
     ["/workspace", "Home", SquaresFour],
-    ["/workspace/messages", "Messages", ChatCircle],
     ["/workspace/notifications", "Notifications", Bell],
     ["/workspace/saved", "Bookmarks", BookmarkSimple],
     ["/workspace/settings", "Profile & Account", Gear],

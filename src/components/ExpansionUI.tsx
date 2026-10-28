@@ -460,16 +460,16 @@ export function PurchaseButton({
                 </>
               )}
             </dl>
-            {quote.recurring && (
-              <p className="small">
-                Renews {quote.recurring === "year" ? "annually" : "monthly"}.
-                Cancel in Billing before renewal.
-              </p>
-            )}
+            <p className="preserve-lines purchase-summary">{quote.summary}</p>
             <details>
-              <summary>Purchase Terms</summary>
+              <summary>Full Purchase Terms</summary>
               <p className="preserve-lines small">{quote.terms}</p>
             </details>
+            <p className="small">
+              <Link to="/terms" target="_blank" rel="noopener noreferrer" aria-label="Payment terms and refund policy (opens in a new tab)">
+                Payment terms and refund policy <ArrowUpRight size={14} />
+              </Link>
+            </p>
             {kind === "support" && (
               <label className="check-label">
                 <input

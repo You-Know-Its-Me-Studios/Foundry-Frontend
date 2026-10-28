@@ -1,0 +1,346 @@
+import { request } from "../services/api";
+
+export type Person = {
+  id: string;
+  name: string;
+  handle?: string;
+  avatar?: string;
+  avatarMediaId?: string;
+  role?: string;
+  status?: string;
+};
+export type Member = {
+  profileId: string;
+  roleIds: string[];
+  state: "active" | "requested" | "removed";
+  joinedAt: string;
+};
+export type Role = { id: string; name: string; permissions: string[] };
+export type Permissions = Record<string, boolean>;
+export type Conversation = {
+  id: string;
+  kind: "dm" | "group" | "room" | "project" | "support";
+  subject: string;
+  participantIds: string[];
+  readAt: Record<string, string>;
+  communityId?: string;
+  projectId?: string;
+  unread: number;
+  requestState?: string;
+  permissions: Permissions;
+  requestBy?: string;
+  roomPermissions?: Partial<Record<"read" | "send" | "call", string[]>>;
+  deniedRoleIds?: string[];
+  muted?: boolean;
+  updatedAt?: string;
+  lastMessage?: string;
+  ownerId?: string;
+};
+export type Message = {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+  mediaIds: string[];
+  clientId?: string;
+  replyToId?: string;
+  threadId?: string;
+  mentionIds?: string[];
+  editedAt?: string;
+  deletedAt?: string;
+  reactions?: Record<string, string[]>;
+  pinned?: boolean;
+};
+export type Community = {
+  id: string;
+  name: string;
+  description: string;
+  ownerId: string;
+  joined?: boolean;
+  artworkMediaId?: string;
+  accent?: string;
+  template?: string;
+  permissions?: Permissions;
+  memberCount?: number;
+  visibility: "public" | "restricted" | "private";
+  roles: Role[];
+};
+export type Invite = {
+  id: string;
+  communityId: string;
+  communityName?: string;
+  profileId?: string;
+  expiresAt: string;
+  status?: string;
+  revokedAt?: string;
+  token?: string;
+  url?: string;
+};
+export type WorkRequest = {
+  id: string;
+  conversationId: string;
+  title: string;
+  body?: string;
+  kind: "help" | "review";
+  state: "open" | "resolved";
+  authorId: string;
+  volunteerIds: string[];
+  artifactId?: string;
+};
+export type ArtifactVersion = {
+  id: string;
+  artifactId: string;
+  version: number;
+  mediaId?: string;
+  text?: string;
+  createdAt: string;
+  authorId: string;
+  notes: string;
+  metadata?: { downloadName?: string };
+};
+export type Anchor =
+  | { kind: "image"; x: number; y: number }
+  | { kind: "audio" | "video"; seconds: number }
+  | {
+      kind: "text" | "code";
+      startLine: number;
+      endLine: number;
+      section?: string;
+    }
+  | { kind: "file"; label: string };
+export type Annotation = {
+  id: string;
+  artifactId: string;
+  versionId: string;
+  authorId: string;
+  body: string;
+  anchor: Anchor;
+  createdAt: string;
+  resolved?: boolean;
+};
+export type Artifact = {
+  id: string;
+  conversationId: string;
+  title: string;
+  description?: string;
+  kind:
+    "image" | "audio" | "video" | "code" | "text" | "model" | "file" | "build";
+  intent?: "just-sharing" | "feedback" | "ready-review";
+  ownerId: string;
+  latestVersion: number;
+  createdAt: string;
+};
+export type Home = {
+  profileId: string;
+  conversations: Conversation[];
+  communities: Community[];
+  requests: WorkRequest[];
+  invites?: Invite[];
+  profiles?: Person[];
+  cursor?: string;
+  conversationRequests?: {
+    id: string;
+    subject: string;
+    kind: string;
+    ownerId: string;
+    createdAt: string;
+  }[];
+  templates?: { id: string; name: string; description?: string }[];
+  iceServers?: RTCIceServer[];
+  capabilities?: { calls: boolean; advancedPreviews: boolean };
+};
+export type Pin = {
+  id: string;
+  conversationId: string;
+  authorId: string;
+  kind: "message" | "decision" | "reference" | "handoff";
+  title: string;
+  body: string;
+  messageId?: string;
+  createdAt: string;
+};
+export type Detail = {
+  conversation: Conversation;
+  messages: Message[];
+  artifacts: Artifact[];
+  requests: WorkRequest[];
+  pins: Pin[];
+  members: Person[];
+  presence?: { profileId: string; status: string }[];
+  call?: unknown;
+  nextBefore?: string;
+};
+export type Draft = {
+  body: string;
+  mediaIds: string[];
+  revision: number;
+  replyToId?: string;
+  threadId?: string;
+};
+export type SearchResult = {
+  conversations: Conversation[];
+  messages: Message[];
+  artifacts: Artifact[];
+  people: Person[];
+};
+const path = (id: string) => encodeURIComponent(id);
+export const alloyApi = {
+  home: (signal?: AbortSignal) =>
+    request<Home>("/alloy/home", "GET", undefined, { signal }),
+  conversation: (id: string, signal?: AbortSignal) =>
+    request<Detail>(`/alloy/conversations/${path(id)}`, "GET", undefined, {
+      signal,
+    }),
+  messages: (
+    id: string,
+    before?: string,
+    q?: string,
+    threadId?: string,
+    around?: string,
+  ) =>
+    request<{ messages: Message[]; nextBefore?: string }>(
+      `/alloy/conversations/${path(id)}/messages?${new URLSearchParams({ ...(before ? { before } : {}), ...(q ? { q } : {}), ...(threadId ? { threadId } : {}), ...(around ? { around } : {}), limit: "50" })}`,
+    ),
+  createConversation: (input: {
+    kind: "dm" | "group";
+    subject: string;
+    participantIds: string[];
+    clientId: string;
+  }) => request<Conversation>("/alloy/conversations", "POST", input),
+  conversationAction: (
+    id: string,
+    action: string,
+    data: Record<string, unknown> = {},
+  ) =>
+    request(`/alloy/conversations/${path(id)}/actions`, "POST", {
+      action,
+      ...data,
+    }),
+  send: (
+    id: string,
+    input: {
+      clientId: string;
+      body: string;
+      mediaIds: string[];
+      replyToId?: string;
+      threadId?: string;
+      mentionIds?: string[];
+    },
+  ) =>
+    request<Message>(
+      `/alloy/conversations/${path(id)}/messages`,
+      "POST",
+      input,
+    ),
+  editMessage: (id: string, body: string) =>
+    request<Message>(`/alloy/messages/${path(id)}`, "PATCH", { body }),
+  deleteMessage: (id: string) =>
+    request(`/alloy/messages/${path(id)}`, "DELETE"),
+  messageAction: (
+    id: string,
+    action: string,
+    data: Record<string, unknown> = {},
+  ) =>
+    request(`/alloy/messages/${path(id)}/actions`, "POST", { action, ...data }),
+  draft: (id: string) =>
+    request<Draft>(`/alloy/conversations/${path(id)}/draft`),
+  saveDraft: (id: string, draft: Draft) =>
+    request<Draft>(`/alloy/conversations/${path(id)}/draft`, "PUT", {
+      revision: draft.revision,
+      body: draft.body,
+      mediaIds: draft.mediaIds,
+    }),
+  search: (q: string) =>
+    request<SearchResult>(`/alloy/search?${new URLSearchParams({ q })}`),
+  community: (id: string, signal?: AbortSignal) =>
+    request<{
+      community: Community;
+      members: Member[];
+      profiles: Person[];
+      rooms: Conversation[];
+      invites: Invite[];
+      permissions: Permissions;
+      joined: boolean;
+      requested?: boolean;
+    }>(`/alloy/communities/${path(id)}`, "GET", undefined, { signal }),
+  saveCommunity: (data: Record<string, unknown>, id?: string) =>
+    request<Community>(
+      `/alloy/communities${id ? `/${path(id)}/actions` : ""}`,
+      "POST",
+      id ? { action: "update", ...data } : data,
+    ),
+  communityAction: (
+    id: string,
+    action: string,
+    data: Record<string, unknown> = {},
+  ) =>
+    request(`/alloy/communities/${path(id)}/actions`, "POST", {
+      action,
+      ...data,
+    }),
+  createRoom: (id: string, data: Record<string, unknown>) =>
+    request<Conversation>(`/alloy/communities/${path(id)}/rooms`, "POST", data),
+  invite: (id: string, input: Record<string, unknown>) =>
+    request<{ token: string; invite: Invite }>(
+      `/alloy/communities/${path(id)}/invites`,
+      "POST",
+      input,
+    ),
+  inviteInfo: (token: string) =>
+    request<{ community: Community; invite: Invite }>(
+      `/alloy/invites/${path(token)}`,
+    ),
+  acceptInvite: (token: string) =>
+    request<{ communityId: string }>(
+      `/alloy/invites/${path(token)}/accept`,
+      "POST",
+    ),
+  revokeInvite: (communityId: string, id: string) =>
+    request(
+      `/alloy/communities/${path(communityId)}/invites/${path(id)}/revoke`,
+      "POST",
+    ),
+  saveRole: (
+    id: string,
+    input: { id?: string; name: string; permissions: string[] },
+  ) => request(`/alloy/communities/${path(id)}/roles`, "POST", input),
+  createArtifact: (id: string, input: Record<string, unknown>) =>
+    request<Artifact>(
+      `/alloy/conversations/${path(id)}/artifacts`,
+      "POST",
+      input,
+    ),
+  artifact: (id: string, signal?: AbortSignal) =>
+    request<{
+      artifact: Artifact;
+      versions: ArtifactVersion[];
+      annotations: Annotation[];
+    }>(`/alloy/artifacts/${path(id)}`, "GET", undefined, { signal }),
+  version: (id: string, input: Record<string, unknown>) =>
+    request<ArtifactVersion>(
+      `/alloy/artifacts/${path(id)}/versions`,
+      "POST",
+      input,
+    ),
+  annotate: (
+    id: string,
+    input: { versionId: string; body: string; anchor: Anchor },
+  ) =>
+    request<Annotation>(
+      `/alloy/artifacts/${path(id)}/annotations`,
+      "POST",
+      input,
+    ),
+  requestWork: (id: string, input: Record<string, unknown>) =>
+    request<WorkRequest>(
+      `/alloy/conversations/${path(id)}/requests`,
+      "POST",
+      input,
+    ),
+  requestAction: (id: string, action: string) =>
+    request(`/alloy/requests/${path(id)}/actions`, "POST", { action }),
+  pin: (id: string, input: Record<string, unknown>) =>
+    request<Pin>(`/alloy/conversations/${path(id)}/pins`, "POST", input),
+  deletePin: (id: string) => request(`/alloy/pins/${path(id)}`, "DELETE"),
+};

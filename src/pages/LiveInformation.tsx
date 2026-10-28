@@ -330,7 +330,7 @@ const pages: Record<string, PageCopy> = {
   guidelines: {
     title: "Community Guidelines",
     intro:
-      "These standards apply to profiles, projects, applications, Learning, conversations, and Foundry’s Discord community.",
+      "These standards apply to profiles, projects, applications, Learning, conversations, and Foundry’s community.",
     sections: [
       {
         id: "respect",
@@ -455,7 +455,7 @@ const pages: Record<string, PageCopy> = {
           <>
             <p>
               For a specific commercial opportunity first established through
-              Foundry’s website or connected Discord community, do not
+              Foundry’s website, do not
               deliberately divert the arrangement through DMs, external
               services, direct payments, intermediaries, or a false unpaid label
               to evade an applicable, previously disclosed Foundry fee or a
@@ -486,33 +486,6 @@ const pages: Record<string, PageCopy> = {
         ),
       },
       {
-        id: "discord",
-        title: "Use Discord for the Right Part of the Conversation",
-        body: (
-          <>
-            <p>
-              Discussion, demonstrations, and discovery are welcome in the
-              configured Foundry server. Paid-service offers and requests must
-              link through the relevant Foundry listing. Use its actual
-              application, scope, delivery, and purchase controls where
-              available. Do not claim Foundry payment protection or ask for
-              sensitive payment credentials in chat.
-            </p>
-            <p>
-              Only the bot or staff create paid-opportunity listing posts and
-              threads. Eligible Agreement Signed members can discuss them in
-              threads. Complete membership screening before receiving access. Do
-              not use unsolicited DMs or payment-diversion pitches to bypass the
-              community’s listing process.
-            </p>
-            <p>
-              The bot cannot inspect member-to-member DMs. You can voluntarily
-              provide a message link and relevant evidence in a private report.
-            </p>
-          </>
-        ),
-      },
-      {
         id: "learning",
         title: "Keep Feedback and Learning Useful",
         body: (
@@ -531,9 +504,8 @@ const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              Use Report on the relevant project or profile. For server
-              concerns, use Private Discord Report in Account Settings or
-              /foundry report in the configured server. Include the relevant
+              Use Report on the relevant project or profile. For other
+              community concerns, contact support. Include the relevant
               link, what happened, and evidence you are authorized to share.
               Keep unrelated personal information out of the report.
             </p>
@@ -555,7 +527,7 @@ const pages: Record<string, PageCopy> = {
             <p>
               Violations or attempted circumvention may result in removal of
               commercial access, a temporary or permanent ban from Foundry’s
-              Discord server, and suspension or permanent deactivation of the
+              community, and suspension or permanent deactivation of the
               Foundry account. Moderation does not require proving financial
               loss. Staff review context; reports and automated flags do not
               establish guilt or guarantee an outcome. A suspension persists
@@ -725,7 +697,7 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
       [
         "Where Are Conversations and Updates?",
         <p>
-          <Link to="/workspace/messages">Messages</Link> holds project and
+          <Link to="/alloy/messages" target="_blank" rel="noopener noreferrer" aria-label="Messages in Alloy (opens in a new tab)">Messages</Link> holds project and
           recruitment conversations. Only participants can read a thread. Owners
           publish project updates and manage milestones from project management;
           followed project updates appear in{" "}
@@ -817,7 +789,7 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
           Choose <Link to="/marketplace/sell">Start Selling</Link> and create a
           private storefront with a name and address. Complete identity
           verification and sign the separate Marketplace Seller Agreement.
-          Discord is optional. Create a draft, add previews and policies, then
+          Create a draft, add previews and policies, then
           upload a usable release. Files stay quarantined until validation and
           malware scanning pass. Preorders need an announced date within 180
           days and clearly describe the future deliverable.
@@ -867,78 +839,16 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
     ],
   },
   {
-    id: "discord",
-    title: "Discord",
-    items: [
-      [
-        "How Do I Connect Discord?",
-        <p>
-          Sign in and open <Link to="/workspace/account">Account Settings</Link>
-          , then Connect Discord. Authorize account linking and joining the
-          server. Complete Discord’s Onboarding and rules screening.
-        </p>,
-      ],
-      [
-        "Which Discord Access Can I Choose?",
-        <p>
-          Continue Without Signing gives an eligible, screened member Foundry
-          Linked for public channels, without identity verification. Verify your
-          identity with Didit, then review and electronically sign the{" "}
-          <Link to="/commercial-access-agreement">
-            {COMMERCIAL_ACCESS_TITLE}
-          </Link>{" "}
-          to also receive Agreement Signed for paid-opportunities and
-          find-collaborators. You can sign later in Account Settings. Genuine
-          unpaid collaboration remains free. Verification alone does not sign
-          the agreement.
-        </p>,
-      ],
-      [
-        "How Do Identity Verification and Signing Work?",
-        <p>
-          In Account & Sign-In, enter your full legal name, review the privacy
-          disclosure, and complete Didit’s hosted ID, liveness, face-match, and
-          device/IP checks. Correct a name mismatch before signing. Review and
-          download the current agreement, select its electronic-signature
-          consent checkbox, then choose Sign Agreement. Your private signed copy
-          and receipt remain in Account Settings, including after disconnecting
-          Discord. Your verified identity is shared across Foundry; Marketplace
-          selling does not require Discord. The page updates when verification
-          completes. Signing remains a separate action for each agreement. Do
-          not email ID photographs or selfies; use the support contact for a
-          name review.
-        </p>,
-      ],
-      [
-        "Why Is a Discord Role Still Pending?",
-        <p>
-          Account Settings shows membership, screening, and role-sync status.
-          Complete screening in Discord; access updates automatically. Use Retry
-          Joining after a failed server join. Commercial suspensions require
-          staff review and remain in place after reconnecting.
-        </p>,
-      ],
-      [
-        "How Do Paid Listings Reach Discord?",
-        <p>
-          An eligible owner can use Share to Discord on a public, published
-          cash-paid opening. The bot maintains one listing card and discussion
-          thread. Private, unpublished, and demo listings are excluded.
-          Discussion can happen there; applications and formal scope should use
-          the linked Foundry page. Listing terms must accurately reflect the
-          available purchase workflow.
-        </p>,
-      ],
-      [
-        "How Do I Report a Discord Concern?",
-        <p>
-          Use /foundry report in the configured server or Private Discord Report
-          in Account Settings. Reports go to staff. Include a relevant message
-          link and only evidence you choose to share. The bot cannot read
-          private member-to-member DMs.
-        </p>,
-      ],
-    ],
+    id: "identity-agreements",
+    title: "Identity and Agreements",
+    items: [["How Do Identity Verification and Signing Work?", <p>
+      Open Account &amp; Sign-In to verify your identity with Didit. Review the
+      privacy disclosure before submitting your ID, liveness, and face match.
+      Review the commercial agreement, enter your verified full legal name,
+      and select the consent checkbox to sign. Verification alone never signs
+      an agreement. Download the current document and your historical signed
+      copies from Agreements in Account &amp; Sign-In.
+    </p>]],
   },
   {
     id: "privacy",
@@ -950,7 +860,7 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
           Use <Link to="/workspace/settings">Profile Settings</Link> for profile
           visibility and availability, and{" "}
           <Link to="/workspace/account">Account Settings</Link> for email
-          notifications and Discord. Your content’s workflow also determines who
+          notifications. Your content’s workflow also determines who
           can see an attachment, application, or conversation.
         </p>,
       ],
@@ -1128,14 +1038,14 @@ function HelpPage() {
         body="Practical answers for accounts, recruitment, collaboration, and support."
       />
       <Contents
-        sections={faq.filter((group) => !isDemoSite || group.id !== "discord")}
+        sections={faq}
       />
       {isDemoSite && (
         <aside className="demo-note">
           <strong>Demo Environment</strong>
           <p>
             Sample personas share a separate dataset. Recruitment, messages,
-            purchases and payouts are simulations. Discord is unavailable here.
+            purchases and payouts are simulations.
             Do not enter private information.{" "}
             <Link to="/preview">Preview Controls</Link>
           </p>
@@ -1143,7 +1053,6 @@ function HelpPage() {
       )}
       <div className="faq-list">
         {faq
-          .filter((group) => !isDemoSite || group.id !== "discord")
           .map((group) => (
             <section id={group.id} key={group.id}>
               <h2>{group.title}</h2>

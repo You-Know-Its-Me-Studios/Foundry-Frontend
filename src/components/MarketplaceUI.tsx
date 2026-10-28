@@ -6,7 +6,7 @@ import {
   DownloadSimple,
 } from "@phosphor-icons/react";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
-import { MARKET_CATEGORIES } from "../domain/marketplace";
+import { MARKET_CATEGORIES, SELLER_PLANS } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { useTask } from "../app/state";
 import { isDemoSite } from "../services/api";
@@ -249,12 +249,11 @@ export function MarketCheckout({
       </dl>
       {subscription && (
         <p>
-          Renews monthly until cancelled. Seller allowances reset annually on
-          the original subscription anniversary. Cancellation returns future
-          sales to Standard after paid access ends; listings and unused
-          purchased slots remain.
+          Renews monthly. Includes {SELLER_PLANS[quote.plan!].allowance === null ? "unlimited paid releases" : `${SELLER_PLANS[quote.plan!].allowance} paid releases per subscription year`} and {SELLER_PLANS[quote.plan!].commissionBps / 100}% commission across your paid catalog. Annual release allowances reset on your original subscription anniversary. Cancel before your next renewal; Standard rates apply after paid access ends.
         </p>
       )}
+      {quote.kind === "extra-slots" && <p>One-time purchase. Each slot covers one additional paid release and remains available until used. Free releases do not use slots.</p>}
+      {preorder && <p>No charge today. Your saved payment method is charged when the release becomes available. You can cancel before release.</p>}
       {preorder && (
         <label className="checkbox-label market-consent">
           <input

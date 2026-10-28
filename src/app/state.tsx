@@ -57,8 +57,6 @@ const unloadedView: ViewData = {
   memberships: [],
   updates: [],
   milestones: [],
-  conversations: [],
-  messages: [],
   saved: [],
   follows: [],
   notifications: [],

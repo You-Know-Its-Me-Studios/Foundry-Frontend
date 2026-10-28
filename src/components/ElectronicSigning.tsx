@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import type { DiscordAccountStatus, DiscordPolicy } from "../domain/discord";
+import type { AgreementAccountStatus, AgreementPolicy } from "../domain/signing";
 import { useApp } from "../app/state";
-import { discordClient } from "../services/discord";
+import { agreementClient } from "../services/agreements";
 import { Field } from "./ui";
 export function ElectronicSigning({
   value,
@@ -10,8 +10,8 @@ export function ElectronicSigning({
   pending,
   onAction,
 }: {
-  value: DiscordAccountStatus;
-  policy: DiscordPolicy;
+  value: AgreementAccountStatus;
+  policy: AgreementPolicy;
   pending: boolean;
   onAction: (action: () => Promise<unknown>) => void;
 }) {
@@ -25,7 +25,7 @@ export function ElectronicSigning({
       : undefined;
   useEffect(() => {
     setConsent(false);
-  }, [policy.digest, value.discordUserId, identity?.attemptId]);
+  }, [policy.digest, identity?.attemptId, identity?.authorization]);
   useEffect(() => {
     if (!name && identity?.typedName) setName(identity.typedName);
   }, [identity?.typedName]);
@@ -34,7 +34,7 @@ export function ElectronicSigning({
       <p>
         <Link
           className="text-link"
-          to="/workspace/account?returnTo=%2Fworkspace%2Faccount%23discord#identity"
+          to="/workspace/account?returnTo=%2Fworkspace%2Faccount%23agreements#identity"
         >
           Verify Identity in Account & Sign-In
         </Link>
@@ -47,12 +47,11 @@ export function ElectronicSigning({
       className="electronic-signing form-stack"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!consent || !identity.attemptId || !value.discordUserId || pending)
+        if (!consent || !identity.attemptId || pending)
           return;
         onAction(async () => {
-          const result = await discordClient.consent(
+          const result = await agreementClient.consent(
             policy,
-            value.discordUserId!,
             {
               attemptId: identity.attemptId!,
               legalName: name,

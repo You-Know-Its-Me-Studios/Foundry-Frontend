@@ -430,13 +430,6 @@ export class HttpFoundry implements FoundryServices {
   messaging: FoundryServices["messaging"] = {
     start: (projectId, personId, roleId) =>
       request("/conversations", "POST", { projectId, personId, roleId }),
-    send: (id, body, mediaIds, clientId) =>
-      request(`/conversations/${id}/messages`, "POST", {
-        body,
-        mediaIds,
-        clientId,
-      }),
-    read: (id) => request(`/conversations/${id}/read`, "POST"),
   };
   library: FoundryServices["library"] = {
     saveSearch: (b) => request("/saved-searches", "POST", b),

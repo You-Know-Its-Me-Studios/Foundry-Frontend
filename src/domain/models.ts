@@ -351,6 +351,7 @@ export interface Milestone {
   status: "planned" | "in progress" | "complete";
 }
 export interface Conversation {
+  kind: "project" | "dm" | "group" | "room" | "support";
   id: Id;
   projectId: Id;
   roleId?: Id;
@@ -437,7 +438,7 @@ export interface PreviewConfig {
   latency: number;
   failNext: string | null;
 }
-export type ViewData = DomainData & {
+export type ViewData = Omit<DomainData, "conversations" | "messages"> & {
   session: Session;
   config: PreviewConfig;
   blockedPeople: { id: Id; name: string }[];

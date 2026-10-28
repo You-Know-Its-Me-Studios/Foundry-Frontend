@@ -473,6 +473,7 @@ export type OrderKind =
   | "sponsorship"
   | "support";
 export interface Quote {
+  summary?: string;
   taxCode?: string;
   id: string;
   kind: OrderKind;

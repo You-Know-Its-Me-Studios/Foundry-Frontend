@@ -10,7 +10,6 @@ import type {
   Invitation,
   InvitationInput,
   MediaAttachment,
-  Message,
   Milestone,
   Offer,
   OfferInput,
@@ -108,13 +107,6 @@ export interface FoundryServices {
   };
   messaging: {
     start(projectId: Id, personId: Id, roleId?: Id): Promise<Conversation>;
-    send(
-      id: Id,
-      body: string,
-      mediaIds?: Id[],
-      clientId?: Id,
-    ): Promise<Message>;
-    read(id: Id): Promise<void>;
   };
   library: {
     saveSearch(input: {

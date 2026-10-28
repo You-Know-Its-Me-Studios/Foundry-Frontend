@@ -97,6 +97,13 @@ it("provides one primary navigation and one responsive control for public destin
   expect(html).not.toContain('aria-label="Workspace"');
   expect(html).not.toContain('workspace-nav"');
 });
+it("opens Alloy in a separate tab directly below News and removes the retired workspace inbox", () => {
+  state.person = { id: "member", name: "Member", avatar: "", moderator: false };
+  const html = render("/workspace/notifications");
+  expect(html).toMatch(/<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/);
+  expect(html.indexOf('href="/news"')).toBeLessThan(html.indexOf('href="/alloy"'));
+  expect(html).not.toContain('href="/workspace/messages"');
+});
 it("keeps first-time editors correctly located without granting unrelated management areas", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   const html = render("/workspace/editor/sessions/new");

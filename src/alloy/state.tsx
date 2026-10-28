@@ -1,0 +1,331 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { useApp } from "../app/state";
+import { isDemoMode } from "../services/api";
+import { alloyApi, type Home } from "./api";
+
+export function errorText(error: unknown) {
+  return error instanceof Error
+    ? error.message
+    : "This could not be completed. Please retry.";
+}
+export function useResource<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  key: string,
+  interval = 0,
+) {
+  const [data, setData] = useState<T>();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const loader = useRef(load);
+  loader.current = load;
+  const generation = useRef(0);
+  const busy = useRef(false);
+  const abort = useRef<AbortController | undefined>(undefined);
+  const refresh = useCallback(async () => {
+    abort.current?.abort();
+    const controller = new AbortController();
+    abort.current = controller;
+    const run = ++generation.current;
+    busy.current = true;
+    try {
+      const next = await loader.current(controller.signal);
+      if (run === generation.current && !controller.signal.aborted) {
+        setData(next);
+        setError("");
+      }
+    } catch (e) {
+      if (!controller.signal.aborted && run === generation.current) {
+        setError(errorText(e));
+        if (
+          e &&
+          typeof e === "object" &&
+          "code" in e &&
+          ["PERMISSION", "NOT_FOUND", "AUTH"].includes(String(e.code))
+        )
+          setData(undefined);
+      }
+    } finally {
+      if (run === generation.current) busy.current = false;
+      if (!controller.signal.aborted && run === generation.current)
+        setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    setData(undefined);
+    setError("");
+    setLoading(true);
+    void refresh();
+    const focus = () => {
+      if (
+        !busy.current &&
+        navigator.onLine !== false &&
+        document.visibilityState === "visible"
+      )
+        void refresh();
+    };
+    window.addEventListener("focus", focus);
+    window.addEventListener("online", focus);
+    document.addEventListener("visibilitychange", focus);
+    const timer = interval ? setInterval(focus, interval) : undefined;
+    return () => {
+      generation.current++;
+      abort.current?.abort();
+      window.removeEventListener("focus", focus);
+      window.removeEventListener("online", focus);
+      document.removeEventListener("visibilitychange", focus);
+      clearInterval(timer);
+    };
+  }, [key, refresh, interval]);
+  return { data, setData, error, loading, refresh };
+}
+export function useAction(after?: () => void | Promise<void>) {
+  const [pending, setPending] = useState(false),
+    [error, setError] = useState("");
+  const locked = useRef(false);
+  async function run<T>(action: () => Promise<T>): Promise<T | undefined> {
+    if (locked.current) return;
+    locked.current = true;
+    setPending(true);
+    setError("");
+    try {
+      const result = await action();
+      await after?.();
+      return result;
+    } catch (e) {
+      setError(errorText(e));
+      return undefined;
+    } finally {
+      locked.current = false;
+      setPending(false);
+    }
+  }
+  return { run, pending, error, clearError: () => setError("") };
+}
+
+let unread = 0;
+let unreadError = "";
+const listeners = new Set<() => void>();
+export function publishAlloyUnread(value: number) {
+  if (unread !== value) {
+    unread = value;
+    listeners.forEach((listener) => listener());
+  }
+}
+export function useAlloyUnread() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => unread,
+    () => 0,
+  );
+}
+export function useAlloyUnreadError() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => unreadError,
+    () => "",
+  );
+}
+export const notificationPreferenceKey = (profileId: string) =>
+  `foundry:alloy:notifications:${profileId}`;
+export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
+  const { data, appLoading } = useApp(),
+    profileId = data.session.profileId;
+  const [state, setState] = useState<{
+    home?: Home;
+    loading: boolean;
+    error: string;
+  }>({ loading: true, error: "" });
+  const reload = useRef<() => Promise<void>>(async () => {});
+  const refresh = useCallback(() => reload.current(), []);
+  useEffect(() => {
+    setState({ loading: !!profileId && !isDemoMode, error: "" });
+    if (isDemoMode || !profileId || appLoading) {
+      unreadError = "";
+      publishAlloyUnread(0);
+      listeners.forEach((listener) => listener());
+      return;
+    }
+    let cancelled = false,
+      initialized = false,
+      busy = false;
+    let pending: Promise<void> | undefined;
+    const latest = new Map<string, string>();
+    const controller = new AbortController();
+    const backgroundAllowed = () => {
+      if (navigator.onLine === false) return false;
+      if (document.visibilityState === "visible") return true;
+      try {
+        return (
+          typeof Notification !== "undefined" &&
+          Notification.permission === "granted" &&
+          !!navigator.locks &&
+          localStorage.getItem(notificationPreferenceKey(profileId)) ===
+            "enabled"
+        );
+      } catch {
+        return false;
+      }
+    };
+    const poll = async () => {
+      if (cancelled || busy || !backgroundAllowed()) return;
+      busy = true;
+      try {
+        const home = await alloyApi.home(controller.signal);
+        if (cancelled) return;
+        setState({ home, loading: false, error: "" });
+        if (unreadError) {
+          unreadError = "";
+          listeners.forEach((listener) => listener());
+        }
+        publishAlloyUnread(
+          home.conversations.reduce((sum, c) => sum + (c.unread || 0), 0),
+        );
+        for (const conversation of home.conversations) {
+          const stamp = conversation.updatedAt || "";
+          const changed =
+            initialized && stamp && latest.get(conversation.id) !== stamp;
+          latest.set(conversation.id, stamp);
+          if (
+            !changed ||
+            !conversation.unread ||
+            conversation.muted ||
+            document.visibilityState === "visible" ||
+            typeof Notification === "undefined" ||
+            Notification.permission !== "granted" ||
+            !navigator.locks
+          )
+            continue;
+          if (
+            localStorage.getItem(notificationPreferenceKey(profileId)) !==
+            "enabled"
+          )
+            continue;
+          await navigator.locks.request(
+            `alloy-notification:${profileId}:${conversation.id}`,
+            () => {
+              if (cancelled) return;
+              const key = `foundry:alloy:noticed:${profileId}:${conversation.id}`;
+              if (localStorage.getItem(key) === stamp) return;
+              localStorage.setItem(key, stamp);
+              const notice = new Notification(
+                conversation.subject || "New Alloy message",
+                {
+                  body:
+                    conversation.lastMessage ||
+                    "There’s a new message in your conversation.",
+                  tag: `alloy:${conversation.id}`,
+                },
+              );
+              notice.onclick = () => {
+                window.open(
+                  `/alloy/messages/${encodeURIComponent(conversation.id)}`,
+                  "_blank",
+                  "noopener,noreferrer",
+                );
+                notice.close();
+              };
+            },
+          );
+        }
+        initialized = true;
+      } catch (e) {
+        if (!cancelled) {
+          unreadError = errorText(e);
+          setState((previous) => ({
+            home:
+              e &&
+              typeof e === "object" &&
+              "code" in e &&
+              ["PERMISSION", "NOT_FOUND", "AUTH"].includes(String(e.code))
+                ? undefined
+                : previous.home,
+            loading: false,
+            error: unreadError,
+          }));
+          listeners.forEach((listener) => listener());
+        }
+      } finally {
+        busy = false;
+      }
+    };
+    const focus = () => {
+      if (!busy) pending = poll();
+    };
+    reload.current = async () => {
+      await pending;
+      if (!cancelled) {
+        pending = poll();
+        await pending;
+      }
+    };
+    focus();
+    const timer = setInterval(focus, 12000);
+    window.addEventListener("focus", focus);
+    window.addEventListener("online", focus);
+    document.addEventListener("visibilitychange", focus);
+    return () => {
+      cancelled = true;
+      controller.abort();
+      clearInterval(timer);
+      window.removeEventListener("focus", focus);
+      window.removeEventListener("online", focus);
+      document.removeEventListener("visibilitychange", focus);
+      reload.current = async () => {};
+      publishAlloyUnread(0);
+      unreadError = "";
+    };
+  }, [profileId, appLoading]);
+  return (
+    <Context.Provider
+      value={{
+        ...state,
+        home: state.home?.profileId === profileId ? state.home : undefined,
+        refresh,
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
+const Context = createContext<{
+  home?: Home;
+  loading: boolean;
+  error: string;
+  refresh: () => Promise<void>;
+} | null>(null);
+export function useAlloy() {
+  const state = useContext(Context);
+  if (!state) throw new Error("AlloyUnreadBridge is missing");
+  return state;
+}
+
+export function humanDate(date?: string) {
+  if (!date || !Number.isFinite(Date.parse(date))) return "";
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(date));
+}
+export function formatBytes(size?: number) {
+  if (size == null) return "";
+  return size >= 1048576
+    ? `${(size / 1048576).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(size / 1024))} KB`;
+}

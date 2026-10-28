@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-10-26-account-revisions-1",
-    "effectiveAt": "2026-10-26T23:54:01.000Z",
+    "version": "2026-10-28-alloy-native-1",
+    "effectiveAt": "2026-10-28T21:45:27.758Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -65,12 +65,12 @@
         "id": "commercial",
         "title": "Commercial Features and Payments",
         "paragraphs": [
-          "Live purchases, paid memberships, credit-pack purchases, and platform payment collection are currently unavailable. Displayed development pricing and disabled checkout controls do not create a completed purchase or subscription. No card is required for free registration.",
+          "Eligible purchases and subscriptions use Stripe-hosted checkout. The purchase screen states the price, billing frequency, delivery, and applicable conditions before payment. Free registration does not require a card.",
           "Members may describe cash-paid work or other collaboration terms in roles and offers. A listing or accepted offer does not mean Foundry has collected funds or guaranteed payment. Foundry does not currently provide escrow, insured payments, payment protection, guaranteed payouts, or a guaranteed dispute outcome.",
           "Any future paid feature must show its actual price, deliverable, renewal conditions where relevant, and applicable purchase policies before payment. These terms do not invent a refund entitlement or take away rights provided by applicable law. Do not send card details, banking credentials, or identity documents through ordinary conversations.",
-          "For a specific commercial opportunity first established through Foundry’s website or connected Discord community, do not deliberately divert the arrangement to avoid an applicable, previously disclosed Foundry fee or a required workflow that is actually available. This includes diversion through DMs, external services, direct payments, intermediaries, or falsely describing paid work as unpaid. The rule applies to all users, including public-channel users who have not signed the optional Foundry Commercial Access Agreement.",
+          "For a specific commercial opportunity first established through Foundry’s website or Alloy community, do not deliberately divert the arrangement to avoid an applicable, previously disclosed Foundry fee or a required workflow that is actually available. This includes diversion through DMs, external services, direct payments, intermediaries, or falsely describing paid work as unpaid. The rule applies to all users, including community members who have not signed the optional Foundry Commercial Access Agreement.",
           "The restriction follows that identified opportunity and the agreed scope or expressly agreed changes subject to its disclosed obligations. It does not cover every future transaction between members. Genuine unpaid collaboration remains free. An independently established relationship or unrelated later project is not covered merely because both people use Foundry.",
-          "Currently, paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing, and members must use available application, invitation, offer, scope, and delivery controls for that opportunity. Discussions may use Discord or other communication tools. Foundry payment collection is currently unavailable: there is no requirement to use an unavailable checkout and no fee created solely by arranging a direct payment during that period. Future processing requirements and fees apply only when available, clearly disclosed, and agreed before becoming payable; they cannot be imposed retroactively on earlier free activity.",
+          "Paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing, and members must use available application, invitation, offer, scope, and delivery controls for that opportunity. Discussions may use Alloy or other communication tools. No requirement applies to an unavailable checkout and no fee is created solely by a direct payment made while the relevant Foundry payment workflow was unavailable. Processing requirements and fees apply only when available, clearly disclosed, and agreed before becoming payable; they cannot be imposed retroactively on earlier free activity.",
           "The optional Foundry Commercial Access Agreement explains the commitments for agreement-gated access. It requires separate explicit acceptance; general Terms acceptance does not sign that agreement. The basic anti-circumvention rule and moderation standards in these Terms and the Community Guidelines apply whether or not you choose optional commercial access."
         ]
       },
@@ -83,21 +83,20 @@
         ]
       },
       {
-        "id": "discord",
-        "title": "Discord and External Services",
+        "id": "alloy",
+        "title": "Alloy and Community Communication",
         "paragraphs": [
-          "Connecting Discord links an existing Foundry account to the Discord identity you authorize. With your permission, Foundry adds that identity to the configured server. Foundry Linked provides public-channel access after account eligibility and Discord membership screening are complete. Signing the Foundry Commercial Access Agreement is optional for public-channel access. Agreement Signed additionally requires a valid electronic signature of the commercial agreement and commercial eligibility. Neither connection nor role assignment bypasses Discord’s rules screening or Onboarding.",
-          "Discussion and discovery can take place on Discord. Paid-service offers and requests shared in the community must link to the relevant Foundry listing; formal applications, scope, deliverables, and any available purchase workflow belong there. This does not imply that checkout is currently available.",
-          "Disconnecting Discord removes both Foundry-managed access roles without removing you from the server. Recorded acceptance remains associated with the Foundry account and Discord identity that accepted it. A moderation suspension remains effective after disconnecting or relinking. Discord and other external services have their own terms and privacy practices. The bot cannot inspect private conversations between Discord members. Genuine unpaid collaboration remains free.",
-          "Optional agreement-channel access requires an approved identity verification and explicit electronic signing of the current Foundry Commercial Access Agreement. Identity verification alone is not signing. Otherwise eligible public-channel access remains available without either. We retain historical signing evidence as described in the Privacy Policy."
+          "Alloy is Foundry’s communication application and uses your existing Foundry account. Community owners control their communities and rooms within Foundry’s rules. Invitations require acceptance. Private conversations and restricted rooms are available only to their authorized participants.",
+          "Discussion and discovery can take place in Alloy. Paid-service offers and requests shared in the community must link to the relevant Foundry listing. Formal applications, scope, deliverables, and any applicable purchase workflow belong in the corresponding Foundry controls. Casual messages, reactions, reviews, and decisions do not substitute for a contractual approval or contribution acceptance.",
+          "Account eligibility, membership, blocking, and moderation restrictions apply to communication. Leaving a community or signing again does not bypass a suspension or erase required agreement, moderation, or financial history. Genuine unpaid collaboration remains free."
         ]
       },
       {
         "id": "moderation",
         "title": "Reporting and Moderation",
         "paragraphs": [
-          "Use Report on a project or profile for a concern about that content. Connected members can use Private Discord Report in Account Settings or /foundry report in the configured server. For account, privacy, rights, or other support concerns, contact youknowitsmestudios@gmail.com with the relevant URL and a concise description.",
-          "We may review reports, request context, restrict content or access, pause a listing, or take account or community moderation action for a violation, attempted circumvention, abuse, or security concern. Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent ban from Foundry’s Discord server, and suspension or permanent deactivation of the Foundry account. Moderation does not require proving financial loss. Reports and automated flags are prompts for human review, not automatic findings of misconduct, and no report guarantees a particular outcome.",
+          "Use Report on the relevant Foundry content or Alloy message or community to raise a concern. For account, privacy, rights, or other support concerns, contact youknowitsmestudios@gmail.com with the relevant URL and a concise description.",
+          "We may review reports, request context, restrict content or access, pause a listing, or take account or community moderation action for a violation, attempted circumvention, abuse, or security concern. Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent restriction from Foundry communities, and suspension or permanent deactivation of the Foundry account. Moderation does not require proving financial loss. Reports and automated flags are prompts for human review, not automatic findings of misconduct, and no report guarantees a particular outcome.",
           "You may ask for a moderation decision to be reviewed by contacting us with its case identifier and relevant additional information. Do not include unnecessary personal information or publish private reports to pressure another member.",
           "Separately from moderation, You Know Its Me Studios, operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable. A claim and any recovery depend on the facts, applicable law, required proof, and available defenses. These Terms impose no automatic fine, preset damages, criminal consequence, or guaranteed recovery of legal costs."
         ]
@@ -106,7 +105,7 @@
         "id": "ending",
         "title": "Ending Your Use",
         "paragraphs": [
-          "You may stop using Foundry, sign out, change your visibility, withdraw eligible applications, and disconnect Discord through the available controls. Contact us to request account closure or personal-data removal; these requests are handled manually and may require identity confirmation.",
+          "You may stop using Foundry, sign out, change your visibility, withdraw eligible applications, and leave communities through the available controls. Contact us to request account closure or personal-data removal; these requests are handled manually and may require identity confirmation.",
           "Account closure or suspension does not cancel obligations you have agreed with another member, transfer ownership, erase another person’s legitimate contribution, or guarantee removal of copies already shared. We may retain records needed for existing collaborations, security, reports, legal obligations, and resolving a request, as described in the Privacy Policy."
         ]
       },
@@ -133,25 +132,25 @@
         "title": "Marketplace Products and Storefronts",
         "paragraphs": [
           "Marketplace products are acquired through a Foundry account and delivered through Foundry. Free claims do not require a payment card. Product listings identify the seller, release state, deliverables, compatibility, AI involvement, license, update entitlement and refund policy. A preorder is a commitment to a future charge after the promised usable product is available; a demo or placeholder does not fulfil that promise. Buyers may cancel before release charging, receive delay notices and retain the agreed terms. Payment recovery does not grant access before a successful payment.",
-          "Identity-verified adults may operate one owned storefront after expressly signing the separate Marketplace Seller Agreement. Discord linking is not required. Invited verified staff can manage products and support; only the storefront owner controls payment accounts, subscriptions, billing and refund decisions. One recipient receives proceeds and handles collaborator distributions. Sellers must hold distribution rights, preserve upstream licenses and notices, describe AI involvement honestly, and avoid malicious or misleading files and manipulated reviews. Plugins for major corporate ecosystems are outside the launch scope; standalone games made with commercial engines are permitted.",
+          "Identity-verified adults may operate one owned storefront after expressly signing the separate Marketplace Seller Agreement. Invited verified staff can manage products and support; only the storefront owner controls payment accounts, subscriptions, billing and refund decisions. One recipient receives proceeds and handles collaborator distributions. Sellers must hold distribution rights, preserve upstream licenses and notices, describe AI involvement honestly, and avoid malicious or misleading files and manipulated reviews. Plugins for major corporate ecosystems are outside the launch scope; standalone games made with commercial engines are permitted.",
           "Standard has unlimited releases, no listing charge and a 10% Foundry commission. Launch is $5 monthly with five new paid products per subscription year; Growth is $10 monthly with twenty; Unlimited is $20 monthly with unlimited paid releases. An active paid tier applies 5% commission to the entire paid catalog. Extra slots cost $5 once and unused purchased slots do not expire. Monthly billing is separate from the original annual allowance anniversary. Updates and builds do not count as new products. Plan changes preserve history and disclose any extra-slot shortfall. Cancellation preserves listings and acquired rights; future sales return to Standard after paid benefits end. Marketplace plans are separate from Foundry Plus.",
-          "Commission is calculated on the product amount after discounts and before separately collected tax. Processing and applicable account or payout costs are separate seller expenses; transaction records distinguish them from Foundry fees. Seller-specific checkouts preserve accepted prices and policies. Live paid transactions remain unavailable until the displayed payment capability is enabled and provider and tax requirements are met. No unavailable payment workflow or undisclosed retroactive fee is imposed.",
+          "Commission is calculated on the product amount after discounts and before separately collected tax. Processing and applicable account or payout costs are separate seller expenses; transaction records distinguish them from Foundry fees. Seller-specific checkouts preserve accepted prices and policies. Paid transactions require the displayed payment capability and applicable provider and tax requirements. No unavailable payment workflow or undisclosed retroactive fee is imposed.",
           "The selected versioned license and update policy remain attached to an acquisition. Ordinary delisting stops new acquisitions while preserving entitled access. Security, rights or legal removals can suspend affected files with a support path. Contact the seller first for ordinary product support; an unanswered request is eligible for Foundry escalation after seven calendar days. An automated acknowledgment is not a substantive response. Fraud, safety, security and rights reports can go directly to Foundry.",
           "Foundry refund templates distinguish a 14-day change-of-mind window before full-product access from individually reviewed exceptions after access. The post-delivery window does not run while waiting for a preorder. Nondelivery, faults, misrepresentation, duplicate charges and mandatory consumer rights are separate. Any legally applicable loss of withdrawal rights requires explicit consent to immediate digital delivery and acknowledgment before delivery begins. Downloading alone is not a universal waiver. Foundry cannot measure offline playtime, stop copying or erase local files. Foundry returns its commission proportionally on completed product refunds; processing costs may not be recoverable. Pending or failed refunds do not constitute completed returns."
         ]
       }
     ],
-    "publicVersion": "3.3",
+    "publicVersion": "3.4",
     "revision": {
       "kind": "routine",
-      "previousId": "terms:2026-10-26-marketplace-terms-1"
+      "previousId": "terms:2026-10-26-account-revisions-1"
     }
   },
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-10-26-account-revisions-1",
-    "effectiveAt": "2026-10-26T23:54:01.000Z",
+    "version": "2026-10-28-alloy-native-1",
+    "effectiveAt": "2026-10-28T21:45:27.758Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -163,7 +162,7 @@
         "id": "operator",
         "title": "Who Handles Your Information",
         "paragraphs": [
-          "You Know Its Me Studios, based in Saint Augustine, Florida, United States, operates Foundry. Contact youknowitsmestudios@gmail.com for privacy questions and requests. This policy covers the Foundry website, account and collaboration features, and the information processed by our Discord integration.",
+          "You Know Its Me Studios, based in Saint Augustine, Florida, United States, operates Foundry. Contact youknowitsmestudios@gmail.com for privacy questions and requests. This policy covers the Foundry website, account and collaboration features, and communication through Alloy.",
           "Foundry is for adults aged 18 and older. We do not offer accounts for children. If you believe a child has provided personal information, contact us so we can review and address it."
         ]
       },
@@ -206,28 +205,27 @@
         "title": "Service Providers and External Links",
         "paragraphs": [
           "Foundry uses Netlify to host the website, Render to run the API, MongoDB Atlas to store application records and sessions, Cloudflare R2 for private uploaded objects, and Resend for transactional email. These providers process the information needed to deliver their service, including requests, stored content, recipient addresses, or operational logs as relevant.",
-          "Google and GitHub process sign-in when you choose them. Discord processes connected-account and server activity when you use that integration. External portfolio, repository, store, meeting, and evidence links take you to services with their own practices. We do not control those services.",
+          "Google and GitHub process sign-in when you choose them. External portfolio, repository, store, meeting, and evidence links take you to services with their own practices. We do not control those services.",
           "Our operator is in the United States. Providers may process information in the United States and other locations according to their service arrangements. This policy does not claim a certification or a particular international-transfer mechanism that has not been established."
         ]
       },
       {
-        "id": "discord",
-        "title": "Discord Account Linking and Community Reports",
+        "id": "alloy",
+        "title": "Alloy Communication and Shared Work",
         "paragraphs": [
-          "When you connect Discord, we request the identify and guilds.join permissions to link your Discord identity and add it to the configured server with your authorization. We receive your Discord user identifier and username and retain encrypted authorization credentials so the backend can check and maintain the connection. We store agreement acceptance with the Foundry account, Discord identity, document version and content hash, and timestamp; we also store your decision to continue without signing, server membership and screening state, desired roles, synchronization outcomes, and relevant authorization-revocation events.",
-          "The bot checks the configured server’s roles and permissions. It manages Foundry Linked according to account eligibility and membership screening, and Agreement Signed according to persisted acceptance and commercial eligibility. It stores shared listing message and discussion-thread identifiers to update the same post. Only eligible public listings selected by their authorized owners can be sent to the production Discord server; private material and demo listings are excluded.",
-          "For reports, we store the description, relevant Discord identifiers and message links, voluntarily supplied evidence, case status, and staff decisions. The bot can flag suspected commercial abuse in server messages it can access for human review. It cannot inspect private member-to-member DMs. Private reports alert staff with a case link, not a public post of the report’s contents.",
-          "Disconnecting invalidates the connection and queues credential revocation and role removal. Synchronization may be delayed during an outage. We retain necessary account-association, consent, moderation, and synchronization records; disconnecting does not erase a suspension or automatically delete a report."
+          "Alloy uses the Foundry account, profile, and authentication session. We store community and room settings, memberships and roles, invitations and acceptance, message requests, messages, edits, attachments, replies, reactions, mentions, pins, and read markers so communication works across visits and devices.",
+          "We store shared-work versions and associated annotations, review requests, decisions, handoffs, notification preferences, drafts, and user-controlled presence. Work and message access follow the relevant conversation or community permissions. Community moderation does not grant access to private direct messages outside that community.",
+          "For reports we store the description, relevant content references, voluntarily supplied evidence, case status, and moderation decisions. Authorized staff may review reported content. Blocking and room notification preferences affect communication but do not erase records needed for security, rights, moderation, or financial obligations."
         ]
       },
       {
         "id": "identity-signing",
         "title": "Identity Verification and Electronic Signing",
         "paragraphs": [
-          "Optional commercial Discord access requires identity verification and electronic signing. Public-channel access through Foundry Linked does not require either. Before opening Didit, we show an identity privacy disclosure. Didit processes your identity document, passive liveness, face comparison, and device/IP analysis in its hosted verification flow. Those checks may involve sensitive identity and biometric information. Review Didit’s privacy information before choosing to proceed.",
+          "Agreement-gated commercial access requires identity verification and electronic signing where specified. Ordinary communication does not by itself require identity verification or signing. Before opening Didit, we show an identity privacy disclosure. Didit processes your identity document, passive liveness, face comparison, and device/IP analysis in its hosted verification flow. Those checks may involve sensitive identity and biometric information. Review Didit’s privacy information before choosing to proceed.",
           "Foundry receives authenticated verification results and the verified legal name to check who is signing and whether they are at least 18. We store the typed name, verified name, relevant check outcomes, provider session and workflow references, relevant timestamps, and a keyed identity fingerprint. We do not copy ID photographs, selfies, raw document numbers, birth dates, or full provider reports into Foundry’s identity records. A browser return or approved verification by itself is not agreement acceptance.",
-          "After explicit electronic signing, Foundry retains the exact agreement and a reproducible signed copy, document identity/version/hash, typed and verified names, account and Discord identities, verification references and relevant results, exact consent and disclosure version, acceptance identifier, and server timestamp. Private signing evidence is encrypted in MongoDB and backed up as encrypted objects in private Cloudflare R2 storage. Downloads are restricted to the signer and authorized administrators. Legal names and signing evidence do not appear on public profiles or in Discord posts.",
-          "Verification status is rechecked to maintain access, including after relevant Didit events. Failed, incomplete, expired, invalidated, or otherwise unapproved verification cannot grant commercial access. Signing history remains when terms change, verification expires, or Discord is disconnected. Retention follows the agreement, security, moderation, rights, and legal needs described below; there is no promise that disconnecting deletes the record. Contact us to request access, correction, or deletion. Didit has its own privacy terms and retention settings; Foundry does not claim a verified deletion schedule for provider-held material."
+          "After explicit electronic signing, Foundry retains the exact agreement and a reproducible signed copy, document identity/version/hash, typed and verified names, account identity and historical signing bindings, verification references and relevant results, exact consent and disclosure version, acceptance identifier, and server timestamp. Private signing evidence is encrypted in MongoDB and backed up as encrypted objects in private Cloudflare R2 storage. Downloads are restricted to the signer and authorized administrators. Legal names and signing evidence do not appear on public profiles or in community posts.",
+          "Verification status is rechecked to maintain access, including after relevant Didit events. Failed, incomplete, expired, invalidated, or otherwise unapproved verification cannot grant commercial access. Signing history remains when terms change, verification expires, or a community membership ends. Retention follows the agreement, security, moderation, rights, and legal needs described below; there is no promise that leaving a community deletes the record. Contact us to request access, correction, or deletion. Didit has its own privacy terms and retention settings; Foundry does not claim a verified deletion schedule for provider-held material."
         ]
       },
       {
@@ -250,8 +248,8 @@
         "id": "payments",
         "title": "Payments and Financial Information",
         "paragraphs": [
-          "Live payment collection, paid subscriptions, and seller payouts are currently unavailable. Foundry does not currently collect card or bank details through a live checkout. Do not put payment credentials in messages or uploads.",
-          "Commercial records you create, such as a proposed price, collaboration offer, or seller draft, may still be stored. A future enabled payment service will need to identify the provider, explain its handling of payment and seller information, and display the applicable purchase terms before collecting money. Demo payment records are simulations and do not represent charges or earnings."
+          "Stripe hosts payment, billing-management, and seller-onboarding forms. Foundry stores provider references, purchase and subscription states, accepted terms, entitlements, and accounting records rather than full card or bank credentials. Do not put payment credentials in messages or uploads.",
+          "Financial records include prices, discounts, separately accounted taxes, commissions, fees, refunds, disputes, transfers, payouts, seller balances, and repayments as applicable. Provider and masked payout-destination information supports billing and seller account management. Stripe processes the information you supply under its own privacy practices. Demo payment records are simulations and do not represent charges or earnings."
         ]
       },
       {
@@ -267,7 +265,7 @@
         "id": "choices",
         "title": "Your Choices and Privacy Requests",
         "paragraphs": [
-          "Use Profile Settings for visibility and availability, Account Settings for email notifications and connected Discord access, and the project and conversation controls for the relevant work. Turning off optional notifications does not remove messages needed for sign-in, verification, recovery, or an essential account notice.",
+          "Use Profile Settings for visibility and availability, Account Settings for email notifications and security, and the project and conversation controls for the relevant work. Turning off optional notifications does not remove messages needed for sign-in, verification, recovery, or an essential account notice.",
           "For access, correction, export, deletion, account closure, or a privacy concern, email youknowitsmestudios@gmail.com from your account address where possible. Include your handle and the type of request; do not email a password or unnecessary identity documents. We may ask for proportionate information to confirm account ownership before acting.",
           "Privacy rights and available remedies depend on the law that applies to you. We will assess your request under applicable requirements; this policy does not require you to waive those rights or prevent you from contacting a relevant regulator."
         ]
@@ -276,7 +274,7 @@
         "id": "demo",
         "title": "The Separate Demo Environment",
         "paragraphs": [
-          "The demo uses a separate database and sample sessions. Fictional profiles, projects, and commercial activity are marked as demo content. Production accounts, provider credentials, and financial transactions are not copied into the demo. Discord entry and sharing are unavailable in the demo; demo accounts cannot join the production server through it.",
+          "The demo uses a separate database and sample sessions. Fictional profiles, projects, and commercial activity are marked as demo content. Production accounts, provider credentials, and financial transactions are not copied into the demo. Alloy uses the real Foundry site and account; fictional demo identities cannot access private production conversations.",
           "Do not submit private or sensitive information to the demo. Other visitors can use the shared sample personas, and the demo can be reset. Browser cookies and information you voluntarily add to the demo are still processed to operate it, even though the seeded identities and purchases are fictional."
         ]
       },
@@ -292,10 +290,10 @@
         "title": "Marketplace Identity, Orders and Product Access",
         "paragraphs": [
           "For storefronts we store owner and staff relationships, branding, support details, catalog and release files, prices, selected licenses and policies, subscription and release-slot history, orders, preorder commitments and consent, refunds, support conversations, reviews, wishlists, follows and notification choices. Public storefronts show the seller disclosures supplied for the listing. Staff do not gain payment-account authority by invitation.",
-          "Foundry seller identity verification can be completed without linking Discord. Didit hosts identity-document and selfie collection. Foundry stores the limited verification evidence described above and encrypts private legal-name and signature evidence. A Marketplace Seller Agreement signature records the exact accepted document, version, hash, verified identity association, typed legal name, consent and signing time, with an encrypted private archive and a signer-accessible copy. Discord agreement acceptance does not substitute for this separate seller consent.",
-          "Stripe is the selected payment and seller-onboarding provider. Live paid Marketplace checkout is currently disabled. When enabled, Stripe hosts payment and onboarding forms; Foundry stores provider references, capability status and accounting and entitlement records rather than full card or bank credentials. A preorder saves a provider payment-method reference and explicit future-charge consent, not a long-lived card authorization. Enabling payments requires corresponding published notices and actual account and tax configuration.",
+          "Didit hosts identity-document and selfie collection. Foundry stores the limited verification evidence described above and encrypts private legal-name and signature evidence. A Marketplace Seller Agreement signature records the exact accepted document, version, hash, verified identity association, typed legal name, consent and signing time, with an encrypted private archive and a signer-accessible copy. A general commercial-access agreement does not substitute for this separate seller consent.",
+          "Stripe is the selected payment and seller-onboarding provider. Stripe hosts payment and onboarding forms; Foundry stores provider references, capability status and accounting and entitlement records rather than full card or bank credentials. A preorder saves a provider payment-method reference and explicit future-charge consent, not a long-lived card authorization. Payment availability depends on account eligibility, product availability, and applicable provider and tax requirements.",
           "Private product files use Cloudflare R2. Server-authorized, short-lived access links and delivery events record when a link was issued and when a response began, completed or was interrupted. A completed server response does not prove a buyer saved, opened or played the file. Malware and archive validation inspect uploaded bytes without executing uploaded programs on the application server. Browser-playable products run on a separate isolated delivery origin and do not inherit Foundry account cookies or application storage. Creators may allow anonymous free play or demo play; that does not create an acquisition, library entitlement or review eligibility.",
-          "Product access, support, financial audit and signing records may remain after delisting, cancellation, Discord disconnection or an account privacy request where needed to preserve acquired rights, administer refunds, investigate abuse or meet legal obligations. There is no promised automatic erasure schedule for those records. Send access, correction or deletion requests to youknowitsmestudios@gmail.com. Creator-follow emails are optional and have an unsubscribe control; important order and preorder notices are separate. Demo commerce remains in the isolated demo database, does not charge money or send real marketing messages, and is excluded from business revenue reporting."
+          "Product access, support, financial audit and signing records may remain after delisting, cancellation, community membership changes or an account privacy request where needed to preserve acquired rights, administer refunds, investigate abuse or meet legal obligations. There is no promised automatic erasure schedule for those records. Send access, correction or deletion requests to youknowitsmestudios@gmail.com. Creator-follow emails are optional and have an unsubscribe control; important order and preorder notices are separate. Demo commerce remains in the isolated demo database, does not charge money or send real marketing messages, and is excluded from business revenue reporting."
         ]
       },
       {
@@ -307,18 +305,18 @@
         ]
       }
     ],
-    "publicVersion": "3.3",
+    "publicVersion": "3.4",
     "revision": {
       "kind": "routine",
-      "previousId": "privacy:2026-10-26-marketplace-privacy-1"
+      "previousId": "privacy:2026-10-26-account-revisions-1"
     }
   },
   {
     "kind": "commercial-access",
     "title": "Foundry Commercial Access Agreement",
-    "version": "2026-10-26-account-revisions-1",
-    "publicVersion": "1.2",
-    "effectiveAt": "2026-10-26T23:54:01.000Z",
+    "version": "2026-10-28-alloy-native-1",
+    "publicVersion": "1.3",
+    "effectiveAt": "2026-10-28T21:45:27.758Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -330,15 +328,15 @@
         "id": "about",
         "title": "About This Agreement",
         "paragraphs": [
-          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, operating Foundry from Saint Augustine, Florida, United States. It sets the commitments for optional agreement-gated commercial access on Foundry and its connected Discord community. Contact youknowitsmestudios@gmail.com with questions.",
-          "You may continue without signing and retain otherwise eligible public-channel access through Foundry Linked. Signing is required for Agreement Signed and does not promise a job, paid work, payment protection, or a successful collaboration. The general Terms of Service and Community Guidelines continue to apply to everyone."
+          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, operating Foundry from Saint Augustine, Florida, United States. It sets the commitments for optional agreement-gated commercial access on Foundry and its Alloy community. Contact youknowitsmestudios@gmail.com with questions.",
+          "You may continue without signing and retain otherwise eligible ordinary communication access. Signing is required only for the commercial access that expressly requires this agreement and does not promise a job, paid work, payment protection, or a successful collaboration. The general Terms of Service and Community Guidelines continue to apply to everyone."
         ]
       },
       {
         "id": "covered-opportunities",
         "title": "Covered Connections and Transactions",
         "paragraphs": [
-          "A Foundry-originated opportunity is a specific commercial opportunity for which the parties first establish a relevant commercial connection through Foundry’s website or connected Discord community. This includes a response to a project role or paid-service listing, an application, invitation, tailored introduction, workshop or review request, or a discussion seeking a particular commercial contribution. Merely viewing a profile, sharing server membership, or having an unrelated conversation is not enough.",
+          "A Foundry-originated opportunity is a specific commercial opportunity for which the parties first establish a relevant commercial connection through Foundry’s website or Alloy community. This includes a response to a project role or paid-service listing, an application, invitation, tailored introduction, workshop or review request, or a discussion seeking a particular commercial contribution. Merely viewing a profile, sharing community membership, or having an unrelated conversation is not enough.",
           "A covered arrangement is the work, service, resource, product, or event purchase arising from that identified opportunity, its agreed scope and deliverables, and expressly agreed changes governed by its disclosed obligations. The restriction is tied to that arrangement, not every future transaction between the parties. A separate later project is not automatically covered.",
           "An independently established relationship is not converted into a Foundry-originated opportunity merely because the parties later join Foundry. If existing collaborators separately choose a specific new opportunity through Foundry, only that new opportunity and the obligations disclosed for it are covered. Represent the origin and scope honestly."
         ]
@@ -347,9 +345,9 @@
         "id": "workflows-and-fees",
         "title": "Available Workflows and Applicable Fees",
         "paragraphs": [
-          "Paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing. For a Foundry-originated opportunity, use the application, invitation, offer, scope, and delivery controls that are actually available for the arrangement. Keep the responsibilities, consideration, and material changes accurate. Discord discussion and other communication tools remain permitted; they must not be used to conceal the arrangement or bypass an applicable requirement.",
+          "Paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing. For a Foundry-originated opportunity, use the application, invitation, offer, scope, and delivery controls that are actually available for the arrangement. Keep the responsibilities, consideration, and material changes accurate. Alloy discussion and other communication tools remain permitted; they must not be used to conceal the arrangement or bypass an applicable requirement.",
           "An applicable Foundry fee is a fee specifically disclosed for the covered arrangement and agreed before it becomes payable. This agreement does not itself set a percentage, subscription price, minimum charge, or new payment obligation. Development prices, demo transactions, and disabled controls do not establish an applicable live fee.",
-          "Foundry’s live payment collection and checkout are currently unavailable. You are not required to use an unavailable checkout. An independently arranged direct payment during that period does not, by itself, create a Foundry processing fee or establish fee evasion; the available listing and offer requirements still apply. Do not describe that payment as collected, guaranteed, protected, or held in escrow by Foundry.",
+          "Foundry’s payment workflows are available only where displayed and eligible. You are not required to use an unavailable checkout. An independently arranged direct payment made while the relevant Foundry workflow was unavailable does not, by itself, create a Foundry processing fee or establish fee evasion; the available listing and offer requirements still apply. Do not describe an external payment as collected, guaranteed, protected, or held in escrow by Foundry.",
           "If Foundry later activates a payment service or paid workflow, its requirements and actual fees must be available and clearly disclosed before the parties agree to the affected transaction or change. They apply only on those disclosed terms. No undisclosed or retroactive fee is imposed on earlier free activity or an earlier arrangement for which it was not agreed."
         ]
       },
@@ -357,7 +355,7 @@
         "id": "anti-circumvention",
         "title": "No Deliberate Circumvention",
         "paragraphs": [
-          "You must not deliberately avoid an applicable Foundry fee or a required available paid workflow for a covered arrangement. You must not use Foundry’s website or connected Discord community to establish the commercial connection and then divert that arrangement through DMs, external services, direct payments, intermediaries, substitute accounts, or another party to evade those obligations.",
+          "You must not deliberately avoid an applicable Foundry fee or a required available paid workflow for a covered arrangement. You must not use Foundry’s website or Alloy community to establish the commercial connection and then divert that arrangement through DMs, external services, direct payments, intermediaries, substitute accounts, or another party to evade those obligations.",
           "Prohibited conduct includes proposing an off-platform arrangement to avoid a disclosed applicable fee; concealing a paid agreement behind an unpaid listing, sham skill exchange, gift, or separate invoice; or splitting or misdescribing the same covered work to bypass an applicable requirement. Attempts and solicitations to circumvent the rule may be moderated even if no payment or recoverable loss occurs."
         ]
       },
@@ -371,10 +369,10 @@
       },
       {
         "id": "moderation",
-        "title": "Access, Discord Bans, and Account Deactivation",
+        "title": "Access and Account Deactivation",
         "paragraphs": [
-          "Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent ban from Foundry’s Discord server, and suspension or permanent deactivation of the Foundry account. These consequences can apply to attempts as well as completed diversion.",
-          "Moderation protects the platform and community and does not require proving financial loss. Staff may review reports and relevant voluntarily supplied evidence; an automated flag is not an automatic finding. Disconnecting Discord, changing accounts, or signing again does not bypass a suspension. You may request review by contacting youknowitsmestudios@gmail.com with the case identifier and relevant context."
+          "Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent restriction from Foundry communities, and suspension or permanent deactivation of the Foundry account. These consequences can apply to attempts as well as completed diversion.",
+          "Moderation protects the platform and community and does not require proving financial loss. Staff may review reports and relevant voluntarily supplied evidence; an automated flag is not an automatic finding. Leaving a community, changing accounts, or signing again does not bypass a suspension. You may request review by contacting youknowitsmestudios@gmail.com with the case identifier and relevant context."
         ]
       },
       {
@@ -390,9 +388,9 @@
         "title": "Acceptance, Versions, and Contact",
         "paragraphs": [
           "Before signing, enter your full legal name and review the identity-verification privacy disclosure. Didit verifies identity in its hosted flow; Foundry checks the authenticated result and your signature name. Identity verification alone does not accept this agreement. Review the complete current document, select the unchecked electronic-signature consent box, and deliberately select Sign Agreement. Your legal name and signed record remain private to you and authorized administrators.",
-          "That signing action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and authorized Discord identity. Acceptance of general Terms, an older acceptance without the required identity and signature evidence, or a different document does not count. Your electronic signature is an evidence-backed acceptance; it is not notarized or a qualified signature and is not a cryptographic signature made by you.",
-          "Foundry preserves the exact accepted agreement, document identity, published and internal versions, content hash, typed signature name and verified legal name, account and Discord identity, verification references and relevant results, exact consent text, explicit acceptance, unique acceptance identifier, and server signing timestamp. The encrypted record and private backup support a downloadable signed copy with its receipt. Historical copies are preserved rather than regenerated from revised terms.",
-          "Otherwise eligible Foundry Linked access remains available without verification or signing. Discord screening, account eligibility, current verification, and moderation restrictions still apply. Disconnecting Discord removes managed roles but does not erase signing or moderation history; see the Privacy Policy for retention and requests.",
+          "That signing action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and verified identity. Acceptance of general Terms, an older acceptance without the required identity and signature evidence, or a different document does not count. Your electronic signature is an evidence-backed acceptance; it is not notarized or a qualified signature and is not a cryptographic signature made by you.",
+          "Foundry preserves the exact accepted agreement, document identity, published and internal versions, content hash, typed signature name and verified legal name, account identity and historical signing bindings, verification references and relevant results, exact consent text, explicit acceptance, unique acceptance identifier, and server signing timestamp. The encrypted record and private backup support a downloadable signed copy with its receipt. Historical copies are preserved rather than regenerated from revised terms.",
+          "Otherwise eligible ordinary communication remains available without verification or signing. Account eligibility, applicable verification, community membership, and moderation restrictions still apply. Leaving a community does not erase signing or moderation history; see the Privacy Policy for retention and requests.",
           "The effective date and public version appear with this document. Questions about identity-name corrections, the agreement, or review of an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com. Do not email identity photographs or selfies. Nothing here promises an outcome or removes rights that applicable law does not permit to be waived."
         ]
       },
@@ -409,7 +407,7 @@
     ],
     "revision": {
       "kind": "routine",
-      "previousId": "commercial-access:2026-10-25-identity-signature-1"
+      "previousId": "commercial-access:2026-10-26-account-revisions-1"
     }
   }
 ]

@@ -20,12 +20,12 @@ export const informationMetadata: Record<
   "/help": {
     title: "Help & FAQ",
     description:
-      "Help with Foundry accounts, profiles, project publication, applications, offers, privacy controls, and Discord.",
+      "Help with Foundry accounts, profiles, project publication, applications, offers, privacy controls, and community access.",
   },
   "/guidelines": {
     title: "Community Guidelines",
     description:
-      "Foundry’s standards for honest work, respectful collaboration, AI transparency, recruitment, reporting, and Discord participation.",
+      "Foundry’s standards for honest work, respectful collaboration, AI transparency, recruitment, reporting, and community participation.",
   },
   "/terms": {
     title: "Terms of Service",
@@ -35,6 +35,6 @@ export const informationMetadata: Record<
   "/privacy": {
     title: "Privacy Policy",
     description:
-      "How Foundry handles account, profile, project, conversation, upload, activity, and Discord information, and how to make a privacy request.",
+      "How Foundry handles account, profile, project, conversation, upload, activity, and community information, and how to make a privacy request.",
   },
 };

@@ -999,6 +999,7 @@ export function makeSeed(): DomainData {
     conversations: [
       {
         id: "conversation-avery",
+        kind: "project",
         projectId: "threadline",
         roleId: roles[2].id,
         participantIds: ["morgan", "avery"],
@@ -1007,6 +1008,7 @@ export function makeSeed(): DomainData {
       },
       {
         id: "conversation-noor",
+        kind: "project",
         projectId: "afterlight",
         roleId: roles[0].id,
         participantIds: ["morgan", "noor"],

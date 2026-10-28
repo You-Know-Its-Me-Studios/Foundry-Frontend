@@ -194,23 +194,48 @@ test("catalog, free claim, library, download, review and support persist through
       exact: true,
     }),
   ).toBeVisible();
-  await page
-    .getByLabel("Reply", { exact: true })
-    .fill("The question concerns a platform-specific installation problem.");
-  await page.getByRole("button", { name: "Send Reply", exact: true }).click();
+  const caseId = new URL(page.url()).searchParams.get("case");
+  expect(caseId).toBeTruthy();
   await expect(
-    page.getByText(
-      "The question concerns a platform-specific installation problem.",
-      { exact: true },
-    ),
-  ).toBeVisible();
+    page.getByRole("link", {
+      name: "Open support conversation in Alloy (opens in a new tab)",
+      exact: true,
+    }),
+  ).toHaveAttribute("href", `/alloy/messages/support-${caseId}`);
+  await expect(
+    page.getByRole("link", {
+      name: "Open support conversation in Alloy (opens in a new tab)",
+      exact: true,
+    }),
+  ).toHaveAttribute("target", "_blank");
+  await expect(
+    page.getByRole("link", {
+      name: "Open support conversation in Alloy (opens in a new tab)",
+      exact: true,
+    }),
+  ).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.getByLabel("Reply", { exact: true })).toHaveCount(0);
+  await page
+    .getByLabel("Resolution Note", { exact: true })
+    .fill(
+      "The requester confirmed the installation guidance resolved this question.",
+    );
+  await page
+    .getByRole("button", { name: "Mark Resolved", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Mark Resolved", exact: true }),
+  ).toBeDisabled();
   await page.reload();
   await expect(
-    page.getByText(
-      "The question concerns a platform-specific installation problem.",
-      { exact: true },
-    ),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Mark Resolved", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("link", {
+      name: "Open support conversation in Alloy (opens in a new tab)",
+      exact: true,
+    }),
+  ).toHaveAttribute("href", `/alloy/messages/support-${caseId}`);
   await screen(page, "support", 375);
 });
 test("seller setup, product draft validation, billing, administration and legacy redirects", async ({

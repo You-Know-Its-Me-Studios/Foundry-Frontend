@@ -1,3 +1,17 @@
+export interface AgreementPolicy {
+  id: string;
+  version: string;
+  publicVersion?: string;
+  title: string;
+  url: string;
+  digest: string;
+  status: "published";
+  effectiveAt: string;
+}
+export interface AgreementAccountStatus {
+  policy?: AgreementPolicy;
+  signing: SigningStatus;
+}
 export interface SignedAgreementSummary {
   id: string;
   signedAt: string;
@@ -37,6 +51,5 @@ export interface SigningStatus {
   checkedAt?: string;
   canSign: boolean;
   consentText: string;
-  signed?: SignedAgreementSummary;
   history: SignedAgreementSummary[];
 }

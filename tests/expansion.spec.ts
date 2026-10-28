@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { DATA_SCHEMA_VERSION } from "../src/services/migrations";
 async function enter(page: Page, persona: string, next: string) {
   await page.goto(`/sign-in?next=${encodeURIComponent(next)}`);
   await page.getByRole("button", { name: new RegExp(persona) }).click();
@@ -311,18 +312,44 @@ test("existing browser data upgrades without a reset or loss of a draft and mess
   await expect(page.getByLabel("Project Name", { exact: true })).toHaveValue(
     "Legacy Research Draft",
   );
-  await page.goto("/workspace/messages/conversation-avery");
-  await expect(
-    page
-      .locator(".message-bubble")
-      .getByText("Preserve this message across migration.", { exact: true }),
-  ).toBeVisible();
+  const retainedMessage = await page.evaluate(
+    () =>
+      new Promise<unknown>((resolve, reject) => {
+        const request = indexedDB.open("foundry-preview", 1);
+        request.onsuccess = () => {
+          const db = request.result;
+          const read = db
+            .transaction("state", "readonly")
+            .objectStore("state")
+            .get("domain");
+          read.onsuccess = () => {
+            db.close();
+            resolve(
+              read.result.messages.find(
+                (m: { id: string }) => m.id === "legacy-kept",
+              ),
+            );
+          };
+          read.onerror = () => {
+            db.close();
+            reject(read.error);
+          };
+        };
+        request.onerror = () => reject(request.error);
+      }),
+  );
+  expect(retainedMessage).toMatchObject({
+    id: "legacy-kept",
+    body: "Preserve this message across migration.",
+  });
   await page.goto("/people/avery");
   await expect(
     page.getByRole("heading", { name: "Avery Chen", exact: true }),
   ).toBeVisible();
   await page.goto("/preview");
-  await expect(page.getByText(/Schema version 4/)).toBeVisible();
+  await expect(
+    page.getByText(`Schema version ${DATA_SCHEMA_VERSION} · Data revision 1`),
+  ).toBeVisible();
 });
 test("conditional opportunities remain separate from cash through an offer revision", async ({
   page,
@@ -415,7 +442,9 @@ test("site-wide labels, heading metrics and expanded responsive screens", async 
         `${route} at ${width}`,
       ).toBe(true);
       if (name === "home") {
-        const font = await page.locator(".home-welcome h1").evaluate(el => getComputedStyle(el).fontFamily);
+        const font = await page
+          .locator(".home-welcome h1")
+          .evaluate((el) => getComputedStyle(el).fontFamily);
         expect(font).toContain("Source Serif 4");
       }
       await page.screenshot({

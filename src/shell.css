@@ -323,3 +323,4 @@
 @container page (width < 48rem) {
   .discovery-body, .learning-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
+.primary-navigation .alloy-entry > .alloy-entry-unread { flex: none; margin-left: auto; min-width: 21px; padding: 1px 6px; border-radius: 10px; background: var(--yellow, #f4d66c); color: #15191a; text-align: center; font-size: 11px; font-weight: 650; }

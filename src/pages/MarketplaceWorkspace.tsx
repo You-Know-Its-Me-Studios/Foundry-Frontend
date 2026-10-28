@@ -395,7 +395,7 @@ export function MarketplaceSupport() {
     ),
     [subject, setSubject] = useState(""),
     [text, setText] = useState(""),
-    [reply, setReply] = useState(""),
+    [resolutionNote, setResolutionNote] = useState(""),
     [refund, setRefund] = useState<{ order: MarketOrder; ticketId?: string }>();
   const caseId = params.get("case"),
     caseState = useExpansion(`support-case:${person.id}:${caseId}`, () =>
@@ -404,6 +404,7 @@ export function MarketplaceSupport() {
   const selected = caseState.data,
     [refundAmount, setRefundAmount] = useState<Record<string, string>>({}),
     [reason, setReason] = useState("");
+  useEffect(() => setResolutionNote(""), [caseId]);
   const inspectedOrder = selected?.orderId || params.get("order");
   const currentOrder = useExpansion(
     `support-order:${person.id}:${inspectedOrder}`,
@@ -546,46 +547,30 @@ export function MarketplaceSupport() {
                   </Link>
                 </details>
               )}
-              {selected.messages.map((message) => (
-                <article className="market-support-message" key={message.id}>
-                  <strong>
-                    {message.authorId === person.id
-                      ? "You"
-                      : message.authorId === selected.buyerId
-                        ? "Buyer"
-                        : "Storefront Support"}
-                    {message.automated ? " · Automated Acknowledgment" : ""}
-                  </strong>
-                  <p className="preserve-lines">{message.text}</p>
-                  <span className="small muted">
-                    <DateLabel value={message.at} />
-                  </span>
-                </article>
-              ))}
-              <form
-                className="form-stack"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void task.run(async () => {
-                    await market.reply(selected.id, reply);
-                    setReply("");
-                    await Promise.all([state.refresh(), caseState.refresh()]);
-                  });
-                }}
-              >
-                <Field label="Reply" required>
+              <p>
+                <Link
+                  className="button subtle"
+                  to={`/alloy/messages/support-${encodeURIComponent(selected.id)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open support conversation in Alloy (opens in a new tab)"
+                >
+                  Open Conversation in Alloy
+                </Link>
+              </p>
+              {selected.state !== "resolved" && (
+                <Field
+                  label="Resolution Note"
+                  hint="Optional note saved when you mark this request resolved."
+                >
                   <textarea
-                    value={reply}
-                    minLength={5}
-                    maxLength={10000}
-                    required
-                    onChange={(e) => setReply(e.target.value)}
+                    value={resolutionNote}
+                    maxLength={2000}
+                    disabled={task.pending}
+                    onChange={(e) => setResolutionNote(e.target.value)}
                   />
                 </Field>
-                <button className="button subtle" disabled={task.pending}>
-                  Send Reply
-                </button>
-              </form>
+              )}
               <div className="actions">
                 {selected.buyerId === person.id &&
                   selected.state !== "escalated" &&
@@ -613,10 +598,10 @@ export function MarketplaceSupport() {
                     void task.run(async () => {
                       await market.resolve(
                         selected.id,
-                        reply.trim() ||
+                        resolutionNote.trim() ||
                           "The requester or support team marked this request resolved.",
                       );
-                      setReply("");
+                      setResolutionNote("");
                       await Promise.all([state.refresh(), caseState.refresh()]);
                     })
                   }

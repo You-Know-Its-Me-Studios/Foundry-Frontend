@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { safeAuthenticationDestination } from "./authentication";
 it("preserves internal destinations while rejecting redirect escapes and sign-in loops", () => {
   expect(
-    safeAuthenticationDestination("/workspace/messages?thread=isolated"),
-  ).toBe("/workspace/messages?thread=isolated");
+    safeAuthenticationDestination("/alloy/messages?thread=isolated"),
+  ).toBe("/alloy/messages?thread=isolated");
   for (const value of [
     null,
     undefined,

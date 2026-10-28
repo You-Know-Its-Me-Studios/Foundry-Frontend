@@ -1,3 +1,4 @@
+import { openAlloyConversation } from "../alloy/navigation";
 import { InterestList } from "../components/Interest";
 import { isDemoMode } from "../services/api";
 import { recruitmentPolicy } from "../domain/collaboration";
@@ -368,7 +369,6 @@ export function ApplicationDetail() {
   const { applicationId } = useParams();
   const { data, services } = useApp();
   const person = usePerson()!;
-  const navigate = useNavigate();
   const a = data.applications.find((a) => a.id === applicationId);
   const task = useTask();
   const [compose, setCompose] = useState(false);
@@ -569,16 +569,18 @@ export function ApplicationDetail() {
                   </>
                 )}
                 <button
+                  aria-label="Open conversation in Alloy (opens in a new tab)"
                   className="button subtle full"
                   disabled={task.pending}
                   onClick={() => {
                     void task.run(async () => {
-                      const c = await services.messaging.start(
-                        a.projectId,
-                        a.applicantId,
-                        a.roleId,
+                      await openAlloyConversation(() =>
+                        services.messaging.start(
+                          a.projectId,
+                          a.applicantId,
+                          a.roleId,
+                        ),
                       );
-                      navigate(`/workspace/messages/${c.id}`);
                     });
                   }}
                 >
@@ -641,7 +643,6 @@ export function InvitationDetail() {
   const { data, services } = useApp();
   const person = usePerson()!;
   const task = useTask();
-  const navigate = useNavigate();
   const [compose, setCompose] = useState(false);
   const i = data.invitations.find((i) => i.id === invitationId);
   if (!i) return <Unavailable label="Invitation" />;
@@ -696,15 +697,14 @@ export function InvitationDetail() {
           {recipient && i.status === "pending" && (
             <div className="stack-actions">
               <button
+                aria-label="Accept a Conversation (opens Alloy in a new tab)"
                 className="button"
                 disabled={task.pending || p?.status !== "published" || p.hidden}
                 onClick={() => {
                   void task.run(async () => {
-                    const c = await services.recruitment.respondInvitation(
-                      i.id,
-                      true,
+                    await openAlloyConversation(() =>
+                      services.recruitment.respondInvitation(i.id, true),
                     );
-                    if (c) navigate(`/workspace/messages/${c.id}`);
                   }, "Conversation invitation accepted.");
                 }}
               >
@@ -727,16 +727,18 @@ export function InvitationDetail() {
           {i.status === "conversation" && (
             <>
               <button
+                aria-label="Open conversation in Alloy (opens in a new tab)"
                 className="button subtle full"
                 disabled={task.pending}
                 onClick={() => {
                   void task.run(async () => {
-                    const c = await services.messaging.start(
-                      i.projectId,
-                      recipient ? i.senderId : i.recipientId,
-                      i.roleId,
+                    await openAlloyConversation(() =>
+                      services.messaging.start(
+                        i.projectId,
+                        recipient ? i.senderId : i.recipientId,
+                        i.roleId,
+                      ),
                     );
-                    navigate(`/workspace/messages/${c.id}`);
                   });
                 }}
               >

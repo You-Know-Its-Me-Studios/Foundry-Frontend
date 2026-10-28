@@ -1,0 +1,828 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  ArrowUpRight,
+  ClockCounterClockwise,
+  DownloadSimple,
+  File,
+  MagnifyingGlassMinus,
+  MagnifyingGlassPlus,
+  Plus,
+  X,
+} from "@phosphor-icons/react";
+import { useApp, usePerson } from "../app/state";
+import {
+  alloyApi,
+  type Anchor,
+  type Artifact,
+  type ArtifactVersion,
+  type Conversation,
+  type Person,
+} from "./api";
+import { errorText, humanDate, useAction, useResource } from "./state";
+import { Avatar, Empty, ErrorNotice, Field, Loading, Modal } from "./ui";
+
+const intentLabels = {
+  "just-sharing": "Just sharing",
+  feedback: "Looking for feedback",
+  "ready-review": "Ready for review",
+};
+export function ArtifactCreator({
+  conversationId,
+  existing,
+  canCreate,
+  close,
+  done,
+}: {
+  conversationId: string;
+  existing: Artifact[];
+  canCreate: boolean;
+  close: () => void;
+  done: (id: string) => Promise<void>;
+}) {
+  const { services } = useApp();
+  const [title, setTitle] = useState(""),
+    [kind, setKind] = useState<Artifact["kind"]>("image"),
+    [intent, setIntent] = useState("just-sharing"),
+    [text, setText] = useState(""),
+    [notes, setNotes] = useState(""),
+    [media, setMedia] = useState<{ id: string; name: string }>();
+  const action = useAction(),
+    upload = useAction();
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    await action.run(async () => {
+      const artifact = await alloyApi.createArtifact(conversationId, {
+        title,
+        kind,
+        intent,
+        text: kind === "text" || kind === "code" ? text : undefined,
+        mediaId: media?.id,
+        notes,
+      });
+      await done(artifact.id);
+      close();
+    });
+  }
+  return (
+    <Modal title="Put something on the table" close={close}>
+      <div className="alloy-stack">
+        {existing.length > 0 && (
+          <section className="alloy-stack">
+            <h3>Shared work</h3>
+            {existing.map((a) => (
+              <button
+                key={a.id}
+                className="alloy-list-row alloy-secondary"
+                onClick={() =>
+                  void action.run(async () => {
+                    await done(a.id);
+                    close();
+                  })
+                }
+              >
+                <span>
+                  <File size={18} /> {a.title}
+                </span>
+                <span>
+                  Open together <ArrowUpRight size={15} />
+                </span>
+              </button>
+            ))}
+          </section>
+        )}
+        {canCreate && (
+          <form className="alloy-stack" onSubmit={submit}>
+            <ErrorNotice error={action.error || upload.error} />
+            <Field label="Title">
+              <input
+                value={title}
+                required
+                maxLength={100}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </Field>
+            <div className="alloy-form-row">
+              <Field label="Work type">
+                <select
+                  value={kind}
+                  onChange={(e) => {
+                    setKind(e.target.value as Artifact["kind"]);
+                    setMedia(undefined);
+                  }}
+                >
+                  <option value="image">Image</option>
+                  <option value="text">Writing</option>
+                  <option value="code">Code</option>
+                  <option value="file">Plain text file</option>
+                </select>
+              </Field>
+              <Field label="Sharing intent">
+                <select
+                  value={intent}
+                  onChange={(e) => setIntent(e.target.value)}
+                >
+                  {Object.entries(intentLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            {kind === "text" || kind === "code" ? (
+              <Field label={kind === "code" ? "Code" : "Text"}>
+                <textarea
+                  rows={9}
+                  className={kind === "code" ? "alloy-code-input" : ""}
+                  value={text}
+                  required
+                  maxLength={200000}
+                  onChange={(e) => setText(e.target.value)}
+                  spellCheck={kind !== "code"}
+                />
+              </Field>
+            ) : (
+              <Field
+                label="File"
+                hint={
+                  kind === "image"
+                    ? "PNG, JPEG, WebP, or GIF."
+                    : "UTF-8 plain text or Markdown files."
+                }
+              >
+                <input
+                  type="file"
+                  required={!media}
+                  disabled={upload.pending}
+                  accept={
+                    kind === "image"
+                      ? "image/png,image/jpeg,image/webp,image/gif"
+                      : "text/plain,text/markdown,.txt,.md"
+                  }
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file)
+                      void upload.run(async () => {
+                        const result = await services.media.upload(file);
+                        setMedia({ id: result.id, name: result.name });
+                        if (!title) setTitle(file.name.slice(0, 100));
+                      });
+                  }}
+                />
+              </Field>
+            )}
+            {media && <p className="alloy-muted">{media.name} uploaded</p>}
+            <Field label="Context (optional)">
+              <textarea
+                rows={2}
+                value={notes}
+                maxLength={4000}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </Field>
+            <button
+              className="alloy-primary"
+              disabled={
+                action.pending ||
+                upload.pending ||
+                (!(kind === "code" || kind === "text") && !media)
+              }
+            >
+              <Plus size={18} />
+              {upload.pending
+                ? "Uploading…"
+                : action.pending
+                  ? "Sharing…"
+                  : "Share work"}
+            </button>
+          </form>
+        )}
+      </div>
+    </Modal>
+  );
+}
+export function Worktable({
+  id,
+  conversation,
+  members,
+  close,
+}: {
+  id: string;
+  conversation: Conversation;
+  members: Person[];
+  close: () => void;
+}) {
+  const state = useResource(
+      (signal) => alloyApi.artifact(id, signal),
+      id,
+      10000,
+    ),
+    { services } = useApp(),
+    person = usePerson()!;
+  const [versionId, setVersionId] = useState(""),
+    [url, setUrl] = useState(""),
+    [mediaError, setMediaError] = useState(""),
+    [zoom, setZoom] = useState(1),
+    [anchor, setAnchor] = useState<Anchor>(),
+    [body, setBody] = useState(""),
+    [history, setHistory] = useState(false),
+    [addVersion, setAddVersion] = useState(false),
+    [compareId, setCompareId] = useState("");
+  const media = useRef<HTMLVideoElement & HTMLAudioElement>(null);
+  const action = useAction(state.refresh),
+    urlAction = useAction();
+  const versions = state.data?.versions || [],
+    version = versions.find((v) => v.id === versionId) || versions.at(-1),
+    artifact = state.data?.artifact,
+    comparison = versions.find((v) => v.id === compareId);
+  useEffect(() => {
+    setVersionId("");
+    setAnchor(undefined);
+    setCompareId("");
+    setZoom(1);
+    setBody("");
+  }, [id]);
+  useEffect(() => {
+    let active = true;
+    setUrl("");
+    setMediaError("");
+    if (version?.mediaId)
+      void services.media
+        .url(version.mediaId)
+        .then((result) => {
+          if (active) setUrl(result);
+        })
+        .catch((e) => {
+          if (active) setMediaError(errorText(e));
+        });
+    return () => {
+      active = false;
+    };
+  }, [version?.mediaId, services]);
+  async function download() {
+    if (!version?.mediaId) return;
+    const target = await services.media.url(version.mediaId);
+    const a = document.createElement("a");
+    a.href = target;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.download =
+      version.metadata?.downloadName || artifact?.title || "download";
+    a.click();
+  }
+  if (state.loading)
+    return (
+      <section className="alloy-worktable">
+        <Loading label="Opening shared work…" />
+      </section>
+    );
+  if (!artifact || !version)
+    return (
+      <section className="alloy-worktable">
+        <ErrorNotice
+          error={state.error || "This shared work has no available version."}
+          retry={() => void state.refresh()}
+        />
+        <button onClick={close}>Close shared work</button>
+      </section>
+    );
+  const comments = (state.data?.annotations || []).filter(
+      (a) => a.versionId === version.id,
+    ),
+    author = members.find((m) => m.id === artifact.ownerId),
+    canComment = conversation.permissions.send;
+  return (
+    <section className="alloy-worktable">
+      <header className="alloy-worktable-title">
+        <div>
+          <span className="alloy-eyebrow">OPEN ON THE TABLE</span>
+          <h2>{artifact.title}</h2>
+          <div className="alloy-artifact-byline">
+            <Avatar person={author} small />
+            <span>
+              {artifact.intent ? intentLabels[artifact.intent] : "Shared work"}{" "}
+              · Shared by {author?.name || "a member"}
+            </span>
+          </div>
+        </div>
+        <button
+          className="alloy-icon"
+          aria-label="Close shared work"
+          onClick={close}
+        >
+          <X size={21} />
+        </button>
+      </header>
+      <ErrorNotice
+        error={state.error || action.error || urlAction.error || mediaError}
+        retry={() => void state.refresh()}
+      />
+      <div className="alloy-viewer">
+        <div className="alloy-viewer-toolbar">
+          <span>Version {version.version}</span>
+          <div className="alloy-actions">
+            {artifact.kind === "image" && (
+              <>
+                <button
+                  className="alloy-icon"
+                  aria-label="Zoom out"
+                  disabled={zoom <= 0.5}
+                  onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
+                >
+                  <MagnifyingGlassMinus size={18} />
+                </button>
+                <span>{Math.round(zoom * 100)}%</span>
+                <button
+                  className="alloy-icon"
+                  aria-label="Zoom in"
+                  disabled={zoom >= 4}
+                  onClick={() => setZoom(Math.min(4, zoom + 0.25))}
+                >
+                  <MagnifyingGlassPlus size={18} />
+                </button>
+              </>
+            )}
+            <button onClick={() => setHistory(!history)}>
+              <ClockCounterClockwise size={18} /> History
+            </button>
+          </div>
+        </div>
+        {artifact.kind === "image" && url ? (
+          <div className="alloy-image-viewport">
+            <div
+              className="alloy-image-canvas"
+              style={{ width: `${zoom * 100}%` }}
+            >
+              <img
+                src={url}
+                alt={artifact.title}
+                draggable={false}
+                onError={() =>
+                  setMediaError(
+                    "This image could not be displayed. Download the file or try again.",
+                  )
+                }
+                onClick={(e) => {
+                  if (!canComment || action.pending) return;
+                  const box = e.currentTarget.getBoundingClientRect();
+                  setAnchor({
+                    kind: "image",
+                    x: Math.max(
+                      0,
+                      Math.min(1, (e.clientX - box.left) / box.width),
+                    ),
+                    y: Math.max(
+                      0,
+                      Math.min(1, (e.clientY - box.top) / box.height),
+                    ),
+                  });
+                }}
+              />
+              {comments.map(
+                (comment, index) =>
+                  comment.anchor.kind === "image" && (
+                    <button
+                      className="alloy-image-pin"
+                      key={comment.id}
+                      style={{
+                        left: `${comment.anchor.x * 100}%`,
+                        top: `${comment.anchor.y * 100}%`,
+                      }}
+                      onClick={() =>
+                        document
+                          .getElementById(`alloy-annotation-${comment.id}`)
+                          ?.scrollIntoView({ block: "nearest" })
+                      }
+                      aria-label={`View comment ${index + 1}`}
+                    >
+                      {index + 1}
+                    </button>
+                  ),
+              )}
+              {anchor?.kind === "image" && (
+                <span
+                  className="alloy-image-pin selected"
+                  style={{
+                    left: `${anchor.x * 100}%`,
+                    top: `${anchor.y * 100}%`,
+                  }}
+                >
+                  <Plus size={16} />
+                </span>
+              )}
+            </div>
+          </div>
+        ) : artifact.kind === "text" || artifact.kind === "code" ? (
+          <div
+            className={`alloy-text-comparison${comparison ? " comparing" : ""}`}
+          >
+            {comparison && (
+              <TextPreview
+                version={comparison}
+                kind={artifact.kind}
+                label={`Version ${comparison.version}`}
+              />
+            )}
+            <TextPreview
+              version={version}
+              kind={artifact.kind}
+              label={comparison ? `Version ${version.version}` : undefined}
+              selected={anchor}
+              select={canComment && !action.pending ? setAnchor : undefined}
+            />
+          </div>
+        ) : artifact.kind === "audio" && url ? (
+          <div className="alloy-media-preview">
+            <audio
+              ref={media}
+              src={url}
+              controls
+              preload="metadata"
+              onError={() =>
+                setMediaError(
+                  "Your browser cannot preview this audio file. You can download the original.",
+                )
+              }
+            />
+            {canComment && (
+              <button
+                className="alloy-secondary"
+                onClick={() =>
+                  setAnchor({
+                    kind: "audio",
+                    seconds: media.current?.currentTime || 0,
+                  })
+                }
+              >
+                Comment at current time
+              </button>
+            )}
+          </div>
+        ) : artifact.kind === "video" && url ? (
+          <div className="alloy-media-preview">
+            <video
+              ref={media}
+              src={url}
+              controls
+              playsInline
+              preload="metadata"
+              onError={() =>
+                setMediaError(
+                  "Your browser cannot preview this video file. You can download the original.",
+                )
+              }
+            />
+            {canComment && (
+              <button
+                className="alloy-secondary"
+                onClick={() =>
+                  setAnchor({
+                    kind: "video",
+                    seconds: media.current?.currentTime || 0,
+                  })
+                }
+              >
+                Comment at current time
+              </button>
+            )}
+          </div>
+        ) : artifact.kind === "image" ||
+          artifact.kind === "audio" ||
+          artifact.kind === "video" ? (
+          !mediaError && <Loading label="Loading file…" />
+        ) : (
+          <Empty title="Original file">
+            <p>
+              {artifact.kind === "model"
+                ? "3D preview is not available yet. Download the original model to open it in your tools."
+                : "Download this file to open it in a compatible application."}
+            </p>
+            {version.mediaId && (
+              <button
+                className="alloy-secondary"
+                onClick={() => void urlAction.run(download)}
+              >
+                <DownloadSimple size={18} /> Download file
+              </button>
+            )}
+          </Empty>
+        )}
+        <footer className="alloy-viewer-footer">
+          <div>
+            <File size={21} />
+            <span>
+              <strong>
+                {version.metadata?.downloadName || artifact.title}
+              </strong>
+              <small>
+                {artifact.kind} · Version {version.version} ·{" "}
+                {humanDate(version.createdAt)}
+              </small>
+            </span>
+          </div>
+          {version.mediaId && (
+            <button onClick={() => void urlAction.run(download)}>
+              <DownloadSimple size={19} /> Download
+            </button>
+          )}
+        </footer>
+      </div>
+      {history && (
+        <div className="alloy-version-history">
+          <h3>Version history</h3>
+          {versions.map((v) => (
+            <div className="alloy-list-row" key={v.id}>
+              <button
+                className={v.id === version.id ? "active" : ""}
+                onClick={() => {
+                  setVersionId(v.id);
+                  setAnchor(undefined);
+                }}
+              >
+                <span>Version {v.version}</span>
+                <small>
+                  {humanDate(v.createdAt)}
+                  {v.notes ? ` · ${v.notes}` : ""}
+                </small>
+              </button>
+              {(artifact.kind === "code" || artifact.kind === "text") &&
+                v.id !== version.id && (
+                  <button
+                    onClick={() => setCompareId(compareId === v.id ? "" : v.id)}
+                  >
+                    {compareId === v.id ? "Stop comparing" : "Compare"}
+                  </button>
+                )}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="alloy-worktable-actions">
+        {canComment &&
+          artifact.ownerId === person.id &&
+          ["image", "text", "code", "file"].includes(artifact.kind) && (
+            <button
+              className="alloy-secondary"
+              onClick={() => setAddVersion(true)}
+            >
+              <Plus size={17} /> Add a version
+            </button>
+          )}
+        <p className="alloy-muted">
+          {artifact.kind === "image"
+            ? "Select a spot on the image to leave a comment."
+            : artifact.kind === "text" || artifact.kind === "code"
+              ? "Select a line to anchor your comment."
+              : "Comments stay attached to this version."}
+        </p>
+      </div>
+      {version.notes && <p className="alloy-version-notes">{version.notes}</p>}
+      <section className="alloy-annotations">
+        <h3>
+          Feedback on this version <span>{comments.length}</span>
+        </h3>
+        {comments.map((comment, index) => (
+          <article
+            id={`alloy-annotation-${comment.id}`}
+            className="alloy-annotation"
+            key={comment.id}
+          >
+            <Avatar
+              person={members.find((p) => p.id === comment.authorId)}
+              small
+            />
+            <div>
+              <div className="alloy-message-meta">
+                <strong>
+                  {members.find((p) => p.id === comment.authorId)?.name ||
+                    "Member"}
+                </strong>
+                <time dateTime={comment.createdAt}>
+                  {humanDate(comment.createdAt)}
+                </time>
+              </div>
+              <button
+                className="alloy-anchor-label"
+                onClick={() => {
+                  setAnchor(comment.anchor);
+                  if (
+                    (comment.anchor.kind === "audio" ||
+                      comment.anchor.kind === "video") &&
+                    media.current
+                  )
+                    media.current.currentTime = comment.anchor.seconds;
+                }}
+              >
+                {anchorLabel(comment.anchor, index + 1)}
+              </button>
+              <p>{comment.body}</p>
+            </div>
+          </article>
+        ))}
+        {canComment && (
+          <form
+            className="alloy-stack alloy-annotation-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void action.run(async () => {
+                await alloyApi.annotate(id, {
+                  versionId: version.id,
+                  body,
+                  anchor: anchor || { kind: "file", label: "General feedback" },
+                });
+                setBody("");
+                setAnchor(undefined);
+              });
+            }}
+          >
+            <div className="alloy-list-row">
+              <label htmlFor={`alloy-feedback-${id}`}>Leave feedback</label>
+              {anchor && (
+                <button
+                  type="button"
+                  disabled={action.pending}
+                  onClick={() => setAnchor(undefined)}
+                >
+                  {anchorLabel(anchor)} <X size={14} />
+                </button>
+              )}
+            </div>
+            <textarea
+              id={`alloy-feedback-${id}`}
+              disabled={action.pending}
+              rows={3}
+              placeholder="What’s working? What could be better?"
+              value={body}
+              required
+              maxLength={5000}
+              onChange={(e) => setBody(e.target.value)}
+            />
+            <button className="alloy-primary" disabled={action.pending}>
+              Post feedback
+            </button>
+          </form>
+        )}
+      </section>
+      {addVersion && (
+        <VersionCreator
+          artifact={artifact}
+          latest={versions.at(-1)!}
+          close={() => setAddVersion(false)}
+          done={async () => {
+            await state.refresh();
+            setVersionId("");
+            setCompareId("");
+          }}
+        />
+      )}
+    </section>
+  );
+}
+function TextPreview({
+  version,
+  kind,
+  label,
+  selected,
+  select,
+}: {
+  version: ArtifactVersion;
+  kind: "text" | "code";
+  label?: string;
+  selected?: Anchor;
+  select?: (anchor: Anchor) => void;
+}) {
+  return (
+    <div className={`alloy-text-preview ${kind}`}>
+      {label && <h3>{label}</h3>}
+      <pre>
+        {(version.text || "").split("\n").map((line, index) => (
+          <div
+            className={
+              selected &&
+              (selected.kind === "code" || selected.kind === "text") &&
+              selected.startLine === index + 1
+                ? "selected"
+                : ""
+            }
+            key={index}
+          >
+            <button
+              type="button"
+              disabled={!select}
+              aria-label={`Comment on line ${index + 1}`}
+              onClick={() =>
+                select?.({ kind, startLine: index + 1, endLine: index + 1 })
+              }
+            >
+              {index + 1}
+            </button>
+            <code>{line || " "}</code>
+          </div>
+        ))}
+      </pre>
+    </div>
+  );
+}
+function anchorLabel(anchor: Anchor, index?: number) {
+  if (anchor.kind === "image") return index ? `Spot ${index}` : "Selected spot";
+  if (anchor.kind === "audio" || anchor.kind === "video")
+    return `${Math.floor(anchor.seconds / 60)}:${Math.floor(anchor.seconds % 60)
+      .toString()
+      .padStart(2, "0")}`;
+  if (anchor.kind === "code" || anchor.kind === "text")
+    return `Line ${anchor.startLine}${anchor.endLine !== anchor.startLine ? `–${anchor.endLine}` : ""}`;
+  return anchor.kind === "file" ? anchor.label : "Feedback";
+}
+function VersionCreator({
+  artifact,
+  latest,
+  close,
+  done,
+}: {
+  artifact: Artifact;
+  latest: ArtifactVersion;
+  close: () => void;
+  done: () => Promise<void>;
+}) {
+  const { services } = useApp(),
+    [text, setText] = useState(latest.text || ""),
+    [notes, setNotes] = useState(""),
+    [mediaId, setMediaId] = useState(""),
+    [name, setName] = useState(""),
+    action = useAction(),
+    upload = useAction();
+  return (
+    <Modal title={`New version of ${artifact.title}`} close={close}>
+      <form
+        className="alloy-stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void action.run(async () => {
+            await alloyApi.version(artifact.id, {
+              text:
+                artifact.kind === "code" || artifact.kind === "text"
+                  ? text
+                  : undefined,
+              mediaId: mediaId || undefined,
+              notes,
+              expectedVersion: artifact.latestVersion,
+            });
+            await done();
+            close();
+          });
+        }}
+      >
+        <ErrorNotice error={action.error || upload.error} />
+        {artifact.kind === "code" || artifact.kind === "text" ? (
+          <Field label="Updated content">
+            <textarea
+              required
+              rows={10}
+              value={text}
+              maxLength={200000}
+              onChange={(e) => setText(e.target.value)}
+              spellCheck={artifact.kind !== "code"}
+            />
+          </Field>
+        ) : (
+          <Field label="Updated file">
+            <input
+              type="file"
+              accept={
+                artifact.kind === "image"
+                  ? "image/png,image/jpeg,image/webp,image/gif"
+                  : "text/plain,text/markdown,.txt,.md"
+              }
+              required={!mediaId}
+              disabled={upload.pending}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file)
+                  void upload.run(async () => {
+                    const media = await services.media.upload(file);
+                    setMediaId(media.id);
+                    setName(media.name);
+                  });
+              }}
+            />
+          </Field>
+        )}
+        {name && <p>{name} uploaded</p>}
+        <Field label="What changed?">
+          <textarea
+            value={notes}
+            rows={3}
+            maxLength={4000}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </Field>
+        <button
+          className="alloy-primary"
+          disabled={action.pending || upload.pending}
+        >
+          Add version
+        </button>
+      </form>
+    </Modal>
+  );
+}

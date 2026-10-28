@@ -7,8 +7,9 @@ import { LearningStart } from "./pages/BeginLearning";
 import { NotificationPreferences } from "./pages/NotificationPreferences";
 import { StartSelling } from "./pages/MarketplaceStudio";
 import React from "react";
+import { AlloyApp, AlloyUnreadBridge } from "./alloy/AlloyApp";
+import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
 import { isFoundryHost } from "./domain/site-hosts";
-import { DiscordModeration } from "./pages/Discord";
 import ReactDOM from "react-dom/client";
 import {
   createBrowserRouter,
@@ -41,7 +42,6 @@ import {
   Saved,
   Following,
   Notifications,
-  Messages,
   Settings,
 } from "./pages/Workspace";
 import {
@@ -99,6 +99,18 @@ import "./collections.css";
 import { MarketplaceDemo } from "./pages/MarketplaceDemo";
 import { SellerAgreement } from "./pages/SellerAgreement";
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
+function AlloyRoute() {
+  React.useEffect(() => {
+    if (isDemoMode) window.location.replace(ALLOY_PRODUCTION_URL);
+  }, []);
+  if (isDemoMode)
+    return (
+      <div className="alloy-app alloy-gate">
+        <a href={ALLOY_PRODUCTION_URL}>Open Alloy on Foundry</a>
+      </div>
+    );
+  return <AlloyApp />;
+}
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
 function LegacyProduct() {
   const { id } = useParams();
@@ -148,6 +160,7 @@ function RouteError() {
   );
 }
 const router = createBrowserRouter([
+  { path: "alloy/*", element: <AlloyRoute />, errorElement: <RouteError /> },
   {
     element: <Layout />,
     errorElement: <RouteError />,
@@ -203,14 +216,6 @@ const router = createBrowserRouter([
       { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
       { path: "portfolio/:personId", element: <PublicPortfolio /> },
       { path: "pricing", element: <Pricing /> },
-      {
-        path: "moderation/discord",
-        element: (
-          <RequireSession>
-            <DiscordModeration />
-          </RequireSession>
-        ),
-      },
       {
         path: "administration",
         element: (
@@ -295,8 +300,6 @@ const router = createBrowserRouter([
           },
           { path: "invitations/:invitationId", element: <InvitationDetail /> },
           { path: "offers/:offerId", element: <OfferDetail /> },
-          { path: "messages", element: <Messages /> },
-          { path: "messages/:conversationId", element: <Messages /> },
           { path: "saved", element: <Saved /> },
           { path: "following", element: <ManageFollowing /> },
           {
@@ -349,7 +352,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <CustomPortfolio />
     ) : (
       <AppProvider>
-        <RouterProvider router={router} />
+        <AlloyUnreadBridge>
+          <RouterProvider router={router} />
+        </AlloyUnreadBridge>
       </AppProvider>
     )}
   </React.StrictMode>,

@@ -35,7 +35,7 @@ The existing typed HTTP services remain the persistence boundary. The optional p
 
 ## Verification
 
-Run `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:live-ux`. The live UX suite starts the sibling backend's isolated MongoDB test harness on port 3001 and a live-mode frontend on port 5174. Emails are captured on the test-only mailbox; uploads use test storage. It never uses the production database, Discord, or real payment providers.
+Run `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:live-ux`. The live UX suite starts the sibling backend's isolated MongoDB test harness on port 3001 and a live-mode frontend on port 5174. Emails are captured on the test-only mailbox; uploads use test storage. It never uses the production database, external communities, or real payment providers.
 
 The empty-catalogue browser case uses deterministic empty API responses. Other live UX browser cases use the real isolated Express/MongoDB service, including profile persistence, publication, application, offer acceptance, membership, notifications, and a conversation viewed by both users.
 

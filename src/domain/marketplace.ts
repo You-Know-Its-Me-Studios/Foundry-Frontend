@@ -348,13 +348,6 @@ export interface MarketSupport {
   kind: "support" | "refund" | "fraud" | "safety" | "security" | "rights";
   subject: string;
   state: "open" | "answered" | "escalated" | "resolved";
-  messages: {
-    id: string;
-    authorId: string;
-    text: string;
-    automated: boolean;
-    at: string;
-  }[];
   createdAt: string;
   updatedAt: string;
   firstSubstantiveReplyAt?: string;

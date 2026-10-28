@@ -39,11 +39,11 @@ test("published pages and isolated demo on the actual hostnames", async ({
         ),
       ).toBe(true);
       await page.screenshot({
-        path: `artifacts/discord/live-${path}-${width}.png`,
+        path: `artifacts/public/live-${path}-${width}.png`,
         fullPage: true,
       });
       await page.screenshot({
-        path: `artifacts/discord/live-${path}-${width}-viewport.png`,
+        path: `artifacts/public/live-${path}-${width}-viewport.png`,
       });
     }
   }
@@ -53,7 +53,7 @@ test("published pages and isolated demo on the actual hostnames", async ({
   );
   expect(await page.locator('a[href*="demo.joinfoundry.xyz"]').count()).toBe(0);
   await page.screenshot({
-    path: "artifacts/discord/live-home-375.png",
+    path: "artifacts/public/live-home-375.png",
     fullPage: true,
   });
   await page.goto("https://demo.joinfoundry.xyz");
@@ -62,7 +62,7 @@ test("published pages and isolated demo on the actual hostnames", async ({
     page.getByRole("heading", { name: "Afterlight", exact: true }),
   ).toBeVisible();
   await page.screenshot({
-    path: "artifacts/discord/live-demo-home-375.png",
+    path: "artifacts/public/live-demo-home-375.png",
     fullPage: true,
   });
   await page.goto("https://demo.joinfoundry.xyz/help");

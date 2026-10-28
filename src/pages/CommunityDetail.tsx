@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { isDemoMode } from "../services/api";
 import { editorReturn } from "../domain/live-ux";
 import { resourceTypeLabel, resourceFormatLabel } from "../domain/learning";
-import { DiscordShare } from "../components/Discord";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -139,25 +138,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
       >
         {r && (
           <>
-            {["reviews", "sessions", "products", "resources"].includes(
-              kind,
-            ) && (
-              <DiscordShare
-                kind={
-                  (
-                    {
-                      reviews: "review",
-                      sessions: "session",
-                      products: "product",
-                      resources: "resource",
-                    } as const
-                  )[kind as "reviews" | "sessions" | "products" | "resources"]
-                }
-                id={id}
-                owner={!!own}
-                eligible={r.state === "published" && r.price?.amount > 0}
-              />
-            )}
             <header className="community-header content-stack">
               <div className="tags">
                 {r.demo && <span>Demo</span>}

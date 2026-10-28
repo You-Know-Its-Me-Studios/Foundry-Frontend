@@ -342,22 +342,32 @@ test("live recruitment still creates membership and two-way conversations", asyn
   expect(
     joined.notifications.some((n: any) => n.recipientId === member.profile.id),
   ).toBe(true);
-  const thread = joined.conversations.find((c: any) => c.projectId === p.id);
-  await contributor.goto(
-    `http://localhost:5174/workspace/messages/${thread.id}`,
+  const alloyHome = await (await contributor.request.get(api + "/alloy/home")).json();
+  const thread = alloyHome.conversations.find((c: any) => c.projectId === p.id);
+  expect(thread.participantIds).toEqual(
+    expect.arrayContaining([member.profile.id]),
   );
-  await contributor
-    .getByLabel("Message", { exact: true })
-    .fill("The first deliverable is ready for an interface review.");
-  await contributor.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(contributor.locator(".message-bubble").last()).toContainText(
-    "first deliverable",
+  const sent = await send(
+    contributor.request,
+    member.csrf,
+    `/alloy/conversations/${thread.id}/messages`,
+    {
+      clientId: crypto.randomUUID(),
+      body: "The first deliverable is ready for an interface review.",
+      mediaIds: [],
+    },
   );
-  await page.goto(`/workspace/messages/${thread.id}`);
-  await expect(page.locator(".message-bubble").last()).toContainText(
-    "first deliverable",
+  const conversation = await (
+    await page.request.get(api + `/alloy/conversations/${thread.id}`)
+  ).json();
+  expect(conversation.messages).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        id: sent.id,
+        body: "The first deliverable is ready for an interface review.",
+      }),
+    ]),
   );
-  await screen(page, "conversation", 375);
   await contributor.goto(
     `http://localhost:5174/manage/${p.id}/work?tab=rolePlans`,
   );
