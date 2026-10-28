@@ -42,6 +42,7 @@ export interface RubricCriterion {
   guidance: string;
 }
 export interface LearningResource extends RecordBase {
+  taxCode?: string;
   kind:
     "guide" | "screening" | "workflow" | "breakdown" | "practice" | "workshop";
   authorKind: "member" | "foundry";
@@ -143,6 +144,7 @@ export interface Crew extends RecordBase {
   }[];
 }
 export interface MemberSession extends RecordBase {
+  taxCode?: string;
   kind: "demonstration" | "workshop" | "troubleshooting" | "challenge";
   projectId?: string;
   resourceId?: string;
@@ -301,6 +303,7 @@ export interface Sponsorship extends RecordBase {
   fulfillment: string;
 }
 export interface SupportPurpose extends RecordBase {
+  taxCode?: string;
   projectId: string;
   milestoneId?: string;
   purpose: string;
@@ -309,6 +312,7 @@ export interface SupportPurpose extends RecordBase {
   refundsPolicy: string;
 }
 export interface Engagement extends RecordBase {
+  taxCode?: string;
   financials?: Pick<
     Quote,
     | "currency"
@@ -469,6 +473,7 @@ export type OrderKind =
   | "sponsorship"
   | "support";
 export interface Quote {
+  taxCode?: string;
   id: string;
   kind: OrderKind;
   targetId?: string;
@@ -560,6 +565,7 @@ export interface Entitlements {
   matchingAlerts: boolean;
 }
 export interface CommerceAccount {
+  taxCodeOptions?: { id: string; label: string }[];
   administrator?: boolean;
   refunds: RefundRequest[];
   pricing: PricingConfig;

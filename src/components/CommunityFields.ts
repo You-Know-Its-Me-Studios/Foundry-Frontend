@@ -17,6 +17,7 @@ export type FieldDefinition = {
     | "boolean"
     | "list"
     | "select"
+    | "tax-classification"
     | "person"
     | "project"
     | "milestone"
@@ -116,6 +117,7 @@ export const communityFields: Partial<
       undefined,
       "Access & Files",
     ),
+    field("taxCode", "Tax Classification", "tax-classification", undefined, "Access & Files"),
     field("files", "File Versions", "files", undefined, "Access & Files"),
   ],
   contributions: [
@@ -172,6 +174,7 @@ export const communityFields: Partial<
     field("eligibility", "Eligibility", "area"),
     field("deliverables", "Agenda / Deliverables", "area"),
     field("price", "Price Per Place (USD)", "money"),
+    field("taxCode", "Tax Classification", "tax-classification"),
     field("sponsorId", "Confirmed Sponsorship"),
     field("prize", "Confirmed Prize / Credits", "area"),
   ],
@@ -296,6 +299,7 @@ export const communityFields: Partial<
     field("price", "Agreed Fee (USD)", "money"),
   ],
   support: [
+    field("taxCode", "Tax Classification", "tax-classification"),
     ...context,
     field("purpose", "Support Purpose", "area"),
     field("supporterReceives", "What Supporters Receive", "area"),
@@ -313,6 +317,7 @@ export const communityFields: Partial<
     field("reviewProcess", "Delivery Review Process", "area"),
     field("dueAt", "Delivery Due (UTC)", "date"),
     field("price", "Cash Fee (USD)", "money"),
+    field("taxCode", "Tax Classification", "tax-classification"),
   ],
   alerts: [
     field("kind", "Match", "select", ["projects", "people"]),

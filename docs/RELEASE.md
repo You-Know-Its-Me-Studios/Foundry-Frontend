@@ -1,3 +1,15 @@
+# Live Stripe Launch, 2026-10-28
+
+The owner authorized live release and activation after checks, with a $0 new-service budget. Backend deployment precedes these controls. Per-item tax-classification selections use backend-provided options, preserving item-specific prices and existing shared field/action spacing. No homepage, navigation, authentication or MFA redesign.
+
+The existing Cloudflare Worker schedules every15 minutes and signs a fixed backend maintenance request with a server-only secret. Four bounded attempts handle Render cold starts; invalid readiness/protocol/HTML cannot confirm success. MongoDB leases and existing financial idempotency own durable state. No browser polling, public command runner, paid service or always-on personal machine. Free-plan evaluation:96 scheduled invocations/day, at most four fetches each, eight-minute bounded I/O wait within15-minute Cron duration;10ms CPU allowance is distinct from network wait. Actual trigger receipt is required after deployment before claiming operational scheduling.
+
+Local frontend/Worker typechecks,236 tests, production build and16 Worker routing checks passed. Existing chunk-size advisory remains. No visual audit or live transaction was performed. New downloadable Marketplace file publication remains blocked by the unconfigured genuine private scanner, rather than disabling independent payment paths.
+
+Pre-launch main9e5d36c47cc27dfff3c7dfcd0baae4a3bf6bc23e; Cloudflare version a1eb2f6b-3cd2-402a-840e-0ee38c9b682f. Disable backend payment gates first for rollback, preserve secrets/data, restore that Cloudflare version and the backend commit recorded in Backend/docs/RELEASE.md. Current deployment/activation evidence and actual commits will be appended after verification; a successful build/push alone is not deployment.
+
+---
+
 # Payment Dashboard Release, 2026-10-28
 
 The authorized release includes refund-intent retry preservation, shared field/action spacing and the owner-only Store Payouts dashboard through `e79cd11`. The backend is deployed first. All payment gates stay disabled; deployment is not live-payment activation. No sandbox data, test account IDs, catalog IDs or credentials are bundled.
