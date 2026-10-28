@@ -5121,6 +5121,27 @@ dialog > .actions {
 }
 .form-stack > .button, .form-stack > .text-link,
 .content-stack > .button, .content-stack > .text-link { justify-self: start; }
+/* Field/action owners supply spacing even when they are not explicit stacks.
+   The sibling relation also covers conditional notices between fields/actions. */
+:is(.panel, form, fieldset, dialog[open], .form-stack, .market-form):has(
+  > :is(.field, .form-row, .form-grid) ~ :is(.actions, .stack-actions, .button, .text-link)
+) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+:is(.panel, form, fieldset, dialog[open], .form-stack, .market-form):has(
+  > :is(.field, .form-row, .form-grid) ~ :is(.actions, .stack-actions, .button, .text-link)
+) > * {
+  margin-block: 0;
+  min-width: 0;
+}
+:is(.panel, form, fieldset, dialog[open], .form-stack, .market-form):has(
+  > :is(.field, .form-row, .form-grid) ~ :is(.actions, .stack-actions, .button, .text-link)
+) > :is(.button, .text-link) {
+  justify-self: start;
+}
 .panel > :first-child { margin-top: 0; }
 .panel > :last-child { margin-bottom: 0; }
 .button > svg, .text-link > svg, .back-link > svg { flex-shrink: 0; }
@@ -5186,3 +5207,9 @@ dialog > .actions {
 .info-box.form-stack > * {
   margin-block: 0;
 }
+
+.finance-balances { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-4); margin: 0; }
+.finance-balances > div { padding: var(--space-4); border: 1px solid var(--border); min-width: 0; }
+.finance-balances dd { margin: .5rem 0 0; font-size: 1.5rem; overflow-wrap: anywhere; }
+.finance-history { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); border-bottom: 1px solid var(--border); }
+.finance-history > div { min-width: 0; overflow-wrap: anywhere; }

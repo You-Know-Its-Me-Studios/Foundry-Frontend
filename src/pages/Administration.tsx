@@ -54,6 +54,7 @@ export function Administration() {
     [offerId, setOfferId] = useState("");
   const [spendId, setSpendId] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order>();
+  const [refundRequestId, setRefundRequestId] = useState("");
   useEffect(() => {
     if (state.data?.pricing && !price) setPrice(state.data.pricing);
   }, [state.data]);
@@ -587,6 +588,7 @@ export function Administration() {
                       className="text-link"
                       onClick={() => {
                         setSelectedOrder(o);
+                        setRefundRequestId(crypto.randomUUID());
                         setReason("");
                       }}
                     >
@@ -611,7 +613,8 @@ export function Administration() {
                           void task.run(async () => {
                             await expansionServices.commerce.refund(
                               r.orderId,
-                              "Administrator approved the buyer request after reviewing delivery and access.",
+                              r.requestId || r.key,
+                              typeof r.refundBefore === "number" ? r.reason : "Administrator approved the buyer request after reviewing delivery and access.",
                               r.amount,
                             );
                             await state.refresh();
@@ -823,6 +826,7 @@ export function Administration() {
                   void task.run(async () => {
                     await expansionServices.commerce.refund(
                       selectedOrder.id,
+                      refundRequestId,
                       reason,
                     );
                     await state.refresh();

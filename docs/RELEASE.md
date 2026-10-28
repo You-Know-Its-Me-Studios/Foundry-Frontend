@@ -1,3 +1,13 @@
+# Payment Dashboard Release, 2026-10-28
+
+The authorized release includes refund-intent retry preservation, shared field/action spacing and the owner-only Store Payouts dashboard through `e79cd11`. The backend is deployed first. All payment gates stay disabled; deployment is not live-payment activation. No sandbox data, test account IDs, catalog IDs or credentials are bundled.
+
+The existing main/Cloudflare Workers Builds workflow is retained. Before this release production was `010f7006a33ea3382b18d8cc3c19bcf7b44b8f95` at Cloudflare version `5112a108-6e9b-4f10-9407-8536b5f91e45`. Roll back to that version if necessary while keeping backend payments disabled, then revert main through normal history. Preserve database records and the owner's MFA key. The detailed backend migration/rollback and configuration record is Backend/docs/RELEASE.md.
+
+Local frontend/Worker typechecks,232 tests, production build and16 local Worker routing checks passed. Existing chunk-size advisory remains. These checks are technical evidence, not visual approval. Production builds must explicitly use `VITE_DATA_SOURCE=api` and `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api`; only public API settings belong in the bundle. Deployment receipts and HTTP/asset checks follow in the local release evidence.
+
+---
+
 # Live and Demo Release
 
 Verified October 25, 2026. Feature commits: Backend `86d943718c16a9609089fbebb2dd5463ff9730f0`; Frontend `a94c63e27f990bcf758ea5aac286682d322fec23`. Both were pushed to the correct private repositories on main, remote hashes matched, and their GitHub checks passed. Render deployed the backend commit; the frontend Action deployed the prebuilt Vite bundle and portfolio metadata Edge Function to the existing Netlify project.

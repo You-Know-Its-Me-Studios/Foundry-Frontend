@@ -1,3 +1,4 @@
+import { StorePayouts } from "../components/StorePayouts";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "@phosphor-icons/react";
@@ -30,6 +31,7 @@ export function Billing() {
     [params] = useSearchParams(),
     [cancel, setCancel] = useState(false),
     [refund, setRefund] = useState<Order>(),
+    [refundRequestId, setRefundRequestId] = useState(""),
     [decline, setDecline] = useState(false),
     [reason, setReason] = useState("");
   const a = state.data,
@@ -203,6 +205,7 @@ export function Billing() {
                             className="text-link"
                             onClick={() => {
                               setRefund(o);
+                              setRefundRequestId(crypto.randomUUID());
                               setDecline(false);
                               setReason("");
                             }}
@@ -238,6 +241,7 @@ export function Billing() {
                               className="button subtle"
                               onClick={() => {
                                 setRefund(order);
+                                setRefundRequestId(r.requestId || r.key);
                                 setReason(r.reason);
                                 setDecline(false);
                               }}
@@ -296,6 +300,7 @@ export function Billing() {
           </>
         )}
       </DataState>
+      {a && (a.seller.status !== "not-started" || a.orders.some(order => order.sellerId === person?.id)) && <StorePayouts />}
       {cancel && (
         <Confirm
           title="Cancel Plus Renewal?"
@@ -323,7 +328,7 @@ export function Billing() {
                     refund.id,
                     reason,
                   );
-                else await expansionServices.commerce.refund(refund.id, reason);
+                else await expansionServices.commerce.refund(refund.id, refundRequestId, reason);
                 await state.refresh();
                 setRefund(undefined);
               });

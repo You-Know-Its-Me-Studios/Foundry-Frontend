@@ -62,8 +62,8 @@ export class HttpExpansion implements ExpansionServices {
     portal: () => request("/commerce/portal", "POST"),
     cancel: () => request("/commerce/cancel", "POST"),
     seller: (action) => request("/commerce/seller", "POST", { action }),
-    refund: (id, reason, amount) =>
-      request(`/commerce/orders/${id}/refund`, "POST", { reason, amount }),
+    refund: (id, requestId, reason, amount) =>
+      request(`/commerce/orders/${id}/refund`, "POST", { requestId, reason, amount }),
     introduction: (id) => request(`/commerce/introduction/${id}`),
   };
   administration: ExpansionServices["administration"] = {
