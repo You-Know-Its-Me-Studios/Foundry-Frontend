@@ -1,8 +1,10 @@
 import { isDemoHost, isFoundryHost } from "../src/domain/site-hosts";
+import { runPaymentJobs } from "./payment-jobs";
 
 interface Env {
   ASSETS: Fetcher;
   API_BASE_URL: string;
+  PAYMENT_JOB_SECRET?: string;
 }
 
 interface PortfolioMetadata {
@@ -81,6 +83,7 @@ function readMetadata(
 }
 
 export default {
+  async scheduled(controller: ScheduledController, env: Env) { await runPaymentJobs(controller, env); },
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.hostname === "www.joinfoundry.xyz") {

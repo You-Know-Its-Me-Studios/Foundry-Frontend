@@ -475,6 +475,7 @@ export function CommunityEditor() {
             "reviewId",
             "sponsorId",
             "sessionId",
+            "taxCode",
           ].includes(key))
       )
         delete next[key];
@@ -596,6 +597,10 @@ export function CommunityEditor() {
                 !professionalFeedbackAvailable(account.data?.mode),
             }));
     let options: { value: string; label: string }[] = [];
+    if (f.type === "tax-classification") {
+      options = (account.data?.taxCodeOptions || []).filter(option => kind === "support" || option.id !== "txcd_90000001").map(option => ({ value: option.id, label: option.label }));
+      if (value && !options.some(option => option.value === value)) options.push({ value, label: value });
+    }
     if (["learningIds", "resourceIds"].includes(f.key))
       return (
         <MultiSelect
@@ -798,7 +803,7 @@ export function CommunityEditor() {
             : f.label
         }
       >
-        {options.length ||
+        {f.type === "tax-classification" || options.length ||
         [
           "project",
           "person",
@@ -943,7 +948,7 @@ export function CommunityEditor() {
           : form?.kind === "screening";
       if (f.group === "Practice") return form?.kind === "practice";
       if (f.group === "Breakdown") return form?.kind === "breakdown";
-      if (f.key === "price") return form?.access === "paid";
+      if (f.key === "price" || f.key === "taxCode") return form?.access === "paid";
       if (f.key === "plusIncluded")
         return (
           form?.access !== "free" &&
