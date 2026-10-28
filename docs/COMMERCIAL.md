@@ -1,6 +1,6 @@
 # Commercial Services and Activation
 
-Live Foundry and the hosted demo run the same routes and contracts. Live financial mode is **disabled**. The demo uses deterministic provider records only in Foundry_Demo. Missing live credentials never select a simulated success path.
+The owner authorized the live Stripe launch after checks on October28,2026. Production availability follows the backend runtime and approved immutable pricing version; actual deployment/activation evidence is in Backend/docs/RELEASE.md and Backend/artifacts/stripe/launch/. The demo remains isolated in Foundry_Demo. Missing credentials never select simulated success. The $0 new-service budget is preserved.
 
 ## Implemented Channels
 
@@ -21,9 +21,9 @@ Free registration needs no card. Browsing, applications, replies and existing co
 
 ## Pricing and Money
 
-`src/expansion/pricing.ts` supplies the initial **unapproved development defaults**. Revisions are server-owned, immutable versions managed through Administration. Defaults: Free 10 introductions/month; pack 20/$4.99; Plus 50/month including Free, $9.99/month or $99/year; eligible seller transactions 10%; support 5%. These are not approved live prices. No invented paid catalog, discount, sponsor, partner or promotional inventory is automatically published in Foundry.
+`src/expansion/pricing.ts` supplies the initial **unapproved development defaults**. Revisions are server-owned, immutable versions managed through Administration. Defaults: Free 10 introductions/month; pack 20/$4.99; Plus 50/month including Free, $9.99/month or $99/year; eligible seller transactions 10%; support 5%. The owner approved these existing fixed amounts for live use; the runtime still requires an approved pricing version rather than treating development defaults as activation. No invented paid catalog, discount, sponsor, partner or promotional inventory is automatically published in Foundry.
 
-Money uses integer USD cents. Quotes expire after 15 minutes and snapshot the accepted price, fee, seller proceeds, policy, version and update access. Customer tax is disclosed before payment and, when configured, calculated at Checkout. The platform pays the configured processing/account/payout costs from its receipts; no hidden processing surcharge is added to the buyer or silently deducted from the quoted seller proceeds.
+Money uses integer USD cents. Quotes expire after 15 minutes and snapshot the accepted price, fee, seller proceeds, policy, version and update access. Customer tax is disclosed before payment and, when configured, calculated at Checkout. For new third-party sales Foundry centrally collects payment, separately records tax and seller liabilities, deducts the approved commission and actual seller-attributed costs, and initiates eligible weekly distributions/bank payouts Monday09:00 America/New_York. Foundry bears its own offer costs. No new surcharge or reserve is introduced. Historical orders retain their original payment/accounting flow. Backend/docs/SELLER-PAYOUTS.md is authoritative.
 
 The indicative US cost defaults are 2.9% + 30 cents for card processing, 0.7% for Billing, and Connect platform-set pricing of $2/month per active seller plus 0.25% + 25 cents per payout. Administration shows conservative one-transaction/one-payout allocations. A $5 cash transaction at 10% yields a roughly **-$2.21** margin under that conservative allocation; a $1 support payment at 5% yields roughly **-$2.53**. These illustrate why the minimums/fee policy require owner selection. Actual account, country, card, tax-service and dispute fees may differ. Known provider costs and estimated margins are labeled separately; marketplace volume and platform fees are never labeled net profit.
 
@@ -50,3 +50,9 @@ Provider guidance: [Connect](https://docs.stripe.com/connect), [Destination char
 7. Create/verify the owner's live account, then explicitly grant its handle with `npm run administrator -- handle grant`. No first-user administrator rule exists. Moderator grants remain a separate operator command.
 
 Google/GitHub human consent and provider-console access, human email receipt, actual custom-domain attachment and Stripe network test-mode flows remain unverified unless separately recorded in Verification. Existing authentication, Resend, R2 and MongoDB integrations are preserved.
+
+## Live Launch Limits
+
+Fixed offers resolve the existing live catalog Prices, with exclusive tax. Variable paid resources, sessions, engagements and project support require their actual item tax classification; Marketplace items retain their explicit classification. Terms consent, no-charge preorder setup and exact-amount debt repayment preserve the approved compatibility rules. Provider promotion codes remain disabled to prevent quote mismatch.
+
+New downloadable Marketplace files remain quarantined until genuine private scanning is available; no compatible automatic scanner was established within existing free compute. Independent payment paths are not blocked by that infrastructure limit. The owner completes any real identity/signature or provider-only financial acknowledgement; none is fabricated. No completed live charge or bank payout is claimed from configuration checks.
