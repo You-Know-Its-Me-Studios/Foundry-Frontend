@@ -44,7 +44,7 @@ export async function runPaymentJobs(
     try {
       const response = await fetch(base.origin + endpoint, {
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         body,
         headers: {
           "Content-Type": "application/json",
@@ -72,7 +72,7 @@ export async function runPaymentJobs(
           return;
         }
       }
-      if ([401, 403, 400, 404].includes(response.status))
+      if ((response.status >= 300 && response.status < 400) || [401, 403, 400, 404].includes(response.status))
         throw new JobConfigurationError();
       const retryAfter = response.headers.get("retry-after");
       if (retryAfter && /^\d+$/.test(retryAfter))

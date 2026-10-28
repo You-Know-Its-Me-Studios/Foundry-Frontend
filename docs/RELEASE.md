@@ -1,3 +1,7 @@
+## Scheduled Payment Runtime Correction, 2026-10-28
+
+The first actual production Cron invocation failed before the backend request. Cloudflare Workers rejects fetch redirect=error, although Node accepts it. The edge trace reported four TypeErrors; no maintenance record was falsely marked complete. The coordinator now uses redirect=manual and treats every3xx as a configuration error without following it or forwarding its HMAC. Five focused tests cover signing, bounded retries, redirects and configuration rejection; typechecks passed. Running the actual corrected function on Cloudflare remote preview with the existing secret returned completed/live on the first request. This is provider-runtime/manual-trigger evidence; the later automatic Cron receipt remains separately recorded in Backend/artifacts/stripe/launch/.
+
 # Live Stripe Launch, 2026-10-28
 
 The owner authorized live release and activation after checks, with a $0 new-service budget. Backend deployment precedes these controls. Per-item tax-classification selections use backend-provided options, preserving item-specific prices and existing shared field/action spacing. No homepage, navigation, authentication or MFA redesign.

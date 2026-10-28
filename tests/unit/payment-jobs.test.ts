@@ -35,7 +35,7 @@ it("signs a bounded job request without exposing a browser action", async () => 
         .update(`POST\n/api/internal/payments/maintain\n${stamp}\n${init.body}`)
         .digest("hex"),
     );
-    expect(init.redirect).toBe("error");
+    expect(init.redirect).toBe("manual");
     return success();
   });
   vi.stubGlobal("fetch", fetch);
@@ -75,4 +75,12 @@ it("rejects missing secrets and unexpected origins without making a request", as
     runPaymentJobs(event, { ...env, API_BASE_URL: "https://example.com" }),
   ).rejects.toThrow("origin");
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("refuses redirects without forwarding the signed request", async () => {
+  const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 302, headers: { Location: "https://example.invalid/collect" } }));
+  vi.stubGlobal("fetch", fetch);
+  await expect(runPaymentJobs(event, env)).rejects.toThrow("configuration");
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls[0][1].redirect).toBe("manual");
 });
