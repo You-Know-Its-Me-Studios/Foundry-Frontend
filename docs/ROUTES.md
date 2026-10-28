@@ -114,3 +114,7 @@ No inline style attributes were found in the 67-module inspection. Retained inte
 - Technical logs: `artifacts/site-spacing-tests.log`, `artifacts/site-spacing-build.log`, `artifacts/site-spacing-technical.json`.
 - Release receipt: `artifacts/site-spacing-release.json` after deployment, separate from local build success.
 - Owner appearance review remains outstanding. Code inspection/tests do not establish visual quality, 200% zoom behavior or completed browser journeys. No browser operations were performed.
+
+### Field-to-Action Follow-Up
+
+The current source inspection found47 relevant owners in22 modules across67 TSX files; full file/line/conditional-state evidence is retained in `artifacts/field-action-inventory.json`. Shared `styles.css` now provides the16px gap when field/row/grid content is followed by grouped or standalone actions, including conditional notices. This covers the unstacked seller-onboarding Country panel and equivalent account/portfolio/administration/Marketplace/report/recruitment forms. Parent gaps replace child-margin accumulation. Panel padding and wrapping action-group gaps remain shared. No functionality, payment tests, or browser appearance certification changed. See UX-JOURNEYS.md for checks and local-only delivery.
