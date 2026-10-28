@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 const api = "http://localhost:3003/api",
   controls = "http://localhost:3004";
-test("account identity completes automatically without Discord, preserves consent and survives logout", async ({
+test("account identity completes automatically with native account identity, preserves consent and survives logout", async ({
   page,
 }) => {
   const handle = `identity${Date.now()}`,
@@ -176,9 +176,23 @@ test("account identity completes automatically without Discord, preserves consen
   await expect(
     page.getByRole("region", { name: "Account Identity", exact: true }),
   ).toContainText("Identity Verified");
-  expect(
-    (await (await page.request.get(api + "/discord/account")).json()).connected,
-  ).toBe(false);
+  const nativeAgreement = page.locator("#agreements");
+  await nativeAgreement.getByRole("textbox", { name: "Full Legal Name", exact: true }).fill("Maria Garcia Lopez");
+  await nativeAgreement.getByRole("checkbox").check();
+  await nativeAgreement.getByRole("button", { name: "Sign Agreement", exact: true }).click();
+  await expect(nativeAgreement.getByText("Your signed agreement is valid.", { exact: true })).toBeVisible();
+  const signedHref = await nativeAgreement.getByRole("link", { name: /Download Signed Agreement/ }).getAttribute("href");
+  const signedCopy = await page.request.get(signedHref!);
+  expect(signedCopy.ok()).toBe(true);
+  expect(await signedCopy.text()).toContain("Maria Garcia Lopez");
+  await page.reload();
+  await expect(nativeAgreement.getByText("Your signed agreement is valid.", { exact: true })).toBeVisible();
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await nativeAgreement.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await nativeAgreement.screenshot({ path: `artifacts/identity/native-agreements-${width}.png` });
+  }
   session = await (await page.request.get(api + "/auth/session")).json();
   await page.request.post(api + "/auth/logout", {
     headers: { "X-CSRF-Token": session.csrfToken },

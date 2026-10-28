@@ -26,7 +26,7 @@ test("complete route and state rendering inventory",async()=>{
     if(!["resources","memberSessions","reviews","crews","contributions","references","submissions","rolePlans","wrapUps","portfolios","campaigns","sponsorships","support","engagements","alerts"].includes(kind))continue;
     for(const r of records.slice(0,2))add(`${kind}-${r.id}`,kind==="resources"?`/learning/${r.id}`:kind==="memberSessions"?`/learning/sessions/${r.id}`:`/community/${kind}/${r.id}`,r.ownerId || "morgan");
   }
-  for(const route of ["workspace","onboarding","workspace/messages","workspace/notifications","workspace/saved","workspace/projects","workspace/recruitment","workspace/learning","workspace/creator","workspace/teams","workspace/publishing","workspace/compare","workspace/analytics","workspace/library","workspace/marketplace-support","marketplace/cart","projects/new"])
+  for(const route of ["workspace","onboarding","alloy/messages","workspace/notifications","workspace/saved","workspace/projects","workspace/recruitment","workspace/learning","workspace/creator","workspace/teams","workspace/publishing","workspace/compare","workspace/analytics","workspace/library","workspace/marketplace-support","marketplace/cart","projects/new"])
     add("member-"+route.replaceAll("/","-"),"/"+route,"alex");
   for(const route of ["workspace/settings","workspace/account","workspace/notifications/preferences","workspace/billing","workspace/publishing"])
     add("account-"+route.split("/").at(-1),"/"+route,"alex");
@@ -40,7 +40,7 @@ test("complete route and state rendering inventory",async()=>{
   for(const tab of ["contributions","references","engagements","rolePlans","support","wrapUps"])add("project-work-"+tab,`/manage/${project.id}/work?tab=${tab}`,"morgan");
   add("project-edit",`/projects/${project.id}/edit`,"morgan");
   for(const [kind,field] of [["applications","applicantId"],["invitations","recipientId"],["offers","recipientId"],["conversations","participantIds"]])
-    for(const r of c[kind].slice(0,2))add("detail-"+r.id,`/workspace/${kind==="conversations"?"messages":kind}/${r.id}`,Array.isArray(r[field])?r[field][0]:r[field] || "morgan");
+    for(const r of c[kind].slice(0,2))add("detail-"+r.id,kind==="conversations"?`/alloy/messages/${r.id}`:`/workspace/${kind}/${r.id}`,Array.isArray(r[field])?r[field][0]:r[field] || "morgan");
   for(const kind of ["resources","sessions","reviews","submissions","crews","contributions","references","rolePlans","wrapUps","portfolios","campaigns","sponsorships","support","engagements","alerts"])
     add("editor-"+kind,`/workspace/editor/${kind}/new?projectId=${project.id}`,"morgan");
   add("challenge-editor","/workspace/editor/sessions/new?type=challenge","morgan");
@@ -48,8 +48,8 @@ test("complete route and state rendering inventory",async()=>{
   add("product-editor","/workspace/marketplace/products/new","morgan");
   for(const p of c.marketProducts.slice(0,1)){add("product-edit",`/workspace/marketplace/products/${p.id}`,"morgan");add("product-preview",`/workspace/marketplace/products/${p.id}/preview`,"morgan");}
   for(const tab of ["overview","pricing","resources","orders","credits","inventory","campaigns","sponsorships","reports"])add("admin-"+tab,"/administration?tab="+tab,"morgan");
-  for(const route of ["administration/marketplace","moderation","moderation/discord"])add(route.replaceAll("/","-"),"/"+route,"morgan");
-  for(const route of ["administration","administration/marketplace","moderation","moderation/discord"])add("permission-"+route.replaceAll("/","-"),"/"+route,"alex","permission-denied");
+  for(const route of ["administration/marketplace","moderation"])add(route.replaceAll("/","-"),"/"+route,"morgan");
+  for(const route of ["administration","administration/marketplace","moderation"])add("permission-"+route.replaceAll("/","-"),"/"+route,"alex","permission-denied");
   for(const route of ["projects/missing","people/missing","projects/missing/roles/missing","learning/missing","learning/sessions/missing","community/reviews/missing","marketplace/products/missing","stores/missing","portfolio/missing","workspace/applications/missing","workspace/invitations/missing","workspace/offers/missing","workspace/messages/missing","manage/missing"])add("missing-"+route.replaceAll("/","-"),"/"+route,"alex","unavailable");
   for(const route of ["learning/start/join","learning/start/project","learning/start/work","learning/tools","products/missing","workspace/updates","workspace/creator?tab=products","workspace/creator?tab=portfolios","community/partners/missing","workspace/editor/partners/new"])add("route-"+route.replace(/[^a-zA-Z0-9]/g,"-"),"/"+route,"alex","navigation");
   for(const entry of entries)if(entry.actor && !manifest.accounts.some((a:any)=>a.profileId===entry.actor))entry.actor=undefined;

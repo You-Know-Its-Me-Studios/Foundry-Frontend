@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import base from "./playwright.discord.config";
+import base from "./playwright.identity.config";
 export default defineConfig({
   ...base,
   testDir: "./tests/ux",

@@ -330,7 +330,6 @@ it.each(["POST", "PUT", "PATCH", "DELETE"])(
 
 it.each([
   "/auth/google",
-  "/discord/connect",
   "/community/resources/test/download/version",
   "/marketplace/unsubscribe/member/token",
 ])("does not replay side-effect GET %s", async (path) => {

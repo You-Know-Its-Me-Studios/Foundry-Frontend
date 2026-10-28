@@ -1,0 +1,44 @@
+export const ALLOY_PRODUCTION_URL = "https://joinfoundry.xyz/alloy";
+
+/** Reserve the tab during the user gesture, before an asynchronous mutation. */
+export async function openAlloyTab(destination: () => Promise<string>) {
+  const tab = window.open("about:blank", "_blank");
+  if (!tab)
+    throw new Error("Allow pop-ups for Foundry, then try opening Alloy again.");
+  tab.opener = null;
+  const referrer = tab.document.createElement("meta");
+  referrer.name = "referrer";
+  referrer.content = "no-referrer";
+  tab.document.head.append(referrer);
+  tab.document.title = "Opening Alloy…";
+  tab.document.body.textContent = "Opening your Alloy conversation…";
+  try {
+    const href = await destination();
+    if (!/^\/alloy(?:\/|\?|#|$)/.test(href))
+      throw new Error("This Alloy destination is unavailable.");
+    if (!tab.closed) {
+      const link = tab.document.createElement("a");
+      link.href = href;
+      link.target = "_self";
+      link.rel = "noopener noreferrer";
+      link.referrerPolicy = "no-referrer";
+      tab.document.body.append(link);
+      link.click();
+    }
+  } catch (error) {
+    tab.close();
+    throw error;
+  }
+}
+export function openAlloyConversation(
+  start: () => Promise<{ id: string } | undefined>,
+) {
+  return openAlloyTab(async () => {
+    const conversation = await start();
+    if (!conversation)
+      throw new Error(
+        "The conversation could not be opened. Please try again.",
+      );
+    return `/alloy/messages/${encodeURIComponent(conversation.id)}`;
+  });
+}

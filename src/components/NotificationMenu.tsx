@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, X } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
+import { openAlloyTab } from "../alloy/navigation";
 import { DateLabel, ErrorBox, Pending } from "./ui";
 import {
   connectionRecovery,
@@ -152,11 +153,27 @@ export function NotificationMenu() {
                     key={n.id}
                     disabled={!!pending}
                     className={`notification-preview ${n.read ? "" : "unread"}`}
+                    aria-label={
+                      n.href.startsWith("/alloy/")
+                        ? `${n.title} (opens in a new tab)`
+                        : undefined
+                    }
                     onClick={async () => {
                       const request = generation.current;
                       setPending(n.id);
                       setError(undefined);
                       try {
+                        if (n.href.startsWith("/alloy/")) {
+                          await openAlloyTab(async () => {
+                            await services.notifications.read(n.id);
+                            await refreshNotifications(
+                              controller.current?.signal,
+                            );
+                            return n.href;
+                          });
+                          close();
+                          return;
+                        }
                         await services.notifications.read(n.id);
                         await refreshNotifications(controller.current?.signal);
                         if (request !== generation.current) return;

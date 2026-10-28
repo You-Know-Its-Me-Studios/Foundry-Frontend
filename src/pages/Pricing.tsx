@@ -102,8 +102,7 @@ export function Pricing() {
                   <span> / {annual ? "Year" : "Month"}</span>
                 </h2>
                 <p>
-                  {p.plusIntroductions} introductions per subscription month,
-                  including Free.
+                  A total of {p.plusIntroductions} introductions per subscription month.
                 </p>
                 <ul className="benefit-list">
                   <li>

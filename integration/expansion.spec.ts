@@ -292,7 +292,7 @@ test("screening customization, learning publication and professional portfolio p
   await screenshot(page, "publishing-domain", 1440);
   expect(errors).toEqual([]);
 });
-test("targeted failure retains profile input and demo messages appear for the other persona", async ({
+test("targeted failure retains profile input across retry and reload", async ({
   page,
 }) => {
   await enter(page, "Contributor", "/workspace/settings");
@@ -316,33 +316,5 @@ test("targeted failure retains profile input and demo messages appear for the ot
   await expect(page.getByLabel("Headline", { exact: true })).toHaveValue(
     "I review recovery flows and preserve the evidence behind each decision.",
   );
-  const view = await read(page, "/view"),
-    thread = view.conversations.find(
-      (c: any) =>
-        c.participantIds.includes("avery") &&
-        c.participantIds.includes("morgan"),
-    );
-  expect(thread).toBeTruthy();
-  await page.goto(demo + `/workspace/messages/${thread.id}`);
-  await page
-    .getByLabel("Message", { exact: true })
-    .fill("The recovery trace is ready for your review in this demo.");
-  await page.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(
-    page
-      .locator(".message-history")
-      .getByText("The recovery trace is ready for your review in this demo.", {
-        exact: true,
-      }),
-  ).toBeVisible();
-  await enter(page, "Project Owner", `/workspace/messages/${thread.id}`);
-  await expect(
-    page
-      .locator(".message-history")
-      .getByText("The recovery trace is ready for your review in this demo.", {
-        exact: true,
-      }),
-  ).toBeVisible();
-  await screenshot(page, "messages-other-persona", 375);
   expect(errors).toEqual([]);
 });

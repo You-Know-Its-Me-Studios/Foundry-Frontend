@@ -623,6 +623,7 @@ export function PersonCard({
   person: Profile;
   compact?: boolean;
 }) {
+  const actor = usePerson();
   return (
     <article className={`person-card ${compact ? "compact" : ""}`}>
       <div className="person-card-head">
@@ -676,6 +677,19 @@ export function PersonCard({
               person.weeklyCommitment?.max !== undefined ||
               person.weeklyCommitment?.flexible ||
               person.hours > 0) && <span>{weeklyLabel(person)}</span>}
+            {actor?.id !== person.id &&
+              !person.demo &&
+              !actor?.blockedIds.includes(person.id) && (
+                <Link
+                  className="text-link"
+                  to={`/alloy/messages?to=${encodeURIComponent(person.id)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}
+                >
+                  Message <Arrow up />
+                </Link>
+              )}
             <Link className="text-link" to={`/people/${person.id}`}>
               View Profile <Arrow />
             </Link>

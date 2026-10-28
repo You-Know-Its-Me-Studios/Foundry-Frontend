@@ -1,0 +1,1943 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BellSlash,
+  ChatCircle,
+  Check,
+  DotsThree,
+  File,
+  Flag,
+  FolderOpen,
+  MagnifyingGlass,
+  PaperPlaneTilt,
+  Paperclip,
+  PencilSimple,
+  Plus,
+  PushPin,
+  ArrowBendUpLeft,
+  Trash,
+  UsersThree,
+  X,
+  ThumbsUp,
+} from "@phosphor-icons/react";
+import { useApp, usePerson } from "../app/state";
+import { request } from "../services/api";
+import {
+  alloyApi,
+  type Conversation,
+  type Detail,
+  type Message,
+  type Person,
+  type WorkRequest,
+} from "./api";
+import {
+  errorText,
+  humanDate,
+  useAction,
+  useAlloy,
+  useResource,
+} from "./state";
+import {
+  Avatar,
+  ConversationCard,
+  Empty,
+  ErrorNotice,
+  Field,
+  Loading,
+  Modal,
+  PageTitle,
+} from "./ui";
+import {
+  mergeMessages,
+  outboxKey,
+  readOutbox,
+  reconcileOutbox,
+  type OutgoingMessage,
+} from "./drafts";
+import { useDraft } from "./useDraft";
+import { ArtifactCreator, Worktable } from "./Worktable";
+
+export function Conversations() {
+  const { home, loading } = useAlloy(),
+    [params, setParams] = useSearchParams();
+  const [create, setCreate] = useState(!!params.get("to"));
+  if (loading) return <Loading />;
+  return (
+    <div className="alloy-page">
+      <PageTitle eyebrow="MESSAGES" title="Keep the conversation going.">
+        <button className="alloy-primary" onClick={() => setCreate(true)}>
+          <Plus size={18} /> New conversation
+        </button>
+      </PageTitle>
+      {home?.conversations.length ? (
+        <div className="alloy-conversation-list">
+          {home.conversations.map((conversation) => (
+            <ConversationCard
+              conversation={conversation}
+              key={conversation.id}
+            />
+          ))}
+        </div>
+      ) : (
+        <Empty title="A good place to start">
+          <p>
+            Reach out to a Foundry member or bring a group together. New
+            conversations keep Foundry’s introduction limits.
+          </p>
+          <button className="alloy-secondary" onClick={() => setCreate(true)}>
+            Start a conversation
+          </button>
+        </Empty>
+      )}
+      {create && (
+        <NewConversation
+          initialPerson={params.get("to") || undefined}
+          close={() => {
+            setCreate(false);
+            setParams({});
+          }}
+        />
+      )}
+    </div>
+  );
+}
+export function NewConversation({
+  close,
+  initialPerson,
+}: {
+  close: () => void;
+  initialPerson?: string;
+}) {
+  const navigate = useNavigate(),
+    person = usePerson()!,
+    { home, refresh } = useAlloy();
+  const [query, setQuery] = useState(""),
+    [people, setPeople] = useState<Person[]>(
+      home?.profiles?.filter((p) => p.id === initialPerson) || [],
+    ),
+    [selected, setSelected] = useState<string[]>(
+      initialPerson &&
+        home?.profiles?.some(
+          (p) => p.id === initialPerson && p.id !== person.id,
+        )
+        ? [initialPerson]
+        : [],
+    ),
+    [subject, setSubject] = useState("");
+  const [searching, setSearching] = useState(false),
+    [searchError, setSearchError] = useState("");
+  const action = useAction(),
+    clientId = useRef(crypto.randomUUID());
+  useEffect(() => {
+    if (query.trim().length < 2) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      setSearching(true);
+      void alloyApi
+        .search(query)
+        .then((result) => {
+          if (active) {
+            setPeople(result.people);
+            setSearchError("");
+          }
+        })
+        .catch((e) => {
+          if (active) setSearchError(errorText(e));
+        })
+        .finally(() => {
+          if (active) setSearching(false);
+        });
+    }, 300);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
+  return (
+    <Modal title="Start a conversation" close={close}>
+      <form
+        className="alloy-stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void action.run(async () => {
+            const result = await alloyApi.createConversation({
+              kind: selected.length > 1 ? "group" : "dm",
+              subject:
+                subject.trim() ||
+                people
+                  .filter((p) => selected.includes(p.id))
+                  .map((p) => p.name)
+                  .join(", ") ||
+                "Conversation",
+              participantIds: selected,
+              clientId: clientId.current,
+            });
+            await refresh();
+            close();
+            navigate(`/alloy/messages/${result.id}`);
+          });
+        }}
+      >
+        <ErrorNotice error={action.error || searchError} />
+        {initialPerson &&
+          !home?.profiles?.some(
+            (p) => p.id === initialPerson && p.id !== person.id,
+          ) && (
+            <p role="status">
+              This person is unavailable for a new conversation. Search for
+              someone else to continue.
+            </p>
+          )}
+        <Field label="Find people">
+          <input
+            autoFocus
+            placeholder="Search a name or handle…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </Field>
+        {searching && <p role="status">Searching people…</p>}
+        <div className="alloy-person-options">
+          {people
+            .filter((p) => p.id !== person.id)
+            .map((p) => (
+              <label className="alloy-list-row" key={p.id}>
+                <div className="alloy-person">
+                  <Avatar person={p} />
+                  <div>
+                    <strong>{p.name}</strong>
+                    <small>@{p.handle}</small>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(p.id)}
+                  onChange={(e) =>
+                    setSelected(
+                      e.target.checked
+                        ? [...selected, p.id]
+                        : selected.filter((id) => id !== p.id),
+                    )
+                  }
+                />
+              </label>
+            ))}
+        </div>
+        {selected.length > 0 && (
+          <p className="alloy-muted">
+            {selected.length} {selected.length === 1 ? "person" : "people"}{" "}
+            selected
+          </p>
+        )}
+        <Field
+          label={
+            selected.length > 1 ? "Group name" : "Conversation topic (optional)"
+          }
+        >
+          <input
+            maxLength={100}
+            required={selected.length > 1}
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+          />
+        </Field>
+        <p className="alloy-muted">
+          A new direct conversation may start as a message request. The
+          recipient decides whether to accept it. Foundry’s introduction limits
+          apply to new connections.
+        </p>
+        <button
+          className="alloy-primary"
+          disabled={selected.length === 0 || action.pending}
+        >
+          {action.pending ? "Opening…" : "Open conversation"}
+        </button>
+      </form>
+    </Modal>
+  );
+}
+export function ConversationScreen() {
+  const { conversationId = "" } = useParams();
+  return <ConversationContent key={conversationId} id={conversationId} />;
+}
+function ConversationContent({ id }: { id: string }) {
+  const person = usePerson()!,
+    global = useAlloy(),
+    { services, data: foundry } = useApp(),
+    [params, setParams] = useSearchParams();
+  const state = useResource(
+    (signal) => alloyApi.conversation(id, signal),
+    id,
+    5000,
+  );
+  const [older, setOlder] = useState<Message[]>([]),
+    [before, setBefore] = useState<string | undefined>(),
+    [reply, setReply] = useState<Message>(),
+    [thread, setThread] = useState<string>(),
+    [panel, setPanel] = useState<
+      "members" | "share" | "request" | "pins" | "menu" | "search" | null
+    >(null),
+    [search, setSearch] = useState(""),
+    [matches, setMatches] = useState<Message[] | null>(null);
+  const [threadOlder, setThreadOlder] = useState<Message[]>([]),
+    [threadBefore, setThreadBefore] = useState<string | undefined>();
+  const threadHistory = useResource(
+    () =>
+      thread
+        ? alloyApi.messages(id, undefined, undefined, thread)
+        : Promise.resolve({ messages: [] as Message[], nextBefore: undefined }),
+    `${id}:${thread || ""}`,
+    5000,
+  );
+  const targetMessage = params.get("message");
+  const contextHistory = useResource(
+    () =>
+      targetMessage
+        ? alloyApi.messages(id, undefined, undefined, undefined, targetMessage)
+        : Promise.resolve({ messages: [] as Message[], nextBefore: undefined }),
+    `${id}:context:${targetMessage || ""}`,
+  );
+  const [outbox, setOutbox] = useState<OutgoingMessage[]>(() => {
+      try {
+        return readOutbox(localStorage, outboxKey(person.id, id));
+      } catch {
+        return [];
+      }
+    }),
+    [storageError, setStorageError] = useState("");
+  const draft = useDraft(person.id, id),
+    action = useAction(async () => {
+      await state.refresh();
+      await global.refresh();
+    }),
+    upload = useAction();
+  const outboxRef = useRef(outbox);
+  const confirmedIds = useRef(new Set<string>());
+  const bottom = useRef<HTMLDivElement>(null),
+    initialScroll = useRef(false),
+    readMarker = useRef("");
+  const detail = state.data,
+    conversation = detail?.conversation,
+    messages = mergeMessages(older, detail?.messages || []),
+    selectedArtifact = params.get("artifact");
+  function updateOutbox(next: OutgoingMessage[]) {
+    outboxRef.current = next;
+    setOutbox(next);
+    try {
+      localStorage.setItem(outboxKey(person.id, id), JSON.stringify(next));
+    } catch {
+      setStorageError(
+        "This browser could not preserve pending messages. Keep this tab open until delivery is confirmed.",
+      );
+    }
+  }
+  useEffect(() => {
+    setThreadOlder([]);
+    setThreadBefore(undefined);
+  }, [thread]);
+  useEffect(() => {
+    if (threadHistory.data)
+      setThreadBefore((current) =>
+        current === undefined ? threadHistory.data?.nextBefore || "" : current,
+      );
+  }, [threadHistory.data]);
+  useEffect(() => {
+    if (!detail) return;
+    for (const message of detail.messages)
+      if (message.clientId) confirmedIds.current.add(message.clientId);
+    setBefore((current) =>
+      current === undefined
+        ? detail.nextBefore ||
+          (detail.messages.length >= 50 ? detail.messages[0]?.id : undefined)
+        : current,
+    );
+    const next = reconcileOutbox(outboxRef.current, detail.messages);
+    if (next.length !== outboxRef.current.length) {
+      const pendingIds = new Set(next.map((item) => item.clientId));
+      for (const sent of outboxRef.current) {
+        if (!pendingIds.has(sent.clientId))
+          draft.clearIfMatches(sent.body, sent.mediaIds);
+      }
+      updateOutbox(next);
+    }
+    if (!initialScroll.current) {
+      bottom.current?.scrollIntoView({ block: "nearest" });
+      initialScroll.current = true;
+    }
+  }, [detail]);
+  useEffect(() => {
+    const last = detail?.messages.at(-1);
+    if (
+      !last ||
+      readMarker.current === last.id ||
+      document.visibilityState !== "visible"
+    )
+      return;
+    readMarker.current = last.id;
+    void alloyApi
+      .conversationAction(id, "read", { messageId: last.id })
+      .then(() => global.refresh())
+      .catch((e) => {
+        readMarker.current = "";
+        setStorageError(errorText(e));
+      });
+  }, [detail?.messages.at(-1)?.id, id]);
+  useEffect(() => {
+    const message = params.get("message");
+    if (message)
+      document
+        .getElementById(`alloy-message-${message}`)
+        ?.scrollIntoView({ block: "center" });
+  }, [params, detail, contextHistory.data]);
+  async function deliver(item: OutgoingMessage) {
+    if (outboxRef.current.some((m) => m.status === "pending")) return;
+    const sending = { ...item, status: "pending" as const, error: undefined };
+    updateOutbox([
+      ...outboxRef.current.filter((m) => m.clientId !== item.clientId),
+      sending,
+    ]);
+    try {
+      await alloyApi.send(id, {
+        clientId: item.clientId,
+        body: item.body,
+        mediaIds: item.mediaIds,
+        replyToId: item.replyToId,
+        threadId: item.threadId,
+        mentionIds: item.mentionIds,
+      });
+      updateOutbox(
+        outboxRef.current.filter((m) => m.clientId !== item.clientId),
+      );
+      draft.clearIfMatches(item.body, item.mediaIds);
+      setReply(undefined);
+      await state.refresh();
+      if (thread) await threadHistory.refresh();
+      await global.refresh();
+      bottom.current?.scrollIntoView({ block: "nearest" });
+    } catch (e) {
+      if (confirmedIds.current.has(item.clientId)) {
+        updateOutbox(
+          outboxRef.current.filter(
+            (message) => message.clientId !== item.clientId,
+          ),
+        );
+        draft.clearIfMatches(item.body, item.mediaIds);
+        return;
+      }
+      updateOutbox([
+        ...outboxRef.current.filter((m) => m.clientId !== item.clientId),
+        { ...item, status: "failed", error: errorText(e) },
+      ]);
+    }
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!draft.draft.body.trim() && !draft.draft.mediaIds.length) return;
+    if (outboxRef.current.some((m) => m.status === "pending")) return;
+    const retry = outboxRef.current.find(
+      (m) =>
+        m.body === draft.draft.body &&
+        JSON.stringify(m.mediaIds) === JSON.stringify(draft.draft.mediaIds),
+    );
+    if (retry) {
+      void deliver(retry);
+      return;
+    }
+    void deliver({
+      clientId: crypto.randomUUID(),
+      body: draft.draft.body,
+      mediaIds: draft.draft.mediaIds,
+      replyToId: reply?.id,
+      threadId: thread,
+      mentionIds:
+        detail?.members
+          .filter((p) => p.handle && draft.draft.body.includes(`@${p.handle}`))
+          .map((p) => p.id) || [],
+      createdAt: new Date().toISOString(),
+      status: "pending",
+    });
+  }
+  if (state.loading) return <Loading label="Opening conversation…" />;
+  if (!detail || !conversation)
+    return (
+      <div className="alloy-page">
+        <ErrorNotice error={state.error} retry={() => void state.refresh()} />
+        <Link to="/alloy/messages">Back to messages</Link>
+      </div>
+    );
+  const visible =
+    (targetMessage ? contextHistory.data?.messages || [] : null) ||
+    matches ||
+    (thread
+      ? mergeMessages(threadOlder, threadHistory.data?.messages || [])
+      : messages);
+  const canSend = conversation.permissions?.send !== false;
+  const support = conversation.kind === "support";
+  return (
+    <div
+      className={`alloy-conversation${selectedArtifact ? " with-worktable" : ""}`}
+    >
+      <header className="alloy-conversation-heading">
+        <Link
+          className="alloy-icon"
+          aria-label="All conversations"
+          to="/alloy/messages"
+        >
+          <ArrowLeft size={21} />
+        </Link>
+        <div>
+          <span className="alloy-eyebrow">
+            {conversation.kind === "support"
+              ? "MARKETPLACE SUPPORT"
+              : conversation.kind === "room"
+                ? "COMMUNITY ROOM"
+                : conversation.kind === "project"
+                  ? "PROJECT CONVERSATION"
+                  : "CONVERSATION"}
+          </span>
+          <h1>{conversation.subject}</h1>
+        </div>
+        <div className="alloy-actions">
+          <button
+            className="alloy-icon"
+            aria-label="Search this conversation"
+            onClick={() => setPanel("search")}
+          >
+            <MagnifyingGlass size={21} />
+          </button>
+          <button
+            className="alloy-icon"
+            aria-label="Conversation members"
+            onClick={() => setPanel("members")}
+          >
+            <UsersThree size={21} />
+          </button>
+          <button
+            className="alloy-icon"
+            aria-label="Conversation settings"
+            onClick={() => setPanel("menu")}
+          >
+            <DotsThree size={25} />
+          </button>
+        </div>
+      </header>
+      <div className="alloy-context-tabs">
+        <button
+          className={!selectedArtifact ? "active" : ""}
+          onClick={() => {
+            const next = new URLSearchParams(params);
+            next.delete("artifact");
+            setParams(next);
+          }}
+        >
+          <ChatCircle size={18} /> Conversation
+        </button>
+        {!support && (
+          <button onClick={() => setPanel("share")}>
+            <FolderOpen size={18} /> Shared work
+            {detail.artifacts.length > 0 && (
+              <span>{detail.artifacts.length}</span>
+            )}
+          </button>
+        )}
+        <button onClick={() => setPanel("pins")}>
+          <PushPin size={18} /> Decisions & pins
+          {detail.pins.length > 0 && <span>{detail.pins.length}</span>}
+        </button>
+      </div>
+      <ErrorNotice
+        error={state.error || action.error || storageError}
+        retry={() => void state.refresh()}
+      />
+      {conversation.requestState === "pending" &&
+        conversation.requestBy === person.id && (
+          <div className="alloy-request-banner" role="status">
+            Your message request is awaiting a response.
+          </div>
+        )}
+      {conversation.requestState === "pending" &&
+        conversation.requestBy !== person.id && (
+          <div className="alloy-request-banner">
+            <div>
+              <strong>Conversation request</strong>
+              <p>
+                Accept to continue the conversation. You decide who can continue
+                the conversation with you.
+              </p>
+            </div>
+            <div className="alloy-actions">
+              <button
+                className="alloy-primary"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(() =>
+                    alloyApi.conversationAction(id, "accept"),
+                  )
+                }
+              >
+                Accept
+              </button>
+              <button
+                className="alloy-secondary"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(() =>
+                    alloyApi.conversationAction(id, "decline"),
+                  )
+                }
+              >
+                Decline
+              </button>
+            </div>
+          </div>
+        )}
+      <div className="alloy-conversation-body">
+        {selectedArtifact && (
+          <Worktable
+            id={selectedArtifact}
+            conversation={conversation}
+            members={detail.members}
+            close={() => {
+              const next = new URLSearchParams(params);
+              next.delete("artifact");
+              setParams(next);
+            }}
+          />
+        )}
+        <section className="alloy-chat-panel" aria-label="Conversation">
+          {selectedArtifact && (
+            <div className="alloy-panel-title">
+              <h2>Conversation</h2>
+              <span>
+                {messages.length}{" "}
+                {messages.length === 1 ? "message" : "messages"}
+              </span>
+            </div>
+          )}
+          {thread && (
+            <div className="alloy-thread-banner">
+              <span>Thread</span>
+              <button onClick={() => setThread(undefined)}>
+                <X size={16} /> All messages
+              </button>
+            </div>
+          )}
+          {(matches || targetMessage) && (
+            <div className="alloy-thread-banner">
+              <span>
+                {targetMessage
+                  ? "Message context"
+                  : `${matches?.length} search results`}
+              </span>
+              <button
+                onClick={() => {
+                  setMatches(null);
+                  const next = new URLSearchParams(params);
+                  next.delete("message");
+                  setParams(next);
+                }}
+              >
+                <X size={16} /> Back to conversation
+              </button>
+            </div>
+          )}
+          <div
+            className="alloy-history"
+            aria-label="Message history"
+            aria-live="polite"
+          >
+            <ErrorNotice
+              error={
+                thread
+                  ? threadHistory.error
+                  : targetMessage
+                    ? contextHistory.error
+                    : ""
+              }
+              retry={() =>
+                void (thread
+                  ? threadHistory.refresh()
+                  : contextHistory.refresh())
+              }
+            />
+            {((thread && threadHistory.loading) ||
+              (targetMessage && contextHistory.loading)) && (
+              <Loading label="Opening message history…" />
+            )}
+            {thread && threadBefore && !targetMessage && (
+              <button
+                className="alloy-load-older"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(async () => {
+                    const page = await alloyApi.messages(
+                      id,
+                      threadBefore,
+                      undefined,
+                      thread,
+                    );
+                    setThreadOlder((current) =>
+                      mergeMessages(page.messages, current),
+                    );
+                    setThreadBefore(page.nextBefore || "");
+                  })
+                }
+              >
+                Load earlier replies
+              </button>
+            )}
+            {before && !thread && !matches && !targetMessage && (
+              <button
+                className="alloy-load-older"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(async () => {
+                    const page = await alloyApi.messages(id, before);
+                    setOlder((current) =>
+                      mergeMessages(page.messages, current),
+                    );
+                    setBefore(page.nextBefore || "");
+                  })
+                }
+              >
+                Load earlier messages
+              </button>
+            )}
+            {visible.length ? (
+              visible.map((message) => (
+                <MessageRow
+                  key={message.id}
+                  message={message}
+                  detail={detail}
+                  reply={() => setReply(message)}
+                  thread={() => {
+                    setThread(message.threadId || message.id);
+                    setMatches(null);
+                    const next = new URLSearchParams(params);
+                    next.delete("message");
+                    setParams(next);
+                  }}
+                  refresh={async () => {
+                    await state.refresh();
+                    if (thread) await threadHistory.refresh();
+                    if (targetMessage) await contextHistory.refresh();
+                  }}
+                />
+              ))
+            ) : (
+              <Empty
+                title={
+                  thread ? "Continue this thread" : "The conversation is open"
+                }
+              >
+                <p>
+                  {thread
+                    ? "Replies stay together here."
+                    : "Share a thought, ask a question, or put something on the table."}
+                </p>
+              </Empty>
+            )}
+            {outbox.map((item) => (
+              <div className="alloy-message alloy-outgoing" key={item.clientId}>
+                <Avatar person={person} />
+                <div className="alloy-message-content">
+                  <div className="alloy-message-meta">
+                    <strong>{person.name}</strong>
+                    <span role="status">
+                      {item.status === "pending" ? "Sending…" : "Not sent"}
+                    </span>
+                  </div>
+                  <p>{item.body}</p>
+                  {item.error && (
+                    <p className="alloy-error-text">{item.error}</p>
+                  )}
+                  {item.status === "failed" && (
+                    <button onClick={() => void deliver(item)}>
+                      Retry message
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+            <div ref={bottom} />
+          </div>
+          {detail.artifacts.length > 0 && !selectedArtifact && (
+            <div className="alloy-work-strip">
+              <span>On the table</span>
+              {detail.artifacts.map((artifact) => (
+                <button
+                  key={artifact.id}
+                  onClick={() => setParams({ artifact: artifact.id })}
+                >
+                  <File size={18} />
+                  {artifact.title}
+                  <ArrowUpRight size={14} />
+                </button>
+              ))}
+            </div>
+          )}
+          {canSend ? (
+            <form className="alloy-composer" onSubmit={submit}>
+              {reply && (
+                <div className="alloy-reply-to">
+                  <span>
+                    Replying to{" "}
+                    {detail.members.find((p) => p.id === reply.senderId)
+                      ?.name || "a message"}
+                    : {reply.body.slice(0, 90)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Cancel reply"
+                    onClick={() => setReply(undefined)}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              )}
+              <ErrorNotice error={upload.error} />
+              {draft.error && (
+                <div className="alloy-draft-warning">
+                  <ErrorNotice error={draft.error} />
+                  <div className="alloy-actions">
+                    <button
+                      type="button"
+                      onClick={() => void draft.resolve(true)}
+                    >
+                      Sync this draft
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void draft.resolve(false)}
+                    >
+                      Restore synced draft
+                    </button>
+                  </div>
+                </div>
+              )}
+              {draft.draft.mediaIds.length > 0 && (
+                <div className="alloy-attachments">
+                  {draft.draft.mediaIds.map((mediaId) => (
+                    <span key={mediaId}>
+                      <Paperclip size={15} />
+                      {foundry.media.find((m) => m.id === mediaId)?.name ||
+                        "Attachment"}
+                      <button
+                        type="button"
+                        aria-label="Remove attachment"
+                        onClick={() =>
+                          draft.change({
+                            mediaIds: draft.draft.mediaIds.filter(
+                              (m) => m !== mediaId,
+                            ),
+                          })
+                        }
+                      >
+                        <X size={14} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="alloy-composer-input">
+                <textarea
+                  aria-label="Message"
+                  minLength={support ? 5 : undefined}
+                  placeholder={thread ? "Reply in thread…" : "Write a message…"}
+                  value={draft.draft.body}
+                  rows={2}
+                  maxLength={10000}
+                  onChange={(e) => draft.change({ body: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+                <button
+                  className="alloy-send"
+                  aria-label="Send message"
+                  disabled={
+                    upload.pending ||
+                    outbox.some((m) => m.status === "pending") ||
+                    (!draft.draft.body.trim() && !draft.draft.mediaIds.length)
+                  }
+                >
+                  <PaperPlaneTilt size={23} />
+                </button>
+              </div>
+              <div className="alloy-composer-tools">
+                <div className="alloy-actions">
+                  {!support && (
+                    <label
+                      className="alloy-icon alloy-upload"
+                      aria-label="Attach file"
+                      title="Attach file"
+                    >
+                      <Paperclip size={20} />
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md"
+                        disabled={upload.pending}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file)
+                            void upload.run(async () => {
+                              const media = await services.media.upload(file);
+                              draft.change({
+                                mediaIds: [...draft.draft.mediaIds, media.id],
+                              });
+                            });
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  )}
+                  {!support && (
+                    <button type="button" onClick={() => setPanel("share")}>
+                      <Plus size={17} /> Share work
+                    </button>
+                  )}
+                  {!support && (
+                    <button type="button" onClick={() => setPanel("request")}>
+                      Ask for help
+                    </button>
+                  )}
+                </div>
+                <small role="status">
+                  {upload.pending
+                    ? "Uploading…"
+                    : support
+                      ? "Support messages need at least 5 characters"
+                      : draft.status}
+                </small>
+              </div>
+            </form>
+          ) : (
+            <div className="alloy-quiet">
+              <p>
+                You can read this conversation. Sending is unavailable with your
+                current permissions.
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
+      {detail.requests.length > 0 && !selectedArtifact && (
+        <div className="alloy-request-list">
+          {detail.requests.map((item) => (
+            <RequestCard
+              key={item.id}
+              item={item}
+              refresh={state.refresh}
+              canManage={
+                conversation.permissions?.owner || item.authorId === person.id
+              }
+            />
+          ))}
+        </div>
+      )}
+      {panel === "share" && (
+        <ArtifactCreator
+          conversationId={id}
+          existing={detail.artifacts}
+          canCreate={canSend && !support}
+          close={() => setPanel(null)}
+          done={async (artifactId) => {
+            await state.refresh();
+            setParams({ artifact: artifactId });
+          }}
+        />
+      )}
+      {panel === "request" && (
+        <RequestCreator
+          conversationId={id}
+          artifacts={detail.artifacts}
+          close={() => setPanel(null)}
+          done={state.refresh}
+        />
+      )}
+      {panel === "pins" && (
+        <PinsPanel
+          detail={detail}
+          close={() => setPanel(null)}
+          done={state.refresh}
+        />
+      )}
+      {panel === "members" && (
+        <ConversationMembers
+          detail={detail}
+          close={() => setPanel(null)}
+          done={state.refresh}
+        />
+      )}
+      {panel === "menu" && (
+        <ConversationMenu
+          conversation={conversation}
+          close={() => setPanel(null)}
+          done={state.refresh}
+        />
+      )}
+      {panel === "search" && (
+        <Modal title="Search this conversation" close={() => setPanel(null)}>
+          <form
+            className="alloy-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void action.run(async () => {
+                const result = await alloyApi.messages(id, undefined, search);
+                setMatches(result.messages);
+                setPanel(null);
+              });
+            }}
+          >
+            <ErrorNotice error={action.error} />
+            <Field label="Search messages">
+              <input
+                autoFocus
+                value={search}
+                minLength={2}
+                required
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </Field>
+            <button className="alloy-primary" disabled={action.pending}>
+              Search
+            </button>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+function MessageRow({
+  message,
+  detail,
+  reply,
+  thread,
+  refresh,
+}: {
+  message: Message;
+  detail: Detail;
+  reply: () => void;
+  thread: () => void;
+  refresh: () => Promise<void>;
+}) {
+  const person = usePerson()!,
+    { services } = useApp(),
+    [editing, setEditing] = useState(false),
+    [body, setBody] = useState(message.body),
+    [report, setReport] = useState(false),
+    [deleting, setDeleting] = useState(false);
+  const action = useAction(refresh),
+    sender = detail.members.find((p) => p.id === message.senderId),
+    canManage =
+      message.senderId === person.id ||
+      detail.conversation.permissions?.manageMessages;
+  const support = detail.conversation.kind === "support";
+  const pinned = detail.pins.some((pin) => pin.messageId === message.id);
+  return (
+    <article
+      id={`alloy-message-${message.id}`}
+      className={`alloy-message${message.deletedAt ? " deleted" : ""}`}
+    >
+      <Avatar person={sender} />
+      <div className="alloy-message-content">
+        <div className="alloy-message-meta">
+          <strong>{sender?.name || "Member"}</strong>
+          <time dateTime={message.createdAt}>
+            {humanDate(message.createdAt)}
+          </time>
+          {message.editedAt && <small>Edited</small>}
+          {pinned && <PushPin size={14} aria-label="Pinned" />}
+        </div>
+        {message.replyToId && (
+          <button
+            className="alloy-message-quote"
+            onClick={() =>
+              document
+                .getElementById(`alloy-message-${message.replyToId}`)
+                ?.scrollIntoView({ block: "center" })
+            }
+          >
+            <ArrowBendUpLeft size={14} />
+            {detail.messages
+              .find((m) => m.id === message.replyToId)
+              ?.body.slice(0, 120) || "View earlier reply"}
+          </button>
+        )}
+        {message.deletedAt ? (
+          <p className="alloy-muted">Message removed</p>
+        ) : editing ? (
+          <form
+            className="alloy-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void action.run(async () => {
+                await alloyApi.editMessage(message.id, body);
+                setEditing(false);
+              });
+            }}
+          >
+            <textarea
+              aria-label="Edit message"
+              rows={3}
+              maxLength={10000}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+            />
+            <div className="alloy-actions">
+              <button className="alloy-secondary" disabled={action.pending}>
+                Save
+              </button>
+              <button type="button" onClick={() => setEditing(false)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p className="alloy-message-text">{message.body}</p>
+        )}
+        {!message.deletedAt && (
+          <>
+            {message.mediaIds.map((mediaId) => (
+              <button
+                key={mediaId}
+                className="alloy-file-link"
+                onClick={() =>
+                  void action.run(async () => {
+                    const url = await services.media.url(mediaId);
+                    window.open(url, "_blank", "noopener,noreferrer");
+                  })
+                }
+              >
+                <Paperclip size={15} /> Open attachment{" "}
+                <ArrowUpRight size={13} />
+              </button>
+            ))}
+            <div className="alloy-message-actions">
+              <button aria-label="Reply to message" onClick={reply}>
+                <ArrowBendUpLeft size={16} />
+              </button>
+              <button aria-label="Open thread" onClick={thread}>
+                <ChatCircle size={16} />
+              </button>
+              <button
+                aria-label="Like message"
+                aria-pressed={
+                  message.reactions?.["👍"]?.includes(person.id) || false
+                }
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(() =>
+                    alloyApi.messageAction(message.id, "react", {
+                      emoji: "👍",
+                    }),
+                  )
+                }
+              >
+                <ThumbsUp size={16} />
+              </button>
+              <button
+                aria-label={pinned ? "Unpin message" : "Pin message"}
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(() =>
+                    alloyApi.messageAction(message.id, "pin", {
+                      pinned: !pinned,
+                    }),
+                  )
+                }
+              >
+                <PushPin size={16} weight={pinned ? "fill" : "regular"} />
+              </button>
+              {!support && message.senderId === person.id && (
+                <button
+                  aria-label="Edit message"
+                  onClick={() => {
+                    setBody(message.body);
+                    setEditing(true);
+                  }}
+                >
+                  <PencilSimple size={16} />
+                </button>
+              )}
+              {!support && canManage && (
+                <button
+                  aria-label="Delete message"
+                  onClick={() => setDeleting(true)}
+                >
+                  <Trash size={16} />
+                </button>
+              )}
+              <button
+                aria-label="Report message"
+                onClick={() => setReport(true)}
+              >
+                <Flag size={16} />
+              </button>
+            </div>
+            {Object.entries(message.reactions || {}).length > 0 && (
+              <div className="alloy-reactions">
+                {Object.entries(message.reactions || {}).map(([emoji, ids]) => (
+                  <button
+                    key={emoji}
+                    aria-pressed={ids.includes(person.id)}
+                    onClick={() =>
+                      void action.run(() =>
+                        alloyApi.messageAction(message.id, "react", { emoji }),
+                      )
+                    }
+                  >
+                    {emoji} <span>{ids.length}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        <ErrorNotice error={action.error} />
+      </div>
+      {deleting && (
+        <Modal title="Delete message" close={() => setDeleting(false)}>
+          <div className="alloy-stack">
+            <p>Remove this message from the conversation?</p>
+            <ErrorNotice error={action.error} />
+            <button
+              className="alloy-danger"
+              disabled={action.pending}
+              onClick={() =>
+                void action.run(async () => {
+                  await alloyApi.deleteMessage(message.id);
+                  setDeleting(false);
+                })
+              }
+            >
+              Delete message
+            </button>
+          </div>
+        </Modal>
+      )}
+      {report && (
+        <ReportPanel
+          conversationId={message.conversationId}
+          messageId={message.id}
+          close={() => setReport(false)}
+        />
+      )}
+    </article>
+  );
+}
+function ReportPanel({
+  conversationId,
+  messageId,
+  close,
+}: {
+  conversationId: string;
+  messageId?: string;
+  close: () => void;
+}) {
+  const [reason, setReason] = useState(""),
+    [details, setDetails] = useState(""),
+    [sent, setSent] = useState(false),
+    action = useAction();
+  return (
+    <Modal title="Report a concern" close={close}>
+      {sent ? (
+        <div className="alloy-stack">
+          <Check size={28} />
+          <p>Your report was submitted for moderation.</p>
+          <button className="alloy-secondary" onClick={close}>
+            Close
+          </button>
+        </div>
+      ) : (
+        <form
+          className="alloy-stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void action.run(async () => {
+              await request("/alloy/reports", "POST", {
+                conversationId,
+                messageId,
+                reason,
+                details,
+              });
+              setSent(true);
+            });
+          }}
+        >
+          <ErrorNotice error={action.error} />
+          <Field label="Reason">
+            <input
+              value={reason}
+              required
+              maxLength={100}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </Field>
+          <Field label="Details">
+            <textarea
+              value={details}
+              rows={4}
+              maxLength={4000}
+              onChange={(e) => setDetails(e.target.value)}
+            />
+          </Field>
+          <button className="alloy-primary" disabled={action.pending}>
+            Submit report
+          </button>
+        </form>
+      )}
+    </Modal>
+  );
+}
+function ConversationMenu({
+  conversation,
+  close,
+  done,
+}: {
+  conversation: Conversation;
+  close: () => void;
+  done: () => Promise<void>;
+}) {
+  const [subject, setSubject] = useState(conversation.subject),
+    [report, setReport] = useState(false),
+    [acl, setAcl] = useState(false),
+    [remove, setRemove] = useState(false),
+    action = useAction(done),
+    navigate = useNavigate(),
+    global = useAlloy();
+  const canManage =
+    conversation.kind === "room"
+      ? conversation.permissions.manageRooms
+      : conversation.permissions.owner;
+  if (report)
+    return <ReportPanel conversationId={conversation.id} close={close} />;
+  if (acl)
+    return (
+      <RoomPermissions conversation={conversation} close={close} done={done} />
+    );
+  return (
+    <Modal title="Conversation settings" close={close}>
+      <div className="alloy-stack">
+        <ErrorNotice error={action.error} />
+        {conversation.projectId && (
+          <Link
+            className="alloy-secondary"
+            to={`/projects/${conversation.projectId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Foundry project <ArrowUpRight size={16} />
+          </Link>
+        )}
+        <button
+          className="alloy-secondary"
+          disabled={action.pending}
+          onClick={() =>
+            void action.run(() =>
+              alloyApi.conversationAction(conversation.id, "mute", {
+                muted: !conversation.muted,
+              }),
+            )
+          }
+        >
+          <BellSlash size={18} />
+          {conversation.muted ? "Unmute conversation" : "Mute conversation"}
+        </button>
+        {canManage && (
+          <form
+            className="alloy-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void action.run(() =>
+                alloyApi.conversationAction(conversation.id, "rename", {
+                  subject,
+                }),
+              );
+            }}
+          >
+            <Field label="Conversation name">
+              <input
+                value={subject}
+                required
+                maxLength={100}
+                onChange={(e) => setSubject(e.target.value)}
+              />
+            </Field>
+            <button className="alloy-secondary" disabled={action.pending}>
+              Save name
+            </button>
+          </form>
+        )}
+        {conversation.kind === "room" && canManage && (
+          <button className="alloy-secondary" onClick={() => setAcl(true)}>
+            Room access and permissions
+          </button>
+        )}
+        <button onClick={() => setReport(true)}>
+          <Flag size={18} /> Report conversation
+        </button>
+        {conversation.kind === "group" && !conversation.permissions.owner && (
+          <button
+            disabled={action.pending}
+            onClick={() =>
+              void action.run(async () => {
+                await alloyApi.conversationAction(conversation.id, "leave");
+                await global.refresh();
+                close();
+                navigate("/alloy/messages");
+              })
+            }
+          >
+            Leave group
+          </button>
+        )}
+        {canManage && (
+          <button className="alloy-danger-text" onClick={() => setRemove(true)}>
+            Delete conversation
+          </button>
+        )}
+        {remove && (
+          <div className="alloy-confirm">
+            <p>
+              Delete this conversation and remove access for its participants?
+            </p>
+            <button
+              className="alloy-danger"
+              disabled={action.pending}
+              onClick={() =>
+                void action.run(async () => {
+                  await alloyApi.conversationAction(conversation.id, "delete");
+                  await global.refresh();
+                  close();
+                  navigate("/alloy/messages");
+                })
+              }
+            >
+              Delete conversation
+            </button>
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}
+function RoomPermissions({
+  conversation,
+  close,
+  done,
+}: {
+  conversation: Conversation;
+  close: () => void;
+  done: () => Promise<void>;
+}) {
+  const state = useResource(
+    (signal) => alloyApi.community(conversation.communityId!, signal),
+    conversation.communityId || "",
+  );
+  const [acl, setAcl] = useState(conversation.roomPermissions || {}),
+    [denied, setDenied] = useState(conversation.deniedRoleIds || []);
+  const action = useAction();
+  return (
+    <Modal title="Room access and permissions" close={close}>
+      <ErrorNotice
+        error={state.error || action.error}
+        retry={() => void state.refresh()}
+      />
+      {state.loading ? (
+        <Loading />
+      ) : (
+        state.data && (
+          <form
+            className="alloy-stack"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void action.run(async () => {
+                await alloyApi.conversationAction(
+                  conversation.id,
+                  "permissions",
+                  { permissions: acl, deniedRoleIds: denied },
+                );
+                await done();
+                close();
+              });
+            }}
+          >
+            <p className="alloy-muted">
+              Room permissions apply to community roles. The community owner
+              retains access.
+            </p>
+            {(["read", "send"] as const).map((permission) => (
+              <fieldset key={permission}>
+                <legend>
+                  {permission === "read" ? "Read this room" : "Send messages"}
+                </legend>
+                <label className="alloy-check">
+                  <input
+                    type="checkbox"
+                    checked={acl[permission] === undefined}
+                    onChange={(event) =>
+                      setAcl((current) => {
+                        const next = { ...current };
+                        if (event.target.checked) delete next[permission];
+                        else next[permission] = [];
+                        return next;
+                      })
+                    }
+                  />
+                  Use community role permissions
+                </label>
+                {acl[permission] !== undefined && (
+                  <>
+                    <p className="alloy-muted">
+                      Only selected roles. No selection denies this permission
+                      to every role.
+                    </p>
+                    {state.data!.community.roles.map((role) => (
+                      <label className="alloy-check" key={role.id}>
+                        <input
+                          type="checkbox"
+                          checked={acl[permission]?.includes(role.id) || false}
+                          onChange={(event) =>
+                            setAcl((current) => ({
+                              ...current,
+                              [permission]: event.target.checked
+                                ? [...(current[permission] || []), role.id]
+                                : (current[permission] || []).filter(
+                                    (id) => id !== role.id,
+                                  ),
+                            }))
+                          }
+                        />
+                        {role.name}
+                      </label>
+                    ))}
+                  </>
+                )}
+              </fieldset>
+            ))}
+            <fieldset>
+              <legend>Deny access entirely</legend>
+              {state.data.community.roles.map((role) => (
+                <label className="alloy-check" key={role.id}>
+                  <input
+                    type="checkbox"
+                    checked={denied.includes(role.id)}
+                    onChange={(event) =>
+                      setDenied(
+                        event.target.checked
+                          ? [...denied, role.id]
+                          : denied.filter((id) => id !== role.id),
+                      )
+                    }
+                  />
+                  {role.name}
+                </label>
+              ))}
+            </fieldset>
+            <button className="alloy-primary" disabled={action.pending}>
+              Save room permissions
+            </button>
+          </form>
+        )
+      )}
+    </Modal>
+  );
+}
+function ConversationMembers({
+  detail,
+  close,
+  done,
+}: {
+  detail: Detail;
+  close: () => void;
+  done: () => Promise<void>;
+}) {
+  const person = usePerson()!,
+    action = useAction(done),
+    [query, setQuery] = useState(""),
+    [results, setResults] = useState<Person[]>([]),
+    [transfer, setTransfer] = useState("");
+  return (
+    <Modal title="People in this conversation" close={close}>
+      <ErrorNotice error={action.error} />
+      <div className="alloy-stack">
+        {detail.members.map((member) => (
+          <div className="alloy-member" key={member.id}>
+            <div className="alloy-list-row">
+              <div className="alloy-person">
+                <Avatar person={member} />
+                <div>
+                  <strong>{member.name}</strong>
+                  <p>@{member.handle}</p>
+                </div>
+              </div>
+              {member.id !== person.id && (
+                <button
+                  disabled={action.pending}
+                  onClick={() =>
+                    void action.run(() =>
+                      request(
+                        `/alloy/people/${encodeURIComponent(member.id)}/block`,
+                        "POST",
+                        { blocked: true },
+                      ),
+                    )
+                  }
+                >
+                  Block
+                </button>
+              )}
+            </div>
+            {detail.conversation.kind === "group" &&
+              detail.conversation.permissions.owner &&
+              member.id !== person.id && (
+                <div className="alloy-actions">
+                  <button
+                    disabled={action.pending}
+                    onClick={() =>
+                      void action.run(() =>
+                        alloyApi.conversationAction(
+                          detail.conversation.id,
+                          "remove-member",
+                          { profileId: member.id },
+                        ),
+                      )
+                    }
+                  >
+                    Remove
+                  </button>
+                  <button onClick={() => setTransfer(member.id)}>
+                    Transfer ownership
+                  </button>
+                </div>
+              )}
+          </div>
+        ))}
+        {transfer && (
+          <div className="alloy-confirm">
+            <p>
+              Give {detail.members.find((p) => p.id === transfer)?.name}{" "}
+              ownership of this conversation?
+            </p>
+            <button
+              className="alloy-primary"
+              disabled={action.pending}
+              onClick={() =>
+                void action.run(async () => {
+                  await alloyApi.conversationAction(
+                    detail.conversation.id,
+                    "transfer",
+                    { profileId: transfer },
+                  );
+                  setTransfer("");
+                })
+              }
+            >
+              Transfer ownership
+            </button>
+          </div>
+        )}
+        {detail.conversation.permissions.owner &&
+          detail.conversation.kind === "group" && (
+            <form
+              className="alloy-stack"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void action.run(async () =>
+                  setResults((await alloyApi.search(query)).people),
+                );
+              }}
+            >
+              <Field label="Add a person">
+                <input
+                  value={query}
+                  minLength={2}
+                  required
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </Field>
+              <button className="alloy-secondary" disabled={action.pending}>
+                Find person
+              </button>
+              {results
+                .filter((p) => !detail.members.some((m) => m.id === p.id))
+                .map((p) => (
+                  <div className="alloy-list-row" key={p.id}>
+                    <span>{p.name}</span>
+                    <button
+                      type="button"
+                      disabled={action.pending}
+                      onClick={() =>
+                        void action.run(() =>
+                          alloyApi.conversationAction(
+                            detail.conversation.id,
+                            "add-member",
+                            { profileId: p.id },
+                          ),
+                        )
+                      }
+                    >
+                      Add
+                    </button>
+                  </div>
+                ))}
+            </form>
+          )}
+      </div>
+    </Modal>
+  );
+}
+function RequestCard({
+  item,
+  refresh,
+  canManage,
+}: {
+  item: WorkRequest;
+  refresh: () => Promise<void>;
+  canManage: boolean;
+}) {
+  const person = usePerson()!,
+    action = useAction(refresh),
+    volunteered = item.volunteerIds.includes(person.id);
+  return (
+    <div className="alloy-panel">
+      <span className="alloy-eyebrow">
+        {item.kind === "review" ? "REVIEW REQUEST" : "HELP WANTED"} ·{" "}
+        {item.state}
+      </span>
+      <h3>{item.title}</h3>
+      <p>{item.body}</p>
+      <ErrorNotice error={action.error} />
+      <div className="alloy-actions">
+        {item.state === "open" && (
+          <button
+            className="alloy-secondary"
+            disabled={action.pending}
+            onClick={() =>
+              void action.run(() =>
+                alloyApi.requestAction(
+                  item.id,
+                  volunteered ? "withdraw" : "volunteer",
+                ),
+              )
+            }
+          >
+            {volunteered ? "Withdraw offer to help" : "I can help"}
+          </button>
+        )}
+        {canManage && (
+          <button
+            disabled={action.pending}
+            onClick={() =>
+              void action.run(() =>
+                alloyApi.requestAction(
+                  item.id,
+                  item.state === "resolved" ? "reopen" : "resolve",
+                ),
+              )
+            }
+          >
+            {item.state === "resolved" ? "Reopen request" : "Mark resolved"}
+          </button>
+        )}
+        <small>{item.volunteerIds.length} volunteered</small>
+      </div>
+    </div>
+  );
+}
+function RequestCreator({
+  conversationId,
+  artifacts,
+  close,
+  done,
+}: {
+  conversationId: string;
+  artifacts: Detail["artifacts"];
+  close: () => void;
+  done: () => Promise<void>;
+}) {
+  const [kind, setKind] = useState("help"),
+    [title, setTitle] = useState(""),
+    [body, setBody] = useState(""),
+    [artifactId, setArtifactId] = useState(""),
+    action = useAction();
+  return (
+    <Modal title="Ask for a hand" close={close}>
+      <form
+        className="alloy-stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void action.run(async () => {
+            await alloyApi.requestWork(conversationId, {
+              kind,
+              title,
+              body,
+              artifactId: artifactId || undefined,
+            });
+            await done();
+            close();
+          });
+        }}
+      >
+        <ErrorNotice error={action.error} />
+        <Field label="What do you need?">
+          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="help">Help with something</option>
+            <option value="review">A review of the work</option>
+          </select>
+        </Field>
+        <Field label="Title">
+          <input
+            value={title}
+            required
+            maxLength={100}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </Field>
+        <Field label="Give people the context">
+          <textarea
+            rows={4}
+            value={body}
+            required
+            maxLength={4000}
+            onChange={(e) => setBody(e.target.value)}
+          />
+        </Field>
+        {artifacts.length > 0 && (
+          <Field label="Related work">
+            <select
+              value={artifactId}
+              onChange={(e) => setArtifactId(e.target.value)}
+            >
+              <option value="">No attachment</option>
+              {artifacts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.title}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <button className="alloy-primary" disabled={action.pending}>
+          Post request
+        </button>
+      </form>
+    </Modal>
+  );
+}
+function PinsPanel({
+  detail,
+  close,
+  done,
+}: {
+  detail: Detail;
+  close: () => void;
+  done: () => Promise<void>;
+}) {
+  const person = usePerson()!;
+  const [kind, setKind] = useState("decision"),
+    [title, setTitle] = useState(""),
+    [body, setBody] = useState(""),
+    action = useAction(done);
+  return (
+    <Modal title="Decisions, references & handoffs" close={close}>
+      <div className="alloy-stack">
+        <ErrorNotice error={action.error} />
+        <p className="alloy-muted">
+          Keep useful context close to the work. These notes do not accept or
+          change Foundry agreements.
+        </p>
+        {detail.pins.map((pin) => (
+          <div className="alloy-panel" key={pin.id}>
+            <span className="alloy-eyebrow">{pin.kind}</span>
+            <h3>{pin.title}</h3>
+            <p>{pin.body}</p>
+            {pin.messageId && (
+              <Link
+                to={`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`}
+                onClick={close}
+              >
+                Go to message
+              </Link>
+            )}
+            {(pin.authorId === person.id ||
+              detail.conversation.permissions.manageMessages) && (
+              <button
+                className="alloy-danger-text"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(() => alloyApi.deletePin(pin.id))
+                }
+              >
+                Remove pin
+              </button>
+            )}
+          </div>
+        ))}
+        {detail.conversation.permissions.send && (
+          <form
+            className="alloy-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void action.run(async () => {
+                await alloyApi.pin(detail.conversation.id, {
+                  kind,
+                  title,
+                  body,
+                });
+                setTitle("");
+                setBody("");
+              });
+            }}
+          >
+            <ErrorNotice error={action.error} />
+            <Field label="Keep a note">
+              <select
+                disabled={action.pending}
+                value={kind}
+                onChange={(e) => setKind(e.target.value)}
+              >
+                <option value="decision">Decision</option>
+                <option value="reference">Reference</option>
+                <option value="handoff">Handoff</option>
+              </select>
+            </Field>
+            <Field label="Title">
+              <input
+                disabled={action.pending}
+                required
+                value={title}
+                maxLength={100}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </Field>
+            <Field label="Context">
+              <textarea
+                disabled={action.pending}
+                required
+                rows={3}
+                value={body}
+                maxLength={5000}
+                onChange={(e) => setBody(e.target.value)}
+              />
+            </Field>
+            <button className="alloy-primary" disabled={action.pending}>
+              Pin note
+            </button>
+          </form>
+        )}
+      </div>
+    </Modal>
+  );
+}

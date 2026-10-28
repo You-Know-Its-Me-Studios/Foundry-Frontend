@@ -1,28 +1,4 @@
 /* Opt-in refinements for live Foundry. The demo retains its existing presentation. */
-html[data-experience="live"] .discord-role-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 16px;
-  margin: 24px 0;
-}
-html[data-experience="live"] .discord-role-grid > div {
-  border: 1px solid var(--line);
-  padding: 18px;
-}
-html[data-experience="live"] .discord-role-grid h3 {
-  margin-bottom: 12px;
-}
-html[data-experience="live"] .discord-role-grid p {
-  font-size: 13px;
-  margin: 12px 0 0;
-}
-html[data-experience="live"] .discord-agreement {
-  margin: 28px 0;
-}
-html[data-experience="live"] .discord-agreement .button {
-  max-width: 100%;
-  white-space: normal;
-}
 html[data-experience="live"] .field > label.sr-only {
   position: absolute;
 }

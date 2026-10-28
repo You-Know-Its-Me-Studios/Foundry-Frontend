@@ -1,6 +1,6 @@
 import { ProfileNames } from "../components/ProfileNames";
 import { useEffect, useState } from "react";
-import { DiscordAccount } from "../components/Discord";
+import { AccountAgreements } from "../components/AccountAgreements";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
 import { AccountIdentity } from "../components/AccountIdentity";
@@ -436,7 +436,7 @@ export function AccountSettings() {
               </Link>
             )}
           </form>
-          <DiscordAccount />
+          <AccountAgreements />
           <ErrorBox error={task.error} />
           <UploadLibrary />
         </>

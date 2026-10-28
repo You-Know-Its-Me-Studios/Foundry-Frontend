@@ -360,11 +360,11 @@ describe("invitations, paused recruitment and moderation", () => {
   it("blocks invitations, discovery and conversations then supports unblocking", async () => {
     await api.session.enter("avery");
     await api.profiles.block("morgan", true);
-    expect(
-      (await api.view()).conversations.some((c) =>
-        c.participantIds.includes("morgan"),
-      ),
-    ).toBe(false);
+    await expect(
+      api.messaging.start("threadline", "morgan"),
+    ).rejects.toMatchObject({ code: "PERMISSION" });
+    expect(await api.view()).not.toHaveProperty("conversations");
+    expect(await api.view()).not.toHaveProperty("messages");
     await api.session.enter("morgan");
     await expect(
       api.recruitment.invite({
@@ -445,29 +445,12 @@ describe("draft publication, progress, persistence and recoverable failures", ()
       ),
     ).toHaveLength(1);
   });
-  it("persists saves and messages across service construction and scopes read/unread", async () => {
+  it("persists saved projects and people across service construction", async () => {
     await api.session.enter("avery");
     await api.library.save("project", "afterlight", true);
     await api.library.save("person", "noor", true);
-    const sent = await api.messaging.send(
-      "conversation-avery",
-      "The revised source selection scope looks good.",
-      [],
-      "test-message",
-    );
     const reloaded = new MockFoundry(store);
     expect((await reloaded.view()).saved).toHaveLength(3);
-    await reloaded.session.enter("morgan");
-    expect((await reloaded.view()).messages.some((m) => m.id === sent.id)).toBe(
-      true,
-    );
-    await reloaded.messaging.read("conversation-avery");
-    expect(
-      (await reloaded.view()).conversations.find(
-        (c) => c.id === "conversation-avery",
-      )?.readAt.morgan,
-    ).toBeTruthy();
-    await reloaded.session.enter("avery");
     await reloaded.library.save("project", "afterlight", false);
     expect(
       (await reloaded.view()).saved.some((s) => s.targetId === "afterlight"),
@@ -475,37 +458,35 @@ describe("draft publication, progress, persistence and recoverable failures", ()
   });
   it("consumes only a matching failure, leaves state unchanged, and supports retry", async () => {
     await api.session.enter("avery");
-    await api.preview.configure({ failNext: "messaging.send" });
+    await api.preview.configure({ failNext: "library.saveSearch" });
     await api.library.save("project", "afterlight", true);
     const revision = (await api.view()).revision;
-    await expect(
-      api.messaging.send(
-        "conversation-avery",
-        "Please review this preserved message.",
-      ),
-    ).rejects.toMatchObject({ code: "SIMULATED" });
+    const search = {
+      kind: "projects" as const,
+      name: "Focused projects",
+      query: "q=research",
+    };
+    await expect(api.library.saveSearch(search)).rejects.toMatchObject({
+      code: "SIMULATED",
+    });
     expect((await api.view()).revision).toBe(revision);
-    await api.messaging.send(
-      "conversation-avery",
-      "Please review this preserved message.",
-    );
+    const saved = await api.library.saveSearch(search);
     expect(
-      (await api.view()).messages.some(
-        (m) => m.body === "Please review this preserved message.",
-      ),
+      (await api.view()).savedSearches.some((s) => s.id === saved.id),
     ).toBe(true);
   });
-  it("applies notification preferences to subsequent events", async () => {
+  it("applies notification preferences to subsequent published updates", async () => {
     await api.session.enter("avery");
     await api.profiles.update({
       notifications: { recruitment: false, messages: false, updates: false },
     });
     const count = (await api.view()).notifications.length;
     await api.session.enter("morgan");
-    await api.messaging.send(
-      "conversation-avery",
-      "A local message after notification preferences changed.",
-    );
+    await api.progress.saveUpdate("threadline", {
+      title: "A quiet progress update",
+      body: "A published update after the follower disabled their update notifications.",
+      status: "published",
+    });
     await api.session.enter("avery");
     expect((await api.view()).notifications).toHaveLength(count);
   });

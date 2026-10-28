@@ -348,7 +348,7 @@ export function Preview() {
   const navigate = useNavigate();
   const [reset, setReset] = useState(false);
   const [latency, setLatency] = useState(String(data.config.latency));
-  const [failure, setFailure] = useState("messaging.send");
+  const [failure, setFailure] = useState("recruitment.apply");
   const [persona, setPersona] = useState(person?.id || "morgan");
   return (
     <div className="container section preview-page">
@@ -490,7 +490,6 @@ export function Preview() {
               onChange={(e) => setFailure(e.target.value)}
             >
               {[
-                ["messaging.send", "Send message"],
                 ["recruitment.apply", "Submit application"],
                 ["recruitment.expressInterest", "Send Introduction"],
                 ["recruitment.reviewInterest", "Review Introduction"],

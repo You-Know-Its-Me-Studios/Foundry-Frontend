@@ -54,7 +54,7 @@ Frontend contracts are in src/services/workspace.ts and src/services/marketplace
 
 ## Route Inventory and Compatibility
 
-Core: /workspace, /workspace/messages/:conversationId?, /workspace/notifications, /workspace/saved, /workspace/settings, /workspace/account, /workspace/notifications/preferences.
+Core: /workspace, /alloy/messages/:conversationId?, /workspace/notifications, /workspace/saved, /workspace/settings, /workspace/account, /workspace/notifications/preferences.
 
 Contextual: /workspace/projects, /workspace/recruitment, /manage/:projectId/work?tab=..., /workspace/learning, /workspace/creator, /workspace/teams, /workspace/storefront, /workspace/library, /workspace/publishing. Existing application/invitation/offer detail URLs remain valid.
 
@@ -74,7 +74,7 @@ Node 22.23.4. Commands from the appropriate repository:
 - npm run test:live-ux: 10 real Express/Mongo browser journeys, including recruitment, offers, team membership, two-way messages, draft preparation, matching, working windows and editor prerequisites.
 - npm run test:learning: 6 browser journeys covering public/draft boundaries, challenge entry/filtering, authoring, feedback and retired routes.
 - npm run test:marketplace: 5 browser journeys covering catalog/cart/claim/download/review/support, seller drafts/publication, isolated simulated purchases/plans/refunds and staff financial restrictions.
-- npm run test:discord: identity/Discord regression checks use fake provider evidence and isolated identities; no government ID or real signature is submitted. The adverse-result test waits for persisted provider reconciliation before testing focus refresh.
+- npm run test:identity: native identity/agreement regression checks use fake provider evidence and isolated identities; no government ID or real signature is submitted. The adverse-result test waits for persisted provider reconciliation before testing focus refresh.
 
 No lint script is configured. The production build retains its existing large-chunk warning; compilation succeeds. No live charges, refunds, identity submissions, signatures, marketing mail or production activity fixtures are used.
 
@@ -88,11 +88,11 @@ Production smoke evidence is generated after release at Frontend/artifacts/ux/pr
 
 ## Remaining Activation and Review
 
-See PRODUCT-STATUS.md for scanner and Stripe/tax activation, human identity/signature acceptance and hosting uptime decisions. None is changed or disguised as successful by this UX release. Stored agreement contents, signatures, versions/hashes, Discord screening/role requirements and payment mode are untouched. Policy changes here are presentation headings/section placement only. The separate game-focused marketplace remains excluded.
+See PRODUCT-STATUS.md for scanner and Stripe/tax activation, human identity/signature acceptance and hosting uptime decisions. None is changed or disguised as successful by this UX release. That historical UX release left agreement contents, signatures, versions/hashes, integration screening/role requirements and payment mode unchanged. Policy changes here are presentation headings/section placement only. The separate game-focused marketplace remains excluded.
 
 ## Discord Account State Correction — 2026-10-26
 
-See [Discord Account States](DISCORD-ACCOUNT-STATES.md). This follow-up changes account presentation and automatic refresh, not identity/signature requirements or role eligibility. Current acceptance, historical receipts, document availability, and observed Discord roles are separate. Browser acceptance includes invalid/unavailable states and recovery; no real identity submission or signature is performed for the owner.
+This historical follow-up separated current acceptance, historical receipts and unavailable documents from observed external roles. It did not change identity/signature requirements or infer assent. The retired integration is no longer supported; dated reset/recovery evidence remains in [Profile Publication](PROFILE-PUBLICATION.md), and current native agreement behavior is documented in Backend `docs/DIDIT-SIGNING.md`.
 
 ## Persistent Account Navigation — 2026-10-26
 
@@ -149,7 +149,7 @@ The selected rail homepage and image-to-page mapping are authoritative in [EDITO
 
 ## Authenticator MFA (2026-10-27)
 
-Security is a persistent Profile & Account destination at `/workspace/security`. `/sign-in/mfa` handles pending authentication separately from an ordinary signed-in account. Existing identity verification and Discord signing remain independent.
+Security is a persistent Profile & Account destination at `/workspace/security`. `/sign-in/mfa` handles pending authentication separately from an ordinary signed-in account. At that release, identity verification and the then-supported Discord signing surface remained independent. Native signing now uses Accounts & Sign-In and Agreements.
 
 | Behavior | Implementation | Verification |
 | --- | --- | --- |
@@ -168,7 +168,7 @@ Homepage now follows one main reading order: welcome/search, featured news with 
 
 Security initially presents status and Set Up Authenticator App. The backend chooses direct enrollment or confirmation. A server-bound setup intent plus qualifying recent proof resumes setup after confirmation; URL parameters alone never qualify. Passwordless members without fresh Google auth_time use the owner-approved account-bound provider check followed by a short-lived emailed code. This is first-party confirmation, not a claim that a provider chooser reauthenticated the user. Codes are entered only against the server-returned confirmation ID. Expiry, rejection and cancellation leave retry paths; account switching clears transient inputs. Existing-factor replacement, disabling and recovery-code regeneration keep their additional factor check.
 
-Technical checks use isolated React/API/Mongo tests. No browser visual audit, owner enrollment, real provider login, real confirmation email, or user-journey certification was performed. Exact commit/deployment receipts and HTTP checks are recorded in ignored artifacts/homepage-mfa-entry-release.json. Historical signed documents and Didit/Discord/payment behavior are unchanged.
+Technical checks use isolated React/API/Mongo tests. No browser visual audit, owner enrollment, real provider login, real confirmation email, or user-journey certification was performed. Exact commit/deployment receipts and HTTP checks are recorded in ignored artifacts/homepage-mfa-entry-release.json. That release left historical signed documents and Didit/Discord/payment behavior unchanged.
 
 Follow-up checks passed: 160 frontend tests across 24 files, TypeScript/Worker checks and production build, plus 16 local static-worker route/header checks. Independent security review cleared the final setup/confirmation UI. Deployment is verified separately; its exact receipt is recorded at release.
 
@@ -185,7 +185,7 @@ Code review covered the full route tree, 67 TSX modules, and all imported styles
 
 The common causes were non-wrapping action/metadata rows, fixed-width field/card tracks, child margins added on top of parent gaps, negative/manual offsets, and viewport breakpoints that ignored the desktop navigation rail. Shared spacing tokens now drive panels, actions and vertical stacks. Forms adopt the existing form-stack pattern; content-stack supplies article/header rhythm. Available-width grids and main-content container queries correct remaining editor, directory, detail, Marketplace and management layouts. FilterPanel's React modal breakpoint is preserved so no filters become inaccessible.
 
-Resource details now group title/introduction/actions/byline in one header stack. Back to Learning has explicit inset/separation; Save Resource has a gap before the byline border; the old byline 38px margin and first heading 32px margin no longer accumulate. Resource body sections and sidebar controls use consistent gaps. Authentication/MFA, identity, Discord, agreement, error and recovery markup inherit the shared spacing without changing state or handlers. Messages retain scrollable history without conflicting tall minimum heights. Long labels/notifications/errors wrap; tables keep their own scrolling.
+Resource details now group title/introduction/actions/byline in one header stack. Back to Learning has explicit inset/separation; Save Resource has a gap before the byline border; the old byline 38px margin and first heading 32px margin no longer accumulate. Resource body sections and sidebar controls use consistent gaps. At that release, authentication/MFA, identity, Discord, agreement, error and recovery markup inherited shared spacing without changing state or handlers. Messages retain scrollable history without conflicting tall minimum heights. Long labels/notifications/errors wrap; tables keep their own scrolling.
 
 Homepage markup and home.css remain unchanged, including the 40rem maximum equal blocks, 64px minimum center gutter and centered divider. Existing fonts, colors, branding, content, navigation, permissions and commercial rules remain. Removed superseded breakpoint/offset rules, old mock software-preview CSS (ProjectMedia now uses actual media/evidence), unused preference-table cell rules and empty CSS rules. No records or dependencies were removed.
 

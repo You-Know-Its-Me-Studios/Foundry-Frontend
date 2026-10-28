@@ -48,7 +48,7 @@ it("sends signing intent through credentialed CSRF-protected API requests with o
   });
 });
 it("preserves the exact server consent and document revision without provider secrets or approval flags", async () => {
-  const { discordClient } = await import("../services/discord");
+  const { agreementClient } = await import("../services/agreements");
   const p = {
     id: "commercial:current",
     version: "internal-version",
@@ -58,7 +58,7 @@ it("preserves the exact server consent and document revision without provider se
     status: "published" as const,
     effectiveAt: "2026-10-25T00:00:00Z",
   };
-  await discordClient.consent(p, "discord-identity", {
+  await agreementClient.consent(p, {
     attemptId: "attempt",
     legalName: "Sukarno",
     consentText: "Exact server consent",
@@ -69,7 +69,6 @@ it("preserves the exact server consent and document revision without provider se
     version: p.version,
     digest: p.digest,
     accepted: true,
-    discordUserId: "discord-identity",
     attemptId: "attempt",
     legalName: "Sukarno",
     consentText: "Exact server consent",
@@ -77,14 +76,14 @@ it("preserves the exact server consent and document revision without provider se
   expect(body).not.toHaveProperty("approved");
   expect(body).not.toHaveProperty("apiKey");
 });
-it("keeps demo requests within the blocked demo API instead of production Discord routes", async () => {
+it("keeps demo requests within the demo API rather than live agreement routes", async () => {
   vi.stubGlobal("window", {
     location: { hostname: "demo.joinfoundry.xyz" },
     dispatchEvent: vi.fn(),
   });
-  const { discordClient } = await import("../services/discord");
-  await discordClient.connect();
+  const { agreementClient } = await import("../services/agreements");
+  await agreementClient.account();
   expect(calls.at(-1)!.url).toMatch(
-    /\/api\/showcase\/domain\/discord\/connect$/,
+    /\/api\/showcase\/domain\/agreements\/account$/,
   );
 });

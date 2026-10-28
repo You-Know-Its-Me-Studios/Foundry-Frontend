@@ -186,11 +186,16 @@ test("3. find a person, tailored invitation and recipient conversation without m
   await expect(page).toHaveURL(/workspace\/invitations\//);
   const path = new URL(page.url()).pathname;
   await enter(page, "Avery Chen", path);
-  await page.getByRole("button", { name: N("Accept a conversation") }).click();
-  await expect(page).toHaveURL(/workspace\/messages\//);
-  await expect(
-    page.getByRole("textbox", { name: N("Message"), exact: true }),
-  ).toBeVisible();
+  await page.context().route("https://joinfoundry.xyz/alloy", (route) => route.fulfill({
+    status: 200, contentType: "text/html", body: "<h1>Alloy destination</h1>",
+  }));
+  const popupOpened = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Accept a Conversation (opens Alloy in a new tab)", exact: true }).click();
+  const alloy = await popupOpened;
+  await expect(alloy).toHaveURL("https://joinfoundry.xyz/alloy");
+  expect(await alloy.evaluate(() => window.opener)).toBeNull();
+  await expect(page).toHaveURL(new RegExp(path + "$"));
+  await alloy.close();
   await page.goto("/workspace/projects?tab=joined");
   await expect(
     page.getByRole("heading", { name: N("You haven’t joined a project yet") }),
@@ -427,47 +432,23 @@ test("9. save and unsave projects and people across reloads", async ({
     page.getByRole("heading", { name: N("No saved people yet"), exact: true }),
   ).toBeVisible();
 });
-test("10 & 11. local messaging, targeted send error preserves input, retry and other persona", async ({
+test("retired message URLs use the normal unavailable page", async ({
   page,
 }) => {
-  await enter(page, "Avery Chen", "/preview");
-  await page
-    .getByLabel(N("Fail the next matching operation"))
-    .selectOption("messaging.send");
-  await page
-    .getByRole("button", { name: N("Arm one failure"), exact: true })
-    .click();
-  await expect(
-    page.getByText(N("Armed: messaging.send"), { exact: true }),
-  ).toBeVisible();
-  await page.goto("/workspace/messages/conversation-avery");
-  const body =
-    "The source-to-decision handover is clear. I can review the keyboard states on Tuesday.";
-  await page
-    .getByRole("textbox", { name: N("Message"), exact: true })
-    .fill(body);
-  await page.getByRole("button", { name: N("Send"), exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText(/simulated failure/i);
-  await expect(
-    page.getByRole("textbox", { name: N("Message"), exact: true }),
-  ).toHaveValue(body);
-  await expect(
-    page.locator(".message-bubble").filter({ hasText: body }),
-  ).toHaveCount(0);
-  await page
-    .getByRole("button", { name: N("Retry send"), exact: true })
-    .click();
-  await expect(
-    page.locator(".message-bubble").filter({ hasText: body }),
-  ).toHaveCount(1);
-  await enter(page, "Morgan Vale", "/workspace/messages/conversation-avery");
-  await expect(
-    page.locator(".message-bubble").filter({ hasText: body }),
-  ).toHaveCount(1);
-  await page.screenshot({
-    path: "screenshots/messages-desktop.png",
-    fullPage: true,
-  });
+  for (const path of [
+    "/workspace/messages",
+    "/workspace/messages/conversation-avery",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(
+      page.getByRole("heading", {
+        name: N("Page is unavailable"),
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.locator(".alloy-app")).toHaveCount(0);
+  }
 });
 test("12. report a listing, moderator outcome and hidden discovery", async ({
   page,
@@ -667,7 +648,6 @@ test("responsive routes, recovery states, images, keyboard dialog and console ch
     "/manage/afterlight/terms",
     "/manage/afterlight/settings",
     "/projects/new",
-    "/workspace/messages/conversation-avery",
   ]) {
     await page.goto(route);
     await expect(page.locator("main")).not.toContainText(
@@ -688,7 +668,6 @@ test("responsive routes, recovery states, images, keyboard dialog and console ch
   for (const route of [
     "/workspace",
     "/workspace/recruitment",
-    "/workspace/messages/conversation-avery",
     "/manage/afterlight/recruitment",
     "/projects/new",
     "/preview",
@@ -749,13 +728,6 @@ test("responsive routes, recovery states, images, keyboard dialog and console ch
   await expect(
     page.getByRole("heading", {
       name: N("Project is unavailable"),
-      exact: true,
-    }),
-  ).toBeVisible();
-  await page.goto("/workspace/messages/missing-thread");
-  await expect(
-    page.getByRole("heading", {
-      name: N("This conversation is unavailable"),
       exact: true,
     }),
   ).toBeVisible();

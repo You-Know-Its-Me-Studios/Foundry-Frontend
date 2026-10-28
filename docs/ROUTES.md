@@ -64,13 +64,13 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/workspace/projects` | All/owned/joined/drafts | Changed adaptive cards; removed empty-description minimum height. |
 | `/workspace/recruitment` | Applications/applicants/invitations/offers/interest | Changed filters/records/actions. |
 | `/workspace/applications/:applicationId`, `/workspace/invitations/:invitationId`, `/workspace/offers/:offerId` | Review/discuss/offer/revise/accept/decline | Changed responsive columns, form stacks, revision rows; removed left-offset hacks. |
-| `/workspace/messages`, `/workspace/messages/:conversationId` | Conversation list/selected/empty thread, composer/attachments/errors | Changed content-driven outer frame; history/list retain bounded scrolling. Removed conflicting 600/650/500px minima. Mobile selection/read behavior unchanged. |
+| `/alloy/*` | Native conversations, communities, worktable and search | Standalone communication workspace. All Foundry message actions open canonical Alloy in a new tab. Retired `/workspace/messages` URLs have no route/alias and use the normal unavailable page; the authorized production/demo audit found no matching stored notification/email links to migrate. |
 | `/workspace/saved` | SavedItems: project/person/resource bookmarks, wishlist | Changed shared grids/tags/actions; saved data unchanged. |
 | `/workspace/following`, `/workspace/updates` | ManageFollowing and project updates | Changed shared control/list wrapping; timeline structure already consistent. |
 | `/workspace/searches` | SavedSearchList and alerts | Changed explicit heading/content stack and search editor form. |
 | `/workspace/notifications` | Read/unread lists/actions | Changed wrapping; removed fixed minimum text widths and badge offsets. |
 | `/workspace/settings` | Profile, Portfolio, Experience, Availability, Privacy subtabs | Changed shared field/selection/experience/gallery/action layouts. Preview Profile unchanged. |
-| `/workspace/account` | Account & Sign-In, password/email/providers, identity, dedicated Discord | Changed form stacks and identity/Discord/consent spacing only. |
+| `/workspace/account` | Accounts & Sign-In, password/email/providers, identity and Agreements | Native verification, deliberate signing and protected historical downloads. |
 | `/workspace/security` | Initial/enabled MFA, password/provider/email confirmation, QR/manual key, code, replacement/recovery/cancellation/errors | Existing conditional markup consistently uses form-stack/actions. Shared gap/padding corrections apply to all states; security behavior unchanged. |
 | `/workspace/notifications/preferences` | Optional/essential event/channel rows | Changed form spacing and bounded grid tracks; preferences unchanged. |
 | `/workspace/billing` | Balance/orders/plans/purchase/refund/credit modals | Changed summaries/rows/forms. |
@@ -81,11 +81,11 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/workspace/storefront` | Setup/details/catalog/staff/plans/transactions/support | Changed grids, staff form and management rows; ownership/permissions unchanged. |
 | `/workspace/marketplace/products/:id` | Product/release/upload/scan/license/platform/promotion editor | Changed adaptive fields and explicit form stacks. |
 | `/workspace/library` | Acquisitions, versions/files, orders/preorders/access dialogs | Changed adaptive library grid/actions; entitlements unchanged. |
-| `/workspace/marketplace-support` | Prepurchase/product/order/refund/escalation contexts | Changed width-aware sidebar/thread/forms. |
+| `/workspace/marketplace-support` | Prepurchase/product/order/refund/escalation contexts | Conversations open in Alloy; case, escalation, resolution and financial actions stay here. |
 | `/workspace/editor/:kind/:id` | CommunityEditor: every kind, draft/settings, validation/unsaved modal | Changed form stack/type choices/field grids. Existing portfolio/product redirects retained. |
 | `/workspace/compare`, `/workspace/analytics` | Comparison columns/engagement summaries | Changed adaptive tracks/rows. |
 | `/manage/:projectId/:tab?` | Overview, recruitment/roles, roster, updates, milestones, terms/settings, project WorkHub | Changed split layouts, forms/roster/milestone wrapping; removed manual offsets. |
-| `/moderation`, `/moderation/discord` | Reports/decisions/Discord operations | Changed shared forms/rows only. |
+| `/moderation` | Native reports and decisions | Changed shared forms/rows only. |
 | `/administration` | Overview/pricing/resources/products/partners/inventory/sponsorships/campaigns/orders/credits/reports | Changed vertical forms, totals/rows; scoped tables retain scrolling. |
 | `/administration/marketplace` | Moderation/policies/limits/orders/jobs/investigation | Changed forms/rows/grids/actions; financial/administrative authority unchanged. |
 
@@ -99,7 +99,7 @@ Inspected conditional routes: `/preview`, `/demo/marketplace-checkout/:id`, `/de
 | `CollaborationFields`, `TermsEditor`, `ProfileBasics`, `ProfileFeatures`, `ProfileNames` | Discipline/search/custom tags, work/experience/education, compensation/ownership, availability/name validation, expanded details. Shared adaptive fields/gaps changed; selection behavior retained. |
 | `CollaborationExtras`, `CollaborationUtilities`, `Interest` | Participation/offers/interests/project utility controls; form-stack added where absent; shared action wrapping. |
 | `CommunityBodies`, `ExpansionUI`, `ResourceBundles` | Every record-kind body, accessible/locked resources, sections/questions/rubrics, cards, purchase/bundle proposals. Changed stacks/forms, grouped portfolio links. |
-| `AccountIdentity`, `ElectronicSigning`, `Discord`, `DiscordEntry`, `PolicyNotices` | Pending/verified/error/retry, consent, signed/current/older/unavailable, synchronization/notices/history. Changed spacing-only markup; evidence/enforcement unchanged. |
+| `AccountIdentity`, `ElectronicSigning`, `AccountAgreements`, `PolicyNotices` | Pending/verified/error/retry, consent, signed/current/older/unavailable, account-bound authorization, notices and history. Exact historical evidence remains unchanged. |
 | `JourneyControls`, `LiveControls`, `SavedSearches` | Profile preview preserved; prerequisites, filter variants, saved-query form. Shared grids/gaps changed; query/navigation behavior preserved. |
 | `MarketplaceUI`, `UploadLibrary` | Product links/cards/chips, upload selectors/progress/errors/file controls. Shared wrapping/grids and bounded branding; storage unchanged. |
 | `NotificationMenu`, `ActivityTimeline` | Pending/empty/error/recent/unread, date/content entries. Existing interaction retained; shared padding/wrapping applies. |

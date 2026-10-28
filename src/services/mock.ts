@@ -232,6 +232,7 @@ export class MockFoundry implements FoundryServices {
         projectId,
         roleId,
         participantIds: [a, b],
+        kind: "project",
         subject: `${find(d.projects, projectId).name}${roleId ? ` · ${find(d.roles, roleId).title}` : ""}`,
         readAt: {},
       };
@@ -251,12 +252,6 @@ export class MockFoundry implements FoundryServices {
       (p) => this.accessible(d, p, session.profileId) || moderator,
     );
     const projectIds = new Set(projects.map((p) => p.id));
-    const conversations = d.conversations.filter(
-      (c) =>
-        session.profileId &&
-        c.participantIds.includes(session.profileId) &&
-        c.participantIds.every((p) => this.connected(d, session.profileId!, p)),
-    );
     const profileIds = new Set(
       d.profiles
         .filter(
@@ -268,8 +263,9 @@ export class MockFoundry implements FoundryServices {
         )
         .map((p) => p.id),
     );
+    const { conversations: _conversations, messages: _messages, ...view } = d;
     return {
-      ...d,
+      ...view,
       session,
       blockedPeople: (actor?.blockedIds || []).map((id) => ({
         id,
@@ -345,10 +341,6 @@ export class MockFoundry implements FoundryServices {
               session.profileId),
       ),
       milestones: d.milestones.filter((m) => projectIds.has(m.projectId)),
-      conversations,
-      messages: d.messages.filter((m) =>
-        conversations.some((c) => c.id === m.conversationId),
-      ),
       saved: d.saved.filter((s) => s.profileId === session.profileId),
       follows: d.follows.filter((f) => f.profileId === session.profileId),
       notifications: d.notifications.filter(
@@ -366,11 +358,6 @@ export class MockFoundry implements FoundryServices {
             p.evidence.some(
               (e) => e.mediaId === m.id && e.visibility === "public",
             ),
-          ) ||
-          d.messages.some(
-            (x) =>
-              x.mediaIds.includes(m.id) &&
-              conversations.some((c) => c.id === x.conversationId),
           ),
       ),
       reports: d.reports.filter(
@@ -1527,73 +1514,6 @@ export class MockFoundry implements FoundryServices {
         if (roleId && find(d.roles, roleId).projectId !== p.id)
           throw new ServiceError("VALIDATION", "Role and project must match.");
         return this.conversation(d, p.id, actor.id, personId, roleId);
-      }),
-    send: (conversationId, body, mediaIds = [], clientId) =>
-      this.transact("messaging.send", (d, actorId) => {
-        const actor = this.actor(d, actorId);
-        const c = find(d.conversations, conversationId, "Conversation");
-        if (
-          !c.participantIds.includes(actor.id) ||
-          !c.participantIds.every((p) => this.connected(d, actor.id, p))
-        )
-          throw new ServiceError(
-            "PERMISSION",
-            "This conversation is unavailable.",
-          );
-        if (clientId) {
-          const previous = d.messages.find((m) => m.id === clientId);
-          if (previous) {
-            if (
-              previous.senderId !== actor.id ||
-              previous.conversationId !== c.id
-            )
-              throw new ServiceError(
-                "CONFLICT",
-                "Message identifier conflict.",
-              );
-            return previous;
-          }
-        }
-        assertText(body, 1, "Message", 10000);
-        for (const mediaId of mediaIds) {
-          const m = find(d.media, mediaId, "Attachment");
-          if (m.ownerId !== actor.id || m.state !== "stored")
-            throw new ServiceError(
-              "VALIDATION",
-              "Wait for your attachment to finish storing.",
-            );
-        }
-        const m = {
-          id: clientId || id("message"),
-          conversationId: c.id,
-          senderId: actor.id,
-          body: body.trim(),
-          mediaIds,
-          createdAt: now(),
-        };
-        d.messages.push(m);
-        c.readAt[actor.id] = m.createdAt;
-        for (const recipient of c.participantIds.filter((p) => p !== actor.id))
-          this.notify(
-            d,
-            recipient,
-            `${actor.name} sent a message`,
-            c.subject,
-            `/workspace/messages/${c.id}`,
-            "messages",
-          );
-        return m;
-      }),
-    read: (conversationId) =>
-      this.transact("messaging.read", (d, actorId) => {
-        const actor = this.actor(d, actorId);
-        const c = find(d.conversations, conversationId, "Conversation");
-        if (!c.participantIds.includes(actor.id))
-          throw new ServiceError(
-            "PERMISSION",
-            "You are not in this conversation.",
-          );
-        c.readAt[actor.id] = now();
       }),
   };
   library: FoundryServices["library"] = {

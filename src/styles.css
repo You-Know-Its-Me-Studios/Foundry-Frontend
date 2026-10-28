@@ -1708,20 +1708,6 @@ dialog > .actions {
   height: 55px;
   object-fit: cover;
 }
-.attachment-chip {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  padding: 9px;
-  font-size: 11px;
-  margin-bottom: 10px;
-}
-.attachment-chip .text-link {
-  font-size: 10px;
-}
 .account-page {
   display: grid;
   max-width: 1190px;
@@ -1899,16 +1885,6 @@ dialog > .actions {
 .prose-page section[id] { scroll-margin-top: 100px; }
 .faq-list > section { padding: 30px 0 12px; border-bottom: 1px solid var(--line); }
 .faq-list > section > h2 { margin-bottom: 8px; }
-.discord-account .compact-definition { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0; }
-.discord-account .compact-definition dt { font-size: 11px; color: var(--muted); }
-.discord-account .compact-definition dd { font-size: 13px; margin: 7px 0 0; }
-.discord-share { margin: 20px 0; }
-.discord-account .actions, .discord-share .actions { flex-wrap: wrap; gap: 14px; }
-.discord-account .setting-row { flex-wrap: wrap; gap: 12px; }
-.discord-account .actions > .text-link { white-space: normal; }
-.discord-moderation .section-heading { flex-wrap: wrap; gap: 16px; }
-.discord-moderation h2 { min-width: 0; overflow-wrap: anywhere; }
-@media(max-width:600px) { .information-contents { grid-template-columns: 1fr; gap: 9px; padding: 22px 0; } .discord-account .compact-definition { grid-template-columns: 1fr; } }
 .prose-sections p {
   font-size: 14px;
   line-height: 1.95;
@@ -2354,188 +2330,6 @@ dialog > .actions {
 .settings-form .form-footer {
   margin-top: 35px;
 }
-.messaging {
-  display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
-  border: 1px solid var(--line);
-  background: var(--bg);
-  align-items: start;
-}
-.conversation-list {
-  border-right: 1px solid var(--line);
-  overflow-y: auto;
-  min-width: 0;
-  background: var(--bg);
-  max-height: 80dvh;
-}
-.conversation-list > h2 {
-  padding: 22px 18px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-}
-.conversation-list > h2 > span {
-  color: var(--muted);
-}
-.conversation-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 20px 16px;
-  border-bottom: 1px solid var(--line);
-  min-width: 0;
-}
-.conversation-item > div {
-  min-width: 0;
-  flex: 1;
-}
-.conversation-item strong {
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.conversation-item div > span {
-  font-size: 10px;
-  display: block;
-  color: var(--muted);
-  margin-bottom: 5px;
-}
-.conversation-item small {
-  font-size: 10px;
-  color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  line-height: 1.6;
-}
-.conversation-item.active {
-  background: var(--panel2);
-  border-left: 2px solid var(--orange);
-  padding-left: 14px;
-}
-.message-thread {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.message-thread > .empty {
-  margin: 0;
-}
-.thread-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  flex-wrap: wrap;
-  padding: var(--panel-padding);
-}
-.thread-header h2 {
-  margin: 0 0 5px;
-}
-.thread-header .text-link {
-  font-size: 10px;
-}
-.thread-header > .small {
-  font-size: 9px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.thread-back {
-  display: none;
-}
-.message-history {
-  flex: 1;
-  overflow-y: auto;
-  max-height: 60dvh;
-  min-height: 0;
-  padding: var(--panel-padding);
-}
-.message {
-  max-width: 87%;
-  margin-bottom: 23px;
-}
-.message.mine {
-  margin-left: auto;
-}
-.message-author {
-  font-size: 10px;
-  display: block;
-  color: var(--muted);
-  margin-bottom: 7px;
-}
-.message-bubble {
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  padding: 13px 17px;
-  border-radius: 1px 8px 8px 8px;
-}
-.message.mine .message-bubble {
-  background: var(--panel2);
-  border-color: #6c6d3d;
-  border-radius: 8px 1px 8px 8px;
-}
-.message-bubble p {
-  font-size: 12px;
-  line-height: 1.9;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: var(--muted);
-}
-.message time {
-  font-size: 9px;
-  display: block;
-  color: var(--muted);
-  margin-top: 7px;
-}
-.message.mine time {
-  text-align: right;
-}
-.message.mine .message-author {
-  text-align: right;
-}
-.message-composer {
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-  padding: var(--panel-padding);
-}
-.message-composer .field {
-  gap: 7px;
-  margin-bottom: 14px;
-}
-.message-composer .field > label {
-  font-size: 10px;
-}
-.message-composer textarea {
-  font-size: 12px;
-  min-height: 65px;
-  background: var(--bg);
-  border-color: var(--line);
-}
-.message-composer > .small {
-  font-size: 9px;
-  margin-top: 14px;
-  color: var(--muted);
-}
-.message-composer .button {
-  min-height: 38px;
-  padding: 8px 15px;
-  font-size: 11px;
-}
-.message-composer .error-box {
-  margin: 10px 0;
-  font-size: 10px;
-  padding: 10px;
-}
-.message-composer .upload-field {
-  margin: 10px 0;
-  padding: 12px;
-}
 .editor-page .page-head h1 {
   max-width: 800px;
 }
@@ -2875,12 +2669,6 @@ dialog > .actions {
   .profile-body {
     gap: 45px;
   }
-  .messaging {
-    grid-template-columns: 235px minmax(0, 1fr);
-  }
-  .thread-header > .small {
-    display: none;
-  }
   .editor-layout {
     grid-template-columns: 190px minmax(0, 1fr);
   }
@@ -3025,33 +2813,6 @@ dialog > .actions {
   .activity-row > .badge {
     font-size: 9px;
     max-width: 90px;
-  }
-  .messaging {
-    grid-template-columns: 190px minmax(0, 1fr);
-  }
-  .conversation-item {
-    padding: 16px 12px;
-    gap: 9px;
-  }
-  .conversation-item > .avatar {
-    width: 25px;
-    height: 27px;
-  }
-  .conversation-item strong {
-    font-size: 10px;
-  }
-  .conversation-item div > span,
-  .conversation-item small {
-    font-size: 9px;
-  }
-  .message {
-    max-width: 96%;
-  }
-  .message-bubble {
-    padding: 11px 13px;
-  }
-  .message-bubble p {
-    font-size: 11px;
   }
   .editor-layout {
     grid-template-columns: 160px minmax(0, 1fr);
@@ -3828,80 +3589,6 @@ dialog > .actions {
   .feed .panel time {
     font-size: 9px;
   }
-  .messaging {
-    display: block;
-    border-color: var(--line);
-  }
-  .conversation-list {
-    border-right: 0;
-    max-height: 650px;
-  }
-  .conversation-item {
-    padding: 20px 17px;
-    gap: 14px;
-  }
-  .conversation-item .avatar {
-    width: 41px;
-    height: 43px;
-  }
-  .conversation-item strong {
-    font-size: 13px;
-  }
-  .conversation-item div > span {
-    font-size: 11px;
-  }
-  .conversation-item small {
-    font-size: 11px;
-    -webkit-line-clamp: 1;
-  }
-  .conversation-item.active {
-    padding-left: 15px;
-  }
-  .message-thread {
-    border-top: 1px solid var(--line);
-  }
-  .messaging.has-thread > .conversation-list {
-    display: none;
-  }
-  .messaging.has-thread .message-thread {
-    border-top: 0;
-  }
-  .thread-back {
-    display: flex;
-  }
-  .thread-header {
-    justify-content: flex-start;
-    gap: 12px;
-  }
-  .thread-header .text-link {
-    font-size: 10px;
-  }
-  .message {
-    max-width: 92%;
-  }
-  .message-bubble {
-    padding: 12px 15px;
-  }
-  .message-bubble p {
-    font-size: 12px;
-  }
-  .message-author {
-    font-size: 10px;
-  }
-  .message time {
-    font-size: 9px;
-  }
-  .message-composer textarea {
-    font-size: 13px;
-  }
-  .message-composer > .small {
-    font-size: 9px;
-  }
-  .message-composer .button {
-    padding: 10px 17px;
-    min-height: 40px;
-    font-size: 12px;
-  }
   .editor-page .page-head {
     display: block;
   }
@@ -4309,21 +3996,6 @@ dialog > .actions {
   }
   .recruitment-filters .field select {
     padding-inline: 9px;
-  }
-  .message-bubble p {
-    font-size: 12px;
-  }
-  .message-composer .text-link {
-    font-size: 10px;
-  }
-  .message-composer .field {
-    margin-bottom: 12px;
-  }
-  .thread-header .text-link {
-    font-size: 9px;
-  }
-  .message-composer .upload-field {
-    padding: 12px;
   }
   .editor-page .page-head .actions > .small {
     font-size: 10px;
@@ -5102,9 +4774,6 @@ dialog > .actions {
 @media (max-width:900px){.learning-layout{grid-template-columns:1fr}.learning-filters{border:1px solid var(--line);padding:20px}.learning-filters>summary{margin-bottom:0}.learning-filters[open]>summary{margin-bottom:24px}.resource-layout{grid-template-columns:1fr}.resource-aside{grid-row:1}.resource-aside .record-management{width:100%}.resource-aside .button{width:auto}}
 @media (max-width:600px){.learning-grid{gap:8px}.resource-byline{font-size:11px}.resource-body p{font-size:16px}.screening-question summary{display:block}.screening-question summary .badge{display:table;margin-top:12px}.record-row,.managed-record{align-items:flex-start;flex-direction:column;gap:12px}.record-row .actions,.managed-record .actions{flex-wrap:wrap}.pricing-columns,.billing-summary{grid-template-columns:1fr}.plus-plan{border-left:0;border-top:1px solid var(--line)}.plan-column{padding:26px}.plan-column>.section-heading{align-items:flex-start;flex-direction:column}.intro-pack{align-items:flex-start;flex-direction:column;padding:24px}.pricing-details dl>div{grid-template-columns:minmax(0, 1fr);gap:8px}.ledger-row{gap:14px;flex-wrap:wrap}.order-row{grid-template-columns:1fr auto}.order-row>strong{grid-column:1/-1}.order-row .button{white-space:normal}.editor-fieldset{padding:22px 16px}.editor-record{padding:14px}.expansion-editor .panel{padding:20px 16px}.business-totals{gap:12px}.business-totals dd{font-size:31px}.business-totals dt{line-height:1.5}.comparison-column{border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:20px}.demo-provider-page .panel{padding:24px 18px}.demo-provider-page .button{white-space:normal}.results-toolbar{align-items:flex-start;flex-direction:column}.results-toolbar label{width:100%;justify-content:space-between}.wrapped-tabs{column-gap:18px}.wrapped-tabs>button,.wrapped-tabs>a{font-size:12px;padding-left:0;padding-right:0}.expansion-page .page-head,.expansion-editor .page-head{gap:20px}}
 
-/* Keep recovery actions readable beside concise Discord status messages. */
-.discord-account .error-box { display: block; }
-.discord-account .error-box .text-link { display: block; margin-top: 0.5rem; }
 .page-head > div:first-child {
   flex: 1 1 24rem;
 }
@@ -5145,8 +4814,7 @@ dialog > .actions {
 .panel > :first-child { margin-top: 0; }
 .panel > :last-child { margin-bottom: 0; }
 .button > svg, .text-link > svg, .back-link > svg { flex-shrink: 0; }
-.section-heading > *, .dialog-head > *, .compact-row > *, .setting-row > *,
-.record-actions > *, .thread-header > *, .roster-row > * { min-width: 0; }
+.section-heading > *, .dialog-head > *, .compact-row > *, .setting-row > *, .record-actions > *, .roster-row > * { min-width: 0; }
 .section-heading > h2, .section-heading > h3 { margin: 0; }
 .error-box > div, .info-box, .success-box, .inline-error, .field-error {
   min-width: 0;
@@ -5213,3 +4881,5 @@ dialog > .actions {
 .finance-balances dd { margin: .5rem 0 0; font-size: 1.5rem; overflow-wrap: anywhere; }
 .finance-history { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); border-bottom: 1px solid var(--border); }
 .finance-history > div { min-width: 0; overflow-wrap: anywhere; }
+
+@media(max-width:600px) { .information-contents { grid-template-columns: 1fr; gap: 9px; padding: 22px 0; } }

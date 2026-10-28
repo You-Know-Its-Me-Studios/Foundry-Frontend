@@ -279,13 +279,6 @@
 .market-thread-choice.active {
   color: #ff601f;
 }
-.market-support-message {
-  padding: 1.2rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.market-support-message p {
-  margin: 0.6rem 0;
-}
 .market-support-layout form {
   margin-top: 1.5rem;
 }

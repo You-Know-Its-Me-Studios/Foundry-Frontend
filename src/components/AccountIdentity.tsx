@@ -35,7 +35,7 @@ function AccountIdentityForm() {
     rawReturn = params.get("returnTo");
   const returnTo = [
     "/workspace/storefront",
-    "/workspace/account#discord",
+    "/workspace/account#agreements",
   ].includes(rawReturn || "")
     ? rawReturn
     : null;
@@ -164,7 +164,7 @@ function AccountIdentityForm() {
         <Link className="text-link" to={returnTo}>
           {returnTo.includes("storefront")
             ? "Return to Seller Setup"
-            : "Return to Discord Connection"}
+            : "Return to Agreements"}
         </Link>
       )}
     </section>

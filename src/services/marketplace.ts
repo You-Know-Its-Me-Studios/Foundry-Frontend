@@ -235,7 +235,6 @@ export interface MarketplaceServices {
     subject: string;
     text: string;
   }): Promise<MarketSupport>;
-  reply(id: string, text: string): Promise<MarketSupport>;
   escalate(id: string): Promise<MarketSupport>;
   resolve(id: string, reason: string): Promise<MarketSupport>;
   refund(
@@ -587,10 +586,6 @@ export class HttpMarketplace implements MarketplaceServices {
     subject: string;
     text: string;
   }) => request<MarketSupport>("/marketplace/support", "POST", input);
-  reply = (id: string, text: string) =>
-    request<MarketSupport>(`/marketplace/support/${id}/replies`, "POST", {
-      text,
-    });
   escalate = (id: string) =>
     request<MarketSupport>(`/marketplace/support/${id}/escalate`, "POST");
   resolve = (id: string, reason: string) =>

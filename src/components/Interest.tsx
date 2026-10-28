@@ -1,6 +1,7 @@
+import { openAlloyConversation } from "../alloy/navigation";
 import { useState } from "react";
 import { isDemoMode } from "../services/api";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Project } from "../domain/models";
 import { recruitmentPolicy } from "../domain/collaboration";
@@ -100,7 +101,6 @@ export function InterestList({
   const { data, services } = useApp(),
     person = usePerson()!,
     task = useTask();
-  const navigate = useNavigate();
   const items = data.expressionsOfInterest.filter(
     (e) =>
       (!projectId || e.projectId === projectId) &&
@@ -156,15 +156,14 @@ export function InterestList({
               )}
               {owner && e.status !== "withdrawn" && (
                 <button
+                  aria-label="Open conversation in Alloy (opens in a new tab)"
                   className="button subtle"
                   disabled={task.pending}
                   onClick={() =>
                     void task.run(async () => {
-                      const c = await services.messaging.start(
-                        e.projectId,
-                        e.personId,
+                      await openAlloyConversation(() =>
+                        services.messaging.start(e.projectId, e.personId),
                       );
-                      navigate(`/workspace/messages/${c.id}`);
                     })
                   }
                 >

@@ -114,8 +114,6 @@ function view(profileId: string | null, revision = 1): ViewData {
     memberships: [],
     updates: [],
     milestones: [],
-    conversations: [],
-    messages: [],
     saved: [],
     follows: [],
     notifications: [],

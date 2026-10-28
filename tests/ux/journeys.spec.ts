@@ -445,7 +445,6 @@ test("resource authoring, saved resources, beginner paths and legacy destination
     ["marketplace", "/marketplace"],
     ["saved", "/workspace/saved?tab=resources"],
     ["project-start", "/projects/new"],
-    ["messages-empty", "/workspace/messages"],
     ["profile", "/workspace/settings"],
   ]) {
     await page.goto(path);

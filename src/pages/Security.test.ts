@@ -494,7 +494,7 @@ describe("Pending Sign-In", () => {
     mocks.app.account = null;
     mocks.app.mfaChallenge = {
       expiresAt: new Date(Date.now() + 600_000).toISOString(),
-      next: "/workspace/messages",
+      next: "/alloy/messages",
     };
   });
   it("accepts a recovery code, prevents concurrent submits, and returns to the server destination", async () => {
@@ -519,10 +519,10 @@ describe("Pending Sign-In", () => {
     expect(mocks.challenge).toHaveBeenCalledTimes(1);
     expect(mocks.challenge).toHaveBeenCalledWith("isolated-code");
     await act(async () => {
-      complete({ profileId: "isolated-account", next: "/workspace/messages" });
+      complete({ profileId: "isolated-account", next: "/alloy/messages" });
     });
     expect(container.querySelector("[data-location]")?.textContent).toBe(
-      "/workspace/messages",
+      "/alloy/messages",
     );
   });
   it("shows a failed factor and allows retry without granting a session", async () => {
@@ -539,7 +539,7 @@ describe("Pending Sign-In", () => {
   it("recovers a session-refresh failure without asking to reuse a consumed code", async () => {
     mocks.challenge.mockResolvedValueOnce({
       profileId: "isolated-account",
-      next: "/workspace/messages",
+      next: "/alloy/messages",
     });
     mocks.session.mockRejectedValueOnce(new Error("Connection interrupted."));
     await render(createElement(MfaChallenge), "/sign-in/mfa");
@@ -551,7 +551,7 @@ describe("Pending Sign-In", () => {
     await click("Continue to Your Account");
     expect(mocks.challenge).toHaveBeenCalledTimes(1);
     expect(container.querySelector("[data-location]")?.textContent).toBe(
-      "/workspace/messages",
+      "/alloy/messages",
     );
   });
   it("does not expose a challenge form when the pending sign-in has expired", async () => {

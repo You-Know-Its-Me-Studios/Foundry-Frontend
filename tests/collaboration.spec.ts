@@ -172,10 +172,16 @@ test("Open to Interest introductions, owner review, invitation-only access and r
     .getByRole("button", { name: "Mark Reviewed", exact: true })
     .click();
   await expect(page.locator(".interest-list")).toContainText("Reviewed");
-  await page
-    .getByRole("button", { name: "Begin Conversation", exact: true })
-    .click();
-  await expect(page).toHaveURL(/workspace\/messages\//);
+  await page.context().route("https://joinfoundry.xyz/alloy", (route) => route.fulfill({
+    status: 200, contentType: "text/html", body: "<h1>Alloy destination</h1>",
+  }));
+  const popupOpened = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Open conversation in Alloy (opens in a new tab)", exact: true }).click();
+  const alloy = await popupOpened;
+  await expect(alloy).toHaveURL("https://joinfoundry.xyz/alloy");
+  expect(await alloy.evaluate(() => window.opener)).toBeNull();
+  await expect(page).toHaveURL(/manage\/tidemark\/recruitment$/);
+  await alloy.close();
   await enter(page, "Morgan Vale", "/manage/afterlight/recruitment");
   await page
     .getByLabel("Application Access", { exact: true })

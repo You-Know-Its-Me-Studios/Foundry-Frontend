@@ -1,3 +1,4 @@
+import { openAlloyConversation } from "../alloy/navigation";
 import { WorkHub } from "./WorkHub";
 import { RecruitmentFields } from "../components/CollaborationFields";
 import { InterestList } from "../components/Interest";
@@ -378,16 +379,18 @@ function ProjectManagement() {
                 )}
                 {profile && profile.id !== person.id && (
                   <button
+                    aria-label="Open conversation in Alloy (opens in a new tab)"
                     className="button subtle small"
                     disabled={task.pending}
                     onClick={() => {
                       void task.run(async () => {
-                        const c = await services.messaging.start(
-                          p.id,
-                          owner ? profile.id : p.ownerId,
-                          m.roleId,
+                        await openAlloyConversation(() =>
+                          services.messaging.start(
+                            p.id,
+                            owner ? profile.id : p.ownerId,
+                            m.roleId,
+                          ),
                         );
-                        window.location.assign(`/workspace/messages/${c.id}`);
                       });
                     }}
                   >
@@ -852,11 +855,7 @@ function ModerationQueue() {
         body="Hiding a listing removes it from public discovery."
       />
       <CommunityModeration />
-      <p>
-        <Link className="text-link" to="/moderation/discord">
-          Discord Reports & Operations
-        </Link>
-      </p>
+      <p></p>
       <div className="tab-bar">
         {["open", "all"].map((t) => (
           <button

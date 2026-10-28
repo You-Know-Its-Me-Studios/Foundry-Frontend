@@ -269,45 +269,33 @@ test("real API: registration, portfolio, draft, publication, recruitment, revisi
     .filter({ hasText: member.name })
     .first()
     .click();
-  const conversationButton = op
-    .getByRole("button", { name: /Conversation|Message/ })
-    .first();
-  if (await conversationButton.count()) {
-    await conversationButton.click();
-    await expect(op).toHaveURL(/messages/);
-    await op
-      .getByLabel("Message", { exact: true })
-      .fill("The review branch is ready for your first pass.");
-    let failed = false;
-    await op.route("**/api/conversations/*/messages", (route) => {
-      if (!failed && route.request().method() === "POST") {
-        failed = true;
-        return route.abort("failed");
-      }
-      return route.continue();
-    });
-    await op.getByRole("button", { name: "Send", exact: true }).click();
-    await expect(op.getByRole("alert")).toContainText("could not be reached");
-    await expect(op.getByLabel("Message", { exact: true })).toHaveValue(
-      "The review branch is ready for your first pass.",
-    );
-    await op.getByRole("button", { name: "Retry Send", exact: true }).click();
-    await expect(
-      op
-        .getByText("The review branch is ready for your first pass.", {
-          exact: true,
-        })
-        .last(),
-    ).toBeVisible();
-    await mp.goto(new URL(op.url()).pathname);
-    await expect(
-      mp
-        .getByText("The review branch is ready for your first pass.", {
-          exact: true,
-        })
-        .last(),
-    ).toBeVisible();
-  }
+  const conversationButton = op.getByRole("button", { name: "Open conversation in Alloy (opens in a new tab)", exact: true });
+  const originalPage = op.url();
+  const popupOpened = op.waitForEvent("popup");
+  await conversationButton.click();
+  const alloy = await popupOpened;
+  await expect(alloy).toHaveURL(/\/alloy\/messages\//);
+  expect(await alloy.evaluate(() => window.opener)).toBeNull();
+  await expect(op).toHaveURL(originalPage);
+  await alloy.getByLabel("Message", { exact: true }).fill("The review branch is ready for your first pass.");
+  let failed = false;
+  await alloy.route("**/api/alloy/conversations/*/messages", (route) => {
+    if (!failed && route.request().method() === "POST") {
+      failed = true;
+      return route.abort("failed");
+    }
+    return route.continue();
+  });
+  await alloy.getByRole("button", { name: "Send message", exact: true }).click();
+  await expect(alloy.getByText("Not sent", { exact: true })).toBeVisible();
+  await expect(alloy.getByLabel("Message", { exact: true })).toHaveValue("The review branch is ready for your first pass.");
+  await alloy.getByRole("button", { name: "Retry message", exact: true }).click();
+  await expect(alloy.locator(".alloy-message-text").filter({ hasText: "The review branch is ready for your first pass." })).toHaveCount(1);
+  const conversationId = new URL(alloy.url()).pathname.split("/").at(-1);
+  const otherView = await mp.request.get(`http://localhost:3001/api/alloy/conversations/${conversationId}`);
+  expect(otherView.ok(), await otherView.text()).toBe(true);
+  expect((await otherView.json()).messages).toEqual(expect.arrayContaining([expect.objectContaining({ body: "The review branch is ready for your first pass." })]));
+  await alloy.close();
   for (const width of [375, 768, 1280, 1440]) {
     await mp.setViewportSize({ width, height: 900 });
     await mp.goto(projectPath);
@@ -477,11 +465,14 @@ test("real API: experience, invitations, uploads, saved items and published upda
   await expect(op).toHaveURL(/workspace\/invitations\//);
   const invitationPath = new URL(op.url()).pathname;
   await rp.goto(invitationPath);
-  await rp
-    .getByRole("button", { name: "Accept a Conversation", exact: true })
-    .click();
-  await expect(rp).toHaveURL(/workspace\/messages\//);
-  await expect(rp.getByLabel("Message", { exact: true })).toBeVisible();
+  const invitationPopup = rp.waitForEvent("popup");
+  await rp.getByRole("button", { name: "Accept a Conversation (opens Alloy in a new tab)", exact: true }).click();
+  const invitedConversation = await invitationPopup;
+  await expect(invitedConversation).toHaveURL(/\/alloy\/messages\//);
+  await expect(invitedConversation.getByLabel("Message", { exact: true })).toBeVisible();
+  expect(await invitedConversation.evaluate(() => window.opener)).toBeNull();
+  await expect(rp).toHaveURL(new RegExp(invitationPath + "$"));
+  await invitedConversation.close();
   const memberships = await rp.evaluate(async () => {
     const d = await (
       await fetch("http://localhost:3001/api/view", { credentials: "include" })

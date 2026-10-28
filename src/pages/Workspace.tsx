@@ -1,3 +1,4 @@
+import { openAlloyTab } from "../alloy/navigation";
 import { ProfileNames } from "../components/ProfileNames";
 import {
   skillOptions,
@@ -38,25 +39,16 @@ import {
 } from "../components/ProfileFeatures";
 import { categoryLabels } from "../domain/labels";
 import type { ProjectCategory } from "../domain/labels";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   Navigate,
   useNavigate,
   useBlocker,
   useBeforeUnload,
-  useParams,
   useSearchParams,
 } from "react-router-dom";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bell,
-  ChatCircle,
-  CheckCircle,
-  PaperPlaneTilt,
-  Plus,
-} from "@phosphor-icons/react";
+import { ArrowRight, Bell, CheckCircle, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
 import { COMPENSATION_KINDS, DISCIPLINES } from "../domain/validation";
@@ -67,14 +59,12 @@ import {
   Empty,
   ErrorBox,
   Field,
-  MediaLink,
   Modal,
   PageHead,
   Pending,
   PersonCard,
   ProjectCard,
   Unavailable,
-  UploadField,
 } from "../components/ui";
 export function Dashboard() {
   const { data, workspace } = useApp(),
@@ -160,27 +150,6 @@ export function Dashboard() {
               </Link>
             ))}
           </div>
-        </section>
-      )}
-      {!!data.conversations.length && (
-        <section className="mt">
-          <div className="section-heading">
-            <h2>Recent Conversations</h2>
-            <Link className="text-link" to="/workspace/messages">
-              All Messages
-            </Link>
-          </div>
-          {data.conversations.slice(0, 3).map((c) => (
-            <Link
-              className="compact-row"
-              key={c.id}
-              to={`/workspace/messages/${c.id}`}
-            >
-              <ChatCircle size={20} />
-              <span>{c.subject}</span>
-              <ArrowRight size={18} />
-            </Link>
-          ))}
         </section>
       )}
       <FollowingActivity />
@@ -399,7 +368,21 @@ export function Notifications() {
             <button
               className={`notification-row ${!n.read ? "unread" : ""}`}
               key={n.id}
+              aria-label={
+                n.href.startsWith("/alloy/")
+                  ? `${n.title} (opens in a new tab)`
+                  : undefined
+              }
               onClick={() => {
+                if (n.href.startsWith("/alloy/")) {
+                  void task.run(() =>
+                    openAlloyTab(async () => {
+                      await services.notifications.read(n.id);
+                      return n.href;
+                    }),
+                  );
+                  return;
+                }
                 void task.run(async () => {
                   await services.notifications.read(n.id);
                   navigate(n.href);
@@ -435,274 +418,6 @@ export function Notifications() {
           }
         />
       )}
-    </>
-  );
-}
-export function Messages() {
-  const { conversationId } = useParams();
-  const { data, services, act } = useApp();
-  const person = usePerson()!;
-  const task = useTask();
-  const [body, setBody] = useState("");
-  const [attachments, setAttachments] = useState<
-    { id: string; name: string }[]
-  >([]);
-  const [attach, setAttach] = useState(false);
-  const clientId = useRef(crypto.randomUUID());
-  const bottom = useRef<HTMLDivElement>(null);
-  const c = data.conversations.find((c) => c.id === conversationId);
-  const messages = data.messages
-    .filter((m) => m.conversationId === c?.id)
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const unread =
-    !!c &&
-    messages.some(
-      (m) =>
-        m.senderId !== person.id && m.createdAt > (c.readAt[person.id] || ""),
-    );
-  useEffect(() => {
-    if (c && unread)
-      void act(() => services.messaging.read(c.id)).catch(() => {});
-  }, [c?.id, unread, act, services]);
-  useEffect(() => {
-    setBody("");
-    setAttachments([]);
-    task.clearError();
-    clientId.current = crypto.randomUUID();
-  }, [conversationId]);
-  useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "nearest" });
-  }, [messages.length]);
-  if (!isDemoMode && !data.conversations.length && !conversationId)
-    return (
-      <>
-        <PageHead title="Messages" />
-        <Empty
-          title="No Conversations Yet"
-          body="Conversations start around applications and invitations. Find an opening or invite someone to a project you manage."
-          action={
-            <Link className="button" to="/projects">
-              Explore Projects
-            </Link>
-          }
-        />
-      </>
-    );
-  return (
-    <>
-      <PageHead title="Messages" />
-      <div className={`messaging ${conversationId ? "has-thread" : ""}`}>
-        <aside className="conversation-list">
-          <h2>
-            Conversations <span>{data.conversations.length}</span>
-          </h2>
-          {data.conversations.length ? (
-            data.conversations.map((thread) => {
-              const other = data.profiles.find(
-                (p) =>
-                  p.id === thread.participantIds.find((id) => id !== person.id),
-              );
-              const last = data.messages
-                .filter((m) => m.conversationId === thread.id)
-                .at(-1);
-              const isUnread =
-                last?.senderId !== person.id &&
-                (last?.createdAt || "") > (thread.readAt[person.id] || "");
-              return (
-                <Link
-                  className={`conversation-item ${thread.id === c?.id ? "active" : ""}`}
-                  to={`/workspace/messages/${thread.id}`}
-                  key={thread.id}
-                >
-                  <Avatar person={other} size="small" />
-                  <div>
-                    <strong>
-                      {other?.name || "Project conversation"}
-                      {isUnread && <span className="status-dot" />}
-                    </strong>
-                    <span>{thread.subject}</span>
-                    <small>{last?.body || "No messages yet"}</small>
-                  </div>
-                </Link>
-              );
-            })
-          ) : (
-            <p className="small muted padding">
-              Apply to a role or accept an invitation to start a conversation.
-            </p>
-          )}
-        </aside>
-        <section className="message-thread">
-          {c ? (
-            <>
-              <header className="thread-header">
-                <Link
-                  className="icon-button thread-back"
-                  to="/workspace/messages"
-                  aria-label="All Conversations"
-                >
-                  <ArrowLeft size={20} />
-                </Link>
-                <div>
-                  <h2>{c.subject}</h2>
-                  <Link
-                    className="text-link small"
-                    to={`/projects/${c.projectId}${c.roleId ? `/roles/${c.roleId}` : ""}`}
-                  >
-                    View Project Context <ArrowRight size={13} />
-                  </Link>
-                </div>
-              </header>
-              <div className="message-history" aria-label="Messages">
-                {messages.length ? (
-                  messages.map((m) => (
-                    <div
-                      className={`message ${m.senderId === person.id ? "mine" : ""}`}
-                      key={m.id}
-                    >
-                      <span className="message-author">
-                        {data.profiles.find((p) => p.id === m.senderId)?.name ||
-                          "Private profile"}
-                      </span>
-                      <div className="message-bubble">
-                        <p>{m.body}</p>
-                        {m.mediaIds.map((id) => (
-                          <MediaLink
-                            key={id}
-                            mediaId={id}
-                            label={
-                              data.media.find((m) => m.id === id)?.name ||
-                              "Attachment"
-                            }
-                          />
-                        ))}
-                      </div>
-                      <time dateTime={m.createdAt}>
-                        {new Date(m.createdAt).toLocaleString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          hour: "numeric",
-                          minute: "2-digit",
-                        })}
-                      </time>
-                    </div>
-                  ))
-                ) : (
-                  <Empty title="The conversation is open" body="" />
-                )}
-                <div ref={bottom} />
-              </div>
-              <form
-                className="message-composer"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void task.run(async () => {
-                    await services.messaging.send(
-                      c.id,
-                      body,
-                      attachments.map((a) => a.id),
-                      clientId.current,
-                    );
-                    setBody("");
-                    setAttachments([]);
-                    setAttach(false);
-                    clientId.current = crypto.randomUUID();
-                  }, "Message stored in this conversation.");
-                }}
-              >
-                <Field label="Message">
-                  <textarea
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    rows={3}
-                    maxLength={10000}
-                    required
-                    placeholder="Discuss the work, ask a question…"
-                  />
-                </Field>
-                {attach && (
-                  <UploadField
-                    onStored={(id, name) =>
-                      setAttachments((a) => [...a, { id, name }])
-                    }
-                  />
-                )}{" "}
-                {attachments.map((a) => (
-                  <div className="attachment-chip" key={a.id}>
-                    <span>{a.name} · stored</span>
-                    <button
-                      type="button"
-                      className="text-link"
-                      onClick={() =>
-                        setAttachments((items) =>
-                          items.filter((x) => x.id !== a.id),
-                        )
-                      }
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-                <ErrorBox error={task.error} />
-                <div className="actions between">
-                  <button
-                    type="button"
-                    className="text-link small"
-                    onClick={() => setAttach(!attach)}
-                  >
-                    {controlLabel(
-                      attach ? "Hide attachment upload" : "Add attachment",
-                    )}
-                  </button>
-                  <button
-                    className="button"
-                    disabled={task.pending || !body.trim()}
-                  >
-                    {controlLabel(
-                      task.pending ? (
-                        <Pending label="Sending…" />
-                      ) : task.error ? (
-                        "Retry send"
-                      ) : (
-                        "Send"
-                      ),
-                    )}
-                    <PaperPlaneTilt size={16} />
-                  </button>
-                </div>
-              </form>
-            </>
-          ) : conversationId ? (
-            <Empty
-              title="This conversation is unavailable"
-              body="Choose a conversation you participate in."
-              action={
-                <Link className="button subtle" to="/workspace/messages">
-                  All Conversations
-                </Link>
-              }
-            />
-          ) : (
-            <Empty
-              title={
-                isDemoMode
-                  ? "Open a project conversation"
-                  : data.conversations.length
-                    ? "Choose a Conversation"
-                    : "No Conversations Yet"
-              }
-              body=""
-              action={
-                !isDemoMode && !data.conversations.length ? (
-                  <Link className="button" to="/projects">
-                    Explore Projects
-                  </Link>
-                ) : undefined
-              }
-            />
-          )}
-        </section>
-      </div>
     </>
   );
 }

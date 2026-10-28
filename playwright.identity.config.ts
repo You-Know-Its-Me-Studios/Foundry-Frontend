@@ -2,13 +2,13 @@ import { defineConfig } from "@playwright/test";
 process.env.FOUNDRY_INFO_DEMO = "http://localhost:5188";
 process.env.FOUNDRY_INFO_API = "http://localhost:3003/api/showcase/domain";
 export default defineConfig({
-  testDir: "./tests/discord",
+  testDir: "./tests/identity",
   workers: 1,
   fullyParallel: false,
   timeout: 90000,
   expect: { timeout: 15000 },
   reporter: "list",
-  outputDir: "artifacts/discord-entry/test-results",
+  outputDir: "artifacts/identity/test-results",
   use: {
     baseURL: "http://localhost:5179",
     channel: "chrome",
@@ -30,7 +30,7 @@ export default defineConfig({
       },
     },
     {
-      command: "npx tsx tests/discord-browser-server.ts",
+      command: "npx tsx tests/identity-browser-server.ts",
       cwd: "../Backend",
       url: "http://localhost:3003/health",
       timeout: 180000,

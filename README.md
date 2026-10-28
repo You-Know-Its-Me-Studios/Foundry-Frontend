@@ -8,13 +8,13 @@ Learning directories, publishing rules and isolated browser checks: [Learning](d
 
 Cloudflare Workers setup, static routing, portfolio metadata, and cutover limits: [Cloudflare](docs/CLOUDFLARE.md).
 
-Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Discord linking, listing sharing, reporting, demo isolation, and verification limits: [Discord](docs/DISCORD.md).
+Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Native communication: [Alloy backend contracts](../Backend/docs/ALLOY.md). Identity and agreement evidence: [Signing](../Backend/docs/DIDIT-SIGNING.md).
 
 Current live/demo deployment, evidence and verification: [Release](docs/RELEASE.md).
 
 A React, TypeScript, and Vite frontend for finding collaborators on AI-led software and game projects. **Foundry** is the platform; **hivecoding** describes people developing together with AI.
 
-The default adapter connects to the authenticated API. **https://joinfoundry.xyz** uses real live data; payments remain disabled pending setup. **https://demo.joinfoundry.xyz** runs the same application with sample personas and working simulations in a separate MongoDB database. See [Expansion](docs/EXPANSION.md), [Contracts](docs/EXPANSION-CONTRACTS.md), [Data Isolation](docs/DEMO-DATA.md) and [Commercial Activation](docs/COMMERCIAL.md). The optional browser-local adapter described below is retained for baseline development tests.
+The default adapter connects to the authenticated API. **https://joinfoundry.xyz** uses real live data; eligible payment workflows are live; see [Product Status](docs/PRODUCT-STATUS.md) for current limits. **https://demo.joinfoundry.xyz** runs the same application with sample personas and working simulations in a separate MongoDB database. See [Expansion](docs/EXPANSION.md), [Contracts](docs/EXPANSION-CONTRACTS.md), [Data Isolation](docs/DEMO-DATA.md) and [Commercial Activation](docs/COMMERCIAL.md). The optional browser-local adapter described below is retained for baseline development tests.
 
 This directory is the independent frontend Git repository. The sibling `Backend/` directory has its own repository; there is no shared parent repository.
 

@@ -90,7 +90,7 @@ function MemberNotices() {
           </p>
           {n.kind === "express" && n.policyKind === "commercial-access" && (
             <p>
-              <Link className="text-link" to="/workspace/account#discord">
+              <Link className="text-link" to="/workspace/account#agreements">
                 Review Commercial Agreement
               </Link>
             </p>

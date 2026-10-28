@@ -281,7 +281,7 @@ describe("HTTP Service Boundary", () => {
     });
     const challenge = {
       expiresAt: "2030-01-01T00:00:00Z",
-      next: "/workspace/messages",
+      next: "/alloy/messages",
     };
     const json = (value: unknown) => new Response(JSON.stringify(value));
     const fetcher = vi

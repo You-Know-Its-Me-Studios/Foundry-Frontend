@@ -1,7 +1,6 @@
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { isDemoMode } from "../services/api";
 import { localClock, utcWindow } from "../domain/working-time";
-import { DiscordShare } from "../components/Discord";
 import { InterestAction } from "../components/Interest";
 import {
   RolePlanPanel,
@@ -276,7 +275,15 @@ export function ProjectDetail() {
           <section id="updates" className="detail-section">
             <h2>Project Updates</h2>
             {updates.length ? (
-              <ActivityTimeline entries={updates.map(u => ({ id: u.id, at: u.createdAt, title: u.title, body: u.body, label: "Project Update" }))} />
+              <ActivityTimeline
+                entries={updates.map((u) => ({
+                  id: u.id,
+                  at: u.createdAt,
+                  title: u.title,
+                  body: u.body,
+                  label: "Project Update",
+                }))}
+              />
             ) : (
               <Empty
                 title="No public updates yet"
@@ -464,12 +471,6 @@ export function RoleDetail() {
             </Badge>
           </div>
           <h1>{r.title}</h1>
-          <DiscordShare
-            kind="role"
-            id={r.id}
-            owner={p.ownerId === person?.id}
-            eligible={r.compensation.kinds.includes("cash")}
-          />
           <p className="lede">
             {p.name} · {p.tagline}
           </p>
@@ -590,7 +591,8 @@ function ApplicationForm({ role }: { role: Role }) {
     person.portfolio.slice(0, 1).map((p) => p.id),
   );
   return (
-    <form className="form-stack"
+    <form
+      className="form-stack"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         void task.run(async () => {
@@ -746,7 +748,8 @@ export function InviteModal({
           }
         />
       ) : (
-        <form className="form-stack"
+        <form
+          className="form-stack"
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {
@@ -847,6 +850,17 @@ export function PersonDetail() {
         </div>
         <div className="actions">
           <SaveButton kind="person" targetId={profile.id} />
+          {actor?.id !== profile.id && !profile.demo && !blocked && (
+            <Link
+              className="button subtle"
+              to={`/alloy/messages?to=${encodeURIComponent(profile.id)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Message ${profile.name} in Alloy (opens in a new tab)`}
+            >
+              Message <ArrowUpRight size={17} />
+            </Link>
+          )}
           {actor?.id === profile.id ? (
             <Link className="button" to="/workspace/settings">
               Edit Profile
@@ -874,8 +888,8 @@ export function PersonDetail() {
       </div>
       {actor?.id !== profile.id && !profile.demo && (
         <p className="small muted">
-          Invite this person to a specific opening you manage. Applications and
-          accepted invitations provide the context for conversations.
+          Send a message request in Alloy or invite this person to a specific
+          opening you manage.
         </p>
       )}
       <div className="profile-body">
