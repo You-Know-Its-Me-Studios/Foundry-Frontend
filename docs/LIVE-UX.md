@@ -1,6 +1,16 @@
 # Live-Site UX Corrections
 
-These changes are enabled only when the existing `isDemoMode` flag is false. The hosted demo and browser-local mock keep their previous presentation, sample defaults, navigation, and workflow behavior. `main.tsx` sets the experience attribute; `live.css` scopes the added layout rules. No demo records are migrated or reset.
+## Current local layouts, 2026-10-28
+
+The Foundry horizontal-header redesign and Alloy layout correction are complete locally and have passed their recorded browser checks. They are **not deployed**. Foundry uses its neutral/gold theme, supplied source mark, revised homepage and responsive navigation/account menus. Alloy has its own sidebar and contextual community header, in-page conversation/community creation and settings, saved scoped appearance, themed selects and a populated responsive worktable. The earlier main-site rail and Alloy dock are removed; substantial settings/setup flows are no longer modal.
+
+Foundry's checks and screenshot inventory are `artifacts/redesign/foundry-browser-report.json` and `foundry-public-browser-report.json`. They cover representative public, signed-in, empty, loading/error/retry and clearly labeled browser-fixture states at 390–1920px without financial mutations. Alloy's passing run is recorded in `artifacts/alloy-layout-results/.last-run.json`; captures under `artifacts/alloy-layout/` include ordinary chat, actual shared work, community setup, saved settings, opened menus, pointer/keyboard search and mobile/tablet states. Its real isolated backend journey checks persistence and permission revocation. See [EDITORIAL.md](EDITORIAL.md) and [ALLOY.md](ALLOY.md) for exact scope and limits.
+
+No current proof of calling, physical-device keyboard behavior, closed-browser notifications or advanced media ingestion is claimed. Native voice/video/screen sharing and advanced media remain explicit deferrals; microphone/camera/speaker selectors are absent until a working calling path can enumerate and use actual devices.
+
+## Earlier live-mode correction, 2026-10-25
+
+The original correction below was enabled only when `isDemoMode` was false, using the experience attribute and `live.css`. That scope describes its historical release, not the current shared horizontal redesign. No demo records were migrated or reset.
 
 ## Audit Completion Matrix
 
@@ -11,7 +21,7 @@ These changes are enabled only when the existing `isDemoMode` flag is false. The
 | Split Account controls              | Live Profile & Preferences omits the duplicate Account tab; old URLs redirect to Account.                                                                                                                       |
 | Generic/technical editors           | Action-specific headings, private alert controls, readable search summaries, contextual engagement sources, derived parties/revisions, currency inputs, local date/time inputs, and useful prerequisite states. |
 | Incorrect editor return destination | Kind-specific destinations and validated internal return paths survive draft saves.                                                                                                                             |
-| Mobile workspace navigation         | A labeled section selector replaces the scrolling sidebar on narrow live layouts. Settings tabs wrap.                                                                                                           |
+| Mobile workspace navigation         | The earlier selector treatment is superseded locally by the horizontal header and contextual Workspace menu. Account settings retain their real routes and wrapping tabs.                                       |
 | Redundant project step and terms    | Seven live steps omit the non-editable Team step. Shared ownership/access terms are separate from per-role workload and deliverables.                                                                           |
 | Checklist dead ends                 | Missing requirements link to their step, move keyboard focus, and block publication until resolved.                                                                                                             |
 | Long mobile filters                 | Native modal dialog, collapsed option groups, sticky Show Results, Escape handling, and focus restoration.                                                                                                      |

@@ -1,0 +1,431 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+const mocked = vi.hoisted(() => ({
+  person: { id: "person", name: "Owner" },
+  refresh: vi.fn(),
+  upload: vi.fn(),
+  mediaUrl: vi.fn(),
+  community: vi.fn(),
+  saveCommunity: vi.fn(),
+  createRoom: vi.fn(),
+  invite: vi.fn(),
+  saveRole: vi.fn(),
+  communityAction: vi.fn(),
+  revokeInvite: vi.fn(),
+}));
+vi.mock("../../src/app/state", () => {
+  const services = { media: { upload: mocked.upload, url: mocked.mediaUrl } };
+  return { usePerson: () => mocked.person, useApp: () => ({ services }) };
+});
+vi.mock("../../src/alloy/api", () => ({ alloyApi: mocked }));
+vi.mock("../../src/alloy/state", async (load) => ({
+  ...(await load<typeof import("../../src/alloy/state")>()),
+  useAlloy: () => ({
+    loading: false,
+    refresh: mocked.refresh,
+    home: {
+      templates: [
+        {
+          id: "community",
+          name: "Community",
+          description: "Rooms for everyday conversation.",
+        },
+        { id: "blank", name: "Blank", description: "Start without rooms." },
+      ],
+      communities: [],
+      profiles: [],
+    },
+  }),
+}));
+import {
+  Communities,
+  CommunityScreen,
+  CommunitySettings,
+  CommunitySetup,
+} from "../../src/alloy/Communities";
+
+let root: Root,
+  container: HTMLDivElement,
+  router: ReturnType<typeof createMemoryRouter>;
+const draftKey = (route = "new", person = "person") =>
+  `foundry:alloy:community-draft:${person}:${route}`;
+function detail(owner = true) {
+  return {
+    community: {
+      id: "community-one",
+      name: "Cooperative",
+      description: "A place to work together",
+      ownerId: owner ? "person" : "other",
+      visibility: "private",
+      accent: "#f4d66c",
+      roles: [
+        { id: "member", name: "Member", permissions: ["read", "send"] },
+        {
+          id: "moderator",
+          name: "Moderator",
+          permissions: ["read", "manageMembers", "manageInvites"],
+        },
+      ],
+    },
+    members: [
+      {
+        profileId: "person",
+        state: "active",
+        roleIds: ["member"],
+        joinedAt: "2026-10-28",
+      },
+      {
+        profileId: "other",
+        state: "active",
+        roleIds: ["member"],
+        joinedAt: "2026-10-28",
+      },
+    ],
+    profiles: [
+      { id: "person", name: "Owner" },
+      { id: "other", name: "Colleague" },
+    ],
+    rooms: [],
+    artifacts: [],
+    invites: [],
+    joined: true,
+    permissions: {
+      owner,
+      manageMembers: owner,
+      manageRooms: owner,
+      manageInvites: owner,
+    },
+  };
+}
+async function mount(route: string) {
+  router = createMemoryRouter(
+    [
+      { path: "/alloy/communities", element: createElement(Communities) },
+      {
+        path: "/alloy/communities/new",
+        element: createElement(CommunitySetup),
+      },
+      {
+        path: "/alloy/communities/:communityId",
+        element: createElement(CommunityScreen),
+      },
+      {
+        path: "/alloy/communities/:communityId/settings",
+        element: createElement(CommunitySettings),
+      },
+      {
+        path: "/alloy/communities/:communityId/settings/:section",
+        element: createElement(CommunitySettings),
+      },
+      {
+        path: "/alloy/messages/:conversationId",
+        element: createElement("p", null, "Room opened"),
+      },
+    ],
+    { initialEntries: [route] },
+  );
+  await act(async () =>
+    root.render(createElement(RouterProvider, { router, key: Math.random() })),
+  );
+}
+function input(label: string) {
+  const field = [...container.querySelectorAll("label")].find(
+    (item) => item.querySelector("span")?.textContent === label,
+  );
+  const result = field?.querySelector("input,textarea") as
+    HTMLInputElement | HTMLTextAreaElement;
+  expect(result, `input ${label}`).toBeTruthy();
+  return result;
+}
+async function fill(label: string, value: string) {
+  const field = input(label);
+  const proto =
+    field instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+async function submit(name: string) {
+  const form = container.querySelector(`form[aria-label="${name}"]`)!;
+  expect(form).toBeTruthy();
+  await act(async () =>
+    form.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true }),
+    ),
+  );
+}
+beforeEach(() => {
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  localStorage.clear();
+  mocked.person = { id: "person", name: "Owner" };
+  for (const value of Object.values(mocked))
+    if (typeof value === "function") value.mockReset();
+  mocked.refresh.mockResolvedValue(undefined);
+  mocked.community.mockImplementation(async () => detail());
+  mocked.saveCommunity.mockResolvedValue({ id: "community-one" });
+  mocked.createRoom.mockResolvedValue({ id: "room-one" });
+  mocked.invite.mockResolvedValue({ token: "invite-token" });
+  mocked.saveRole.mockResolvedValue({ id: "role" });
+  mocked.mediaUrl.mockResolvedValue("https://example.test/community-art.png");
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  router?.dispose();
+  container.remove();
+  vi.restoreAllMocks();
+});
+
+it("opens creation as a page, restores navigation drafts and isolates different accounts", async () => {
+  await mount("/alloy/communities");
+  expect(
+    container.querySelector('a[href="/alloy/communities/new"]'),
+  ).toBeTruthy();
+  await act(async () => router.navigate("/alloy/communities/new"));
+  expect(container.querySelector("dialog")).toBeNull();
+  await fill("Name", "Animation collective");
+  await fill("What brings you together?", "Sharing work in progress");
+  const stored = JSON.parse(localStorage.getItem(draftKey())!);
+  expect(stored.clientId).toBeTruthy();
+  expect(
+    container.querySelector('[aria-label="Community preview"]')?.textContent,
+  ).toContain("Animation collective");
+  await act(async () => router.navigate("/alloy/communities"));
+  await act(async () => router.navigate("/alloy/communities/new"));
+  expect(input("Name").value).toBe("Animation collective");
+  expect(input("What brings you together?").value).toBe(
+    "Sharing work in progress",
+  );
+  mocked.person = { id: "second-person", name: "Second" };
+  await mount("/alloy/communities/new");
+  expect(input("Name").value).toBe("");
+  await fill("Name", "Other account draft");
+  expect(JSON.parse(localStorage.getItem(draftKey())!).name).toBe(
+    "Animation collective",
+  );
+});
+
+it("keeps a stable creation request after failure and remount, locks double submits and clears only on success", async () => {
+  await mount("/alloy/communities/new");
+  await fill("Name", "Retry community");
+  let reject!: (error: Error) => void;
+  mocked.saveCommunity.mockImplementationOnce(
+    () =>
+      new Promise((_, fail) => {
+        reject = fail;
+      }),
+  );
+  await submit("Create community");
+  await submit("Create community");
+  expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
+  const payload = mocked.saveCommunity.mock.calls[0][0];
+  expect(payload.clientId).toBe(
+    JSON.parse(localStorage.getItem(draftKey())!).clientId,
+  );
+  await act(async () => reject(new Error("Connection interrupted")));
+  expect(container.textContent).toContain("Connection interrupted");
+  expect(localStorage.getItem(draftKey())).not.toBeNull();
+  await mount("/alloy/communities/new");
+  await submit("Create community");
+  expect(mocked.saveCommunity.mock.calls[1][0]).toEqual(payload);
+  expect(router.state.location.pathname).toBe(
+    "/alloy/communities/community-one",
+  );
+  expect(localStorage.getItem(draftKey())).toBeNull();
+});
+
+it("restores uploaded artwork in the preview and validates blank names inline", async () => {
+  localStorage.setItem(
+    draftKey(),
+    JSON.stringify({
+      name: "   ",
+      artworkMediaId: "media-one",
+      artworkName: "cover.png",
+      clientId: "durable-id",
+    }),
+  );
+  await mount("/alloy/communities/new");
+  expect(mocked.mediaUrl).toHaveBeenCalledWith("media-one");
+  expect(
+    container
+      .querySelector('[aria-label="Community preview"] img')
+      ?.getAttribute("src"),
+  ).toBe("https://example.test/community-art.png");
+  await submit("Create community");
+  expect(mocked.saveCommunity).not.toHaveBeenCalled();
+  expect(input("Name").getAttribute("aria-invalid")).toBe("true");
+  expect(container.textContent).toContain("Enter a community name.");
+});
+
+it("does not repeat a successful creation when the following refresh fails", async () => {
+  await mount("/alloy/communities/new");
+  await fill("Name", "Created before refresh");
+  mocked.refresh.mockRejectedValueOnce(
+    new Error("Refresh temporarily unavailable"),
+  );
+  await submit("Create community");
+  expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
+  expect(router.state.location.pathname).toBe(
+    "/alloy/communities/community-one",
+  );
+  expect(localStorage.getItem(draftKey())).toBeNull();
+  expect(
+    container.querySelector('form[aria-label="Create community"]'),
+  ).toBeNull();
+});
+
+it("keeps a newer setup draft and its route when an earlier page's request finishes", async () => {
+  await mount("/alloy/communities/new");
+  await fill("Name", "Submitted community");
+  let finish!: (community: { id: string }) => void;
+  mocked.saveCommunity.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await submit("Create community");
+  await act(async () => router.navigate("/alloy/communities"));
+  await act(async () => router.navigate("/alloy/communities/new"));
+  await fill("Name", "Newer unsent work");
+  await act(async () => finish({ id: "community-one" }));
+  expect(router.state.location.pathname).toBe("/alloy/communities/new");
+  expect(input("Name").value).toBe("Newer unsent work");
+  expect(JSON.parse(localStorage.getItem(draftKey())!).name).toBe(
+    "Newer unsent work",
+  );
+  expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
+});
+
+it("preserves settings drafts across sections and uses the existing update endpoint", async () => {
+  await mount("/alloy/communities/community-one/settings");
+  await fill("Name", "Updated community");
+  await act(async () =>
+    router.navigate("/alloy/communities/community-one/settings/roles"),
+  );
+  expect(container.querySelector("dialog")).toBeNull();
+  await fill("Role name", "Reviewers");
+  await act(async () =>
+    router.navigate("/alloy/communities/community-one/settings"),
+  );
+  expect(input("Name").value).toBe("Updated community");
+  await submit("Community appearance");
+  expect(mocked.saveCommunity).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "Updated community" }),
+    "community-one",
+  );
+  expect(mocked.saveCommunity.mock.calls[0][0]).not.toHaveProperty("clientId");
+  expect(
+    localStorage.getItem(draftKey("community-one/settings/appearance")),
+  ).toBeNull();
+  await act(async () =>
+    router.navigate("/alloy/communities/community-one/settings/roles"),
+  );
+  expect(input("Role name").value).toBe("Reviewers");
+});
+
+it("gates direct management routes and keeps member viewing available without moderation controls", async () => {
+  mocked.community.mockImplementation(async () => detail(false));
+  await mount("/alloy/communities/community-one/settings/invitations");
+  expect(container.textContent).toContain("You don’t have permission");
+  expect(container.querySelector("form")).toBeNull();
+  await act(async () =>
+    router.navigate("/alloy/communities/community-one/settings/members"),
+  );
+  expect(container.textContent).toContain("Colleague");
+  expect(container.querySelector('button[aria-label^="Remove"]')).toBeNull();
+  expect(container.textContent).not.toContain("Transfer ownership");
+  await act(async () =>
+    router.navigate("/alloy/communities/community-one/settings/roles"),
+  );
+  expect(container.querySelector("form")).toBeNull();
+  expect(mocked.saveRole).not.toHaveBeenCalled();
+});
+
+it("keeps invitation expiry and explicit role permissions and creates real rooms", async () => {
+  await mount("/alloy/communities/community-one/settings/invitations");
+  expect(container.textContent).toContain("Manage invitations");
+  expect(container.querySelector("dialog")).toBeNull();
+  await submit("Create invitation");
+  expect(mocked.invite).toHaveBeenCalledWith("community-one", {
+    expiresInHours: 24,
+    maxUses: 1,
+    roleIds: ["member"],
+  });
+  expect(input("Invitation link").value).toContain(
+    "/alloy/invites/invite-token",
+  );
+  await act(async () =>
+    router.navigate("/alloy/communities/community-one/settings/rooms"),
+  );
+  await fill("Room name", "Feedback");
+  await submit("Create room");
+  expect(mocked.createRoom).toHaveBeenCalledWith("community-one", {
+    subject: "Feedback",
+    permissions: {},
+  });
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-one");
+  expect(
+    localStorage.getItem(draftKey("community-one/settings/rooms")),
+  ).toBeNull();
+});
+
+it("uses the authorized community work result without fetching each room", async () => {
+  mocked.community.mockResolvedValue({
+    ...detail(),
+    artifacts: [
+      {
+        id: "artifact-one",
+        conversationId: "room-one",
+        title: "Storyboard",
+        kind: "image",
+        latestVersion: 2,
+      },
+    ],
+  });
+  await mount("/alloy/communities/community-one?view=work");
+  expect(
+    container.querySelector(
+      'a[href="/alloy/messages/room-one?artifact=artifact-one"]',
+    )?.textContent,
+  ).toContain("Storyboard");
+  expect(mocked.community).toHaveBeenCalledTimes(1);
+  expect(container.querySelector("h1")).toBeNull();
+  expect(container.querySelector("dialog")).toBeNull();
+});
+
+it("does not silently broaden room access by dropping a draft's unavailable role", async () => {
+  localStorage.setItem(
+    draftKey("community-one/settings/rooms"),
+    JSON.stringify({
+      subject: "Restricted review",
+      read: ["unavailable-role"],
+      send: [],
+    }),
+  );
+  mocked.createRoom.mockRejectedValue(
+    new Error("Choose existing community roles."),
+  );
+  await mount("/alloy/communities/community-one/settings/rooms");
+  await submit("Create room");
+  expect(mocked.createRoom).toHaveBeenCalledWith("community-one", {
+    subject: "Restricted review",
+    permissions: { read: ["unavailable-role"] },
+  });
+  expect(container.textContent).toContain("Choose existing community roles.");
+  expect(
+    localStorage.getItem(draftKey("community-one/settings/rooms")),
+  ).not.toBeNull();
+  expect(router.state.location.pathname).toContain("/settings/rooms");
+});

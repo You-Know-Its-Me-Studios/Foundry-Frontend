@@ -10,12 +10,31 @@ import {
 } from "react";
 import { useApp } from "../app/state";
 import { isDemoMode } from "../services/api";
+import { useLocation } from "react-router-dom";
 import { alloyApi, type Home } from "./api";
 
 export function errorText(error: unknown) {
   return error instanceof Error
     ? error.message
     : "This could not be completed. Please retry.";
+}
+/** Async completions may update navigation only while their original task is current. */
+export function useTaskScope(identity = "") {
+  const location = useLocation(),
+    key = `${location.key}:${identity}`;
+  const scope = useRef({ key, generation: 0, mounted: true });
+  if (scope.current.key !== key) {
+    scope.current.key = key;
+    scope.current.generation++;
+  }
+  const generation = scope.current.generation;
+  useEffect(() => {
+    scope.current.mounted = true;
+    return () => {
+      scope.current.mounted = false;
+    };
+  }, []);
+  return () => scope.current.mounted && scope.current.generation === generation;
 }
 export function useResource<T>(
   load: (signal: AbortSignal) => Promise<T>,
@@ -142,6 +161,67 @@ export function useAlloyUnreadError() {
 }
 export const notificationPreferenceKey = (profileId: string) =>
   `foundry:alloy:notifications:${profileId}`;
+export type DevicePreferences = {
+  browserNotifications: boolean;
+  sounds: boolean;
+};
+const soundPreferenceKey = (profileId: string) =>
+  `foundry:alloy:sounds:${profileId}`;
+export function readDevicePreferences(profileId: string): DevicePreferences {
+  try {
+    return {
+      browserNotifications:
+        localStorage.getItem(notificationPreferenceKey(profileId)) ===
+        "enabled",
+      sounds: localStorage.getItem(soundPreferenceKey(profileId)) === "enabled",
+    };
+  } catch {
+    return { browserNotifications: false, sounds: false };
+  }
+}
+export function writeDevicePreferences(
+  profileId: string,
+  patch: Partial<DevicePreferences>,
+) {
+  for (const [key, value] of Object.entries(patch))
+    localStorage.setItem(
+      key === "sounds"
+        ? soundPreferenceKey(profileId)
+        : notificationPreferenceKey(profileId),
+      value ? "enabled" : "disabled",
+    );
+  window.dispatchEvent(new Event("alloy-device-preferences"));
+}
+let alertAudio: AudioContext | undefined;
+export async function enableNotificationSound() {
+  if (typeof AudioContext === "undefined")
+    throw new Error("Notification sounds are unavailable in this browser.");
+  alertAudio ||= new AudioContext();
+  await alertAudio.resume();
+  if (alertAudio.state !== "running")
+    throw new Error("Interact with this tab to enable notification sounds.");
+}
+export function playNotificationSound() {
+  if (!alertAudio || alertAudio.state !== "running") return false;
+  const oscillator = alertAudio.createOscillator(),
+    volume = alertAudio.createGain(),
+    at = alertAudio.currentTime;
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(660, at);
+  oscillator.frequency.setValueAtTime(880, at + 0.09);
+  volume.gain.setValueAtTime(0.0001, at);
+  volume.gain.exponentialRampToValueAtTime(0.08, at + 0.015);
+  volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+  oscillator.connect(volume);
+  volume.connect(alertAudio.destination);
+  oscillator.start(at);
+  oscillator.stop(at + 0.24);
+  oscillator.onended = () => {
+    oscillator.disconnect();
+    volume.disconnect();
+  };
+  return true;
+}
 export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const { data, appLoading } = useApp(),
     profileId = data.session.profileId;
@@ -170,12 +250,13 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       if (navigator.onLine === false) return false;
       if (document.visibilityState === "visible") return true;
       try {
+        const device = readDevicePreferences(profileId);
         return (
-          typeof Notification !== "undefined" &&
-          Notification.permission === "granted" &&
           !!navigator.locks &&
-          localStorage.getItem(notificationPreferenceKey(profileId)) ===
-            "enabled"
+          ((typeof Notification !== "undefined" &&
+            Notification.permission === "granted" &&
+            device.browserNotifications) ||
+            (device.sounds && alertAudio?.state === "running"))
         );
       } catch {
         return false;
@@ -196,37 +277,41 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           home.conversations.reduce((sum, c) => sum + (c.unread || 0), 0),
         );
         for (const conversation of home.conversations) {
-          const stamp = conversation.updatedAt || "";
+          const stamp = conversation.alert?.id || "";
           const changed =
             initialized && stamp && latest.get(conversation.id) !== stamp;
           latest.set(conversation.id, stamp);
           if (
             !changed ||
+            !conversation.alert ||
+            !home.messageNotificationsEnabled ||
             !conversation.unread ||
             conversation.muted ||
             document.visibilityState === "visible" ||
-            typeof Notification === "undefined" ||
-            Notification.permission !== "granted" ||
             !navigator.locks
           )
             continue;
-          if (
-            localStorage.getItem(notificationPreferenceKey(profileId)) !==
-            "enabled"
-          )
-            continue;
+          const device = readDevicePreferences(profileId);
+          const showNotice =
+            device.browserNotifications &&
+            typeof Notification !== "undefined" &&
+            Notification.permission === "granted";
+          if (!showNotice && !device.sounds) continue;
           await navigator.locks.request(
             `alloy-notification:${profileId}:${conversation.id}`,
             () => {
               if (cancelled) return;
               const key = `foundry:alloy:noticed:${profileId}:${conversation.id}`;
               if (localStorage.getItem(key) === stamp) return;
+              const sounded = device.sounds && playNotificationSound();
+              if (!showNotice && !sounded) return;
               localStorage.setItem(key, stamp);
+              if (!showNotice) return;
               const notice = new Notification(
                 conversation.subject || "New Alloy message",
                 {
                   body:
-                    conversation.lastMessage ||
+                    conversation.alert?.body ||
                     "There’s a new message in your conversation.",
                   tag: `alloy:${conversation.id}`,
                 },

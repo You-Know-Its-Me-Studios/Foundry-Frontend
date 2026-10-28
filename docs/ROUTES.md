@@ -1,6 +1,6 @@
 # Foundry Route And Layout Inventory
 
-Updated 2026-10-27 from `src/main.tsx`, all 67 TSX modules in app/pages/components, and every imported application stylesheet, including `pages/security.css`. This replaces the earlier prototype inventory. This is **code-inspection coverage, not rendered appearance approval**. The owner excluded browser interaction, screenshots and user-journey testing for this pass.
+Navigation updated 2026-10-28 for the local Foundry horizontal redesign and Alloy page layouts. The original comprehensive spacing inventory was inspected on 2026-10-27 across app/pages/components and imported stylesheets, including `pages/security.css`. Current representative browser coverage is recorded in EDITORIAL.md and ALLOY.md; this table does not claim that every route/state was browser-tested or that the new layouts are deployed.
 
 **Changed** includes a traced consumer of a shared rule. **Consistent** means the inspected component already supplies appropriate spacing/wrapping and its markup was retained. Conditional states were inspected in code, not populated in production.
 
@@ -8,7 +8,7 @@ Updated 2026-10-27 from `src/main.tsx`, all 67 TSX modules in app/pages/componen
 
 | Area | Result |
 | --- | --- |
-| Layout, WorkspaceLayout, AccountLayout | Changed main-content container queries to account for the rail, adaptive footer tracks, notification padding and nested Workspace fallback gutters. Persistent settings navigation, sidebar and active routes retained. |
+| Layout, WorkspaceLayout, AccountLayout | Horizontal main-site header, responsive navigation/account and contextual Workspace menus; active destinations and persistent Account settings routes retained. Main-site rail/offsets removed; container layouts remain available-width aware. |
 | PageHead, section headings, back links | Changed wrapping title/action rows, bounded children and gaps. Removed narrow action-width overrides. Back links have vertical inset and following separation. |
 | Buttons, text links, actions, stack-actions | Changed shared wrapping gaps and bounded breakable labels; icons retain size. Existing button heights/type styles retained. Stack actions already supplied explicit gaps. |
 | Panels, form-stack, content-stack, fields | Changed shared spacing scale/padding; stack parents own gaps without accumulating child margins. Previously bare vertical forms now use form-stack. Field rows and grids fit the available width, including dialogs; zero-gap breakpoint overrides removed. |
@@ -23,8 +23,8 @@ All Foundry-host routes below use Layout. Custom portfolio hosts deliberately by
 
 | Routes | Page / Variants Reviewed | Result |
 | --- | --- | --- |
-| `/` | Home: permitted image/text news, secondary stories, learning, populated/empty community, loading/errors | Consistent homepage-specific layout. Home markup and home.css unchanged: equal 40rem maximum blocks, 64px minimum center gutter, centered 1px divider and stacking query preserved. Shared actions/tags inherit corrections. |
-| `/news` | News, NewsStory: categories, attribution/licenses, image/text, counts/pagination, empty/error | Changed adaptive directory tracks; homepage news arrangement and policy unchanged. |
+| `/` | Home: welcome/project search, real project spotlight, invitation, permitted news, Learning, compact footer, loading/errors | Current two-column layout under the horizontal header, with a thin divider and narrow-screen stacking. Former 40rem blocks and empty center gutter removed; actual empty/public content and labeled populated/error fixtures checked locally. |
+| `/news` | News, NewsStory: categories, attribution/licenses, image/text, counts/pagination, empty/error | Adaptive directory tracks and shared gold theme; homepage news placement revised. Editorial eligibility and attribution unchanged. |
 | `/projects`, `/people` | Discovery: filter/search/sort, saved searches, chips, cards, pagination | Changed shared grids/toolbars/rows; filter modal and long selected values inspected. |
 | `/projects/new`, `/projects/:projectId/edit` | ProjectEditor: initial draft, steps, terms/compensation, preview, validation/unsaved modal | Changed form stacks, responsive fields and editor step wrapping. |
 | `/projects/:projectId` | ProjectDetail: cover, anchors, evidence, roles, team, updates, sidebar | Changed available-width detail/sidebar layout, team grid and actions; media/navigation preserved. |
@@ -64,7 +64,10 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/workspace/projects` | All/owned/joined/drafts | Changed adaptive cards; removed empty-description minimum height. |
 | `/workspace/recruitment` | Applications/applicants/invitations/offers/interest | Changed filters/records/actions. |
 | `/workspace/applications/:applicationId`, `/workspace/invitations/:invitationId`, `/workspace/offers/:offerId` | Review/discuss/offer/revise/accept/decline | Changed responsive columns, form stacks, revision rows; removed left-offset hacks. |
-| `/alloy/*` | Native conversations, communities, worktable and search | Standalone communication workspace. All Foundry message actions open canonical Alloy in a new tab. Retired `/workspace/messages` URLs have no route/alias and use the normal unavailable page; the authorized production/demo audit found no matching stored notification/email links to migrate. |
+| `/alloy/*` | Native conversations, communities, worktable and search | Standalone sidebar/header and scoped appearance. Foundry message actions open canonical Alloy in a new tab. Retired `/workspace/messages` URLs have no route/alias and use the normal unavailable page; the authorized production/demo audit found no matching stored notification/email links to migrate. |
+| `/alloy/messages/new`, `/alloy/communities/new` | New conversation and community setup | Normal pages with account-scoped drafts and durable creation retries; community artwork/template preview. |
+| `/alloy/settings`, `/alloy/communities/:communityId/settings/:section?` | Account/application preferences and community management | Saved scoped settings; community appearance, members, roles, invitations and rooms use real permission gates. Only brief community deletion confirmation remains modal. |
+| `/alloy/messages/:conversationId?panel=...`, `?artifact=:id&version=new` | Conversation tools, shared-work creation and version publishing | Search, people, settings, room permissions, help requests and work/reference tools use navigable in-page task views. Late task responses cannot reopen a departed URL; the version URL uses the same author/send-permission gate as its action. Brief message deletion and reporting dialogs remain. |
 | `/workspace/saved` | SavedItems: project/person/resource bookmarks, wishlist | Changed shared grids/tags/actions; saved data unchanged. |
 | `/workspace/following`, `/workspace/updates` | ManageFollowing and project updates | Changed shared control/list wrapping; timeline structure already consistent. |
 | `/workspace/searches` | SavedSearchList and alerts | Changed explicit heading/content stack and search editor form. |

@@ -853,7 +853,7 @@ export function PersonDetail() {
           {actor?.id !== profile.id && !profile.demo && !blocked && (
             <Link
               className="button subtle"
-              to={`/alloy/messages?to=${encodeURIComponent(profile.id)}`}
+              to={`/alloy/messages/new?to=${encodeURIComponent(profile.id)}`}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Message ${profile.name} in Alloy (opens in a new tab)`}

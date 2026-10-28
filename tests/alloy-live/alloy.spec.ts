@@ -24,16 +24,22 @@ async function screenshot(
 ) {
   await page.setViewportSize({ width, height });
   await page.evaluate(() => document.fonts.ready);
+  if (!name.includes("focused") && !name.includes("zoom-"))
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await mkdir("artifacts/alloy/real", { recursive: true });
+  await mkdir("artifacts/alloy-layout", { recursive: true });
   await page.screenshot({
-    path: `artifacts/alloy/real/${name}-${width}.png`,
+    path: `artifacts/alloy-layout/${name}-${width}.png`,
     fullPage: true,
   });
+  if (width === 1488 || width === 390)
+    await page.screenshot({
+      path: `artifacts/alloy-layout/${name}-${width}-viewport.png`,
+    });
 }
 test("real membership, message, draft, worktable, and room revocation journey", async ({
   browser,
@@ -78,17 +84,19 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .click();
   const dmTab = await dmTabReady;
   dmTab.on("pageerror", (error) => errors.push(error.message));
-  await expect(dmTab).toHaveURL(new RegExp(`/alloy/messages\\?to=${bobId}$`));
+  await expect(dmTab).toHaveURL(
+    new RegExp(`/alloy/messages/new\\?to=${bobId}$`),
+  );
   expect(
     await dmTab.evaluate(
       () => window.opener === null && document.referrer === "",
     ),
   ).toBe(true);
   await expect(
-    dmTab.getByRole("dialog").getByText("Bob Chen", { exact: true }),
+    dmTab.locator("#alloy-main").getByText("Bob Chen", { exact: true }),
   ).toBeVisible();
   await dmTab
-    .getByRole("dialog")
+    .locator("#alloy-main")
     .getByRole("button", { name: "Open conversation", exact: true })
     .click();
   await expect(dmTab).toHaveURL(/\/alloy\/messages\/[^/?]+$/);
@@ -100,11 +108,9 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .click();
   await bob.goto(dmTab.url());
   await expect(
-    bob
-      .locator(".alloy-message-text")
-      .filter({
-        hasText: "A real direct request opened from Bob’s Foundry profile.",
-      }),
+    bob.locator(".alloy-message-text").filter({
+      hasText: "A real direct request opened from Bob’s Foundry profile.",
+    }),
   ).toBeVisible();
   await bob.getByRole("button", { name: "Accept", exact: true }).click();
   await bob
@@ -119,57 +125,64 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await dmTab.close();
   await expect(alice).toHaveURL(new RegExp(`/people/${bobId}$`));
   await alice.goto("/alloy/communities");
-  const createTrigger = alice.getByRole("button", {
-    name: "Create community",
-    exact: true,
-  });
-  await createTrigger.focus();
-  await alice.keyboard.press("Enter");
-  await expect(alice.getByRole("dialog")).toBeVisible();
-  for (let index = 0; index < 14; index++) {
-    await alice.keyboard.press("Tab");
-    expect(
-      await alice.evaluate(() => !!document.activeElement?.closest("dialog")),
-    ).toBe(true);
-  }
-  await alice.keyboard.press("Escape");
+  const createTrigger = alice
+    .locator("#alloy-main")
+    .getByRole("link", { name: "Create community", exact: true });
+  await createTrigger.click();
+  await expect(alice).toHaveURL(/\/alloy\/communities\/new$/);
   await expect(alice.getByRole("dialog")).toHaveCount(0);
-  await expect(createTrigger).toBeFocused();
-  await alice.keyboard.press("Enter");
-  const create = alice.getByRole("dialog");
+  const create = alice.locator("#alloy-main");
   await create
     .getByLabel("Name", { exact: true })
     .fill("Isolated browser studio");
   await create
     .getByLabel("What brings you together?")
     .fill("A disposable test community for persistent collaboration checks.");
-  await create.getByLabel("Start with").selectOption("project");
+  await alice.locator(".alloy-back").click();
+  await expect(alice).toHaveURL(/\/alloy\/communities$/);
+  await alice.goBack();
+  await expect(create.getByLabel("Name", { exact: true })).toHaveValue(
+    "Isolated browser studio",
+  );
+  await expect(create.getByLabel("What brings you together?")).toHaveValue(
+    "A disposable test community for persistent collaboration checks.",
+  );
+  await create.getByRole("combobox", { name: "Start with" }).click();
+  await alice.getByRole("option", { name: "Project", exact: true }).click();
+  await create
+    .getByLabel("Community artwork")
+    .setInputFiles(resolve("public/media/woodland.webp"));
+  await expect(
+    create.getByText("woodland.webp", { exact: false }).first(),
+  ).toBeVisible();
+  await expect(alice.locator(".alloy-community-preview img")).toBeVisible();
+  await screenshot(alice, "community-setup", 1488);
   await create
     .getByRole("button", { name: "Create community", exact: true })
     .click();
   await expect(alice).toHaveURL(/\/alloy\/communities\/alloy-community-/);
   const communityURL = alice.url();
-  await alice.getByRole("button", { name: "Invite", exact: true }).click();
+  await alice.getByRole("link", { name: "Invite", exact: true }).click();
   await alice
-    .getByRole("dialog")
+    .locator("#alloy-main")
     .getByRole("button", { name: "Create invitation", exact: true })
     .click();
   const inviteURL = await alice
     .getByLabel("Invitation link", { exact: true })
     .inputValue();
-  await alice
-    .getByRole("dialog")
-    .getByRole("button", { name: "Close", exact: true })
-    .click();
+  await alice.goto(communityURL);
   await bob.goto(inviteURL);
   await bob
     .getByRole("button", { name: "Accept invitation", exact: true })
     .click();
   await expect(bob).toHaveURL(communityURL);
   await expect(
-    bob.getByRole("button", { name: "2 members", exact: true }),
+    bob
+      .locator(".alloy-community-heading")
+      .getByText("2 members", { exact: true }),
   ).toBeVisible();
   await alice
+    .locator("#alloy-main")
     .getByRole("link")
     .filter({
       has: alice.getByRole("heading", { name: "general", exact: true }),
@@ -184,20 +197,34 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .getByRole("button", { name: "Send message", exact: true })
     .click();
   await expect(
-    bob
-      .locator(".alloy-message-text")
-      .filter({
-        hasText: "This message is saved by the isolated real backend.",
-      }),
+    bob.locator(".alloy-message-text").filter({
+      hasText: "This message is saved by the isolated real backend.",
+    }),
   ).toBeVisible();
   await bob.reload();
   await expect(
-    bob
-      .locator(".alloy-message-text")
-      .filter({
-        hasText: "This message is saved by the isolated real backend.",
-      }),
+    bob.locator(".alloy-message-text").filter({
+      hasText: "This message is saved by the isolated real backend.",
+    }),
   ).toBeVisible();
+  await bob
+    .getByRole("textbox", { name: "Message", exact: true })
+    .fill(
+      "The forest composition is ready for feedback. I will look at the lighting next.",
+    );
+  await bob.getByRole("button", { name: "Send message", exact: true }).click();
+  await expect(
+    alice.getByText(
+      "The forest composition is ready for feedback. I will look at the lighting next.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await alice
+    .getByRole("textbox", { name: "Message", exact: true })
+    .fill("Thanks. The notes and image below describe the current revision.");
+  await alice
+    .getByRole("button", { name: "Send message", exact: true })
+    .click();
   await bob
     .getByRole("textbox", { name: "Message", exact: true })
     .fill("Bob’s unfinished persisted draft.");
@@ -206,21 +233,50 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await expect(
     bob.getByRole("textbox", { name: "Message", exact: true }),
   ).toHaveValue("Bob’s unfinished persisted draft.");
+  await screenshot(alice, "ordinary-chat", 1488);
   await alice.getByRole("button", { name: "Share work", exact: true }).click();
   await alice
-    .getByRole("dialog")
+    .locator("#alloy-main")
+    .getByLabel("Title", { exact: true })
+    .fill("Lighting notes");
+  await alice
+    .locator("#alloy-main")
+    .getByRole("combobox", { name: "Work type" })
+    .click();
+  await alice.getByRole("option", { name: "Writing", exact: true }).click();
+  await alice
+    .getByLabel("Text", { exact: true })
+    .fill(
+      "Lighting review\nKeep the path readable.\nCompare the clearing with the surrounding trees.",
+    );
+  await alice
+    .locator("#alloy-main")
+    .getByRole("button", { name: "Share work", exact: true })
+    .click();
+  await expect(
+    alice.getByRole("button", { name: "Close shared work", exact: true }),
+  ).toBeVisible();
+  await alice
+    .getByRole("button", { name: "Close shared work", exact: true })
+    .click();
+  await alice.getByRole("button", { name: "Share work", exact: true }).click();
+  await alice
+    .locator("#alloy-main")
     .getByLabel("Title", { exact: true })
     .fill("A shared woodland study");
   await alice
-    .getByRole("dialog")
-    .getByLabel("Sharing intent")
-    .selectOption("feedback");
+    .locator("#alloy-main")
+    .getByRole("combobox", { name: "Sharing intent" })
+    .click();
   await alice
-    .getByRole("dialog")
+    .getByRole("option", { name: "Looking for feedback", exact: true })
+    .click();
+  await alice
+    .locator("#alloy-main")
     .locator('input[type="file"]')
     .setInputFiles(resolve("public/media/woodland.webp"));
   await alice
-    .getByRole("dialog")
+    .locator("#alloy-main")
     .getByRole("button", { name: "Share work", exact: true })
     .click();
   await expect(alice.locator(".alloy-image-canvas img")).toBeVisible();
@@ -250,6 +306,8 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await expect(alice.getByText("125%", { exact: true })).toBeVisible();
   await alice.getByRole("button", { name: "Zoom out", exact: true }).click();
   await screenshot(alice, "image-worktable", 1488);
+  await screenshot(alice, "image-worktable-wide", 1920, 1080);
+  await alice.setViewportSize({ width: 1488, height: 1058 });
   // 744 CSS pixels at DPR 2 exercise the layout equivalent of a 1488-pixel
   // desktop at 200% browser zoom; this is not native browser zoom automation.
   const zoomContext = await browser.newContext({

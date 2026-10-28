@@ -1,16 +1,287 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowClockwise,
   X,
   UserCircle,
   ChatCircle,
   ArrowUpRight,
+  CaretDown,
 } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useApp } from "../app/state";
 import type { Conversation, Person } from "./api";
 import { humanDate } from "./state";
+
+type SelectProps = Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  "onChange" | "multiple" | "size" | "value" | "defaultValue"
+> & {
+  value: string;
+  onChange: (event: { target: { value: string } }) => void;
+};
+/** Single-choice control with a themed popup and standard listbox keyboard behavior. */
+export function Select({
+  children,
+  value,
+  onChange,
+  disabled,
+  required,
+  name,
+  id,
+  className,
+  ...props
+}: SelectProps) {
+  const generated = useId(),
+    listId = `${generated}-options`,
+    trigger = useRef<HTMLButtonElement>(null),
+    list = useRef<HTMLDivElement>(null);
+  const options: { value: string; label: string; disabled: boolean }[] = [];
+  function collect(nodes: ReactNode, groupDisabled = false) {
+    Children.forEach(nodes, (node) => {
+      if (
+        !isValidElement<{
+          value?: string;
+          disabled?: boolean;
+          children?: ReactNode;
+        }>(node)
+      )
+        return;
+      if (node.type === "option")
+        options.push({
+          value: String(node.props.value ?? node.props.children ?? ""),
+          label: Children.toArray(node.props.children).join(""),
+          disabled: groupDisabled || !!node.props.disabled,
+        });
+      else collect(node.props.children, groupDisabled || !!node.props.disabled);
+    });
+  }
+  collect(children);
+  const [open, setOpen] = useState(false),
+    [active, setActive] = useState(0),
+    [position, setPosition] = useState({
+      left: 0,
+      top: 0,
+      width: 0,
+      maxHeight: 240,
+    });
+  const search = useRef({ text: "", at: 0 });
+  function show() {
+    if (disabled) return;
+    const selected = options.findIndex(
+      (option) => option.value === value && !option.disabled,
+    );
+    setActive(
+      selected >= 0
+        ? selected
+        : Math.max(
+            0,
+            options.findIndex((option) => !option.disabled),
+          ),
+    );
+    setOpen(true);
+  }
+  function move(direction: number) {
+    for (let step = 1; step <= options.length; step++) {
+      const index =
+        (active + direction * step + options.length) % options.length;
+      if (!options[index].disabled) {
+        setActive(index);
+        break;
+      }
+    }
+  }
+  function choose(index: number) {
+    const option = options[index];
+    if (!option || option.disabled) return;
+    onChange({ target: { value: option.value } });
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  useEffect(() => {
+    if (!open) return;
+    function positionPopup() {
+      const box = trigger.current?.getBoundingClientRect();
+      if (!box) return;
+      const below = innerHeight - box.bottom - 12,
+        above = box.top - 12;
+      const height = Math.min(
+        240,
+        Math.max(below, above),
+        options.length * 44 + 12,
+      );
+      setPosition({
+        left: Math.max(8, Math.min(box.left, innerWidth - box.width - 8)),
+        top:
+          below >= height ? box.bottom + 6 : Math.max(8, box.top - height - 6),
+        width: Math.min(box.width, innerWidth - 16),
+        maxHeight: height,
+      });
+    }
+    function outside(event: PointerEvent) {
+      if (
+        !trigger.current?.contains(event.target as Node) &&
+        !list.current?.contains(event.target as Node)
+      )
+        setOpen(false);
+    }
+    positionPopup();
+    document.addEventListener("pointerdown", outside);
+    window.addEventListener("resize", positionPopup);
+    window.addEventListener("scroll", positionPopup, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      window.removeEventListener("resize", positionPopup);
+      window.removeEventListener("scroll", positionPopup, true);
+    };
+  }, [open, options.length]);
+  useEffect(() => {
+    if (open)
+      document
+        .getElementById(`${listId}-${active}`)
+        ?.scrollIntoView({ block: "nearest" });
+  }, [active, open, listId]);
+  const host =
+    trigger.current?.closest("dialog") ||
+    trigger.current?.closest(".alloy-app");
+  const label =
+    props["aria-label"] ||
+    trigger.current?.closest("label")?.querySelector("span")?.textContent ||
+    "Choose an option";
+  const popup = (
+    <div
+      ref={list}
+      id={listId}
+      role="listbox"
+      aria-label={label}
+      className="alloy-select-list"
+      style={{ position: "fixed", ...position }}
+    >
+      {options.map((option, index) => (
+        <div
+          key={option.value}
+          id={`${listId}-${index}`}
+          role="option"
+          aria-selected={option.value === value}
+          aria-disabled={option.disabled || undefined}
+          data-active={active === index}
+          className="alloy-select-option"
+          onPointerMove={() => !option.disabled && setActive(index)}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => choose(index)}
+        >
+          {option.label}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <div className={`alloy-select${className ? ` ${className}` : ""}`}>
+      {name && <input type="hidden" name={name} value={value} />}
+      <button
+        ref={trigger}
+        id={id}
+        type="button"
+        className="alloy-select-trigger"
+        role="combobox"
+        aria-label={props["aria-label"]}
+        aria-labelledby={props["aria-labelledby"]}
+        aria-describedby={props["aria-describedby"]}
+        aria-invalid={props["aria-invalid"]}
+        aria-required={required || undefined}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        disabled={disabled}
+        onClick={() => (open ? setOpen(false) : show())}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(event) => {
+          if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+            event.preventDefault();
+            open ? move(event.key === "ArrowDown" ? 1 : -1) : show();
+          } else if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            open ? choose(active) : show();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+          } else if (open && ["Home", "End"].includes(event.key)) {
+            event.preventDefault();
+            setActive(
+              event.key === "Home"
+                ? options.findIndex((o) => !o.disabled)
+                : (options
+                    .map((o, i) => (o.disabled ? -1 : i))
+                    .filter((i) => i >= 0)
+                    .at(-1) ?? 0),
+            );
+          } else if (
+            event.key.length === 1 &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey
+          ) {
+            event.preventDefault();
+            const now = Date.now();
+            search.current = {
+              text:
+                (now - search.current.at < 700 ? search.current.text : "") +
+                event.key.toLowerCase(),
+              at: now,
+            };
+            const index = options.findIndex(
+              (option) =>
+                !option.disabled &&
+                option.label.toLowerCase().startsWith(search.current.text),
+            );
+            if (!open) show();
+            if (index >= 0) setActive(index);
+          }
+        }}
+      >
+        <span className="alloy-select-value">
+          {options.find((option) => option.value === value)?.label ||
+            "Choose an option"}
+        </span>
+        <CaretDown size={16} aria-hidden="true" />
+      </button>
+      {open && (host ? createPortal(popup, host) : popup)}
+    </div>
+  );
+}
+
+export function TaskPage({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section className="alloy-task-page">
+      <header className="alloy-section-title">
+        <h2>{title}</h2>
+        <button className="alloy-secondary" onClick={close}>
+          Back to conversation
+        </button>
+      </header>
+      {children}
+    </section>
+  );
+}
 
 export function Avatar({
   person,
@@ -144,6 +415,7 @@ export function Modal({
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const node = dialog.current;
     const previous =
@@ -160,6 +432,7 @@ export function Modal({
     <dialog
       ref={dialog}
       className="alloy-modal"
+      aria-labelledby={titleId}
       onKeyDown={(e) => {
         if (e.key !== "Tab") return;
         const fields = [
@@ -187,7 +460,7 @@ export function Modal({
     >
       <div className="alloy-app alloy-modal-content">
         <header>
-          <h2>{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <button className="alloy-icon" onClick={close} aria-label="Close">
             <X size={22} />
           </button>
