@@ -458,8 +458,13 @@ test("mobile navigation, filter dialog, chips, history, reset and focus", async 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/workspace/settings?tab=preferences");
   await page.getByRole("button", { name: "Open Navigation", exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Main Navigation", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close Navigation", exact: true }).click();
+  const workspaceToggle = page.locator('button[aria-controls="workspace-navigation-links"]');
+  await workspaceToggle.click();
   await expect(page.getByRole("navigation", { name: "Workspace", exact: true }).getByRole("link", { name: "Profile & Account", exact: true })).toHaveAttribute("aria-current", "page");
-  await page.getByRole("button", { name: "Close Navigation", exact: true }).first().click();
+  await page.keyboard.press("Escape");
+  await expect(workspaceToggle).toBeFocused();
   await expect(
     page.getByRole("button", { name: "Preferences", exact: true }),
   ).toBeVisible();

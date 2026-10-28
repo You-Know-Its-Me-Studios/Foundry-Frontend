@@ -97,12 +97,51 @@ it("provides one primary navigation and one responsive control for public destin
   expect(html).not.toContain('aria-label="Workspace"');
   expect(html).not.toContain('workspace-nav"');
 });
-it("opens Alloy in a separate tab directly below News and removes the retired workspace inbox", () => {
+it("opens Alloy in a separate tab immediately after News and removes the retired workspace inbox", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   const html = render("/workspace/notifications");
-  expect(html).toMatch(/<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/);
-  expect(html.indexOf('href="/news"')).toBeLessThan(html.indexOf('href="/alloy"'));
+  expect(html).toMatch(
+    /<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/,
+  );
+  expect(html.indexOf('href="/news"')).toBeLessThan(
+    html.indexOf('href="/alloy"'),
+  );
   expect(html).not.toContain('href="/workspace/messages"');
+});
+it("uses a horizontal header without retaining the retired rail containers", () => {
+  const html = render("/projects");
+  expect(html).toContain('class="site-header"');
+  expect(html).toContain('class="site-navigation"');
+  for (const retired of [
+    "navigation-rail",
+    "rail-scroll",
+    "rail-account",
+    "app-brand",
+    "navigation-scrim",
+  ])
+    expect(html).not.toContain(retired);
+  expect(html).toContain('aria-label="About Foundry"');
+  expect(html).toContain('href="/pricing"');
+  expect(html).toContain('href="/how-it-works"');
+});
+it("leaves the homepage footer to the homepage and retains the shared footer elsewhere", () => {
+  expect(render("/")).not.toContain('class="site-footer"');
+  const html = render("/pricing");
+  expect(html).toContain('class="site-footer"');
+  expect(html).toContain('href="/commercial-access-agreement"');
+  expect(html).toContain('href="/privacy"');
+});
+it("does not expose a loaded account's tools while MFA is pending", () => {
+  state.person = { id: "member", name: "Member", avatar: "" };
+  state.mfaChallenge = {
+    expiresAt: "2030-01-01T00:00:00Z",
+    next: "/workspace",
+  };
+  const html = render("/workspace/settings");
+  expect(html).toContain("Complete Sign-In");
+  expect(html).not.toContain('class="account-link"');
+  expect(html).not.toContain('aria-label="Workspace"');
+  expect(html).not.toContain('aria-label="Notifications"');
 });
 it("keeps first-time editors correctly located without granting unrelated management areas", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };

@@ -15,15 +15,11 @@ import {
   SquaresFour,
   Folder,
   Users,
-  ChatCircle,
   BookmarkSimple,
   Gear,
-  House,
-  Storefront,
-  BookOpen,
-  Newspaper,
   Rss,
   Flask,
+  CaretDown,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
 import { Avatar, RequireSession } from "../components/ui";
@@ -65,22 +61,34 @@ function ConnectionStatus() {
   );
 }
 export function Layout() {
-  const alloyUnread = useAlloyUnread(), alloyUnreadError = useAlloyUnreadError();
+  const alloyUnread = useAlloyUnread(),
+    alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
   const { data, appLoading, mfaChallenge } = useApp();
   const hasDemoData =
     data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!menu) return;
+    header.current
+      ?.querySelector<HTMLAnchorElement>(".primary-navigation a")
+      ?.focus();
     const close = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setMenu(false);
       menuToggle.current?.focus();
     };
+    const outside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setMenu(false);
+    };
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("pointerdown", outside);
+    };
   }, [menu]);
   const location = useLocation();
   useEffect(() => {
@@ -202,48 +210,35 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="app-brand">
-        <Link className="brand" to="/" aria-label="Foundry Home">
-          <img src="/media/foundry-mark.webp?v=transparent" alt="" />
-          <span>foundry</span>
-        </Link>
-        <button
-          ref={menuToggle}
-          className="icon-button navigation-toggle"
-          aria-label={menu ? "Close Navigation" : "Open Navigation"}
-          aria-expanded={menu}
-          aria-controls="app-navigation"
-          onClick={() => setMenu(!menu)}
-        >
-          {menu ? <X size={24} /> : <List size={24} />}
-        </button>
-      </header>
-      {menu && (
-        <button
-          className="navigation-scrim"
-          aria-label="Close Navigation"
-          onClick={() => {
+      <header
+        className="site-header"
+        ref={header}
+        onBlur={(event) => {
+          if (
+            event.relatedTarget &&
+            !event.currentTarget.contains(event.relatedTarget as Node)
+          )
             setMenu(false);
-            menuToggle.current?.focus();
-          }}
-        />
-      )}
-      <aside id="app-navigation" className="navigation-rail" data-open={menu}>
-        <div className="rail-scroll">
-          <nav className="primary-navigation" aria-label="Main Navigation">
-            {[
-              ["/", "Home", House],
-              ["/projects", "Projects", Folder],
-              ["/people", "People", Users],
-              ["/marketplace", "Marketplace", Storefront],
-              ["/learning", "Learning", BookOpen],
-              ["/news", "News", Newspaper],
-            ].map(([path, title, Icon]) => {
-              const NavIcon = Icon as typeof House;
-              return (
+        }}
+      >
+        <div className="site-header-inner">
+          <Link className="brand" to="/" aria-label="Foundry Home">
+            <img src="/media/foundry-mark.webp?v=transparent" alt="" />
+            <span>foundry</span>
+          </Link>
+          <div id="app-navigation" className="site-navigation" data-open={menu}>
+            <nav className="primary-navigation" aria-label="Main Navigation">
+              {[
+                ["/", "Home"],
+                ["/projects", "Projects"],
+                ["/people", "People"],
+                ["/marketplace", "Marketplace"],
+                ["/learning", "Learning"],
+                ["/news", "News"],
+              ].map(([path, title]) => (
                 <Link
-                  key={String(path)}
-                  to={String(path)}
+                  key={path}
+                  to={path}
                   className={
                     publicDestination(location.pathname) === path
                       ? "active"
@@ -255,60 +250,60 @@ export function Layout() {
                       : undefined
                   }
                 >
-                  <NavIcon size={19} />
-                  <span>{String(title)}</span>
+                  {title}
                 </Link>
-              );
-            })}
-            <a href={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} target="_blank" rel="noopener noreferrer" className="alloy-entry" aria-label={`Alloy, opens in a new tab${alloyUnreadError ? ", unread count unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`} title={alloyUnreadError || "Open Alloy in a new tab"}>
-              <ChatCircle size={19} /><span>Alloy</span><ArrowUpRight size={15} aria-hidden="true" />{alloyUnread > 0 && !alloyUnreadError && <span className="alloy-entry-unread" aria-hidden="true">{alloyUnread > 99 ? "99+" : alloyUnread}</span>}
-            </a>
-          </nav>
-          {person &&
-            (location.pathname.startsWith("/workspace") ||
-              location.pathname.startsWith("/manage/") ||
-              location.pathname === "/projects/new" ||
-              /^\/projects\/[^/]+\/edit/.test(location.pathname)) && (
-              <WorkspaceNavigation />
-            )}
-          <nav className="secondary-navigation" aria-label="About Foundry">
-            <NavLink to="/pricing">Pricing</NavLink>
-            <NavLink to="/how-it-works">How It Works</NavLink>
-            {isDemoMode && <NavLink to="/preview">Preview Controls</NavLink>}
-          </nav>
-        </div>
-      </aside>
-      <div className="rail-account">
-        {appLoading ? (
-          <span className="muted" aria-busy="true">
-            Account
-          </span>
-        ) : person ? (
-          <>
-            <Link
-              className="account-link"
-              to="/workspace"
-              aria-label={`${person.name} · Workspace`}
-            >
-              <Avatar person={person} size="small" />
-              <span className="account-info">
-                <strong>{person.name}</strong>
-                <span>
-                  Workspace <ArrowRight size={13} />
-                </span>
-              </span>
-            </Link>
-            <NotificationMenu key={person.id} />
-          </>
-        ) : (
-          <Link
-            className="button subtle"
-            to={mfaChallenge ? "/sign-in/mfa" : "/sign-in"}
+              ))}
+              <a
+                href={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="alloy-entry"
+                aria-label={`Alloy, opens in a new tab${alloyUnreadError ? ", unread count unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`}
+                title={alloyUnreadError || "Open Alloy in a new tab"}
+              >
+                <span>Alloy</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+                {alloyUnread > 0 && !alloyUnreadError && (
+                  <span className="alloy-entry-unread" aria-hidden="true">
+                    {alloyUnread > 99 ? "99+" : alloyUnread}
+                  </span>
+                )}
+              </a>
+            </nav>
+            <nav className="secondary-navigation" aria-label="About Foundry">
+              <NavLink to="/pricing">Pricing</NavLink>
+              <NavLink to="/how-it-works">How It Works</NavLink>
+              {isDemoMode && <NavLink to="/preview">Preview Controls</NavLink>}
+            </nav>
+          </div>
+          <div
+            className="header-actions"
+            onFocusCapture={(event) => {
+              if ((event.target as Node) !== menuToggle.current) setMenu(false);
+            }}
           >
-            {mfaChallenge ? "Complete Sign-In" : "Log In"}
-          </Link>
+            <HeaderAccount />
+            <button
+              ref={menuToggle}
+              className="icon-button site-navigation-toggle"
+              aria-label={menu ? "Close Navigation" : "Open Navigation"}
+              aria-expanded={menu}
+              aria-controls="app-navigation"
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X size={23} /> : <List size={23} />}
+            </button>
+          </div>
+        </div>
+      </header>
+      {person &&
+        !mfaChallenge &&
+        (location.pathname.startsWith("/workspace") ||
+          location.pathname.startsWith("/manage/") ||
+          location.pathname === "/projects/new" ||
+          /^\/projects\/[^/]+\/edit/.test(location.pathname)) && (
+          <WorkspaceNavigation />
         )}
-      </div>
       <div className="app-content">
         <main id="main">
           <ConnectionStatus />
@@ -317,45 +312,51 @@ export function Layout() {
             <Outlet key={data.session.profileId || "public"} />
           ) : null}
         </main>
-        <footer className="site-footer">
-          <div className="footer-top">
-            <div>
-              <Link className="wordmark" to="/">
-                Foundry
-              </Link>
+        {location.pathname !== "/" && (
+          <footer className="site-footer">
+            <div className="footer-top">
+              <div>
+                <Link className="wordmark" to="/">
+                  Foundry
+                </Link>
+              </div>
+              <div>
+                <strong>Explore</strong>
+                <Link to="/projects">Projects</Link>
+                <Link to="/people">People</Link>
+                <Link to="/learning">Learning</Link>
+                <Link to="/marketplace">Marketplace</Link>
+                <Link to="/how-it-works">How It Works</Link>
+              </div>
+              <div>
+                <strong>Foundry</strong>
+                <Link to="/about">About</Link>
+                <Link to="/help">Help & FAQ</Link>
+                <Link to="/guidelines">Community Guidelines</Link>
+              </div>
+              <div>
+                <strong>The Details</strong>
+                <Link to="/news">News</Link>
+                <Link to="/terms">Terms of Service</Link>
+                <Link to="/commercial-access-agreement">
+                  Foundry Commercial Access Agreement
+                </Link>
+                <Link to="/privacy">Privacy Policy</Link>
+                <Link to="/pricing">Pricing</Link>
+                {isDemoSite && (
+                  <a href="https://joinfoundry.xyz">Live Foundry</a>
+                )}
+                {isDemoMode && <Link to="/preview">About This Preview</Link>}
+              </div>
             </div>
-            <div>
-              <strong>Explore</strong>
-              <Link to="/projects">Projects</Link>
-              <Link to="/people">People</Link>
-              <Link to="/learning">Learning</Link>
-              <Link to="/marketplace">Marketplace</Link>
-              <Link to="/how-it-works">How It Works</Link>
+            <div className="footer-bottom">
+              <span>Foundry · 2026</span>
+              {(isDemoMode || hasDemoData) && (
+                <span>Demo Content Included</span>
+              )}
             </div>
-            <div>
-              <strong>Foundry</strong>
-              <Link to="/about">About</Link>
-              <Link to="/help">Help & FAQ</Link>
-              <Link to="/guidelines">Community Guidelines</Link>
-            </div>
-            <div>
-              <strong>The Details</strong>
-              <Link to="/news">News</Link>
-              <Link to="/terms">Terms of Service</Link>
-              <Link to="/commercial-access-agreement">
-                Foundry Commercial Access Agreement
-              </Link>
-              <Link to="/privacy">Privacy Policy</Link>
-              <Link to="/pricing">Pricing</Link>
-              {isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}
-              {isDemoMode && <Link to="/preview">About This Preview</Link>}
-            </div>
-          </div>
-          <div className="footer-bottom">
-            <span>Foundry · 2026</span>
-            {(isDemoMode || hasDemoData) && <span>Demo Content Included</span>}
-          </div>
-        </footer>
+          </footer>
+        )}
       </div>
       {(isDemoMode || hasDemoData) && (
         <aside className="demo-ribbon" aria-label="Prototype Status">
@@ -387,10 +388,127 @@ export function Layout() {
     </>
   );
 }
+function HeaderAccount() {
+  const person = usePerson(),
+    { appLoading, mfaChallenge } = useApp(),
+    location = useLocation();
+  const [open, setOpen] = useState(false),
+    root = useRef<HTMLDivElement>(null),
+    toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  if (appLoading)
+    return (
+      <span className="header-account-loading muted" aria-busy="true">
+        Account
+      </span>
+    );
+  if (!person || mfaChallenge)
+    return (
+      <Link
+        className="button subtle header-sign-in"
+        to={mfaChallenge ? "/sign-in/mfa" : "/sign-in"}
+      >
+        {mfaChallenge ? "Complete Sign-In" : "Log In"}
+      </Link>
+    );
+  return (
+    <div className="header-account">
+      <NotificationMenu key={person.id} />
+      <div
+        className="header-profile"
+        ref={root}
+        onBlur={(event) => {
+          if (
+            event.relatedTarget &&
+            !event.currentTarget.contains(event.relatedTarget as Node)
+          )
+            setOpen(false);
+        }}
+      >
+        <Link
+          className="account-link"
+          to="/workspace"
+          aria-label={`${person.name} · Workspace`}
+          title={`${person.name} · Workspace`}
+        >
+          <Avatar person={person} size="small" />
+        </Link>
+        <button
+          className="icon-button account-toggle"
+          ref={toggle}
+          aria-label="Account options"
+          aria-expanded={open}
+          aria-controls="account-options"
+          onClick={() => setOpen(!open)}
+        >
+          <CaretDown size={16} />
+        </button>
+        {open && (
+          <nav
+            id="account-options"
+            className="header-account-menu"
+            aria-label="Account options"
+          >
+            <span className="header-account-name">{person.name}</span>
+            <Link to="/workspace">
+              <SquaresFour size={18} /> Workspace
+            </Link>
+            <Link to="/workspace/settings">
+              <Gear size={18} /> Profile & Account
+            </Link>
+            <Link to="/workspace/notifications/preferences">
+              <Bell size={18} /> Notification Preferences
+            </Link>
+          </nav>
+        )}
+      </div>
+    </div>
+  );
+}
 function WorkspaceNavigation() {
   const person = usePerson(),
     { workspace } = useApp(),
     location = useLocation();
+  const [open, setOpen] = useState(false),
+    toggle = useRef<HTMLButtonElement>(null),
+    root = useRef<HTMLElement>(null);
+  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [open]);
   const core = [
     ["/workspace", "Home", SquaresFour],
     ["/workspace/notifications", "Notifications", Bell],
@@ -435,40 +553,51 @@ function WorkspaceNavigation() {
         ([path]) => path !== "/workspace" && location.pathname.startsWith(path),
       )?.[0] ||
       "/workspace";
+  const selectedLabel =
+    links.find(([path]) => path === selected)?.[1] || "Your Workspace";
   return (
-    <section className="workspace-navigation">
-      <Link to="/workspace" className="workspace-label">
-        Your Workspace
-      </Link>
-      <nav aria-label="Workspace">
-        {core.map(([path, title, Icon]) => (
+    <section
+      className="workspace-navigation"
+      ref={root}
+      data-open={open}
+      onBlur={(event) => {
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget as Node)
+        )
+          setOpen(false);
+      }}
+    >
+      <div className="workspace-navigation-heading">
+        <Link to="/workspace" className="workspace-label">
+          Your Workspace
+        </Link>
+        <button
+          ref={toggle}
+          className="workspace-navigation-toggle"
+          aria-expanded={open}
+          aria-controls="workspace-navigation-links"
+          onClick={() => setOpen(!open)}
+        >
+          <span>{selectedLabel}</span>
+          <CaretDown size={18} />
+        </button>
+      </div>
+      <nav id="workspace-navigation-links" aria-label="Workspace">
+        {links.map(([path, title, Icon]) => (
           <Link
             key={path}
             to={path}
             className={selected === path ? "active" : undefined}
             aria-current={selected === path ? "page" : undefined}
           >
-            <Icon size={18} />
-            <span>{title}</span>
-          </Link>
-        ))}
-        {!!activeActivity.length && (
-          <span className="workspace-group-label">Your Activity</span>
-        )}
-        {activeActivity.map(([, path, title, Icon]) => (
-          <Link
-            key={path}
-            to={path}
-            className={selected === path ? "active" : undefined}
-            aria-current={selected === path ? "page" : undefined}
-          >
-            <Icon size={18} />
+            <Icon size={17} />
             <span>{title}</span>
           </Link>
         ))}
         {person?.moderator && (
           <NavLink to="/moderation">
-            <Users size={18} />
+            <Users size={17} />
             <span>Moderation</span>
           </NavLink>
         )}
