@@ -44,4 +44,10 @@ Focused Vitest coverage checks account/conversation storage isolation, original-
 
 Rendered captures were inspected at 1488px desktop, 820px tablet, and 390px mobile, including focused composer, empty, and denied-access states. A 744×529 CSS viewport at device scale factor 2 exercised the layout equivalent of a 1488px desktop at 200% zoom. This was not native browser zoom or a physical mobile software-keyboard test. Screenshots are under ignored `artifacts/alloy/real/`; the reference visual audit was performed separately by the root task.
 
-This does not establish real browser notification permission/delivery, Safari/Firefox behavior, physical-device keyboards, native calling, TURN/network traversal, advanced media codecs/scanning, or every administration/destructive-management permutation. No production records, commits, pushes, or deployments are performed by this frontend work.
+This does not establish real browser notification permission/delivery, Safari/Firefox behavior, physical-device keyboards, native calling, TURN/network traversal, advanced media codecs/scanning, or every administration/destructive-management permutation.
+
+## Production release
+
+PR #6 merged as `479230da6fe82d5bf1d7cd8cdb85337843afc7b9`; Backend PR #7 is `6a16c6b7534fa41310bef6e9cde0124ec613a88d`. Cloudflare deployment `4f83c861-50ef-469c-87b4-84c1400f37cf`, version `47874c0a-b8c4-40be-9e37-04c3346ba65b`, serves the production build at https://joinfoundry.xyz/alloy. Five live JS/CSS assets matched locally built bytes. Feature PR and main CI passed; final frontend suite has 260 tests, plus 16 Worker checks and build/typechecks.
+
+The read-only production Chrome check passed for pricing copy, Alloy immediately after News, secure new-tab behavior, retained original page, base/deep authentication return destinations and normal not-found rendering for both retired inbox URL forms. There were no page errors, Discord requests or application writes. All non-read requests were blocked, including seven unrelated Cloudflare telemetry beacons. Authenticated mutations remain isolated-test evidence. No real customer, financial transaction or production conversation was created to test this release. Backend `docs/RELEASE.md` records the verified data contraction and unchanged live payment configuration.
