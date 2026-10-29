@@ -42,6 +42,8 @@ import {
   Modal,
   PageTitle,
   Select,
+  spaceTypeLabel,
+  spacePurposeLabel,
 } from "./ui";
 
 type DraftValue = string | number | string[];
@@ -149,7 +151,7 @@ export function Communities() {
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
-      <PageTitle eyebrow="COMMUNITIES" title="A place for your people.">
+      <PageTitle eyebrow="SPACES" title="Browse spaces">
         <Link className="alloy-primary" to="/alloy/communities/new">
           <Plus size={18} /> Create space
         </Link>
@@ -174,15 +176,17 @@ export function Communities() {
               ) : (
                 <UsersThree size={32} weight="light" />
               )}
+              <span className="alloy-eyebrow">
+                {spaceTypeLabel(community.template)}
+              </span>
               <h2>{community.name}</h2>
               <p>
-                {community.description ||
-                  "Open the community to see its rooms and members."}
+                {spacePurposeLabel(community, home.templates) ||
+                  community.description ||
+                  "Open this space to see its members and shared work."}
               </p>
               <span>
-                {community.listingVisibility && (
-                  <>{community.listingVisibility === "listed" ? "Listed" : "Unlisted"} · </>
-                )}
+                {spaceListingLabel(community)} ·{" "}
                 {membershipLabels[community.visibility]}
                 <ArrowUpRight size={16} />
               </span>
@@ -190,9 +194,9 @@ export function Communities() {
           ))}
         </div>
       ) : (
-        <Empty title="Your next community starts here">
+        <Empty title="Your next space starts here">
           <p>
-            Create a team, community, or study group. You can shape its rooms and
+            Create a team, community, or study group. You can shape its channels and
             roles as you go.
           </p>
           <Link className="alloy-secondary" to="/alloy/communities/new">
@@ -209,13 +213,21 @@ const membershipLabels: Record<Community["visibility"], string> = {
   restricted: "Request to join",
   public: "Open joining",
 };
+function spaceListingLabel(
+  space: Pick<Community, "listingVisibility" | "visibility">,
+) {
+  const listing =
+    space.listingVisibility ||
+    (space.visibility === "private" ? "unlisted" : "listed");
+  return listing === "listed" ? "Listed" : "Unlisted";
+}
 const communityNameLimit = 100;
 const communityDescriptionLimit = 4000;
 const permissionLabels: Record<string, string> = {
-  read: "Read rooms",
+  read: "Read channels",
   send: "Send messages",
   call: "Calls (unavailable)",
-  manageRooms: "Manage rooms",
+  manageRooms: "Manage channels",
   manageMembers: "Manage members",
   manageInvites: "Manage invitations",
   manageMessages: "Moderate messages",
@@ -510,7 +522,7 @@ function SpaceCreation() {
       navigate(
         initialRoom
           ? `/alloy/messages/${initialRoom.id}`
-          : `/alloy/communities/${result.id}?view=rooms`,
+          : `/alloy/communities/${result.id}`,
         { replace: true },
       );
     });
@@ -987,7 +999,7 @@ function CommunityAppearanceForm({
     draft.update(submitted);
     await action.run(async () => {
       if (!Object.hasOwn(membershipLabels, visibility))
-        throw new Error("Choose who can join your community.");
+        throw new Error("Choose who can join your space.");
       if (
         community.listingVisibility &&
         community.template === "project" &&
@@ -1016,12 +1028,12 @@ function CommunityAppearanceForm({
       <form
         className="alloy-stack"
         onSubmit={submit}
-        aria-label="Community appearance"
+        aria-label="Space appearance"
       >
         <ErrorNotice error={action.error || draft.error} />
         {saved && (
           <p role="status" className="alloy-form-feedback">
-            Community changes saved.
+            Space changes saved.
           </p>
         )}
         <fieldset
@@ -1060,7 +1072,7 @@ function CommunityAppearanceForm({
                 ))}
             </Select>
           </Field>
-          <Field label="Community artwork">
+          <Field label="Space artwork">
             <input
               ref={fileInput}
               type="file"
@@ -1093,19 +1105,19 @@ function CommunityAppearanceForm({
             {action.pending ? "Saving…" : "Save changes"}
           </button>
           <Link to={`/alloy/communities/${community.id}`}>
-            Back to community
+            Back to space
           </Link>
         </div>
       </form>
       <aside
         className="alloy-panel alloy-community-preview"
-        aria-label="Community preview"
+        aria-label="Space preview"
       >
         <div className="alloy-community-preview-banner">
           {artworkMediaId ? (
             <CommunityArtwork
               mediaId={artworkMediaId}
-              name={name || "Your community"}
+              name={name || "Your space"}
             />
           ) : (
             <span
@@ -1118,8 +1130,8 @@ function CommunityAppearanceForm({
         </div>
         <div className="alloy-community-preview-copy">
           <p className="alloy-eyebrow">Preview</p>
-          <h2>{name.trim() || "Your community"}</h2>
-          <p>{description || "Your community description will appear here."}</p>
+          <h2>{name.trim() || "Your space"}</h2>
+          <p>{description || "Your space description will appear here."}</p>
           <p className="alloy-muted">{membershipLabels[visibility]}</p>
         </div>
       </aside>
@@ -1147,125 +1159,114 @@ export function CommunityScreen() {
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/communities">Back to communities</Link>
+        <Link to="/alloy/communities">Browse spaces</Link>
       </div>
     );
-  const {
-    community,
-    rooms,
-    permissions,
-    joined,
-    requested,
-    artifacts = [],
-  } = state.data;
+  const { community, joined, requested, artifacts = [] } = state.data;
   const view = query.get("view") || "overview";
-  const isOverview = !["conversations", "work", "rooms"].includes(view);
+  const isOverview = view === "overview";
+  if (!isOverview && view !== "work")
+    return (
+      <div className="alloy-page">
+        <Empty title="This page is unavailable">
+          <Link to={`/alloy/communities/${communityId}`}>Back to overview</Link>
+        </Empty>
+      </div>
+    );
+  const typeLabel = spaceTypeLabel(community.template);
+  const purposeLabel = spacePurposeLabel(community, global.home?.templates);
+  const membershipControls = !joined ? (
+    community.visibility === "private" ? (
+      <p className="alloy-muted">
+        Invite only. Ask someone authorized to invite members for an invitation.
+      </p>
+    ) : (
+      <button
+        className="alloy-primary"
+        disabled={action.pending || !!requested}
+        onClick={() =>
+          void action.run(() => alloyApi.communityAction(communityId, "join"))
+        }
+      >
+        {requested
+          ? "Membership requested"
+          : community.visibility === "restricted"
+            ? "Request to join"
+            : `Join ${typeLabel.toLowerCase()}`}
+      </button>
+    )
+  ) : (
+    <div className="alloy-actions">
+      <Link to={`/alloy/communities/${communityId}/settings/members`}>
+        <UsersThree size={18} /> Members
+      </Link>
+      {person.id !== community.ownerId && (
+        <button
+          disabled={action.pending}
+          onClick={() =>
+            void action.run(async () => {
+              await alloyApi.communityAction(communityId, "leave");
+              navigate("/alloy/communities");
+            })
+          }
+        >
+          Leave {typeLabel.toLowerCase()}
+        </button>
+      )}
+    </div>
+  );
   return (
     <div className="alloy-page">
       <ErrorNotice error={state.error || action.error} />
-      {!joined && (
-        <section className="alloy-stack">
-          <h2>{community.name}</h2>
-          <p>{community.description}</p>
-          {community.visibility === "private" ? (
-            <p className="alloy-muted">
-              Invite only. Ask someone authorized to invite members for an invitation.
-            </p>
-          ) : (
-            <button
-              className="alloy-primary"
-              disabled={action.pending || !!requested}
-              onClick={() =>
-                void action.run(() =>
-                  alloyApi.communityAction(communityId, "join"),
-                )
-              }
-            >
-              {requested
-                ? "Membership requested"
-                : community.visibility === "restricted"
-                  ? "Request to join"
-                  : "Join community"}
-            </button>
-          )}
-        </section>
-      )}
-      {isOverview && (
-        <section className="alloy-section alloy-stack">
-          <h2>Community overview</h2>
-          {joined && community.description && <p>{community.description}</p>}
-          <p className="alloy-muted">
-            {membershipLabels[community.visibility]}
-            {community.listingVisibility && (
-              <> · {community.listingVisibility === "listed" ? "Listed" : "Unlisted"}</>
-            )}
-          </p>
-          {joined && (
-            <div className="alloy-actions">
-              <Link to={`/alloy/communities/${communityId}/settings/members`}>
-                <UsersThree size={18} /> Members
-              </Link>
-              {person.id !== community.ownerId && (
-                <button
-                  disabled={action.pending}
-                  onClick={() =>
-                    void action.run(async () => {
-                      await alloyApi.communityAction(communityId, "leave");
-                      navigate("/alloy/communities");
-                    })
-                  }
-                >
-                  Leave community
-                </button>
-              )}
-            </div>
-          )}
-        </section>
-      )}
-      {(isOverview || view === "conversations" || view === "rooms") && (
-        <section className="alloy-section">
-          <div className="alloy-section-title">
-            <h2>{view === "conversations" ? "Conversations" : "Rooms"}</h2>
-            {permissions.manageRooms && (
-              <Link to={`/alloy/communities/${communityId}/settings/rooms`}>
-                <Plus size={17} /> Create room
-              </Link>
-            )}
+      {isOverview ? (
+        <section className="alloy-section alloy-stack alloy-space-overview">
+          <div>
+            <p className="alloy-eyebrow">{typeLabel}</p>
+            <h2>Overview</h2>
           </div>
-          {view === "rooms" && (
-            <p className="alloy-muted">
-              Rooms keep this community’s messages and shared work together.
-            </p>
-          )}
-          {rooms.length ? (
-            <div className="alloy-card-grid">
-              {rooms.map((room) => (
-                <ConversationCard conversation={room} key={room.id} />
-              ))}
+          {community.description && <p>{community.description}</p>}
+          <dl className="alloy-space-overview-details">
+            <div>
+              <dt>Name</dt>
+              <dd>{community.name}</dd>
             </div>
-          ) : (
-            <Empty
-              title={
-                joined
-                  ? permissions.manageRooms
-                    ? "There’s room to begin"
-                    : "No rooms are available to you"
-                  : "Join to open this community’s rooms"
-              }
+            {community.purpose && (
+              <div>
+                <dt>Purpose</dt>
+                <dd>
+                  {purposeLabel ||
+                    (global.loading ? "Loading purpose…" : "Purpose unavailable")}
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>Joining</dt>
+              <dd>{membershipLabels[community.visibility]}</dd>
+            </div>
+            <div>
+              <dt>Visibility</dt>
+              <dd>{spaceListingLabel(community)}</dd>
+            </div>
+            {typeof community.memberCount === "number" && (
+              <div>
+                <dt>Members</dt>
+                <dd>{community.memberCount}</dd>
+              </div>
+            )}
+          </dl>
+          {community.projectId && (
+            <Link
+              to={`/projects/${encodeURIComponent(community.projectId)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Foundry project (opens in a new tab)"
             >
-              {permissions.manageRooms && (
-                <Link
-                  className="alloy-secondary"
-                  to={`/alloy/communities/${communityId}/settings/rooms`}
-                >
-                  Create a room
-                </Link>
-              )}
-            </Empty>
+              Open Foundry project <ArrowUpRight size={18} />
+            </Link>
           )}
+          {membershipControls}
         </section>
-      )}
-      {(isOverview || view === "work") && (
+      ) : (
         <section className="alloy-section">
           <div className="alloy-section-title">
             <h2>Shared work</h2>
@@ -1290,16 +1291,17 @@ export function CommunityScreen() {
               title={
                 joined
                   ? "No shared work here yet"
-                  : "Join to see this community’s shared work"
+                  : "Join to see this space’s shared work"
               }
             >
               <p>
                 {joined
-                  ? "Work shared in rooms you can access will appear here."
-                  : "Shared work is available to members with room access."}
+                  ? "Work shared in channels you can access will appear here."
+                  : "Shared work is available to members with channel access."}
               </p>
             </Empty>
           )}
+          {!joined && membershipControls}
         </section>
       )}
     </div>
@@ -1324,7 +1326,7 @@ export function CommunitySettings() {
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/communities">Back to communities</Link>
+        <Link to="/alloy/communities">Browse spaces</Link>
       </div>
     );
   const { community, members, profiles, permissions, invites, rooms, joined } =
@@ -1338,23 +1340,23 @@ export function CommunitySettings() {
       label: "Invitations",
       allowed: permissions.manageInvites,
     },
-    { id: "rooms", label: "Rooms", allowed: permissions.manageRooms },
+    { id: "rooms", label: "Channels", allowed: permissions.manageRooms },
   ];
   const active = sections.find((item) => item.id === section);
   return (
     <div className="alloy-page">
       <Link className="alloy-back" to={`/alloy/communities/${communityId}`}>
-        <ArrowLeft size={17} /> Back to community
+        <ArrowLeft size={17} /> Back to space
       </Link>
       <PageTitle
-        eyebrow="COMMUNITY SETTINGS"
+        eyebrow={`${spaceTypeLabel(community.template).toUpperCase()} SETTINGS`}
         title={active?.label || "Page unavailable"}
       />
       <ErrorNotice error={state.error} />
       <div className="alloy-settings-layout">
         <nav
           className="alloy-settings-navigation"
-          aria-label="Community settings"
+          aria-label="Space settings"
         >
           {sections
             .filter((item) => item.allowed)
@@ -1377,7 +1379,7 @@ export function CommunitySettings() {
             <Empty title="This settings page is unavailable" />
           ) : !active.allowed ? (
             <Empty title="You don’t have permission to open these settings">
-              <p>Your community role controls which settings you can manage.</p>
+              <p>Your space role controls which settings you can manage.</p>
             </Empty>
           ) : (
             <>
@@ -1410,7 +1412,7 @@ export function CommunitySettings() {
                 <>
                   <RoomEditor community={community} done={done} />
                   <section className="alloy-section">
-                    <h2>Existing rooms</h2>
+                    <h2>Existing channels</h2>
                     <div className="alloy-card-grid">
                       {rooms.map((room) => (
                         <ConversationCard key={room.id} conversation={room} />
@@ -1442,11 +1444,11 @@ function DeleteCommunity({ community }: { community: Community }) {
           setOpen(true);
         }}
       >
-        Delete community
+        Delete space
       </button>
       {open && (
         <Modal
-          title="Delete community"
+          title="Delete space"
           close={() => {
             if (!action.pending) setOpen(false);
           }}
@@ -1465,10 +1467,10 @@ function DeleteCommunity({ community }: { community: Community }) {
             }}
           >
             <p>
-              This removes the community and access to its rooms. Type{" "}
+              This removes the space and access to its channels. Type{" "}
               <strong>{community.name}</strong> to confirm.
             </p>
-            <Field label="Community name">
+            <Field label="Space name">
               <input
                 value={confirmName}
                 disabled={action.pending}
@@ -1480,7 +1482,7 @@ function DeleteCommunity({ community }: { community: Community }) {
               className="alloy-danger"
               disabled={confirmName !== community.name || action.pending}
             >
-              Delete community
+              Delete space
             </button>
           </form>
         </Modal>
@@ -1508,11 +1510,11 @@ function RoomEditor({
   return (
     <form
       className="alloy-stack"
-      aria-label="Create room"
+      aria-label="Create channel"
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.value.subject.trim()) {
-          setNameError("Enter a room name.");
+          setNameError("Enter a channel name.");
           return;
         }
         setNameError("");
@@ -1533,10 +1535,10 @@ function RoomEditor({
         });
       }}
     >
-      <h2>Create a room</h2>
+      <h2>Create a channel</h2>
       <ErrorNotice error={action.error || draft.error} />
       <fieldset className="alloy-stack" disabled={action.pending}>
-        <Field label="Room name">
+        <Field label="Channel name">
           <input
             required
             maxLength={100}
@@ -1557,9 +1559,9 @@ function RoomEditor({
           </p>
         )}
         <p className="alloy-muted">
-          Members still need the matching community permission. Select roles
-          below to further limit this room; leaving a list empty adds no
-          room-specific restriction.
+          Members still need the matching space permission. Select roles
+          below to further limit this channel; leaving a list empty adds no
+          channel-specific restriction.
         </p>
         {(["read", "send"] as const).map((permission) => (
           <fieldset key={permission}>
@@ -1588,7 +1590,7 @@ function RoomEditor({
           </fieldset>
         ))}
         <button className="alloy-primary" disabled={action.pending}>
-          {action.pending ? "Creating…" : "Create room"}
+          {action.pending ? "Creating…" : "Create channel"}
         </button>
       </fieldset>
     </form>
@@ -1816,7 +1818,7 @@ function MembersPanel({
     action = useAction(done),
     [transfer, setTransfer] = useState("");
   return (
-    <section aria-label="Community members">
+    <section aria-label="Space members">
       <ErrorNotice error={action.error} />
       <div className="alloy-stack">
         {members
@@ -1829,7 +1831,7 @@ function MembersPanel({
                   <div className="alloy-person">
                     <Avatar person={profile} />
                     <div>
-                      <strong>{profile?.name || "Community member"}</strong>
+                      <strong>{profile?.name || "Space member"}</strong>
                       <p>
                         {member.profileId === community.ownerId
                           ? "Owner"
@@ -1934,7 +1936,7 @@ function MembersPanel({
             <p>
               Transfer ownership to{" "}
               {profiles.find((p) => p.id === transfer)?.name || "this member"}?
-              They will control the community, roles, and deletion.
+              They will control the space, roles, and deletion.
             </p>
             <div className="alloy-actions">
               <button
@@ -1977,7 +1979,7 @@ function RolesPanel({
     if (active.current) await done();
   });
   return (
-    <section aria-label="Community roles">
+    <section aria-label="Space roles">
       <div className="alloy-stack">
         <div className="alloy-actions">
           {community.roles.map((role) => (
@@ -2029,9 +2031,9 @@ function RolesPanel({
           <fieldset>
             <legend>Permissions</legend>
             {[
-              { id: "read", label: "Read rooms" },
+              { id: "read", label: "Read channels" },
               { id: "send", label: "Send messages" },
-              { id: "manageRooms", label: "Manage rooms" },
+              { id: "manageRooms", label: "Manage channels" },
               { id: "manageMembers", label: "Manage members" },
               { id: "manageInvites", label: "Manage invitations" },
               { id: "manageMessages", label: "Moderate messages" },

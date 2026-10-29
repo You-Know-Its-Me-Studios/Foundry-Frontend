@@ -499,7 +499,7 @@ it("preserves settings drafts across sections and uses the existing update endpo
     router.navigate("/alloy/communities/community-one/settings"),
   );
   expect(input("Name").value).toBe("Updated community");
-  await submit("Community appearance");
+  await submit("Space appearance");
   expect(mocked.saveCommunity).toHaveBeenCalledWith(
     expect.objectContaining({ name: "Updated community" }),
     "community-one",
@@ -548,8 +548,8 @@ it("keeps invitation expiry and explicit role permissions and creates real rooms
   await act(async () =>
     router.navigate("/alloy/communities/community-one/settings/rooms"),
   );
-  await fill("Room name", "Feedback");
-  await submit("Create room");
+  await fill("Channel name", "Feedback");
+  await submit("Create channel");
   expect(mocked.createRoom).toHaveBeenCalledWith("community-one", {
     subject: "Feedback",
     permissions: {},
@@ -597,7 +597,7 @@ it("does not silently broaden room access by dropping a draft's unavailable role
     new Error("Choose existing community roles."),
   );
   await mount("/alloy/communities/community-one/settings/rooms");
-  await submit("Create room");
+  await submit("Create channel");
   expect(mocked.createRoom).toHaveBeenCalledWith("community-one", {
     subject: "Restricted review",
     permissions: { read: ["unavailable-role"] },

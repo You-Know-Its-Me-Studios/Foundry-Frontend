@@ -32,6 +32,7 @@ import {
   Loading,
   PageTitle,
   ConversationCard,
+  spaceTypeLabel,
 } from "./ui";
 import {
   Conversations,
@@ -147,11 +148,6 @@ function Shell() {
     ? data.projects.find((project) => project.id === community.projectId)
     : undefined;
   const params = new URLSearchParams(location.search);
-  const view = current
-    ? params.has("artifact")
-      ? "work"
-      : "conversations"
-    : params.get("view") || "overview";
   const title = location.pathname.startsWith("/alloy/settings")
     ? "Settings"
     : location.pathname.startsWith("/alloy/search")
@@ -161,7 +157,7 @@ function Shell() {
         : location.pathname.startsWith("/alloy/messages")
           ? "Messages"
           : location.pathname.startsWith("/alloy/communities")
-            ? "Communities"
+            ? "Spaces"
             : "Your space";
   useEffect(() => {
     document.title = `${current?.subject || community?.name || title} | Alloy`;
@@ -206,7 +202,7 @@ function Shell() {
       aria-expanded={navigationOpen}
     >
       <List size={18} />
-      <span>Conversations</span>
+      <span>Navigation</span>
     </button>
   );
   const foundryLink = (
@@ -281,7 +277,7 @@ function Shell() {
           </NavLink>
         </nav>
         <span className="alloy-rail-divider" aria-hidden="true" />
-        <nav className="alloy-rail-communities" aria-label="Your communities">
+        <nav className="alloy-rail-communities" aria-label="Your spaces">
           {communities.map((item) => {
             const count =
               home?.conversations
@@ -395,7 +391,7 @@ function Shell() {
                 document.getElementById(`alloy-sidebar-tab-${next}`)?.focus();
               }}
             >
-              {mode === "communities" ? "Communities" : "People"}
+              {mode === "communities" ? "Spaces" : "People"}
             </button>
           ))}
         </div>
@@ -408,10 +404,13 @@ function Shell() {
           >
             {loading && !home ? (
               <p className="alloy-sidebar-empty" role="status">
-                Loading communities…
+                Loading spaces…
               </p>
             ) : communities.length ? (
               communities.map((item) => {
+                const destination = location.pathname === `/alloy/communities/${item.id}`
+                  ? params.get("view") || "overview"
+                  : null;
                 const open = expanded.includes(item.id),
                   rooms =
                     home?.conversations.filter(
@@ -455,7 +454,7 @@ function Shell() {
                         className="alloy-icon"
                         aria-label={`${open ? "Collapse" : "Expand"} ${item.name} channels`}
                         aria-expanded={open}
-                        aria-controls={`alloy-community-rooms-${item.id}`}
+                        aria-controls={`alloy-space-nav-${item.id}`}
                         onClick={() =>
                           setExpanded((previous) =>
                             open
@@ -469,14 +468,44 @@ function Shell() {
                     </div>
                     {open && (
                       <nav
-                        id={`alloy-community-rooms-${item.id}`}
-                        className="alloy-sidebar-rooms"
-                        aria-label={`${item.name} channels`}
+                        id={`alloy-space-nav-${item.id}`}
+                        className="alloy-sidebar-space"
+                        aria-label={`${item.name} navigation`}
                       >
+                        <Link
+                          to={`/alloy/communities/${item.id}`}
+                          className={destination === "overview" ? "active" : undefined}
+                          aria-current={destination === "overview" ? "page" : undefined}
+                        >
+                          <SquaresFour size={18} />
+                          <span>Overview</span>
+                        </Link>
+                        <Link
+                          to={`/alloy/communities/${item.id}?view=work`}
+                          className={destination === "work" ? "active" : undefined}
+                          aria-current={destination === "work" ? "page" : undefined}
+                        >
+                          <FolderOpen size={18} />
+                          <span>Shared work</span>
+                        </Link>
+                        <div className="alloy-sidebar-channel-heading">
+                          <h2>Channels</h2>
+                          {item.permissions?.manageRooms && (
+                            <Link
+                              className="alloy-icon alloy-create-channel"
+                              to={`/alloy/communities/${item.id}/settings/rooms`}
+                              aria-label="Create channel"
+                              title="Create channel"
+                            >
+                              <Plus size={18} />
+                            </Link>
+                          )}
+                        </div>
                         {rooms.map((room) => (
                           <NavLink
                             key={room.id}
                             to={`/alloy/messages/${room.id}`}
+                            end
                           >
                             <Hash size={18} />
                             <span>{room.subject}</span>
@@ -498,12 +527,12 @@ function Shell() {
               })
             ) : (
               <p className="alloy-sidebar-empty">
-                Communities you join appear here.
+                Spaces you join appear here.
               </p>
             )}
             <Link className="alloy-sidebar-directory" to="/alloy/communities">
               <UsersThree size={18} />
-              Browse communities
+              Browse spaces
             </Link>
           </section>
           <section
@@ -643,13 +672,14 @@ function Shell() {
               </div>
               <div className="alloy-community-heading">
                 <div className="alloy-community-identity">
+                  <span className="alloy-space-type">{spaceTypeLabel(community.template)}</span>
                   <h1>{community.name}</h1>
                   <div className="alloy-community-members">
                     {!!community.memberProfiles?.length && (
                       <div
                         className="alloy-community-avatars"
                         role="list"
-                        aria-label="Community members"
+                        aria-label={`${spaceTypeLabel(community.template)} members`}
                       >
                         {community.memberProfiles.map((member) => (
                           <span
@@ -688,7 +718,7 @@ function Shell() {
                           ? community.listingVisibility === "listed"
                             ? "Listed space"
                             : "Unlisted space"
-                          : `${community.visibility} community`}
+                          : "Space"}
                       </span>
                     )}
                   </div>
@@ -709,7 +739,7 @@ function Shell() {
                     <Link
                       className="alloy-icon"
                       to={`/alloy/communities/${community.id}/settings`}
-                      aria-label="Community settings"
+                      aria-label={`${spaceTypeLabel(community.template)} settings`}
                     >
                       <GearSix size={18} />
                     </Link>
@@ -717,32 +747,6 @@ function Shell() {
                 </div>
               </div>
             </div>
-            <nav
-              className="alloy-community-tabs"
-              aria-label="Community sections"
-            >
-              {[
-                ["overview", "Overview", SquaresFour],
-                ["conversations", "Conversations", ChatCircle],
-                ["work", "Shared work", FolderOpen],
-                ["rooms", "Rooms", Hash],
-              ].map(([key, label, Icon]) => {
-                const TabIcon = Icon as typeof House,
-                  active =
-                    !location.pathname.includes("/settings") && view === key;
-                return (
-                  <Link
-                    key={String(key)}
-                    to={`/alloy/communities/${community.id}${key === "overview" ? "" : `?view=${key}`}`}
-                    className={active ? "active" : undefined}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    <TabIcon size={18} />
-                    {String(label)}
-                  </Link>
-                );
-              })}
-            </nav>
           </header>
         ) : (
           <header className="alloy-toolbar">
@@ -893,12 +897,12 @@ function HomeScreen() {
         <section className="alloy-panel alloy-home-invitation">
           <h2>Bring your people together</h2>
           <p>
-            Create a community for your team, start a conversation, and share
+            Create a space for your team, start a conversation, and share
             the work you’re building.
           </p>
           {creationActions}
           <Link className="alloy-home-browse" to="/alloy/communities">
-            Browse communities <ArrowUpRight size={18} />
+            Browse spaces <ArrowUpRight size={18} />
           </Link>
         </section>
       )}
@@ -965,7 +969,7 @@ function HomeScreen() {
                       >
                         <span className="alloy-eyebrow">INVITATION</span>
                         <h3>
-                          {invite.communityName || "Community invitation"}
+                          {invite.communityName || "Space invitation"}
                         </h3>
                         <span>
                           Review invitation <ArrowUpRight size={18} />
@@ -994,9 +998,9 @@ function HomeScreen() {
               {communities.length > 0 && (
                 <section className="alloy-section">
                   <div className="alloy-section-title">
-                    <h2>Your communities</h2>
+                    <h2>Your spaces</h2>
                     <Link to="/alloy/communities">
-                      Browse communities <ArrowUpRight size={18} />
+                      Browse spaces <ArrowUpRight size={18} />
                     </Link>
                   </div>
                   <div className="alloy-card-grid alloy-home-community-grid">

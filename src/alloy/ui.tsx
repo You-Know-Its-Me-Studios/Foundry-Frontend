@@ -19,8 +19,27 @@ import {
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useApp } from "../app/state";
-import type { Conversation, Person } from "./api";
+import type { Community, Conversation, Home, Person } from "./api";
 import { humanDate } from "./state";
+
+export function spaceTypeLabel(template?: string) {
+  const labels: Record<string, string> = {
+    project: "Team",
+    community: "Community",
+    "study-group": "Study group",
+    studio: "Studio",
+    blank: "Custom",
+  };
+  return labels[template || ""] || "Space";
+}
+export function spacePurposeLabel(
+  space: Pick<Community, "template" | "purpose">,
+  templates: Home["templates"],
+) {
+  return templates
+    ?.find((template) => template.id === space.template)
+    ?.purposes.find((purpose) => purpose.id === space.purpose)?.label;
+}
 
 type SelectProps = Omit<
   SelectHTMLAttributes<HTMLSelectElement>,
@@ -350,12 +369,12 @@ export function CommunityArtwork({
   }, [mediaId, services]);
   if (!mediaId) return null;
   return failed ? (
-    <p className="alloy-muted">Community artwork could not load.</p>
+    <p className="alloy-muted">Space artwork could not load.</p>
   ) : url ? (
     <img
       className="alloy-community-artwork"
       src={url}
-      alt={`${name} community artwork`}
+      alt={`${name} space artwork`}
       onError={() => setFailed(true)}
     />
   ) : (

@@ -57,6 +57,7 @@ import {
   PageTitle,
   Select,
   TaskPage,
+  spaceTypeLabel,
 } from "./ui";
 import {
   mergeMessages,
@@ -683,7 +684,7 @@ function ConversationContent({ id }: { id: string }) {
             {conversation.kind === "support"
               ? "Marketplace support"
               : conversation.kind === "room"
-                ? "Community conversation"
+                ? `${spaceTypeLabel(global.home?.communities.find((space) => space.id === conversation.communityId)?.template)} conversation`
                 : conversation.kind === "project"
                   ? "Project conversation"
                   : conversation.kind === "group"
@@ -1636,7 +1637,7 @@ function ConversationMenu({
         )}
         {conversation.kind === "room" && canManage && (
           <button className="alloy-secondary" onClick={() => setAcl(true)}>
-            Room access and permissions
+            Channel access and permissions
           </button>
         )}
         <button onClick={() => setReport(true)}>
@@ -1707,7 +1708,7 @@ function RoomPermissions({
     [denied, setDenied] = useState(conversation.deniedRoleIds || []);
   const action = useAction();
   return (
-    <TaskPage title="Room access and permissions" close={close}>
+    <TaskPage title="Channel access and permissions" close={close}>
       <ErrorNotice
         error={state.error || action.error}
         retry={() => void state.refresh()}
@@ -1734,13 +1735,13 @@ function RoomPermissions({
           >
             <fieldset className="alloy-stack" disabled={action.pending}>
               <p className="alloy-muted">
-                Room permissions apply to community roles. The community owner
+                Channel permissions apply to space roles. The space owner
                 retains access.
               </p>
               {(["read", "send"] as const).map((permission) => (
                 <fieldset key={permission}>
                   <legend>
-                    {permission === "read" ? "Read this room" : "Send messages"}
+                    {permission === "read" ? "Read this channel" : "Send messages"}
                   </legend>
                   <label className="alloy-check">
                     <input
@@ -1755,7 +1756,7 @@ function RoomPermissions({
                         })
                       }
                     />
-                    Use community role permissions
+                    Use space role permissions
                   </label>
                   {acl[permission] !== undefined && (
                     <>
@@ -1808,7 +1809,7 @@ function RoomPermissions({
                 ))}
               </fieldset>
               <button className="alloy-primary" disabled={action.pending}>
-                Save room permissions
+                Save channel permissions
               </button>
             </fieldset>
           </form>

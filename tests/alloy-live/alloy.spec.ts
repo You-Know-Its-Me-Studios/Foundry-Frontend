@@ -182,11 +182,8 @@ test("real membership, message, draft, worktable, and room revocation journey", 
       .getByText("2 members", { exact: true }),
   ).toBeVisible();
   await alice
-    .locator("#alloy-main")
-    .getByRole("link")
-    .filter({
-      has: alice.getByRole("heading", { name: "general", exact: true }),
-    })
+    .locator(".alloy-sidebar-space")
+    .getByRole("link", { name: "general", exact: true })
     .click();
   const roomURL = alice.url();
   await bob.goto(roomURL);
@@ -346,14 +343,14 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .getByRole("button", { name: "Conversation settings", exact: true })
     .click();
   await alice
-    .getByRole("button", { name: "Room access and permissions", exact: true })
+    .getByRole("button", { name: "Channel access and permissions", exact: true })
     .click();
   await alice
     .getByRole("group", { name: "Deny access entirely", exact: true })
     .getByLabel("Member", { exact: true })
     .check();
   await alice
-    .getByRole("button", { name: "Save room permissions", exact: true })
+    .getByRole("button", { name: "Save channel permissions", exact: true })
     .click();
   await expect(bob.getByRole("alert")).toBeVisible();
   await expect(bob.locator(".alloy-image-canvas img")).toHaveCount(0);

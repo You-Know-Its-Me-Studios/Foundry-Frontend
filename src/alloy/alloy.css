@@ -1652,13 +1652,37 @@
   background: var(--alloy-raised);
   color: var(--alloy-muted);
 }
-.alloy-app .alloy-sidebar-rooms {
+.alloy-app .alloy-sidebar-space {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin: 8px 0 16px;
 }
-.alloy-app .alloy-sidebar-rooms a,
+.alloy-app .alloy-sidebar-channel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 8px;
+  min-height: var(--alloy-row-height);
+}
+.alloy-app .alloy-sidebar-channel-heading h2 {
+  margin: 0;
+  color: var(--alloy-muted);
+  font-size: var(--alloy-meta-size);
+  line-height: var(--alloy-body-line);
+  font-weight: 600;
+}
+.alloy-app .alloy-sidebar-space .alloy-create-channel {
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+.alloy-app .alloy-sidebar-space a,
 .alloy-app .alloy-sidebar-conversations a {
   display: flex;
   align-items: center;
@@ -1670,7 +1694,7 @@
   color: var(--alloy-secondary);
   font-size: var(--alloy-body-size);
 }
-.alloy-app .alloy-sidebar-rooms a > span:first-of-type,
+.alloy-app .alloy-sidebar-space a > span:first-of-type,
 .alloy-app .alloy-sidebar-conversations a > span:first-of-type {
   flex: 1;
   min-width: 0;
@@ -1678,12 +1702,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.alloy-app .alloy-sidebar-rooms a:hover,
+.alloy-app .alloy-sidebar-space a:hover,
 .alloy-app .alloy-sidebar-conversations a:hover {
   background: var(--alloy-hover);
   color: var(--alloy-text);
 }
-.alloy-app .alloy-sidebar-rooms a.active,
+.alloy-app .alloy-sidebar-space a.active,
 .alloy-app .alloy-sidebar-conversations a.active {
   background: var(--alloy-selected);
   color: var(--alloy-text);
@@ -1693,7 +1717,7 @@
   color: var(--alloy-accent);
   font-weight: 600;
 }
-.alloy-app .alloy-sidebar-rooms > p,
+.alloy-app .alloy-sidebar-space > p,
 .alloy-app .alloy-sidebar-empty {
   font-size: var(--alloy-body-size);
   color: var(--alloy-muted);
@@ -1881,6 +1905,13 @@
   font-weight: 600;
   letter-spacing: 1px;
 }
+.alloy-app .alloy-community-identity .alloy-space-type {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+}
 .alloy-app .alloy-community-heading h1 {
   color: inherit;
   font-size: var(--alloy-title-size);
@@ -1916,31 +1947,6 @@
   flex: 0 0 auto;
   border-radius: 8px;
   min-width: 110px;
-}
-.alloy-app .alloy-community-tabs {
-  display: flex;
-  gap: 16px;
-  padding: 0 var(--alloy-content-padding);
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.alloy-app .alloy-community-tabs a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 2px solid transparent;
-  font-size: var(--alloy-body-size);
-  color: var(--alloy-secondary);
-  white-space: nowrap;
-  min-height: var(--alloy-row-height);
-}
-.alloy-app .alloy-community-tabs a.active {
-  color: var(--alloy-text);
-  border-color: var(--alloy-accent);
-}
-.alloy-app .alloy-community-tabs a:hover {
-  color: var(--alloy-text);
 }
 .alloy-app .alloy-channel-icon {
   color: var(--alloy-muted);
@@ -2377,7 +2383,7 @@
 
 
 .alloy-app button > svg, .alloy-app .alloy-actions > a > svg,
-.alloy-app .alloy-sidebar-rooms svg, .alloy-app .alloy-foundry-link svg {
+.alloy-app .alloy-sidebar-space svg, .alloy-app .alloy-foundry-link svg {
   width: 18px;
   height: 18px;
 }
@@ -2388,9 +2394,8 @@
 .alloy-app .alloy-avatar > svg { width: 100%; height: 100%; }
 .alloy-app .alloy-rail-primary > a.active,
 .alloy-app .alloy-sidebar-tabs [aria-selected="true"],
-.alloy-app .alloy-sidebar-rooms a.active,
+.alloy-app .alloy-sidebar-space a.active,
 .alloy-app .alloy-sidebar-conversations a.active,
-.alloy-app .alloy-community-tabs a.active,
 .alloy-app .alloy-work-tabs [aria-pressed="true"],
 .alloy-app .alloy-attachment figcaption a,
 .alloy-app .alloy-message-actions button[aria-label="Open thread"],
@@ -2426,6 +2431,24 @@
 .alloy-app .alloy-home-work-grid, .alloy-app .alloy-home-conversation-list { display: grid; gap: 12px; }
 .alloy-app .alloy-home-work-icon { color: var(--alloy-muted); }
 .alloy-app .alloy-home-work-copy p { font-size: var(--alloy-meta-size); margin-top: 4px; }
+.alloy-app .alloy-space-overview-details {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px 20px;
+  margin: 0;
+}
+.alloy-app .alloy-space-overview-details > div {
+  display: contents;
+}
+.alloy-app .alloy-space-overview-details dt,
+.alloy-app .alloy-space-overview-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-space-overview-details dt {
+  color: var(--alloy-muted);
+  font-size: var(--alloy-meta-size);
+}
 .alloy-app .alloy-space-create {
   width: 100%;
   max-width: 760px;
@@ -2617,7 +2640,8 @@
   .alloy-app .alloy-navigation-back { min-width: 44px; min-height: 44px; }
   .alloy-app .alloy-message-actions button { width: 44px; height: 44px; }
   .alloy-app .alloy-space-type-card, .alloy-app .alloy-membership-option { min-height: 44px; }
-  .alloy-app .alloy-sidebar-tabs > *, .alloy-app .alloy-community-tabs a,
+  .alloy-app .alloy-sidebar-space .alloy-create-channel { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+  .alloy-app .alloy-sidebar-tabs > *,
   .alloy-app .alloy-settings-nav a, .alloy-app .alloy-sidebar-community-title > button { min-height: 44px; }
 }
 @media (max-width: 899px) {
@@ -2626,6 +2650,8 @@
 }
 @media (max-width: 599px) {
   .alloy-app .alloy-space-types { grid-template-columns: minmax(0, 1fr); }
+  .alloy-app .alloy-space-overview-details { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .alloy-app .alloy-space-overview-details > div + div > dt { margin-top: 12px; }
   .alloy-app .alloy-space-review-details { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .alloy-app .alloy-space-review-details dd + dt,
   .alloy-app .alloy-space-review-details > div + div > dt { margin-top: 8px; }
@@ -2797,12 +2823,6 @@
   }
   .alloy-app .alloy-community-avatars {
     display: none;
-  }
-  .alloy-app .alloy-community-tabs {
-    gap: 20px;
-  }
-  .alloy-app .alloy-community-tabs a {
-    font-size: var(--alloy-meta-size);
   }
   .alloy-app .alloy-conversation-heading {
     flex-wrap: wrap;
