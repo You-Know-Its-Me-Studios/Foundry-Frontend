@@ -118,7 +118,7 @@ export function HomeNews() {
       <div className="section-heading">
         <h2 id="home-news-heading">In the Loop</h2>
         <Link className="text-link" to="/news">
-          View All News <ArrowRight size={17} />
+          View all news <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </div>
       {state.loading && (

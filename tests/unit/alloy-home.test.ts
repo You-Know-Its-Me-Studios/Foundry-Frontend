@@ -15,6 +15,10 @@ import {
   useAlloyUnread,
   useAlloyUnreadError,
   notificationPreferenceKey,
+  readDevicePreferences,
+  writeDevicePreferences,
+  enableNotificationSound,
+  playNotificationSound,
 } from "../../src/alloy/state";
 
 let root: Root, container: HTMLDivElement;
@@ -43,12 +47,10 @@ beforeEach(() => {
   localStorage.clear();
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
-  mocked.home
-    .mockReset()
-    .mockResolvedValue({
-      profileId: "person",
-      conversations: [{ id: "room", unread: 4, updatedAt: "first" }],
-    });
+  mocked.home.mockReset().mockResolvedValue({
+    profileId: "person",
+    conversations: [{ id: "room", unread: 4, updatedAt: "first" }],
+  });
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -101,4 +103,108 @@ it("permits hidden polling only with explicit notification opt-in and granted pe
   localStorage.setItem(notificationPreferenceKey("person"), "enabled");
   await act(async () => vi.advanceTimersByTimeAsync(12000));
   expect(mocked.home).toHaveBeenCalledTimes(2);
+});
+it("keeps device choices isolated by account and sends each eligible alert only once", async () => {
+  writeDevicePreferences("person", {
+    browserNotifications: true,
+    sounds: false,
+  });
+  expect(readDevicePreferences("another")).toEqual({
+    browserNotifications: false,
+    sounds: false,
+  });
+  const notices = vi.fn();
+  class Notice {
+    static permission = "granted";
+    onclick?: () => void;
+    close = vi.fn();
+    constructor(title: string, options: unknown) {
+      notices(title, options);
+    }
+  }
+  vi.stubGlobal("Notification", Notice);
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: {
+      request: vi.fn(async (_: string, action: () => void) => action()),
+    },
+  });
+  const home = (alertId: string, stamp = alertId) => ({
+    profileId: "person",
+    messageNotificationsEnabled: true,
+    conversations: [
+      {
+        id: "room",
+        subject: "A conversation",
+        unread: 1,
+        updatedAt: stamp,
+        alert: { id: alertId, body: "An eligible message", createdAt: stamp },
+      },
+    ],
+  });
+  mocked.home.mockResolvedValue(home("old"));
+  await act(async () => render());
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+  mocked.home.mockResolvedValue(home("new"));
+  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  expect(notices).toHaveBeenCalledTimes(1);
+  mocked.home.mockResolvedValue(home("new", "changed-by-unrelated-message"));
+  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  expect(notices).toHaveBeenCalledTimes(1);
+  mocked.home.mockResolvedValue({
+    ...home("disabled"),
+    messageNotificationsEnabled: false,
+  });
+  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  expect(notices).toHaveBeenCalledTimes(1);
+  expect(unread).toBe(1);
+  writeDevicePreferences("person", { browserNotifications: false });
+  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  expect(mocked.home).toHaveBeenCalledTimes(4);
+});
+it("does not create or play audio until explicitly enabled, then plays a bounded notification tone", async () => {
+  const start = vi.fn(),
+    stop = vi.fn(),
+    disconnect = vi.fn();
+  const oscillator = {
+    type: "",
+    frequency: { setValueAtTime: vi.fn() },
+    connect: vi.fn(),
+    start,
+    stop,
+    disconnect,
+    onended: undefined,
+  };
+  const gain = {
+    gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+    connect: vi.fn(),
+    disconnect,
+  };
+  const constructed = vi.fn();
+  class Audio {
+    state = "suspended";
+    currentTime = 10;
+    destination = {};
+    constructor() {
+      constructed();
+    }
+    async resume() {
+      this.state = "running";
+    }
+    createOscillator() {
+      return oscillator;
+    }
+    createGain() {
+      return gain;
+    }
+  }
+  vi.stubGlobal("AudioContext", Audio);
+  writeDevicePreferences("person", { sounds: true });
+  expect(constructed).not.toHaveBeenCalled();
+  expect(playNotificationSound()).toBe(false);
+  await enableNotificationSound();
+  expect(playNotificationSound()).toBe(true);
+  expect(constructed).toHaveBeenCalledOnce();
+  expect(start).toHaveBeenCalledWith(10);
+  expect(stop).toHaveBeenCalledWith(10.24);
 });

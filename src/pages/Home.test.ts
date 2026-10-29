@@ -42,13 +42,6 @@ const project = {
   visibility: "public",
   recruitment: "active",
 };
-const person = {
-  id: "isolated-person",
-  name: "Isolated Member",
-  visibility: "public",
-  availability: "open",
-  headline: "Game Developer",
-};
 const resource = {
   id: "isolated-resource",
   title: "Build a Small Browser Game",
@@ -56,18 +49,31 @@ const resource = {
   kind: "guide",
   access: "free",
 };
-function populatePrimary() {
-  mocks.app.data.projects = [project];
-  mocks.app.data.roles = [
+function populateProjects() {
+  mocks.app.data.projects = [
+    { ...project, id: "hidden-project", name: "Hidden project", hidden: true },
     {
-      id: "isolated-role",
-      projectId: project.id,
-      title: "Level Designer",
-      description: "Build a small level",
-      status: "open",
+      ...project,
+      id: "private-project",
+      name: "Private project",
+      visibility: "private",
     },
+    {
+      ...project,
+      id: "blocked-project",
+      name: "Blocked project",
+      ownerId: "blocked",
+    },
+    project,
+    { ...project, id: "second-project", name: "Second eligible project" },
   ];
-  mocks.app.data.profiles = [person];
+  mocks.app.data.roles = mocks.app.data.projects.map((p: typeof project) => ({
+    id: `${p.id}-role`,
+    projectId: p.id,
+    title: "Level Designer",
+    status: "open",
+  }));
+  mocks.app.data.blockedPeople = [{ id: "blocked", name: "Blocked owner" }];
 }
 function Location() {
   const location = useLocation();
@@ -78,7 +84,7 @@ function Location() {
   );
 }
 async function render() {
-  await act(async () => {
+  await act(async () =>
     root.render(
       createElement(
         MemoryRouter,
@@ -86,8 +92,8 @@ async function render() {
         createElement(Home),
         createElement(Location),
       ),
-    );
-  });
+    ),
+  );
 }
 beforeEach(() => {
   vi.clearAllMocks();
@@ -100,12 +106,11 @@ beforeEach(() => {
       roles: [],
       profiles: [],
     },
+    appLoading: false,
+    refresh: vi.fn(),
   };
-  mocks.states = {
-    "home-resources": successful(),
-    "home-sessions": successful(),
-    "home-marketplace": successful(),
-  };
+  mocks.states = { "home-resources": successful() };
+  mocks.loaders = {};
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -114,58 +119,44 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
 });
-describe("Homepage Content Composition", () => {
-  it("consolidates confirmed empty areas into one invitation without reserving a learning area", async () => {
-    await render();
-    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
-    expect(container.querySelectorAll(".home-invitation a")).toHaveLength(1);
-    expect(container.querySelector(".home-resources")).toBeNull();
-    expect(
-      Array.from(
-        container.querySelector(".home-discovery-community")!.children,
-      ),
-    ).toEqual([container.querySelector(".home-invitation")]);
-    expect(container.querySelector(".home-page > .home-invitation")).toBeNull();
-    expect(
-      container.querySelector(".home-invitation a")?.getAttribute("href"),
-    ).toBe("/projects/new");
-    expect(container.querySelector("aside")).toBeNull();
-    expect(container.querySelectorAll(".home-section")).toHaveLength(1);
-    expect(container.querySelector("[data-news]")).not.toBeNull();
-    expect(container.querySelector(".home-search")).not.toBeNull();
-    expect(container.textContent).not.toMatch(
-      /No projects|No products|No public profiles|No upcoming/,
-    );
-  });
-  it("keeps practical learning while replacing the other empty sections with a single invitation", async () => {
+
+describe("Homepage composition", () => {
+  it("shows one eligible project and one start action, with editorial content and existing footer links", async () => {
+    populateProjects();
     mocks.states["home-resources"] = successful([
       resource,
-      {
-        ...resource,
-        id: "isolated-workflow",
-        title: "Test an AI-Assisted Feature",
-      },
+      { ...resource, id: "paid", title: "Paid resource", access: "paid" },
+      { ...resource, id: "extra", title: "Extra resource" },
     ]);
     await render();
-    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
-    expect(container.querySelector(".home-resources")?.textContent).toContain(
-      resource.title,
+    const left = container.querySelector(".home-introduction")!;
+    const right = container.querySelector(".home-editorial")!;
+    expect(left.querySelector("h1")?.textContent).toBe("Welcome to Foundry");
+    expect(left.querySelector(".home-welcome > p")?.textContent).toBe(
+      "A place to make games, build software, and find your people.",
     );
-    expect(container.querySelectorAll(".home-resource")).toHaveLength(2);
+    expect(left.querySelectorAll(".home-spotlight")).toHaveLength(1);
+    expect(left.querySelector(".home-spotlight")?.textContent).toContain(
+      project.name,
+    );
+    expect(left.textContent).not.toMatch(
+      /Hidden project|Private project|Blocked project|Second eligible/,
+    );
+    expect(left.querySelectorAll('a[href="/projects/new"]')).toHaveLength(1);
+    expect(left.querySelector("[data-news]")).toBeNull();
+    expect(right.querySelector("[data-news]")).not.toBeNull();
+    expect(right.querySelectorAll(".home-resource")).toHaveLength(2);
+    expect(right.textContent).toContain("Guide · Free");
+    expect(right.textContent).toContain("Guide · Paid");
+    expect(container.querySelectorAll("footer")).toHaveLength(1);
+    for (const path of ["/terms", "/privacy", "/help"])
+      expect(right.querySelector(`footer a[href="${path}"]`)).not.toBeNull();
     expect(
-      container.querySelectorAll('a[href="/learning/isolated-workflow"]'),
-    ).toHaveLength(1);
-    expect(
-      Array.from(
-        container.querySelector(".home-discovery-community")!.children,
+      container.querySelector(
+        ".home-collaborators, .home-sessions, .home-marketplace",
       ),
-    ).toEqual([
-      container.querySelector(".home-resources"),
-      container.querySelector(".home-invitation"),
-    ]);
-    expect(container.querySelector(".home-collaborators")).toBeNull();
-    expect(container.querySelector(".home-sessions")).toBeNull();
-    expect(container.querySelector(".home-marketplace")).toBeNull();
+    ).toBeNull();
+    expect(Object.keys(mocks.loaders)).toEqual(["home-resources"]);
     await mocks.loaders["home-resources"]();
     expect(mocks.list).toHaveBeenCalledWith("resources", {
       scope: "directory",
@@ -173,143 +164,84 @@ describe("Homepage Content Composition", () => {
       pageSize: 2,
     });
   });
-  it("keeps pending sections distinct from the permanent participation invitation", async () => {
-    populatePrimary();
-    for (const key of Object.keys(mocks.states))
-      mocks.states[key] = {
-        loading: true,
-        data: { items: [] },
-        refresh: vi.fn(),
-      };
+  it("keeps missing content truthful without placeholder images or duplicate invitations", async () => {
     await render();
-    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
-    expect(container.querySelectorAll('[role="status"]')).toHaveLength(3);
-    expect(
-      container.querySelector('.home-resources [role="status"]'),
-    ).not.toBeNull();
-  });
-  it("keeps failed sections and working retry controls alongside the permanent invitation", async () => {
-    populatePrimary();
-    for (const key of Object.keys(mocks.states))
-      mocks.states[key] = {
-        data: { items: [] },
-        loading: false,
-        error: new Error(`${key} request failed`),
-        refresh: vi.fn(),
-      };
-    await render();
-    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
-    expect(container.querySelectorAll('[role="alert"]')).toHaveLength(3);
-    expect(
-      container.querySelector('.home-resources [role="alert"]'),
-    ).not.toBeNull();
-    const buttons = Array.from(container.querySelectorAll("button")).filter(
-      (button) => button.textContent === "Retry",
+    expect(container.querySelector("img, .home-spotlight")).toBeNull();
+    expect(container.textContent).toContain(
+      "No projects to feature right now.",
     );
-    expect(buttons).toHaveLength(3);
-    await act(async () => buttons.forEach((button) => button.click()));
-    for (const state of Object.values(mocks.states))
-      expect(state.refresh).toHaveBeenCalledOnce();
+    expect(container.textContent).toContain(
+      "No learning resources to show yet.",
+    );
+    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
+    expect(container.querySelector('a[href="/projects/new"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/projects"]')).not.toBeNull();
+    expect(container.querySelector("[data-news]")).not.toBeNull();
   });
-  it("keeps only the compact invitation after an empty learning response and restores resources above it after refresh", async () => {
+  it("shows loading instead of empty results and retains the search and start action", async () => {
+    mocks.app.appLoading = true;
     mocks.states["home-resources"] = { ...successful(), loading: true };
     await render();
-    expect(
-      container.querySelector('.home-resources [role="status"]'),
-    ).not.toBeNull();
-    mocks.states["home-resources"] = successful();
+    expect(container.querySelectorAll('[role="status"]')).toHaveLength(2);
+    expect(container.textContent).not.toMatch(/No projects|No learning/);
+    expect(container.querySelector(".home-search")).not.toBeNull();
+    expect(container.querySelector('a[href="/projects/new"]')).not.toBeNull();
+  });
+  it("retries independent project and learning failures and renders recovered data", async () => {
+    mocks.app.loadError = "Projects are unavailable.";
+    mocks.states["home-resources"] = {
+      ...successful(),
+      error: new Error("Learning is unavailable."),
+    };
     await render();
-    expect(container.querySelector(".home-resources")).toBeNull();
-    expect(
-      Array.from(
-        container.querySelector(".home-discovery-community")!.children,
-      ),
-    ).toEqual([container.querySelector(".home-invitation")]);
+    expect(container.querySelectorAll('[role="alert"]')).toHaveLength(2);
+    expect(container.textContent).not.toMatch(/No projects|No learning/);
+    const buttons = Array.from(container.querySelectorAll("button"));
+    await act(async () => {
+      buttons
+        .find((button) => button.textContent === "Retry projects")!
+        .click();
+      buttons
+        .find((button) => button.textContent === "Retry learning")!
+        .click();
+    });
+    expect(mocks.app.refresh).toHaveBeenCalledOnce();
+    expect(mocks.states["home-resources"].refresh).toHaveBeenCalledOnce();
+    mocks.app.loadError = undefined;
+    populateProjects();
     mocks.states["home-resources"] = successful([resource]);
     await render();
-    expect(
-      container.querySelectorAll(".home-discovery .home-resource"),
-    ).toHaveLength(1);
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(container.querySelector(".home-spotlight")?.textContent).toContain(
+      project.name,
+    );
     expect(container.querySelector(".home-resource")?.textContent).toContain(
       resource.title,
     );
-    expect(
-      Array.from(
-        container.querySelector(".home-discovery-community")!.children,
-      ),
-    ).toEqual([
-      container.querySelector(".home-resources"),
-      container.querySelector(".home-invitation"),
-    ]);
   });
-  it("retains the invitation once below Learning with every community section populated", async () => {
-    populatePrimary();
-    mocks.states["home-resources"] = successful([resource]);
-    mocks.states["home-sessions"] = successful([
-      {
-        id: "isolated-session",
-        title: "Build a Small Game",
-        kind: "workshop",
-        startsAt: "2030-01-01T14:00:00Z",
-        price: { amount: 0, currency: "usd" },
-      },
-    ]);
-    mocks.states["home-marketplace"] = successful([
-      {
-        id: "isolated-product",
-        title: "Isolated Product",
-        category: "tools-utilities",
-        previews: [],
-        licenses: [],
-        pricing: "free",
-        platforms: ["Web"],
-        releaseState: "finished",
-      },
-    ]);
+  it("removes failed spotlight images while keeping the genuine project and its link", async () => {
+    populateProjects();
+    Object.assign(mocks.app.data.projects[3], {
+      cover: "/media/isolated-project.webp",
+      preview: "image",
+    });
     await render();
-    const home = container.querySelector(".home-page")!;
-    const ordered = Array.from(home.children);
-    const discovery = container.querySelector(".home-discovery")!;
-    expect(ordered[0]).toBe(discovery);
-    const areas = Array.from(discovery.children);
-    expect(Array.from(areas[0].children)).toEqual([
-      container.querySelector(".home-welcome"),
-      container.querySelector("[data-news]"),
-    ]);
-    expect(areas[1]).toBe(container.querySelector(".home-discovery-community"));
-    expect(Array.from(areas[1].children)).toEqual([
-      container.querySelector(".home-resources"),
-      container.querySelector(".home-invitation"),
-    ]);
-    expect(ordered[1].querySelector("#home-project-heading")).not.toBeNull();
-    expect(ordered[2]).toBe(container.querySelector(".home-collaborators"));
-    expect(ordered[3]).toBe(container.querySelector(".home-sessions"));
-    expect(ordered[4]).toBe(container.querySelector(".home-marketplace"));
-    expect(container.querySelectorAll(".home-resources")).toHaveLength(1);
-    expect(container.querySelector(".home-resource-summary")?.textContent).toBe(
-      resource.summary,
+    expect(
+      container.querySelector(".home-spotlight img")?.getAttribute("src"),
+    ).toBe("/media/isolated-project.webp");
+    await act(async () =>
+      container.querySelector("img")!.dispatchEvent(new Event("error")),
     );
-    expect(container.querySelector("aside")).toBeNull();
-    expect(container.querySelectorAll(".home-invitation")).toHaveLength(1);
-    for (const path of [
-      "/projects",
-      "/people",
-      "/learning",
-      "/learning/sessions",
-      "/marketplace",
-    ])
-      expect(container.querySelectorAll(`a[href="${path}"]`)).toHaveLength(1);
-    for (const path of [
-      "/projects/isolated-project",
-      "/projects/isolated-project/roles/isolated-role",
-      "/people/isolated-person",
-      "/learning/isolated-resource",
-      "/learning/sessions/isolated-session",
-      "/marketplace/products/isolated-product",
-    ])
-      expect(container.querySelector(`a[href="${path}"]`)).not.toBeNull();
+    expect(container.querySelector(".home-spotlight-image")).toBeNull();
+    expect(container.querySelector(".home-spotlight-with-image")).toBeNull();
+    expect(
+      container.querySelector(`a[href="/projects/${project.id}"]`),
+    ).not.toBeNull();
+    expect(container.querySelector(".home-spotlight")?.textContent).toContain(
+      project.tagline,
+    );
   });
-  it("retains real project search and its encoded query", async () => {
+  it("keeps real project search and its encoded query", async () => {
     await render();
     const field = container.querySelector<HTMLInputElement>(
       "#home-project-search",

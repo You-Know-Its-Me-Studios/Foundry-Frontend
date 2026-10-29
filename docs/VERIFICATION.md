@@ -1,5 +1,7 @@
 # Verification — 2026-10-25
 
+This is a historical verification record. Current 2026-10-28 horizontal Foundry and Alloy layout checks, captures and limitations are recorded in [EDITORIAL.md](EDITORIAL.md) and [ALLOY.md](ALLOY.md). Those layout changes are local and **not deployed**; the older orange/Anton presentation and retired inbox coverage below do not describe the current UI.
+
 ## Local Automated Checks
 
 - Backend type checks and production build: passed.

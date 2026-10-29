@@ -257,7 +257,7 @@ test("existing browser data upgrades without a reset or loss of a draft and mess
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".app-brand")).toBeVisible();
+  await expect(page.locator(".site-header")).toBeVisible();
   await page.evaluate(async () => {
     const { makeSeed } = await import("/src/services/seed.ts");
     const old: any = makeSeed();
@@ -432,7 +432,7 @@ test("site-wide labels, heading metrics and expanded responsive screens", async 
       ["/projects?categories=games,developer-tools", "categories"],
     ] as const) {
       await page.goto(route);
-      await expect(page.locator(".app-brand")).toBeVisible();
+      await expect(page.locator(".site-header")).toBeVisible();
       await expect(page.locator(".skeleton")).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
       expect(
@@ -469,7 +469,7 @@ test("site-wide labels, heading metrics and expanded responsive screens", async 
     ["/workspace/settings?tab=availability", "openness-editor"],
   ] as const) {
     await page.goto(route);
-    await expect(page.locator(".app-brand")).toBeVisible();
+    await expect(page.locator(".site-header")).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

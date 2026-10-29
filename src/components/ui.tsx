@@ -682,7 +682,7 @@ export function PersonCard({
               !actor?.blockedIds.includes(person.id) && (
                 <Link
                   className="text-link"
-                  to={`/alloy/messages?to=${encodeURIComponent(person.id)}`}
+                  to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}

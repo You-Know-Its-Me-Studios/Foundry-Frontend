@@ -88,8 +88,6 @@ async function fixture(page: Page) {
     memberships: [],
     updates: [],
     milestones: [],
-    conversations: [],
-    messages: [],
     saved: [],
     follows: [],
     notifications: [
@@ -124,6 +122,19 @@ async function fixture(page: Page) {
     ],
     cursor: 0,
     capabilities: { calls: false, advancedPreviews: false },
+    messageNotificationsEnabled: true,
+    preferences: {
+      revision: 0,
+      appearance: {
+        theme: "graphite",
+        accent: "gold",
+        textSize: "standard",
+        density: "comfortable",
+        reducedMotion: false,
+      },
+      notifications: { messages: true, mentions: true, communities: {} },
+    },
+    joinedCommunities: [],
   });
   const requests: { path: string; method: string; body?: unknown }[] = [];
   await page.route("**/api/**", async (route) => {

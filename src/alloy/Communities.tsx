@@ -1,23 +1,27 @@
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type SetStateAction,
+} from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import {
   ArrowLeft,
   ArrowUpRight,
   Check,
   Copy,
-  GearSix,
   Plus,
   UsersThree,
   X,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import {
-  alloyApi,
-  type Community,
-  type Member,
-  type Person,
-  type Role,
-} from "./api";
+import { alloyApi, type Community, type Member, type Person } from "./api";
 import { useAction, useAlloy, useResource, humanDate } from "./state";
 import {
   Avatar,
@@ -29,18 +33,92 @@ import {
   Loading,
   Modal,
   PageTitle,
+  Select,
 } from "./ui";
+
+type DraftValue = string | number | string[];
+function useActivePage() {
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+  return active;
+}
+function useCommunityDraft<T extends Record<string, DraftValue>>(
+  route: string,
+  initial: T,
+) {
+  const person = usePerson()!;
+  const key = `foundry:alloy:community-draft:${person.id}:${route}`;
+  const [restored] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved === null) return { value: initial, error: "" };
+      if (typeof saved !== "object" || Array.isArray(saved))
+        throw new Error("Invalid draft");
+      const restored = { ...initial };
+      for (const [field, fallback] of Object.entries(initial)) {
+        const candidate = saved[field];
+        if (
+          Array.isArray(fallback)
+            ? Array.isArray(candidate) &&
+              candidate.every((item) => typeof item === "string")
+            : typeof candidate === typeof fallback &&
+              (typeof candidate !== "number" || Number.isFinite(candidate))
+        )
+          (restored as Record<string, DraftValue>)[field] = candidate;
+      }
+      return { value: restored, error: "" };
+    } catch {
+      return {
+        value: initial,
+        error:
+          "This browser could not restore your draft. Review the fields before continuing.",
+      };
+    }
+  });
+  const [error, setError] = useState(restored.error);
+  const [value, setValue] = useState<T>(restored.value);
+  const current = useRef(value);
+  current.current = value;
+  function update(next: SetStateAction<T>) {
+    const updated = typeof next === "function" ? next(current.current) : next;
+    current.current = updated;
+    setValue(updated);
+    try {
+      localStorage.setItem(key, JSON.stringify(updated));
+      setError("");
+    } catch {
+      setError(
+        "This browser could not save your draft. Keep this page open until you finish.",
+      );
+    }
+  }
+  function clear() {
+    try {
+      if (localStorage.getItem(key) === JSON.stringify(current.current))
+        localStorage.removeItem(key);
+    } catch {
+      setError(
+        "Your changes were saved, but this browser could not clear the local draft.",
+      );
+    }
+  }
+  return { value, update, clear, error };
+}
 
 export function Communities() {
   const { home, loading } = useAlloy();
-  const [create, setCreate] = useState(false);
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
       <PageTitle eyebrow="COMMUNITIES" title="A place for your people.">
-        <button className="alloy-primary" onClick={() => setCreate(true)}>
+        <Link className="alloy-primary" to="/alloy/communities/new">
           <Plus size={18} /> Create community
-        </button>
+        </Link>
       </PageTitle>
       <p className="alloy-lede">
         Keep the conversation and the work together, with room for everyone
@@ -48,25 +126,32 @@ export function Communities() {
       </p>
       {home?.communities.length ? (
         <div className="alloy-card-grid">
-          {home.communities.map((c) => (
+          {home.communities.map((community) => (
             <Link
-              key={c.id}
+              key={community.id}
               className="alloy-panel alloy-community-card"
-              to={`/alloy/communities/${c.id}`}
-              style={c.accent ? { borderTopColor: c.accent } : undefined}
+              to={`/alloy/communities/${community.id}`}
+              style={
+                community.accent
+                  ? { borderTopColor: community.accent }
+                  : undefined
+              }
             >
-              {c.artworkMediaId ? (
-                <CommunityArtwork mediaId={c.artworkMediaId} name={c.name} />
+              {community.artworkMediaId ? (
+                <CommunityArtwork
+                  mediaId={community.artworkMediaId}
+                  name={community.name}
+                />
               ) : (
                 <UsersThree size={32} weight="light" />
               )}
-              <h2>{c.name}</h2>
+              <h2>{community.name}</h2>
               <p>
-                {c.description ||
+                {community.description ||
                   "Open the community to see its rooms and members."}
               </p>
               <span>
-                {c.visibility} <ArrowUpRight size={16} />
+                {community.visibility} <ArrowUpRight size={16} />
               </span>
             </Link>
           ))}
@@ -77,150 +162,276 @@ export function Communities() {
             Choose a template or start with a blank community. You can shape its
             rooms and roles as you go.
           </p>
-          <button className="alloy-secondary" onClick={() => setCreate(true)}>
+          <Link className="alloy-secondary" to="/alloy/communities/new">
             Create your first community
-          </button>
+          </Link>
         </Empty>
       )}
-      {create && <CommunityEditor close={() => setCreate(false)} />}
     </div>
   );
 }
-function CommunityEditor({
+
+export function CommunitySetup() {
+  const person = usePerson()!;
+  return (
+    <div className="alloy-page">
+      <Link className="alloy-back" to="/alloy/communities">
+        <ArrowLeft size={17} /> Communities
+      </Link>
+      <PageTitle
+        eyebrow="NEW COMMUNITY"
+        title="Make a place for your people."
+      />
+      <CommunityForm key={`${person.id}:new`} />
+    </div>
+  );
+}
+
+const membershipLabels: Record<Community["visibility"], string> = {
+  private: "Private, invitation only",
+  restricted: "Membership requests need approval",
+  public: "Open to signed-in Foundry members",
+};
+const permissionLabels: Record<string, string> = {
+  read: "Read rooms",
+  send: "Send messages",
+  call: "Calls (unavailable)",
+  manageRooms: "Manage rooms",
+  manageMembers: "Manage members",
+  manageInvites: "Manage invitations",
+  manageMessages: "Moderate messages",
+};
+
+function CommunityForm({
   community,
-  close,
   done,
 }: {
   community?: Community;
-  close: () => void;
   done?: () => Promise<void>;
 }) {
   const { home, refresh } = useAlloy(),
     { services } = useApp(),
     navigate = useNavigate();
-  const [name, setName] = useState(community?.name || ""),
-    [description, setDescription] = useState(community?.description || ""),
-    [visibility, setVisibility] = useState(community?.visibility || "private"),
-    [template, setTemplate] = useState("community"),
-    [accent, setAccent] = useState(community?.accent || "#f4d66c"),
-    [artworkMediaId, setArtwork] = useState(community?.artworkMediaId),
-    [artworkName, setArtworkName] = useState("");
+  const draft = useCommunityDraft(
+    community ? `${community.id}/settings/appearance` : "new",
+    {
+      name: community?.name || "",
+      description: community?.description || "",
+      visibility: community?.visibility || "private",
+      template: "community",
+      accent: community?.accent || "#f4d66c",
+      artworkMediaId: community?.artworkMediaId || "",
+      artworkName: "",
+      clientId: crypto.randomUUID(),
+    },
+  );
+  const {
+    name,
+    description,
+    visibility,
+    template,
+    accent,
+    artworkMediaId,
+    artworkName,
+  } = draft.value;
   const action = useAction(),
     upload = useAction();
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  const active = useActivePage();
+  const [nameError, setNameError] = useState(""),
+    [saved, setSaved] = useState(false);
+  const update = (field: keyof typeof draft.value, value: string) => {
+    setSaved(false);
+    draft.update((current) => ({ ...current, [field]: value }));
+  };
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!name.trim()) {
+      setNameError("Enter a community name.");
+      return;
+    }
+    setNameError("");
+    draft.update(draft.value);
     await action.run(async () => {
       const result = await alloyApi.saveCommunity(
         {
-          name,
+          name: name.trim(),
           description,
           visibility,
-          ...(community ? {} : { template }),
           accent,
-          artworkMediaId,
+          artworkMediaId: artworkMediaId || undefined,
+          ...(community ? {} : { template, clientId: draft.value.clientId }),
         },
         community?.id,
       );
+      draft.clear();
+      if (active.current) setSaved(true);
+      if (!community && active.current)
+        navigate(`/alloy/communities/${result.id}`, { replace: true });
       await refresh();
-      await done?.();
-      close();
-      if (!community) navigate(`/alloy/communities/${result.id}`);
+      if (active.current) await done?.();
     });
   }
+  const selectedTemplate = home?.templates?.find(
+    (item) => item.id === template,
+  );
   return (
-    <Modal
-      title={community ? "Edit community" : "Create a community"}
-      close={close}
-    >
-      <form className="alloy-stack" onSubmit={submit}>
-        <ErrorNotice error={action.error || upload.error} />
-        <Field label="Name">
-          <input
-            required
-            maxLength={80}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoFocus
-          />
-        </Field>
-        <Field label="What brings you together?">
-          <textarea
-            rows={3}
-            maxLength={2000}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </Field>
-        {!community && (
-          <Field label="Start with">
-            <select
-              value={template}
-              onChange={(e) => setTemplate(e.target.value)}
-            >
-              {(home?.templates || []).map((t) => (
-                <option value={t.id} key={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </Field>
+    <div className="alloy-community-setup">
+      <form
+        className="alloy-stack"
+        onSubmit={submit}
+        aria-label={community ? "Community appearance" : "Create community"}
+      >
+        <ErrorNotice error={action.error || upload.error || draft.error} />
+        {saved && (
+          <p role="status" className="alloy-form-feedback">
+            Community changes saved.
+          </p>
         )}
-        <Field label="Membership">
-          <select
-            value={visibility}
-            onChange={(e) =>
-              setVisibility(e.target.value as Community["visibility"])
-            }
-          >
-            <option value="private">Private, invitation only</option>
-            <option value="restricted">
-              Membership requests need approval
-            </option>
-            <option value="public">Open to signed-in Foundry members</option>
-          </select>
-        </Field>
-        <div className="alloy-form-row">
-          <Field label="Accent color">
-            <input
-              type="color"
-              value={accent}
-              onChange={(e) => setAccent(e.target.value)}
-            />
-          </Field>
-          <Field label="Community artwork">
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
-              disabled={upload.pending}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file)
-                  void upload.run(async () => {
-                    const media = await services.media.upload(file);
-                    setArtwork(media.id);
-                    setArtworkName(media.name);
-                  });
-              }}
-            />
-          </Field>
-        </div>
-        {artworkName && <p className="alloy-muted">{artworkName} uploaded</p>}
-        <button
-          className="alloy-primary"
+        <fieldset
+          className="alloy-stack"
           disabled={action.pending || upload.pending}
         >
-          {action.pending
-            ? "Saving…"
-            : community
-              ? "Save changes"
-              : "Create community"}
-        </button>
+          <Field label="Name">
+            <input
+              required
+              maxLength={80}
+              value={name}
+              onChange={(event) => {
+                update("name", event.target.value);
+                if (event.target.value.trim()) setNameError("");
+              }}
+              aria-invalid={!!nameError}
+              aria-describedby={nameError ? "community-name-error" : undefined}
+            />
+          </Field>
+          {nameError && (
+            <p
+              id="community-name-error"
+              role="alert"
+              className="alloy-error-text"
+            >
+              {nameError}
+            </p>
+          )}
+          <Field label="What brings you together?">
+            <textarea
+              rows={4}
+              maxLength={2000}
+              value={description}
+              onChange={(event) => update("description", event.target.value)}
+            />
+          </Field>
+          {!community && (
+            <Field label="Start with">
+              <Select
+                value={template}
+                onChange={(event) => update("template", event.target.value)}
+              >
+                {(home?.templates || []).map((item) => (
+                  <option value={item.id} key={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+          {!community && selectedTemplate?.description && (
+            <p className="alloy-muted">{selectedTemplate.description}</p>
+          )}
+          <Field label="Membership">
+            <Select
+              value={visibility}
+              onChange={(event) => update("visibility", event.target.value)}
+            >
+              {Object.entries(membershipLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="alloy-form-row">
+            <Field label="Accent color">
+              <input
+                type="color"
+                value={accent}
+                onChange={(event) => update("accent", event.target.value)}
+              />
+            </Field>
+            <Field label="Community artwork">
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file)
+                    void upload.run(async () => {
+                      const media = await services.media.upload(file);
+                      draft.update((current) => ({
+                        ...current,
+                        artworkMediaId: media.id,
+                        artworkName: media.name,
+                      }));
+                      setSaved(false);
+                    });
+                }}
+              />
+            </Field>
+          </div>
+          {artworkName && <p className="alloy-muted">{artworkName} uploaded</p>}
+          <div className="alloy-actions">
+            <button
+              className="alloy-primary"
+              disabled={action.pending || upload.pending}
+            >
+              {action.pending
+                ? "Saving…"
+                : community
+                  ? "Save changes"
+                  : "Create community"}
+            </button>
+            <Link
+              to={
+                community
+                  ? `/alloy/communities/${community.id}`
+                  : "/alloy/communities"
+              }
+            >
+              Back to {community ? "community" : "communities"}
+            </Link>
+          </div>
+        </fieldset>
       </form>
-    </Modal>
+      <aside
+        className="alloy-panel alloy-community-preview"
+        aria-label="Community preview"
+        style={{ borderTopColor: accent }}
+      >
+        <p className="alloy-eyebrow">PREVIEW</p>
+        {artworkMediaId ? (
+          <CommunityArtwork
+            mediaId={artworkMediaId}
+            name={name || "Your community"}
+          />
+        ) : (
+          <UsersThree size={40} weight="light" />
+        )}
+        <h2>{name.trim() || "Your community"}</h2>
+        <p>{description || "Your community description will appear here."}</p>
+        <p className="alloy-muted">
+          {membershipLabels[visibility as Community["visibility"]]}
+        </p>
+        {!community && selectedTemplate && (
+          <p className="alloy-muted">{selectedTemplate.name} template</p>
+        )}
+      </aside>
+    </div>
   );
 }
+
 export function CommunityScreen() {
   const { communityId = "" } = useParams(),
+    [query] = useSearchParams(),
     navigate = useNavigate(),
     person = usePerson()!,
     global = useAlloy();
@@ -229,10 +440,6 @@ export function CommunityScreen() {
     communityId,
     15000,
   );
-  const [panel, setPanel] = useState<
-    "edit" | "room" | "invite" | "members" | "roles" | "delete" | null
-  >(null);
-  const [confirmName, setConfirmName] = useState("");
   const action = useAction(async () => {
     await state.refresh();
     await global.refresh();
@@ -245,210 +452,307 @@ export function CommunityScreen() {
         <Link to="/alloy/communities">Back to communities</Link>
       </div>
     );
-  const { community, rooms, members, invites, permissions } = state.data;
-  const member = members.find(
-    (m) => m.profileId === person.id && m.state === "active",
-  );
+  const {
+    community,
+    rooms,
+    permissions,
+    joined,
+    requested,
+    artifacts = [],
+  } = state.data;
+  const view = query.get("view") || "overview";
+  const isOverview = !["conversations", "work", "rooms"].includes(view);
   return (
     <div className="alloy-page">
-      <Link className="alloy-back" to="/alloy/communities">
-        <ArrowLeft size={17} /> Communities
-      </Link>
-      <PageTitle
-        eyebrow={community.visibility.toUpperCase()}
-        title={community.name}
-      >
-        <div className="alloy-actions">
-          {permissions.manageInvites && (
-            <button
-              className="alloy-secondary"
-              onClick={() => setPanel("invite")}
-            >
-              <Plus size={18} /> Invite
-            </button>
-          )}
-          {permissions.owner && (
-            <button
-              className="alloy-icon"
-              aria-label="Edit community"
-              onClick={() => setPanel("edit")}
-            >
-              <GearSix size={21} />
-            </button>
-          )}
-        </div>
-      </PageTitle>
-      <p className="alloy-lede">{community.description}</p>
-      <CommunityArtwork
-        mediaId={community.artworkMediaId}
-        name={community.name}
-      />
       <ErrorNotice error={state.error || action.error} />
-      {!member && (
-        <button
-          className="alloy-primary"
-          disabled={
-            action.pending ||
-            !!state.data.requested ||
-            members.some(
-              (m) => m.profileId === person.id && m.state === "requested",
-            )
-          }
-          onClick={() =>
-            void action.run(() => alloyApi.communityAction(communityId, "join"))
-          }
-        >
-          {state.data.requested ||
-          members.some(
-            (m) => m.profileId === person.id && m.state === "requested",
-          )
-            ? "Membership requested"
-            : community.visibility === "restricted"
-              ? "Request to join"
-              : "Join community"}
-        </button>
-      )}
-      <div className="alloy-community-meta">
-        <button onClick={() => setPanel("members")}>
-          <UsersThree size={18} />{" "}
-          {members.filter((m) => m.state === "active").length} members
-        </button>
-        {permissions.owner && (
-          <button onClick={() => setPanel("roles")}>Manage roles</button>
-        )}
-        {member && !permissions.owner && (
+      {!joined && (
+        <section className="alloy-stack">
+          <p>{community.description}</p>
           <button
-            disabled={action.pending}
+            className="alloy-primary"
+            disabled={action.pending || !!requested}
             onClick={() =>
-              void action.run(async () => {
-                await alloyApi.communityAction(communityId, "leave");
-                navigate("/alloy/communities");
-              })
+              void action.run(() =>
+                alloyApi.communityAction(communityId, "join"),
+              )
             }
           >
-            Leave community
+            {requested
+              ? "Membership requested"
+              : community.visibility === "restricted"
+                ? "Request to join"
+                : "Join community"}
           </button>
-        )}
-      </div>
-      <section className="alloy-section">
-        <div className="alloy-section-title">
-          <h2>Rooms</h2>
-          {permissions.manageRooms && (
-            <button onClick={() => setPanel("room")}>
-              <Plus size={17} /> Create room
-            </button>
-          )}
-        </div>
-        {rooms.length ? (
-          <div className="alloy-card-grid">
-            {rooms.map((room) => (
-              <ConversationCard conversation={room} key={room.id} />
-            ))}
-          </div>
-        ) : (
-          <Empty
-            title={
-              member
-                ? "There’s room to begin"
-                : "Join to open this community’s rooms"
-            }
-          >
-            {permissions.manageRooms && (
-              <button
-                className="alloy-secondary"
-                onClick={() => setPanel("room")}
-              >
-                Create a room
-              </button>
-            )}
-          </Empty>
-        )}
-      </section>
-      {permissions.manageInvites && invites.length > 0 && (
-        <section className="alloy-section">
-          <div className="alloy-section-title">
-            <h2>Invitations</h2>
-          </div>
-          <div className="alloy-panel alloy-stack">
-            {invites.map((invite) => (
-              <div className="alloy-list-row" key={invite.id}>
-                <div>
-                  <strong>Invitation</strong>
-                  <p>Expires {humanDate(invite.expiresAt)}</p>
-                </div>
-                <button
-                  className="alloy-secondary"
-                  disabled={action.pending || !!invite.revokedAt}
-                  onClick={() =>
-                    void action.run(() =>
-                      alloyApi.revokeInvite(communityId, invite.id),
-                    )
-                  }
-                >
-                  {!!invite.revokedAt ? "Revoked" : "Revoke"}
-                </button>
-              </div>
-            ))}
-          </div>
         </section>
       )}
-      {permissions.owner && (
-        <div className="alloy-danger-zone">
-          <button onClick={() => setPanel("delete")}>Delete community</button>
+      {isOverview && (
+        <section className="alloy-section alloy-stack">
+          <h2>Community overview</h2>
+          {joined && community.description && <p>{community.description}</p>}
+          <p className="alloy-muted">
+            {membershipLabels[community.visibility]}
+          </p>
+          {joined && (
+            <div className="alloy-actions">
+              <Link to={`/alloy/communities/${communityId}/settings/members`}>
+                <UsersThree size={18} /> Members
+              </Link>
+              {person.id !== community.ownerId && (
+                <button
+                  disabled={action.pending}
+                  onClick={() =>
+                    void action.run(async () => {
+                      await alloyApi.communityAction(communityId, "leave");
+                      navigate("/alloy/communities");
+                    })
+                  }
+                >
+                  Leave community
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+      {(isOverview || view === "conversations" || view === "rooms") && (
+        <section className="alloy-section">
+          <div className="alloy-section-title">
+            <h2>{view === "conversations" ? "Conversations" : "Rooms"}</h2>
+            {permissions.manageRooms && (
+              <Link to={`/alloy/communities/${communityId}/settings/rooms`}>
+                <Plus size={17} /> Create room
+              </Link>
+            )}
+          </div>
+          {view === "rooms" && (
+            <p className="alloy-muted">
+              Rooms keep this community’s messages and shared work together.
+            </p>
+          )}
+          {rooms.length ? (
+            <div className="alloy-card-grid">
+              {rooms.map((room) => (
+                <ConversationCard conversation={room} key={room.id} />
+              ))}
+            </div>
+          ) : (
+            <Empty
+              title={
+                joined
+                  ? permissions.manageRooms
+                    ? "There’s room to begin"
+                    : "No rooms are available to you"
+                  : "Join to open this community’s rooms"
+              }
+            >
+              {permissions.manageRooms && (
+                <Link
+                  className="alloy-secondary"
+                  to={`/alloy/communities/${communityId}/settings/rooms`}
+                >
+                  Create a room
+                </Link>
+              )}
+            </Empty>
+          )}
+        </section>
+      )}
+      {(isOverview || view === "work") && (
+        <section className="alloy-section">
+          <div className="alloy-section-title">
+            <h2>Shared work</h2>
+          </div>
+          {artifacts.length ? (
+            <div className="alloy-card-grid">
+              {artifacts.map((artifact) => (
+                <Link
+                  className="alloy-panel"
+                  key={artifact.id}
+                  to={`/alloy/messages/${artifact.conversationId}?artifact=${artifact.id}`}
+                >
+                  <h3>{artifact.title}</h3>
+                  <p>
+                    {artifact.kind} · Version {artifact.latestVersion}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <Empty
+              title={
+                joined
+                  ? "No shared work here yet"
+                  : "Join to see this community’s shared work"
+              }
+            >
+              <p>
+                {joined
+                  ? "Work shared in rooms you can access will appear here."
+                  : "Shared work is available to members with room access."}
+              </p>
+            </Empty>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export function CommunitySettings() {
+  const { communityId = "", section = "appearance" } = useParams(),
+    person = usePerson()!,
+    global = useAlloy();
+  const state = useResource(
+    (signal) => alloyApi.community(communityId, signal),
+    communityId,
+    15000,
+  );
+  const done = async () => {
+    await state.refresh();
+    await global.refresh();
+  };
+  if (state.loading) return <Loading />;
+  if (!state.data)
+    return (
+      <div className="alloy-page">
+        <ErrorNotice error={state.error} retry={() => void state.refresh()} />
+        <Link to="/alloy/communities">Back to communities</Link>
+      </div>
+    );
+  const { community, members, profiles, permissions, invites, rooms, joined } =
+    state.data;
+  const sections = [
+    { id: "appearance", label: "Appearance", allowed: permissions.owner },
+    { id: "members", label: "Members", allowed: joined },
+    { id: "roles", label: "Roles", allowed: permissions.owner },
+    {
+      id: "invitations",
+      label: "Invitations",
+      allowed: permissions.manageInvites,
+    },
+    { id: "rooms", label: "Rooms", allowed: permissions.manageRooms },
+  ];
+  const active = sections.find((item) => item.id === section);
+  return (
+    <div className="alloy-page">
+      <Link className="alloy-back" to={`/alloy/communities/${communityId}`}>
+        <ArrowLeft size={17} /> Back to community
+      </Link>
+      <PageTitle
+        eyebrow="COMMUNITY SETTINGS"
+        title={active?.label || "Page unavailable"}
+      />
+      <ErrorNotice error={state.error} />
+      <div className="alloy-settings-layout">
+        <nav
+          className="alloy-settings-navigation"
+          aria-label="Community settings"
+        >
+          {sections
+            .filter((item) => item.allowed)
+            .map((item) => (
+              <Link
+                key={item.id}
+                className={item.id === section ? "active" : undefined}
+                aria-current={item.id === section ? "page" : undefined}
+                to={`/alloy/communities/${communityId}/settings${item.id === "appearance" ? "" : `/${item.id}`}`}
+              >
+                {item.label}
+              </Link>
+            ))}
+        </nav>
+        <div
+          className="alloy-settings-content"
+          key={`${person.id}:${communityId}:${section}`}
+        >
+          {!active ? (
+            <Empty title="This settings page is unavailable" />
+          ) : !active.allowed ? (
+            <Empty title="You don’t have permission to open these settings">
+              <p>Your community role controls which settings you can manage.</p>
+            </Empty>
+          ) : (
+            <>
+              {section === "appearance" && (
+                <>
+                  <CommunityForm community={community} done={done} />
+                  <DeleteCommunity community={community} />
+                </>
+              )}
+              {section === "members" && (
+                <MembersPanel
+                  community={community}
+                  members={members}
+                  profiles={profiles}
+                  canManage={permissions.manageMembers}
+                  done={done}
+                />
+              )}
+              {section === "roles" && (
+                <RolesPanel community={community} done={done} />
+              )}
+              {section === "invitations" && (
+                <Invitations
+                  community={community}
+                  invites={invites}
+                  done={done}
+                />
+              )}
+              {section === "rooms" && (
+                <>
+                  <RoomEditor community={community} done={done} />
+                  <section className="alloy-section">
+                    <h2>Existing rooms</h2>
+                    <div className="alloy-card-grid">
+                      {rooms.map((room) => (
+                        <ConversationCard key={room.id} conversation={room} />
+                      ))}
+                    </div>
+                  </section>
+                </>
+              )}
+            </>
+          )}
         </div>
-      )}
-      {panel === "edit" && (
-        <CommunityEditor
-          community={community}
-          done={state.refresh}
-          close={() => setPanel(null)}
-        />
-      )}
-      {panel === "room" && (
-        <RoomEditor
-          community={community}
-          close={() => setPanel(null)}
-          done={state.refresh}
-        />
-      )}
-      {panel === "invite" && (
-        <InviteCreator
-          community={community}
-          close={() => setPanel(null)}
-          done={state.refresh}
-        />
-      )}
-      {panel === "members" && (
-        <MembersPanel
-          community={community}
-          members={members}
-          profiles={
-            (state.data as typeof state.data & { profiles?: Person[] })
-              .profiles ||
-            global.home?.profiles ||
-            []
-          }
-          canManage={permissions.manageMembers}
-          close={() => setPanel(null)}
-          done={state.refresh}
-        />
-      )}
-      {panel === "roles" && (
-        <RolesPanel
-          community={community}
-          close={() => setPanel(null)}
-          done={state.refresh}
-        />
-      )}
-      {panel === "delete" && (
-        <Modal title="Delete community" close={() => setPanel(null)}>
+      </div>
+    </div>
+  );
+}
+
+function DeleteCommunity({ community }: { community: Community }) {
+  const active = useActivePage();
+  const [open, setOpen] = useState(false),
+    [confirmName, setConfirmName] = useState("");
+  const navigate = useNavigate(),
+    global = useAlloy(),
+    action = useAction();
+  return (
+    <div className="alloy-danger-zone">
+      <button
+        onClick={() => {
+          setConfirmName("");
+          setOpen(true);
+        }}
+      >
+        Delete community
+      </button>
+      {open && (
+        <Modal
+          title="Delete community"
+          close={() => {
+            if (!action.pending) setOpen(false);
+          }}
+        >
           <form
             className="alloy-stack"
-            onSubmit={(e) => {
-              e.preventDefault();
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (confirmName !== community.name) return;
               void action.run(async () => {
-                await alloyApi.communityAction(communityId, "delete");
-                navigate("/alloy/communities");
+                await alloyApi.communityAction(community.id, "delete");
+                if (active.current)
+                  navigate("/alloy/communities", { replace: true });
+                await global.refresh();
               });
             }}
           >
@@ -459,7 +763,8 @@ export function CommunityScreen() {
             <Field label="Community name">
               <input
                 value={confirmName}
-                onChange={(e) => setConfirmName(e.target.value)}
+                disabled={action.pending}
+                onChange={(event) => setConfirmName(event.target.value)}
               />
             </Field>
             <ErrorNotice error={action.error} />
@@ -475,48 +780,78 @@ export function CommunityScreen() {
     </div>
   );
 }
+
 function RoomEditor({
   community,
-  close,
   done,
 }: {
   community: Community;
-  close: () => void;
   done: () => Promise<void>;
 }) {
-  const [subject, setSubject] = useState(""),
-    [restrictions, setRestrictions] = useState<Record<string, string[]>>({});
-  const action = useAction();
+  const draft = useCommunityDraft(`${community.id}/settings/rooms`, {
+    subject: "",
+    read: [] as string[],
+    send: [] as string[],
+  });
+  const action = useAction(),
+    navigate = useNavigate();
+  const active = useActivePage();
+  const [nameError, setNameError] = useState("");
   return (
-    <Modal title="Create a room" close={close}>
-      <form
-        className="alloy-stack"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void action.run(async () => {
-            await alloyApi.createRoom(community.id, {
-              subject,
-              permissions: Object.fromEntries(
-                Object.entries(restrictions).filter(([, ids]) => ids.length),
-              ),
-            });
-            await done();
-            close();
+    <form
+      className="alloy-stack"
+      aria-label="Create room"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!draft.value.subject.trim()) {
+          setNameError("Enter a room name.");
+          return;
+        }
+        setNameError("");
+        void action.run(async () => {
+          const result = await alloyApi.createRoom(community.id, {
+            subject: draft.value.subject.trim(),
+            permissions: Object.fromEntries(
+              (["read", "send"] as const)
+                .map((permission) => [permission, draft.value[permission]])
+                .filter(([, ids]) => ids.length),
+            ),
           });
-        }}
-      >
-        <ErrorNotice error={action.error} />
+          draft.clear();
+          if (active.current) {
+            navigate(`/alloy/messages/${result.id}`);
+            await done();
+          }
+        });
+      }}
+    >
+      <h2>Create a room</h2>
+      <ErrorNotice error={action.error || draft.error} />
+      <fieldset className="alloy-stack" disabled={action.pending}>
         <Field label="Room name">
           <input
-            autoFocus
             required
             maxLength={100}
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
+            value={draft.value.subject}
+            aria-invalid={!!nameError}
+            aria-describedby={nameError ? "room-name-error" : undefined}
+            onChange={(event) =>
+              draft.update((current) => ({
+                ...current,
+                subject: event.target.value,
+              }))
+            }
           />
         </Field>
+        {nameError && (
+          <p className="alloy-error-text" id="room-name-error" role="alert">
+            {nameError}
+          </p>
+        )}
         <p className="alloy-muted">
-          All members can use the room unless you select specific roles below.
+          Members still need the matching community permission. Select roles
+          below to further limit this room; leaving a list empty adds no
+          room-specific restriction.
         </p>
         {(["read", "send"] as const).map((permission) => (
           <fieldset key={permission}>
@@ -529,15 +864,13 @@ function RoomEditor({
               <label className="alloy-check" key={role.id}>
                 <input
                   type="checkbox"
-                  checked={restrictions[permission]?.includes(role.id) || false}
-                  onChange={(e) =>
-                    setRestrictions((current) => ({
+                  checked={draft.value[permission].includes(role.id)}
+                  onChange={(event) =>
+                    draft.update((current) => ({
                       ...current,
-                      [permission]: e.target.checked
-                        ? [...(current[permission] || []), role.id]
-                        : (current[permission] || []).filter(
-                            (id) => id !== role.id,
-                          ),
+                      [permission]: event.target.checked
+                        ? [...current[permission], role.id]
+                        : current[permission].filter((id) => id !== role.id),
                     }))
                   }
                 />
@@ -549,55 +882,112 @@ function RoomEditor({
         <button className="alloy-primary" disabled={action.pending}>
           {action.pending ? "Creating…" : "Create room"}
         </button>
-      </form>
-    </Modal>
+      </fieldset>
+    </form>
   );
 }
-function InviteCreator({
+
+function Invitations({
   community,
-  close,
+  invites,
   done,
 }: {
   community: Community;
-  close: () => void;
+  invites: Awaited<ReturnType<typeof alloyApi.community>>["invites"];
   done: () => Promise<void>;
 }) {
-  const [hours, setHours] = useState(24),
-    [uses, setUses] = useState(1),
-    [roles, setRoles] = useState<string[]>(
-      community.roles.some((role) => role.id === "member") ? ["member"] : [],
-    ),
-    [url, setUrl] = useState(""),
+  const action = useAction(done);
+  return (
+    <div className="alloy-stack">
+      <InviteCreator community={community} done={done} />
+      <section className="alloy-section alloy-stack">
+        <h2>Existing invitations</h2>
+        <ErrorNotice error={action.error} />
+        {invites.length ? (
+          invites.map((invite) => (
+            <div className="alloy-list-row" key={invite.id}>
+              <div>
+                <strong>Invitation</strong>
+                <p>Expires {humanDate(invite.expiresAt)}</p>
+              </div>
+              <button
+                className="alloy-secondary"
+                disabled={action.pending || !!invite.revokedAt}
+                onClick={() =>
+                  void action.run(() =>
+                    alloyApi.revokeInvite(community.id, invite.id),
+                  )
+                }
+              >
+                {invite.revokedAt ? "Revoked" : "Revoke"}
+              </button>
+            </div>
+          ))
+        ) : (
+          <p className="alloy-muted">No invitations have been created.</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function InviteCreator({
+  community,
+  done,
+}: {
+  community: Community;
+  done: () => Promise<void>;
+}) {
+  const draft = useCommunityDraft(`${community.id}/settings/invitations`, {
+    hours: 24,
+    uses: 1,
+    roles: community.roles.some((role) => role.id === "member")
+      ? ["member"]
+      : ([] as string[]),
+  });
+  const { hours, uses, roles } = draft.value;
+  const [url, setUrl] = useState(""),
     [copied, setCopied] = useState(false);
   const action = useAction();
+  const active = useActivePage();
   return (
-    <Modal title={`Invite to ${community.name}`} close={close}>
-      <form
-        className="alloy-stack"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void action.run(async () => {
-            const result = await alloyApi.invite(community.id, {
-              expiresInHours: hours,
-              maxUses: uses,
-              roleIds: roles,
-            });
+    <form
+      className="alloy-stack"
+      aria-label="Create invitation"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (url) return;
+        void action.run(async () => {
+          const result = await alloyApi.invite(community.id, {
+            expiresInHours: hours,
+            maxUses: uses,
+            roleIds: roles,
+          });
+          if (active.current)
             setUrl(
               `${window.location.origin}/alloy/invites/${encodeURIComponent(result.token)}`,
             );
-            await done();
-          });
-        }}
-      >
-        <ErrorNotice error={action.error} />
-        {url ? (
-          <>
-            <Field label="Invitation link">
-              <input readOnly value={url} onFocus={(e) => e.target.select()} />
-            </Field>
+          draft.clear();
+          if (active.current) await done();
+        });
+      }}
+    >
+      <h2>Create an invitation</h2>
+      <ErrorNotice error={action.error || draft.error} />
+      {url ? (
+        <>
+          <Field label="Invitation link">
+            <input
+              readOnly
+              value={url}
+              onFocus={(event) => event.target.select()}
+            />
+          </Field>
+          <div className="alloy-actions">
             <button
               type="button"
               className="alloy-primary"
+              disabled={action.pending}
               onClick={() =>
                 void action.run(async () => {
                   await navigator.clipboard.writeText(url);
@@ -608,84 +998,117 @@ function InviteCreator({
               {copied ? <Check size={18} /> : <Copy size={18} />}
               {copied ? "Copied" : "Copy invitation"}
             </button>
-            <p className="alloy-muted">
-              The link expires in {hours} hours and can be used {uses}{" "}
-              {uses === 1 ? "time" : "times"}. Anyone you share it with can
-              accept it.
-            </p>
-          </>
-        ) : (
-          <>
-            <div className="alloy-form-row">
-              <Field label="Expires after">
-                <select
-                  value={hours}
-                  onChange={(e) => setHours(Number(e.target.value))}
-                >
-                  <option value={1}>1 hour</option>
-                  <option value={24}>24 hours</option>
-                  <option value={168}>7 days</option>
-                </select>
-              </Field>
-              <Field label="Maximum uses">
-                <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  required
-                  value={uses}
-                  onChange={(e) => setUses(Number(e.target.value))}
-                />
-              </Field>
-            </div>
-            <fieldset>
-              <legend>Roles on joining</legend>
-              {community.roles.map((role) => (
-                <label key={role.id} className="alloy-check">
-                  <input
-                    type="checkbox"
-                    checked={roles.includes(role.id)}
-                    onChange={(e) =>
-                      setRoles(
-                        e.target.checked
-                          ? [...roles, role.id]
-                          : roles.filter((id) => id !== role.id),
-                      )
-                    }
-                  />
-                  {role.name}
-                </label>
-              ))}
-            </fieldset>
-            <button className="alloy-primary" disabled={action.pending}>
-              Create invitation
+            <button
+              type="button"
+              onClick={() => {
+                setUrl("");
+                setCopied(false);
+              }}
+            >
+              Create another invitation
             </button>
-          </>
-        )}
-      </form>
-    </Modal>
+          </div>
+          <p className="alloy-muted">
+            The link expires in {hours} hours and can be used {uses}{" "}
+            {uses === 1 ? "time" : "times"}. Anyone you share it with can accept
+            it.
+          </p>
+        </>
+      ) : (
+        <fieldset className="alloy-stack" disabled={action.pending}>
+          <div className="alloy-form-row">
+            <Field label="Expires after">
+              <Select
+                value={String(hours)}
+                onChange={(event) =>
+                  draft.update((current) => ({
+                    ...current,
+                    hours: Number(event.target.value),
+                  }))
+                }
+              >
+                <option value={1}>1 hour</option>
+                <option value={24}>24 hours</option>
+                <option value={168}>7 days</option>
+              </Select>
+            </Field>
+            <Field label="Maximum uses">
+              <input
+                type="number"
+                min={1}
+                max={100}
+                required
+                value={uses}
+                onChange={(event) =>
+                  draft.update((current) => ({
+                    ...current,
+                    uses: Number(event.target.value),
+                  }))
+                }
+              />
+            </Field>
+          </div>
+          <fieldset>
+            <legend>Roles on joining</legend>
+            <p className="alloy-muted">
+              People accepting this link receive the selected roles and their
+              permissions.
+            </p>
+            {community.roles.map((role) => (
+              <label key={role.id} className="alloy-check">
+                <input
+                  type="checkbox"
+                  checked={roles.includes(role.id)}
+                  onChange={(event) =>
+                    draft.update((current) => ({
+                      ...current,
+                      roles: event.target.checked
+                        ? [...current.roles, role.id]
+                        : current.roles.filter((id) => id !== role.id),
+                    }))
+                  }
+                />
+                <span>
+                  {role.name}
+                  <small>
+                    {role.permissions
+                      .map(
+                        (permission) =>
+                          permissionLabels[permission] || permission,
+                      )
+                      .join(", ") || "No permissions"}
+                  </small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <button className="alloy-primary" disabled={action.pending}>
+            {action.pending ? "Creating…" : "Create invitation"}
+          </button>
+        </fieldset>
+      )}
+    </form>
   );
 }
+
 function MembersPanel({
   community,
   members,
   profiles,
   canManage,
-  close,
   done,
 }: {
   community: Community;
   members: Member[];
   profiles: Person[];
   canManage: boolean;
-  close: () => void;
   done: () => Promise<void>;
 }) {
   const person = usePerson()!,
     action = useAction(done),
     [transfer, setTransfer] = useState("");
   return (
-    <Modal title="Community members" close={close}>
+    <section aria-label="Community members">
       <ErrorNotice error={action.error} />
       <div className="alloy-stack">
         {members
@@ -788,7 +1211,10 @@ function MembersPanel({
                 {person.id === community.ownerId &&
                   member.state === "active" &&
                   member.profileId !== person.id && (
-                    <button onClick={() => setTransfer(member.profileId)}>
+                    <button
+                      disabled={action.pending}
+                      onClick={() => setTransfer(member.profileId)}
+                    >
                       Transfer ownership to {profile?.name || "this member"}
                     </button>
                   )}
@@ -822,38 +1248,42 @@ function MembersPanel({
           </div>
         )}
       </div>
-    </Modal>
+    </section>
   );
 }
 function RolesPanel({
   community,
-  close,
   done,
 }: {
   community: Community;
-  close: () => void;
   done: () => Promise<void>;
 }) {
-  const [editing, setEditing] = useState<Role>({
+  const draft = useCommunityDraft(`${community.id}/settings/roles`, {
     id: "",
     name: "",
     permissions: ["read", "send"],
   });
-  const action = useAction(done);
+  const { value: editing, update: setEditing } = draft;
+  const active = useActivePage();
+  const action = useAction(async () => {
+    if (active.current) await done();
+  });
   return (
-    <Modal title="Community roles" close={close}>
+    <section aria-label="Community roles">
       <div className="alloy-stack">
         <div className="alloy-actions">
           {community.roles.map((role) => (
             <button
               className="alloy-secondary"
               key={role.id}
+              disabled={action.pending}
               onClick={() => setEditing({ ...role })}
             >
               {role.name}
             </button>
           ))}
           <button
+            disabled={action.pending}
             onClick={() =>
               setEditing({ id: "", name: "", permissions: ["read", "send"] })
             }
@@ -870,14 +1300,19 @@ function RolesPanel({
                 ...editing,
                 id: editing.id || undefined,
               });
-              setEditing({ id: "", name: "", permissions: ["read", "send"] });
+              draft.clear();
+              if (active.current) {
+                setEditing({ id: "", name: "", permissions: ["read", "send"] });
+                draft.clear();
+              }
             });
           }}
         >
-          <ErrorNotice error={action.error} />
+          <ErrorNotice error={action.error || draft.error} />
           <Field label="Role name">
             <input
               required
+              disabled={action.pending}
               maxLength={60}
               value={editing.name}
               onChange={(e) => setEditing({ ...editing, name: e.target.value })}
@@ -896,6 +1331,7 @@ function RolesPanel({
               <label className="alloy-check" key={p.id}>
                 <input
                   type="checkbox"
+                  disabled={action.pending}
                   checked={editing.permissions.includes(p.id)}
                   onChange={(e) =>
                     setEditing({
@@ -915,7 +1351,7 @@ function RolesPanel({
           </button>
         </form>
       </div>
-    </Modal>
+    </section>
   );
 }
 export function InviteScreen() {

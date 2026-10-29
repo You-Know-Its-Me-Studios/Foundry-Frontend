@@ -601,7 +601,7 @@ test("responsive routes, recovery states, images, keyboard dialog and console ch
       [rolePath, "role-detail"],
     ] as const) {
       await page.goto(route);
-      await expect(page.locator(".app-brand")).toBeVisible();
+      await expect(page.locator(".site-header")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator(".skeleton")).toHaveCount(0);
       await page.locator("img").evaluateAll(async (imgs) => {
@@ -673,7 +673,7 @@ test("responsive routes, recovery states, images, keyboard dialog and console ch
     "/preview",
   ]) {
     await page.goto(route);
-    await expect(page.locator(".app-brand")).toBeVisible();
+    await expect(page.locator(".site-header")).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

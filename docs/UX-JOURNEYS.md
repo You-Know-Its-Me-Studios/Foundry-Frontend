@@ -96,7 +96,7 @@ This historical follow-up separated current acceptance, historical receipts and 
 
 ## Persistent Account Navigation — 2026-10-26
 
-The shared `src/app/AccountLayout.tsx` route layout keeps these destinations visible above their content: Profile & Privacy, Account & Sign-In, Notification Preferences, Billing & Introductions, and Portfolio Publishing. This supersedes the earlier collapsible Profile & Account menu. There is no duplicate section heading or disclosure arrow. Links wrap on mobile and retain their orange active state and visible keyboard focus. The workspace section remains Profile & Account throughout the five destinations.
+The shared `src/app/AccountLayout.tsx` route layout keeps these destinations visible above their content: Profile & Privacy, Account & Sign-In, Notification Preferences, Billing & Introductions, and Portfolio Publishing. This supersedes the earlier collapsible Profile & Account menu. There is no duplicate section heading or disclosure arrow. Links wrap on mobile and retain a visible active state and keyboard focus; their current color follows the shared gold theme. The workspace section remains Profile & Account throughout the five destinations.
 
 Existing URLs are unchanged. Profile Sections and their query parameters remain within Profile & Privacy; legacy `tab=preferences` and `tab=account` destinations still work. Authentication, portfolio eligibility, profile publication and unsaved-change protection are unchanged. The shared navigation remains mounted when switching account pages. No backend, identity, agreement or payment behavior changes.
 
@@ -145,7 +145,15 @@ New automated checks are Backend/tests/profile-identity.test.ts and Frontend/src
 
 ## Reference Redesign (2026-10-26)
 
-The selected rail homepage and image-to-page mapping are authoritative in [EDITORIAL.md](EDITORIAL.md). Public/editor/account navigation now shares one rail; old Workspace selector/sidebar and hero-span test assertions were removed or updated. Existing account, draft, permission and progressive-disclosure behavior remains. Technical tests cover public/home selection, real search destinations, active editor context, retained store access and real chronological activity. Browser acceptance and screenshot auditing are explicitly excluded by the owner for this release; earlier browser records describe their respective historical revisions.
+That release used the earlier reference composition and technical-only checks. Its main-site rail is superseded by the 2026-10-28 local horizontal redesign in [EDITORIAL.md](EDITORIAL.md); the older browser exclusion does not apply to the current recorded local checks.
+
+## Horizontal Foundry and Alloy layouts (2026-10-28, local)
+
+Foundry now uses a horizontal header with responsive navigation, contextual Workspace/account menus, a real project search and spotlight, news, Learning and one compact homepage footer. The supplied logo has been recolored exactly to gold with its source geometry/transparency preserved. Main-site browser reports under `artifacts/redesign/foundry-*-report.json` cover 390, 820, 1440, 1672 and 1920px, real empty/public-news states, isolated sign-in, read-only form/billing views and labeled browser-only populated/error fixtures. No financial or production content mutation was used.
+
+Alloy retains a separate application identity with its community/conversation sidebar, real contextual header, ordinary chat and an adjacent worktable when actual work is opened. New conversation/community setup and account/community settings are pages with draft recovery and permission gates. Saved appearance remains scoped to Alloy; themed dropdowns and search keyboard focus were exercised. The passing local real-backend suite is recorded in `artifacts/alloy-layout-results/.last-run.json`, with captures in `artifacts/alloy-layout/`. It covers account acceptance/messages, reload persistence, actual image upload/commenting and room-access revocation as well as settings, opened menus and responsive layouts. See [ALLOY.md](ALLOY.md) for exact limits.
+
+Both corrections are local and **not deployed**. Advanced media and native calling remain deferred, including hardware selectors until real device/calling support exists. Screenshot viewport checks do not establish physical mobile keyboard, every browser, closed-browser notification or provider behavior.
 
 ## Authenticator MFA (2026-10-27)
 
@@ -164,7 +172,7 @@ Technical checks are component/API tests and builds, not browser visual acceptan
 
 ### Homepage And MFA Setup Follow-Up (2026-10-27)
 
-Homepage now follows one main reading order: welcome/search, featured news with optional cleared media beside the text, two supporting stories, then community and practical learning. The supporting aside and reserved-column CSS are deleted. Empty/loading/error distinctions and compact participation invitation remain. Backend image tracing found no fresh individually approved image to publish; no substitute image was generated. See EDITORIAL.md and Backend/docs/NEWS.md.
+At this earlier release, the homepage followed one main reading order: welcome/search, featured news with optional cleared media beside the text, two supporting stories, then community and practical learning. The supporting aside and reserved-column CSS were deleted. This composition is superseded by the current local layout in EDITORIAL.md. Empty/loading/error distinctions and the compact participation invitation remain. Backend image tracing found no fresh individually approved image to publish; no substitute image was generated. See Backend/docs/NEWS.md.
 
 Security initially presents status and Set Up Authenticator App. The backend chooses direct enrollment or confirmation. A server-bound setup intent plus qualifying recent proof resumes setup after confirmation; URL parameters alone never qualify. Passwordless members without fresh Google auth_time use the owner-approved account-bound provider check followed by a short-lived emailed code. This is first-party confirmation, not a claim that a provider chooser reauthenticated the user. Codes are entered only against the server-returned confirmation ID. Expiry, rejection and cancellation leave retry paths; account switching clears transient inputs. Existing-factor replacement, disabling and recovery-code regeneration keep their additional factor check.
 
@@ -187,7 +195,7 @@ The common causes were non-wrapping action/metadata rows, fixed-width field/card
 
 Resource details now group title/introduction/actions/byline in one header stack. Back to Learning has explicit inset/separation; Save Resource has a gap before the byline border; the old byline 38px margin and first heading 32px margin no longer accumulate. Resource body sections and sidebar controls use consistent gaps. At that release, authentication/MFA, identity, Discord, agreement, error and recovery markup inherited shared spacing without changing state or handlers. Messages retain scrollable history without conflicting tall minimum heights. Long labels/notifications/errors wrap; tables keep their own scrolling.
 
-Homepage markup and home.css remain unchanged, including the 40rem maximum equal blocks, 64px minimum center gutter and centered divider. Existing fonts, colors, branding, content, navigation, permissions and commercial rules remain. Removed superseded breakpoint/offset rules, old mock software-preview CSS (ProjectMedia now uses actual media/evidence), unused preference-table cell rules and empty CSS rules. No records or dependencies were removed.
+That spacing release left homepage markup and home.css unchanged, including its then-current 40rem blocks and 64px center gutter. The 2026-10-28 local redesign removes those layout constraints. The earlier pass preserved fonts, colors, branding, content, navigation, permissions and commercial rules, and removed superseded breakpoint/offset rules, old mock software-preview CSS (ProjectMedia uses actual media/evidence), unused preference-table cell rules and empty CSS rules. No records or dependencies were removed.
 
 Checks: frontend and Worker type checks, production build and all 229 existing tests across 30 files passed. Technical source checks and HTTP/asset release receipt are recorded in artifacts/site-spacing-technical.json and artifacts/site-spacing-release.json. Build retains the existing large-chunk advisory. These checks do not establish rendered appearance. No production mutations or human identity/signing/payment actions were performed.
 

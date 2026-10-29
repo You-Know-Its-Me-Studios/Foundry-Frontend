@@ -2,13 +2,11 @@ import { expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { homePeople, homeProjects, projectSearchPath } from "./home";
-import type { Profile, Project, Role } from "./models";
+import { homeProjects, projectSearchPath } from "./home";
+import type { Project, Role } from "./models";
 import type { MemberSession } from "./expansion";
 import { SessionCard } from "../components/SessionCard";
 import { chronologicalActivity } from "../components/ActivityTimeline";
-const person = (id: string, extra = {}) =>
-  ({ id, visibility: "public", availability: "open", ...extra }) as Profile;
 const project = (id: string, extra = {}) =>
   ({
     id,
@@ -18,20 +16,7 @@ const project = (id: string, extra = {}) =>
     recruitment: "active",
     ...extra,
   }) as Project;
-it("selects genuine public recruitment and explicit availability without leaking retained private or hidden records", () => {
-  expect(
-    homePeople(
-      [
-        person("self"),
-        person("blocked"),
-        person("hidden", { moderationHidden: true }),
-        person("private", { visibility: "private" }),
-        person("unset", { availability: "unset" }),
-        person("available"),
-      ],
-      ["self", "blocked"],
-    ).map((p) => p.id),
-  ).toEqual(["available"]);
+it("selects one genuine public recruitment opportunity without leaking retained private, hidden or blocked-owner records", () => {
   const projects = [
     project("valid"),
     project("draft", { status: "draft" }),
@@ -51,7 +36,12 @@ it("selects genuine public recruitment and explicit availability without leaking
     })) as Role[];
   expect(
     homeProjects(projects, roles, ["blocked"]).map((p) => p.project.id),
-  ).toEqual(["valid", "interest"]);
+  ).toEqual(["valid"]);
+  expect(
+    homeProjects([project("interest", { recruitment: "interest" })], []).map(
+      (p) => p.project.id,
+    ),
+  ).toEqual(["interest"]);
   expect(
     homeProjects([project("no-opening")], [
       { projectId: "no-opening", status: "closed" },

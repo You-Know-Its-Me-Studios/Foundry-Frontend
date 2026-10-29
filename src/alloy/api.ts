@@ -1,5 +1,27 @@
 import { request } from "../services/api";
 
+export type AlloyPreferences = {
+  revision: number;
+  appearance: {
+    theme: "graphite" | "light" | "system";
+    accent: "gold" | "blue" | "violet" | "green";
+    textSize: "small" | "standard" | "large";
+    density: "comfortable" | "compact";
+    reducedMotion: boolean;
+  };
+  notifications: {
+    messages: boolean;
+    mentions: boolean;
+    communities: Record<string, "all" | "mentions" | "off">;
+  };
+};
+export type PreferencePatch = {
+  appearance?: Partial<AlloyPreferences["appearance"]>;
+  notifications?: Partial<
+    Omit<AlloyPreferences["notifications"], "communities">
+  > & { communities?: Record<string, "all" | "mentions" | "off" | null> };
+};
+
 export type Person = {
   id: string;
   name: string;
@@ -34,6 +56,7 @@ export type Conversation = {
   muted?: boolean;
   updatedAt?: string;
   lastMessage?: string;
+  alert?: { id: string; body: string; createdAt: string };
   ownerId?: string;
 };
 export type Message = {
@@ -133,6 +156,8 @@ export type Artifact = {
 };
 export type Home = {
   profileId: string;
+  preferences: AlloyPreferences;
+  messageNotificationsEnabled: boolean;
   conversations: Conversation[];
   communities: Community[];
   requests: WorkRequest[];
@@ -186,6 +211,9 @@ export type SearchResult = {
 };
 const path = (id: string) => encodeURIComponent(id);
 export const alloyApi = {
+  preferences: () => request<AlloyPreferences>("/alloy/preferences"),
+  savePreferences: (patch: PreferencePatch) =>
+    request<AlloyPreferences>("/alloy/preferences", "PATCH", patch),
   home: (signal?: AbortSignal) =>
     request<Home>("/alloy/home", "GET", undefined, { signal }),
   conversation: (id: string, signal?: AbortSignal) =>
@@ -259,6 +287,7 @@ export const alloyApi = {
       members: Member[];
       profiles: Person[];
       rooms: Conversation[];
+      artifacts: Artifact[];
       invites: Invite[];
       permissions: Permissions;
       joined: boolean;

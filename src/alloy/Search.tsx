@@ -72,7 +72,7 @@ export function SearchScreen() {
                     <Link
                       key={person.id}
                       className="alloy-room-card"
-                      to={`/alloy/messages?to=${encodeURIComponent(person.id)}`}
+                      to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`}
                     >
                       <Avatar person={person} />
                       <div>

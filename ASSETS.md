@@ -34,9 +34,18 @@ The image CDN retrieval parameters were `auto=format&fit=crop&w=1400&q=90`; the 
 
 Software projects now use individually generated interface mockups, documented below. Foundry itself remains real HTML, CSS and interactive React components. Other contributor avatars use initials.
 
-The Foundry mark at `public/media/foundry-mark.webp` originates from the supplied reference crop (62, 18, 94, 50). The owner requested removal of its baked-in dark background after the redesign. The built-in image-editing tool prepared the transparent cutout; the selected output was optimized to a 128 × 128 lossless WebP with alpha. The shared navigation and favicon use this same asset, with a version query to avoid retaining the earlier opaque image in browser caches. The original reference remains unchanged.
+## Foundry mark
 
-Background-removal prompt: remove only the dark background, including the gap between bars; preserve the orange Foundry mark, with no added text, outlines, shadows or background. Transparent pixels and the served asset are checked independently of layout or visual acceptance.
+The authoritative mark is the owner's supplied `../External Logos/` asset set. On 2026-10-28 its existing shapes were recolored to `#E4BC62` using deterministic pixel and SVG edits. No artwork was generated or redrawn. `public/media/foundry-mark.webp` is a lossless conversion of the supplied transparent `png/foundry-mark-128.png`, retaining its exact dimensions and alpha mask. The main navigation, Alloy header and favicon consume this stable WebP filename. Project covers, portraits, news imagery and other media were unchanged.
+
+| Supplied source | Files | Preserved properties |
+| --- | ---: | --- |
+| `foundry-mark.svg` | 1 | Paths, viewBox, dimensions and `fill="none"`; only the existing group fill changed |
+| `png/foundry-mark-{size}.png` | 11 | Original 16, 32, 48, 64, 128, 180, 192, 256, 512, 1024 and 2048px dimensions; every alpha value and antialiased contour |
+| `web/apple-touch-icon.png`, `web/icon-192.png`, `web/icon-512.png` | 3 | Original opaque `#111111` background and alpha; gold foreground composited using each matching transparent source's unchanged coverage |
+| `web/favicon.ico` | 1 | All 16, 32 and 48px frames; original 32-bit DIB headers, alpha bytes and AND masks |
+
+The source folder contains 16 files and sits outside the frontend Git repository. Its SVG, ICO, web PNGs and other PNG sizes are supplied exports, not additional runtime files. The frontend currently consumes only the derived WebP. Recoloring used the existing local Sharp 0.35.5 package for lossless image encoding and direct ICO color-byte edits; no dependency or CSS filter was added. Original and final file hashes, per-image/per-frame alpha hashes, geometry checks and inspection sheets are recorded under ignored `artifacts/redesign/brand-assets-before.json`, `brand-assets-verification.json`, `brand-assets-before.png` and `brand-assets-after.png`. These pixel checks establish asset preservation; browser appearance verification belongs to the redesign's separate journey checks.
 
 Source Serif 4 and Inter are locally bundled from their Fontsource packages under the SIL Open Font License 1.1. Their license texts are bundled at `public/licenses/source-serif-4-ofl.txt` and `public/licenses/inter-ofl.txt`. Phosphor Icons are provided by `@phosphor-icons/react` under its MIT license, included at `public/licenses/phosphor-mit.txt`. No runtime remote font service is used. News images, if individually approved, retain their publisher-hosted source and attribution.
 

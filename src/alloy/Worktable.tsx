@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowUpRight,
   ClockCounterClockwise,
@@ -18,8 +19,22 @@ import {
   type Conversation,
   type Person,
 } from "./api";
-import { errorText, humanDate, useAction, useResource } from "./state";
-import { Avatar, Empty, ErrorNotice, Field, Loading, Modal } from "./ui";
+import {
+  errorText,
+  humanDate,
+  useAction,
+  useResource,
+  useTaskScope,
+} from "./state";
+import {
+  Avatar,
+  Empty,
+  ErrorNotice,
+  Field,
+  Loading,
+  TaskPage,
+  Select,
+} from "./ui";
 
 const intentLabels = {
   "just-sharing": "Just sharing",
@@ -39,6 +54,7 @@ export function ArtifactCreator({
   close: () => void;
   done: (id: string) => Promise<void>;
 }) {
+  const isCurrentTask = useTaskScope(conversationId);
   const { services } = useApp();
   const [title, setTitle] = useState(""),
     [kind, setKind] = useState<Artifact["kind"]>("image"),
@@ -59,12 +75,11 @@ export function ArtifactCreator({
         mediaId: media?.id,
         notes,
       });
-      await done(artifact.id);
-      close();
+      if (isCurrentTask()) await done(artifact.id);
     });
   }
   return (
-    <Modal title="Put something on the table" close={close}>
+    <TaskPage title="Put something on the table" close={close}>
       <div className="alloy-stack">
         {existing.length > 0 && (
           <section className="alloy-stack">
@@ -75,8 +90,7 @@ export function ArtifactCreator({
                 className="alloy-list-row alloy-secondary"
                 onClick={() =>
                   void action.run(async () => {
-                    await done(a.id);
-                    close();
+                    if (isCurrentTask()) await done(a.id);
                   })
                 }
               >
@@ -92,126 +106,134 @@ export function ArtifactCreator({
         )}
         {canCreate && (
           <form className="alloy-stack" onSubmit={submit}>
-            <ErrorNotice error={action.error || upload.error} />
-            <Field label="Title">
-              <input
-                value={title}
-                required
-                maxLength={100}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </Field>
-            <div className="alloy-form-row">
-              <Field label="Work type">
-                <select
-                  value={kind}
-                  onChange={(e) => {
-                    setKind(e.target.value as Artifact["kind"]);
-                    setMedia(undefined);
-                  }}
-                >
-                  <option value="image">Image</option>
-                  <option value="text">Writing</option>
-                  <option value="code">Code</option>
-                  <option value="file">Plain text file</option>
-                </select>
-              </Field>
-              <Field label="Sharing intent">
-                <select
-                  value={intent}
-                  onChange={(e) => setIntent(e.target.value)}
-                >
-                  {Object.entries(intentLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-            {kind === "text" || kind === "code" ? (
-              <Field label={kind === "code" ? "Code" : "Text"}>
-                <textarea
-                  rows={9}
-                  className={kind === "code" ? "alloy-code-input" : ""}
-                  value={text}
+            <fieldset
+              className="alloy-stack"
+              disabled={action.pending || upload.pending}
+            >
+              <ErrorNotice error={action.error || upload.error} />
+              <Field label="Title">
+                <input
+                  value={title}
                   required
-                  maxLength={200000}
-                  onChange={(e) => setText(e.target.value)}
-                  spellCheck={kind !== "code"}
+                  maxLength={100}
+                  onChange={(e) => setTitle(e.target.value)}
                 />
               </Field>
-            ) : (
-              <Field
-                label="File"
-                hint={
-                  kind === "image"
-                    ? "PNG, JPEG, WebP, or GIF."
-                    : "UTF-8 plain text or Markdown files."
+              <div className="alloy-form-row">
+                <Field label="Work type">
+                  <Select
+                    value={kind}
+                    onChange={(e) => {
+                      setKind(e.target.value as Artifact["kind"]);
+                      setMedia(undefined);
+                    }}
+                  >
+                    <option value="image">Image</option>
+                    <option value="text">Writing</option>
+                    <option value="code">Code</option>
+                    <option value="file">Plain text file</option>
+                  </Select>
+                </Field>
+                <Field label="Sharing intent">
+                  <Select
+                    value={intent}
+                    onChange={(e) => setIntent(e.target.value)}
+                  >
+                    {Object.entries(intentLabels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+              {kind === "text" || kind === "code" ? (
+                <Field label={kind === "code" ? "Code" : "Text"}>
+                  <textarea
+                    rows={9}
+                    className={kind === "code" ? "alloy-code-input" : ""}
+                    value={text}
+                    required
+                    maxLength={200000}
+                    onChange={(e) => setText(e.target.value)}
+                    spellCheck={kind !== "code"}
+                  />
+                </Field>
+              ) : (
+                <Field
+                  label="File"
+                  hint={
+                    kind === "image"
+                      ? "PNG, JPEG, WebP, or GIF."
+                      : "UTF-8 plain text or Markdown files."
+                  }
+                >
+                  <input
+                    type="file"
+                    required={!media}
+                    disabled={upload.pending}
+                    accept={
+                      kind === "image"
+                        ? "image/png,image/jpeg,image/webp,image/gif"
+                        : "text/plain,text/markdown,.txt,.md"
+                    }
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file)
+                        void upload.run(async () => {
+                          const result = await services.media.upload(file);
+                          setMedia({ id: result.id, name: result.name });
+                          if (!title) setTitle(file.name.slice(0, 100));
+                        });
+                    }}
+                  />
+                </Field>
+              )}
+              {media && <p className="alloy-muted">{media.name} uploaded</p>}
+              <Field label="Context (optional)">
+                <textarea
+                  rows={2}
+                  value={notes}
+                  maxLength={4000}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </Field>
+              <button
+                className="alloy-primary"
+                disabled={
+                  action.pending ||
+                  upload.pending ||
+                  (!(kind === "code" || kind === "text") && !media)
                 }
               >
-                <input
-                  type="file"
-                  required={!media}
-                  disabled={upload.pending}
-                  accept={
-                    kind === "image"
-                      ? "image/png,image/jpeg,image/webp,image/gif"
-                      : "text/plain,text/markdown,.txt,.md"
-                  }
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file)
-                      void upload.run(async () => {
-                        const result = await services.media.upload(file);
-                        setMedia({ id: result.id, name: result.name });
-                        if (!title) setTitle(file.name.slice(0, 100));
-                      });
-                  }}
-                />
-              </Field>
-            )}
-            {media && <p className="alloy-muted">{media.name} uploaded</p>}
-            <Field label="Context (optional)">
-              <textarea
-                rows={2}
-                value={notes}
-                maxLength={4000}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </Field>
-            <button
-              className="alloy-primary"
-              disabled={
-                action.pending ||
-                upload.pending ||
-                (!(kind === "code" || kind === "text") && !media)
-              }
-            >
-              <Plus size={18} />
-              {upload.pending
-                ? "Uploading…"
-                : action.pending
-                  ? "Sharing…"
-                  : "Share work"}
-            </button>
+                <Plus size={18} />
+                {upload.pending
+                  ? "Uploading…"
+                  : action.pending
+                    ? "Sharing…"
+                    : "Share work"}
+              </button>
+            </fieldset>
           </form>
         )}
       </div>
-    </Modal>
+    </TaskPage>
   );
 }
 export function Worktable({
   id,
   conversation,
   members,
+  related = [],
   close,
 }: {
   id: string;
   conversation: Conversation;
   members: Person[];
+  related?: Artifact[];
   close: () => void;
 }) {
+  const isCurrentTask = useTaskScope(id);
   const state = useResource(
       (signal) => alloyApi.artifact(id, signal),
       id,
@@ -226,8 +248,17 @@ export function Worktable({
     [anchor, setAnchor] = useState<Anchor>(),
     [body, setBody] = useState(""),
     [history, setHistory] = useState(false),
-    [addVersion, setAddVersion] = useState(false),
     [compareId, setCompareId] = useState("");
+  const [imageSize, setImageSize] = useState<{ url: string; ratio: number }>();
+  const [params, setParams] = useSearchParams();
+  const addVersion = params.get("version") === "new";
+  function setAddVersion(open: boolean) {
+    if (!isCurrentTask()) return;
+    const next = new URLSearchParams(params);
+    if (open) next.set("version", "new");
+    else next.delete("version");
+    setParams(next);
+  }
   const media = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const action = useAction(state.refresh),
     urlAction = useAction();
@@ -284,6 +315,42 @@ export function Worktable({
           retry={() => void state.refresh()}
         />
         <button onClick={close}>Close shared work</button>
+      </section>
+    );
+  const canRevise =
+    conversation.permissions.send &&
+    artifact.ownerId === person.id &&
+    ["image", "text", "code", "file"].includes(artifact.kind);
+  if (addVersion && !canRevise)
+    return (
+      <section className="alloy-worktable">
+        <ErrorNotice error="You do not have permission to publish a new version here." />
+        <button
+          className="alloy-secondary"
+          onClick={() => setAddVersion(false)}
+        >
+          Back to shared work
+        </button>
+      </section>
+    );
+  if (addVersion)
+    return (
+      <section className="alloy-worktable">
+        {" "}
+        {addVersion && (
+          <VersionCreator
+            key={artifact.id}
+            artifact={artifact}
+            latest={versions.at(-1)!}
+            close={() => setAddVersion(false)}
+            done={async () => {
+              await state.refresh();
+              if (!isCurrentTask()) return;
+              setVersionId("");
+              setCompareId("");
+            }}
+          />
+        )}
       </section>
     );
   const comments = (state.data?.annotations || []).filter(
@@ -351,12 +418,25 @@ export function Worktable({
           <div className="alloy-image-viewport">
             <div
               className="alloy-image-canvas"
-              style={{ width: `${zoom * 100}%` }}
+              style={{
+                width:
+                  imageSize?.url === url
+                    ? `min(${zoom * 100}%, calc(var(--alloy-image-fit-height) * ${imageSize.ratio * zoom}))`
+                    : `${zoom * 100}%`,
+              }}
             >
               <img
                 src={url}
                 alt={artifact.title}
                 draggable={false}
+                onLoad={(event) => {
+                  const image = event.currentTarget;
+                  if (image.naturalWidth && image.naturalHeight)
+                    setImageSize({
+                      url,
+                      ratio: image.naturalWidth / image.naturalHeight,
+                    });
+                }}
                 onError={() =>
                   setMediaError(
                     "This image could not be displayed. Download the file or try again.",
@@ -558,16 +638,14 @@ export function Worktable({
         </div>
       )}
       <div className="alloy-worktable-actions">
-        {canComment &&
-          artifact.ownerId === person.id &&
-          ["image", "text", "code", "file"].includes(artifact.kind) && (
-            <button
-              className="alloy-secondary"
-              onClick={() => setAddVersion(true)}
-            >
-              <Plus size={17} /> Add a version
-            </button>
-          )}
+        {canRevise && (
+          <button
+            className="alloy-secondary"
+            onClick={() => setAddVersion(true)}
+          >
+            <Plus size={17} /> Add a version
+          </button>
+        )}
         <p className="alloy-muted">
           {artifact.kind === "image"
             ? "Select a spot on the image to leave a comment."
@@ -577,6 +655,30 @@ export function Worktable({
         </p>
       </div>
       {version.notes && <p className="alloy-version-notes">{version.notes}</p>}
+      {related.some((item) => item.id !== artifact.id) && (
+        <section className="alloy-related-work">
+          <h3>Also in this conversation</h3>
+          <div className="alloy-related-list">
+            {related
+              .filter((item) => item.id !== artifact.id)
+              .map((item) => (
+                <Link
+                  key={item.id}
+                  to={`?artifact=${encodeURIComponent(item.id)}`}
+                  className="alloy-related-item"
+                >
+                  <File size={22} />
+                  <span>
+                    <strong>{item.title}</strong>
+                    <small>
+                      {item.kind} · Version {item.latestVersion}
+                    </small>
+                  </span>
+                </Link>
+              ))}
+          </div>
+        </section>
+      )}
       <section className="alloy-annotations">
         <h3>
           Feedback on this version <span>{comments.length}</span>
@@ -663,18 +765,6 @@ export function Worktable({
           </form>
         )}
       </section>
-      {addVersion && (
-        <VersionCreator
-          artifact={artifact}
-          latest={versions.at(-1)!}
-          close={() => setAddVersion(false)}
-          done={async () => {
-            await state.refresh();
-            setVersionId("");
-            setCompareId("");
-          }}
-        />
-      )}
     </section>
   );
 }
@@ -744,6 +834,7 @@ function VersionCreator({
   close: () => void;
   done: () => Promise<void>;
 }) {
+  const isCurrentTask = useTaskScope(artifact.id);
   const { services } = useApp(),
     [text, setText] = useState(latest.text || ""),
     [notes, setNotes] = useState(""),
@@ -752,7 +843,7 @@ function VersionCreator({
     action = useAction(),
     upload = useAction();
   return (
-    <Modal title={`New version of ${artifact.title}`} close={close}>
+    <TaskPage title={`New version of ${artifact.title}`} close={close}>
       <form
         className="alloy-stack"
         onSubmit={(e) => {
@@ -767,62 +858,68 @@ function VersionCreator({
               notes,
               expectedVersion: artifact.latestVersion,
             });
+            if (!isCurrentTask()) return;
             await done();
-            close();
+            if (isCurrentTask()) close();
           });
         }}
       >
-        <ErrorNotice error={action.error || upload.error} />
-        {artifact.kind === "code" || artifact.kind === "text" ? (
-          <Field label="Updated content">
-            <textarea
-              required
-              rows={10}
-              value={text}
-              maxLength={200000}
-              onChange={(e) => setText(e.target.value)}
-              spellCheck={artifact.kind !== "code"}
-            />
-          </Field>
-        ) : (
-          <Field label="Updated file">
-            <input
-              type="file"
-              accept={
-                artifact.kind === "image"
-                  ? "image/png,image/jpeg,image/webp,image/gif"
-                  : "text/plain,text/markdown,.txt,.md"
-              }
-              required={!mediaId}
-              disabled={upload.pending}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file)
-                  void upload.run(async () => {
-                    const media = await services.media.upload(file);
-                    setMediaId(media.id);
-                    setName(media.name);
-                  });
-              }}
-            />
-          </Field>
-        )}
-        {name && <p>{name} uploaded</p>}
-        <Field label="What changed?">
-          <textarea
-            value={notes}
-            rows={3}
-            maxLength={4000}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-        </Field>
-        <button
-          className="alloy-primary"
+        <fieldset
+          className="alloy-stack"
           disabled={action.pending || upload.pending}
         >
-          Add version
-        </button>
+          <ErrorNotice error={action.error || upload.error} />
+          {artifact.kind === "code" || artifact.kind === "text" ? (
+            <Field label="Updated content">
+              <textarea
+                required
+                rows={10}
+                value={text}
+                maxLength={200000}
+                onChange={(e) => setText(e.target.value)}
+                spellCheck={artifact.kind !== "code"}
+              />
+            </Field>
+          ) : (
+            <Field label="Updated file">
+              <input
+                type="file"
+                accept={
+                  artifact.kind === "image"
+                    ? "image/png,image/jpeg,image/webp,image/gif"
+                    : "text/plain,text/markdown,.txt,.md"
+                }
+                required={!mediaId}
+                disabled={upload.pending}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file)
+                    void upload.run(async () => {
+                      const media = await services.media.upload(file);
+                      setMediaId(media.id);
+                      setName(media.name);
+                    });
+                }}
+              />
+            </Field>
+          )}
+          {name && <p>{name} uploaded</p>}
+          <Field label="What changed?">
+            <textarea
+              value={notes}
+              rows={3}
+              maxLength={4000}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </Field>
+          <button
+            className="alloy-primary"
+            disabled={action.pending || upload.pending}
+          >
+            Add version
+          </button>
+        </fieldset>
       </form>
-    </Modal>
+    </TaskPage>
   );
 }
