@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, X } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
-import { openAlloyTab } from "../alloy/navigation";
+import { alloyDestination } from "../alloy/navigation";
+import { useNotificationRead } from "./useNotificationRead";
 import { DateLabel, ErrorBox, Pending } from "./ui";
 import {
   connectionRecovery,
@@ -23,6 +24,7 @@ export function NotificationMenu() {
     controller = useRef<AbortController | undefined>(undefined),
     generation = useRef(0),
     id = useId();
+  const read = useNotificationRead();
   const unread = data.notifications.filter((n) => !n.read).length;
   const close = (focus = false) => {
     generation.current++;
@@ -130,6 +132,7 @@ export function NotificationMenu() {
             </p>
           )}
           <ErrorBox error={error} />
+          <ErrorBox error={read.error} />
           {error && (
             <button
               className="text-link"
@@ -148,54 +151,41 @@ export function NotificationMenu() {
               {[...data.notifications]
                 .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
                 .slice(0, 6)
-                .map((n) => (
-                  <button
-                    key={n.id}
-                    disabled={!!pending}
-                    className={`notification-preview ${n.read ? "" : "unread"}`}
-                    aria-label={
-                      n.href.startsWith("/alloy/")
-                        ? `${n.title} (opens in a new tab)`
-                        : undefined
-                    }
-                    onClick={async () => {
-                      const request = generation.current;
-                      setPending(n.id);
-                      setError(undefined);
-                      try {
-                        if (n.href.startsWith("/alloy/")) {
-                          await openAlloyTab(async () => {
-                            await services.notifications.read(n.id);
-                            await refreshNotifications(
-                              controller.current?.signal,
-                            );
-                            return n.href;
-                          });
-                          close();
-                          return;
-                        }
-                        await services.notifications.read(n.id);
-                        await refreshNotifications(controller.current?.signal);
-                        if (request !== generation.current) return;
-                        close();
-                        navigate(n.href);
-                      } catch (e) {
-                        if (request === generation.current)
-                          setError(e as Error);
-                      } finally {
-                        if (request === generation.current)
-                          setPending(undefined);
-                      }
-                    }}
-                  >
+                .map((n) => {
+                  const href = alloyDestination(n.href);
+                  const content = <>
                     <strong>{n.title}</strong>
                     <p>{n.body}</p>
-                    <span>
-                      <DateLabel value={n.createdAt} />
-                      {!n.read && " · Unread"}
-                    </span>
-                  </button>
-                ))}
+                    <span><DateLabel value={n.createdAt} />{!n.read && " · Unread"}</span>
+                  </>;
+                  const className = `notification-preview ${n.read ? "" : "unread"}`;
+                  return href ? (
+                    <a key={n.id} className={className} href={href} target="_blank" rel="noopener noreferrer"
+                      aria-label={`${n.title} (opens in a new tab)`}
+                      onClick={() => { void read.markRead(n.id); close(); }}
+                      onAuxClick={event => { if (event.button === 1) { void read.markRead(n.id); close(); } }}
+                    >{content}</a>
+                  ) : (
+                    <button key={n.id} disabled={!!pending} className={className}
+                      onClick={async () => {
+                        const request = generation.current;
+                        setPending(n.id);
+                        setError(undefined);
+                        try {
+                          await services.notifications.read(n.id);
+                          await refreshNotifications(controller.current?.signal);
+                          if (request !== generation.current) return;
+                          close();
+                          navigate(n.href);
+                        } catch (e) {
+                          if (request === generation.current) setError(e as Error);
+                        } finally {
+                          if (request === generation.current) setPending(undefined);
+                        }
+                      }}
+                    >{content}</button>
+                  );
+                })}
             </div>
           )}
           <Link

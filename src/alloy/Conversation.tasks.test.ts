@@ -43,6 +43,7 @@ vi.mock("./state", async (importOriginal) => ({
   useAlloy: () => ({ home: { profiles: [] }, refresh: mocks.refresh }),
 }));
 import { ConversationScreen } from "./Conversation";
+import { request } from "../services/api";
 let root: Root,
   container: HTMLDivElement,
   navigate: NavigateFunction,
@@ -255,4 +256,37 @@ it.each([
     expect(items.map(item => item.textContent?.trim())).toEqual(actions);
     expect(items.every(item => !item.hasAttribute("data-tooltip"))).toBe(true);
   }
+});
+
+
+it("requires a predefined reason and conditional details, preserving input after a rejected report", async () => {
+  HTMLDialogElement.prototype.showModal = vi.fn(); HTMLDialogElement.prototype.close = vi.fn();
+  const api = vi.mocked(request);
+  api.mockReset().mockResolvedValue({ reasons: [{ code: "spam", label: "Spam or unwanted advertising" }, { code: "other", label: "Other" }] });
+  const detail = await mocks.api.conversation();
+  detail.conversation.permissions.owner = false;
+  detail.messages = [{ id: "reported", conversationId: "conversation", senderId: "other", body: "Reported message", mediaIds: [], createdAt: "2026-10-29T12:00:00Z", reactions: {} }];
+  mocks.api.conversation.mockResolvedValue(detail); mocks.api.conversationAction.mockResolvedValue({});
+  await render("");
+  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Report"]')!.click());
+  const form = container.querySelector<HTMLFormElement>("dialog form")!;
+  const submitReport = async () => { await act(async () => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))); };
+  await submitReport();
+  expect(container.textContent).toContain("Select a reason.");
+  expect(api.mock.calls.some(([, method]) => method === "POST")).toBe(false);
+  const select = container.querySelector<HTMLButtonElement>('[role="combobox"][aria-label="Reason"]')!;
+  await act(async () => select.click());
+  await act(async () => [...container.querySelectorAll<HTMLElement>('[role="option"]')].find(option => option.textContent === "Other")!.click());
+  await submitReport();
+  expect(container.textContent).toContain("Explain the concern when choosing Other.");
+  const textarea = form.querySelector("textarea")!;
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(textarea, "An explanation"); textarea.dispatchEvent(new Event("input", { bubbles: true })); });
+  api.mockRejectedValueOnce(new Error("Please retry"));
+  await submitReport();
+  expect(container.textContent).toContain("Please retry"); expect(textarea.value).toBe("An explanation"); expect(select.textContent).toBe("Other");
+  api.mockResolvedValueOnce({ id: "report", state: "open" });
+  await submitReport();
+  expect(api).toHaveBeenLastCalledWith("/alloy/reports", "POST", { conversationId: "conversation", messageId: "reported", reasonCode: "other", details: "An explanation" });
+  expect(container.textContent).toContain("Your report was submitted for moderation.");
+  expect(mocks.draft.clearIfMatches).not.toHaveBeenCalled();
 });

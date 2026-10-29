@@ -1,4 +1,5 @@
-import { openAlloyTab } from "../alloy/navigation";
+import { alloyDestination } from "../alloy/navigation";
+import { useNotificationRead } from "../components/useNotificationRead";
 import { ProfileNames } from "../components/ProfileNames";
 import {
   skillOptions,
@@ -322,6 +323,7 @@ export function Following() {
 export function Notifications() {
   const { data, services } = useApp();
   const task = useTask();
+  const read = useNotificationRead();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const unreadOnly = params.get("filter") === "unread";
@@ -362,33 +364,12 @@ export function Notifications() {
         </button>
       </div>
       <ErrorBox error={task.error} />
+      <ErrorBox error={read.error} />
       {items.length ? (
         <div className="notification-list">
-          {items.map((n) => (
-            <button
-              className={`notification-row ${!n.read ? "unread" : ""}`}
-              key={n.id}
-              aria-label={
-                n.href.startsWith("/alloy/")
-                  ? `${n.title} (opens in a new tab)`
-                  : undefined
-              }
-              onClick={() => {
-                if (n.href.startsWith("/alloy/")) {
-                  void task.run(() =>
-                    openAlloyTab(async () => {
-                      await services.notifications.read(n.id);
-                      return n.href;
-                    }),
-                  );
-                  return;
-                }
-                void task.run(async () => {
-                  await services.notifications.read(n.id);
-                  navigate(n.href);
-                });
-              }}
-            >
+          {items.map((n) => {
+            const href = alloyDestination(n.href);
+            const content = <>
               <Bell size={21} />
               <div>
                 <strong>{n.title}</strong>
@@ -397,8 +378,23 @@ export function Notifications() {
               </div>
               {controlLabel(!n.read && <Badge tone="active">Unread</Badge>)}
               <ArrowRight size={18} />
-            </button>
-          ))}
+            </>;
+            const className = `notification-row ${!n.read ? "unread" : ""}`;
+            return href ? (
+              <a key={n.id} className={className} href={href} target="_blank" rel="noopener noreferrer"
+                aria-label={`${n.title} (opens in a new tab)`}
+                onClick={() => { void read.markRead(n.id); }}
+                onAuxClick={event => { if (event.button === 1) void read.markRead(n.id); }}
+              >{content}</a>
+            ) : (
+              <button className={className} key={n.id}
+                onClick={() => { void task.run(async () => {
+                  await services.notifications.read(n.id);
+                  navigate(n.href);
+                }); }}
+              >{content}</button>
+            );
+          })}
         </div>
       ) : (
         <Empty

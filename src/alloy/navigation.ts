@@ -1,5 +1,16 @@
 export const ALLOY_PRODUCTION_URL = "https://joinfoundry.xyz/alloy";
 
+/** Validate a known destination without consuming the browser's link activation. */
+export function alloyDestination(href: string): string | null {
+  try {
+    const url = new URL(href, window.location.origin);
+    return url.origin === window.location.origin && !url.username && !url.password && /^\/alloy(?:\/|$)/.test(url.pathname)
+      ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Reserve the tab during the user gesture, before an asynchronous mutation. */
 export async function openAlloyTab(destination: () => Promise<string>) {
   const tab = window.open("about:blank", "_blank");
@@ -13,8 +24,8 @@ export async function openAlloyTab(destination: () => Promise<string>) {
   (window as Window & { applyApplicationBranding?: (path: string, target: Document) => void }).applyApplicationBranding?.("/alloy", tab.document);
   tab.document.body.textContent = "Opening your Alloy conversation…";
   try {
-    const href = await destination();
-    if (!/^\/alloy(?:\/|\?|#|$)/.test(href))
+    const href = alloyDestination(await destination());
+    if (!href)
       throw new Error("This Alloy destination is unavailable.");
     if (!tab.closed) {
       const link = tab.document.createElement("a");

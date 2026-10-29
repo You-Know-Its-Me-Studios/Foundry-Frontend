@@ -21,7 +21,7 @@ import {
   Paperclip,
   PencilSimple,
   Plus,
-  PushPin,
+  Anchor,
   ArrowBendUpLeft,
   Trash,
   UsersThree,
@@ -783,7 +783,7 @@ function ConversationContent({ id }: { id: string }) {
             aria-label="Anchors" data-tooltip="Anchors"
             onClick={() => setPanel("pins")}
           >
-            <PushPin size={21} />
+            <Anchor size={21} weight="bold" />
           </button>
           <button
             className="alloy-icon"
@@ -1395,7 +1395,7 @@ function MessageRow({
           <strong>{sender?.name || "Member"}</strong>
           <MessageTime date={message.createdAt} />
           {message.editedAt && <small>Edited</small>}
-          {pinned && <PushPin size={14} aria-label="Anchored" />}
+          {pinned && <Anchor size={14} weight="fill" color="var(--alloy-accent)" aria-label="Anchored" />}
         </div>
         {message.replyToId && !implicitPrompt && (
           <button
@@ -1493,7 +1493,7 @@ function MessageRow({
                   )
                 }
               >
-                <PushPin size={20} weight={pinned ? "fill" : "bold"} />
+                <Anchor size={20} weight={pinned ? "fill" : "bold"} />
               </button>
               {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
               {hasMoreActions ? <>
@@ -1632,10 +1632,14 @@ function ReportPanel({
   messageId?: string;
   close: () => void;
 }) {
-  const [reason, setReason] = useState(""),
+  const [reasonCode, setReasonCode] = useState(""),
     [details, setDetails] = useState(""),
     [sent, setSent] = useState(false),
     action = useAction();
+  const reasons = useResource(
+    (signal) => request<{ reasons: { code: string; label: string }[] }>("/alloy/report-reasons", "GET", undefined, { signal }),
+    "report-reasons",
+  );
   return (
     <Modal title="Report a concern" close={close}>
       {sent ? (
@@ -1652,35 +1656,57 @@ function ReportPanel({
           onSubmit={(e) => {
             e.preventDefault();
             void action.run(async () => {
-              await request("/alloy/reports", "POST", {
-                conversationId,
-                messageId,
-                reason,
-                details,
-              });
+              if (!reasons.data?.reasons.some(reason => reason.code === reasonCode))
+                throw new ServiceError("VALIDATION", "Select a reason.");
+              if (reasonCode === "other" && !details.trim())
+                throw new ServiceError("VALIDATION", "Explain the concern when choosing Other.");
+              if (details.length > 4000)
+                throw new ServiceError("VALIDATION", "Keep details to 4,000 characters.");
+              try {
+                await request("/alloy/reports", "POST", {
+                  conversationId,
+                  messageId,
+                  reasonCode,
+                  details: details.trim(),
+                });
+              } catch (error) {
+                if (error instanceof ServiceError && error.code === "VALIDATION") {
+                  const message = error.fields.reasonCode || error.fields.details;
+                  if (message) throw new ServiceError("VALIDATION", message);
+                }
+                throw error;
+              }
               setSent(true);
             });
           }}
         >
           <ErrorNotice error={action.error} />
+          <ErrorNotice error={reasons.error} />
+          {reasons.error && <button type="button" onClick={() => void reasons.refresh()}>Retry</button>}
           <Field label="Reason">
-            <input
-              value={reason}
+            <Select
+              value={reasonCode}
+              aria-label="Reason"
               required
-              maxLength={100}
-              onChange={(e) => setReason(e.target.value)}
-            />
+              disabled={action.pending || reasons.loading || !reasons.data}
+              onChange={(e) => { setReasonCode(e.target.value); action.clearError(); }}
+            >
+              <option value="" disabled>Select a reason</option>
+              {reasons.data?.reasons.map(reason => <option key={reason.code} value={reason.code}>{reason.label}</option>)}
+            </Select>
           </Field>
-          <Field label="Details">
+          <Field label="Details" hint={reasonCode === "other" ? "Required for Other." : "Optional."}>
             <textarea
               value={details}
               rows={4}
               maxLength={4000}
-              onChange={(e) => setDetails(e.target.value)}
+              required={reasonCode === "other"}
+              disabled={action.pending}
+              onChange={(e) => { setDetails(e.target.value); action.clearError(); }}
             />
           </Field>
-          <button className="alloy-primary" disabled={action.pending}>
-            Submit report
+          <button className="alloy-primary" disabled={action.pending || reasons.loading || !reasons.data}>
+            {action.pending ? "Submitting…" : "Submit report"}
           </button>
         </form>
       )}

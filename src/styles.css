@@ -2317,6 +2317,7 @@ dialog > .actions {
 }
 .notification-row {
   display: flex;
+  color: inherit;
   width: 100%;
   text-align: left;
   align-items: flex-start;
