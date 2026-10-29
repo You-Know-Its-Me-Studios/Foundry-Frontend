@@ -29,6 +29,7 @@ import {
   ThumbsUp,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
+import { ServiceError } from "../domain/models";
 import { request } from "../services/api";
 import {
   alloyApi,
@@ -80,11 +81,12 @@ export function Conversations() {
   return (
     <div className="alloy-page">
       <PageTitle eyebrow="MESSAGES" title="Keep the conversation going.">
-        <Link className="alloy-primary" to="/alloy/messages/new">
-          <Plus size={18} /> New conversation
-        </Link>
-        <Link className="alloy-secondary" to="/alloy/search?scope=messages">Search messages</Link>
-        <Link className="alloy-secondary" to="/alloy/flux">Flux AI & credits</Link>
+        <div className="alloy-messages-actions">
+          <Link className="alloy-primary" to="/alloy/messages/new">
+            <Plus size={18} /> New conversation
+          </Link>
+          <Link className="alloy-secondary" to="/alloy/search?scope=messages">Search messages</Link>
+        </div>
       </PageTitle>
       {conversations.length ? (
         <div className="alloy-conversation-list">
@@ -569,6 +571,12 @@ function ConversationContent({ id }: { id: string }) {
       await global.refresh();
       bottom.current?.scrollIntoView({ block: "nearest" });
     } catch (e) {
+      if (item.fluxMaxChargeUnits !== undefined && e instanceof ServiceError && e.code === "VALIDATION" && e.fields.maxChargeUnits) {
+        updateOutbox(outboxRef.current.filter(message => message.clientId !== item.clientId));
+        setStorageError(e.message);
+        flux.refresh();
+        return;
+      }
       if (confirmedIds.current.has(item.clientId)) {
         updateOutbox(
           outboxRef.current.filter(

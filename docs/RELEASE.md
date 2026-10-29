@@ -1,6 +1,8 @@
 # Alloy Messages, Flux and application branding, 2026-10-29
 
-The production build includes personal-inbox classification, topic-free first-message DM creation, Flux recipient/credit controls and owner-only Room opt-in. Flux paid activation is blocked by the provider accounting prerequisite described in Backend `docs/FLUX.md`; no provider generation or Flux tests were run.
+The production build includes personal-inbox classification, topic-free first-message DM creation, Flux recipient/credit controls and owner-only Room opt-in. Flux purchasing and generation are enabled through the backend's ordinary operational checks. Supported usage settles within the authorized ceiling; answers remain available while incomplete accounting is reconciled or assigned to platform expense. No provider generation or Flux tests were run.
+
+Flux has a persistent navigation entry above the Alloy account footer. Messages keeps its DM-only list and groups New conversation and Search messages in one action row. Server-resolved Full access appears across Flux, Plus, introductions and applicable seller features while preserving actual balances, subscriptions and billing management. No account entitlement properties are modified by this release.
 
 Initial HTML and client navigation use exact `Foundry` / `Alloy` tab titles with each application's existing symbol favicon. Page titles no longer override browser branding. Existing page headings, Foundry appearance and live commercial behavior remain unchanged.
 

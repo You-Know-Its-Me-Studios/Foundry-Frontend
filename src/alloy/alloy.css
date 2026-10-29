@@ -71,9 +71,10 @@
 .alloy-app.alloy-layout {
   display: grid;
   grid-template-columns: 72px 248px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   grid-template-areas:
     "rail sidebar content"
+    "flux flux content"
     "account account content";
   height: 100dvh;
   min-height: 0;
@@ -333,6 +334,33 @@
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: var(--alloy-section-gap);
+}
+.alloy-app .alloy-messages-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.alloy-app .alloy-flux-navigation {
+  grid-area: flux;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--alloy-border);
+  border-right: 1px solid var(--alloy-border);
+  background: var(--alloy-sidebar);
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-flux-navigation:hover {
+  background: var(--alloy-hover);
+}
+.alloy-app .alloy-flux-navigation[aria-current="page"] {
+  color: var(--alloy-accent);
+  background: var(--alloy-selected);
+  box-shadow: inset 3px 0 var(--alloy-accent);
 }
 .alloy-app .alloy-eyebrow {
   display: block;
@@ -2848,18 +2876,21 @@
   }
   .alloy-app .alloy-rail,
   .alloy-app .alloy-sidebar,
+  .alloy-app .alloy-flux-navigation,
   .alloy-app .alloy-sidebar-account {
     display: none;
   }
   .alloy-app[data-navigation="navigation"] {
     grid-template-columns: 64px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     grid-template-areas:
       "rail sidebar"
+      "flux flux"
       "account account";
   }
   .alloy-app[data-navigation="navigation"] .alloy-rail,
-  .alloy-app[data-navigation="navigation"] .alloy-sidebar {
+  .alloy-app[data-navigation="navigation"] .alloy-sidebar,
+  .alloy-app[data-navigation="navigation"] .alloy-flux-navigation {
     display: flex;
   }
   .alloy-app[data-navigation="navigation"] .alloy-sidebar-account {

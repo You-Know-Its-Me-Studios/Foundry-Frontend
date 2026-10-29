@@ -46,12 +46,14 @@ export function IntroductionCost({
   return (
     <div className="introduction-cost">
       <strong>
-        {state.data.cost
-          ? `${state.data.cost} Introduction Credit`
-          : "No Credits · Existing Relationship"}
+        {state.data.fullAccess
+          ? "Full access · Introductions included"
+          : state.data.cost
+            ? `${state.data.cost} Introduction Credit`
+            : "No Credits · Existing Relationship"}
       </strong>
-      <span>{state.data.remaining} Remaining</span>
-      {state.data.cost > state.data.remaining && (
+      {!state.data.unlimited && <span>{state.data.remaining} Remaining</span>}
+      {!state.data.unlimited && state.data.cost > state.data.remaining && (
         <Link to="/workspace/billing">
           Review Credits or Plus
           <ArrowRight size={15} />
@@ -68,7 +70,7 @@ export function introductionAllowed(
     (!state.loading &&
       !state.error &&
       !!state.data &&
-      state.data.remaining >= state.data.cost)
+      (state.data.unlimited || state.data.remaining >= state.data.cost))
   );
 }
 export function RolePlanPanel({

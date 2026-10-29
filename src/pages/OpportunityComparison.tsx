@@ -143,13 +143,17 @@ export function EngagementAnalytics() {
     kind = params.get("kind") || "profile",
     target = params.get("target") || person.id;
   const state = useExpansion(`analytics:${kind}:${target}`, async () => {
+    let fullAccess = false;
     if (!isDemoMode) {
       const account = await expansionServices.commerce.account();
-      if (!account.entitlements.plus) return { access: false, days: [] };
+      fullAccess = account.entitlements.fullAccess === true;
+      if (!account.entitlements.engagementAnalytics)
+        return { access: false, days: [], fullAccess };
     }
     return {
       ...(await expansionServices.analytics.read(kind, target)),
       access: true,
+      fullAccess,
     };
   });
   const options = [
@@ -160,7 +164,10 @@ export function EngagementAnalytics() {
   ];
   return (
     <>
-      <PageHead eyebrow="Plus" title="Engagement Analytics" />
+      <PageHead
+        eyebrow={state.data?.fullAccess ? "Full access" : "Plus"}
+        title="Engagement Analytics"
+      />
       <Field label="View">
         <select
           value={`${kind}:${target}`}

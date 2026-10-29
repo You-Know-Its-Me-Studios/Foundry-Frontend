@@ -373,6 +373,8 @@ export interface MarketPage<T> {
   pageSize: number;
 }
 export interface MarketAllowance {
+  fullAccess?: boolean;
+  unlimitedReleases?: boolean;
   plan: MarketPlan;
   commissionBps: number;
   allowance: number | null;

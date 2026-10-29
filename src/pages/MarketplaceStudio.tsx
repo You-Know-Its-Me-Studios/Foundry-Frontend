@@ -953,13 +953,19 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
             <div className="section-heading">
               <h2>Seller Plan</h2>
               <Badge>
-                {marketLabel(b.allowance.plan)} ·{" "}
+                {b.allowance.fullAccess ? "Full access" : marketLabel(b.allowance.plan)} ·{" "}
                 {b.allowance.commissionBps / 100}% Commission
               </Badge>
             </div>
+            {b.allowance.fullAccess && (
+              <p>Complimentary seller features are included. No seller plan or extra-slot purchase is needed.</p>
+            )}
+            {b.allowance.fullAccess && b.store.subscriptionStatus && b.store.subscriptionStatus !== "none" && (
+              <p>Existing seller subscription: {marketLabel(b.store.plan || b.allowance.plan)} · {marketLabel(b.store.subscriptionStatus || "none")}</p>
+            )}
             <dl className="market-metrics">
               <div>
-                <dt>Annual Allowance</dt>
+                <dt>{b.allowance.unlimitedReleases ? "Paid-Release Capacity" : "Annual Allowance"}</dt>
                 <dd>{b.allowance.allowance ?? "Unlimited"}</dd>
               </div>
               <div>
@@ -970,7 +976,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 <dt>Unused Purchased Slots</dt>
                 <dd>{b.allowance.purchasedUnused}</dd>
               </div>
-              <div>
+              {!b.allowance.unlimitedReleases && <div>
                 <dt>Next Annual Reset</dt>
                 <dd>
                   {b.allowance.resetAt ? (
@@ -979,9 +985,9 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                     "Begins With First Subscription"
                   )}
                 </dd>
-              </div>
+              </div>}
             </dl>
-            <div className="market-plan-grid">
+            {!b.allowance.fullAccess && <div className="market-plan-grid">
               {(
                 Object.entries(b.plans) as [
                   MarketPlan,
@@ -1036,11 +1042,11 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                   )}
                 </article>
               ))}
-            </div>
+            </div>}
             {b.store.paidThrough && (
               <p>
                 {b.store.cancelAtPeriodEnd
-                  ? "Paid Benefits End"
+                  ? b.allowance.fullAccess ? "Subscription Paid Period Ends" : "Paid Benefits End"
                   : "Next Billing Boundary"}
                 : <DateLabel value={b.store.paidThrough} />
               </p>
@@ -1095,7 +1101,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 )}
             </div>
           </section>
-          <section className="panel">
+          {!b.allowance.fullAccess && <section className="panel">
             <h2>Extra Paid-Release Slots</h2>
             <p>
               {money(b.extraSlotPrice)} Each · One-Time Purchase · Unused Slots
@@ -1133,7 +1139,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
             >
               Review Slot Purchase
             </button>
-          </section>
+          </section>}
           <section className="panel">
             <h2>Seller Billing History</h2>
             {!!b.invoices?.length && (
@@ -1207,11 +1213,12 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                   ? "Cancellation preserves your listings, acquisitions and unused extra slots. Future sales return to 10% commission after paid benefits end."
                   : "The new monthly plan takes effect after the next successful renewal payment. Your original annual reset date and counted releases stay unchanged."}
               </p>
-              <p>
+              {b.allowance.fullAccess && <p>Cancelling the subscription does not remove complimentary seller features.</p>}
+              {!b.allowance.fullAccess && <p>
                 Additional Slots Required: {change.preview.shortfall}
                 <br />
                 Unused Slots Available: {change.preview.unusedSlotsAvailable}
-              </p>
+              </p>}
               {change.preview.slotsToBuy > 0 && (
                 <p className="info-box">
                   Purchase {change.preview.slotsToBuy} slots (
@@ -2470,7 +2477,9 @@ export function MarketplaceEditor() {
           }
           body={
             confirm === "publish"
-              ? "Automated checks must pass. Paid releases use the applicable annual allowance. A usable full build is required for finished and early-access products."
+              ? shop?.allowance?.fullAccess
+                ? "Automated checks must pass. Your full access includes paid releases. A usable full build is required for finished and early-access products."
+                : "Automated checks must pass. Paid releases use the applicable annual allowance. A usable full build is required for finished and early-access products."
               : "New acquisitions stop. Existing acquired rights remain; uncharged preorder commitments are cancelled."
           }
           confirmLabel={

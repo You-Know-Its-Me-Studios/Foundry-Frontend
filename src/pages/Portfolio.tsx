@@ -169,7 +169,7 @@ export function Publishing() {
           </Link>
         }
       />
-      {!account.data?.entitlements.plus && (
+      {account.data && !account.data.entitlements.portfolioPublishing && (
         <div className="info-box">
           Preview your own work below. Publishing and custom domains are
           included with Plus. <Link to="/pricing">Plans & Pricing</Link>
@@ -267,7 +267,7 @@ export function Publishing() {
                   </Field>
                   <button
                     className="button subtle"
-                    disabled={task.pending || !account.data?.entitlements.plus}
+                    disabled={task.pending || !account.data?.entitlements.portfolioPublishing}
                   >
                     Start Ownership Check
                   </button>

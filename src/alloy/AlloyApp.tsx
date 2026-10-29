@@ -21,6 +21,7 @@ import {
   ArrowLeft,
   SquaresFour,
   FolderOpen,
+  Sparkle,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { useAction, useAlloy, useAlloyUnread } from "./state";
@@ -156,6 +157,8 @@ function Shell() {
     ? `space:${communityId}`
     : messagesRoute && (!conversationId || conversationId === "new" || (current && isDirectConversation(current)))
       ? "messages"
+      : location.pathname === "/alloy/flux"
+        ? "flux"
       : /^\/alloy\/?$/.test(location.pathname)
         ? "home"
         : undefined;
@@ -178,6 +181,8 @@ function Shell() {
   const params = new URLSearchParams(location.search);
   const title = location.pathname.startsWith("/alloy/settings")
     ? "Settings"
+    : location.pathname === "/alloy/flux"
+      ? "Flux AI"
     : location.pathname.startsWith("/alloy/search")
       ? "Search"
       : community
@@ -632,6 +637,21 @@ function Shell() {
           </section>
         </div>
       </aside>
+      <NavLink
+        className="alloy-flux-navigation"
+        to="/alloy/flux"
+        aria-label="Flux AI and credits"
+        title="Flux AI and credits"
+        onClick={() => {
+          if (navigationOpen) {
+            setNavigationOpen(false);
+            requestAnimationFrame(() => document.getElementById("alloy-main")?.focus());
+          }
+        }}
+      >
+        <Sparkle size={20} aria-hidden="true" />
+        <span>Flux AI</span>
+      </NavLink>
       <div
         className="alloy-sidebar-account"
         onClick={(event) => {

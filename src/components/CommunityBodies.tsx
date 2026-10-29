@@ -36,6 +36,7 @@ export function CommunityBody({
   record: r,
   own,
   administrator,
+  fullAccess = false,
   open,
   act,
   pending,
@@ -45,6 +46,7 @@ export function CommunityBody({
   record: any;
   own: boolean;
   administrator: boolean;
+  fullAccess?: boolean;
   open: (a: string, p?: string) => void;
   act: (a: string, input?: Record<string, unknown>) => Promise<unknown>;
   pending: boolean;
@@ -68,7 +70,8 @@ export function CommunityBody({
   );
   const perform = (action: string, input: Record<string, unknown> = {}) =>
     void task.run(() => act(action, input));
-  if (kind === "resources") return <ResourceBody r={r} task={task} />;
+  if (kind === "resources")
+    return <ResourceBody r={r} task={task} fullAccess={fullAccess} />;
   if (kind === "products")
     return (
       <>
@@ -562,9 +565,11 @@ function ExtendedBody(props: any) {
 function ResourceBody({
   r,
   task,
+  fullAccess,
 }: {
   r: any;
   task: ReturnType<typeof useTask>;
+  fullAccess: boolean;
 }) {
   return (
     <>
@@ -740,7 +745,11 @@ function ResourceBody({
         </>
       ) : (
         <div className="locked-resource panel">
-          <h2>{r.plusIncluded ? "Included With Plus" : "Purchase Access"}</h2>
+          <h2>
+            {fullAccess
+              ? r.price.amount > 0 ? "Purchase Access" : "Access unavailable"
+              : r.plusIncluded ? "Included With Plus" : "Purchase Access"}
+          </h2>
           {r.price.amount > 0 && (
             <PurchaseButton
               kind="resource"
@@ -748,7 +757,7 @@ function ResourceBody({
               title="Review Resource Purchase"
             />
           )}
-          {r.plusIncluded && (
+          {r.plusIncluded && !fullAccess && (
             <Link className="text-link" to="/pricing">
               Compare Plus
               <ArrowRight size={16} />

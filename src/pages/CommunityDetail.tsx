@@ -231,6 +231,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   record={r}
                   own={own}
                   administrator={administrator}
+                  fullAccess={account.data?.entitlements.fullAccess === true}
                   open={open}
                   act={act}
                   pending={task.pending}
@@ -269,7 +270,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           <ArrowRight size={16} />
                         </Link>
                       )}
-                      {r.plusIncluded && !account.data?.entitlements.plus && (
+                      {r.plusIncluded && !account.loading && !account.error && !account.data?.entitlements.plus && (
                         <Link className="text-link" to="/pricing">
                           Plus Plans
                           <ArrowRight size={15} />

@@ -65,12 +65,16 @@ export function Billing() {
             <div className="billing-summary">
               <section className="panel">
                 <div className="section-heading">
-                  <h2>{a.entitlements.plus ? "Foundry Plus" : "Free"}</h2>
-                  <Badge>{sub ? label(sub.status) : "Active"}</Badge>
+                  <h2>{a.entitlements.fullAccess ? "Full access" : a.entitlements.plus ? "Foundry Plus" : "Free"}</h2>
+                  <Badge>{a.entitlements.fullAccess ? "Complimentary" : sub ? label(sub.status) : "Active"}</Badge>
                 </div>
+                {a.entitlements.fullAccess && (
+                  <p>Your Foundry features are included. No Plus purchase is needed.</p>
+                )}
                 {sub ? (
                   <>
                     <p>
+                      {a.entitlements.fullAccess && <>Existing Foundry Plus subscription · {label(sub.status)} · </>}
                       {label(sub.plan)} ·{" "}
                       {sub.cancelAtPeriodEnd ? "Ends" : "Renews After"}{" "}
                       <DateLabel value={sub.paidThrough} />
@@ -99,7 +103,7 @@ export function Billing() {
                       )}
                     </div>
                   </>
-                ) : (
+                ) : !a.entitlements.fullAccess ? (
                   <>
                     <p>
                       Your profile, projects, applications and existing
@@ -109,30 +113,31 @@ export function Billing() {
                       Compare Plus
                     </Link>
                   </>
-                )}
+                ) : null}
               </section>
               <section className="panel">
-                <h2>{a.entitlements.introductions} Introductions Available</h2>
+                <h2>{a.entitlements.introductionsUnlimited ? "Introductions included" : `${a.entitlements.introductions} Introductions Available`}</h2>
+                {a.entitlements.introductionsUnlimited && <p>New introductions do not use credits. Your stored credit balances are preserved.</p>}
                 <dl className="compact-definition">
                   <div>
-                    <dt>Included</dt>
+                    <dt>{a.entitlements.introductionsUnlimited ? "Stored Included Credits" : "Included"}</dt>
                     <dd>{a.entitlements.included}</dd>
                   </div>
                   <div>
                     <dt>Purchased / Adjusted</dt>
                     <dd>{a.entitlements.purchased}</dd>
                   </div>
-                  <div>
+                  {!a.entitlements.introductionsUnlimited && <div>
                     <dt>Allowance Resets</dt>
                     <dd>
                       <DateLabel value={a.entitlements.resetAt} />
                     </dd>
-                  </div>
+                  </div>}
                 </dl>
-                <PurchaseButton
+                {!a.entitlements.fullAccess && <PurchaseButton
                   kind="introductions"
                   title="Review Credit Pack"
-                />
+                />}
               </section>
             </div>
             <ErrorBox error={task.error} />
@@ -304,7 +309,9 @@ export function Billing() {
       {cancel && (
         <Confirm
           title="Cancel Plus Renewal?"
-          body="Plus continues through the paid period. Your profile, projects, messages, purchases and unused purchased credits are preserved."
+          body={a?.entitlements.fullAccess
+            ? "This cancels your existing paid Plus renewal. Your complimentary access, purchases and unused purchased credits are preserved."
+            : "Plus continues through the paid period. Your profile, projects, messages, purchases and unused purchased credits are preserved."}
           confirmLabel="Cancel Renewal"
           onClose={() => setCancel(false)}
           onConfirm={async () => {

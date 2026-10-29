@@ -555,6 +555,8 @@ export interface Subscription {
   updatedAt: string;
 }
 export interface Entitlements {
+  fullAccess?: boolean;
+  introductionsUnlimited?: boolean;
   plus: boolean;
   introductions: number;
   included: number;
@@ -786,7 +788,11 @@ export interface ExpansionServices {
     ): Promise<{ url: string; expiresAt: string }>;
   };
   commerce: {
-    pricing(): Promise<{ pricing: PricingConfig; mode: PaymentMode }>;
+    pricing(): Promise<{
+      pricing: PricingConfig;
+      mode: PaymentMode;
+      fullAccess?: boolean;
+    }>;
     account(): Promise<CommerceAccount>;
     quote(input: {
       kind: OrderKind;
@@ -807,7 +813,13 @@ export interface ExpansionServices {
     refund(orderId: string, requestId: string, reason: string, amount?: number): Promise<Order>;
     introduction(
       recipientId: string,
-    ): Promise<{ cost: number; remaining: number; resetAt: string }>;
+    ): Promise<{
+      cost: number;
+      remaining: number;
+      resetAt: string;
+      fullAccess?: boolean;
+      unlimited?: boolean;
+    }>;
   };
 }
 export interface BundleAgreement {

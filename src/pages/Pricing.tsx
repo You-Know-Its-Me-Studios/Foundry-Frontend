@@ -14,7 +14,8 @@ export function Pricing() {
     [annual, setAnnual] = useState(false),
     person = usePerson();
   const p = state.data?.pricing,
-    mode = state.data?.mode;
+    mode = state.data?.mode,
+    fullAccess = !!person && state.data?.fullAccess === true;
   const marketplace = useExpansion("public-market-pricing", () =>
     market.configuration(),
   );
@@ -34,6 +35,13 @@ export function Pricing() {
           <>
             {mode === "demo" && (
               <p className="demo-note">Demo Pricing · Simulated Purchases</p>
+            )}
+            {fullAccess && (
+              <section className="panel">
+                <h2>Full access</h2>
+                <p>Your Foundry features and introductions are included. You do not need a Plus subscription or credit pack.</p>
+                <Link className="text-link" to="/workspace/billing">Your Access & Billing</Link>
+              </section>
             )}
             <div className="pricing-columns">
               <section className="plan-column">
@@ -122,20 +130,22 @@ export function Pricing() {
                     Designated Foundry Premium Resources
                   </li>
                 </ul>
-                <PurchaseButton
+                {fullAccess ? (
+                  <p className="info-box">Included with your full access.</p>
+                ) : <PurchaseButton
                   kind={annual ? "plus-annual" : "plus-monthly"}
                   title={
                     mode === "demo" ? "Try Plus in the Demo" : "Review Plus"
                   }
-                />
-                <p className="small muted">
+                />}
+                {!fullAccess && <p className="small muted">
                   {annual
                     ? "Annual billing; introductions are granted monthly."
                     : "Monthly renewal. Cancel from Billing."}
-                </p>
+                </p>}
               </section>
             </div>
-            <section className="intro-pack panel">
+            {!fullAccess && <section className="intro-pack panel">
               <div>
                 <p className="eyebrow">Additional Introductions</p>
                 <h2>
@@ -147,15 +157,16 @@ export function Pricing() {
                 </p>
               </div>
               <PurchaseButton kind="introductions" title="Review Credit Pack" />
-            </section>
+            </section>}
             <section className="pricing-details">
               <h2>When Credits Apply</h2>
               <dl>
                 <div>
                   <dt>A New Proactive Introduction</dt>
                   <dd>
-                    One credit after the invitation or introduction is created
-                    successfully.
+                    {fullAccess
+                      ? "Included with your full access; no credit is used."
+                      : "One credit after the invitation or introduction is created successfully."}
                   </dd>
                 </div>
                 <div>
