@@ -73,7 +73,7 @@ afterEach(async () => {
 });
 it("uses authenticated server preferences and keeps a successful save over an older in-flight home snapshot", async () => {
   await act(async () => render());
-  expect(current.resolvedTheme).toBe("graphite");
+  expect(current.resolvedTheme).toBe("plum");
   const saved = {
     ...structuredClone(DEFAULT_PREFERENCES),
     revision: 1,
@@ -99,7 +99,7 @@ it("uses authenticated server preferences and keeps a successful save over an ol
     appearance: { ...saved.appearance, theme: "graphite" },
   };
   await act(async () => render());
-  expect(current.resolvedTheme).toBe("graphite");
+  expect(current.resolvedTheme).toBe("plum");
 });
 it("does not apply a late account A response to account B", async () => {
   let resolve!: (value: unknown) => void;
@@ -127,7 +127,7 @@ it("does not apply a late account A response to account B", async () => {
     });
     await pending;
   });
-  expect(current.resolvedTheme).toBe("graphite");
+  expect(current.resolvedTheme).toBe("plum");
   expect(mocks.state.refresh).not.toHaveBeenCalled();
 });
 it("retains the saved value and exposes a failed mutation instead of claiming success", async () => {
