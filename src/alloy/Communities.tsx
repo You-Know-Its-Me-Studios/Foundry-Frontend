@@ -1834,7 +1834,7 @@ function MembersPanel({
                             : member.roleIds
                                 .map(
                                   (id) =>
-                                    (() => { const role = community.roles.find(r => r.id === id); return role?.name === "Owner" && assignableRole(role) ? "Owner (Custom Role)" : role?.name; })(),
+                                    community.roles.find((role) => role.id === id)?.name,
                                 )
                                 .filter(Boolean)
                                 .join(", ") || "Member"}
@@ -1993,7 +1993,6 @@ function RolesPanel({
             }}
           >
             {item.name}
-            {!assignableRole(item) && " · Built-in"}
           </button>
         ))}
         <button
