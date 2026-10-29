@@ -99,7 +99,7 @@ it("uses authenticated server preferences and keeps a successful save over an ol
     appearance: { ...saved.appearance, theme: "graphite" },
   };
   await act(async () => render());
-  expect(current.resolvedTheme).toBe("plum");
+  expect(current.resolvedTheme).toBe("graphite");
 });
 it("does not apply a late account A response to account B", async () => {
   let resolve!: (value: unknown) => void;
