@@ -32,9 +32,15 @@ vi.mock("../../src/alloy/state", async (load) => ({
         {
           id: "community",
           name: "Community",
-          description: "Rooms for everyday conversation.",
+          description: "A place for your group to talk and share.",
+          rooms: ["welcome", "general", "show-your-work", "help"],
         },
-        { id: "blank", name: "Blank", description: "Start without rooms." },
+        {
+          id: "blank",
+          name: "Blank",
+          description: "Start without channels and add the spaces your group needs.",
+          rooms: [],
+        },
       ],
       communities: [],
       profiles: [],
@@ -89,7 +95,16 @@ function detail(owner = true) {
       { id: "person", name: "Owner" },
       { id: "other", name: "Colleague" },
     ],
-    rooms: [],
+    rooms: ["welcome", "general", "show-your-work", "help"].map((subject) => ({
+      id: `room-${subject}`,
+      kind: "room",
+      communityId: "community-one",
+      subject,
+      participantIds: [],
+      readAt: {},
+      unread: 0,
+      permissions: { read: true, send: true },
+    })),
     artifacts: [],
     invites: [],
     joined: true,
@@ -195,7 +210,7 @@ it("opens creation as a page, restores navigation drafts and isolates different 
   await act(async () => router.navigate("/alloy/communities/new"));
   expect(container.querySelector("dialog")).toBeNull();
   await fill("Name", "Animation collective");
-  await fill("What brings you together?", "Sharing work in progress");
+  await fill("What’s this community for?", "Sharing work in progress");
   const stored = JSON.parse(localStorage.getItem(draftKey())!);
   expect(stored.clientId).toBeTruthy();
   expect(
@@ -204,7 +219,7 @@ it("opens creation as a page, restores navigation drafts and isolates different 
   await act(async () => router.navigate("/alloy/communities"));
   await act(async () => router.navigate("/alloy/communities/new"));
   expect(input("Name").value).toBe("Animation collective");
-  expect(input("What brings you together?").value).toBe(
+  expect(input("What’s this community for?").value).toBe(
     "Sharing work in progress",
   );
   mocked.person = { id: "second-person", name: "Second" };
@@ -240,7 +255,7 @@ it("keeps a stable creation request after failure and remount, locks double subm
   await submit("Create community");
   expect(mocked.saveCommunity.mock.calls[1][0]).toEqual(payload);
   expect(router.state.location.pathname).toBe(
-    "/alloy/communities/community-one",
+    "/alloy/messages/room-welcome",
   );
   expect(localStorage.getItem(draftKey())).toBeNull();
 });
@@ -276,8 +291,16 @@ it("does not repeat a successful creation when the following refresh fails", asy
   );
   await submit("Create community");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
+  expect(router.state.location.pathname).toBe("/alloy/communities/new");
+  expect(container.textContent).toContain("Refresh temporarily unavailable");
+  expect(container.textContent).toContain("Continue to community");
+  expect(localStorage.getItem(draftKey())).not.toBeNull();
+  await submit("Create community");
+  expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
+  expect(mocked.refresh).toHaveBeenCalledTimes(2);
+  expect(mocked.community).toHaveBeenCalledWith("community-one");
   expect(router.state.location.pathname).toBe(
-    "/alloy/communities/community-one",
+    "/alloy/messages/room-welcome",
   );
   expect(localStorage.getItem(draftKey())).toBeNull();
   expect(
