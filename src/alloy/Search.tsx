@@ -15,11 +15,12 @@ import {
 export function SearchScreen() {
   const [params, setParams] = useSearchParams(),
     q = params.get("q") || "",
+    scope = params.get("scope") === "messages" ? "messages" : "all",
     [query, setQuery] = useState(q);
   const state = useResource(
     () =>
       q.trim().length >= 2
-        ? alloyApi.search(q)
+        ? alloyApi.search(q, scope)
         : Promise.resolve({
             conversations: [],
             messages: [],
@@ -27,7 +28,7 @@ export function SearchScreen() {
             people: [],
             communities: [],
           }),
-    q,
+    `${scope}:${q}`,
   );
   useEffect(() => setQuery(q), [q]);
   return (
@@ -37,23 +38,23 @@ export function SearchScreen() {
         className="alloy-search-form"
         onSubmit={(e) => {
           e.preventDefault();
-          setParams({ q: query.trim() });
+          setParams({ q: query.trim(), ...(scope === "messages" ? { scope } : {}) });
         }}
       >
         <MagnifyingGlass size={22} />
         <input
           autoFocus
-          aria-label="Search hubs, conversations, contributions, and people"
+          aria-label={scope === "messages" ? "Search direct messages" : "Search hubs, conversations, contributions, and people"}
           minLength={2}
           required
-          placeholder="Search hubs, conversations, contributions, and people…"
+          placeholder={scope === "messages" ? "Search direct messages…" : "Search hubs, conversations, contributions, and people…"}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <button className="alloy-primary">Search</button>
       </form>
       <p className="alloy-muted">
-        Find listed hubs, and conversations and contributions you have access to.
+        {scope === "messages" ? "Search your direct and group messages, including your private Flux AI conversation." : "Find listed hubs, and conversations and contributions you have access to."}
       </p>
       <ErrorNotice error={state.error} retry={() => void state.refresh()} />
       {state.loading ? (

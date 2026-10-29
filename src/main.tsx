@@ -348,6 +348,10 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+const applyBranding = (pathname: string) => (window as Window & { applyApplicationBranding?: (path: string) => void }).applyApplicationBranding?.(pathname);
+applyBranding(router.state.location.pathname);
+router.subscribe((state) => applyBranding(state.location.pathname));
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     {!isFoundryHost(window.location.hostname) ? (

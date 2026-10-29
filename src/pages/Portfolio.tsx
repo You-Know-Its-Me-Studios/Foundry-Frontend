@@ -36,7 +36,6 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
     profile = state.data?.profile;
   useEffect(() => {
     if (!site || !profile) return;
-    document.title = `${profile.name} — ${site.title}`;
     const description = document.querySelector('meta[name="description"]');
     description?.setAttribute("content", site.description || profile.headline);
     void expansionServices.analytics.view("portfolio", site.id).catch(() => {});

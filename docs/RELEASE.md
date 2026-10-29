@@ -1,3 +1,13 @@
+# Alloy Messages, Flux and application branding, 2026-10-29
+
+The production build includes personal-inbox classification, topic-free first-message DM creation, Flux recipient/credit controls and owner-only Room opt-in. Flux paid activation is blocked by the provider accounting prerequisite described in Backend `docs/FLUX.md`; no provider generation or Flux tests were run.
+
+Initial HTML and client navigation use exact `Foundry` / `Alloy` tab titles with each application's existing symbol favicon. Page titles no longer override browser branding. Existing page headings, Foundry appearance and live commercial behavior remain unchanged.
+
+Production compilation/bundling completed, including the Cloudflare Worker. No screenshots, browser automation, new tests or manual test suites were used. Main is pushed normally after Backend deployment. Cloudflare's deployment/version API provides release evidence; final identifiers are retained in the delivery report and Backend `artifacts/flux/release.json`. No Netlify deployment, new hosting, branch or PR is introduced.
+
+---
+
 ## Split Front Door correction, 2026-10-28
 
 The owner authorized a direct normal push to `main` and the existing Cloudflare production deployment. This presentation-only release sets Foundry's accent to amber `#FFBF00`, aligns the 68px header and equal-column homepage with concept 5, adds locally bundled Bodoni Moda, retains the real-project spotlight, and uses the outline decoration only when the eligible project result is empty. The homepage retains compact news, learning and footer content with existing data and source permissions. Alloy's separate theme and layout, authentication, payment behavior and runtime settings are unchanged.

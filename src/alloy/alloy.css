@@ -3013,3 +3013,19 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Flux uses the existing Alloy surfaces, density and account-scoped shell. */
+.alloy-app .alloy-flux-hint { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:8px 0; color:var(--alloy-secondary); font-size:var(--alloy-meta-size); }
+.alloy-app .alloy-flux-hint > span { flex-basis:100%; }
+.alloy-app .alloy-flux-hint button { display:flex; gap:12px; }
+.alloy-app .alloy-flux-hint strong { color:var(--alloy-accent); }
+.alloy-app .alloy-flux-activity { flex-shrink:0; max-height:180px; overflow:auto; padding:0 var(--alloy-content-padding); }
+.alloy-app .alloy-flux-request { border-top:1px solid var(--alloy-border); padding:8px 0; }
+.alloy-app .alloy-flux-partial { white-space:pre-wrap; overflow-wrap:anywhere; }
+.alloy-app .alloy-flux-page { display:flex; flex-direction:column; gap:var(--alloy-section-gap); }
+.alloy-app .alloy-flux-page p { margin:0; }
+.alloy-app .alloy-flux-wallet { display:grid; gap:8px; }
+.alloy-app .alloy-flux-offers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:24px; }
+.alloy-app .alloy-flux-offers section { border-block:1px solid var(--alloy-border); padding:16px 0; display:flex; flex-direction:column; align-items:start; gap:12px; }
+.alloy-app .alloy-flux-offers p { flex:1; }
+.alloy-app .alloy-flux-notice { border-left:2px solid var(--alloy-accent); padding:8px 12px; }

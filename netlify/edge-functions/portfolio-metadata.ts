@@ -44,7 +44,6 @@ export default async function portfolioMetadata(
       description = escape(String(meta.description || "").slice(0, 260));
     let html = await response.text();
     html = html
-      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
       .replace(/<meta\s+name="description"[\s\S]*?\/>/i, "");
     const tags = `<meta name="description" content="${description}"/><meta property="og:type" content="profile"/><meta property="og:title" content="${title}"/><meta property="og:description" content="${description}"/><meta property="og:url" content="${escape(url.origin + url.pathname)}"/><meta name="twitter:card" content="summary"/>${meta.image ? `<meta property="og:image" content="${escape(meta.image)}"/>` : ""}`;
     html = html.replace("</head>", tags + "</head>");

@@ -98,7 +98,19 @@ export default {
       );
     }
 
-    const response = withSecurityHeaders(await env.ASSETS.fetch(request));
+    let response = withSecurityHeaders(await env.ASSETS.fetch(request));
+    if (request.method === "GET" && response.headers.get("Content-Type")?.includes("text/html")) {
+      const alloy = /^\/alloy(?:\/|$)/.test(url.pathname);
+      response.headers.delete("Content-Length");
+      response.headers.delete("ETag");
+      response = new HTMLRewriter()
+        .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : "Foundry"); } })
+        .on('link[rel="icon"]', { element: element => {
+          element.setAttribute("type", alloy ? "image/svg+xml" : "image/webp");
+          element.setAttribute("href", alloy ? "/media/alloy-emblem.svg?v=amber" : "/media/foundry-mark.webp?v=amber");
+        } })
+        .transform(response);
+    }
     const platform = isFoundryHost(url.hostname);
     const match = url.pathname.match(/^\/portfolio\/([a-zA-Z0-9_-]+)\/?$/);
     if (
@@ -141,11 +153,6 @@ export default {
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
       return new HTMLRewriter()
-        .on("title", {
-          element: (element) => {
-            element.setInnerContent(metadata.title);
-          },
-        })
         .on(
           'meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]',
           {

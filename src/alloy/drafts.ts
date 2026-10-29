@@ -10,6 +10,7 @@ export type OutgoingMessage = {
   createdAt: string;
   status: "pending" | "failed";
   error?: string;
+  fluxMaxChargeUnits?: number;
 };
 export function draftKey(profileId: string, conversationId: string) {
   return `foundry:alloy:draft:${profileId}:${conversationId}`;

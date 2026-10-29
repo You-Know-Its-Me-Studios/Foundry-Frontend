@@ -93,89 +93,13 @@ export function Layout() {
   const location = useLocation();
   useEffect(() => {
     setMenu(false);
-    document.title = `Foundry${location.pathname === "/" ? " — Collaborate on AI-led projects" : ` — ${location.pathname.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}`}`;
     const information = informationMetadata[location.pathname];
-    if (information) document.title = `${information.title} | Foundry`;
-    if (!isDemoMode && !information) {
-      const paths: Record<string, string> = {
-        "/": "Collaborate on AI-Led Projects",
-        "/projects": "Projects",
-        "/news": "AI Development News",
-        "/projects/new": "Start a Project",
-        "/people": "People",
-        "/learning": "Resources",
-        "/learning/start/join": "Join Your First Project",
-        "/learning/start/project": "Prepare a Project for Collaborators",
-        "/learning/start/work": "Present Work Someone Can Evaluate",
-        "/learning/sessions": "Sessions & Challenges",
-        "/learning/reviews": "Get Feedback",
-        "/learning/tools": "Tools",
-        "/marketplace": "Marketplace",
-        "/marketplace/cart": "Cart",
-        "/workspace/storefront": "Marketplace Selling",
-        "/workspace/library": "Your Library",
-        "/workspace/marketplace-support": "Product Support",
-        "/administration/marketplace": "Marketplace Administration",
-        "/crews": "Crews & Studios",
-        "/pricing": "Plans & Pricing",
-        "/sign-in": "Log In",
-        "/register": "Create an Account",
-        "/forgot-password": "Recover Your Account",
-        "/reset-password": "Choose a New Password",
-        "/verify-email": "Verify Your Email",
-        "/onboarding": "Choose Your Starting Point",
-        "/workspace": "Home",
-        "/workspace/projects": "Your Projects",
-        "/workspace/recruitment": "Recruitment",
-        "/workspace/saved": "Bookmarks",
-        "/workspace/updates": "Followed Updates",
-        "/workspace/notifications": "Notifications",
-        "/workspace/settings": "Your Profile",
-        "/workspace/account": "Account",
-        "/workspace/teams": "Crews & Studios",
-        "/workspace/notifications/preferences": "Notification Preferences",
-        "/marketplace/sell": "Start Selling",
-        "/workspace/billing": "Billing & Introductions",
-        "/workspace/analytics": "Engagement Analytics",
-        "/workspace/learning": "Learning Activity",
-        "/workspace/creator": "Your Content",
-        "/workspace/publishing": "Portfolio Publishing",
-        "/moderation": "Moderation",
-        "/administration": "Administration",
-      };
-      const parts = location.pathname.split("/").filter(Boolean);
-      let title = paths[location.pathname];
-      if (!title && parts[0] === "people")
-        title = data.profiles.find((p) => p.id === parts[1])?.name || "Profile";
-      if (!title && parts[0] === "projects")
-        title =
-          (parts[2] === "roles"
-            ? data.roles.find((r) => r.id === parts[3])?.title
-            : data.projects.find((p) => p.id === parts[1])?.name) || "Project";
-      if (!title && parts[0] === "workspace" && parts[1] === "editor")
-        title =
-          parts[3] === "new"
-            ? editorTitles[parts[2] as CommunityKind]
-            : "Edit Your Work";
-      if (!title)
-        title =
-          (
-            {
-              learning: "Learning Resource",
-              products: "Product",
-              community: "Community Work",
-              portfolio: "Portfolio",
-              workspace: "Workspace",
-            } as Record<string, string>
-          )[parts[0]] || "Foundry";
-      document.title = `${title} | Foundry`;
-    }
     const description =
       information?.description ||
       "Find collaborators for AI-led software and games. Explore project evidence, roles, and professional profiles on Foundry.";
     for (const [attribute, name, value] of [
       ["name", "description", description],
-      ["property", "og:title", document.title],
+      ["property", "og:title", information?.title || "Foundry"],
       ["property", "og:description", description],
       ["property", "og:url", `${window.location.origin}${location.pathname}`],
     ]) {

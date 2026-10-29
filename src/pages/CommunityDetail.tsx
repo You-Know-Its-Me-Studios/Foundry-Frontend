@@ -77,10 +77,9 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   };
   useEffect(() => {
     if (!isDemoMode && r?.title) {
-      document.title = `${r.title} | Foundry`;
       document
         .querySelector('meta[property="og:title"]')
-        ?.setAttribute("content", document.title);
+        ?.setAttribute("content", r.title);
     }
   }, [r?.title]);
   const open = (action: string, recipient?: string) => {

@@ -435,13 +435,6 @@ export function CommunityEditor() {
     }
   }, [kind, id, state.data, person.id]);
   useEffect(() => {
-    if (
-      !isDemoMode ||
-      ["resources", "sessions", "reviews", "partners"].includes(kind)
-    )
-      document.title = `${id === "new" ? (kind === "sessions" && form?.kind === "challenge" ? "Create a Challenge" : editorTitles[kind] || "Editor") : form?.title || "Edit"} | Foundry`;
-  }, [kind, id, form?.title, form?.kind]);
-  useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty.current) {
         e.preventDefault();

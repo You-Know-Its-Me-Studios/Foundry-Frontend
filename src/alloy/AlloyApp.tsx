@@ -51,7 +51,9 @@ import {
 } from "./Communities";
 import { SearchScreen } from "./Search";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
+import { FluxBillingScreen } from "./Flux";
 import { AlloySettings } from "./Settings";
+import { directConversations, isDirectConversation } from "./conversations";
 import { alloyApi } from "./api";
 import "./alloy.css";
 
@@ -122,7 +124,7 @@ function communityInitials(name: string) {
 function Shell() {
   const { home, loading, error, refresh } = useAlloy(),
     person = usePerson()!,
-    unread = useAlloyUnread();
+    unread = directConversations(home?.conversations || []).reduce((count, c) => count + c.unread, 0);
   const { data } = useApp();
   const { preferences } = useAlloyPreferences();
   const appearance = preferences.appearance;
@@ -152,7 +154,7 @@ function Shell() {
   // Ownership must resolve before a channel can be classified as a personal conversation.
   const primaryDestination = communityId
     ? `space:${communityId}`
-    : messagesRoute && (!conversationId || conversationId === "new" || current)
+    : messagesRoute && (!conversationId || conversationId === "new" || (current && isDirectConversation(current)))
       ? "messages"
       : /^\/alloy\/?$/.test(location.pathname)
         ? "home"
@@ -169,7 +171,7 @@ function Shell() {
   const community = home?.communities.find((c) => c.id === communityId);
   const communities = home?.communities.filter((c) => c.joined !== false) || [];
   const conversations =
-    home?.conversations.filter((c) => c.kind !== "room") || [];
+    directConversations(home?.conversations || []);
   const linkedProject = community?.projectId
     ? data.projects.find((project) => project.id === community.projectId)
     : undefined;
@@ -185,9 +187,6 @@ function Shell() {
           : location.pathname.startsWith("/alloy/communities")
             ? "Hubs"
             : "Home base";
-  useEffect(() => {
-    document.title = `${current?.subject || community?.name || title} | Alloy`;
-  }, [current?.subject, community?.name, title]);
   useEffect(() => {
     setNavigationOpen(false);
     setSidebarSelection(undefined);
@@ -796,6 +795,7 @@ function Shell() {
         <main id="alloy-main" className="alloy-main" tabIndex={-1}>
           <Routes>
             <Route index element={<HomeScreen />} />
+            <Route path="flux" element={<FluxBillingScreen />} />
             <Route path="messages" element={<Conversations />} />
             <Route path="messages/new" element={<NewConversationScreen />} />
             <Route

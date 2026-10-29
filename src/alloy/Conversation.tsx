@@ -68,10 +68,14 @@ import {
 } from "./drafts";
 import { useDraft } from "./useDraft";
 import { ArtifactCreator, Worktable } from "./Worktable";
+import { directConversations } from "./conversations";
+import { FluxAnswer, FluxComposerInfo, FluxRequestActivity, fluxApi, useFluxQuote } from "./Flux";
 import { ActionPopover } from "./ActionPopover";
 
 export function Conversations() {
   const { home, loading } = useAlloy();
+  const [limit, setLimit] = useState(50);
+  const conversations = directConversations(home?.conversations || []);
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
@@ -79,18 +83,21 @@ export function Conversations() {
         <Link className="alloy-primary" to="/alloy/messages/new">
           <Plus size={18} /> New conversation
         </Link>
+        <Link className="alloy-secondary" to="/alloy/search?scope=messages">Search messages</Link>
+        <Link className="alloy-secondary" to="/alloy/flux">Flux AI & credits</Link>
       </PageTitle>
-      {home?.conversations.length ? (
+      {conversations.length ? (
         <div className="alloy-conversation-list">
-          {home.conversations.map((conversation) => (
+          {conversations.slice(0, limit).map((conversation) => (
             <ConversationCard
               conversation={conversation}
               key={conversation.id}
             />
           ))}
+          {conversations.length > limit && <button className="alloy-secondary" onClick={() => setLimit(limit + 50)}>Load more conversations</button>}
         </div>
       ) : (
-        <Empty title="A good place to start">
+        <Empty title="No direct conversations yet">
           <p>Talk one to one or bring a group together.</p>
           <Link className="alloy-secondary" to="/alloy/messages/new">
             Start a conversation
@@ -139,6 +146,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
         return value as {
           clientId: string;
           subject: string;
+          body?: string;
           query: string;
           selected: string[];
         };
@@ -150,7 +158,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const [query, setQuery] = useState(saved?.query || ""),
     [people, setPeople] = useState<Person[]>(
       home?.profiles?.filter(
-        (p) => p.id === initialPerson || saved?.selected.includes(p.id),
+        (p) => p.service === "flux" || p.id === initialPerson || saved?.selected.includes(p.id),
       ) || [],
     ),
     [selected, setSelected] = useState<string[]>(
@@ -162,7 +170,8 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           ? [initialPerson]
           : []),
     ),
-    [subject, setSubject] = useState(saved?.subject || "");
+    [subject, setSubject] = useState(saved?.subject || ""),
+    [body, setBody] = useState(saved?.body || "");
   const [searching, setSearching] = useState(false),
     [searchError, setSearchError] = useState("");
   const action = useAction(),
@@ -177,6 +186,15 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   }, []);
   const [draftError, setDraftError] = useState("");
   useEffect(() => {
+    if (initialPerson !== "flux-ai") return;
+    let active = true;
+    void alloyApi.fluxConversation().then(async conversation => {
+      if (active) navigate(`/alloy/messages/${conversation.id}`, { replace: true });
+      await refresh();
+    }).catch(error => { if (active) setSearchError(errorText(error)); });
+    return () => { active = false; };
+  }, [initialPerson]);
+  useEffect(() => {
     if (completed.current) return;
     try {
       localStorage.setItem(
@@ -185,6 +203,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           clientId: clientId.current,
           query,
           subject,
+          body,
           selected,
         }),
       );
@@ -193,7 +212,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
         "This browser could not save your draft. Keep this page open until the conversation is created.",
       );
     }
-  }, [draftKey, query, subject, selected]);
+  }, [draftKey, query, subject, body, selected]);
   useEffect(() => {
     if (query.trim().length < 2) return;
     let active = true;
@@ -238,18 +257,9 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           void action.run(async () => {
-            const result = await alloyApi.createConversation({
-              kind: selected.length > 1 ? "group" : "dm",
-              subject:
-                subject.trim() ||
-                people
-                  .filter((p) => selected.includes(p.id))
-                  .map((p) => p.name)
-                  .join(", ") ||
-                "Conversation",
-              participantIds: selected,
-              clientId: clientId.current,
-            });
+            const result = selected.length === 1
+              ? await alloyApi.startDirectMessage({ recipientId: selected[0], body, clientId: clientId.current })
+              : await alloyApi.createConversation({ kind: "group", subject: subject.trim(), participantIds: selected, clientId: clientId.current });
             completed.current = true;
             try {
               const stored = JSON.parse(
@@ -258,6 +268,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
               if (
                 stored?.clientId === clientId.current &&
                 stored.subject === subject &&
+                (stored.body || "") === body &&
                 stored.query === query &&
                 JSON.stringify(stored.selected) === JSON.stringify(selected)
               )
@@ -302,19 +313,21 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
                     <Avatar person={p} />
                     <div>
                       <strong>{p.name}</strong>
-                      <small>@{p.handle}</small>
+                      <small>{p.service === "flux" ? "AI assistant · private conversation" : `@${p.handle}`}</small>
                     </div>
                   </div>
                   <input
                     type="checkbox"
                     checked={selected.includes(p.id)}
-                    onChange={(e) =>
-                      setSelected(
-                        e.target.checked
-                          ? [...selected, p.id]
-                          : selected.filter((id) => id !== p.id),
-                      )
-                    }
+                    onChange={(e) => {
+                      if (p.service === "flux" && e.target.checked) {
+                        void action.run(async () => {
+                          const conversation = await alloyApi.fluxConversation();
+                          if (mounted.current) navigate(`/alloy/messages/${conversation.id}`);
+                          await refresh();
+                        });
+                      } else setSelected(e.target.checked ? [...selected.filter(id => id !== "flux-ai"), p.id] : selected.filter(id => id !== p.id));
+                    }}
                   />
                 </label>
               ))}
@@ -344,29 +357,24 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
               selected
             </p>
           )}
-          <Field
-            label={
-              selected.length > 1
-                ? "Group name"
-                : "Conversation topic (optional)"
-            }
-          >
-            <input
-              maxLength={100}
-              required={selected.length > 1}
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-            />
-          </Field>
+          {selected.length > 1 ? (
+            <Field label="Group name">
+              <input maxLength={100} required value={subject} onChange={(e) => setSubject(e.target.value)} />
+            </Field>
+          ) : selected.length === 1 ? (
+            <Field label={`Message ${people.find(p => p.id === selected[0])?.name || "recipient"}`}>
+              <textarea rows={3} required maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a message…" />
+            </Field>
+          ) : null}
           <button
             className="alloy-primary"
             disabled={
-              selected.length === 0 ||
+              selected.length === 0 || (selected.length === 1 && !body.trim()) ||
               selected.some((id) => !people.some((p) => p.id === id)) ||
               action.pending
             }
           >
-            {action.pending ? "Opening…" : "Open conversation"}
+            {action.pending ? "Sending…" : selected.length === 1 ? "Send message" : "Open group conversation"}
           </button>
         </fieldset>
       </form>
@@ -456,6 +464,9 @@ function ConversationContent({ id }: { id: string }) {
     conversation = detail?.conversation,
     messages = mergeMessages(older, detail?.messages || []),
     selectedArtifact = params.get("artifact");
+  const fluxInvocation = conversation?.service === "flux" || (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
+  const flux = useFluxQuote(id, draft.draft.body, !!fluxInvocation);
+
   function updateOutbox(next: OutgoingMessage[]) {
     outboxRef.current = next;
     setOutbox(next);
@@ -538,7 +549,9 @@ function ConversationContent({ id }: { id: string }) {
       sending,
     ]);
     try {
-      await alloyApi.send(id, {
+      if (item.fluxMaxChargeUnits !== undefined) {
+        await fluxApi.submit({ conversationId: id, clientId: item.clientId, body: item.body, threadId: item.threadId, maxChargeUnits: item.fluxMaxChargeUnits });
+      } else await alloyApi.send(id, {
         clientId: item.clientId,
         body: item.body,
         mediaIds: item.mediaIds,
@@ -575,6 +588,7 @@ function ConversationContent({ id }: { id: string }) {
     e.preventDefault();
     if (!draft.draft.body.trim() && !draft.draft.mediaIds.length) return;
     if (outboxRef.current.some((m) => m.status === "pending")) return;
+    if (fluxInvocation && (!flux.quote?.enabled || !flux.current || draft.draft.mediaIds.length)) return;
     const retry = outboxRef.current.find(
       (m) =>
         m.body === draft.draft.body &&
@@ -586,6 +600,7 @@ function ConversationContent({ id }: { id: string }) {
     }
     void deliver({
       clientId: crypto.randomUUID(),
+      ...(fluxInvocation && flux.quote ? { fluxMaxChargeUnits: flux.quote.maximumUnits } : {}),
       body: draft.draft.body,
       mediaIds: draft.draft.mediaIds,
       replyToId: reply?.id,
@@ -1043,6 +1058,7 @@ function ConversationContent({ id }: { id: string }) {
               ))}
             </div>
           )}
+          {(conversation.service === "flux" || conversation.kind === "room") && <FluxRequestActivity conversationId={id} />}
           {canSend ? (
             <form className="alloy-composer" onSubmit={submit}>
               {reply && (
@@ -1063,6 +1079,8 @@ function ConversationContent({ id }: { id: string }) {
                 </div>
               )}
               <ErrorNotice error={upload.error} />
+              {(conversation.service === "flux" || conversation.kind === "room") && <FluxComposerInfo conversation={conversation} body={draft.draft.body} quote={flux.quote} loading={flux.loading} error={flux.error} active={!!fluxInvocation} hasAttachments={!!draft.draft.mediaIds.length} chooseCommand={() => draft.change({ body: "/flux " })} />}
+
               {draft.error && (
                 <div className="alloy-draft-warning">
                   <ErrorNotice error={draft.error} />
@@ -1131,6 +1149,7 @@ function ConversationContent({ id }: { id: string }) {
                   aria-label="Send message"
                   disabled={
                     upload.pending ||
+                    (fluxInvocation && (!flux.current || !flux.quote?.enabled || !!draft.draft.mediaIds.length)) ||
                     outbox.some((m) => m.status === "pending") ||
                     (!draft.draft.body.trim() && !draft.draft.mediaIds.length)
                   }
@@ -1276,7 +1295,7 @@ function MessageRow({
     [report, setReport] = useState(false),
     [deleting, setDeleting] = useState(false);
   const action = useAction(refresh),
-    sender = detail.members.find((p) => p.id === message.senderId),
+    sender = (message.senderId === "flux-ai" ? { id: "flux-ai", name: "Flux AI", handle: "flux-ai", role: "AI assistant" } : detail.members.find((p) => p.id === message.senderId)),
     canManage =
       message.senderId === person.id ||
       detail.conversation.permissions?.manageMessages;
@@ -1290,7 +1309,7 @@ function MessageRow({
       <Avatar person={sender} />
       <div className="alloy-message-content">
         <div className="alloy-message-meta">
-          <strong>{sender?.name || "Member"}</strong>
+          <strong>{sender?.name || "Member"}</strong>{message.senderId === "flux-ai" && <small>AI</small>}
           <time dateTime={message.createdAt}>
             {humanDate(message.createdAt)}
           </time>
@@ -1342,7 +1361,7 @@ function MessageRow({
             </div>
           </form>
         ) : (
-          <p className="alloy-message-text">{message.body}</p>
+          message.senderId === "flux-ai" ? <FluxAnswer body={message.body} /> : <p className="alloy-message-text">{message.body}</p>
         )}
         {!message.deletedAt && (
           <>
@@ -1750,7 +1769,8 @@ function RoomPermissions({
     conversation.communityId || "",
   );
   const [acl, setAcl] = useState(conversation.roomPermissions || {}),
-    [denied, setDenied] = useState(conversation.deniedRoleIds || []);
+    [denied, setDenied] = useState(conversation.deniedRoleIds || []),
+    [fluxEnabled, setFluxEnabled] = useState(conversation.fluxEnabled === true);
   const action = useAction();
   return (
     <TaskPage title="Room permissions" close={close}>
@@ -1772,6 +1792,7 @@ function RoomPermissions({
                   "permissions",
                   { permissions: acl, deniedRoleIds: denied },
                 );
+                if (state.data?.permissions.owner && fluxEnabled !== (conversation.fluxEnabled === true)) await alloyApi.conversationAction(conversation.id, "flux", { fluxEnabled });
                 if (!isCurrentTask()) return;
                 await done();
                 if (isCurrentTask()) close();
@@ -1853,6 +1874,7 @@ function RoomPermissions({
                   </label>
                 ))}
               </fieldset>
+              {state.data.permissions.owner && <label className="alloy-check"><input type="checkbox" checked={fluxEnabled} onChange={event => setFluxEnabled(event.target.checked)} />Allow Flux AI in this Room</label>}
               <button className="alloy-primary" disabled={action.pending}>
                 Save room permissions
               </button>

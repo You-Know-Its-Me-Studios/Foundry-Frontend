@@ -225,8 +225,7 @@ export function Worktable({
     ),
     { services } = useApp(),
     person = usePerson()!;
-  const [versionId, setVersionId] = useState(""),
-    [url, setUrl] = useState(""),
+  const [url, setUrl] = useState(""),
     [mediaError, setMediaError] = useState(""),
     [zoom, setZoom] = useState(1),
     [anchor, setAnchor] = useState<Anchor>(),
@@ -236,6 +235,12 @@ export function Worktable({
   const [imageSize, setImageSize] = useState<{ url: string; ratio: number }>();
   const [params, setParams] = useSearchParams();
   const addVersion = params.get("version") === "new";
+  const versionId = params.get("iteration") || "";
+  function setVersionId(value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set("iteration", value); else next.delete("iteration");
+    setParams(next);
+  }
   function setAddVersion(open: boolean) {
     if (!isCurrentTask()) return;
     const next = new URLSearchParams(params);
@@ -251,7 +256,6 @@ export function Worktable({
     artifact = state.data?.artifact,
     comparison = versions.find((v) => v.id === compareId);
   useEffect(() => {
-    setVersionId("");
     setAnchor(undefined);
     setCompareId("");
     setZoom(1);

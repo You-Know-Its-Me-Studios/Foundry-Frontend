@@ -29,6 +29,7 @@ export type Person = {
   avatarMediaId?: string;
   role?: string;
   status?: string;
+  service?: "flux";
 };
 export type Member = {
   profileId: string;
@@ -46,6 +47,10 @@ export type Conversation = {
   readAt: Record<string, string>;
   communityId?: string;
   projectId?: string;
+  supportTicketId?: string;
+  peer?: Person;
+  service?: "flux";
+  fluxEnabled?: boolean;
   unread: number;
   requestState?: string;
   permissions: Permissions;
@@ -256,6 +261,9 @@ export const alloyApi = {
     request<{ messages: Message[]; nextBefore?: string }>(
       `/alloy/conversations/${path(id)}/messages?${new URLSearchParams({ ...(before ? { before } : {}), ...(q ? { q } : {}), ...(threadId ? { threadId } : {}), ...(around ? { around } : {}), limit: "50" })}`,
     ),
+  fluxConversation: () => request<Conversation>("/alloy/flux/conversation", "POST", {}),
+  startDirectMessage: (input: { recipientId: string; body: string; clientId: string }) =>
+    request<Conversation>("/alloy/direct-messages", "POST", input),
   createConversation: (input: {
     kind: "dm" | "group";
     subject: string;
@@ -305,8 +313,8 @@ export const alloyApi = {
       body: draft.body,
       mediaIds: draft.mediaIds,
     }),
-  search: (q: string) =>
-    request<SearchResult>(`/alloy/search?${new URLSearchParams({ q })}`),
+  search: (q: string, scope: "all" | "messages" = "all") =>
+    request<SearchResult>(`/alloy/search?${new URLSearchParams({ q, scope })}`),
   community: (id: string, signal?: AbortSignal) =>
     request<{
       community: Community;

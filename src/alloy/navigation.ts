@@ -10,7 +10,7 @@ export async function openAlloyTab(destination: () => Promise<string>) {
   referrer.name = "referrer";
   referrer.content = "no-referrer";
   tab.document.head.append(referrer);
-  tab.document.title = "Opening Alloy…";
+  (window as Window & { applyApplicationBranding?: (path: string, target: Document) => void }).applyApplicationBranding?.("/alloy", tab.document);
   tab.document.body.textContent = "Opening your Alloy conversation…";
   try {
     const href = await destination();

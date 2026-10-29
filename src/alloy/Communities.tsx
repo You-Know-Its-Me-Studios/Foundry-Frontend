@@ -48,7 +48,7 @@ import {
   membershipLabels,
 } from "./ui";
 
-type DraftValue = string | number | string[];
+type DraftValue = string | number | boolean | string[];
 function useActivePage() {
   const active = useRef(true);
   useEffect(() => {
@@ -1490,6 +1490,7 @@ function RoomEditor({
 }) {
   const draft = useCommunityDraft(`${community.id}/settings/rooms`, {
     subject: "",
+    fluxEnabled: false as boolean,
     read: [] as string[],
     send: [] as string[],
   });
@@ -1511,6 +1512,7 @@ function RoomEditor({
         void action.run(async () => {
           const result = await alloyApi.createRoom(community.id, {
             subject: draft.value.subject.trim(),
+            fluxEnabled: !!community.permissions?.owner && draft.value.fluxEnabled === true,
             permissions: Object.fromEntries(
               (["read", "send"] as const)
                 .map((permission) => [permission, draft.value[permission]])
@@ -1579,6 +1581,7 @@ function RoomEditor({
             ))}
           </fieldset>
         ))}
+        {community.permissions?.owner && <label className="alloy-check"><input type="checkbox" checked={draft.value.fluxEnabled === true} onChange={event => draft.update(current => ({ ...current, fluxEnabled: event.target.checked }))} />Allow Flux AI in this Room</label>}
         <button className="alloy-primary" disabled={action.pending}>
           {action.pending ? "Creating…" : "Create a room"}
         </button>
