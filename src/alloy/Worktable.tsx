@@ -39,9 +39,9 @@ import {
 import { ActionPopover } from "./ActionPopover";
 
 const intentLabels = {
-  "just-sharing": "Take a look",
-  feedback: "Help shape this",
-  "ready-review": "Ready for a closer look",
+  "just-sharing": "Take a Look",
+  feedback: "Help Shape This",
+  "ready-review": "Ready for a Closer Look",
 };
 export function ArtifactCreator({
   conversationId,
@@ -88,7 +88,7 @@ export function ArtifactCreator({
     });
   }
   return (
-    <ActionPopover title="Add to workbench" anchor={anchor} close={close}>
+    <ActionPopover title="Add to Workbench" anchor={anchor} close={close}>
       <form className="alloy-stack" onSubmit={submit}>
         <fieldset
           className="alloy-stack alloy-page-fields"
@@ -103,7 +103,7 @@ export function ArtifactCreator({
               onChange={(e) => setTitle(e.target.value)}
             />
           </Field>
-          <Field label="Contribution type">
+          <Field label="Contribution Type">
             <Select
               value={kind}
               onChange={(e) => {
@@ -114,10 +114,10 @@ export function ArtifactCreator({
               <option value="image">Image</option>
               <option value="text">Writing</option>
               <option value="code">Code</option>
-              <option value="file">Plain text file</option>
+              <option value="file">Plain Text File</option>
             </Select>
           </Field>
-          <Field label="Sharing purpose">
+          <Field label="Sharing Purpose">
             <Select
               value={intent}
               onChange={(e) => setIntent(e.target.value)}
@@ -173,7 +173,7 @@ export function ArtifactCreator({
             </Field>
           )}
           {media && <p className="alloy-muted">{media.name} uploaded</p>}
-          <Field label="Context (optional)">
+          <Field label="Context (Optional)">
             <textarea
               rows={2}
               value={notes}
@@ -196,8 +196,8 @@ export function ArtifactCreator({
             {upload.pending
               ? "Uploading…"
               : action.pending
-                ? "Adding to workbench…"
-                : "Add to workbench"}
+                ? "Adding to Workbench…"
+                : "Add to Workbench"}
           </button>
         </div>
       </form>
@@ -292,7 +292,7 @@ export function Worktable({
   if (state.loading)
     return (
       <section className="alloy-worktable">
-        <Loading label="Opening contribution…" />
+        <Loading label="Opening Contribution…" />
       </section>
     );
   if (!artifact || !version)
@@ -302,7 +302,7 @@ export function Worktable({
           error={state.error || "This contribution has no available iteration."}
           retry={() => void state.refresh()}
         />
-        <button onClick={close}>Close contribution</button>
+        <button onClick={close}>Close Contribution</button>
       </section>
     );
   const canRevise =
@@ -364,7 +364,7 @@ export function Worktable({
         </div>
         <button
           className="alloy-icon"
-          aria-label="Close contribution"
+          aria-label="Close Contribution"
           onClick={close}
         >
           <X size={21} />
@@ -385,7 +385,7 @@ export function Worktable({
               <>
                 <button
                   className="alloy-icon"
-                  aria-label="Zoom out"
+                  aria-label="Zoom Out"
                   disabled={zoom <= 0.5}
                   onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
                 >
@@ -394,7 +394,7 @@ export function Worktable({
                 <span>{Math.round(zoom * 100)}%</span>
                 <button
                   className="alloy-icon"
-                  aria-label="Zoom in"
+                  aria-label="Zoom In"
                   disabled={zoom >= 4}
                   onClick={() => setZoom(Math.min(4, zoom + 0.25))}
                 >
@@ -527,7 +527,7 @@ export function Worktable({
                   })
                 }
               >
-                Add an observation at current time
+                Add an Observation at Current Time
               </button>
             )}
           </div>
@@ -555,16 +555,16 @@ export function Worktable({
                   })
                 }
               >
-                Add an observation at current time
+                Add an Observation at Current Time
               </button>
             )}
           </div>
         ) : artifact.kind === "image" ||
           artifact.kind === "audio" ||
           artifact.kind === "video" ? (
-          !mediaError && <Loading label="Loading file…" />
+          !mediaError && <Loading label="Loading File…" />
         ) : (
-          <Empty title="Original file">
+          <Empty title="Original File">
             <p>
               {artifact.kind === "model"
                 ? "3D preview is not available yet. Download the original model to open it in your tools."
@@ -575,7 +575,7 @@ export function Worktable({
                 className="alloy-secondary"
                 onClick={() => void urlAction.run(download)}
               >
-                <DownloadSimple size={18} /> Download file
+                <DownloadSimple size={18} /> Download File
               </button>
             )}
           </Empty>
@@ -623,7 +623,7 @@ export function Worktable({
                   <button
                     onClick={() => setCompareId(compareId === v.id ? "" : v.id)}
                   >
-                    {compareId === v.id ? "Stop comparing" : "Compare iterations"}
+                    {compareId === v.id ? "Stop Comparing" : "Compare Iterations"}
                   </button>
                 )}
             </div>
@@ -636,7 +636,7 @@ export function Worktable({
             className="alloy-secondary"
             onClick={() => setAddVersion(true)}
           >
-            <Plus size={17} /> Add an iteration
+            <Plus size={17} /> Add an Iteration
           </button>
         )}
         <p className="alloy-muted">
@@ -652,7 +652,7 @@ export function Worktable({
       {version.notes && <p className="alloy-version-notes">{version.notes}</p>}
       {related.some((item) => item.id !== artifact.id) && (
         <section className="alloy-related-work">
-          <h3>Also in this conversation</h3>
+          <h3>Also in This Conversation</h3>
           <div className="alloy-related-list">
             {related
               .filter((item) => item.id !== artifact.id)
@@ -676,7 +676,7 @@ export function Worktable({
       )}
       <section className="alloy-annotations">
         <h3>
-          Observations on this iteration <span>{comments.length}</span>
+          Observations on This Iteration <span>{comments.length}</span>
         </h3>
         {comments.map((comment, index) => (
           <article
@@ -725,7 +725,7 @@ export function Worktable({
                 await alloyApi.annotate(id, {
                   versionId: version.id,
                   body,
-                  anchor: anchor || { kind: "file", label: "General observation" },
+                  anchor: anchor || { kind: "file", label: "General Observation" },
                 });
                 setBody("");
                 setAnchor(undefined);
@@ -755,7 +755,7 @@ export function Worktable({
               onChange={(e) => setBody(e.target.value)}
             />
             <button className="alloy-primary" disabled={action.pending}>
-              Add an observation
+              Add an Observation
             </button>
           </form>
         )}
@@ -869,7 +869,7 @@ function VersionCreator({
         >
           <ErrorNotice error={action.error || upload.error} />
           {artifact.kind === "code" || artifact.kind === "text" ? (
-            <Field label="Updated content">
+            <Field label="Updated Content">
               <textarea
                 required
                 rows={10}
@@ -880,7 +880,7 @@ function VersionCreator({
               />
             </Field>
           ) : (
-            <Field label="Updated file">
+            <Field label="Updated File">
               <input
                 type="file"
                 accept={
@@ -903,7 +903,7 @@ function VersionCreator({
             </Field>
           )}
           {name && <p>{name} uploaded</p>}
-          <Field label="What changed?">
+          <Field label="What Changed?">
             <textarea
               value={notes}
               rows={3}
@@ -915,7 +915,7 @@ function VersionCreator({
             className="alloy-primary"
             disabled={action.pending || upload.pending}
           >
-            Add an iteration
+            Add an Iteration
           </button>
         </fieldset>
       </form>

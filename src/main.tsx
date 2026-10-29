@@ -144,7 +144,7 @@ function RouteError() {
   const error = useRouteError();
   return (
     <div className="container narrow section content-stack">
-      <h1>This view couldn’t open</h1>
+      <h1>This View Couldn’t Open</h1>
       <p role="alert">
         {error instanceof Error
           ? error.message

@@ -182,8 +182,8 @@ export function Layout() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="alloy-entry"
-                aria-label={`Alloy, opens in a new tab${alloyUnreadError ? ", unread count unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`}
-                title={alloyUnreadError || "Open Alloy in a new tab"}
+                aria-label={`Alloy, opens in a new tab${alloyUnreadError ? ", Unread Count Unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`}
+                title={alloyUnreadError || "Open Alloy in a New Tab"}
               >
                 <span>Alloy</span>
                 <ArrowUpRight size={15} aria-hidden="true" />
@@ -378,7 +378,7 @@ function HeaderAccount() {
         <button
           className="icon-button account-toggle"
           ref={toggle}
-          aria-label="Account options"
+          aria-label="Account Options"
           aria-expanded={open}
           aria-controls="account-options"
           onClick={() => setOpen(!open)}
@@ -389,7 +389,7 @@ function HeaderAccount() {
           <nav
             id="account-options"
             className="header-account-menu"
-            aria-label="Account options"
+            aria-label="Account Options"
           >
             <span className="header-account-name">{person.name}</span>
             <Link to="/workspace">

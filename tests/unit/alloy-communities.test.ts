@@ -21,7 +21,7 @@ vi.mock("../../src/app/state", () => {
   const services = { media: { upload: mocked.upload, url: mocked.mediaUrl } };
   return { usePerson: () => mocked.person, useApp: () => ({ services }) };
 });
-vi.mock("../../src/alloy/api", () => ({ alloyApi: mocked }));
+vi.mock("../../src/alloy/api", async (original) => ({ ...(await original<object>()), alloyApi: mocked }));
 vi.mock("../../src/alloy/state", async (load) => ({
   ...(await load<typeof import("../../src/alloy/state")>()),
   useAlloy: () => ({
@@ -225,7 +225,7 @@ async function submit(name: string) {
 async function chooseCommunity() {
   const button = [
     ...container.querySelectorAll<HTMLButtonElement>(
-      '[aria-label="Choose a hub"] button',
+      '[aria-label="Choose a Hub"] button',
     ),
   ].find((item) => item.querySelector("strong")?.textContent === "Community");
   expect(button).toBeTruthy();
@@ -248,16 +248,16 @@ async function choosePurpose(label = "Discussion and knowledge sharing") {
   await act(async () => option!.click());
 }
 async function continueToReview() {
-  await submit("Hub details");
+  await submit("Hub Details");
   expect(router.state.location.search).toBe("?step=joining");
-  await submit("Hub joining");
+  await submit("Hub Joining");
   expect(router.state.location.search).toBe("?step=visibility");
   const listed = container.querySelector<HTMLInputElement>(
     'input[name="space-visibility"][value="listed"]',
   );
   expect(listed).toBeTruthy();
   await act(async () => listed!.click());
-  await submit("Hub visibility");
+  await submit("Hub Visibility");
   expect(router.state.location.search).toBe("?step=review");
 }
 beforeEach(() => {
@@ -305,7 +305,7 @@ it("opens creation as a page, restores navigation drafts and isolates different 
   await act(async () => router.navigate("/alloy/communities/new"));
   expect(container.querySelector("dialog")).toBeNull();
   expect(
-    [...container.querySelectorAll('[aria-label="Choose a hub"] strong')].map(
+    [...container.querySelectorAll('[aria-label="Choose a Hub"] strong')].map(
       (item) => item.textContent,
     ),
   ).toEqual(["Team", "Community", "Study group"]);
@@ -317,7 +317,7 @@ it("opens creation as a page, restores navigation drafts and isolates different 
   expect(stored.purpose).toBe("showcase-feedback");
   await continueToReview();
   expect(
-    container.querySelector('form[aria-label="Create a hub"]')?.textContent,
+    container.querySelector('form[aria-label="Create a Hub"]')?.textContent,
   ).toContain("Animation collective");
   expect(mocked.saveCommunity).not.toHaveBeenCalled();
   await act(async () => router.navigate("/alloy/communities"));
@@ -330,7 +330,7 @@ it("opens creation as a page, restores navigation drafts and isolates different 
   await mount("/alloy/communities/new");
   await chooseCommunity();
   expect(input("Name").value).toBe("");
-  expect(purposeSelect().textContent).toBe("Select a purpose");
+  expect(purposeSelect().textContent).toBe("Select a Purpose");
   await fill("Name", "Other account draft");
   expect(JSON.parse(localStorage.getItem(draftKey())!).name).toBe(
     "Animation collective",
@@ -350,8 +350,8 @@ it("keeps a stable creation request after failure and remount, locks double subm
         reject = fail;
       }),
   );
-  await submit("Create a hub");
-  await submit("Create a hub");
+  await submit("Create a Hub");
+  await submit("Create a Hub");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   const payload = mocked.saveCommunity.mock.calls[0][0];
   expect(payload.purpose).toBe("discussion");
@@ -366,7 +366,7 @@ it("keeps a stable creation request after failure and remount, locks double subm
   expect(container.textContent).toContain("Connection interrupted");
   expect(localStorage.getItem(draftKey())).not.toBeNull();
   await mount("/alloy/communities/new?step=review");
-  await submit("Create a hub");
+  await submit("Create a Hub");
   expect(mocked.saveCommunity.mock.calls[1][0]).toEqual(payload);
   expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
   expect(localStorage.getItem(draftKey())).toBeNull();
@@ -389,7 +389,7 @@ it("ignores retired creation artwork drafts and validates required details inlin
   expect(container.querySelector("img")).toBeNull();
   expect(container.querySelector('input[type="file"]')).toBeNull();
   expect(container.textContent).not.toContain("cover.png");
-  await submit("Hub details");
+  await submit("Hub Details");
   expect(mocked.saveCommunity).not.toHaveBeenCalled();
   expect(input("Name").getAttribute("aria-invalid")).toBe("true");
   expect(container.textContent).toContain("Enter a name.");
@@ -399,7 +399,7 @@ it("ignores retired creation artwork drafts and validates required details inlin
   await fill("Name", "Restored community");
   await choosePurpose();
   await continueToReview();
-  await submit("Create a hub");
+  await submit("Create a Hub");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(mocked.saveCommunity.mock.calls[0][0]).not.toHaveProperty(
     "artworkMediaId",
@@ -418,25 +418,25 @@ it("does not repeat a successful creation when the following refresh fails", asy
   mocked.refresh.mockRejectedValueOnce(
     new Error("Refresh temporarily unavailable"),
   );
-  await submit("Create a hub");
+  await submit("Create a Hub");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(router.state.location.pathname).toBe("/alloy/communities/new");
   expect(container.textContent).toContain("Refresh temporarily unavailable");
   expect(router.state.location.search).toBe("?step=review");
-  expect(container.textContent).toContain("Continue to hub");
+  expect(container.textContent).toContain("Continue to Hub");
   expect(localStorage.getItem(draftKey())).not.toBeNull();
   expect(JSON.parse(localStorage.getItem(draftKey())!).createdId).toBe(
     "community-one",
   );
   await mount("/alloy/communities/new?step=review");
-  expect(container.textContent).toContain("Continue to hub");
-  await submit("Create a hub");
+  expect(container.textContent).toContain("Continue to Hub");
+  await submit("Create a Hub");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(mocked.refresh).toHaveBeenCalledTimes(2);
   expect(mocked.community).toHaveBeenCalledWith("community-one");
   expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
   expect(localStorage.getItem(draftKey())).toBeNull();
-  expect(container.querySelector('form[aria-label="Create a hub"]')).toBeNull();
+  expect(container.querySelector('form[aria-label="Create a Hub"]')).toBeNull();
 });
 
 it("keeps a newer setup draft and its route when an earlier page's request finishes", async () => {
@@ -452,7 +452,7 @@ it("keeps a newer setup draft and its route when an earlier page's request finis
         finish = resolve;
       }),
   );
-  await submit("Create a hub");
+  await submit("Create a Hub");
   await act(async () => router.navigate("/alloy/communities"));
   const newClientId = crypto.randomUUID();
   expect(newClientId).not.toBe(mocked.saveCommunity.mock.calls[0][0].clientId);
@@ -494,12 +494,13 @@ it("preserves settings drafts across sections and uses the existing update endpo
     router.navigate("/alloy/communities/community-one/settings/roles"),
   );
   expect(container.querySelector("dialog")).toBeNull();
-  await fill("Role name", "Reviewers");
+  await act(async () => [...container.querySelectorAll("button")].find(button => button.textContent?.includes("New Role"))!.click());
+  await fill("Role Name", "Reviewers");
   await act(async () =>
     router.navigate("/alloy/communities/community-one/settings"),
   );
   expect(input("Name").value).toBe("Updated community");
-  await submit("Hub appearance");
+  await submit("Hub Appearance");
   expect(mocked.saveCommunity).toHaveBeenCalledWith(
     expect.objectContaining({ name: "Updated community" }),
     "community-one",
@@ -511,20 +512,21 @@ it("preserves settings drafts across sections and uses the existing update endpo
   await act(async () =>
     router.navigate("/alloy/communities/community-one/settings/roles"),
   );
-  expect(input("Role name").value).toBe("Reviewers");
+  await act(async () => [...container.querySelectorAll("button")].find(button => button.textContent?.includes("New Role"))!.click());
+  expect(input("Role Name").value).toBe("Reviewers");
 });
 
 it("gates direct management routes and keeps member viewing available without moderation controls", async () => {
   mocked.community.mockImplementation(async () => detail(false));
   await mount("/alloy/communities/community-one/settings/invitations");
-  expect(container.textContent).toContain("You don’t have permission");
+  expect(container.textContent).toContain("You Don’t Have Permission");
   expect(container.querySelector("form")).toBeNull();
   await act(async () =>
     router.navigate("/alloy/communities/community-one/settings/members"),
   );
   expect(container.textContent).toContain("Colleague");
   expect(container.querySelector('button[aria-label^="Remove"]')).toBeNull();
-  expect(container.textContent).not.toContain("Transfer ownership");
+  expect(container.textContent).not.toContain("Transfer Ownership");
   await act(async () =>
     router.navigate("/alloy/communities/community-one/settings/roles"),
   );
@@ -534,22 +536,22 @@ it("gates direct management routes and keeps member viewing available without mo
 
 it("keeps invitation expiry and explicit role permissions and creates real rooms", async () => {
   await mount("/alloy/communities/community-one/settings/invitations");
-  expect(container.textContent).toContain("Manage invitations");
+  expect(container.textContent).toContain("Manage Invitations");
   expect(container.querySelector("dialog")).toBeNull();
-  await submit("Create invitation");
+  await submit("Create Invitation");
   expect(mocked.invite).toHaveBeenCalledWith("community-one", {
     expiresInHours: 24,
     maxUses: 1,
     roleIds: ["member"],
   });
-  expect(input("Invitation link").value).toContain(
+  expect(input("Invitation Link").value).toContain(
     "/alloy/invites/invite-token",
   );
   await act(async () =>
     router.navigate("/alloy/communities/community-one/settings/rooms"),
   );
-  await fill("Room name", "Feedback");
-  await submit("Create a room");
+  await fill("Room Name", "Feedback");
+  await submit("Create a Room");
   expect(mocked.createRoom).toHaveBeenCalledWith("community-one", {
     subject: "Feedback",
     permissions: {},
@@ -598,7 +600,7 @@ it("does not silently broaden room access by dropping a draft's unavailable role
     new Error("Choose existing hub roles."),
   );
   await mount("/alloy/communities/community-one/settings/rooms");
-  await submit("Create a room");
+  await submit("Create a Room");
   expect(mocked.createRoom).toHaveBeenCalledWith("community-one", {
     subject: "Restricted review",
     permissions: { read: ["unavailable-role"] },

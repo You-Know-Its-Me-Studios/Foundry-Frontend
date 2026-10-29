@@ -79,7 +79,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
         : "Browser notifications disabled on this device.",
     );
   }
-  if (settings.loading) return <Loading label="Loading your Alloy settings…" />;
+  if (settings.loading) return <Loading label="Loading Your Alloy Settings…" />;
   if (!home)
     return (
       <div className="alloy-settings">
@@ -101,7 +101,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
   return (
     <div className="alloy-settings">
       <PageTitle title="Settings" />
-      <nav className="alloy-settings-nav" aria-label="Settings sections">
+      <nav className="alloy-settings-nav" aria-label="Settings Sections">
         {sections.map(
           (item) => (
             <Link key={item.id} to={item.path} aria-current={section === item.id ? "page" : undefined}>
@@ -127,9 +127,9 @@ function SettingsView({ section }: { section: SettingsSection }) {
         <h2 id="appearance-heading">Appearance</h2>
         <p>Saved to your account across devices.</p>
         <label className="alloy-setting-row">
-          <span>Text size</span>
+          <span>Text Size</span>
           <Select
-            aria-label="Text size"
+            aria-label="Text Size"
             value={appearance.textSize}
             disabled={disabled}
             onChange={(e) =>
@@ -163,7 +163,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
             <option value="compact">Compact</option>
           </Select>
         </label>
-        {toggle("Reduce motion", appearance.reducedMotion, (reducedMotion) =>
+        {toggle("Reduce Motion", appearance.reducedMotion, (reducedMotion) =>
           save({ appearance: { reducedMotion } }),
         )}
       </section>}
@@ -196,7 +196,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
                 })
               }
             >
-              Enable message alerts
+              Enable Message Alerts
             </button>
           </div>
         )}
@@ -233,9 +233,9 @@ function SettingsView({ section }: { section: SettingsSection }) {
                   })
                 }
               >
-                <option value="default">Default (mentions only)</option>
-                <option value="all">Messages and mentions</option>
-                <option value="mentions">Mentions only</option>
+                <option value="default">Default (Mentions Only)</option>
+                <option value="all">Messages and Mentions</option>
+                <option value="mentions">Mentions Only</option>
                 <option value="off">Off</option>
               </Select>
             </label>
@@ -257,10 +257,10 @@ function SettingsView({ section }: { section: SettingsSection }) {
               })
             }
           >
-            Clear preferences for hubs you’ve left
+            Clear Preferences for Hubs You’ve Left
           </button>
         )}
-        <h3>This browser</h3>
+        <h3>This Browser</h3>
         <p>
           Browser alerts and sounds apply on this device while Foundry is open
           in a background tab. Sounds require interaction with the tab after
@@ -268,7 +268,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
         </p>
         {typeof Notification !== "undefined" && !!navigator.locks ? (
           toggle(
-            "Browser notifications",
+            "Browser Notifications",
             settings.device.browserNotifications &&
               Notification.permission === "granted",
             (enabled) => {
@@ -282,7 +282,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
         {typeof AudioContext !== "undefined" && !!navigator.locks ? (
           <>
             {toggle(
-              "Notification sounds",
+              "Notification Sounds",
               settings.device.sounds,
               (enabled) => {
                 setStatus("");
@@ -309,7 +309,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
                 })
               }
             >
-              Play notification sound
+              Play Notification Sound
             </button>
           </>
         ) : (
@@ -324,7 +324,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
         className="alloy-settings-section"
         aria-labelledby="communication-heading"
       >
-        <h2 id="communication-heading">Communication and privacy</h2>
+        <h2 id="communication-heading">Communication and Privacy</h2>
         <p>
           New direct conversations use Foundry’s introduction and acceptance
           rules. You can accept or decline requests in{" "}
@@ -335,7 +335,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
           This changes your shared Foundry profile visibility. It does not
           remove existing conversations.
         </p>
-        <h3>Blocked people</h3>
+        <h3>Blocked People</h3>
         {person.blockedIds.length ? (
           person.blockedIds.map((id) => (
             <div className="alloy-setting-row" key={id}>
@@ -376,9 +376,9 @@ function SettingsView({ section }: { section: SettingsSection }) {
             to="/workspace/security"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Foundry account security and two-step verification (opens in a new tab)"
+            aria-label="Foundry Account Security and Two-step Verification (Opens in a New Tab)"
           >
-            Account security and two-step verification ↗
+            Account Security and Two-step Verification ↗
           </Link>
           <button
             className="alloy-secondary"
@@ -390,7 +390,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               })
             }
           >
-            Sign out
+            Sign Out
           </button>
         </div>
       </section>}

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { act, useState } from "react";
+import { act, useState, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Select } from "./ui";
 import { MemoryRouter, useNavigate, type NavigateFunction } from "react-router-dom";
 import { AlloyTooltips } from "./Tooltips";
+import { useSlashCommands } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
 
 let root: Root, container: HTMLDivElement;
@@ -204,4 +205,48 @@ it("clears active and pending hints on activation, surface removal and navigatio
   await act(async () => tooltipNavigate("/alloy/settings"));
   await advance(500);
   expect(hint()).toBeNull();
+});
+
+
+it("completes leading Room commands without submitting, preserves prompt text, and honors dismissal and IME", async () => {
+  let update!: (text: string) => void, enable!: (enabled: boolean) => void;
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => { callback(0); return 0; });
+  const send = vi.fn();
+  function Composer() {
+    const [body, setBody] = useState(""); update = setBody;
+    const [enabled, setEnabled] = useState(true); enable = setEnabled;
+    const input = useRef<HTMLTextAreaElement>(null);
+    const commands = useSlashCommands(input, body, enabled, setBody);
+    return <div className="alloy-app"><form className="alloy-composer" onSubmit={e => { e.preventDefault(); send(); }}><textarea {...commands.inputProps} value={body} onChange={e => setBody(e.target.value)} onKeyDown={e => { if (!commands.onKeyDown(e) && e.key === "Enter") send(); }} />{commands.popup}</form><button id="away">Away</button></div>;
+  }
+  await act(async () => root.render(<Composer />));
+  const input = container.querySelector("textarea")!;
+  await act(async () => input.focus());
+  async function draft(value: string, caret = value.length) {
+    await act(async () => update(value));
+    await act(async () => { input.setSelectionRange(caret, caret); document.dispatchEvent(new Event("selectionchange", { bubbles: true })); });
+  }
+  for (const prefix of ["/", "/f", "/fl", "/flu", "/flux"]) {
+    await draft(prefix);
+    expect(container.querySelector('[role="option"]')?.textContent).toBe("/fluxAsk Flux AI");
+  }
+  await key(input, "ArrowDown"); await key(input, "Tab");
+  expect(input.value).toBe("/flux "); expect(send).not.toHaveBeenCalled();
+  expect(container.querySelector('[role="listbox"]')).toBeNull();
+  await draft(""); await draft("/fl keep this prompt", 3);
+  await key(input, "Enter"); expect(input.value).toBe("/flux keep this prompt"); expect(send).not.toHaveBeenCalled();
+  await draft(""); await draft("/"); await key(input, "Escape"); await draft("/fl");
+  expect(container.querySelector('[role="listbox"]')).toBeNull();
+  await key(input, "Enter"); expect(send).toHaveBeenCalledOnce(); send.mockClear();
+  for (const value of ["https://example.test/flux", "text /flux", "```/flux", "/folder/file"]) { await draft(value); expect(container.querySelector('[role="listbox"]')).toBeNull(); }
+  await draft(""); await draft("/f");
+  await act(async () => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true })));
+  expect(input.value).toBe("/f"); expect(send).not.toHaveBeenCalled();
+  await act(async () => container.querySelector<HTMLElement>('[role="option"]')!.click());
+  expect(input.value).toBe("/flux "); expect(send).not.toHaveBeenCalled();
+  await draft(""); await draft("/f");
+  await act(async () => document.querySelector("#away")!.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+  expect(container.querySelector('[role="listbox"]')).toBeNull();
+  await draft(""); await draft("/"); await act(async () => enable(false));
+  expect(container.querySelector('[role="listbox"]')).toBeNull();
 });

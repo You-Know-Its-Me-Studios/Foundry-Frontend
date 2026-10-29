@@ -2,13 +2,13 @@
 
 ## Approved interface vocabulary
 
-The personal landing page is **Home base**; the sidebar heading is **Your Alloy**. **Hubs** groups Team, Community and Study group, with **Explore hubs**, **Create a hub** and **Hub settings**. A Hub has a **Briefing**, a **Workbench**, and named **Rooms**. Direct/group conversations stay conversations; replies stay **Threads**. **On your radar** names the attention section.
+The personal landing page is **Home Base**; the sidebar heading is **Your Alloy**. **Hubs** groups Team, Community and Study Group, with **Explore Hubs**, **Create a Hub** and **Hub Settings**. A Hub has a **Briefing**, a **Workbench**, and named **Rooms**. Direct/group conversations stay conversations; replies stay **Threads**. **On Your Radar** names the attention section.
 
-A **Contribution** is an item in Workbench, not an ordinary attachment. Use **Add to workbench**, **Sharing purpose**, **Take a look**, **Help shape this**, and **Ready for a closer look**. Contribution versions display as **Iteration 1**, **Iteration 2**, etc., with **Iterations**, **Add an iteration** and **Compare iterations**. Feedback attached to that exact iteration is an **Observation**, submitted with **Add an observation**.
+A **Contribution** is an item in Workbench, not an ordinary attachment. Use **Add to Workbench**, **Sharing Purpose**, **Take a Look**, **Help Shape This**, and **Ready for a Closer Look**. Contribution versions display as **Iteration 1**, **Iteration 2**, etc., with **Iterations**, **Add an Iteration** and **Compare Iterations**. Feedback attached to that exact iteration is an **Observation**, submitted with **Add an Observation**.
 
-**Anchors** collects anchored messages and standalone Decision, Reference and Handoff notes. **Anchor message**, **Anchored**, **Create an anchor** and **Unanchor** change only their labels; removing an anchor still does not delete its message. Help/review actions are **Ask for help**, **Request a closer look**, **Count me in**, **Step back**, **Close request** and **Reopen request**. The creation wizard's **Review** step is unchanged.
+**Anchors** collects anchored messages and standalone Decision, Reference and Handoff notes. **Anchor Message**, **Anchored**, **Create an Anchor** and **Unanchor** change only their labels; removing an anchor still does not delete its message. Help/review actions are **Ask for Help**, **Request a Closer Look**, **Count Me In**, **Step Back**, **Close Request** and **Reopen Request**. The creation wizard's **Review** step is unchanged.
 
-Starter rooms come directly from the backend `TEMPLATES` response, in order: Team creates `open-floor`, `worktable`, `review-room`, `decisions-and-direction`; Community creates `welcome-mat`, `open-floor`, `show-and-tell`, `help`; Study group creates `open-floor`, `study-room`, `resources`, `questions-and-answers`. Rendering adds `#` where appropriate. Existing room names and user content are untouched. Routes, query parameters, enums, persisted fields, permission keys and schema identifiers retain their existing names. No migration is part of this terminology release.
+Starter rooms come directly from the backend `TEMPLATES` response, in order: Team creates `open-floor`, `worktable`, `review-room`, `decisions-and-direction`; Community creates `welcome-mat`, `open-floor`, `show-and-tell`, `help`; Study Group creates `open-floor`, `study-room`, `resources`, `questions-and-answers`. Rendering adds `#` where appropriate. Existing room names and user content are untouched. Routes, query parameters, enums, persisted fields, permission keys and schema identifiers retain their existing names. Starter-room names apply only to newly created Hubs.
 
 ## Application structure
 
@@ -136,3 +136,14 @@ AlloyTooltips shows hints only for explicit nonempty data-tooltip content. Text 
 Anchors navigation, anchored indicators and message actions use Phosphor's Anchor symbol. Message actions retain 20px bold outlines, filled amber anchored states and state-aware Anchor/Unanchor tooltips. Reporting loads its approved reason codes/labels from Alloy's report-reasons endpoint, requires details for Other, and preserves the form after errors. Identity, location and evidence are resolved by the server; the form never asks users to supply those records.
 
 Foundry's header and full-page Alloy notifications are real links to validated same-origin Alloy destinations, including their full query and fragment, with `target="_blank"` and `rel="noopener noreferrer"`. Mark-read and unread refresh run independently of navigation and popover lifetime; failures use the notification error state. The blank-tab reservation helper remains only for asynchronous conversation creation where no destination exists yet. It is not used by either notification entry point.
+
+
+## Owner roles, Room Flux controls, and command completion
+
+Hub settings distinguish the protected built-in Owner role, edits to selected custom roles, and an explicit New Role state. The server owns authorization; role drafts never supply an update ID. Owner is excluded from invitation/member/Room permission choices. Invitation roles have a dedicated checkbox/name/permission-summary grid. The backend startup migration adds Owner to existing Hubs without changing ownerId, custom permissions, or account entitlements.
+
+Room Settings uses Room-specific labels and saves Enable Flux AI independently of permissions. Successful mutations refresh Room and shared Hub data; existing events/polling update other clients. Room sidebar rows display a muted 16px Flux symbol only when enabled. All Flux image wrappers are transparent; the rail retains its active border and focus treatment.
+
+The composer presents `/flux` only for a leading slash in enabled Rooms where the viewer can send. Its portal stays attached to the composer; pointer selection, arrows, Enter/Tab, Escape, outside dismissal and IME guards retain the draft and input focus. The previous persistent Flux suggestion is removed. Private Flux messaging and financial controls are unchanged.
+
+Site-owned interface labels across Foundry and Alloy use source-defined title case. User content, custom role names, Room/Hub names, commands, identifiers, prose, and the exact browser titles remain unchanged. Tooltips remain explicit opt-ins. Verification is through existing unit/integration checks and production builds, not browser automation or screenshots.

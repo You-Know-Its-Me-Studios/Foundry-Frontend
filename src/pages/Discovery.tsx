@@ -267,8 +267,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
           {people ? (
             <>
               {select("availability", "Availability", [
-                { value: "open", label: "Open to projects" },
-                { value: "limited", label: "Limited availability" },
+                { value: "open", label: "Open to Projects" },
+                { value: "limited", label: "Limited Availability" },
                 { value: "unavailable", label: "Unavailable" },
               ])}
               <MultiSelect
@@ -351,8 +351,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 ])}
                 {isDemoMode ? (
                   select("overlap", "Working overlap", [
-                    { value: "2", label: "2+ hours with 14–18 UTC" },
-                    { value: "4", label: "4 hours with 14–18 UTC" },
+                    { value: "2", label: "2+ Hours with 14–18 UTC" },
+                    { value: "4", label: "4 Hours with 14–18 UTC" },
                   ])
                 ) : (
                   <>
@@ -539,10 +539,10 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 people
                   ? !isDemoMode && !filterCount && !params.get("search")
                     ? "No Public Profiles Yet"
-                    : "No people match these filters"
+                    : "No People Match These Filters"
                   : !isDemoMode && !filterCount && !params.get("search")
                     ? "No Public Projects Yet"
-                    : "No projects match these filters"
+                    : "No Projects Match These Filters"
               }
               body={
                 people

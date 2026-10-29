@@ -65,7 +65,7 @@ export function Billing() {
             <div className="billing-summary">
               <section className="panel">
                 <div className="section-heading">
-                  <h2>{a.entitlements.fullAccess ? "Full access" : a.entitlements.plus ? "Foundry Plus" : "Free"}</h2>
+                  <h2>{a.entitlements.fullAccess ? "Full Access" : a.entitlements.plus ? "Foundry Plus" : "Free"}</h2>
                   <Badge>{a.entitlements.fullAccess ? "Complimentary" : sub ? label(sub.status) : "Active"}</Badge>
                 </div>
                 {a.entitlements.fullAccess && (
@@ -116,7 +116,7 @@ export function Billing() {
                 ) : null}
               </section>
               <section className="panel">
-                <h2>{a.entitlements.introductionsUnlimited ? "Introductions included" : `${a.entitlements.introductions} Introductions Available`}</h2>
+                <h2>{a.entitlements.introductionsUnlimited ? "Introductions Included" : `${a.entitlements.introductions} Introductions Available`}</h2>
                 {a.entitlements.introductionsUnlimited && <p>New introductions do not use credits. Your stored credit balances are preserved.</p>}
                 <dl className="compact-definition">
                   <div>
@@ -261,7 +261,7 @@ export function Billing() {
                                 setDecline(true);
                               }}
                             >
-                              Decline With a Reason
+                              Decline with a Reason
                             </button>
                           </div>
                         )}

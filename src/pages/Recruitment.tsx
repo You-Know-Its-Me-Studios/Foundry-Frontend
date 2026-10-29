@@ -208,10 +208,10 @@ export function Recruitment() {
                 <div className="activity-copy">
                   <span className="small muted">
                     {data.projects.find((p) => p.id === item.projectId)?.name ||
-                      "Unavailable project"}{" "}
+                      "Unavailable Project"}{" "}
                     · {senderId === person.id ? "Outgoing" : "Incoming"}
                   </span>
-                  <h3>{role?.title || "Unavailable role"}</h3>
+                  <h3>{role?.title || "Unavailable Role"}</h3>
                   <p>
                     {applicant
                       ? `${other?.name || "Private profile"} · ${item.message.slice(0, 95)}`
@@ -404,7 +404,7 @@ export function ApplicationDetail() {
             <div className="team-person">
               <Avatar person={applicant} />
               <div>
-                <h2>{applicant?.name || "Private profile"}</h2>
+                <h2>{applicant?.name || "Private Profile"}</h2>
                 <p>{applicant?.headline}</p>
                 {applicant && (
                   <Link
@@ -569,7 +569,7 @@ export function ApplicationDetail() {
                   </>
                 )}
                 <button
-                  aria-label="Open conversation in Alloy (opens in a new tab)"
+                  aria-label="Open Conversation in Alloy (Opens in a New Tab)"
                   className="button subtle full"
                   disabled={task.pending}
                   onClick={() => {
@@ -619,7 +619,7 @@ export function ApplicationDetail() {
       {confirm && (
         <Confirm
           title={
-            owner ? "Decline this application?" : "Withdraw your application?"
+            owner ? "Decline This Application?" : "Withdraw Your Application?"
           }
           body={
             owner
@@ -686,18 +686,18 @@ export function InvitationDetail() {
               to={`/workspace/offers/${o.id}`}
               key={o.id}
             >
-              <span>Offer revision {o.revisions.length}</span>
+              <span>Offer Revision {o.revisions.length}</span>
               <Badge>{enumLabel(o.status)}</Badge>
               <ArrowRight size={17} />
             </Link>
           ))}
         </section>
         <aside className="panel fit">
-          <h2>{recipient ? "Review the invitation" : "What happens next"}</h2>
+          <h2>{recipient ? "Review the Invitation" : "What Happens Next"}</h2>
           {recipient && i.status === "pending" && (
             <div className="stack-actions">
               <button
-                aria-label="Accept a Conversation (opens Alloy in a new tab)"
+                aria-label="Accept a Conversation (Opens Alloy in a New Tab)"
                 className="button"
                 disabled={task.pending || p?.status !== "published" || p.hidden}
                 onClick={() => {
@@ -727,7 +727,7 @@ export function InvitationDetail() {
           {i.status === "conversation" && (
             <>
               <button
-                aria-label="Open conversation in Alloy (opens in a new tab)"
+                aria-label="Open Conversation in Alloy (Opens in a New Tab)"
                 className="button subtle full"
                 disabled={task.pending}
                 onClick={() => {
@@ -996,7 +996,7 @@ export function OfferDetail() {
                     );
                   }}
                 >
-                  <Field label="What needs changing?" required>
+                  <Field label="What Needs Changing?" required>
                     <textarea
                       rows={4}
                       value={note}
@@ -1043,8 +1043,8 @@ export function OfferDetail() {
         <Confirm
           title={
             confirm === "decline"
-              ? "Decline this offer?"
-              : "Withdraw this offer?"
+              ? "Decline This Offer?"
+              : "Withdraw This Offer?"
           }
           body="The offer will close and the other persona will receive a notification. No team membership will be created."
           confirmLabel={

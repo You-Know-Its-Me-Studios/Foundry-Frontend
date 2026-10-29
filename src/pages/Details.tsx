@@ -256,13 +256,13 @@ export function ProjectDetail() {
               ))
             ) : (
               <Empty
-                title="No roles listed yet"
+                title="No Roles Listed Yet"
                 body="The owner is still defining the next contribution. Follow this project for updates."
               />
             )}
           </section>
           <section className="detail-section">
-            <h2>How AI Fits Into the Work</h2>
+            <h2>How AI Fits into the Work</h2>
             <dl className="editorial-dl">
               <dt>Tools</dt>
               <dd>{p.aiTools}</dd>
@@ -286,7 +286,7 @@ export function ProjectDetail() {
               />
             ) : (
               <Empty
-                title="No public updates yet"
+                title="No Public Updates Yet"
                 body="Published progress notes will appear here when the owner shares them."
               />
             )}
@@ -525,7 +525,7 @@ export function RoleDetail() {
             <Empty
               title={
                 r.status === "closed"
-                  ? "This role is closed"
+                  ? "This Role Is Closed"
                   : p.applicationAccess === "invite-only"
                     ? "Invite Only"
                     : enumLabel(p.recruitment)
@@ -542,7 +542,7 @@ export function RoleDetail() {
             />
           ) : !person ? (
             <>
-              <p className="muted">Sign in to apply.</p>
+              <p className="muted">Sign In to apply.</p>
               <Link
                 className="button full"
                 to={`/sign-in?next=${encodeURIComponent(`/projects/${p.id}/roles/${r.id}`)}`}
@@ -607,7 +607,7 @@ function ApplicationForm({ role }: { role: Role }) {
       }}
     >
       <Field
-        label="Why this role?"
+        label="Why This Role?"
         required
         hint="At least 40 characters. Refer to the existing work and the part you could take on."
       >

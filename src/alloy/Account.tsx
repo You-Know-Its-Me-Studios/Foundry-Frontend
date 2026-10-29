@@ -18,8 +18,8 @@ export function ProfileVisibility() {
   }, [person.visibility]);
   return <div className="alloy-visibility-setting">
     <label className="alloy-setting-row">
-      <span>Profile visibility</span>
-      <Select aria-label="Profile visibility" aria-describedby="alloy-visibility-status" value={value} disabled={action.pending}
+      <span>Profile Visibility</span>
+      <Select aria-label="Profile Visibility" aria-describedby="alloy-visibility-status" value={value} disabled={action.pending}
         onChange={(event) => {
           const next = event.target.value as Profile["visibility"];
           setValue(next); setFeedback("");
@@ -37,7 +37,7 @@ export function ProfileVisibility() {
           });
         }}>
         <option value="public">Public</option>
-        <option value="members">Foundry members</option>
+        <option value="members">Foundry Members</option>
         <option value="private">Private</option>
       </Select>
     </label>
@@ -153,11 +153,11 @@ export function AlloyAccountEditor() {
       <p>Your email changes only after verification. Other signed-in sessions will be signed out.</p>
       {params.get("reauth") === "failed" && <p className="alloy-field-error">Sign-in confirmation did not complete. Try again below.</p>}
       {needsIdentity && (account?.hasPassword ? <label className="alloy-field">
-        <span>Current password</span>
+        <span>Current Password</span>
         <input type="password" autoComplete="current-password" value={password} required disabled={busy} onChange={(event) => setPassword(event.target.value)} />
         {fieldError("password")}
       </label> : security.data?.status.emailConfirmation ? <label className="alloy-field">
-        <span>Code sent to your current email</span>
+        <span>Code Sent to Your Current Email</span>
         <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} required value={identityCode} disabled={busy} onChange={(event) => setIdentityCode(event.target.value)} />
         {fieldError("code")}
       </label> : <div className="alloy-actions">
@@ -165,11 +165,11 @@ export function AlloyAccountEditor() {
           <a className="alloy-secondary" key={provider} href={authClient.reauthenticationURL(provider as "google" | "github", "/alloy/settings/account")}>Confirm with {provider === "google" ? "Google" : "GitHub"}</a>)}
       </div>)}
       {pending && <>
-        <label className="alloy-field"><span>Code sent to {pending.email}</span>
+        <label className="alloy-field"><span>Code Sent to {pending.email}</span>
           <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} required value={emailCode} disabled={busy} onChange={(event) => setEmailCode(event.target.value)} />
           {fieldError("emailCode")}
         </label>
-        {security.data?.status.enabled && <label className="alloy-field"><span>Authenticator or recovery code</span>
+        {security.data?.status.enabled && <label className="alloy-field"><span>Authenticator or Recovery Code</span>
           <input autoComplete="one-time-code" value={factorCode} required disabled={busy} maxLength={100} onChange={(event) => setFactorCode(event.target.value)} />
           {fieldError("factorCode")}
         </label>}
@@ -178,7 +178,7 @@ export function AlloyAccountEditor() {
     {fieldError("form")}
     <p className="alloy-form-feedback" role="status">{feedback}</p>
     <div className="alloy-account-edit-actions">
-      <button className="alloy-primary" disabled={busy || ((emailChanged || !!pending) && security.loading)}>{busy ? "Saving…" : pending ? "Confirm email" : "Save changes"}</button>
+      <button className="alloy-primary" disabled={busy || ((emailChanged || !!pending) && security.loading)}>{busy ? "Saving…" : pending ? "Confirm Email" : "Save Changes"}</button>
       <button type="button" className="alloy-secondary" disabled={busy} onClick={() => void action.run(async () => {
         try {
           if (pending) await alloyApi.cancelEmailChange();

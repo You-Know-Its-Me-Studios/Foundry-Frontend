@@ -119,7 +119,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                     : "/workspace/learning"
         }
       >
-        Back to{" "}
+        Back To{" "}
         {kind === "resources"
           ? "Learning"
           : kind === "sessions"
@@ -346,7 +346,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           className="text-link"
                           onClick={() => open("reject")}
                         >
-                          Return With Feedback
+                          Return with Feedback
                         </button>
                       )}
                       {administrator && kind === "partners" && !r.confirmed && (

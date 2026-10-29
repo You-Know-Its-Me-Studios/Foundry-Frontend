@@ -351,7 +351,7 @@ export function Administration() {
                           }
                         />
                       </Field>
-                      <Field label="Expires At (UTC)">
+                      <Field label="Expires at (UTC)">
                         <input
                           required
                           type="datetime-local"

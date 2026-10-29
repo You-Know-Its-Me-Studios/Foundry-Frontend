@@ -110,7 +110,7 @@ export function WeeklyEditor({
         </select>
       </Field>
       {mode === "exact" ? (
-        <Field label="Hours Per Week" required>
+        <Field label="Hours per Week" required>
           <input
             type="number"
             min={0}

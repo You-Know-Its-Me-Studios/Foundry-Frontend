@@ -81,7 +81,7 @@ export function Marketplace() {
     <div className="container section market-page">
       <PageHead
         eyebrow="Foundry Marketplace"
-        title="Products From Independent Creators"
+        title="Products from Independent Creators"
         body="Games, tools and creative assets delivered through Foundry."
         actions={
           <>
@@ -329,7 +329,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     })
                   }
                 >
-                  {d.wishlisted ? "Remove From Wishlist" : "Save to Wishlist"}
+                  {d.wishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
                 </button>
               }
             />

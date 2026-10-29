@@ -168,7 +168,7 @@ describe("Homepage composition", () => {
     await render();
     expect(container.querySelector("img, .home-spotlight")).toBeNull();
     expect(container.textContent).toContain(
-      "Browse projects",
+      "Browse Projects",
     );
     expect(container.textContent).toContain(
       "No learning resources to show yet.",
@@ -199,10 +199,10 @@ describe("Homepage composition", () => {
     const buttons = Array.from(container.querySelectorAll("button"));
     await act(async () => {
       buttons
-        .find((button) => button.textContent === "Retry projects")!
+        .find((button) => button.textContent === "Retry Projects")!
         .click();
       buttons
-        .find((button) => button.textContent === "Retry learning")!
+        .find((button) => button.textContent === "Retry Learning")!
         .click();
     });
     expect(mocks.app.refresh).toHaveBeenCalledOnce();

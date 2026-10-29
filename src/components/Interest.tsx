@@ -156,7 +156,7 @@ export function InterestList({
               )}
               {owner && e.status !== "withdrawn" && (
                 <button
-                  aria-label="Open conversation in Alloy (opens in a new tab)"
+                  aria-label="Open Conversation in Alloy (Opens in a New Tab)"
                   className="button subtle"
                   disabled={task.pending}
                   onClick={() =>

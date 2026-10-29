@@ -232,7 +232,7 @@ export function WorkspaceProjects() {
           {projects.map((p) => (
             <article className="panel workspace-project-card" key={p.id}>
               <div className="section-heading">
-                <h2>{p.name || "Untitled project"}</h2>
+                <h2>{p.name || "Untitled Project"}</h2>
                 <Badge>
                   {p.status === "draft"
                     ? "Draft"
@@ -279,10 +279,10 @@ export function WorkspaceProjects() {
         <Empty
           title={
             tab === "drafts"
-              ? "No saved drafts"
+              ? "No Saved Drafts"
               : tab === "joined"
-                ? "You haven’t joined a project yet"
-                : "No owned projects yet"
+                ? "You Haven’t Joined a Project Yet"
+                : "No Owned Projects Yet"
           }
           body={
             tab === "joined"
@@ -398,7 +398,7 @@ export function Notifications() {
         </div>
       ) : (
         <Empty
-          title={unreadOnly ? "You’re up to date" : "No notifications yet"}
+          title={unreadOnly ? "You’re up to Date" : "No Notifications Yet"}
           body={
             isDemoMode
               ? "Notifications will appear when there’s recruitment activity, a new message, or an update to a project you follow. Preferences affect future notifications."

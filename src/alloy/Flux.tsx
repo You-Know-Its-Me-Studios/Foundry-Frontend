@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
-import type { Conversation } from "./api";
 import { useAction, useResource } from "./state";
 import { ErrorNotice, Loading, PageTitle } from "./ui";
 
@@ -16,22 +15,16 @@ export const fluxApi = {
 };
 export const fluxCredits = (units: number) => (units / 10000).toLocaleString(undefined, { maximumFractionDigits: 4 });
 
-export function FluxCommandSuggestion({ conversation, body, chooseCommand }: { conversation: Conversation; body: string; chooseCommand: () => void }) {
-  return conversation.kind === "room" && conversation.fluxEnabled && (!body || body === "/")
-    ? <div className="alloy-flux-hint"><button type="button" onClick={chooseCommand}>/flux <span>Ask Flux AI</span></button></div>
-    : null;
-}
-
 export function FluxRequestActivity({ conversationId }: { conversationId: string }) {
   const state = useResource(signal => fluxApi.requests(conversationId, signal), conversationId, 3000);
   const action = useAction(state.refresh);
   const requests = (state.data?.requests || []).filter(item => !item.responseMessageId && item.state !== "completed" && item.state !== "cancelled");
   if (!requests.length && !state.error) return null;
-  return <section className="alloy-flux-activity" aria-label="Your Flux requests">
+  return <section className="alloy-flux-activity" aria-label="Your Flux Requests">
     <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
     {requests.slice(0, 3).map(item => <div className="alloy-flux-request" key={item.id}>
       <div className="alloy-actions"><strong>Flux AI</strong><span>{item.state === "failed" ? "Could not reply" : "Working…"}</span>
-        {!item.responseMessageId && !["completed", "failed", "cancelled"].includes(item.state) && <button type="button" disabled={action.pending} onClick={() => void action.run(() => fluxApi.cancel(item.id))}>Cancel request</button>}
+        {!item.responseMessageId && !["completed", "failed", "cancelled"].includes(item.state) && <button type="button" disabled={action.pending} onClick={() => void action.run(() => fluxApi.cancel(item.id))}>Cancel Request</button>}
       </div>
       {item.partialText && !item.responseMessageId && <p className="alloy-flux-partial">{item.partialText}</p>}
       {item.error && <p role="status">{item.error}</p>}
@@ -94,13 +87,13 @@ export function FluxBillingScreen() {
     {feedback && <p role="status">{feedback}</p>}
     {state.loading ? <Loading /> : state.data && <>
       {!state.data.enabled && <p className="alloy-flux-notice" role="status">{state.data.reason || "Flux is temporarily unavailable. No credits will be charged."}</p>}
-      {state.data.fullAccess && <section className="alloy-flux-wallet"><h2>Full access</h2><p>Use Flux without a subscription or credit purchase. Your existing credits and billing history are preserved.</p></section>}
-      <section className="alloy-flux-wallet"><h2>Your Flux wallet</h2><strong>{fluxCredits(state.data.balanceMicroUsd)} credits available</strong><p>{state.data.includedCredits.toLocaleString()} monthly · {state.data.purchasedCredits.toLocaleString()} purchased · {state.data.reservedCredits.toLocaleString()} reserved</p>{state.data.renewalAt && <p>Next monthly allowance: {new Date(state.data.renewalAt).toLocaleDateString()}</p>}</section>
-      {!state.data.fullAccess && <><div className="alloy-flux-offers">{offers.map(offer => <section key={offer.id}><h2>{offer.name}</h2><strong>{offer.price}</strong><p>{offer.detail}</p><button className="alloy-primary" disabled={!state.data!.purchaseAvailable || action.pending || (offer.id !== "pack" && !!state.data!.subscription && ["active", "trialing", "past_due"].includes(state.data!.subscription.status))} onClick={() => checkout(offer.id)}>{offer.id === "pack" ? "Buy credits" : "Subscribe"}</button></section>)}</div>
+      {state.data.fullAccess && <section className="alloy-flux-wallet"><h2>Full Access</h2><p>Use Flux without a subscription or credit purchase. Your existing credits and billing history are preserved.</p></section>}
+      <section className="alloy-flux-wallet"><h2>Your Flux Wallet</h2><strong>{fluxCredits(state.data.balanceMicroUsd)} credits available</strong><p>{state.data.includedCredits.toLocaleString()} monthly · {state.data.purchasedCredits.toLocaleString()} purchased · {state.data.reservedCredits.toLocaleString()} reserved</p>{state.data.renewalAt && <p>Next monthly allowance: {new Date(state.data.renewalAt).toLocaleDateString()}</p>}</section>
+      {!state.data.fullAccess && <><div className="alloy-flux-offers">{offers.map(offer => <section key={offer.id}><h2>{offer.name}</h2><strong>{offer.price}</strong><p>{offer.detail}</p><button className="alloy-primary" disabled={!state.data!.purchaseAvailable || action.pending || (offer.id !== "pack" && !!state.data!.subscription && ["active", "trialing", "past_due"].includes(state.data!.subscription.status))} onClick={() => checkout(offer.id)}>{offer.id === "pack" ? "Buy Credits" : "Subscribe"}</button></section>)}</div>
       <p>Tax is calculated at checkout. Subscription credits are used before pack credits. Cancel before renewal; benefits continue through your paid-through term. Pack credits remain after cancellation.</p></>}
       {state.data.reversalDebtCredits > 0 && <p role="status">{state.data.reversalDebtCredits.toLocaleString()} credits from reversed payments offset your available balance.</p>}
       <p>1 Flux credit represents $0.01 of metered AI processing at normal provider rates. Each paid request reserves up to {state.data.maximumRequestCredits} credits. Charges stay within that limit, and unused reservations return to your wallet. Unitemized provider expenses are covered by the platform. Flux is separate from Foundry Plus and introduction credits.</p>
-      {state.data.managementAvailable && <section><h2>Flux billing</h2>{state.data.subscription && <p>{state.data.subscription.status}{state.data.subscription.paidThrough ? ` · Paid through ${new Date(state.data.subscription.paidThrough).toLocaleDateString()}` : ""}{state.data.subscription.cancelAtPeriodEnd ? " · Ends after the paid term" : ""}</p>}<button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(async () => { const result = await request<{ url: string }>("/alloy/flux/portal", "POST", {}); window.location.assign(result.url); })}>Manage Flux billing</button></section>}
+      {state.data.managementAvailable && <section><h2>Flux Billing</h2>{state.data.subscription && <p>{state.data.subscription.status}{state.data.subscription.paidThrough ? ` · Paid through ${new Date(state.data.subscription.paidThrough).toLocaleDateString()}` : ""}{state.data.subscription.cancelAtPeriodEnd ? " · Ends after the paid term" : ""}</p>}<button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(async () => { const result = await request<{ url: string }>("/alloy/flux/portal", "POST", {}); window.location.assign(result.url); })}>Manage Flux Billing</button></section>}
       <div className="alloy-actions"><Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service ↗</Link><Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy ↗</Link></div>
     </>}
   </div>;

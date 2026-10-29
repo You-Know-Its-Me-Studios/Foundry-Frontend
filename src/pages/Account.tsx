@@ -65,7 +65,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
         </Link>
       </div>
       <div className="account-form panel">
-        <h2>{register ? "Create a demo profile" : "Enter a demo workspace"}</h2>
+        <h2>{register ? "Create a Demo Profile" : "Enter a Demo Workspace"}</h2>
         {register ? (
           <form
             className="form-stack"
@@ -107,7 +107,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
                 />
               </div>
             </Field>
-            <Field label="What brings you here?">
+            <Field label="What Brings You Here?">
               <select
                 value={intent}
                 onChange={(e) => setIntent(e.target.value as Profile["intent"])}

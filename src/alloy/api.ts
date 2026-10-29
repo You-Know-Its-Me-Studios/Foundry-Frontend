@@ -37,7 +37,8 @@ export type Member = {
   state: "active" | "requested" | "removed";
   joinedAt: string;
 };
-export type Role = { id: string; name: string; permissions: string[] };
+export type Role = { id: string; name: string; permissions: string[]; builtin?: "owner" };
+export const assignableRole = (role: Role) => role.id !== "owner" && role.builtin !== "owner";
 export type Permissions = Record<string, boolean>;
 export type Conversation = {
   id: string;
@@ -369,7 +370,7 @@ export const alloyApi = {
   saveRole: (
     id: string,
     input: { id?: string; name: string; permissions: string[] },
-  ) => request(`/alloy/communities/${path(id)}/roles`, "POST", input),
+  ) => request<Role>(`/alloy/communities/${path(id)}/roles`, "POST", input),
   createArtifact: (id: string, input: Record<string, unknown>) =>
     request<Artifact>(
       `/alloy/conversations/${path(id)}/artifacts`,

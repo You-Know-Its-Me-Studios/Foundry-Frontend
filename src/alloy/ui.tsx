@@ -26,7 +26,7 @@ export function spaceTypeLabel(template?: string) {
   const labels: Record<string, string> = {
     project: "Team",
     community: "Community",
-    "study-group": "Study group",
+    "study-group": "Study Group",
     studio: "Studio",
     blank: "Custom",
   };
@@ -42,9 +42,9 @@ export function spacePurposeLabel(
 }
 
 export const membershipLabels: Record<Community["visibility"], string> = {
-  private: "Invite only",
-  restricted: "Request to join",
-  public: "Open joining",
+  private: "Invite Only",
+  restricted: "Request to Join",
+  public: "Open Joining",
 };
 export function spaceListingLabel(
   space: Pick<Community, "listingVisibility" | "visibility">,
@@ -286,7 +286,7 @@ export function Select({
       >
         <span className="alloy-select-value">
           {options.find((option) => option.value === value)?.label ||
-            "Choose an option"}
+            "Choose an Option"}
         </span>
         <CaretDown size={16} aria-hidden="true" />
       </button>
@@ -300,11 +300,13 @@ export function TaskPage({
   close,
   children,
   fullWidth = false,
+  backLabel = "Back to Conversation",
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
   fullWidth?: boolean;
+  backLabel?: string;
 }) {
   return (
     <section
@@ -313,7 +315,7 @@ export function TaskPage({
       <header className="alloy-section-title">
         <h2>{title}</h2>
         <button className="alloy-secondary" onClick={close}>
-          Back to conversation
+          {backLabel}
         </button>
       </header>
       {children}

@@ -167,7 +167,7 @@ export function ResourceBundles({
             <Field label="Agreed Creator Funding (USD)">
               <MoneyInput value={amount} onChange={setAmount} />
             </Field>
-            <Field label="Access Starts At (UTC)" required>
+            <Field label="Access Starts at (UTC)" required>
               <input
                 type="datetime-local"
                 required
@@ -175,7 +175,7 @@ export function ResourceBundles({
                 onChange={(e) => setStartsAt(e.target.value)}
               />
             </Field>
-            <Field label="Access Ends At (UTC)" required>
+            <Field label="Access Ends at (UTC)" required>
               <input
                 type="datetime-local"
                 required

@@ -553,7 +553,7 @@ export function MarketplaceSupport() {
                   to={`/alloy/messages/support-${encodeURIComponent(selected.id)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open support conversation in Alloy (opens in a new tab)"
+                  aria-label="Open Support Conversation in Alloy (Opens in a New Tab)"
                 >
                   Open Conversation in Alloy
                 </Link>

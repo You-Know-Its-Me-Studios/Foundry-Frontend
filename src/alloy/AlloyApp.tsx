@@ -88,8 +88,8 @@ function AlloyContent() {
         <Empty
           title={
             mfaChallenge
-              ? "Complete your sign-in"
-              : "A place to make things together"
+              ? "Complete Your Sign-in"
+              : "A Place to Make Things Together"
           }
         >
           <p>Use your Foundry account to open Alloy.</p>
@@ -101,7 +101,7 @@ function AlloyContent() {
                 : `/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`
             }
           >
-            Continue to Foundry sign-in <ArrowUpRight size={18} />
+            Continue to Foundry Sign-in <ArrowUpRight size={18} />
           </Link>
         </Empty>
       </div>
@@ -196,7 +196,7 @@ function Shell() {
           ? "Messages"
           : location.pathname.startsWith("/alloy/communities")
             ? "Hubs"
-            : "Home base";
+            : "Home Base";
   useEffect(() => {
     setNavigationOpen(false);
     setSidebarSelection(undefined);
@@ -237,7 +237,7 @@ function Shell() {
       to="/"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Open Foundry (opens in a new tab)"
+      aria-label="Open Foundry (Opens in a New Tab)"
     >
       Open Foundry <ArrowUpRight size={18} />
     </Link>
@@ -260,7 +260,7 @@ function Shell() {
       </a>
       <aside
         className="alloy-rail"
-        aria-label="Alloy destinations"
+        aria-label="Alloy Destinations"
         onClick={(event) => {
           const anchor = (event.target as Element).closest<HTMLAnchorElement>(
             "a[href]",
@@ -275,7 +275,7 @@ function Shell() {
         }}
       >
         <div className="alloy-rail-scroll">
-          <Link className="alloy-rail-brand" to="/alloy" aria-label="Alloy Home base">
+          <Link className="alloy-rail-brand" to="/alloy" aria-label="Alloy Home Base">
             <img src="/media/alloy-emblem.svg?v=amber" alt="" width={32} height={32} />
             <span>Alloy</span>
           </Link>
@@ -284,8 +284,8 @@ function Shell() {
               className={`alloy-rail-button${primaryDestination === "home" ? " active" : ""}`}
               to="/alloy"
               aria-current={primaryDestination === "home" ? "page" : undefined}
-              aria-label="Home base"
-              data-tooltip="Home base"
+              aria-label="Home Base"
+              data-tooltip="Home Base"
             >
               <House size={20} weight="fill" />
             </Link>
@@ -305,7 +305,7 @@ function Shell() {
             </Link>
           </nav>
           <span className="alloy-rail-divider" aria-hidden="true" />
-          <nav className="alloy-rail-communities" aria-label="Your hubs">
+          <nav className="alloy-rail-communities" aria-label="Your Hubs">
             {communities.map((item) => {
               const count =
                 home?.conversations
@@ -342,15 +342,15 @@ function Shell() {
           <Link
             className="alloy-rail-button alloy-rail-create"
             to="/alloy/communities/new"
-            aria-label="Create a hub"
-            data-tooltip="Create a hub"
+            aria-label="Create a Hub"
+            data-tooltip="Create a Hub"
           >
             <Plus size={20} />
           </Link>
         </div>
         <nav className="alloy-rail-utility" aria-label="Flux">
           <Link
-            className={`alloy-rail-button${primaryDestination === "flux" ? " active" : ""}`}
+            className={`alloy-rail-button alloy-rail-flux${primaryDestination === "flux" ? " active" : ""}`}
             to="/alloy/flux"
             aria-current={primaryDestination === "flux" ? "page" : undefined}
             aria-label="Flux AI"
@@ -390,8 +390,8 @@ function Shell() {
           <Link
             className="alloy-icon"
             to="/alloy/messages/new"
-            aria-label="New conversation"
-            data-tooltip="New conversation"
+            aria-label="New Conversation"
+            data-tooltip="New Conversation"
           >
             <Plus size={18} />
           </Link>
@@ -399,7 +399,7 @@ function Shell() {
         <div
           className="alloy-sidebar-tabs"
           role="tablist"
-          aria-label="Conversation lists"
+          aria-label="Conversation Lists"
         >
           {(["communities", "people"] as const).map((mode, index) => (
             <button
@@ -522,8 +522,8 @@ function Shell() {
                             <Link
                               className="alloy-icon alloy-create-channel"
                               to={`/alloy/communities/${item.id}/settings/rooms`}
-                              aria-label="Create a room"
-                              data-tooltip="Create a room"
+                              aria-label="Create a Room"
+                              data-tooltip="Create a Room"
                             >
                               <Plus size={18} />
                             </Link>
@@ -536,7 +536,7 @@ function Shell() {
                             end
                           >
                             <Hash size={18} />
-                            <span>{room.subject}</span>
+                            <span className="alloy-room-label"><span>{room.subject}</span>{room.fluxEnabled === true && <img className="alloy-room-flux" src={FLUX_AVATAR} width={16} height={16} alt="Flux Enabled" />}</span>
                             {room.unread > 0 && (
                               <span
                                 className="alloy-sidebar-unread"
@@ -559,7 +559,7 @@ function Shell() {
             )}
             <Link className="alloy-sidebar-directory" to="/alloy/communities">
               <UsersThree size={18} />
-              Explore hubs
+              Explore Hubs
             </Link>
           </section>
           <section
@@ -570,7 +570,7 @@ function Shell() {
           >
             <nav
               className="alloy-sidebar-conversations"
-              aria-label="People and conversations"
+              aria-label="People and Conversations"
             >
               {home?.conversationRequests?.map((invitation) => (
                 <Link
@@ -628,7 +628,7 @@ function Shell() {
             )}
             <Link className="alloy-sidebar-directory" to="/alloy/messages">
               <ChatCircle size={18} />
-              All messages
+              All Messages
             </Link>
           </section>
         </div>
@@ -657,8 +657,8 @@ function Shell() {
         <NavLink
           className="alloy-icon"
           to="/alloy/settings"
-          aria-label="Alloy settings"
-          data-tooltip="Alloy settings"
+          aria-label="Alloy Settings"
+          data-tooltip="Alloy Settings"
         >
           <GearSix size={18} />
         </NavLink>
@@ -722,19 +722,19 @@ function Shell() {
                         to={`/projects/${community.projectId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Open ${linkedProject?.name || "linked Foundry project"} (opens in a new tab)`}
+                        aria-label={`Open ${linkedProject?.name || "Linked Foundry Project"} (opens in a new tab)`}
                       >
                         {linkedProject
                           ? linkedProject.name
-                          : "Linked to Foundry project"}
+                          : "Linked to Foundry Project"}
                         <ArrowUpRight size={18} />
                       </Link>
                     ) : (
                       <span>
                         {community.listingVisibility
                           ? community.listingVisibility === "listed"
-                            ? "Listed hub"
-                            : "Unlisted hub"
+                            ? "Listed Hub"
+                            : "Unlisted Hub"
                           : "Hub"}
                       </span>
                     )}
@@ -836,8 +836,8 @@ function Shell() {
             <Route
               path="*"
               element={
-                <Empty title="This hub could not be found">
-                  <Link to="/alloy">Back to Home base</Link>
+                <Empty title="This Hub Could Not Be Found">
+                  <Link to="/alloy">Back to Home Base</Link>
                 </Empty>
               }
             />
@@ -893,11 +893,11 @@ function HomeScreen() {
     <div className="alloy-actions">
       <Link className="alloy-primary" to="/alloy/communities/new">
         <Plus size={18} />
-        Create a hub
+        Create a Hub
       </Link>
       <Link className="alloy-secondary" to="/alloy/messages/new">
         <ChatCircle size={18} />
-        Start conversation
+        Start Conversation
       </Link>
     </div>
   );
@@ -905,7 +905,7 @@ function HomeScreen() {
     <div className="alloy-page alloy-home-page">
       <header className="alloy-home-header">
         <div>
-          <h1>Home base</h1>
+          <h1>Home Base</h1>
           <p>Conversations, contributions, and the people you build with.</p>
         </div>
         {!empty && creationActions}
@@ -913,14 +913,14 @@ function HomeScreen() {
       <ErrorNotice error={action.error} />
       {empty && (
         <section className="alloy-panel alloy-home-invitation">
-          <h2>Bring your people together</h2>
+          <h2>Bring Your People Together</h2>
           <p>
             Create a hub for your team, start a conversation, and share
             the work you’re building.
           </p>
           {creationActions}
           <Link className="alloy-home-browse" to="/alloy/communities">
-            Explore hubs <ArrowUpRight size={18} />
+            Explore Hubs <ArrowUpRight size={18} />
           </Link>
         </section>
       )}
@@ -933,7 +933,7 @@ function HomeScreen() {
               {attentionCount > 0 && (
                 <section className="alloy-section alloy-home-attention">
                   <div className="alloy-section-title">
-                    <h2>On your radar</h2>
+                    <h2>On Your Radar</h2>
                     <span>
                       {attentionCount} {attentionCount === 1 ? "item" : "items"}
                     </span>
@@ -987,10 +987,10 @@ function HomeScreen() {
                       >
                         <span className="alloy-eyebrow">INVITATION</span>
                         <h3>
-                          {invite.communityName || "Hub invitation"}
+                          {invite.communityName || "Hub Invitation"}
                         </h3>
                         <span>
-                          Review invitation <ArrowUpRight size={18} />
+                          Review Invitation <ArrowUpRight size={18} />
                         </span>
                       </Link>
                     ))}
@@ -1016,9 +1016,9 @@ function HomeScreen() {
               {communities.length > 0 && (
                 <section className="alloy-section">
                   <div className="alloy-section-title">
-                    <h2>Your hubs</h2>
+                    <h2>Your Hubs</h2>
                     <Link to="/alloy/communities">
-                      Explore hubs <ArrowUpRight size={18} />
+                      Explore Hubs <ArrowUpRight size={18} />
                     </Link>
                   </div>
                   <div className="alloy-card-grid alloy-home-community-grid">
@@ -1127,9 +1127,9 @@ function HomeScreen() {
               aria-labelledby="alloy-home-recent-title"
             >
               <div className="alloy-section-title">
-                <h2 id="alloy-home-recent-title">Recent conversations</h2>
+                <h2 id="alloy-home-recent-title">Recent Conversations</h2>
                 <Link to="/alloy/messages">
-                  All messages
+                  All Messages
                 </Link>
               </div>
               <div className="alloy-home-conversation-list">
@@ -1153,7 +1153,7 @@ function LiveScreen() {
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
-      <PageTitle eyebrow="LIVE" title="Make room for a conversation." />
+      <PageTitle eyebrow="LIVE" title="Make Room for a Conversation." />
       <p className="alloy-lede">
         Voice, video, and screen sharing are not available yet. Your
         conversations and Workbench are ready to use.
@@ -1165,8 +1165,8 @@ function LiveScreen() {
           ))}
         </div>
       ) : (
-        <Empty title="Your conversations will appear here">
-          <Link to="/alloy/messages">Start a conversation</Link>
+        <Empty title="Your Conversations Will Appear Here">
+          <Link to="/alloy/messages">Start a Conversation</Link>
         </Empty>
       )}
     </div>

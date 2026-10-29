@@ -2773,7 +2773,7 @@ function ReleaseManager({
                   })
                 }
               >
-                Remove From Draft
+                Remove from Draft
               </button>
             </article>
           ))}

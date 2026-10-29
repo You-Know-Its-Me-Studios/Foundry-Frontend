@@ -190,7 +190,7 @@ export function EngagementAnalytics() {
       >
         {state.data?.access === false ? (
           <section className="panel">
-            <h2>Included With Foundry Plus</h2>
+            <h2>Included with Foundry Plus</h2>
             <p>
               Profile and project engagement reports are included with Plus.
             </p>

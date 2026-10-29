@@ -747,8 +747,8 @@ function ResourceBody({
         <div className="locked-resource panel">
           <h2>
             {fullAccess
-              ? r.price.amount > 0 ? "Purchase Access" : "Access unavailable"
-              : r.plusIncluded ? "Included With Plus" : "Purchase Access"}
+              ? r.price.amount > 0 ? "Purchase Access" : "Access Unavailable"
+              : r.plusIncluded ? "Included with Plus" : "Purchase Access"}
           </h2>
           {r.price.amount > 0 && (
             <PurchaseButton

@@ -799,7 +799,7 @@ function Editor() {
                       <div>
                         <h3>
                           {data.profiles.find((p) => p.id === m.profileId)
-                            ?.name || "Private profile"}
+                            ?.name || "Private Profile"}
                         </h3>
                         <p>{m.title}</p>
                         <Badge>Member</Badge>
@@ -1115,7 +1115,7 @@ function Editor() {
                 <details className="draft-preview" open>
                   <summary>Public Page Preview</summary>
                   <ProjectMedia project={model} />
-                  <h2>{input.name || "Untitled project"}</h2>
+                  <h2>{input.name || "Untitled Project"}</h2>
                   <p className="lede">
                     {input.tagline || "Add a one-sentence pitch in Basics."}
                   </p>
@@ -1144,7 +1144,7 @@ function Editor() {
                     .map((r, i) => (
                       <div className="role-card" key={i}>
                         <div>
-                          <h3>{r.title || "Untitled role"}</h3>
+                          <h3>{r.title || "Untitled Role"}</h3>
                           <p>{r.description}</p>
                           <TermsSummary
                             compensation={r.compensation}
@@ -1214,7 +1214,7 @@ function Editor() {
       </div>
       {blocker.state === "blocked" && (
         <Modal
-          title="Leave with unsaved changes?"
+          title="Leave with Unsaved Changes?"
           onClose={() => blocker.reset?.()}
         >
           <p className="muted">Your latest edits have not been saved.</p>

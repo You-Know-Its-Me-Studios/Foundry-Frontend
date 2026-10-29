@@ -438,7 +438,7 @@ export function RequireSession({
     return (
       <div className="container narrow section">
         <Empty
-          title="Moderator access required"
+          title="Moderator Access Required"
           body="Your account does not have permission to review reports."
           action={
             <Link

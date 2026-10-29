@@ -36,7 +36,7 @@ vi.mock("../app/state", () => ({
   useApp: () => ({ services: mocks.services, data: { media: [] } }),
 }));
 vi.mock("../services/api", () => ({ request: vi.fn(), isDemoMode: false }));
-vi.mock("./api", () => ({ alloyApi: mocks.api }));
+vi.mock("./api", async (original) => ({ ...(await original<object>()), alloyApi: mocks.api }));
 vi.mock("./useDraft", () => ({ useDraft: () => mocks.draft }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -154,7 +154,7 @@ it("does not redirect after shared-work creation finishes on an unmounted task",
   const pending = deferred<{ id: string }>();
   mocks.api.createArtifact.mockReturnValue(pending.promise);
   await render("");
-  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add to workbench"]')!.click());
+  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add to Workbench"]')!.click());
   await submit();
   expect(mocks.api.createArtifact).toHaveBeenCalledOnce();
   await act(async () => navigate("/alloy/settings"));
@@ -173,7 +173,7 @@ it("does not redirect when navigation changes during the post-create refresh", a
     .mockReturnValueOnce(pending.promise);
   mocks.api.createArtifact.mockResolvedValue({ id: "new-work" });
   await render("");
-  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add to workbench"]')!.click());
+  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add to Workbench"]')!.click());
   await submit();
   await act(async () => navigate("/alloy/settings"));
   await act(async () => {
@@ -289,4 +289,27 @@ it("requires a predefined reason and conditional details, preserving input after
   expect(api).toHaveBeenLastCalledWith("/alloy/reports", "POST", { conversationId: "conversation", messageId: "reported", reasonCode: "other", details: "An explanation" });
   expect(container.textContent).toContain("Your report was submitted for moderation.");
   expect(mocks.draft.clearIfMatches).not.toHaveBeenCalled();
+});
+
+it("saves the owner-only Room Flux setting independently, prevents repeats, and retains saved state on failure", async () => {
+  const detail = await mocks.api.conversation();
+  detail.conversation = { ...detail.conversation, kind: "room", communityId: "hub", fluxEnabled: false, permissions: { ...detail.conversation.permissions, manageRooms: true } };
+  mocks.api.conversation.mockImplementation(async () => structuredClone(detail));
+  const pending = deferred<unknown>();
+  mocks.api.conversationAction.mockReturnValueOnce(pending.promise);
+  await render("?panel=menu");
+  expect(container.textContent).toContain("Room Settings");
+  expect(container.textContent).toContain("Back to Room");
+  const toggle = container.querySelector<HTMLInputElement>('[role="switch"]')!;
+  expect(toggle.checked).toBe(false);
+  await act(async () => { toggle.click(); toggle.click(); });
+  expect(toggle.disabled).toBe(true);
+  expect(mocks.api.conversationAction).toHaveBeenCalledOnce();
+  expect(mocks.api.conversationAction).toHaveBeenCalledWith("conversation", "flux", { fluxEnabled: true });
+  detail.conversation.fluxEnabled = true;
+  await act(async () => pending.resolve({ updated: true }));
+  expect(toggle.checked).toBe(true); expect(mocks.refresh).toHaveBeenCalled();
+  mocks.api.conversationAction.mockRejectedValueOnce(new Error("Setting could not be saved"));
+  await act(async () => toggle.click());
+  expect(toggle.checked).toBe(true); expect(container.textContent).toContain("Setting could not be saved");
 });

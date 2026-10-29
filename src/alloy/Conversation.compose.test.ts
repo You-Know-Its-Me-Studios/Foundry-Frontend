@@ -165,7 +165,7 @@ it("hydrates saved recipients, exposes unavailable ones and blocks creation unti
   expect(container.textContent).toContain("A selected person is unavailable");
   const open = () =>
     [...container.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => ["Open group conversation", "Send message"].includes(button.textContent || ""),
+      (button) => ["Open Group Conversation", "Send Message"].includes(button.textContent || ""),
     )!;
   expect(open().disabled).toBe(true);
   await act(async () =>

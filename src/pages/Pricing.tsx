@@ -38,7 +38,7 @@ export function Pricing() {
             )}
             {fullAccess && (
               <section className="panel">
-                <h2>Full access</h2>
+                <h2>Full Access</h2>
                 <p>Your Foundry features and introductions are included. You do not need a Plus subscription or credit pack.</p>
                 <Link className="text-link" to="/workspace/billing">Your Access & Billing</Link>
               </section>

@@ -33,6 +33,7 @@ import { ServiceError } from "../domain/models";
 import { request } from "../services/api";
 import {
   alloyApi,
+  assignableRole,
   type Conversation,
   type Detail,
   type Message,
@@ -70,7 +71,8 @@ import {
 import { useDraft } from "./useDraft";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations } from "./conversations";
-import { FluxAnswer, FluxCommandSuggestion, FluxRequestActivity, fluxApi } from "./Flux";
+import { FluxAnswer, FluxRequestActivity, fluxApi } from "./Flux";
+import { useSlashCommands } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
 
 export function Conversations() {
@@ -83,9 +85,9 @@ export function Conversations() {
       <PageTitle title="Messages">
         <div className="alloy-messages-actions">
           <Link className="alloy-primary" to="/alloy/messages/new">
-            <Plus size={18} /> New conversation
+            <Plus size={18} /> New Conversation
           </Link>
-          <Link className="alloy-secondary" to="/alloy/search?scope=messages">Search messages</Link>
+          <Link className="alloy-secondary" to="/alloy/search?scope=messages">Search Messages</Link>
         </div>
       </PageTitle>
       {conversations.length ? (
@@ -96,13 +98,13 @@ export function Conversations() {
               key={conversation.id}
             />
           ))}
-          {conversations.length > limit && <button className="alloy-secondary" onClick={() => setLimit(limit + 50)}>Load more conversations</button>}
+          {conversations.length > limit && <button className="alloy-secondary" onClick={() => setLimit(limit + 50)}>Load More Conversations</button>}
         </div>
       ) : (
-        <Empty title="No direct conversations yet">
+        <Empty title="No Direct Conversations Yet">
           <p>Talk one to one or bring a group together.</p>
           <Link className="alloy-secondary" to="/alloy/messages/new">
-            Start a conversation
+            Start a Conversation
           </Link>
         </Empty>
       )}
@@ -249,9 +251,9 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   }, [query]);
   return (
     <div className="alloy-page alloy-compose-page">
-      <PageTitle eyebrow="MESSAGES" title="Start a conversation">
+      <PageTitle eyebrow="MESSAGES" title="Start a Conversation">
         <Link className="alloy-secondary" to="/alloy/messages">
-          Back to messages
+          Back to Messages
         </Link>
       </PageTitle>
       <form
@@ -297,7 +299,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
                 someone else to continue.
               </p>
             )}
-          <Field label="Find people">
+          <Field label="Find People">
             <input
               autoFocus
               placeholder="Search a name or handle…"
@@ -360,7 +362,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
             </p>
           )}
           {selected.length > 1 ? (
-            <Field label="Group name">
+            <Field label="Group Name">
               <input maxLength={100} required value={subject} onChange={(e) => setSubject(e.target.value)} />
             </Field>
           ) : selected.length === 1 ? (
@@ -376,7 +378,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
               action.pending
             }
           >
-            {action.pending ? "Sending…" : selected.length === 1 ? "Send message" : "Open group conversation"}
+            {action.pending ? "Sending…" : selected.length === 1 ? "Send Message" : "Open Group Conversation"}
           </button>
         </fieldset>
       </form>
@@ -466,6 +468,8 @@ function ConversationContent({ id }: { id: string }) {
     conversation = detail?.conversation,
     messages = mergeMessages(older, detail?.messages || []),
     selectedArtifact = params.get("artifact");
+  const messageInput = useRef<HTMLTextAreaElement>(null);
+  const commands = useSlashCommands(messageInput, draft.draft.body, conversation?.kind === "room" && conversation.fluxEnabled === true && conversation.permissions.send && !panel, body => draft.change({ body }));
   const fluxInvocation = conversation?.service === "flux" || (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
   const [preparingFlux, setPreparingFlux] = useState(false),
     [composeError, setComposeError] = useState("");
@@ -657,12 +661,12 @@ function ConversationContent({ id }: { id: string }) {
       setParams(next);
     });
   }
-  if (state.loading) return <Loading label="Opening conversation…" />;
+  if (state.loading) return <Loading label="Opening Conversation…" />;
   if (!detail || !conversation)
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/messages">Back to messages</Link>
+        <Link to="/alloy/messages">Back to Messages</Link>
       </div>
     );
   const visible =
@@ -710,7 +714,7 @@ function ConversationContent({ id }: { id: string }) {
       <header className="alloy-conversation-heading">
         <Link
           className="alloy-icon alloy-conversation-back"
-          aria-label="All conversations"
+          aria-label="All Conversations"
           to="/alloy/messages"
         >
           <ArrowLeft size={21} />
@@ -726,14 +730,14 @@ function ConversationContent({ id }: { id: string }) {
           <h1>{conversation.subject}</h1>
           <p className="alloy-channel-description">
             {conversation.kind === "support"
-              ? "Marketplace support"
+              ? "Marketplace Support"
               : conversation.kind === "room"
-                ? `${spaceTypeLabel(global.home?.communities.find((space) => space.id === conversation.communityId)?.template)} room`
+                ? `${spaceTypeLabel(global.home?.communities.find((space) => space.id === conversation.communityId)?.template)} Room`
                 : conversation.kind === "project"
-                  ? "Project conversation"
+                  ? "Project Conversation"
                   : conversation.kind === "group"
-                    ? "Group conversation"
-                    : "Direct conversation"}
+                    ? "Group Conversation"
+                    : "Direct Conversation"}
             {" · "}
             {detail.members.length}{" "}
             {detail.members.length === 1 ? "person" : "people"}
@@ -743,12 +747,12 @@ function ConversationContent({ id }: { id: string }) {
           <form
             className="alloy-channel-search"
             role="search"
-            aria-label="Search this conversation"
+            aria-label="Search This Conversation"
             onSubmit={searchConversation}
           >
             <input
               type="search"
-              aria-label="Search this conversation"
+              aria-label="Search This Conversation"
               placeholder="Search this conversation"
               disabled={action.pending}
               value={search}
@@ -759,7 +763,7 @@ function ConversationContent({ id }: { id: string }) {
             />
             <button
               type="submit"
-              aria-label="Search messages" data-tooltip="Search messages"
+              aria-label="Search Messages" data-tooltip="Search Messages"
               disabled={action.pending}
             >
               <MagnifyingGlass size={18} aria-hidden="true" />
@@ -768,7 +772,7 @@ function ConversationContent({ id }: { id: string }) {
           {!support && (
             <button
               className="alloy-icon"
-              aria-label="Add to workbench" data-tooltip="Add to workbench"
+              aria-label="Add to Workbench" data-tooltip="Add to Workbench"
               ref={headerShare}
               disabled={!canSend}
               aria-haspopup="dialog"
@@ -787,14 +791,14 @@ function ConversationContent({ id }: { id: string }) {
           </button>
           <button
             className="alloy-icon"
-            aria-label="Conversation members" data-tooltip="Members"
+            aria-label="Conversation Members" data-tooltip="Members"
             onClick={() => setPanel("members")}
           >
             <UsersThree size={21} />
           </button>
           <button
             className="alloy-icon"
-            aria-label="Conversation settings" data-tooltip="Settings"
+            aria-label={conversation.kind === "room" ? "Room Settings" : "Conversation Settings"} data-tooltip="Settings"
             onClick={() => setPanel("menu")}
           >
             <DotsThree size={25} />
@@ -851,7 +855,7 @@ function ConversationContent({ id }: { id: string }) {
         <div
           className="alloy-work-tabs"
           role="group"
-          aria-label="Workbench view"
+          aria-label="Workbench View"
         >
           <button
             type="button"
@@ -906,7 +910,7 @@ function ConversationContent({ id }: { id: string }) {
             <div className="alloy-thread-banner">
               <span>Thread</span>
               <button onClick={() => setThread(undefined)}>
-                <X size={16} /> All messages
+                <X size={16} /> All Messages
               </button>
             </div>
           )}
@@ -925,13 +929,13 @@ function ConversationContent({ id }: { id: string }) {
                   setParams(next);
                 }}
               >
-                <X size={16} /> Back to conversation
+                <X size={16} /> Back to Conversation
               </button>
             </div>
           )}
           <div
             className="alloy-history"
-            aria-label="Message history"
+            aria-label="Message History"
             aria-live="polite"
           >
             <ErrorNotice
@@ -950,7 +954,7 @@ function ConversationContent({ id }: { id: string }) {
             />
             {((thread && threadHistory.loading) ||
               (targetMessage && contextHistory.loading)) && (
-              <Loading label="Opening message history…" />
+              <Loading label="Opening Message History…" />
             )}
             {thread && threadBefore && !targetMessage && (
               <button
@@ -971,7 +975,7 @@ function ConversationContent({ id }: { id: string }) {
                   })
                 }
               >
-                Load earlier replies
+                Load Earlier Replies
               </button>
             )}
             {before && !thread && !matches && !targetMessage && (
@@ -988,7 +992,7 @@ function ConversationContent({ id }: { id: string }) {
                   })
                 }
               >
-                Load earlier messages
+                Load Earlier Messages
               </button>
             )}
             {visible.length ? (
@@ -1033,10 +1037,10 @@ function ConversationContent({ id }: { id: string }) {
               <Empty
                 title={
                   matches
-                    ? "No matching messages"
+                    ? "No Matching Messages"
                     : thread
-                      ? "Continue this thread"
-                      : "The conversation is open"
+                      ? "Continue This Thread"
+                      : "The Conversation Is Open"
                 }
               >
                 <p>
@@ -1069,7 +1073,7 @@ function ConversationContent({ id }: { id: string }) {
                   )}
                   {item.status === "failed" && (
                     <button disabled={preparingFlux} onClick={() => void deliver(item)}>
-                      Retry message
+                      Retry Message
                     </button>
                   )}
                 </div>
@@ -1106,7 +1110,7 @@ function ConversationContent({ id }: { id: string }) {
                   </span>
                   <button
                     type="button"
-                    aria-label="Cancel reply"
+                    aria-label="Cancel Reply"
                     onClick={() => setReply(undefined)}
                   >
                     <X size={16} />
@@ -1114,7 +1118,7 @@ function ConversationContent({ id }: { id: string }) {
                 </div>
               )}
               <ErrorNotice error={upload.error} />
-              <FluxCommandSuggestion conversation={conversation} body={draft.draft.body} chooseCommand={() => draft.change({ body: "/flux " })} />
+              {commands.popup}
               {composeError && <p className="alloy-error-text" role="alert">{composeError}</p>}
               {preparingFlux && <small role="status">Sending…</small>}
 
@@ -1126,13 +1130,13 @@ function ConversationContent({ id }: { id: string }) {
                       type="button"
                       onClick={() => void draft.resolve(true)}
                     >
-                      Sync this draft
+                      Sync This Draft
                     </button>
                     <button
                       type="button"
                       onClick={() => void draft.resolve(false)}
                     >
-                      Restore synced draft
+                      Restore Synced Draft
                     </button>
                   </div>
                 </div>
@@ -1146,7 +1150,7 @@ function ConversationContent({ id }: { id: string }) {
                         "Attachment"}
                       <button
                         type="button"
-                        aria-label="Remove attachment"
+                        aria-label="Remove Attachment"
                         onClick={() =>
                           draft.change({
                             mediaIds: draft.draft.mediaIds.filter(
@@ -1163,6 +1167,7 @@ function ConversationContent({ id }: { id: string }) {
               )}
               <div className="alloy-composer-input">
                 <textarea
+                  {...commands.inputProps}
                   aria-label="Message"
                   minLength={support ? 5 : undefined}
                   placeholder={
@@ -1175,6 +1180,7 @@ function ConversationContent({ id }: { id: string }) {
                   maxLength={10000}
                   onChange={(e) => draft.change({ body: e.target.value })}
                   onKeyDown={(e) => {
+                    if (commands.onKeyDown(e)) return;
                     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
                       e.preventDefault();
                       e.currentTarget.form?.requestSubmit();
@@ -1230,7 +1236,7 @@ function ConversationContent({ id }: { id: string }) {
                       aria-expanded={composePopover?.anchor === composerShare.current}
                       onClick={(event) => toggleCompose("share", event.currentTarget)}
                     >
-                      <Plus size={17} /> Add to workbench
+                      <Plus size={17} /> Add to Workbench
                     </button>
                   )}
                   {!support && (
@@ -1241,7 +1247,7 @@ function ConversationContent({ id }: { id: string }) {
                       aria-expanded={composePopover?.anchor === composerHelp.current}
                       onClick={(event) => toggleCompose("request", event.currentTarget)}
                     >
-                      Ask for help
+                      Ask for Help
                     </button>
                   )}
                 </div>
@@ -1342,7 +1348,7 @@ function CopyMessageAction({ body }: { body: string }) {
   const label = status === "copied" ? "Copied" : status === "failed" ? "Retry copy" : "Copy";
   return <>
     <button type="button" className="alloy-message-copy" aria-label={label} disabled={status === "copying"} onClick={() => void copy()}>
-      {status === "copied" ? <><Check size={20} weight="bold" aria-hidden="true" /> Copied</> : status === "failed" ? "Copy failed" : "Copy"}
+      {status === "copied" ? <><Check size={20} weight="bold" aria-hidden="true" /> Copied</> : status === "failed" ? "Copy Failed" : "Copy"}
     </button>
     <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{status === "copied" ? "Copied to clipboard." : status === "failed" ? "Copy failed. Try again or select the text to copy it." : ""}</span>
   </>;
@@ -1409,7 +1415,7 @@ function MessageRow({
             <ArrowBendUpLeft size={14} />
             {detail.messages
               .find((m) => m.id === message.replyToId)
-              ?.body.slice(0, 120) || "View earlier reply"}
+              ?.body.slice(0, 120) || "View Earlier Reply"}
           </button>
         )}
         {message.deletedAt ? (
@@ -1426,7 +1432,7 @@ function MessageRow({
             }}
           >
             <textarea
-              aria-label="Edit message"
+              aria-label="Edit Message"
               autoFocus
               rows={3}
               maxLength={10000}
@@ -1500,7 +1506,7 @@ function MessageRow({
               <button aria-label="More" data-tooltip="More" aria-haspopup="menu" aria-expanded={!!more} onClick={event => setMore(more ? null : event.currentTarget)}>
                 <DotsThree size={20} weight="bold" />
               </button>
-              <ActionPopover title="Message actions" anchor={more} close={() => setMore(null)} menu>
+              <ActionPopover title="Message Actions" anchor={more} close={() => setMore(null)} menu>
                 {canEdit && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setBody(message.body); setEditing(true); }}><PencilSimple size={20} weight="bold" /> Edit</button>}
                 {canDelete && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setDeleting(true); }}><Trash size={20} weight="bold" /> Delete</button>}
                 <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={20} weight="bold" /> Report</button>
@@ -1530,7 +1536,7 @@ function MessageRow({
         <ErrorNotice error={action.error} />
       </div>
       {deleting && (
-        <Modal title="Delete message" close={() => setDeleting(false)}>
+        <Modal title="Delete Message" close={() => setDeleting(false)}>
           <div className="alloy-stack">
             <p>Remove this message from the conversation?</p>
             <ErrorNotice error={action.error} />
@@ -1544,7 +1550,7 @@ function MessageRow({
                 })
               }
             >
-              Delete message
+              Delete Message
             </button>
           </div>
         </Modal>
@@ -1579,7 +1585,7 @@ function MessageAttachment({
       ));
   return (
     <figure className="alloy-attachment">
-      {resource.loading && <Loading label="Opening attachment…" />}
+      {resource.loading && <Loading label="Opening Attachment…" />}
       <ErrorNotice
         error={resource.error}
         retry={() => {
@@ -1626,10 +1632,12 @@ function MessageAttachment({
 function ReportPanel({
   conversationId,
   messageId,
+  title = "Report a Concern",
   close,
 }: {
   conversationId: string;
   messageId?: string;
+  title?: string;
   close: () => void;
 }) {
   const [reasonCode, setReasonCode] = useState(""),
@@ -1641,7 +1649,7 @@ function ReportPanel({
     "report-reasons",
   );
   return (
-    <Modal title="Report a concern" close={close}>
+    <Modal title={title} close={close}>
       {sent ? (
         <div className="alloy-stack">
           <Check size={28} />
@@ -1691,7 +1699,7 @@ function ReportPanel({
               disabled={action.pending || reasons.loading || !reasons.data}
               onChange={(e) => { setReasonCode(e.target.value); action.clearError(); }}
             >
-              <option value="" disabled>Select a reason</option>
+              <option value="" disabled>Select a Reason</option>
               {reasons.data?.reasons.map(reason => <option key={reason.code} value={reason.code}>{reason.label}</option>)}
             </Select>
           </Field>
@@ -1706,7 +1714,7 @@ function ReportPanel({
             />
           </Field>
           <button className="alloy-primary" disabled={action.pending || reasons.loading || !reasons.data}>
-            {action.pending ? "Submitting…" : "Submit report"}
+            {action.pending ? "Submitting…" : "Submit Report"}
           </button>
         </form>
       )}
@@ -1736,14 +1744,15 @@ function ConversationMenu({
     conversation.kind === "room"
       ? conversation.permissions.manageRooms
       : conversation.permissions.owner;
+  const room = conversation.kind === "room";
   if (report)
-    return <ReportPanel conversationId={conversation.id} close={close} />;
+    return <ReportPanel conversationId={conversation.id} title={room ? "Report Room" : "Report Conversation"} close={close} />;
   if (acl)
     return (
       <RoomPermissions conversation={conversation} close={close} done={done} />
     );
   return (
-    <TaskPage title="Conversation settings" close={close}>
+    <TaskPage title={room ? "Room Settings" : "Conversation Settings"} close={close} backLabel={room ? "Back to Room" : "Back to Conversation"}>
       <div className="alloy-stack">
         <ErrorNotice error={action.error} />
         {conversation.projectId && (
@@ -1753,7 +1762,7 @@ function ConversationMenu({
             target="_blank"
             rel="noopener noreferrer"
           >
-            View Foundry project <ArrowUpRight size={16} />
+            View Foundry Project <ArrowUpRight size={16} />
           </Link>
         )}
         <button
@@ -1768,7 +1777,7 @@ function ConversationMenu({
           }
         >
           <BellSlash size={18} />
-          {conversation.muted ? "Unmute conversation" : "Mute conversation"}
+          {conversation.muted ? (room ? "Unmute Room" : "Unmute Conversation") : (room ? "Mute Room" : "Mute Conversation")}
         </button>
         {canManage && (
           <form
@@ -1782,7 +1791,7 @@ function ConversationMenu({
               );
             }}
           >
-            <Field label="Conversation name">
+            <Field label={room ? "Room Name" : "Conversation Name"}>
               <input
                 value={subject}
                 required
@@ -1791,17 +1800,18 @@ function ConversationMenu({
               />
             </Field>
             <button className="alloy-secondary" disabled={action.pending}>
-              Save name
+              Save Name
             </button>
           </form>
         )}
+        {room && conversation.permissions.owner && <RoomFluxSetting conversation={conversation} done={done} />}
         {conversation.kind === "room" && canManage && (
           <button className="alloy-secondary" onClick={() => setAcl(true)}>
-            Room permissions
+            Room Permissions
           </button>
         )}
         <button onClick={() => setReport(true)}>
-          <Flag size={18} /> Report conversation
+          <Flag size={18} /> {room ? "Report Room" : "Report Conversation"}
         </button>
         {conversation.kind === "group" && !conversation.permissions.owner && (
           <button
@@ -1816,18 +1826,18 @@ function ConversationMenu({
               })
             }
           >
-            Leave group
+            Leave Group
           </button>
         )}
         {canManage && (
           <button className="alloy-danger-text" onClick={() => setRemove(true)}>
-            Delete conversation
+            {room ? "Delete Room" : "Delete Conversation"}
           </button>
         )}
         {remove && (
           <div className="alloy-confirm">
             <p>
-              Delete this conversation and remove access for its participants?
+              {room ? "Delete this Room and remove access for its members?" : "Delete this conversation and remove access for its participants?"}
             </p>
             <button
               className="alloy-danger"
@@ -1842,12 +1852,50 @@ function ConversationMenu({
                 })
               }
             >
-              Delete conversation
+              {room ? "Delete Room" : "Delete Conversation"}
             </button>
           </div>
         )}
       </div>
     </TaskPage>
+  );
+}
+function RoomFluxSetting({
+  conversation,
+  done,
+}: {
+  conversation: Conversation;
+  done: () => Promise<void>;
+}) {
+  const [saved, setSaved] = useState(conversation.fluxEnabled === true);
+  const action = useAction();
+  const global = useAlloy();
+  useEffect(() => {
+    setSaved(conversation.fluxEnabled === true);
+  }, [conversation.id, conversation.fluxEnabled]);
+  return (
+    <div className="alloy-stack">
+      <label className="alloy-check">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={saved}
+          disabled={action.pending}
+          onChange={(event) => {
+            const next = event.target.checked;
+            void action.run(async () => {
+              await alloyApi.conversationAction(conversation.id, "flux", {
+                fluxEnabled: next,
+              });
+              setSaved(next);
+              await Promise.all([done(), global.refresh()]);
+            });
+          }}
+        />
+        Enable Flux AI{action.pending && <small role="status">Saving…</small>}
+      </label>
+      <ErrorNotice error={action.error} />
+    </div>
   );
 }
 function RoomPermissions({
@@ -1865,11 +1913,10 @@ function RoomPermissions({
     conversation.communityId || "",
   );
   const [acl, setAcl] = useState(conversation.roomPermissions || {}),
-    [denied, setDenied] = useState(conversation.deniedRoleIds || []),
-    [fluxEnabled, setFluxEnabled] = useState(conversation.fluxEnabled === true);
+    [denied, setDenied] = useState(conversation.deniedRoleIds || []);
   const action = useAction();
   return (
-    <TaskPage title="Room permissions" close={close}>
+    <TaskPage title="Room Permissions" close={close} backLabel="Back to Room">
       <ErrorNotice
         error={state.error || action.error}
         retry={() => void state.refresh()}
@@ -1888,7 +1935,6 @@ function RoomPermissions({
                   "permissions",
                   { permissions: acl, deniedRoleIds: denied },
                 );
-                if (state.data?.permissions.owner && fluxEnabled !== (conversation.fluxEnabled === true)) await alloyApi.conversationAction(conversation.id, "flux", { fluxEnabled });
                 if (!isCurrentTask()) return;
                 await done();
                 if (isCurrentTask()) close();
@@ -1903,7 +1949,7 @@ function RoomPermissions({
               {(["read", "send"] as const).map((permission) => (
                 <fieldset key={permission}>
                   <legend>
-                    {permission === "read" ? "Read this room" : "Send messages"}
+                    {permission === "read" ? "Read This Room" : "Send Messages"}
                   </legend>
                   <label className="alloy-check">
                     <input
@@ -1918,7 +1964,7 @@ function RoomPermissions({
                         })
                       }
                     />
-                    Use hub role permissions
+                    Use Hub Role Permissions
                   </label>
                   {acl[permission] !== undefined && (
                     <>
@@ -1926,7 +1972,7 @@ function RoomPermissions({
                         Only selected roles. No selection denies this permission
                         to every role.
                       </p>
-                      {state.data!.community.roles.map((role) => (
+                      {state.data!.community.roles.filter(assignableRole).map((role) => (
                         <label className="alloy-check" key={role.id}>
                           <input
                             type="checkbox"
@@ -1952,8 +1998,8 @@ function RoomPermissions({
                 </fieldset>
               ))}
               <fieldset>
-                <legend>Deny access entirely</legend>
-                {state.data.community.roles.map((role) => (
+                <legend>Deny Access Entirely</legend>
+                {state.data.community.roles.filter(assignableRole).map((role) => (
                   <label className="alloy-check" key={role.id}>
                     <input
                       type="checkbox"
@@ -1970,9 +2016,8 @@ function RoomPermissions({
                   </label>
                 ))}
               </fieldset>
-              {state.data.permissions.owner && <label className="alloy-check"><input type="checkbox" checked={fluxEnabled} onChange={event => setFluxEnabled(event.target.checked)} />Allow Flux AI in this Room</label>}
               <button className="alloy-primary" disabled={action.pending}>
-                Save room permissions
+                Save Room Permissions
               </button>
             </fieldset>
           </form>
@@ -1996,7 +2041,7 @@ function ConversationMembers({
     [results, setResults] = useState<Person[]>([]),
     [transfer, setTransfer] = useState("");
   return (
-    <TaskPage title="People in this conversation" close={close} fullWidth>
+    <TaskPage title="People in This Conversation" close={close} fullWidth>
       <ErrorNotice error={action.error} />
       <div className="alloy-stack">
         <div className="alloy-conversation-member-list">
@@ -2046,7 +2091,7 @@ function ConversationMembers({
                       Remove
                     </button>
                     <button onClick={() => setTransfer(member.id)}>
-                      Transfer ownership
+                      Transfer Ownership
                     </button>
                   </div>
                 )}
@@ -2073,7 +2118,7 @@ function ConversationMembers({
                 })
               }
             >
-              Transfer ownership
+              Transfer Ownership
             </button>
           </div>
         )}
@@ -2088,7 +2133,7 @@ function ConversationMembers({
                 );
               }}
             >
-              <Field label="Add a person">
+              <Field label="Add a Person">
                 <input
                   value={query}
                   minLength={2}
@@ -2097,7 +2142,7 @@ function ConversationMembers({
                 />
               </Field>
               <button className="alloy-secondary" disabled={action.pending}>
-                Find person
+                Find Person
               </button>
               {results
                 .filter((p) => !detail.members.some((m) => m.id === p.id))
@@ -2162,7 +2207,7 @@ function RequestCard({
               )
             }
           >
-            {volunteered ? "Step back" : "Count me in"}
+            {volunteered ? "Step Back" : "Count Me In"}
           </button>
         )}
         {canManage && (
@@ -2177,7 +2222,7 @@ function RequestCard({
               )
             }
           >
-            {item.state === "resolved" ? "Reopen request" : "Close request"}
+            {item.state === "resolved" ? "Reopen Request" : "Close Request"}
           </button>
         )}
         <small>{item.volunteerIds.length} volunteered</small>
@@ -2205,7 +2250,7 @@ function RequestCreator({
     [artifactId, setArtifactId] = useState(""),
     action = useAction();
   return (
-    <ActionPopover title="Ask for help" anchor={anchor} close={close}>
+    <ActionPopover title="Ask for Help" anchor={anchor} close={close}>
       <form
         className="alloy-stack"
         onSubmit={(e) => {
@@ -2228,10 +2273,10 @@ function RequestCreator({
       >
         <fieldset className="alloy-stack alloy-page-fields" disabled={action.pending}>
           <ErrorNotice error={action.error} />
-          <Field label="What do you need?">
+          <Field label="What Do You Need?">
             <Select value={kind} onChange={(e) => setKind(e.target.value)}>
-              <option value="help">Ask for help</option>
-              <option value="review">Request a closer look</option>
+              <option value="help">Ask for Help</option>
+              <option value="review">Request a Closer Look</option>
             </Select>
           </Field>
           <Field label="Title">
@@ -2242,7 +2287,7 @@ function RequestCreator({
               onChange={(e) => setTitle(e.target.value)}
             />
           </Field>
-          <Field label="Give people the context">
+          <Field label="Give People the Context">
             <textarea
               rows={4}
               value={body}
@@ -2252,12 +2297,12 @@ function RequestCreator({
             />
           </Field>
           {artifacts.length > 0 && (
-            <Field label="Related contribution">
+            <Field label="Related Contribution">
               <Select
                 value={artifactId}
                 onChange={(e) => setArtifactId(e.target.value)}
               >
-                <option value="">No attachment</option>
+                <option value="">No Attachment</option>
                 {artifacts.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.title}
@@ -2270,7 +2315,7 @@ function RequestCreator({
         <div className="alloy-popover-actions">
           <button type="button" className="alloy-secondary" onClick={close}>Cancel</button>
           <button className="alloy-primary" disabled={action.pending}>
-            {action.pending ? "Posting…" : "Post request"}
+            {action.pending ? "Posting…" : "Post Request"}
           </button>
         </div>
       </form>
@@ -2306,7 +2351,7 @@ function PinsPanel({
               {pin.kind === "message" &&
               pin.messageId &&
               pin.title === "Pinned message"
-                ? "Anchored message"
+                ? "Anchored Message"
                 : pin.title}
             </h3>
             <p>{pin.body}</p>
@@ -2315,7 +2360,7 @@ function PinsPanel({
                 to={`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`}
                 onClick={close}
               >
-                Go to message
+                Go to Message
               </Link>
             )}
             {(pin.authorId === person.id ||
@@ -2349,7 +2394,7 @@ function PinsPanel({
             }}
           >
             <ErrorNotice error={action.error} />
-            <Field label="Anchor type">
+            <Field label="Anchor Type">
               <Select
                 disabled={action.pending}
                 value={kind}
@@ -2380,7 +2425,7 @@ function PinsPanel({
               />
             </Field>
             <button className="alloy-primary" disabled={action.pending}>
-              Create an anchor
+              Create an Anchor
             </button>
           </form>
         )}

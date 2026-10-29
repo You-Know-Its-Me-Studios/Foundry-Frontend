@@ -642,7 +642,7 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
       [
         "Can I Save an Unfinished Project?",
         <p>
-          Yes. <Link to="/projects/new">Create a draft</Link>, save it, and
+          Yes. <Link to="/projects/new">Create a Draft</Link>, save it, and
           resume from <Link to="/workspace/projects">Your Projects</Link>. The
           publication checklist explains any missing recruitment requirements.
           Keep private supporting evidence distinct from public evidence.
@@ -697,7 +697,7 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
       [
         "Where Are Conversations and Updates?",
         <p>
-          <Link to="/alloy/messages" target="_blank" rel="noopener noreferrer" aria-label="Messages in Alloy (opens in a new tab)">Messages</Link> holds project and
+          <Link to="/alloy/messages" target="_blank" rel="noopener noreferrer" aria-label="Messages in Alloy (Opens in a New Tab)">Messages</Link> holds project and
           recruitment conversations. Only participants can read a thread. Owners
           publish project updates and manage milestones from project management;
           followed project updates appear in{" "}
@@ -753,7 +753,7 @@ const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
         <p>
           Review the total, renewal terms, deliverables and cancellation or
           refund conditions before confirming.{" "}
-          <Link to="/pricing">Compare plans and fees</Link>. An accepted
+          <Link to="/pricing">Compare Plans and Fees</Link>. An accepted
           collaboration offer does not itself collect money or provide payment
           protection.
         </p>,

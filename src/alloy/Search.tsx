@@ -33,7 +33,7 @@ export function SearchScreen() {
   useEffect(() => setQuery(q), [q]);
   return (
     <div className="alloy-page">
-      <PageTitle eyebrow="SEARCH" title="Find your place in the work." />
+      <PageTitle eyebrow="SEARCH" title="Find Your Place in the Work." />
       <form
         className="alloy-search-form"
         onSubmit={(e) => {
@@ -44,7 +44,7 @@ export function SearchScreen() {
         <MagnifyingGlass size={22} />
         <input
           autoFocus
-          aria-label={scope === "messages" ? "Search direct messages" : "Search hubs, conversations, contributions, and people"}
+          aria-label={scope === "messages" ? "Search Direct Messages" : "Search Hubs, Conversations, Contributions, and People"}
           minLength={2}
           required
           placeholder={scope === "messages" ? "Search direct messages…" : "Search hubs, conversations, contributions, and people…"}
@@ -60,7 +60,7 @@ export function SearchScreen() {
       {state.loading ? (
         <Loading label="Searching…" />
       ) : q.length < 2 ? (
-        <Empty title="A conversation, a person, a contribution">
+        <Empty title="A Conversation, a Person, a Contribution">
           <p>Search with at least two characters.</p>
         </Empty>
       ) : (
@@ -156,7 +156,7 @@ export function SearchScreen() {
               state.data.artifacts,
               state.data.communities,
             ].some((items) => items?.length) && (
-              <Empty title="No matches yet">
+              <Empty title="No Matches Yet">
                 <p>Try a different name or phrase.</p>
               </Empty>
             )}

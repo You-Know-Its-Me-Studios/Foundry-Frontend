@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   settings: {} as any,
@@ -34,6 +34,8 @@ vi.mock("./state", async (importOriginal) => ({
     },
   }),
 }));
+import { CommunitySettings } from "./Communities";
+import { alloyApi } from "./api";
 import { AlloySettings, type SettingsSection } from "./Settings";
 let root: Root, container: HTMLDivElement;
 const button = (name: string) =>
@@ -98,7 +100,7 @@ const render = (section: SettingsSection = "appearance") =>
 it("saves only the selected appearance field and shows a real successful save", async () => {
   await render();
   const trigger = container.querySelector<HTMLButtonElement>(
-    '[role="combobox"][aria-label="Text size"]',
+    '[role="combobox"][aria-label="Text Size"]',
   )!;
   await act(async () => trigger.click());
   const option = [
@@ -117,7 +119,7 @@ it("uses existing authenticated profile and block mutations, and preserves accou
   await render("communication");
   await act(async () =>
     container
-      .querySelector<HTMLButtonElement>('[aria-label="Profile visibility"]')!
+      .querySelector<HTMLButtonElement>('[aria-label="Profile Visibility"]')!
       .click(),
   );
   await act(async () =>
@@ -133,8 +135,8 @@ it("uses existing authenticated profile and block mutations, and preserves accou
     'a[href="/workspace/security"]',
   )!;
   expect(security.target).toBe("_blank");
-  expect(security.getAttribute("aria-label")).toContain("new tab");
-  await act(async () => button("Sign out").click());
+  expect(security.getAttribute("aria-label")).toContain("New Tab");
+  await act(async () => button("Sign Out").click());
   expect(mocks.logout).toHaveBeenCalledOnce();
   expect(mocks.app.refresh).toHaveBeenCalledTimes(2);
 });
@@ -156,4 +158,38 @@ it("exposes mutation failures without a saved message", async () => {
   expect(container.querySelector('[role="status"]')?.textContent).not.toContain(
     "saved",
   );
+});
+
+
+it("separates protected Owner viewing, fresh role creation and selected-role updates", async () => {
+  localStorage.clear();
+  localStorage.setItem("foundry:alloy:community-draft:me:hub/settings/roles", JSON.stringify({ id: "member", name: "Stale member draft", permissions: [] }));
+  const roles = [{ id: "owner", name: "Owner", builtin: "owner", permissions: ["read", "send", "manageRooms", "manageMembers", "manageInvites", "manageMessages"] }, { id: "member", name: "Member", permissions: ["read", "send"] }];
+  vi.spyOn(alloyApi, "community").mockImplementation(async () => ({ community: { id: "hub", name: "Real hub", ownerId: "me", roles }, permissions: { owner: true }, joined: true, members: [], profiles: [], invites: [], rooms: [] }) as any);
+  const save = vi.spyOn(alloyApi, "saveRole");
+  save.mockRejectedValueOnce(new Error("Role save interrupted"));
+  await act(async () => root.render(<MemoryRouter initialEntries={["/alloy/communities/hub/settings/roles"]}><Routes><Route path="/alloy/communities/:communityId/settings/:section" element={<CommunitySettings />} /></Routes></MemoryRouter>));
+  expect(container.querySelector('fieldset[disabled]')).not.toBeNull();
+  expect(container.querySelector('input:not([type="checkbox"])')).toBeNull();
+  await act(async () => button(" New Role").click());
+  const name = container.querySelector<HTMLInputElement>('input:not([type="checkbox"])')!;
+  expect(document.activeElement).toBe(name); expect(name.value).toBe("");
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(name, "Designers"); name.dispatchEvent(new Event("input", { bubbles: true })); });
+  await act(async () => button(" New Role").click()); expect(name.value).toBe("Designers");
+  await act(async () => container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  expect(save).toHaveBeenLastCalledWith("hub", { name: "Designers", permissions: ["read", "send"] });
+  expect(container.textContent).toContain("Role save interrupted"); expect(name.value).toBe("Designers");
+  let finish!: (value: any) => void;
+  save.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  await act(async () => { container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+  expect(save).toHaveBeenCalledTimes(2);
+  const created = { id: "custom", name: "Designers", permissions: ["read", "send"] }; roles.push(created);
+  await act(async () => finish(created));
+  expect(container.querySelector('button[aria-pressed="true"]')?.textContent).toBe("Designers");
+  expect(button("Update Role")).toBeTruthy();
+  save.mockResolvedValueOnce(created);
+  await act(async () => container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  expect(save).toHaveBeenLastCalledWith("hub", { id: "custom", name: "Designers", permissions: ["read", "send"] });
+  await act(async () => button(" New Role").click()); expect(container.querySelector<HTMLInputElement>('input:not([type="checkbox"])')!.value).toBe("");
+  await act(async () => button("Cancel").click()); expect(button("Update Role")).toBeTruthy();
 });

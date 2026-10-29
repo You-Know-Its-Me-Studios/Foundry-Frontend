@@ -18,7 +18,7 @@ function ProjectSpotlightFallback() {
   return (
     <div className="home-spotlight-fallback">
       <Link to="/projects">
-        Browse projects <ArrowRight size={16} aria-hidden="true" />
+        Browse Projects <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </div>
   );
@@ -58,7 +58,7 @@ function ProjectSpotlight({ project }: { project: Project }) {
           <p className="home-spotlight-summary">{project.tagline}</p>
         )}
         <Link className="text-link" to={`/projects/${project.id}`}>
-          Explore project <ArrowUpRight size={17} aria-hidden="true" />
+          Explore Project <ArrowUpRight size={17} aria-hidden="true" />
         </Link>
       </div>
     </article>
@@ -98,7 +98,7 @@ export function Home() {
             <form
               className={`home-search${searchKeyboardFocus ? " home-search-keyboard-focus" : ""}`}
               role="search"
-              aria-label="Find a project"
+              aria-label="Find a Project"
               onPointerDownCapture={() => {
                 searchKeyboardNavigation.current = false;
                 setSearchKeyboardFocus(false);
@@ -126,7 +126,7 @@ export function Home() {
             >
               <MagnifyingGlass size={22} aria-hidden="true" />
               <label className="sr-only" htmlFor="home-project-search">
-                Find a project to join
+                Find a Project to Join
               </label>
               <input
                 id="home-project-search"
@@ -135,7 +135,7 @@ export function Home() {
                 placeholder="Find a project to join"
                 maxLength={200}
               />
-              <button type="submit" aria-label="Search projects">
+              <button type="submit" aria-label="Search Projects">
                 <ArrowRight size={27} aria-hidden="true" />
               </button>
             </form>
@@ -145,7 +145,7 @@ export function Home() {
               <div className="home-load-state">
                 <ErrorBox error={loadError} />
                 <button className="text-link" onClick={() => void refresh()}>
-                  Retry projects
+                  Retry Projects
                 </button>
               </div>
             ) : appLoading ? (
@@ -168,7 +168,7 @@ export function Home() {
             <h2 id="home-invitation-heading">Make Something Together</h2>
             <p>Share what you’re building and find people to join you.</p>
             <Link className="home-start" to="/projects/new">
-              Start a project <ArrowRight size={19} aria-hidden="true" />
+              Start a Project <ArrowRight size={19} aria-hidden="true" />
             </Link>
           </section>
         </div>
@@ -182,7 +182,7 @@ export function Home() {
           <div className="section-heading">
             <h2 id="home-learning-heading">Practical Learning</h2>
             <Link className="text-link" to="/learning">
-              View all learning <ArrowRight size={17} aria-hidden="true" />
+              View All Learning <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
           {resources.loading && (
@@ -196,7 +196,7 @@ export function Home() {
               className="text-link"
               onClick={() => void resources.refresh()}
             >
-              Retry learning
+              Retry Learning
             </button>
           )}
           {resources.data?.items.length ? (
@@ -229,7 +229,7 @@ export function Home() {
         </section>
         <footer className="home-footer">
           <small>© {new Date().getFullYear()} Foundry</small>
-          <nav aria-label="Foundry information">
+          <nav aria-label="Foundry Information">
             <Link to="/terms">Terms of Service</Link>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/help">Help & FAQ</Link>

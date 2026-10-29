@@ -65,7 +65,7 @@ function ProjectManagement() {
     return (
       <div className="container narrow section">
         <Empty
-          title="Team access required"
+          title="Team Access Required"
           body="The project workspace is available to its owner and accepted team members."
           action={
             <Link className="button" to={`/projects/${p.id}`}>
@@ -163,7 +163,7 @@ function ProjectManagement() {
           <div className="management-overview">
             <section className="panel">
               <p className="eyebrow">Next Milestone</p>
-              <h2>{p.nextMilestone || "Define the next scope"}</h2>
+              <h2>{p.nextMilestone || "Define the Next Scope"}</h2>
               <p>{p.completed || "No completed work described yet."}</p>
               <div className="actions">
                 {owner && (
@@ -181,17 +181,17 @@ function ProjectManagement() {
             </section>
             <div className="summary-grid small-grid">
               <Link className="summary-card" to={`/manage/${p.id}/recruitment`}>
-                <span>Open roles</span>
+                <span>Open Roles</span>
                 <strong>
                   {roles.filter((r) => r.status === "open").length}
                 </strong>
               </Link>
               <Link className="summary-card" to={`/manage/${p.id}/team`}>
-                <span>Team members</span>
+                <span>Team Members</span>
                 <strong>{team.length}</strong>
               </Link>
               <Link className="summary-card" to={`/manage/${p.id}/recruitment`}>
-                <span>Active applications</span>
+                <span>Active Applications</span>
                 <strong>
                   {
                     applications.filter((a) =>
@@ -301,7 +301,7 @@ function ProjectManagement() {
                       <div className="grow">
                         <strong>
                           {data.profiles.find((p) => p.id === a.applicantId)
-                            ?.name || "Private applicant"}
+                            ?.name || "Private Applicant"}
                         </strong>
                         <p className="small">{a.message.slice(0, 110)}</p>
                       </div>
@@ -348,7 +348,7 @@ function ProjectManagement() {
                     {profile ? (
                       <Link to={`/people/${profile.id}`}>{profile.name}</Link>
                     ) : (
-                      "Private profile"
+                      "Private Profile"
                     )}
                   </h3>
                   <p>{m.title}</p>
@@ -379,7 +379,7 @@ function ProjectManagement() {
                 )}
                 {profile && profile.id !== person.id && (
                   <button
-                    aria-label="Open conversation in Alloy (opens in a new tab)"
+                    aria-label="Open Conversation in Alloy (Opens in a New Tab)"
                     className="button subtle small"
                     disabled={task.pending}
                     onClick={() => {
@@ -470,14 +470,14 @@ function ProjectManagement() {
         </div>
       ) : (
         <Empty
-          title="This workspace section is unavailable"
+          title="This Workspace Section Is Unavailable"
           body="Choose one of the project tabs above to continue."
         />
       )}
       {confirm && (
         <Confirm
           title={
-            confirm === "pause" ? "Pause recruitment?" : "Archive this project?"
+            confirm === "pause" ? "Pause Recruitment?" : "Archive This Project?"
           }
           body={
             confirm === "pause"
@@ -542,7 +542,7 @@ function UpdateManager({
             }}
           >
             <h2>
-              {editing ? "Edit progress update" : "Share project progress"}
+              {editing ? "Edit Progress Update" : "Share Project Progress"}
             </h2>
             <Field label="Update Title" required>
               <input
@@ -636,7 +636,7 @@ function UpdateManager({
           ))
         ) : (
           <Empty
-            title="No updates yet"
+            title="No Updates Yet"
             body="A published update will appear on the public project and in the feeds of people following it."
           />
         )}
@@ -704,7 +704,7 @@ function MilestoneManager({
         ))}
         {!milestones.length && (
           <Empty
-            title="No milestones recorded"
+            title="No Milestones Recorded"
             body="The owner can add a specific target and keep its state up to date."
           />
         )}
@@ -877,7 +877,7 @@ function ModerationQueue() {
           return (
             <article className="panel report-card" key={r.id}>
               <div className="section-heading">
-                <h2>{target?.name || "Unavailable record"}</h2>
+                <h2>{target?.name || "Unavailable Record"}</h2>
                 <Badge>{enumLabel(r.status)}</Badge>
               </div>
               <p className="small muted">
@@ -962,7 +962,7 @@ function ModerationQueue() {
         })
       ) : (
         <Empty
-          title="No open reports"
+          title="No Open Reports"
           body="Reports created from project and profile pages will appear in this moderator queue. Resolved reports remain in All reports."
         />
       )}
