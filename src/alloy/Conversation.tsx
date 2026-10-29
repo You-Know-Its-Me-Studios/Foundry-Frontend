@@ -394,7 +394,8 @@ function ConversationContent({ id }: { id: string }) {
     [search, setSearch] = useState(""),
     [matches, setMatches] = useState<Message[] | null>(null),
     [workView, setWorkView] = useState<"work" | "discussion">("work");
-  type Panel = "members" | "share" | "request" | "pins" | "menu" | null;
+  const [composeDialog, setComposeDialog] = useState<"share" | "request" | null>(null);
+  type Panel = "members" | "pins" | "menu" | null;
   const panel = params.get("panel") as Panel;
   function setPanel(value: Panel) {
     if (!isCurrentTask()) return;
@@ -439,6 +440,7 @@ function ConversationContent({ id }: { id: string }) {
   const confirmedIds = useRef(new Set<string>());
   const bottom = useRef<HTMLDivElement>(null),
     initialScroll = useRef(false),
+    scrolledMessage = useRef<string | null>(null),
     readMarker = useRef("");
   const detail = state.data,
     conversation = detail?.conversation,
@@ -511,10 +513,12 @@ function ConversationContent({ id }: { id: string }) {
   }, [detail?.messages.at(-1)?.id, id]);
   useEffect(() => {
     const message = params.get("message");
-    if (message)
-      document
-        .getElementById(`alloy-message-${message}`)
-        ?.scrollIntoView({ block: "center" });
+    if (!message) { scrolledMessage.current = null; return; }
+    const target = document.getElementById(`alloy-message-${message}`);
+    if (target && scrolledMessage.current !== message) {
+      target.scrollIntoView({ block: "center" });
+      scrolledMessage.current = message;
+    }
   }, [params, detail, contextHistory.data]);
   async function deliver(item: OutgoingMessage) {
     if (outboxRef.current.some((m) => m.status === "pending")) return;
@@ -613,33 +617,13 @@ function ConversationContent({ id }: { id: string }) {
       : messages);
   const canSend = conversation.permissions?.send !== false;
   const support = conversation.kind === "support";
-  if (panel && ["share", "request", "pins", "members", "menu"].includes(panel))
+  if (panel && ["pins", "members", "menu"].includes(panel))
     return (
       <div
         className={
-          ["share", "pins", "members"].includes(panel) ? undefined : "alloy-page"
+          ["pins", "members"].includes(panel) ? undefined : "alloy-page"
         }
       >
-        {panel === "share" && (
-          <ArtifactCreator
-            conversationId={id}
-            existing={detail.artifacts}
-            canCreate={canSend && !support}
-            close={() => setPanel(null)}
-            done={async (artifactId) => {
-              await state.refresh();
-              if (isCurrentTask()) setParams({ artifact: artifactId });
-            }}
-          />
-        )}
-        {panel === "request" && (
-          <RequestCreator
-            conversationId={id}
-            artifacts={detail.artifacts}
-            close={() => setPanel(null)}
-            done={state.refresh}
-          />
-        )}
         {panel === "pins" && (
           <PinsPanel
             detail={detail}
@@ -729,7 +713,8 @@ function ConversationContent({ id }: { id: string }) {
             <button
               className="alloy-icon"
               aria-label="Add to workbench"
-              onClick={() => setPanel("share")}
+              disabled={!canSend}
+              onClick={() => setComposeDialog("share")}
             >
               <FolderOpen size={21} />
             </button>
@@ -1168,12 +1153,12 @@ function ConversationContent({ id }: { id: string }) {
                     </label>
                   )}
                   {!support && (
-                    <button type="button" onClick={() => setPanel("share")}>
+                    <button type="button" onClick={() => setComposeDialog("share")}>
                       <Plus size={17} /> Add to workbench
                     </button>
                   )}
                   {!support && (
-                    <button type="button" onClick={() => setPanel("request")}>
+                    <button type="button" onClick={() => setComposeDialog("request")}>
                       Ask for help
                     </button>
                   )}
@@ -1197,6 +1182,35 @@ function ConversationContent({ id }: { id: string }) {
           )}
         </section>
       </div>
+      {composeDialog === "share" && canSend && !support && (
+        <ArtifactCreator
+          conversationId={id}
+          close={() => setComposeDialog(null)}
+          done={(artifact) => {
+            state.setData((current) => current ? {
+              ...current,
+              artifacts: [...current.artifacts.filter((item) => item.id !== artifact.id), artifact],
+            } : current);
+            setComposeDialog(null);
+            void global.refresh();
+          }}
+        />
+      )}
+      {composeDialog === "request" && canSend && !support && (
+        <RequestCreator
+          conversationId={id}
+          artifacts={detail.artifacts}
+          close={() => setComposeDialog(null)}
+          done={(request) => {
+            state.setData((current) => current ? {
+              ...current,
+              requests: [...current.requests.filter((item) => item.id !== request.id), request],
+            } : current);
+            setComposeDialog(null);
+            void global.refresh();
+          }}
+        />
+      )}
       {detail.requests.length > 0 && !selectedArtifact && (
         <div className="alloy-request-list">
           {detail.requests.map((item) => (
@@ -2035,7 +2049,7 @@ function RequestCreator({
   conversationId: string;
   artifacts: Detail["artifacts"];
   close: () => void;
-  done: () => Promise<void>;
+  done: (request: Detail["requests"][number]) => void;
 }) {
   const isCurrentTask = useTaskScope(conversationId);
   const [kind, setKind] = useState("help"),
@@ -2044,25 +2058,24 @@ function RequestCreator({
     [artifactId, setArtifactId] = useState(""),
     action = useAction();
   return (
-    <TaskPage title="Ask for help" close={close}>
+    <Modal title="Ask for help" compact close={close} busy={action.pending}>
       <form
         className="alloy-stack"
         onSubmit={(e) => {
           e.preventDefault();
           void action.run(async () => {
-            await alloyApi.requestWork(conversationId, {
+            const request = await alloyApi.requestWork(conversationId, {
               kind,
               title,
               body,
               artifactId: artifactId || undefined,
             });
             if (!isCurrentTask()) return;
-            await done();
-            if (isCurrentTask()) close();
+            done(request);
           });
         }}
       >
-        <fieldset className="alloy-stack" disabled={action.pending}>
+        <fieldset className="alloy-stack alloy-page-fields" disabled={action.pending}>
           <ErrorNotice error={action.error} />
           <Field label="What do you need?">
             <Select value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -2102,12 +2115,15 @@ function RequestCreator({
               </Select>
             </Field>
           )}
-          <button className="alloy-primary" disabled={action.pending}>
-            Post request
-          </button>
         </fieldset>
+        <footer className="alloy-dialog-actions">
+          <button type="button" className="alloy-secondary" disabled={action.pending} onClick={close}>Cancel</button>
+          <button className="alloy-primary" disabled={action.pending}>
+            {action.pending ? "Posting…" : "Post request"}
+          </button>
+        </footer>
       </form>
-    </TaskPage>
+    </Modal>
   );
 }
 function PinsPanel({

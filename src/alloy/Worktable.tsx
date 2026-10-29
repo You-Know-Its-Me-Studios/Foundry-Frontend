@@ -33,6 +33,7 @@ import {
   Field,
   Loading,
   TaskPage,
+  Modal,
   Select,
 } from "./ui";
 
@@ -43,16 +44,12 @@ const intentLabels = {
 };
 export function ArtifactCreator({
   conversationId,
-  existing,
-  canCreate,
   close,
   done,
 }: {
   conversationId: string;
-  existing: Artifact[];
-  canCreate: boolean;
   close: () => void;
-  done: (id: string) => Promise<void>;
+  done: (artifact: Artifact) => void;
 }) {
   const isCurrentTask = useTaskScope(conversationId);
   const { services } = useApp();
@@ -75,36 +72,11 @@ export function ArtifactCreator({
         mediaId: media?.id,
         notes,
       });
-      if (isCurrentTask()) await done(artifact.id);
+      if (isCurrentTask()) done(artifact);
     });
   }
   return (
-    <TaskPage title="Add to workbench" close={close} fullWidth>
-      <div className="alloy-stack">
-        {existing.length > 0 && (
-          <section className="alloy-stack">
-            <h3>Workbench</h3>
-            {existing.map((a) => (
-              <button
-                key={a.id}
-                className="alloy-list-row alloy-secondary"
-                onClick={() =>
-                  void action.run(async () => {
-                    if (isCurrentTask()) await done(a.id);
-                  })
-                }
-              >
-                <span>
-                  <File size={18} /> {a.title}
-                </span>
-                <span>
-                  Open together <ArrowUpRight size={15} />
-                </span>
-              </button>
-            ))}
-          </section>
-        )}
-        {canCreate && (
+    <Modal title="Add to workbench" compact close={close} busy={action.pending || upload.pending}>
           <form className="alloy-stack" onSubmit={submit}>
             <fieldset
               className="alloy-stack alloy-page-fields"
@@ -198,6 +170,9 @@ export function ArtifactCreator({
                   onChange={(e) => setNotes(e.target.value)}
                 />
               </Field>
+            </fieldset>
+            <footer className="alloy-dialog-actions">
+              <button type="button" className="alloy-secondary" disabled={action.pending || upload.pending} onClick={close}>Cancel</button>
               <button
                 className="alloy-primary"
                 disabled={
@@ -213,11 +188,9 @@ export function ArtifactCreator({
                     ? "Adding to workbench…"
                     : "Add to workbench"}
               </button>
-            </fieldset>
+            </footer>
           </form>
-        )}
-      </div>
-    </TaskPage>
+    </Modal>
   );
 }
 export function Worktable({

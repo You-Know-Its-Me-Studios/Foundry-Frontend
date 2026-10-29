@@ -431,10 +431,14 @@ export function Modal({
   title,
   close,
   children,
+  compact = false,
+  busy = false,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
+  compact?: boolean;
+  busy?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -447,13 +451,13 @@ export function Modal({
     node?.showModal();
     return () => {
       node?.close();
-      if (previous?.isConnected) previous.focus();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
   return (
     <dialog
       ref={dialog}
-      className="alloy-modal"
+      className={`alloy-modal${compact ? " alloy-compose-dialog" : ""}`}
       aria-labelledby={titleId}
       onKeyDown={(e) => {
         if (e.key !== "Tab") return;
@@ -474,16 +478,19 @@ export function Modal({
       }}
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        if (!busy) close();
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close();
+        if (!busy && e.target === e.currentTarget) {
+          const rect = e.currentTarget.getBoundingClientRect();
+          if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) close();
+        }
       }}
     >
       <div className="alloy-app alloy-modal-content">
         <header>
           <h2 id={titleId}>{title}</h2>
-          <button className="alloy-icon" onClick={close} aria-label="Close">
+          <button className="alloy-icon" onClick={close} disabled={busy} aria-label="Close">
             <X size={22} />
           </button>
         </header>

@@ -213,7 +213,7 @@ export async function request<T = void>(
   }
   if (
     method !== "GET" &&
-    /^\/auth\/(?:login|register|logout|reset-password|password|demo|demo-register|registration|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
+    /^\/auth\/(?:login|register|logout|reset-password|password|demo|demo-register|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
       path,
     )
   )
@@ -292,8 +292,8 @@ export const authClient = {
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
     `${API_BASE}/auth/${provider}?next=${encodeURIComponent(next)}`,
-  reauthenticationURL: (provider: "google" | "github") =>
-    `${API_BASE}/auth/${provider}?reauth=true&next=${encodeURIComponent("/workspace/security")}`,
+  reauthenticationURL: (provider: "google" | "github", next: "/workspace/security" | "/alloy/settings/account" = "/workspace/security") =>
+    `${API_BASE}/auth/${provider}?reauth=true&next=${encodeURIComponent(next)}`,
   mfa: {
     status: () => request<MfaStatus>("/auth/mfa"),
     enrollment: (code?: string) =>

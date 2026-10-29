@@ -1,3 +1,4 @@
+import { AlloyAccountEditor, ProfileVisibility } from "./Account";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
@@ -28,7 +29,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
   const settings = useAlloyPreferences(),
     { home } = useAlloy(),
     person = usePerson()!;
-  const { data, account, services, act, refresh } = useApp();
+  const { data, services, act, refresh } = useApp();
   const shared = useResource(
     () => section === "notifications" ? workspaceServices.preferences() : Promise.resolve(null),
     `alloy-shared-notifications:${person.id}`,
@@ -329,29 +330,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
           rules. You can accept or decline requests in{" "}
           <Link to="/alloy/messages">Messages</Link>.
         </p>
-        <label className="alloy-setting-row">
-          <span>Profile visibility</span>
-          <Select
-            aria-label="Profile visibility"
-            value={person.visibility}
-            disabled={disabled}
-            onChange={(e) => {
-              setStatus("");
-              void action.run(async () => {
-                await act(() =>
-                  services.profiles.update({
-                    visibility: e.target.value as typeof person.visibility,
-                  }),
-                );
-                setStatus("Profile visibility saved.");
-              });
-            }}
-          >
-            <option value="public">Public</option>
-            <option value="members">Foundry members</option>
-            <option value="private">Private</option>
-          </Select>
-        </label>
+        <ProfileVisibility />
         <p>
           This changes your shared Foundry profile visibility. It does not
           remove existing conversations.
@@ -389,33 +368,9 @@ function SettingsView({ section }: { section: SettingsSection }) {
         aria-labelledby="account-heading"
       >
         <h2 id="account-heading">Account</h2>
-        <dl className="alloy-account-details">
-          <div className="alloy-account-row">
-            <dt>Name</dt>
-            <dd>{person.name}</dd>
-          </div>
-          <div className="alloy-account-row">
-            <dt>Handle</dt>
-            <dd>@{person.handle}</dd>
-          </div>
-          {account?.email && (
-            <div className="alloy-account-row">
-              <dt>Email</dt>
-              <dd>{account.email}</dd>
-            </div>
-          )}
-        </dl>
+        <AlloyAccountEditor key={person.id} />
         <p>Alloy uses your Foundry account.</p>
         <div className="alloy-actions">
-          <Link
-            className="alloy-secondary"
-            to="/workspace/account"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Manage Foundry account (opens in a new tab)"
-          >
-            Manage account ↗
-          </Link>
           <Link
             className="alloy-secondary"
             to="/workspace/security"

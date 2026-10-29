@@ -626,12 +626,15 @@
   border-radius: 8px;
   background: var(--alloy-warning-bg);
 }
-.alloy-app .alloy-community-card {
-  border-top: 3px solid var(--alloy-accent);
+.alloy-app .alloy-hub-list { display: flex; flex-direction: column; }
+.alloy-app .alloy-hub-list-row {
+  display: flex; align-items: flex-start; gap: 16px; width: 100%; min-width: 0;
+  padding: 16px 0; border-bottom: 1px solid var(--alloy-border);
+  background: transparent; border-radius: 0; box-shadow: none;
 }
-.alloy-app .alloy-community-card > svg {
-  margin-bottom: 12px;
-}
+.alloy-app .alloy-hub-list-copy { display: grid; gap: 8px; min-width: 0; }
+.alloy-app .alloy-hub-list-copy h2 { margin: 0; font-size: var(--alloy-section-size); }
+.alloy-app .alloy-hub-list-row > svg { flex: 0 0 32px; }
 .alloy-app .alloy-community-artwork {
   width: 100%;
   max-height: 260px;
@@ -639,8 +642,8 @@
   border-radius: 8px;
   margin: 0 0 12px;
 }
-.alloy-app .alloy-community-card .alloy-community-artwork {
-  height: 96px;
+.alloy-app .alloy-hub-list-row .alloy-community-artwork {
+  width: 48px; height: 48px; margin: 0; flex: 0 0 48px;
 }
 .alloy-app .alloy-artwork-loading {
   min-height: 120px;
@@ -657,7 +660,8 @@
   flex-wrap: wrap;
 }
 .alloy-app .alloy-danger-zone {
-  padding-top: 20px;
+  margin-top: 24px;
+  padding-top: 24px;
   border-top: 1px solid var(--alloy-border);
   color: var(--alloy-error-text);
 }
@@ -1601,28 +1605,9 @@
   margin-top: var(--alloy-section-gap);
 }
 
-.alloy-app .alloy-sidebar-community + .alloy-sidebar-community {
-  margin-top: 8px;
-}
 .alloy-app .alloy-sidebar-community-title {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  border-radius: 10px;
-}
-.alloy-app
-  .alloy-sidebar-community[data-current="true"]
-  .alloy-sidebar-community-title {
-  background: var(--alloy-raised);
-}
-.alloy-app .alloy-sidebar-community-title > button {
-  width: 28px;
-  min-width: 28px;
-  height: 40px;
-  color: var(--alloy-secondary);
-}
-.alloy-app .alloy-sidebar-community-title > button[aria-expanded="false"] svg {
-  transform: rotate(-90deg);
+  display: flex; align-items: center; padding: 16px 0;
+  border-bottom: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-sidebar-community-link {
   display: flex;
@@ -2221,6 +2206,27 @@
   color: var(--alloy-muted);
   overflow-wrap: anywhere;
 }
+.alloy-app .alloy-hub-settings-page > .alloy-page-title { margin-bottom: 0; }
+.alloy-app .alloy-hub-settings { margin-top: 16px; }
+.alloy-app .alloy-hub-settings-nav {
+  display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 24px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-hub-settings-nav a {
+  padding: 8px 0; color: var(--alloy-muted); border-bottom: 2px solid transparent;
+}
+.alloy-app .alloy-hub-settings-nav a[aria-current="page"] {
+  color: var(--alloy-accent); border-color: var(--alloy-accent);
+}
+.alloy-app .alloy-hub-save-actions, .alloy-app .alloy-dialog-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+}
+.alloy-app .alloy-compose-dialog {
+  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+}
+.alloy-app .alloy-compose-dialog::backdrop { background: #0008; backdrop-filter: none; }
+.alloy-app .alloy-compose-dialog > .alloy-modal-content { padding: 20px; }
+.alloy-app .alloy-compose-dialog .alloy-dialog-actions { padding-top: 4px; }
 .alloy-app .alloy-settings-layout,
 .alloy-app .alloy-settings {
   display: flex;
@@ -2682,12 +2688,16 @@
 .alloy-app .alloy-settings-status:not(:empty) { margin-top: 12px; }
 .alloy-app .alloy-setting-row > :last-child { min-width: 0; }
 .alloy-app .alloy-setting-row > button, .alloy-app .alloy-setting-row > input[type="checkbox"] { justify-self: start; }
-.alloy-app .alloy-account-details { margin: 0; }
-.alloy-app .alloy-account-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 20px; align-items: baseline; padding-block: 10px; }
-.alloy-app .alloy-account-row dt, .alloy-app .alloy-account-row dd { margin: 0; line-height: 20px; overflow-wrap: anywhere; }
-.alloy-app .alloy-account-row dt { color: var(--alloy-muted); font-size: var(--alloy-meta-size); }
-.alloy-app .alloy-account-row dd { color: var(--alloy-text); font-size: var(--alloy-body-size); }
-.alloy-app .alloy-account-details ~ .alloy-actions { margin-left: 132px; }
+.alloy-app .alloy-account-form { display: flex; flex-direction: column; gap: 20px; }
+.alloy-app .alloy-account-edit-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: baseline; }
+.alloy-app .alloy-account-edit-row label { color: var(--alloy-muted); font-size: var(--alloy-meta-size); }
+.alloy-app .alloy-account-edit-row > div { min-width: 0; display: grid; gap: 8px; }
+.alloy-app .alloy-account-edit-row input { width: 100%; }
+.alloy-app .alloy-account-email-steps { display: grid; gap: 16px; margin-left: 132px; }
+.alloy-app .alloy-account-edit-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-left: 132px; }
+.alloy-app .alloy-account-form ~ .alloy-actions { margin-left: 132px; }
+.alloy-app .alloy-visibility-setting .alloy-form-feedback:empty { display: none; }
+
 @media (min-width: 1360px) {
   .alloy-app .alloy-home-layout-with-recent { grid-template-columns: minmax(0, 1fr) 300px; }
 }
@@ -2701,7 +2711,7 @@
   .alloy-app .alloy-space-type-card, .alloy-app .alloy-membership-option { min-height: 44px; }
   .alloy-app .alloy-sidebar-space .alloy-create-channel { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
   .alloy-app .alloy-sidebar-tabs > *,
-  .alloy-app .alloy-settings-nav a, .alloy-app .alloy-sidebar-community-title > button { min-height: 44px; }
+  .alloy-app .alloy-settings-nav a { min-height: 44px; }
 }
 @media (max-width: 899px) {
   .alloy-app .alloy-setting-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -2714,9 +2724,8 @@
   .alloy-app .alloy-space-review-details { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .alloy-app .alloy-space-review-details dd + dt,
   .alloy-app .alloy-space-review-details > div + div > dt { margin-top: 8px; }
-  .alloy-app .alloy-account-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; padding: 0; }
-  .alloy-app .alloy-account-row + .alloy-account-row { margin-top: 16px; }
-  .alloy-app .alloy-account-details ~ .alloy-actions { margin-left: 0; }
+  .alloy-app .alloy-account-edit-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .alloy-app .alloy-account-email-steps, .alloy-app .alloy-account-edit-actions, .alloy-app .alloy-account-form ~ .alloy-actions { margin-left: 0; }
 }
 
 @keyframes alloy-spin {

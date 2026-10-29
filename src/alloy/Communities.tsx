@@ -161,11 +161,11 @@ export function Communities() {
         involved.
       </p>
       {home?.communities.length ? (
-        <div className="alloy-card-grid">
+        <div className="alloy-hub-list">
           {home.communities.map((community) => (
             <Link
               key={community.id}
-              className="alloy-panel alloy-community-card"
+              className="alloy-hub-list-row"
               to={`/alloy/communities/${community.id}`}
             >
               {community.artworkMediaId ? (
@@ -176,10 +176,9 @@ export function Communities() {
               ) : (
                 <UsersThree size={32} weight="light" />
               )}
-              <span className="alloy-eyebrow">
-                {spaceTypeLabel(community.template)}
-              </span>
+              <div className="alloy-hub-list-copy">
               <h2>{community.name}</h2>
+              <span className="alloy-eyebrow">{spaceTypeLabel(community.template)}</span>
               <p>
                 {spacePurposeLabel(community, home.templates) ||
                   community.description ||
@@ -188,8 +187,8 @@ export function Communities() {
               <span>
                 {spaceListingLabel(community)} ·{" "}
                 {membershipLabels[community.visibility]}
-                <ArrowUpRight size={16} />
               </span>
+              </div>
             </Link>
           ))}
         </div>
@@ -1025,6 +1024,7 @@ function CommunityAppearanceForm({
   }
   return (
     <div className="alloy-community-setup">
+      <div>
       <form
         className="alloy-stack"
         onSubmit={submit}
@@ -1097,7 +1097,7 @@ function CommunityAppearanceForm({
           </button>
         )}
         {upload.pending && <p role="status">Uploading image…</p>}
-        <div className="alloy-actions">
+        <div className="alloy-hub-save-actions">
           <button
             className="alloy-primary"
             disabled={action.pending || upload.pending}
@@ -1109,6 +1109,8 @@ function CommunityAppearanceForm({
           </Link>
         </div>
       </form>
+      <DeleteCommunity community={community} />
+      </div>
       <aside
         className="alloy-panel alloy-community-preview"
         aria-label="Hub preview"
@@ -1344,7 +1346,7 @@ export function CommunitySettings() {
   ];
   const active = sections.find((item) => item.id === section);
   return (
-    <div className="alloy-page">
+    <div className="alloy-page alloy-hub-settings-page">
       <Link className="alloy-back" to={`/alloy/communities/${communityId}`}>
         <ArrowLeft size={17} /> Back to hub
       </Link>
@@ -1353,9 +1355,9 @@ export function CommunitySettings() {
         title={active?.label || "Page unavailable"}
       />
       <ErrorNotice error={state.error} />
-      <div className="alloy-settings-layout">
+      <div className="alloy-settings-layout alloy-hub-settings">
         <nav
-          className="alloy-settings-navigation"
+          className="alloy-hub-settings-nav"
           aria-label="Hub settings"
         >
           {sections
@@ -1386,7 +1388,6 @@ export function CommunitySettings() {
               {section === "appearance" && (
                 <>
                   <CommunityAppearanceForm community={community} done={done} />
-                  <DeleteCommunity community={community} />
                 </>
               )}
               {section === "members" && (

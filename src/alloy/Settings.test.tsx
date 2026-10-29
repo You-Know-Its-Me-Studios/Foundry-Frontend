@@ -18,8 +18,8 @@ vi.mock("../app/state", () => ({
 }));
 vi.mock("../services/api", () => ({
   isDemoMode: false,
-  authClient: { logout: mocks.logout },
-  request: vi.fn(),
+  authClient: { logout: mocks.logout, mfa: { status: vi.fn(async () => ({ enabled: false, recentPrimaryAuthentication: false })) } },
+  request: vi.fn((path: string, _method?: string, body?: unknown) => path === "/alloy/profile" ? mocks.profileUpdate(body) : Promise.resolve({ pending: null })),
 }));
 vi.mock("../services/workspace", () => ({
   workspaceServices: { preferences: mocks.shared, savePreferences: vi.fn() },
@@ -28,6 +28,7 @@ vi.mock("./preferences", () => ({ useAlloyPreferences: () => mocks.settings }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAlloy: () => ({
+    refresh: vi.fn(async () => {}),
     home: {
       communities: [{ id: "room-community", name: "Builders", joined: true }],
     },
@@ -42,7 +43,7 @@ const button = (name: string) =>
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   Element.prototype.scrollIntoView = vi.fn();
-  mocks.profileUpdate.mockReset().mockResolvedValue({});
+  mocks.profileUpdate.mockReset().mockResolvedValue({ visibility: "private" });
   mocks.block.mockReset().mockResolvedValue({});
   mocks.logout.mockReset().mockResolvedValue(undefined);
   mocks.person = {
@@ -135,7 +136,7 @@ it("uses existing authenticated profile and block mutations, and preserves accou
   expect(security.getAttribute("aria-label")).toContain("new tab");
   await act(async () => button("Sign out").click());
   expect(mocks.logout).toHaveBeenCalledOnce();
-  expect(mocks.app.refresh).toHaveBeenCalledOnce();
+  expect(mocks.app.refresh).toHaveBeenCalledTimes(2);
 });
 it("exposes mutation failures without a saved message", async () => {
   mocks.settings.update.mockRejectedValue(

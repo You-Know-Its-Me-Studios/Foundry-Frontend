@@ -95,14 +95,15 @@ function deferred<T>() {
 }
 async function submit() {
   await act(async () => {
-    container
-      .querySelector("form")!
+    (container.querySelector("dialog form") || container.querySelector("form"))!
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
 }
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   Element.prototype.scrollIntoView = vi.fn();
+  HTMLDialogElement.prototype.showModal = vi.fn(function(this: HTMLDialogElement) { this.open = true; });
+  HTMLDialogElement.prototype.close = vi.fn(function(this: HTMLDialogElement) { this.open = false; });
   localStorage.clear();
   for (const mock of Object.values(mocks.api)) mock.mockReset();
   mocks.refresh.mockReset().mockResolvedValue(undefined);
@@ -153,7 +154,8 @@ afterEach(async () => {
 it("does not redirect after shared-work creation finishes on an unmounted task", async () => {
   const pending = deferred<{ id: string }>();
   mocks.api.createArtifact.mockReturnValue(pending.promise);
-  await render("?panel=share");
+  await render("");
+  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add to workbench"]')!.click());
   await submit();
   expect(mocks.api.createArtifact).toHaveBeenCalledOnce();
   await act(async () => navigate("/alloy/settings"));
@@ -171,7 +173,8 @@ it("does not redirect when navigation changes during the post-create refresh", a
     .mockResolvedValueOnce(detail)
     .mockReturnValueOnce(pending.promise);
   mocks.api.createArtifact.mockResolvedValue({ id: "new-work" });
-  await render("?panel=share");
+  await render("");
+  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add to workbench"]')!.click());
   await submit();
   await act(async () => navigate("/alloy/settings"));
   await act(async () => {

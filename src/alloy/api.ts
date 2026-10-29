@@ -1,3 +1,4 @@
+import type { Profile } from "../domain/models";
 import { request } from "../services/api";
 
 export type AlloyPreferences = {
@@ -227,7 +228,15 @@ export type SearchResult = {
   people: Person[];
 };
 const path = (id: string) => encodeURIComponent(id);
+export type EmailChange = { id: string; email: string; expiresAt: string };
 export const alloyApi = {
+  updateProfile: (patch: { name?: string; handle?: string; visibility?: "public" | "members" | "private" }) =>
+    request<Profile>("/alloy/profile", "PATCH", patch),
+  emailChange: () => request<{ pending: EmailChange | null }>("/auth/alloy/email"),
+  startEmailChange: (email: string) => request<EmailChange>("/auth/alloy/email", "POST", { email }),
+  cancelEmailChange: () => request("/auth/alloy/email", "DELETE"),
+  confirmEmailChange: (id: string, code: string, factorCode?: string) =>
+    request<{ email: string }>("/auth/alloy/email/confirm", "POST", { id, emailCode: code, factorCode }),
   preferences: () => request<AlloyPreferences>("/alloy/preferences"),
   savePreferences: (patch: PreferencePatch) =>
     request<AlloyPreferences>("/alloy/preferences", "PATCH", patch),

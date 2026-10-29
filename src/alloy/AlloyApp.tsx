@@ -10,7 +10,6 @@ import {
 } from "react-router-dom";
 import {
   ArrowUpRight,
-  CaretDown,
   ChatCircle,
   House,
   MagnifyingGlass,
@@ -132,7 +131,6 @@ function Shell() {
     context: string;
     mode: "communities" | "people";
   }>();
-  const [expanded, setExpanded] = useState<string[]>([]);
   const [inputMode, setInputMode] = useState("none");
   const toggle = useRef<HTMLButtonElement>(null),
     back = useRef<HTMLButtonElement>(null);
@@ -195,12 +193,6 @@ function Shell() {
         document.getElementById("alloy-main")?.focus(),
       );
   }, [location.key, communityId]);
-  useEffect(() => {
-    if (communityId)
-      setExpanded((previous) =>
-        previous.includes(communityId) ? previous : [...previous, communityId],
-      );
-  }, [communityId, location.key]);
   useEffect(() => {
     if (!navigationOpen) return;
     back.current?.focus();
@@ -434,8 +426,7 @@ function Shell() {
                 const destination = location.pathname === `/alloy/communities/${item.id}`
                   ? params.get("view") || "overview"
                   : null;
-                const open = expanded.includes(item.id),
-                  rooms =
+                const rooms =
                     home?.conversations.filter(
                       (room) => room.communityId === item.id,
                     ) || [];
@@ -473,23 +464,7 @@ function Shell() {
                           )}
                         </span>
                       </Link>
-                      <button
-                        className="alloy-icon"
-                        aria-label={`${open ? "Collapse" : "Expand"} ${item.name} rooms`}
-                        aria-expanded={open}
-                        aria-controls={`alloy-space-nav-${item.id}`}
-                        onClick={() =>
-                          setExpanded((previous) =>
-                            open
-                              ? previous.filter((id) => id !== item.id)
-                              : [...previous, item.id],
-                          )
-                        }
-                      >
-                        <CaretDown size={18} />
-                      </button>
                     </div>
-                    {open && (
                       <nav
                         id={`alloy-space-nav-${item.id}`}
                         className="alloy-sidebar-space"
@@ -544,7 +519,6 @@ function Shell() {
                         ))}
                         {!rooms.length && <p>No rooms available yet.</p>}
                       </nav>
-                    )}
                   </div>
                 );
               })
