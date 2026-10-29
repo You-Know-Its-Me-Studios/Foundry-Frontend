@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -14,6 +14,17 @@ import { HomeNews } from "../components/News";
 import { homeProjects, projectSearchPath } from "../domain/home";
 import type { Project } from "../domain/models";
 
+function ProjectSpotlightFallback() {
+  return (
+    <div className="home-spotlight-fallback">
+      <span className="home-spotlight-outline" aria-hidden="true" />
+      <Link to="/projects">
+        Browse projects <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
+
 function ProjectSpotlight({ project }: { project: Project }) {
   const [failedImage, setFailedImage] = useState<string>();
   const image =
@@ -28,29 +39,25 @@ function ProjectSpotlight({ project }: { project: Project }) {
       aria-labelledby="home-spotlight-title"
     >
       {image && (
-        <Link
+        <img
           className="home-spotlight-image"
-          to={`/projects/${project.id}`}
-          tabIndex={-1}
-          aria-hidden="true"
-        >
-          <img
-            src={image}
-            alt=""
-            loading="lazy"
-            onError={() => setFailedImage(image)}
-          />
-        </Link>
+          src={image}
+          alt=""
+          loading="lazy"
+          onError={() => setFailedImage(image)}
+        />
       )}
       <div className="home-spotlight-copy">
-        <p className="home-eyebrow">Project spotlight</p>
+        <div className="home-spotlight-label">
+          <p className="home-eyebrow">Project spotlight</p>
+          {project.demo && <Badge>Demo Project</Badge>}
+        </div>
         <h2 id="home-spotlight-title">
           <Link to={`/projects/${project.id}`}>{project.name}</Link>
         </h2>
         {project.tagline && (
           <p className="home-spotlight-summary">{project.tagline}</p>
         )}
-        {project.demo && <Badge>Demo Project</Badge>}
         <Link className="text-link" to={`/projects/${project.id}`}>
           Explore project <ArrowUpRight size={17} aria-hidden="true" />
         </Link>
@@ -63,6 +70,8 @@ export function Home() {
   const { data, appLoading, loadError, refresh } = useApp();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const searchKeyboardNavigation = useRef(true);
+  const [searchKeyboardFocus, setSearchKeyboardFocus] = useState(false);
   const excludedPeople = [
     ...data.blockedPeople.map((p) => p.id),
     ...(data.session.profileId ? [data.session.profileId] : []),
@@ -78,72 +87,92 @@ export function Home() {
   return (
     <div className="home-page">
       <div className="home-introduction">
-        <header className="home-welcome">
-          <h1>
-            <span>Welcome to</span> <span>Foundry</span>
-          </h1>
-          <p>A place to make games, build software, and find your people.</p>
-          <form
-            className="home-search"
-            role="search"
-            aria-label="Find a project"
-            onSubmit={(event) => {
-              event.preventDefault();
-              navigate(projectSearchPath(query));
-            }}
-          >
-            <MagnifyingGlass size={23} aria-hidden="true" />
-            <label className="sr-only" htmlFor="home-project-search">
-              Find a project to join
-            </label>
-            <input
-              id="home-project-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Find a project to join"
-              maxLength={200}
-            />
-            <button type="submit" aria-label="Search projects">
-              <ArrowRight size={27} aria-hidden="true" />
-            </button>
-          </form>
-        </header>
-        <div className="home-project-feature">
-          {loadError ? (
-            <div className="home-load-state">
-              <ErrorBox error={loadError} />
-              <button className="text-link" onClick={() => void refresh()}>
-                Retry projects
+        <div className="home-introduction-content">
+          <header className="home-welcome">
+            <h1>
+              <span>Welcome to</span> <span>Foundry</span>
+            </h1>
+            <p>
+              <span>A place to make games, build software,</span>{" "}
+              <span>and find your people.</span>
+            </p>
+            <form
+              className={`home-search${searchKeyboardFocus ? " home-search-keyboard-focus" : ""}`}
+              role="search"
+              aria-label="Find a project"
+              onPointerDownCapture={() => {
+                searchKeyboardNavigation.current = false;
+                setSearchKeyboardFocus(false);
+              }}
+              onKeyDownCapture={(event) => {
+                if (event.key === "Tab")
+                  searchKeyboardNavigation.current = true;
+              }}
+              onFocusCapture={(event) => {
+                setSearchKeyboardFocus(
+                  event.target instanceof HTMLInputElement &&
+                    searchKeyboardNavigation.current,
+                );
+              }}
+              onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  searchKeyboardNavigation.current = true;
+                  setSearchKeyboardFocus(false);
+                }
+              }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                navigate(projectSearchPath(query));
+              }}
+            >
+              <MagnifyingGlass size={22} aria-hidden="true" />
+              <label className="sr-only" htmlFor="home-project-search">
+                Find a project to join
+              </label>
+              <input
+                id="home-project-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Find a project to join"
+                maxLength={200}
+              />
+              <button type="submit" aria-label="Search projects">
+                <ArrowRight size={27} aria-hidden="true" />
               </button>
-            </div>
-          ) : appLoading ? (
-            <p className="home-empty" role="status">
-              Loading projects…
-            </p>
-          ) : spotlight ? (
-            <ProjectSpotlight
-              key={spotlight.project.id}
-              project={spotlight.project}
-            />
-          ) : (
-            <p className="home-empty">
-              No projects to feature right now.{" "}
-              <Link to="/projects">
-                Browse projects <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </p>
-          )}
+            </form>
+          </header>
+          <div className="home-project-feature">
+            {loadError ? (
+              <div className="home-load-state">
+                <ErrorBox error={loadError} />
+                <button className="text-link" onClick={() => void refresh()}>
+                  Retry projects
+                </button>
+              </div>
+            ) : appLoading ? (
+              <p className="home-empty" role="status">
+                Loading projects…
+              </p>
+            ) : spotlight ? (
+              <ProjectSpotlight
+                key={spotlight.project.id}
+                project={spotlight.project}
+              />
+            ) : (
+              <ProjectSpotlightFallback />
+            )}
+          </div>
+          <section
+            className="home-invitation"
+            aria-labelledby="home-invitation-heading"
+          >
+            <h2 id="home-invitation-heading">Make Something Together</h2>
+            <p>Share what you’re building and find people to join you.</p>
+            <Link className="home-start" to="/projects/new">
+              Start a project <ArrowRight size={19} aria-hidden="true" />
+            </Link>
+          </section>
         </div>
-        <section
-          className="home-invitation"
-          aria-labelledby="home-invitation-heading"
-        >
-          <h2 id="home-invitation-heading">Make Something Together</h2>
-          <p>Share what you’re building and find people to join you.</p>
-          <Link className="home-start" to="/projects/new">
-            Start a project <ArrowRight size={19} aria-hidden="true" />
-          </Link>
-        </section>
       </div>
       <div className="home-editorial">
         <HomeNews />
@@ -175,7 +204,7 @@ export function Home() {
             <div className="home-resource-list">
               {resources.data.items.slice(0, 2).map((resource) => (
                 <article className="home-resource" key={resource.id}>
-                  <BookOpen size={30} weight="light" aria-hidden="true" />
+                  <BookOpen size={32} weight="light" aria-hidden="true" />
                   <div>
                     <h3>
                       <Link to={recordPath("resources", resource.id)}>

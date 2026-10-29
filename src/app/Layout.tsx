@@ -223,7 +223,7 @@ export function Layout() {
       >
         <div className="site-header-inner">
           <Link className="brand" to="/" aria-label="Foundry Home">
-            <img src="/media/foundry-mark.webp?v=transparent" alt="" />
+            <img src="/media/foundry-mark.webp?v=amber" alt="" />
             <span>foundry</span>
           </Link>
           <div id="app-navigation" className="site-navigation" data-open={menu}>

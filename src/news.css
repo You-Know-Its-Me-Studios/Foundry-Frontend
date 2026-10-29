@@ -24,8 +24,9 @@
   border-top: 1px solid var(--line);
 }
 .home-news > .news-story-featured {
-  padding: 0;
+  padding: 0 0 20px;
   border: 0;
+  border-bottom: 1px solid #343739;
 }
 .home-news .news-image {
   margin-bottom: 16px;
@@ -38,18 +39,33 @@
   min-width: 0;
 }
 .home-news .news-story-featured h3 {
-  margin: 0;
-  font: 400 clamp(1.8rem, 2.8vw, 3.1rem)/1.12 var(--display);
+  margin: 8px 0 0;
+  font: 600 46px/1.04 var(--home-serif, "Bodoni Moda", Georgia, serif);
   letter-spacing: -0.025em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   text-wrap: pretty;
 }
-.home-news .news-story-featured .news-attribution {
-  margin-bottom: 7px;
+.home-news .news-attribution {
+  gap: 4px 20px;
+  margin-bottom: 0;
+  font-size: 16px;
+  line-height: 20px;
 }
-.home-news .news-story-featured p {
-  margin-top: 14px;
-  font-size: clamp(15px, 1.2vw, 19px);
-  line-height: 1.5;
+.home-news .news-attribution > span:first-child {
+  color: var(--home-accent, var(--accent));
+}
+.home-news .news-story-featured .news-excerpt {
+  margin: 14px 0 0;
+  font-size: 19px;
+  line-height: 1.4;
+  min-height: 4.2em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 .news-story-featured h3 {
   font-size: clamp(1.65rem, 2.3vw, 2.25rem);
@@ -60,6 +76,9 @@
 }
 .news-story h3 a:hover {
   color: var(--accent-hover);
+}
+.home-news .news-story h3 a:hover {
+  color: var(--home-accent, var(--accent));
 }
 .news-story h3 svg {
   display: inline;
@@ -77,24 +96,24 @@
 .home-news .news-headlines {
   display: grid;
   gap: 0;
-  margin-top: 22px;
+  margin-top: 0;
 }
 .home-news .news-headlines .news-story {
   padding-block: 16px;
-  border-top: 1px solid var(--line);
-}
-.home-news .news-headlines .news-story:last-child {
-  padding-bottom: 0;
+  border-bottom: 1px solid #343739;
 }
 .home-news .news-headlines h3 {
-  margin: 0;
-  font: 400 clamp(1.25rem, 1.5vw, 1.65rem)/1.3 var(--display);
+  margin: 6px 0 0;
+  font: 600 25px/1.2 var(--home-serif, "Bodoni Moda", Georgia, serif);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 .home-news .news-headlines .news-attribution {
-  gap: 3px 10px;
-  margin-bottom: 3px;
+  font-size: 15px;
 }
 .news-license {
   display: flex;
@@ -158,6 +177,11 @@
 }
 .news-empty h2 {
   margin-bottom: 16px;
+}
+@media (max-width: 599px) {
+  .home-news .news-story-featured h3 {
+    font-size: 32px;
+  }
 }
 @media (max-width: 600px) {
   .news-list {

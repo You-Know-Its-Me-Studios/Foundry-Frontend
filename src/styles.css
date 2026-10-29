@@ -14,9 +14,9 @@
   --line: #343739;
   --border: var(--line);
   --muted: #B4B6B6;
-  --accent: #E4BC62;
-  --accent-hover: #F0CF85;
-  --accent-soft: #E4BC6214;
+  --accent: #FFBF00;
+  --accent-hover: #FFD04D;
+  --accent-soft: #FFBF0014;
   --ink: #0C0E10;
   --body: Inter, Arial, sans-serif;
   --display: "Source Serif 4", Georgia, serif;
@@ -31,7 +31,7 @@
   --error-border: #A45D63;
   --warning: #F1CA84;
   --warning-border: #8E754B;
-  --site-header-height: 72px;
+  --site-header-height: 68px;
   color-scheme: dark;
   --space-1: 4px;
   --space-2: 8px;

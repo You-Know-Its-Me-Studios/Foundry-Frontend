@@ -24,6 +24,7 @@
     "dev:showcase": "vite --mode showcase --host localhost --port 5176 --strictPort"
   },
   "dependencies": {
+    "@fontsource/bodoni-moda": "5.3.0",
     "@fontsource/inter": "^5.2.0",
     "@fontsource/source-serif-4": "5.3.1",
     "@phosphor-icons/react": "^2.1.10",
