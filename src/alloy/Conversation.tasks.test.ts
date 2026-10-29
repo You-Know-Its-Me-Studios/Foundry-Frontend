@@ -227,3 +227,32 @@ it("does not expose a version publish form through a URL to a reader who is not 
   ).toBe(false);
   expect(mocks.api.version).not.toHaveBeenCalled();
 });
+
+it.each([
+  { senderId: "other", manageMessages: false, actions: [] },
+  { senderId: "me", manageMessages: false, actions: ["Edit", "Delete", "Report"] },
+  { senderId: "other", manageMessages: true, actions: ["Delete", "Report"] },
+])("shows direct Report or permitted secondary actions for $senderId / manage=$manageMessages", async ({ senderId, manageMessages, actions }) => {
+  const detail = await mocks.api.conversation();
+  detail.conversation.permissions.manageMessages = manageMessages;
+  detail.messages = [{ id: "message", conversationId: "conversation", senderId, body: "A message", mediaIds: [], createdAt: "2026-10-29T12:00:00Z", reactions: {} }];
+  mocks.api.conversation.mockResolvedValue(detail);
+  mocks.api.conversationAction.mockResolvedValue({});
+  await render("");
+  const row = container.querySelector<HTMLElement>("#alloy-message-message")!;
+  expect(row.querySelector('[aria-label="Reply"]')?.getAttribute("data-tooltip")).toBe("Reply");
+  const more = row.querySelector<HTMLButtonElement>('[aria-label="More"]');
+  const report = row.querySelector<HTMLButtonElement>('[aria-label="Report"]');
+  if (!actions.length) {
+    expect(more).toBeNull();
+    expect(report?.getAttribute("data-tooltip")).toBe("Report");
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+  } else {
+    expect(report).toBeNull();
+    expect(more).not.toBeNull();
+    await act(async () => more!.click());
+    const items = [...document.querySelectorAll('[role="menuitem"]')];
+    expect(items.map(item => item.textContent?.trim())).toEqual(actions);
+    expect(items.every(item => !item.hasAttribute("data-tooltip"))).toBe(true);
+  }
+});

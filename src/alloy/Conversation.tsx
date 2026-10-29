@@ -759,7 +759,7 @@ function ConversationContent({ id }: { id: string }) {
             />
             <button
               type="submit"
-              aria-label="Search messages"
+              aria-label="Search messages" data-tooltip="Search messages"
               disabled={action.pending}
             >
               <MagnifyingGlass size={18} aria-hidden="true" />
@@ -768,7 +768,7 @@ function ConversationContent({ id }: { id: string }) {
           {!support && (
             <button
               className="alloy-icon"
-              aria-label="Add to workbench"
+              aria-label="Add to workbench" data-tooltip="Add to workbench"
               ref={headerShare}
               disabled={!canSend}
               aria-haspopup="dialog"
@@ -780,21 +780,21 @@ function ConversationContent({ id }: { id: string }) {
           )}
           <button
             className="alloy-icon"
-            aria-label="Anchors"
+            aria-label="Anchors" data-tooltip="Anchors"
             onClick={() => setPanel("pins")}
           >
             <PushPin size={21} />
           </button>
           <button
             className="alloy-icon"
-            aria-label="Conversation members"
+            aria-label="Conversation members" data-tooltip="Members"
             onClick={() => setPanel("members")}
           >
             <UsersThree size={21} />
           </button>
           <button
             className="alloy-icon"
-            aria-label="Conversation settings"
+            aria-label="Conversation settings" data-tooltip="Settings"
             onClick={() => setPanel("menu")}
           >
             <DotsThree size={25} />
@@ -1183,7 +1183,7 @@ function ConversationContent({ id }: { id: string }) {
                 />
                 <button
                   className="alloy-send"
-                  aria-label="Send"
+                  aria-label="Send" data-tooltip="Send"
                   disabled={
                     upload.pending ||
                     preparingFlux ||
@@ -1341,7 +1341,7 @@ function CopyMessageAction({ body }: { body: string }) {
   }
   const label = status === "copied" ? "Copied" : status === "failed" ? "Retry copy" : "Copy";
   return <>
-    <button type="button" className="alloy-message-copy" aria-label={label} data-tooltip={label} disabled={status === "copying"} onClick={() => void copy()}>
+    <button type="button" className="alloy-message-copy" aria-label={label} disabled={status === "copying"} onClick={() => void copy()}>
       {status === "copied" ? <><Check size={20} weight="bold" aria-hidden="true" /> Copied</> : status === "failed" ? "Copy failed" : "Copy"}
     </button>
     <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{status === "copied" ? "Copied to clipboard." : status === "failed" ? "Copy failed. Try again or select the text to copy it." : ""}</span>
@@ -1376,6 +1376,10 @@ function MessageRow({
       message.senderId === person.id ||
       detail.conversation.permissions?.manageMessages;
   const support = detail.conversation.kind === "support";
+  const canEdit = !support && message.senderId === person.id;
+  const canDelete = !support && canManage;
+  const hasMoreActions = canEdit || canDelete;
+  useEffect(() => { if (!hasMoreActions) setMore(null); }, [hasMoreActions]);
   const pinned = detail.pins.some((pin) => pin.messageId === message.id);
   const liked = message.reactions?.["👍"]?.includes(person.id) || false;
   const implicitPrompt = detail.conversation.kind === "dm" && detail.conversation.service === "flux" &&
@@ -1396,7 +1400,6 @@ function MessageRow({
         {message.replyToId && !implicitPrompt && (
           <button
             className="alloy-message-quote"
-            data-tooltip="View reply"
             onClick={() =>
               document
                 .getElementById(`alloy-message-${message.replyToId}`)
@@ -1456,14 +1459,15 @@ function MessageRow({
               </div>
             )}
             <div className="alloy-message-actions">
-              <button aria-label="Reply" onClick={reply}>
+              <button aria-label="Reply" data-tooltip="Reply" onClick={reply}>
                 <ArrowBendUpLeft size={20} weight="bold" />
               </button>
-              <button aria-label="Thread" onClick={thread}>
+              <button aria-label="Thread" data-tooltip="Thread" onClick={thread}>
                 <ChatCircle size={20} weight="bold" />
               </button>
               <button
                 aria-label={liked ? "Unlike" : "Like"}
+                data-tooltip={liked ? "Unlike" : "Like"}
                 aria-pressed={liked}
                 disabled={action.pending}
                 onClick={() =>
@@ -1478,6 +1482,7 @@ function MessageRow({
               </button>
               <button
                 aria-label={pinned ? "Unanchor" : "Anchor"}
+                data-tooltip={pinned ? "Unanchor" : "Anchor"}
                 aria-pressed={pinned}
                 disabled={action.pending}
                 onClick={() =>
@@ -1491,14 +1496,16 @@ function MessageRow({
                 <PushPin size={20} weight={pinned ? "fill" : "bold"} />
               </button>
               {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
-              <button aria-label="More" aria-haspopup="menu" aria-expanded={!!more} onClick={event => setMore(more ? null : event.currentTarget)}>
+              {hasMoreActions ? <>
+              <button aria-label="More" data-tooltip="More" aria-haspopup="menu" aria-expanded={!!more} onClick={event => setMore(more ? null : event.currentTarget)}>
                 <DotsThree size={20} weight="bold" />
               </button>
               <ActionPopover title="Message actions" anchor={more} close={() => setMore(null)} menu>
-                {!support && message.senderId === person.id && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setBody(message.body); setEditing(true); }}><PencilSimple size={20} weight="bold" /> Edit</button>}
-                {!support && canManage && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setDeleting(true); }}><Trash size={20} weight="bold" /> Delete</button>}
+                {canEdit && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setBody(message.body); setEditing(true); }}><PencilSimple size={20} weight="bold" /> Edit</button>}
+                {canDelete && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setDeleting(true); }}><Trash size={20} weight="bold" /> Delete</button>}
                 <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={20} weight="bold" /> Report</button>
               </ActionPopover>
+              </> : <button aria-label="Report" data-tooltip="Report" onClick={() => setReport(true)}><Flag size={20} weight="bold" /></button>}
             </div>
             {Object.entries(message.reactions || {}).length > 0 && (
               <div className="alloy-reactions">

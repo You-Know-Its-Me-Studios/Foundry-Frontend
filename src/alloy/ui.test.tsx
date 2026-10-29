@@ -3,6 +3,9 @@ import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Select } from "./ui";
+import { MemoryRouter, useNavigate, type NavigateFunction } from "react-router-dom";
+import { AlloyTooltips } from "./Tooltips";
+import { ActionPopover } from "./ActionPopover";
 
 let root: Root, container: HTMLDivElement;
 beforeEach(() => {
@@ -17,6 +20,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 function Example() {
@@ -97,4 +101,107 @@ it("closes on outside pointer without trapping subsequent keyboard focus", async
     container.querySelector<HTMLButtonElement>("#outside")?.focus(),
   );
   expect(document.activeElement?.id).toBe("outside");
+});
+
+let tooltipNavigate: NavigateFunction;
+function TooltipExample({ showSurface = true }: { showSurface?: boolean }) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  tooltipNavigate = useNavigate();
+  return <div className="alloy-app">
+    <AlloyTooltips />
+    <button id="plain" aria-label="Report">Report</button>
+    {showSurface && <div><button id="hint" aria-label="Reply" data-tooltip="Reply">Icon</button></div>}
+    <time id="timestamp" tabIndex={0} data-tooltip="October 29, 2026, 5:00 PM">5:00 PM</time>
+    <button id="open" data-tooltip="More" onClick={event => setAnchor(event.currentTarget)}>Open</button>
+    <ActionPopover menu title="Actions" anchor={anchor} close={() => setAnchor(null)}>
+      <button role="menuitem" tabIndex={-1} data-tooltip="First icon">First</button>
+      <button role="menuitem" tabIndex={-1} data-tooltip="Second icon">Second</button>
+    </ActionPopover>
+  </div>;
+}
+async function tooltipMount() {
+  vi.useFakeTimers();
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 100, 40, 40));
+  await act(async () => root.render(<MemoryRouter><TooltipExample /></MemoryRouter>));
+}
+async function pointer(node: HTMLElement, type: string, relatedTarget: EventTarget | null = null) {
+  await act(async () => node.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget })));
+}
+async function advance(ms: number) { await act(async () => { vi.advanceTimersByTime(ms); }); }
+const hint = () => document.querySelector('[role="tooltip"]');
+it("requires explicit tooltip content and dismisses pointer hints despite retained focus", async () => {
+  await tooltipMount();
+  const plain = container.querySelector<HTMLButtonElement>("#plain")!;
+  await pointer(plain, "pointerover");
+  await act(async () => plain.focus());
+  await advance(500);
+  expect(hint()).toBeNull();
+  expect(plain.getAttribute("aria-label")).toBe("Report");
+  const control = container.querySelector<HTMLButtonElement>("#hint")!;
+  await pointer(control, "pointerover");
+  await advance(350);
+  expect(hint()?.textContent).toBe("Reply");
+  await act(async () => control.focus());
+  await pointer(control, "pointerout", document.body);
+  await advance(120);
+  expect(hint()).toBeNull();
+  expect(document.activeElement).toBe(control);
+  expect(control.hasAttribute("aria-describedby")).toBe(false);
+});
+it("shows full timestamp hints after deliberate navigation, but not automatic focus", async () => {
+  await tooltipMount();
+  const time = container.querySelector<HTMLElement>("#timestamp")!;
+  await act(async () => time.focus());
+  await advance(500);
+  expect(hint()).toBeNull();
+  const plain = container.querySelector<HTMLButtonElement>("#plain")!;
+  await act(async () => {
+    plain.focus();
+    plain.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    time.focus();
+  });
+  await advance(0);
+  expect(hint()?.textContent).toBe("October 29, 2026, 5:00 PM");
+  await key(time, "Escape");
+  await advance(500);
+  expect(hint()).toBeNull();
+  expect(document.activeElement).toBe(time);
+});
+it("does not open hints on menu autofocus or restored focus, and retains arrow navigation", async () => {
+  await tooltipMount();
+  const open = container.querySelector<HTMLButtonElement>("#open")!;
+  await act(async () => { open.focus(); open.click(); });
+  await advance(500);
+  expect(hint()).toBeNull();
+  const items = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+  expect(document.activeElement).toBe(items[0]);
+  await key(items[0], "ArrowDown");
+  await advance(0);
+  expect(document.activeElement).toBe(items[1]);
+  expect(hint()?.textContent).toBe("Second icon");
+  await key(items[1], "Escape");
+  await advance(500);
+  expect(document.querySelector('[role="menu"]')).toBeNull();
+  expect(document.activeElement).toBe(open);
+  expect(hint()).toBeNull();
+});
+it("clears active and pending hints on activation, surface removal and navigation", async () => {
+  await tooltipMount();
+  const control = container.querySelector<HTMLButtonElement>("#hint")!;
+  await pointer(control, "pointerover");
+  await advance(350);
+  await act(async () => control.click());
+  expect(hint()).toBeNull();
+  await pointer(control, "pointerout", document.body);
+  await pointer(control, "pointerover");
+  await act(async () => root.render(<MemoryRouter><TooltipExample showSurface={false} /></MemoryRouter>));
+  await advance(500);
+  expect(hint()).toBeNull();
+  const time = container.querySelector<HTMLElement>("#timestamp")!;
+  await pointer(time, "pointerover");
+  await advance(350);
+  expect(hint()).not.toBeNull();
+  await act(async () => tooltipNavigate("/alloy/settings"));
+  await advance(500);
+  expect(hint()).toBeNull();
 });

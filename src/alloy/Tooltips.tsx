@@ -2,11 +2,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 
-const controls = 'button, a[href], [role="button"], label.alloy-upload, [data-tooltip]';
+const surfaces = "dialog, .alloy-action-popover";
 function labelFor(control: HTMLElement) {
-  return (control.dataset.tooltip || control.getAttribute("aria-label") ||
-    control.querySelector("strong, h2, h3")?.textContent || control.textContent || "")
-    .replace(/\s+/g, " ").trim();
+  return (control.dataset.tooltip || "").replace(/\s+/g, " ").trim();
+}
+function available(control: HTMLElement) {
+  return control.isConnected && !!labelFor(control) &&
+    !control.closest('dialog:not([open]), [hidden], [aria-hidden="true"]');
 }
 
 /** One scoped tooltip owner also covers Alloy's portaled menus and dialogs. */
@@ -19,74 +21,102 @@ export function AlloyTooltips() {
   useEffect(() => {
     let candidate: HTMLElement | null = null;
     let suppressed: HTMLElement | null = null;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const clearTimer = () => { if (timer) clearTimeout(timer); };
-    function hide() { clearTimer(); setActive(null); }
-    dismiss.current = () => { suppressed = candidate; hide(); };
+    let source: "pointer" | "keyboard" | null = null;
+    let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+    let navigationTimer: ReturnType<typeof setTimeout> | undefined;
+    const clearHover = () => { clearTimeout(hoverTimer); hoverTimer = undefined; };
+    const clearNavigation = () => { clearTimeout(navigationTimer); navigationTimer = undefined; };
+    function hide() { clearHover(); candidate = null; source = null; setActive(null); }
+    dismiss.current = () => { suppressed = candidate; clearNavigation(); hide(); };
     function find(target: EventTarget | null) {
       if (!(target instanceof Element)) return null;
-      const control = target.closest<HTMLElement>(controls);
-      return control?.closest(".alloy-app") && control.dataset.tooltip !== "off" ? control : null;
+      const control = target.closest<HTMLElement>("[data-tooltip]");
+      return control?.closest(".alloy-app") && available(control) ? control : null;
     }
-    function show(control: HTMLElement, delay: number) {
-      clearTimer();
+    function show(control: HTMLElement, origin: "pointer" | "keyboard") {
+      clearHover();
       if (candidate !== control) setActive(null);
       candidate = control;
+      source = origin;
       if (suppressed === control) return;
       suppressed = null;
-      const label = labelFor(control);
-      if (!label) { hide(); return; }
-      timer = setTimeout(() => {
-        if (control.isConnected) setActive({ anchor: control, label: labelFor(control) });
-      }, delay);
+      if (origin === "keyboard") setActive({ anchor: control, label: labelFor(control) });
+      else hoverTimer = setTimeout(() => {
+        if (available(control)) setActive({ anchor: control, label: labelFor(control) });
+      }, 350);
     }
     function pointerOver(event: PointerEvent) {
       if (event.pointerType === "touch") return;
-      if (surface.current?.contains(event.target as Node)) { clearTimer(); return; }
+      clearNavigation();
+      if (surface.current?.contains(event.target as Node)) { clearHover(); return; }
       const control = find(event.target);
-      if (control && !control.contains(event.relatedTarget as Node)) show(control, 350);
+      if (control && !control.contains(event.relatedTarget as Node)) show(control, "pointer");
     }
     function pointerOut(event: PointerEvent) {
       const target = event.target as Node, next = event.relatedTarget as Node;
+      if (suppressed?.contains(target) && !suppressed.contains(next)) suppressed = null;
       if (candidate?.contains(next) || surface.current?.contains(next)) return;
-      if (candidate?.contains(target) || surface.current?.contains(target)) {
-        suppressed = null;
-        if (candidate?.contains(document.activeElement)) return;
-        clearTimer(); timer = setTimeout(hide, 120);
+      if (source === "pointer" && (candidate?.contains(target) || surface.current?.contains(target))) {
+        // Pointer hints end on pointer leave, even if the button still has focus.
+        clearHover(); hoverTimer = setTimeout(hide, 120);
       }
     }
-    function focusIn(event: FocusEvent) { const control = find(event.target); if (control) show(control, 0); }
-    function focusOut(event: FocusEvent) {
-      if (candidate?.contains(event.relatedTarget as Node)) return;
-      suppressed = null; hide();
+    function focusIn(event: FocusEvent) {
+      if (source === "keyboard" && !candidate?.contains(event.target as Node)) hide();
     }
-    function keyDown(event: KeyboardEvent) { if (event.key === "Escape") dismiss.current(); }
-    function pointerDown() { dismiss.current(); }
+    function focusOut(event: FocusEvent) {
+      if (source === "keyboard" && !candidate?.contains(event.relatedTarget as Node)) hide();
+    }
+    function keyDown(event: KeyboardEvent) {
+      clearNavigation();
+      if (["Escape", "Enter", " "].includes(event.key)) { dismiss.current(); return; }
+      if (!["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+      const before = document.activeElement;
+      const existingSurfaces = new Set([...document.querySelectorAll(surfaces)].filter(node =>
+        !node.closest('dialog:not([open]), [hidden], [aria-hidden="true"]')));
+      hide(); suppressed = null;
+      // Read the final focus after this navigation key's handlers and default action.
+      // Opening a new surface or restoring focus outside such a key never opts in.
+      navigationTimer = setTimeout(() => {
+        const control = find(document.activeElement);
+        const containingSurface = control?.closest(surfaces);
+        if (control && document.activeElement !== before && (!containingSurface || existingSurfaces.has(containingSurface))) show(control, "keyboard");
+      }, 0);
+    }
+    function activate() { dismiss.current(); }
+    const observer = new MutationObserver(() => {
+      if (candidate && !available(candidate)) dismiss.current();
+    });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden", "aria-hidden", "data-tooltip"] });
     document.addEventListener("pointerover", pointerOver);
     document.addEventListener("pointerout", pointerOut);
     document.addEventListener("focusin", focusIn);
     document.addEventListener("focusout", focusOut);
     document.addEventListener("keydown", keyDown, true);
-    document.addEventListener("pointerdown", pointerDown);
+    document.addEventListener("pointerdown", activate, true);
+    document.addEventListener("click", activate, true);
+    window.addEventListener("blur", activate);
     return () => {
-      clearTimer();
+      clearHover(); clearNavigation(); observer.disconnect();
       document.removeEventListener("pointerover", pointerOver);
       document.removeEventListener("pointerout", pointerOut);
       document.removeEventListener("focusin", focusIn);
       document.removeEventListener("focusout", focusOut);
       document.removeEventListener("keydown", keyDown, true);
-      document.removeEventListener("pointerdown", pointerDown);
+      document.removeEventListener("pointerdown", activate, true);
+      document.removeEventListener("click", activate, true);
+      window.removeEventListener("blur", activate);
     };
   }, []);
 
-  useEffect(() => dismiss.current(), [location.key]);
+  useLayoutEffect(() => dismiss.current(), [location.key]);
   useLayoutEffect(() => {
     if (!active || !surface.current) return;
     const { anchor } = active, node = surface.current;
     const describedBy = new Set((anchor.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
     describedBy.add(id); anchor.setAttribute("aria-describedby", [...describedBy].join(" "));
     function place() {
-      if (!anchor.isConnected) { dismiss.current(); return; }
+      if (!available(anchor)) { dismiss.current(); return; }
       const viewport = window.visualViewport;
       const left = (viewport?.offsetLeft || 0) + 16, top = (viewport?.offsetTop || 0) + 16;
       const right = left + (viewport?.width || innerWidth) - 32;
@@ -97,8 +127,11 @@ export function AlloyTooltips() {
       const y = box.top - tip.height - 8 >= top ? box.top - tip.height - 8 : box.bottom + 8;
       node.style.top = `${Math.max(top, Math.min(y, bottom - tip.height))}px`;
     }
-    const observer = new MutationObserver(() => setActive(current => current?.anchor === anchor ? { anchor, label: labelFor(anchor) } : current));
-    observer.observe(anchor, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "data-tooltip"] });
+    const observer = new MutationObserver(() => {
+      if (!available(anchor)) dismiss.current();
+      else setActive(current => current?.anchor === anchor ? { anchor, label: labelFor(anchor) } : current);
+    });
+    observer.observe(anchor, { attributes: true, attributeFilter: ["data-tooltip"] });
     const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(place);
     resize?.observe(node); resize?.observe(anchor);
     place();

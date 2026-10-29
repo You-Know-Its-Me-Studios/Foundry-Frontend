@@ -28,6 +28,8 @@ export function ActionPopover({
     const node = surface.current, body = content.current, scroll = scroller.current;
     if (!anchor || !node || !body || !scroll) return;
     let restoreFocus = true;
+    let focusInside = false;
+    function focusMoved(event: FocusEvent) { focusInside = node!.contains(event.target as Node); }
     function place() {
       if (!anchor!.isConnected) {
         closeAction.current();
@@ -81,11 +83,13 @@ export function ActionPopover({
     }
     place();
     node.querySelector<HTMLElement>(menu ? '[role="menuitem"]:not(:disabled)' : "input:not([disabled]), textarea:not([disabled]), [role=combobox]")?.focus({ preventScroll: true });
+    focusInside = node.contains(document.activeElement);
     const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(place);
     resize?.observe(body);
     resize?.observe(anchor);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
+    document.addEventListener("focusin", focusMoved);
     node.addEventListener("keydown", menuKeys);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
@@ -95,12 +99,13 @@ export function ActionPopover({
       resize?.disconnect();
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
+      document.removeEventListener("focusin", focusMoved);
       node.removeEventListener("keydown", menuKeys);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
       window.visualViewport?.removeEventListener("resize", place);
       window.visualViewport?.removeEventListener("scroll", place);
-      if (restoreFocus && node.contains(document.activeElement) && anchor.isConnected)
+      if (restoreFocus && focusInside && anchor.isConnected)
         anchor.focus({ preventScroll: true });
     };
   }, [anchor, host, menu]);
