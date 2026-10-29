@@ -40,6 +40,20 @@ export function spacePurposeLabel(
     ?.purposes.find((purpose) => purpose.id === space.purpose)?.label;
 }
 
+export const membershipLabels: Record<Community["visibility"], string> = {
+  private: "Invite only",
+  restricted: "Request to join",
+  public: "Open joining",
+};
+export function spaceListingLabel(
+  space: Pick<Community, "listingVisibility" | "visibility">,
+) {
+  const listing =
+    space.listingVisibility ||
+    (space.visibility === "private" ? "unlisted" : "listed");
+  return listing === "listed" ? "Listed" : "Unlisted";
+}
+
 type SelectProps = Omit<
   SelectHTMLAttributes<HTMLSelectElement>,
   "onChange" | "multiple" | "size" | "value" | "defaultValue"

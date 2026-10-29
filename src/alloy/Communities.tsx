@@ -44,6 +44,8 @@ import {
   Select,
   spaceTypeLabel,
   spacePurposeLabel,
+  spaceListingLabel,
+  membershipLabels,
 } from "./ui";
 
 type DraftValue = string | number | string[];
@@ -207,19 +209,6 @@ export function Communities() {
   );
 }
 
-const membershipLabels: Record<Community["visibility"], string> = {
-  private: "Invite only",
-  restricted: "Request to join",
-  public: "Open joining",
-};
-function spaceListingLabel(
-  space: Pick<Community, "listingVisibility" | "visibility">,
-) {
-  const listing =
-    space.listingVisibility ||
-    (space.visibility === "private" ? "unlisted" : "listed");
-  return listing === "listed" ? "Listed" : "Unlisted";
-}
 const communityNameLimit = 100;
 const communityDescriptionLimit = 4000;
 const permissionLabels: Record<string, string> = {

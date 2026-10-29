@@ -1615,10 +1615,11 @@
   gap: 8px;
   min-width: 0;
   flex: 1;
-  padding: 6px;
   min-height: var(--alloy-row-height);
 }
 .alloy-app .alloy-sidebar-community-link > span:last-child {
+  display: grid;
+  gap: 8px;
   min-width: 0;
 }
 .alloy-app .alloy-sidebar-community-link strong {
@@ -1631,7 +1632,6 @@
 .alloy-app .alloy-sidebar-community-link small {
   display: block;
   font-size: var(--alloy-meta-size);
-  margin-top: 4px;
 }
 .alloy-app .alloy-sidebar-community-link .alloy-community-artwork,
 .alloy-app .alloy-sidebar-community-link .alloy-artwork-loading,

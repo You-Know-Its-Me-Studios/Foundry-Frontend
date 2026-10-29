@@ -33,6 +33,9 @@ import {
   PageTitle,
   ConversationCard,
   spaceTypeLabel,
+  spacePurposeLabel,
+  spaceListingLabel,
+  membershipLabels,
 } from "./ui";
 import {
   Conversations,
@@ -456,6 +459,11 @@ function Shell() {
                         )}
                         <span>
                           <strong>{item.name}</strong>
+                          <small>{spaceTypeLabel(item.template)}</small>
+                          {spacePurposeLabel(item, home?.templates || []) && (
+                            <small>{spacePurposeLabel(item, home?.templates || [])}</small>
+                          )}
+                          <small>{spaceListingLabel(item)} · {membershipLabels[item.visibility]}</small>
                           {typeof item.memberCount === "number" && (
                             <small>
                               {item.memberCount}{" "}
