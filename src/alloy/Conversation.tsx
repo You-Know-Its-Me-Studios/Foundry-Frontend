@@ -49,7 +49,8 @@ import {
 } from "./state";
 import {
   Avatar,
-  ConversationCard,
+  ConversationAvatar,
+  ConversationRow,
   Empty,
   ErrorNotice,
   Field,
@@ -70,7 +71,7 @@ import {
 import { useDraft } from "./useDraft";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations } from "./conversations";
-import { FluxAnswer, FluxComposerInfo, FluxRequestActivity, fluxApi, useFluxQuote } from "./Flux";
+import { FluxAnswer, FluxCommandSuggestion, FluxRequestActivity, fluxApi } from "./Flux";
 import { ActionPopover } from "./ActionPopover";
 
 export function Conversations() {
@@ -80,7 +81,7 @@ export function Conversations() {
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
-      <PageTitle eyebrow="MESSAGES" title="Keep the conversation going.">
+      <PageTitle title="Messages">
         <div className="alloy-messages-actions">
           <Link className="alloy-primary" to="/alloy/messages/new">
             <Plus size={18} /> New conversation
@@ -91,7 +92,7 @@ export function Conversations() {
       {conversations.length ? (
         <div className="alloy-conversation-list">
           {conversations.slice(0, limit).map((conversation) => (
-            <ConversationCard
+            <ConversationRow
               conversation={conversation}
               key={conversation.id}
             />
@@ -467,7 +468,11 @@ function ConversationContent({ id }: { id: string }) {
     messages = mergeMessages(older, detail?.messages || []),
     selectedArtifact = params.get("artifact");
   const fluxInvocation = conversation?.service === "flux" || (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
-  const flux = useFluxQuote(id, draft.draft.body, !!fluxInvocation);
+  const [preparingFlux, setPreparingFlux] = useState(false),
+    [composeError, setComposeError] = useState("");
+  const quoteController = useRef<AbortController | null>(null);
+  useEffect(() => () => quoteController.current?.abort(), []);
+  useEffect(() => setComposeError(""), [draft.draft.body, draft.draft.mediaIds]);
 
   function updateOutbox(next: OutgoingMessage[]) {
     outboxRef.current = next;
@@ -573,8 +578,7 @@ function ConversationContent({ id }: { id: string }) {
     } catch (e) {
       if (item.fluxMaxChargeUnits !== undefined && e instanceof ServiceError && e.code === "VALIDATION" && e.fields.maxChargeUnits) {
         updateOutbox(outboxRef.current.filter(message => message.clientId !== item.clientId));
-        setStorageError(e.message);
-        flux.refresh();
+        setComposeError(e.message);
         return;
       }
       if (confirmedIds.current.has(item.clientId)) {
@@ -592,25 +596,25 @@ function ConversationContent({ id }: { id: string }) {
       ]);
     }
   }
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (!draft.draft.body.trim() && !draft.draft.mediaIds.length) return;
-    if (outboxRef.current.some((m) => m.status === "pending")) return;
-    if (fluxInvocation && (!flux.quote?.enabled || !flux.current || draft.draft.mediaIds.length)) return;
+    if (quoteController.current || outboxRef.current.some((m) => m.status === "pending")) return;
+    setComposeError("");
     const retry = outboxRef.current.find(
       (m) =>
         m.body === draft.draft.body &&
         JSON.stringify(m.mediaIds) === JSON.stringify(draft.draft.mediaIds),
     );
+    // An uncertain submission keeps its original identity and ceiling.
     if (retry) {
-      void deliver(retry);
+      await deliver(retry);
       return;
     }
-    void deliver({
+    const item: OutgoingMessage = {
       clientId: crypto.randomUUID(),
-      ...(fluxInvocation && flux.quote ? { fluxMaxChargeUnits: flux.quote.maximumUnits } : {}),
       body: draft.draft.body,
-      mediaIds: draft.draft.mediaIds,
+      mediaIds: [...draft.draft.mediaIds],
       replyToId: reply?.id,
       threadId: thread,
       mentionIds:
@@ -619,7 +623,27 @@ function ConversationContent({ id }: { id: string }) {
           .map((p) => p.id) || [],
       createdAt: new Date().toISOString(),
       status: "pending",
-    });
+    };
+    if (!fluxInvocation) { await deliver(item); return; }
+    if (item.mediaIds.length) {
+      setComposeError("Flux accepts text messages. Remove the attachment to send.");
+      return;
+    }
+    const controller = new AbortController();
+    quoteController.current = controller;
+    setPreparingFlux(true);
+    try {
+      // Re-read server entitlement at send time, rather than gate Send on a stale quote.
+      const quote = await fluxApi.quote(id, item.body, controller.signal);
+      if (controller.signal.aborted || !isCurrentTask()) return;
+      if (!quote.enabled) throw new Error(quote.reason || "Flux is temporarily unavailable.");
+      await deliver({ ...item, fluxMaxChargeUnits: quote.maximumUnits });
+    } catch (error) {
+      if (!controller.signal.aborted && isCurrentTask()) setComposeError(errorText(error));
+    } finally {
+      quoteController.current = null;
+      setPreparingFlux(false);
+    }
   }
   function searchConversation(event: FormEvent) {
     event.preventDefault();
@@ -692,13 +716,13 @@ function ConversationContent({ id }: { id: string }) {
         >
           <ArrowLeft size={21} />
         </Link>
-        <span className="alloy-channel-icon" aria-hidden="true">
+        {conversation.kind === "dm" || conversation.kind === "group" ? <ConversationAvatar conversation={conversation} /> : <span className="alloy-channel-icon" aria-hidden="true">
           {conversation.kind === "room" ? (
             <Hash size={25} />
           ) : (
             <ChatCircle size={25} />
           )}
-        </span>
+        </span>}
         <div className="alloy-channel-title">
           <h1>{conversation.subject}</h1>
           <p className="alloy-channel-description">
@@ -1042,7 +1066,7 @@ function ConversationContent({ id }: { id: string }) {
                     <p className="alloy-error-text">{item.error}</p>
                   )}
                   {item.status === "failed" && (
-                    <button onClick={() => void deliver(item)}>
+                    <button disabled={preparingFlux} onClick={() => void deliver(item)}>
                       Retry message
                     </button>
                   )}
@@ -1087,7 +1111,9 @@ function ConversationContent({ id }: { id: string }) {
                 </div>
               )}
               <ErrorNotice error={upload.error} />
-              {(conversation.service === "flux" || conversation.kind === "room") && <FluxComposerInfo conversation={conversation} body={draft.draft.body} quote={flux.quote} loading={flux.loading} error={flux.error} active={!!fluxInvocation} hasAttachments={!!draft.draft.mediaIds.length} chooseCommand={() => draft.change({ body: "/flux " })} />}
+              <FluxCommandSuggestion conversation={conversation} body={draft.draft.body} chooseCommand={() => draft.change({ body: "/flux " })} />
+              {composeError && <p className="alloy-error-text" role="alert">{composeError}</p>}
+              {preparingFlux && <small role="status">Sending…</small>}
 
               {draft.error && (
                 <div className="alloy-draft-warning">
@@ -1157,7 +1183,7 @@ function ConversationContent({ id }: { id: string }) {
                   aria-label="Send message"
                   disabled={
                     upload.pending ||
-                    (fluxInvocation && (!flux.current || !flux.quote?.enabled || !!draft.draft.mediaIds.length)) ||
+                    preparingFlux ||
                     outbox.some((m) => m.status === "pending") ||
                     (!draft.draft.body.trim() && !draft.draft.mediaIds.length)
                   }
@@ -1303,7 +1329,7 @@ function MessageRow({
     [report, setReport] = useState(false),
     [deleting, setDeleting] = useState(false);
   const action = useAction(refresh),
-    sender = (message.senderId === "flux-ai" ? { id: "flux-ai", name: "Flux AI", handle: "flux-ai", role: "AI assistant" } : detail.members.find((p) => p.id === message.senderId)),
+    sender = (message.senderId === "flux-ai" ? { id: "flux-ai", name: "Flux AI", handle: "flux-ai", role: "AI assistant", service: "flux" as const } : detail.members.find((p) => p.id === message.senderId)),
     canManage =
       message.senderId === person.id ||
       detail.conversation.permissions?.manageMessages;

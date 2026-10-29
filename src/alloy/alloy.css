@@ -508,6 +508,34 @@
   width: 33px;
   height: 33px;
 }
+.alloy-app .alloy-avatar-flux {
+  border-radius: 0;
+  object-fit: contain;
+}
+.alloy-app .alloy-conversation-avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--alloy-raised);
+  color: var(--alloy-muted);
+}
+.alloy-app .alloy-conversation-avatar-flux {
+  border-radius: 0;
+  background: transparent;
+}
+.alloy-app .alloy-conversation-avatar.small {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+}
+.alloy-app .alloy-conversation-avatar > .alloy-avatar {
+  width: 100%;
+  height: 100%;
+}
 .alloy-app .alloy-error {
   display: flex;
   align-items: center;
@@ -721,10 +749,67 @@
   gap: 16px;
 }
 .alloy-app .alloy-conversation-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--alloy-section-gap);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   margin-top: var(--alloy-section-gap);
+}
+.alloy-app .alloy-conversation-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-conversation-row:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-conversation-row[aria-current="page"] {
+  background: var(--alloy-selected);
+}
+.alloy-app .alloy-conversation-row-copy {
+  flex: 1;
+  min-width: 0;
+}
+.alloy-app .alloy-conversation-row-copy > strong,
+.alloy-app .alloy-conversation-row-copy > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.alloy-app .alloy-conversation-row-copy > strong {
+  font-size: var(--alloy-body-size);
+  font-weight: 500;
+}
+.alloy-app .alloy-conversation-row-copy > span {
+  color: var(--alloy-muted);
+  margin-top: 2px;
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-conversation-row[data-unread="true"] .alloy-conversation-row-copy > strong {
+  font-weight: 600;
+}
+.alloy-app .alloy-conversation-row-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  color: var(--alloy-muted);
+  font-size: var(--alloy-meta-size);
+  white-space: nowrap;
+}
+.alloy-app .alloy-conversation-row-unread {
+  color: var(--alloy-secondary);
+  font-weight: 600;
 }
 .alloy-app .alloy-conversation {
   width: 100%;
@@ -1478,6 +1563,12 @@
   flex-shrink: 0;
   padding: 12px 0;
 }
+.alloy-app .alloy-flux-rail-image {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  object-fit: contain;
+}
 .alloy-app .alloy-rail-brand {
   display: flex;
   flex-direction: column;
@@ -1712,7 +1803,7 @@
   font-size: var(--alloy-body-size);
 }
 .alloy-app .alloy-sidebar-space a > span:first-of-type,
-.alloy-app .alloy-sidebar-conversations a > span:first-of-type {
+.alloy-app .alloy-sidebar-conversation-copy {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -2076,9 +2167,6 @@
   font-size: var(--alloy-body-size);
   min-height: var(--alloy-row-height);
 }
-.alloy-app .alloy-sidebar-conversation-copy {
-  min-width: 0;
-}
 .alloy-app .alloy-sidebar-conversation-copy strong {
   display: block;
   font-size: var(--alloy-body-size);
@@ -2092,9 +2180,9 @@
   text-overflow: ellipsis;
 }
 .alloy-app .alloy-sidebar-conversation-icon {
-  width: var(--alloy-avatar-size);
-  height: var(--alloy-avatar-size);
-  flex: 0 0 42px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -2847,7 +2935,6 @@
     width: auto;
   }
   .alloy-app .alloy-card-grid,
-  .alloy-app .alloy-conversation-list,
   .alloy-app .alloy-request-list,
   .alloy-app .alloy-form-row {
     grid-template-columns: minmax(0, 1fr);
@@ -2974,7 +3061,6 @@
     gap: 8px;
   }
   .alloy-app .alloy-card-grid,
-  .alloy-app .alloy-conversation-list,
   .alloy-app .alloy-request-list,
   .alloy-app .alloy-form-row {
     grid-template-columns: minmax(0, 1fr);
@@ -3037,9 +3123,7 @@
 
 /* Flux uses the existing Alloy surfaces, density and account-scoped shell. */
 .alloy-app .alloy-flux-hint { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:8px 0; color:var(--alloy-secondary); font-size:var(--alloy-meta-size); }
-.alloy-app .alloy-flux-hint > span { flex-basis:100%; }
 .alloy-app .alloy-flux-hint button { display:flex; gap:12px; }
-.alloy-app .alloy-flux-hint strong { color:var(--alloy-accent); }
 .alloy-app .alloy-flux-activity { flex-shrink:0; max-height:180px; overflow:auto; padding:0 var(--alloy-content-padding); }
 .alloy-app .alloy-flux-request { border-top:1px solid var(--alloy-border); padding:8px 0; }
 .alloy-app .alloy-flux-partial { white-space:pre-wrap; overflow-wrap:anywhere; }

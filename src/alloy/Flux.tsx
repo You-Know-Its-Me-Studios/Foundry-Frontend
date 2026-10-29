@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
 import type { Conversation } from "./api";
-import { errorText, useAction, useResource } from "./state";
+import { useAction, useResource } from "./state";
 import { ErrorNotice, Loading, PageTitle } from "./ui";
 
 export type FluxQuote = { enabled: boolean; reason?: string; estimateUnits: number; maximumUnits: number; balanceUnits: number; model: string; rateVersion: string; audience: "private" | "room"; chargingMode: "paid" | "complimentary" };
@@ -16,68 +16,25 @@ export const fluxApi = {
 };
 export const fluxCredits = (units: number) => (units / 10000).toLocaleString(undefined, { maximumFractionDigits: 4 });
 
-export function useFluxQuote(conversationId: string, body: string, active: boolean) {
-  const [result, setResult] = useState<{ conversationId: string; body: string; quote: FluxQuote }>();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [revision, setRevision] = useState(0);
-  const refresh = () => setRevision(value => value + 1);
-  useEffect(() => {
-    if (!active || !body.trim()) return;
-    const reload = () => setRevision(value => value + 1);
-    const timer = window.setInterval(reload, 30000);
-    window.addEventListener("focus", reload);
-    return () => { window.clearInterval(timer); window.removeEventListener("focus", reload); };
-  }, [active, body]);
-  useEffect(() => {
-    setError("");
-    if (!active || !body.trim() || /^\/flux\s*$/.test(body)) { setLoading(false); return; }
-    const controller = new AbortController();
-    setLoading(true);
-    const timer = setTimeout(() => {
-      void fluxApi.quote(conversationId, body, controller.signal).then(quote => {
-        if (!controller.signal.aborted) setResult({ conversationId, body, quote });
-      }).catch(error => {
-        if (!controller.signal.aborted) setError(errorText(error));
-      }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    }, 350);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [conversationId, body, active, revision]);
-  const matches = result?.conversationId === conversationId && result.body === body;
-  return { quote: matches ? result.quote : undefined, current: active && !loading && !error && matches, loading, error, refresh };
-}
-
-export function FluxComposerInfo({ conversation, body, quote, loading, error, active, hasAttachments, chooseCommand }: { conversation: Conversation; body: string; quote?: FluxQuote; loading: boolean; error: string; active: boolean; hasAttachments: boolean; chooseCommand: () => void }) {
-  const emptyCommand = /^\/flux\s*$/.test(body);
-  if (!active) return conversation.kind === "room" && conversation.fluxEnabled && (!body || body === "/") ? <div className="alloy-flux-hint"><button type="button" onClick={chooseCommand}>/flux <span>Ask Flux AI in this Room</span></button></div> : null;
-  return <div className="alloy-flux-hint">
-    <strong>Flux AI</strong><span>{conversation.kind === "room" ? "Your prompt and answer are shared with this Room." : "Private AI conversation."}</span>
-    {emptyCommand ? <span>Use /flux followed by your question. No credits have been spent.</span> : loading ? <span role="status">Estimating credits…</span> : quote ? <>
-      {quote.chargingMode === "complimentary" ? <span>Full access · No Flux credits will be used.</span> : <span>Estimate {fluxCredits(quote.estimateUnits)} credits · Maximum {fluxCredits(quote.maximumUnits)} · Available {fluxCredits(quote.balanceUnits)}</span>}
-      <span>{quote.enabled ? quote.chargingMode === "complimentary" ? "Your request uses complimentary access." : "Sending authorizes up to this maximum from your wallet. Unused reserved credits return to your wallet." : quote.reason || "Flux is temporarily unavailable."}</span>
-    </> : null}
-    {hasAttachments && <span>Paste the code, log, or question into your message, or refer to a Contribution on the workbench. Flux messages currently accept text.</span>}
-    <ErrorNotice error={error} />
-    <Link to="/alloy/flux">Flux credits & billing</Link>
-  </div>;
+export function FluxCommandSuggestion({ conversation, body, chooseCommand }: { conversation: Conversation; body: string; chooseCommand: () => void }) {
+  return conversation.kind === "room" && conversation.fluxEnabled && (!body || body === "/")
+    ? <div className="alloy-flux-hint"><button type="button" onClick={chooseCommand}>/flux <span>Ask Flux AI</span></button></div>
+    : null;
 }
 
 export function FluxRequestActivity({ conversationId }: { conversationId: string }) {
   const state = useResource(signal => fluxApi.requests(conversationId, signal), conversationId, 3000);
   const action = useAction(state.refresh);
-  const requests = state.data?.requests || [];
+  const requests = (state.data?.requests || []).filter(item => !item.responseMessageId && item.state !== "completed" && item.state !== "cancelled");
   if (!requests.length && !state.error) return null;
   return <section className="alloy-flux-activity" aria-label="Your Flux requests">
     <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
     {requests.slice(0, 3).map(item => <div className="alloy-flux-request" key={item.id}>
-      <div className="alloy-actions"><strong>Flux AI</strong><span>{item.responseMessageId ? "Answer delivered" : item.state.replaceAll("_", " ")}</span>
+      <div className="alloy-actions"><strong>Flux AI</strong><span>{item.state === "failed" ? "Could not reply" : "Working…"}</span>
         {!item.responseMessageId && !["completed", "failed", "cancelled"].includes(item.state) && <button type="button" disabled={action.pending} onClick={() => void action.run(() => fluxApi.cancel(item.id))}>Cancel request</button>}
-        {item.responseMessageId && <Link to={`/alloy/messages/${conversationId}?message=${encodeURIComponent(item.responseMessageId)}`}>View answer</Link>}
       </div>
       {item.partialText && !item.responseMessageId && <p className="alloy-flux-partial">{item.partialText}</p>}
       {item.error && <p role="status">{item.error}</p>}
-      {item.billingNotice && <p role="status">{item.billingNotice}</p>}
-      {item.chargingMode === "complimentary" ? <small>Full access · No credits used</small> : item.chargedUnits !== undefined && <small>{fluxCredits(item.chargedUnits)} credits used{item.balanceUnits !== undefined ? ` · ${fluxCredits(item.balanceUnits)} remaining` : ""}</small>}
     </div>)}
   </section>;
 }
@@ -93,7 +50,7 @@ export function FluxAnswer({ body }: { body: string }) {
 }
 
 type BillingView = {
-  enabled: boolean; purchaseAvailable: boolean; managementAvailable: boolean; reason?: string; fullAccess: boolean;
+  maximumRequestCredits: number; enabled: boolean; purchaseAvailable: boolean; managementAvailable: boolean; reason?: string; fullAccess: boolean;
   offers: { id: "monthly" | "yearly" | "pack"; title: string; amount: number; credits: number; interval: "month" | "year" | null; currency: string }[];
   balanceMicroUsd: number; balanceCredits: number; includedCredits: number; purchasedCredits: number; reservedCredits: number; reversalDebtCredits: number; renewalAt?: string;
   subscription?: { status: string; plan?: string; paidThrough?: string; cancelAtPeriodEnd?: boolean } | null;
@@ -143,7 +100,7 @@ export function FluxBillingScreen() {
       {!state.data.fullAccess && <><div className="alloy-flux-offers">{offers.map(offer => <section key={offer.id}><h2>{offer.name}</h2><strong>{offer.price}</strong><p>{offer.detail}</p><button className="alloy-primary" disabled={!state.data!.purchaseAvailable || action.pending || (offer.id !== "pack" && !!state.data!.subscription && ["active", "trialing", "past_due"].includes(state.data!.subscription.status))} onClick={() => checkout(offer.id)}>{offer.id === "pack" ? "Buy credits" : "Subscribe"}</button></section>)}</div>
       <p>Tax is calculated at checkout. Subscription credits are used before pack credits. Cancel before renewal; benefits continue through your paid-through term. Pack credits remain after cancellation.</p></>}
       {state.data.reversalDebtCredits > 0 && <p role="status">{state.data.reversalDebtCredits.toLocaleString()} credits from reversed payments offset your available balance.</p>}
-      <p>1 Flux credit represents $0.01 of metered AI processing at normal provider rates. Paid requests show an estimate and maximum before sending. Unitemized provider expenses are covered by the platform. Flux is separate from Foundry Plus and introduction credits.</p>
+      <p>1 Flux credit represents $0.01 of metered AI processing at normal provider rates. Each paid request reserves up to {state.data.maximumRequestCredits} credits. Charges stay within that limit, and unused reservations return to your wallet. Unitemized provider expenses are covered by the platform. Flux is separate from Foundry Plus and introduction credits.</p>
       {state.data.managementAvailable && <section><h2>Flux billing</h2>{state.data.subscription && <p>{state.data.subscription.status}{state.data.subscription.paidThrough ? ` · Paid through ${new Date(state.data.subscription.paidThrough).toLocaleDateString()}` : ""}{state.data.subscription.cancelAtPeriodEnd ? " · Ends after the paid term" : ""}</p>}<button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(async () => { const result = await request<{ url: string }>("/alloy/flux/portal", "POST", {}); window.location.assign(result.url); })}>Manage Flux billing</button></section>}
       <div className="alloy-actions"><Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service ↗</Link><Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy ↗</Link></div>
     </>}

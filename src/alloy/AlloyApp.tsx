@@ -21,7 +21,6 @@ import {
   ArrowLeft,
   SquaresFour,
   FolderOpen,
-  Sparkle,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { useAction, useAlloy, useAlloyUnread } from "./state";
@@ -33,6 +32,8 @@ import {
   Loading,
   PageTitle,
   ConversationCard,
+  ConversationAvatar,
+  FLUX_AVATAR,
   spaceTypeLabel,
   spacePurposeLabel,
   spaceListingLabel,
@@ -351,7 +352,7 @@ function Shell() {
             aria-label="Flux AI"
             title="Flux AI"
           >
-            <Sparkle size={20} aria-hidden="true" />
+            <img className="alloy-flux-rail-image" src={FLUX_AVATAR} alt="" width={32} height={32} />
           </Link>
         </nav>
       </aside>
@@ -586,33 +587,12 @@ function Shell() {
                   </span>
                 </Link>
               ))}
-              {conversations.map((conversation) => {
-                const peer =
-                  conversation.kind === "dm"
-                    ? home?.profiles?.find(
-                        (profile) =>
-                          profile.id ===
-                          conversation.participantIds.find(
-                            (id) => id !== person.id,
-                          ),
-                      )
-                    : undefined;
-                return (
+              {conversations.map((conversation) => (
                   <NavLink
                     key={conversation.id}
                     to={`/alloy/messages/${conversation.id}`}
                   >
-                    {peer ? (
-                      <Avatar person={peer} />
-                    ) : conversation.kind === "group" ? (
-                      <span className="alloy-sidebar-conversation-icon">
-                        <UsersThree size={18} />
-                      </span>
-                    ) : (
-                      <span className="alloy-sidebar-conversation-icon">
-                        <ChatCircle size={18} />
-                      </span>
-                    )}
+                    <ConversationAvatar conversation={conversation} small />
                     <span className="alloy-sidebar-conversation-copy">
                       <strong>{conversation.subject}</strong>
                       {conversation.lastMessage && (
@@ -628,8 +608,7 @@ function Shell() {
                       </span>
                     )}
                   </NavLink>
-                );
-              })}
+              ))}
             </nav>
             {loading && !home ? (
               <p className="alloy-sidebar-empty" role="status">

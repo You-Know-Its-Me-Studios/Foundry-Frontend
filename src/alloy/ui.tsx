@@ -12,6 +12,7 @@ import {
   ArrowClockwise,
   X,
   UserCircle,
+  UsersThree,
   ChatCircle,
   CaretDown,
 } from "@phosphor-icons/react";
@@ -320,6 +321,8 @@ export function TaskPage({
   );
 }
 
+export const FLUX_AVATAR = "/media/flux-ai.png?v=1";
+
 export function Avatar({
   person,
   small = false,
@@ -328,11 +331,12 @@ export function Avatar({
   small?: boolean;
 }) {
   const { services } = useApp(),
-    [url, setUrl] = useState(person?.avatar || "");
+    source = person?.service === "flux" ? FLUX_AVATAR : person?.avatar || "",
+    [url, setUrl] = useState(source);
   useEffect(() => {
     let active = true;
-    setUrl(person?.avatar || "");
-    if (!person?.avatar && person?.avatarMediaId)
+    setUrl(source);
+    if (!source && person?.avatarMediaId)
       void services.media
         .url(person.avatarMediaId)
         .then((value) => {
@@ -344,16 +348,17 @@ export function Avatar({
     return () => {
       active = false;
     };
-  }, [person?.avatar, person?.avatarMediaId, services]);
+  }, [source, person?.avatarMediaId, services]);
+  const className = `alloy-avatar${small ? " small" : ""}${person?.service === "flux" ? " alloy-avatar-flux" : ""}`;
   return url ? (
     <img
-      className={`alloy-avatar${small ? " small" : ""}`}
+      className={className}
       src={url}
       alt=""
       onError={() => setUrl("")}
     />
   ) : (
-    <span className={`alloy-avatar${small ? " small" : ""}`} aria-hidden="true">
+    <span className={className} aria-hidden="true">
       <UserCircle size={small ? 28 : 38} weight="light" />
     </span>
   );
@@ -399,6 +404,28 @@ export function CommunityArtwork({
     <div className="alloy-artwork-loading" role="status">
       Loading artwork…
     </div>
+  );
+}
+export function ConversationAvatar({
+  conversation,
+  small = false,
+}: {
+  conversation: Conversation;
+  small?: boolean;
+}) {
+  return (
+    <span
+      className={`alloy-conversation-avatar${small ? " small" : ""}${conversation.service === "flux" ? " alloy-conversation-avatar-flux" : ""}`}
+      aria-hidden="true"
+    >
+      {conversation.kind === "dm" || conversation.service === "flux" ? (
+        <Avatar person={conversation.peer} small={small} />
+      ) : conversation.kind === "group" ? (
+        <UsersThree size={small ? 18 : 22} />
+      ) : (
+        <ChatCircle size={small ? 18 : 22} />
+      )}
+    </span>
   );
 }
 export function ErrorNotice({
@@ -544,6 +571,45 @@ export function PageTitle({
       </div>
       {children}
     </header>
+  );
+}
+export function ConversationRow({
+  conversation,
+  selected = false,
+}: {
+  conversation: Conversation;
+  selected?: boolean;
+}) {
+  const timestamp = humanDate(conversation.lastMessageAt);
+  return (
+    <Link
+      className="alloy-conversation-row"
+      to={`/alloy/messages/${conversation.id}`}
+      aria-current={selected ? "page" : undefined}
+      data-unread={conversation.unread > 0 ? "true" : undefined}
+    >
+      <ConversationAvatar conversation={conversation} />
+      <span className="alloy-conversation-row-copy">
+        <strong>
+          {(conversation.kind === "dm" && conversation.peer?.name) ||
+            conversation.subject || "Conversation"}
+        </strong>
+        <span>{conversation.lastMessage || "No messages yet"}</span>
+      </span>
+      <span className="alloy-conversation-row-meta">
+        {timestamp && (
+          <time dateTime={conversation.lastMessageAt}>{timestamp}</time>
+        )}
+        {conversation.unread > 0 && (
+          <span
+            className="alloy-conversation-row-unread"
+            aria-label={`${conversation.unread} unread`}
+          >
+            {conversation.unread > 99 ? "99+" : conversation.unread}
+          </span>
+        )}
+      </span>
+    </Link>
   );
 }
 export function ConversationCard({

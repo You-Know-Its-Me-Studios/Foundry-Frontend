@@ -60,6 +60,7 @@ export type Conversation = {
   muted?: boolean;
   updatedAt?: string;
   lastMessage?: string;
+  lastMessageAt?: string;
   alert?: { id: string; body: string; createdAt: string };
   ownerId?: string;
 };
