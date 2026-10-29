@@ -151,9 +151,9 @@ export function Communities() {
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
-      <PageTitle eyebrow="SPACES" title="Browse spaces">
+      <PageTitle eyebrow="HUBS" title="Explore hubs">
         <Link className="alloy-primary" to="/alloy/communities/new">
-          <Plus size={18} /> Create space
+          <Plus size={18} /> Create a hub
         </Link>
       </PageTitle>
       <p className="alloy-lede">
@@ -183,7 +183,7 @@ export function Communities() {
               <p>
                 {spacePurposeLabel(community, home.templates) ||
                   community.description ||
-                  "Open this space to see its members and shared work."}
+                  "Open this hub to see its members and Workbench."}
               </p>
               <span>
                 {spaceListingLabel(community)} ·{" "}
@@ -194,13 +194,13 @@ export function Communities() {
           ))}
         </div>
       ) : (
-        <Empty title="Your next space starts here">
+        <Empty title="Your next hub starts here">
           <p>
-            Create a team, community, or study group. You can shape its channels and
+            Create a team, community, or study group. You can shape its rooms and
             roles as you go.
           </p>
           <Link className="alloy-secondary" to="/alloy/communities/new">
-            Create your first space
+            Create your first hub
           </Link>
         </Empty>
       )}
@@ -224,10 +224,10 @@ function spaceListingLabel(
 const communityNameLimit = 100;
 const communityDescriptionLimit = 4000;
 const permissionLabels: Record<string, string> = {
-  read: "Read channels",
+  read: "Read rooms",
   send: "Send messages",
   call: "Calls (unavailable)",
-  manageRooms: "Manage channels",
+  manageRooms: "Manage rooms",
   manageMembers: "Manage members",
   manageInvites: "Manage invitations",
   manageMessages: "Moderate messages",
@@ -264,7 +264,7 @@ const listingOptions = [
   {
     value: "listed",
     label: "Listed",
-    description: "Appears in Alloy’s space directory and discovery search.",
+    description: "Appears in Alloy’s hub directory and discovery search.",
   },
   {
     value: "unlisted",
@@ -443,7 +443,7 @@ function SpaceCreation() {
   function continueJoining(event: FormEvent) {
     event.preventDefault();
     if (!selectedJoining) {
-      setJoiningError("Choose how people can join your space.");
+      setJoiningError("Choose how people can join your hub.");
       return;
     }
     go("visibility");
@@ -451,7 +451,7 @@ function SpaceCreation() {
   function continueVisibility(event: FormEvent) {
     event.preventDefault();
     if (!selectedListing) {
-      setVisibilityError("Choose where people can find this space.");
+      setVisibilityError("Choose where people can find this hub.");
       return;
     }
     go("review");
@@ -468,12 +468,12 @@ function SpaceCreation() {
       return;
     }
     if (!createdId && !selectedJoining) {
-      setJoiningError("Choose how people can join your space.");
+      setJoiningError("Choose how people can join your hub.");
       go("joining");
       return;
     }
     if (!createdId && !selectedListing) {
-      setVisibilityError("Choose where people can find this space.");
+      setVisibilityError("Choose where people can find this hub.");
       go("visibility");
       return;
     }
@@ -541,15 +541,15 @@ function SpaceCreation() {
   );
   return (
     <div className="alloy-page alloy-space-create">
-      <PageTitle title="Create a space" />
+      <PageTitle title="Create a hub" />
       <p className="alloy-lede">
         {step === "type"
-          ? "Choose the kind of space you want to create."
+          ? "Choose the kind of hub you want to create."
           : selectedTemplate
             ? selectedTemplate.name
             : createdId
-              ? "Your created space"
-              : "Loading space types…"}
+              ? "Your created hub"
+              : "Loading hub types…"}
       </p>
       <ol className="alloy-creation-progress" aria-label="Creation progress">
         {creationSteps.map((item, index) => (
@@ -571,12 +571,12 @@ function SpaceCreation() {
       <ErrorNotice error={homeError} retry={() => void refresh()} />
       {createdId && (
         <p role="status" className="alloy-form-feedback">
-          Your space was created.{" "}
+          Your hub was created.{" "}
           {step === "review" ? (
             "Continue to open it."
           ) : (
             <button type="button" onClick={() => go("review")}>
-              Continue to space
+              Continue to hub
             </button>
           )}
         </p>
@@ -584,7 +584,7 @@ function SpaceCreation() {
       {!!submissionStarted && !createdId && !action.pending && (
         <p role="status" className="alloy-form-feedback">
           Creation has not been confirmed. Your answers are kept unchanged so
-          retrying cannot create a second space.
+          retrying cannot create a second hub.
           {step !== "review" && (
             <>
               {" "}
@@ -597,17 +597,17 @@ function SpaceCreation() {
       )}
       {!templatesReady ? (
         loading ? (
-          <Loading label="Loading space types…" />
+          <Loading label="Loading hub types…" />
         ) : (
           !homeError && (
             <ErrorNotice
-              error="Space types could not be loaded."
+              error="Hub types could not be loaded."
               retry={() => void refresh()}
             />
           )
         )
       ) : step === "type" ? (
-        <section className="alloy-creation-step" aria-label="Choose a space">
+        <section className="alloy-creation-step" aria-label="Choose a hub">
           <div className="alloy-space-types">
             {templates.map((item) => (
               <button
@@ -647,7 +647,7 @@ function SpaceCreation() {
       ) : step === "details" ? (
         <form
           className="alloy-stack alloy-creation-step"
-          aria-label="Space details"
+          aria-label="Hub details"
           onSubmit={continueDetails}
           noValidate
         >
@@ -714,7 +714,7 @@ function SpaceCreation() {
       ) : step === "joining" ? (
         <form
           className="alloy-stack alloy-creation-step"
-          aria-label="Space joining"
+          aria-label="Hub joining"
           onSubmit={continueJoining}
           noValidate
         >
@@ -779,17 +779,17 @@ function SpaceCreation() {
       ) : step === "visibility" ? (
         <form
           className="alloy-stack alloy-creation-step"
-          aria-label="Space visibility"
+          aria-label="Hub visibility"
           onSubmit={continueVisibility}
           noValidate
         >
           <h2 ref={title} tabIndex={-1}>
-            Where can people find this space?
+            Where can people find this hub?
           </h2>
           <fieldset
             className="alloy-membership-options"
             disabled={locked}
-            aria-label="Where can people find this space?"
+            aria-label="Where can people find this hub?"
             aria-invalid={!!visibilityError}
             aria-describedby={
               visibilityError ? "space-visibility-error" : undefined
@@ -850,7 +850,7 @@ function SpaceCreation() {
       ) : (
         <form
           className="alloy-stack alloy-creation-step"
-          aria-label="Create space"
+          aria-label="Create a hub"
           onSubmit={create}
         >
           <h2 ref={title} tabIndex={-1}>
@@ -859,15 +859,15 @@ function SpaceCreation() {
           <div className="alloy-panel alloy-space-review">
             <section className="alloy-space-review-section">
               <header>
-                <h2>Space type</h2>
-                {edit("type", "Edit space type")}
+                <h2>Hub type</h2>
+                {edit("type", "Edit hub type")}
               </header>
-              <p>{selectedTemplate?.name || "Previously created space"}</p>
+              <p>{selectedTemplate?.name || "Previously created hub"}</p>
             </section>
             <section className="alloy-space-review-section">
               <header>
                 <h2>Details</h2>
-                {edit("details", "Edit space details")}
+                {edit("details", "Edit hub details")}
               </header>
               <dl className="alloy-space-review-details">
                 <dt>Name</dt>
@@ -883,7 +883,7 @@ function SpaceCreation() {
               </header>
               <p>
                 {createdId && !selectedListing
-                  ? "Open your space to see how people can join."
+                  ? "Open your hub to see how people can join."
                   : selectedJoining?.label || "Not set at creation."}
               </p>
             </section>
@@ -896,7 +896,7 @@ function SpaceCreation() {
             </section>
             <section className="alloy-space-review-section">
               <header>
-                <h2>Starting channels</h2>
+                <h2>Starting rooms</h2>
               </header>
               {selectedTemplate?.rooms.length ? (
                 <ul className="alloy-space-review-channels">
@@ -908,7 +908,7 @@ function SpaceCreation() {
                   ))}
                 </ul>
               ) : (
-                <p>Open your space to see its channels.</p>
+                <p>Open your hub to see its rooms.</p>
               )}
             </section>
           </div>
@@ -924,11 +924,11 @@ function SpaceCreation() {
             <button className="alloy-primary" disabled={action.pending}>
               {action.pending
                 ? createdId
-                  ? "Opening space…"
-                  : "Creating space…"
+                  ? "Opening hub…"
+                  : "Creating hub…"
                 : createdId
-                  ? "Continue to space"
-                  : "Create space"}
+                  ? "Continue to hub"
+                  : "Create a hub"}
             </button>
           </div>
         </form>
@@ -999,7 +999,7 @@ function CommunityAppearanceForm({
     draft.update(submitted);
     await action.run(async () => {
       if (!Object.hasOwn(membershipLabels, visibility))
-        throw new Error("Choose who can join your space.");
+        throw new Error("Choose who can join your hub.");
       if (
         community.listingVisibility &&
         community.template === "project" &&
@@ -1028,12 +1028,12 @@ function CommunityAppearanceForm({
       <form
         className="alloy-stack"
         onSubmit={submit}
-        aria-label="Space appearance"
+        aria-label="Hub appearance"
       >
         <ErrorNotice error={action.error || draft.error} />
         {saved && (
           <p role="status" className="alloy-form-feedback">
-            Space changes saved.
+            Hub changes saved.
           </p>
         )}
         <fieldset
@@ -1072,7 +1072,7 @@ function CommunityAppearanceForm({
                 ))}
             </Select>
           </Field>
-          <Field label="Space artwork">
+          <Field label="Hub artwork">
             <input
               ref={fileInput}
               type="file"
@@ -1105,19 +1105,19 @@ function CommunityAppearanceForm({
             {action.pending ? "Saving…" : "Save changes"}
           </button>
           <Link to={`/alloy/communities/${community.id}`}>
-            Back to space
+            Back to hub
           </Link>
         </div>
       </form>
       <aside
         className="alloy-panel alloy-community-preview"
-        aria-label="Space preview"
+        aria-label="Hub preview"
       >
         <div className="alloy-community-preview-banner">
           {artworkMediaId ? (
             <CommunityArtwork
               mediaId={artworkMediaId}
-              name={name || "Your space"}
+              name={name || "Your hub"}
             />
           ) : (
             <span
@@ -1130,8 +1130,8 @@ function CommunityAppearanceForm({
         </div>
         <div className="alloy-community-preview-copy">
           <p className="alloy-eyebrow">Preview</p>
-          <h2>{name.trim() || "Your space"}</h2>
-          <p>{description || "Your space description will appear here."}</p>
+          <h2>{name.trim() || "Your hub"}</h2>
+          <p>{description || "Your hub description will appear here."}</p>
           <p className="alloy-muted">{membershipLabels[visibility]}</p>
         </div>
       </aside>
@@ -1159,7 +1159,7 @@ export function CommunityScreen() {
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/communities">Browse spaces</Link>
+        <Link to="/alloy/communities">Explore hubs</Link>
       </div>
     );
   const { community, joined, requested, artifacts = [] } = state.data;
@@ -1169,7 +1169,7 @@ export function CommunityScreen() {
     return (
       <div className="alloy-page">
         <Empty title="This page is unavailable">
-          <Link to={`/alloy/communities/${communityId}`}>Back to overview</Link>
+          <Link to={`/alloy/communities/${communityId}`}>Back to Briefing</Link>
         </Empty>
       </div>
     );
@@ -1222,7 +1222,7 @@ export function CommunityScreen() {
         <section className="alloy-section alloy-stack alloy-space-overview">
           <div>
             <p className="alloy-eyebrow">{typeLabel}</p>
-            <h2>Overview</h2>
+            <h2>Briefing</h2>
           </div>
           {community.description && <p>{community.description}</p>}
           <dl className="alloy-space-overview-details">
@@ -1269,7 +1269,7 @@ export function CommunityScreen() {
       ) : (
         <section className="alloy-section">
           <div className="alloy-section-title">
-            <h2>Shared work</h2>
+            <h2>Workbench</h2>
           </div>
           {artifacts.length ? (
             <div className="alloy-card-grid">
@@ -1281,7 +1281,7 @@ export function CommunityScreen() {
                 >
                   <h3>{artifact.title}</h3>
                   <p>
-                    {artifact.kind} · Version {artifact.latestVersion}
+                    {artifact.kind} · Iteration {artifact.latestVersion}
                   </p>
                 </Link>
               ))}
@@ -1290,14 +1290,14 @@ export function CommunityScreen() {
             <Empty
               title={
                 joined
-                  ? "No shared work here yet"
-                  : "Join to see this space’s shared work"
+                  ? "No contributions here yet"
+                  : "Join to see this hub’s Workbench"
               }
             >
               <p>
                 {joined
-                  ? "Work shared in channels you can access will appear here."
-                  : "Shared work is available to members with channel access."}
+                  ? "Contributions in rooms you can access will appear here."
+                  : "Workbench is available to members with room access."}
               </p>
             </Empty>
           )}
@@ -1326,7 +1326,7 @@ export function CommunitySettings() {
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/communities">Browse spaces</Link>
+        <Link to="/alloy/communities">Explore hubs</Link>
       </div>
     );
   const { community, members, profiles, permissions, invites, rooms, joined } =
@@ -1340,13 +1340,13 @@ export function CommunitySettings() {
       label: "Invitations",
       allowed: permissions.manageInvites,
     },
-    { id: "rooms", label: "Channels", allowed: permissions.manageRooms },
+    { id: "rooms", label: "Rooms", allowed: permissions.manageRooms },
   ];
   const active = sections.find((item) => item.id === section);
   return (
     <div className="alloy-page">
       <Link className="alloy-back" to={`/alloy/communities/${communityId}`}>
-        <ArrowLeft size={17} /> Back to space
+        <ArrowLeft size={17} /> Back to hub
       </Link>
       <PageTitle
         eyebrow={`${spaceTypeLabel(community.template).toUpperCase()} SETTINGS`}
@@ -1356,7 +1356,7 @@ export function CommunitySettings() {
       <div className="alloy-settings-layout">
         <nav
           className="alloy-settings-navigation"
-          aria-label="Space settings"
+          aria-label="Hub settings"
         >
           {sections
             .filter((item) => item.allowed)
@@ -1379,7 +1379,7 @@ export function CommunitySettings() {
             <Empty title="This settings page is unavailable" />
           ) : !active.allowed ? (
             <Empty title="You don’t have permission to open these settings">
-              <p>Your space role controls which settings you can manage.</p>
+              <p>Your hub role controls which settings you can manage.</p>
             </Empty>
           ) : (
             <>
@@ -1412,7 +1412,7 @@ export function CommunitySettings() {
                 <>
                   <RoomEditor community={community} done={done} />
                   <section className="alloy-section">
-                    <h2>Existing channels</h2>
+                    <h2>Existing rooms</h2>
                     <div className="alloy-card-grid">
                       {rooms.map((room) => (
                         <ConversationCard key={room.id} conversation={room} />
@@ -1444,11 +1444,11 @@ function DeleteCommunity({ community }: { community: Community }) {
           setOpen(true);
         }}
       >
-        Delete space
+        Delete hub
       </button>
       {open && (
         <Modal
-          title="Delete space"
+          title="Delete hub"
           close={() => {
             if (!action.pending) setOpen(false);
           }}
@@ -1467,10 +1467,10 @@ function DeleteCommunity({ community }: { community: Community }) {
             }}
           >
             <p>
-              This removes the space and access to its channels. Type{" "}
+              This removes the hub and access to its rooms. Type{" "}
               <strong>{community.name}</strong> to confirm.
             </p>
-            <Field label="Space name">
+            <Field label="Hub name">
               <input
                 value={confirmName}
                 disabled={action.pending}
@@ -1482,7 +1482,7 @@ function DeleteCommunity({ community }: { community: Community }) {
               className="alloy-danger"
               disabled={confirmName !== community.name || action.pending}
             >
-              Delete space
+              Delete hub
             </button>
           </form>
         </Modal>
@@ -1510,11 +1510,11 @@ function RoomEditor({
   return (
     <form
       className="alloy-stack"
-      aria-label="Create channel"
+      aria-label="Create a room"
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.value.subject.trim()) {
-          setNameError("Enter a channel name.");
+          setNameError("Enter a room name.");
           return;
         }
         setNameError("");
@@ -1535,10 +1535,10 @@ function RoomEditor({
         });
       }}
     >
-      <h2>Create a channel</h2>
+      <h2>Create a room</h2>
       <ErrorNotice error={action.error || draft.error} />
       <fieldset className="alloy-stack" disabled={action.pending}>
-        <Field label="Channel name">
+        <Field label="Room name">
           <input
             required
             maxLength={100}
@@ -1559,9 +1559,9 @@ function RoomEditor({
           </p>
         )}
         <p className="alloy-muted">
-          Members still need the matching space permission. Select roles
-          below to further limit this channel; leaving a list empty adds no
-          channel-specific restriction.
+          Members still need the matching hub permission. Select roles
+          below to further limit this room; leaving a list empty adds no
+          room-specific restriction.
         </p>
         {(["read", "send"] as const).map((permission) => (
           <fieldset key={permission}>
@@ -1590,7 +1590,7 @@ function RoomEditor({
           </fieldset>
         ))}
         <button className="alloy-primary" disabled={action.pending}>
-          {action.pending ? "Creating…" : "Create channel"}
+          {action.pending ? "Creating…" : "Create a room"}
         </button>
       </fieldset>
     </form>
@@ -1818,7 +1818,7 @@ function MembersPanel({
     action = useAction(done),
     [transfer, setTransfer] = useState("");
   return (
-    <section aria-label="Space members">
+    <section aria-label="Hub members">
       <ErrorNotice error={action.error} />
       <div className="alloy-stack">
         {members
@@ -1831,7 +1831,7 @@ function MembersPanel({
                   <div className="alloy-person">
                     <Avatar person={profile} />
                     <div>
-                      <strong>{profile?.name || "Space member"}</strong>
+                      <strong>{profile?.name || "Hub member"}</strong>
                       <p>
                         {member.profileId === community.ownerId
                           ? "Owner"
@@ -1936,7 +1936,7 @@ function MembersPanel({
             <p>
               Transfer ownership to{" "}
               {profiles.find((p) => p.id === transfer)?.name || "this member"}?
-              They will control the space, roles, and deletion.
+              They will control the hub, roles, and deletion.
             </p>
             <div className="alloy-actions">
               <button
@@ -1979,7 +1979,7 @@ function RolesPanel({
     if (active.current) await done();
   });
   return (
-    <section aria-label="Space roles">
+    <section aria-label="Hub roles">
       <div className="alloy-stack">
         <div className="alloy-actions">
           {community.roles.map((role) => (
@@ -2031,9 +2031,9 @@ function RolesPanel({
           <fieldset>
             <legend>Permissions</legend>
             {[
-              { id: "read", label: "Read channels" },
+              { id: "read", label: "Read rooms" },
               { id: "send", label: "Send messages" },
-              { id: "manageRooms", label: "Manage channels" },
+              { id: "manageRooms", label: "Manage rooms" },
               { id: "manageMembers", label: "Manage members" },
               { id: "manageInvites", label: "Manage invitations" },
               { id: "manageMessages", label: "Moderate messages" },
@@ -2107,7 +2107,7 @@ export function InviteScreen() {
                 ? "Joining…"
                 : "Accept invitation"}
           </button>
-          <Link to="/alloy">Back to your space</Link>
+          <Link to="/alloy">Back to Home base</Link>
         </div>
       )}
     </div>

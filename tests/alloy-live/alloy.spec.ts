@@ -231,14 +231,14 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     bob.getByRole("textbox", { name: "Message", exact: true }),
   ).toHaveValue("Bob’s unfinished persisted draft.");
   await screenshot(alice, "ordinary-chat", 1488);
-  await alice.getByRole("button", { name: "Share work", exact: true }).click();
+  await alice.getByRole("button", { name: "Add to workbench", exact: true }).click();
   await alice
     .locator("#alloy-main")
     .getByLabel("Title", { exact: true })
     .fill("Lighting notes");
   await alice
     .locator("#alloy-main")
-    .getByRole("combobox", { name: "Work type" })
+    .getByRole("combobox", { name: "Contribution type" })
     .click();
   await alice.getByRole("option", { name: "Writing", exact: true }).click();
   await alice
@@ -248,25 +248,25 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     );
   await alice
     .locator("#alloy-main")
-    .getByRole("button", { name: "Share work", exact: true })
+    .getByRole("button", { name: "Add to workbench", exact: true })
     .click();
   await expect(
-    alice.getByRole("button", { name: "Close shared work", exact: true }),
+    alice.getByRole("button", { name: "Close contribution", exact: true }),
   ).toBeVisible();
   await alice
-    .getByRole("button", { name: "Close shared work", exact: true })
+    .getByRole("button", { name: "Close contribution", exact: true })
     .click();
-  await alice.getByRole("button", { name: "Share work", exact: true }).click();
+  await alice.getByRole("button", { name: "Add to workbench", exact: true }).click();
   await alice
     .locator("#alloy-main")
     .getByLabel("Title", { exact: true })
     .fill("A shared woodland study");
   await alice
     .locator("#alloy-main")
-    .getByRole("combobox", { name: "Sharing intent" })
+    .getByRole("combobox", { name: "Sharing purpose" })
     .click();
   await alice
-    .getByRole("option", { name: "Looking for feedback", exact: true })
+    .getByRole("option", { name: "Help shape this", exact: true })
     .click();
   await alice
     .locator("#alloy-main")
@@ -274,7 +274,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .setInputFiles(resolve("public/media/woodland.webp"));
   await alice
     .locator("#alloy-main")
-    .getByRole("button", { name: "Share work", exact: true })
+    .getByRole("button", { name: "Add to workbench", exact: true })
     .click();
   await expect(alice.locator(".alloy-image-canvas img")).toBeVisible();
   const artifactURL = alice.url();
@@ -283,9 +283,9 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await expect(image).toBeVisible();
   await image.click({ position: { x: 160, y: 110 } });
   await bob
-    .getByLabel("Leave feedback", { exact: true })
+    .getByLabel("Observation", { exact: true })
     .fill("A real point comment, attached to this image version.");
-  await bob.getByRole("button", { name: "Post feedback", exact: true }).click();
+  await bob.getByRole("button", { name: "Add an observation", exact: true }).click();
   await expect(
     bob.getByText("A real point comment, attached to this image version.", {
       exact: true,
@@ -337,20 +337,20 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   await screenshot(alice, "composer-focused-mobile", 390, 844);
   await alice.setViewportSize({ width: 1488, height: 1058 });
   await alice
-    .getByRole("button", { name: "Close shared work", exact: true })
+    .getByRole("button", { name: "Close contribution", exact: true })
     .click();
   await alice
     .getByRole("button", { name: "Conversation settings", exact: true })
     .click();
   await alice
-    .getByRole("button", { name: "Channel access and permissions", exact: true })
+    .getByRole("button", { name: "Room permissions", exact: true })
     .click();
   await alice
     .getByRole("group", { name: "Deny access entirely", exact: true })
     .getByLabel("Member", { exact: true })
     .check();
   await alice
-    .getByRole("button", { name: "Save channel permissions", exact: true })
+    .getByRole("button", { name: "Save room permissions", exact: true })
     .click();
   await expect(bob.getByRole("alert")).toBeVisible();
   await expect(bob.locator(".alloy-image-canvas img")).toHaveCount(0);

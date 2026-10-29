@@ -688,7 +688,7 @@ function ConversationContent({ id }: { id: string }) {
             {conversation.kind === "support"
               ? "Marketplace support"
               : conversation.kind === "room"
-                ? `${spaceTypeLabel(global.home?.communities.find((space) => space.id === conversation.communityId)?.template)} conversation`
+                ? `${spaceTypeLabel(global.home?.communities.find((space) => space.id === conversation.communityId)?.template)} room`
                 : conversation.kind === "project"
                   ? "Project conversation"
                   : conversation.kind === "group"
@@ -728,7 +728,7 @@ function ConversationContent({ id }: { id: string }) {
           {!support && (
             <button
               className="alloy-icon"
-              aria-label="Shared work"
+              aria-label="Add to workbench"
               onClick={() => setPanel("share")}
             >
               <FolderOpen size={21} />
@@ -736,7 +736,7 @@ function ConversationContent({ id }: { id: string }) {
           )}
           <button
             className="alloy-icon"
-            aria-label="Decisions and pinned messages"
+            aria-label="Anchors"
             onClick={() => setPanel("pins")}
           >
             <PushPin size={21} />
@@ -807,7 +807,7 @@ function ConversationContent({ id }: { id: string }) {
         <div
           className="alloy-work-tabs"
           role="group"
-          aria-label="Shared work view"
+          aria-label="Workbench view"
         >
           <button
             type="button"
@@ -816,7 +816,7 @@ function ConversationContent({ id }: { id: string }) {
             aria-controls="alloy-work-pane"
             onClick={() => setWorkView("work")}
           >
-            <File size={18} /> Work
+            <File size={18} /> Contribution
           </button>
           <button
             type="button"
@@ -1032,7 +1032,7 @@ function ConversationContent({ id }: { id: string }) {
           </div>
           {detail.artifacts.length > 0 && !selectedArtifact && (
             <div className="alloy-work-strip">
-              <span>On the table</span>
+              <span>On the workbench</span>
               {detail.artifacts.map((artifact) => (
                 <button
                   key={artifact.id}
@@ -1169,7 +1169,7 @@ function ConversationContent({ id }: { id: string }) {
                   )}
                   {!support && (
                     <button type="button" onClick={() => setPanel("share")}>
-                      <Plus size={17} /> Share work
+                      <Plus size={17} /> Add to workbench
                     </button>
                   )}
                   {!support && (
@@ -1254,7 +1254,7 @@ function MessageRow({
             {humanDate(message.createdAt)}
           </time>
           {message.editedAt && <small>Edited</small>}
-          {pinned && <PushPin size={14} aria-label="Pinned" />}
+          {pinned && <PushPin size={14} aria-label="Anchored" />}
         </div>
         {message.replyToId && (
           <button
@@ -1340,7 +1340,7 @@ function MessageRow({
                 <ThumbsUp size={16} />
               </button>
               <button
-                aria-label={pinned ? "Unpin message" : "Pin message"}
+                aria-label={pinned ? "Unanchor" : "Anchor message"}
                 disabled={action.pending}
                 onClick={() =>
                   void action.run(() =>
@@ -1641,7 +1641,7 @@ function ConversationMenu({
         )}
         {conversation.kind === "room" && canManage && (
           <button className="alloy-secondary" onClick={() => setAcl(true)}>
-            Channel access and permissions
+            Room permissions
           </button>
         )}
         <button onClick={() => setReport(true)}>
@@ -1712,7 +1712,7 @@ function RoomPermissions({
     [denied, setDenied] = useState(conversation.deniedRoleIds || []);
   const action = useAction();
   return (
-    <TaskPage title="Channel access and permissions" close={close}>
+    <TaskPage title="Room permissions" close={close}>
       <ErrorNotice
         error={state.error || action.error}
         retry={() => void state.refresh()}
@@ -1739,13 +1739,13 @@ function RoomPermissions({
           >
             <fieldset className="alloy-stack" disabled={action.pending}>
               <p className="alloy-muted">
-                Channel permissions apply to space roles. The space owner
+                Room permissions apply to hub roles. The hub owner
                 retains access.
               </p>
               {(["read", "send"] as const).map((permission) => (
                 <fieldset key={permission}>
                   <legend>
-                    {permission === "read" ? "Read this channel" : "Send messages"}
+                    {permission === "read" ? "Read this room" : "Send messages"}
                   </legend>
                   <label className="alloy-check">
                     <input
@@ -1760,7 +1760,7 @@ function RoomPermissions({
                         })
                       }
                     />
-                    Use space role permissions
+                    Use hub role permissions
                   </label>
                   {acl[permission] !== undefined && (
                     <>
@@ -1813,7 +1813,7 @@ function RoomPermissions({
                 ))}
               </fieldset>
               <button className="alloy-primary" disabled={action.pending}>
-                Save channel permissions
+                Save room permissions
               </button>
             </fieldset>
           </form>
@@ -1983,7 +1983,7 @@ function RequestCard({
   return (
     <div className="alloy-panel">
       <span className="alloy-eyebrow">
-        {item.kind === "review" ? "REVIEW REQUEST" : "HELP WANTED"} ·{" "}
+        {item.kind === "review" ? "CLOSER LOOK REQUEST" : "HELP WANTED"} ·{" "}
         {item.state}
       </span>
       <h3>{item.title}</h3>
@@ -2003,7 +2003,7 @@ function RequestCard({
               )
             }
           >
-            {volunteered ? "Withdraw offer to help" : "I can help"}
+            {volunteered ? "Step back" : "Count me in"}
           </button>
         )}
         {canManage && (
@@ -2018,7 +2018,7 @@ function RequestCard({
               )
             }
           >
-            {item.state === "resolved" ? "Reopen request" : "Mark resolved"}
+            {item.state === "resolved" ? "Reopen request" : "Close request"}
           </button>
         )}
         <small>{item.volunteerIds.length} volunteered</small>
@@ -2044,7 +2044,7 @@ function RequestCreator({
     [artifactId, setArtifactId] = useState(""),
     action = useAction();
   return (
-    <TaskPage title="Ask for a hand" close={close}>
+    <TaskPage title="Ask for help" close={close}>
       <form
         className="alloy-stack"
         onSubmit={(e) => {
@@ -2066,8 +2066,8 @@ function RequestCreator({
           <ErrorNotice error={action.error} />
           <Field label="What do you need?">
             <Select value={kind} onChange={(e) => setKind(e.target.value)}>
-              <option value="help">Help with something</option>
-              <option value="review">A review of the work</option>
+              <option value="help">Ask for help</option>
+              <option value="review">Request a closer look</option>
             </Select>
           </Field>
           <Field label="Title">
@@ -2088,7 +2088,7 @@ function RequestCreator({
             />
           </Field>
           {artifacts.length > 0 && (
-            <Field label="Related work">
+            <Field label="Related contribution">
               <Select
                 value={artifactId}
                 onChange={(e) => setArtifactId(e.target.value)}
@@ -2125,7 +2125,7 @@ function PinsPanel({
     [body, setBody] = useState(""),
     action = useAction(done);
   return (
-    <TaskPage title="Decisions, references & handoffs" close={close} fullWidth>
+    <TaskPage title="Anchors" close={close} fullWidth>
       <div className="alloy-stack">
         <ErrorNotice error={action.error} />
         <p className="alloy-muted">
@@ -2135,7 +2135,13 @@ function PinsPanel({
         {detail.pins.map((pin) => (
           <div className="alloy-conversation-note" key={pin.id}>
             <span className="alloy-eyebrow">{pin.kind}</span>
-            <h3>{pin.title}</h3>
+            <h3>
+              {pin.kind === "message" &&
+              pin.messageId &&
+              pin.title === "Pinned message"
+                ? "Anchored message"
+                : pin.title}
+            </h3>
             <p>{pin.body}</p>
             {pin.messageId && (
               <Link
@@ -2154,7 +2160,7 @@ function PinsPanel({
                   void action.run(() => alloyApi.deletePin(pin.id))
                 }
               >
-                Remove pin
+                Unanchor
               </button>
             )}
           </div>
@@ -2176,7 +2182,7 @@ function PinsPanel({
             }}
           >
             <ErrorNotice error={action.error} />
-            <Field label="Keep a note">
+            <Field label="Anchor type">
               <Select
                 disabled={action.pending}
                 value={kind}
@@ -2207,7 +2213,7 @@ function PinsPanel({
               />
             </Field>
             <button className="alloy-primary" disabled={action.pending}>
-              Pin note
+              Create an anchor
             </button>
           </form>
         )}

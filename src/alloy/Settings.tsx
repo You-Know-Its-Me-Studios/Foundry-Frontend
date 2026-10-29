@@ -205,9 +205,9 @@ function SettingsView({ section }: { section: SettingsSection }) {
         {toggle("Mentions", notifications.mentions, (mentions) =>
           save({ notifications: { mentions } }),
         )}
-        <h3>Spaces</h3>
+        <h3>Hubs</h3>
         <p>
-          Space alerts default to mentions. Muted conversations stay muted.
+          Hub alerts default to mentions. Muted conversations stay muted.
         </p>
         {home?.communities
           .filter((c) => c.joined)
@@ -240,7 +240,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
             </label>
           ))}
         {!home?.communities.some((c) => c.joined) && (
-          <p>Join a space to choose its alerts.</p>
+          <p>Join a hub to choose its alerts.</p>
         )}
         {home && departedOverrides.length > 0 && (
           <button
@@ -256,7 +256,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               })
             }
           >
-            Clear preferences for spaces you’ve left
+            Clear preferences for hubs you’ve left
           </button>
         )}
         <h3>This browser</h3>

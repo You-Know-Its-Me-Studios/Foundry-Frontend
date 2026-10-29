@@ -43,23 +43,23 @@ export function SearchScreen() {
         <MagnifyingGlass size={22} />
         <input
           autoFocus
-          aria-label="Search spaces, conversations, work, and people"
+          aria-label="Search hubs, conversations, contributions, and people"
           minLength={2}
           required
-          placeholder="Search spaces, conversations, work, and people…"
+          placeholder="Search hubs, conversations, contributions, and people…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <button className="alloy-primary">Search</button>
       </form>
       <p className="alloy-muted">
-        Find listed spaces, and conversations and work you have access to.
+        Find listed hubs, and conversations and contributions you have access to.
       </p>
       <ErrorNotice error={state.error} retry={() => void state.refresh()} />
       {state.loading ? (
         <Loading label="Searching…" />
       ) : q.length < 2 ? (
-        <Empty title="A conversation, a person, a piece of work">
+        <Empty title="A conversation, a person, a contribution">
           <p>Search with at least two characters.</p>
         </Empty>
       ) : (
@@ -67,7 +67,7 @@ export function SearchScreen() {
           <div className="alloy-search-results">
             {!!state.data.communities?.length && (
               <section>
-                <h2>Spaces</h2>
+                <h2>Hubs</h2>
                 <div className="alloy-card-grid">
                   {state.data.communities.map((community) => (
                     <Link
@@ -131,7 +131,7 @@ export function SearchScreen() {
             )}
             {state.data.artifacts?.length > 0 && (
               <section>
-                <h2>Shared work</h2>
+                <h2>Contributions</h2>
                 <div className="alloy-card-grid">
                   {state.data.artifacts.map((artifact) => (
                     <Link
@@ -141,7 +141,7 @@ export function SearchScreen() {
                     >
                       <h3>{artifact.title}</h3>
                       <p>
-                        {artifact.kind} · Version {artifact.latestVersion}
+                        {artifact.kind} · Iteration {artifact.latestVersion}
                       </p>
                     </Link>
                   ))}

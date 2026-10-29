@@ -29,7 +29,7 @@ export function spaceTypeLabel(template?: string) {
     studio: "Studio",
     blank: "Custom",
   };
-  return labels[template || ""] || "Space";
+  return labels[template || ""] || "Hub";
 }
 export function spacePurposeLabel(
   space: Pick<Community, "template" | "purpose">,
@@ -372,12 +372,12 @@ export function CommunityArtwork({
   }, [mediaId, services]);
   if (!mediaId) return null;
   return failed ? (
-    <p className="alloy-muted">Space artwork could not load.</p>
+    <p className="alloy-muted">Hub artwork could not load.</p>
   ) : url ? (
     <img
       className="alloy-community-artwork"
       src={url}
-      alt={`${name} space artwork`}
+      alt={`${name} hub artwork`}
       onError={() => setFailed(true)}
     />
   ) : (
@@ -404,7 +404,7 @@ export function ErrorNotice({
     </div>
   ) : null;
 }
-export function Loading({ label = "Opening your space…" }: { label?: string }) {
+export function Loading({ label = "Opening Alloy…" }: { label?: string }) {
   return (
     <div className="alloy-empty" role="status">
       <span className="alloy-loading" />

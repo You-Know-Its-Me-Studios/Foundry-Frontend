@@ -197,7 +197,7 @@ it("does not close a newly reopened version task when an earlier version publish
   expect(location).toBe(
     "/alloy/messages/conversation?artifact=work&version=new",
   );
-  expect(container.textContent).toContain("New version of A worktable");
+  expect(container.textContent).toContain("New iteration of A worktable");
 });
 it("does not expose a version publish form through a URL to a reader who is not the artifact author", async () => {
   mocks.api.artifact.mockResolvedValue({
@@ -217,11 +217,11 @@ it("does not expose a version publish form through a URL to a reader who is not 
   });
   await render("?artifact=work&version=new");
   expect(container.textContent).toContain(
-    "You do not have permission to publish a new version here.",
+    "You do not have permission to publish a new iteration here.",
   );
   expect(
     [...container.querySelectorAll("button")].some(
-      (button) => button.textContent === "Add version",
+      (button) => button.textContent === "Add an iteration",
     ),
   ).toBe(false);
   expect(mocks.api.version).not.toHaveBeenCalled();
