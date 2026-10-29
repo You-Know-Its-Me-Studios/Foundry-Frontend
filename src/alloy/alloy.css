@@ -2470,9 +2470,6 @@
   border: 0;
   gap: var(--alloy-section-gap);
 }
-.alloy-app .alloy-creation-step textarea {
-  min-height: calc(var(--alloy-body-line) * 3 + 12px);
-}
 .alloy-app .alloy-creation-step fieldset {
   padding: 0;
   border: 0;

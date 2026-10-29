@@ -188,8 +188,8 @@ export function Communities() {
       ) : (
         <Empty title="Your next community starts here">
           <p>
-            Choose a template or start with a blank community. You can shape its
-            rooms and roles as you go.
+            Create a team, community, or study group. You can shape its rooms and
+            roles as you go.
           </p>
           <Link className="alloy-secondary" to="/alloy/communities/new">
             Create your first space
@@ -224,15 +224,6 @@ const stepLabels: Record<CreationStep, string> = {
   membership: "Membership",
   review: "Review",
 };
-const descriptionLabels: Record<string, string> = {
-  community: "What brings your community together?",
-  project: "What are you building?",
-  studio: "What does your team work on?",
-  "study-group": "What are you learning?",
-  blank: "What is this space for?",
-};
-const templateLabel = (template: { id: string; name: string }) =>
-  template.id === "blank" ? "Custom" : template.name;
 function detailsErrors(name: string, description: string) {
   return {
     name: !name.trim()
@@ -322,7 +313,7 @@ function SpaceCreation() {
   const active = useActivePage();
   const draft = useCommunityDraft("new", {
     name: "",
-    description: "",
+    purpose: "",
     visibility: "private",
     template: "",
     clientId: crypto.randomUUID(),
@@ -331,14 +322,16 @@ function SpaceCreation() {
   });
   const {
     name,
-    description,
+    purpose,
     visibility,
     template,
     createdId,
     submissionStarted,
   } = draft.value;
-  const selectedTemplate = home?.templates?.find(
-    (item) => item.id === template,
+  const templates = home?.templates || [];
+  const selectedTemplate = templates.find((item) => item.id === template);
+  const selectedPurpose = selectedTemplate?.purposes.find(
+    (item) => item.id === purpose,
   );
   const rawStep = query.get("step") || "type";
   const requestedStep: CreationStep = creationSteps.includes(
@@ -346,21 +339,26 @@ function SpaceCreation() {
   )
     ? (rawStep as CreationStep)
     : "type";
-  const invalid = detailsErrors(name, description);
-  const [errors, setErrors] = useState({ name: "", description: "" });
+  const invalid = {
+    name: detailsErrors(name, "").name,
+    purpose: selectedPurpose ? "" : "Select a purpose.",
+  };
+  const [errors, setErrors] = useState({ name: "", purpose: "" });
   const [membershipError, setMembershipError] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
   const templatesReady = !!home?.templates;
   const step: CreationStep =
-    templatesReady && !selectedTemplate
-      ? "type"
-      : ["membership", "review"].includes(requestedStep) &&
-          (invalid.name || invalid.description)
-        ? "details"
-        : requestedStep === "review" &&
+    createdId
+      ? "review"
+      : templatesReady && !selectedTemplate
+        ? "type"
+        : ["membership", "review"].includes(requestedStep) &&
+          (invalid.name || invalid.purpose)
+          ? "details"
+          : requestedStep === "review" &&
             !Object.hasOwn(membershipLabels, visibility)
-          ? "membership"
-          : requestedStep;
+            ? "membership"
+            : requestedStep;
   function go(next: CreationStep, replace = false) {
     setQuery(next === "type" ? {} : { step: next }, { replace });
   }
@@ -370,7 +368,7 @@ function SpaceCreation() {
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
   }, [step]);
-  function update(field: "name" | "description", value: string) {
+  function update(field: "name" | "purpose", value: string) {
     draft.update((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: "" }));
     action.clearError();
@@ -378,7 +376,7 @@ function SpaceCreation() {
   function continueDetails(event: FormEvent) {
     event.preventDefault();
     setErrors(invalid);
-    if (!invalid.name && !invalid.description) go("membership");
+    if (!invalid.name && !invalid.purpose) go("membership");
   }
   function continueMembership(event: FormEvent) {
     event.preventDefault();
@@ -390,16 +388,16 @@ function SpaceCreation() {
   }
   async function create(event: FormEvent) {
     event.preventDefault();
-    if (step !== "review" || !selectedTemplate) {
+    if (step !== "review" || (!createdId && !selectedTemplate)) {
       go("type");
       return;
     }
-    if (invalid.name || invalid.description) {
+    if (!createdId && (invalid.name || invalid.purpose)) {
       setErrors(invalid);
       go("details");
       return;
     }
-    if (!Object.hasOwn(membershipLabels, visibility)) {
+    if (!createdId && !Object.hasOwn(membershipLabels, visibility)) {
       go("membership");
       return;
     }
@@ -415,7 +413,7 @@ function SpaceCreation() {
           : await alloyApi.saveCommunity({
               clientId: submitted.clientId,
               name: submitted.name.trim(),
-              description: submitted.description,
+              purpose: submitted.purpose,
               visibility: submitted.visibility,
               template: submitted.template,
               accent: "#FFBF00",
@@ -441,7 +439,7 @@ function SpaceCreation() {
       if (!isCurrentTask() || !draft.matches(acknowledged)) return;
       const initialRoom =
         created.rooms.find(
-          (room) => room.subject === selectedTemplate.rooms[0],
+          (room) => room.subject === selectedTemplate?.rooms[0],
         ) || created.rooms[0];
       draft.clear(acknowledged);
       navigate(
@@ -471,8 +469,10 @@ function SpaceCreation() {
         {step === "type"
           ? "Choose the kind of space you want to create."
           : selectedTemplate
-            ? templateLabel(selectedTemplate)
-            : "Loading space types…"}
+            ? selectedTemplate.name
+            : createdId
+              ? "Your created space"
+              : "Loading space types…"}
       </p>
       <ol className="alloy-creation-progress" aria-label="Creation progress">
         {creationSteps.map((item, index) => (
@@ -532,7 +532,7 @@ function SpaceCreation() {
       ) : step === "type" ? (
         <section className="alloy-creation-step" aria-label="Choose a space">
           <div className="alloy-space-types">
-            {(home?.templates || []).map((item) => (
+            {templates.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -544,12 +544,18 @@ function SpaceCreation() {
                   draft.update((current) => ({
                     ...current,
                     template: item.id,
+                    purpose: item.purposes.some(
+                      (option) => option.id === current.purpose,
+                    )
+                      ? current.purpose
+                      : "",
                   }));
+                  setErrors({ name: "", purpose: "" });
                   action.clearError();
                   go("details");
                 }}
               >
-                <strong>{templateLabel(item)}</strong>
+                <strong>{item.name}</strong>
                 <p>{item.description}</p>
               </button>
             ))}
@@ -566,15 +572,47 @@ function SpaceCreation() {
             Details
           </h2>
           <fieldset className="alloy-stack" disabled={locked}>
-            <DetailsFields
-              name={name}
-              description={description}
-              descriptionLabel={
-                descriptionLabels[template] || descriptionLabels.blank
-              }
-              update={update}
-              errors={errors}
-            />
+            <Field
+              label="Name"
+              hint={`${name.length}/${communityNameLimit} characters`}
+            >
+              <input
+                required
+                maxLength={communityNameLimit}
+                value={name}
+                onChange={(event) => update("name", event.target.value)}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? "space-name-error" : undefined}
+              />
+            </Field>
+            {errors.name && (
+              <p id="space-name-error" className="alloy-error-text" role="alert">
+                {errors.name}
+              </p>
+            )}
+            <Field label="Purpose">
+              <Select
+                aria-label="Purpose"
+                value={selectedPurpose ? purpose : ""}
+                required
+                disabled={locked}
+                aria-invalid={!!errors.purpose}
+                aria-describedby={
+                  errors.purpose ? "space-purpose-error" : undefined
+                }
+                onChange={(event) => update("purpose", event.target.value)}
+              >
+                <option value="" disabled>Select a purpose</option>
+                {(selectedTemplate?.purposes || []).map((option) => (
+                  <option key={option.id} value={option.id}>{option.label}</option>
+                ))}
+              </Select>
+            </Field>
+            {errors.purpose && (
+              <p id="space-purpose-error" className="alloy-error-text" role="alert">
+                {errors.purpose}
+              </p>
+            )}
           </fieldset>
           <div className="alloy-actions">
             <button
@@ -663,7 +701,7 @@ function SpaceCreation() {
                 <h2>Space type</h2>
                 {edit("type", "Edit space type")}
               </header>
-              <p>{selectedTemplate && templateLabel(selectedTemplate)}</p>
+              <p>{selectedTemplate?.name || "Previously created space"}</p>
             </section>
             <section className="alloy-space-review-section">
               <header>
@@ -673,8 +711,8 @@ function SpaceCreation() {
               <dl className="alloy-space-review-details">
                 <dt>Name</dt>
                 <dd>{name.trim()}</dd>
-                <dt>Description</dt>
-                <dd>{description || "No description added."}</dd>
+                <dt>Purpose</dt>
+                <dd>{selectedPurpose?.label || "Not set at creation."}</dd>
               </dl>
             </section>
             <section className="alloy-space-review-section">
@@ -698,10 +736,7 @@ function SpaceCreation() {
                   ))}
                 </ul>
               ) : (
-                <p>
-                  Custom starts without channels. Add channels after creating
-                  your space.
-                </p>
+                <p>Open your space to see its channels.</p>
               )}
             </section>
           </div>

@@ -83,6 +83,7 @@ export type Community = {
   artworkMediaId?: string;
   accent?: string;
   template?: string;
+  purpose?: string;
   permissions?: Permissions;
   memberCount?: number;
   memberProfiles?: Person[];
@@ -177,6 +178,7 @@ export type Home = {
     name: string;
     description?: string;
     rooms: string[];
+    purposes: { id: string; label: string }[];
   }[];
   iceServers?: RTCIceServer[];
   capabilities?: { calls: boolean; advancedPreviews: boolean };

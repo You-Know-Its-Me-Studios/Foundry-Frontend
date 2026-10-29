@@ -30,16 +30,55 @@ vi.mock("../../src/alloy/state", async (load) => ({
     home: {
       templates: [
         {
-          id: "community",
-          name: "Community",
-          description: "A place for your group to talk and share.",
-          rooms: ["welcome", "general", "show-your-work", "help"],
+          id: "project",
+          name: "Team",
+          description:
+            "A group coordinating work together across projects and disciplines.",
+          rooms: ["general", "worktable", "reviews", "decisions"],
+          purposes: [
+            {
+              id: "ongoing-work",
+              label: "Ongoing work across multiple projects",
+            },
+            {
+              id: "single-initiative",
+              label: "Collaboration on one initiative",
+            },
+            {
+              id: "event-team",
+              label: "Temporary team for an event or challenge",
+            },
+          ],
         },
         {
-          id: "blank",
-          name: "Blank",
-          description: "Start without channels and add the spaces your group needs.",
-          rooms: [],
+          id: "community",
+          name: "Community",
+          description:
+            "A group organized around participation, discussion, sharing, and collaboration.",
+          rooms: ["welcome", "general", "show-your-work", "help"],
+          purposes: [
+            { id: "discussion", label: "Discussion and knowledge sharing" },
+            {
+              id: "showcase-feedback",
+              label: "Showcasing work and exchanging feedback",
+            },
+            { id: "product-support", label: "Product support" },
+            {
+              id: "events-collaboration",
+              label: "Organized events and collaboration",
+            },
+          ],
+        },
+        {
+          id: "study-group",
+          name: "Study group",
+          description: "A group working toward a defined learning goal.",
+          rooms: ["general", "study-room", "resources", "questions"],
+          purposes: [
+            { id: "subject", label: "Learning a subject" },
+            { id: "course", label: "Following a course" },
+            { id: "shared-practice", label: "Practicing a skill together" },
+          ],
         },
       ],
       communities: [],
@@ -57,6 +96,10 @@ import {
 let root: Root,
   container: HTMLDivElement,
   router: ReturnType<typeof createMemoryRouter>;
+const scrollIntoViewDescriptor = Object.getOwnPropertyDescriptor(
+  HTMLElement.prototype,
+  "scrollIntoView",
+);
 const draftKey = (route = "new", person = "person") =>
   `foundry:alloy:community-draft:${person}:${route}`;
 function detail(owner = true) {
@@ -186,6 +229,21 @@ async function chooseCommunity() {
   await act(async () => button!.click());
   expect(router.state.location.search).toBe("?step=details");
 }
+function purposeSelect() {
+  const select = container.querySelector<HTMLButtonElement>(
+    'button[role="combobox"][aria-label="Purpose"]',
+  );
+  expect(select, "Purpose select").toBeTruthy();
+  return select!;
+}
+async function choosePurpose(label = "Discussion and knowledge sharing") {
+  await act(async () => purposeSelect().click());
+  const option = [
+    ...container.querySelectorAll<HTMLElement>('[role="option"]'),
+  ].find((item) => item.textContent === label);
+  expect(option, `Purpose option ${label}`).toBeTruthy();
+  await act(async () => option!.click());
+}
 async function continueToReview() {
   await submit("Space details");
   expect(router.state.location.search).toBe("?step=membership");
@@ -196,6 +254,10 @@ beforeEach(() => {
   (
     globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: vi.fn(),
+  });
   localStorage.clear();
   mocked.person = { id: "person", name: "Owner" };
   for (const value of Object.values(mocked))
@@ -215,6 +277,13 @@ afterEach(async () => {
   await act(async () => root.unmount());
   router?.dispose();
   container.remove();
+  if (scrollIntoViewDescriptor)
+    Object.defineProperty(
+      HTMLElement.prototype,
+      "scrollIntoView",
+      scrollIntoViewDescriptor,
+    );
+  else Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
   vi.restoreAllMocks();
 });
 
@@ -225,31 +294,33 @@ it("opens creation as a page, restores navigation drafts and isolates different 
   ).toBeTruthy();
   await act(async () => router.navigate("/alloy/communities/new"));
   expect(container.querySelector("dialog")).toBeNull();
+  expect(
+    [...container.querySelectorAll('[aria-label="Choose a space"] strong')].map(
+      (item) => item.textContent,
+    ),
+  ).toEqual(["Team", "Community", "Study group"]);
   await chooseCommunity();
   await fill("Name", "Animation collective");
-  await fill(
-    "What brings your community together?",
-    "Sharing work in progress",
-  );
+  await choosePurpose("Showcasing work and exchanging feedback");
   const stored = JSON.parse(localStorage.getItem(draftKey())!);
   expect(stored.clientId).toBeTruthy();
+  expect(stored.purpose).toBe("showcase-feedback");
   await continueToReview();
   expect(
     container.querySelector('form[aria-label="Create space"]')?.textContent,
   ).toContain("Animation collective");
   expect(mocked.saveCommunity).not.toHaveBeenCalled();
   await act(async () => router.navigate("/alloy/communities"));
-  await act(async () =>
-    router.navigate("/alloy/communities/new?step=details"),
-  );
+  await act(async () => router.navigate("/alloy/communities/new?step=details"));
   expect(input("Name").value).toBe("Animation collective");
-  expect(input("What brings your community together?").value).toBe(
-    "Sharing work in progress",
+  expect(purposeSelect().textContent).toBe(
+    "Showcasing work and exchanging feedback",
   );
   mocked.person = { id: "second-person", name: "Second" };
   await mount("/alloy/communities/new");
   await chooseCommunity();
   expect(input("Name").value).toBe("");
+  expect(purposeSelect().textContent).toBe("Select a purpose");
   await fill("Name", "Other account draft");
   expect(JSON.parse(localStorage.getItem(draftKey())!).name).toBe(
     "Animation collective",
@@ -260,6 +331,7 @@ it("keeps a stable creation request after failure and remount, locks double subm
   await mount("/alloy/communities/new");
   await chooseCommunity();
   await fill("Name", "Retry community");
+  await choosePurpose();
   await continueToReview();
   let reject!: (error: Error) => void;
   mocked.saveCommunity.mockImplementationOnce(
@@ -272,6 +344,8 @@ it("keeps a stable creation request after failure and remount, locks double subm
   await submit("Create space");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   const payload = mocked.saveCommunity.mock.calls[0][0];
+  expect(payload.purpose).toBe("discussion");
+  expect(payload).not.toHaveProperty("description");
   expect(payload.clientId).toBe(
     JSON.parse(localStorage.getItem(draftKey())!).clientId,
   );
@@ -281,13 +355,11 @@ it("keeps a stable creation request after failure and remount, locks double subm
   await mount("/alloy/communities/new?step=review");
   await submit("Create space");
   expect(mocked.saveCommunity.mock.calls[1][0]).toEqual(payload);
-  expect(router.state.location.pathname).toBe(
-    "/alloy/messages/room-welcome",
-  );
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome");
   expect(localStorage.getItem(draftKey())).toBeNull();
 });
 
-it("ignores retired creation artwork drafts and validates blank names inline", async () => {
+it("ignores retired creation artwork drafts and validates required details inline", async () => {
   localStorage.setItem(
     draftKey(),
     JSON.stringify({
@@ -308,21 +380,27 @@ it("ignores retired creation artwork drafts and validates blank names inline", a
   expect(mocked.saveCommunity).not.toHaveBeenCalled();
   expect(input("Name").getAttribute("aria-invalid")).toBe("true");
   expect(container.textContent).toContain("Enter a name.");
+  expect(purposeSelect().getAttribute("aria-invalid")).toBe("true");
+  expect(container.textContent).toContain("Select a purpose.");
   expect(router.state.location.search).toBe("?step=details");
   await fill("Name", "Restored community");
+  await choosePurpose();
   await continueToReview();
   await submit("Create space");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(mocked.saveCommunity.mock.calls[0][0]).not.toHaveProperty(
     "artworkMediaId",
   );
-  expect(mocked.saveCommunity.mock.calls[0][0]).not.toHaveProperty("artworkName");
+  expect(mocked.saveCommunity.mock.calls[0][0]).not.toHaveProperty(
+    "artworkName",
+  );
 });
 
 it("does not repeat a successful creation when the following refresh fails", async () => {
   await mount("/alloy/communities/new");
   await chooseCommunity();
   await fill("Name", "Created before refresh");
+  await choosePurpose();
   await continueToReview();
   mocked.refresh.mockRejectedValueOnce(
     new Error("Refresh temporarily unavailable"),
@@ -343,19 +421,16 @@ it("does not repeat a successful creation when the following refresh fails", asy
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(mocked.refresh).toHaveBeenCalledTimes(2);
   expect(mocked.community).toHaveBeenCalledWith("community-one");
-  expect(router.state.location.pathname).toBe(
-    "/alloy/messages/room-welcome",
-  );
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome");
   expect(localStorage.getItem(draftKey())).toBeNull();
-  expect(
-    container.querySelector('form[aria-label="Create space"]'),
-  ).toBeNull();
+  expect(container.querySelector('form[aria-label="Create space"]')).toBeNull();
 });
 
 it("keeps a newer setup draft and its route when an earlier page's request finishes", async () => {
   await mount("/alloy/communities/new");
   await chooseCommunity();
   await fill("Name", "Submitted community");
+  await choosePurpose();
   await continueToReview();
   let finish!: (community: { id: string }) => void;
   mocked.saveCommunity.mockImplementationOnce(
@@ -373,7 +448,7 @@ it("keeps a newer setup draft and its route when an earlier page's request finis
     draftKey(),
     JSON.stringify({
       name: "",
-      description: "",
+      purpose: "",
       visibility: "private",
       template: "",
       clientId: newClientId,
@@ -391,7 +466,9 @@ it("keeps a newer setup draft and its route when an earlier page's request finis
   expect(JSON.parse(localStorage.getItem(draftKey())!).name).toBe(
     "Newer unsent work",
   );
-  expect(JSON.parse(localStorage.getItem(draftKey())!).clientId).toBe(newClientId);
+  expect(JSON.parse(localStorage.getItem(draftKey())!).clientId).toBe(
+    newClientId,
+  );
   expect(JSON.parse(localStorage.getItem(draftKey())!).createdId).toBe("");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
 });
