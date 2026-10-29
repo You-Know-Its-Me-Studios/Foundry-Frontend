@@ -180,7 +180,11 @@ export function Communities() {
                   "Open the community to see its rooms and members."}
               </p>
               <span>
-                {community.visibility} <ArrowUpRight size={16} />
+                {community.listingVisibility && (
+                  <>{community.listingVisibility === "listed" ? "Listed" : "Unlisted"} · </>
+                )}
+                {membershipLabels[community.visibility]}
+                <ArrowUpRight size={16} />
               </span>
             </Link>
           ))}
@@ -201,9 +205,9 @@ export function Communities() {
 }
 
 const membershipLabels: Record<Community["visibility"], string> = {
-  private: "Private, invitation only",
-  restricted: "Membership requests need approval",
-  public: "Open to signed-in Foundry members",
+  private: "Invite only",
+  restricted: "Request to join",
+  public: "Open joining",
 };
 const communityNameLimit = 100;
 const communityDescriptionLimit = 4000;
@@ -216,14 +220,47 @@ const permissionLabels: Record<string, string> = {
   manageInvites: "Manage invitations",
   manageMessages: "Moderate messages",
 };
-const creationSteps = ["type", "details", "membership", "review"] as const;
+const creationSteps = ["type", "details", "joining", "visibility", "review"] as const;
 type CreationStep = (typeof creationSteps)[number];
 const stepLabels: Record<CreationStep, string> = {
   type: "Type",
   details: "Details",
-  membership: "Membership",
+  joining: "Joining",
+  visibility: "Visibility",
   review: "Review",
 };
+const joiningOptions = [
+  {
+    value: "invite-only",
+    label: "Invite only",
+    description:
+      "People join through an invitation from someone authorized to invite members.",
+  },
+  {
+    value: "request",
+    label: "Request to join",
+    description:
+      "People request membership, and someone authorized to manage membership approves or declines.",
+  },
+  {
+    value: "open",
+    label: "Open joining",
+    description: "Anyone signed in can join without approval.",
+  },
+] as const;
+const listingOptions = [
+  {
+    value: "listed",
+    label: "Listed",
+    description: "Appears in Alloy’s space directory and discovery search.",
+  },
+  {
+    value: "unlisted",
+    label: "Unlisted",
+    description:
+      "Does not appear in discovery. People reach it through a direct link or invitation.",
+  },
+] as const;
 function detailsErrors(name: string, description: string) {
   return {
     name: !name.trim()
@@ -314,7 +351,8 @@ function SpaceCreation() {
   const draft = useCommunityDraft("new", {
     name: "",
     purpose: "",
-    visibility: "private",
+    joiningPolicy: "invite-only",
+    listingVisibility: "",
     template: "",
     clientId: crypto.randomUUID(),
     createdId: "",
@@ -323,7 +361,8 @@ function SpaceCreation() {
   const {
     name,
     purpose,
-    visibility,
+    joiningPolicy,
+    listingVisibility,
     template,
     createdId,
     submissionStarted,
@@ -332,6 +371,15 @@ function SpaceCreation() {
   const selectedTemplate = templates.find((item) => item.id === template);
   const selectedPurpose = selectedTemplate?.purposes.find(
     (item) => item.id === purpose,
+  );
+  const availableJoiningOptions = joiningOptions.filter((option) =>
+    selectedTemplate?.joiningPolicies.includes(option.value),
+  );
+  const selectedJoining = availableJoiningOptions.find(
+    (option) => option.value === joiningPolicy,
+  );
+  const selectedListing = listingOptions.find(
+    (option) => option.value === listingVisibility,
   );
   const rawStep = query.get("step") || "type";
   const requestedStep: CreationStep = creationSteps.includes(
@@ -344,7 +392,8 @@ function SpaceCreation() {
     purpose: selectedPurpose ? "" : "Select a purpose.",
   };
   const [errors, setErrors] = useState({ name: "", purpose: "" });
-  const [membershipError, setMembershipError] = useState("");
+  const [joiningError, setJoiningError] = useState("");
+  const [visibilityError, setVisibilityError] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
   const templatesReady = !!home?.templates;
   const step: CreationStep =
@@ -352,13 +401,14 @@ function SpaceCreation() {
       ? "review"
       : templatesReady && !selectedTemplate
         ? "type"
-        : ["membership", "review"].includes(requestedStep) &&
+        : ["joining", "visibility", "review"].includes(requestedStep) &&
           (invalid.name || invalid.purpose)
           ? "details"
-          : requestedStep === "review" &&
-            !Object.hasOwn(membershipLabels, visibility)
-            ? "membership"
-            : requestedStep;
+          : ["visibility", "review"].includes(requestedStep) && !selectedJoining
+            ? "joining"
+            : requestedStep === "review" && !selectedListing
+              ? "visibility"
+              : requestedStep;
   function go(next: CreationStep, replace = false) {
     setQuery(next === "type" ? {} : { step: next }, { replace });
   }
@@ -376,12 +426,20 @@ function SpaceCreation() {
   function continueDetails(event: FormEvent) {
     event.preventDefault();
     setErrors(invalid);
-    if (!invalid.name && !invalid.purpose) go("membership");
+    if (!invalid.name && !invalid.purpose) go("joining");
   }
-  function continueMembership(event: FormEvent) {
+  function continueJoining(event: FormEvent) {
     event.preventDefault();
-    if (!Object.hasOwn(membershipLabels, visibility)) {
-      setMembershipError("Choose who can join your space.");
+    if (!selectedJoining) {
+      setJoiningError("Choose how people can join your space.");
+      return;
+    }
+    go("visibility");
+  }
+  function continueVisibility(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedListing) {
+      setVisibilityError("Choose where people can find this space.");
       return;
     }
     go("review");
@@ -397,8 +455,14 @@ function SpaceCreation() {
       go("details");
       return;
     }
-    if (!createdId && !Object.hasOwn(membershipLabels, visibility)) {
-      go("membership");
+    if (!createdId && !selectedJoining) {
+      setJoiningError("Choose how people can join your space.");
+      go("joining");
+      return;
+    }
+    if (!createdId && !selectedListing) {
+      setVisibilityError("Choose where people can find this space.");
+      go("visibility");
       return;
     }
     const before = draft.value;
@@ -414,7 +478,8 @@ function SpaceCreation() {
               clientId: submitted.clientId,
               name: submitted.name.trim(),
               purpose: submitted.purpose,
-              visibility: submitted.visibility,
+              joiningPolicy: submitted.joiningPolicy,
+              listingVisibility: submitted.listingVisibility,
               template: submitted.template,
               accent: "#FFBF00",
             });
@@ -549,8 +614,14 @@ function SpaceCreation() {
                     )
                       ? current.purpose
                       : "",
+                    joiningPolicy: item.joiningPolicies.some(
+                      (policy) => policy === current.joiningPolicy,
+                    )
+                      ? current.joiningPolicy
+                      : "",
                   }));
                   setErrors({ name: "", purpose: "" });
+                  setJoiningError("");
                   action.clearError();
                   go("details");
                 }}
@@ -628,48 +699,55 @@ function SpaceCreation() {
             </button>
           </div>
         </form>
-      ) : step === "membership" ? (
+      ) : step === "joining" ? (
         <form
           className="alloy-stack alloy-creation-step"
-          aria-label="Space membership"
-          onSubmit={continueMembership}
+          aria-label="Space joining"
+          onSubmit={continueJoining}
           noValidate
         >
           <h2 ref={title} tabIndex={-1}>
-            Membership
+            How can people join?
           </h2>
           <fieldset
             className="alloy-membership-options"
             disabled={locked}
-            aria-label="Who can join"
+            aria-label="How can people join?"
+            aria-invalid={!!joiningError}
+            aria-describedby={joiningError ? "space-joining-error" : undefined}
           >
-            {Object.entries(membershipLabels).map(([value, label]) => (
+            {availableJoiningOptions.map((option) => (
               <label
-                key={value}
+                key={option.value}
                 className="alloy-membership-option"
-                data-selected={visibility === value}
+                data-selected={joiningPolicy === option.value}
               >
                 <input
                   type="radio"
-                  name="space-membership"
-                  value={value}
-                  checked={visibility === value}
+                  name="space-joining"
+                  value={option.value}
+                  checked={joiningPolicy === option.value}
                   onChange={() => {
                     draft.update((current) => ({
                       ...current,
-                      visibility: value,
+                      joiningPolicy: option.value,
                     }));
-                    setMembershipError("");
+                    setJoiningError("");
+                    action.clearError();
                   }}
                   required
                 />
-                <span>{label}</span>
+                <span>
+                  <strong>{option.label}</strong>
+                  <br />
+                  <span className="alloy-muted">{option.description}</span>
+                </span>
               </label>
             ))}
           </fieldset>
-          {membershipError && (
-            <p role="alert" className="alloy-error-text">
-              {membershipError}
+          {joiningError && (
+            <p id="space-joining-error" role="alert" className="alloy-error-text">
+              {joiningError}
             </p>
           )}
           <div className="alloy-actions">
@@ -678,6 +756,77 @@ function SpaceCreation() {
               className="alloy-secondary"
               disabled={action.pending}
               onClick={() => go("details")}
+            >
+              Back
+            </button>
+            <button className="alloy-primary" disabled={action.pending}>
+              Continue
+            </button>
+          </div>
+        </form>
+      ) : step === "visibility" ? (
+        <form
+          className="alloy-stack alloy-creation-step"
+          aria-label="Space visibility"
+          onSubmit={continueVisibility}
+          noValidate
+        >
+          <h2 ref={title} tabIndex={-1}>
+            Where can people find this space?
+          </h2>
+          <fieldset
+            className="alloy-membership-options"
+            disabled={locked}
+            aria-label="Where can people find this space?"
+            aria-invalid={!!visibilityError}
+            aria-describedby={
+              visibilityError ? "space-visibility-error" : undefined
+            }
+          >
+            {listingOptions.map((option) => (
+              <label
+                key={option.value}
+                className="alloy-membership-option"
+                data-selected={listingVisibility === option.value}
+              >
+                <input
+                  type="radio"
+                  name="space-visibility"
+                  value={option.value}
+                  checked={listingVisibility === option.value}
+                  onChange={() => {
+                    draft.update((current) => ({
+                      ...current,
+                      listingVisibility: option.value,
+                    }));
+                    setVisibilityError("");
+                    action.clearError();
+                  }}
+                  required
+                />
+                <span>
+                  <strong>{option.label}</strong>
+                  <br />
+                  <span className="alloy-muted">{option.description}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          {visibilityError && (
+            <p
+              id="space-visibility-error"
+              role="alert"
+              className="alloy-error-text"
+            >
+              {visibilityError}
+            </p>
+          )}
+          <div className="alloy-actions">
+            <button
+              type="button"
+              className="alloy-secondary"
+              disabled={action.pending}
+              onClick={() => go("joining")}
             >
               Back
             </button>
@@ -717,10 +866,21 @@ function SpaceCreation() {
             </section>
             <section className="alloy-space-review-section">
               <header>
-                <h2>Membership</h2>
-                {edit("membership", "Edit membership")}
+                <h2>Joining</h2>
+                {edit("joining", "Edit joining")}
               </header>
-              <p>{membershipLabels[visibility as Community["visibility"]]}</p>
+              <p>
+                {createdId && !selectedListing
+                  ? "Open your space to see how people can join."
+                  : selectedJoining?.label || "Not set at creation."}
+              </p>
+            </section>
+            <section className="alloy-space-review-section">
+              <header>
+                <h2>Visibility</h2>
+                {edit("visibility", "Edit visibility")}
+              </header>
+              <p>{selectedListing?.label || "Not set at creation."}</p>
             </section>
             <section className="alloy-space-review-section">
               <header>
@@ -745,7 +905,7 @@ function SpaceCreation() {
               type="button"
               className="alloy-secondary"
               disabled={action.pending || !!createdId}
-              onClick={() => go("membership")}
+              onClick={() => go("visibility")}
             >
               Back
             </button>
@@ -828,6 +988,12 @@ function CommunityAppearanceForm({
     await action.run(async () => {
       if (!Object.hasOwn(membershipLabels, visibility))
         throw new Error("Choose who can join your community.");
+      if (
+        community.listingVisibility &&
+        community.template === "project" &&
+        visibility === "public"
+      )
+        throw new Error("Teams support invitations or membership requests.");
       await alloyApi.saveCommunity(
         {
           name: name.trim(),
@@ -870,7 +1036,7 @@ function CommunityAppearanceForm({
             update={update}
             errors={errors}
           />
-          <Field label="Membership">
+          <Field label="Joining">
             <Select
               value={visibility}
               onChange={(event) => {
@@ -881,11 +1047,17 @@ function CommunityAppearanceForm({
                 setSaved(false);
               }}
             >
-              {Object.entries(membershipLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
+              {Object.entries(membershipLabels)
+                .filter(([value]) =>
+                  value !== "public" ||
+                  !community.listingVisibility ||
+                  community.template !== "project",
+                )
+                .map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
             </Select>
           </Field>
           <Field label="Community artwork">
@@ -993,22 +1165,29 @@ export function CommunityScreen() {
       <ErrorNotice error={state.error || action.error} />
       {!joined && (
         <section className="alloy-stack">
+          <h2>{community.name}</h2>
           <p>{community.description}</p>
-          <button
-            className="alloy-primary"
-            disabled={action.pending || !!requested}
-            onClick={() =>
-              void action.run(() =>
-                alloyApi.communityAction(communityId, "join"),
-              )
-            }
-          >
-            {requested
-              ? "Membership requested"
-              : community.visibility === "restricted"
-                ? "Request to join"
-                : "Join community"}
-          </button>
+          {community.visibility === "private" ? (
+            <p className="alloy-muted">
+              Invite only. Ask someone authorized to invite members for an invitation.
+            </p>
+          ) : (
+            <button
+              className="alloy-primary"
+              disabled={action.pending || !!requested}
+              onClick={() =>
+                void action.run(() =>
+                  alloyApi.communityAction(communityId, "join"),
+                )
+              }
+            >
+              {requested
+                ? "Membership requested"
+                : community.visibility === "restricted"
+                  ? "Request to join"
+                  : "Join community"}
+            </button>
+          )}
         </section>
       )}
       {isOverview && (
@@ -1017,6 +1196,9 @@ export function CommunityScreen() {
           {joined && community.description && <p>{community.description}</p>}
           <p className="alloy-muted">
             {membershipLabels[community.visibility]}
+            {community.listingVisibility && (
+              <> · {community.listingVisibility === "listed" ? "Listed" : "Unlisted"}</>
+            )}
           </p>
           {joined && (
             <div className="alloy-actions">

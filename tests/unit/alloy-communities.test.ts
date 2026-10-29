@@ -35,6 +35,7 @@ vi.mock("../../src/alloy/state", async (load) => ({
           description:
             "A group coordinating work together across projects and disciplines.",
           rooms: ["general", "worktable", "reviews", "decisions"],
+          joiningPolicies: ["invite-only", "request"],
           purposes: [
             {
               id: "ongoing-work",
@@ -56,6 +57,7 @@ vi.mock("../../src/alloy/state", async (load) => ({
           description:
             "A group organized around participation, discussion, sharing, and collaboration.",
           rooms: ["welcome", "general", "show-your-work", "help"],
+          joiningPolicies: ["invite-only", "request", "open"],
           purposes: [
             { id: "discussion", label: "Discussion and knowledge sharing" },
             {
@@ -74,6 +76,7 @@ vi.mock("../../src/alloy/state", async (load) => ({
           name: "Study group",
           description: "A group working toward a defined learning goal.",
           rooms: ["general", "study-room", "resources", "questions"],
+          joiningPolicies: ["invite-only", "request", "open"],
           purposes: [
             { id: "subject", label: "Learning a subject" },
             { id: "course", label: "Following a course" },
@@ -246,8 +249,15 @@ async function choosePurpose(label = "Discussion and knowledge sharing") {
 }
 async function continueToReview() {
   await submit("Space details");
-  expect(router.state.location.search).toBe("?step=membership");
-  await submit("Space membership");
+  expect(router.state.location.search).toBe("?step=joining");
+  await submit("Space joining");
+  expect(router.state.location.search).toBe("?step=visibility");
+  const listed = container.querySelector<HTMLInputElement>(
+    'input[name="space-visibility"][value="listed"]',
+  );
+  expect(listed).toBeTruthy();
+  await act(async () => listed!.click());
+  await submit("Space visibility");
   expect(router.state.location.search).toBe("?step=review");
 }
 beforeEach(() => {
@@ -345,6 +355,9 @@ it("keeps a stable creation request after failure and remount, locks double subm
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   const payload = mocked.saveCommunity.mock.calls[0][0];
   expect(payload.purpose).toBe("discussion");
+  expect(payload.joiningPolicy).toBe("invite-only");
+  expect(payload.listingVisibility).toBe("listed");
+  expect(payload).not.toHaveProperty("visibility");
   expect(payload).not.toHaveProperty("description");
   expect(payload.clientId).toBe(
     JSON.parse(localStorage.getItem(draftKey())!).clientId,
@@ -449,7 +462,8 @@ it("keeps a newer setup draft and its route when an earlier page's request finis
     JSON.stringify({
       name: "",
       purpose: "",
-      visibility: "private",
+      joiningPolicy: "invite-only",
+      listingVisibility: "",
       template: "",
       clientId: newClientId,
       createdId: "",

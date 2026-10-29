@@ -73,6 +73,8 @@ export type Message = {
   reactions?: Record<string, string[]>;
   pinned?: boolean;
 };
+export type JoiningPolicy = "invite-only" | "request" | "open";
+export type ListingVisibility = "listed" | "unlisted";
 export type Community = {
   id: string;
   name: string;
@@ -84,6 +86,8 @@ export type Community = {
   accent?: string;
   template?: string;
   purpose?: string;
+  joiningPolicy?: JoiningPolicy;
+  listingVisibility?: ListingVisibility;
   permissions?: Permissions;
   memberCount?: number;
   memberProfiles?: Person[];
@@ -179,6 +183,7 @@ export type Home = {
     description?: string;
     rooms: string[];
     purposes: { id: string; label: string }[];
+    joiningPolicies: JoiningPolicy[];
   }[];
   iceServers?: RTCIceServer[];
   capabilities?: { calls: boolean; advancedPreviews: boolean };
@@ -213,6 +218,10 @@ export type Draft = {
 };
 export type SearchResult = {
   conversations: Conversation[];
+  communities?: Pick<
+    Community,
+    "id" | "name" | "description" | "visibility" | "listingVisibility" | "joiningPolicy"
+  >[];
   messages: Message[];
   artifacts: Artifact[];
   people: Person[];

@@ -683,7 +683,13 @@ function Shell() {
                         <ArrowUpRight size={18} />
                       </Link>
                     ) : (
-                      <span>{community.visibility} community</span>
+                      <span>
+                        {community.listingVisibility
+                          ? community.listingVisibility === "listed"
+                            ? "Listed space"
+                            : "Unlisted space"
+                          : `${community.visibility} community`}
+                      </span>
                     )}
                   </div>
                 </div>

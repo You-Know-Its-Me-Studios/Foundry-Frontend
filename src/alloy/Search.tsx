@@ -25,6 +25,7 @@ export function SearchScreen() {
             messages: [],
             artifacts: [],
             people: [],
+            communities: [],
           }),
     q,
   );
@@ -42,17 +43,17 @@ export function SearchScreen() {
         <MagnifyingGlass size={22} />
         <input
           autoFocus
-          aria-label="Search conversations, work, and people"
+          aria-label="Search spaces, conversations, work, and people"
           minLength={2}
           required
-          placeholder="Search conversations, work, and people…"
+          placeholder="Search spaces, conversations, work, and people…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <button className="alloy-primary">Search</button>
       </form>
       <p className="alloy-muted">
-        Results include only conversations and work you have access to.
+        Find listed spaces, and conversations and work you have access to.
       </p>
       <ErrorNotice error={state.error} retry={() => void state.refresh()} />
       {state.loading ? (
@@ -64,6 +65,23 @@ export function SearchScreen() {
       ) : (
         state.data && (
           <div className="alloy-search-results">
+            {!!state.data.communities?.length && (
+              <section>
+                <h2>Spaces</h2>
+                <div className="alloy-card-grid">
+                  {state.data.communities.map((community) => (
+                    <Link
+                      key={community.id}
+                      className="alloy-panel"
+                      to={`/alloy/communities/${community.id}`}
+                    >
+                      <h3>{community.name}</h3>
+                      {community.description && <p>{community.description}</p>}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
             {state.data.people?.length > 0 && (
               <section>
                 <h2>People</h2>
@@ -135,6 +153,7 @@ export function SearchScreen() {
               state.data.conversations,
               state.data.messages,
               state.data.artifacts,
+              state.data.communities,
             ].some((items) => items?.length) && (
               <Empty title="No matches yet">
                 <p>Try a different name or phrase.</p>
