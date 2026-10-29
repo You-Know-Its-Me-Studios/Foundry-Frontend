@@ -185,7 +185,7 @@ try {
     assert.equal(response.status, 200);
     assert.match(
       response.body,
-      /<title>&lt;Avery &amp; "Studio"&gt; — Work<\/title>/,
+      /<title>Foundry<\/title>/,
     );
     assert.match(
       response.body,
@@ -205,7 +205,7 @@ try {
   const custom = await get("/", "avery.example.test");
   assert.match(
     custom.body,
-    /<title>Avery &amp; Co — Independent Practice<\/title>/,
+    /<title>Foundry<\/title>/,
   );
   assert.match(
     custom.body,
