@@ -269,78 +269,91 @@ function Shell() {
           }
         }}
       >
-        <Link className="alloy-rail-brand" to="/alloy" aria-label="Alloy Home base">
-          <img src="/media/alloy-emblem.svg?v=amber" alt="" width={32} height={32} />
-          <span>Alloy</span>
-        </Link>
-        <nav className="alloy-rail-primary" aria-label="Alloy">
-          <Link
-            className={`alloy-rail-button${primaryDestination === "home" ? " active" : ""}`}
-            to="/alloy"
-            aria-current={primaryDestination === "home" ? "page" : undefined}
-            aria-label="Home base"
-            title="Home base"
-          >
-            <House size={20} weight="fill" />
+        <div className="alloy-rail-scroll">
+          <Link className="alloy-rail-brand" to="/alloy" aria-label="Alloy Home base">
+            <img src="/media/alloy-emblem.svg?v=amber" alt="" width={32} height={32} />
+            <span>Alloy</span>
           </Link>
+          <nav className="alloy-rail-primary" aria-label="Alloy">
+            <Link
+              className={`alloy-rail-button${primaryDestination === "home" ? " active" : ""}`}
+              to="/alloy"
+              aria-current={primaryDestination === "home" ? "page" : undefined}
+              aria-label="Home base"
+              title="Home base"
+            >
+              <House size={20} weight="fill" />
+            </Link>
+            <Link
+              className={`alloy-rail-button${primaryDestination === "messages" ? " active" : ""}`}
+              to="/alloy/messages"
+              aria-current={primaryDestination === "messages" ? "page" : undefined}
+              aria-label={unread ? `Messages, ${unread} unread` : "Messages"}
+              title="Messages"
+            >
+              <ChatCircle size={20} weight="fill" />
+              {unread > 0 && (
+                <span className="alloy-rail-badge" aria-hidden="true">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
+            </Link>
+          </nav>
+          <span className="alloy-rail-divider" aria-hidden="true" />
+          <nav className="alloy-rail-communities" aria-label="Your hubs">
+            {communities.map((item) => {
+              const count =
+                home?.conversations
+                  .filter((room) => room.communityId === item.id)
+                  .reduce((total, room) => total + room.unread, 0) || 0;
+              return (
+                <Link
+                  key={item.id}
+                  className={`alloy-rail-button alloy-rail-community${primaryDestination === `space:${item.id}` ? " active" : ""}`}
+                  aria-current={primaryDestination === `space:${item.id}` ? "page" : undefined}
+                  aria-label={`${item.name}${count ? `, ${count} unread` : ""}`}
+                  title={item.name}
+                  to={`/alloy/communities/${item.id}`}
+                >
+                  {item.artworkMediaId ? (
+                    <CommunityArtwork
+                      mediaId={item.artworkMediaId}
+                      name={item.name}
+                    />
+                  ) : (
+                    <span className="alloy-community-initials" aria-hidden="true">
+                      {communityInitials(item.name)}
+                    </span>
+                  )}
+                  {count > 0 && (
+                    <span className="alloy-rail-badge" aria-hidden="true">
+                      {count > 99 ? "99+" : count}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
           <Link
-            className={`alloy-rail-button${primaryDestination === "messages" ? " active" : ""}`}
-            to="/alloy/messages"
-            aria-current={primaryDestination === "messages" ? "page" : undefined}
-            aria-label={unread ? `Messages, ${unread} unread` : "Messages"}
-            title="Messages"
+            className="alloy-rail-button alloy-rail-create"
+            to="/alloy/communities/new"
+            aria-label="Create a hub"
+            title="Create a hub"
           >
-            <ChatCircle size={20} weight="fill" />
-            {unread > 0 && (
-              <span className="alloy-rail-badge" aria-hidden="true">
-                {unread > 99 ? "99+" : unread}
-              </span>
-            )}
+            <Plus size={20} />
+          </Link>
+        </div>
+        <nav className="alloy-rail-utility" aria-label="Flux">
+          <Link
+            className={`alloy-rail-button${primaryDestination === "flux" ? " active" : ""}`}
+            to="/alloy/flux"
+            aria-current={primaryDestination === "flux" ? "page" : undefined}
+            aria-label="Flux AI"
+            title="Flux AI"
+          >
+            <Sparkle size={20} aria-hidden="true" />
           </Link>
         </nav>
-        <span className="alloy-rail-divider" aria-hidden="true" />
-        <nav className="alloy-rail-communities" aria-label="Your hubs">
-          {communities.map((item) => {
-            const count =
-              home?.conversations
-                .filter((room) => room.communityId === item.id)
-                .reduce((total, room) => total + room.unread, 0) || 0;
-            return (
-              <Link
-                key={item.id}
-                className={`alloy-rail-button alloy-rail-community${primaryDestination === `space:${item.id}` ? " active" : ""}`}
-                aria-current={primaryDestination === `space:${item.id}` ? "page" : undefined}
-                aria-label={`${item.name}${count ? `, ${count} unread` : ""}`}
-                title={item.name}
-                to={`/alloy/communities/${item.id}`}
-              >
-                {item.artworkMediaId ? (
-                  <CommunityArtwork
-                    mediaId={item.artworkMediaId}
-                    name={item.name}
-                  />
-                ) : (
-                  <span className="alloy-community-initials" aria-hidden="true">
-                    {communityInitials(item.name)}
-                  </span>
-                )}
-                {count > 0 && (
-                  <span className="alloy-rail-badge" aria-hidden="true">
-                    {count > 99 ? "99+" : count}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-        <Link
-          className="alloy-rail-button alloy-rail-create"
-          to="/alloy/communities/new"
-          aria-label="Create a hub"
-          title="Create a hub"
-        >
-          <Plus size={20} />
-        </Link>
       </aside>
       <aside
         className="alloy-sidebar"
@@ -637,21 +650,6 @@ function Shell() {
           </section>
         </div>
       </aside>
-      <NavLink
-        className="alloy-flux-navigation"
-        to="/alloy/flux"
-        aria-label="Flux AI and credits"
-        title="Flux AI and credits"
-        onClick={() => {
-          if (navigationOpen) {
-            setNavigationOpen(false);
-            requestAnimationFrame(() => document.getElementById("alloy-main")?.focus());
-          }
-        }}
-      >
-        <Sparkle size={20} aria-hidden="true" />
-        <span>Flux AI</span>
-      </NavLink>
       <div
         className="alloy-sidebar-account"
         onClick={(event) => {

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
-import { alloyApi, type Conversation } from "./api";
-import { errorText, useAction, useAlloy, useResource } from "./state";
+import type { Conversation } from "./api";
+import { errorText, useAction, useResource } from "./state";
 import { ErrorNotice, Loading, PageTitle } from "./ui";
 
 export type FluxQuote = { enabled: boolean; reason?: string; estimateUnits: number; maximumUnits: number; balanceUnits: number; model: string; rateVersion: string; audience: "private" | "room"; chargingMode: "paid" | "complimentary" };
@@ -103,7 +103,6 @@ export function FluxBillingScreen() {
   const checkoutKey = `alloy:flux:checkout:${person.id}`;
   const [feedback, setFeedback] = useState("");
   const state = useResource(() => request<BillingView>("/alloy/flux/billing"), "flux-billing", 15000);
-  const { refresh } = useAlloy(), navigate = useNavigate();
   const action = useAction();
   const [checkoutIds] = useState<Record<string, string>>(() => {
     try { return JSON.parse(sessionStorage.getItem(checkoutKey) || "{}"); } catch { return {}; }
@@ -133,7 +132,7 @@ export function FluxBillingScreen() {
     });
   }
   return <div className="alloy-page alloy-flux-page">
-    <PageTitle title="Flux AI" eyebrow="ALLOY"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(async () => { const conversation = await alloyApi.fluxConversation(); navigate(`/alloy/messages/${conversation.id}`); await refresh(); })}>Open private conversation</button></PageTitle>
+    <PageTitle title="Flux AI" eyebrow="ALLOY" />
     <p>Get coding-agent handoffs, explore project memory, discover people and resources, and work through development questions. Every Flux option includes all four capabilities.</p>
     <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
     {feedback && <p role="status">{feedback}</p>}
