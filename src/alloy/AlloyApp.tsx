@@ -628,24 +628,37 @@ function Shell() {
             </Link>
           </section>
         </div>
-        <div className="alloy-sidebar-account">
-          <Link to="/alloy/settings" className="alloy-sidebar-profile">
-            <Avatar person={person} />
-            <span>
-              <strong>{person.name}</strong>
-              <small>@{person.handle}</small>
-            </span>
-          </Link>
-          <NavLink
-            className="alloy-icon"
-            to="/alloy/settings"
-            aria-label="Alloy settings"
-            title="Alloy settings"
-          >
-            <GearSix size={18} />
-          </NavLink>
-        </div>
       </aside>
+      <div
+        className="alloy-sidebar-account"
+        onClick={(event) => {
+          const anchor = (event.target as Element).closest<HTMLAnchorElement>(
+            "a[href]",
+          );
+          if (navigationOpen && anchor) {
+            setNavigationOpen(false);
+            requestAnimationFrame(() =>
+              document.getElementById("alloy-main")?.focus(),
+            );
+          }
+        }}
+      >
+        <Link to="/alloy/settings" className="alloy-sidebar-profile">
+          <Avatar person={person} />
+          <span>
+            <strong>{person.name}</strong>
+            <small>@{person.handle}</small>
+          </span>
+        </Link>
+        <NavLink
+          className="alloy-icon"
+          to="/alloy/settings"
+          aria-label="Alloy settings"
+          title="Alloy settings"
+        >
+          <GearSix size={18} />
+        </NavLink>
+      </div>
       <div className="alloy-content">
         {community ? (
           <header className="alloy-community-header">

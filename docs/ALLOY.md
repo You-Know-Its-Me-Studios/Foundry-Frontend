@@ -12,6 +12,8 @@ The five-step creation flow with independent joining and discovery choices passe
 
 The space navigation correction passed its production build and releases through the existing main-branch Cloudflare pipeline. Provider receipts establish the deployed revision. No local tests, browser automation or screenshots were run for this correction. Historical verification below does not validate these navigation changes.
 
+The account footer is a fixed bottom grid row spanning the rail and contextual sidebar, outside both scrolling regions. The rail uses only the remaining height, automatic vertical overflow without a reserved scrollbar gutter, and contained scrolling. The full-width footer is also present in the mobile navigation view; settings links still return to the content pane.
+
 ## Implemented paths
 
 - `/alloy`: attention, group requests, community invitations, work requests, recent conversations, joined communities and recent shared work from the authorized API. Shared work contains real artifact metadata from accessible conversations and opens its existing conversation/worktable; empty states do not fabricate projects or artifacts.
