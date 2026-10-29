@@ -3,8 +3,8 @@ import { request } from "../services/api";
 export type AlloyPreferences = {
   revision: number;
   appearance: {
-    theme: "graphite" | "light" | "system";
-    accent: "gold" | "blue" | "violet" | "green";
+    theme: "plum" | "graphite" | "light" | "system";
+    accent: "coral" | "gold" | "blue" | "violet" | "green";
     textSize: "small" | "standard" | "large";
     density: "comfortable" | "compact";
     reducedMotion: boolean;
@@ -80,12 +80,14 @@ export type Community = {
   name: string;
   description: string;
   ownerId: string;
+  projectId?: string;
   joined?: boolean;
   artworkMediaId?: string;
   accent?: string;
   template?: string;
   permissions?: Permissions;
   memberCount?: number;
+  memberProfiles?: Person[];
   visibility: "public" | "restricted" | "private";
   roles: Role[];
 };

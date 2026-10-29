@@ -359,10 +359,12 @@ export function Worktable({
     author = members.find((m) => m.id === artifact.ownerId),
     canComment = conversation.permissions.send;
   return (
-    <section className="alloy-worktable">
+    <section
+      className="alloy-worktable"
+      aria-label={`Shared work: ${artifact.title}`}
+    >
       <header className="alloy-worktable-title">
         <div>
-          <span className="alloy-eyebrow">OPEN ON THE TABLE</span>
           <h2>{artifact.title}</h2>
           <div className="alloy-artifact-byline">
             <Avatar person={author} small />
@@ -384,7 +386,10 @@ export function Worktable({
         error={state.error || action.error || urlAction.error || mediaError}
         retry={() => void state.refresh()}
       />
-      <div className="alloy-viewer">
+      <figure
+        className="alloy-viewer"
+        aria-label={`Version ${version.version} of ${artifact.title}`}
+      >
         <div className="alloy-viewer-toolbar">
           <span>Version {version.version}</span>
           <div className="alloy-actions">
@@ -587,7 +592,7 @@ export function Worktable({
             )}
           </Empty>
         )}
-        <footer className="alloy-viewer-footer">
+        <figcaption className="alloy-viewer-footer alloy-work-caption">
           <div>
             <File size={21} />
             <span>
@@ -605,8 +610,8 @@ export function Worktable({
               <DownloadSimple size={19} /> Download
             </button>
           )}
-        </footer>
-      </div>
+        </figcaption>
+      </figure>
       {history && (
         <div className="alloy-version-history">
           <h3>Version history</h3>
@@ -647,11 +652,13 @@ export function Worktable({
           </button>
         )}
         <p className="alloy-muted">
-          {artifact.kind === "image"
-            ? "Select a spot on the image to leave a comment."
-            : artifact.kind === "text" || artifact.kind === "code"
-              ? "Select a line to anchor your comment."
-              : "Comments stay attached to this version."}
+          {!canComment
+            ? "Viewing this version. Feedback requires permission to send in this conversation."
+            : artifact.kind === "image"
+              ? "Select a spot on the image to leave a comment."
+              : artifact.kind === "text" || artifact.kind === "code"
+                ? "Select a line to anchor your comment."
+                : "Comments stay attached to this version."}
         </p>
       </div>
       {version.notes && <p className="alloy-version-notes">{version.notes}</p>}

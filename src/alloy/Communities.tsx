@@ -219,7 +219,7 @@ function CommunityForm({
       description: community?.description || "",
       visibility: community?.visibility || "private",
       template: "community",
-      accent: community?.accent || "#f4d66c",
+      accent: community?.accent || "#FF7D79",
       artworkMediaId: community?.artworkMediaId || "",
       artworkName: "",
       clientId: crypto.randomUUID(),
