@@ -607,6 +607,7 @@ export function Worktable({
             <div className="alloy-list-row" key={v.id}>
               <button
                 className={v.id === version.id ? "active" : ""}
+                data-tooltip={`Iteration ${v.version}`}
                 onClick={() => {
                   setVersionId(v.id);
                   setAnchor(undefined);

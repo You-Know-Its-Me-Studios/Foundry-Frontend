@@ -8,11 +8,13 @@ export function ActionPopover({
   title,
   close,
   children,
+  menu = false,
 }: {
   anchor: HTMLButtonElement | null;
   title: string;
   close: () => void;
   children: ReactNode;
+  menu?: boolean;
 }) {
   const surface = useRef<HTMLDivElement>(null),
     scroller = useRef<HTMLDivElement>(null),
@@ -36,7 +38,7 @@ export function ActionPopover({
       const minY = (viewport?.offsetTop || 0) + 16;
       const maxX = minX + (viewport?.width || window.innerWidth) - 32;
       const maxY = minY + (viewport?.height || window.innerHeight) - 32;
-      const width = Math.max(0, Math.min(360, maxX - minX));
+      const width = Math.max(0, Math.min(menu ? 176 : 360, maxX - minX));
       node!.style.width = `${width}px`;
       const box = anchor!.getBoundingClientRect();
       const above = Math.max(0, box.top - 8 - minY);
@@ -64,13 +66,27 @@ export function ActionPopover({
         closeAction.current();
       }
     }
+    function menuKeys(event: KeyboardEvent) {
+      if (!menu || !node!.contains(event.target as Node)) return;
+      const items = [...node!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')];
+      const index = items.indexOf(document.activeElement as HTMLButtonElement);
+      if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+        event.preventDefault();
+        const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        items[next]?.focus();
+      } else if (event.key === "Tab") {
+        anchor!.focus({ preventScroll: true });
+        closeAction.current();
+      }
+    }
     place();
-    node.querySelector<HTMLElement>("input:not([disabled]), textarea:not([disabled]), [role=combobox]")?.focus({ preventScroll: true });
+    node.querySelector<HTMLElement>(menu ? '[role="menuitem"]:not(:disabled)' : "input:not([disabled]), textarea:not([disabled]), [role=combobox]")?.focus({ preventScroll: true });
     const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(place);
     resize?.observe(body);
     resize?.observe(anchor);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
+    node.addEventListener("keydown", menuKeys);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     window.visualViewport?.addEventListener("resize", place);
@@ -79,6 +95,7 @@ export function ActionPopover({
       resize?.disconnect();
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
+      node.removeEventListener("keydown", menuKeys);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
       window.visualViewport?.removeEventListener("resize", place);
@@ -86,19 +103,19 @@ export function ActionPopover({
       if (restoreFocus && node.contains(document.activeElement) && anchor.isConnected)
         anchor.focus({ preventScroll: true });
     };
-  }, [anchor, host]);
+  }, [anchor, host, menu]);
 
   if (!anchor || !host) return null;
   return createPortal(
-    <div ref={surface} className="alloy-action-popover" role="dialog" aria-modal="false" aria-labelledby={titleId}>
+    <div ref={surface} className={`alloy-action-popover${menu ? " alloy-action-menu" : ""}`} role={menu ? "menu" : "dialog"} aria-modal={menu ? undefined : false} aria-label={menu ? title : undefined} aria-labelledby={menu ? undefined : titleId}>
       <div ref={scroller} className="alloy-action-popover-scroll">
         <div ref={content} className="alloy-action-popover-content">
-          <header>
+          {!menu && <header>
             <h2 id={titleId}>{title}</h2>
             <button type="button" className="alloy-icon" onClick={close} aria-label="Close">
               <X size={18} />
             </button>
-          </header>
+          </header>}
           {children}
         </div>
       </div>

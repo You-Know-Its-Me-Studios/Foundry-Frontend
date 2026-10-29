@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Link,
   useNavigate,
@@ -41,7 +41,6 @@ import {
 } from "./api";
 import {
   errorText,
-  humanDate,
   useAction,
   useAlloy,
   useResource,
@@ -994,12 +993,15 @@ function ConversationContent({ id }: { id: string }) {
             )}
             {visible.length ? (
               visible.map((message, index) => (
+                <Fragment key={message.id}>
+                {messageDay(message.createdAt) !== messageDay(visible[index - 1]?.createdAt) && <MessageDay date={message.createdAt} />}
                 <MessageRow
-                  key={message.id}
+                  previous={matches ? undefined : visible[index - 1]}
                   message={message}
                   continuation={
                     index > 0 &&
                     visible[index - 1].senderId === message.senderId &&
+                    messageDay(visible[index - 1].createdAt) === messageDay(message.createdAt) &&
                     !message.replyToId &&
                     !message.deletedAt &&
                     !visible[index - 1].deletedAt &&
@@ -1025,6 +1027,7 @@ function ConversationContent({ id }: { id: string }) {
                     if (targetMessage) await contextHistory.refresh();
                   }}
                 />
+                </Fragment>
               ))
             ) : (
               <Empty
@@ -1045,18 +1048,17 @@ function ConversationContent({ id }: { id: string }) {
                 </p>
               </Empty>
             )}
-            {outbox.map((item) => (
+            {outbox.map((item, index) => (
+              <Fragment key={item.clientId}>
+              {messageDay(item.createdAt) !== messageDay(index ? outbox[index - 1].createdAt : visible.at(-1)?.createdAt) && <MessageDay date={item.createdAt} />}
               <div
                 className="alloy-message alloy-message-group-start alloy-outgoing"
-                key={item.clientId}
               >
                 <Avatar person={person} />
                 <div className="alloy-message-content">
                   <div className="alloy-message-meta">
                     <strong>{person.name}</strong>
-                    <time dateTime={item.createdAt}>
-                      {humanDate(item.createdAt)}
-                    </time>
+                    <MessageTime date={item.createdAt} />
                     <span role="status">
                       {item.status === "pending" ? "Sending…" : "Not sent"}
                     </span>
@@ -1072,6 +1074,7 @@ function ConversationContent({ id }: { id: string }) {
                   )}
                 </div>
               </div>
+              </Fragment>
             ))}
             <div ref={bottom} />
           </div>
@@ -1180,7 +1183,7 @@ function ConversationContent({ id }: { id: string }) {
                 />
                 <button
                   className="alloy-send"
-                  aria-label="Send message"
+                  aria-label="Send"
                   disabled={
                     upload.pending ||
                     preparingFlux ||
@@ -1196,12 +1199,13 @@ function ConversationContent({ id }: { id: string }) {
                   {!support && (
                     <label
                       className="alloy-icon alloy-upload"
-                      aria-label="Attach file"
-                      title="Attach file"
+                      aria-label="Attach"
+                      data-tooltip="Attach"
                     >
                       <Paperclip size={20} />
                       <input
                         type="file"
+                        aria-label="Attach"
                         accept="image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md"
                         disabled={upload.pending}
                         onChange={(e) => {
@@ -1308,8 +1312,44 @@ function ConversationContent({ id }: { id: string }) {
     </div>
   );
 }
+function messageDay(value?: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}
+function MessageDay({ date }: { date: string }) {
+  const label = new Date(date).toLocaleDateString(undefined, { dateStyle: "full" });
+  return <div className="alloy-message-day" role="separator" aria-label={label}><span>{label}</span></div>;
+}
+function MessageTime({ date }: { date: string }) {
+  const value = new Date(date), full = value.toLocaleString(undefined, { dateStyle: "full", timeStyle: "long" });
+  return <time dateTime={date} tabIndex={0} data-tooltip={full} aria-label={full}>{value.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</time>;
+}
+function CopyMessageAction({ body }: { body: string }) {
+  const [status, setStatus] = useState<"idle" | "copying" | "copied" | "failed">("idle");
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), active = useRef(true);
+  useEffect(() => { active.current = true; return () => { active.current = false; clearTimeout(timer.current); }; }, []);
+  async function copy() {
+    clearTimeout(timer.current); setStatus("copying");
+    try {
+      await navigator.clipboard.writeText(body);
+      if (active.current) setStatus("copied");
+    } catch {
+      if (active.current) setStatus("failed");
+    }
+    if (active.current) timer.current = setTimeout(() => setStatus("idle"), 2000);
+  }
+  const label = status === "copied" ? "Copied" : status === "failed" ? "Retry copy" : "Copy";
+  return <>
+    <button type="button" className="alloy-message-copy" aria-label={label} data-tooltip={label} disabled={status === "copying"} onClick={() => void copy()}>
+      {status === "copied" ? <><Check size={16} aria-hidden="true" /> Copied</> : status === "failed" ? "Copy failed" : "Copy"}
+    </button>
+    <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{status === "copied" ? "Copied to clipboard." : status === "failed" ? "Copy failed. Try again or select the text to copy it." : ""}</span>
+  </>;
+}
 function MessageRow({
   message,
+  previous,
   continuation,
   detail,
   reply,
@@ -1317,6 +1357,7 @@ function MessageRow({
   refresh,
 }: {
   message: Message;
+  previous?: Message;
   continuation: boolean;
   detail: Detail;
   reply: () => void;
@@ -1327,7 +1368,8 @@ function MessageRow({
     [editing, setEditing] = useState(false),
     [body, setBody] = useState(message.body),
     [report, setReport] = useState(false),
-    [deleting, setDeleting] = useState(false);
+    [deleting, setDeleting] = useState(false),
+    [more, setMore] = useState<HTMLButtonElement | null>(null);
   const action = useAction(refresh),
     sender = (message.senderId === "flux-ai" ? { id: "flux-ai", name: "Flux AI", handle: "flux-ai", role: "AI assistant", service: "flux" as const } : detail.members.find((p) => p.id === message.senderId)),
     canManage =
@@ -1335,6 +1377,9 @@ function MessageRow({
       detail.conversation.permissions?.manageMessages;
   const support = detail.conversation.kind === "support";
   const pinned = detail.pins.some((pin) => pin.messageId === message.id);
+  const liked = message.reactions?.["👍"]?.includes(person.id) || false;
+  const implicitPrompt = detail.conversation.kind === "dm" && detail.conversation.service === "flux" &&
+    message.senderId === "flux-ai" && message.automated === true && message.replyToId === previous?.id;
   return (
     <article
       id={`alloy-message-${message.id}`}
@@ -1343,16 +1388,15 @@ function MessageRow({
       <Avatar person={sender} />
       <div className="alloy-message-content">
         <div className="alloy-message-meta">
-          <strong>{sender?.name || "Member"}</strong>{message.senderId === "flux-ai" && <small>AI</small>}
-          <time dateTime={message.createdAt}>
-            {humanDate(message.createdAt)}
-          </time>
+          <strong>{sender?.name || "Member"}</strong>
+          <MessageTime date={message.createdAt} />
           {message.editedAt && <small>Edited</small>}
           {pinned && <PushPin size={14} aria-label="Anchored" />}
         </div>
-        {message.replyToId && (
+        {message.replyToId && !implicitPrompt && (
           <button
             className="alloy-message-quote"
+            data-tooltip="View reply"
             onClick={() =>
               document
                 .getElementById(`alloy-message-${message.replyToId}`)
@@ -1380,6 +1424,7 @@ function MessageRow({
           >
             <textarea
               aria-label="Edit message"
+              autoFocus
               rows={3}
               maxLength={10000}
               value={body}
@@ -1411,17 +1456,15 @@ function MessageRow({
               </div>
             )}
             <div className="alloy-message-actions">
-              <button aria-label="Reply to message" onClick={reply}>
+              <button aria-label="Reply" onClick={reply}>
                 <ArrowBendUpLeft size={16} />
               </button>
-              <button aria-label="Open thread" onClick={thread}>
+              <button aria-label="Thread" onClick={thread}>
                 <ChatCircle size={16} />
               </button>
               <button
-                aria-label="Like message"
-                aria-pressed={
-                  message.reactions?.["👍"]?.includes(person.id) || false
-                }
+                aria-label={liked ? "Unlike" : "Like"}
+                aria-pressed={liked}
                 disabled={action.pending}
                 onClick={() =>
                   void action.run(() =>
@@ -1434,7 +1477,8 @@ function MessageRow({
                 <ThumbsUp size={16} />
               </button>
               <button
-                aria-label={pinned ? "Unanchor" : "Anchor message"}
+                aria-label={pinned ? "Unanchor" : "Anchor"}
+                aria-pressed={pinned}
                 disabled={action.pending}
                 onClick={() =>
                   void action.run(() =>
@@ -1446,31 +1490,15 @@ function MessageRow({
               >
                 <PushPin size={16} weight={pinned ? "fill" : "regular"} />
               </button>
-              {!support && message.senderId === person.id && (
-                <button
-                  aria-label="Edit message"
-                  onClick={() => {
-                    setBody(message.body);
-                    setEditing(true);
-                  }}
-                >
-                  <PencilSimple size={16} />
-                </button>
-              )}
-              {!support && canManage && (
-                <button
-                  aria-label="Delete message"
-                  onClick={() => setDeleting(true)}
-                >
-                  <Trash size={16} />
-                </button>
-              )}
-              <button
-                aria-label="Report message"
-                onClick={() => setReport(true)}
-              >
-                <Flag size={16} />
+              {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
+              <button aria-label="More" aria-haspopup="menu" aria-expanded={!!more} onClick={event => setMore(more ? null : event.currentTarget)}>
+                <DotsThree size={16} weight="bold" />
               </button>
+              <ActionPopover title="Message actions" anchor={more} close={() => setMore(null)} menu>
+                {!support && message.senderId === person.id && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setBody(message.body); setEditing(true); }}><PencilSimple size={16} /> Edit</button>}
+                {!support && canManage && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setDeleting(true); }}><Trash size={16} /> Delete</button>}
+                <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={16} /> Report</button>
+              </ActionPopover>
             </div>
             {Object.entries(message.reactions || {}).length > 0 && (
               <div className="alloy-reactions">
@@ -1478,6 +1506,7 @@ function MessageRow({
                   <button
                     key={emoji}
                     aria-pressed={ids.includes(person.id)}
+                    aria-label={emoji === "👍" ? ids.includes(person.id) ? "Unlike" : "Like" : `${ids.includes(person.id) ? "Remove" : "Add"} ${emoji} reaction`}
                     onClick={() =>
                       void action.run(() =>
                         alloyApi.messageAction(message.id, "react", { emoji }),

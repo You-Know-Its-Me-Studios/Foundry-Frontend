@@ -40,13 +40,12 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
 }
 
 export function FluxAnswer({ body }: { body: string }) {
-  const [feedback, setFeedback] = useState("");
   // Only application-owned source destinations become links. Model text is never HTML.
   const pieces = body.split(/(\[[^\]\n]{1,160}\]\((?:https:\/\/joinfoundry\.xyz)?\/(?:alloy|projects|people|marketplace|learning|profiles)\/[^\s)]+\))/g);
-  return <div><p className="alloy-message-text">{pieces.map((piece, index) => {
+  return <p className="alloy-message-text">{pieces.map((piece, index) => {
     const link = piece.match(/^\[([^\]]+)\]\(((?:https:\/\/joinfoundry\.xyz)?\/[^\s)]+)\)$/);
     return link ? <Link key={index} to={link[2].replace("https://joinfoundry.xyz", "")}>{link[1]}</Link> : piece;
-  })}</p><button type="button" onClick={() => { void navigator.clipboard.writeText(body).then(() => setFeedback("Copied.")).catch(() => setFeedback("Copy was unavailable. Select the answer to copy it.")); }}>Copy answer</button>{feedback && <small role="status">{feedback}</small>}</div>;
+  })}</p>;
 }
 
 type BillingView = {

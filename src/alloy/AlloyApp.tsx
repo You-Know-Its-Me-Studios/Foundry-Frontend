@@ -57,10 +57,14 @@ import { FluxBillingScreen } from "./Flux";
 import { AlloySettings } from "./Settings";
 import { directConversations, isDirectConversation } from "./conversations";
 import { alloyApi } from "./api";
+import { AlloyTooltips } from "./Tooltips";
 import "./alloy.css";
 
 export { useAlloyUnread, AlloyUnreadBridge } from "./state";
 export function AlloyApp() {
+  return <><AlloyTooltips /><AlloyContent /></>;
+}
+function AlloyContent() {
   useLayoutEffect(() => {
     document.documentElement.removeAttribute("data-alloy-startup");
   }, []);
@@ -281,7 +285,7 @@ function Shell() {
               to="/alloy"
               aria-current={primaryDestination === "home" ? "page" : undefined}
               aria-label="Home base"
-              title="Home base"
+              data-tooltip="Home base"
             >
               <House size={20} weight="fill" />
             </Link>
@@ -290,7 +294,7 @@ function Shell() {
               to="/alloy/messages"
               aria-current={primaryDestination === "messages" ? "page" : undefined}
               aria-label={unread ? `Messages, ${unread} unread` : "Messages"}
-              title="Messages"
+              data-tooltip="Messages"
             >
               <ChatCircle size={20} weight="fill" />
               {unread > 0 && (
@@ -313,7 +317,7 @@ function Shell() {
                   className={`alloy-rail-button alloy-rail-community${primaryDestination === `space:${item.id}` ? " active" : ""}`}
                   aria-current={primaryDestination === `space:${item.id}` ? "page" : undefined}
                   aria-label={`${item.name}${count ? `, ${count} unread` : ""}`}
-                  title={item.name}
+                  data-tooltip={item.name}
                   to={`/alloy/communities/${item.id}`}
                 >
                   {item.artworkMediaId ? (
@@ -339,7 +343,7 @@ function Shell() {
             className="alloy-rail-button alloy-rail-create"
             to="/alloy/communities/new"
             aria-label="Create a hub"
-            title="Create a hub"
+            data-tooltip="Create a hub"
           >
             <Plus size={20} />
           </Link>
@@ -350,7 +354,7 @@ function Shell() {
             to="/alloy/flux"
             aria-current={primaryDestination === "flux" ? "page" : undefined}
             aria-label="Flux AI"
-            title="Flux AI"
+            data-tooltip="Flux AI"
           >
             <img className="alloy-flux-rail-image" src={FLUX_AVATAR} alt="" width={32} height={32} />
           </Link>
@@ -387,7 +391,7 @@ function Shell() {
             className="alloy-icon"
             to="/alloy/messages/new"
             aria-label="New conversation"
-            title="New conversation"
+            data-tooltip="New conversation"
           >
             <Plus size={18} />
           </Link>
@@ -519,7 +523,7 @@ function Shell() {
                               className="alloy-icon alloy-create-channel"
                               to={`/alloy/communities/${item.id}/settings/rooms`}
                               aria-label="Create a room"
-                              title="Create a room"
+                              data-tooltip="Create a room"
                             >
                               <Plus size={18} />
                             </Link>
@@ -654,7 +658,7 @@ function Shell() {
           className="alloy-icon"
           to="/alloy/settings"
           aria-label="Alloy settings"
-          title="Alloy settings"
+          data-tooltip="Alloy settings"
         >
           <GearSix size={18} />
         </NavLink>
@@ -677,7 +681,7 @@ function Shell() {
                   className="alloy-icon"
                   to="/alloy/search"
                   aria-label="Search Alloy"
-                  title="Search Alloy"
+                  data-tooltip="Search Alloy"
                 >
                   <MagnifyingGlass size={18} />
                 </Link>
@@ -697,7 +701,7 @@ function Shell() {
                         {community.memberProfiles.map((member) => (
                           <span
                             key={member.id}
-                            title={member.name}
+                            data-tooltip={member.name}
                             role="listitem"
                             aria-label={member.name}
                           >

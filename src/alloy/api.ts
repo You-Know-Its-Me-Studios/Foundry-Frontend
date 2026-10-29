@@ -65,6 +65,7 @@ export type Conversation = {
   ownerId?: string;
 };
 export type Message = {
+  automated?: boolean;
   id: string;
   conversationId: string;
   senderId: string;
