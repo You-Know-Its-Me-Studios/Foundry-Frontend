@@ -368,7 +368,7 @@ it("keeps a stable creation request after failure and remount, locks double subm
   await mount("/alloy/communities/new?step=review");
   await submit("Create a hub");
   expect(mocked.saveCommunity.mock.calls[1][0]).toEqual(payload);
-  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome");
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
   expect(localStorage.getItem(draftKey())).toBeNull();
 });
 
@@ -434,7 +434,7 @@ it("does not repeat a successful creation when the following refresh fails", asy
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(mocked.refresh).toHaveBeenCalledTimes(2);
   expect(mocked.community).toHaveBeenCalledWith("community-one");
-  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome");
+  expect(router.state.location.pathname).toBe("/alloy/messages/room-welcome-mat");
   expect(localStorage.getItem(draftKey())).toBeNull();
   expect(container.querySelector('form[aria-label="Create a hub"]')).toBeNull();
 });
