@@ -566,7 +566,7 @@
   font-size: var(--alloy-body-size);
   margin: 8px 0;
 }
-.alloy-app fieldset {
+.alloy-app fieldset:where(:not(.alloy-page-fields)) {
   border: 1px solid var(--alloy-border);
   border-radius: 8px;
   padding: 14px 16px;
@@ -2142,9 +2142,12 @@
 }
 
 .alloy-app .alloy-task-page {
+  min-width: 0;
+  padding: var(--alloy-content-padding);
+}
+.alloy-app .alloy-task-page:not(.alloy-task-page-wide) {
   max-width: 920px;
   margin: 0 auto;
-  padding: var(--alloy-content-padding);
 }
 .alloy-app .alloy-task-page > .alloy-section-title {
   padding-bottom: 16px;
@@ -2152,8 +2155,47 @@
   margin-bottom: var(--alloy-section-gap);
   flex-wrap: wrap;
 }
-.alloy-app .alloy-task-page > .alloy-stack {
+.alloy-app .alloy-task-page:not(.alloy-task-page-wide) > .alloy-stack {
   max-width: 740px;
+}
+.alloy-app .alloy-task-page-wide {
+  width: 100%;
+}
+.alloy-app .alloy-page-fields {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.alloy-app .alloy-task-page-wide form.alloy-stack > button,
+.alloy-app .alloy-page-fields > button {
+  align-self: flex-start;
+}
+.alloy-app .alloy-work-type-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.alloy-app .alloy-conversation-member-list .alloy-member {
+  padding: 12px 0;
+}
+.alloy-app .alloy-conversation-member-list .alloy-person > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-conversation-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: var(--alloy-section-gap);
+  border-bottom: 1px solid var(--alloy-border);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 599px) {
+  .alloy-app .alloy-work-type-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .alloy-app .alloy-community-setup {
   display: grid;

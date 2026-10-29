@@ -615,7 +615,11 @@ function ConversationContent({ id }: { id: string }) {
   const support = conversation.kind === "support";
   if (panel && ["share", "request", "pins", "members", "menu"].includes(panel))
     return (
-      <div className="alloy-page">
+      <div
+        className={
+          ["share", "pins", "members"].includes(panel) ? undefined : "alloy-page"
+        }
+      >
         {panel === "share" && (
           <ArtifactCreator
             conversationId={id}
@@ -1833,61 +1837,63 @@ function ConversationMembers({
     [results, setResults] = useState<Person[]>([]),
     [transfer, setTransfer] = useState("");
   return (
-    <TaskPage title="People in this conversation" close={close}>
+    <TaskPage title="People in this conversation" close={close} fullWidth>
       <ErrorNotice error={action.error} />
       <div className="alloy-stack">
-        {detail.members.map((member) => (
-          <div className="alloy-member" key={member.id}>
-            <div className="alloy-list-row">
-              <div className="alloy-person">
-                <Avatar person={member} />
-                <div>
-                  <strong>{member.name}</strong>
-                  <p>@{member.handle}</p>
+        <div className="alloy-conversation-member-list">
+          {detail.members.map((member) => (
+            <div className="alloy-member" key={member.id}>
+              <div className="alloy-list-row">
+                <div className="alloy-person">
+                  <Avatar person={member} />
+                  <div>
+                    <strong>{member.name}</strong>
+                    <p>@{member.handle}</p>
+                  </div>
                 </div>
-              </div>
-              {member.id !== person.id && (
-                <button
-                  disabled={action.pending}
-                  onClick={() =>
-                    void action.run(() =>
-                      request(
-                        `/alloy/people/${encodeURIComponent(member.id)}/block`,
-                        "POST",
-                        { blocked: true },
-                      ),
-                    )
-                  }
-                >
-                  Block
-                </button>
-              )}
-            </div>
-            {detail.conversation.kind === "group" &&
-              detail.conversation.permissions.owner &&
-              member.id !== person.id && (
-                <div className="alloy-actions">
+                {member.id !== person.id && (
                   <button
                     disabled={action.pending}
                     onClick={() =>
                       void action.run(() =>
-                        alloyApi.conversationAction(
-                          detail.conversation.id,
-                          "remove-member",
-                          { profileId: member.id },
+                        request(
+                          `/alloy/people/${encodeURIComponent(member.id)}/block`,
+                          "POST",
+                          { blocked: true },
                         ),
                       )
                     }
                   >
-                    Remove
+                    Block
                   </button>
-                  <button onClick={() => setTransfer(member.id)}>
-                    Transfer ownership
-                  </button>
-                </div>
-              )}
-          </div>
-        ))}
+                )}
+              </div>
+              {detail.conversation.kind === "group" &&
+                detail.conversation.permissions.owner &&
+                member.id !== person.id && (
+                  <div className="alloy-actions">
+                    <button
+                      disabled={action.pending}
+                      onClick={() =>
+                        void action.run(() =>
+                          alloyApi.conversationAction(
+                            detail.conversation.id,
+                            "remove-member",
+                            { profileId: member.id },
+                          ),
+                        )
+                      }
+                    >
+                      Remove
+                    </button>
+                    <button onClick={() => setTransfer(member.id)}>
+                      Transfer ownership
+                    </button>
+                  </div>
+                )}
+            </div>
+          ))}
+        </div>
         {transfer && (
           <div className="alloy-confirm">
             <p>
@@ -2119,7 +2125,7 @@ function PinsPanel({
     [body, setBody] = useState(""),
     action = useAction(done);
   return (
-    <TaskPage title="Decisions, references & handoffs" close={close}>
+    <TaskPage title="Decisions, references & handoffs" close={close} fullWidth>
       <div className="alloy-stack">
         <ErrorNotice error={action.error} />
         <p className="alloy-muted">
@@ -2127,7 +2133,7 @@ function PinsPanel({
           change Foundry agreements.
         </p>
         {detail.pins.map((pin) => (
-          <div className="alloy-panel" key={pin.id}>
+          <div className="alloy-conversation-note" key={pin.id}>
             <span className="alloy-eyebrow">{pin.kind}</span>
             <h3>{pin.title}</h3>
             <p>{pin.body}</p>

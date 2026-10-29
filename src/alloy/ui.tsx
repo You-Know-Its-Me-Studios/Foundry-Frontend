@@ -283,13 +283,17 @@ export function TaskPage({
   title,
   close,
   children,
+  fullWidth = false,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
+  fullWidth?: boolean;
 }) {
   return (
-    <section className="alloy-task-page">
+    <section
+      className={`alloy-task-page${fullWidth ? " alloy-task-page-wide" : ""}`}
+    >
       <header className="alloy-section-title">
         <h2>{title}</h2>
         <button className="alloy-secondary" onClick={close}>

@@ -16,6 +16,8 @@ The account footer is a fixed bottom grid row spanning the rail and contextual s
 
 Rail selection uses the current conversation's authorized `communityId` from the existing home snapshot, so space channels select their owning space even though their URL uses `/alloy/messages/:id`. Messages selects only its overview, creation page, or a resolved conversation without space ownership. Route changes also restore the matching Spaces/People navigation and expand the selected space. Internal conversation cards remain same-tab links without an external-link arrow.
 
+Share work, Notes and Members use the conversation gutters and full available content width, with a spanning title/Back header. Their task-page configuration removes the parent padding and centered width limits; Share work has an unboxed fieldset, forms use content-width submit actions, and members and saved notes use separated rows. Other task pages retain their existing composition.
+
 ## Implemented paths
 
 - `/alloy`: attention, group requests, community invitations, work requests, recent conversations, joined communities and recent shared work from the authorized API. Shared work contains real artifact metadata from accessible conversations and opens its existing conversation/worktable; empty states do not fabricate projects or artifacts.

@@ -79,7 +79,7 @@ export function ArtifactCreator({
     });
   }
   return (
-    <TaskPage title="Put something on the table" close={close}>
+    <TaskPage title="Put something on the table" close={close} fullWidth>
       <div className="alloy-stack">
         {existing.length > 0 && (
           <section className="alloy-stack">
@@ -107,7 +107,7 @@ export function ArtifactCreator({
         {canCreate && (
           <form className="alloy-stack" onSubmit={submit}>
             <fieldset
-              className="alloy-stack"
+              className="alloy-stack alloy-page-fields"
               disabled={action.pending || upload.pending}
             >
               <ErrorNotice error={action.error || upload.error} />
@@ -119,7 +119,7 @@ export function ArtifactCreator({
                   onChange={(e) => setTitle(e.target.value)}
                 />
               </Field>
-              <div className="alloy-form-row">
+              <div className="alloy-work-type-row">
                 <Field label="Work type">
                   <Select
                     value={kind}
