@@ -5,6 +5,7 @@ import {
   Route,
   Routes,
   useLocation,
+  useMatch,
   useNavigate,
 } from "react-router-dom";
 import {
@@ -127,19 +128,43 @@ function Shell() {
     location = useLocation();
   const [query, setQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
-  const [sidebarMode, setSidebarMode] = useState<"communities" | "people">(
-    location.pathname.startsWith("/alloy/messages") ? "people" : "communities",
-  );
+  const [sidebarSelection, setSidebarSelection] = useState<{
+    context: string;
+    mode: "communities" | "people";
+  }>();
   const [expanded, setExpanded] = useState<string[]>([]);
   const [inputMode, setInputMode] = useState("none");
   const toggle = useRef<HTMLButtonElement>(null),
     back = useRef<HTMLButtonElement>(null);
-  const current = home?.conversations.find(
-    (c) => location.pathname === `/alloy/messages/${c.id}`,
-  );
+  const conversationRoute = useMatch("/alloy/messages/:conversationId");
+  const spaceRoute = useMatch("/alloy/communities/:communityId/*");
+  const conversationId = conversationRoute?.params.conversationId;
+  const current = home?.conversations.find((c) => c.id === conversationId);
   const communityId =
     current?.communityId ||
-    location.pathname.match(/^\/alloy\/communities\/([^/]+)(?:\/|$)/)?.[1];
+    (spaceRoute?.params.communityId !== "new"
+      ? spaceRoute?.params.communityId
+      : undefined);
+  const messagesRoute =
+    location.pathname === "/alloy/messages" ||
+    location.pathname.startsWith("/alloy/messages/");
+  // Ownership must resolve before a channel can be classified as a personal conversation.
+  const primaryDestination = communityId
+    ? `space:${communityId}`
+    : messagesRoute && (!conversationId || conversationId === "new" || current)
+      ? "messages"
+      : /^\/alloy\/?$/.test(location.pathname)
+        ? "home"
+        : undefined;
+  const sidebarContext = `${location.key}:${communityId || ""}`;
+  const sidebarMode = sidebarSelection?.context === sidebarContext
+    ? sidebarSelection.mode
+    : communityId || !messagesRoute
+      ? "communities"
+      : "people";
+  function setSidebarMode(mode: "communities" | "people") {
+    setSidebarSelection({ context: sidebarContext, mode });
+  }
   const community = home?.communities.find((c) => c.id === communityId);
   const communities = home?.communities.filter((c) => c.joined !== false) || [];
   const conversations =
@@ -164,21 +189,18 @@ function Shell() {
   }, [current?.subject, community?.name, title]);
   useEffect(() => {
     setNavigationOpen(false);
+    setSidebarSelection(undefined);
     if (navigationOpen)
       requestAnimationFrame(() =>
         document.getElementById("alloy-main")?.focus(),
       );
-    if (communityId || location.pathname.startsWith("/alloy/communities"))
-      setSidebarMode("communities");
-    else if (location.pathname.startsWith("/alloy/messages"))
-      setSidebarMode("people");
-  }, [location.pathname, location.search, communityId]);
+  }, [location.key, communityId]);
   useEffect(() => {
     if (communityId)
       setExpanded((previous) =>
         previous.includes(communityId) ? previous : [...previous, communityId],
       );
-  }, [communityId]);
+  }, [communityId, location.key]);
   useEffect(() => {
     if (!navigationOpen) return;
     back.current?.focus();
@@ -253,18 +275,19 @@ function Shell() {
           <span>Alloy</span>
         </Link>
         <nav className="alloy-rail-primary" aria-label="Alloy">
-          <NavLink
-            className="alloy-rail-button"
+          <Link
+            className={`alloy-rail-button${primaryDestination === "home" ? " active" : ""}`}
             to="/alloy"
-            end
+            aria-current={primaryDestination === "home" ? "page" : undefined}
             aria-label="Home"
             title="Your space"
           >
             <House size={20} weight="fill" />
-          </NavLink>
-          <NavLink
-            className="alloy-rail-button"
+          </Link>
+          <Link
+            className={`alloy-rail-button${primaryDestination === "messages" ? " active" : ""}`}
             to="/alloy/messages"
+            aria-current={primaryDestination === "messages" ? "page" : undefined}
             aria-label={unread ? `Messages, ${unread} unread` : "Messages"}
             title="Messages"
           >
@@ -274,7 +297,7 @@ function Shell() {
                 {unread > 99 ? "99+" : unread}
               </span>
             )}
-          </NavLink>
+          </Link>
         </nav>
         <span className="alloy-rail-divider" aria-hidden="true" />
         <nav className="alloy-rail-communities" aria-label="Your spaces">
@@ -286,8 +309,8 @@ function Shell() {
             return (
               <Link
                 key={item.id}
-                className={`alloy-rail-button alloy-rail-community${item.id === communityId ? " active" : ""}`}
-                aria-current={item.id === communityId ? "page" : undefined}
+                className={`alloy-rail-button alloy-rail-community${primaryDestination === `space:${item.id}` ? " active" : ""}`}
+                aria-current={primaryDestination === `space:${item.id}` ? "page" : undefined}
                 aria-label={`${item.name}${count ? `, ${count} unread` : ""}`}
                 title={item.name}
                 to={`/alloy/communities/${item.id}`}
@@ -562,7 +585,6 @@ function Shell() {
                     <strong>{invitation.subject}</strong>
                     <small>Group invitation</small>
                   </span>
-                  <ArrowUpRight size={18} />
                 </Link>
               ))}
               {conversations.map((conversation) => {
@@ -1124,7 +1146,7 @@ function HomeScreen() {
               <div className="alloy-section-title">
                 <h2 id="alloy-home-recent-title">Recent conversations</h2>
                 <Link to="/alloy/messages">
-                  All messages <ArrowUpRight size={18} />
+                  All messages
                 </Link>
               </div>
               <div className="alloy-home-conversation-list">

@@ -14,6 +14,8 @@ The space navigation correction passed its production build and releases through
 
 The account footer is a fixed bottom grid row spanning the rail and contextual sidebar, outside both scrolling regions. The rail uses only the remaining height, automatic vertical overflow without a reserved scrollbar gutter, and contained scrolling. The full-width footer is also present in the mobile navigation view; settings links still return to the content pane.
 
+Rail selection uses the current conversation's authorized `communityId` from the existing home snapshot, so space channels select their owning space even though their URL uses `/alloy/messages/:id`. Messages selects only its overview, creation page, or a resolved conversation without space ownership. Route changes also restore the matching Spaces/People navigation and expand the selected space. Internal conversation cards remain same-tab links without an external-link arrow.
+
 ## Implemented paths
 
 - `/alloy`: attention, group requests, community invitations, work requests, recent conversations, joined communities and recent shared work from the authorized API. Shared work contains real artifact metadata from accessible conversations and opens its existing conversation/worktable; empty states do not fabricate projects or artifacts.

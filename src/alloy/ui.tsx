@@ -13,7 +13,6 @@ import {
   X,
   UserCircle,
   ChatCircle,
-  ArrowUpRight,
   CaretDown,
 } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
@@ -545,15 +544,13 @@ export function ConversationCard({
           <small>{humanDate(conversation.updatedAt)}</small>
         )}
       </div>
-      {conversation.unread > 0 ? (
+      {conversation.unread > 0 && (
         <span
           className="alloy-badge"
           aria-label={`${conversation.unread} unread`}
         >
           {conversation.unread}
         </span>
-      ) : (
-        <ArrowUpRight size={18} />
       )}
     </Link>
   );
