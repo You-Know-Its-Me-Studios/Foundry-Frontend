@@ -966,7 +966,12 @@
   flex: 0 0 auto;
   color: var(--alloy-secondary);
 }
-.alloy-app .alloy-message-actions > button > svg { width: 16px; height: 16px; }
+.alloy-app .alloy-message-actions > button > svg,
+.alloy-app .alloy-action-menu [role="menuitem"] > svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
 .alloy-app .alloy-message-actions > button:hover,
 .alloy-app .alloy-message-actions > button:focus-visible {
   background: var(--alloy-raised);

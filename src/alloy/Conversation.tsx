@@ -1342,7 +1342,7 @@ function CopyMessageAction({ body }: { body: string }) {
   const label = status === "copied" ? "Copied" : status === "failed" ? "Retry copy" : "Copy";
   return <>
     <button type="button" className="alloy-message-copy" aria-label={label} data-tooltip={label} disabled={status === "copying"} onClick={() => void copy()}>
-      {status === "copied" ? <><Check size={16} aria-hidden="true" /> Copied</> : status === "failed" ? "Copy failed" : "Copy"}
+      {status === "copied" ? <><Check size={20} weight="bold" aria-hidden="true" /> Copied</> : status === "failed" ? "Copy failed" : "Copy"}
     </button>
     <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{status === "copied" ? "Copied to clipboard." : status === "failed" ? "Copy failed. Try again or select the text to copy it." : ""}</span>
   </>;
@@ -1457,10 +1457,10 @@ function MessageRow({
             )}
             <div className="alloy-message-actions">
               <button aria-label="Reply" onClick={reply}>
-                <ArrowBendUpLeft size={16} />
+                <ArrowBendUpLeft size={20} weight="bold" />
               </button>
               <button aria-label="Thread" onClick={thread}>
-                <ChatCircle size={16} />
+                <ChatCircle size={20} weight="bold" />
               </button>
               <button
                 aria-label={liked ? "Unlike" : "Like"}
@@ -1474,7 +1474,7 @@ function MessageRow({
                   )
                 }
               >
-                <ThumbsUp size={16} />
+                <ThumbsUp size={20} weight="bold" />
               </button>
               <button
                 aria-label={pinned ? "Unanchor" : "Anchor"}
@@ -1488,16 +1488,16 @@ function MessageRow({
                   )
                 }
               >
-                <PushPin size={16} weight={pinned ? "fill" : "regular"} />
+                <PushPin size={20} weight={pinned ? "fill" : "bold"} />
               </button>
               {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
               <button aria-label="More" aria-haspopup="menu" aria-expanded={!!more} onClick={event => setMore(more ? null : event.currentTarget)}>
-                <DotsThree size={16} weight="bold" />
+                <DotsThree size={20} weight="bold" />
               </button>
               <ActionPopover title="Message actions" anchor={more} close={() => setMore(null)} menu>
-                {!support && message.senderId === person.id && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setBody(message.body); setEditing(true); }}><PencilSimple size={16} /> Edit</button>}
-                {!support && canManage && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setDeleting(true); }}><Trash size={16} /> Delete</button>}
-                <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={16} /> Report</button>
+                {!support && message.senderId === person.id && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setBody(message.body); setEditing(true); }}><PencilSimple size={20} weight="bold" /> Edit</button>}
+                {!support && canManage && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setDeleting(true); }}><Trash size={20} weight="bold" /> Delete</button>}
+                <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={20} weight="bold" /> Report</button>
               </ActionPopover>
             </div>
             {Object.entries(message.reactions || {}).length > 0 && (
