@@ -2,7 +2,11 @@
 
 Alloy is the native Foundry communication workspace at `/alloy/*`. `AlloyApp` uses the existing `AppProvider`, Foundry account/session, CSRF-aware `request` client, media upload/download service, and React Router. It is mounted outside the Foundry navigation layout. All Alloy styling is scoped below `.alloy-app`.
 
-The 2026-10-28 layout correction is implemented and browser-verified locally, **not deployed**. It uses one persistent community/conversation sidebar, a real community header with artwork/name/member count and contextual navigation, and a responsive mobile navigation panel. The former dock is removed. Ordinary chat keeps its conversation hierarchy; opening actual shared work adds the worktable beside it without a second decorative hero. Account/community settings, new conversations and community setup are pages, not dialogs.
+The current community layout replaces the earlier single-sidebar design with a distinct community icon rail, contextual Communities/People sidebar, and remaining-width workspace. Desktop widths are 92/320px; 768–1099px uses 72/264px. Below 768px, navigation is a full-height application view with Back, while the active conversation remains mounted. There is no dock, marketing-width application container, or modal navigation drawer.
+
+Alloy defaults to its own plum/coral palette and dedicated interlocking emblem. Previously saved themes and accents remain available; ambiguous saved graphite/gold snapshots are not reset. The community banner uses actual authorized artwork/member previews/project links. Ordinary chat owns a scrolling feed and bottom composer. Artifact review pairs work with a 360px discussion panel from 1440px, and uses mounted Work/Discussion views below that width. Community creation, new conversations and settings remain pages.
+
+This correction is released through Backend `feat/alloy-plum-defaults` and Frontend `feat/alloy-plum-community-shell`, Backend first. It needs no data migration. Only compilation and production builds are run locally for this correction; no browser automation, screenshots, new tests or separate QA pass are authorized. Existing CI remains unchanged. The historical browser evidence below describes the preceding implementation, not this visual correction.
 
 ## Implemented paths
 
@@ -13,14 +17,14 @@ The 2026-10-28 layout correction is implemented and browser-verified locally, **
 - `/alloy/communities`: the authorized community directory; `/alloy/communities/new` is the setup page with template, name, description, membership, accent, uploaded artwork and preview.
 - `/alloy/communities/:communityId`: overview; `?view=conversations`, `?view=work` and `?view=rooms` expose real authorized community content. Rooms are persistent text/work spaces, not a calling claim.
 - `/alloy/communities/:communityId/settings`: appearance; `/settings/members`, `/settings/roles`, `/settings/invitations` and `/settings/rooms` are normal management pages with permission gates. Ownership transfer retains its explicit inline confirmation. Only community deletion keeps a brief confirmation dialog.
-- `/alloy/settings`: saved appearance, notifications, communication/privacy and account controls. Appearance supports graphite/light/device theme, accent, text size, spacing and reduced motion within Alloy. Hardware input/output selectors are absent while calling is unavailable.
+- `/alloy/settings`: saved appearance, notifications, communication/privacy and account controls. Appearance supports plum/graphite/light/device themes, independent accents, text size, spacing and reduced motion within Alloy. Hardware input/output selectors are absent while calling is unavailable.
 - `/alloy/invites/:token`: explicit invitation review and acceptance.
 - `/alloy/search`: authorized people, message, conversation, and shared-work search.
 - `/alloy/live`: truthful availability notice. Live calling is not enabled.
 
 `?artifact=:id` opens a worktable beside the conversation. It preserves the composer and conversation component. Raster images support zoom and point comments; entered text/code supports line comments and version comparison. Versions and annotations use the server's version identity. Sharing intent, help/review requests, volunteering, and decision/reference/handoff notes are separate from legal agreement acceptance.
 
-Conversation search, people, settings, room permissions, work sharing and help/reference tools use in-page task views selected by `?panel=...`. `?artifact=:id&version=new` opens version publishing with the same author/send permission gate as the visible action. Brief reporting and destructive confirmations remain dialogs. Late request completions cannot reopen an abandoned task or close a newly reopened one; the task guard checks navigation generation again after refresh.
+Conversation search now runs in its scoped toolbar field. People, settings, room permissions, work sharing and help/reference tools use in-page task views selected by `?panel=...`. The retired search task branch and its page-only regression cases are deleted. `?artifact=:id&version=new` opens version publishing with the same author/send permission gate as the visible action. Brief reporting and destructive confirmations remain dialogs. Late request completions cannot reopen an abandoned task or close a newly reopened one; the task guard checks navigation generation again after refresh.
 
 Foundry's navigation, profile/People message links, recruitment actions, support links, and message notifications open canonical Alloy destinations in a new tab. Static anchors use `noopener noreferrer`; asynchronous recruitment actions reserve a tab before the existing API mutation, remove its opener, and navigate from a no-referrer anchor. A blocked tab prevents the mutation, and failed creation closes the reserved tab. The old Workspace inbox component, routes, styles, send/read service methods, and recent-conversations panel are deleted. `/workspace/messages` and its former detail URLs use the normal unavailable page. There is no redirect, alias, notification runtime rewriter, or secondary inbox. Generic Foundry `/api/view` no longer carries conversations or messages; persisted history remains on the backend and is read through Alloy.
 
@@ -46,7 +50,7 @@ New uploads are limited to the existing validated raster image and UTF-8 text fo
 
 Calling remains deferred until the backend capability, native media/signaling implementation, relay configuration, and real multi-network permission/recovery tests are available together. Advanced ingestion remains deferred until the supported media validation/scanning pipeline and viewer lifecycle are implemented and tested. These are accepted scope reductions, not completed features.
 
-## Verification
+## Historical verification before the plum/coral correction
 
 The final local layout browser suite passed; its run marker is `artifacts/alloy-layout-results/.last-run.json`. It uses the isolated Express/Mongo replica-set harness, ordinary test sessions/CSRF, isolated mail and local blobs. The saved-preferences journey verifies actual persistence after reload, theme isolation from Foundry, opened graphite/light menus, keyboard Escape/focus return, pointer and keyboard search states, and the in-page new-conversation draft. The membership journey covers in-page community setup/invitations, two-account conversation acceptance and messages, drafts after reload, a real raster upload and point comment, a populated worktable and revocation of room access.
 

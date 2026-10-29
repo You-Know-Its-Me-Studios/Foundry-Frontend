@@ -15,6 +15,7 @@ import {
   File,
   Flag,
   FolderOpen,
+  Hash,
   MagnifyingGlass,
   PaperPlaneTilt,
   Paperclip,
@@ -390,9 +391,9 @@ function ConversationContent({ id }: { id: string }) {
     [reply, setReply] = useState<Message>(),
     [thread, setThread] = useState<string>(),
     [search, setSearch] = useState(""),
-    [matches, setMatches] = useState<Message[] | null>(null);
-  type Panel =
-    "members" | "share" | "request" | "pins" | "menu" | "search" | null;
+    [matches, setMatches] = useState<Message[] | null>(null),
+    [workView, setWorkView] = useState<"work" | "discussion">("work");
+  type Panel = "members" | "share" | "request" | "pins" | "menu" | null;
   const panel = params.get("panel") as Panel;
   function setPanel(value: Panel) {
     if (!isCurrentTask()) return;
@@ -453,6 +454,9 @@ function ConversationContent({ id }: { id: string }) {
       );
     }
   }
+  useEffect(() => {
+    setWorkView("work");
+  }, [selectedArtifact]);
   useEffect(() => {
     setThreadOlder([]);
     setThreadBefore(undefined);
@@ -579,6 +583,19 @@ function ConversationContent({ id }: { id: string }) {
       status: "pending",
     });
   }
+  function searchConversation(event: FormEvent) {
+    event.preventDefault();
+    void action.run(async () => {
+      const result = await alloyApi.messages(id, undefined, search.trim());
+      if (!isCurrentTask()) return;
+      setMatches(result.messages);
+      setThread(undefined);
+      setWorkView("discussion");
+      const next = new URLSearchParams(params);
+      next.delete("message");
+      setParams(next);
+    });
+  }
   if (state.loading) return <Loading label="Opening conversation…" />;
   if (!detail || !conversation)
     return (
@@ -595,10 +612,7 @@ function ConversationContent({ id }: { id: string }) {
       : messages);
   const canSend = conversation.permissions?.send !== false;
   const support = conversation.kind === "support";
-  if (
-    panel &&
-    ["share", "request", "pins", "members", "menu", "search"].includes(panel)
-  )
+  if (panel && ["share", "request", "pins", "members", "menu"].includes(panel))
     return (
       <div className="alloy-page">
         {panel === "share" && (
@@ -642,40 +656,6 @@ function ConversationContent({ id }: { id: string }) {
             done={state.refresh}
           />
         )}
-        {panel === "search" && (
-          <TaskPage
-            title="Search this conversation"
-            close={() => setPanel(null)}
-          >
-            <form
-              className="alloy-stack"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void action.run(async () => {
-                  const result = await alloyApi.messages(id, undefined, search);
-                  if (!isCurrentTask()) return;
-                  setMatches(result.messages);
-                  setPanel(null);
-                });
-              }}
-            >
-              <ErrorNotice error={action.error} />
-              <Field label="Search messages">
-                <input
-                  autoFocus
-                  disabled={action.pending}
-                  value={search}
-                  minLength={2}
-                  required
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </Field>
-              <button className="alloy-primary" disabled={action.pending}>
-                Search
-              </button>
-            </form>
-          </TaskPage>
-        )}
       </div>
     );
   return (
@@ -684,31 +664,77 @@ function ConversationContent({ id }: { id: string }) {
     >
       <header className="alloy-conversation-heading">
         <Link
-          className="alloy-icon"
+          className="alloy-icon alloy-conversation-back"
           aria-label="All conversations"
           to="/alloy/messages"
         >
           <ArrowLeft size={21} />
         </Link>
-        <div>
-          <span className="alloy-eyebrow">
-            {conversation.kind === "support"
-              ? "MARKETPLACE SUPPORT"
-              : conversation.kind === "room"
-                ? "COMMUNITY ROOM"
-                : conversation.kind === "project"
-                  ? "PROJECT CONVERSATION"
-                  : "CONVERSATION"}
-          </span>
+        <span className="alloy-channel-icon" aria-hidden="true">
+          {conversation.kind === "room" ? (
+            <Hash size={25} />
+          ) : (
+            <ChatCircle size={25} />
+          )}
+        </span>
+        <div className="alloy-channel-title">
           <h1>{conversation.subject}</h1>
+          <p className="alloy-channel-description">
+            {conversation.kind === "support"
+              ? "Marketplace support"
+              : conversation.kind === "room"
+                ? "Community conversation"
+                : conversation.kind === "project"
+                  ? "Project conversation"
+                  : conversation.kind === "group"
+                    ? "Group conversation"
+                    : "Direct conversation"}
+            {" · "}
+            {detail.members.length}{" "}
+            {detail.members.length === 1 ? "person" : "people"}
+          </p>
         </div>
-        <div className="alloy-actions">
+        <div className="alloy-actions alloy-conversation-tools">
+          <form
+            className="alloy-channel-search"
+            role="search"
+            aria-label="Search this conversation"
+            onSubmit={searchConversation}
+          >
+            <input
+              type="search"
+              aria-label="Search this conversation"
+              placeholder="Search this conversation"
+              disabled={action.pending}
+              value={search}
+              minLength={2}
+              maxLength={200}
+              required
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            <button
+              type="submit"
+              aria-label="Search messages"
+              disabled={action.pending}
+            >
+              <MagnifyingGlass size={18} aria-hidden="true" />
+            </button>
+          </form>
+          {!support && (
+            <button
+              className="alloy-icon"
+              aria-label="Shared work"
+              onClick={() => setPanel("share")}
+            >
+              <FolderOpen size={21} />
+            </button>
+          )}
           <button
             className="alloy-icon"
-            aria-label="Search this conversation"
-            onClick={() => setPanel("search")}
+            aria-label="Decisions and pinned messages"
+            onClick={() => setPanel("pins")}
           >
-            <MagnifyingGlass size={21} />
+            <PushPin size={21} />
           </button>
           <button
             className="alloy-icon"
@@ -726,34 +752,6 @@ function ConversationContent({ id }: { id: string }) {
           </button>
         </div>
       </header>
-      <div className="alloy-context-tabs">
-        {!conversation.communityId && (
-          <>
-            <button
-              className={!selectedArtifact ? "active" : ""}
-              onClick={() => {
-                const next = new URLSearchParams(params);
-                next.delete("artifact");
-                setParams(next);
-              }}
-            >
-              <ChatCircle size={18} /> Conversation
-            </button>
-            {!support && (
-              <button onClick={() => setPanel("share")}>
-                <FolderOpen size={18} /> Shared work
-                {detail.artifacts.length > 0 && (
-                  <span>{detail.artifacts.length}</span>
-                )}
-              </button>
-            )}
-          </>
-        )}
-        <button onClick={() => setPanel("pins")}>
-          <PushPin size={18} /> Decisions & pins
-          {detail.pins.length > 0 && <span>{detail.pins.length}</span>}
-        </button>
-      </div>
       <ErrorNotice
         error={state.error || action.error || storageError}
         retry={() => void state.refresh()}
@@ -800,28 +798,59 @@ function ConversationContent({ id }: { id: string }) {
             </div>
           </div>
         )}
-      <div className="alloy-conversation-body">
+      {selectedArtifact && (
+        <div
+          className="alloy-work-tabs"
+          role="group"
+          aria-label="Shared work view"
+        >
+          <button
+            type="button"
+            className={workView === "work" ? "active" : undefined}
+            aria-pressed={workView === "work"}
+            aria-controls="alloy-work-pane"
+            onClick={() => setWorkView("work")}
+          >
+            <File size={18} /> Work
+          </button>
+          <button
+            type="button"
+            className={workView === "discussion" ? "active" : undefined}
+            aria-pressed={workView === "discussion"}
+            aria-controls="alloy-discussion-pane"
+            onClick={() => setWorkView("discussion")}
+          >
+            <ChatCircle size={18} /> Discussion
+          </button>
+        </div>
+      )}
+      <div
+        className="alloy-conversation-body"
+        data-work-view={selectedArtifact ? workView : undefined}
+      >
         {selectedArtifact && (
-          <Worktable
-            id={selectedArtifact}
-            conversation={conversation}
-            members={detail.members}
-            related={detail.artifacts}
-            close={() => {
-              const next = new URLSearchParams(params);
-              next.delete("artifact");
-              setParams(next);
-            }}
-          />
+          <div id="alloy-work-pane" className="alloy-work-pane">
+            <Worktable
+              id={selectedArtifact}
+              conversation={conversation}
+              members={detail.members}
+              related={detail.artifacts}
+              close={() => {
+                const next = new URLSearchParams(params);
+                next.delete("artifact");
+                setParams(next);
+              }}
+            />
+          </div>
         )}
-        <section className="alloy-chat-panel" aria-label="Conversation">
+        <section
+          id="alloy-discussion-pane"
+          className="alloy-chat-panel"
+          aria-label={selectedArtifact ? "Discussion" : "Conversation"}
+        >
           {selectedArtifact && (
             <div className="alloy-panel-title">
-              <h2>Conversation</h2>
-              <span>
-                {messages.length}{" "}
-                {messages.length === 1 ? "message" : "messages"}
-              </span>
+              <h2>Discussion</h2>
             </div>
           )}
           {thread && (
@@ -914,10 +943,23 @@ function ConversationContent({ id }: { id: string }) {
               </button>
             )}
             {visible.length ? (
-              visible.map((message) => (
+              visible.map((message, index) => (
                 <MessageRow
                   key={message.id}
                   message={message}
+                  continuation={
+                    index > 0 &&
+                    visible[index - 1].senderId === message.senderId &&
+                    !message.replyToId &&
+                    !message.deletedAt &&
+                    !visible[index - 1].deletedAt &&
+                    Date.parse(message.createdAt) -
+                      Date.parse(visible[index - 1].createdAt) >=
+                      0 &&
+                    Date.parse(message.createdAt) -
+                      Date.parse(visible[index - 1].createdAt) <
+                      5 * 60 * 1000
+                  }
                   detail={detail}
                   reply={() => setReply(message)}
                   thread={() => {
@@ -937,27 +979,39 @@ function ConversationContent({ id }: { id: string }) {
             ) : (
               <Empty
                 title={
-                  thread ? "Continue this thread" : "The conversation is open"
+                  matches
+                    ? "No matching messages"
+                    : thread
+                      ? "Continue this thread"
+                      : "The conversation is open"
                 }
               >
                 <p>
-                  {thread
-                    ? "Replies stay together here."
-                    : "Share a thought, ask a question, or put something on the table."}
+                  {matches
+                    ? "Try different words to search this conversation."
+                    : thread
+                      ? "Replies stay together here."
+                      : "Share a thought, ask a question, or put something on the table."}
                 </p>
               </Empty>
             )}
             {outbox.map((item) => (
-              <div className="alloy-message alloy-outgoing" key={item.clientId}>
+              <div
+                className="alloy-message alloy-message-group-start alloy-outgoing"
+                key={item.clientId}
+              >
                 <Avatar person={person} />
                 <div className="alloy-message-content">
                   <div className="alloy-message-meta">
                     <strong>{person.name}</strong>
+                    <time dateTime={item.createdAt}>
+                      {humanDate(item.createdAt)}
+                    </time>
                     <span role="status">
                       {item.status === "pending" ? "Sending…" : "Not sent"}
                     </span>
                   </div>
-                  <p>{item.body}</p>
+                  <p className="alloy-message-text">{item.body}</p>
                   {item.error && (
                     <p className="alloy-error-text">{item.error}</p>
                   )}
@@ -1053,7 +1107,11 @@ function ConversationContent({ id }: { id: string }) {
                 <textarea
                   aria-label="Message"
                   minLength={support ? 5 : undefined}
-                  placeholder={thread ? "Reply in thread…" : "Write a message…"}
+                  placeholder={
+                    thread
+                      ? "Reply in thread…"
+                      : `Message ${conversation.kind === "room" ? "#" : ""}${conversation.subject}`
+                  }
                   value={draft.draft.body}
                   rows={2}
                   maxLength={10000}
@@ -1153,19 +1211,20 @@ function ConversationContent({ id }: { id: string }) {
 }
 function MessageRow({
   message,
+  continuation,
   detail,
   reply,
   thread,
   refresh,
 }: {
   message: Message;
+  continuation: boolean;
   detail: Detail;
   reply: () => void;
   thread: () => void;
   refresh: () => Promise<void>;
 }) {
   const person = usePerson()!,
-    { services } = useApp(),
     [editing, setEditing] = useState(false),
     [body, setBody] = useState(message.body),
     [report, setReport] = useState(false),
@@ -1180,7 +1239,7 @@ function MessageRow({
   return (
     <article
       id={`alloy-message-${message.id}`}
-      className={`alloy-message${message.deletedAt ? " deleted" : ""}`}
+      className={`alloy-message ${continuation ? "alloy-message-continuation" : "alloy-message-group-start"}${message.deletedAt ? " deleted" : ""}`}
     >
       <Avatar person={sender} />
       <div className="alloy-message-content">
@@ -1241,21 +1300,17 @@ function MessageRow({
         )}
         {!message.deletedAt && (
           <>
-            {message.mediaIds.map((mediaId) => (
-              <button
-                key={mediaId}
-                className="alloy-file-link"
-                onClick={() =>
-                  void action.run(async () => {
-                    const url = await services.media.url(mediaId);
-                    window.open(url, "_blank", "noopener,noreferrer");
-                  })
-                }
-              >
-                <Paperclip size={15} /> Open attachment{" "}
-                <ArrowUpRight size={13} />
-              </button>
-            ))}
+            {message.mediaIds.length > 0 && (
+              <div className="alloy-message-attachments">
+                {message.mediaIds.map((mediaId, index) => (
+                  <MessageAttachment
+                    key={mediaId}
+                    mediaId={mediaId}
+                    index={index}
+                  />
+                ))}
+              </div>
+            )}
             <div className="alloy-message-actions">
               <button aria-label="Reply to message" onClick={reply}>
                 <ArrowBendUpLeft size={16} />
@@ -1367,6 +1422,70 @@ function MessageRow({
         />
       )}
     </article>
+  );
+}
+function MessageAttachment({
+  mediaId,
+  index,
+}: {
+  mediaId: string;
+  index: number;
+}) {
+  const { services, data } = useApp(),
+    attachment = data.media.find((item) => item.id === mediaId),
+    resource = useResource(() => services.media.url(mediaId), mediaId),
+    [previewFailed, setPreviewFailed] = useState(false);
+  const name = attachment?.name || `Attachment ${index + 1}`;
+  const canPreview =
+    !previewFailed &&
+    (!attachment ||
+      ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(
+        attachment.mime,
+      ));
+  return (
+    <figure className="alloy-attachment">
+      {resource.loading && <Loading label="Opening attachment…" />}
+      <ErrorNotice
+        error={resource.error}
+        retry={() => {
+          setPreviewFailed(false);
+          void resource.refresh();
+        }}
+      />
+      {resource.data && (
+        <>
+          {canPreview && (
+            <a
+              className="alloy-attachment-preview"
+              href={resource.data}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${name} in a new tab`}
+            >
+              <img
+                src={resource.data}
+                alt={name}
+                loading="lazy"
+                onError={() => setPreviewFailed(true)}
+              />
+            </a>
+          )}
+          <figcaption>
+            <a
+              href={resource.data}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${name} in a new tab`}
+            >
+              <Paperclip size={15} aria-hidden="true" />
+              {name}
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+            {!canPreview && <span>Open the original attachment</span>}
+          </figcaption>
+        </>
+      )}
+    </figure>
   );
 }
 function ReportPanel({

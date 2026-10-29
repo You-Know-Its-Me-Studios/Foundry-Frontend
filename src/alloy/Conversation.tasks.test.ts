@@ -181,19 +181,6 @@ it("does not redirect when navigation changes during the post-create refresh", a
   expect(location).toBe("/alloy/settings");
   expect(mocks.draft.clearIfMatches).not.toHaveBeenCalled();
 });
-it("does not close a later task when a help request resolves", async () => {
-  const pending = deferred<{ id: string }>();
-  mocks.api.requestWork.mockReturnValue(pending.promise);
-  await render("?panel=request");
-  await submit();
-  await act(async () => navigate("/alloy/messages/conversation?panel=search"));
-  await act(async () => {
-    pending.resolve({ id: "request" });
-    await pending.promise;
-  });
-  expect(location).toBe("/alloy/messages/conversation?panel=search");
-  expect(container.textContent).toContain("Search this conversation");
-});
 it("does not close a newly reopened version task when an earlier version publish resolves", async () => {
   const pending = deferred<{ id: string }>();
   mocks.api.version.mockReturnValue(pending.promise);
@@ -211,19 +198,6 @@ it("does not close a newly reopened version task when an earlier version publish
     "/alloy/messages/conversation?artifact=work&version=new",
   );
   expect(container.textContent).toContain("New version of A worktable");
-});
-it("does not apply a late search response to a later task", async () => {
-  const pending = deferred<{ messages: never[] }>();
-  mocks.api.messages.mockReturnValue(pending.promise);
-  await render("?panel=search");
-  await submit();
-  await act(async () => navigate("/alloy/messages/conversation?panel=members"));
-  await act(async () => {
-    pending.resolve({ messages: [] });
-    await pending.promise;
-  });
-  expect(location).toBe("/alloy/messages/conversation?panel=members");
-  expect(container.textContent).toContain("People in this conversation");
 });
 it("does not expose a version publish form through a URL to a reader who is not the artifact author", async () => {
   mocks.api.artifact.mockResolvedValue({

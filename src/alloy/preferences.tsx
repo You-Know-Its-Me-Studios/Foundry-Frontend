@@ -20,8 +20,8 @@ import {
 export const DEFAULT_PREFERENCES: AlloyPreferences = {
   revision: 0,
   appearance: {
-    theme: "graphite",
-    accent: "gold",
+    theme: "plum",
+    accent: "coral",
     textSize: "standard",
     density: "comfortable",
     reducedMotion: false,
@@ -30,7 +30,7 @@ export const DEFAULT_PREFERENCES: AlloyPreferences = {
 };
 type State = {
   preferences: AlloyPreferences;
-  resolvedTheme: "graphite" | "light";
+  resolvedTheme: "plum" | "graphite" | "light";
   loading: boolean;
   saving: boolean;
   error: string;
@@ -148,7 +148,7 @@ export function AlloyPreferencesProvider({
           preferences.appearance.theme === "system"
             ? systemLight
               ? "light"
-              : "graphite"
+              : "plum"
             : preferences.appearance.theme,
         loading: loading && !home,
         saving,

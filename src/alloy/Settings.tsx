@@ -130,6 +130,7 @@ export function AlloySettings() {
               })
             }
           >
+            <option value="plum">Plum</option>
             <option value="graphite">Graphite</option>
             <option value="light">Light</option>
             <option value="system">Use device theme</option>
@@ -149,6 +150,7 @@ export function AlloySettings() {
               })
             }
           >
+            <option value="coral">Coral</option>
             <option value="gold">Gold</option>
             <option value="blue">Blue</option>
             <option value="violet">Violet</option>
