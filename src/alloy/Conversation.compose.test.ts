@@ -13,6 +13,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   alloy: {} as any,
   create: vi.fn(),
+  direct: vi.fn(),
   search: vi.fn(),
   app: { services: { media: { url: vi.fn() } } },
   person: { id: "me", name: "Me" },
@@ -23,7 +24,7 @@ vi.mock("../app/state", () => ({
 }));
 vi.mock("../services/api", () => ({ request: vi.fn(), isDemoMode: false }));
 vi.mock("./api", () => ({
-  alloyApi: { createConversation: mocks.create, search: mocks.search },
+  alloyApi: { createConversation: mocks.create, startDirectMessage: mocks.direct, search: mocks.search },
 }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -68,6 +69,13 @@ function submit() {
     .querySelector("form")!
     .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 }
+async function writeMessage(body = "Hello Bob") {
+  await act(async () => {
+    const input = container.querySelector<HTMLTextAreaElement>("textarea")!;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, body);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((r) => {
@@ -79,6 +87,7 @@ beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   localStorage.clear();
   mocks.create.mockReset().mockResolvedValue({ id: "created" });
+  mocks.direct.mockReset().mockResolvedValue({ id: "created" });
   mocks.search.mockReset().mockResolvedValue({ people: [profile] });
   mocks.alloy = {
     home: { profiles: [profile], conversations: [] },
@@ -109,12 +118,12 @@ it("waits for authorized home data before hydrating a direct recipient and sends
     container.querySelector<HTMLInputElement>('input[type="checkbox"]')
       ?.checked,
   ).toBe(true);
+  await writeMessage();
   const saved = JSON.parse(localStorage.getItem(key("bob"))!);
   await act(async () => submit());
-  expect(mocks.create).toHaveBeenCalledWith({
-    kind: "dm",
-    subject: "Bob Example",
-    participantIds: ["bob"],
+  expect(mocks.direct).toHaveBeenCalledWith({
+    recipientId: "bob",
+    body: "Hello Bob",
     clientId: saved.clientId,
   });
   expect(pathname).toBe("/alloy/messages/created");
@@ -156,7 +165,7 @@ it("hydrates saved recipients, exposes unavailable ones and blocks creation unti
   expect(container.textContent).toContain("A selected person is unavailable");
   const open = () =>
     [...container.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent === "Open conversation",
+      (button) => ["Open group conversation", "Send message"].includes(button.textContent || ""),
     )!;
   expect(open().disabled).toBe(true);
   await act(async () =>
@@ -164,26 +173,28 @@ it("hydrates saved recipients, exposes unavailable ones and blocks creation unti
       .find((button) => button.textContent === "Remove")!
       .click(),
   );
+  expect(open().disabled).toBe(true);
+  await writeMessage();
   expect(open().disabled).toBe(false);
   await act(async () => submit());
-  expect(mocks.create).toHaveBeenCalledWith({
-    kind: "dm",
-    participantIds: ["bob"],
-    subject: "Saved topic",
+  expect(mocks.direct).toHaveBeenCalledWith({
+    recipientId: "bob",
+    body: "Hello Bob",
     clientId: "saved-client-id",
   });
 });
 it("disables every creation field while its request is pending", async () => {
   const pending = deferred<{ id: string }>();
-  mocks.create.mockReturnValue(pending.promise);
+  mocks.direct.mockReturnValue(pending.promise);
   await act(async () => render("/alloy/messages/new?to=bob"));
+  await writeMessage();
   await act(async () => submit());
   expect(
     container.querySelector<HTMLFieldSetElement>("fieldset")?.disabled,
   ).toBe(true);
   for (const input of container.querySelectorAll("input"))
     expect(input.matches(":disabled")).toBe(true);
-  expect(mocks.create).toHaveBeenCalledOnce();
+  expect(mocks.direct).toHaveBeenCalledOnce();
   await act(async () => {
     pending.resolve({ id: "created" });
     await pending.promise;
@@ -191,8 +202,9 @@ it("disables every creation field while its request is pending", async () => {
 });
 it("preserves a changed draft and current navigation when a prior page's create resolves late", async () => {
   const pending = deferred<{ id: string }>();
-  mocks.create.mockReturnValue(pending.promise);
+  mocks.direct.mockReturnValue(pending.promise);
   await act(async () => render("/alloy/messages/new?to=bob"));
+  await writeMessage();
   await act(async () => submit());
   const original = JSON.parse(localStorage.getItem(key("bob"))!);
   await act(async () => navigate("/alloy/settings"));

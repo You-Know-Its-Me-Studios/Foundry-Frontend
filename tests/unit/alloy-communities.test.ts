@@ -553,6 +553,7 @@ it("keeps invitation expiry and explicit role permissions and creates real rooms
   expect(mocked.createRoom).toHaveBeenCalledWith("community-one", {
     subject: "Feedback",
     permissions: {},
+    fluxEnabled: false,
   });
   expect(router.state.location.pathname).toBe("/alloy/messages/room-one");
   expect(
@@ -601,6 +602,7 @@ it("does not silently broaden room access by dropping a draft's unavailable role
   expect(mocked.createRoom).toHaveBeenCalledWith("community-one", {
     subject: "Restricted review",
     permissions: { read: ["unavailable-role"] },
+    fluxEnabled: false,
   });
   expect(container.textContent).toContain("Choose existing hub roles.");
   expect(
