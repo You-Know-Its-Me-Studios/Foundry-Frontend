@@ -168,7 +168,7 @@ describe("Homepage composition", () => {
     await render();
     expect(container.querySelector("img, .home-spotlight")).toBeNull();
     expect(container.textContent).toContain(
-      "No projects to feature right now.",
+      "Browse projects",
     );
     expect(container.textContent).toContain(
       "No learning resources to show yet.",
