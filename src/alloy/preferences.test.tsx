@@ -6,7 +6,6 @@ const mocks = vi.hoisted(() => ({
   app: { data: { session: { profileId: "alice" as string | null } } },
   state: {} as any,
   save: vi.fn(),
-  listeners: [] as (() => void)[],
 }));
 vi.mock("../app/state", () => ({ useApp: () => mocks.app }));
 vi.mock("./api", () => ({ alloyApi: { savePreferences: mocks.save } }));
@@ -30,7 +29,7 @@ function Consumer() {
   return createElement(
     "p",
     null,
-    `${current.resolvedTheme}:${current.preferences.appearance.textSize}`,
+    `${current.preferences.appearance.textSize}:${current.preferences.appearance.density}`,
   );
 }
 function render() {
@@ -53,15 +52,6 @@ beforeEach(() => {
     error: "",
   };
   mocks.save.mockReset();
-  mocks.listeners.length = 0;
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({
-      matches: true,
-      addEventListener: (_: string, fn: () => void) => mocks.listeners.push(fn),
-      removeEventListener: vi.fn(),
-    })),
-  );
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -69,37 +59,36 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
-  vi.unstubAllGlobals();
 });
 it("uses authenticated server preferences and keeps a successful save over an older in-flight home snapshot", async () => {
   await act(async () => render());
-  expect(current.resolvedTheme).toBe("plum");
+  expect(current.preferences.appearance.textSize).toBe("standard");
   const saved = {
     ...structuredClone(DEFAULT_PREFERENCES),
     revision: 1,
     appearance: {
       ...DEFAULT_PREFERENCES.appearance,
-      theme: "system",
       textSize: "large",
+      density: "comfortable",
     },
   };
   mocks.save.mockResolvedValue(saved);
   await act(async () =>
-    current.update({ appearance: { theme: "system", textSize: "large" } }),
+    current.update({ appearance: { textSize: "large", density: "comfortable" } }),
   );
   expect(mocks.save).toHaveBeenCalledWith({
-    appearance: { theme: "system", textSize: "large" },
+    appearance: { textSize: "large", density: "comfortable" },
   });
-  expect(current.resolvedTheme).toBe("light");
+  expect(current.preferences.appearance.density).toBe("comfortable");
   expect(current.preferences.appearance.textSize).toBe("large");
   expect(mocks.state.refresh).toHaveBeenCalledOnce();
   mocks.state.home.preferences = {
     ...saved,
     revision: 2,
-    appearance: { ...saved.appearance, theme: "graphite" },
+    appearance: { ...saved.appearance, textSize: "small" },
   };
   await act(async () => render());
-  expect(current.resolvedTheme).toBe("graphite");
+  expect(current.preferences.appearance.textSize).toBe("small");
 });
 it("does not apply a late account A response to account B", async () => {
   let resolve!: (value: unknown) => void;
@@ -111,7 +100,7 @@ it("does not apply a late account A response to account B", async () => {
   await act(async () => render());
   let pending!: Promise<void>;
   await act(async () => {
-    pending = current.update({ appearance: { theme: "light" } });
+    pending = current.update({ appearance: { textSize: "large" } });
   });
   mocks.app.data.session.profileId = "bob";
   mocks.state.home = {
@@ -123,11 +112,11 @@ it("does not apply a late account A response to account B", async () => {
     resolve({
       ...DEFAULT_PREFERENCES,
       revision: 1,
-      appearance: { ...DEFAULT_PREFERENCES.appearance, theme: "light" },
+      appearance: { ...DEFAULT_PREFERENCES.appearance, textSize: "large" },
     });
     await pending;
   });
-  expect(current.resolvedTheme).toBe("plum");
+  expect(current.preferences.appearance.textSize).toBe("standard");
   expect(mocks.state.refresh).not.toHaveBeenCalled();
 });
 it("retains the saved value and exposes a failed mutation instead of claiming success", async () => {
@@ -135,10 +124,10 @@ it("retains the saved value and exposes a failed mutation instead of claiming su
   mocks.save.mockRejectedValue(new Error("Saving is temporarily unavailable"));
   await act(async () => {
     await expect(
-      current.update({ appearance: { density: "compact" } }),
+      current.update({ appearance: { density: "comfortable" } }),
     ).rejects.toThrow("temporarily unavailable");
   });
-  expect(current.preferences.appearance.density).toBe("comfortable");
+  expect(current.preferences.appearance.density).toBe("compact");
   expect(current.error).toContain("temporarily unavailable");
   expect(current.saving).toBe(false);
 });

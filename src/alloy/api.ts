@@ -3,8 +3,6 @@ import { request } from "../services/api";
 export type AlloyPreferences = {
   revision: number;
   appearance: {
-    theme: "plum" | "graphite" | "light" | "system";
-    accent: "coral" | "gold" | "blue" | "violet" | "green";
     textSize: "small" | "standard" | "large";
     density: "comfortable" | "compact";
     reducedMotion: boolean;
@@ -162,6 +160,7 @@ export type Home = {
   messageNotificationsEnabled: boolean;
   conversations: Conversation[];
   communities: Community[];
+  artifacts?: Artifact[];
   requests: WorkRequest[];
   invites?: Invite[];
   profiles?: Person[];
@@ -173,7 +172,12 @@ export type Home = {
     ownerId: string;
     createdAt: string;
   }[];
-  templates?: { id: string; name: string; description?: string }[];
+  templates?: {
+    id: string;
+    name: string;
+    description?: string;
+    rooms: string[];
+  }[];
   iceServers?: RTCIceServer[];
   capabilities?: { calls: boolean; advancedPreviews: boolean };
 };

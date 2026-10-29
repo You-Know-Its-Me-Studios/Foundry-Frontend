@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      if (/^\/alloy(?:\/|$)/.test(location.pathname)) {
+        document.documentElement.setAttribute("data-alloy-startup", "");
+      }
+    </script>
+    <style>
+      html[data-alloy-startup], html[data-alloy-startup] body {
+        background: #151719;
+        color: #eeede8;
+        color-scheme: dark;
+      }
+    </style>
     <link rel="icon" type="image/webp" href="/media/foundry-mark.webp?v=amber" />
     <meta name="theme-color" content="#11110f" />
     <meta

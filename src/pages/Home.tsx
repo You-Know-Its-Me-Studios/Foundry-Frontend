@@ -17,7 +17,6 @@ import type { Project } from "../domain/models";
 function ProjectSpotlightFallback() {
   return (
     <div className="home-spotlight-fallback">
-      <span className="home-spotlight-outline" aria-hidden="true" />
       <Link to="/projects">
         Browse projects <ArrowRight size={16} aria-hidden="true" />
       </Link>

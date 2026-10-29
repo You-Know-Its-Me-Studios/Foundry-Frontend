@@ -22,7 +22,7 @@ afterEach(async () => {
 function Example() {
   const [value, setValue] = useState("private");
   return (
-    <div className="alloy-app" data-theme="light">
+    <div className="alloy-app" data-density="compact">
       <label>
         Membership
         <Select
@@ -61,8 +61,8 @@ it("opens a themed listbox, skips disabled options, selects once, and restores t
     document
       .querySelector('[role="listbox"]')
       ?.closest(".alloy-app")
-      ?.getAttribute("data-theme"),
-  ).toBe("light");
+      ?.getAttribute("data-density"),
+  ).toBe("compact");
   await key(trigger, "ArrowDown");
   await key(trigger, "Enter");
   expect(container.querySelector("output")?.textContent).toBe("public");

@@ -33,7 +33,7 @@ vi.mock("./state", async (importOriginal) => ({
     },
   }),
 }));
-import { AlloySettings } from "./Settings";
+import { AlloySettings, type SettingsSection } from "./Settings";
 let root: Root, container: HTMLDivElement;
 const button = (name: string) =>
   [...container.querySelectorAll("button")].find(
@@ -63,8 +63,6 @@ beforeEach(() => {
     preferences: {
       revision: 0,
       appearance: {
-        theme: "graphite",
-        accent: "gold",
         textSize: "standard",
         density: "comfortable",
         reducedMotion: false,
@@ -90,35 +88,32 @@ afterEach(async () => {
   container.remove();
   vi.restoreAllMocks();
 });
-const render = () =>
+const render = (section: SettingsSection = "appearance") =>
   act(async () =>
     root.render(
-      createElement(MemoryRouter, null, createElement(AlloySettings)),
+      createElement(MemoryRouter, null, createElement(AlloySettings, { section })),
     ),
   );
 it("saves only the selected appearance field and shows a real successful save", async () => {
   await render();
   const trigger = container.querySelector<HTMLButtonElement>(
-    '[role="combobox"][aria-label="Theme"]',
+    '[role="combobox"][aria-label="Text size"]',
   )!;
   await act(async () => trigger.click());
   const option = [
     ...container.querySelectorAll<HTMLElement>('[role="option"]'),
-  ].find((node) => node.textContent === "Light")!;
+  ].find((node) => node.textContent === "Large")!;
   await act(async () => option.click());
   expect(mocks.settings.update).toHaveBeenCalledWith({
-    appearance: { theme: "light" },
+    appearance: { textSize: "large" },
   });
   expect(container.querySelector('[role="status"]')?.textContent).toBe(
     "Settings saved.",
   );
-  expect(container.textContent).toContain(
-    "Voice and video calls are not available yet.",
-  );
   expect(container.querySelector('[aria-label="Camera"]')).toBeNull();
 });
 it("uses existing authenticated profile and block mutations, and preserves account sign-out", async () => {
-  await render();
+  await render("communication");
   await act(async () =>
     container
       .querySelector<HTMLButtonElement>('[aria-label="Profile visibility"]')!
@@ -132,6 +127,7 @@ it("uses existing authenticated profile and block mutations, and preserves accou
   expect(mocks.profileUpdate).toHaveBeenCalledWith({ visibility: "private" });
   await act(async () => button("Unblock").click());
   expect(mocks.block).toHaveBeenCalledWith("blocked", false);
+  await render("account");
   const security = container.querySelector<HTMLAnchorElement>(
     'a[href="/workspace/security"]',
   )!;
@@ -145,7 +141,10 @@ it("exposes mutation failures without a saved message", async () => {
   mocks.settings.update.mockRejectedValue(
     new Error("Settings could not be saved"),
   );
-  await render();
+  await render("notifications");
+  expect(container.textContent).toContain(
+    "Voice and video calls are not available yet.",
+  );
   const checkbox = [
     ...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
   ].find((input) => input.closest("label")?.textContent === "Mentions")!;

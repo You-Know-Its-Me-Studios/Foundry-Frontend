@@ -126,8 +126,6 @@ async function fixture(page: Page) {
     preferences: {
       revision: 0,
       appearance: {
-        theme: "graphite",
-        accent: "gold",
         textSize: "standard",
         density: "comfortable",
         reducedMotion: false,

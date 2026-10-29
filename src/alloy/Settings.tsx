@@ -14,13 +14,23 @@ import {
 import { ErrorNotice, Loading, PageTitle, Select } from "./ui";
 import type { AlloyPreferences, PreferencePatch } from "./api";
 
-export function AlloySettings() {
+export type SettingsSection = "appearance" | "notifications" | "communication" | "account";
+const sections: { id: SettingsSection; label: string; path: string }[] = [
+  { id: "appearance", label: "Appearance", path: "/alloy/settings" },
+  { id: "notifications", label: "Notifications", path: "/alloy/settings/notifications" },
+  { id: "communication", label: "Communication", path: "/alloy/settings/communication" },
+  { id: "account", label: "Account", path: "/alloy/settings/account" },
+];
+export function AlloySettings({ section = "appearance" }: { section?: SettingsSection }) {
+  return <SettingsView key={section} section={section} />;
+}
+function SettingsView({ section }: { section: SettingsSection }) {
   const settings = useAlloyPreferences(),
     { home } = useAlloy(),
     person = usePerson()!;
   const { data, account, services, act, refresh } = useApp();
   const shared = useResource(
-    () => workspaceServices.preferences(),
+    () => section === "notifications" ? workspaceServices.preferences() : Promise.resolve(null),
     `alloy-shared-notifications:${person.id}`,
   );
   const action = useAction(),
@@ -91,11 +101,11 @@ export function AlloySettings() {
     <div className="alloy-settings">
       <PageTitle title="Settings" />
       <nav className="alloy-settings-nav" aria-label="Settings sections">
-        {["Appearance", "Notifications", "Communication", "Account"].map(
-          (label) => (
-            <a key={label} href={`#${label.toLowerCase()}`}>
-              {label}
-            </a>
+        {sections.map(
+          (item) => (
+            <Link key={item.id} to={item.path} aria-current={section === item.id ? "page" : undefined}>
+              {item.label}
+            </Link>
           ),
         )}
       </nav>
@@ -109,54 +119,12 @@ export function AlloySettings() {
       <p className="alloy-settings-status" role="status">
         {settings.saving || action.pending ? "Saving…" : status}
       </p>
-      <section
+      {section === "appearance" && <section
         className="alloy-settings-section"
-        id="appearance"
         aria-labelledby="appearance-heading"
       >
         <h2 id="appearance-heading">Appearance</h2>
         <p>Saved to your account across devices.</p>
-        <label className="alloy-setting-row">
-          <span>Theme</span>
-          <Select
-            aria-label="Theme"
-            value={appearance.theme}
-            disabled={disabled}
-            onChange={(e) =>
-              save({
-                appearance: {
-                  theme: e.target.value as typeof appearance.theme,
-                },
-              })
-            }
-          >
-            <option value="plum">Plum</option>
-            <option value="graphite">Graphite</option>
-            <option value="light">Light</option>
-            <option value="system">Use device theme</option>
-          </Select>
-        </label>
-        <label className="alloy-setting-row">
-          <span>Accent color</span>
-          <Select
-            aria-label="Accent color"
-            value={appearance.accent}
-            disabled={disabled}
-            onChange={(e) =>
-              save({
-                appearance: {
-                  accent: e.target.value as typeof appearance.accent,
-                },
-              })
-            }
-          >
-            <option value="coral">Coral</option>
-            <option value="gold">Gold</option>
-            <option value="blue">Blue</option>
-            <option value="violet">Violet</option>
-            <option value="green">Green</option>
-          </Select>
-        </label>
         <label className="alloy-setting-row">
           <span>Text size</span>
           <Select
@@ -197,10 +165,9 @@ export function AlloySettings() {
         {toggle("Reduce motion", appearance.reducedMotion, (reducedMotion) =>
           save({ appearance: { reducedMotion } }),
         )}
-      </section>
-      <section
+      </section>}
+      {section === "notifications" && <section
         className="alloy-settings-section"
-        id="notifications"
         aria-labelledby="notifications-heading"
       >
         <h2 id="notifications-heading">Notifications</h2>
@@ -351,10 +318,9 @@ export function AlloySettings() {
           Voice and video calls are not available yet. Support cases and
           required service notices are sent separately.
         </p>
-      </section>
-      <section
+      </section>}
+      {section === "communication" && <section
         className="alloy-settings-section"
-        id="communication"
         aria-labelledby="communication-heading"
       >
         <h2 id="communication-heading">Communication and privacy</h2>
@@ -417,23 +383,26 @@ export function AlloySettings() {
           <p>You haven’t blocked anyone.</p>
         )}
         <p>Block or report someone from their conversation.</p>
-      </section>
-      <section
+      </section>}
+      {section === "account" && <section
         className="alloy-settings-section"
-        id="account"
         aria-labelledby="account-heading"
       >
         <h2 id="account-heading">Account</h2>
-        <dl>
-          <dt>Name</dt>
-          <dd>{person.name}</dd>
-          <dt>Handle</dt>
-          <dd>@{person.handle}</dd>
+        <dl className="alloy-account-details">
+          <div className="alloy-account-row">
+            <dt>Name</dt>
+            <dd>{person.name}</dd>
+          </div>
+          <div className="alloy-account-row">
+            <dt>Handle</dt>
+            <dd>@{person.handle}</dd>
+          </div>
           {account?.email && (
-            <>
+            <div className="alloy-account-row">
               <dt>Email</dt>
               <dd>{account.email}</dd>
-            </>
+            </div>
           )}
         </dl>
         <p>Alloy uses your Foundry account.</p>
@@ -469,7 +438,7 @@ export function AlloySettings() {
             Sign out
           </button>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

@@ -91,11 +91,7 @@ export function NewsStory({
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </h3>
-        {featured && (excerpt || homepage) && (
-          <p className="news-excerpt" aria-hidden={!excerpt || undefined}>
-            {excerpt}
-          </p>
-        )}
+        {featured && excerpt && <p className="news-excerpt">{excerpt}</p>}
         {article.license && (
           <small className="news-license">
             <a

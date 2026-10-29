@@ -10,7 +10,7 @@
 .site-header-inner {
   display: flex;
   align-items: center;
-  gap: 36px;
+  gap: 24px;
   height: 100%;
   padding-inline: 56px;
   min-width: 0;
@@ -35,14 +35,14 @@
   display: flex;
   align-items: center;
   flex: 1;
-  gap: 28px;
+  gap: 24px;
   min-width: 0;
 }
 .primary-navigation,
 .secondary-navigation {
   display: flex;
   align-items: center;
-  gap: 36px;
+  gap: 24px;
 }
 .primary-navigation a,
 .secondary-navigation a {
@@ -56,7 +56,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--text);
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -123,17 +123,17 @@
 .header-profile .account-toggle {
   width: 28px;
   min-width: 28px;
-  min-height: 36px;
+  min-height: var(--foundry-control-height);
   padding: 4px;
 }
 .header-sign-in {
   white-space: nowrap;
-  font-size: 13px;
-  min-height: 38px;
+  font-size: 14px;
+  min-height: var(--foundry-control-height);
   padding: 8px 14px;
 }
 .header-account-loading {
-  font-size: 13px;
+  font-size: 12px;
 }
 .site-navigation-toggle {
   display: none;
@@ -156,16 +156,16 @@
   padding: 4px 10px 12px;
   color: var(--muted);
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: 12px;
 }
 .header-account-menu a {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
-  padding: 10px;
+  min-height: var(--foundry-control-height);
+  padding: 8px 10px;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
 }
 .header-account-menu a:hover {
   color: var(--accent);
@@ -201,11 +201,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: var(--foundry-control-height);
   padding: 8px 2px;
   border-bottom: 2px solid transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .workspace-navigation nav a.active {
   color: var(--accent);
@@ -305,8 +305,8 @@
     gap: 8px 24px;
   }
   .primary-navigation a {
-    min-height: 48px;
-    padding: 12px 8px;
+    min-height: var(--foundry-control-height);
+    padding: 8px;
   }
   .secondary-navigation {
     flex-wrap: wrap;
@@ -316,7 +316,7 @@
     border-top: 1px solid var(--line);
   }
   .secondary-navigation a {
-    min-height: 40px;
+    min-height: var(--foundry-control-height);
     padding: 8px;
   }
   .header-account {
@@ -342,12 +342,12 @@
     gap: 12px;
     max-width: 65%;
     padding: 8px 12px;
-    min-height: 42px;
+    min-height: var(--foundry-control-height);
     border: 1px solid var(--line);
     background: var(--panel);
     color: var(--text);
     text-align: left;
-    font-size: 12px;
+    font-size: 14px;
   }
   .workspace-navigation-toggle[aria-expanded="true"] {
     border-color: var(--accent);
@@ -362,8 +362,8 @@
     gap: 8px 16px;
   }
   .workspace-navigation nav a {
-    min-height: 44px;
-    padding: 10px 8px;
+    min-height: var(--foundry-control-height);
+    padding: 8px;
     overflow-wrap: anywhere;
   }
   .notification-popover,
@@ -409,7 +409,6 @@
     min-width: 24px;
   }
   .header-sign-in {
-    font-size: 12px;
     padding-inline: 10px;
   }
   .primary-navigation {
