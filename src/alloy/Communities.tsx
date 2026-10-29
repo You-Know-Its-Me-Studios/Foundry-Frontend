@@ -22,8 +22,15 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
+import { ServiceError } from "../domain/models";
 import { alloyApi, type Community, type Member, type Person } from "./api";
-import { useAction, useAlloy, useResource, humanDate } from "./state";
+import {
+  useAction,
+  useAlloy,
+  useResource,
+  useTaskScope,
+  humanDate,
+} from "./state";
 import {
   Avatar,
   CommunityArtwork,
@@ -56,8 +63,9 @@ function useCommunityDraft<T extends Record<string, DraftValue>>(
   const key = `foundry:alloy:community-draft:${person.id}:${route}`;
   const [restored] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(key) || "null");
-      if (saved === null) return { value: initial, error: "" };
+      const stored = localStorage.getItem(key);
+      const saved = JSON.parse(stored || "null");
+      if (saved === null) return { value: initial, error: "", stored };
       if (typeof saved !== "object" || Array.isArray(saved))
         throw new Error("Invalid draft");
       const restored = { ...initial };
@@ -72,10 +80,11 @@ function useCommunityDraft<T extends Record<string, DraftValue>>(
         )
           (restored as Record<string, DraftValue>)[field] = candidate;
       }
-      return { value: restored, error: "" };
+      return { value: restored, error: "", stored };
     } catch {
       return {
         value: initial,
+        stored: null,
         error:
           "This browser could not restore your draft. Review the fields before continuing.",
       };
@@ -83,6 +92,7 @@ function useCommunityDraft<T extends Record<string, DraftValue>>(
   });
   const [error, setError] = useState(restored.error);
   const [value, setValue] = useState<T>(restored.value);
+  const lastStored = useRef(restored.stored);
   const current = useRef(value);
   current.current = value;
   function update(next: SetStateAction<T>) {
@@ -90,7 +100,9 @@ function useCommunityDraft<T extends Record<string, DraftValue>>(
     current.current = updated;
     setValue(updated);
     try {
-      localStorage.setItem(key, JSON.stringify(updated));
+      const serialized = JSON.stringify(updated);
+      localStorage.setItem(key, serialized);
+      lastStored.current = serialized;
       setError("");
     } catch {
       setError(
@@ -98,9 +110,30 @@ function useCommunityDraft<T extends Record<string, DraftValue>>(
       );
     }
   }
-  function clear() {
+  function matches(expected: T) {
+    return JSON.stringify(current.current) === JSON.stringify(expected);
+  }
+  function updateIfUnchanged(next: T, expected: T) {
+    if (!matches(expected)) return false;
     try {
-      if (localStorage.getItem(key) === JSON.stringify(current.current))
+      if (localStorage.getItem(key) !== lastStored.current) {
+        setError(
+          "This draft changed in another tab. Reload to use the latest answers.",
+        );
+        return false;
+      }
+    } catch {
+      // With browser storage unavailable, retain the in-memory draft and its existing warning.
+    }
+    update(next);
+    return true;
+  }
+  function clear(expected: T = current.current) {
+    try {
+      if (
+        matches(expected) &&
+        localStorage.getItem(key) === JSON.stringify(expected)
+      )
         localStorage.removeItem(key);
     } catch {
       setError(
@@ -108,7 +141,7 @@ function useCommunityDraft<T extends Record<string, DraftValue>>(
       );
     }
   }
-  return { value, update, clear, error };
+  return { value, update, clear, matches, updateIfUnchanged, error };
 }
 
 export function Communities() {
@@ -118,7 +151,7 @@ export function Communities() {
     <div className="alloy-page">
       <PageTitle eyebrow="COMMUNITIES" title="A place for your people.">
         <Link className="alloy-primary" to="/alloy/communities/new">
-          <Plus size={18} /> Create community
+          <Plus size={18} /> Create space
         </Link>
       </PageTitle>
       <p className="alloy-lede">
@@ -159,23 +192,10 @@ export function Communities() {
             rooms and roles as you go.
           </p>
           <Link className="alloy-secondary" to="/alloy/communities/new">
-            Create your first community
+            Create your first space
           </Link>
         </Empty>
       )}
-    </div>
-  );
-}
-
-export function CommunitySetup() {
-  const person = usePerson()!;
-  return (
-    <div className="alloy-page alloy-community-create">
-      <PageTitle title="Create a community" />
-      <p className="alloy-lede">
-        Bring your team, conversations, and shared work into one place.
-      </p>
-      <CommunityForm key={`${person.id}:new`} />
     </div>
   );
 }
@@ -196,50 +216,550 @@ const permissionLabels: Record<string, string> = {
   manageInvites: "Manage invitations",
   manageMessages: "Moderate messages",
 };
-
-function CommunityForm({
-  community,
-  done,
+const creationSteps = ["type", "details", "membership", "review"] as const;
+type CreationStep = (typeof creationSteps)[number];
+const stepLabels: Record<CreationStep, string> = {
+  type: "Type",
+  details: "Details",
+  membership: "Membership",
+  review: "Review",
+};
+const descriptionLabels: Record<string, string> = {
+  community: "What brings your community together?",
+  project: "What are you building?",
+  studio: "What does your team work on?",
+  "study-group": "What are you learning?",
+  blank: "What is this space for?",
+};
+const templateLabel = (template: { id: string; name: string }) =>
+  template.id === "blank" ? "Custom" : template.name;
+function detailsErrors(name: string, description: string) {
+  return {
+    name: !name.trim()
+      ? "Enter a name."
+      : name.trim().length > communityNameLimit
+        ? `Use ${communityNameLimit} characters or fewer for the name.`
+        : "",
+    description:
+      description.length > communityDescriptionLimit
+        ? `Use ${communityDescriptionLimit} characters or fewer for the description.`
+        : "",
+  };
+}
+function DetailsFields({
+  name,
+  description,
+  descriptionLabel,
+  update,
+  errors,
+  rows = 3,
 }: {
-  community?: Community;
-  done?: () => Promise<void>;
+  name: string;
+  description: string;
+  descriptionLabel: string;
+  update: (field: "name" | "description", value: string) => void;
+  errors: { name: string; description: string };
+  rows?: number;
 }) {
-  const { home, loading, error: homeError, refresh } = useAlloy(),
-    { services } = useApp(),
-    navigate = useNavigate();
-  const draft = useCommunityDraft(
-    community ? `${community.id}/settings/appearance` : "new",
-    {
-      name: community?.name || "",
-      description: community?.description || "",
-      visibility: community?.visibility || "private",
-      template: "community",
-      artworkMediaId: community?.artworkMediaId || "",
-      artworkName: "",
-      clientId: crypto.randomUUID(),
-    },
+  return (
+    <>
+      <Field
+        label="Name"
+        hint={`${name.length}/${communityNameLimit} characters`}
+      >
+        <input
+          required
+          maxLength={communityNameLimit}
+          value={name}
+          onChange={(event) => update("name", event.target.value)}
+          aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? "space-name-error" : undefined}
+        />
+      </Field>
+      {errors.name && (
+        <p id="space-name-error" role="alert" className="alloy-error-text">
+          {errors.name}
+        </p>
+      )}
+      <Field
+        label={descriptionLabel}
+        hint={`Optional · ${description.length}/${communityDescriptionLimit} characters`}
+      >
+        <textarea
+          rows={rows}
+          maxLength={communityDescriptionLimit}
+          value={description}
+          onChange={(event) => update("description", event.target.value)}
+          aria-invalid={!!errors.description}
+          aria-describedby={
+            errors.description ? "space-description-error" : undefined
+          }
+        />
+      </Field>
+      {errors.description && (
+        <p
+          id="space-description-error"
+          role="alert"
+          className="alloy-error-text"
+        >
+          {errors.description}
+        </p>
+      )}
+    </>
   );
+}
+
+export function CommunitySetup() {
+  const person = usePerson()!;
+  return <SpaceCreation key={person.id} />;
+}
+function SpaceCreation() {
+  const { home, loading, error: homeError, refresh } = useAlloy();
+  const [query, setQuery] = useSearchParams();
+  const navigate = useNavigate();
+  const action = useAction();
+  const isCurrentTask = useTaskScope("space-creation");
+  const active = useActivePage();
+  const draft = useCommunityDraft("new", {
+    name: "",
+    description: "",
+    visibility: "private",
+    template: "",
+    clientId: crypto.randomUUID(),
+    createdId: "",
+    submissionStarted: 0,
+  });
   const {
     name,
     description,
     visibility,
     template,
-    artworkMediaId,
-    artworkName,
+    createdId,
+    submissionStarted,
   } = draft.value;
+  const selectedTemplate = home?.templates?.find(
+    (item) => item.id === template,
+  );
+  const rawStep = query.get("step") || "type";
+  const requestedStep: CreationStep = creationSteps.includes(
+    rawStep as CreationStep,
+  )
+    ? (rawStep as CreationStep)
+    : "type";
+  const invalid = detailsErrors(name, description);
+  const [errors, setErrors] = useState({ name: "", description: "" });
+  const [membershipError, setMembershipError] = useState("");
+  const title = useRef<HTMLHeadingElement>(null);
+  const templatesReady = !!home?.templates;
+  const step: CreationStep =
+    templatesReady && !selectedTemplate
+      ? "type"
+      : ["membership", "review"].includes(requestedStep) &&
+          (invalid.name || invalid.description)
+        ? "details"
+        : requestedStep === "review" &&
+            !Object.hasOwn(membershipLabels, visibility)
+          ? "membership"
+          : requestedStep;
+  function go(next: CreationStep, replace = false) {
+    setQuery(next === "type" ? {} : { step: next }, { replace });
+  }
+  useEffect(() => {
+    if (templatesReady && step !== rawStep) go(step, true);
+  }, [templatesReady, step, rawStep]);
+  useEffect(() => {
+    title.current?.focus({ preventScroll: true });
+  }, [step]);
+  function update(field: "name" | "description", value: string) {
+    draft.update((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: "" }));
+    action.clearError();
+  }
+  function continueDetails(event: FormEvent) {
+    event.preventDefault();
+    setErrors(invalid);
+    if (!invalid.name && !invalid.description) go("membership");
+  }
+  function continueMembership(event: FormEvent) {
+    event.preventDefault();
+    if (!Object.hasOwn(membershipLabels, visibility)) {
+      setMembershipError("Choose who can join your space.");
+      return;
+    }
+    go("review");
+  }
+  async function create(event: FormEvent) {
+    event.preventDefault();
+    if (step !== "review" || !selectedTemplate) {
+      go("type");
+      return;
+    }
+    if (invalid.name || invalid.description) {
+      setErrors(invalid);
+      go("details");
+      return;
+    }
+    if (!Object.hasOwn(membershipLabels, visibility)) {
+      go("membership");
+      return;
+    }
+    const before = draft.value;
+    const submitted = { ...before, submissionStarted: 1 };
+    await action.run(async () => {
+      // Freeze these answers until the same request's outcome is confirmed.
+      if (!draft.updateIfUnchanged(submitted, before)) return;
+      let result: { id: string };
+      try {
+        result = submitted.createdId
+          ? { id: submitted.createdId }
+          : await alloyApi.saveCommunity({
+              clientId: submitted.clientId,
+              name: submitted.name.trim(),
+              description: submitted.description,
+              visibility: submitted.visibility,
+              template: submitted.template,
+              accent: "#FFBF00",
+            });
+      } catch (error) {
+        if (
+          active.current &&
+          error instanceof ServiceError &&
+          error.code === "VALIDATION"
+        )
+          draft.updateIfUnchanged(
+            { ...submitted, submissionStarted: 0 },
+            submitted,
+          );
+        throw error;
+      }
+      if (!active.current) return;
+      const acknowledged = { ...submitted, createdId: result.id };
+      if (!draft.updateIfUnchanged(acknowledged, submitted)) return;
+      await refresh();
+      if (!isCurrentTask() || !draft.matches(acknowledged)) return;
+      const created = await alloyApi.community(result.id);
+      if (!isCurrentTask() || !draft.matches(acknowledged)) return;
+      const initialRoom =
+        created.rooms.find(
+          (room) => room.subject === selectedTemplate.rooms[0],
+        ) || created.rooms[0];
+      draft.clear(acknowledged);
+      navigate(
+        initialRoom
+          ? `/alloy/messages/${initialRoom.id}`
+          : `/alloy/communities/${result.id}?view=rooms`,
+        { replace: true },
+      );
+    });
+  }
+  const locked = action.pending || !!createdId || !!submissionStarted;
+  const edit = (target: CreationStep, label: string) => (
+    <button
+      type="button"
+      className="alloy-secondary"
+      disabled={locked}
+      onClick={() => go(target)}
+      aria-label={label}
+    >
+      Edit
+    </button>
+  );
+  return (
+    <div className="alloy-page alloy-space-create">
+      <PageTitle title="Create a space" />
+      <p className="alloy-lede">
+        {step === "type"
+          ? "Choose the kind of space you want to create."
+          : selectedTemplate
+            ? templateLabel(selectedTemplate)
+            : "Loading space types…"}
+      </p>
+      <ol className="alloy-creation-progress" aria-label="Creation progress">
+        {creationSteps.map((item, index) => (
+          <li
+            key={item}
+            data-current={step === item}
+            aria-current={step === item ? "step" : undefined}
+          >
+            {index > 0 && (
+              <span className="alloy-creation-arrow" aria-hidden="true">
+                →
+              </span>
+            )}
+            <span>{stepLabels[item]}</span>
+          </li>
+        ))}
+      </ol>
+      <ErrorNotice error={action.error || draft.error} />
+      <ErrorNotice error={homeError} retry={() => void refresh()} />
+      {createdId && (
+        <p role="status" className="alloy-form-feedback">
+          Your space was created.{" "}
+          {step === "review" ? (
+            "Continue to open it."
+          ) : (
+            <button type="button" onClick={() => go("review")}>
+              Continue to space
+            </button>
+          )}
+        </p>
+      )}
+      {!!submissionStarted && !createdId && !action.pending && (
+        <p role="status" className="alloy-form-feedback">
+          Creation has not been confirmed. Your answers are kept unchanged so
+          retrying cannot create a second space.
+          {step !== "review" && (
+            <>
+              {" "}
+              <button type="button" onClick={() => go("review")}>
+                Review and retry
+              </button>
+            </>
+          )}
+        </p>
+      )}
+      {!templatesReady ? (
+        loading ? (
+          <Loading label="Loading space types…" />
+        ) : (
+          !homeError && (
+            <ErrorNotice
+              error="Space types could not be loaded."
+              retry={() => void refresh()}
+            />
+          )
+        )
+      ) : step === "type" ? (
+        <section className="alloy-creation-step" aria-label="Choose a space">
+          <div className="alloy-space-types">
+            {(home?.templates || []).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="alloy-space-type-card"
+                data-selected={template === item.id}
+                aria-pressed={template === item.id}
+                disabled={locked}
+                onClick={() => {
+                  draft.update((current) => ({
+                    ...current,
+                    template: item.id,
+                  }));
+                  action.clearError();
+                  go("details");
+                }}
+              >
+                <strong>{templateLabel(item)}</strong>
+                <p>{item.description}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : step === "details" ? (
+        <form
+          className="alloy-stack alloy-creation-step"
+          aria-label="Space details"
+          onSubmit={continueDetails}
+          noValidate
+        >
+          <h2 ref={title} tabIndex={-1}>
+            Details
+          </h2>
+          <fieldset className="alloy-stack" disabled={locked}>
+            <DetailsFields
+              name={name}
+              description={description}
+              descriptionLabel={
+                descriptionLabels[template] || descriptionLabels.blank
+              }
+              update={update}
+              errors={errors}
+            />
+          </fieldset>
+          <div className="alloy-actions">
+            <button
+              type="button"
+              className="alloy-secondary"
+              disabled={action.pending}
+              onClick={() => go("type")}
+            >
+              Back
+            </button>
+            <button className="alloy-primary" disabled={action.pending}>
+              Continue
+            </button>
+          </div>
+        </form>
+      ) : step === "membership" ? (
+        <form
+          className="alloy-stack alloy-creation-step"
+          aria-label="Space membership"
+          onSubmit={continueMembership}
+          noValidate
+        >
+          <h2 ref={title} tabIndex={-1}>
+            Membership
+          </h2>
+          <fieldset
+            className="alloy-membership-options"
+            disabled={locked}
+            aria-label="Who can join"
+          >
+            {Object.entries(membershipLabels).map(([value, label]) => (
+              <label
+                key={value}
+                className="alloy-membership-option"
+                data-selected={visibility === value}
+              >
+                <input
+                  type="radio"
+                  name="space-membership"
+                  value={value}
+                  checked={visibility === value}
+                  onChange={() => {
+                    draft.update((current) => ({
+                      ...current,
+                      visibility: value,
+                    }));
+                    setMembershipError("");
+                  }}
+                  required
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+          {membershipError && (
+            <p role="alert" className="alloy-error-text">
+              {membershipError}
+            </p>
+          )}
+          <div className="alloy-actions">
+            <button
+              type="button"
+              className="alloy-secondary"
+              disabled={action.pending}
+              onClick={() => go("details")}
+            >
+              Back
+            </button>
+            <button className="alloy-primary" disabled={action.pending}>
+              Continue
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form
+          className="alloy-stack alloy-creation-step"
+          aria-label="Create space"
+          onSubmit={create}
+        >
+          <h2 ref={title} tabIndex={-1}>
+            Review and create
+          </h2>
+          <div className="alloy-panel alloy-space-review">
+            <section className="alloy-space-review-section">
+              <header>
+                <h2>Space type</h2>
+                {edit("type", "Edit space type")}
+              </header>
+              <p>{selectedTemplate && templateLabel(selectedTemplate)}</p>
+            </section>
+            <section className="alloy-space-review-section">
+              <header>
+                <h2>Details</h2>
+                {edit("details", "Edit space details")}
+              </header>
+              <dl className="alloy-space-review-details">
+                <dt>Name</dt>
+                <dd>{name.trim()}</dd>
+                <dt>Description</dt>
+                <dd>{description || "No description added."}</dd>
+              </dl>
+            </section>
+            <section className="alloy-space-review-section">
+              <header>
+                <h2>Membership</h2>
+                {edit("membership", "Edit membership")}
+              </header>
+              <p>{membershipLabels[visibility as Community["visibility"]]}</p>
+            </section>
+            <section className="alloy-space-review-section">
+              <header>
+                <h2>Starting channels</h2>
+              </header>
+              {selectedTemplate?.rooms.length ? (
+                <ul className="alloy-space-review-channels">
+                  {selectedTemplate.rooms.map((room) => (
+                    <li key={room}>
+                      <Hash size={16} aria-hidden="true" />
+                      {room}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>
+                  Custom starts without channels. Add channels after creating
+                  your space.
+                </p>
+              )}
+            </section>
+          </div>
+          <div className="alloy-actions">
+            <button
+              type="button"
+              className="alloy-secondary"
+              disabled={action.pending || !!createdId}
+              onClick={() => go("membership")}
+            >
+              Back
+            </button>
+            <button className="alloy-primary" disabled={action.pending}>
+              {action.pending
+                ? createdId
+                  ? "Opening space…"
+                  : "Creating space…"
+                : createdId
+                  ? "Continue to space"
+                  : "Create space"}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function CommunityAppearanceForm({
+  community,
+  done,
+}: {
+  community: Community;
+  done?: () => Promise<void>;
+}) {
+  const { refresh } = useAlloy(),
+    { services } = useApp();
+  const draft = useCommunityDraft(`${community.id}/settings/appearance`, {
+    name: community.name,
+    description: community.description,
+    visibility: community.visibility,
+    artworkMediaId: community.artworkMediaId || "",
+    artworkName: "",
+  });
+  const { name, description, visibility, artworkMediaId, artworkName } =
+    draft.value;
   const action = useAction(),
-    upload = useAction();
-  const active = useActivePage();
+    upload = useAction(),
+    active = useActivePage();
   const fileInput = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File>();
-  const [nameError, setNameError] = useState(""),
-    [descriptionError, setDescriptionError] = useState(""),
-    [saved, setSaved] = useState(false),
-    [createdId, setCreatedId] = useState("");
-  const update = (field: keyof typeof draft.value, value: string) => {
-    setSaved(false);
+  const [errors, setErrors] = useState({ name: "", description: "" });
+  const [saved, setSaved] = useState(false);
+  function update(field: "name" | "description", value: string) {
     draft.update((current) => ({ ...current, [field]: value }));
-  };
+    setErrors((current) => ({ ...current, [field]: "" }));
+    setSaved(false);
+  }
   async function uploadArtwork(file: File) {
     setSelectedFile(file);
     await upload.run(async () => {
@@ -263,91 +783,41 @@ function CommunityForm({
       if (fileInput.current) fileInput.current.value = "";
     });
   }
-  const selectedTemplate = home?.templates?.find(
-    (item) => item.id === template,
-  );
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const invalidName = !name.trim()
-      ? "Enter a community name."
-      : name.trim().length > communityNameLimit
-        ? `Use ${communityNameLimit} characters or fewer for the community name.`
-        : "";
-    const invalidDescription =
-      description.length > communityDescriptionLimit
-        ? `Use ${communityDescriptionLimit} characters or fewer for the description.`
-        : "";
-    setNameError(invalidName);
-    setDescriptionError(invalidDescription);
-    if (invalidName || invalidDescription) return;
-    draft.update(draft.value);
+    const invalid = detailsErrors(name, description);
+    setErrors(invalid);
+    if (invalid.name || invalid.description) return;
+    const submitted = draft.value;
+    draft.update(submitted);
     await action.run(async () => {
-      if (!community && !createdId && !selectedTemplate)
-        throw new Error("Choose a starting structure for your community.");
       if (!Object.hasOwn(membershipLabels, visibility))
         throw new Error("Choose who can join your community.");
-      const result = createdId
-        ? { id: createdId }
-        : await alloyApi.saveCommunity(
-            {
-              name: name.trim(),
-              description,
-              visibility,
-              accent: "#FFBF00",
-              artworkMediaId: artworkMediaId || undefined,
-              ...(community
-                ? {}
-                : { template, clientId: draft.value.clientId }),
-            },
-            community?.id,
-          );
-      if (!community && active.current) setCreatedId(result.id);
+      await alloyApi.saveCommunity(
+        {
+          name: name.trim(),
+          description,
+          visibility,
+          accent: "#FFBF00",
+          artworkMediaId: artworkMediaId || undefined,
+        },
+        community.id,
+      );
       await refresh();
-      if (!active.current) return;
-      if (community) {
-        draft.clear();
-        setSaved(true);
-        await done?.();
-      } else {
-        const created = await alloyApi.community(result.id);
-        if (!active.current) return;
-        const initialRoom =
-          created.rooms.find(
-            (room) => room.subject === selectedTemplate?.rooms[0],
-          ) || created.rooms[0];
-        draft.clear();
-        navigate(
-          initialRoom
-            ? `/alloy/messages/${initialRoom.id}`
-            : `/alloy/communities/${result.id}?view=rooms`,
-          { replace: true },
-        );
-      }
+      if (!active.current || !draft.matches(submitted)) return;
+      draft.clear(submitted);
+      setSaved(true);
+      await done?.();
     });
   }
   return (
     <div className="alloy-community-setup">
       <form
-        className="alloy-stack alloy-community-form"
+        className="alloy-stack"
         onSubmit={submit}
-        aria-label={community ? "Community appearance" : "Create community"}
+        aria-label="Community appearance"
       >
         <ErrorNotice error={action.error || draft.error} />
-        {!community && homeError && <ErrorNotice error={homeError} />}
-        {!community && !home?.templates?.length && homeError && (
-          <button
-            type="button"
-            className="alloy-secondary"
-            onClick={() => void refresh()}
-          >
-            Retry starting structures
-          </button>
-        )}
-        {createdId && (
-          <p role="status" className="alloy-form-feedback">
-            Your community was created. Continue to open it.
-          </p>
-        )}
         {saved && (
           <p role="status" className="alloy-form-feedback">
             Community changes saved.
@@ -355,228 +825,46 @@ function CommunityForm({
         )}
         <fieldset
           className="alloy-stack"
-          disabled={action.pending || upload.pending || !!createdId}
+          disabled={action.pending || upload.pending}
         >
-          <div
-            className={community ? "alloy-stack" : "alloy-community-section"}
-          >
-            {!community && <h2>Community details</h2>}
-            <Field
-              label="Name"
-              hint={`${name.length}/${communityNameLimit} characters`}
+          <DetailsFields
+            name={name}
+            description={description}
+            descriptionLabel="What brings you together?"
+            rows={4}
+            update={update}
+            errors={errors}
+          />
+          <Field label="Membership">
+            <Select
+              value={visibility}
+              onChange={(event) => {
+                draft.update((current) => ({
+                  ...current,
+                  visibility: event.target.value as Community["visibility"],
+                }));
+                setSaved(false);
+              }}
             >
-              <input
-                required
-                maxLength={communityNameLimit}
-                value={name}
-                onChange={(event) => {
-                  update("name", event.target.value);
-                  if (
-                    event.target.value.trim() &&
-                    event.target.value.trim().length <= communityNameLimit
-                  )
-                    setNameError("");
-                }}
-                aria-invalid={!!nameError}
-                aria-describedby={
-                  nameError ? "community-name-error" : undefined
-                }
-              />
-            </Field>
-            {nameError && (
-              <p
-                id="community-name-error"
-                role="alert"
-                className="alloy-error-text"
-              >
-                {nameError}
-              </p>
-            )}
-            <Field
-              label={
-                community
-                  ? "What brings you together?"
-                  : "What’s this community for?"
-              }
-              hint={`Optional · ${description.length}/${communityDescriptionLimit} characters`}
-            >
-              <textarea
-                rows={community ? 4 : 3}
-                maxLength={communityDescriptionLimit}
-                value={description}
-                aria-invalid={!!descriptionError}
-                aria-describedby={
-                  descriptionError ? "community-description-error" : undefined
-                }
-                onChange={(event) => {
-                  update("description", event.target.value);
-                  if (event.target.value.length <= communityDescriptionLimit)
-                    setDescriptionError("");
-                }}
-              />
-            </Field>
-            {descriptionError && (
-              <p
-                id="community-description-error"
-                role="alert"
-                className="alloy-error-text"
-              >
-                {descriptionError}
-              </p>
-            )}
-          </div>
-          {!community && (
-            <fieldset className="alloy-community-section">
-              <legend>Starting structure</legend>
-              {loading && !home?.templates?.length && (
-                <p role="status">Loading starting structures…</p>
-              )}
-              <div className="alloy-template-options">
-                {(home?.templates || []).map((item) => (
-                  <label
-                    className="alloy-template-card"
-                    data-selected={template === item.id}
-                    key={item.id}
-                  >
-                    <input
-                      type="radio"
-                      name="community-template"
-                      value={item.id}
-                      checked={template === item.id}
-                      onChange={() => update("template", item.id)}
-                      required
-                    />
-                    <span>
-                      <strong>{item.name}</strong>
-                      {item.description && (
-                        <span className="alloy-template-description">
-                          {item.description}
-                        </span>
-                      )}
-                      <span className="alloy-template-channels">
-                        {item.rooms.length
-                          ? item.rooms.map((room) => `#${room}`).join(" · ")
-                          : "Start without channels"}
-                      </span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-          {community ? (
-            <Field label="Membership">
-              <Select
-                value={visibility}
-                onChange={(event) => update("visibility", event.target.value)}
-              >
-                {Object.entries(membershipLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          ) : (
-            <fieldset className="alloy-community-section">
-              <legend>Membership</legend>
-              <div className="alloy-membership-options">
-                {Object.entries(membershipLabels).map(([value, label]) => (
-                  <label
-                    className="alloy-membership-option"
-                    data-selected={visibility === value}
-                    key={value}
-                  >
-                    <input
-                      type="radio"
-                      name="community-membership"
-                      value={value}
-                      checked={visibility === value}
-                      onChange={() => update("visibility", value)}
-                      required
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-          {community ? (
-            <Field label="Community artwork">
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) void uploadArtwork(file);
-                }}
-              />
-            </Field>
-          ) : (
-            <fieldset className="alloy-community-section">
-              <legend>Community artwork</legend>
-              <div className="alloy-artwork-control">
-                <input
-                  ref={fileInput}
-                  hidden
-                  type="file"
-                  aria-label="Community image"
-                  accept="image/png,image/jpeg,image/webp,image/gif"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) void uploadArtwork(file);
-                  }}
-                />
-                {artworkMediaId && (
-                  <div className="alloy-artwork-preview">
-                    <CommunityArtwork
-                      mediaId={artworkMediaId}
-                      name={name.trim() || "Your community"}
-                    />
-                  </div>
-                )}
-                <p className="alloy-artwork-file">
-                  {selectedFile?.name ||
-                    artworkName ||
-                    (artworkMediaId
-                      ? "Community image uploaded"
-                      : "PNG, JPEG, WebP, or GIF. Up to 10 MB.")}
-                </p>
-                <div className="alloy-actions">
-                  <button
-                    type="button"
-                    className="alloy-secondary"
-                    onClick={() => fileInput.current?.click()}
-                  >
-                    {artworkMediaId || selectedFile
-                      ? "Replace image"
-                      : "Upload image"}
-                  </button>
-                  {(artworkMediaId || selectedFile) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        draft.update((current) => ({
-                          ...current,
-                          artworkMediaId: "",
-                          artworkName: "",
-                        }));
-                        setSelectedFile(undefined);
-                        upload.clearError();
-                        if (fileInput.current) fileInput.current.value = "";
-                      }}
-                    >
-                      Remove image
-                    </button>
-                  )}
-                </div>
-              </div>
-            </fieldset>
-          )}
-          {community && artworkName && (
-            <p className="alloy-muted">{artworkName} uploaded</p>
-          )}
+              {Object.entries(membershipLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Community artwork">
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void uploadArtwork(file);
+              }}
+            />
+          </Field>
+          {artworkName && <p className="alloy-muted">{artworkName} uploaded</p>}
         </fieldset>
         <ErrorNotice error={upload.error} />
         {upload.error && selectedFile && (
@@ -593,34 +881,12 @@ function CommunityForm({
         <div className="alloy-actions">
           <button
             className="alloy-primary"
-            disabled={
-              action.pending ||
-              upload.pending ||
-              (!community &&
-                !createdId &&
-                (!selectedTemplate || !!selectedFile))
-            }
+            disabled={action.pending || upload.pending}
           >
-            {action.pending
-              ? community
-                ? "Saving…"
-                : createdId
-                  ? "Opening community…"
-                  : "Creating community…"
-              : community
-                ? "Save changes"
-                : createdId
-                  ? "Continue to community"
-                  : "Create community"}
+            {action.pending ? "Saving…" : "Save changes"}
           </button>
-          <Link
-            to={
-              community
-                ? `/alloy/communities/${community.id}`
-                : "/alloy/communities"
-            }
-          >
-            {community ? "Back to community" : "Cancel"}
+          <Link to={`/alloy/communities/${community.id}`}>
+            Back to community
           </Link>
         </div>
       </form>
@@ -635,7 +901,10 @@ function CommunityForm({
               name={name || "Your community"}
             />
           ) : (
-            <span className="alloy-community-preview-initial" aria-hidden="true">
+            <span
+              className="alloy-community-preview-initial"
+              aria-hidden="true"
+            >
               {Array.from(name.trim() || "C")[0].toLocaleUpperCase()}
             </span>
           )}
@@ -644,28 +913,7 @@ function CommunityForm({
           <p className="alloy-eyebrow">Preview</p>
           <h2>{name.trim() || "Your community"}</h2>
           <p>{description || "Your community description will appear here."}</p>
-          <p className="alloy-muted">
-            {membershipLabels[visibility as Community["visibility"]]}
-          </p>
-          {!community && selectedTemplate && (
-            <>
-              <h3>Starting channels</h3>
-              {selectedTemplate.rooms.length ? (
-                <ul className="alloy-community-preview-channels">
-                  {selectedTemplate.rooms.map((room) => (
-                    <li key={room}>
-                      <Hash size={16} aria-hidden="true" />
-                      {room}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="alloy-muted">
-                  No channels yet. Add them after creating your community.
-                </p>
-              )}
-            </>
-          )}
+          <p className="alloy-muted">{membershipLabels[visibility]}</p>
         </div>
       </aside>
     </div>
@@ -918,7 +1166,7 @@ export function CommunitySettings() {
             <>
               {section === "appearance" && (
                 <>
-                  <CommunityForm community={community} done={done} />
+                  <CommunityAppearanceForm community={community} done={done} />
                   <DeleteCommunity community={community} />
                 </>
               )}

@@ -318,8 +318,8 @@ function Shell() {
         <Link
           className="alloy-rail-button alloy-rail-create"
           to="/alloy/communities/new"
-          aria-label="Create community"
-          title="Create community"
+          aria-label="Create space"
+          title="Create space"
         >
           <Plus size={20} />
         </Link>
@@ -865,7 +865,7 @@ function HomeScreen() {
     <div className="alloy-actions">
       <Link className="alloy-primary" to="/alloy/communities/new">
         <Plus size={18} />
-        Create community
+        Create space
       </Link>
       <Link className="alloy-secondary" to="/alloy/messages/new">
         <ChatCircle size={18} />
