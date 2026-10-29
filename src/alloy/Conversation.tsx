@@ -68,6 +68,7 @@ import {
 } from "./drafts";
 import { useDraft } from "./useDraft";
 import { ArtifactCreator, Worktable } from "./Worktable";
+import { ActionPopover } from "./ActionPopover";
 
 export function Conversations() {
   const { home, loading } = useAlloy();
@@ -394,7 +395,16 @@ function ConversationContent({ id }: { id: string }) {
     [search, setSearch] = useState(""),
     [matches, setMatches] = useState<Message[] | null>(null),
     [workView, setWorkView] = useState<"work" | "discussion">("work");
-  const [composeDialog, setComposeDialog] = useState<"share" | "request" | null>(null);
+  const [composePopover, setComposePopover] = useState<{
+    kind: "share" | "request";
+    anchor: HTMLButtonElement;
+  } | null>(null);
+  const headerShare = useRef<HTMLButtonElement>(null),
+    composerShare = useRef<HTMLButtonElement>(null),
+    composerHelp = useRef<HTMLButtonElement>(null);
+  function toggleCompose(kind: "share" | "request", anchor: HTMLButtonElement) {
+    setComposePopover((current) => current?.anchor === anchor ? null : { kind, anchor });
+  }
   type Panel = "members" | "pins" | "menu" | null;
   const panel = params.get("panel") as Panel;
   function setPanel(value: Panel) {
@@ -713,8 +723,11 @@ function ConversationContent({ id }: { id: string }) {
             <button
               className="alloy-icon"
               aria-label="Add to workbench"
+              ref={headerShare}
               disabled={!canSend}
-              onClick={() => setComposeDialog("share")}
+              aria-haspopup="dialog"
+              aria-expanded={composePopover?.anchor === headerShare.current}
+              onClick={(event) => toggleCompose("share", event.currentTarget)}
             >
               <FolderOpen size={21} />
             </button>
@@ -1153,12 +1166,24 @@ function ConversationContent({ id }: { id: string }) {
                     </label>
                   )}
                   {!support && (
-                    <button type="button" onClick={() => setComposeDialog("share")}>
+                    <button
+                      ref={composerShare}
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-expanded={composePopover?.anchor === composerShare.current}
+                      onClick={(event) => toggleCompose("share", event.currentTarget)}
+                    >
                       <Plus size={17} /> Add to workbench
                     </button>
                   )}
                   {!support && (
-                    <button type="button" onClick={() => setComposeDialog("request")}>
+                    <button
+                      ref={composerHelp}
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-expanded={composePopover?.anchor === composerHelp.current}
+                      onClick={(event) => toggleCompose("request", event.currentTarget)}
+                    >
                       Ask for help
                     </button>
                   )}
@@ -1182,31 +1207,33 @@ function ConversationContent({ id }: { id: string }) {
           )}
         </section>
       </div>
-      {composeDialog === "share" && canSend && !support && (
+      {canSend && !support && (
         <ArtifactCreator
           conversationId={id}
-          close={() => setComposeDialog(null)}
+          anchor={composePopover?.kind === "share" ? composePopover.anchor : null}
+          close={() => setComposePopover(null)}
           done={(artifact) => {
             state.setData((current) => current ? {
               ...current,
               artifacts: [...current.artifacts.filter((item) => item.id !== artifact.id), artifact],
             } : current);
-            setComposeDialog(null);
+            setComposePopover((current) => current?.kind === "share" ? null : current);
             void global.refresh();
           }}
         />
       )}
-      {composeDialog === "request" && canSend && !support && (
+      {canSend && !support && (
         <RequestCreator
           conversationId={id}
           artifacts={detail.artifacts}
-          close={() => setComposeDialog(null)}
+          anchor={composePopover?.kind === "request" ? composePopover.anchor : null}
+          close={() => setComposePopover(null)}
           done={(request) => {
             state.setData((current) => current ? {
               ...current,
               requests: [...current.requests.filter((item) => item.id !== request.id), request],
             } : current);
-            setComposeDialog(null);
+            setComposePopover((current) => current?.kind === "request" ? null : current);
             void global.refresh();
           }}
         />
@@ -2043,11 +2070,13 @@ function RequestCard({
 function RequestCreator({
   conversationId,
   artifacts,
+  anchor,
   close,
   done,
 }: {
   conversationId: string;
   artifacts: Detail["artifacts"];
+  anchor: HTMLButtonElement | null;
   close: () => void;
   done: (request: Detail["requests"][number]) => void;
 }) {
@@ -2058,7 +2087,7 @@ function RequestCreator({
     [artifactId, setArtifactId] = useState(""),
     action = useAction();
   return (
-    <Modal title="Ask for help" compact close={close} busy={action.pending}>
+    <ActionPopover title="Ask for help" anchor={anchor} close={close}>
       <form
         className="alloy-stack"
         onSubmit={(e) => {
@@ -2071,6 +2100,10 @@ function RequestCreator({
               artifactId: artifactId || undefined,
             });
             if (!isCurrentTask()) return;
+            setKind("help");
+            setTitle("");
+            setBody("");
+            setArtifactId("");
             done(request);
           });
         }}
@@ -2116,14 +2149,14 @@ function RequestCreator({
             </Field>
           )}
         </fieldset>
-        <footer className="alloy-dialog-actions">
-          <button type="button" className="alloy-secondary" disabled={action.pending} onClick={close}>Cancel</button>
+        <div className="alloy-popover-actions">
+          <button type="button" className="alloy-secondary" onClick={close}>Cancel</button>
           <button className="alloy-primary" disabled={action.pending}>
             {action.pending ? "Posting…" : "Post request"}
           </button>
-        </footer>
+        </div>
       </form>
-    </Modal>
+    </ActionPopover>
   );
 }
 function PinsPanel({

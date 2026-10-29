@@ -33,9 +33,10 @@ import {
   Field,
   Loading,
   TaskPage,
-  Modal,
   Select,
 } from "./ui";
+
+import { ActionPopover } from "./ActionPopover";
 
 const intentLabels = {
   "just-sharing": "Take a look",
@@ -44,10 +45,12 @@ const intentLabels = {
 };
 export function ArtifactCreator({
   conversationId,
+  anchor,
   close,
   done,
 }: {
   conversationId: string;
+  anchor: HTMLButtonElement | null;
   close: () => void;
   done: (artifact: Artifact) => void;
 }) {
@@ -72,125 +75,133 @@ export function ArtifactCreator({
         mediaId: media?.id,
         notes,
       });
-      if (isCurrentTask()) done(artifact);
+      if (isCurrentTask()) {
+        setTitle("");
+        setKind("image");
+        setIntent("just-sharing");
+        setText("");
+        setNotes("");
+        setMedia(undefined);
+        upload.clearError();
+        done(artifact);
+      }
     });
   }
   return (
-    <Modal title="Add to workbench" compact close={close} busy={action.pending || upload.pending}>
-          <form className="alloy-stack" onSubmit={submit}>
-            <fieldset
-              className="alloy-stack alloy-page-fields"
-              disabled={action.pending || upload.pending}
+    <ActionPopover title="Add to workbench" anchor={anchor} close={close}>
+      <form className="alloy-stack" onSubmit={submit}>
+        <fieldset
+          className="alloy-stack alloy-page-fields"
+          disabled={action.pending || upload.pending}
+        >
+          <ErrorNotice error={action.error || upload.error} />
+          <Field label="Title">
+            <input
+              value={title}
+              required
+              maxLength={100}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </Field>
+          <Field label="Contribution type">
+            <Select
+              value={kind}
+              onChange={(e) => {
+                setKind(e.target.value as Artifact["kind"]);
+                setMedia(undefined);
+              }}
             >
-              <ErrorNotice error={action.error || upload.error} />
-              <Field label="Title">
-                <input
-                  value={title}
-                  required
-                  maxLength={100}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              </Field>
-              <div className="alloy-work-type-row">
-                <Field label="Contribution type">
-                  <Select
-                    value={kind}
-                    onChange={(e) => {
-                      setKind(e.target.value as Artifact["kind"]);
-                      setMedia(undefined);
-                    }}
-                  >
-                    <option value="image">Image</option>
-                    <option value="text">Writing</option>
-                    <option value="code">Code</option>
-                    <option value="file">Plain text file</option>
-                  </Select>
-                </Field>
-                <Field label="Sharing purpose">
-                  <Select
-                    value={intent}
-                    onChange={(e) => setIntent(e.target.value)}
-                  >
-                    {Object.entries(intentLabels).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              </div>
-              {kind === "text" || kind === "code" ? (
-                <Field label={kind === "code" ? "Code" : "Text"}>
-                  <textarea
-                    rows={9}
-                    className={kind === "code" ? "alloy-code-input" : ""}
-                    value={text}
-                    required
-                    maxLength={200000}
-                    onChange={(e) => setText(e.target.value)}
-                    spellCheck={kind !== "code"}
-                  />
-                </Field>
-              ) : (
-                <Field
-                  label="File"
-                  hint={
-                    kind === "image"
-                      ? "PNG, JPEG, WebP, or GIF."
-                      : "UTF-8 plain text or Markdown files."
-                  }
-                >
-                  <input
-                    type="file"
-                    required={!media}
-                    disabled={upload.pending}
-                    accept={
-                      kind === "image"
-                        ? "image/png,image/jpeg,image/webp,image/gif"
-                        : "text/plain,text/markdown,.txt,.md"
-                    }
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file)
-                        void upload.run(async () => {
-                          const result = await services.media.upload(file);
-                          setMedia({ id: result.id, name: result.name });
-                          if (!title) setTitle(file.name.slice(0, 100));
-                        });
-                    }}
-                  />
-                </Field>
-              )}
-              {media && <p className="alloy-muted">{media.name} uploaded</p>}
-              <Field label="Context (optional)">
-                <textarea
-                  rows={2}
-                  value={notes}
-                  maxLength={4000}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </Field>
-            </fieldset>
-            <footer className="alloy-dialog-actions">
-              <button type="button" className="alloy-secondary" disabled={action.pending || upload.pending} onClick={close}>Cancel</button>
-              <button
-                className="alloy-primary"
-                disabled={
-                  action.pending ||
-                  upload.pending ||
-                  (!(kind === "code" || kind === "text") && !media)
+              <option value="image">Image</option>
+              <option value="text">Writing</option>
+              <option value="code">Code</option>
+              <option value="file">Plain text file</option>
+            </Select>
+          </Field>
+          <Field label="Sharing purpose">
+            <Select
+              value={intent}
+              onChange={(e) => setIntent(e.target.value)}
+            >
+              {Object.entries(intentLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {kind === "text" || kind === "code" ? (
+            <Field label={kind === "code" ? "Code" : "Text"}>
+              <textarea
+                rows={4}
+                className={kind === "code" ? "alloy-code-input" : ""}
+                value={text}
+                required
+                maxLength={200000}
+                onChange={(e) => setText(e.target.value)}
+                spellCheck={kind !== "code"}
+              />
+            </Field>
+          ) : (
+            <Field
+              label="File"
+              hint={
+                kind === "image"
+                  ? "PNG, JPEG, WebP, or GIF."
+                  : "UTF-8 plain text or Markdown files."
+              }
+            >
+              <input
+                type="file"
+                required={!media}
+                disabled={upload.pending}
+                accept={
+                  kind === "image"
+                    ? "image/png,image/jpeg,image/webp,image/gif"
+                    : "text/plain,text/markdown,.txt,.md"
                 }
-              >
-                <Plus size={18} />
-                {upload.pending
-                  ? "Uploading…"
-                  : action.pending
-                    ? "Adding to workbench…"
-                    : "Add to workbench"}
-              </button>
-            </footer>
-          </form>
-    </Modal>
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file)
+                    void upload.run(async () => {
+                      const result = await services.media.upload(file);
+                      if (!isCurrentTask()) return;
+                      setMedia({ id: result.id, name: result.name });
+                      if (!title) setTitle(file.name.slice(0, 100));
+                    });
+                }}
+              />
+            </Field>
+          )}
+          {media && <p className="alloy-muted">{media.name} uploaded</p>}
+          <Field label="Context (optional)">
+            <textarea
+              rows={2}
+              value={notes}
+              maxLength={4000}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </Field>
+        </fieldset>
+        <div className="alloy-popover-actions">
+          <button type="button" className="alloy-secondary" onClick={close}>Cancel</button>
+          <button
+            className="alloy-primary"
+            disabled={
+              action.pending ||
+              upload.pending ||
+              (!(kind === "code" || kind === "text") && !media)
+            }
+          >
+            <Plus size={18} />
+            {upload.pending
+              ? "Uploading…"
+              : action.pending
+                ? "Adding to workbench…"
+                : "Add to workbench"}
+          </button>
+        </div>
+      </form>
+    </ActionPopover>
   );
 }
 export function Worktable({

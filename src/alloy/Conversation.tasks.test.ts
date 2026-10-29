@@ -95,15 +95,13 @@ function deferred<T>() {
 }
 async function submit() {
   await act(async () => {
-    (container.querySelector("dialog form") || container.querySelector("form"))!
+    (container.querySelector('[role="dialog"] form') || container.querySelector("form"))!
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
 }
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   Element.prototype.scrollIntoView = vi.fn();
-  HTMLDialogElement.prototype.showModal = vi.fn(function(this: HTMLDialogElement) { this.open = true; });
-  HTMLDialogElement.prototype.close = vi.fn(function(this: HTMLDialogElement) { this.open = false; });
   localStorage.clear();
   for (const mock of Object.values(mocks.api)) mock.mockReset();
   mocks.refresh.mockReset().mockResolvedValue(undefined);

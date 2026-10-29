@@ -133,7 +133,7 @@
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 0;
   background: transparent;
   color: inherit;
   padding: 6px 0;
@@ -165,7 +165,7 @@
   width: 100%;
   min-width: 0;
   border: 1px solid var(--alloy-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--alloy-input);
   color: var(--alloy-text);
   padding: 5px 10px;
@@ -187,6 +187,7 @@
   flex: 0 0 auto;
   min-height: 0;
 }
+.alloy-app input[type="radio"] { border-radius: 50%; }
 .alloy-app input[type="file"] {
   padding: 7px;
   font-size: var(--alloy-meta-size);
@@ -197,7 +198,7 @@
   color: var(--alloy-text);
   background: var(--alloy-raised);
   border: 1px solid var(--alloy-border);
-  border-radius: 5px;
+  border-radius: 0;
   padding: 8px 12px;
   margin-inline-end: 12px;
   cursor: pointer;
@@ -233,7 +234,7 @@
   justify-content: center;
   gap: 8px;
   padding: 5px 12px;
-  border-radius: 8px;
+  border-radius: 0;
   min-height: var(--alloy-button-height);
   font-weight: 600;
   line-height: var(--alloy-body-line);
@@ -274,7 +275,7 @@
   height: var(--alloy-button-height);
   padding: 0;
   flex: 0 0 auto;
-  border-radius: 8px;
+  border-radius: 0;
 }
 .alloy-app .alloy-icon:hover {
   background: var(--alloy-raised);
@@ -375,7 +376,7 @@
 .alloy-app .alloy-panel {
   background: var(--alloy-surface);
   border: 1px solid var(--alloy-border);
-  border-radius: 12px;
+  border-radius: 0;
   padding: var(--alloy-panel-padding);
   min-width: 0;
 }
@@ -406,7 +407,7 @@
   padding: var(--alloy-panel-padding);
   background: var(--alloy-surface);
   border: 1px solid var(--alloy-border);
-  border-radius: 11px;
+  border-radius: 0;
   min-width: 0;
 }
 .alloy-app .alloy-room-card:hover {
@@ -437,7 +438,7 @@
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
   font-size: var(--alloy-meta-size);
-  border-radius: 10px;
+  border-radius: 0;
   min-width: 21px;
   height: 21px;
   display: grid;
@@ -448,7 +449,7 @@
 .alloy-app .alloy-quiet {
   border: 1px solid var(--alloy-border);
   background: var(--alloy-surface);
-  border-radius: 11px;
+  border-radius: 0;
   display: flex;
   align-items: flex-start;
   gap: 18px;
@@ -511,7 +512,7 @@
   background: var(--alloy-warning-bg);
   color: var(--alloy-error-text);
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   margin: 12px 0;
   overflow-wrap: anywhere;
 }
@@ -568,7 +569,7 @@
 }
 .alloy-app fieldset:where(:not(.alloy-page-fields)) {
   border: 1px solid var(--alloy-border);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 14px 16px;
   min-width: 0;
   margin: 0;
@@ -623,7 +624,7 @@
   gap: 16px;
   padding: 16px;
   border: 1px solid var(--alloy-warning-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--alloy-warning-bg);
 }
 .alloy-app .alloy-hub-list { display: flex; flex-direction: column; }
@@ -639,7 +640,7 @@
   width: 100%;
   max-height: 260px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 0;
   margin: 0 0 12px;
 }
 .alloy-app .alloy-hub-list-row .alloy-community-artwork {
@@ -686,7 +687,7 @@
   background: var(--alloy-surface);
   border: 1px solid var(--alloy-border);
   padding: 5px 10px;
-  border-radius: 12px;
+  border-radius: 0;
   margin: var(--alloy-section-gap) 0 12px;
   min-height: var(--alloy-input-height);
 }
@@ -776,7 +777,7 @@
   min-height: 0;
   background: var(--alloy-surface);
   border: 1px solid var(--alloy-border);
-  border-radius: 10px;
+  border-radius: 0;
 }
 .alloy-app .alloy-panel-title {
   padding: var(--alloy-panel-padding) var(--alloy-panel-padding) 0;
@@ -910,7 +911,7 @@
   margin: 12px var(--alloy-content-padding) calc(16px + env(safe-area-inset-bottom));
   padding: 5px 10px;
   border: 1px solid var(--alloy-border);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--alloy-input);
 }
 .alloy-app .alloy-composer-input {
@@ -932,7 +933,7 @@
 .alloy-app .alloy-send {
   width: var(--alloy-button-height);
   height: var(--alloy-button-height);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
   flex: 0 0 auto;
@@ -990,7 +991,7 @@
   padding: 10px 12px;
   background: var(--alloy-raised);
   font-size: var(--alloy-meta-size);
-  border-radius: 6px;
+  border-radius: 0;
   margin-bottom: 10px;
 }
 .alloy-app .alloy-thread-banner {
@@ -1008,7 +1009,7 @@
   gap: 7px;
   background: var(--alloy-raised);
   border: 1px solid var(--alloy-border);
-  border-radius: 6px;
+  border-radius: 0;
   font-size: var(--alloy-meta-size);
   padding: 5px 8px;
 }
@@ -1031,7 +1032,7 @@
   padding: var(--alloy-panel-padding);
   background: var(--alloy-accent-soft);
   border: 1px solid var(--alloy-border);
-  border-radius: 10px;
+  border-radius: 0;
   margin-bottom: 20px;
 }
 .alloy-app .alloy-request-banner p {
@@ -1099,7 +1100,7 @@
 .alloy-app .alloy-viewer {
   margin: 0;
   border: 1px solid var(--alloy-border);
-  border-radius: 9px;
+  border-radius: 0;
   overflow: hidden;
   background: var(--alloy-canvas);
 }
@@ -1286,7 +1287,7 @@
   padding: var(--alloy-panel-padding);
   margin-top: 16px;
   border: 1px solid var(--alloy-border);
-  border-radius: 9px;
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1343,7 +1344,7 @@
 }
 .alloy-app .alloy-annotation-form {
   background: var(--alloy-surface);
-  border-radius: 10px;
+  border-radius: 0;
   padding: var(--alloy-panel-padding);
   margin-top: 24px;
 }
@@ -1391,14 +1392,14 @@
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
   transform: translateY(-180%);
-  border-radius: 6px;
+  border-radius: 0;
 }
 .alloy-app .alloy-skip:focus {
   transform: translateY(0);
 }
 .alloy-app .alloy-modal {
   border: 1px solid var(--alloy-border);
-  border-radius: 15px;
+  border-radius: 0;
   padding: 0;
   max-width: min(600px, calc(100vw - 32px));
   width: 600px;
@@ -1492,7 +1493,7 @@
   height: 44px;
   min-height: 44px;
   border: 2px solid transparent;
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--alloy-raised);
   color: var(--alloy-muted);
   flex: 0 0 auto;
@@ -1513,7 +1514,7 @@
   height: 32px;
   left: -16px;
   top: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--alloy-accent);
 }
 .alloy-app .alloy-rail-communities .alloy-community-artwork,
@@ -1522,7 +1523,7 @@
   height: 100%;
   min-height: 0;
   margin: 0;
-  border-radius: 11px;
+  border-radius: 0;
   object-fit: cover;
 }
 .alloy-app .alloy-rail-badge {
@@ -1532,7 +1533,7 @@
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
   border: 2px solid var(--alloy-rail);
-  border-radius: 12px;
+  border-radius: 0;
   min-width: 22px;
   padding: 0 4px;
   font-size: var(--alloy-meta-size);
@@ -1546,7 +1547,7 @@
 }
 .alloy-app .alloy-rail-create {
   border: 1px solid var(--alloy-border);
-  border-radius: 50%;
+  border-radius: 0;
 }
 .alloy-app .alloy-sidebar {
   grid-area: sidebar;
@@ -1643,7 +1644,7 @@
   display: grid;
   place-items: center;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 0;
   margin: 0;
   background: var(--alloy-raised);
   color: var(--alloy-muted);
@@ -1686,7 +1687,7 @@
   min-width: 0;
   min-height: var(--alloy-row-height);
   padding: 5px 8px;
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--alloy-secondary);
   font-size: var(--alloy-body-size);
 }
@@ -1785,7 +1786,7 @@
   width: min(420px, 45%);
   padding: 0 12px;
   border: 1px solid var(--alloy-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--alloy-input);
   color: var(--alloy-muted);
 }
@@ -1947,7 +1948,7 @@
   width: auto;
   height: var(--alloy-button-height);
   flex: 0 0 auto;
-  border-radius: 8px;
+  border-radius: 0;
   min-width: 110px;
 }
 .alloy-app .alloy-channel-icon {
@@ -1994,13 +1995,13 @@
   display: block;
   width: 100%;
   padding: 0;
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
 }
 .alloy-app .alloy-attachment-preview img {
   width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: 0;
   object-fit: contain;
 }
 .alloy-app .alloy-attachment figcaption a {
@@ -2089,7 +2090,7 @@
   height: var(--alloy-input-height);
   border: 1px solid var(--alloy-border);
   background: var(--alloy-input);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 0 12px;
   color: var(--alloy-muted);
 }
@@ -2156,11 +2157,7 @@
 .alloy-app .alloy-page-fields > button {
   align-self: flex-start;
 }
-.alloy-app .alloy-work-type-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-}
+
 .alloy-app .alloy-conversation-member-list .alloy-member {
   padding: 12px 0;
 }
@@ -2177,11 +2174,6 @@
   border-bottom: 1px solid var(--alloy-border);
   overflow-wrap: anywhere;
 }
-@media (max-width: 599px) {
-  .alloy-app .alloy-work-type-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .alloy-app .alloy-community-setup {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -2192,7 +2184,7 @@
   position: static;
   padding: 0;
   border: 1px solid var(--alloy-border);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--alloy-surface);
   min-width: 0;
   overflow: hidden;
@@ -2218,15 +2210,41 @@
 .alloy-app .alloy-hub-settings-nav a[aria-current="page"] {
   color: var(--alloy-accent); border-color: var(--alloy-accent);
 }
-.alloy-app .alloy-hub-save-actions, .alloy-app .alloy-dialog-actions {
+.alloy-app .alloy-hub-save-actions, .alloy-app .alloy-popover-actions {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
 }
-.alloy-app .alloy-compose-dialog {
-  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+.alloy-app .alloy-action-popover {
+  position: fixed;
+  z-index: 90;
+  width: min(360px, calc(100vw - 32px));
+  border: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
 }
-.alloy-app .alloy-compose-dialog::backdrop { background: #0008; backdrop-filter: none; }
-.alloy-app .alloy-compose-dialog > .alloy-modal-content { padding: 20px; }
-.alloy-app .alloy-compose-dialog .alloy-dialog-actions { padding-top: 4px; }
+.alloy-app .alloy-action-popover-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.alloy-app .alloy-action-popover-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.alloy-app .alloy-action-popover header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.alloy-app .alloy-action-popover h2 { font-size: var(--alloy-body-size); }
+.alloy-app .alloy-action-popover .alloy-stack { gap: 12px; }
+.alloy-app .alloy-action-popover .alloy-field { gap: 4px; }
+.alloy-app .alloy-action-popover textarea { max-height: 200px; }
+.alloy-app .alloy-action-popover input[type="file"] { padding: 4px; }
+.alloy-app .alloy-action-popover .alloy-popover-actions { justify-content: flex-start; }
 .alloy-app .alloy-settings-layout,
 .alloy-app .alloy-settings {
   display: flex;
@@ -2313,7 +2331,7 @@
   height: 26px;
   min-height: 0;
   padding: 3px;
-  border-radius: 20px;
+  border-radius: 0;
   border: 1px solid var(--alloy-border);
   background: var(--alloy-raised);
   flex-shrink: 0;
@@ -2345,7 +2363,7 @@
   gap: 16px;
   background: var(--alloy-accent-soft);
   border: 1px solid var(--alloy-border);
-  border-radius: 8px;
+  border-radius: 0;
   padding: var(--alloy-panel-padding);
 }
 .alloy-app .alloy-related-work {
@@ -2366,7 +2384,7 @@
   gap: 12px;
   padding: var(--alloy-panel-padding);
   border: 1px solid var(--alloy-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--alloy-surface);
   min-width: 0;
 }
@@ -2401,7 +2419,7 @@
   gap: 12px;
   padding: 5px 10px;
   border: 1px solid var(--alloy-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--alloy-input);
   color: var(--alloy-text);
 }
@@ -2421,7 +2439,7 @@
   overflow-y: auto;
   padding: 6px;
   border: 1px solid var(--alloy-border-hover);
-  border-radius: 9px;
+  border-radius: 0;
   background: var(--alloy-surface);
   color: var(--alloy-text);
   box-shadow: var(--alloy-shadow);
@@ -2429,7 +2447,7 @@
 }
 .alloy-app .alloy-select-option {
   padding: 5px 10px;
-  border-radius: 5px;
+  border-radius: 0;
   cursor: pointer;
   min-height: var(--alloy-row-height);
   overflow-wrap: anywhere;
@@ -2483,7 +2501,7 @@
 }
 .alloy-app .alloy-home-community-artwork {
   width: 44px; height: 44px; flex: 0 0 44px; overflow: hidden;
-  display: grid; place-items: center; border-radius: 8px; background: var(--alloy-raised);
+  display: grid; place-items: center; border-radius: 0; background: var(--alloy-raised);
 }
 .alloy-app .alloy-home-community-artwork .alloy-community-artwork {
   width: 100%; height: 100%; object-fit: cover; margin: 0;
@@ -2578,7 +2596,7 @@
   min-height: var(--alloy-button-height);
   padding: var(--alloy-panel-padding);
   border: 1px solid var(--alloy-border);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--alloy-surface);
   color: var(--alloy-text);
   text-align: left;
@@ -2663,7 +2681,7 @@
   min-width: 0;
   padding: 4px 8px;
   border: 1px solid var(--alloy-border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--alloy-raised);
   color: var(--alloy-secondary);
   font-size: var(--alloy-meta-size);
@@ -2672,13 +2690,13 @@
 .alloy-app .alloy-membership-option {
   display: flex; align-items: flex-start; gap: 10px; margin: 0;
   padding: var(--alloy-panel-padding); background: var(--alloy-surface);
-  border: 1px solid var(--alloy-border); border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--alloy-border); border-radius: 0; cursor: pointer;
 }
 .alloy-app .alloy-membership-option > span { min-width: 0; }
 .alloy-app .alloy-membership-option input { margin-top: 2px; }
 .alloy-app .alloy-membership-option[data-selected="true"] { border-color: var(--alloy-accent); background: var(--alloy-accent-soft); }
 .alloy-app .alloy-membership-options { display: grid; gap: 8px; }
-.alloy-app .alloy-community-preview-initial { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: var(--alloy-accent-soft); color: var(--alloy-accent); font-size: var(--alloy-section-size); font-weight: 600; }
+.alloy-app .alloy-community-preview-initial { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 0; background: var(--alloy-accent-soft); color: var(--alloy-accent); font-size: var(--alloy-section-size); font-weight: 600; }
 .alloy-app .alloy-community-preview-banner { height: 96px; background: var(--alloy-raised); overflow: hidden; display: grid; place-items: center; }
 .alloy-app .alloy-community-preview-banner .alloy-community-artwork { width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
 .alloy-app .alloy-community-preview-copy { padding: var(--alloy-panel-padding); display: grid; gap: 10px; }

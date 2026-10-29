@@ -183,6 +183,7 @@ export function Select({
         ?.scrollIntoView({ block: "nearest" });
   }, [active, open, listId]);
   const host =
+    trigger.current?.closest(".alloy-action-popover") ||
     trigger.current?.closest("dialog") ||
     trigger.current?.closest(".alloy-app");
   const label =
@@ -445,14 +446,10 @@ export function Modal({
   title,
   close,
   children,
-  compact = false,
-  busy = false,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
-  compact?: boolean;
-  busy?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -471,7 +468,7 @@ export function Modal({
   return (
     <dialog
       ref={dialog}
-      className={`alloy-modal${compact ? " alloy-compose-dialog" : ""}`}
+      className="alloy-modal"
       aria-labelledby={titleId}
       onKeyDown={(e) => {
         if (e.key !== "Tab") return;
@@ -492,10 +489,10 @@ export function Modal({
       }}
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) close();
+        close();
       }}
       onClick={(e) => {
-        if (!busy && e.target === e.currentTarget) {
+        if (e.target === e.currentTarget) {
           const rect = e.currentTarget.getBoundingClientRect();
           if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) close();
         }
@@ -504,7 +501,7 @@ export function Modal({
       <div className="alloy-app alloy-modal-content">
         <header>
           <h2 id={titleId}>{title}</h2>
-          <button className="alloy-icon" onClick={close} disabled={busy} aria-label="Close">
+          <button className="alloy-icon" onClick={close} aria-label="Close">
             <X size={22} />
           </button>
         </header>
