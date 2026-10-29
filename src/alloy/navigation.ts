@@ -24,8 +24,8 @@ export async function openAlloyTab(destination: () => Promise<string>) {
   (window as Window & { applyApplicationBranding?: (path: string, target: Document) => void }).applyApplicationBranding?.("/alloy", tab.document);
   tab.document.body.textContent = "Opening your Alloy conversation…";
   try {
-    const href = alloyDestination(await destination());
-    if (!href)
+    const href = await destination();
+    if (!/^\/alloy(?:\/|\?|#|$)/.test(href))
       throw new Error("This Alloy destination is unavailable.");
     if (!tab.closed) {
       const link = tab.document.createElement("a");
