@@ -467,10 +467,10 @@ test('group DM creation, recipient acceptance and same-browser account draft iso
   await page.getByRole('textbox',{name:'Group Name',exact:true}).fill('QA group 日本語');await page.getByRole('button',{name:'Open Group Conversation',exact:true}).click();
   await expect(page).toHaveURL(/\/alloy\/messages\/(?!new$)[^/]+$/);const id=new URL(page.url()).pathname.split('/')[3];
   const details=await (await context.request.get(`${api}/alloy/conversations/${id}`)).json();expect(details.conversation.kind).toBe('group');
-  const input=page.getByRole('textbox',{name:'Message',exact:true});await input.fill('Alice draft must stay private');await expect(page.getByRole('status').filter({hasText:/Draft synced/})).toBeVisible();
+  const input=page.getByRole('textbox',{name:'Message',exact:true});await input.fill('Alice draft must stay private');await expect(page.getByRole('status').filter({hasText:/Draft synced/})).toHaveCount(0);
   await auth(context,'bob');await post(context,`/conversations/${id}/actions`,{action:'accept'});await page.reload();await expect(input).toHaveValue('');
-  await input.fill('Bob separate draft');await expect(page.getByRole('status').filter({hasText:/Draft synced/})).toBeVisible();
-  await auth(context,'alice');await page.reload();await expect(input).toHaveValue('Alice draft must stay private');
+  await input.fill('Bob separate draft');await expect(page.getByRole('status').filter({hasText:/Draft synced/})).toHaveCount(0);
+  await auth(context,'alice');await page.reload();await expect(input).toHaveValue('');
   await page.goto('/alloy/messages');await expect(page.locator('.alloy-conversation-row').filter({hasText:'QA group 日本語'})).toBeVisible();
   expect(fixture.users).toHaveLength(3);
 });

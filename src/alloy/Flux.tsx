@@ -57,9 +57,10 @@ export function FluxBillingScreen() {
     try { return JSON.parse(sessionStorage.getItem(checkoutKey) || "{}"); } catch { return {}; }
   });
   const offers = (state.data?.offers || []).map(offer => ({
-    ...offer, name: offer.title,
-    price: new Intl.NumberFormat(undefined, { style: "currency", currency: offer.currency }).format(offer.amount / 100) + (offer.interval ? `/${offer.interval}` : " once"),
-    detail: offer.id === "pack" ? `${offer.credits} credits. No subscription required. Pack credits carry forward without scheduled expiry.` : `${offer.credits} credits each month${offer.id === "yearly" ? ", with annual billing" : ""}. Unused allowance credits expire at the next monthly renewal.`,
+    ...offer,
+    name: offer.id === "pack" ? "Credit Pack" : offer.id === "yearly" ? "Yearly" : "Monthly",
+    price: new Intl.NumberFormat(undefined, { style: "currency", currency: offer.currency }).format(offer.amount / 100),
+    intervalLabel: offer.interval === "year" ? "Billed yearly" : offer.interval === "month" ? "Billed monthly" : "One-time purchase",
   }));
   function checkout(offer: string) {
     void action.run(async () => {
@@ -82,17 +83,31 @@ export function FluxBillingScreen() {
   }
   return <div className="alloy-page alloy-flux-page">
     <PageTitle title="Flux AI" eyebrow="ALLOY" />
-    <p>Get coding-agent handoffs, explore project memory, discover people and resources, and work through development questions. Every Flux option includes all four capabilities.</p>
+    <p>Use Flux in a DM or with /flux in an enabled Room.</p>
     <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
     {feedback && <p role="status">{feedback}</p>}
     {state.loading ? <Loading /> : state.data && <>
       {!state.data.enabled && <p className="alloy-flux-notice" role="status">{state.data.reason || "Flux is temporarily unavailable. No credits will be charged."}</p>}
-      {state.data.fullAccess && <section className="alloy-flux-wallet"><h2>Full Access</h2><p>Use Flux without a subscription or credit purchase. Your existing credits and billing history are preserved.</p></section>}
-      <section className="alloy-flux-wallet"><h2>Your Flux Wallet</h2><strong>{fluxCredits(state.data.balanceMicroUsd)} credits available</strong><p>{state.data.includedCredits.toLocaleString()} monthly · {state.data.purchasedCredits.toLocaleString()} purchased · {state.data.reservedCredits.toLocaleString()} reserved</p>{state.data.renewalAt && <p>Next monthly allowance: {new Date(state.data.renewalAt).toLocaleDateString()}</p>}</section>
-      {!state.data.fullAccess && <><div className="alloy-flux-offers">{offers.map(offer => <section key={offer.id}><h2>{offer.name}</h2><strong>{offer.price}</strong><p>{offer.detail}</p><button className="alloy-primary" disabled={!state.data!.purchaseAvailable || action.pending || (offer.id !== "pack" && !!state.data!.subscription && ["active", "trialing", "past_due"].includes(state.data!.subscription.status))} onClick={() => checkout(offer.id)}>{offer.id === "pack" ? "Buy Credits" : "Subscribe"}</button></section>)}</div>
-      <p>Tax is calculated at checkout. Subscription credits are used before pack credits. Cancel before renewal; benefits continue through your paid-through term. Pack credits remain after cancellation.</p></>}
-      {state.data.reversalDebtCredits > 0 && <p role="status">{state.data.reversalDebtCredits.toLocaleString()} credits from reversed payments offset your available balance.</p>}
-      <p>1 Flux credit represents $0.01 of metered AI processing at normal provider rates. Each paid request reserves up to {state.data.maximumRequestCredits} credits. Charges stay within that limit, and unused reservations return to your wallet. Unitemized provider expenses are covered by the platform. Flux is separate from Foundry Plus and introduction credits.</p>
+      {state.data.fullAccess && <section className="alloy-flux-wallet"><h2>Full Access</h2><p>No credits required.</p></section>}
+      {!state.data.fullAccess && <>
+        <section className="alloy-flux-wallet"><h2>Your Flux Wallet</h2><strong>{fluxCredits(state.data.balanceMicroUsd)} credits available</strong><p>{state.data.includedCredits.toLocaleString()} monthly · {state.data.purchasedCredits.toLocaleString()} purchased · {state.data.reservedCredits.toLocaleString()} reserved</p>{state.data.renewalAt && <p>Next allowance: {new Date(state.data.renewalAt).toLocaleDateString()}</p>}</section>
+        <div className="alloy-flux-offers">{offers.map(offer => <section key={offer.id}>
+          <h2>{offer.name}</h2><p className="alloy-flux-price">{offer.price}</p><p className="alloy-muted">{offer.intervalLabel}</p>
+          <p>{offer.credits.toLocaleString()} credits{offer.id === "pack" ? "" : " each month"}</p>
+          <button className="alloy-primary" disabled={!state.data!.purchaseAvailable || action.pending || (offer.id !== "pack" && !!state.data!.subscription && ["active", "trialing", "past_due"].includes(state.data!.subscription.status))} onClick={() => checkout(offer.id)}>{offer.id === "pack" ? "Buy Credits" : "Subscribe"}</button>
+        </section>)}</div>
+      </>}
+      <section className="alloy-flux-details"><h2>Billing Details</h2>
+        <ul>
+          <li>Plans renew automatically. Monthly credits expire when the next monthly allowance arrives, including on yearly plans.</li>
+          <li>Pack credits do not expire. Subscription credits are used first.</li>
+          <li>Cancel before renewal. Your plan stays active through its paid term; pack credits remain available afterward.</li>
+          <li>Paid usage costs 1 credit per $0.01 of processing, up to {state.data.maximumRequestCredits} credits per request. Your balance must cover that limit; unused reserved credits return to your wallet.</li>
+          <li>Tax is calculated at checkout.</li>
+        </ul>
+        {state.data.fullAccess && (state.data.balanceMicroUsd > 0 || state.data.reservedCredits > 0) && <p>Purchased balance: {state.data.purchasedCredits.toLocaleString()} credits · Plan balance: {state.data.includedCredits.toLocaleString()} credits · Reserved: {state.data.reservedCredits.toLocaleString()} credits</p>}
+        {state.data.reversalDebtCredits > 0 && <p role="status">{state.data.reversalDebtCredits.toLocaleString()} credits from reversed payments offset your available balance.</p>}
+      </section>
       {state.data.managementAvailable && <section><h2>Flux Billing</h2>{state.data.subscription && <p>{state.data.subscription.status}{state.data.subscription.paidThrough ? ` · Paid through ${new Date(state.data.subscription.paidThrough).toLocaleDateString()}` : ""}{state.data.subscription.cancelAtPeriodEnd ? " · Ends after the paid term" : ""}</p>}<button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(async () => { const result = await request<{ url: string }>("/alloy/flux/portal", "POST", {}); window.location.assign(result.url); })}>Manage Flux Billing</button></section>}
       <div className="alloy-actions"><Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service ↗</Link><Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy ↗</Link></div>
     </>}

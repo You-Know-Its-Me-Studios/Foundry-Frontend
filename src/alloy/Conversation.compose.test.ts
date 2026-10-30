@@ -119,12 +119,12 @@ it("waits for authorized home data before hydrating a direct recipient and sends
       ?.checked,
   ).toBe(true);
   await writeMessage();
-  const saved = JSON.parse(localStorage.getItem(key("bob"))!);
+  expect(localStorage.getItem(key("bob"))).toBeNull();
   await act(async () => submit());
   expect(mocks.direct).toHaveBeenCalledWith({
     recipientId: "bob",
     body: "Hello Bob",
-    clientId: saved.clientId,
+    clientId: expect.any(String),
   });
   expect(pathname).toBe("/alloy/messages/created");
   expect(localStorage.getItem(key("bob"))).toBeNull();
@@ -150,38 +150,21 @@ it("keeps an initial load failure recoverable without creating an empty recipien
       ?.checked,
   ).toBe(true);
 });
-it("hydrates saved recipients, exposes unavailable ones and blocks creation until they are removed", async () => {
-  localStorage.setItem(
-    key(),
-    JSON.stringify({
-      clientId: "saved-client-id",
-      selected: ["bob", "unavailable"],
-      subject: "Saved topic",
-      query: "",
-    }),
-  );
+it("ignores obsolete saved recipients, message content and request IDs", async () => {
+  localStorage.setItem(key(), JSON.stringify({ clientId: "obsolete", selected: ["bob", "unavailable"], body: "Private old text", subject: "Saved topic", query: "Bob" }));
   await act(async () => render());
-  expect(container.textContent).toContain("Bob Example");
-  expect(container.textContent).toContain("A selected person is unavailable");
-  const open = () =>
-    [...container.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => ["Open Group Conversation", "Send Message"].includes(button.textContent || ""),
-    )!;
-  expect(open().disabled).toBe(true);
-  await act(async () =>
-    [...container.querySelectorAll<HTMLButtonElement>("button")]
-      .find((button) => button.textContent === "Remove")!
-      .click(),
-  );
-  expect(open().disabled).toBe(true);
-  await writeMessage();
-  expect(open().disabled).toBe(false);
+  expect(container.textContent).not.toContain("Private old text");
+  expect(container.querySelector<HTMLInputElement>('input[type="search"]')?.value || "").toBe("");
+  const open = [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Open Group Conversation")!;
+  expect(open.disabled).toBe(true); expect(mocks.direct).not.toHaveBeenCalled();
+});
+it("retains active first-message text and idempotency ID after a failed send without storing a draft", async () => {
+  mocks.direct.mockRejectedValueOnce(new Error("Temporary send failure")).mockResolvedValueOnce({id:"created"});
+  await act(async () => render("/alloy/messages/new?to=bob")); await writeMessage();
   await act(async () => submit());
-  expect(mocks.direct).toHaveBeenCalledWith({
-    recipientId: "bob",
-    body: "Hello Bob",
-    clientId: "saved-client-id",
-  });
+  expect(container.querySelector("textarea")?.value).toBe("Hello Bob");
+  expect(container.textContent).toContain("Temporary send failure"); expect(localStorage.getItem(key("bob"))).toBeNull();
+  await act(async () => submit()); expect(mocks.direct.mock.calls[1]).toEqual(mocks.direct.mock.calls[0]);
 });
 it("disables every creation field while its request is pending", async () => {
   const pending = deferred<{ id: string }>();
@@ -200,20 +183,17 @@ it("disables every creation field while its request is pending", async () => {
     await pending.promise;
   });
 });
-it("preserves a changed draft and current navigation when a prior page's create resolves late", async () => {
+it("preserves current navigation when a prior page's create resolves late", async () => {
   const pending = deferred<{ id: string }>();
   mocks.direct.mockReturnValue(pending.promise);
   await act(async () => render("/alloy/messages/new?to=bob"));
   await writeMessage();
   await act(async () => submit());
-  const original = JSON.parse(localStorage.getItem(key("bob"))!);
   await act(async () => navigate("/alloy/settings"));
-  const changed = { ...original, query: "A later search" };
-  localStorage.setItem(key("bob"), JSON.stringify(changed));
   await act(async () => {
     pending.resolve({ id: "created-after-navigation" });
     await pending.promise;
   });
   expect(pathname).toBe("/alloy/settings");
-  expect(JSON.parse(localStorage.getItem(key("bob"))!)).toEqual(changed);
+  expect(localStorage.getItem(key("bob"))).toBeNull();
 });

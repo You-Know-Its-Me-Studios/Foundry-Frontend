@@ -224,12 +224,12 @@ test("real membership, message, draft, worktable, and room revocation journey", 
     .click();
   await bob
     .getByRole("textbox", { name: "Message", exact: true })
-    .fill("Bob’s unfinished persisted draft.");
-  await expect(bob.getByText("Draft synced", { exact: true })).toBeVisible();
+    .fill("Bob’s unsent in-memory text.");
+  await expect(bob.getByText("Draft synced", { exact: true })).toHaveCount(0);
   await bob.reload();
   await expect(
     bob.getByRole("textbox", { name: "Message", exact: true }),
-  ).toHaveValue("Bob’s unfinished persisted draft.");
+  ).toHaveValue("");
   await screenshot(alice, "ordinary-chat", 1488);
   await alice.getByRole("button", { name: "Add to workbench", exact: true }).click();
   await alice
@@ -293,7 +293,7 @@ test("real membership, message, draft, worktable, and room revocation journey", 
   ).toBeVisible();
   await expect(
     bob.getByRole("textbox", { name: "Message", exact: true }),
-  ).toHaveValue("Bob’s unfinished persisted draft.");
+  ).toHaveValue("");
   await expect(
     alice.getByText("A real point comment, attached to this image version.", {
       exact: true,

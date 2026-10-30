@@ -58,10 +58,16 @@ import { AlloySettings } from "./Settings";
 import { directConversations, isDirectConversation } from "./conversations";
 import { alloyApi } from "./api";
 import { AlloyTooltips } from "./Tooltips";
+import { removeRetiredMessageDrafts } from "./retiredMessageDrafts";
 import "./alloy.css";
 
 export { useAlloyUnread, AlloyUnreadBridge } from "./state";
 export function AlloyApp() {
+  useEffect(() => {
+    try { removeRetiredMessageDrafts(localStorage); } catch (error) {
+      console.warn("Alloy could not remove obsolete message drafts from browser storage.", error);
+    }
+  }, []);
   return <><AlloyTooltips /><AlloyContent /></>;
 }
 function AlloyContent() {
@@ -128,6 +134,28 @@ function communityInitials(name: string) {
     .toLocaleUpperCase();
 }
 function Shell() {
+  const shell = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const element = shell.current;
+    if (!viewport || !element) return;
+    // Mobile keyboards can resize only the visual viewport, leaving 100dvh unchanged.
+    // Pinch zoom keeps the normal layout so magnification and panning still work.
+    const resize = () => {
+      if (Math.abs(viewport.scale - 1) < 0.01) {
+        element.style.setProperty("--alloy-viewport-height", `${viewport.height}px`);
+        element.style.setProperty("--alloy-viewport-top", `${viewport.offsetTop}px`);
+      } else {
+        element.style.removeProperty("--alloy-viewport-height");
+        element.style.removeProperty("--alloy-viewport-top");
+      }
+    };
+    resize();
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => { viewport.removeEventListener("resize", resize); viewport.removeEventListener("scroll", resize); };
+  }, []);
+
   const { home, loading, error, refresh } = useAlloy(),
     person = usePerson()!,
     unread = directConversations(home?.conversations || []).reduce((count, c) => count + c.unread, 0);
@@ -244,6 +272,7 @@ function Shell() {
   );
   return (
     <div
+      ref={shell}
       className="alloy-app alloy-layout"
       data-font-scale={appearance.textSize}
       data-density={appearance.density}

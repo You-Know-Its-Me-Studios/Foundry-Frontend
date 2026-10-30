@@ -172,9 +172,6 @@ function SettingsView({ section }: { section: SettingsSection }) {
         aria-labelledby="notifications-heading"
       >
         <h2 id="notifications-heading">Notifications</h2>
-        <p>
-          Choose which messages create alerts. Unread counts remain available.
-        </p>
         {shared.data?.messages === false && (
           <div className="alloy-notice">
             <p>

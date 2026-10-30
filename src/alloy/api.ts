@@ -218,13 +218,6 @@ export type Detail = {
   call?: unknown;
   nextBefore?: string;
 };
-export type Draft = {
-  body: string;
-  mediaIds: string[];
-  revision: number;
-  replyToId?: string;
-  threadId?: string;
-};
 export type SearchResult = {
   conversations: Conversation[];
   communities?: Pick<
@@ -308,14 +301,6 @@ export const alloyApi = {
     data: Record<string, unknown> = {},
   ) =>
     request(`/alloy/messages/${path(id)}/actions`, "POST", { action, ...data }),
-  draft: (id: string) =>
-    request<Draft>(`/alloy/conversations/${path(id)}/draft`),
-  saveDraft: (id: string, draft: Draft) =>
-    request<Draft>(`/alloy/conversations/${path(id)}/draft`, "PUT", {
-      revision: draft.revision,
-      body: draft.body,
-      mediaIds: draft.mediaIds,
-    }),
   search: (q: string, scope: "all" | "messages" = "all") =>
     request<SearchResult>(`/alloy/search?${new URLSearchParams({ q, scope })}`),
   community: (id: string, signal?: AbortSignal) =>

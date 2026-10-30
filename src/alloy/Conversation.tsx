@@ -67,8 +67,9 @@ import {
   readOutbox,
   reconcileOutbox,
   type OutgoingMessage,
-} from "./drafts";
-import { useDraft } from "./useDraft";
+} from "./delivery";
+import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
+import { useComposer } from "./useComposer";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations } from "./conversations";
 import { FluxAnswer, FluxRequestActivity, fluxApi } from "./Flux";
@@ -135,38 +136,13 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const navigate = useNavigate(),
     person = usePerson()!,
     { home, refresh } = useAlloy();
-  const draftKey = `foundry:alloy:new-conversation:${person.id}:${initialPerson || "new"}`;
-  const [saved] = useState(() => {
-    try {
-      const value = JSON.parse(localStorage.getItem(draftKey) || "null");
-      if (
-        value &&
-        typeof value.clientId === "string" &&
-        typeof value.subject === "string" &&
-        typeof value.query === "string" &&
-        Array.isArray(value.selected) &&
-        value.selected.every((id: unknown) => typeof id === "string")
-      )
-        return value as {
-          clientId: string;
-          subject: string;
-          body?: string;
-          query: string;
-          selected: string[];
-        };
-    } catch {
-      /* Invalid local form data cannot change an account or conversation. */
-    }
-    return undefined;
-  });
-  const [query, setQuery] = useState(saved?.query || ""),
+  const [query, setQuery] = useState(""),
     [people, setPeople] = useState<Person[]>(
       home?.profiles?.filter(
-        (p) => p.service === "flux" || p.id === initialPerson || saved?.selected.includes(p.id),
+        (p) => p.service === "flux" || p.id === initialPerson,
       ) || [],
     ),
     [selected, setSelected] = useState<string[]>(
-      saved?.selected ||
         (initialPerson &&
         home?.profiles?.some(
           (p) => p.id === initialPerson && p.id !== person.id,
@@ -174,13 +150,12 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           ? [initialPerson]
           : []),
     ),
-    [subject, setSubject] = useState(saved?.subject || ""),
-    [body, setBody] = useState(saved?.body || "");
+    [subject, setSubject] = useState(""),
+    [body, setBody] = useState("");
   const [searching, setSearching] = useState(false),
     [searchError, setSearchError] = useState("");
   const action = useAction(),
-    clientId = useRef(saved?.clientId || crypto.randomUUID()),
-    completed = useRef(false),
+    clientId = useRef(crypto.randomUUID()),
     mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -188,7 +163,6 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
       mounted.current = false;
     };
   }, []);
-  const [draftError, setDraftError] = useState("");
   useEffect(() => {
     if (initialPerson !== "flux-ai") return;
     let active = true;
@@ -198,25 +172,6 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
     }).catch(error => { if (active) setSearchError(errorText(error)); });
     return () => { active = false; };
   }, [initialPerson]);
-  useEffect(() => {
-    if (completed.current) return;
-    try {
-      localStorage.setItem(
-        draftKey,
-        JSON.stringify({
-          clientId: clientId.current,
-          query,
-          subject,
-          body,
-          selected,
-        }),
-      );
-    } catch {
-      setDraftError(
-        "This browser could not save your draft. Keep this page open until the conversation is created.",
-      );
-    }
-  }, [draftKey, query, subject, body, selected]);
   useEffect(() => {
     if (query.trim().length < 2) return;
     let active = true;
@@ -264,31 +219,12 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
             const result = selected.length === 1
               ? await alloyApi.startDirectMessage({ recipientId: selected[0], body, clientId: clientId.current })
               : await alloyApi.createConversation({ kind: "group", subject: subject.trim(), participantIds: selected, clientId: clientId.current });
-            completed.current = true;
-            try {
-              const stored = JSON.parse(
-                localStorage.getItem(draftKey) || "null",
-              );
-              if (
-                stored?.clientId === clientId.current &&
-                stored.subject === subject &&
-                (stored.body || "") === body &&
-                stored.query === query &&
-                JSON.stringify(stored.selected) === JSON.stringify(selected)
-              )
-                localStorage.removeItem(draftKey);
-            } catch {
-              if (mounted.current)
-                setDraftError(
-                  "The conversation was created, but this browser could not clear its local draft.",
-                );
-            }
             if (mounted.current) navigate(`/alloy/messages/${result.id}`);
             await refresh();
           });
         }}
       >
-        <ErrorNotice error={action.error || searchError || draftError} />
+        <ErrorNotice error={action.error || searchError} />
         <fieldset className="alloy-stack" disabled={action.pending}>
           {initialPerson &&
             !home?.profiles?.some(
@@ -452,7 +388,7 @@ function ConversationContent({ id }: { id: string }) {
       }
     }),
     [storageError, setStorageError] = useState("");
-  const draft = useDraft(person.id, id),
+  const draft = useComposer(),
     action = useAction(async () => {
       await state.refresh();
       await global.refresh();
@@ -1123,25 +1059,6 @@ function ConversationContent({ id }: { id: string }) {
               {composeError && <p className="alloy-error-text" role="alert">{composeError}</p>}
               {preparingFlux && <small role="status">Sending…</small>}
 
-              {draft.error && (
-                <div className="alloy-draft-warning">
-                  <ErrorNotice error={draft.error} />
-                  <div className="alloy-actions">
-                    <button
-                      type="button"
-                      onClick={() => void draft.resolve(true)}
-                    >
-                      Sync This Draft
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void draft.resolve(false)}
-                    >
-                      Restore Synced Draft
-                    </button>
-                  </div>
-                </div>
-              )}
               {draft.draft.mediaIds.length > 0 && (
                 <div className="alloy-attachments">
                   {draft.draft.mediaIds.map((mediaId) => (
@@ -1251,13 +1168,7 @@ function ConversationContent({ id }: { id: string }) {
                     </button>
                   )}
                 </div>
-                <small role="status">
-                  {upload.pending
-                    ? "Uploading…"
-                    : support
-                      ? "Support messages need at least 5 characters"
-                      : draft.status}
-                </small>
+                {upload.pending && <small role="status">Uploading…</small>}
               </div>
             </form>
           ) : (
@@ -1346,7 +1257,7 @@ function CopyMessageAction({ body }: { body: string }) {
     }
     if (active.current) timer.current = setTimeout(() => setStatus("idle"), 2000);
   }
-  const label = status === "copied" ? "Copied" : status === "failed" ? "Retry copy" : "Copy";
+  const label = status === "copied" ? "Copied" : status === "failed" ? "Retry Copy" : "Copy";
   return <>
     <button type="button" className="alloy-message-copy" aria-label={label} disabled={status === "copying"} onClick={() => void copy()}>
       {status === "copied" ? <><Check size={20} weight="bold" aria-hidden="true" /> Copied</> : status === "failed" ? "Copy Failed" : "Copy"}
@@ -1502,7 +1413,6 @@ function MessageRow({
               >
                 <Anchor size={20} weight={pinned ? "fill" : "bold"} />
               </button>
-              {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
               {hasMoreActions ? <>
               <button aria-label="More" data-tooltip="More" aria-haspopup="menu" aria-expanded={!!more} onClick={event => setMore(more ? null : event.currentTarget)}>
                 <DotsThree size={20} weight="bold" />
@@ -1513,6 +1423,7 @@ function MessageRow({
                 <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={20} weight="bold" /> Report</button>
               </ActionPopover>
               </> : <button aria-label="Report" data-tooltip="Report" onClick={() => setReport(true)}><Flag size={20} weight="bold" /></button>}
+              {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
             </div>
             {Object.entries(message.reactions || {}).length > 0 && (
               <div className="alloy-reactions">
@@ -1931,6 +1842,7 @@ function RoomPermissions({
             onSubmit={(event) => {
               event.preventDefault();
               void action.run(async () => {
+                validateRoomAccess(acl);
                 await alloyApi.conversationAction(
                   conversation.id,
                   "permissions",
@@ -1943,61 +1855,7 @@ function RoomPermissions({
             }}
           >
             <fieldset className="alloy-stack" disabled={action.pending}>
-              <p className="alloy-muted">
-                Room permissions apply to hub roles. The hub owner
-                retains access.
-              </p>
-              {(["read", "send"] as const).map((permission) => (
-                <fieldset key={permission}>
-                  <legend>
-                    {permission === "read" ? "Read This Room" : "Send Messages"}
-                  </legend>
-                  <label className="alloy-check">
-                    <input
-                      type="checkbox"
-                      checked={acl[permission] === undefined}
-                      onChange={(event) =>
-                        setAcl((current) => {
-                          const next = { ...current };
-                          if (event.target.checked) delete next[permission];
-                          else next[permission] = [];
-                          return next;
-                        })
-                      }
-                    />
-                    Use Hub Role Permissions
-                  </label>
-                  {acl[permission] !== undefined && (
-                    <>
-                      <p className="alloy-muted">
-                        Only selected roles. No selection denies this permission
-                        to every role.
-                      </p>
-                      {state.data!.community.roles.filter(assignableRole).map((role) => (
-                        <label className="alloy-check" key={role.id}>
-                          <input
-                            type="checkbox"
-                            checked={
-                              acl[permission]?.includes(role.id) || false
-                            }
-                            onChange={(event) =>
-                              setAcl((current) => ({
-                                ...current,
-                                [permission]: event.target.checked
-                                  ? [...(current[permission] || []), role.id]
-                                  : (current[permission] || []).filter(
-                                      (id) => id !== role.id,
-                                    ),
-                              }))
-                            }
-                          />
-                          {role.name}
-                        </label>
-                      ))}
-                    </>
-                  )}
-                </fieldset>
-              ))}
+              <RoomAccessFields roles={state.data.community.roles} value={acl} onChange={setAcl} />
               <fieldset>
                 <legend>Deny Access Entirely</legend>
                 {state.data.community.roles.filter(assignableRole).map((role) => (
@@ -2341,10 +2199,7 @@ function PinsPanel({
     <TaskPage title="Anchors" close={close} fullWidth>
       <div className="alloy-stack">
         <ErrorNotice error={action.error} />
-        <p className="alloy-muted">
-          Keep useful context close to the work. These notes do not accept or
-          change Foundry agreements.
-        </p>
+
         {detail.pins.map((pin) => (
           <div className="alloy-conversation-note" key={pin.id}>
             <span className="alloy-eyebrow">{{ message: "Message", decision: "Decision", reference: "Reference", handoff: "Handoff" }[pin.kind]}</span>

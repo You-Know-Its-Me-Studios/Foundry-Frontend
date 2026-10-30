@@ -1,37 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  draftKey,
   outboxKey,
-  readDraft,
   readOutbox,
   reconcileOutbox,
   mergeMessages,
-} from "../../src/alloy/drafts";
+} from "../../src/alloy/delivery";
 
-describe("Alloy draft and delivery recovery", () => {
+describe("Alloy delivery recovery", () => {
   it("keeps different accounts and conversations in separate storage keys", () => {
-    expect(draftKey("alice", "room")).not.toBe(draftKey("bob", "room"));
-    expect(draftKey("alice", "room")).not.toBe(draftKey("alice", "other"));
-    expect(draftKey("alice", "room")).not.toBe(outboxKey("alice", "room"));
-  });
-  it("restores draft content and revision without executing stored content", () => {
-    const draft = {
-      body: "<script>alert(1)</script>",
-      mediaIds: ["media-1"],
-      revision: 4,
-      updatedAt: 10,
-      unsynced: true,
-    };
-    expect(readDraft({ getItem: () => JSON.stringify(draft) }, "key")).toEqual(
-      draft,
-    );
-    expect(readDraft({ getItem: () => "{broken" }, "key")).toBeUndefined();
-    expect(
-      readDraft(
-        { getItem: () => JSON.stringify({ ...draft, mediaIds: [4] }) },
-        "key",
-      ),
-    ).toBeUndefined();
+    expect(outboxKey("alice", "room")).not.toBe(outboxKey("bob", "room"));
+    expect(outboxKey("alice", "room")).not.toBe(outboxKey("alice", "other"));
   });
   it("preserves the original idempotency ID after an interrupted send", () => {
     const message = {

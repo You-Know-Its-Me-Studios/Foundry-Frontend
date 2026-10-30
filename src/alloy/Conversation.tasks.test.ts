@@ -23,11 +23,8 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   draft: {
     draft: { body: "A message draft to preserve", mediaIds: [] },
-    status: "Draft synced",
-    error: "",
     change: vi.fn(),
     clearIfMatches: vi.fn(),
-    resolve: vi.fn(),
   },
   services: { media: { url: vi.fn(), upload: vi.fn() } },
 }));
@@ -37,7 +34,7 @@ vi.mock("../app/state", () => ({
 }));
 vi.mock("../services/api", () => ({ request: vi.fn(), isDemoMode: false }));
 vi.mock("./api", async (original) => ({ ...(await original<object>()), alloyApi: mocks.api }));
-vi.mock("./useDraft", () => ({ useDraft: () => mocks.draft }));
+vi.mock("./useComposer", () => ({ useComposer: () => mocks.draft }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAlloy: () => ({ home: { profiles: [] }, refresh: mocks.refresh }),

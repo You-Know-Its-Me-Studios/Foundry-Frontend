@@ -5,23 +5,6 @@ import { alloyApi } from "../../src/alloy/api";
 
 describe("Alloy authenticated API contract", () => {
   beforeEach(() => request.mockReset());
-  it("sends only revision, body, and attachments to the strict draft endpoint", async () => {
-    const draft = {
-      revision: 7,
-      body: "Work in progress",
-      mediaIds: ["file"],
-      updatedAt: 100,
-      unsynced: true,
-      profileId: "person",
-      replyToId: "message",
-    };
-    await alloyApi.saveDraft("conversation", draft);
-    expect(request).toHaveBeenCalledWith(
-      "/alloy/conversations/conversation/draft",
-      "PUT",
-      { revision: 7, body: "Work in progress", mediaIds: ["file"] },
-    );
-  });
   it("retains clientId across caller retries and encodes conversation identifiers", async () => {
     const message = { clientId: "once", body: "Hello", mediaIds: [] };
     await alloyApi.send("room/a", message);

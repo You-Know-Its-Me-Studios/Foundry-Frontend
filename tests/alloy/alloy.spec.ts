@@ -73,7 +73,6 @@ async function fixture(page: Page) {
     },
   ];
   const annotations: Record<string, unknown>[] = [];
-  let draft = { body: "", mediaIds: [] as string[], revision: 0 };
   const view = {
     schemaVersion: 6,
     revision: 0,
@@ -209,10 +208,7 @@ async function fixture(page: Page) {
       if (body?.action === "read") conversation.unread = 0;
       return json({ updated: true });
     }
-    if (path === `/alloy/conversations/${conversation.id}/draft`) {
-      if (method === "PUT") draft = { ...body, revision: draft.revision + 1 };
-      return json(draft);
-    }
+
     if (path === `/alloy/conversations/${conversation.id}/messages`) {
       if (method === "POST") {
         const message = {
@@ -269,7 +265,7 @@ test("standalone conversation preserves draft across shared work and sends throu
   await page
     .getByRole("textbox", { name: "Message", exact: true })
     .fill("A draft that stays with my conversation.");
-  await expect(page.getByText("Draft synced", { exact: true })).toBeVisible();
+  await expect(page.getByText("Draft synced", { exact: true })).toHaveCount(0);
   await page
     .getByRole("button", { name: "Review checklist", exact: false })
     .click();
@@ -295,9 +291,8 @@ test("standalone conversation preserves draft across shared work and sends throu
     page.getByRole("textbox", { name: "Message", exact: true }),
   ).toHaveValue("A draft that stays with my conversation.");
   await page.reload();
-  await expect(
-    page.getByRole("textbox", { name: "Message", exact: true }),
-  ).toHaveValue("A draft that stays with my conversation.");
+  await expect(page.getByRole("textbox", { name: "Message", exact: true })).toHaveValue("");
+  await page.getByRole("textbox", { name: "Message", exact: true }).fill("A draft that stays with my conversation.");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await expect(
     page

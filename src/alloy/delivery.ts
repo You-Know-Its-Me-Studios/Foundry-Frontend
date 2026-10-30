@@ -1,5 +1,3 @@
-import type { Draft } from "./api";
-export type LocalDraft = Draft & { updatedAt: number; unsynced?: boolean };
 export type OutgoingMessage = {
   clientId: string;
   body: string;
@@ -12,33 +10,8 @@ export type OutgoingMessage = {
   error?: string;
   fluxMaxChargeUnits?: number;
 };
-export function draftKey(profileId: string, conversationId: string) {
-  return `foundry:alloy:draft:${profileId}:${conversationId}`;
-}
 export function outboxKey(profileId: string, conversationId: string) {
   return `foundry:alloy:outbox:${profileId}:${conversationId}`;
-}
-export function readDraft(
-  storage: Pick<Storage, "getItem">,
-  key: string,
-): LocalDraft | undefined {
-  const value = storage.getItem(key);
-  if (!value) return;
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (!parsed || typeof parsed !== "object") return;
-    const d = parsed as Partial<LocalDraft>;
-    if (
-      typeof d.body === "string" &&
-      Array.isArray(d.mediaIds) &&
-      d.mediaIds.every((id) => typeof id === "string") &&
-      Number.isInteger(d.revision) &&
-      typeof d.updatedAt === "number"
-    )
-      return d as LocalDraft;
-  } catch {
-    return;
-  }
 }
 export function readOutbox(
   storage: Pick<Storage, "getItem">,

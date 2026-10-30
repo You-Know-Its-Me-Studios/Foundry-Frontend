@@ -21,7 +21,7 @@ import {
   UsersThree,
   X,
 } from "@phosphor-icons/react";
-import { useApp, usePerson } from "../app/state";
+import { usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { alloyApi, assignableRole, type Role, type Community, type Member, type Person } from "./api";
 import {
@@ -47,6 +47,8 @@ import {
   spaceListingLabel,
   membershipLabels,
 } from "./ui";
+
+import { RoomAccessFields, validateRoomAccess, type RoomAccess } from "./RoomAccess";
 
 type DraftValue = string | number | boolean | string[];
 function useActivePage() {
@@ -932,51 +934,22 @@ function CommunityAppearanceForm({
   community: Community;
   done?: () => Promise<void>;
 }) {
-  const { refresh } = useAlloy(),
-    { services } = useApp();
+  const { refresh } = useAlloy();
   const draft = useCommunityDraft(`${community.id}/settings/appearance`, {
     name: community.name,
     description: community.description,
     visibility: community.visibility,
-    artworkMediaId: community.artworkMediaId || "",
-    artworkName: "",
   });
-  const { name, description, visibility, artworkMediaId, artworkName } =
+  const { name, description, visibility } =
     draft.value;
   const action = useAction(),
-    upload = useAction(),
     active = useActivePage();
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File>();
   const [errors, setErrors] = useState({ name: "", description: "" });
   const [saved, setSaved] = useState(false);
   function update(field: "name" | "description", value: string) {
     draft.update((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: "" }));
     setSaved(false);
-  }
-  async function uploadArtwork(file: File) {
-    setSelectedFile(file);
-    await upload.run(async () => {
-      if (!file.size || file.size > 10 * 1024 * 1024)
-        throw new Error("Choose a non-empty image up to 10 MB.");
-      if (
-        !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(
-          file.type,
-        )
-      )
-        throw new Error("Choose a PNG, JPEG, WebP, or GIF image.");
-      const media = await services.media.upload(file);
-      if (!active.current) return;
-      draft.update((current) => ({
-        ...current,
-        artworkMediaId: media.id,
-        artworkName: media.name,
-      }));
-      setSelectedFile(undefined);
-      setSaved(false);
-      if (fileInput.current) fileInput.current.value = "";
-    });
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -1000,7 +973,6 @@ function CommunityAppearanceForm({
           description,
           visibility,
           accent: "#FFBF00",
-          artworkMediaId: artworkMediaId || undefined,
         },
         community.id,
       );
@@ -1012,7 +984,7 @@ function CommunityAppearanceForm({
     });
   }
   return (
-    <div className="alloy-community-setup">
+    <div className="alloy-hub-edit">
       <div>
       <form
         className="alloy-stack"
@@ -1027,12 +999,12 @@ function CommunityAppearanceForm({
         )}
         <fieldset
           className="alloy-stack"
-          disabled={action.pending || upload.pending}
+          disabled={action.pending}
         >
           <DetailsFields
             name={name}
             description={description}
-            descriptionLabel="What brings you together?"
+            descriptionLabel="What Brings You Together?"
             rows={4}
             update={update}
             errors={errors}
@@ -1061,35 +1033,11 @@ function CommunityAppearanceForm({
                 ))}
             </Select>
           </Field>
-          <Field label="Hub Artwork">
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) void uploadArtwork(file);
-              }}
-            />
-          </Field>
-          {artworkName && <p className="alloy-muted">{artworkName} uploaded</p>}
         </fieldset>
-        <ErrorNotice error={upload.error} />
-        {upload.error && selectedFile && (
-          <button
-            type="button"
-            className="alloy-secondary"
-            disabled={action.pending || upload.pending}
-            onClick={() => void uploadArtwork(selectedFile)}
-          >
-            Retry Image Upload
-          </button>
-        )}
-        {upload.pending && <p role="status">Uploading image…</p>}
         <div className="alloy-hub-save-actions">
           <button
             className="alloy-primary"
-            disabled={action.pending || upload.pending}
+            disabled={action.pending}
           >
             {action.pending ? "Saving…" : "Save Changes"}
           </button>
@@ -1100,32 +1048,7 @@ function CommunityAppearanceForm({
       </form>
       <DeleteCommunity community={community} />
       </div>
-      <aside
-        className="alloy-panel alloy-community-preview"
-        aria-label="Hub Preview"
-      >
-        <div className="alloy-community-preview-banner">
-          {artworkMediaId ? (
-            <CommunityArtwork
-              mediaId={artworkMediaId}
-              name={name || "Your hub"}
-            />
-          ) : (
-            <span
-              className="alloy-community-preview-initial"
-              aria-hidden="true"
-            >
-              {Array.from(name.trim() || "C")[0].toLocaleUpperCase()}
-            </span>
-          )}
-        </div>
-        <div className="alloy-community-preview-copy">
-          <p className="alloy-eyebrow">Preview</p>
-          <h2>{name.trim() || "Your Hub"}</h2>
-          <p>{description || "Your hub description will appear here."}</p>
-          <p className="alloy-muted">{membershipLabels[visibility]}</p>
-        </div>
-      </aside>
+
     </div>
   );
 }
@@ -1333,7 +1256,7 @@ export function CommunitySettings() {
     },
     { id: "rooms", label: "Rooms", allowed: permissions.manageRooms },
   ];
-  const active = sections.find((item) => item.id === section);
+  const active = section === "ownership" ? { id: "ownership", label: "Transfer Ownership", allowed: permissions.owner } : sections.find((item) => item.id === section);
   return (
     <div className="alloy-page alloy-hub-settings-page">
       <Link className="alloy-back" to={`/alloy/communities/${communityId}`}>
@@ -1342,7 +1265,9 @@ export function CommunitySettings() {
       <PageTitle
         eyebrow={`${spaceTypeLabel(community.template).toUpperCase()} SETTINGS`}
         title={active?.label || "Page Unavailable"}
-      />
+      >
+        {permissions.owner && section !== "ownership" && <Link className="alloy-secondary" to={`/alloy/communities/${communityId}/settings/ownership`}>Transfer Ownership</Link>}
+      </PageTitle>
       <ErrorNotice error={state.error} />
       <div className="alloy-settings-layout alloy-hub-settings">
         <nav
@@ -1379,6 +1304,7 @@ export function CommunitySettings() {
                   <CommunityAppearanceForm community={community} done={done} />
                 </>
               )}
+              {section === "ownership" && <TransferOwnership community={community} members={members} profiles={profiles} done={done} />}
               {section === "members" && (
                 <MembersPanel
                   community={community}
@@ -1491,6 +1417,8 @@ function RoomEditor({
   const draft = useCommunityDraft(`${community.id}/settings/rooms`, {
     subject: "",
     fluxEnabled: false as boolean,
+    readMode: "",
+    sendMode: "",
     read: [] as string[],
     send: [] as string[],
   });
@@ -1498,6 +1426,10 @@ function RoomEditor({
     navigate = useNavigate();
   const active = useActivePage();
   const [nameError, setNameError] = useState("");
+  const permissions: RoomAccess = {
+    ...(draft.value.readMode === "selected" || (!draft.value.readMode && draft.value.read.length) ? { read: draft.value.read } : {}),
+    ...(draft.value.sendMode === "selected" || (!draft.value.sendMode && draft.value.send.length) ? { send: draft.value.send } : {}),
+  };
   return (
     <form
       className="alloy-stack"
@@ -1510,14 +1442,11 @@ function RoomEditor({
         }
         setNameError("");
         void action.run(async () => {
+          validateRoomAccess(permissions);
           const result = await alloyApi.createRoom(community.id, {
             subject: draft.value.subject.trim(),
             fluxEnabled: !!community.permissions?.owner && draft.value.fluxEnabled === true,
-            permissions: Object.fromEntries(
-              (["read", "send"] as const)
-                .map((permission) => [permission, draft.value[permission]])
-                .filter(([, ids]) => ids.length),
-            ),
+            permissions,
           });
           draft.clear();
           if (active.current) {
@@ -1550,37 +1479,9 @@ function RoomEditor({
             {nameError}
           </p>
         )}
-        <p className="alloy-muted">
-          Members still need the matching hub permission. Select roles
-          below to further limit this room; leaving a list empty adds no
-          room-specific restriction.
-        </p>
-        {(["read", "send"] as const).map((permission) => (
-          <fieldset key={permission}>
-            <legend>
-              {permission === "read"
-                ? "Who Can Read?"
-                : "Who Can Send Messages?"}
-            </legend>
-            {community.roles.filter(assignableRole).map((role) => (
-              <label className="alloy-check" key={role.id}>
-                <input
-                  type="checkbox"
-                  checked={draft.value[permission].includes(role.id)}
-                  onChange={(event) =>
-                    draft.update((current) => ({
-                      ...current,
-                      [permission]: event.target.checked
-                        ? [...current[permission], role.id]
-                        : current[permission].filter((id) => id !== role.id),
-                    }))
-                  }
-                />
-                {role.name}
-              </label>
-            ))}
-          </fieldset>
-        ))}
+        <RoomAccessFields roles={community.roles} value={permissions} onChange={next => draft.update(current => ({
+          ...current, readMode: next.read === undefined ? "default" : "selected", sendMode: next.send === undefined ? "default" : "selected", read: next.read || [], send: next.send || [],
+        }))} />
         {community.permissions?.owner && <label className="alloy-check"><input type="checkbox" checked={draft.value.fluxEnabled === true} onChange={event => draft.update(current => ({ ...current, fluxEnabled: event.target.checked }))} />Allow Flux AI in This Room</label>}
         <button className="alloy-primary" disabled={action.pending}>
           {action.pending ? "Creating…" : "Create a Room"}
@@ -1795,6 +1696,48 @@ function InviteCreator({
   );
 }
 
+function TransferOwnership({ community, members, profiles, done }: {
+  community: Community; members: Member[]; profiles: Person[]; done: () => Promise<void>;
+}) {
+  const person = usePerson()!, navigate = useNavigate(), action = useAction(), active = useActivePage();
+  const [recipientId, setRecipientId] = useState("");
+  const [review, setReview] = useState(false);
+  const eligible = members.filter(member => member.state === "active" && member.profileId !== community.ownerId)
+    .flatMap(member => { const profile = profiles.find(profile => profile.id === member.profileId); return profile ? [profile] : []; });
+  const recipient = eligible.find(profile => profile.id === recipientId);
+  if (person.id !== community.ownerId) return <ErrorNotice error="Only the current hub owner can transfer ownership." />;
+  return <section className="alloy-stack" aria-label="Transfer Ownership">
+    <ErrorNotice error={action.error} />
+    {!eligible.length ? <>
+      <p>Add another member to transfer ownership.</p>
+      <div className="alloy-actions"><Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/invitations`}>Invite Member</Link></div>
+    </> : <form className="alloy-stack" onSubmit={event => {
+      event.preventDefault();
+      if (!recipient || action.pending) return;
+      if (!review) { setReview(true); return; }
+      void action.run(async () => {
+        await alloyApi.communityAction(community.id, "transfer", { profileId: recipient.id });
+        if (active.current) navigate(`/alloy/communities/${community.id}/settings/members`, { replace: true });
+        await done();
+      });
+    }}>
+      <Field label="New Owner"><Select value={recipientId} disabled={action.pending || review} onChange={event => { setRecipientId(event.target.value); setReview(false); }}>
+        <option value="" disabled>Select a Member</option>
+        {eligible.map(profile => <option key={profile.id} value={profile.id}>{profile.name}{profile.handle ? ` (@${profile.handle})` : ""}</option>)}
+      </Select></Field>
+      {review && recipient && <div className="alloy-stack" role="region" aria-label="Confirm Ownership Transfer">
+        <h2>Confirm Transfer</h2>
+        <div className="alloy-person"><Avatar person={recipient} /><div><strong>{recipient.name}</strong>{recipient.handle && <p>@{recipient.handle}</p>}</div></div>
+        <p>{recipient.name} will own this hub and control its roles, settings, and deletion. You will no longer be the owner.</p>
+      </div>}
+      <div className="alloy-actions">
+        <button className="alloy-primary" disabled={!recipient || action.pending}>{action.pending ? "Transferring…" : review ? "Confirm Transfer" : "Review Transfer"}</button>
+        {review ? <button type="button" disabled={action.pending} onClick={() => setReview(false)}>Cancel</button> : <Link to={`/alloy/communities/${community.id}/settings`}>Cancel</Link>}
+      </div>
+    </form>}
+  </section>;
+}
+
 function MembersPanel({
   community,
   members,
@@ -1809,8 +1752,7 @@ function MembersPanel({
   done: () => Promise<void>;
 }) {
   const person = usePerson()!,
-    action = useAction(done),
-    [transfer, setTransfer] = useState("");
+    action = useAction(done);
   return (
     <section aria-label="Hub Members">
       <ErrorNotice error={action.error} />
@@ -1911,45 +1853,11 @@ function MembersPanel({
                       ))}
                     </div>
                   )}
-                {person.id === community.ownerId &&
-                  member.state === "active" &&
-                  member.profileId !== person.id && (
-                    <button
-                      disabled={action.pending}
-                      onClick={() => setTransfer(member.profileId)}
-                    >
-                      Transfer Ownership to {profile?.name || "this member"}
-                    </button>
-                  )}
+
               </div>
             );
           })}
-        {transfer && (
-          <div className="alloy-confirm">
-            <p>
-              Transfer ownership to{" "}
-              {profiles.find((p) => p.id === transfer)?.name || "this member"}?
-              They will control the hub, roles, and deletion.
-            </p>
-            <div className="alloy-actions">
-              <button
-                className="alloy-primary"
-                disabled={action.pending}
-                onClick={() =>
-                  void action.run(async () => {
-                    await alloyApi.communityAction(community.id, "transfer", {
-                      profileId: transfer,
-                    });
-                    setTransfer("");
-                  })
-                }
-              >
-                Transfer Ownership
-              </button>
-              <button onClick={() => setTransfer("")}>Cancel</button>
-            </div>
-          </div>
-        )}
+
       </div>
     </section>
   );
@@ -2008,10 +1916,7 @@ function RolesPanel({
       {!creating && role && !assignableRole(role) ? (
         <section className="alloy-stack">
           <h3>Owner</h3>
-          <p className="alloy-muted">
-            The current hub owner has all hub management permissions. Use
-            ownership transfer to change the owner.
-          </p>
+          <Link to={`/alloy/communities/${community.id}/settings/ownership`}>Transfer Ownership</Link>
           <fieldset disabled>
             <legend>Permissions (Read-Only)</legend>
             {Object.entries(permissionLabels).map(([id, label]) => (
