@@ -74,7 +74,7 @@ import { submitMessageOnEnter } from "./messageKeyboard";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations } from "./conversations";
 import { FluxAnswer, FluxRequestActivity, fluxApi } from "./Flux";
-import { useSlashCommands } from "./SlashCommands";
+import { isIncompleteSlashCommand, parseSlashCommand, useSlashCommands, validateSlashCommand } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
 
 export function Conversations() {
@@ -406,7 +406,9 @@ function ConversationContent({ id }: { id: string }) {
     messages = mergeMessages(older, detail?.messages || []),
     selectedArtifact = params.get("artifact");
   const messageInput = useRef<HTMLTextAreaElement>(null);
-  const commands = useSlashCommands(messageInput, draft.draft.body, conversation?.kind === "room" && conversation.fluxEnabled === true && conversation.permissions.send && !panel, body => draft.change({ body }));
+  const commands = useSlashCommands(messageInput, draft.draft.body, conversation, body => draft.change({ body }), !panel);
+  const commandLock = useRef(false);
+  const [commandPending, setCommandPending] = useState(false);
   const fluxInvocation = conversation?.service === "flux" || (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
   const [preparingFlux, setPreparingFlux] = useState(false),
     [composeError, setComposeError] = useState("");
@@ -539,8 +541,40 @@ function ConversationContent({ id }: { id: string }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!draft.draft.body.trim() && !draft.draft.mediaIds.length) return;
-    if (quoteController.current || outboxRef.current.some((m) => m.status === "pending")) return;
+    if (commandLock.current || quoteController.current || outboxRef.current.some((m) => m.status === "pending")) return;
     setComposeError("");
+    if (isIncompleteSlashCommand(draft.draft.body)) {
+      setComposeError("Complete the command or choose one from the list.");
+      return;
+    }
+    const command = parseSlashCommand(draft.draft.body);
+    if (command && conversation) {
+      try {
+        validateSlashCommand(command, conversation);
+        if (draft.draft.mediaIds.length) throw new Error(`Remove attachments before using ${command.definition.name}.`);
+      } catch (error) { setComposeError(errorText(error)); return; }
+      if (command.definition.execute) {
+        const body = draft.draft.body;
+        commandLock.current = true;
+        setCommandPending(true);
+        try {
+          await command.definition.execute(command.argument, {
+            search: runSearch,
+            mute: async muted => {
+              await alloyApi.conversationAction(id, "mute", { muted });
+              await Promise.all([state.refresh(), global.refresh()]);
+            },
+          });
+          draft.clearIfMatches(body, []);
+        } catch (error) {
+          if (isCurrentTask()) setComposeError(errorText(error));
+        } finally {
+          commandLock.current = false;
+          setCommandPending(false);
+        }
+        return;
+      }
+    }
     const retry = outboxRef.current.find(
       (m) =>
         m.body === draft.draft.body &&
@@ -587,16 +621,20 @@ function ConversationContent({ id }: { id: string }) {
   }
   function searchConversation(event: FormEvent) {
     event.preventDefault();
-    void action.run(async () => {
-      const result = await alloyApi.messages(id, undefined, search.trim());
-      if (!isCurrentTask()) return;
-      setMatches(result.messages);
-      setThread(undefined);
-      setWorkView("discussion");
+    void action.run(() => runSearch(search.trim()));
+  }
+  async function runSearch(text: string) {
+    const result = await alloyApi.messages(id, undefined, text);
+    if (!isCurrentTask()) return;
+    setSearch(text);
+    setMatches(result.messages);
+    setThread(undefined);
+    setWorkView("discussion");
+    if (params.has("message")) {
       const next = new URLSearchParams(params);
       next.delete("message");
       setParams(next);
-    });
+    }
   }
   if (state.loading) return <Loading label="Opening Conversation…" />;
   if (!detail || !conversation)
@@ -1058,7 +1096,7 @@ function ConversationContent({ id }: { id: string }) {
               <ErrorNotice error={upload.error} />
               {commands.popup}
               {composeError && <p className="alloy-error-text" role="alert">{composeError}</p>}
-              {preparingFlux && <small role="status">Sending…</small>}
+              {(preparingFlux || commandPending) && <small role="status">{commandPending ? "Working…" : "Sending…"}</small>}
 
               {draft.draft.mediaIds.length > 0 && (
                 <div className="alloy-attachments">
@@ -1109,6 +1147,7 @@ function ConversationContent({ id }: { id: string }) {
                   disabled={
                     upload.pending ||
                     preparingFlux ||
+                    commandPending ||
                     outbox.some((m) => m.status === "pending") ||
                     (!draft.draft.body.trim() && !draft.draft.mediaIds.length)
                   }

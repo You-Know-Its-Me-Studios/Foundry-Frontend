@@ -216,7 +216,7 @@ it("completes leading Room commands without submitting, preserves prompt text, a
     const [body, setBody] = useState(""); update = setBody;
     const [enabled, setEnabled] = useState(true); enable = setEnabled;
     const input = useRef<HTMLTextAreaElement>(null);
-    const commands = useSlashCommands(input, body, enabled, setBody);
+    const commands = useSlashCommands(input, body, { id: "room", kind: "room", subject: "Room", participantIds: [], readAt: {}, unread: 0, permissions: { send: true }, fluxEnabled: true }, setBody, enabled);
     return <div className="alloy-app"><form className="alloy-composer" onSubmit={e => { e.preventDefault(); send(); }}><textarea {...commands.inputProps} value={body} onChange={e => setBody(e.target.value)} onKeyDown={e => { if (!commands.onKeyDown(e) && e.key === "Enter") send(); }} />{commands.popup}</form><button id="away">Away</button></div>;
   }
   await act(async () => root.render(<Composer />));
@@ -228,7 +228,7 @@ it("completes leading Room commands without submitting, preserves prompt text, a
   }
   for (const prefix of ["/", "/f", "/fl", "/flu", "/flux"]) {
     await draft(prefix);
-    expect(container.querySelector('[role="option"]')?.textContent).toBe("/fluxAsk Flux AI");
+    expect([...container.querySelectorAll('[role="option"]')].some(option => option.textContent === "/flux Ask Flux AI")).toBe(true);
   }
   await key(input, "ArrowDown"); await key(input, "Tab");
   expect(input.value).toBe("/flux "); expect(send).not.toHaveBeenCalled();

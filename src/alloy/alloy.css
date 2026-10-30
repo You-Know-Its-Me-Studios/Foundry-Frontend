@@ -1765,20 +1765,19 @@
 }
 
 .alloy-app .alloy-sidebar-community-title {
-  display: flex; align-items: center; padding: 16px 0;
-  border-bottom: 1px solid var(--alloy-border);
+  display: flex; align-items: center; padding: 8px 0;
 }
 .alloy-app .alloy-sidebar-community-link {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   flex: 1;
   min-height: var(--alloy-row-height);
 }
 .alloy-app .alloy-sidebar-community-link > span:last-child {
   display: grid;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
 }
 .alloy-app .alloy-sidebar-community-link strong {
@@ -1786,19 +1785,22 @@
   font-size: var(--alloy-body-size);
   font-weight: 600;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .alloy-app .alloy-sidebar-community-link small {
   display: block;
   font-size: var(--alloy-meta-size);
+  color: var(--alloy-secondary);
 }
 .alloy-app .alloy-sidebar-community-link .alloy-community-artwork,
 .alloy-app .alloy-sidebar-community-link .alloy-artwork-loading,
 .alloy-app .alloy-sidebar-community-icon {
-  width: var(--alloy-row-height);
-  height: var(--alloy-row-height);
-  min-height: var(--alloy-row-height);
-  flex: 0 0 var(--alloy-row-height);
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  flex: 0 0 32px;
   display: grid;
   place-items: center;
   object-fit: cover;
@@ -3195,7 +3197,10 @@
 .alloy-app .alloy-flux-notice { border-left:2px solid var(--alloy-accent); padding:8px 12px; }
 
 .alloy-app .alloy-slash-commands { position: fixed; z-index: 100; overflow-y: auto; border: 1px solid var(--alloy-border); background: var(--alloy-raised); padding: 4px; }
-.alloy-app .alloy-slash-commands [role="option"] { display: flex; align-items: center; gap: 12px; padding: 8px 12px; cursor: pointer; background: var(--alloy-selected); }
+.alloy-app .alloy-slash-commands [role="option"] { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; cursor: pointer; }
+.alloy-app .alloy-slash-commands [role="option"][aria-selected="true"] { background: var(--alloy-selected); }
+.alloy-app .alloy-slash-commands svg { flex: 0 0 24px; }
+.alloy-app .alloy-slash-commands > p { padding: 8px 12px; margin: 0; }
 .alloy-app .alloy-slash-commands img { flex: 0 0 24px; object-fit: contain; background: transparent; }
 .alloy-app .alloy-slash-commands span { display: grid; gap: 4px; }
 .alloy-app .alloy-slash-commands small { color: var(--alloy-secondary); }

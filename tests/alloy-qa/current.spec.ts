@@ -308,7 +308,8 @@ test("Room toggle, slash picker filtering, Escape/IME and no accidental sends", 
   await input.fill('/'); await capture(page,'slash-picker');
   await page.getByRole('button',{name:'Room Settings',exact:true}).click(); await toggle.click(); await expect(toggle).not.toBeChecked();
   await page.getByRole('button',{name:'Back to Room',exact:true}).click(); await input.fill(''); await input.fill('/');
-  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(page.getByRole('option',{name:/flux/i})).toHaveCount(0);
+  await expect(page.getByRole('option',{name:/search/i})).toBeVisible();
 });
 
 test("Flux message Copy, quoted-prompt suppression, tooltips, icons and Anchors", async ({ page, context, browserName }) => {
