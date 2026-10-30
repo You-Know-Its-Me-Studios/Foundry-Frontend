@@ -842,7 +842,7 @@ function VersionCreator({
     action = useAction(),
     upload = useAction();
   return (
-    <TaskPage title={`New iteration of ${artifact.title}`} close={close}>
+    <TaskPage title={`New Iteration of ${artifact.title}`} close={close}>
       <form
         className="alloy-stack"
         onSubmit={(e) => {

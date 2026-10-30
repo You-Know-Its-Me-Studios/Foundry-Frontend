@@ -199,7 +199,7 @@ it("does not close a newly reopened version task when an earlier version publish
   expect(location).toBe(
     "/alloy/messages/conversation?artifact=work&version=new",
   );
-  expect(container.textContent).toContain("New iteration of A worktable");
+  expect(container.textContent).toContain("New Iteration of A worktable");
 });
 it("does not expose a version publish form through a URL to a reader who is not the artifact author", async () => {
   mocks.api.artifact.mockResolvedValue({

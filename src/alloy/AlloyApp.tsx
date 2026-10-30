@@ -316,7 +316,7 @@ function Shell() {
                   key={item.id}
                   className={`alloy-rail-button alloy-rail-community${primaryDestination === `space:${item.id}` ? " active" : ""}`}
                   aria-current={primaryDestination === `space:${item.id}` ? "page" : undefined}
-                  aria-label={`${item.name}${count ? `, ${count} unread` : ""}`}
+                  aria-label={`${!item.artworkMediaId ? `${communityInitials(item.name)}: ` : ""}${item.name}${count ? `, ${count > 99 ? `99+ unread (${count} total)` : `${count} unread`}` : ""}`}
                   data-tooltip={item.name}
                   to={`/alloy/communities/${item.id}`}
                 >

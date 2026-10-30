@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   Link,
   useNavigate,
@@ -918,8 +918,8 @@ function ConversationContent({ id }: { id: string }) {
             <div className="alloy-thread-banner">
               <span>
                 {targetMessage
-                  ? "Message context"
-                  : `${matches?.length} search results`}
+                  ? "Message Context"
+                  : `${matches?.length} Search Results`}
               </span>
               <button
                 onClick={() => {
@@ -935,6 +935,7 @@ function ConversationContent({ id }: { id: string }) {
           )}
           <div
             className="alloy-history"
+            role="log"
             aria-label="Message History"
             aria-live="polite"
           >
@@ -1205,7 +1206,6 @@ function ConversationContent({ id }: { id: string }) {
                   {!support && (
                     <label
                       className="alloy-icon alloy-upload"
-                      aria-label="Attach"
                       data-tooltip="Attach"
                     >
                       <Paperclip size={20} />
@@ -1328,8 +1328,9 @@ function MessageDay({ date }: { date: string }) {
   return <div className="alloy-message-day" role="separator" aria-label={label}><span>{label}</span></div>;
 }
 function MessageTime({ date }: { date: string }) {
+  const descriptionId = useId();
   const value = new Date(date), full = value.toLocaleString(undefined, { dateStyle: "full", timeStyle: "long" });
-  return <time dateTime={date} tabIndex={0} data-tooltip={full} aria-label={full}>{value.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</time>;
+  return <><time dateTime={date} tabIndex={0} data-tooltip={full} aria-describedby={descriptionId}>{value.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</time><span id={descriptionId} className="sr-only">{full}</span></>;
 }
 function CopyMessageAction({ body }: { body: string }) {
   const [status, setStatus] = useState<"idle" | "copying" | "copied" | "failed">("idle");
@@ -2346,7 +2347,7 @@ function PinsPanel({
         </p>
         {detail.pins.map((pin) => (
           <div className="alloy-conversation-note" key={pin.id}>
-            <span className="alloy-eyebrow">{pin.kind}</span>
+            <span className="alloy-eyebrow">{{ message: "Message", decision: "Decision", reference: "Reference", handoff: "Handoff" }[pin.kind]}</span>
             <h3>
               {pin.kind === "message" &&
               pin.messageId &&
@@ -2354,7 +2355,7 @@ function PinsPanel({
                 ? "Anchored Message"
                 : pin.title}
             </h3>
-            <p>{pin.body}</p>
+            <p className={pin.kind === "message" ? "alloy-message-anchor-excerpt" : undefined}>{pin.body}</p>
             {pin.messageId && (
               <Link
                 to={`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`}

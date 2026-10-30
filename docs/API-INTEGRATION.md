@@ -12,11 +12,11 @@ Public discovery and detail routes remain unchanged. Real account screens are `/
 
 Every existing project editor, recruitment, offer, conversation, saved item, follow, notification, report, and moderator interaction calls its API service. Uploaded files use the media contract; attachment links obtain a fresh authorized URL when opened. Private account email/provider settings are separate from public profiles.
 
-## GitHub Actions / Netlify
+## GitHub Actions / Cloudflare
 
-`.github/workflows/deploy.yml` verifies, tests, and builds each push to `main`, then deploys `dist` to the existing `joinfoundry-xyz` project. Pull requests verify without deployment credentials. `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api` is supplied only to the build step. Netlify credentials are supplied only to the deploy step through the existing `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` Actions secrets. The CLI is pinned by the lockfile and uses `--no-build` to avoid a second build.
+`.github/workflows/deploy.yml` runs type checks, tests, the production build, and local Cloudflare routing checks. The existing Cloudflare Workers Git integration deploys `main`; the verification workflow does not deploy. `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api` is supplied to the production build step.
 
-`netlify.toml` supplies SPA fallback routing, a canonical www redirect, and basic response headers. There is no backend credential in the frontend environment. Both repositories remain private and independent.
+`wrangler.jsonc` and the Worker implementation define the current assets and routing configuration. Netlify deployment is retired and its CLI is not a frontend dependency. Retained legacy portfolio metadata source has its own unit checks and does not require the Netlify CLI. There is no backend credential in the frontend environment. Both repositories remain private and independent.
 
 ## Verification Commands
 
