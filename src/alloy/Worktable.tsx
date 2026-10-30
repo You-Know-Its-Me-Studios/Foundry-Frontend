@@ -37,6 +37,7 @@ import {
 } from "./ui";
 
 import { ActionPopover } from "./ActionPopover";
+import { submitMessageOnEnter } from "./messageKeyboard";
 
 const intentLabels = {
   "just-sharing": "Take a Look",
@@ -746,6 +747,7 @@ export function Worktable({
             </div>
             <textarea
               id={`alloy-feedback-${id}`}
+              onKeyDown={submitMessageOnEnter}
               disabled={action.pending}
               rows={3}
               placeholder="What’s working? What could be better?"

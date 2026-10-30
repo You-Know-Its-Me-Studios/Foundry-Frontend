@@ -70,6 +70,7 @@ import {
 } from "./delivery";
 import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
 import { useComposer } from "./useComposer";
+import { submitMessageOnEnter } from "./messageKeyboard";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations } from "./conversations";
 import { FluxAnswer, FluxRequestActivity, fluxApi } from "./Flux";
@@ -303,7 +304,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
             </Field>
           ) : selected.length === 1 ? (
             <Field label={`Message ${people.find(p => p.id === selected[0])?.name || "recipient"}`}>
-              <textarea rows={3} required maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a message…" />
+              <textarea rows={3} required maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} onKeyDown={submitMessageOnEnter} placeholder="Write a message…" />
             </Field>
           ) : null}
           <button
@@ -1099,10 +1100,7 @@ function ConversationContent({ id }: { id: string }) {
                   onChange={(e) => draft.change({ body: e.target.value })}
                   onKeyDown={(e) => {
                     if (commands.onKeyDown(e)) return;
-                    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                      e.preventDefault();
-                      e.currentTarget.form?.requestSubmit();
-                    }
+                    submitMessageOnEnter(e);
                   }}
                 />
                 <button
@@ -1345,6 +1343,7 @@ function MessageRow({
           >
             <textarea
               aria-label="Edit Message"
+              onKeyDown={submitMessageOnEnter}
               autoFocus
               rows={3}
               maxLength={10000}

@@ -104,6 +104,7 @@ export function useSlashCommands(
     if (composing || event.nativeEvent.isComposing || event.keyCode === 229)
       return true;
     if (!open) return false;
+    if (event.key === "Enter" && event.shiftKey) return false;
     if (
       ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(event.key)
     ) {

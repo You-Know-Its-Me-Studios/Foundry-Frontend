@@ -146,6 +146,8 @@ Room Settings uses Room-specific labels and saves Enable Flux AI independently o
 
 The composer presents `/flux` only for a leading slash in enabled Rooms where the viewer can send. Its portal stays attached to the composer; pointer selection, arrows, Enter/Tab, Escape, outside dismissal and IME guards retain the draft and input focus. The previous persistent Flux suggestion is removed. Private Flux messaging and financial controls are unchanged.
 
+Message inputs use Enter to submit and Shift+Enter for a line break, including first messages, DMs, groups, Rooms, Threads, Flux, message edits and Observations. Command selection consumes Enter before sending; Shift+Enter still inserts a line break. IME confirmation and held-key repeats cannot send, and the real submit control preserves validation and pending/upload guards. Other settings and content forms retain their existing behavior.
+
 Site-owned interface labels across Foundry and Alloy use source-defined title case. User content, custom role names, Room/Hub names, commands, identifiers, prose, and the exact browser titles remain unchanged. Tooltips remain explicit opt-ins. Verification is through existing unit/integration checks and production builds, not browser automation or screenshots.
 
 ## Concise mobile controls and Hub management
