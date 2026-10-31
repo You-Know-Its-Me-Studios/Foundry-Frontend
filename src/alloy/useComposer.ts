@@ -14,5 +14,5 @@ export function useComposer() {
     if (latest.current.body === body && JSON.stringify(latest.current.mediaIds) === JSON.stringify(mediaIds))
       change({ body: "", mediaIds: [], replyToId: undefined, threadId: undefined });
   }
-  return { draft, change, clearIfMatches };
+  return { draft, change, clearIfMatches, snapshot: () => latest.current };
 }

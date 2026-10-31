@@ -320,6 +320,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--alloy-border) transparent;
+  overflow-anchor: none;
 }
 .alloy-app .alloy-main:focus {
   outline: none;
@@ -3204,3 +3205,5 @@
 .alloy-app .alloy-slash-commands img { flex: 0 0 24px; object-fit: contain; background: transparent; }
 .alloy-app .alloy-slash-commands span { display: grid; gap: 4px; }
 .alloy-app .alloy-slash-commands small { color: var(--alloy-secondary); }
+
+.alloy-app .alloy-new-messages { align-self: center; flex: 0 0 auto; color: var(--alloy-accent); padding: 6px 12px; }

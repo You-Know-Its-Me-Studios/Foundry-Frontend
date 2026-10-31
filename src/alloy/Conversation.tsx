@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   Link,
   useNavigate,
@@ -29,8 +29,8 @@ import {
   ThumbsUp,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import { ServiceError } from "../domain/models";
 import { request } from "../services/api";
+import { ServiceError } from "../domain/models";
 import {
   alloyApi,
   assignableRole,
@@ -61,19 +61,14 @@ import {
   TaskPage,
   spaceTypeLabel,
 } from "./ui";
-import {
-  mergeMessages,
-  outboxKey,
-  readOutbox,
-  reconcileOutbox,
-  type OutgoingMessage,
-} from "./delivery";
+import { mergeMessages, messageIdentity, type OutgoingMessage, type TimelineMessage } from "./delivery";
+import { revealMessage, useTimelineScroll } from "./useTimelineScroll";
 import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
 import { useComposer } from "./useComposer";
 import { submitMessageOnEnter } from "./messageKeyboard";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations } from "./conversations";
-import { FluxAnswer, FluxRequestActivity, fluxApi } from "./Flux";
+import { FluxAnswer, FluxRequestActivity } from "./Flux";
 import { isIncompleteSlashCommand, parseSlashCommand, useSlashCommands, validateSlashCommand } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
 
@@ -335,7 +330,6 @@ function ConversationContent({ id }: { id: string }) {
   const state = useResource(
     (signal) => alloyApi.conversation(id, signal),
     id,
-    5000,
   );
   const [older, setOlder] = useState<Message[]>([]),
     [before, setBefore] = useState<string | undefined>(),
@@ -371,7 +365,6 @@ function ConversationContent({ id }: { id: string }) {
         ? alloyApi.messages(id, undefined, undefined, thread)
         : Promise.resolve({ messages: [] as Message[], nextBefore: undefined }),
     `${id}:${thread || ""}`,
-    5000,
   );
   const targetMessage = params.get("message");
   const contextHistory = useResource(
@@ -381,26 +374,16 @@ function ConversationContent({ id }: { id: string }) {
         : Promise.resolve({ messages: [] as Message[], nextBefore: undefined }),
     `${id}:context:${targetMessage || ""}`,
   );
-  const [outbox, setOutbox] = useState<OutgoingMessage[]>(() => {
-      try {
-        return readOutbox(localStorage, outboxKey(person.id, id));
-      } catch {
-        return [];
-      }
-    }),
-    [storageError, setStorageError] = useState("");
+  const [storageError, setStorageError] = useState("");
+  const liveRows = useSyncExternalStore(global.messaging.subscribe, global.messaging.snapshot, global.messaging.snapshot);
   const draft = useComposer(),
     action = useAction(async () => {
       await state.refresh();
       await global.refresh();
     }),
     upload = useAction();
-  const outboxRef = useRef(outbox);
-  const confirmedIds = useRef(new Set<string>());
-  const bottom = useRef<HTMLDivElement>(null),
-    initialScroll = useRef(false),
-    scrolledMessage = useRef<string | null>(null),
-    readMarker = useRef("");
+  const readMarker = useRef("");
+  const accessGeneration = useRef(0);
   const detail = state.data,
     conversation = detail?.conversation,
     messages = mergeMessages(older, detail?.messages || []),
@@ -410,23 +393,32 @@ function ConversationContent({ id }: { id: string }) {
   const commandLock = useRef(false);
   const [commandPending, setCommandPending] = useState(false);
   const fluxInvocation = conversation?.service === "flux" || (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
-  const [preparingFlux, setPreparingFlux] = useState(false),
-    [composeError, setComposeError] = useState("");
-  const quoteController = useRef<AbortController | null>(null);
-  useEffect(() => () => quoteController.current?.abort(), []);
+  const [composeError, setComposeError] = useState("");
   useEffect(() => setComposeError(""), [draft.draft.body, draft.draft.mediaIds]);
-
-  function updateOutbox(next: OutgoingMessage[]) {
-    outboxRef.current = next;
-    setOutbox(next);
-    try {
-      localStorage.setItem(outboxKey(person.id, id), JSON.stringify(next));
-    } catch {
-      setStorageError(
-        "This browser could not preserve pending messages. Keep this tab open until delivery is confirmed.",
-      );
+  const baseVisible = (targetMessage ? contextHistory.data?.messages || [] : null) || matches || (thread ? mergeMessages(threadOlder, threadHistory.data?.messages || []) : messages);
+  const liveVisible = liveRows.filter(message => message.conversationId === id &&
+    (targetMessage || matches ? baseVisible.some(existing => existing.id === message.id) : thread ? message.threadId === thread || message.id === thread : true));
+  const visible = mergeMessages<TimelineMessage>(baseVisible, liveVisible);
+  const scroll = useTimelineScroll(`${id}:${thread || ""}:${targetMessage || ""}:${matches ? search : ""}`, visible.map(m => `${m.id}:${m.editedAt || ""}:${m.deletedAt || ""}:${m.delivery || ""}`).join("|"), targetMessage, !!(targetMessage || matches), visible.at(-1)?.id || "");
+  useEffect(() => global.messaging.onEvent(event => {
+    if (event.type === "reset" || /^(community|membership|access)\./.test(event.type)) { accessGeneration.current++; state.invalidate(); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); void state.refresh(); if (thread) void threadHistory.refresh(); if (targetMessage) void contextHistory.refresh(); return; }
+    if (event.type === "sources.changed") {
+      accessGeneration.current++;
+      const hasFlux = conversation?.service === "flux" || [...(state.data?.messages || []), ...(contextHistory.data?.messages || []), ...(threadHistory.data?.messages || []), ...(matches || []), ...liveRows, ...older, ...threadOlder].some(message => message.conversationId === id && message.senderId === "flux-ai");
+      if (hasFlux) {
+        const safe = (messages: Message[]) => messages.map(message => message.senderId === "flux-ai" ? { ...message, body: "Refreshing…", mediaIds: [] } : message);
+        state.setData(previous => previous ? { ...previous, messages: safe(previous.messages) } : previous);
+        setOlder(current => current.filter(message => message.senderId !== "flux-ai")); setThreadOlder(current => current.filter(message => message.senderId !== "flux-ai")); setMatches(null);
+        contextHistory.invalidate(); threadHistory.invalidate();
+        void state.refresh(); if (thread) void threadHistory.refresh(); if (targetMessage) void contextHistory.refresh();
+      }
+      return;
     }
-  }
+    if (event.conversationId !== id) return;
+    if (event.type === "conversation.revoked") { accessGeneration.current++; state.invalidate("This conversation is no longer available."); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); return; }
+    if (event.conversation) state.setData(previous => previous ? { ...previous, conversation: event.conversation!, members: event.author ? [...previous.members.filter(p => p.id !== event.author!.id), event.author] : previous.members } : previous);
+    if (/^(artifact|request|pin|membership)\./.test(event.type)) void state.refresh();
+  }), [global.messaging, id, state.refresh, state.data, contextHistory.data, threadHistory.data, matches, conversation?.service, liveRows, older, threadOlder, thread, targetMessage]);
   useEffect(() => {
     setWorkView("work");
   }, [selectedArtifact]);
@@ -442,32 +434,18 @@ function ConversationContent({ id }: { id: string }) {
   }, [threadHistory.data]);
   useEffect(() => {
     if (!detail) return;
-    for (const message of detail.messages)
-      if (message.clientId) confirmedIds.current.add(message.clientId);
     setBefore((current) =>
       current === undefined
         ? detail.nextBefore ||
           (detail.messages.length >= 50 ? detail.messages[0]?.id : undefined)
         : current,
     );
-    const next = reconcileOutbox(outboxRef.current, detail.messages);
-    if (next.length !== outboxRef.current.length) {
-      const pendingIds = new Set(next.map((item) => item.clientId));
-      for (const sent of outboxRef.current) {
-        if (!pendingIds.has(sent.clientId))
-          draft.clearIfMatches(sent.body, sent.mediaIds);
-      }
-      updateOutbox(next);
-    }
-    if (!initialScroll.current) {
-      bottom.current?.scrollIntoView({ block: "nearest" });
-      initialScroll.current = true;
-    }
   }, [detail]);
   useEffect(() => {
-    const last = detail?.messages.at(-1);
+    const last = visible.filter(message => !message.delivery).at(-1);
     if (
       !last ||
+      !scroll.following.current ||
       readMarker.current === last.id ||
       document.visibilityState !== "visible"
     )
@@ -475,86 +453,29 @@ function ConversationContent({ id }: { id: string }) {
     readMarker.current = last.id;
     void alloyApi
       .conversationAction(id, "read", { messageId: last.id })
-      .then(() => global.refresh())
       .catch((e) => {
         readMarker.current = "";
         setStorageError(errorText(e));
       });
-  }, [detail?.messages.at(-1)?.id, id]);
-  useEffect(() => {
-    const message = params.get("message");
-    if (!message) { scrolledMessage.current = null; return; }
-    const target = document.getElementById(`alloy-message-${message}`);
-    if (target && scrolledMessage.current !== message) {
-      target.scrollIntoView({ block: "center" });
-      scrolledMessage.current = message;
-    }
-  }, [params, detail, contextHistory.data]);
-  async function deliver(item: OutgoingMessage) {
-    if (outboxRef.current.some((m) => m.status === "pending")) return;
-    const sending = { ...item, status: "pending" as const, error: undefined };
-    updateOutbox([
-      ...outboxRef.current.filter((m) => m.clientId !== item.clientId),
-      sending,
-    ]);
-    try {
-      if (item.fluxMaxChargeUnits !== undefined) {
-        await fluxApi.submit({ conversationId: id, clientId: item.clientId, body: item.body, threadId: item.threadId, maxChargeUnits: item.fluxMaxChargeUnits });
-      } else await alloyApi.send(id, {
-        clientId: item.clientId,
-        body: item.body,
-        mediaIds: item.mediaIds,
-        replyToId: item.replyToId,
-        threadId: item.threadId,
-        mentionIds: item.mentionIds,
-      });
-      updateOutbox(
-        outboxRef.current.filter((m) => m.clientId !== item.clientId),
-      );
-      draft.clearIfMatches(item.body, item.mediaIds);
-      setReply(undefined);
-      await state.refresh();
-      if (thread) await threadHistory.refresh();
-      await global.refresh();
-      bottom.current?.scrollIntoView({ block: "nearest" });
-    } catch (e) {
-      if (item.fluxMaxChargeUnits !== undefined && e instanceof ServiceError && e.code === "VALIDATION" && e.fields.maxChargeUnits) {
-        updateOutbox(outboxRef.current.filter(message => message.clientId !== item.clientId));
-        setComposeError(e.message);
-        return;
-      }
-      if (confirmedIds.current.has(item.clientId)) {
-        updateOutbox(
-          outboxRef.current.filter(
-            (message) => message.clientId !== item.clientId,
-          ),
-        );
-        draft.clearIfMatches(item.body, item.mediaIds);
-        return;
-      }
-      updateOutbox([
-        ...outboxRef.current.filter((m) => m.clientId !== item.clientId),
-        { ...item, status: "failed", error: errorText(e) },
-      ]);
-    }
-  }
+  }, [visible.at(-1)?.id, id, scroll.newMessages]);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!draft.draft.body.trim() && !draft.draft.mediaIds.length) return;
-    if (commandLock.current || quoteController.current || outboxRef.current.some((m) => m.status === "pending")) return;
+    const contents = draft.snapshot();
+    if (!contents.body.trim() && !contents.mediaIds.length) return;
+    if (commandLock.current || upload.pending || !conversation || conversation.permissions.send === false) return;
     setComposeError("");
-    if (isIncompleteSlashCommand(draft.draft.body)) {
+    if (isIncompleteSlashCommand(contents.body)) {
       setComposeError("Complete the command or choose one from the list.");
       return;
     }
-    const command = parseSlashCommand(draft.draft.body);
+    const command = parseSlashCommand(contents.body);
     if (command && conversation) {
       try {
         validateSlashCommand(command, conversation);
-        if (draft.draft.mediaIds.length) throw new Error(`Remove attachments before using ${command.definition.name}.`);
+        if (contents.mediaIds.length) throw new Error(`Remove attachments before using ${command.definition.name}.`);
       } catch (error) { setComposeError(errorText(error)); return; }
       if (command.definition.execute) {
-        const body = draft.draft.body;
+        const body = contents.body;
         commandLock.current = true;
         setCommandPending(true);
         try {
@@ -575,57 +496,40 @@ function ConversationContent({ id }: { id: string }) {
         return;
       }
     }
-    const retry = outboxRef.current.find(
-      (m) =>
-        m.body === draft.draft.body &&
-        JSON.stringify(m.mediaIds) === JSON.stringify(draft.draft.mediaIds),
-    );
-    // An uncertain submission keeps its original identity and ceiling.
-    if (retry) {
-      await deliver(retry);
-      return;
-    }
     const item: OutgoingMessage = {
       clientId: crypto.randomUUID(),
-      body: draft.draft.body,
-      mediaIds: [...draft.draft.mediaIds],
+      conversationId: id,
+      senderId: person.id,
+      flux: fluxInvocation,
+      body: contents.body,
+      mediaIds: [...contents.mediaIds],
       replyToId: reply?.id,
       threadId: thread,
       mentionIds:
         detail?.members
-          .filter((p) => p.handle && draft.draft.body.includes(`@${p.handle}`))
+          .filter((p) => p.handle && contents.body.includes(`@${p.handle}`))
           .map((p) => p.id) || [],
       createdAt: new Date().toISOString(),
-      status: "pending",
     };
-    if (!fluxInvocation) { await deliver(item); return; }
-    if (item.mediaIds.length) {
-      setComposeError("Flux accepts text messages. Remove the attachment to send.");
-      return;
+    if (fluxInvocation && item.mediaIds.length) {
+      setComposeError("Flux accepts text messages. Remove the attachment to send."); return;
     }
-    const controller = new AbortController();
-    quoteController.current = controller;
-    setPreparingFlux(true);
-    try {
-      // Re-read server entitlement at send time, rather than gate Send on a stale quote.
-      const quote = await fluxApi.quote(id, item.body, controller.signal);
-      if (controller.signal.aborted || !isCurrentTask()) return;
-      if (!quote.enabled) throw new Error(quote.reason || "Flux is temporarily unavailable.");
-      await deliver({ ...item, fluxMaxChargeUnits: quote.maximumUnits });
-    } catch (error) {
-      if (!controller.signal.aborted && isCurrentTask()) setComposeError(errorText(error));
-    } finally {
-      quoteController.current = null;
-      setPreparingFlux(false);
-    }
+    scroll.requestBottom();
+    setMatches(null);
+    if (targetMessage) { const next = new URLSearchParams(params); next.delete("message"); setParams(next); }
+    draft.change({ body: "", mediaIds: [], replyToId: undefined, threadId: undefined });
+    setReply(undefined);
+    global.messaging.enqueue(item);
+    messageInput.current?.focus({ preventScroll: true });
   }
   function searchConversation(event: FormEvent) {
     event.preventDefault();
     void action.run(() => runSearch(search.trim()));
   }
   async function runSearch(text: string) {
+    const generation = accessGeneration.current;
     const result = await alloyApi.messages(id, undefined, text);
-    if (!isCurrentTask()) return;
+    if (!isCurrentTask() || generation !== accessGeneration.current) return;
     setSearch(text);
     setMatches(result.messages);
     setThread(undefined);
@@ -644,12 +548,6 @@ function ConversationContent({ id }: { id: string }) {
         <Link to="/alloy/messages">Back to Messages</Link>
       </div>
     );
-  const visible =
-    (targetMessage ? contextHistory.data?.messages || [] : null) ||
-    matches ||
-    (thread
-      ? mergeMessages(threadOlder, threadHistory.data?.messages || [])
-      : messages);
   const canSend = conversation.permissions?.send !== false;
   const support = conversation.kind === "support";
   if (panel && ["pins", "members", "menu"].includes(panel))
@@ -910,10 +808,12 @@ function ConversationContent({ id }: { id: string }) {
           )}
           <div
             className="alloy-history"
+            ref={scroll.ref}
             role="log"
             aria-label="Message History"
             aria-live="polite"
           >
+            <div className="alloy-history-content">
             <ErrorNotice
               error={
                 thread
@@ -938,12 +838,14 @@ function ConversationContent({ id }: { id: string }) {
                 disabled={action.pending}
                 onClick={() =>
                   void action.run(async () => {
+                    const generation = accessGeneration.current;
                     const page = await alloyApi.messages(
                       id,
                       threadBefore,
                       undefined,
                       thread,
                     );
+                    if (generation !== accessGeneration.current || !isCurrentTask()) return;
                     setThreadOlder((current) =>
                       mergeMessages(page.messages, current),
                     );
@@ -960,7 +862,9 @@ function ConversationContent({ id }: { id: string }) {
                 disabled={action.pending}
                 onClick={() =>
                   void action.run(async () => {
+                    const generation = accessGeneration.current;
                     const page = await alloyApi.messages(id, before);
+                    if (generation !== accessGeneration.current || !isCurrentTask()) return;
                     setOlder((current) =>
                       mergeMessages(page.messages, current),
                     );
@@ -973,11 +877,12 @@ function ConversationContent({ id }: { id: string }) {
             )}
             {visible.length ? (
               visible.map((message, index) => (
-                <Fragment key={message.id}>
+                <Fragment key={messageIdentity(message)}>
                 {messageDay(message.createdAt) !== messageDay(visible[index - 1]?.createdAt) && <MessageDay date={message.createdAt} />}
                 <MessageRow
                   previous={matches ? undefined : visible[index - 1]}
                   message={message}
+                  retry={() => void global.messaging.retry(messageIdentity(message))}
                   continuation={
                     index > 0 &&
                     visible[index - 1].senderId === message.senderId &&
@@ -1028,36 +933,9 @@ function ConversationContent({ id }: { id: string }) {
                 </p>
               </Empty>
             )}
-            {outbox.map((item, index) => (
-              <Fragment key={item.clientId}>
-              {messageDay(item.createdAt) !== messageDay(index ? outbox[index - 1].createdAt : visible.at(-1)?.createdAt) && <MessageDay date={item.createdAt} />}
-              <div
-                className="alloy-message alloy-message-group-start alloy-outgoing"
-              >
-                <Avatar person={person} />
-                <div className="alloy-message-content">
-                  <div className="alloy-message-meta">
-                    <strong>{person.name}</strong>
-                    <MessageTime date={item.createdAt} />
-                    <span role="status">
-                      {item.status === "pending" ? "Sending…" : "Not sent"}
-                    </span>
-                  </div>
-                  <p className="alloy-message-text">{item.body}</p>
-                  {item.error && (
-                    <p className="alloy-error-text">{item.error}</p>
-                  )}
-                  {item.status === "failed" && (
-                    <button disabled={preparingFlux} onClick={() => void deliver(item)}>
-                      Retry Message
-                    </button>
-                  )}
-                </div>
-              </div>
-              </Fragment>
-            ))}
-            <div ref={bottom} />
+            </div>
           </div>
+          {scroll.newMessages && <button className="alloy-new-messages" onClick={scroll.bottom}>New Messages ↓</button>}
           {detail.artifacts.length > 0 && !selectedArtifact && (
             <div className="alloy-work-strip">
               <span>On the workbench</span>
@@ -1096,7 +974,7 @@ function ConversationContent({ id }: { id: string }) {
               <ErrorNotice error={upload.error} />
               {commands.popup}
               {composeError && <p className="alloy-error-text" role="alert">{composeError}</p>}
-              {(preparingFlux || commandPending) && <small role="status">{commandPending ? "Working…" : "Sending…"}</small>}
+              {commandPending && <small role="status">Working…</small>}
 
               {draft.draft.mediaIds.length > 0 && (
                 <div className="alloy-attachments">
@@ -1146,9 +1024,7 @@ function ConversationContent({ id }: { id: string }) {
                   aria-label="Send" data-tooltip="Send"
                   disabled={
                     upload.pending ||
-                    preparingFlux ||
                     commandPending ||
-                    outbox.some((m) => m.status === "pending") ||
                     (!draft.draft.body.trim() && !draft.draft.mediaIds.length)
                   }
                 >
@@ -1310,8 +1186,10 @@ function MessageRow({
   reply,
   thread,
   refresh,
+  retry,
 }: {
-  message: Message;
+  message: TimelineMessage;
+  retry: () => void;
   previous?: Message;
   continuation: boolean;
   detail: Detail;
@@ -1335,13 +1213,15 @@ function MessageRow({
   const canDelete = !support && canManage;
   const hasMoreActions = canEdit || canDelete;
   useEffect(() => { if (!hasMoreActions) setMore(null); }, [hasMoreActions]);
-  const pinned = detail.pins.some((pin) => pin.messageId === message.id);
+  const pinned = message.pinned ?? detail.pins.some((pin) => pin.messageId === message.id);
   const liked = message.reactions?.["👍"]?.includes(person.id) || false;
   const implicitPrompt = detail.conversation.kind === "dm" && detail.conversation.service === "flux" &&
     message.senderId === "flux-ai" && message.automated === true && message.replyToId === previous?.id;
   return (
     <article
       id={`alloy-message-${message.id}`}
+      data-message-key={messageIdentity(message)}
+      data-delivery={message.delivery}
       className={`alloy-message ${continuation ? "alloy-message-continuation" : "alloy-message-group-start"}${message.deletedAt ? " deleted" : ""}`}
     >
       <Avatar person={sender} />
@@ -1350,16 +1230,13 @@ function MessageRow({
           <strong>{sender?.name || "Member"}</strong>
           <MessageTime date={message.createdAt} />
           {message.editedAt && <small>Edited</small>}
+          {message.delivery && <small role="status">{message.delivery === "pending" ? "Sending…" : message.delivery === "rejected" ? "Not Sent" : "Connection Interrupted"}</small>}
           {pinned && <Anchor size={14} weight="fill" color="var(--alloy-accent)" aria-label="Anchored" />}
         </div>
         {message.replyToId && !implicitPrompt && (
           <button
             className="alloy-message-quote"
-            onClick={() =>
-              document
-                .getElementById(`alloy-message-${message.replyToId}`)
-                ?.scrollIntoView({ block: "center" })
-            }
+            onClick={() => { const node = document.getElementById(`alloy-message-${message.replyToId}`); if (node) revealMessage(node); }}
           >
             <ArrowBendUpLeft size={14} />
             {detail.messages
@@ -1414,7 +1291,9 @@ function MessageRow({
                 ))}
               </div>
             )}
-            <div className="alloy-message-actions">
+            {message.deliveryError && <p className="alloy-error-text">{message.deliveryError}</p>}
+            {message.delivery && message.delivery !== "pending" && <button onClick={retry}>Retry</button>}
+            {!message.delivery && <div className="alloy-message-actions">
               <button aria-label="Reply" data-tooltip="Reply" onClick={reply}>
                 <ArrowBendUpLeft size={20} weight="bold" />
               </button>
@@ -1462,7 +1341,7 @@ function MessageRow({
               </ActionPopover>
               </> : <button aria-label="Report" data-tooltip="Report" onClick={() => setReport(true)}><Flag size={20} weight="bold" /></button>}
               {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
-            </div>
+            </div>}
             {Object.entries(message.reactions || {}).length > 0 && (
               <div className="alloy-reactions">
                 {Object.entries(message.reactions || {}).map(([emoji, ids]) => (

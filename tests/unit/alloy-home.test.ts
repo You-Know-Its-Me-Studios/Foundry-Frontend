@@ -8,6 +8,7 @@ const mocked = vi.hoisted(() => ({
 }));
 vi.mock("../../src/app/state", () => ({ useApp: () => mocked.app }));
 vi.mock("../../src/services/api", () => ({ isDemoMode: false }));
+vi.mock("../../src/alloy/live", () => ({ connectAlloyLive: vi.fn(() => vi.fn()) }));
 vi.mock("../../src/alloy/api", () => ({ alloyApi: { home: mocked.home } }));
 import {
   AlloyUnreadBridge,
@@ -70,12 +71,12 @@ it("shares one home request across consumers, refreshes mutations, and retains u
   await act(async () => current!.refresh());
   expect(mocked.home).toHaveBeenCalledTimes(2);
   mocked.home.mockRejectedValueOnce(new Error("Temporarily offline"));
-  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  await act(async () => current!.refresh());
   expect(error).toBe("Temporarily offline");
   expect(unread).toBe(4);
   expect(current!.home?.profileId).toBe("person");
 });
-it("pauses hidden or offline polling and resumes on visibility or online events", async () => {
+it("does not poll and recovers snapshots on visibility or online events", async () => {
   await act(async () => render());
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   await act(async () => vi.advanceTimersByTimeAsync(24000));
@@ -90,7 +91,7 @@ it("pauses hidden or offline polling and resumes on visibility or online events"
   await act(async () => window.dispatchEvent(new Event("online")));
   expect(mocked.home).toHaveBeenCalledTimes(3);
 });
-it("permits hidden polling only with explicit notification opt-in and granted permission", async () => {
+it("requires device opt-in for explicit hidden alert refreshes without periodic polling", async () => {
   await act(async () => render());
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   vi.stubGlobal("Notification", { permission: "granted" });
@@ -98,10 +99,10 @@ it("permits hidden polling only with explicit notification opt-in and granted pe
     configurable: true,
     value: { request: vi.fn() },
   });
-  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  await act(async () => current!.refresh());
   expect(mocked.home).toHaveBeenCalledTimes(1);
   localStorage.setItem(notificationPreferenceKey("person"), "enabled");
-  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  await act(async () => current!.refresh());
   expect(mocked.home).toHaveBeenCalledTimes(2);
 });
 it("keeps device choices isolated by account and sends each eligible alert only once", async () => {
@@ -146,20 +147,20 @@ it("keeps device choices isolated by account and sends each eligible alert only 
   await act(async () => render());
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   mocked.home.mockResolvedValue(home("new"));
-  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  await act(async () => current!.refresh());
   expect(notices).toHaveBeenCalledTimes(1);
   mocked.home.mockResolvedValue(home("new", "changed-by-unrelated-message"));
-  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  await act(async () => current!.refresh());
   expect(notices).toHaveBeenCalledTimes(1);
   mocked.home.mockResolvedValue({
     ...home("disabled"),
     messageNotificationsEnabled: false,
   });
-  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  await act(async () => current!.refresh());
   expect(notices).toHaveBeenCalledTimes(1);
   expect(unread).toBe(1);
   writeDevicePreferences("person", { browserNotifications: false });
-  await act(async () => vi.advanceTimersByTimeAsync(12000));
+  await act(async () => current!.refresh());
   expect(mocked.home).toHaveBeenCalledTimes(4);
 });
 it("does not create or play audio until explicitly enabled, then plays a bounded notification tone", async () => {

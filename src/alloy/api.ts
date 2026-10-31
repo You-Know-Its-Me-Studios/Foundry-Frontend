@@ -66,6 +66,7 @@ export type Conversation = {
   ownerId?: string;
 };
 export type Message = {
+  submissionId?: string;
   automated?: boolean;
   id: string;
   conversationId: string;
@@ -178,7 +179,7 @@ export type Home = {
   requests: WorkRequest[];
   invites?: Invite[];
   profiles?: Person[];
-  cursor?: string;
+  cursor?: number;
   conversationRequests?: {
     id: string;
     subject: string;

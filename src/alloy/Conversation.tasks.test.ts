@@ -34,11 +34,13 @@ vi.mock("../app/state", () => ({
 }));
 vi.mock("../services/api", () => ({ request: vi.fn(), isDemoMode: false }));
 vi.mock("./api", async (original) => ({ ...(await original<object>()), alloyApi: mocks.api }));
-vi.mock("./useComposer", () => ({ useComposer: () => mocks.draft }));
+vi.mock("./useComposer", () => ({ useComposer: () => ({ ...mocks.draft, snapshot: () => mocks.draft.draft }) }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useAlloy: () => ({ home: { profiles: [] }, refresh: mocks.refresh }),
+  useAlloy: () => ({ home: { profiles: [] }, refresh: mocks.refresh, messaging }),
 }));
+import { MessagingSession } from "./delivery";
+let messaging = new MessagingSession("me");
 import { ConversationScreen } from "./Conversation";
 import { request } from "../services/api";
 let root: Root,
@@ -98,6 +100,7 @@ async function submit() {
   });
 }
 beforeEach(() => {
+  messaging = new MessagingSession("me");
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   Element.prototype.scrollIntoView = vi.fn();
   localStorage.clear();

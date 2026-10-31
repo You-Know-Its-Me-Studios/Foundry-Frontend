@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -12,6 +13,8 @@ import { useApp } from "../app/state";
 import { isDemoMode } from "../services/api";
 import { useLocation } from "react-router-dom";
 import { alloyApi, type Home } from "./api";
+import { connectAlloyLive, type LiveBatch } from "./live";
+import { MessagingSession } from "./delivery";
 
 export function errorText(error: unknown) {
   return error instanceof Error
@@ -104,7 +107,8 @@ export function useResource<T>(
       clearInterval(timer);
     };
   }, [key, refresh, interval]);
-  return { data, setData, error, loading, refresh };
+  const invalidate = useCallback((message = "") => { generation.current++; abort.current?.abort(); busy.current = false; setData(undefined); setError(message); setLoading(!message); }, []);
+  return { data, setData, error, loading, refresh, invalidate };
 }
 export function useAction(after?: () => void | Promise<void>) {
   const [pending, setPending] = useState(false),
@@ -225,6 +229,7 @@ export function playNotificationSound() {
 export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const { data, appLoading } = useApp(),
     profileId = data.session.profileId;
+  const messaging = useMemo(() => new MessagingSession(profileId || ""), [profileId]);
   const [state, setState] = useState<{
     home?: Home;
     loading: boolean;
@@ -240,6 +245,14 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       listeners.forEach((listener) => listener());
       return;
     }
+    messaging.resume();
+    try {
+      for (const key of Object.keys(localStorage)) if (key.startsWith(`foundry:alloy:outbox:${profileId}:`)) localStorage.removeItem(key);
+    } catch { /* Storage may be unavailable; no message content is persisted. */ }
+    let disconnect: (() => void) | undefined;
+    let currentHome: Home | undefined;
+    let homeGeneration = 0, homeSuperseded = false;
+    const snapshotUpdates = new Map<string, import("./api").Conversation>();
     let cancelled = false,
       initialized = false,
       busy = false;
@@ -250,7 +263,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       if (navigator.onLine === false) return false;
       if (document.visibilityState === "visible") return true;
       try {
-        const device = readDevicePreferences(profileId);
+        const device = readDevicePreferences(profileId!);
         return (
           !!navigator.locks &&
           ((typeof Notification !== "undefined" &&
@@ -262,12 +275,9 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
         return false;
       }
     };
-    const poll = async () => {
-      if (cancelled || busy || !backgroundAllowed()) return;
-      busy = true;
-      try {
-        const home = await alloyApi.home(controller.signal);
-        if (cancelled) return;
+    async function applyHome(home: Home) {
+      if (cancelled) return;
+      currentHome = home;
         setState({ home, loading: false, error: "" });
         if (unreadError) {
           unreadError = "";
@@ -291,7 +301,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
             !navigator.locks
           )
             continue;
-          const device = readDevicePreferences(profileId);
+          const device = readDevicePreferences(profileId!);
           const showNotice =
             device.browserNotifications &&
             typeof Notification !== "undefined" &&
@@ -328,6 +338,39 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           );
         }
         initialized = true;
+    }
+    function receive(batch: LiveBatch) {
+      if (cancelled) return;
+      if (batch.events.some(event => event.type === "reset" || event.type === "sources.changed" || event.type === "conversation.revoked" || /^(community|membership|access)\./.test(event.type))) homeGeneration++;
+      let home = currentHome, refreshNeeded = false;
+      for (const event of batch.events) {
+        messaging.receive(event);
+        if (busy && event.conversation) snapshotUpdates.set(event.conversation.id, event.conversation);
+        if (home && event.type === "sources.changed") { home = { ...home, conversations: home.conversations.map(c => ({ ...c, lastMessage: "", alert: undefined })) }; refreshNeeded = true; }
+        if (home && (event.type === "reset" || /^(access|membership|community)\./.test(event.type))) { home = { ...home, conversations: [], communities: [] }; refreshNeeded = true; }
+        if (home && event.type === "conversation.revoked") home = { ...home, conversations: home.conversations.filter(c => c.id !== event.conversationId) };
+        else if (home && event.conversation) home = { ...home, conversations: [...home.conversations.filter(c => c.id !== event.conversation!.id), event.conversation] };
+        if (event.type === "reset" || /^(community|membership|invite|access|preferences)\./.test(event.type) || (event.type === "conversation.created" && !event.conversation)) refreshNeeded = true;
+      }
+      if (home) void applyHome({ ...home, cursor: batch.cursor }).catch(error => { unreadError = errorText(error); listeners.forEach(listener => listener()); });
+      if (refreshNeeded) void refresh();
+    }
+    const poll = async () => {
+      if (cancelled || busy || !backgroundAllowed()) return;
+      busy = true;
+      const run = ++homeGeneration;
+      snapshotUpdates.clear();
+      try {
+        const home = await alloyApi.home(controller.signal);
+        if (cancelled) return;
+        if (run !== homeGeneration) { homeSuperseded = true; return; }
+        await applyHome({ ...home, cursor: Math.max(home.cursor || 0, currentHome?.cursor || 0), conversations: [...home.conversations.filter(c => !snapshotUpdates.has(c.id)), ...snapshotUpdates.values()] });
+        if (!disconnect) disconnect = connectAlloyLive(home.cursor || 0, receive, () => {
+          cancelled = true; homeGeneration++; controller.abort(); disconnect?.();
+          reload.current = async () => {}; messaging.dispose(); publishAlloyUnread(0);
+          setState({ loading: false, error: "Sign in to reconnect.", home: undefined });
+          window.dispatchEvent(new Event("foundry-session-expired"));
+        });
       } catch (e) {
         if (!cancelled) {
           unreadError = errorText(e);
@@ -346,6 +389,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
         }
       } finally {
         busy = false;
+        if (homeSuperseded && !cancelled) { homeSuperseded = false; pending = poll(); }
       }
     };
     const focus = () => {
@@ -359,14 +403,15 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       }
     };
     focus();
-    const timer = setInterval(focus, 12000);
+
     window.addEventListener("focus", focus);
     window.addEventListener("online", focus);
     document.addEventListener("visibilitychange", focus);
     return () => {
       cancelled = true;
       controller.abort();
-      clearInterval(timer);
+      disconnect?.();
+      messaging.dispose();
       window.removeEventListener("focus", focus);
       window.removeEventListener("online", focus);
       document.removeEventListener("visibilitychange", focus);
@@ -374,11 +419,12 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       publishAlloyUnread(0);
       unreadError = "";
     };
-  }, [profileId, appLoading]);
+  }, [profileId, appLoading, messaging]);
   return (
     <Context.Provider
       value={{
         ...state,
+        messaging,
         home: state.home?.profileId === profileId ? state.home : undefined,
         refresh,
       }}
@@ -388,6 +434,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   );
 }
 const Context = createContext<{
+  messaging: MessagingSession;
   home?: Home;
   loading: boolean;
   error: string;

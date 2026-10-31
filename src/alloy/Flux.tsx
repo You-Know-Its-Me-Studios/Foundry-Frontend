@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
-import { useAction, useResource } from "./state";
+import { useAction, useResource, useAlloy } from "./state";
 import { ErrorNotice, Loading, PageTitle } from "./ui";
 
 export type FluxQuote = { enabled: boolean; reason?: string; estimateUnits: number; maximumUnits: number; balanceUnits: number; model: string; rateVersion: string; audience: "private" | "room"; chargingMode: "paid" | "complimentary" };
-type FluxStatus = { id: string; conversationId: string; state: string; partialText?: string; error?: string; chargedUnits?: number; balanceUnits?: number; responseMessageId?: string; chargingMode: "paid" | "complimentary"; accountingState: "pending" | "settled" | "waived" | "platform"; billingNotice?: string };
+type FluxStatus = { message?: import("./api").Message; id: string; conversationId: string; state: string; partialText?: string; error?: string; chargedUnits?: number; balanceUnits?: number; responseMessageId?: string; chargingMode: "paid" | "complimentary"; accountingState: "pending" | "settled" | "waived" | "platform"; billingNotice?: string };
 export const fluxApi = {
   quote: (conversationId: string, body: string, signal: AbortSignal) => request<FluxQuote>("/alloy/flux/quote", "POST", { conversationId, body }, { signal }),
   submit: (input: { conversationId: string; body: string; clientId: string; maxChargeUnits: number; threadId?: string }) => request<FluxStatus>("/alloy/flux/requests", "POST", input),
@@ -16,7 +16,13 @@ export const fluxApi = {
 export const fluxCredits = (units: number) => (units / 10000).toLocaleString(undefined, { maximumFractionDigits: 4 });
 
 export function FluxRequestActivity({ conversationId }: { conversationId: string }) {
-  const state = useResource(signal => fluxApi.requests(conversationId, signal), conversationId, 3000);
+  const state = useResource(signal => fluxApi.requests(conversationId, signal), conversationId);
+  const { messaging } = useAlloy();
+  useEffect(() => messaging.onEvent(event => {
+    if (event.conversationId === conversationId && event.type === "conversation.revoked") { state.invalidate(); return; }
+    if (event.type === "reset" || event.type === "sources.changed" || /^(access|membership|community)\./.test(event.type)) { state.invalidate(); void state.refresh(); return; }
+    if (event.conversationId === conversationId && (event.type === "flux.changed" || event.type === "message.created")) void state.refresh();
+  }), [messaging, conversationId, state.refresh, state.invalidate]);
   const action = useAction(state.refresh);
   const requests = (state.data?.requests || []).filter(item => !item.responseMessageId && item.state !== "completed" && item.state !== "cancelled");
   if (!requests.length && !state.error) return null;
