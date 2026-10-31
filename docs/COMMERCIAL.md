@@ -56,3 +56,9 @@ Google/GitHub human consent and provider-console access, human email receipt, ac
 Fixed offers resolve the existing live catalog Prices, with exclusive tax. Variable paid resources, sessions, engagements and project support require their actual item tax classification; Marketplace items retain their explicit classification. Terms consent, no-charge preorder setup and exact-amount debt repayment preserve the approved compatibility rules. Provider promotion codes remain disabled to prevent quote mismatch.
 
 New downloadable Marketplace files remain quarantined until genuine private scanning is available; no compatible automatic scanner was established within existing free compute. Independent payment paths are not blocked by that infrastructure limit. The owner completes any real identity/signature or provider-only financial acknowledgement; none is fabricated. No completed live charge or bank payout is claimed from configuration checks.
+
+## Course Commerce (2026-10-31)
+
+Structured Course purchases use the existing seller/tax/consent/quote/confirmed-payment flow, separately from Flux and Plus. Initial regular price/free-paid status is locked; temporary sales display the backend's current price. Future published updates are included. Billing links to Course content and purchase/refund status. Pending refunds retain access; confirmed full refunds revoke protected lessons while preserving public preview, history and eligible reviews.
+
+Refund eligibility/timing remains an owner policy decision; no automatic Course refund policy was invented. Creators provide evidence, while Foundry controls financial decisions. The Course catalog product and real provider/scanner boundaries are documented in Backend `docs/COURSE-SDK-IMPLEMENTATION.md`; source implementation is not evidence of live Course payment activation. Existing Plus/Flux/catalog pricing and entitlement behavior are unchanged.

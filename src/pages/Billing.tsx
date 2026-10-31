@@ -1,4 +1,5 @@
 import { StorePayouts } from "../components/StorePayouts";
+import { CourseRefund } from "../courses/CourseRefund";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "@phosphor-icons/react";
@@ -161,6 +162,7 @@ export function Billing() {
                       <Badge>{label(o.status)}</Badge>
                       <strong>{dollars(o.totalPaid || o.quote.total)}</strong>
                       <div className="actions">
+                        {o.kind === "course" && o.targetId && <Link className="text-link" to={`/learning/courses/${encodeURIComponent(o.targetId)}`}>View Course</Link>}
                         {o.receiptUrl && (
                           <a
                             className="text-link"
@@ -205,7 +207,7 @@ export function Billing() {
                               : "Resume Checkout"}
                           </button>
                         )}
-                        {["paid", "partially-refunded"].includes(o.status) && (
+                        {o.kind !== "course" && ["paid", "partially-refunded"].includes(o.status) && (
                           <button
                             className="text-link"
                             onClick={() => {
@@ -219,6 +221,7 @@ export function Billing() {
                           </button>
                         )}
                       </div>
+                      {o.kind === "course" && <details className="course-order-details"><summary>Purchase & Refund Details</summary>{o.courseFulfillmentHeld && <p>Payment confirmed. Course access is awaiting review.</p>}<CourseRefund orderId={o.id} /></details>}
                     </article>
                   ))}
                 </div>
@@ -239,7 +242,7 @@ export function Billing() {
                       {r.decision && <p>{r.decision}</p>}
                       {r.status === "needs-review" &&
                         order &&
-                        (order.sellerId === person?.id ||
+                        ((order.kind !== "course" && order.sellerId === person?.id) ||
                           (a as any).administrator) && (
                           <div className="actions">
                             <button

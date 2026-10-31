@@ -126,7 +126,11 @@ export function NotificationMenu() {
               <X size={20} />
             </button>
           </div>
-          {loading && (
+          <button className="text-link notification-read-all" disabled={read.markingAll || !unread}
+            onClick={() => void read.markAllRead()}>
+            {read.markingAll ? "Marking Read…" : "Mark All Read"}
+          </button>
+          {loading && !data.notifications.length && (
             <p role="status">
               <Pending label="Loading Notificationsâ€¦" />
             </p>

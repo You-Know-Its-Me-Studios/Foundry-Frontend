@@ -1,4 +1,5 @@
 import { ActivityTimeline } from "../components/ActivityTimeline";
+import { CourseCompletions } from "../courses/CourseCompletions";
 import { isDemoMode } from "../services/api";
 import { localClock, utcWindow } from "../domain/working-time";
 import { InterestAction } from "../components/Interest";
@@ -904,6 +905,7 @@ export function PersonDetail() {
           <ProfessionalSections profile={profile} />
           <Freshness personId={profile.id} />
           <ProfileExtras personId={profile.id} />
+          {!profile.demo && <CourseCompletions profileId={profile.id} />}
           {memberProjects.length > 0 && (
             <section className="detail-section">
               <h2>Foundry Projects</h2>

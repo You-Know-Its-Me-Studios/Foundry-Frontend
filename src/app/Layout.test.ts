@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   appLoading: false,
   loadError: undefined as string | undefined,
   mfaChallenge: undefined as { expiresAt: string; next: string } | undefined,
+  connectionStatus: "idle" as "idle" | "connecting" | "failed",
 }));
 vi.mock("./state", () => ({
   usePerson: () => state.person,
@@ -27,6 +28,10 @@ vi.mock("./state", () => ({
   }),
 }));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
+vi.mock("../services/connection", async (original) => {
+  const actual = await original<typeof import("../services/connection")>();
+  return { ...actual, connectionRecovery: { ...actual.connectionRecovery, getSnapshot: () => ({ status: state.connectionStatus }) } };
+});
 import { Layout } from "./Layout";
 const render = (route: string, content = "Route Content") =>
   renderToStaticMarkup(
@@ -53,6 +58,7 @@ beforeEach(() => {
   state.appLoading = false;
   state.loadError = undefined;
   state.mfaChallenge = undefined;
+  state.connectionStatus = "idle";
 });
 it("keeps navigation available without presenting an unresolved account as signed out", () => {
   state.appLoading = true;
@@ -77,6 +83,13 @@ it("shows one recoverable error while leaving already loaded page content mounte
   expect(html.match(/role="alert"/g)).toHaveLength(1);
   expect(html).toContain("Connection interrupted");
   expect(html).toContain(">Retry</button>");
+});
+it("keeps loaded content quiet during a routine background connection cycle", () => {
+  state.connectionStatus = "connecting";
+  const html = render("/workspace/settings", "Your Unfinished Profile");
+  expect(html).toContain("Your Unfinished Profile");
+  expect(html).not.toContain("Connecting to Foundry");
+  expect(html).not.toContain('class="connection-status"');
 });
 it("shows a pending MFA completion action instead of normal account access", () => {
   state.mfaChallenge = {

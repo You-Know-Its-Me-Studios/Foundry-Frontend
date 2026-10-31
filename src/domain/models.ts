@@ -161,7 +161,7 @@ export interface Profile extends DemoMetadata {
   blockedIds: Id[];
   onboardingComplete: boolean;
   intent: "explore" | "contribute" | "recruit" | "both";
-  intentions?: ("collaborate" | "recruit" | "learn" | "buy" | "sell")[];
+  intentions?: ("collaborate" | "recruit" | "learn" | "publish-learning" | "buy" | "sell")[];
   profileSetupVersion?: number;
   visibilityChosenAt?: ISODate;
   moderator?: boolean;

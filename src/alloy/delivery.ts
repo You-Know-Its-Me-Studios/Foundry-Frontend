@@ -37,6 +37,7 @@ export function mergeMessages<T extends Message>(older: T[], newer: T[]): T[] {
 
 /** Submitted payloads live for this authenticated app session, never in storage. */
 export class MessagingSession {
+  readonly positions = new Map<string, import("./useTimelineScroll").TimelinePosition>();
   private rows: TimelineMessage[] = [];
   private listeners = new Set<() => void>();
   private eventListeners = new Set<(event: LiveEvent) => void>();
@@ -234,6 +235,7 @@ export class MessagingSession {
     this.active = true;
   }
   dispose() {
+    this.positions.clear();
     this.epoch++;
     this.active = false;
     this.revoked.clear();

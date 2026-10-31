@@ -56,6 +56,14 @@ import { ProjectEditor } from "./pages/ProjectEditor";
 import { Manage, Moderation } from "./pages/Manage";
 import { Unavailable, RequireSession } from "./components/ui";
 import { Learning } from "./pages/Learning";
+import { CourseCatalog, CourseLibrary, LearningHome } from "./courses/CourseCatalog";
+import { CourseOverview } from "./courses/CourseOverview";
+import { CourseReader } from "./courses/CourseReader";
+import { CourseEditor } from "./courses/CourseEditor";
+import { CourseManage } from "./courses/CourseManage";
+import { CourseDashboard } from "./courses/CourseDashboard";
+import { CourseModeration } from "./courses/CourseModeration";
+import { GoalsSettings } from "./onboarding/Onboarding";
 import { Pricing } from "./pages/Pricing";
 import { Billing } from "./pages/Billing";
 import { WorkHub } from "./pages/WorkHub";
@@ -130,6 +138,7 @@ function ExistingCommunityRoute() {
 }
 function ExistingEditorRoute() {
   const { kind, id } = useParams();
+  if (kind === "reviews" && id === "new") return <Navigate replace to="/alloy/messages" />;
   if (kind === "portfolios")
     return <Navigate replace to={`/workspace/portfolio/${id}`} />;
   return kind === "products" ? (
@@ -177,8 +186,14 @@ const router = createBrowserRouter([
       { path: "projects/:projectId", element: <ProjectDetail /> },
       { path: "projects/:projectId/roles/:roleId", element: <RoleDetail /> },
       { path: "people/:personId", element: <PersonDetail /> },
-      { path: "learning", element: <Learning /> },
+      { path: "learning", element: <LearningHome /> },
+      { path: "learning/courses", element: <CourseCatalog /> },
+      { path: "learning/courses/:courseId", element: <CourseOverview /> },
+      { path: "learning/courses/:courseId/lessons/:lessonId", element: <CourseReader /> },
+      { path: "learning/courses/:courseId/tests/:testId", element: <CourseReader test /> },
+      { path: "learning/resources", element: <Learning /> },
       { path: "learning/sessions", element: <Learning kind="sessions" /> },
+      { path: "learning/challenges", element: <Learning kind="sessions" challenges /> },
       {
         path: "learning/sessions/:id",
         element: <CommunityDetail kind="sessions" />,
@@ -320,6 +335,7 @@ const router = createBrowserRouter([
             children: [
               { path: "settings", element: <Settings /> },
               { path: "account", element: <AccountSettings /> },
+              { path: "goals", element: <GoalsSettings /> },
               { path: "security", element: <Security /> },
               {
                 path: "notifications/preferences",
@@ -331,6 +347,14 @@ const router = createBrowserRouter([
             ],
           },
           { path: "learning", element: <WorkHub /> },
+          { path: "learning/courses", element: <CourseLibrary /> },
+          { path: "courses", element: <CourseCatalog mine /> },
+          { path: "courses/:courseId", element: <CourseManage /> },
+          { path: "courses/:courseId/dashboard", element: <CourseDashboard /> },
+          { path: "courses/:courseId/edit", element: <CourseEditor /> },
+          { path: "courses/:courseId/preview", element: <CourseOverview preview /> },
+          { path: "courses/:courseId/preview/lessons/:lessonId", element: <CourseReader preview /> },
+          { path: "courses/:courseId/preview/tests/:testId", element: <CourseReader preview test /> },
           { path: "creator", element: <WorkHub creator /> },
           { path: "teams", element: <WorkHub section="teams" /> },
           { path: "storefront", element: <MarketplaceStudio /> },
@@ -344,6 +368,8 @@ const router = createBrowserRouter([
       },
       { path: "manage/:projectId/:tab?", element: <Manage /> },
       { path: "moderation", element: <Moderation /> },
+      { path: "moderation/courses", element: <RequireSession><CourseModeration /></RequireSession> },
+      { path: "moderation/courses/:courseId", element: <RequireSession><CourseModeration /></RequireSession> },
       { path: "*", element: <Unavailable /> },
     ],
   },

@@ -1,3 +1,5 @@
+import { HubBriefing } from "./Briefing";
+import { contributionPath } from "./workbenchNavigation";
 import {
   useEffect,
   useRef,
@@ -1060,10 +1062,12 @@ export function CommunityScreen() {
     person = usePerson()!,
     global = useAlloy();
   const state = useResource(
-    (signal) => alloyApi.community(communityId, signal),
-    communityId,
-    15000,
+    (signal) => alloyApi.community(communityId, signal, !query.has("view") || query.get("view") === "overview"),
+    `${communityId}:${query.get("view") || "overview"}`,
   );
+  useEffect(() => global.messaging.onEvent(event => {
+    if (event.communityId === communityId || event.type === "reset" || /^(access|membership)\./.test(event.type)) void state.refresh();
+  }), [communityId, global.messaging, state.refresh]);
   const action = useAction(async () => {
     await state.refresh();
     await global.refresh();
@@ -1132,7 +1136,7 @@ export function CommunityScreen() {
   return (
     <div className="alloy-page">
       <ErrorNotice error={state.error || action.error} />
-      {isOverview ? (
+      {isOverview && joined ? <HubBriefing key={communityId} community={community} purpose={purposeLabel || community.description || ""} controls={membershipControls} /> : isOverview ? (
         <section className="alloy-section alloy-stack alloy-space-overview">
           <div>
             <p className="alloy-eyebrow">{typeLabel}</p>
@@ -1191,7 +1195,7 @@ export function CommunityScreen() {
                 <Link
                   className="alloy-panel"
                   key={artifact.id}
-                  to={`/alloy/messages/${artifact.conversationId}?artifact=${artifact.id}`}
+                  to={contributionPath(artifact.conversationId, artifact.id, `/alloy/communities/${communityId}?view=work`)}
                 >
                   <h3>{artifact.title}</h3>
                   <p>

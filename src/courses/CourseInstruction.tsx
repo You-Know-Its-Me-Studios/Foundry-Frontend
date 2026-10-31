@@ -1,0 +1,35 @@
+import { Fragment, type ReactNode } from "react";
+function inline(text: string): ReactNode[] {
+  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g).map((part, index) => {
+    if (/^`[^`]+`$/.test(part)) return <code key={index}>{part.slice(1, -1)}</code>;
+    if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    const link = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part);
+    if (link) return <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a>;
+    return <Fragment key={index}>{part}</Fragment>;
+  });
+}
+/** Render the supported teaching markup as React text, never executable HTML. */
+export function CourseInstruction({ text }: { text: string }) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n"), blocks: ReactNode[] = [];
+  for (let i = 0; i < lines.length;) {
+    if (!lines[i].trim()) { i++; continue; }
+    if (lines[i].startsWith("```")) {
+      const language = lines[i++].slice(3).trim(), code: string[] = [];
+      while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
+      if (i < lines.length) i++;
+      blocks.push(<pre key={i} data-language={language || undefined}><code>{code.join("\n")}</code></pre>); continue;
+    }
+    const heading = /^(#{1,3})\s+(.+)$/.exec(lines[i]);
+    if (heading) { const content = inline(heading[2]); blocks.push(heading[1].length === 1 ? <h2 key={i}>{content}</h2> : heading[1].length === 2 ? <h3 key={i}>{content}</h3> : <h4 key={i}>{content}</h4>); i++; continue; }
+    if (/^[-*]\s+/.test(lines[i])) {
+      const items: ReactNode[] = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i])) items.push(<li key={i}>{inline(lines[i++].replace(/^[-*]\s+/, ""))}</li>);
+      blocks.push(<ul key={i}>{items}</ul>); continue;
+    }
+    const paragraph: string[] = [];
+    while (i < lines.length && lines[i].trim() && !/^(?:#{1,3}\s|```|[-*]\s)/.test(lines[i])) paragraph.push(lines[i++]);
+    if (!paragraph.length) paragraph.push(lines[i++]);
+    blocks.push(<p key={i}>{inline(paragraph.join("\n"))}</p>);
+  }
+  return <div className="course-instruction">{blocks}</div>;
+}

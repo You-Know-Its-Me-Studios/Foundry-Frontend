@@ -36,6 +36,7 @@ import {
   Select,
 } from "./ui";
 
+import { contributionPath } from "./workbenchNavigation";
 import { ActionPopover } from "./ActionPopover";
 import { submitMessageOnEnter } from "./messageKeyboard";
 

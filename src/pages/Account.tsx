@@ -1,3 +1,4 @@
+import { GoalsSettings } from "../onboarding/Onboarding";
 import { ProfileBasics, focusProfileField } from "../components/ProfileBasics";
 import { profileIssues } from "../domain/profile-publication";
 import {
@@ -17,7 +18,7 @@ import { categoryOptions, MultiSelect } from "../components/ProfileFeatures";
 import { OPENNESS_OPTIONS } from "../domain/labels";
 import type { ProjectCategory, OpennessKind } from "../domain/labels";
 import { useState } from "react";
-import { isDemoSite } from "../services/api";
+import { isDemoSite, isLocalMockMode } from "../services/api";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -204,6 +205,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
   );
 }
 export function Onboarding() {
+  if (!isLocalMockMode) return <GoalsSettings initial />;
   return (
     <RequireSession>
       <OnboardingForm />

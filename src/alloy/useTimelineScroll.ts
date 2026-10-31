@@ -8,6 +8,7 @@ export function revealMessage(node: HTMLElement) {
       container.getBoundingClientRect().top -
       Math.max(0, (container.clientHeight - node.clientHeight) / 2);
 }
+export type TimelinePosition = { anchor?: { key: string; offset: number }; scrollTop: number; following: boolean };
 
 export function useTimelineScroll(
   view: string,
@@ -15,6 +16,7 @@ export function useTimelineScroll(
   target?: string | null,
   contextual = false,
   latest = "",
+  positions?: Map<string, TimelinePosition>,
 ) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const following = useRef(true),
@@ -25,7 +27,7 @@ export function useTimelineScroll(
   const last = useRef("");
   const reveal = useRef<string | null>(null);
   const capture = useCallback(() => {
-    if (!container) return;
+    if (!container || !container.clientHeight) return;
     const top = container.getBoundingClientRect().top;
     const row = [
       ...container.querySelectorAll<HTMLElement>("[data-message-key]"),
@@ -36,16 +38,18 @@ export function useTimelineScroll(
           offset: row.getBoundingClientRect().top - top,
         }
       : undefined;
-  }, [container]);
+    positions?.set(view, { anchor: anchor.current, scrollTop: container.scrollTop, following: following.current });
+    if (positions && positions.size > 100) positions.delete(positions.keys().next().value!);
+  }, [container, positions, view]);
   const bottom = useCallback(() => {
-    if (!container) return;
+    if (!container || !container.clientHeight) return;
     following.current = true;
     container.scrollTop = container.scrollHeight;
     capture();
     setNewMessages(false);
   }, [container, capture]);
   const restore = useCallback(() => {
-    if (!container) return;
+    if (!container || !container.clientHeight) return;
     if (following.current) {
       container.scrollTop = container.scrollHeight;
       return;
@@ -65,6 +69,7 @@ export function useTimelineScroll(
   useLayoutEffect(() => {
     if (!container) return;
     function scroll() {
+      if (!container!.clientHeight) return;
       following.current =
         container!.scrollHeight -
           container!.scrollTop -
@@ -90,15 +95,17 @@ export function useTimelineScroll(
     };
   }, [container, capture, restore]);
   useLayoutEffect(() => {
-    if (!container) return;
+    if (!container || !container.clientHeight) return;
     if (initialized.current !== view) {
       initialized.current = view;
       reveal.current = null;
-      anchor.current = undefined;
-      following.current = !contextual;
+      const saved = positions?.get(view);
+      anchor.current = saved?.anchor;
+      following.current = saved?.following ?? !contextual;
       setNewMessages(false);
       last.current = latest;
-      if (contextual) container.scrollTop = 0;
+      if (saved) container.scrollTop = saved.scrollTop;
+      else if (contextual) container.scrollTop = 0;
     }
     if (target && reveal.current !== target) {
       const node = document.getElementById(`alloy-message-${target}`);
@@ -132,6 +139,7 @@ export function useTimelineScroll(
     bottom,
     restore,
     capture,
+    positions,
   ]);
   return {
     ref: setContainer,

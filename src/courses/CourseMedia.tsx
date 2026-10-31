@@ -1,0 +1,22 @@
+import { useState } from "react";
+import { useExpansion } from "../app/expansion";
+import { ErrorBox } from "../components/ui";
+import { courseServices, courseFileUrl } from "../services/courses";
+import type { CourseData } from "../domain/courses";
+export const difficultyLabel = (value?: CourseData["difficulty"]) => value === "beginner" ? "Beginner" : value === "intermediate" ? "Intermediate" : value === "advanced" ? "Advanced" : undefined;
+export function CourseThumbnail({ courseId, fileId, difficulty, version, preview = false }: { courseId: string; fileId?: string; difficulty?: CourseData["difficulty"]; version?: number; preview?: boolean }) {
+  return <div className="course-thumbnail">{fileId ? <img src={courseFileUrl(courseId, fileId, version, preview)} alt="" loading="lazy" /> : <span className="course-thumbnail-empty">No Thumbnail</span>}{difficulty && <span className="course-difficulty">{difficultyLabel(difficulty)}</span>}</div>;
+}
+export function CourseDownloads({ courseId, ids, version, preview = false, title }: { courseId: string; ids: string[]; version: number; preview?: boolean; title: string }) {
+  const state = useExpansion(`course-downloads:${courseId}:${version}:${preview}:${ids.join(",")}`, () => Promise.all(ids.map(id => courseServices.file(courseId, id, version, preview))));
+  if (!ids.length) return null;
+  return <section className="course-downloads"><h3>{title}</h3><ErrorBox error={state.error} />{state.error && <button className="text-link" onClick={() => void state.refresh()}>Retry</button>}{state.loading && !state.data && <p role="status">Loading Files…</p>}<ul>{state.data?.filter(file => !file.mime.startsWith("video/")).map(file => <li key={file.id}><a href={courseFileUrl(courseId, file.id, version, preview)}>{file.name}</a> <span className="muted small">{new Intl.NumberFormat(undefined, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 }).format(file.size / 1_000_000)}</span></li>)}</ul></section>;
+}
+export function CourseVideo({ courseId, fileId, version, preview = false, label }: { courseId: string; fileId: string; version: number; preview?: boolean; label: string }) {
+  const [failed, setFailed] = useState(false), [retry, setRetry] = useState(0);
+  return <div className="course-video"><video key={retry} src={courseFileUrl(courseId, fileId, version, preview)} controls controlsList="nodownload" preload="metadata" aria-label={label} onError={() => setFailed(true)} onLoadedData={() => setFailed(false)} />{failed && <div role="alert"><p>The video could not load.</p><button type="button" className="button subtle" onClick={() => { setFailed(false); setRetry(value => value + 1); }}>Retry Video</button></div>}</div>;
+}
+export function CourseResultMedia({ courseId, fileId, version, preview = false }: { courseId: string; fileId: string; version: number; preview?: boolean }) {
+  const state = useExpansion(`course-result:${courseId}:${fileId}:${version}:${preview}`, () => courseServices.file(courseId, fileId, version, preview));
+  return <div><ErrorBox error={state.error} />{state.error && <button className="text-link" onClick={() => void state.refresh()}>Retry Media</button>}{state.loading && !state.data && <p role="status">Loading Media…</p>}{state.data && (state.data.mime.startsWith("video/") ? <CourseVideo courseId={courseId} fileId={fileId} version={version} preview={preview} label={`Finished Result: ${state.data.name}`} /> : state.data.mime.startsWith("image/") ? <img src={courseFileUrl(courseId, fileId, version, preview)} alt={`Finished Result: ${state.data.name}`} loading="lazy" /> : <a href={courseFileUrl(courseId, fileId, version, preview)}>{state.data.name}</a>)}</div>;
+}

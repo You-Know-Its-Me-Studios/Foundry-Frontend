@@ -1,25 +1,37 @@
 # Learning
 
-The existing routes remain `/learning`, `/learning/sessions`, `/learning/reviews`, and `/learning/tools`. Display labels are Resources, Sessions & Challenges, Get Feedback, and Tools. Introductions and resource/session choices are centralized in `src/domain/learning.ts`; stored record kinds and URLs are unchanged.
+## Destinations
 
-## Creation and Management
+Courses (`/learning` and `/learning/courses`), Sessions (`/learning/sessions`) and Challenges (`/learning/challenges`) are separate primary destinations. Courses are structured self-paced instruction. Sessions and Challenges reuse the existing hosted-session model and filters; their full SDK rules remain unresolved.
 
-- Create Resource starts with six native radio choices. `workshop` displays as Workshop Materials; scheduled sessions continue to use Workshop. The existing sections, questions, rubric, practice and breakdown editors remain in use.
-- New format choices omit Course. An existing Course record retains its selected format and readable content. Video Links & Downloads uses source links and downloadable materials; it does not provide a player or lesson progression.
-- Host a Session and Create a Challenge pass a validated `sessionType` query parameter into the existing editor. The directory's type filter persists as `kind` in the URL.
-- Community requests accept member feedback and requester resolution. Professional feedback is unavailable for new creation when the server's payment capability is disabled. Existing records remain accessible, with funded-engagement requirements preserved on the server.
-- Administrators receive Add Tool and use the existing partner editor, confirmation and publication actions. The administrator directory uses an explicit management scope. Ordinary members cannot publish tools. Related Resources comes from the backend after publication, visibility and content-access checks.
+Historical resources remain at `/learning/resources` and `/learning/:id`. Old resource-filter URLs on `/learning` retain their original results. Existing Course-format resource records are not converted or deleted. New SDK Courses have stable IDs and immutable versions. The retired Tools route follows the existing redirect; this implementation does not restore that directory. General Get Feedback enters existing Alloy conversations. Historical review requests remain readable through their existing routes. No universal Hub or automatic Course Room is created.
 
-## Publication and Search
+## Creator Journey
 
-Public directories send `scope: "directory"`. The backend defaults to published directory results even for the author or an administrator. Workspace lists use `mine: true`; administration uses `scope: "management"`, which requires administrator permission. Direct authorized draft preview and editing remain available. These rules run before pagination.
+`/workspace/courses` lists the member's Courses. Create Course starts an owner-only private draft. The editor provides Course Details, Lessons & Sections, Quizzes & Tests, Pricing & Permissions, and Preview & Publish. Its checklist links to missing fields, lessons or files. Categories, disciplines, AI-use selections and approved reuse terms come from the backend.
 
-Search includes resource contents metadata, session/challenge deliverables and eligibility, feedback questions/topics, and tool/provider names and disclosures. Private operational fields are excluded.
+Save Draft and always-on five-minute dirty autosave use revision and request-ID fencing. Incomplete drafts are valid. Publication alone requires complete promised instruction, practical work, reviewed video transcripts, rights/tested-instruction/outcome attestations, applicable finished-result evidence and clean authorized files. Creator attestation is not independent verification. No duration estimate, minimum lesson count or certification is added.
 
-## Verification
+Preview as Learner saves and opens the owner-authorized draft without enrollment, payment, learner progress or persistent assessment attempts. Leaving genuinely unsaved edits warns. Updates remain private until explicit Publish Update with an Update Message. Discard Changes keeps the live version. Published versions and acquired terms are retained. Unpublish preserves existing learners; deletion is blocked after enrollment or financial recovery history.
 
-`npm run test:learning` uses the sibling Backend's loopback-only `tests/learning-browser-server.ts`, an isolated in-memory MongoDB replica set, captured email and test storage. Set `FOUNDRY_TEST_BACKEND_DIR` only when testing an isolated Backend worktree. No production records or real provider calls are used.
+## Learner Journey
 
-Six browser journeys cover all four directories at 1440 and 375 pixels, populated/filtered/unfiltered-empty states, member/admin permissions, URL filters and challenge preselection, keyboard resource selection, draft reload/publication, feedback/response/resolution, and tool confirmation/publication with protected related resources. A 768-pixel challenge-filter capture is included. Captures are written to ignored `artifacts/learning/screenshots/`.
+The overview shows the actual outline, difficulty badge, tools/versions, costs, outcomes, prerequisites, reuse disclosure, creator and optional feedback promise. The first teaching lesson is public with its authorized media; an introduction video does not satisfy this rule. Later lessons require enrollment or confirmed payment. A single-lesson Course must be free.
 
-The existing Workers hostname is cross-site from the API. Its SameSite cookie restriction can still affect POST-based searches and authenticated operations. Local verification uses same-site localhost addresses without weakening cookies, origins or CSRF. Verify signed-in flows again on the Foundry hostname after the separately authorized Cloudflare/domain cutover. DNS and Netlify retirement are outside this change.
+My Learning (`/workspace/learning/courses`) groups Not Started, In Progress and Completed and resumes the last lesson. Order is recommended, not locked. Mark Lesson Complete explicitly records progress. Unchanged content can carry progress forward; earlier earned completion stays versioned. Optional Course Completed profile display follows current profile visibility and can be removed after paid access ends. It is not a qualification.
+
+Quizzes are unlimited and ungraded; explanations appear only after correctness. Tests use server-owned 80% passing, exact-set multi-select and one point per question. Three submitted attempts are followed by 24 hours from the third submission. Tests are untimed. Shuffled order and answers resume the same unfinished attempt, with Course-only offline answer recovery. This does not restore Alloy composer drafts. Learner APIs omit protected keys and explanations.
+
+## Operations and Commerce
+
+Purchases reuse existing seller, tax, consent, quote, Checkout and confirmed-payment infrastructure. Initial regular price and free/paid status are locked. Timed sales use the current server price and expire automatically. Future updates are included. Billing exposes purchase/refund status and the Course link. Refund decisions remain with Foundry under existing commercial rules; no new eligibility window is implied.
+
+Eligible enrolled learners may maintain one review after two completed lessons, or the only lesson in a single-lesson Course. Creators reply without editing learner reviews. Private lesson problems and exercise feedback retain source context, revision history and enrollment-specific promises. Creator dashboards expose actual counts, financial records, problems and aggregate test performance. Course moderation remains separate from ordinary publishing.
+
+## Verification and Boundaries
+
+Run `npm test`, `npm run typecheck`, and `npm run build`. Explicit `playwright.courses.config.ts` uses the sibling Backend's loopback-only Course fixture, ephemeral MongoDB, captured notifications and substituted storage/scanning. It never uses production credentials or real payments, and is not part of startup/build.
+
+Current evidence is under parent `QA/Combined/20261031-course-hubs/`. Browser work stopped on the owner's instruction. One creator journey passed. Two learner journeys failed at completion-display interaction after earlier workflows succeeded; the state repair received source/type checks only. No overall browser acceptance is claimed. Physical devices, real scanner/R2 capacity, Course provider transactions and moderator UI remain unverified.
+
+Private uploads require the existing scanner. Unavailable scanning leaves files quarantined and publication blocked, without bypasses or paid infrastructure. Supported video plays in-app without an offered download control; this is not DRM or transcoding. Course catalog activation and unresolved refund criteria are recorded in Backend `docs/COURSE-SDK-IMPLEMENTATION.md` and `docs/COURSE-OPERATIONS.md`.

@@ -133,11 +133,12 @@ export function WorkHub({
       ? !ownsProject
       : !["rolePlans", "support", "wrapUps"].includes(kind) || ownsProject);
   const create =
-    kind === "submissions"
-      ? "/learning?kind=practice"
+    kind === "reviews" ? "/alloy/messages" : kind === "submissions"
+      ? "/learning/resources?kind=practice"
       : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "teams" ? "/workspace/teams" : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
     <>
+      {!section && <div className="actions"><Link className="button subtle" to={creator ? "/workspace/courses" : "/workspace/learning/courses"}>{creator ? "Manage Courses" : "My Courses"}</Link></div>}
       <PageHead
         title={
           section === "commercial"

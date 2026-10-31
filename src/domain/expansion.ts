@@ -405,6 +405,7 @@ export type CommunityInput<K extends CommunityKind> = Partial<
 > &
   Pick<RecordBase, "title" | "summary" | "visibility">;
 export interface CommunityFilters {
+  sessionGroup?: "sessions" | "challenges";
   scope?: "directory" | "management";
   placement?: "home";
   q?: string;
@@ -466,6 +467,7 @@ export type OrderKind =
   | "plus-monthly"
   | "plus-annual"
   | "resource"
+  | "course"
   | "product"
   | "engagement"
   | "session"
@@ -499,6 +501,7 @@ export interface Quote {
   updateAccess?: "all-versions" | "purchased-version" | "one-year";
 }
 export interface Order {
+  courseFulfillmentHeld?: boolean;
   suspendedCredits?: number;
   suspensionRevision?: number;
   id: string;
@@ -604,7 +607,8 @@ export interface RefundRequest {
 }
 export interface CommunityReport {
   id: string;
-  kind: CommunityKind;
+  kind: CommunityKind | "courses" | "courseReviews";
+  courseId?: string;
   targetId: string;
   reporterId: string;
   reason: string;

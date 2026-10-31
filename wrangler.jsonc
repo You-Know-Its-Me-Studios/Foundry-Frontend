@@ -17,7 +17,6 @@
       "!/evidence/*",
       "!/licenses/*",
       "!/favicon.ico",
-      "!/robots.txt",
     ],
   },
   "vars": {

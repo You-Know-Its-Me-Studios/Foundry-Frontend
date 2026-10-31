@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   Link,
+  useLocation,
   useNavigate,
   useParams,
   useSearchParams,
@@ -71,6 +72,7 @@ import { directConversations } from "./conversations";
 import { FluxAnswer, FluxRequestActivity } from "./Flux";
 import { isIncompleteSlashCommand, parseSlashCommand, useSlashCommands, validateSlashCommand } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
+import { workbenchReturn } from "./workbenchNavigation";
 
 export function Conversations() {
   const { home, loading } = useAlloy();
@@ -326,7 +328,8 @@ function ConversationContent({ id }: { id: string }) {
   const person = usePerson()!,
     global = useAlloy(),
     { services, data: foundry } = useApp(),
-    [params, setParams] = useSearchParams();
+    [params, setParams] = useSearchParams(),
+    navigate = useNavigate();
   const state = useResource(
     (signal) => alloyApi.conversation(id, signal),
     id,
@@ -334,7 +337,6 @@ function ConversationContent({ id }: { id: string }) {
   const [older, setOlder] = useState<Message[]>([]),
     [before, setBefore] = useState<string | undefined>(),
     [reply, setReply] = useState<Message>(),
-    [thread, setThread] = useState<string>(),
     [search, setSearch] = useState(""),
     [matches, setMatches] = useState<Message[] | null>(null),
     [workView, setWorkView] = useState<"work" | "discussion">("work");
@@ -348,7 +350,13 @@ function ConversationContent({ id }: { id: string }) {
   function toggleCompose(kind: "share" | "request", anchor: HTMLButtonElement) {
     setComposePopover((current) => current?.anchor === anchor ? null : { kind, anchor });
   }
-  type Panel = "members" | "pins" | "menu" | null;
+  const thread = params.get("thread") || undefined;
+  function setThread(value?: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set("thread", value); else next.delete("thread");
+    next.delete("message"); setParams(next);
+  }
+  type Panel = "members" | "pins" | "menu" | "request" | null;
   const panel = params.get("panel") as Panel;
   function setPanel(value: Panel) {
     if (!isCurrentTask()) return;
@@ -370,9 +378,9 @@ function ConversationContent({ id }: { id: string }) {
   const contextHistory = useResource(
     () =>
       targetMessage
-        ? alloyApi.messages(id, undefined, undefined, undefined, targetMessage)
+        ? alloyApi.messages(id, undefined, undefined, thread, targetMessage)
         : Promise.resolve({ messages: [] as Message[], nextBefore: undefined }),
-    `${id}:context:${targetMessage || ""}`,
+    `${id}:context:${targetMessage || ""}:${thread || ""}`,
   );
   const [storageError, setStorageError] = useState("");
   const liveRows = useSyncExternalStore(global.messaging.subscribe, global.messaging.snapshot, global.messaging.snapshot);
@@ -399,7 +407,7 @@ function ConversationContent({ id }: { id: string }) {
   const liveVisible = liveRows.filter(message => message.conversationId === id &&
     (targetMessage || matches ? baseVisible.some(existing => existing.id === message.id) : thread ? message.threadId === thread || message.id === thread : true));
   const visible = mergeMessages<TimelineMessage>(baseVisible, liveVisible);
-  const scroll = useTimelineScroll(`${id}:${thread || ""}:${targetMessage || ""}:${matches ? search : ""}`, visible.map(m => `${m.id}:${m.editedAt || ""}:${m.deletedAt || ""}:${m.delivery || ""}`).join("|"), targetMessage, !!(targetMessage || matches), visible.at(-1)?.id || "");
+  const scroll = useTimelineScroll(`${id}:${thread || ""}:${targetMessage || ""}:${matches ? search : ""}`, visible.map(m => `${m.id}:${m.editedAt || ""}:${m.deletedAt || ""}:${m.delivery || ""}`).join("|"), targetMessage, !!(targetMessage || matches), visible.at(-1)?.id || "", global.messaging.positions);
   useEffect(() => global.messaging.onEvent(event => {
     if (event.type === "reset" || /^(community|membership|access)\./.test(event.type)) { accessGeneration.current++; state.invalidate(); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); void state.refresh(); if (thread) void threadHistory.refresh(); if (targetMessage) void contextHistory.refresh(); return; }
     if (event.type === "sources.changed") {
@@ -532,11 +540,10 @@ function ConversationContent({ id }: { id: string }) {
     if (!isCurrentTask() || generation !== accessGeneration.current) return;
     setSearch(text);
     setMatches(result.messages);
-    setThread(undefined);
     setWorkView("discussion");
-    if (params.has("message")) {
+    if (params.has("message") || params.has("thread")) {
       const next = new URLSearchParams(params);
-      next.delete("message");
+      next.delete("message"); next.delete("thread");
       setParams(next);
     }
   }
@@ -548,8 +555,14 @@ function ConversationContent({ id }: { id: string }) {
         <Link to="/alloy/messages">Back to Messages</Link>
       </div>
     );
+  const returnTo = workbenchReturn(conversation, params.get("returnTo"));
+  const closeContribution = () => navigate(returnTo);
+  const contributionQuery = new URLSearchParams(params); contributionQuery.delete("version");
+  const backTo = selectedArtifact && params.has("version") ? `?${contributionQuery}` : selectedArtifact ? returnTo : conversation.kind === "room" && conversation.communityId ? `/alloy/communities/${encodeURIComponent(conversation.communityId)}` : "/alloy/messages";
+  const backLabel = selectedArtifact && params.has("version") ? "Back to Contribution" : selectedArtifact ? (returnTo.includes("?view=work") ? "Back to Workbench" : returnTo.startsWith("/alloy/communities/") ? "Back to Briefing" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation") : conversation.kind === "room" ? "Back to Briefing" : "All Conversations";
   const canSend = conversation.permissions?.send !== false;
   const support = conversation.kind === "support";
+  if (panel === "request") return <WorkRequestPage conversation={conversation} id={params.get("request") || ""} close={() => setPanel(null)} />;
   if (panel && ["pins", "members", "menu"].includes(panel))
     return (
       <div
@@ -587,8 +600,8 @@ function ConversationContent({ id }: { id: string }) {
       <header className="alloy-conversation-heading">
         <Link
           className="alloy-icon alloy-conversation-back"
-          aria-label="All Conversations"
-          to="/alloy/messages"
+          aria-label={backLabel}
+          to={backTo}
         >
           <ArrowLeft size={21} />
         </Link>
@@ -761,11 +774,7 @@ function ConversationContent({ id }: { id: string }) {
               conversation={conversation}
               members={detail.members}
               related={detail.artifacts}
-              close={() => {
-                const next = new URLSearchParams(params);
-                next.delete("artifact");
-                setParams(next);
-              }}
+              close={closeContribution}
             />
           </div>
         )}
@@ -902,9 +911,6 @@ function ConversationContent({ id }: { id: string }) {
                   thread={() => {
                     setThread(message.threadId || message.id);
                     setMatches(null);
-                    const next = new URLSearchParams(params);
-                    next.delete("message");
-                    setParams(next);
                   }}
                   refresh={async () => {
                     await state.refresh();
@@ -1211,7 +1217,13 @@ function MessageRow({
   const support = detail.conversation.kind === "support";
   const canEdit = !support && message.senderId === person.id;
   const canDelete = !support && canManage;
-  const hasMoreActions = canEdit || canDelete;
+  const canMark = detail.conversation.kind === "room" && detail.conversation.permissions.send !== false;
+  const canUpdateMark = canMark && (!message.work || message.work.createdBy === person.id || message.senderId === person.id || !!detail.conversation.permissions.manageMessages);
+  const hasMoreActions = canEdit || canDelete || canMark;
+  function mark(kind: "task" | "blocker", state: "open" | "in-progress" | "resolved" = "open", assignToMe = false) {
+    setMore(null);
+    void action.run(() => alloyApi.markMessageWork(message.id, { kind, state, expectedRevision: message.work?.revision || 0, assignToMe }));
+  }
   useEffect(() => { if (!hasMoreActions) setMore(null); }, [hasMoreActions]);
   const pinned = message.pinned ?? detail.pins.some((pin) => pin.messageId === message.id);
   const liked = message.reactions?.["👍"]?.includes(person.id) || false;
@@ -1230,6 +1242,7 @@ function MessageRow({
           <strong>{sender?.name || "Member"}</strong>
           <MessageTime date={message.createdAt} />
           {message.editedAt && <small>Edited</small>}
+          {message.work && <small className="alloy-work-marker">{message.work.kind === "blocker" ? "Blocker" : "Task"} · {message.work.state === "in-progress" ? "In Progress" : message.work.state === "resolved" ? "Resolved" : "Open"}</small>}
           {message.delivery && <small role="status">{message.delivery === "pending" ? "Sending…" : message.delivery === "rejected" ? "Not Sent" : "Connection Interrupted"}</small>}
           {pinned && <Anchor size={14} weight="fill" color="var(--alloy-accent)" aria-label="Anchored" />}
         </div>
@@ -1335,6 +1348,10 @@ function MessageRow({
                 <DotsThree size={20} weight="bold" />
               </button>
               <ActionPopover title="Message Actions" anchor={more} close={() => setMore(null)} menu>
+                {canUpdateMark && !message.work && <button type="button" role="menuitem" tabIndex={-1} onClick={() => mark("task")}>Mark as Task</button>}
+                {canUpdateMark && !message.work && <button type="button" role="menuitem" tabIndex={-1} onClick={() => mark("blocker")}>Mark as Blocker</button>}
+                {canUpdateMark && message.work && message.work.state !== "resolved" && <button type="button" role="menuitem" tabIndex={-1} onClick={() => mark(message.work!.kind, "in-progress", true)}>Take Ownership</button>}
+                {canUpdateMark && message.work && <button type="button" role="menuitem" tabIndex={-1} onClick={() => mark(message.work!.kind, message.work!.state === "resolved" ? "open" : "resolved")}>{message.work.state === "resolved" ? "Reopen Work" : "Resolve Work"}</button>}
                 {canEdit && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setBody(message.body); setEditing(true); }}><PencilSimple size={20} weight="bold" /> Edit</button>}
                 {canDelete && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setDeleting(true); }}><Trash size={20} weight="bold" /> Delete</button>}
                 <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={20} weight="bold" /> Report</button>
@@ -1948,6 +1965,14 @@ function ConversationMembers({
     </TaskPage>
   );
 }
+function WorkRequestPage({ id, conversation, close }: { id: string; conversation: Conversation; close: () => void }) {
+  const person = usePerson()!;
+  const state = useResource(() => alloyApi.workRequest(id), id);
+  return <TaskPage title="Work Request" close={close} backLabel={conversation.kind === "room" ? "Back to Room" : "Back to Conversation"}>
+    <ErrorNotice error={state.error} retry={() => void state.refresh()} />
+    {state.loading ? <Loading /> : state.data?.conversationId === conversation.id ? <RequestCard item={state.data} refresh={state.refresh} canManage={conversation.permissions.owner || state.data.authorId === person.id} /> : <p>This request is unavailable here.</p>}
+  </TaskPage>;
+}
 function RequestCard({
   item,
   refresh,
@@ -2112,13 +2137,20 @@ function PinsPanel({
     [title, setTitle] = useState(""),
     [body, setBody] = useState(""),
     action = useAction(done);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash.startsWith("#alloy-anchor-")) return;
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    target?.scrollIntoView({ block: "nearest" });
+    target?.focus({ preventScroll: true });
+  }, [hash, detail.pins]);
   return (
     <TaskPage title="Anchors" close={close} fullWidth>
       <div className="alloy-stack">
         <ErrorNotice error={action.error} />
 
         {detail.pins.map((pin) => (
-          <div className="alloy-conversation-note" key={pin.id}>
+          <div className="alloy-conversation-note" id={`alloy-anchor-${pin.id}`} tabIndex={-1} key={pin.id}>
             <span className="alloy-eyebrow">{{ message: "Message", decision: "Decision", reference: "Reference", handoff: "Handoff" }[pin.kind]}</span>
             <h3>
               {pin.kind === "message" &&

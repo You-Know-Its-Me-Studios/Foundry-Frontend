@@ -66,6 +66,7 @@ export type Conversation = {
   ownerId?: string;
 };
 export type Message = {
+  work?: WorkMarker;
   submissionId?: string;
   automated?: boolean;
   id: string;
@@ -83,6 +84,9 @@ export type Message = {
   reactions?: Record<string, string[]>;
   pinned?: boolean;
 };
+export type WorkMarker = { id: string; messageId: string; conversationId: string; kind: "task" | "blocker"; state: "open" | "in-progress" | "resolved"; createdBy: string; ownerId?: string; createdAt: string; updatedAt: string; revision: number };
+export type BriefingEntry = { id: string; kind: string; title: string; excerpt: string; href: string; room: { id: string; name: string }; at: string; status?: string; authorId?: string; ownerId?: string; iteration?: number };
+export type Briefing = { visit: { id: string; since?: string; through: string }; next?: string; people: Person[]; sections: Record<"problems" | "work" | "catchUp" | "discussions" | "decisions", BriefingEntry[]> };
 export type JoiningPolicy = "invite-only" | "request" | "open";
 export type ListingVisibility = "listed" | "unlisted";
 export type Community = {
@@ -304,7 +308,11 @@ export const alloyApi = {
     request(`/alloy/messages/${path(id)}/actions`, "POST", { action, ...data }),
   search: (q: string, scope: "all" | "messages" = "all") =>
     request<SearchResult>(`/alloy/search?${new URLSearchParams({ q, scope })}`),
-  community: (id: string, signal?: AbortSignal) =>
+  startBriefingVisit: (id: string, visitId: string) => request(`/alloy/communities/${path(id)}/briefing/visits`, "POST", { visitId }),
+  briefing: (id: string, visitId: string, after?: string, signal?: AbortSignal) => request<Briefing>(`/alloy/communities/${path(id)}/briefing?${new URLSearchParams({ visitId, ...(after ? { after } : {}) })}`, "GET", undefined, { signal }),
+  markMessageWork: (id: string, input: Pick<WorkMarker, "kind" | "state"> & { expectedRevision: number; assignToMe?: boolean }) => request<WorkMarker>(`/alloy/messages/${path(id)}/work`, "POST", input),
+  workRequest: (id: string) => request<WorkRequest>(`/alloy/requests/${path(id)}`),
+  community: (id: string, signal?: AbortSignal, summaryOnly = false) =>
     request<{
       community: Community;
       members: Member[];
@@ -315,7 +323,7 @@ export const alloyApi = {
       permissions: Permissions;
       joined: boolean;
       requested?: boolean;
-    }>(`/alloy/communities/${path(id)}`, "GET", undefined, { signal }),
+    }>(`/alloy/communities/${path(id)}${summaryOnly ? "?view=briefing" : ""}`, "GET", undefined, { signal }),
   saveCommunity: (data: Record<string, unknown>, id?: string) =>
     request<Community>(
       `/alloy/communities${id ? `/${path(id)}/actions` : ""}`,

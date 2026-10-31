@@ -1,5 +1,6 @@
 import { isDemoHost, isFoundryHost } from "../src/domain/site-hosts";
 import { runPaymentJobs } from "./payment-jobs";
+import { discoveryDocument, discoveryResource } from "./discovery";
 
 interface Env {
   ASSETS: Fetcher;
@@ -98,8 +99,24 @@ export default {
       );
     }
 
-    let response = withSecurityHeaders(await env.ASSETS.fetch(request));
-    if (request.method === "GET" && response.headers.get("Content-Type")?.includes("text/html")) {
+    const platform = isFoundryHost(url.hostname);
+    if (platform && ["GET", "HEAD"].includes(request.method)) {
+      const legacyProduct = /^\/(?:products|community\/products)\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
+      if (legacyProduct || url.pathname === "/learning/tools") {
+        const destination = legacyProduct ? `/marketplace/products/${legacyProduct[1]}${url.search}` : "/marketplace?categories=tools-utilities";
+        return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz${destination}` } }));
+      }
+      if (url.pathname.length > 1 && url.pathname.endsWith("/") && !/^\/(assets|media|evidence|licenses)\//.test(url.pathname)) {
+        return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${url.origin}${url.pathname.replace(/\/+$/, "")}${url.search}` } }));
+      }
+    }
+    if (platform) {
+      const discovery = await discoveryResource(request, env);
+      if (discovery) return withSecurityHeaders(discovery);
+    }
+    const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
+    let response = withSecurityHeaders(await env.ASSETS.fetch(assetRequest));
+    if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
       const alloy = /^\/alloy(?:\/|$)/.test(url.pathname);
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
@@ -111,7 +128,8 @@ export default {
         } })
         .transform(response);
     }
-    const platform = isFoundryHost(url.hostname);
+    if (platform && !isDemoHost(url.hostname)) return withSecurityHeaders(await discoveryDocument(request, env, response));
+    if (platform) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     const match = url.pathname.match(/^\/portfolio\/([a-zA-Z0-9_-]+)\/?$/);
     if (
       request.method !== "GET" ||
@@ -119,7 +137,7 @@ export default {
       !response.ok ||
       !response.headers.get("Content-Type")?.includes("text/html")
     )
-      return response;
+      return request.method === "HEAD" ? new Response(null, response) : response;
 
     try {
       // Public endpoints only. Never forward a visitor's cookies or authorization.

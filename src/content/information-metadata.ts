@@ -10,7 +10,7 @@ export const informationMetadata: Record<
   "/about": {
     title: "About Foundry",
     description:
-      "A professional community for people building software and games with AI. Present your work, evaluate collaborators, and agree clear terms.",
+      "An AI-first community welcoming AI-assisted and conventional development. Present your work, learn, find collaborators, and distribute products.",
   },
   "/how-it-works": {
     title: "How It Works",

@@ -27,6 +27,7 @@ vi.mock("../../src/alloy/state", async (load) => ({
   useAlloy: () => ({
     loading: false,
     refresh: mocked.refresh,
+    messaging: { onEvent: () => () => undefined },
     home: {
       templates: [
         {
@@ -577,11 +578,9 @@ it("uses the authorized community work result without fetching each room", async
     ],
   });
   await mount("/alloy/communities/community-one?view=work");
-  expect(
-    container.querySelector(
-      'a[href="/alloy/messages/room-one?artifact=artifact-one"]',
-    )?.textContent,
-  ).toContain("Storyboard");
+  const contribution = container.querySelector<HTMLAnchorElement>('a[href^="/alloy/messages/room-one?artifact=artifact-one"]');
+  expect(contribution?.textContent).toContain("Storyboard");
+  expect(new URL(contribution!.href).searchParams.get("returnTo")).toBe("/alloy/communities/community-one?view=work");
   expect(mocked.community).toHaveBeenCalledTimes(1);
   expect(container.querySelector("h1")).toBeNull();
   expect(container.querySelector("dialog")).toBeNull();

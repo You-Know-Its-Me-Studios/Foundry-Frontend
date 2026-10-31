@@ -337,13 +337,8 @@ export function Notifications() {
         actions={
           <button
             className="button subtle"
-            disabled={task.pending || !data.notifications.some((n) => !n.read)}
-            onClick={() => {
-              void task.run(
-                () => services.notifications.read(),
-                "All notifications marked as read.",
-              );
-            }}
+            disabled={read.markingAll || !data.notifications.some((n) => !n.read)}
+            onClick={() => void read.markAllRead()}
           >
             Mark All Read
           </button>

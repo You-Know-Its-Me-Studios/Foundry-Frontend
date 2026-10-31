@@ -6,6 +6,8 @@ Marketplace browsing, storefront management, buyer access and current activation
 
 Learning directories, publishing rules and isolated browser checks: [Learning](docs/LEARNING.md).
 
+Structured Course authoring, immutable updates, learner assessments and enrollment contracts are documented there. Alloy Workbench return context and rules-based Hub Briefing are in [Alloy](docs/ALLOY.md).
+
 Cloudflare Workers setup, static routing, portfolio metadata, and cutover limits: [Cloudflare](docs/CLOUDFLARE.md).
 
 Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Native communication: [Alloy backend contracts](../Backend/docs/ALLOY.md). Identity and agreement evidence: [Signing](../Backend/docs/DIDIT-SIGNING.md).

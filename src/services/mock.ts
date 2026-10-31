@@ -1596,19 +1596,22 @@ export class MockFoundry implements FoundryServices {
     read: (notificationId) =>
       this.transact("notifications.read", (d, actorId) => {
         const actor = this.actor(d, actorId);
-        if (notificationId) {
-          const n = find(d.notifications, notificationId);
-          if (n.recipientId !== actor.id)
-            throw new ServiceError(
-              "PERMISSION",
-              "This notification belongs to another person.",
-            );
-          n.read = true;
-        } else
-          for (const n of d.notifications.filter(
-            (n) => n.recipientId === actor.id,
-          ))
-            n.read = true;
+        const notification = find(d.notifications, notificationId);
+        if (notification.recipientId !== actor.id)
+          throw new ServiceError("PERMISSION", "This notification belongs to another person.");
+        notification.read = true;
+      }),
+    readAll: (notificationIds) =>
+      this.transact("notifications.readAll", (d, actorId) => {
+        const actor = this.actor(d, actorId);
+        if (notificationIds.length > 500)
+          throw new ServiceError("VALIDATION", "Mark notifications in batches of up to 500.");
+        // The caller captures the full inbox at activation. Replaying that same
+        // membership cannot mark a concurrently arriving notification as read.
+        const boundary = new Set(notificationIds);
+        for (const notification of d.notifications)
+          if (notification.recipientId === actor.id && boundary.has(notification.id))
+            notification.read = true;
       }),
   };
   media: FoundryServices["media"] = {

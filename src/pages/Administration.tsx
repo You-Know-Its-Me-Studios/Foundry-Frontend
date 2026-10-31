@@ -713,17 +713,18 @@ export function Administration() {
             {tab === "reports" && (
               <>
                 <h2>Community Reports</h2>
+                <Link className="text-link" to="/moderation/courses">Course Reports</Link>
                 {!p.reports.length && <p>No reports.</p>}
                 {p.reports.map((r: any) => (
                   <article className="record-row" key={r.id}>
                     <div>
-                      <Link to={recordPath(r.kind, r.targetId)}>
+                      <Link to={r.kind === "courses" || r.kind === "courseReviews" ? `/moderation/courses/${encodeURIComponent(r.courseId || r.targetId)}?report=${encodeURIComponent(r.id)}` : recordPath(r.kind, r.targetId)}>
                         {label(r.kind)}
                       </Link>
                       <p>{r.reason}</p>
                       <Badge>{label(r.status)}</Badge>
                     </div>
-                    {r.status === "open" && (
+                    {r.status === "open" && r.kind !== "courses" && r.kind !== "courseReviews" && (
                       <div className="actions">
                         <button
                           className="button subtle"

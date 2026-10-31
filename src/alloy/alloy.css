@@ -3207,3 +3207,21 @@
 .alloy-app .alloy-slash-commands small { color: var(--alloy-secondary); }
 
 .alloy-app .alloy-new-messages { align-self: center; flex: 0 0 auto; color: var(--alloy-accent); padding: 6px 12px; }
+
+.alloy-app .alloy-briefing { width: 100%; min-width: 0; }
+.alloy-app .alloy-briefing-heading { display: flex; justify-content: space-between; align-items: start; gap: 24px; margin-bottom: 24px; }
+.alloy-app .alloy-briefing-heading h1 { font-size: var(--alloy-title-size); margin: 0 0 8px; }
+.alloy-app .alloy-briefing-heading p { margin: 0 0 12px; color: var(--alloy-secondary); }
+.alloy-app .alloy-briefing-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.alloy-app .alloy-briefing-section { min-width: 0; border-top: 1px solid var(--alloy-border); padding-top: 16px; }
+.alloy-app .alloy-briefing-section h2 { font-size: var(--alloy-section-size); margin: 0 0 12px; }
+.alloy-app .alloy-briefing-section ul { list-style: none; padding: 0; margin: 0; }
+.alloy-app .alloy-briefing-section li + li { border-top: 1px solid var(--alloy-border); }
+.alloy-app .alloy-briefing-item { display: grid; gap: 8px; padding: 12px 0; color: var(--alloy-text); text-decoration: none; }
+.alloy-app .alloy-briefing-item:hover strong { color: var(--alloy-accent); }
+.alloy-app .alloy-briefing-item-heading { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; }
+.alloy-app .alloy-briefing-item strong { overflow-wrap: anywhere; }
+.alloy-app .alloy-briefing-item p { margin: 0; color: var(--alloy-secondary); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; }
+.alloy-app .alloy-briefing-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--alloy-secondary); font-size: var(--alloy-meta-size); }
+.alloy-app .alloy-briefing-status, .alloy-app .alloy-work-marker { color: var(--alloy-accent); font-size: var(--alloy-meta-size); white-space: nowrap; }
+@media (max-width: 800px) { .alloy-app .alloy-briefing-grid { grid-template-columns: minmax(0, 1fr); } .alloy-app .alloy-briefing-heading { flex-wrap: wrap; gap: 16px; } }

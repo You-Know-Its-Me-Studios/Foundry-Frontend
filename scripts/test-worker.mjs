@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
 import { createServer, request as httpRequest } from "node:http";
 import { readFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
@@ -7,40 +8,32 @@ import { setTimeout as delay } from "node:timers/promises";
 
 // Local workerd + synthetic public metadata. No Cloudflare deployment or live writes.
 const calls = [];
+let withdrawn = false;
+let invalidEntries;
 const fixture = createServer((request, response) => {
-  calls.push({
-    path: request.url,
-    cookie: request.headers.cookie,
-    authorization: request.headers.authorization,
-  });
+  calls.push({ path: request.url, cookie: request.headers.cookie, authorization: request.headers.authorization });
   response.setHeader("Content-Type", "application/json");
-  if (request.url.endsWith("/missing")) {
-    response.writeHead(404).end("{}");
-  } else if (request.url.endsWith("/broken")) {
-    response.end("not json");
-  } else if (request.url.startsWith("/api/portfolio-host/")) {
-    response.end(
-      JSON.stringify({
-        profile: {
-          name: "Avery & Co",
-          bio: "Selected work",
-          avatar: "/media/foundry-mark.webp",
-        },
-        portfolio: {
-          title: "Independent Practice",
-          description: "Interfaces and research",
-        },
-      }),
-    );
-  } else {
-    response.end(
-      JSON.stringify({
-        title: '<Avery & "Studio"> — Work',
-        description: '<svg onload="bad()"> & evidence',
-        image: "/media/foundry-mark.webp",
-      }),
-    );
+  const url = new URL(request.url, "http://fixture.local");
+  const send = value => response.end(JSON.stringify(value));
+  if (url.pathname === "/api/discovery/sitemaps") return send({ pageSize: 1000, groups: [{ kind: "people", pages: 1 }, { kind: "courses", pages: 1 }, { kind: "crews", pages: 1 }] });
+  if (url.pathname.startsWith("/api/discovery/sitemap/")) {
+    if (url.searchParams.get("page") !== "1") return response.writeHead(404).end("{}");
+    const kind = url.pathname.split("/").at(-1);
+    const path = { people: "/people/public", courses: "/learning/courses/public", crews: "/crews/public" }[kind];
+    return send({ page: 1, pages: 1, entries: invalidEntries || (withdrawn ? [] : [{ path, lastmod: "2026-10-31T12:00:00.000Z" }]) });
   }
+  if (url.pathname === "/api/discovery/page") {
+    const path = url.searchParams.get("path");
+    if (/missing|private|paid-lesson/.test(path) || withdrawn) return response.writeHead(404).end("{}");
+    if (/broken/.test(path)) return response.end("not json");
+    return send({ path: path === "/stores/public_handle" ? "/stores/public" : path, title: '<Avery & "Studio">', description: 'Actual public work & evidence', sections: [{ heading: "Overview", paragraphs: ['Actual public body <script>bad()</script>'], links: [{ label: "Creator", href: "/people/public" }] }] });
+  }
+  if (url.pathname.startsWith("/api/policies/")) return send({ title: "Published Policy", status: "published", sections: [{ title: "Actual Published Terms", paragraphs: ["Current public policy text from the policy service."] }] });
+  if (url.pathname === "/api/news") return send({ items: [{ title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", url: "https://publisher.example/story" }] });
+  if (url.pathname === "/api/commerce/pricing") return send({ pricing: { freeIntroductions: 5, plusIntroductions: 30, plusMonthly: 999, plusAnnual: 9900, packCredits: 10, packPrice: 499 } });
+  if (url.pathname.startsWith("/api/portfolio-host/")) return send({ profile: { name: "Avery & Co", bio: "Selected work", avatar: "/media/foundry-mark.webp" }, portfolio: { title: "Independent Practice", description: "Interfaces and research" } });
+  if (url.pathname.startsWith("/api/showcase/domain/portfolio-metadata/")) return send({ title: "Demo Portfolio", description: "Isolated showcase" });
+  response.writeHead(404).end("{}");
 });
 fixture.listen(0, "127.0.0.1");
 await once(fixture, "listening");
@@ -142,111 +135,104 @@ try {
   assert.ok(ready, `Local Worker did not start: ${log}`);
   calls.length = 0;
   let checks = 0;
-  for (const path of [
-    "/",
-    "/projects",
-    "/projects/afterlight",
-    "/learning",
-    "/workspace/account",
-    "/people/example",
-  ]) {
+  for (const path of ["/", "/about", "/how-it-works", "/guidelines", "/help", "/learning/start/work", "/terms", "/privacy", "/news", "/pricing"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
-    assert.match(response.body, /<div id="root"><\/div>/);
-    security(response);
-    checks++;
-  }
-  assert.equal(
-    calls.length,
-    0,
-    "Ordinary SPA routes must not request portfolio metadata",
-  );
-
-  const index = await readFile("dist/index.html", "utf8");
-  const script = index.match(/src="(\/assets\/[^\"]+\.js)"/)[1];
-  for (const [path, type] of [
-    [script, "javascript"],
-    ["/media/foundry-mark.webp", "image/webp"],
-  ]) {
-    const response = await get(path);
-    assert.equal(response.status, 200, path);
-    assert.ok(response.headers["content-type"].includes(type));
-    security(response);
-    checks++;
-  }
-  assert.equal(calls.length, 0);
-
-  for (const [host, endpoint] of [
-    ["joinfoundry.xyz", "/api/portfolio-metadata/test"],
-    ["demo.joinfoundry.xyz", "/api/showcase/domain/portfolio-metadata/test"],
-    ["foundry-frontend.example.workers.dev", "/api/portfolio-metadata/test"],
-  ]) {
-    const response = await get("/portfolio/test?ignored=1", host);
-    assert.equal(response.status, 200);
-    assert.match(
-      response.body,
-      /<title>Foundry<\/title>/,
-    );
-    assert.match(
-      response.body,
-      /content="&lt;svg onload=&quot;bad\(\)&quot;&gt; &amp; evidence"/,
-    );
+    assert.match(response.body, /<h1[ >]/, path);
+    assert.doesNotMatch(response.body, /<div id="root"><\/div>/, path);
+    assert.match(response.body, /<title>Foundry<\/title>/);
+    assert.match(response.body, /rel="canonical" href="https:\/\/joinfoundry.xyz/);
     assert.equal((response.body.match(/name="description"/g) || []).length, 1);
     assert.equal((response.body.match(/rel="canonical"/g) || []).length, 1);
-    assert.ok(response.body.includes(`http://${host}/portfolio/test`));
-    assert.ok(!response.body.includes("?ignored=1"));
+    security(response); checks++;
+  }
+  const about = await get("/about.md");
+  assert.equal(about.status, 200); assert.match(about.headers["content-type"], /text\/markdown/);
+  assert.match(about.body, /^# About Foundry/); assert.match(about.body, /People Remain Responsible/); assert.doesNotMatch(about.body, /<!doctype/i);
+  assert.match(about.headers.link, /rel="canonical"/); checks++;
+  const terms = await get("/terms.md"); assert.match(terms.body, /Current public policy text/); checks++;
+  for (const path of ["/projects", "/people/public", "/projects/afterlight", "/learning", "/learning/resources", "/learning/courses/public", "/marketplace/products/public", "/stores/public", "/crews/public", "/portfolio/public"]) {
+    const response = await get(path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.body, /Actual public body &lt;script&gt;bad\(\)&lt;\/script&gt;/);
+    assert.doesNotMatch(response.body, /<script>bad/);
+    assert.match(response.body, /&lt;Avery &amp; &quot;Studio&quot;&gt;/);
     assert.equal(response.headers["cache-control"], "no-store");
-    assert.equal(response.headers.etag, undefined);
-    assert.equal(calls.at(-1).path, endpoint);
-    security(response);
+    assert.match(response.body, /<title>Foundry<\/title>/); checks++;
+  }
+  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/administration", "/learning/courses/public/tests/test", "/demo/checkout/example", "/learning/reviews"]) {
+    const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root"><\/div>/); checks++;
+  }
+  const protectedLesson = await get("/learning/courses/public/lessons/paid-lesson");
+  assert.equal(protectedLesson.status, 404); assert.match(protectedLesson.body, /<div id="root"><\/div>/); assert.match(protectedLesson.headers["x-robots-tag"], /noindex/); checks++;
+  const publicLesson = await get("/learning/courses/public/lessons/first");
+  assert.match(publicLesson.body, /Actual public body/); assert.match(publicLesson.headers["x-robots-tag"], /noindex/); checks++;
+  for (const path of ["/people/private", "/projects/missing", "/portfolio/missing", "/this-route-does-not-exist"]) {
+    const response = await get(path); assert.equal(response.status, 404, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.doesNotMatch(response.body, /Actual public body/); checks++;
+  }
+  const broken = await get("/people/broken"); assert.equal(broken.status, 503); assert.equal(broken.headers["cache-control"], "no-store"); checks++;
+  const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
+  for (const path of ["/alloy", "/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
+    const response = await get(path); assert.equal(response.status, 200); assert.match(response.body, /<title>Alloy<\/title>/); assert.match(response.body, /href="\/media\/alloy-emblem.svg\?v=amber"/); assert.match(response.headers["x-robots-tag"], /noindex/); checks++;
+  }
+  const dom = new JSDOM("");
+  const xml = body => { const document = new dom.window.DOMParser().parseFromString(body, "application/xml"); assert.equal(document.querySelector("parsererror"), null); assert.equal(document.documentElement.namespaceURI, "http://www.sitemaps.org/schemas/sitemap/0.9"); return document; };
+  const index = await get("/sitemap.xml"); assert.equal(index.status, 200); assert.match(index.headers["content-type"], /application\/xml/);
+  const children = [...xml(index.body).querySelectorAll("loc")].map(node => node.textContent);
+  assert.equal(new Set(children).size, children.length); assert.equal(children.length, 4);
+  const urls = [];
+  for (const child of children) {
+    assert.ok(child.startsWith("https://joinfoundry.xyz/sitemaps/"));
+    const response = await get(new URL(child).pathname); assert.equal(response.status, 200);
+    const values = [...xml(response.body).querySelectorAll("loc")].map(node => node.textContent);
+    urls.push(...values); assert.ok(values.length <= 1000);
+    for (const value of values) { assert.equal(new URL(value).origin, "https://joinfoundry.xyz"); assert.equal(new URL(value).search, ""); assert.equal(new URL(value).hash, ""); }
     checks++;
   }
-
-  const custom = await get("/", "avery.example.test");
-  assert.match(
-    custom.body,
-    /<title>Foundry<\/title>/,
-  );
-  assert.match(
-    custom.body,
-    /property="og:image" content="https:\/\/joinfoundry.xyz\/media\/foundry-mark.webp"/,
-  );
-  assert.equal(calls.at(-1).path, "/api/portfolio-host/avery.example.test");
+  assert.equal(new Set(urls).size, urls.length); assert.ok(!urls.some(url => /workspace|alloy|lessons|tests|sign-in/.test(url)));
+  for (const entries of [[{ path: "/people/public" }, { path: "/people/public" }], [{ path: "https://other.example/private" }], [{ path: "/workspace/account" }], Array.from({ length: 1001 }, (_, index) => ({ path: `/people/p${index}` }))]) {
+    invalidEntries = entries; assert.equal((await get("/sitemaps/people-1.xml")).status, 503); checks++;
+  }
+  invalidEntries = undefined;
+  for (const path of ["/sitemaps/people-2.xml", "/sitemaps/invalid-1.xml", "/sitemaps/people-0.xml"]) assert.equal((await get(path)).status, 404);
+  withdrawn = true;
+  assert.equal(xml((await get("/sitemaps/people-1.xml")).body).querySelectorAll("url").length, 0);
+  assert.equal((await get("/people/public")).status, 404); withdrawn = false; checks++;
+  const robots = await get("/robots.txt"); assert.match(robots.headers["content-type"], /text\/plain/); assert.match(robots.body, /Content-Signal: search=yes, ai-input=yes, ai-train=yes/); assert.doesNotMatch(robots.body, /ai-train=no|ai-input=no|search=no/);
+  assert.match(robots.body, /Sitemap: https:\/\/joinfoundry.xyz\/sitemap.xml/);
+  const groups = []; let group = { agents: [], rules: [] };
+  for (const line of robots.body.split("\n")) {
+    const match = /^(User-agent|Allow|Disallow):\s*(.*)$/i.exec(line); if (!match) continue;
+    if (match[1].toLowerCase() === "user-agent") { if (group.rules.length) { groups.push(group); group = { agents: [], rules: [] }; } group.agents.push(match[2]); }
+    else group.rules.push({ allow: match[1].toLowerCase() === "allow", value: match[2] });
+  }
+  groups.push(group);
+  for (const agent of ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "Google-Extended", "PerplexityBot", "Applebot-Extended", "UnknownBot"]) {
+    const candidates = groups.filter(group => group.agents.some(value => value === "*" || agent.toLowerCase().includes(value.toLowerCase())));
+    const specific = candidates.filter(group => group.agents.some(value => value !== "*" && agent.toLowerCase().includes(value.toLowerCase())));
+    const rules = (specific.length ? specific : candidates).flatMap(group => group.rules);
+    const allowed = path => rules.filter(rule => new RegExp("^" + rule.value.split("*").map(value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")).test(path)).sort((a, b) => b.value.length - a.value.length || Number(b.allow) - Number(a.allow))[0]?.allow !== false;
+    assert.equal(allowed("/people/public"), true, agent); assert.equal(allowed("/alloy/messages/private"), false, agent); assert.equal(allowed("/workspace/account"), false, agent); assert.equal(allowed("/projects?q=private"), false, agent);
+  }
   checks++;
-  assert.ok(
-    calls.every((call) => !call.cookie && !call.authorization),
-    "Visitor credentials leaked to metadata API",
-  );
-
+  for (const [path, expression] of [["/llms.txt", /^# Foundry/], ["/agents.txt", /v1.0 draft/]]) { const response = await get(path); assert.equal(response.status, 200); assert.match(response.headers["content-type"], /text\/plain/); assert.match(response.body, expression); assert.doesNotMatch(response.body, /<!doctype/i); checks++; }
+  assert.doesNotMatch((await get("/agents.txt")).body, /^(Protocols|Authorization|MCP|Skills|A2A):/m);
+  const build = await readFile("dist/index.html", "utf8"); const script = build.match(/src="(\/assets\/[^\"]+\.js)"/)[1];
   const count = calls.length;
-  const head = await get("/portfolio/test", "joinfoundry.xyz", "HEAD");
-  assert.equal(head.status, 200);
-  assert.equal(head.body, "");
+  for (const [path, type] of [[script, "javascript"], ["/media/foundry-mark.webp", "image/webp"]]) { const response = await get(path); assert.equal(response.status, 200); assert.ok(response.headers["content-type"].includes(type)); security(response); checks++; }
   assert.equal(calls.length, count);
-  checks++;
-  for (const id of ["missing", "broken"]) {
-    const response = await get(`/portfolio/${id}`);
-    assert.equal(response.status, 200);
-    assert.match(response.body, /<title>Foundry/);
-    security(response);
-    checks++;
-  }
-  const canonical = await get(
-    "/projects?category=games",
-    "www.joinfoundry.xyz",
-  );
-  assert.equal(canonical.status, 301);
-  assert.equal(
-    canonical.headers.location,
-    "https://joinfoundry.xyz/projects?category=games",
-  );
-  security(canonical);
-  checks++;
-  console.log(
-    `Passed ${checks} local Worker checks: SPA, static assets, headers, live/demo/custom metadata, escaping, fallback, HEAD and canonical redirect.`,
-  );
+  for (const path of ["/sitemap.xml", "/robots.txt", "/people/public", "/about.md", "/alloy/messages/example"]) { const response = await get(path, "joinfoundry.xyz", "HEAD"); assert.equal(response.status, 200); assert.equal(response.body, ""); checks++; }
+  for (const [path, target] of [["/products/public", "https://joinfoundry.xyz/marketplace/products/public"], ["/community/products/public", "https://joinfoundry.xyz/marketplace/products/public"], ["/learning/tools", "https://joinfoundry.xyz/marketplace?categories=tools-utilities"]]) { const response = await get(path); assert.equal(response.status, 301); assert.equal(new URL(response.headers.location).host, new URL(target).host); assert.equal(new URL(response.headers.location).pathname + new URL(response.headers.location).search, new URL(target).pathname + new URL(target).search); checks++; }
+  const canonical = await get("/projects?category=games", "www.joinfoundry.xyz"); assert.equal(canonical.status, 301); assert.equal(canonical.headers.location, "https://joinfoundry.xyz/projects?category=games"); checks++;
+  const alias = await get("/stores/public_handle"); assert.equal(alias.status, 301); assert.equal(new URL(alias.headers.location).pathname, "/stores/public"); assert.equal(new URL(alias.headers.location).hostname, "joinfoundry.xyz"); checks++;
+  const custom = await get("/", "avery.example.test"); assert.match(custom.body, /Independent Practice/); assert.equal(calls.at(-1).path, "/api/portfolio-host/avery.example.test"); checks++;
+  const demo = await get("/portfolio/test", "demo.joinfoundry.xyz"); assert.match(demo.body, /Demo Portfolio/); assert.match(demo.headers["x-robots-tag"], /noindex/); assert.equal(calls.at(-1).path, "/api/showcase/domain/portfolio-metadata/test"); assert.match((await get("/robots.txt", "demo.joinfoundry.xyz")).body, /Disallow: \//); checks++;
+  assert.ok(calls.every(call => !call.cookie && !call.authorization), "Visitor credentials leaked to the anonymous discovery API");
+  console.log(`Passed ${checks} local workerd HTTP cases: initial readable public documents, protected shells, XML and robots policies, withdrawal, Markdown/discovery, branding, credentials, legacy redirects and assets. Synthetic backend responses; not a production crawl or provider verification.`);
 } catch (error) {
+  await delay(100);
   console.error(log);
+  console.error("Synthetic API calls:", JSON.stringify(calls));
   throw error;
 } finally {
   if (process.platform === "win32" && worker.exitCode === null) {

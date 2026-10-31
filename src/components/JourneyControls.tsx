@@ -5,6 +5,7 @@ export const intentionOptions = [
   ["collaborate", "Collaborating on Projects"],
   ["recruit", "Recruiting Collaborators"],
   ["learn", "Learning"],
+  ["publish-learning", "Publishing Learning Material"],
   ["buy", "Buying Products"],
   ["sell", "Selling Products"],
 ] as const;

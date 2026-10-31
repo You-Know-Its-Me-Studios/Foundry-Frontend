@@ -1,3 +1,6 @@
+import { OnboardingProvider } from "../onboarding/state";
+import { GetStarted, SetupReturn } from "../onboarding/GetStarted";
+import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { NotificationMenu } from "../components/NotificationMenu";
 import {
@@ -26,7 +29,7 @@ import { Avatar, RequireSession } from "../components/ui";
 import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
 import { isDemoMode, isDemoSite } from "../services/api";
-import { informationMetadata } from "../content/information-metadata";
+import { updatePublicMetadata } from "./publicMetadata";
 import { isAccountDestination } from "./AccountLayout";
 import { connectionRecovery } from "../services/connection";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
@@ -39,7 +42,7 @@ function ConnectionStatus() {
     connectionRecovery.getSnapshot,
   );
   const failed = connection.status === "failed" || !!loadError;
-  if (!failed && !appLoading && connection.status !== "connecting") return null;
+  if (!failed && !appLoading) return null;
   return (
     <aside className="connection-status" role={failed ? "alert" : "status"}>
       <p>
@@ -61,6 +64,9 @@ function ConnectionStatus() {
   );
 }
 export function Layout() {
+  return <OnboardingProvider><FoundryLayout /></OnboardingProvider>;
+}
+function FoundryLayout() {
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
@@ -93,42 +99,15 @@ export function Layout() {
   const location = useLocation();
   useEffect(() => {
     setMenu(false);
-    const information = informationMetadata[location.pathname];
-    const description =
-      information?.description ||
-      "Find collaborators for AI-led software and games. Explore project evidence, roles, and professional profiles on Foundry.";
-    for (const [attribute, name, value] of [
-      ["name", "description", description],
-      ["property", "og:title", information?.title || "Foundry"],
-      ["property", "og:description", description],
-      ["property", "og:url", `${window.location.origin}${location.pathname}`],
-    ]) {
-      let tag = document.head.querySelector<HTMLMetaElement>(
-        `meta[${attribute}="${name}"]`,
-      );
-      if (!tag) {
-        tag = document.createElement("meta");
-        tag.setAttribute(attribute, name);
-        document.head.append(tag);
-      }
-      tag.content = value;
-    }
-    let canonical = document.head.querySelector<HTMLLinkElement>(
-      'link[rel="canonical"]',
-    );
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.append(canonical);
-    }
-    canonical.href = `${window.location.origin}${location.pathname}`;
+    const cancelMetadata = updatePublicMetadata(location.pathname, location.search);
     if (!location.hash) window.scrollTo(0, 0);
     else
       setTimeout(
         () => document.getElementById(location.hash.slice(1))?.scrollIntoView(),
         100,
       );
-  }, [location.pathname, location.hash]);
+    return cancelMetadata;
+  }, [location.pathname, location.search, location.hash]);
   return (
     <>
       <a className="skip-link" href="#main">
@@ -232,6 +211,7 @@ export function Layout() {
         <main id="main">
           <ConnectionStatus />
           <PolicyNotices />
+          <SetupReturn />
           {!appLoading || location.pathname === "/" ? (
             <Outlet key={data.session.profileId || "public"} />
           ) : null}
@@ -355,6 +335,7 @@ function HeaderAccount() {
     );
   return (
     <div className="header-account">
+      <GetStarted />
       <NotificationMenu key={person.id} />
       <div
         className="header-profile"

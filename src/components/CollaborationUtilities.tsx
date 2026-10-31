@@ -77,6 +77,7 @@ export function CommunityModeration() {
   return (
     <section className="community-moderation">
       <h2>Learning, Products & Community Reports</h2>
+      <Link className="text-link" to="/moderation/courses">Course Reports</Link>
       <DataState
         loading={state.loading}
         error={state.error}
@@ -85,12 +86,12 @@ export function CommunityModeration() {
         {state.data?.length ? (
           state.data.map((r) => (
             <article className="panel" key={r.id}>
-              <Link className="text-link" to={recordPath(r.kind, r.targetId)}>
+              <Link className="text-link" to={r.kind === "courses" || r.kind === "courseReviews" ? `/moderation/courses/${encodeURIComponent(r.courseId || r.targetId)}?report=${encodeURIComponent(r.id)}` : recordPath(r.kind, r.targetId)}>
                 Open Reported Listing
               </Link>
               <Badge>{label(r.status)}</Badge>
               <p>{r.reason}</p>
-              {r.status === "open" && (
+              {r.status === "open" && r.kind !== "courses" && r.kind !== "courseReviews" && (
                 <>
                   <Field label="Decision Note">
                     <textarea

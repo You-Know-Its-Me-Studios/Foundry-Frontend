@@ -441,6 +441,7 @@ export class HttpFoundry implements FoundryServices {
   };
   notifications: FoundryServices["notifications"] = {
     read: (id) => request("/notifications/read", "POST", { id }),
+    readAll: (ids) => request("/notifications/read-all", "POST", { ids }),
   };
   media: FoundryServices["media"] = {
     upload: (file) => {

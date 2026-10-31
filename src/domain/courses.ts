@@ -1,0 +1,33 @@
+export type CourseQuestion = { id: string; kind: "single" | "multiple" | "boolean"; prompt: string; choices: { id: string; text: string }[]; correctIds: string[]; explanation: string; lessonIds: string[] };
+export type CourseAssessment = { id: string; kind: "quiz" | "test"; title: string; afterLessonId?: string; sectionId?: string; questions: CourseQuestion[] };
+export type CourseExercise = { id: string; lessonId: string; title: string; instructions: string; solution: string; checkingCriteria: string; feedback?: { responseHours: number; maxRounds?: number } };
+export type CourseLesson = { id: string; sectionId?: string; title: string; format: "written" | "video" | "mixed"; objective: string; instruction: string; workedExample: string; exampleApplicable: boolean; takeaway: string; illustrationIds: string[]; illustrationAlt?: Record<string, string>; videoId?: string; transcript: string; captionsReviewed: boolean; needsStarter: boolean; starterIds: string[]; referenceIds: string[] };
+export type CourseData = {
+  title: string; summary: string; description: string; updateMessage: string; categories: string[]; disciplines: string[];
+  difficulty?: "beginner" | "intermediate" | "advanced"; thumbnailId?: string; introVideoId?: string;
+  outcomes: string[]; prerequisites: string; tools: { name: string; version: string }[]; additionalCosts: string;
+  aiUses: ("writing" | "narration" | "images" | "code")[]; teachesAiWorkflow: boolean; validationInstruction: string;
+  rightsAttested: boolean; testedAttested: boolean; outcomeCompleteAttested: boolean;
+  reuse: "asset-personal" | "asset-commercial" | "code-commercial"; attribution: string;
+  buildOriented: boolean; finishedResult: string; resultMediaIds: string[]; referenceFilesApplicable: boolean; finishedReferenceIds: string[];
+  sections: { id: string; title: string }[]; lessons: CourseLesson[]; exercises: CourseExercise[]; assessments: CourseAssessment[];
+  pricing: { mode: "free" | "paid"; amount: number; taxCode: string };
+};
+export type Course = { id: string; ownerId: string; revision: number; draftRevision: number; title: string; summary: string; state: "draft" | "published" | "unpublished"; createdAt: string; updatedAt: string; publishedVersion: number; firstPublishedAt?: string; everEnrolled: boolean; thumbnailId?: string; difficulty?: CourseData["difficulty"]; categories: string[]; price?: { amount: number; currency: "usd" }; pricingMode?: "free" | "paid"; taxCode?: string; sale?: { amount: number; startsAt: string; endsAt: string }; enrollmentsPaused?: boolean; purchaseAmount?: number };
+export type CourseDraft = { id: string; courseId: string; ownerId: string; revision: number; baseVersion: number; data: CourseData; mediaIds: string[]; updatedAt: string };
+export type CourseProgress = { id: string; courseId: string; profileId: string; version: number; lessonIds: string[]; passedTestIds: string[]; lastLessonId?: string; completedAt?: string; showOnProfile: boolean; updatedAt: string };
+export type LearnerQuestion = Omit<CourseQuestion, "correctIds" | "explanation">;
+export type LearnerAssessment = Omit<CourseAssessment, "questions"> & { questions: LearnerQuestion[] };
+export type CourseAttempt = { id: string; courseId: string; profileId: string; version: number; assessmentId: string; revision: number; questionOrder: string[]; choiceOrder: Record<string, string[]>; answers: Record<string, string[]>; state: "open" | "submitted"; startedAt: string; submittedAt?: string; score?: number; total?: number; passed?: boolean; revisitLessonIds?: string[] };
+export type CourseFile = { id: string; name: string; mime: string; size: number; state: "preparing" | "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted"; createdAt: string; duration?: number; validationError?: string; partCount: number; partSize: number };
+export type CourseOverview = {
+  course: Course; version: number; license: { id: string; title: string; version: string; text: string }; publishedAt: string; updateMessage: string;
+  details: Omit<CourseData, "lessons" | "assessments" | "exercises" | "validationInstruction" | "finishedReferenceIds" | "updateMessage">;
+  lessons: Pick<CourseLesson, "id" | "title" | "sectionId" | "objective" | "format">[];
+  assessments: Pick<CourseAssessment, "id" | "title" | "kind" | "afterLessonId" | "sectionId">[];
+  exercises: Pick<CourseExercise, "id" | "title" | "lessonId" | "feedback">[];
+  materials?: { finishedReferenceIds: string[]; validationInstruction: string };
+  entitled: boolean; enrolled: boolean; preview: boolean; creator?: { id: string; name: string; handle: string };
+};
+export const newCourseLesson = (): CourseLesson => ({ id: crypto.randomUUID(), title: "", format: "written", objective: "", instruction: "", workedExample: "", exampleApplicable: true, takeaway: "", illustrationIds: [], transcript: "", captionsReviewed: false, needsStarter: false, starterIds: [], referenceIds: [] });
+export const newCourseQuestion = (): CourseQuestion => ({ id: crypto.randomUUID(), kind: "single", prompt: "", choices: [{ id: crypto.randomUUID(), text: "" }, { id: crypto.randomUUID(), text: "" }], correctIds: [], explanation: "", lessonIds: [] });
