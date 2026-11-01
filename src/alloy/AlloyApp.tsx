@@ -65,6 +65,7 @@ import "./alloy.css";
 import "./alloy-desktop.css";
 import { MyFiles } from "../files/MyFiles";
 import { UploadButton } from "../uploads/UploadManager";
+import { ActionPopover } from "./ActionPopover";
 
 export { useAlloyUnread, AlloyUnreadBridge } from "./state";
 export function AlloyApp() {
@@ -139,19 +140,14 @@ function communityInitials(name: string) {
     .toLocaleUpperCase();
 }
 function HubSelector({ hubs, selected, next, loading, loadMore }: { hubs: Community[]; selected?: Community; next?: string; loading: boolean; loadMore: () => Promise<unknown> }) {
-  const root = useRef<HTMLDetailsElement>(null), action = useAction();
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null), action = useAction();
   const location = useLocation();
-  useEffect(() => { if (root.current) root.current.open = false; }, [location.key]);
-  useEffect(() => {
-    const outside = (event: PointerEvent) => { if (root.current?.open && !root.current.contains(event.target as Node)) root.current.open = false; };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, []);
+  useEffect(() => { setAnchor(null); }, [location.key]);
   const choices = [...new Map([...hubs, ...(selected && selected.joined !== false ? [selected] : [])].map(hub => [hub.id, hub])).values()];
-  return <details className="alloy-hub-selector" ref={root} onKeyDown={event => { if (event.key === "Escape" && root.current?.open) { event.preventDefault(); root.current.open = false; root.current.querySelector("summary")?.focus(); } }}>
-    <summary aria-label={selected ? `Switch Hub: ${selected.name}` : "Switch Hub"}><span>{selected?.name || "Your Hubs"}</span>{!!selected?.unread && <span className="alloy-hub-unread" aria-label={`${selected.unread} Unread`}>{selected.unread > 99 ? "99+" : selected.unread}</span>}<CaretUpDown size={14} /></summary>
-    <div className="alloy-hub-menu"><h2>Your Hubs</h2><nav aria-label="Switch Hub">{choices.map(hub => <Link key={hub.id} to={`/alloy/communities/${hub.id}`} aria-current={hub.id === selected?.id ? "page" : undefined}><span><strong>{hub.name}</strong><small>{spaceTypeLabel(hub.template)}</small></span>{!!hub.unread && <span className="alloy-hub-unread" aria-label={`${hub.unread} Unread`}>{hub.unread > 99 ? "99+" : hub.unread}</span>}</Link>)}</nav>{!choices.length && <p>{loading ? "Loading Hubs…" : "No Joined Hubs"}</p>}{next && <button type="button" className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(loadMore)}>{action.pending ? "Loading…" : "More Hubs"}</button>}<ErrorNotice error={action.error} /><div className="alloy-hub-menu-actions"><Link to="/alloy/communities"><UsersThree size={16} />Explore Hubs</Link><Link to="/alloy/communities/new"><Plus size={16} />Create a Hub</Link></div></div>
-  </details>;
+  return <div className="alloy-hub-selector">
+    <button type="button" className="alloy-hub-trigger" aria-label={selected ? `Switch Hub: ${selected.name}` : "Switch Hub"} aria-haspopup="menu" aria-expanded={!!anchor} onClick={event => { const trigger = event.currentTarget; setAnchor(current => current ? null : trigger); }} onKeyDown={event => { if (event.key === "ArrowDown") { event.preventDefault(); setAnchor(event.currentTarget); } }}><span>{selected?.name || "Your Hubs"}</span>{!!selected?.unread && <span className="alloy-hub-unread" aria-label={`${selected.unread} Unread`}>{selected.unread > 99 ? "99+" : selected.unread}</span>}<CaretUpDown size={14} /></button>
+    <ActionPopover anchor={anchor} title="Your Hubs" close={() => setAnchor(null)} menu placement="bottom" width={310} className="alloy-hub-menu" topLayer><h2>Your Hubs</h2><nav aria-label="Switch Hub">{choices.map(hub => <Link key={hub.id} role="menuitem" tabIndex={-1} to={`/alloy/communities/${hub.id}`} aria-current={hub.id === selected?.id ? "page" : undefined}><span><strong>{hub.name}</strong><small>{spaceTypeLabel(hub.template)}</small></span>{!!hub.unread && <span className="alloy-hub-unread" aria-label={`${hub.unread} Unread`}>{hub.unread > 99 ? "99+" : hub.unread}</span>}</Link>)}</nav>{!choices.length && <p>{loading ? "Loading Hubs…" : "No Joined Hubs"}</p>}{next && <button type="button" role="menuitem" tabIndex={-1} className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(loadMore)}>{action.pending ? "Loading…" : "More Hubs"}</button>}<ErrorNotice error={action.error} /><div className="alloy-hub-menu-actions"><Link role="menuitem" tabIndex={-1} to="/alloy/communities"><UsersThree size={16} />Explore Hubs</Link><Link role="menuitem" tabIndex={-1} to="/alloy/communities/new"><Plus size={16} />Create a Hub</Link></div></ActionPopover>
+  </div>;
 }
 function Shell() {
   const shell = useRef<HTMLDivElement>(null);
@@ -298,7 +294,7 @@ function Shell() {
       <header className="alloy-toolbar alloy-context-toolbar">
         {mobileNavigation}
         <Link className="alloy-header-brand" to="/alloy" aria-label="Alloy Home Base"><img src="/media/alloy-emblem.svg?v=amber" alt="" width={24} height={24} /><span>Alloy</span></Link>
-        <nav className="alloy-context-path" aria-label="Current Location"><span aria-hidden="true">/</span><HubSelector hubs={communities} selected={community} next={home?.pages?.hubs} loading={loading} loadMore={() => loadPage("hubs", undefined, home?.pages?.hubs)} /><span aria-hidden="true">/</span><span className="alloy-context-section">{current?.subject || (community ? location.pathname.includes("/settings") ? "Hub Settings" : params.get("view") === "board" ? "Board" : params.get("view") === "work" ? "Workbench" : "Briefing" : title)}</span></nav>
+        <nav className="alloy-context-path" aria-label="Current Location"><span aria-hidden="true">/</span><HubSelector hubs={communities} selected={community} next={home?.pages?.hubs} loading={loading} loadMore={() => loadPage("hubs", undefined, home?.pages?.hubs)} /><span aria-hidden="true">/</span><span className="alloy-context-section">{current?.subject || (community ? location.pathname.includes("/settings") ? "Hub Settings" : params.get("view") === "board" ? "Kanban Board" : params.get("view") === "work" ? "Workbench" : "Briefing" : title)}</span></nav>
         <div className="alloy-context-actions">{community && <><Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/members`}><UsersThree size={16} /><span>Members{typeof community.memberCount === "number" ? ` · ${community.memberCount}` : ""}</span></Link>{community.permissions?.manageInvites && <Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/invitations`}><Plus size={16} />Invite</Link>}{(community.permissions?.owner || community.permissions?.manageRooms || community.permissions?.manageMembers) && <Link className="alloy-icon" to={`/alloy/communities/${community.id}/settings`} aria-label="Hub Settings" data-tooltip="Hub Settings"><GearSix size={17} /></Link>}</>}{foundryLink}</div>
       </header>
       <aside
@@ -380,7 +376,7 @@ function Shell() {
                           <FolderOpen size={18} />
                           <span>Workbench</span>
                         </Link>
-                        <Link to={`/alloy/communities/${item.id}?view=board`} className={destination === "board" ? "active" : undefined} aria-current={destination === "board" ? "page" : undefined}><Kanban size={18} /><span>Board</span></Link>
+                        <Link to={`/alloy/communities/${item.id}?view=board`} className={destination === "board" ? "active" : undefined} aria-current={destination === "board" ? "page" : undefined}><Kanban size={18} /><span>Kanban Board</span></Link>
                         <div className="alloy-sidebar-channel-heading">
                           <h2>Rooms</h2>
                           {item.permissions?.manageRooms && (

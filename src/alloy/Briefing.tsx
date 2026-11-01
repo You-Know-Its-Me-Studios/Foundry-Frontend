@@ -46,7 +46,7 @@ export function HubBriefing({ community, controls, purpose, visitId }: { communi
     <Link className="alloy-briefing-item" to={item.href}>
       <div className="alloy-briefing-item-heading"><strong>{item.title}</strong>{item.status && <span className="alloy-briefing-status">{(statusLabels[item.status] || item.status)}</span>}</div>
       {item.excerpt && item.excerpt !== item.title && <p>{item.excerpt}</p>}
-      <div className="alloy-briefing-meta">{item.room ? <span>#{item.room.name}</span> : <span>Board</span>}<span>{item.kind}</span>{item.iteration !== undefined && <span>Iteration {item.iteration}</span>}{person(item.ownerId) ? <span>{person(item.ownerId)!.name}</span> : person(item.authorId) && <span>{person(item.authorId)!.name}</span>}<time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>{humanDate(item.at)}</time></div>
+      <div className="alloy-briefing-meta">{item.room ? <span>#{item.room.name}</span> : <span>Kanban Board</span>}<span>{item.kind}</span>{item.iteration !== undefined && <span>Iteration {item.iteration}</span>}{person(item.ownerId) ? <span>{person(item.ownerId)!.name}</span> : person(item.authorId) && <span>{person(item.authorId)!.name}</span>}<time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>{humanDate(item.at)}</time></div>
     </Link>
   </li>;
   return <section className="alloy-briefing" aria-labelledby="hub-briefing-heading">

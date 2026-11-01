@@ -2,19 +2,27 @@ import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "@phosphor-icons/react";
 
-/** Non-modal composer surface. Form state stays in its mounted caller. */
+/** Trigger-anchored, non-modal surface. Form state stays in its mounted caller. */
 export function ActionPopover({
   anchor,
   title,
   close,
   children,
   menu = false,
+  placement = "auto",
+  width: preferredWidth,
+  className = "",
+  topLayer = false,
 }: {
   anchor: HTMLButtonElement | null;
   title: string;
   close: () => void;
   children: ReactNode;
   menu?: boolean;
+  placement?: "auto" | "bottom";
+  width?: number;
+  className?: string;
+  topLayer?: boolean;
 }) {
   const surface = useRef<HTMLDivElement>(null),
     scroller = useRef<HTMLDivElement>(null),
@@ -27,6 +35,7 @@ export function ActionPopover({
   useLayoutEffect(() => {
     const node = surface.current, body = content.current, scroll = scroller.current;
     if (!anchor || !node || !body || !scroll) return;
+    if (topLayer) node.showPopover();
     let restoreFocus = true;
     let focusInside = false;
     function focusMoved(event: FocusEvent) { focusInside = node!.contains(event.target as Node); }
@@ -40,14 +49,14 @@ export function ActionPopover({
       const minY = (viewport?.offsetTop || 0) + 16;
       const maxX = minX + (viewport?.width || window.innerWidth) - 32;
       const maxY = minY + (viewport?.height || window.innerHeight) - 32;
-      const width = Math.max(0, Math.min(menu ? 176 : 360, maxX - minX));
+      const width = Math.max(0, Math.min(preferredWidth ?? (menu ? 176 : 360), maxX - minX));
       node!.style.width = `${width}px`;
       const box = anchor!.getBoundingClientRect();
       const above = Math.max(0, box.top - 8 - minY);
       const below = Math.max(0, maxY - box.bottom - 8);
       const fullHeight = body!.getBoundingClientRect().height + 2;
       // Prefer above; flip only when it clips and the other side has more room.
-      const useAbove = fullHeight <= above || above >= below;
+      const useAbove = placement !== "bottom" && (fullHeight <= above || above >= below);
       const available = Math.min(maxY - minY, useAbove ? above : below);
       const height = Math.min(fullHeight, Math.max(0, available));
       const top = useAbove ? box.top - 8 - height : box.bottom + 8;
@@ -107,14 +116,15 @@ export function ActionPopover({
       window.removeEventListener("scroll", place, true);
       window.visualViewport?.removeEventListener("resize", place);
       window.visualViewport?.removeEventListener("scroll", place);
+      if (topLayer && node.matches(":popover-open")) node.hidePopover();
       if (restoreFocus && focusInside && anchor.isConnected)
         anchor.focus({ preventScroll: true });
     };
-  }, [anchor, host, menu]);
+  }, [anchor, host, menu, placement, preferredWidth, topLayer]);
 
   if (!anchor || !host) return null;
   return createPortal(
-    <div ref={surface} className={`alloy-action-popover${menu ? " alloy-action-menu" : ""}`} role={menu ? "menu" : "dialog"} aria-modal={menu ? undefined : false} aria-label={menu ? title : undefined} aria-labelledby={menu ? undefined : titleId}>
+    <div ref={surface} popover={topLayer ? "manual" : undefined} className={`alloy-action-popover${menu ? " alloy-action-menu" : ""}${className ? ` ${className}` : ""}`} role={menu ? "menu" : "dialog"} aria-modal={menu ? undefined : false} aria-label={menu ? title : undefined} aria-labelledby={menu ? undefined : titleId}>
       <div ref={scroller} className="alloy-action-popover-scroll">
         <div ref={content} className="alloy-action-popover-content">
           {!menu && <header>

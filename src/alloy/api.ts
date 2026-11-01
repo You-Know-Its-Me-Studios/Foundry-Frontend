@@ -217,6 +217,7 @@ export type Pin = {
 };
 export type Detail = {
   conversation: Conversation;
+  memberCount?: number;
   messages: Message[];
   artifacts: Artifact[];
   requests: WorkRequest[];

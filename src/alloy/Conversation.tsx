@@ -484,6 +484,7 @@ function ConversationContent({ id }: { id: string }) {
     }
     if (event.conversationId !== id) return;
     if (event.type === "conversation.revoked") { work.invalidate(); extras.invalidate(); accessGeneration.current++; state.invalidate("This conversation is no longer available."); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); return; }
+    if (event.conversation && state.data?.conversation.kind === "room" && JSON.stringify([state.data.conversation.roomPermissions, state.data.conversation.deniedRoleIds]) !== JSON.stringify([event.conversation.roomPermissions, event.conversation.deniedRoleIds])) void state.refresh();
     if (event.conversation) state.setData(previous => previous ? { ...previous, conversation: event.conversation!, members: event.author ? [...previous.members.filter(p => p.id !== event.author!.id), event.author] : previous.members } : previous);
     if (/^(artifact|request)\./.test(event.type)) void work.refresh();
     if (/^(pin|membership)\./.test(event.type)) void extras.refresh();
@@ -656,6 +657,7 @@ function ConversationContent({ id }: { id: string }) {
         )}
       </div>
     );
+  const memberCount = conversation.kind === "room" ? detail.memberCount : conversation.participantIds.length;
   return (
     <div
       className={`alloy-conversation${selectedArtifact ? " with-worktable" : ""}`}
@@ -676,7 +678,7 @@ function ConversationContent({ id }: { id: string }) {
         <div className="alloy-actions alloy-conversation-tools">
           {selectedArtifact && <button type="button" className="alloy-icon alloy-discussion-toggle" aria-label={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} data-tooltip={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} aria-expanded={!discussionCollapsed} onClick={() => setDiscussionCollapsed(value => !value)}><ChatCircle size={17} /></button>}
           <button type="button" className="alloy-icon" aria-label="Anchors" data-tooltip="Anchors" onClick={() => setPanel("pins")}><Anchor size={17} /></button>
-          <button type="button" className="alloy-icon alloy-chat-members-button" aria-label="Conversation Members" data-tooltip="Members" onClick={() => setPanel("members")}><UsersThree size={17} />{conversation.kind !== "room" && conversation.participantIds.length > 0 && <span>{conversation.participantIds.length}</span>}</button>
+          <button type="button" className="alloy-icon alloy-chat-members-button" aria-label={memberCount === undefined ? "Conversation Members" : `Conversation Members: ${memberCount}`} data-tooltip="Members" onClick={() => setPanel("members")}><UsersThree size={17} />{memberCount !== undefined && <span className="alloy-chat-member-count">{memberCount}</span>}</button>
           <button ref={headerActions} type="button" className="alloy-icon alloy-chat-more" aria-label="Conversation Tools" data-tooltip="Conversation Tools" aria-haspopup="menu" aria-expanded={!!headerMenu} onClick={event => { const anchor = event.currentTarget; setComposePopover(null); setComposerMenu(null); setEmojiAnchor(null); setHeaderMenu(current => current ? null : anchor); }}><DotsThree size={19} /></button>
         </div>
       </header>

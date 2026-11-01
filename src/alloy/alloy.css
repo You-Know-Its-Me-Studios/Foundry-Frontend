@@ -2066,6 +2066,11 @@
   background: var(--alloy-surface);
   color: var(--alloy-text);
 }
+.alloy-app .alloy-action-popover[popover] {
+  margin: 0;
+  inset: auto;
+  padding: 0;
+}
 .alloy-app .alloy-action-popover-scroll {
   overflow-y: auto;
   overscroll-behavior: contain;
