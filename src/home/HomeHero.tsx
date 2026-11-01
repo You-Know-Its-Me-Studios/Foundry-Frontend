@@ -5,7 +5,6 @@ import { stages, type StageIndex } from "./stages";
 import type { Vortex } from "./vortex/renderer";
 import { homeCopy } from "./content";
 import { MetricCounter, usePublicMetrics } from "./metrics";
-import { useStagePositions } from "./stage-positions";
 
 export function HomeHero({ start }: { start: string }) {
   const [selected, setSelected] = useState<StageIndex>(0),
@@ -19,8 +18,6 @@ export function HomeHero({ start }: { start: string }) {
     selectedRef = useRef(selected),
     hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const id = useId();
-  const groups = useRef<(HTMLDivElement | null)[]>([]);
-  const positionStages = useStagePositions(surface, groups);
   const metrics = usePublicMetrics(surface);
   selectedRef.current = selected;
   useEffect(() => {
@@ -43,8 +40,6 @@ export function HomeHero({ start }: { start: string }) {
             if (disposed) return;
             engine.current = createVortex(host, {
               surface: area,
-              labelElements: groups.current,
-              project: positionStages,
               ready() {
                 if (!disposed) setReady(true);
               },
@@ -72,7 +67,7 @@ export function HomeHero({ start }: { start: string }) {
       engine.current?.dispose();
       engine.current = undefined;
     };
-  }, [positionStages]);
+  }, []);
   useEffect(() => {
     engine.current?.select(selected);
   }, [selected]);
@@ -133,10 +128,7 @@ export function HomeHero({ start }: { start: string }) {
         {stages.map((item, index) => (
           <div
             key={item.id}
-            ref={(element) => {
-              groups.current[index] = element;
-            }}
-            className={`foundry-stage-group foundry-stage-${item.id}`}
+            className="foundry-stage-group"
             data-selected={selected === index}
           >
             <button

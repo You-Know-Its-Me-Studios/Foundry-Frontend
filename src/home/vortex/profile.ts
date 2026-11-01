@@ -3,7 +3,7 @@ export const STRANDS = 36;
 export const SEGMENTS = 640;
 export const DUST = 2400;
 export function wallRadius(height: number) {
-  return 0.17 + 0.57 * Math.pow(Math.max(0, (height - 0.1) / 0.9), 2.4);
+  return 0.17 + 0.34 * Math.pow(Math.max(0, (height - 0.1) / 0.9), 2.65);
 }
 export function makeProfile() {
   const raw: { r: number; y: number; angle: number; distance: number }[] = [];

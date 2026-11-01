@@ -1,13 +1,6 @@
 import * as THREE from "three";
 import { stages, type StageIndex } from "../stages";
-import {
-  DUST,
-  SEGMENTS,
-  STRANDS,
-  makeProfile,
-  seededRandom,
-  wallRadius,
-} from "./profile";
+import { DUST, SEGMENTS, STRANDS, makeProfile, seededRandom } from "./profile";
 import {
   ribbonVertex,
   ribbonFragment,
@@ -26,8 +19,6 @@ export type Vortex = {
 };
 type Options = {
   surface: HTMLElement;
-  labelElements: readonly (HTMLElement | null)[];
-  project: (points: Float32Array) => void;
   ready: () => void;
   unavailable: () => void;
 };
@@ -256,8 +247,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       pointerNdc = new THREE.Vector2(),
       pointerWorld = new THREE.Vector3(),
       plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    const projected = new THREE.Vector3(),
-      anchors = new Float32Array(8);
+    const compositionPoint = new THREE.Vector3();
     let width = 1,
       height = 1,
       selected: StageIndex = 0,
@@ -372,16 +362,17 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       if (!mobile) {
-        const labelWidth = Math.max(
-          0,
-          ...options.labelElements.map((element) => element?.offsetWidth || 0),
+        // Keep the established scene framing independent of upper-wall geometry and HTML rows.
+        const edgeSpace = Math.min(
+          252,
+          Math.max(160, window.innerWidth * 0.18),
         );
-        projected
-          .set(wallRadius(stages[0].height), stages[0].height, 0.025)
+        compositionPoint
+          .set(0.17 + 0.57 * (0.69 / 0.9) ** 2.4, 0.79, 0.025)
           .project(camera);
         uniforms.uOffset.value.x = Math.min(
           0.34,
-          ((width - labelWidth - 44) / width) * 2 - 1 - projected.x,
+          ((width - edgeSpace - 44) / width) * 2 - 1 - compositionPoint.x,
         );
       }
       source.setSize(Math.round(width * ratio), Math.round(height * ratio));
@@ -392,16 +383,6 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         levels[level].setSize(w, h);
         scratch[level].setSize(w, h);
       }
-      for (let stage = 0; stage < stages.length; stage++) {
-        projected
-          .set(wallRadius(stages[stage].height), stages[stage].height, 0.025)
-          .project(camera);
-        anchors[stage * 2] =
-          ((projected.x + uniforms.uOffset.value.x + 1) / 2) * width + 20;
-        anchors[stage * 2 + 1] =
-          ((1 - projected.y - uniforms.uOffset.value.y) / 2) * height;
-      }
-      options.project(anchors);
       schedule();
     }
     function point(event: PointerEvent) {
@@ -461,9 +442,6 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       visibility.disconnect();
     });
     resizeObserver.observe(mount);
-    options.labelElements.forEach((element) => {
-      if (element) resizeObserver.observe(element);
-    });
     visibility.observe(mount);
     document.addEventListener("visibilitychange", schedule);
     motion.addEventListener("change", schedule);
