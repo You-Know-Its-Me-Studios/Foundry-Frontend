@@ -328,9 +328,11 @@ export const FLUX_AVATAR = "/media/flux-ai.png?v=1";
 export function Avatar({
   person,
   small = false,
+  initials = false,
 }: {
   person?: Person;
   small?: boolean;
+  initials?: boolean;
 }) {
   const { services } = useApp(),
     source = person?.service === "flux" ? FLUX_AVATAR : person?.avatar || "",
@@ -361,7 +363,9 @@ export function Avatar({
     />
   ) : (
     <span className={className} aria-hidden="true">
-      <UserCircle size={small ? 28 : 38} weight="light" />
+      {initials && person?.name
+        ? person.name.trim().split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0]).join("").toLocaleUpperCase()
+        : <UserCircle size={small ? 28 : 38} weight="light" />}
     </span>
   );
 }
@@ -411,9 +415,11 @@ export function CommunityArtwork({
 export function ConversationAvatar({
   conversation,
   small = false,
+  initials = false,
 }: {
   conversation: Conversation;
   small?: boolean;
+  initials?: boolean;
 }) {
   return (
     <span
@@ -421,7 +427,7 @@ export function ConversationAvatar({
       aria-hidden="true"
     >
       {conversation.kind === "dm" || conversation.service === "flux" ? (
-        <Avatar person={conversation.peer} small={small} />
+        <Avatar person={conversation.peer} small={small} initials={initials} />
       ) : conversation.kind === "group" ? (
         <UsersThree size={small ? 18 : 22} />
       ) : (

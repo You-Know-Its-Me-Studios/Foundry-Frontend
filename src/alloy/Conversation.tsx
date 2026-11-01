@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { EmojiPicker } from "./EmojiPicker";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   Link,
   useLocation,
@@ -19,6 +20,8 @@ import {
   Hash,
   MagnifyingGlass,
   PaperPlaneTilt,
+  Smiley,
+  DownloadSimple,
   Paperclip,
   PencilSimple,
   Plus,
@@ -60,7 +63,6 @@ import {
   PageTitle,
   Select,
   TaskPage,
-  spaceTypeLabel,
 } from "./ui";
 import { mergeMessages, messageIdentity, type OutgoingMessage, type TimelineMessage } from "./delivery";
 import { revealMessage, useTimelineScroll } from "./useTimelineScroll";
@@ -345,8 +347,12 @@ function ConversationContent({ id }: { id: string }) {
     anchor: HTMLButtonElement;
   } | null>(null);
   const headerShare = useRef<HTMLButtonElement>(null),
-    composerShare = useRef<HTMLButtonElement>(null),
-    composerHelp = useRef<HTMLButtonElement>(null);
+    composerAdd = useRef<HTMLButtonElement>(null),
+    attachmentInput = useRef<HTMLInputElement>(null),
+    searchTrigger = useRef<HTMLButtonElement>(null);
+  const [composerMenu, setComposerMenu] = useState<HTMLButtonElement | null>(null),
+    [emojiAnchor, setEmojiAnchor] = useState<HTMLButtonElement | null>(null),
+    [searchOpen, setSearchOpen] = useState(false);
   function toggleCompose(kind: "share" | "request", anchor: HTMLButtonElement) {
     setComposePopover((current) => current?.anchor === anchor ? null : { kind, anchor });
   }
@@ -398,6 +404,34 @@ function ConversationContent({ id }: { id: string }) {
     selectedArtifact = params.get("artifact");
   const messageInput = useRef<HTMLTextAreaElement>(null);
   const commands = useSlashCommands(messageInput, draft.draft.body, conversation, body => draft.change({ body }), !panel);
+  useLayoutEffect(() => {
+    const input = messageInput.current;
+    if (!input) return;
+    const fit = () => {
+      input.style.height = "auto";
+      input.style.height = `${input.scrollHeight}px`;
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    let width = input.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (input.clientWidth === width) return;
+      width = input.clientWidth;
+      fit();
+    });
+    observer.observe(input);
+    return () => observer.disconnect();
+  }, [draft.draft.body, panel, conversation?.id, workView, selectedArtifact]);
+  function insertEmoji(emoji: string) {
+    const input = messageInput.current, contents = draft.snapshot().body;
+    const start = input?.selectionStart ?? contents.length, end = input?.selectionEnd ?? start;
+    draft.change({ body: contents.slice(0, start) + emoji + contents.slice(end) });
+    requestAnimationFrame(() => {
+      if (!input?.isConnected) return;
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(start + emoji.length, start + emoji.length);
+    });
+  }
   const commandLock = useRef(false);
   const [commandPending, setCommandPending] = useState(false);
   const fluxInvocation = conversation?.service === "flux" || (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
@@ -605,56 +639,25 @@ function ConversationContent({ id }: { id: string }) {
         >
           <ArrowLeft size={21} />
         </Link>
-        {conversation.kind === "dm" || conversation.kind === "group" ? <ConversationAvatar conversation={conversation} /> : <span className="alloy-channel-icon" aria-hidden="true">
+        {conversation.kind === "dm" || conversation.kind === "group" ? <ConversationAvatar conversation={conversation} initials /> : <span className="alloy-channel-icon" aria-hidden="true">
           {conversation.kind === "room" ? (
-            <Hash size={25} />
+            <Hash size={20} />
           ) : (
-            <ChatCircle size={25} />
+            <ChatCircle size={20} />
           )}
         </span>}
         <div className="alloy-channel-title">
           <h1>{conversation.subject}</h1>
           <p className="alloy-channel-description">
-            {conversation.kind === "support"
-              ? "Marketplace Support"
-              : conversation.kind === "room"
-                ? `${spaceTypeLabel(global.home?.communities.find((space) => space.id === conversation.communityId)?.template)} Room`
-                : conversation.kind === "project"
-                  ? "Project Conversation"
-                  : conversation.kind === "group"
-                    ? "Group Conversation"
-                    : "Direct Conversation"}
-            {" · "}
-            {detail.members.length}{" "}
-            {detail.members.length === 1 ? "person" : "people"}
+            {conversation.kind === "support" ? "Marketplace Support" : <>{detail.members.length} {detail.members.length === 1 ? "Member" : "Members"}</>}
           </p>
         </div>
+        {detail.members.length > 2 && <div className="alloy-chat-member-stack" aria-hidden="true">
+          {detail.members.slice(0, 3).map(member => <Avatar key={member.id} person={member} small initials />)}
+          {detail.members.length > 3 && <span>+{detail.members.length - 3}</span>}
+        </div>}
         <div className="alloy-actions alloy-conversation-tools">
-          <form
-            className="alloy-channel-search"
-            role="search"
-            aria-label="Search This Conversation"
-            onSubmit={searchConversation}
-          >
-            <input
-              type="search"
-              aria-label="Search This Conversation"
-              placeholder="Search this conversation"
-              disabled={action.pending}
-              value={search}
-              minLength={2}
-              maxLength={200}
-              required
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <button
-              type="submit"
-              aria-label="Search Messages" data-tooltip="Search Messages"
-              disabled={action.pending}
-            >
-              <MagnifyingGlass size={18} aria-hidden="true" />
-            </button>
-          </form>
+          <button ref={searchTrigger} type="button" className="alloy-icon" aria-label="Search Messages" data-tooltip="Search Messages" aria-expanded={searchOpen} aria-controls="alloy-conversation-search" onClick={() => setSearchOpen(current => !current)}><MagnifyingGlass size={20} /></button>
           {!support && (
             <button
               className="alloy-icon"
@@ -676,11 +679,11 @@ function ConversationContent({ id }: { id: string }) {
             <Anchor size={21} weight="bold" />
           </button>
           <button
-            className="alloy-icon"
-            aria-label="Conversation Members" data-tooltip="Members"
+            className="alloy-secondary alloy-chat-members-button"
+            aria-label="Conversation Members"
             onClick={() => setPanel("members")}
           >
-            <UsersThree size={21} />
+            <UsersThree size={20} /><span>Members</span>
           </button>
           <button
             className="alloy-icon"
@@ -691,6 +694,12 @@ function ConversationContent({ id }: { id: string }) {
           </button>
         </div>
       </header>
+      {searchOpen && <form id="alloy-conversation-search" className="alloy-channel-search" role="search" aria-label="Search This Conversation" onSubmit={searchConversation} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); setSearchOpen(false); searchTrigger.current?.focus(); } }}>
+        <MagnifyingGlass size={18} aria-hidden="true" />
+        <input type="search" autoFocus aria-label="Search This Conversation" placeholder="Search this conversation" value={search} minLength={2} maxLength={200} required disabled={action.pending} onChange={event => setSearch(event.target.value)} />
+        <button type="submit" disabled={action.pending}>Search</button>
+        <button type="button" aria-label="Close Search" onClick={() => { setSearchOpen(false); searchTrigger.current?.focus(); }}><X size={18} /></button>
+      </form>}
       <ErrorNotice
         error={state.error || action.error || storageError}
         retry={() => void state.refresh()}
@@ -944,7 +953,7 @@ function ConversationContent({ id }: { id: string }) {
           {scroll.newMessages && <button className="alloy-new-messages" onClick={scroll.bottom}>New Messages ↓</button>}
           {detail.artifacts.length > 0 && !selectedArtifact && (
             <div className="alloy-work-strip">
-              <span>On the workbench</span>
+              <span>Workbench</span>
               {detail.artifacts.map((artifact) => (
                 <button
                   key={artifact.id}
@@ -1017,7 +1026,7 @@ function ConversationContent({ id }: { id: string }) {
                       : `Message ${conversation.kind === "room" ? "#" : ""}${conversation.subject}`
                   }
                   value={draft.draft.body}
-                  rows={2}
+                  rows={1}
                   maxLength={10000}
                   onChange={(e) => draft.change({ body: e.target.value })}
                   onKeyDown={(e) => {
@@ -1025,70 +1034,21 @@ function ConversationContent({ id }: { id: string }) {
                     submitMessageOnEnter(e);
                   }}
                 />
-                <button
-                  className="alloy-send"
-                  aria-label="Send" data-tooltip="Send"
-                  disabled={
-                    upload.pending ||
-                    commandPending ||
-                    (!draft.draft.body.trim() && !draft.draft.mediaIds.length)
-                  }
-                >
-                  <PaperPlaneTilt size={23} />
-                </button>
-              </div>
-              <div className="alloy-composer-tools">
-                <div className="alloy-actions">
-                  {!support && (
-                    <label
-                      className="alloy-icon alloy-upload"
-                      data-tooltip="Attach"
-                    >
-                      <Paperclip size={20} />
-                      <input
-                        type="file"
-                        aria-label="Attach"
-                        accept="image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md"
-                        disabled={upload.pending}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file)
-                            void upload.run(async () => {
-                              const media = await services.media.upload(file);
-                              draft.change({
-                                mediaIds: [...draft.draft.mediaIds, media.id],
-                              });
-                            });
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
-                  )}
-                  {!support && (
-                    <button
-                      ref={composerShare}
-                      type="button"
-                      aria-haspopup="dialog"
-                      aria-expanded={composePopover?.anchor === composerShare.current}
-                      onClick={(event) => toggleCompose("share", event.currentTarget)}
-                    >
-                      <Plus size={17} /> Add to Workbench
-                    </button>
-                  )}
-                  {!support && (
-                    <button
-                      ref={composerHelp}
-                      type="button"
-                      aria-haspopup="dialog"
-                      aria-expanded={composePopover?.anchor === composerHelp.current}
-                      onClick={(event) => toggleCompose("request", event.currentTarget)}
-                    >
-                      Ask for Help
-                    </button>
-                  )}
+                <div className="alloy-composer-controls">
+                  {!support && <button ref={composerAdd} type="button" className="alloy-icon" aria-label="Add" data-tooltip="Add" aria-haspopup="menu" aria-expanded={!!composerMenu} onClick={event => { const anchor = event.currentTarget; setComposePopover(null); setEmojiAnchor(null); setComposerMenu(current => current ? null : anchor); }}><Plus size={20} /></button>}
+                  <button type="button" className="alloy-icon" aria-label="Add Emoji" data-tooltip="Emoji" aria-haspopup="dialog" aria-expanded={!!emojiAnchor} onClick={event => { const anchor = event.currentTarget; setComposerMenu(null); setComposePopover(null); setEmojiAnchor(current => current ? null : anchor); }}><Smiley size={20} /></button>
+                  <button type="submit" className="alloy-send" aria-label="Send" data-tooltip="Send" disabled={upload.pending || commandPending || (!draft.draft.body.trim() && !draft.draft.mediaIds.length)}><PaperPlaneTilt size={20} /></button>
                 </div>
-                {upload.pending && <small role="status">Uploading…</small>}
               </div>
+              {!support && <input ref={attachmentInput} type="file" hidden aria-label="Attach" accept="image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md" disabled={upload.pending} onChange={event => {
+                const file = event.target.files?.[0];
+                if (file) void upload.run(async () => {
+                  const media = await services.media.upload(file);
+                  if (isCurrentTask()) draft.change({ mediaIds: [...draft.snapshot().mediaIds, media.id] });
+                });
+                event.target.value = "";
+              }} />}
+              {upload.pending && <small className="alloy-composer-status" role="status">Uploading…</small>}
             </form>
           ) : (
             <div className="alloy-quiet">
@@ -1100,6 +1060,12 @@ function ConversationContent({ id }: { id: string }) {
           )}
         </section>
       </div>
+      <ActionPopover anchor={canSend && !support ? composerMenu : null} title="Add" close={() => setComposerMenu(null)} menu>
+        <button type="button" role="menuitem" tabIndex={-1} disabled={upload.pending} onClick={() => { attachmentInput.current?.click(); setComposerMenu(null); }}><Paperclip size={20} /> Attach</button>
+        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setComposerMenu(null); if (composerAdd.current) toggleCompose("share", composerAdd.current); }}><FolderOpen size={20} /> Add to Workbench</button>
+        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setComposerMenu(null); if (composerAdd.current) toggleCompose("request", composerAdd.current); }}><ChatCircle size={20} /> Ask for Help</button>
+      </ActionPopover>
+      <EmojiPicker anchor={canSend ? emojiAnchor : null} close={() => setEmojiAnchor(null)} select={insertEmoji} />
       {canSend && !support && (
         <ArtifactCreator
           conversationId={id}
@@ -1208,7 +1174,8 @@ function MessageRow({
     [body, setBody] = useState(message.body),
     [report, setReport] = useState(false),
     [deleting, setDeleting] = useState(false),
-    [more, setMore] = useState<HTMLButtonElement | null>(null);
+    [more, setMore] = useState<HTMLButtonElement | null>(null),
+    [reactionPicker, setReactionPicker] = useState<HTMLButtonElement | null>(null);
   const action = useAction(refresh),
     sender = (message.senderId === "flux-ai" ? { id: "flux-ai", name: "Flux AI", handle: "flux-ai", role: "AI assistant", service: "flux" as const } : detail.members.find((p) => p.id === message.senderId)),
     canManage =
@@ -1236,7 +1203,7 @@ function MessageRow({
       data-delivery={message.delivery}
       className={`alloy-message ${continuation ? "alloy-message-continuation" : "alloy-message-group-start"}${message.deletedAt ? " deleted" : ""}`}
     >
-      <Avatar person={sender} />
+      <Avatar person={sender} initials />
       <div className="alloy-message-content">
         <div className="alloy-message-meta">
           <strong>{sender?.name || "Member"}</strong>
@@ -1306,13 +1273,14 @@ function MessageRow({
             )}
             {message.deliveryError && <p className="alloy-error-text">{message.deliveryError}</p>}
             {message.delivery && message.delivery !== "pending" && <button onClick={retry}>Retry</button>}
-            {!message.delivery && <div className="alloy-message-actions">
+            {!message.delivery && <div className="alloy-message-actions" data-open={!!more || !!reactionPicker}>
               <button aria-label="Reply" data-tooltip="Reply" onClick={reply}>
                 <ArrowBendUpLeft size={20} weight="bold" />
               </button>
               <button aria-label="Thread" data-tooltip="Thread" onClick={thread}>
                 <ChatCircle size={20} weight="bold" />
               </button>
+              <button type="button" aria-label="React" data-tooltip="React" aria-haspopup="dialog" aria-expanded={!!reactionPicker} onClick={event => setReactionPicker(reactionPicker ? null : event.currentTarget)}><Smiley size={20} weight="bold" /></button>
               <button
                 aria-label={liked ? "Unlike" : "Like"}
                 data-tooltip={liked ? "Unlike" : "Like"}
@@ -1359,9 +1327,10 @@ function MessageRow({
               </> : <button aria-label="Report" data-tooltip="Report" onClick={() => setReport(true)}><Flag size={20} weight="bold" /></button>}
               {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
             </div>}
-            {Object.entries(message.reactions || {}).length > 0 && (
+            <EmojiPicker title="React to Message" anchor={reactionPicker} close={() => setReactionPicker(null)} select={emoji => { void action.run(() => alloyApi.messageAction(message.id, "react", { emoji })); }} />
+            {Object.entries(message.reactions || {}).some(([, ids]) => ids.length > 0) && (
               <div className="alloy-reactions">
-                {Object.entries(message.reactions || {}).map(([emoji, ids]) => (
+                {Object.entries(message.reactions || {}).filter(([, ids]) => ids.length > 0).map(([emoji, ids]) => (
                   <button
                     key={emoji}
                     aria-pressed={ids.includes(person.id)}
@@ -1375,8 +1344,10 @@ function MessageRow({
                     {emoji} <span>{ids.length}</span>
                   </button>
                 ))}
+                {!message.delivery && <button type="button" className="alloy-add-reaction" aria-label="React" data-tooltip="React" aria-haspopup="dialog" aria-expanded={!!reactionPicker} onClick={event => setReactionPicker(reactionPicker ? null : event.currentTarget)}><Plus size={16} /></button>}
               </div>
             )}
+            {!message.delivery && (message.threadId || detail.messages.some(item => item.threadId === message.id && !item.deletedAt)) && <button type="button" className="alloy-thread-link" onClick={thread}>View Thread</button>}
           </>
         )}
         <ErrorNotice error={action.error} />
@@ -1411,69 +1382,53 @@ function MessageRow({
     </article>
   );
 }
-function MessageAttachment({
-  mediaId,
-  index,
-}: {
-  mediaId: string;
-  index: number;
-}) {
+function attachmentSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  const unit = bytes < 1024 * 1024 ? "KB" : "MB", scale = unit === "KB" ? 1024 : 1024 * 1024;
+  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(bytes / scale)} ${unit}`;
+}
+function MessageAttachment({ mediaId, index }: { mediaId: string; index: number }) {
   const { services, data } = useApp(),
-    attachment = data.media.find((item) => item.id === mediaId),
+    attachment = data.media.find(item => item.id === mediaId),
     resource = useResource(() => services.media.url(mediaId), mediaId),
-    [previewFailed, setPreviewFailed] = useState(false);
+    download = useAction(),
+    [previewFailed, setPreviewFailed] = useState(false),
+    [dimensions, setDimensions] = useState<{ width: number; height: number }>(),
+    objectUrl = useRef(""), controller = useRef<AbortController | null>(null);
+  useEffect(() => () => { controller.current?.abort(); if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); }, []);
   const name = attachment?.name || `Attachment ${index + 1}`;
-  const canPreview =
-    !previewFailed &&
-    (!attachment ||
-      ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(
-        attachment.mime,
-      ));
-  return (
-    <figure className="alloy-attachment">
-      {resource.loading && <Loading label="Opening Attachment…" />}
-      <ErrorNotice
-        error={resource.error}
-        retry={() => {
-          setPreviewFailed(false);
-          void resource.refresh();
-        }}
-      />
-      {resource.data && (
-        <>
-          {canPreview && (
-            <a
-              className="alloy-attachment-preview"
-              href={resource.data}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open ${name} in a new tab`}
-            >
-              <img
-                src={resource.data}
-                alt={name}
-                loading="lazy"
-                onError={() => setPreviewFailed(true)}
-              />
-            </a>
-          )}
-          <figcaption>
-            <a
-              href={resource.data}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open ${name} in a new tab`}
-            >
-              <Paperclip size={15} aria-hidden="true" />
-              {name}
-              <ArrowUpRight size={13} aria-hidden="true" />
-            </a>
-            {!canPreview && <span>Open the original attachment</span>}
-          </figcaption>
-        </>
-      )}
-    </figure>
-  );
+  const canPreview = !previewFailed && (!attachment || ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(attachment.mime));
+  const format = attachment?.mime === "image/jpeg" ? "JPG" : attachment?.mime.split("/").at(-1)?.toUpperCase() || (canPreview ? "Image" : "File");
+  async function saveFile() {
+    const abort = new AbortController(); controller.current = abort;
+    const url = await services.media.url(mediaId);
+    const response = await fetch(url, { credentials: "omit", signal: abort.signal });
+    if (!response.ok) throw new Error("Download failed. Retry or open the attachment.");
+    const blob = await response.blob();
+    if (abort.signal.aborted) return;
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl.current; link.download = name;
+    document.body.append(link); link.click(); link.remove();
+  }
+  return <figure className={`alloy-attachment${canPreview ? " alloy-attachment-image" : " alloy-attachment-file"}`}>
+    {resource.loading && <Loading label="Opening Attachment…" />}
+    <ErrorNotice error={resource.error || download.error} retry={() => { setPreviewFailed(false); void resource.refresh(); }} />
+    {resource.data && <>
+      {canPreview && <a className="alloy-attachment-preview" href={resource.data} target="_blank" rel="noopener noreferrer" aria-label={`Open ${name} in a new tab`}>
+        <img src={resource.data} alt={name} loading="lazy" onLoad={event => setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} onError={() => setPreviewFailed(true)} />
+      </a>}
+      <figcaption>
+        {!canPreview && <File size={20} aria-hidden="true" />}
+        <div className="alloy-attachment-details">
+          <a href={resource.data} target="_blank" rel="noopener noreferrer" aria-label={`Open ${name} in a new tab`}>{name}</a>
+          <span>{format}{attachment && ` · ${attachmentSize(attachment.size)}`}{dimensions && canPreview && ` · ${dimensions.width} × ${dimensions.height}`}</span>
+        </div>
+        <button type="button" className="alloy-icon alloy-attachment-download" aria-label={`Download ${name}`} data-tooltip="Download" disabled={download.pending} onClick={() => void download.run(saveFile)}><DownloadSimple size={18} /></button>
+      </figcaption>
+    </>}
+  </figure>;
 }
 function ReportPanel({
   conversationId,
