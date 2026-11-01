@@ -141,6 +141,7 @@ void main() {
 export const dustVertex = `
 uniform sampler2D uTravel;
 in vec4 aDust;
+in vec3 aDeparture;
 out float vStrength;
 out vec3 vColor;
 ${shared}
@@ -165,16 +166,25 @@ void main() {
     gl_PointSize=(1.1+aDust.w*1.7)*uPixelRatio*clamp(3.2/clip.w,.65,1.6);
   } else {
     float t=fract(aDust.x-uTime*.055*(.25+.2*aDust.z));
-    vec4 path=travel(t);
-    float joining=smoothstep(.1,.5,path.y);
-    float spread=mix(.07,.2+2.8*pow(aDust.z,2.0),step(.64,aDust.w))*joining;
-    float radius=path.x*(1.0+spread);
-    float angle=path.z+aDust.y*6.2831853+uTime*.12;
-    p=disturb(vec3(cos(angle)*radius,path.y*uWallStretch,sin(angle)*radius));
+    float age=uTime-aDeparture.x;
+    float lifetime=2.2+aDust.w*1.6;
+    bool released=aDeparture.x>=0.0&&age<lifetime;
+    vec4 path=travel(released ? aDeparture.y : t);
+    float sourceHeight=path.y*uWallStretch;
+    float angle=path.z+aDust.y*6.2831853+(released ? aDeparture.x : uTime)*.12;
+    float fade;
+    if(released) {
+      float radius=path.x*aDeparture.z+age*(.12+.18*aDust.z);
+      p=vec3(cos(angle)*radius,sourceHeight+sin(aDust.z*31.0)*age*.012-age*age*.008,sin(angle)*radius);
+      fade=1.0-smoothstep(.25,1.0,age/lifetime);
+    } else {
+      p=disturb(vec3(cos(angle)*path.x,sourceHeight,sin(angle)*path.x));
+      fade=smoothstep(0.0,.03,t)*(1.0-smoothstep(.96,1.0,t));
+      if(aDeparture.x>=0.0) fade*=smoothstep(0.0,.2,age-lifetime);
+    }
     float facing=clamp(.5+.5*p.z/max(length(p.xz),.001),0.0,1.0);
     float twinkle=.3+.7*pow(.5+.5*sin(uTime*(1.2+2.4*aDust.z)+aDust.w*71.0),3.0);
-    float fade=smoothstep(0.0,.03,t)*(1.0-smoothstep(.96,1.0,t));
-    float band=bandAt(p.y);
+    float band=bandAt(sourceHeight);
     vColor=mix(vec3(.8),vec3(1.0,.53,.015),band);
     vStrength=.55*twinkle*fade*mix(.4,1.0,facing)*(1.0+band*1.4);
     gl_Position=projectPoint(p);

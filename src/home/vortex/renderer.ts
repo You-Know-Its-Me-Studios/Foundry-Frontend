@@ -210,19 +210,31 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
     }
     ribbons(true);
     ribbons(false);
+    let wallDustSeeds: Float32Array | undefined,
+      wallDepartures: THREE.BufferAttribute | undefined;
     function particles(floor: boolean) {
       // Keep both populations independent of changes to the disc's inner radius.
       const count = floor ? DUST : WALL_DUST;
       const seeds = new Float32Array(count * 4),
         next = floor ? random : seededRandom(29);
-      for (let i = 0; i < count; i++)
+      const departures = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
         seeds.set([next(), next(), next(), next()], i * 4);
+        departures[i * 3] = -100;
+      }
       const geometry = keep(new THREE.BufferGeometry());
       geometry.setAttribute(
         "position",
         new THREE.BufferAttribute(new Float32Array(count * 3), 3),
       );
       geometry.setAttribute("aDust", new THREE.BufferAttribute(seeds, 4));
+      const departureAttribute = new THREE.BufferAttribute(departures, 3);
+      geometry.setAttribute("aDeparture", departureAttribute);
+      if (!floor) {
+        departureAttribute.setUsage(THREE.DynamicDrawUsage);
+        wallDustSeeds = seeds;
+        wallDepartures = departureAttribute;
+      }
       const points = new THREE.Points(
         geometry,
         keep(
@@ -402,8 +414,71 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       uniforms.uPointer.value.lerp(pointerGoal, blend);
       uniforms.uWallHover.value +=
         (wallHoverGoal - uniforms.uWallHover.value) * blend;
+      releaseHoveredParticles();
       render();
       if (canRun() && !motion.matches) frame = requestAnimationFrame(tick);
+    }
+    function releaseHoveredParticles() {
+      if (
+        !wallDustSeeds ||
+        !wallDepartures ||
+        !pointerGoal.z ||
+        wallHoverGoal <= 0.01 ||
+        uniforms.uWallHover.value <= 0.01
+      )
+        return;
+      const departures = wallDepartures.array,
+        path = profile.wall.travel;
+      let changed = false;
+      for (let i = 0; i < WALL_DUST; i++) {
+        const seed = i * 4,
+          entry = i * 3,
+          lifetime = 2.2 + wallDustSeeds[seed + 3] * 1.6;
+        if (elapsed - departures[entry] < lifetime + 0.25) continue;
+        const progress =
+            wallDustSeeds[seed] -
+            elapsed * 0.055 * (0.25 + 0.2 * wallDustSeeds[seed + 2]),
+          t = progress - Math.floor(progress),
+          at = t * 1023,
+          low = Math.floor(at),
+          fraction = at - low;
+        const sourceHeight =
+          (path[low * 4 + 1] +
+            (path[Math.min(low + 1, 1023) * 4 + 1] - path[low * 4 + 1]) *
+              fraction) *
+          uniforms.uWallStretch.value;
+        if (
+          Math.abs(sourceHeight - uniforms.uPointer.value.y) > 0.065 ||
+          sourceHeight <= 0.04
+        )
+          continue;
+        // Capture the existing wall deformation at departure. Released particles
+        // then finish their own flight instead of chasing or retracting with the pointer.
+        let swell =
+          0.15 *
+          uniforms.uWallHover.value *
+          Math.exp(
+            -Math.pow((sourceHeight - uniforms.uPointer.value.y) / 0.17, 2),
+          );
+        for (const pulse of pulses) {
+          const age = elapsed - pulse.y;
+          if (age >= 0 && age < 7) {
+            const q = (sourceHeight - pulse.x - 0.3 * age) / 0.2;
+            swell +=
+              0.15 *
+              pulse.z *
+              THREE.MathUtils.smoothstep(age, 0, 0.45) *
+              Math.exp(-age / 1.8) *
+              Math.exp(-q * q);
+          }
+        }
+        departures[entry] = elapsed;
+        departures[entry + 1] = t;
+        departures[entry + 2] =
+          1 + swell * THREE.MathUtils.smoothstep(sourceHeight, 0.1, 0.2);
+        changed = true;
+      }
+      if (changed) wallDepartures.needsUpdate = true;
     }
     function schedule() {
       cancelAnimationFrame(frame);
@@ -411,6 +486,11 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       previousTime = 0;
       if (!canRun()) return;
       if (motion.matches) {
+        if (wallDepartures) {
+          for (let i = 0; i < WALL_DUST; i++)
+            wallDepartures.array[i * 3] = -100;
+          wallDepartures.needsUpdate = true;
+        }
         uniforms.uFocus.value.set(
           0,
           selected === 1 ? 1 : 0,
