@@ -2,11 +2,11 @@ import * as THREE from "three";
 import type { StageIndex } from "../stages";
 import {
   DUST,
-  FLOOR_FRACTION,
   FLOOR_STRANDS,
   SEGMENTS,
   STRANDS,
   TOP,
+  WALL_DUST,
   makeProfile,
   seededRandom,
   wallRadius,
@@ -154,17 +154,12 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       const vertices = count * (segments + 1) * 2;
       const samples = new Float32Array(vertices * 3),
         seeds = new Float32Array(vertices * 4);
-      const joins = new Float32Array(vertices),
-        indices = new Uint32Array(count * segments * 6);
+      const indices = new Uint32Array(count * segments * 6);
       for (let strand = 0; strand < count; strand++) {
         const phase = floor ? floorPhases[strand] : wallPhases[strand];
         const seed = floor ? floorSeeds[strand] : wallSeeds[strand];
         const radius = floor ? 0 : wallRadii[strand],
           pitch = floor ? 0 : wallPitches[strand];
-        const join =
-          floorPhases[
-            Math.round((strand / count) * FLOOR_STRANDS) % FLOOR_STRANDS
-          ];
         for (let segment = 0; segment <= segments; segment++) {
           const vertex = (strand * (segments + 1) + segment) * 2;
           samples.set([segment, -1, strand, segment, 1, strand], vertex * 3);
@@ -172,7 +167,6 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
             [phase, seed, radius, pitch, phase, seed, radius, pitch],
             vertex * 4,
           );
-          joins[vertex] = joins[vertex + 1] = join;
           if (segment < segments)
             indices.set(
               [
@@ -194,7 +188,6 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       );
       geometry.setAttribute("aSample", new THREE.BufferAttribute(samples, 3));
       geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 4));
-      geometry.setAttribute("aJoin", new THREE.BufferAttribute(joins, 1));
       geometry.setIndex(new THREE.BufferAttribute(indices, 1));
       const mesh = new THREE.Mesh(
         geometry,
@@ -218,8 +211,8 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
     ribbons(true);
     ribbons(false);
     function particles(floor: boolean) {
-      // Retain the accepted floor population; distribute the remaining population around the wall.
-      const count = floor ? DUST : Math.round(DUST * (1 - FLOOR_FRACTION));
+      // Keep both populations independent of changes to the disc's inner radius.
+      const count = floor ? DUST : WALL_DUST;
       const seeds = new Float32Array(count * 4),
         next = floor ? random : seededRandom(29);
       for (let i = 0; i < count; i++)
@@ -548,8 +541,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         y > height ||
         (!compact.matches && x < width * 0.36)
       ) {
-        pointerGoal.z = 0;
-        wallHoverGoal = 0;
+        leave();
         return;
       }
       pointerNdc.set(
@@ -558,30 +550,28 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       );
       raycaster.setFromCamera(pointerNdc, camera);
       if (raycaster.ray.intersectPlane(plane, pointerWorld)) {
-        pointerGoal.set(
-          pointerWorld.x,
-          THREE.MathUtils.clamp(
-            pointerWorld.y,
-            0,
-            TOP * uniforms.uWallStretch.value,
-          ),
-          1,
-        );
-        const radius =
-          wallRadius(
-            0.1 + (pointerGoal.y - 0.1) / uniforms.uWallStretch.value,
-          ) *
-            1.2 +
-          0.05;
+        const wallHeight = pointerWorld.y / uniforms.uWallStretch.value,
+          radius = wallRadius(wallHeight) * 1.04;
+        // Only the wall's silhouette accepts pointer input. The surrounding disc
+        // cannot select a stage or start a pulse, even where it fills the canvas.
+        if (
+          wallHeight <= 0.025 ||
+          wallHeight >= TOP ||
+          Math.abs(pointerWorld.x) >= radius
+        ) {
+          leave();
+          return;
+        }
+        pointerGoal.set(pointerWorld.x, pointerWorld.y, 1);
         wallHoverGoal =
           (1 -
             THREE.MathUtils.smoothstep(
               Math.abs(pointerWorld.x),
+              radius * 0.85,
               radius,
-              radius + 0.3,
             )) *
-          THREE.MathUtils.smoothstep(pointerWorld.y, 0.05, 0.15) *
-          (1 - THREE.MathUtils.smoothstep(pointerWorld.y, TOP * 0.85, TOP));
+          THREE.MathUtils.smoothstep(wallHeight, 0.025, 0.09) *
+          (1 - THREE.MathUtils.smoothstep(wallHeight, TOP * 0.85, TOP));
         if (wallHoverGoal > 0.5) {
           let nearest: StageIndex = 0;
           for (let index = 1; index < 4; index++) {
@@ -602,7 +592,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
             options.onStage(nearest);
           }
         }
-      }
+      } else leave();
     }
     function leave() {
       pointerGoal.z = 0;
