@@ -16,6 +16,22 @@ import { useLocation } from "react-router-dom";
 import { alloyApi, type Home } from "./api";
 import { connectAlloyLive, type LiveBatch } from "./live";
 import { MessagingSession } from "./delivery";
+import { redactConversationPreview, type RetainedData } from "./retained";
+
+function latestConversation(row: import("./api").Conversation, started: Map<string, import("./api").Conversation>, current: Map<string, import("./api").Conversation>) {
+  const event = current.get(row.id);
+  return event && event !== started.get(row.id) ? event : row;
+}
+
+export function useConversationResource<T extends RetainedData>(id: string, key: string, load: (signal: AbortSignal) => Promise<T>) {
+  const { messaging } = useAlloy();
+  const resource = messaging.conversations.resource<T>(id, key);
+  const loader = useMemo(() => ({ current: load }), [resource]); loader.current = load;
+  const snapshot = useSyncExternalStore(resource.subscribe, resource.snapshot, resource.snapshot);
+  const refresh = useCallback(() => resource.refresh(loader.current, true), [resource, loader]);
+  useEffect(() => { void resource.refresh(loader.current); }, [resource, loader]);
+  return { ...snapshot, refresh, setData: resource.setData, invalidate: resource.invalidate };
+}
 
 export function errorText(error: unknown) {
   return error instanceof Error
@@ -234,12 +250,15 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const application = currentApplication(), alloySession = application === "alloy";
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
   const active = alloySession && (location.pathname === "/alloy" || location.pathname.startsWith("/alloy/"));
-  const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, alloySession]);
+  const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, account?.id, alloySession]);
   const [state, setState] = useState<{ home?: Home; loading: boolean; error: string }>({ loading: true, error: "" });
+  const homeRef = useRef(state.home); homeRef.current = state.home;
+  const [connection, setConnection] = useState<"connecting" | "connected" | "recovering">("connecting");
   const summaryReload = useRef<() => Promise<void>>(async () => {}), navigationReload = useRef<() => Promise<void>>(async () => {});
   const activeRef = useRef(active); activeRef.current = active;
   const routeRef = useRef(location.pathname); routeRef.current = location.pathname;
-  const generation = useRef(0), liveChanges = useRef(new Map<string, import("./api").Conversation>()), revoked = useRef(new Set<string>()), directUnread = useRef(0);
+  const generation = useRef(0), liveChanges = useRef(new Map<string, import("./api").Conversation>()), revoked = useRef(new Set<string>()), revokedHubs = useRef(new Set<string>()), directUnread = useRef(0);
+  const hubRevisions = useRef(new Map<string, number>());
   const selectedAttempt = useRef("");
   const pageRequests = useRef(new Map<string, { controller: AbortController; generation: number; promise: Promise<void> }>());
   const abortPages = useCallback(() => {
@@ -247,7 +266,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     pageRequests.current.clear();
   }, []);
   const loadPage = useCallback((scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", communityId?: string, after?: string): Promise<void> => {
-    const run = generation.current;
+    const run = generation.current, started = new Map(liveChanges.current);
     const requestKey = `${profileId || "guest"}:${scope}:${communityId || ""}:${after || ""}`;
     const existing = pageRequests.current.get(requestKey);
     if (existing?.generation === run && !existing.controller.signal.aborted) return existing.promise;
@@ -257,20 +276,24 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       if (controller.signal.aborted || run !== generation.current) return;
       const key = scope === "rooms" ? `rooms:${communityId}` : scope;
       setState(previous => previous.home && previous.home.profileId === profileId ? { ...previous, home: { ...previous.home,
-        conversations: [...new Map([...previous.home.conversations, ...page.conversations.map(c => liveChanges.current.get(c.id) || c)].filter(c => !revoked.current.has(c.id)).map(c => [c.id, c])).values()],
-        communities: [...new Map([...previous.home.communities, ...page.communities].map(c => [c.id, c])).values()],
+        conversations: [...new Map([...previous.home.conversations, ...page.conversations.map(c => latestConversation(c, started, liveChanges.current))].filter(c => !revoked.current.has(c.id) && !revokedHubs.current.has(c.communityId || "")).map(c => [c.id, c])).values()],
+        communities: [...new Map([...previous.home.communities, ...page.communities].filter(c => !revokedHubs.current.has(c.id)).map(c => [c.id, c])).values()],
         conversationRequests: page.conversationRequests ? [...new Map([...(previous.home.conversationRequests || []), ...page.conversationRequests].map(c => [c.id, c])).values()] : previous.home.conversationRequests,
         pages: { ...previous.home.pages, [key]: page.next },
       } } : previous);
-    }).catch(error => { if (!controller.signal.aborted) throw error; }).finally(() => {
+    }).catch(error => {
+      if (controller.signal.aborted || run !== generation.current) return;
+      if (scope === "rooms" && communityId && error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) messaging.receive({ seq: 0, type: "community.revoked", communityId });
+      throw error;
+    }).finally(() => {
       if (pageRequests.current.get(requestKey)?.controller === controller) pageRequests.current.delete(requestKey);
     });
     pageRequests.current.set(requestKey, { controller, generation: run, promise });
     return promise;
-  }, [profileId]);
+  }, [profileId, messaging]);
   const refresh = useCallback(async () => { await summaryReload.current(); if (activeRef.current) await navigationReload.current(); }, []);
   useEffect(() => {
-    generation.current++; abortPages(); selectedAttempt.current = ""; liveChanges.current.clear(); revoked.current.clear(); directUnread.current = 0;
+    generation.current++; abortPages(); selectedAttempt.current = ""; liveChanges.current.clear(); revoked.current.clear(); revokedHubs.current.clear(); hubRevisions.current.clear(); directUnread.current = 0;
     setState({ loading: !!profileId && !isDemoMode, error: "" });
     if (isDemoMode || !profileId || appLoading) { unreadError = ""; publishAlloyUnread(0); return; }
     if (alloySession) messaging.resume();
@@ -297,26 +320,94 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       }
       initialized = true;
     }
-    function receive(batch: LiveBatch) {
+    const removeRevoked = messaging.onEvent(event => {
+      if (event.type === "conversation.authorized" && event.conversationId && revoked.current.delete(event.conversationId)) {
+        selectedAttempt.current = "";
+        setState(previous => ({ ...previous }));
+      }
+      if (event.type === "community.revoked" && event.communityId) {
+        revokedHubs.current.add(event.communityId);
+        hubRevisions.current.set(event.communityId, (hubRevisions.current.get(event.communityId) || 0) + 1);
+        const ids = new Set([...(homeRef.current?.conversations || []).filter(row => row.communityId === event.communityId).map(row => row.id), ...messaging.conversations.ids(event.communityId)]);
+        for (const id of ids) messaging.receive({ seq: event.seq, type: "conversation.revoked", conversationId: id });
+        setState(previous => previous.home ? { ...previous, home: { ...previous.home, communities: previous.home.communities.filter(row => row.id !== event.communityId) } } : previous);
+      }
+      if (event.type !== "conversation.revoked" || !event.conversationId) return;
+      revoked.current.add(event.conversationId); liveChanges.current.delete(event.conversationId);
+      setState(previous => previous.home ? { ...previous, home: { ...previous.home, conversations: previous.home.conversations.filter(row => row.id !== event.conversationId) } } : previous);
+    });
+    async function reconcile(event: import("./live").LiveEvent) {
+      const run = generation.current, home = homeRef.current?.profileId === profileId ? homeRef.current : undefined;
+      const heldIds = new Set([...(home?.conversations || []).filter(row => !event.communityId || row.communityId === event.communityId).map(row => row.id), ...messaging.conversations.ids(event.communityId)]);
+      const deliveryIds = messaging.snapshot().map(row => row.conversationId).filter(id => !event.communityId || heldIds.has(id));
+      const selectedIds = [...new Set([...(event.conversationId ? [event.conversationId] : []), ...heldIds, ...deliveryIds])].filter(id => !event.conversationId || id === event.conversationId);
+      const hubIds = event.communityId ? [event.communityId] : event.conversationId ? [] : (home?.communities || []).filter(hub => hub.joined).map(hub => hub.id);
+      const messages = new Map([...messaging.conversations.messages(selectedIds), ...messaging.snapshot().filter(row => !row.delivery && selectedIds.includes(row.conversationId))].map(message => [message.id, message]));
+      if (!selectedIds.length && !hubIds.length) return;
+      const fences = new Map(selectedIds.map(id => [id, messaging.conversations.revision(id)]));
+      const hubFences = new Map(hubIds.map(id => [id, hubRevisions.current.get(id) || 0]));
+      for (let offset = 0; offset < Math.max(selectedIds.length, hubIds.length, 1); offset += 50) {
+        const ids = selectedIds.slice(offset, offset + 50), communities = hubIds.slice(offset, offset + 50);
+        const messageIds = [...messages.values()].filter(message => ids.includes(message.conversationId)).map(message => message.id);
+        for (let page = 0; page < Math.max(messageIds.length, 1); page += 500) {
+          const result = await alloyApi.reconcile({ conversationIds: ids, communityIds: page ? [] : communities, messageIds: messageIds.slice(page, page + 500) }, controller.signal);
+          if (cancelled || run !== generation.current) return;
+          const current = (id: string) => fences.get(id) === messaging.conversations.revision(id);
+          const currentHub = (id: string) => hubFences.get(id) === (hubRevisions.current.get(id) || 0);
+          for (const id of result.revokedCommunityIds) if (currentHub(id)) {
+            messaging.receive({ seq: event.seq, type: "community.revoked", communityId: id });
+            hubFences.set(id, hubRevisions.current.get(id) || 0);
+          }
+          const acceptedCommunities = result.communities.filter(hub => currentHub(hub.id));
+          for (const hub of acceptedCommunities) revokedHubs.current.delete(hub.id);
+          for (const id of result.revokedConversationIds) if (current(id)) { messaging.receive({ seq: event.seq, type: "conversation.revoked", conversationId: id }); fences.set(id, messaging.conversations.revision(id)); }
+          const acceptedConversations = result.conversations.filter(row => current(row.id) && !revokedHubs.current.has(row.communityId || ""));
+          for (const row of acceptedConversations) { liveChanges.current.set(row.id, row); revoked.current.delete(row.id); messaging.receive({ seq: event.seq, type: "conversation.reconciled", conversationId: row.id, conversation: row }); }
+          for (const message of result.messages) if (current(message.conversationId) && !revoked.current.has(message.conversationId)) messaging.receive({ seq: event.seq, type: "message.reconciled", conversationId: message.conversationId, message });
+          for (const id of result.missingMessageIds) { const message = messages.get(id); if (message && current(message.conversationId)) messaging.receive({ seq: event.seq, type: "message.removed", conversationId: message.conversationId, targetId: id }); }
+          setState(previous => previous.home ? { ...previous, home: { ...previous.home,
+            conversations: [...new Map([...previous.home.conversations, ...acceptedConversations].filter(row => !revoked.current.has(row.id) && !revokedHubs.current.has(row.communityId || "")).map(row => [row.id, liveChanges.current.get(row.id) || row])).values()],
+            communities: previous.home.communities.filter(hub => !revokedHubs.current.has(hub.id)).map(hub => acceptedCommunities.find(current => current.id === hub.id) || hub),
+          } } : previous);
+        }
+      }
+    }
+    async function receive(batch: LiveBatch) {
       if (cancelled) return;
       let invalid = false;
       for (const event of batch.events) {
+        // A frame buffered before a confirmed revocation cannot restore its
+        // payload. Only a fresh authorized read may establish a new grant.
+        if (event.conversation && (revoked.current.has(event.conversation.id) || revokedHubs.current.has(event.conversation.communityId || ""))) {
+          await reconcile({ seq: event.seq, type: "access.recheck", conversationId: event.conversation.id, communityId: event.conversation.communityId });
+          if (cancelled) return;
+          continue;
+        }
+        if (["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
+          const affected = (row: import("./api").Conversation) => (!event.conversationId || event.conversationId === row.id) && (!event.communityId || event.communityId === row.communityId);
+          for (const row of homeRef.current?.conversations || []) if (affected(row)) liveChanges.current.set(row.id, redactConversationPreview(row));
+          for (const [id, row] of liveChanges.current) if (affected(row)) liveChanges.current.set(id, redactConversationPreview(row));
+          setState(previous => previous.home ? { ...previous, home: { ...previous.home, conversations: previous.home.conversations.map(row => affected(row) ? redactConversationPreview(row) : row) } } : previous);
+        }
         messaging.receive(event);
         if (event.conversation) { liveChanges.current.set(event.conversation.id, event.conversation); if (liveChanges.current.size > 500) liveChanges.current.delete(liveChanges.current.keys().next().value!); revoked.current.delete(event.conversation.id); }
         if (event.type === "conversation.revoked" && event.conversationId) { revoked.current.add(event.conversationId); if (revoked.current.size > 500) revoked.current.delete(revoked.current.values().next().value!); liveChanges.current.delete(event.conversationId); }
-        if (event.type === "sources.changed") { generation.current++; abortPages(); liveChanges.current.clear(); invalid = true; }
-        if (event.type === "reset" || /^(community|membership|access)\./.test(event.type)) { generation.current++; abortPages(); liveChanges.current.clear(); revoked.current.clear(); invalid = true; }
+        if (["connection.reconcile", "reset", "sources.changed"].includes(event.type) || /^(community|membership|access)\./.test(event.type)) {
+          if (event.type !== "connection.reconcile") { generation.current++; abortPages(); }
+          await reconcile(event);
+          if (cancelled) return;
+          if (event.type === "reset") await messaging.conversations.revalidate(event.conversationId ? [event.conversationId] : messaging.conversations.ids(event.communityId));
+          invalid = /^(community|membership)\./.test(event.type);
+        }
         if (activeRef.current && event.conversation?.communityId && !/^(presence|typing)\./.test(event.type)) {
-          const run = generation.current, hubId = event.conversation.communityId;
-          void alloyApi.community(hubId, undefined, true).then(result => { if (!cancelled && run === generation.current) setState(previous => previous.home ? { ...previous, home: { ...previous.home, communities: previous.home.communities.map(hub => hub.id === hubId ? result.community : hub) } } : previous); }).catch(error => { if (!cancelled) setState(previous => ({ ...previous, error: errorText(error) })); });
+          const run = generation.current, hubId = event.conversation.communityId, revision = hubRevisions.current.get(hubId) || 0;
+          void alloyApi.community(hubId, undefined, true).then(result => { if (!cancelled && run === generation.current && revision === (hubRevisions.current.get(hubId) || 0) && !revokedHubs.current.has(hubId)) setState(previous => previous.home ? { ...previous, home: { ...previous.home, communities: previous.home.communities.map(hub => hub.id === hubId ? result.community : hub) } } : previous); }).catch(error => { if (!cancelled && run === generation.current) setState(previous => ({ ...previous, error: errorText(error) })); });
         }
         setState(previous => {
           if (!previous.home) return previous;
           let home = previous.home;
-          if (event.type === "reset" || /^(community|membership|access)\./.test(event.type)) home = { ...home, conversations: [], communities: [], pages: {} };
-          else if (event.type === "sources.changed") home = { ...home, conversations: home.conversations.map(c => ({ ...c, lastMessage: "", alert: undefined })) };
-          else if (event.type === "conversation.revoked") home = { ...home, conversations: home.conversations.filter(c => c.id !== event.conversationId) };
-          else if (event.conversation) {
+          if (event.type === "conversation.revoked") home = { ...home, conversations: home.conversations.filter(c => c.id !== event.conversationId) };
+          else if (event.conversation && !revoked.current.has(event.conversation.id) && !revokedHubs.current.has(event.conversation.communityId || "")) {
             const current = event.conversation;
             if (home.conversations.some(c => c.id === current.id) || current.kind !== "room" || routeRef.current === `/alloy/messages/${current.id}`) {
               const rows = [...home.conversations.filter(c => c.id !== current.id), current];
@@ -354,7 +445,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           setState(previous => ({ ...previous, error: "", loading: activeRef.current ? previous.loading : false, home: previous.home ? { ...previous.home, directUnread: summary.directUnread, messageNotificationsEnabled: summary.messageNotificationsEnabled } : undefined }));
           await notices(summary, run);
           if (run !== generation.current) { again = true; return; }
-          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setState({ loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); });
+          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setState({ loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); }, value => { if (!cancelled) setConnection(value); });
         } catch (error) {
           if (!cancelled) { unreadError = errorText(error); listeners.forEach(listener => listener()); setState(previous => ({ ...previous, home: error && typeof error === "object" && "code" in error && ["AUTH", "PERMISSION", "NOT_FOUND"].includes(String(error.code)) ? undefined : previous.home, loading: false, error: unreadError })); }
         } finally { pending = undefined; if (again && !cancelled) { again = false; void load(); } }
@@ -362,9 +453,9 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       return pending;
     }
     summaryReload.current = load;
-    const focus = () => { if (!pending) void load(); };
+    const focus = () => { if (!pending && (!alloySession || !disconnect)) void load(); };
     focus(); window.addEventListener("focus", focus); window.addEventListener("online", focus); document.addEventListener("visibilitychange", focus);
-    return () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); summaryReload.current = async () => {}; window.removeEventListener("focus", focus); window.removeEventListener("online", focus); document.removeEventListener("visibilitychange", focus); publishAlloyUnread(0); unreadError = ""; };
+    return () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); removeRevoked(); messaging.dispose(); summaryReload.current = async () => {}; window.removeEventListener("focus", focus); window.removeEventListener("online", focus); document.removeEventListener("visibilitychange", focus); publishAlloyUnread(0); unreadError = ""; };
   }, [profileId, appLoading, messaging, abortPages, application, alloySession]);
   useEffect(() => {
     if (!active || !profileId || appLoading || isDemoMode) { navigationReload.current = async () => {}; return; }
@@ -373,24 +464,46 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     const load = async (): Promise<void> => {
       if (running) { again = true; return running; }
-      const run = generation.current, route = routeRef.current;
+      const run = generation.current, route = routeRef.current, started = new Map(liveChanges.current);
       selectedAttempt.current = `${profileId}:${route}:${run}`;
       running = (async () => {
         try {
           const conversationId = /^\/alloy\/messages\/([^/]+)/.exec(route)?.[1];
-          const [base, direct, hubs, invitations, selected] = await Promise.all([alloyApi.bootstrap(controller.signal), alloyApi.navigation("direct", { ...(conversationId && conversationId !== "new" ? { conversationId } : {}) }, controller.signal), alloyApi.navigation("hubs", {}, controller.signal), alloyApi.navigation("invitations", {}, controller.signal), conversationId && conversationId !== "new" ? alloyApi.conversationSummary(conversationId, controller.signal).catch(error => { if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) return undefined; throw error; }) : Promise.resolve(undefined)]);
+          const retainedBase = homeRef.current?.profileId === profileId ? homeRef.current : undefined;
+          const [base, direct, hubs, invitations, selected] = await Promise.all([
+            retainedBase ? alloyApi.preferences(controller.signal).then(preferences => ({ ...retainedBase, preferences })) : alloyApi.bootstrap(controller.signal),
+            alloyApi.navigation("direct", { ...(conversationId && conversationId !== "new" ? { conversationId } : {}) }, controller.signal),
+            alloyApi.navigation("hubs", {}, controller.signal),
+            alloyApi.navigation("invitations", {}, controller.signal),
+            conversationId && conversationId !== "new" ? alloyApi.conversationSummary(conversationId, controller.signal).catch(error => {
+              if (cancelled || run !== generation.current) return undefined;
+              if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) { messaging.receive({ seq: 0, type: "conversation.revoked", conversationId }); return undefined; }
+              throw error;
+            }) : Promise.resolve(undefined),
+          ]);
           if (cancelled || run !== generation.current || route !== routeRef.current) { again = !cancelled; return; }
           const hubId = /^\/alloy\/communities\/([^/]+)/.exec(route)?.[1] || selected?.communityId;
-          const rooms = hubId && hubId !== "new" ? await alloyApi.navigation("rooms", { communityId: hubId }, controller.signal) : undefined;
+          const rooms = hubId && hubId !== "new" ? await alloyApi.navigation("rooms", { communityId: hubId }, controller.signal).catch(error => {
+            if (cancelled || run !== generation.current) return undefined;
+            if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) { messaging.receive({ seq: 0, type: "community.revoked", communityId: hubId }); return undefined; }
+            throw error;
+          }) : undefined;
           if (cancelled || run !== generation.current || route !== routeRef.current) { again = !cancelled; return; }
-          setState({ loading: false, error: "", home: { ...base, directUnread: directUnread.current, conversationRequests: invitations.conversationRequests, communities: [...new Map([...hubs.communities, ...(rooms?.communities || [])].map(c => [c.id, c])).values()], conversations: [...new Map([...direct.conversations, ...(rooms?.conversations || []), ...(selected ? [selected] : [])].filter(c => !revoked.current.has(c.id)).map(c => [c.id, liveChanges.current.get(c.id) || c])).values()], requests: [], pages: { direct: direct.next, hubs: hubs.next, invitations: invitations.next, ...(hubId ? { [`rooms:${hubId}`]: rooms?.next } : {}) } } });
-        } catch (error) { if (!cancelled) setState(previous => ({ ...previous, home: error && typeof error === "object" && "code" in error && ["AUTH", "PERMISSION", "NOT_FOUND"].includes(String(error.code)) ? undefined : previous.home, loading: false, error: errorText(error) })); }
+          setState(previous => {
+            const retained = previous.home?.profileId === profileId ? previous.home : undefined;
+            return { loading: false, error: "", home: { ...base, directUnread: directUnread.current, conversationRequests: invitations.conversationRequests,
+              communities: [...new Map([...(retained?.communities || []), ...hubs.communities, ...(rooms?.communities || [])].filter(c => !revokedHubs.current.has(c.id)).map(c => [c.id, c])).values()],
+              conversations: [...new Map([...(retained?.conversations || []), ...[...direct.conversations, ...(rooms?.conversations || []), ...(selected ? [selected] : [])].map(c => latestConversation(c, started, liveChanges.current))].filter(c => !revoked.current.has(c.id) && !revokedHubs.current.has(c.communityId || "")).map(c => [c.id, c])).values()],
+              requests: [], pages: { direct: direct.next, hubs: hubs.next, invitations: invitations.next, ...(hubId ? { [`rooms:${hubId}`]: rooms?.next } : {}), ...retained?.pages },
+            } };
+          });
+        } catch (error) { if (!cancelled && run === generation.current) setState(previous => ({ ...previous, home: error && typeof error === "object" && "code" in error && String(error.code) === "AUTH" ? undefined : previous.home, loading: false, error: errorText(error) })); }
         finally { running = undefined; if (again && !cancelled) { again = false; void load(); } }
       })(); return running;
     };
     navigationReload.current = load; void load();
     return () => { cancelled = true; abortPages(); controller.abort(); navigationReload.current = async () => {}; };
-  }, [active, profileId, appLoading, abortPages]);
+  }, [active, profileId, appLoading, abortPages, messaging]);
   useEffect(() => {
     if (!active || !state.home) return;
     const conversationId = /^\/alloy\/messages\/([^/]+)/.exec(location.pathname)?.[1];
@@ -398,13 +511,23 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     const selectedKey = `${profileId}:${location.pathname}:${generation.current}`;
     if (conversationId && conversationId !== "new" && !state.home.conversations.some(c => c.id === conversationId) && selectedAttempt.current !== selectedKey) {
       selectedAttempt.current = selectedKey;
-      void navigationReload.current();
+      const run = generation.current, controller = new AbortController(), key = `selected:${conversationId}`, started = new Map(liveChanges.current);
+      const promise = alloyApi.conversationSummary(conversationId, controller.signal).then(async conversation => {
+        if (controller.signal.aborted || run !== generation.current || revoked.current.has(conversation.id)) return;
+        setState(previous => previous.home && !revoked.current.has(conversation.id) ? { ...previous, home: { ...previous.home, conversations: [...previous.home.conversations.filter(row => row.id !== conversation.id), latestConversation(conversation, started, liveChanges.current)] } } : previous);
+        if (conversation.communityId) await loadPage("rooms", conversation.communityId);
+      }).catch(error => {
+        if (controller.signal.aborted || run !== generation.current) return;
+        if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) messaging.receive({ seq: 0, type: "conversation.revoked", conversationId });
+        else setState(previous => ({ ...previous, error: errorText(error) }));
+      }).finally(() => { if (pageRequests.current.get(key)?.controller === controller) pageRequests.current.delete(key); });
+      pageRequests.current.set(key, { controller, generation: run, promise });
     }
     if (hubId && hubId !== "new" && !Object.hasOwn(state.home.pages || {}, `rooms:${hubId}`)) void loadPage("rooms", hubId).catch(error => setState(previous => ({ ...previous, error: errorText(error) })));
-  }, [location.pathname, state.home, active, profileId, loadPage]);
-  return <Context.Provider value={{ ...state, home: state.home?.profileId === profileId ? state.home : undefined, messaging, refresh, loadPage }}>{children}</Context.Provider>;
+  }, [location.pathname, state.home, active, profileId, loadPage, messaging]);
+  return <Context.Provider value={{ ...state, home: state.home?.profileId === profileId ? state.home : undefined, messaging, connection, refresh, loadPage }}>{children}</Context.Provider>;
 }
-const Context = createContext<{ messaging: MessagingSession; home?: Home; loading: boolean; error: string; refresh: () => Promise<void>; loadPage: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", communityId?: string, after?: string) => Promise<void> } | null>(null);
+const Context = createContext<{ messaging: MessagingSession; connection: "connecting" | "connected" | "recovering"; home?: Home; loading: boolean; error: string; refresh: () => Promise<void>; loadPage: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", communityId?: string, after?: string) => Promise<void> } | null>(null);
 export function useAlloy() {
   const state = useContext(Context);
   if (!state) throw new Error("AlloyUnreadBridge is missing");

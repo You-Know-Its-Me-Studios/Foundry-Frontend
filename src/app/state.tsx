@@ -314,15 +314,27 @@ export function AppProvider({ children, application = currentApplication() }: { 
   );
   useEffect(() => {
     void requestRefresh();
+    let focusing = false;
     const focus = async () => {
-      if (document.visibilityState === "hidden") return;
+      if (document.visibilityState === "hidden" || navigator.onLine === false || focusing) return;
+      focusing = true;
       const epoch = scope.current;
-      await requestRefresh();
-      if (epoch !== scope.current) return;
-      const current = installed.current;
-      if (!current || errorRef.current) return;
-      window.dispatchEvent(new CustomEvent("foundry-focused", { detail: { application, profileId: current.data.session.profileId } }));
-      void refreshNotificationSummary();
+      try {
+        // Alloy's stream and retained resources reconcile workspace changes. A
+        // tab return needs current session assurance, not another app bootstrap.
+        if (application === "alloy" && installed.current) {
+          await refreshAccount();
+          if (epoch === scope.current) reportError();
+        }
+        else await requestRefresh();
+        if (epoch !== scope.current) return;
+        const current = installed.current;
+        if (!current || errorRef.current) return;
+        window.dispatchEvent(new CustomEvent("foundry-focused", { detail: { application, profileId: current.data.session.profileId } }));
+        void refreshNotificationSummary();
+      } catch (error) {
+        if (epoch === scope.current && !isRequestCancelled(error)) reportError(error instanceof Error ? error.message : "Your account could not refresh. Please retry.");
+      } finally { focusing = false; }
     };
     window.addEventListener("focus", focus);
     const accountChanged = (event: Event) => {
@@ -367,7 +379,7 @@ export function AppProvider({ children, application = currentApplication() }: { 
       window.removeEventListener("foundry-session-expired", accountChanged);
       window.removeEventListener("foundry-account-changed", accountChanged);
     };
-  }, [application, install, reportError, requestRefresh, refreshNotificationSummary]);
+  }, [application, install, reportError, requestRefresh, refreshAccount, refreshNotificationSummary]);
   const toast = useCallback((message: string) => {
     setNotice(message);
     clearTimeout(timeout.current);

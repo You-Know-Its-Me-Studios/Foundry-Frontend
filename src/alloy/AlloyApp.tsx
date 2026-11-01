@@ -55,6 +55,7 @@ import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { FluxBillingScreen } from "./Flux";
 import { AlloySettings } from "./Settings";
 import { directConversations, isDirectConversation } from "./conversations";
+import { redactConversationPreview } from "./retained";
 import { alloyApi, type Community } from "./api";
 import { AlloyTooltips } from "./Tooltips";
 import { removeRetiredMessageDrafts } from "./retiredMessageDrafts";
@@ -600,7 +601,23 @@ function HomeScreen() {
   const global = useAlloy(), activity = useResource(signal => alloyApi.activity(undefined, signal, requested), `alloy-activity:${requested || ""}`);
   const paging = useAction(), accessEpoch = useRef(0);
   useEffect(() => global.messaging.onEvent(event => {
-    if (!/^(presence|typing)\./.test(event.type)) { if (event.type === "reset" || event.type === "conversation.revoked" || /^(access|membership|community)\./.test(event.type)) { accessEpoch.current++; activity.invalidate(); } void activity.refresh(); }
+    if (/^(presence|typing)\./.test(event.type) || event.type === "conversation.authorized") return;
+    if (["sources.changed", "access.changed", "access.recheck"].includes(event.type)) activity.setData(previous => previous ? { ...previous, conversations: previous.conversations.map(redactConversationPreview) } : previous);
+    if (event.type === "conversation.revoked" || event.type === "community.revoked") {
+      accessEpoch.current++;
+      activity.setData(previous => {
+        if (!previous) return previous;
+        const ids = new Set(event.type === "community.revoked" ? previous.conversations.filter(row => row.communityId === event.communityId).map(row => row.id) : [event.conversationId]);
+        return { ...previous,
+          conversations: previous.conversations.filter(row => !ids.has(row.id)),
+          artifacts: previous.artifacts?.filter(row => !ids.has(row.conversationId)),
+          requests: previous.requests.filter(row => !ids.has(row.conversationId)),
+          conversationRequests: previous.conversationRequests?.filter(row => !ids.has(row.id)),
+          invites: event.type === "community.revoked" ? previous.invites?.filter(row => row.communityId !== event.communityId) : previous.invites,
+        };
+      });
+    } else if (event.type === "reset" || /^(access|membership|community)\./.test(event.type)) accessEpoch.current++;
+    void activity.refresh();
   }), [global.messaging, activity.refresh]);
   const { loading, refresh } = global;
   const home = global.home ? { ...global.home, ...activity.data, conversations: [...new Map([...global.home.conversations, ...(activity.data?.conversations || [])].map(c => [c.id, c])).values()] } : undefined;
@@ -642,7 +659,7 @@ function HomeScreen() {
     if (loading || !requestedInvitation) return;
     focusConversationRequest(requestedInvitation);
   }, [requestedInvitation, loading]);
-  if (loading) return <Loading />;
+  if (loading && !home) return <Loading />;
   if (!home) return null;
   const empty = conversations.length === 0 && communities.length === 0;
   const hasPrimaryContent =

@@ -53,6 +53,7 @@ import {
   useAction,
   useAlloy,
   useResource,
+  useConversationResource,
   useTaskScope,
 } from "./state";
 import {
@@ -81,10 +82,11 @@ import { ActionPopover } from "./ActionPopover";
 import { workbenchReturn } from "./workbenchNavigation";
 
 export function Conversations() {
-  const { home, loading, loadPage } = useAlloy();
+  const { home, loading, error, refresh, loadPage } = useAlloy();
   const paging = useAction();
   const conversations = directConversations(home?.conversations || []);
-  if (loading) return <Loading />;
+  if (loading && !home) return <Loading />;
+  if (!home) return <div className="alloy-page"><ErrorNotice error={error || "Conversations could not load."} retry={() => void refresh()} /></div>;
   return (
     <div className="alloy-page">
       <PageTitle title="Messages">
@@ -329,13 +331,9 @@ function ConversationContent({ id }: { id: string }) {
     { services, data: foundry } = useApp(),
     [params, setParams] = useSearchParams(),
     navigate = useNavigate();
-  const state = useResource(
-    (signal) => alloyApi.conversation(id, signal),
-    id,
-  );
-  const [older, setOlder] = useState<Message[]>([]),
-    [before, setBefore] = useState<string | undefined>(),
-    [reply, setReply] = useState<Message>(),
+  const state = useConversationResource(id, "main", signal => alloyApi.conversation(id, signal));
+  const before = state.data?.nextBefore;
+  const [reply, setReply] = useState<Message>(),
     [search, setSearch] = useState(""),
     [matches, setMatches] = useState<Message[] | null>(null),
     [workView, setWorkView] = useState<"work" | "discussion">("work");
@@ -371,22 +369,19 @@ function ConversationContent({ id }: { id: string }) {
     else next.delete("panel");
     setParams(next);
   }
-  const [threadOlder, setThreadOlder] = useState<Message[]>([]),
-    [threadBefore, setThreadBefore] = useState<string | undefined>();
-  const threadHistory = useResource(
-    () =>
+  const threadHistory = useConversationResource(id, `thread:${thread || ""}`,
+    signal =>
       thread
-        ? alloyApi.messages(id, undefined, undefined, thread)
+        ? alloyApi.messages(id, undefined, undefined, thread, undefined, signal)
         : Promise.resolve({ messages: [] as Message[], nextBefore: undefined }),
-    `${id}:${thread || ""}`,
   );
+  const threadBefore = threadHistory.data?.nextBefore;
   const targetMessage = params.get("message");
-  const contextHistory = useResource(
-    () =>
+  const contextHistory = useConversationResource(id, `context:${targetMessage || ""}:${thread || ""}`,
+    signal =>
       targetMessage
-        ? alloyApi.messages(id, undefined, undefined, thread, targetMessage)
+        ? alloyApi.messages(id, undefined, undefined, thread, targetMessage, signal)
         : Promise.resolve({ messages: [] as Message[], nextBefore: undefined }),
-    `${id}:context:${targetMessage || ""}:${thread || ""}`,
   );
   const [storageError, setStorageError] = useState("");
   const liveRows = useSyncExternalStore(global.messaging.subscribe, global.messaging.snapshot, global.messaging.snapshot);
@@ -426,7 +421,7 @@ function ConversationContent({ id }: { id: string }) {
   const refreshDetail = async () => { await state.refresh(); await Promise.all([work.refresh(), extras.refresh()]); };
   const detail = state.data ? { ...state.data, ...work.data, ...extras.data, artifacts: work.data?.artifacts || state.data.artifacts, requests: work.data?.requests || state.data.requests, pins: extras.data?.pins || state.data.pins, members: [...new Map([...state.data.members, ...(extras.data?.members || [])].map(p => [p.id, p])).values()] } : undefined,
     conversation = detail?.conversation,
-    messages = mergeMessages(older, detail?.messages || []),
+    messages = detail?.messages || [],
     selectedArtifact = params.get("artifact");
   const messageInput = useRef<HTMLTextAreaElement>(null);
   const commands = useSlashCommands(messageInput, draft.draft.body, conversation, body => draft.change({ body }), !panel);
@@ -463,54 +458,47 @@ function ConversationContent({ id }: { id: string }) {
   const fluxInvocation = conversation?.service === "flux" || (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
   const [composeError, setComposeError] = useState("");
   useEffect(() => setComposeError(""), [draft.draft.body, draft.draft.mediaIds]);
-  const baseVisible = (targetMessage ? contextHistory.data?.messages || [] : null) || matches || (thread ? mergeMessages(threadOlder, threadHistory.data?.messages || []) : messages);
+  const baseVisible = (targetMessage ? contextHistory.data?.messages || [] : null) || matches || (thread ? threadHistory.data?.messages || [] : messages);
+  const history = targetMessage ? contextHistory : thread ? threadHistory : state;
   const liveVisible = liveRows.filter(message => message.conversationId === id &&
     (targetMessage || matches ? baseVisible.some(existing => existing.id === message.id) : thread ? message.threadId === thread || message.id === thread : true));
   const visible = mergeMessages<TimelineMessage>(baseVisible, liveVisible);
   const scroll = useTimelineScroll(`${id}:${thread || ""}:${targetMessage || ""}:${matches ? search : ""}`, visible.map(m => `${m.id}:${m.editedAt || ""}:${m.deletedAt || ""}:${m.delivery || ""}`).join("|"), targetMessage, !!(targetMessage || matches), visible.at(-1)?.id || "", global.messaging.positions);
   useEffect(() => global.messaging.onEvent(event => {
-    if (event.type === "reset" || /^(community|membership|access)\./.test(event.type)) { work.invalidate(); extras.invalidate(); void work.refresh(); void extras.refresh(); accessGeneration.current++; state.invalidate(); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); void state.refresh(); if (thread) void threadHistory.refresh(); if (targetMessage) void contextHistory.refresh(); return; }
+    const affected = !event.conversationId && !event.communityId || event.conversationId === id || !!event.communityId && event.communityId === conversation?.communityId;
+    if (affected && ["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
+      accessGeneration.current++;
+      setMatches(previous => previous?.filter(message => message.senderId !== "flux-ai") || previous);
+      setReply(previous => previous?.senderId === "flux-ai" ? undefined : previous);
+    }
+    if (affected && (event.type === "reset" || event.type === "connection.reconcile" || /^(community|membership|access)\./.test(event.type))) {
+      accessGeneration.current++;
+      if (event.type !== "reset") { void state.refresh(); if (thread) void threadHistory.refresh(); }
+      if (needsWork) void work.refresh(); if (panel === "members" || panel === "pins") void extras.refresh();
+      if (targetMessage) void contextHistory.refresh();
+      return;
+    }
     if (event.type === "sources.changed") {
       accessGeneration.current++;
-      const hasFlux = conversation?.service === "flux" || [...(state.data?.messages || []), ...(contextHistory.data?.messages || []), ...(threadHistory.data?.messages || []), ...(matches || []), ...liveRows, ...older, ...threadOlder].some(message => message.conversationId === id && message.senderId === "flux-ai");
+      const hasFlux = conversation?.service === "flux" || [...(state.data?.messages || []), ...(contextHistory.data?.messages || []), ...(threadHistory.data?.messages || []), ...(matches || []), ...liveRows].some(message => message.conversationId === id && message.senderId === "flux-ai");
       if (hasFlux) {
-        const safe = (messages: Message[]) => messages.map(message => message.senderId === "flux-ai" ? { ...message, body: "Refreshing…", mediaIds: [] } : message);
-        state.setData(previous => previous ? { ...previous, messages: safe(previous.messages) } : previous);
-        setOlder(current => current.filter(message => message.senderId !== "flux-ai")); setThreadOlder(current => current.filter(message => message.senderId !== "flux-ai")); setMatches(null);
-        contextHistory.invalidate(); threadHistory.invalidate();
         void state.refresh(); if (thread) void threadHistory.refresh(); if (targetMessage) void contextHistory.refresh();
       }
       return;
     }
     if (event.conversationId !== id) return;
-    if (event.type === "conversation.revoked") { work.invalidate(); extras.invalidate(); accessGeneration.current++; state.invalidate("This conversation is no longer available."); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); return; }
+    if (event.type === "conversation.revoked") { work.invalidate("This conversation is no longer available."); extras.invalidate("This conversation is no longer available."); accessGeneration.current++; setMatches(null); setReply(undefined); return; }
+    if (event.message) { setMatches(previous => previous?.map(message => message.id === event.message!.id ? event.message! : message) || previous); if (reply?.id === event.message.id) setReply(event.message.deletedAt ? undefined : event.message); }
+    if (event.type === "message.removed") { setMatches(previous => previous?.filter(message => message.id !== event.targetId) || previous); if (reply?.id === event.targetId) setReply(undefined); }
+    if (event.conversation && !state.data && state.error) void state.refresh();
     if (event.conversation && state.data?.conversation.kind === "room" && JSON.stringify([state.data.conversation.roomPermissions, state.data.conversation.deniedRoleIds]) !== JSON.stringify([event.conversation.roomPermissions, event.conversation.deniedRoleIds])) void state.refresh();
     if (event.conversation) state.setData(previous => previous ? { ...previous, conversation: event.conversation!, members: event.author ? [...previous.members.filter(p => p.id !== event.author!.id), event.author] : previous.members } : previous);
     if (/^(artifact|request)\./.test(event.type)) void work.refresh();
     if (/^(pin|membership)\./.test(event.type)) void extras.refresh();
-  }), [global.messaging, id, state.refresh, state.data, contextHistory.data, threadHistory.data, matches, conversation?.service, liveRows, older, threadOlder, thread, targetMessage]);
+  }), [global.messaging, id, state.refresh, state.data, contextHistory.data, threadHistory.data, matches, conversation?.service, conversation?.communityId, liveRows, thread, targetMessage, needsWork, panel, reply]);
   useEffect(() => {
     setWorkView("work");
   }, [selectedArtifact]);
-  useEffect(() => {
-    setThreadOlder([]);
-    setThreadBefore(undefined);
-  }, [thread]);
-  useEffect(() => {
-    if (threadHistory.data)
-      setThreadBefore((current) =>
-        current === undefined ? threadHistory.data?.nextBefore || "" : current,
-      );
-  }, [threadHistory.data]);
-  useEffect(() => {
-    if (!detail) return;
-    setBefore((current) =>
-      current === undefined
-        ? detail.nextBefore ||
-          (detail.messages.length >= 50 ? detail.messages[0]?.id : undefined)
-        : current,
-    );
-  }, [detail]);
   useEffect(() => {
     const last = visible.filter(message => !message.delivery).at(-1);
     if (
@@ -609,7 +597,7 @@ function ConversationContent({ id }: { id: string }) {
       setParams(next);
     }
   }
-  if (state.loading) return <Loading label="Opening Conversation…" />;
+  if (state.loading && !state.data) return <Loading label="Opening Conversation…" />;
   if (!detail || !conversation)
     return (
       <div className="alloy-page">
@@ -674,6 +662,7 @@ function ConversationContent({ id }: { id: string }) {
         <div className="alloy-channel-title">
           <h1>{conversation.kind === "room" ? <Hash size={18} aria-hidden="true" /> : conversation.kind === "support" ? <ChatCircle size={18} aria-hidden="true" /> : null}<span>{conversation.subject}</span></h1>
           {support && <p className="alloy-channel-description">Marketplace Support</p>}
+          {global.connection === "recovering" && <p className="alloy-channel-description" role="status">Reconnecting… Your loaded conversation is still available.</p>}
         </div>
         <div className="alloy-actions alloy-conversation-tools">
           {selectedArtifact && <button type="button" className="alloy-icon alloy-discussion-toggle" aria-label={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} data-tooltip={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} aria-expanded={!discussionCollapsed} onClick={() => setDiscussionCollapsed(value => !value)}><ChatCircle size={17} /></button>}
@@ -825,20 +814,13 @@ function ConversationContent({ id }: { id: string }) {
             <div className="alloy-history-content">
             <ErrorNotice
               error={
-                thread
-                  ? threadHistory.error
-                  : targetMessage
-                    ? contextHistory.error
-                    : ""
+                thread || targetMessage ? history.error : ""
               }
               retry={() =>
-                void (thread
-                  ? threadHistory.refresh()
-                  : contextHistory.refresh())
+                void history.refresh()
               }
             />
-            {((thread && threadHistory.loading) ||
-              (targetMessage && contextHistory.loading)) && (
+            {(thread || targetMessage) && history.loading && !history.data && (
               <Loading label="Opening Message History…" />
             )}
             {thread && threadBefore && !targetMessage && (
@@ -855,10 +837,7 @@ function ConversationContent({ id }: { id: string }) {
                       thread,
                     );
                     if (generation !== accessGeneration.current || !isCurrentTask()) return;
-                    setThreadOlder((current) =>
-                      mergeMessages(page.messages, current),
-                    );
-                    setThreadBefore(page.nextBefore || "");
+                    threadHistory.setData(current => ({ messages: mergeMessages(page.messages, current?.messages || []), nextBefore: page.nextBefore || "" }));
                   })
                 }
               >
@@ -874,10 +853,7 @@ function ConversationContent({ id }: { id: string }) {
                     const generation = accessGeneration.current;
                     const page = await alloyApi.messages(id, before);
                     if (generation !== accessGeneration.current || !isCurrentTask()) return;
-                    setOlder((current) =>
-                      mergeMessages(page.messages, current),
-                    );
-                    setBefore(page.nextBefore || "");
+                    state.setData(current => current ? { ...current, messages: mergeMessages(page.messages, current.messages), nextBefore: page.nextBefore || "" } : current);
                   })
                 }
               >
@@ -920,7 +896,7 @@ function ConversationContent({ id }: { id: string }) {
                 />
                 </Fragment>
               ))
-            ) : (
+            ) : history.data && !history.loading ? (
               <Empty
                 title={
                   matches
@@ -938,7 +914,7 @@ function ConversationContent({ id }: { id: string }) {
                       : "Share a thought, ask a question, or put something on the table."}
                 </p>
               </Empty>
-            )}
+            ) : null}
             </div>
           </div>
           {scroll.newMessages && <button className="alloy-new-messages" onClick={scroll.bottom}>New Messages ↓</button>}

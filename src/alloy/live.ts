@@ -1,11 +1,15 @@
 import { API_BASE } from "../services/api";
-import { applicationHeaders, applicationRequestScope } from "../services/application";
+import {
+  applicationHeaders,
+  applicationRequestScope,
+} from "../services/application";
 import type { Conversation, Message, Person } from "./api";
 
 export type LiveEvent = {
   seq: number;
   type: string;
   recovery?: boolean;
+  reason?: string;
   conversationId?: string;
   communityId?: string;
   targetId?: string;
@@ -22,31 +26,73 @@ export type LiveBatch = {
 /** One cookie-authenticated stream per app session. The cursor is not a credential. */
 export function connectAlloyLive(
   after: number,
-  receive: (batch: LiveBatch) => void,
+  receive: (batch: LiveBatch) => void | Promise<void>,
   expired: () => void,
+  status: (value: "connecting" | "connected" | "recovering") => void = () => {},
 ) {
-  const scope = applicationRequestScope("alloy"), headers = applicationHeaders("alloy");
+  const scope = applicationRequestScope("alloy"),
+    headers = applicationHeaders("alloy");
   let cursor = after,
     stopped = false,
     attempt = 0,
+    lastActivity = 0,
+    foregroundQueued = false,
+    processing = false,
+    recoverNow = false,
     controller: AbortController | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let watchdog: ReturnType<typeof setTimeout> | undefined;
+  const healthyFor = 45000; // The server already sends a heartbeat every 15 seconds.
   function schedule() {
-    if (stopped || scope.signal.aborted) return;
+    if (stopped || scope.signal.aborted || timer || controller) return;
     timer = setTimeout(
-      () => void open(),
-      Math.min(15000, 500 * 2 ** Math.min(attempt++, 5)),
+      () => {
+        timer = undefined;
+        void open();
+      },
+      recoverNow ? 0 : Math.min(15000, 500 * 2 ** Math.min(attempt++, 5)),
     );
+    recoverNow = false;
   }
   async function open() {
     clearTimeout(timer);
-    if (stopped || scope.signal.aborted) return;
+    timer = undefined;
+    if (stopped || scope.signal.aborted || controller) return;
     if (navigator.onLine === false) {
       schedule();
       return;
     }
     const current = new AbortController();
     controller = current;
+    lastActivity = Date.now();
+    status(attempt ? "recovering" : "connecting");
+    const currentConnection = () =>
+      !stopped &&
+      !scope.signal.aborted &&
+      controller === current &&
+      !current.signal.aborted;
+    function activity() {
+      lastActivity = Date.now();
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => {
+        if (
+          currentConnection() &&
+          !processing &&
+          document.visibilityState === "visible"
+        )
+          current.abort();
+      }, healthyFor);
+    }
+    activity();
+    async function dispatch(batch: LiveBatch) {
+      processing = true;
+      try {
+        await receive(batch);
+      } finally {
+        processing = false;
+        if (currentConnection()) activity();
+      }
+    }
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     try {
       const response = await fetch(`${API_BASE}/alloy/events?after=${cursor}`, {
@@ -55,7 +101,7 @@ export function connectAlloyLive(
         signal: current.signal,
         cache: "no-store",
       });
-      if (stopped || current.signal.aborted) return;
+      if (!currentConnection()) return;
       if ([401, 403].includes(response.status)) {
         stopped = true;
         expired();
@@ -73,6 +119,8 @@ export function connectAlloyLive(
       while (!stopped && !current.signal.aborted) {
         const chunk = await reader.read();
         if (chunk.done) break;
+        if (!currentConnection()) return;
+        activity();
         buffer += decoder.decode(chunk.value, { stream: true });
         if (buffer.length > 2_000_000)
           throw new Error("Live event exceeds the delivery limit");
@@ -86,19 +134,42 @@ export function connectAlloyLive(
             ?.slice(6)
             .trim();
           if (stopped || current.signal.aborted) return;
-          if (name === "invalidate") {
-            const access = frame.includes('"access":true');
-            receive({
+          const data = frame
+            .split("\n")
+            .filter((line) => line.startsWith("data:"))
+            .map((line) => line.slice(5).trimStart())
+            .join("\n");
+          if (name === "reconcile") {
+            const value = JSON.parse(data);
+            await dispatch({
               cursor,
               hasMore: false,
               events: [
                 {
                   seq: cursor,
-                  type: access ? "access.changed" : "sources.changed",
+                  type: "connection.reconcile",
+                  recovery: true,
+                  reason: value.reason,
+                },
+              ],
+            });
+            if (!currentConnection()) return;
+            continue;
+          }
+          if (name === "invalidate") {
+            const access = JSON.parse(data).access === true;
+            await dispatch({
+              cursor,
+              hasMore: false,
+              events: [
+                {
+                  seq: cursor,
+                  type: access ? "access.recheck" : "sources.changed",
                   recovery: true,
                 },
               ],
             });
+            if (!currentConnection()) return;
             continue;
           }
           if (name === "expired") {
@@ -109,16 +180,19 @@ export function connectAlloyLive(
           if (name === "reconnect")
             throw new Error("Live connection restarting");
           if (name !== "changes") continue;
-          const data = frame
-            .split("\n")
-            .filter((line) => line.startsWith("data:"))
-            .map((line) => line.slice(5).trimStart())
-            .join("\n");
           const batch: LiveBatch = JSON.parse(data);
+          if (
+            !Number.isSafeInteger(batch.cursor) ||
+            batch.cursor < 0 ||
+            !Array.isArray(batch.events)
+          )
+            throw new Error("Invalid live cursor");
           if (stopped || current.signal.aborted) return;
-          receive(batch);
+          await dispatch(batch);
+          if (!currentConnection()) return;
           cursor = batch.cursor;
           attempt = 0;
+          status("connected");
         }
       }
     } catch (error) {
@@ -128,9 +202,11 @@ export function connectAlloyLive(
           error instanceof Error ? error.name : "network",
         );
     } finally {
-      await reader?.cancel().catch(() => undefined);
+      void reader?.cancel().catch(() => undefined);
       if (controller === current) {
+        clearTimeout(watchdog);
         controller = undefined;
+        if (!stopped) status("recovering");
         schedule();
       }
     }
@@ -139,21 +215,36 @@ export function connectAlloyLive(
     if (
       document.visibilityState !== "visible" ||
       navigator.onLine === false ||
-      stopped
+      stopped ||
+      scope.signal.aborted ||
+      foregroundQueued
     )
       return;
-    controller?.abort();
-    controller = undefined;
-    attempt = 0;
-    void open();
+    foregroundQueued = true;
+    queueMicrotask(() => {
+      foregroundQueued = false;
+      if (stopped || scope.signal.aborted) return;
+      if (controller && (processing || Date.now() - lastActivity < healthyFor))
+        return;
+      recoverNow = true;
+      if (controller) controller.abort();
+      else {
+        clearTimeout(timer);
+        timer = undefined;
+        schedule();
+      }
+    });
   }
   window.addEventListener("online", foreground);
+  window.addEventListener("focus", foreground);
   document.addEventListener("visibilitychange", foreground);
   const disconnect = () => {
     stopped = true;
     clearTimeout(timer);
+    clearTimeout(watchdog);
     controller?.abort();
     window.removeEventListener("online", foreground);
+    window.removeEventListener("focus", foreground);
     document.removeEventListener("visibilitychange", foreground);
     scope.signal.removeEventListener("abort", disconnect);
     scope.dispose();

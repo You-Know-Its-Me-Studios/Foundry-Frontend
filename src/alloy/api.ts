@@ -231,6 +231,7 @@ export type ConversationSection = { members?: Person[]; pins?: Pin[]; artifacts?
 export type Bootstrap = Pick<Home, "profileId" | "preferences" | "messageNotificationsEnabled" | "templates" | "cursor" | "capabilities" | "iceServers" | "departedOverrideIds">;
 export type AlloySummary = { profileId: string; unread: number; directUnread: number; alerts: Conversation[]; cursor: number; messageNotificationsEnabled: boolean };
 export type NavigationPage = { conversations: Conversation[]; communities: Community[]; conversationRequests?: Home["conversationRequests"]; next?: string };
+export type Reconciliation = { conversations: Conversation[]; communities: Community[]; messages: Message[]; revokedConversationIds: string[]; revokedCommunityIds: string[]; missingMessageIds: string[] };
 export type Activity = Pick<Home, "requests" | "artifacts" | "invites" | "conversationRequests"> & { conversations: Conversation[]; next?: string };
 export type SearchResult = {
   next?: string;
@@ -253,10 +254,11 @@ export const alloyApi = {
   cancelEmailChange: () => request("/auth/alloy/email", "DELETE"),
   confirmEmailChange: (id: string, code: string, factorCode?: string) =>
     request<{ email: string }>("/auth/alloy/email/confirm", "POST", { id, emailCode: code, factorCode }),
-  preferences: () => request<AlloyPreferences>("/alloy/preferences"),
+  preferences: (signal?: AbortSignal) => request<AlloyPreferences>("/alloy/preferences", "GET", undefined, { signal }),
   savePreferences: (patch: PreferencePatch) =>
     request<AlloyPreferences>("/alloy/preferences", "PATCH", patch),
   bootstrap: (signal?: AbortSignal) => request<Bootstrap>("/alloy/bootstrap", "GET", undefined, { signal }),
+  reconcile: (input: { conversationIds: string[]; communityIds: string[]; messageIds: string[] }, signal?: AbortSignal) => request<Reconciliation>("/alloy/reconcile", "POST", input, { signal, safeRead: true }),
   summary: (signal?: AbortSignal) => request<AlloySummary>("/alloy/summary", "GET", undefined, { signal }),
   countSummary: (signal?: AbortSignal) => request<Pick<AlloySummary, "profileId" | "unread" | "directUnread">>("/alloy/summary", "GET", undefined, { signal }),
   navigation: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", options: { after?: string; communityId?: string; conversationId?: string } = {}, signal?: AbortSignal) => request<NavigationPage>(`/alloy/navigation?${new URLSearchParams({ scope, ...Object.fromEntries(Object.entries(options).filter((entry): entry is [string, string] => !!entry[1])) })}`, "GET", undefined, { signal }),
@@ -275,9 +277,11 @@ export const alloyApi = {
     q?: string,
     threadId?: string,
     around?: string,
+    signal?: AbortSignal,
   ) =>
     request<{ messages: Message[]; nextBefore?: string }>(
       `/alloy/conversations/${path(id)}/messages?${new URLSearchParams({ ...(before ? { before } : {}), ...(q ? { q } : {}), ...(threadId ? { threadId } : {}), ...(around ? { around } : {}), limit: "50" })}`,
+      "GET", undefined, { signal },
     ),
   fluxConversation: () => request<Conversation>("/alloy/flux/conversation", "POST", {}),
   startDirectMessage: (input: { recipientId: string; body: string; clientId: string }) =>

@@ -2,6 +2,7 @@ import { alloyApi, type Message } from "./api";
 import { fluxApi } from "./Flux";
 import type { LiveEvent } from "./live";
 import { ServiceError } from "../domain/models";
+import { ConversationCache } from "./retained";
 
 export type OutgoingMessage = Readonly<{
   clientId: string;
@@ -38,6 +39,11 @@ export function mergeMessages<T extends Message>(older: T[], newer: T[]): T[] {
 /** Submitted payloads live for this authenticated app session, never in storage. */
 export class MessagingSession {
   readonly positions = new Map<string, import("./useTimelineScroll").TimelinePosition>();
+  readonly conversations = new ConversationCache(
+    id => this.receive({ seq: 0, type: "conversation.revoked", conversationId: id }),
+    id => { for (const key of this.positions.keys()) if (key.startsWith(`${id}:`)) this.positions.delete(key); },
+    conversationId => this.receive({ seq: 0, type: "conversation.authorized", conversationId }),
+  );
   private rows: TimelineMessage[] = [];
   private listeners = new Set<() => void>();
   private eventListeners = new Set<(event: LiveEvent) => void>();
@@ -72,30 +78,13 @@ export class MessagingSession {
   }
   receive(event: LiveEvent) {
     if (!this.active) return;
-    if (event.type === "sources.changed") {
+    if (["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
       this.rows = this.rows.filter((row) => row.senderId !== "flux-ai");
       this.publish();
     }
-    if (
-      event.type === "reset" ||
-      /^(membership|access|community)\./.test(event.type)
-    ) {
-      if (!event.recovery)
-        for (const item of this.pending.values()) item.generation++;
-      this.rows = this.rows
-        .filter((row) => row.delivery)
-        .map((row) =>
-          event.recovery
-            ? row
-            : {
-                ...row,
-                delivery: "failed",
-                deliveryError: "Access changed. Retry to confirm delivery.",
-              },
-        );
-      this.publish();
-    }
+    this.conversations.receive(event);
     if (event.conversation) this.revoked.delete(event.conversation.id);
+    if (event.type === "conversation.authorized" && event.conversationId) this.revoked.delete(event.conversationId);
     if (event.type === "conversation.revoked") {
       this.revoked.add(event.conversationId!);
       this.rows = this.rows.filter(
@@ -104,8 +93,10 @@ export class MessagingSession {
       for (const [key, item] of this.pending)
         if (item.payload.conversationId === event.conversationId)
           this.pending.delete(key);
+      for (const key of this.positions.keys()) if (key.startsWith(`${event.conversationId}:`)) this.positions.delete(key);
       this.publish();
     }
+    if (event.type === "message.removed") { this.rows = this.rows.filter(row => row.id !== event.targetId); this.publish(); }
     if (event.message) this.confirm(event.message);
     for (const listener of this.eventListeners) listener(event);
   }
@@ -126,7 +117,7 @@ export class MessagingSession {
   }
   enqueue(payload: OutgoingMessage) {
     if (!this.active || payload.senderId !== this.profileId) return;
-    this.revoked.delete(payload.conversationId);
+    if (this.revoked.has(payload.conversationId)) return;
     const frozen = Object.freeze({
       ...payload,
       mediaIds: [...payload.mediaIds],
@@ -235,6 +226,7 @@ export class MessagingSession {
     this.active = true;
   }
   dispose() {
+    this.conversations.clear();
     this.positions.clear();
     this.epoch++;
     this.active = false;
