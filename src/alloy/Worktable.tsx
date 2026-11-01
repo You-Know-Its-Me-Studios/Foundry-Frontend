@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useUploadDestination } from "../uploads/hooks";
+import { ExistingFilePicker } from "../files/MyFiles";
+import type { MediaAttachment } from "../domain/models";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -51,22 +54,28 @@ export function ArtifactCreator({
   anchor,
   close,
   done,
+  initialKind,
 }: {
   conversationId: string;
   anchor: HTMLButtonElement | null;
   close: () => void;
   done: (artifact: Artifact) => void;
+  initialKind?: Artifact["kind"];
 }) {
   const isCurrentTask = useTaskScope(conversationId);
   const { services } = useApp();
   const [title, setTitle] = useState(""),
-    [kind, setKind] = useState<Artifact["kind"]>("image"),
+    [kind, setKind] = useState<Artifact["kind"]>(initialKind || "image"),
     [intent, setIntent] = useState("just-sharing"),
     [text, setText] = useState(""),
     [notes, setNotes] = useState(""),
     [media, setMedia] = useState<{ id: string; name: string }>();
   const action = useAction(),
     upload = useAction();
+  const uploadDestination = `artifact:new:${conversationId}:${kind}`;
+  const [existingFiles, setExistingFiles] = useState(false);
+  useEffect(() => { if (initialKind && initialKind !== kind && ["image", "code", "text", "file"].includes(initialKind)) { setMedia(undefined); setKind(initialKind); } }, [initialKind]);
+  const supersedeUpload = useUploadDestination<MediaAttachment>(uploadDestination, media => { upload.clearError(); setMedia({ id: media.id, name: media.name }); if (!title) setTitle(media.name.slice(0, 100)); });
   async function submit(e: FormEvent) {
     e.preventDefault();
     await action.run(async () => {
@@ -166,16 +175,15 @@ export function ArtifactCreator({
                   const file = e.target.files?.[0];
                   if (file)
                     void upload.run(async () => {
-                      const result = await services.media.upload(file);
-                      if (!isCurrentTask()) return;
-                      setMedia({ id: result.id, name: result.name });
-                      if (!title) setTitle(file.name.slice(0, 100));
+                      await services.media.upload(file, { destination: { key: uploadDestination, label: "New Workbench Contribution", href: `/alloy/messages/${conversationId}?uploadWork=${kind}`, replace: true } });
                     });
                 }}
               />
             </Field>
           )}
           {media && <p className="alloy-muted">{media.name} uploaded</p>}
+          {!["text", "code"].includes(kind) && <button type="button" className="text-link" onClick={() => setExistingFiles(true)}>Choose From My Files</button>}
+          {existingFiles && <ExistingFilePicker accept={kind === "image" ? ["image/png", "image/jpeg", "image/webp", "image/gif"] : ["text/plain", "text/markdown"]} close={() => setExistingFiles(false)} choose={row => { supersedeUpload(); setMedia({ id: row.id, name: row.name }); if (!title) setTitle(row.name.slice(0, 100)); setExistingFiles(false); }} />}
           <Field label="Context (Optional)">
             <textarea
               rows={2}
@@ -861,6 +869,8 @@ function VersionCreator({
     [name, setName] = useState(""),
     action = useAction(),
     upload = useAction();
+  const uploadDestination = `artifact:iteration:${artifact.id}`;
+  useUploadDestination<MediaAttachment>(uploadDestination, media => { upload.clearError(); setMediaId(media.id); setName(media.name); });
   return (
     <TaskPage title={`New Iteration of ${artifact.title}`} close={close}>
       <form
@@ -914,9 +924,7 @@ function VersionCreator({
                   const file = e.target.files?.[0];
                   if (file)
                     void upload.run(async () => {
-                      const media = await services.media.upload(file);
-                      setMediaId(media.id);
-                      setName(media.name);
+                      await services.media.upload(file, { destination: { key: uploadDestination, label: "Workbench Iteration", href: `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`, replace: true } });
                     });
                 }}
               />
@@ -942,3 +950,5 @@ function VersionCreator({
     </TaskPage>
   );
 }
+
+

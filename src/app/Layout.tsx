@@ -1,4 +1,5 @@
 import { authenticationPath, isAuthenticationPath } from "../domain/application";
+import { UploadButton } from "../uploads/UploadManager";
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { OnboardingProvider } from "../onboarding/state";
 import { OnboardingShell } from "../onboarding/Gate";
@@ -374,6 +375,8 @@ function HeaderAccount() {
             aria-label="Account Options"
           >
             <span className="header-account-name">{person.name}</span>
+            <Link to="/workspace/files"><Folder size={18} /> My Files</Link>
+            <UploadButton />
             <Link to="/workspace">
               <SquaresFour size={18} /> Workspace
             </Link>
@@ -422,6 +425,7 @@ function WorkspaceNavigation() {
     ["/workspace", "Home", SquaresFour],
     ["/workspace/notifications", "Notifications", Bell],
     ["/workspace/saved", "Bookmarks", BookmarkSimple],
+    ["/workspace/files", "My Files", Folder],
     ["/workspace/settings", "Profile & Account", Gear],
   ] as const;
   const activity = [

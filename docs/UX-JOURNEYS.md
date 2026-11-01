@@ -259,3 +259,11 @@ Field labels use the shared 14px token and supporting field text uses 12px, incl
 Foundry's home heading states its existing purpose. Alloy uses direct destination headings, subdued context labels and Title Case without changing user content, approved marks, the Flux image or message-action icons. Course discard/reload confirmations reuse the existing shared dialog, keep failures actionable, and retain current text when a reload fails. The notification pending label uses a valid UTF-8 ellipsis.
 
 These presentation changes received source review. No new test execution or browser/visual acceptance is claimed; the owner requested that testing stop. Production builds are release compilation, not interaction verification.
+
+## Upload Manager and My Files
+
+Foundry exposes My Files in Workspace and the account menu; Alloy exposes it in its application rail. Uploads reopens the shared queue. Each row shows its real transfer, finalization/processing state and original destination, with Cancel, Retry/Check Status, Cancel All and Clear Completed. Closing or internal navigation keeps the queue running; clearing completed rows does not delete files. The queue is memory-only and does not survive a full browser reload.
+
+My Files provides owner-scoped folder navigation/breadcrumbs, New Folder, multi-file upload/drop, search, stable paginated sorting, list/grid views, selection/bulk organization, rename/move/star, Recent, Bin/Restore, supported previews and authorized downloads. Generic existing-file pickers reuse IDs in message and editor attachments. Course and Marketplace uploads retain their source-specific validation and ownership rules. Before Bin/permanent deletion, safe use descriptions explain retention. Referenced files cannot be permanently deleted; folders must be empty before permanent deletion. Historical Marketplace files without an explicit uploader remain excluded.
+
+Implementation/source review only for this change. No local tests, builds, browser journeys, screenshots, benchmarks or QA were executed at the owner's direction; prior evidence does not verify these interactions.

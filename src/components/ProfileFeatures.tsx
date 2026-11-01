@@ -1251,6 +1251,7 @@ export function WorkSampleFields({
         />
       </Field>
       <UploadField
+        destinationKey={`profile-work:${x.id}`}
         imageOnly
         label="Add Work Image"
         onStored={(mediaId) => set({ mediaId })}

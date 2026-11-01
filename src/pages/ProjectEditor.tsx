@@ -704,6 +704,7 @@ function Editor() {
                       />
                     )}
                     <UploadField
+                      destinationKey={`project-evidence:${artifact.id}`}
                       onStored={(mediaId, name) =>
                         set({
                           evidence: input.evidence.map((a) =>

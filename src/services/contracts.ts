@@ -124,7 +124,7 @@ export interface FoundryServices {
   };
   notifications: { read(id: Id): Promise<void>; readAll(ids: Id[]): Promise<void> };
   media: {
-    upload(file: File): Promise<MediaAttachment>;
+    upload(file: File, options?: import("../domain/uploads").MediaUploadOptions): Promise<MediaAttachment>;
     url(id: Id): Promise<string>;
     remove(id: Id): Promise<void>;
   };

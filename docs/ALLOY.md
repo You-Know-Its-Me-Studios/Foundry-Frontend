@@ -196,3 +196,7 @@ The Hub Briefing uses the main workspace with responsive Catch Up, Active Discus
 Room/DM entry into Workbench carries a constrained internal return destination. Contribution and nested iteration Back/Close preserve the appropriate level; refresh/direct links fall back to their actual owning conversation. Hub-level Workbench returns to its Hub. Reading position is in-session memory only. Rooms remain absent from Messages. Live source/access changes invalidate targeted Briefing state while routine updates retain mounted content.
 
 Existing local Workbench/Briefing evidence includes six passing combined journeys at320/390/768/1440. The latest summary-only parent fetch and expanded DM/nested-iteration journeys have not received another browser run after the owner stopped browser work. See the parent QA Combined evidence for exact executions.
+
+## Upload Queue and Owner Files
+
+My Files and Uploads are available in Alloy's rail. Shared transfers keep the original account, conversation/thread or Workbench destination through internal navigation. Multipart progress and server processing are separate; cancelled Course media cannot later apply itself, and older replacement uploads cannot overwrite a deliberate manual file/photo choice. Existing-file reuse keeps media IDs and objects; message and Workbench reference protection remains server-enforced. This change has source review only, with runtime/UI checks left to the owner.

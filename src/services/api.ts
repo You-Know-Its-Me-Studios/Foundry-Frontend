@@ -2,6 +2,8 @@ import { applicationHeaders, applicationRequestScope, broadcastLogout, broadcast
 import { safeApplicationDestination } from "../domain/application";
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import { announceUsageLimit, parseUsageLimit } from "../usage/events";
+import { uploadManager } from "../uploads/manager";
+import type { MediaAttachment } from "../domain/models";
 import { isDemoHost } from "../domain/site-hosts";
 import type { FoundryServices } from "./contracts";
 import type { AccountIdentity } from "../domain/identity";
@@ -68,6 +70,7 @@ type SessionFlight = {
 };
 type ApplicationSession = { profileId?: string | null; csrfToken?: string; epoch: number; initialization?: SessionFlight };
 const sessions: Record<Application, ApplicationSession> = { foundry: { epoch: 0 }, alloy: { epoch: 0 } };
+export const applicationProfile = (application: Application) => sessions[application].profileId;
 const abortSession = () =>
   new DOMException("The account request was superseded.", "AbortError");
 function clearSession(application = currentApplication()) {
@@ -271,6 +274,42 @@ const reinitialize = async (application = currentApplication()) => {
   dispatchAccountEvent("foundry-account-changed", application);
   return value;
 };
+/** Upload bodies stay in an app-session scope, independent of route read scopes. */
+export async function uploadBody<T>(path: string, file: File, clientId: string, application: Application, profileId: string, signal: AbortSignal, progress: (loaded: number, total: number) => void, processing: () => void): Promise<T> {
+  await ready({ application, signal });
+  if (sessions[application].profileId !== profileId) throw abortSession();
+  const epoch = sessions[application].epoch, scope = applicationRequestScope(application, signal);
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const xhr = new XMLHttpRequest(), abort = () => xhr.abort();
+      const finish = () => scope.signal.removeEventListener("abort", abort);
+      scope.signal.addEventListener("abort", abort, { once: true });
+      xhr.open("POST", `${API_BASE}${path}`); xhr.withCredentials = true;
+      xhr.setRequestHeader("X-Foundry-App", application); xhr.setRequestHeader("X-CSRF-Token", sessions[application].csrfToken!); xhr.setRequestHeader("X-Upload-Id", clientId);
+      xhr.upload.onprogress = event => { if (event.lengthComputable) progress(event.loaded, event.total); };
+      xhr.upload.onload = () => processing();
+      xhr.onabort = () => { finish(); reject(scope.signal.reason || new DOMException("Upload cancelled.", "AbortError")); };
+      xhr.onerror = () => { finish(); reject(new Error("Connection lost. Retry the upload.")); };
+      xhr.onload = () => {
+        finish();
+        if (scope.signal.aborted || sessions[application].epoch !== epoch) { reject(abortSession()); return; }
+        let data: { error?: { code?: ErrorCode; message?: string; fields?: Record<string, string>; usageLimit?: unknown } };
+        try { data = JSON.parse(xhr.responseText); } catch { reject(new Error("Upload confirmation could not be read. Retry to recover the result.")); return; }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(data as T);
+        else {
+          const error = data.error;
+          if (xhr.status === 401) { clearSession(application); dispatchAccountEvent("foundry-session-expired", application); }
+          if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-account-changed", application);
+          const usageLimit = error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
+          if (usageLimit) announceUsageLimit({ application, profileId, notice: usageLimit });
+          reject(new ServiceError(error?.code || "STORAGE", error?.message || "This file could not be uploaded.", error?.fields, usageLimit));
+        }
+      };
+      if (scope.signal.aborted) { finish(); reject(scope.signal.reason); return; }
+      const body = new FormData(); body.set("file", file); xhr.send(body);
+    });
+  } finally { scope.dispose(); }
+}
 export const authClient = {
   names: (name: string, handle: string) =>
     request<{ name: boolean; handle: boolean }>(
@@ -511,10 +550,17 @@ export class HttpFoundry implements FoundryServices {
     readAll: (ids) => request("/notifications/read-all", "POST", { ids }),
   };
   media: FoundryServices["media"] = {
-    upload: (file) => {
-      const body = new FormData();
-      body.set("file", file);
-      return request("/media", "POST", body);
+    upload: async (file, options) => {
+      const application = currentApplication(), expected = sessions[application].profileId, destination = { ...(options?.destination || { key: `route:${window.location.pathname}`, label: "Attachments", href: window.location.pathname + window.location.search }) };
+      const auth = await session(undefined, { application });
+      if (!auth.profileId) throw new ServiceError("PERMISSION", "Sign in before uploading a file.");
+      if (expected && expected !== auth.profileId) throw abortSession();
+      return uploadManager.enqueue<MediaAttachment>(file, application, auth.profileId, destination, async transfer => {
+        const media = await uploadBody<MediaAttachment>("/media", file, transfer.clientId, application, auth.profileId!, transfer.signal, transfer.progress, transfer.processing);
+        if (options?.folderId) await request("/files/actions", "POST", { items: [{ source: "media", id: media.id }], action: "move", target: options.folderId }, { signal: transfer.signal, application });
+        if (destination.key.startsWith("my-files:")) uploadManager.acknowledge(transfer.clientId);
+        return media;
+      });
     },
     url: async (id) => (await request<{ url: string }>(`/media/${id}/url`)).url,
     remove: (id) => request(`/media/${id}`, "DELETE"),

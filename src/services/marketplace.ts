@@ -1,7 +1,8 @@
 import { applicationRequestScope, applicationUrl, currentApplication } from "./application";
 import type { ViewData } from "../domain/models";
 import type { SellerPayouts, SellerPayoutDetails } from "../domain/payouts";
-import { request, API_BASE } from "./api";
+import { request, API_BASE, authClient, applicationProfile } from "./api";
+import { uploadManager, type Transfer, type UploadResult } from "../uploads/manager";
 import type {
   MarketAccount,
   MarketCart,
@@ -137,6 +138,7 @@ export interface MarketplaceServices {
     input: Pick<
       MarketRelease,
       | "version"
+      | "revision"
       | "majorVersion"
       | "changelog"
       | "availableAt"
@@ -332,6 +334,7 @@ export class HttpMarketplace implements MarketplaceServices {
     input: Pick<
       MarketRelease,
       | "version"
+      | "revision"
       | "majorVersion"
       | "changelog"
       | "availableAt"
@@ -455,7 +458,16 @@ export class HttpMarketplace implements MarketplaceServices {
     purpose: "full" | "demo" | "browser",
     progress: (percent: number) => void,
   ) {
-    const application = currentApplication(), scope = applicationRequestScope(application), options = { application, signal: scope.signal };
+    const application = currentApplication(), expected = applicationProfile(application), account = await authClient.session(undefined, application);
+    if (!expected || account.profileId !== expected) throw new Error("Sign in to the original account before uploading a file.");
+    const profileId = account.profileId;
+    return uploadManager.enqueue(file, application, profileId, { key: `market:${productId}:${releaseId}:${purpose}:${platform}`, label: "Product Release Files", href: `/workspace/marketplace/products/${encodeURIComponent(productId)}` }, async transfer => {
+      const result = await this.uploadRaw(productId, releaseId, file, platform, purpose, progress, transfer, application);
+      uploadManager.acknowledge(transfer.clientId); return result;
+    }, (value, signal) => request<UploadResult>(`/files/market/${encodeURIComponent(value.id)}/status`, "GET", undefined, { application, signal }));
+  }
+  private async uploadRaw(productId: string, releaseId: string, file: File, platform: string, purpose: "full" | "demo" | "browser", progress: (percent: number) => void, transfer: Transfer, application: import("./application").Application) {
+    const scope = applicationRequestScope(application, transfer.signal), options = { application, signal: scope.signal };
     try {
     const sample = new Uint8Array(
       await new Blob([
@@ -473,6 +485,7 @@ export class HttpMarketplace implements MarketplaceServices {
       .join("");
     const upload = await request<{
       id: string;
+      state?: string;
       partSize: number;
       partCount: number;
       parts: { number: number; etag: string; size: number }[];
@@ -486,8 +499,10 @@ export class HttpMarketplace implements MarketplaceServices {
         platform,
         purpose,
         fingerprint,
+        clientId: transfer.clientId,
       }, options,
     );
+    if (upload.state && upload.state !== "uploading") { transfer.progress(file.size, file.size); return { id: upload.id, state: upload.state }; }
     const parts: { number: number; etag: string }[] = [];
     for (let part = 1; part <= upload.partCount; part++) {
       const start = (part - 1) * upload.partSize,
@@ -498,6 +513,7 @@ export class HttpMarketplace implements MarketplaceServices {
       );
       if (stored) {
         parts.push({ number: part, etag: stored.etag });
+        transfer.progress(start + chunk.size, file.size);
         progress(Math.floor(((start + chunk.size) / file.size) * 100));
         continue;
       }
@@ -517,13 +533,14 @@ export class HttpMarketplace implements MarketplaceServices {
             if (scope.signal.aborted) { detach(); reject(scope.signal.reason); return; }
             xhr.open("PUT", signed.url);
             xhr.withCredentials = false;
-            xhr.upload.onprogress = (e) =>
+            xhr.upload.onprogress = (e) => {
+              transfer.progress(start + e.loaded, file.size);
               progress(
                 Math.min(
                   99,
                   Math.floor(((start + e.loaded) / file.size) * 100),
                 ),
-              );
+              ); };
             xhr.onerror = () => { detach(); reject(new Error("The upload was interrupted. Retry the file.")); };
             xhr.onload = () => {
               detach();
@@ -544,6 +561,7 @@ export class HttpMarketplace implements MarketplaceServices {
       }
       parts.push({ number: part, etag: etag! });
     }
+    transfer.processing();
     const result = await request<{ id: string; state: string }>(
       `/marketplace/uploads/${upload.id}/complete`,
       "POST",
@@ -643,3 +661,4 @@ export class HttpMarketplace implements MarketplaceServices {
 // Live and demo use the same HTTP contract; API_BASE selects the server-isolated
 // namespace. There is no mock fallback after a network or authorization error.
 export const marketplaceServices: MarketplaceServices = new HttpMarketplace();
+

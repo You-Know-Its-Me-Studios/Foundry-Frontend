@@ -167,6 +167,7 @@ export interface MarketStore {
   demo?: boolean;
 }
 export interface MarketRelease {
+  revision?: number;
   productState?: "finished" | "early-access";
   id: string;
   productId: string;

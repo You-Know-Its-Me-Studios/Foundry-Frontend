@@ -1,50 +1,52 @@
-import { applicationRequestScope, currentApplication, type Application } from "../services/application";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useApp } from "../app/state";
+import { currentApplication } from "../services/application";
+import { authClient, request } from "../services/api";
 import { courseServices } from "../services/courses";
 import type { CourseFile } from "../domain/courses";
+import { uploadManager, type UploadResult } from "../uploads/manager";
+import { useUploads } from "../uploads/hooks";
+import { putUploadPart } from "../uploads/transport";
 
-type Transfer = { application: Application; file: File; requestId: string; prepared?: CourseFile; parts: { number: number; etag: string }[]; cancel: AbortController };
-export function useCourseUpload(courseId: string, refresh: () => Promise<void>) {
-  const [progress, setProgress] = useState<number>(), [error, setError] = useState<Error>(), [completed, setCompleted] = useState<{ file: File; record: CourseFile }>();
-  const transfer = useRef<Transfer | undefined>(undefined), mounted = useRef(true), running = useRef(false);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; transfer.current?.cancel.abort(); }; }, []);
-  async function upload(file?: File) {
-    if (running.current) return;
-    if (file) transfer.current = { application: currentApplication(), file, requestId: crypto.randomUUID(), parts: [], cancel: new AbortController() };
-    const job = transfer.current; if (!job || job.application !== currentApplication()) return;
-    if (job.cancel.signal.aborted) job.cancel = new AbortController();
-    const scope = applicationRequestScope(job.application, job.cancel.signal), options = { application: job.application, signal: scope.signal };
-    running.current = true; setError(undefined); setCompleted(undefined); setProgress(0);
+export function useCourseUpload(courseId: string, refresh: () => Promise<void>, field = "files") {
+  const { application, data } = useApp(), key = `course:${courseId}:${field}`; useUploads();
+  const [localError, setLocalError] = useState<Error>();
+  const jobs = uploadManager.forDestination(application, data.session.profileId, key), job = jobs.at(-1);
+  const record = job?.result as CourseFile | undefined, file = job ? uploadManager.originalFile(job.id) : undefined;
+  const transferring = jobs.filter(value => ["Queued", "Uploading"].includes(value.status) || value.status === "Processing" && !value.result);
+  const progress = transferring.length ? Math.min(100, Math.round(transferring.reduce((sum, value) => sum + value.loaded, 0) / Math.max(1, transferring.reduce((sum, value) => sum + value.total, 0)) * 100)) : undefined;
+  const completed = job && record && file && !job.consumed && !["Failed", "Cancelled"].includes(job.status) ? { file, record } : undefined;
+  const results = jobs.filter(value => value.result).map(value => `${value.id}:${value.status}:${(value.result as CourseFile).state}`).join("|");
+  useEffect(() => { if (!results) return; if (!jobs.some(value => value.status === "Failed")) setLocalError(undefined); if (field === "files") jobs.filter(value => value.result && !["Cancelled", "Failed"].includes(value.status) && !value.consumed).forEach(value => uploadManager.acknowledge(value.id)); void refresh().catch(cause => setLocalError(cause instanceof Error ? cause : new Error("File status could not be refreshed."))); }, [results]);
+  async function upload(selected?: File) {
+    if (!selected) { if (job) uploadManager.retry(job.id); return; }
+    const app = currentApplication(), expected = data.session.profileId;
+    setLocalError(undefined);
     try {
-      if (!job.prepared || job.prepared.state === "preparing") job.prepared = await courseServices.beginUpload(courseId, job.requestId, job.file, options);
-      if (scope.signal.aborted) return;
-      if (job.prepared.state === "preparing") throw new Error("The upload is being prepared. Retry shortly.");
-      if (["rejected", "deleted"].includes(job.prepared.state)) throw new Error("Choose the file again to start a new upload.");
-      for (let part = 1; part <= job.prepared.partCount; part++) {
-        if (job.parts.some(value => value.number === part)) continue;
-        const grant = await courseServices.uploadPart(job.prepared.id, part, options);
-        const response = await fetch(grant.url, { method: "PUT", body: job.file.slice((part - 1) * job.prepared.partSize, part * job.prepared.partSize), signal: scope.signal, credentials: "omit" });
-        if (!response.ok) throw new Error("The file part could not be uploaded. Retry the upload.");
-        const etag = response.headers.get("ETag");
-        if (!etag) throw new Error("Upload confirmation is unavailable. Retry or contact support.");
-        job.parts.push({ number: part, etag });
-        if (mounted.current) setProgress(Math.round(part / job.prepared.partCount * 100));
-      }
-      if (scope.signal.aborted) return;
-      const record = await courseServices.completeUpload(job.prepared.id, job.parts, options);
-      if (scope.signal.aborted) return;
-      if (mounted.current) { await refresh(); if (!scope.signal.aborted && mounted.current) setCompleted({ file: job.file, record }); }
-    } catch (value) { if (!scope.signal.aborted && mounted.current) setError(value instanceof Error ? value : new Error("The upload failed. Retry.")); }
-    finally { scope.dispose(); running.current = false; if (mounted.current) setProgress(undefined); }
+      const account = await authClient.session(undefined, app);
+      if (!expected || account.profileId !== expected) throw new Error("Sign in to the original account before uploading.");
+      let prepared: CourseFile | undefined;
+      const parts: { number: number; etag: string }[] = [];
+      await uploadManager.enqueue(selected, app, expected, { key, label: field === "files" ? "Course Files" : field === "thumbnailId" ? "Course Thumbnail" : "Course Media", href: `/workspace/courses/${encodeURIComponent(courseId)}/edit?stage=${/^(lessons|exercises|sections)/.test(field) ? 1 : 0}`, replace: field !== "files" }, async transfer => {
+        const options = { application: app, signal: transfer.signal };
+        if (!prepared || prepared.state === "preparing" || prepared.state === "rejected") prepared = await courseServices.beginUpload(courseId, transfer.clientId, selected, options);
+        if (prepared.state === "preparing") throw new Error("This upload is still being prepared. Retry shortly.");
+        if (["rejected", "deleted"].includes(prepared.state)) throw new Error("This file could not be resumed. Select a corrected file.");
+        if (prepared.state !== "uploading") { transfer.progress(selected.size, selected.size); return prepared; }
+        for (let part = 1; part <= prepared.partCount; part++) {
+          if (parts.some(value => value.number === part)) continue;
+          const start = (part - 1) * prepared.partSize, chunk = selected.slice(start, Math.min(selected.size, start + prepared.partSize));
+          const grant = await courseServices.uploadPart(prepared.id, part, options);
+          const etag = await putUploadPart(grant.url, chunk, transfer.signal, loaded => transfer.progress(start + loaded, selected.size));
+          parts.push({ number: part, etag });
+        }
+        transfer.processing();
+        prepared = await courseServices.completeUpload(prepared.id, parts, options);
+        return prepared;
+      }, (value, signal) => request<UploadResult>(`/files/course/${encodeURIComponent(value.id)}/status`, "GET", undefined, { application: app, signal }));
+    } catch (cause) { if (!(cause instanceof DOMException && cause.name === "AbortError")) setLocalError(cause instanceof Error ? cause : new Error("The upload failed. Retry it from Uploads.")); }
   }
-  async function cancel() {
-    const job = transfer.current; job?.cancel.abort();
-    try {
-      if (job?.prepared) await courseServices.removeFile(job.prepared.id, { application: job.application });
-      if (transfer.current === job) transfer.current = undefined;
-      if (mounted.current) { setCompleted(undefined); setError(undefined); await refresh(); }
-    } catch (value) { if (mounted.current) setError(value instanceof Error ? value : new Error("The upload could not be canceled. Retry.")); }
-  }
-  function finish() { transfer.current = undefined; setCompleted(undefined); setError(undefined); }
-  return { progress, error, completed, upload, cancel, finish, retryable: !!transfer.current };
+  async function cancel() { if (field === "files") jobs.filter(value => ["Queued", "Uploading", "Processing"].includes(value.status)).forEach(value => uploadManager.cancel(value.id)); else if (job) uploadManager.cancel(job.id); setLocalError(undefined); }
+  function finish() { if (job) uploadManager.acknowledge(job.id); setLocalError(undefined); }
+  return { progress, error: localError || (job?.error ? new Error(job.error) : undefined), completed, upload, cancel, finish, retryable: !!job && ["Failed", "Cancelled"].includes(job.status) && record?.state !== "rejected" };
 }

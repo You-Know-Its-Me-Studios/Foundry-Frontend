@@ -1,5 +1,5 @@
 import { PROFILE_FIELD_LABELS } from "../domain/profile-publication";
-import { isDemoMode, isDemoSite } from "../services/api";
+import { isDemoMode, isDemoSite, isLocalMockMode } from "../services/api";
 import { interfaceLabel } from "../domain/live-ux";
 import {
   weeklyLabel,
@@ -38,6 +38,7 @@ import type {
   CollaborationTerms,
   Compensation,
   Id,
+  MediaAttachment,
   Opportunity,
   Profile,
   Project,
@@ -45,6 +46,8 @@ import type {
 } from "../domain/models";
 import { compensationLabel } from "../domain/validation";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
+import { useUploadDestination } from "../uploads/hooks";
+import { ExistingFilePicker } from "../files/MyFiles";
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
 const FieldControlContext = createContext<
@@ -891,17 +894,21 @@ export function MediaLink({
 }
 export function UploadField({
   onStored,
+  destinationKey,
   archive = false,
   imageOnly = false,
   label = "Upload Supporting Material",
 }: {
   onStored: (mediaId: Id, name: string) => void;
+  destinationKey: string;
   archive?: boolean;
   imageOnly?: boolean;
   label?: string;
 }) {
   const { services } = useApp();
   const task = useTask();
+  const location = useLocation(), [existing, setExisting] = useState(false);
+  const supersedeUpload = useUploadDestination<MediaAttachment>(destinationKey, media => { task.clearError(); setName(media.name); onStored(media.id, media.name); });
   const [preview, setPreview] = useState("");
   const [name, setName] = useState("");
   useEffect(
@@ -941,8 +948,8 @@ export function UploadField({
               file.type.startsWith("image/") ? URL.createObjectURL(file) : "",
             );
             void task.run(async () => {
-              const m = await services.media.upload(file);
-              onStored(m.id, m.name);
+              const media = await services.media.upload(file, { destination: { key: destinationKey, label, href: location.pathname + location.search, replace: true } });
+              if (isLocalMockMode) onStored(media.id, media.name);
             });
           }}
         />
@@ -961,6 +968,8 @@ export function UploadField({
         </div>
       )}
       <ErrorBox error={task.error} />
+      <button type="button" className="text-link" disabled={task.pending} onClick={() => setExisting(true)}>Choose From My Files</button>
+      {existing && <ExistingFilePicker accept={imageOnly ? ["image/png", "image/jpeg", "image/webp"] : ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "text/plain", "text/markdown", ...(archive ? ["application/zip"] : [])]} close={() => setExisting(false)} choose={row => { supersedeUpload(); task.clearError(); setPreview(""); onStored(row.id, row.name); setName(row.name); setExisting(false); }} />}
     </div>
   );
 }

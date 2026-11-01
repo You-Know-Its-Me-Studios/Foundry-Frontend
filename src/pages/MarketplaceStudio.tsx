@@ -530,6 +530,7 @@ export function StorefrontForm({
                   />
                 )}
                 <UploadField
+                  destinationKey={`storefront-branding:${store?.id || "new"}`}
                   imageOnly
                   label="Storefront Branding"
                   onStored={(id) =>
@@ -2538,6 +2539,7 @@ function ReleaseManager({
       product.releaseState === "early-access" ? "early-access" : "finished",
     ),
     [upload, setUpload] = useState<File>(),
+    [extraUploads, setExtraUploads] = useState<File[]>([]),
     [platform, setPlatform] = useState(product.platforms[0] || "Windows"),
     [purpose, setPurpose] = useState<"full" | "demo" | "browser">("full"),
     [progress, setProgress] = useState<number>(),
@@ -2589,6 +2591,7 @@ function ReleaseManager({
               product.id,
               {
                 version,
+                revision: selected?.revision ?? 0,
                 productState: targetState,
                 majorVersion: major,
                 changelog: notes,
@@ -2678,11 +2681,12 @@ function ReleaseManager({
             5 GB Total per Downloadable Release · 500 MB Extracted per Browser
             Build
           </p>
-          <div className="form-grid">
+          <div className="form-grid" onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); const files = Array.from(event.dataTransfer.files); setUpload(files[0]); setExtraUploads(files.slice(1)); } }}>
             <Field label="File" required>
               <input
                 type="file"
-                onChange={(e) => setUpload(e.target.files?.[0])}
+                multiple
+                onChange={(e) => { const files = Array.from(e.target.files || []); setUpload(files[0]); setExtraUploads(files.slice(1)); }}
               />
             </Field>
             <Field label="Platform">
@@ -2709,37 +2713,22 @@ function ReleaseManager({
             onClick={() =>
               void task.run(async () => {
                 if (!upload) return;
-                const result = await market.upload(
+                await Promise.all([upload, ...extraUploads].map(file => market.upload(
                   product.id,
                   selected.id,
-                  upload,
+                  file,
                   platform,
                   purpose,
                   setProgress,
-                );
-                const files =
-                  purpose === "demo"
-                    ? [...selected.demoFiles, result.id]
-                    : [...selected.files, result.id];
-                const r = await market.saveRelease(
-                  product.id,
-                  {
-                    version: selected.version,
-                    majorVersion: selected.majorVersion,
-                    changelog: selected.changelog,
-                    availableAt: selected.availableAt,
-                    files: purpose === "demo" ? selected.files : files,
-                    demoFiles: purpose === "demo" ? files : selected.demoFiles,
-                  },
-                  selected.id,
-                );
-                setRelease(r);
+                )));
                 setUpload(undefined);
+                setExtraUploads([]);
+                await details.refresh();
                 await onSaved();
               })
             }
           >
-            Upload File
+            Upload Files
           </button>
           {progress !== undefined && (
             <div role="status">
@@ -2784,6 +2773,7 @@ function ReleaseManager({
                       product.id,
                       {
                         version: selected.version,
+                        revision: selected.revision ?? 0,
                         majorVersion: selected.majorVersion,
                         changelog: selected.changelog,
                         availableAt: selected.availableAt,

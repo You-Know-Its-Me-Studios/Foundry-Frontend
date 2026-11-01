@@ -242,6 +242,7 @@ function ArrayEditor({
                 </p>
               )}
               <UploadField
+                destinationKey={`community-file:${item.id}`}
                 archive
                 label={!isDemoMode ? "File" : undefined}
                 onStored={(mediaId, name) =>

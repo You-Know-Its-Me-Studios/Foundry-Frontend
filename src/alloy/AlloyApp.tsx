@@ -60,6 +60,8 @@ import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import { NextSteps } from "../onboarding/NextSteps";
 import "./alloy.css";
+import { MyFiles } from "../files/MyFiles";
+import { UploadButton } from "../uploads/UploadManager";
 
 export { useAlloyUnread, AlloyUnreadBridge } from "./state";
 export function AlloyApp() {
@@ -310,6 +312,8 @@ function Shell() {
             <span>Alloy</span>
           </Link>
           <nav className="alloy-rail-primary" aria-label="Alloy">
+            <Link className="alloy-rail-button" to="/alloy/files" aria-label="My Files" data-tooltip="My Files"><FolderOpen size={20} /></Link>
+            <UploadButton compact />
             <Link
               className={`alloy-rail-button${primaryDestination === "home" ? " active" : ""}`}
               to="/alloy"
@@ -818,6 +822,7 @@ function Shell() {
           <Routes>
             <Route index element={<HomeScreen />} />
             <Route path="flux" element={<FluxBillingScreen />} />
+            <Route path="files" element={<MyFiles />} />
             <Route path="messages" element={<Conversations />} />
             <Route path="messages/new" element={<NewConversationScreen />} />
             <Route
