@@ -329,7 +329,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
         });
       }
       if (batch.events.some(event => event.type === "message.created" && event.message && event.message.senderId !== profileId)) window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "/notifications/live" } }));
-      if (batch.events.some(event => !/^(presence|typing)\./.test(event.type))) void summaryReload.current();
+      if (batch.events.some(event => !/^(presence|typing|task)\./.test(event.type))) void summaryReload.current();
       if (activeRef.current && (invalid || batch.events.some(event => /^(invite|preferences|community|membership)\./.test(event.type)))) void navigationReload.current();
     }
     async function load() {

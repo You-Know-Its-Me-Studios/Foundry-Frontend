@@ -2,7 +2,7 @@ import { EmojiPicker } from "./EmojiPicker";
 import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import {
   Link,
   useLocation,
@@ -339,6 +339,8 @@ function ConversationContent({ id }: { id: string }) {
     [search, setSearch] = useState(""),
     [matches, setMatches] = useState<Message[] | null>(null),
     [workView, setWorkView] = useState<"work" | "discussion">("work");
+  const [workShelfOpen, setWorkShelfOpen] = useState(false), [discussionCollapsed, setDiscussionCollapsed] = useState(false), [discussionWidth, setDiscussionWidth] = useState(340);
+  const resizeStart = useRef<{ x: number; width: number } | undefined>(undefined);
   const [composePopover, setComposePopover] = useState<{
     kind: "share" | "request";
     anchor: HTMLButtonElement;
@@ -400,7 +402,8 @@ function ConversationContent({ id }: { id: string }) {
   useEffect(() => { const anchor = headerShare.current || composerAdd.current; if (uploadWork && ["image", "code", "text", "file"].includes(uploadWork) && anchor && state.data?.conversation.kind !== "support" && state.data?.conversation.permissions?.send !== false) setComposePopover({ kind: "share", anchor }); }, [uploadWork, state.data?.conversation.id]);
   const readMarker = useRef("");
   const accessGeneration = useRef(0);
-  const work = useResource<import("./api").ConversationSection>(signal => state.data ? alloyApi.conversationSection(id, "work", undefined, signal) : Promise.resolve({}), `${id}:work:${!!state.data}`);
+  const needsWork = workShelfOpen || params.has("artifact") || !!composePopover || panel === "pins";
+  const work = useResource<import("./api").ConversationSection>(signal => state.data && needsWork ? alloyApi.conversationSection(id, "work", undefined, signal) : Promise.resolve({}), `${id}:work:${!!state.data}:${needsWork}`);
   const anchorHash = useLocation().hash;
   const anchorTarget = anchorHash.startsWith("#alloy-anchor-") ? anchorHash.slice("#alloy-anchor-".length) : undefined;
   const extras = useResource<import("./api").ConversationSection>(signal => state.data && (panel === "members" || panel === "pins") ? alloyApi.conversationSection(id, panel, undefined, signal, panel === "pins" ? anchorTarget : undefined) : Promise.resolve({}), `${id}:${panel || "chat"}:${anchorTarget || ""}:${!!state.data}`);
@@ -682,6 +685,8 @@ function ConversationContent({ id }: { id: string }) {
         </div>}
         <div className="alloy-actions alloy-conversation-tools">
           <button ref={searchTrigger} type="button" className="alloy-icon" aria-label="Search Messages" data-tooltip="Search Messages" aria-expanded={searchOpen} aria-controls="alloy-conversation-search" onClick={() => setSearchOpen(current => !current)}><MagnifyingGlass size={20} /></button>
+          {!support && !selectedArtifact && <button type="button" className="alloy-secondary" aria-expanded={workShelfOpen} aria-controls="alloy-room-work" onClick={() => setWorkShelfOpen(open => !open)}><File size={17} />Workbench</button>}
+          {selectedArtifact && <button type="button" className="alloy-secondary alloy-discussion-toggle" aria-expanded={!discussionCollapsed} onClick={() => setDiscussionCollapsed(value => !value)}><ChatCircle size={17} />{discussionCollapsed ? "Show Discussion" : "Hide Discussion"}</button>}
           {!support && (
             <button
               className="alloy-icon"
@@ -799,6 +804,8 @@ function ConversationContent({ id }: { id: string }) {
       <div
         className="alloy-conversation-body"
         data-work-view={selectedArtifact ? workView : undefined}
+        data-discussion-collapsed={selectedArtifact && discussionCollapsed ? "true" : undefined}
+        style={{ "--alloy-discussion-width": `${discussionWidth}px` } as CSSProperties}
       >
         {selectedArtifact && (
           <div id="alloy-work-pane" className="alloy-work-pane">
@@ -811,6 +818,7 @@ function ConversationContent({ id }: { id: string }) {
             />
           </div>
         )}
+        {selectedArtifact && <div className="alloy-work-resizer" role="separator" aria-label="Resize Discussion" aria-orientation="vertical" aria-valuemin={280} aria-valuemax={560} aria-valuenow={discussionWidth} tabIndex={0} onKeyDown={event => { if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); setDiscussionWidth(width => Math.min(560, Math.max(280, width + (event.key === "ArrowLeft" ? 24 : -24)))); } }} onPointerDown={event => { resizeStart.current = { x: event.clientX, width: discussionWidth }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={event => { const start = resizeStart.current; if (start && event.currentTarget.hasPointerCapture(event.pointerId)) setDiscussionWidth(Math.min(560, Math.max(280, start.width + start.x - event.clientX))); }} onPointerUp={event => { resizeStart.current = undefined; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} onPointerCancel={() => { resizeStart.current = undefined; }} />}
         <section
           id="alloy-discussion-pane"
           className="alloy-chat-panel"
@@ -975,13 +983,14 @@ function ConversationContent({ id }: { id: string }) {
             </div>
           </div>
           {scroll.newMessages && <button className="alloy-new-messages" onClick={scroll.bottom}>New Messages ↓</button>}
-          {detail.artifacts.length > 0 && !selectedArtifact && (
+          {workShelfOpen && !selectedArtifact && (
+            <div className="alloy-room-work" id="alloy-room-work">
             <div className="alloy-work-strip">
-              <span>Workbench</span>
+              <span>Room Workbench</span>
               {detail.artifacts.map((artifact) => (
                 <button
                   key={artifact.id}
-                  onClick={() => setParams({ artifact: artifact.id })}
+                  onClick={() => { const next = new URLSearchParams(params); next.set("artifact", artifact.id); setParams(next); }}
                 >
                   <File size={18} />
                   {artifact.title}
@@ -989,9 +998,12 @@ function ConversationContent({ id }: { id: string }) {
                 </button>
               ))}
             </div>
+            {work.loading && !work.data ? <Loading label="Opening Workbench…" /> : !detail.artifacts.length && !work.error && <p className="alloy-muted">No Contributions Yet</p>}
+            <ErrorNotice error={work.error || more.error} retry={() => void work.refresh()} />
+            {work.data?.next && <button className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => moreSection("work"))}>Load More Contributions and Requests</button>}
+            {detail.requests.length > 0 && <details className="alloy-room-requests"><summary>Work Requests · {detail.requests.length} Loaded</summary><div className="alloy-request-list">{detail.requests.map(item => <RequestCard key={item.id} item={item} refresh={refreshDetail} canManage={conversation.permissions?.owner || item.authorId === person.id} />)}</div></details>}
+            </div>
           )}
-          <ErrorNotice error={work.error || more.error} retry={() => void work.refresh()} />
-          {work.data?.next && <button className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => moreSection("work"))}>Load More Contributions and Requests</button>}
           {(conversation.service === "flux" || conversation.kind === "room") && <FluxRequestActivity conversationId={id} />}
           {canSend ? (
             <form className="alloy-composer" onSubmit={submit} onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", multiple: true, choose: attachFiles, initialFiles: Array.from(event.dataTransfer.files) }); } }}>
@@ -1094,6 +1106,7 @@ function ConversationContent({ id }: { id: string }) {
           anchor={composePopover?.kind === "share" ? composePopover.anchor : null}
           close={() => { setComposePopover(null); if (uploadWork) { const next = new URLSearchParams(params); next.delete("uploadWork"); setParams(next, { replace: true }); } }}
           done={(artifact) => {
+            setWorkShelfOpen(true);
             state.setData((current) => current ? {
               ...current,
               artifacts: [...current.artifacts.filter((item) => item.id !== artifact.id), artifact],
@@ -1111,6 +1124,7 @@ function ConversationContent({ id }: { id: string }) {
           anchor={composePopover?.kind === "request" ? composePopover.anchor : null}
           close={() => setComposePopover(null)}
           done={(request) => {
+            setWorkShelfOpen(true);
             state.setData((current) => current ? {
               ...current,
               requests: [...current.requests.filter((item) => item.id !== request.id), request],
@@ -1119,20 +1133,6 @@ function ConversationContent({ id }: { id: string }) {
             void global.refresh();
           }}
         />
-      )}
-      {detail.requests.length > 0 && !selectedArtifact && (
-        <div className="alloy-request-list">
-          {detail.requests.map((item) => (
-            <RequestCard
-              key={item.id}
-              item={item}
-              refresh={refreshDetail}
-              canManage={
-                conversation.permissions?.owner || item.authorId === person.id
-              }
-            />
-          ))}
-        </div>
       )}
     </div>
   );

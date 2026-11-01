@@ -21,6 +21,7 @@ import {
   ArrowLeft,
   SquaresFour,
   FolderOpen,
+  Kanban,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { useAction, useAlloy, useAlloyUnread, useResource, useTaskScope } from "./state";
@@ -60,6 +61,7 @@ import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import { NextSteps } from "../onboarding/NextSteps";
 import "./alloy.css";
+import "./alloy-desktop.css";
 import { MyFiles } from "../files/MyFiles";
 import { UploadButton } from "../uploads/UploadManager";
 
@@ -162,7 +164,6 @@ function Shell() {
     person = usePerson()!,
     unread = home?.directUnread ?? directConversations(home?.conversations || []).reduce((count, c) => count + c.unread, 0);
   const paging = useAction();
-  const { data } = useApp();
   const { preferences } = useAlloyPreferences();
   const appearance = preferences.appearance;
   const navigate = useNavigate(),
@@ -199,9 +200,6 @@ function Shell() {
   const communities = home?.communities.filter((c) => c.joined !== false) || [];
   const conversations =
     directConversations(home?.conversations || []);
-  const linkedProject = community?.projectId
-    ? data.projects.find((project) => project.id === community.projectId)
-    : undefined;
   const params = new URLSearchParams(location.search);
   const title = location.pathname.startsWith("/alloy/settings")
     ? "Settings"
@@ -409,7 +407,7 @@ function Shell() {
           Back
         </button>
         <div className="alloy-sidebar-heading">
-          <h2>{communityId ? "Hub" : "Messages"}</h2>
+          <h2>{community?.name || "Messages"}</h2>
           <Link
             className="alloy-icon"
             to="/alloy/messages/new"
@@ -444,34 +442,6 @@ function Shell() {
                     key={item.id}
                     data-current={item.id === communityId ? "true" : "false"}
                   >
-                    <div className="alloy-sidebar-community-title">
-                      <Link
-                        to={`/alloy/communities/${item.id}`}
-                        className="alloy-sidebar-community-link"
-                      >
-                        {item.artworkMediaId ? (
-                          <CommunityArtwork
-                            mediaId={item.artworkMediaId}
-                            name={item.name}
-                          />
-                        ) : (
-                          <span
-                            className="alloy-sidebar-community-icon alloy-community-initials"
-                            aria-hidden="true"
-                          >
-                            {communityInitials(item.name)}
-                          </span>
-                        )}
-                        <span>
-                          <strong>{item.name}</strong>
-                          <small>
-                            {spaceTypeLabel(item.template)}
-                            {typeof item.memberCount === "number" &&
-                              ` · ${item.memberCount} ${item.memberCount === 1 ? "Member" : "Members"}`}
-                          </small>
-                        </span>
-                      </Link>
-                    </div>
                       <nav
                         id={`alloy-space-nav-${item.id}`}
                         className="alloy-sidebar-space"
@@ -493,6 +463,7 @@ function Shell() {
                           <FolderOpen size={18} />
                           <span>Workbench</span>
                         </Link>
+                        <Link to={`/alloy/communities/${item.id}?view=board`} className={destination === "board" ? "active" : undefined} aria-current={destination === "board" ? "page" : undefined}><Kanban size={18} /><span>Board</span></Link>
                         <div className="alloy-sidebar-channel-heading">
                           <h2>Rooms</h2>
                           {item.permissions?.manageRooms && (
@@ -633,132 +604,12 @@ function Shell() {
         <AlloyAccountMenu />
       </div>
       <div className="alloy-content">
-        {community ? (
-          <header className="alloy-community-header">
-            <div className="alloy-community-banner">
-              <div className="alloy-community-cover">
-                {community.artworkMediaId && (
-                  <CommunityArtwork
-                    mediaId={community.artworkMediaId}
-                    name={community.name}
-                  />
-                )}
-              </div>
-              <div className="alloy-community-banner-tools">
-                {mobileNavigation}
-                <Link
-                  className="alloy-icon"
-                  to="/alloy/search"
-                  aria-label="Search Alloy"
-                  data-tooltip="Search Alloy"
-                >
-                  <MagnifyingGlass size={18} />
-                </Link>
-                {foundryLink}
-              </div>
-              <div className="alloy-community-heading">
-                <div className="alloy-community-identity">
-                  <span className="alloy-space-type">{spaceTypeLabel(community.template)}</span>
-                  <h1>{community.name}</h1>
-                  <div className="alloy-community-members">
-                    {!!community.memberProfiles?.length && (
-                      <div
-                        className="alloy-community-avatars"
-                        role="list"
-                        aria-label={`${spaceTypeLabel(community.template)} members`}
-                      >
-                        {community.memberProfiles.map((member) => (
-                          <span
-                            key={member.id}
-                            data-tooltip={member.name}
-                            role="listitem"
-                            aria-label={member.name}
-                          >
-                            <Avatar person={member} small />
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {typeof community.memberCount === "number" && (
-                      <span>
-                        {community.memberCount}{" "}
-                        {community.memberCount === 1 ? "member" : "members"}
-                      </span>
-                    )}
-                    {community.projectId ? (
-                      <Link
-                        className="alloy-community-project"
-                        to={`/projects/${community.projectId}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open ${linkedProject?.name || "Linked Foundry Project"} (opens in a new tab)`}
-                      >
-                        {linkedProject
-                          ? linkedProject.name
-                          : "Linked to Foundry Project"}
-                        <ArrowUpRight size={18} />
-                      </Link>
-                    ) : (
-                      <span>
-                        {community.listingVisibility
-                          ? community.listingVisibility === "listed"
-                            ? "Listed Hub"
-                            : "Unlisted Hub"
-                          : "Hub"}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="alloy-actions">
-                  {community.permissions?.manageInvites && (
-                    <Link
-                      className="alloy-primary alloy-community-invite"
-                      to={`/alloy/communities/${community.id}/settings/invitations`}
-                    >
-                      <UsersThree size={18} weight="fill" />
-                      Invite
-                    </Link>
-                  )}
-                  {(community.permissions?.owner ||
-                    community.permissions?.manageRooms ||
-                    community.permissions?.manageMembers) && (
-                    <Link
-                      className="alloy-icon"
-                      to={`/alloy/communities/${community.id}/settings`}
-                      aria-label={`${spaceTypeLabel(community.template)} settings`}
-                    >
-                      <GearSix size={18} />
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </div>
-          </header>
-        ) : (
-          <header className="alloy-toolbar">
-            {mobileNavigation}
-            <span className="alloy-toolbar-location">{title}</span>
-            <form
-              className="alloy-toolbar-search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (query.trim())
-                  navigate(
-                    `/alloy/search?q=${encodeURIComponent(query.trim())}`,
-                  );
-              }}
-            >
-              <MagnifyingGlass size={18} />
-              <input
-                aria-label="Search Alloy"
-                placeholder="Search conversations, contributions, people..."
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </form>
-            {foundryLink}
-          </header>
-        )}
+        <header className="alloy-toolbar alloy-context-toolbar">
+          {mobileNavigation}
+          <nav className="alloy-context-path" aria-label="Current Location"><Link to="/alloy">Alloy</Link><span aria-hidden="true">/</span>{community ? <><Link to={`/alloy/communities/${community.id}`}>{community.name}</Link><span className="alloy-context-kind">{spaceTypeLabel(community.template)}</span></> : <span>{title}</span>}</nav>
+          <form className="alloy-toolbar-search" onSubmit={event => { event.preventDefault(); if (query.trim()) navigate(`/alloy/search?q=${encodeURIComponent(query.trim())}`); }}><MagnifyingGlass size={16} /><input type="search" aria-label="Search Alloy" placeholder="Search Alloy" value={query} onChange={event => setQuery(event.target.value)} /></form>
+          <div className="alloy-context-actions">{community && <><Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/members`}><UsersThree size={16} /><span>Members{typeof community.memberCount === "number" ? ` · ${community.memberCount}` : ""}</span></Link>{community.permissions?.manageInvites && <Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/invitations`}><Plus size={16} />Invite</Link>}{(community.permissions?.owner || community.permissions?.manageRooms || community.permissions?.manageMembers) && <Link className="alloy-icon" to={`/alloy/communities/${community.id}/settings`} aria-label="Hub Settings" data-tooltip="Hub Settings"><GearSix size={17} /></Link>}</>}{foundryLink}</div>
+        </header>
         <div className="alloy-shell-status">
           <ErrorNotice error={error} retry={() => void refresh()} />
         </div>

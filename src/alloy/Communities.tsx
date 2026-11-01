@@ -1,3 +1,4 @@
+import { HubBoard } from "./Board";
 import { HubBriefing } from "./Briefing";
 import { contributionPath } from "./workbenchNavigation";
 import {
@@ -1061,6 +1062,10 @@ function CommunityAppearanceForm({
 }
 
 export function CommunityScreen() {
+  const { communityId = "" } = useParams(), [query] = useSearchParams();
+  return query.get("view") === "board" ? <HubBoard key={communityId} communityId={communityId} /> : <CommunityWorkspace />;
+}
+function CommunityWorkspace() {
   const { communityId = "" } = useParams(),
     [query] = useSearchParams(),
     navigate = useNavigate(),
@@ -1131,9 +1136,6 @@ export function CommunityScreen() {
     )
   ) : (
     <div className="alloy-actions">
-      <Link to={`/alloy/communities/${communityId}/settings/members`}>
-        <UsersThree size={18} /> Members
-      </Link>
       {person.id !== community.ownerId && (
         <button
           disabled={action.pending}

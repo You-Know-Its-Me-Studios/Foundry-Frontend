@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
 import { humanDate, useAlloy, useResource } from "./state";
-import { ErrorNotice, Loading, membershipLabels, spaceListingLabel } from "./ui";
+import { ErrorNotice, Loading } from "./ui";
+
+const statusLabels: Record<string, string> = { "in-progress": "In Progress", "in-review": "In Review", backlog: "Backlog", blocked: "Blocked", open: "Open", resolved: "Resolved" };
 
 const sections = [
   ["problems", "Problems and Blockers", "No Open Problems or Blockers"],
@@ -34,21 +36,21 @@ export function HubBriefing({ community, controls, purpose, visitId }: { communi
     const off = messaging.onEvent(event => {
       const invalid = event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "sources.changed" || event.type === "conversation.revoked";
       if (invalid) { state.invalidate(); void refresh(); }
-      else if ((event.communityId === community.id || current.current && Object.values(current.current.sections).flat().some(item => item.room.id === event.conversationId)) && /^(message|artifact|request|pin)\./.test(event.type)) void refresh();
-      else if (event.conversation?.communityId === community.id && /^(message|artifact|request|pin)\./.test(event.type)) void refresh();
+      else if ((event.communityId === community.id || current.current && Object.values(current.current.sections).flat().some(item => item.room?.id === event.conversationId)) && /^(message|artifact|request|pin|task)\./.test(event.type)) void refresh();
+      else if (event.conversation?.communityId === community.id && /^(message|artifact|request|pin|task)\./.test(event.type)) void refresh();
     });
     return () => { active = false; off(); };
   }, [messaging, community.id, state.refresh, state.invalidate]);
   const person = (id?: string) => state.data?.people.find(person => person.id === id);
   const render = (item: BriefingEntry) => <li key={item.id}>
     <Link className="alloy-briefing-item" to={item.href}>
-      <div className="alloy-briefing-item-heading"><strong>{item.title}</strong>{item.status && <span className="alloy-briefing-status">{item.status === "in-progress" ? "In Progress" : item.status === "open" ? "Open" : "Resolved"}</span>}</div>
+      <div className="alloy-briefing-item-heading"><strong>{item.title}</strong>{item.status && <span className="alloy-briefing-status">{(statusLabels[item.status] || item.status)}</span>}</div>
       {item.excerpt && item.excerpt !== item.title && <p>{item.excerpt}</p>}
-      <div className="alloy-briefing-meta"><span>#{item.room.name}</span><span>{item.kind}</span>{item.iteration !== undefined && <span>Iteration {item.iteration}</span>}{person(item.ownerId) ? <span>{person(item.ownerId)!.name}</span> : person(item.authorId) && <span>{person(item.authorId)!.name}</span>}<time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>{humanDate(item.at)}</time></div>
+      <div className="alloy-briefing-meta">{item.room ? <span>#{item.room.name}</span> : <span>Board</span>}<span>{item.kind}</span>{item.iteration !== undefined && <span>Iteration {item.iteration}</span>}{person(item.ownerId) ? <span>{person(item.ownerId)!.name}</span> : person(item.authorId) && <span>{person(item.authorId)!.name}</span>}<time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>{humanDate(item.at)}</time></div>
     </Link>
   </li>;
   return <section className="alloy-briefing" aria-labelledby="hub-briefing-heading">
-    <header className="alloy-briefing-heading"><div><h1 id="hub-briefing-heading">Briefing</h1>{purpose && <p>{purpose}</p>}<div className="alloy-briefing-meta"><span>{community.memberCount} {community.memberCount === 1 ? "Member" : "Members"}</span><span>{membershipLabels[community.visibility]}</span><span>{spaceListingLabel(community)}</span></div></div>{controls}</header>
+    <header className="alloy-briefing-heading"><div><h1 id="hub-briefing-heading">Briefing</h1>{purpose && <p>{purpose}</p>}</div>{controls}</header>
     <ErrorNotice error={state.error} retry={() => void state.refresh()} />
     {state.loading ? <Loading label="Opening Briefing…" /> : state.data && <>
       <div className="alloy-briefing-grid">{sections.map(([key, title, empty]) => <section key={key} className={`alloy-briefing-section ${key}`} aria-labelledby={`briefing-${key}`}><h2 id={`briefing-${key}`}>{title}</h2>{state.data!.sections[key].length ? <ul>{state.data!.sections[key].map(render)}</ul> : <p className="alloy-muted">{key === "catchUp" && !state.data!.visit.since ? "No Previous Visit" : empty}</p>}</section>)}</div>

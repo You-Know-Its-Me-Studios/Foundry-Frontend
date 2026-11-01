@@ -27,7 +27,8 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
   const action = useAction(state.refresh);
   const requests = (state.data?.requests || []).filter(item => !item.responseMessageId && item.state !== "completed" && item.state !== "cancelled");
   if (!requests.length && !state.error) return null;
-  return <section className="alloy-flux-activity" aria-label="Your Flux Requests">
+  return <details className="alloy-flux-activity">
+    <summary>Flux Requests{requests.length ? ` · ${requests.length} ${requests.some(item => item.state === "failed") ? "Need Attention" : "Active"}` : " · Unavailable"}</summary>
     <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
     {requests.slice(0, 3).map(item => <div className="alloy-flux-request" key={item.id}>
       <div className="alloy-actions"><strong>Flux AI</strong><span>{item.state === "failed" ? "Could not reply" : "Working…"}</span>
@@ -36,7 +37,7 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
       {item.partialText && !item.responseMessageId && <p className="alloy-flux-partial">{item.partialText}</p>}
       {item.error && <p role="status">{item.error}</p>}
     </div>)}
-  </section>;
+  </details>;
 }
 
 export function FluxAnswer({ body }: { body: string }) {

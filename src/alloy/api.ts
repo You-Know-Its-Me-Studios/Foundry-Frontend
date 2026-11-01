@@ -85,7 +85,7 @@ export type Message = {
   pinned?: boolean;
 };
 export type WorkMarker = { id: string; messageId: string; conversationId: string; kind: "task" | "blocker"; state: "open" | "in-progress" | "resolved"; createdBy: string; ownerId?: string; createdAt: string; updatedAt: string; revision: number };
-export type BriefingEntry = { id: string; kind: string; title: string; excerpt: string; href: string; room: { id: string; name: string }; at: string; status?: string; authorId?: string; ownerId?: string; iteration?: number };
+export type BriefingEntry = { id: string; kind: string; title: string; excerpt: string; href: string; room?: { id: string; name: string }; at: string; status?: string; authorId?: string; ownerId?: string; iteration?: number };
 export type Briefing = { visit: { id: string; since?: string; through: string }; next?: string; people: Person[]; sections: Record<"problems" | "work" | "catchUp" | "discussions" | "decisions", BriefingEntry[]> };
 export type JoiningPolicy = "invite-only" | "request" | "open";
 export type ListingVisibility = "listed" | "unlisted";
