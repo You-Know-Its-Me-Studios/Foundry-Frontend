@@ -1,4 +1,5 @@
 import { resolveApplication } from "./domain/application";
+import { UsageLimitNotice } from "./usage/UsageLimitNotice";
 import { News } from "./pages/News";
 import { Security, MfaChallenge } from "./pages/Security";
 import { PortfolioWizard } from "./pages/PortfolioWizard";
@@ -159,7 +160,7 @@ function RouteError() {
   const error = useRouteError();
   return (
     <div className="container narrow section content-stack">
-      <h1>This View Couldnâ€™t Open</h1>
+      <h1>This View Couldn't Open</h1>
       <p role="alert">
         {error instanceof Error
           ? error.message
@@ -179,7 +180,7 @@ function RouteError() {
 function ApplicationRoot() {
   const location = useLocation();
   const application = resolveApplication(location.pathname, location.search);
-  return <AppProvider key={application} application={application}><AlloyUnreadBridge><Outlet /></AlloyUnreadBridge></AppProvider>;
+  return <AppProvider key={application} application={application}><AlloyUnreadBridge><Outlet /><UsageLimitNotice /></AlloyUnreadBridge></AppProvider>;
 }
 const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
   { path: "alloy/onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },

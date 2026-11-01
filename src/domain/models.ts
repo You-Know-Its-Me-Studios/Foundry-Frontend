@@ -528,6 +528,7 @@ export type ProjectInput = Omit<
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =
+  | "USAGE_LIMIT"
   | "NO_SSO_SESSION"
   | "ONBOARDING_REQUIRED"
   | "MFA_REQUIRED"
@@ -542,6 +543,7 @@ export class ServiceError extends Error {
     public code: ErrorCode,
     message: string,
     public fields: Record<string, string> = {},
+    public usageLimit?: import("./usage-limits").UsageLimit,
   ) {
     super(message);
     this.name = "ServiceError";

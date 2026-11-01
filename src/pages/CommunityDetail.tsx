@@ -35,7 +35,6 @@ import { CommunityBody } from "../components/CommunityBodies";
 import {
   useIntroductionCost,
   IntroductionCost,
-  introductionAllowed,
 } from "../components/CollaborationExtras";
 export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const [search, setSearch] = useSearchParams();
@@ -488,8 +487,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             <button
               className="button"
               disabled={
-                task.pending ||
-                (dialog === "invite" && !introductionAllowed(introduction))
+                task.pending
               }
             >
               {task.pending ? <Pending /> : "Confirm"}

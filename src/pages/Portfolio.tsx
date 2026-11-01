@@ -267,7 +267,7 @@ export function Publishing() {
                   </Field>
                   <button
                     className="button subtle"
-                    disabled={task.pending || !account.data?.entitlements.portfolioPublishing}
+                    disabled={task.pending}
                   >
                     Start Ownership Check
                   </button>

@@ -1329,11 +1329,7 @@ export function CommunityEditor() {
                 <button
                   className="button"
                   disabled={
-                    task.pending ||
-                    (!isDemoMode &&
-                      kind === "alerts" &&
-                      (!account.data ||
-                        !account.data.entitlements.matchingAlerts))
+                    task.pending
                   }
                 >
                   {task.pending ? (
@@ -1353,11 +1349,7 @@ export function CommunityEditor() {
                   type="button"
                   className="button subtle"
                   disabled={
-                    task.pending ||
-                    (!isDemoMode &&
-                      kind === "alerts" &&
-                      (!account.data ||
-                        !account.data.entitlements.matchingAlerts))
+                    task.pending
                   }
                   onClick={(e) => {
                     if (!isDemoMode && !e.currentTarget.form?.reportValidity())

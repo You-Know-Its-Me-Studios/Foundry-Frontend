@@ -1,5 +1,13 @@
 # Alloy frontend
 
+## Home Base Source Relations and Usage Notices
+
+Home Base previously assumed every Workbench item's conversation was present in the independently bounded navigation page. That could dereference an absent `conversation.subject`. The activity API now returns the authorized source conversations for its bounded Workbench/request page; presentation excludes an item when that source disappears during access/navigation changes. The route-error heading's malformed apostrophe was also corrected.
+
+Flux credit exhaustion opens the shared usage-limit dialog through structured quote/reservation errors. The original pending-send payload remains in memory with its Retry action; credit rejection is shown as Not Sent instead of a connection failure. The active composer and attachment selection are not changed by opening/closing the notice. Its refresh uses only the Alloy session and relevant wallet/funding data. Generation, charging, fullAccess exemptions, Room opt-in and normal permission/rate-limit handling remain unchanged. No composer billing panel or persisted message draft was added.
+
+No local execution, build, browser/visual check, screenshot or QA was performed for this pass, as requested. The source fixes are not a claim of verified live UI behavior.
+
 ## Application Session Candidate
 
 Alloy retains the same account/profile IDs and owned content while authenticating through its independent application session. App-branded authentication preserves safe Alloy destinations through configured providers, MFA, verification and recovery. Required new-account setup uses Alloy-specific goals and reuses common valid profile details; it does not require Foundry seller setup. Home Base shows optional record-backed next steps. The desktop/mobile account menu exposes Sign Out and Sign Out of Both Apps. Explicit shared sign-in is required to reopen a signed-out app.

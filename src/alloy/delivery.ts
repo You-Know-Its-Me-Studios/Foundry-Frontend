@@ -211,7 +211,7 @@ export class MessagingSession {
       if (!current()) return;
       const rejected =
         error instanceof ServiceError &&
-        ["PERMISSION", "VALIDATION", "CONFLICT", "NOT_FOUND"].includes(
+        ["PERMISSION", "VALIDATION", "CONFLICT", "NOT_FOUND", "USAGE_LIMIT"].includes(
           error.code,
         );
       this.rows = this.rows.map((row) =>

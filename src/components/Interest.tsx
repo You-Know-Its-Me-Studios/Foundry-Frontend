@@ -12,7 +12,6 @@ import { Badge, Empty, ErrorBox, Field, Modal, Pending } from "./ui";
 import {
   useIntroductionCost,
   IntroductionCost,
-  introductionAllowed,
 } from "./CollaborationExtras";
 
 export function InterestAction({ project }: { project: Project }) {
@@ -83,7 +82,7 @@ export function InterestAction({ project }: { project: Project }) {
             <IntroductionCost state={allowance} />
             <button
               className="button"
-              disabled={task.pending || !introductionAllowed(allowance)}
+              disabled={task.pending}
             >
               {task.pending ? <Pending /> : "Send Introduction"}
             </button>

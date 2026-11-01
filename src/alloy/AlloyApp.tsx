@@ -911,7 +911,8 @@ function HomeScreen() {
       (second.updatedAt || "").localeCompare(first.updatedAt || "") ||
       first.id.localeCompare(second.id),
   );
-  const artifacts = home?.artifacts || [];
+  const artifacts = (home?.artifacts || []).filter(artifact => conversations.some(conversation => conversation.id === artifact.conversationId));
+  const recentConversations = directConversations(conversations);
   const pending = conversations.filter(
     (conversation) =>
       conversation.requestState === "pending" &&
@@ -977,7 +978,7 @@ function HomeScreen() {
       )}
       {(attentionCount > 0 || !empty) && (
         <div
-          className={`alloy-home-layout${conversations.length && hasPrimaryContent ? " alloy-home-layout-with-recent" : ""}`}
+          className={`alloy-home-layout${recentConversations.length && hasPrimaryContent ? " alloy-home-layout-with-recent" : ""}`}
         >
           {hasPrimaryContent && (
             <div className="alloy-home-primary">
@@ -1172,7 +1173,7 @@ function HomeScreen() {
               )}
             </div>
           )}
-          {conversations.length > 0 && (
+          {recentConversations.length > 0 && (
             <aside
               className="alloy-home-recent"
               aria-labelledby="alloy-home-recent-title"
@@ -1184,7 +1185,7 @@ function HomeScreen() {
                 </Link>
               </div>
               <div className="alloy-home-conversation-list">
-                {conversations.slice(0, 6).map((conversation) => (
+                {recentConversations.slice(0, 6).map((conversation) => (
                   <ConversationCard
                     key={conversation.id}
                     conversation={conversation}

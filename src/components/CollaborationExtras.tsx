@@ -64,17 +64,6 @@ export function IntroductionCost({
     </div>
   );
 }
-export function introductionAllowed(
-  state: ReturnType<typeof useIntroductionCost>,
-) {
-  return (
-    isLocalMockMode ||
-    (!state.loading &&
-      !state.error &&
-      !!state.data &&
-      (state.data.unlimited || state.data.remaining >= state.data.cost))
-  );
-}
 export function RolePlanPanel({
   projectId,
   roleId,

@@ -152,8 +152,6 @@ export function EngagementAnalytics() {
     if (!isDemoMode) {
       const account = await expansionServices.commerce.account();
       fullAccess = account.entitlements.fullAccess === true;
-      if (!account.entitlements.engagementAnalytics)
-        return { access: false, days: [], fullAccess, totalDays: 0, page, pageSize: 90 };
     }
     return {
       ...(await expansionServices.analytics.read(kind, target, page)),

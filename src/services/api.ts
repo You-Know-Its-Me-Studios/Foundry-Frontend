@@ -1,6 +1,7 @@
 import { applicationHeaders, applicationRequestScope, broadcastLogout, broadcastSecurityRevocation, currentApplication, dispatchAccountEvent, subscribeSessionControl, type Application } from "./application";
 import { safeApplicationDestination } from "../domain/application";
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
+import { announceUsageLimit, parseUsageLimit } from "../usage/events";
 import { isDemoHost } from "../domain/site-hosts";
 import type { FoundryServices } from "./contracts";
 import type { AccountIdentity } from "../domain/identity";
@@ -234,6 +235,8 @@ export async function request<T = void>(
       if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-account-changed", application);
       const uncertain =
         method !== "GET" && [408, 502, 503, 504].includes(response.status);
+      const usageLimit = error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
+      if (usageLimit && profileId) announceUsageLimit({ application, profileId, notice: usageLimit });
       throw new ServiceError(
         (error?.code || "STORAGE") as ErrorCode,
         error?.message ||
@@ -241,6 +244,7 @@ export async function request<T = void>(
             ? "The request outcome could not be confirmed. Check whether it completed before trying again."
             : "The request failed. Please retry."),
         error?.fields || {},
+        usageLimit,
       );
     }
     if (

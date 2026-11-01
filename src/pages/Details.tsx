@@ -12,7 +12,6 @@ import {
   ProfileExtras,
   useIntroductionCost,
   IntroductionCost,
-  introductionAllowed,
 } from "../components/CollaborationExtras";
 import {
   Freshness,
@@ -808,7 +807,7 @@ function InviteForm({ person, onClose, onPage }: { person: Profile; onClose: () 
           <IntroductionCost state={allowance} />
           <button
             className="button"
-            disabled={task.pending || !introductionAllowed(allowance)}
+            disabled={task.pending}
           >
             {controlLabel(
               task.pending ? <Pending label="Sending…" /> : "Send invitation",
