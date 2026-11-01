@@ -33,6 +33,8 @@
   --warning-border: #8E754B;
   --site-header-height: 68px;
   color-scheme: dark;
+  --foundry-label-size: 14px;
+  --foundry-help-size: 12px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -109,7 +111,7 @@ button {
   border: 0;
   background: none;
 }
-input,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 select,
 textarea {
   width: 100%;
@@ -144,15 +146,9 @@ select {
 .app-content select {
   padding-right: 30px;
 }
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: var(--accent);
-}
-:focus-visible {
-  outline: 2px solid var(--accent-hover);
-  outline-offset: 4px;
-}
+input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; flex: 0 0 18px; padding: 0; margin: 0; accent-color: var(--accent); }
+:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
+html[data-input-mode="pointer"] :is(input, select, textarea, button, a, [tabindex]):focus-visible { outline: none; }
 ::selection {
   background: var(--accent);
   color: var(--nav);
@@ -209,11 +205,11 @@ small,
 }
 .eyebrow {
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.5;
-  color: var(--accent);
-  margin-bottom: 14px;
+  color: var(--muted);
+  margin-bottom: 8px;
 }
 .lede {
   font-size: var(--foundry-body-size, 18px);
@@ -435,7 +431,7 @@ small,
   max-width: 100%;
 }
 .section-heading .field > label {
-  font-size: 11px;
+  font-size: var(--foundry-label-size);
 }
 .panel {
   background: var(--panel);
@@ -462,7 +458,7 @@ hr {
 /* Shared vertical rhythm for forms, conditional panels, and status content. */
 .form-stack {
   display: grid;
-  gap: var(--foundry-related-gap, var(--space-5));
+  gap: var(--foundry-section-gap, var(--space-6));
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -894,8 +890,8 @@ hr {
   border-radius: 9999px;
   padding-inline: 14px;
 }
-.search-input:focus-within {
-  border-color: var(--accent);
+html[data-input-mode="keyboard"] .search-input:has(input:focus-visible) {
+  outline: 1px solid var(--muted); outline-offset: 2px;
 }
 .search-input > svg {
   width: 18px;
@@ -962,7 +958,7 @@ hr {
   margin-bottom: 20px;
 }
 .filters .field > label {
-  font-size: 11px;
+  font-size: var(--foundry-label-size);
   color: var(--muted);
 }
 .filters input,
@@ -1524,13 +1520,13 @@ details[open] > summary {
   min-width: 0;
 }
 .field > label {
-  font-size: 12px;
+  font-size: var(--foundry-label-size);
   font-weight: 500;
   color: var(--muted);
   line-height: 1.5;
 }
 .field small {
-  font-size: 11px;
+  font-size: var(--foundry-help-size);
   color: var(--muted);
   line-height: 1.6;
   font-weight: 400;
@@ -1563,8 +1559,8 @@ details[open] > summary {
   border: 0;
   background: none;
 }
-.input-prefix:focus-within {
-  border-color: var(--accent);
+html[data-input-mode="keyboard"] .input-prefix:has(input:focus-visible) {
+  outline: 1px solid var(--muted); outline-offset: 2px;
 }
 fieldset {
   border: 0;
@@ -1586,7 +1582,7 @@ fieldset > p {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 12px;
+  font-size: var(--foundry-label-size);
   line-height: 1.7;
   padding: 8px 0;
   cursor: pointer;
@@ -1604,7 +1600,7 @@ fieldset > p {
 .check-row small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--foundry-help-size);
   line-height: 1.7;
   margin-top: 4px;
 }
@@ -1617,7 +1613,7 @@ fieldset > p {
   flex-wrap: wrap;
 }
 .choice-chip {
-  font-size: 11px;
+  font-size: var(--foundry-label-size);
   padding: 9px 12px;
   border: 1px solid var(--line);
   background: var(--panel);
@@ -2443,7 +2439,7 @@ dialog > .actions {
   max-width: 850px;
   width: 100%;
   border: 1px solid var(--line);
-  padding: 35px 40px;
+  padding: 24px;
   background: var(--bg);
   min-width: 0;
 }
@@ -2478,7 +2474,7 @@ dialog > .actions {
 }
 .evidence-editor .field > label,
 .role-editor .field > label {
-  font-size: 11px;
+  font-size: var(--foundry-label-size);
 }
 .editor-content .info-box {
   font-size: 12px;
@@ -3040,7 +3036,7 @@ dialog > .actions {
     display: block;
   }
   .filters .field > label {
-    font-size: 12px;
+    font-size: var(--foundry-label-size);
   }
   .filters .field input,
   .filters .field select {
@@ -3391,21 +3387,21 @@ dialog > .actions {
     margin-bottom: 20px;
   }
   .field > label {
-    font-size: 12px;
+    font-size: var(--foundry-label-size);
   }
   .field input,
   .field textarea,
   .field select {
-    font-size: 14px;
+    font-size: 16px;
   }
   .check-row {
-    font-size: 12px;
+    font-size: var(--foundry-label-size);
   }
   .check-row small {
-    font-size: 11px;
+    font-size: var(--foundry-help-size);
   }
   .choice-chip {
-    font-size: 11px;
+    font-size: var(--foundry-label-size);
     padding: 8px 10px;
   }
   .terms-editor-details > .field {
@@ -3545,7 +3541,7 @@ dialog > .actions {
     width: 50%;
   }
   .recruitment-filters .field > label {
-    font-size: 11px;
+    font-size: var(--foundry-label-size);
   }
   .recruitment-filters .field select {
     font-size: 11px;
@@ -3694,22 +3690,22 @@ dialog > .actions {
     padding: 20px 18px;
   }
   .editor-content .field > label {
-    font-size: 11px;
+    font-size: var(--foundry-label-size);
   }
   .editor-content .field input,
   .editor-content .field textarea,
   .editor-content .field select {
-    font-size: 13px;
+    font-size: 16px;
   }
   .editor-content .field small {
-    font-size: 10px;
+    font-size: var(--foundry-help-size);
   }
   .editor-content .option-grid {
     gap: 8px;
   }
   .editor-content .choice-chip {
     padding: 8px 9px;
-    font-size: 10px;
+    font-size: var(--foundry-label-size);
   }
   .editor-content .upload-field {
     padding: 14px;
@@ -3817,7 +3813,7 @@ dialog > .actions {
   }
   .manage-split .field input,
   .manage-split .field textarea {
-    font-size: 13px;
+    font-size: 16px;
   }
   .manage-split > section > h2 {
     margin-bottom: 23px;
@@ -3994,16 +3990,16 @@ dialog > .actions {
   .field input,
   .field select,
   .field textarea {
-    font-size: 14px;
+    font-size: 16px;
   }
   .field small {
-    font-size: 10px;
+    font-size: var(--foundry-help-size);
   }
   .dialog-head {
     gap: 15px;
   }
   .compensation-editor .form-row .field > label {
-    font-size: 10px;
+    font-size: var(--foundry-label-size);
   }
   .compensation-editor .form-row .field > input {
     font-size: 13px;
@@ -4067,10 +4063,10 @@ dialog > .actions {
   .editor-content .field input,
   .editor-content .field select,
   .editor-content .field textarea {
-    font-size: 13px;
+    font-size: 16px;
   }
   .editor-content .field > label {
-    font-size: 11px;
+    font-size: var(--foundry-label-size);
   }
   .editor-content .publication-checklist {
     padding: 18px;
@@ -4186,7 +4182,7 @@ dialog > .actions {
   background: none;
   border-color: transparent;
   padding: 6px 2px;
-  font-size: 10px;
+  font-size: var(--foundry-label-size);
   gap: 9px;
 }
 .filters .multi-select .choice-chip.selected {
@@ -4279,7 +4275,7 @@ dialog > .actions {
 .record-editor {
   border: 1px solid var(--line);
   background: var(--bg);
-  padding: 18px 21px;
+  padding: 20px;
   margin: 0 0 14px;
 }
 .record-editor > summary {
@@ -4302,10 +4298,10 @@ dialog > .actions {
   margin-bottom: 21px;
 }
 .record-editor .field small {
-  font-size: 10px;
+  font-size: var(--foundry-help-size);
 }
 .record-editor .option-grid .choice-chip {
-  font-size: 10px;
+  font-size: var(--foundry-label-size);
 }
 .record-editor .proficiency-definition {
   margin: -4px 0 23px;
@@ -4472,14 +4468,11 @@ dialog > .actions {
   }
 }
 @media (max-width: 767px) {
-  .filters .multi-select .option-grid {
-    max-height: none;
-  }
   .filters .multi-select .choice-chip {
     width: auto;
     border: 1px solid var(--line);
     padding: 9px 10px;
-    font-size: 11px;
+    font-size: var(--foundry-label-size);
   }
   .filters .selected-values > span {
     font-size: 10px;
@@ -4489,7 +4482,7 @@ dialog > .actions {
     min-width: 30px;
   }
   .record-editor {
-    padding: 19px 17px;
+    padding: 16px;
   }
   .record-actions {
     gap: 7px;
@@ -4511,7 +4504,7 @@ dialog > .actions {
     font-size: 13px;
   }
   .openness-editor .choice-chip {
-    font-size: 10px;
+    font-size: var(--foundry-label-size);
   }
   .profile-signals {
     gap: 7px;
@@ -4572,33 +4565,44 @@ dialog > .actions {
   color: var(--muted);
 }
 
-.multi-option {
-  display: contents;
+.multi-select-options {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
 }
-.multi-select.searchable .option-grid {
-  display: block;
-  max-height: 320px;
-  overflow-y: auto;
-  padding: 3px;
-  scrollbar-gutter: stable;
+.multi-select-group { margin: 0; padding: 0; min-width: 0; }
+.multi-select-group > legend {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  color: var(--text);
+  font-size: var(--foundry-label-size);
+  font-weight: 500;
 }
-.multi-select.searchable .multi-option {
-  display: block;
-  margin: 0 0 6px;
+.multi-select .option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
 }
-.multi-select.searchable .multi-option h4 {
-  color: var(--muted);
-  margin: 15px 0 8px;
-}
-.multi-select.searchable .choice-chip {
+.multi-select .choice-chip {
   display: flex;
+  align-items: flex-start;
   width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  gap: 8px;
   white-space: normal;
   text-align: left;
+  font-size: var(--foundry-label-size);
 }
-.multi-select.searchable .field {
-  margin-bottom: 10px;
+.multi-select .choice-chip input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
 }
+.multi-select .choice-chip > span { min-width: 0; overflow-wrap: anywhere; }
+.multi-select.searchable > .field { margin-bottom: var(--space-4); }
 .selected-values > span {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -4651,7 +4655,7 @@ dialog > .actions {
     padding: 12px;
   }
   .multi-select.searchable .choice-chip {
-    font-size: 12px;
+    font-size: var(--foundry-label-size);
   }
   .interest-list .section-heading {
     align-items: flex-start;
@@ -4682,13 +4686,15 @@ dialog > .actions {
   margin-top: 20px;
 }
 .account-status > p { margin-bottom: 24px; }
-.filters .multi-select .option-grid {
-  max-height: 220px;
-  overflow-y: auto;
-  padding-right: 3px;
-}
-.filters .multi-select.searchable .option-grid {
+.filters .multi-select .multi-select-options {
   max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+  scrollbar-gutter: stable;
+}
+.filters .multi-select .option-grid { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 767px) {
+  .multi-select .choice-chip { min-height: 44px; }
 }
 
 .auth-providers{display:grid;gap:10px}.form-divider{text-align:center;margin:22px 0;color:var(--muted);font-size:.8rem}.auth-links{margin:20px 0}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:18px 0;flex-wrap: wrap}
@@ -4848,27 +4854,15 @@ dialog > .actions {
 }
 .form-stack > .button, .form-stack > .text-link,
 .content-stack > .button, .content-stack > .text-link { justify-self: start; }
-/* Field/action owners supply spacing even when they are not explicit stacks.
-   The sibling relation also covers conditional notices between fields/actions. */
-:is(.panel, form, fieldset, dialog[open], .form-stack, .market-form):has(
-  > :is(.field, .form-row, .form-grid) ~ :is(.actions, .stack-actions, .button, .text-link)
-) {
+/* Form layout is explicit; adding a field or action never changes its owner. */
+.market-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-width: 0;
 }
-:is(.panel, form, fieldset, dialog[open], .form-stack, .market-form):has(
-  > :is(.field, .form-row, .form-grid) ~ :is(.actions, .stack-actions, .button, .text-link)
-) > * {
-  margin-block: 0;
-  min-width: 0;
-}
-:is(.panel, form, fieldset, dialog[open], .form-stack, .market-form):has(
-  > :is(.field, .form-row, .form-grid) ~ :is(.actions, .stack-actions, .button, .text-link)
-) > :is(.button, .text-link) {
-  justify-self: start;
-}
+.market-form > * { margin-block: 0; min-width: 0; }
+.market-form > .button, .market-form > .text-link { justify-self: start; }
 .panel > :first-child { margin-top: 0; }
 .panel > :last-child { margin-bottom: 0; }
 .button > svg, .text-link > svg, .back-link > svg { flex-shrink: 0; }
@@ -4941,3 +4935,5 @@ dialog > .actions {
 .finance-history > div { min-width: 0; overflow-wrap: anywhere; }
 
 @media(max-width:600px) { .information-contents { grid-template-columns: 1fr; gap: 9px; padding: 22px 0; } }
+
+.project-step-fields { display: grid; gap: 24px; border: 0; padding: 0; margin: 0; min-width: 0; }

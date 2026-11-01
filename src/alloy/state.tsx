@@ -227,8 +227,8 @@ export function playNotificationSound() {
   return true;
 }
 export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
-  const { data, appLoading } = useApp(),
-    profileId = data.session.profileId;
+  const { data, appLoading, account } = useApp(),
+    profileId = account?.onboardingRequired ? null : data.session.profileId;
   const messaging = useMemo(() => new MessagingSession(profileId || ""), [profileId]);
   const [state, setState] = useState<{
     home?: Home;

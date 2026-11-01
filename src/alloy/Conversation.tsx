@@ -204,7 +204,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   }, [query]);
   return (
     <div className="alloy-page alloy-compose-page">
-      <PageTitle eyebrow="MESSAGES" title="Start a Conversation">
+      <PageTitle title="New Conversation">
         <Link className="alloy-secondary" to="/alloy/messages">
           Back to Messages
         </Link>
@@ -1988,7 +1988,7 @@ function RequestCard({
   return (
     <div className="alloy-panel">
       <span className="alloy-eyebrow">
-        {item.kind === "review" ? "CLOSER LOOK REQUEST" : "HELP WANTED"} ·{" "}
+        {item.kind === "review" ? "Closer Look Request" : "Help Wanted"} ·{" "}
         {item.state}
       </span>
       <h3>{item.title}</h3>

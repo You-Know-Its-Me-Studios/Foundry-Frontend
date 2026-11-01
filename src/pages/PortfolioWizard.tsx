@@ -1,3 +1,4 @@
+import { availableStep, portfolioWorkflowIssues, prerequisiteIssues } from "../domain/editor-workflow";
 import { WorkSampleMedia } from "../components/ProfileFeatures";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -52,7 +53,11 @@ export function PortfolioWizard() {
   );
   const [form, setForm] = useState<Draft>(),
     [sample, setSample] = useState<PortfolioItem>(),
-    [notice, setNotice] = useState("");
+    [notice, setNotice] = useState(""),
+    [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const alive = useRef(true), currentId = useRef(id);
+  currentId.current = id;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const dirty = useRef(false),
     [changed, setChanged] = useState(false);
   useEffect(() => {
@@ -68,7 +73,7 @@ export function PortfolioWizard() {
             selectedWorkIds: site.selectedWorkIds,
             contactUrl: site.contactUrl,
             description: site.description,
-            editingStep: site.editingStep || 0,
+            editingStep: availableStep(portfolioWorkflowIssues(site, person.portfolio.map(work => work.id))),
           }
         : {
             title: `${person.name} Portfolio`,
@@ -89,6 +94,7 @@ export function PortfolioWizard() {
     dirty.current = true;
     setChanged(true);
     setNotice("");
+    setFieldErrors({});
     task.clearError();
   };
   const blocker = useBlocker(
@@ -101,17 +107,31 @@ export function PortfolioWizard() {
       e.returnValue = "";
     }
   });
-  const save = async (step = form?.editingStep || 0, publish = false) =>
-    task.run(async () => {
+  const workflow = form ? portfolioWorkflowIssues(form, person.portfolio.map(work => work.id)) : [{}, {}, {}, {}];
+  const maxStep = availableStep(workflow);
+  const focusProblem = (fields: Record<string, string>) => {
+    setFieldErrors(fields);
+    requestAnimationFrame(() => {
+      const key = Object.keys(fields)[0];
+      const region = document.querySelector<HTMLElement>(`[data-workflow-field="${key}"], .field[data-field="${key}"]`);
+      (region?.querySelector<HTMLElement>("input, textarea, select, button") || region)?.focus();
+    });
+  };
+  const save = async (step = Math.min(form?.editingStep || 0, maxStep), publish = false) => {
+    const fields = prerequisiteIssues(workflow, publish ? 4 : step);
+    if (Object.keys(fields).length) { focusProblem(fields); return; }
+    return task.run(async () => {
       if (!form) throw new Error("Your portfolio has not loaded. Retry.");
       const saved = await expansionServices.community.save(
         "portfolios",
         { ...form, editingStep: step },
         id === "new" ? undefined : id,
       );
+      if (!alive.current || currentId.current !== id) return saved;
       dirty.current = false;
       setChanged(false);
-      setForm({ ...form, ...saved.draft, editingStep: step });
+      const savedForm = saved.draft || saved;
+      setForm({ ...form, ...savedForm, editingStep: Math.min(savedForm.editingStep || 0, availableStep(portfolioWorkflowIssues(savedForm, person.portfolio.map(work => work.id)))) });
       state.update(saved);
       // Keep the saved draft reachable even if publication fails.
       if (id === "new")
@@ -122,11 +142,13 @@ export function PortfolioWizard() {
           saved.id,
           "publish",
         );
+        if (!alive.current || currentId.current !== id) return published;
         state.update(published);
         setNotice("Portfolio published.");
       } else setNotice("Portfolio saved.");
       return saved;
     });
+  };
   const addSample = () =>
     void task.run(async () => {
       if (!sample?.title.trim() || !sample.description.trim())
@@ -139,7 +161,7 @@ export function PortfolioWizard() {
       });
       setSample(undefined);
     });
-  const step = form?.editingStep || 0;
+  const step = Math.min(form?.editingStep || 0, maxStep);
   const ordered = (form?.selectedWorkIds || [])
     .map((id) => person.portfolio.find((w) => w.id === id))
     .filter((w): w is PortfolioItem => !!w);
@@ -178,7 +200,7 @@ export function PortfolioWizard() {
                   key={label}
                   className={step === i ? "active" : ""}
                   aria-current={step === i ? "step" : undefined}
-                  disabled={task.pending || !!sample}
+                  disabled={task.pending || !!sample || i > maxStep}
                   onClick={() => void save(i)}
                 >
                   {i + 1}. {label}
@@ -189,7 +211,7 @@ export function PortfolioWizard() {
           {step === 0 && (
               <section>
                 <h2>Choose Work</h2>
-                <div className="portfolio-selection">
+                <div className="portfolio-selection" data-workflow-field="selectedWorkIds" tabIndex={-1} aria-describedby={fieldErrors.selectedWorkIds ? "portfolio-work-error" : undefined}>
                   {person.portfolio.map((w) => (
                     <label className="check-label" key={w.id}>
                       <input
@@ -210,6 +232,7 @@ export function PortfolioWizard() {
                     </label>
                   ))}
                 </div>
+                {fieldErrors.selectedWorkIds && <p id="portfolio-work-error" className="field-error" role="alert">{fieldErrors.selectedWorkIds}</p>}
                 {!person.portfolio.length && (
                   <p>Add your first work sample to start your portfolio.</p>
                 )}
@@ -257,7 +280,7 @@ export function PortfolioWizard() {
             )}
             {step === 1 && (
               <>
-                <Field label="Portfolio Title" required>
+                <Field label="Portfolio Title" name="title" error={fieldErrors.title} required>
                   <input
                     value={form.title}
                     maxLength={180}
@@ -266,6 +289,8 @@ export function PortfolioWizard() {
                 </Field>
                 <Field
                   label="Introduction"
+                  name="summary"
+                  error={fieldErrors.summary}
                   required
                   hint="At least 30 characters to publish."
                 >
@@ -303,7 +328,7 @@ export function PortfolioWizard() {
                     <option value="public">Everyone</option>
                   </select>
                 </Field>
-                <Field label="Contact Link">
+                <Field label="Contact Link" name="contactUrl" error={fieldErrors.contactUrl}>
                   <input
                     type="url"
                     value={form.contactUrl}

@@ -48,7 +48,7 @@ function ProjectSpotlight({ project }: { project: Project }) {
       )}
       <div className="home-spotlight-copy">
         <div className="home-spotlight-label">
-          <p className="home-eyebrow">Project spotlight</p>
+          <p className="home-eyebrow">Project Spotlight</p>
           {project.demo && <Badge>Demo Project</Badge>}
         </div>
         <h2 id="home-spotlight-title">
@@ -89,11 +89,10 @@ export function Home() {
         <div className="home-introduction-content">
           <header className="home-welcome">
             <h1>
-              <span>Welcome to</span> <span>Foundry</span>
+              <span>Make Games</span> <span>Build Software</span> <span>Find Your People</span>
             </h1>
             <p>
-              <span>A place to make games, build software,</span>{" "}
-              <span>and find your people.</span>
+              Find collaborators, share your work, and learn together.
             </p>
             <form
               className={`home-search${searchKeyboardFocus ? " home-search-keyboard-focus" : ""}`}

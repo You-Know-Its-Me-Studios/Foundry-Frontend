@@ -190,6 +190,7 @@ export interface Evidence {
   mediaId?: Id;
 }
 export interface Project extends DemoMetadata {
+  editingStep?: number;
   id: Id;
   ownerId: Id;
   name: string;
@@ -519,6 +520,7 @@ export type ProjectInput = Omit<
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =
+  | "ONBOARDING_REQUIRED"
   | "MFA_REQUIRED"
   | "VALIDATION"
   | "NOT_FOUND"

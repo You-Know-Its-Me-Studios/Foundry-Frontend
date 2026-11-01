@@ -131,9 +131,9 @@ describe("Homepage composition", () => {
     await render();
     const left = container.querySelector(".home-introduction")!;
     const right = container.querySelector(".home-editorial")!;
-    expect(left.querySelector("h1")?.textContent).toBe("Welcome to Foundry");
+    expect(left.querySelector("h1")?.textContent).toBe("Make Games Build Software Find Your People");
     expect(left.querySelector(".home-welcome > p")?.textContent).toBe(
-      "A place to make games, build software, and find your people.",
+      "Find collaborators, share your work, and learn together.",
     );
     expect(left.querySelectorAll(".home-spotlight")).toHaveLength(1);
     expect(left.querySelector(".home-spotlight")?.textContent).toContain(

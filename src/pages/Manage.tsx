@@ -85,7 +85,7 @@ function ProjectManagement() {
         Your Projects
       </Link>
       <PageHead
-        eyebrow={owner ? "PROJECT MANAGEMENT" : "TEAM WORKSPACE"}
+        eyebrow={owner ? "Project Management" : "Team Workspace"}
         title={p.name}
         body={p.tagline}
         actions={
@@ -850,7 +850,7 @@ function ModerationQueue() {
   return (
     <div className="container section moderation-page">
       <PageHead
-        eyebrow="MODERATOR PREVIEW"
+        eyebrow="Moderator Preview"
         title="Reports Requiring a Decision"
         body="Hiding a listing removes it from public discovery."
       />

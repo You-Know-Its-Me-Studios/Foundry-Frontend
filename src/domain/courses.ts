@@ -11,8 +11,10 @@ export type CourseData = {
   reuse: "asset-personal" | "asset-commercial" | "code-commercial"; attribution: string;
   buildOriented: boolean; finishedResult: string; resultMediaIds: string[]; referenceFilesApplicable: boolean; finishedReferenceIds: string[];
   sections: { id: string; title: string }[]; lessons: CourseLesson[]; exercises: CourseExercise[]; assessments: CourseAssessment[];
-  pricing: { mode: "free" | "paid"; amount: number; taxCode: string };
+  pricing: { mode: "free" | "paid"; amount: number };
 };
+export type CourseIssue = { path: string; message: string };
+export type CourseChecklist = { issues: CourseIssue[]; stages: { index: number; complete: boolean; available: boolean; issues: CourseIssue[] }[]; earliestIncomplete: number | null; maximumStage: number };
 export type Course = { id: string; ownerId: string; revision: number; draftRevision: number; title: string; summary: string; state: "draft" | "published" | "unpublished"; createdAt: string; updatedAt: string; publishedVersion: number; firstPublishedAt?: string; everEnrolled: boolean; thumbnailId?: string; difficulty?: CourseData["difficulty"]; categories: string[]; price?: { amount: number; currency: "usd" }; pricingMode?: "free" | "paid"; taxCode?: string; sale?: { amount: number; startsAt: string; endsAt: string }; enrollmentsPaused?: boolean; purchaseAmount?: number };
 export type CourseDraft = { id: string; courseId: string; ownerId: string; revision: number; baseVersion: number; data: CourseData; mediaIds: string[]; updatedAt: string };
 export type CourseProgress = { id: string; courseId: string; profileId: string; version: number; lessonIds: string[]; passedTestIds: string[]; lastLessonId?: string; completedAt?: string; showOnProfile: boolean; updatedAt: string };

@@ -182,7 +182,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
   return (
     <div className="container discovery section">
       <PageHead
-        eyebrow={people ? "FIND A COLLABORATOR" : "FIND YOUR NEXT CONTRIBUTION"}
+        eyebrow={people ? "Find a Collaborator" : "Find Your Next Contribution"}
         title={people ? "People" : "Projects"}
       />
       <SponsoredSlot

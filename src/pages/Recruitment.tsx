@@ -96,7 +96,7 @@ export function Recruitment() {
   return (
     <>
       <PageHead
-        eyebrow="APPLICATIONS, INVITATIONS & OFFERS"
+        eyebrow="Applications, Invitations & Offers"
         title="Recruitment"
         body="Apply or invite, discuss the work, review an offer and accept its terms to join."
       />
@@ -389,7 +389,7 @@ export function ApplicationDetail() {
         Recruitment
       </Link>
       <PageHead
-        eyebrow={owner ? "INCOMING APPLICATION" : "YOUR APPLICATION"}
+        eyebrow={owner ? "Incoming Application" : "Your Application"}
         title={r?.title || "Application"}
         body={`${p?.name || "Unavailable project"} · submitted ${new Date(a.createdAt).toLocaleDateString()}`}
         actions={
@@ -659,7 +659,7 @@ export function InvitationDetail() {
         Invitations
       </Link>
       <PageHead
-        eyebrow={recipient ? "YOUR INVITATION" : "SENT INVITATION"}
+        eyebrow={recipient ? "Your Invitation" : "Sent Invitation"}
         title={r?.title || "Invitation"}
         body={`${p?.name || "Unavailable project"} · ${sender?.name} → ${to?.name}`}
         actions={<Badge>{enumLabel(i.status)}</Badge>}

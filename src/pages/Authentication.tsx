@@ -107,7 +107,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                 });
                 await refresh();
                 navigate(
-                  `/verify-email?next=${encodeURIComponent(next)}${result.emailStatus === "failed" ? "&delivery=failed" : ""}`,
+                  `/onboarding?next=${encodeURIComponent(next)}${result.emailStatus === "failed" ? "&delivery=failed" : ""}`,
                 );
               } else {
                 const result = await authClient.login(email, password, next);

@@ -1,8 +1,8 @@
 import { Field } from "../components/ui";
-import { MultiSelect } from "../components/ProfileFeatures";
+import { useId } from "react";
 import type { CourseData, CourseExercise, CourseFile, CourseLesson } from "../domain/courses";
 import { newCourseLesson } from "../domain/courses";
-import { CourseFileChoice } from "./CourseFiles";
+import { CourseFileChoice, CourseMediaPicker, type CourseUploadContext } from "./CourseFiles";
 import type { courseServices } from "../services/courses";
 export type CourseOptions = Awaited<ReturnType<typeof courseServices.options>>;
 export type EditorFields = { data: CourseData; change: (fn: (data: CourseData) => CourseData) => void; files: CourseFile[]; options: CourseOptions; error: (path: string) => string | undefined };
@@ -10,19 +10,27 @@ export function TextField({ label, path, value, change, area = false, hint, erro
   return <div data-course-path={path}><Field label={label} error={error} hint={hint}>{area ? <textarea rows={4} value={value} onChange={event => change(event.target.value)} /> : <input value={value} onChange={event => change(event.target.value)} />}</Field></div>;
 }
 export function CheckField({ label, path, checked, change, error }: { label: string; path: string; checked: boolean; change: (value: boolean) => void; error?: string }) {
-  return <div data-course-path={path} className="course-checkbox"><label><input type="checkbox" checked={checked} onChange={event => change(event.target.checked)} /><span>{label}</span></label>{error && <p className="field-error" role="alert">{error}</p>}</div>;
+  const errorId = useId();
+  return <div data-course-path={path} className="course-checkbox"><label><input type="checkbox" checked={checked} aria-invalid={!!error || undefined} aria-describedby={error ? errorId : undefined} onChange={event => change(event.target.checked)} /><span>{label}</span></label>{error && <p id={errorId} className="field-error" role="alert">{error}</p>}</div>;
 }
-export function CourseDetailsFields({ data, change, options, files, error }: EditorFields) {
+function CourseChoices({ label, path, options, value, change, error }: { label: string; path: string; options: { value: string; label: string; group?: string }[]; value: string[]; change: (value: string[]) => void; error?: string }) {
+  const groups = new Map<string, typeof options>(), errorId = useId();
+  for (const option of options) { const key = option.group || ""; groups.set(key, [...(groups.get(key) || []), option]); }
+  const choices = (items: typeof options) => <div className="course-choice-options">{items.map(option => <label key={option.value}><input type="checkbox" checked={value.includes(option.value)} onChange={event => change(event.target.checked ? [...value, option.value] : value.filter(item => item !== option.value))} /><span>{option.label}</span></label>)}</div>;
+  return <fieldset className="course-choice-group" data-course-path={path} aria-describedby={error ? errorId : undefined}><legend>{label}</legend>{Array.from(groups, ([group, items]) => group ? <fieldset key={group}><legend>{group}</legend>{choices(items)}</fieldset> : <div key="ungrouped">{choices(items)}</div>)}{error && <p className="field-error" id={errorId} role="alert">{error}</p>}</fieldset>;
+}
+export function CourseDetailsFields({ data, change, options, files, error, ...upload }: EditorFields & CourseUploadContext) {
   const field = (key: "title" | "summary" | "description" | "prerequisites" | "additionalCosts" | "validationInstruction" | "finishedResult", label: string, area = false) => <TextField path={key} label={label} value={data[key]} area={area} error={error(key)} change={value => change(current => ({ ...current, [key]: value }))} />;
   return <div className="form-stack">
     <h2>Course Details</h2>{field("title", "Course Title")}{field("summary", "Summary", true)}{field("description", "Course Overview", true)}
-    <div className="form-grid"><div data-course-path="difficulty"><Field label="Difficulty" error={error("difficulty")}><select value={data.difficulty || ""} onChange={event => change(current => ({ ...current, difficulty: event.target.value as CourseData["difficulty"] || undefined }))}><option value="">Select Difficulty</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></Field></div><CourseFileChoice label="Thumbnail" path="thumbnailId" value={data.thumbnailId ? [data.thumbnailId] : []} accept="image" change={value => change(current => ({ ...current, thumbnailId: value[0] }))} files={files} error={error("thumbnailId")} /></div>
-    <div data-course-path="categories"><MultiSelect label="Categories" options={options.categories} value={data.categories} onChange={categories => change(current => ({ ...current, categories }))} /></div>
-    <div data-course-path="disciplines"><MultiSelect label="Disciplines" options={options.disciplines} value={data.disciplines} onChange={disciplines => change(current => ({ ...current, disciplines }))} /></div>
+    <div data-course-path="difficulty"><Field label="Difficulty" error={error("difficulty")}><select value={data.difficulty || ""} onChange={event => change(current => ({ ...current, difficulty: event.target.value as CourseData["difficulty"] || undefined }))}><option value="">Select Difficulty</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></Field></div>
+    <CourseMediaPicker {...upload} label={data.thumbnailId ? "Replace Thumbnail" : "Upload Thumbnail"} path="thumbnailId" value={data.thumbnailId} kind="image" change={thumbnailId => change(current => ({ ...current, thumbnailId }))} files={files} error={error("thumbnailId")} />
+    <CourseChoices label="Categories" path="categories" options={options.categories} value={data.categories} change={categories => change(current => ({ ...current, categories }))} error={error("categories")} />
+    <CourseChoices label="Disciplines" path="disciplines" options={options.disciplines} value={data.disciplines} change={disciplines => change(current => ({ ...current, disciplines }))} error={error("disciplines")} />
     <TextField label="Learning Outcomes" path="outcomes" value={data.outcomes.join("\n")} area hint="One outcome per line." error={error("outcomes")} change={value => change(current => ({ ...current, outcomes: value.split("\n") }))} />
     {field("prerequisites", "Prerequisites", true)}{field("additionalCosts", "Additional Learner Costs", true)}
     <fieldset data-course-path="tools"><legend>Required Software and Tools</legend>{data.tools.map((tool, index) => <div key={index} className="form-grid"><Field label="Tool"><input value={tool.name} onChange={event => change(current => ({ ...current, tools: current.tools.map((item, at) => at === index ? { ...item, name: event.target.value } : item) }))} /></Field><Field label="Version"><input value={tool.version} onChange={event => change(current => ({ ...current, tools: current.tools.map((item, at) => at === index ? { ...item, version: event.target.value } : item) }))} /></Field><button type="button" className="text-link" onClick={() => change(current => ({ ...current, tools: current.tools.filter((_, at) => at !== index) }))}>Remove Tool</button></div>)}<button type="button" className="button subtle" onClick={() => change(current => ({ ...current, tools: [...current.tools, { name: "", version: "" }] }))}>Add Tool</button></fieldset>
-    <CourseFileChoice label="Introductory Video (Optional, 1–3 Minutes)" path="introVideoId" value={data.introVideoId ? [data.introVideoId] : []} accept="video" files={files} change={value => change(current => ({ ...current, introVideoId: value[0] }))} error={error("introVideoId")} />
+    <CourseMediaPicker {...upload} label={data.introVideoId ? "Replace Introductory Video (Optional, 1–3 Minutes)" : "Upload Introductory Video (Optional, 1–3 Minutes)"} path="introVideoId" value={data.introVideoId} kind="video" files={files} change={introVideoId => change(current => ({ ...current, introVideoId }))} error={error("introVideoId")} />
     <fieldset><legend>AI Involvement</legend>{options.aiUses.map(value => <CheckField key={value} label={{ writing: "Writing", narration: "Narration", images: "Images", code: "Code" }[value]} path={`aiUses.${value}`} checked={data.aiUses.includes(value)} change={checked => change(current => ({ ...current, aiUses: checked ? [...current.aiUses, value] : current.aiUses.filter(item => item !== value) }))} />)}</fieldset>
     <CheckField label="This Course Teaches an AI Workflow" path="teachesAiWorkflow" checked={data.teachesAiWorkflow} change={teachesAiWorkflow => change(current => ({ ...current, teachesAiWorkflow }))} />
     {data.teachesAiWorkflow && field("validationInstruction", "Validation, Mistakes and Recovery", true)}

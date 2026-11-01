@@ -1,5 +1,5 @@
 import { OnboardingProvider } from "../onboarding/state";
-import { GetStarted, SetupReturn } from "../onboarding/GetStarted";
+import { OnboardingShell } from "../onboarding/Gate";
 import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { NotificationMenu } from "../components/NotificationMenu";
@@ -70,7 +70,7 @@ function FoundryLayout() {
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
-  const { data, appLoading, mfaChallenge } = useApp();
+  const { data, appLoading, mfaChallenge, account } = useApp();
   const hasDemoData =
     data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
@@ -108,6 +108,7 @@ function FoundryLayout() {
       );
     return cancelMetadata;
   }, [location.pathname, location.search, location.hash]);
+  if (account?.onboardingRequired) return <OnboardingShell><PolicyNotices /><Outlet key={data.session.profileId || "public"} /></OnboardingShell>;
   return (
     <>
       <a className="skip-link" href="#main">
@@ -211,7 +212,6 @@ function FoundryLayout() {
         <main id="main">
           <ConnectionStatus />
           <PolicyNotices />
-          <SetupReturn />
           {!appLoading || location.pathname === "/" ? (
             <Outlet key={data.session.profileId || "public"} />
           ) : null}
@@ -335,7 +335,6 @@ function HeaderAccount() {
     );
   return (
     <div className="header-account">
-      <GetStarted />
       <NotificationMenu key={person.id} />
       <div
         className="header-profile"

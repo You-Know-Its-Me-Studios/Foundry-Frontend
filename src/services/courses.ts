@@ -1,20 +1,21 @@
 import { request } from "./api";
 import { API_ROOT } from "./connection";
-import type { Course, CourseData, CourseDraft, CourseFile, CourseOverview, CourseProgress, CourseLesson, CourseExercise, CourseAttempt, LearnerAssessment } from "../domain/courses";
+import type { Course, CourseData, CourseDraft, CourseFile, CourseOverview, CourseProgress, CourseLesson, CourseExercise, CourseAttempt, LearnerAssessment, CourseChecklist } from "../domain/courses";
 const path = (id: string) => encodeURIComponent(id);
 const query = (version?: number, preview = false) => { const value = new URLSearchParams(); if (version) value.set("version", String(version)); if (preview) value.set("preview", "true"); return value.size ? `?${value}` : ""; };
 const root = "/courses";
 export const courseServices = {
-  options: () => request<{ categories: { value: string; label: string }[]; disciplines: { value: string; label: string }[]; aiUses: CourseData["aiUses"]; reuse: { id: CourseData["reuse"]; title: string; version: string; text: string }[]; minimumPrice: number; taxOptions: { id: string; label: string }[] }>(`${root}/options`),
+  options: () => request<{ categories: { value: string; label: string }[]; disciplines: { value: string; label: string; group?: string }[]; aiUses: CourseData["aiUses"]; reuse: { id: CourseData["reuse"]; title: string; version: string; text: string }[]; minimumPrice: number }>(`${root}/options`),
   list: (page = 1, mine = false) => request<{ items: Course[]; next?: number }>(`${root}${mine ? "/mine" : ""}?page=${page}`),
   library: (page = 1) => request<{ items: { course: Pick<Course, "id" | "title" | "thumbnailId" | "difficulty" | "state">; version: number; progress: CourseProgress; historicalCompletion?: { version: number; completedAt: string }; updatedAvailable: boolean; continueLessonId?: string; status: "not-started" | "in-progress" | "completed" }[]; next?: number }>(`${root}/library?page=${page}`),
   create: (requestId: string) => request<CourseDraft>(root, "POST", { requestId }),
   draft: (id: string) => request<CourseDraft>(`${root}/${path(id)}/draft`),
-  manage: (id: string) => request<{ course: Course; draft: CourseDraft; hasDraft: boolean }>(`${root}/${path(id)}/manage`),
-  validate: (id: string, data: CourseData) => request<{ issues: { path: string; message: string }[] }>(`${root}/${path(id)}/checklist`, "POST", data),
+  manage: (id: string) => request<{ course: Course; draft: CourseDraft; hasDraft: boolean; checklist: CourseChecklist }>(`${root}/${path(id)}/manage`),
+  validate: (id: string, data: CourseData) => request<CourseChecklist>(`${root}/${path(id)}/checklist`, "POST", data),
+  editorStage: (id: string, revision: number, stage: number) => request<CourseChecklist & { revision: number; stage: number }>(`${root}/${path(id)}/editor-stage`, "POST", { revision, stage }),
   save: (id: string, revision: number, data: CourseData, requestId: string = crypto.randomUUID()) => request<CourseDraft>(`${root}/${path(id)}/draft`, "PUT", { requestId, revision, data }),
   discard: (id: string, revision: number) => request<CourseDraft>(`${root}/${path(id)}/discard`, "POST", { revision }),
-  checklist: (id: string) => request<{ revision: number; issues: { path: string; message: string }[] }>(`${root}/${path(id)}/checklist`),
+  checklist: (id: string) => request<CourseChecklist & { revision: number }>(`${root}/${path(id)}/checklist`),
   publish: (id: string, revision: number, updateMessage: string) => request<{ courseId: string; version: number; publishedAt: string }>(`${root}/${path(id)}/publish`, "POST", { revision, updateMessage }),
   action: (id: string, revision: number, action: "unpublish" | "delete") => request(`${root}/${path(id)}/actions`, "POST", { revision, action }),
   overview: (id: string, version?: number, preview = false) => request<CourseOverview>(`${root}/${path(id)}${query(version, preview)}`),

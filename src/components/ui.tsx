@@ -306,11 +306,13 @@ export function Modal({
   children,
   onClose,
   wide = false,
+  dismissible = true,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  dismissible?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -331,19 +333,24 @@ export function Modal({
       ref={ref}
       aria-labelledby={titleId}
       className={wide ? "wide" : ""}
-      onCancel={onClose}
+      onCancel={event => {
+        if (dismissible) onClose();
+        else event.preventDefault();
+      }}
       onClose={() => {
         if (ref.current && !ref.current.open) onClose();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (dismissible && e.target === ref.current) onClose();
       }}
     >
       <header className="dialog-head">
         <h2 id={titleId}>{title}</h2>
         <button
           className="icon-button"
+          type="button"
           aria-label="Close Dialog"
+          disabled={!dismissible}
           onClick={onClose}
         >
           <X size={22} />
@@ -368,14 +375,15 @@ export function Confirm({
 }) {
   const task = useTask();
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} onClose={onClose} dismissible={!task.pending}>
       <p className="muted">{body}</p>
       <ErrorBox error={task.error} />
       <div className="actions end">
-        <button className="button subtle" onClick={onClose}>
+        <button type="button" className="button subtle" disabled={task.pending} onClick={onClose}>
           Cancel
         </button>
         <button
+          type="button"
           className="button danger"
           disabled={task.pending}
           onClick={() => {

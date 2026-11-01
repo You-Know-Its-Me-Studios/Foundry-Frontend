@@ -1,4 +1,4 @@
-import { GoalsSettings } from "../onboarding/Onboarding";
+import { RequiredOnboarding } from "../onboarding/Onboarding";
 import { ProfileBasics, focusProfileField } from "../components/ProfileBasics";
 import { profileIssues } from "../domain/profile-publication";
 import {
@@ -205,7 +205,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
   );
 }
 export function Onboarding() {
-  if (!isLocalMockMode) return <GoalsSettings initial />;
+  if (!isLocalMockMode) return <RequiredOnboarding />;
   return (
     <RequireSession>
       <OnboardingForm />

@@ -128,7 +128,7 @@ export function NotificationMenu() {
           </div>
           <button className="text-link notification-read-all" disabled={read.markingAll || !unread}
             onClick={() => void read.markAllRead()}>
-            {read.markingAll ? "Marking Read…" : "Mark All Read"}
+            {read.markingAll ? "Marking Readâ€¦" : "Mark All Read"}
           </button>
           {loading && !data.notifications.length && (
             <p role="status">

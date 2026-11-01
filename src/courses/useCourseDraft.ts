@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { courseServices } from "../services/courses";
-import type { Course, CourseData, CourseDraft } from "../domain/courses";
+import type { Course, CourseData, CourseDraft, CourseChecklist } from "../domain/courses";
 
-type State = { course?: Course; draft?: CourseDraft; form?: CourseData; hasDraft?: boolean; saved: string; loading: boolean; saving: boolean; error?: Error };
+type State = { course?: Course; draft?: CourseDraft; form?: CourseData; checklist?: CourseChecklist; hasDraft?: boolean; saved: string; loading: boolean; saving: boolean; error?: Error };
 export function useCourseDraft(id: string) {
   const [state, setState] = useState<State>({ saved: "", loading: true, saving: false });
   const current = useRef(state), generation = useRef(0), flight = useRef<Promise<CourseDraft> | undefined>(undefined);
   const uncertain = useRef<{ requestId: string; revision: number; data: CourseData } | undefined>(undefined);
   const publish = useCallback((patch: Partial<State>) => { current.current = { ...current.current, ...patch }; setState(current.current); }, []);
-  const load = useCallback(async () => {
+  const load = useCallback(async (rethrow = false) => {
     const run = ++generation.current;
-    flight.current = undefined; uncertain.current = undefined;
-    publish({ course: undefined, draft: undefined, form: undefined, saved: "", loading: true, error: undefined });
+    flight.current = undefined;
+    publish({ loading: !current.current.form, saving: false, error: undefined });
     try {
       const managed = await courseServices.manage(id);
-      if (run === generation.current) publish({ ...managed, form: managed.draft.data, saved: JSON.stringify(managed.draft.data), loading: false, saving: false });
-    } catch (error) { if (run === generation.current) publish({ error: error as Error, loading: false }); }
+      if (run === generation.current) {
+        uncertain.current = undefined;
+        publish({ ...managed, form: managed.draft.data, saved: JSON.stringify(managed.draft.data), loading: false, saving: false });
+      }
+    } catch (error) {
+      if (run === generation.current) publish({ error: error as Error, loading: false });
+      if (rethrow) throw error;
+    }
   }, [id, publish]);
   useEffect(() => { void load(); return () => { generation.current++; flight.current = undefined; }; }, [load]);
   const update = (fn: (data: CourseData) => CourseData) => {

@@ -1,3 +1,4 @@
+import { availableStep, prerequisiteIssues, projectWorkflowIssues } from "../domain/editor-workflow";
 import { skillOptions, toolOptions } from "../domain/profile-options";
 import {
   weeklyLabel,
@@ -41,6 +42,7 @@ import type {
   Project,
   ProjectInput,
   RoleInput,
+  Role as ProjectRole,
 } from "../domain/models";
 import {
   defaultCompensation,
@@ -155,6 +157,7 @@ function Editor() {
       .filter((r) => r.projectId === projectId)
       .map((r) => structuredClone(r)),
   );
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [baseline, setBaseline] = useState(() =>
     JSON.stringify({
       input: existing
@@ -167,9 +170,16 @@ function Editor() {
         .map((r) => structuredClone(r)),
     }),
   );
-  const allowLeave = useRef(false);
-  const rawStep = Math.max(0, Math.min(7, Number(params.get("step")) || 0));
-  const step = !isDemoMode && rawStep === 5 ? 6 : rawStep;
+  const allowLeave = useRef(false), alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const workflow = projectWorkflowIssues(input as Project, roles as ProjectRole[]);
+  const maxStep = availableStep(workflow);
+  const rawStep = Math.max(0, Math.min(7, Number(params.get("step") ?? maxStep) || 0));
+  const allowedStep = Math.min(rawStep, maxStep);
+  const step = !isDemoMode && allowedStep === 5 ? 6 : allowedStep;
+  useEffect(() => {
+    if (!params.has("step") || step !== rawStep) setParams(previous => { const next = new URLSearchParams(previous); next.set("step", String(step)); return next; }, { replace: true });
+  }, [rawStep, step, params, setParams]);
   const visibleSteps = steps
     .map((label, index) => ({ label, index }))
     .filter((s) => isDemoMode || s.index !== 5);
@@ -178,7 +188,7 @@ function Editor() {
     if (!isDemoMode && previousStep.current !== step) {
       requestAnimationFrame(() => {
         const heading = document.querySelector<HTMLElement>(
-          ".editor-content form > h2",
+          ".editor-content h2[tabindex]",
         );
         heading?.scrollIntoView({ block: "start" });
         heading?.focus({ preventScroll: true });
@@ -224,7 +234,7 @@ function Editor() {
       );
     setInput((v) => ({ ...v, ...p }));
   };
-  const move = (s: number) =>
+  const setStep = (s: number) =>
     setParams({
       ...(params.get("returnTo") ? { returnTo: params.get("returnTo")! } : {}),
       step: String(!isDemoMode && s === 5 ? (step > 5 ? 4 : 6) : s),
@@ -244,7 +254,24 @@ function Editor() {
     projectId: model.id,
   }));
   const missing = recruitmentChecklist(model, modeledRoles);
-  const save = async (publish = false) => {
+  const showProblems = (fields: Record<string, string>) => {
+    setFieldErrors(fields);
+    requestAnimationFrame(() => {
+      const key = Object.keys(fields)[0];
+      const region = document.querySelector<HTMLElement>(`.editor-content [data-field="${key}"], .editor-content [data-workflow-field="${key}"]`);
+      const fallbackLabel = key === "roles" ? "Add Open Role" : key === "evidence" ? "Add Evidence Artifact" : "";
+      const fallback = fallbackLabel ? Array.from(document.querySelectorAll<HTMLButtonElement>(".editor-content button")).find(button => button.textContent?.trim() === fallbackLabel) : undefined;
+      (region?.querySelector<HTMLElement>("input, textarea, select, button") || region || fallback)?.focus();
+    });
+  };
+  const move = (requested: number) => {
+    const target = !isDemoMode && requested === 5 ? (step > 5 ? 4 : 6) : requested;
+    if (target <= step) { setFieldErrors({}); setStep(target); return; }
+    const fields = prerequisiteIssues(workflow, target);
+    if (Object.keys(fields).length) { showProblems(fields); return; }
+    void task.run(async () => { const saved = await save(false, target); if (!alive.current) return; setFieldErrors({}); setStep(saved.editingStep ?? Math.min(target, maxStep)); });
+  };
+  const save = async (publish = false, advanceTo?: number) => {
     if (
       !isDemoMode &&
       publish &&
@@ -256,23 +283,28 @@ function Editor() {
     }
     const current = {
       ...input,
+      editingStep: Math.min(step, maxStep),
       terms: {
         ...input.terms,
         deliverables: input.nextMilestone || input.terms.deliverables,
       },
     };
-    const p = await services.projects.save(current, roles, savedId);
+    const p = await services.projects.save(current, roles, savedId, advanceTo);
+    if (!alive.current) return p;
     const savedRoles = (await services.view()).roles.filter(
       (r) => r.projectId === p.id,
     );
+    if (!alive.current) return p;
     setSavedId(p.id);
     setInput(current);
     setRoles(savedRoles);
     setBaseline(JSON.stringify({ input: current, roles: savedRoles }));
     await refresh();
+    if (!alive.current) return p;
     if (publish) {
       await services.projects.publish(p.id);
       await refresh();
+      if (!alive.current) return p;
       allowLeave.current = true;
       navigate(safeReturnPath(params.get("returnTo"), `/projects/${p.id}`));
     } else if (!savedId) {
@@ -311,9 +343,10 @@ function Editor() {
             void task.run(() => save(), "Private draft created.");
           }}
         >
-          <Field label="Project Name" required>
+          <Field label="Project Name" name="name" error={fieldErrors.name} required>
             <input
               value={input.name}
+              disabled={task.pending}
               minLength={3}
               maxLength={80}
               required
@@ -403,6 +436,7 @@ function Editor() {
               className={step === i ? "active" : ""}
               key={s}
               aria-current={step === i ? "step" : undefined}
+              disabled={task.pending || i > maxStep}
               onClick={() => move(i)}
             >
               <span>{position + 1}</span>
@@ -424,6 +458,7 @@ function Editor() {
                 );
             }}
           >
+            <fieldset disabled={task.pending} className="project-step-fields">
             <p className="eyebrow">
               Step {visibleSteps.findIndex((s) => s.index === step) + 1} /{" "}
               {visibleSteps.length}
@@ -431,9 +466,12 @@ function Editor() {
             <h2 tabIndex={!isDemoMode ? -1 : undefined}>
               {uiLabel(steps[step])}
             </h2>
+            {fieldErrors.categories && <p className="field-error" role="alert">{fieldErrors.categories}</p>}
+            {fieldErrors.evidence && <p className="field-error" role="alert">{fieldErrors.evidence}</p>}
+            {fieldErrors.roles && <p className="field-error" role="alert">{fieldErrors.roles}</p>}
             {step === 0 ? (
               <>
-                <Field label="Project Name" required>
+                <Field label="Project Name" name="name" error={fieldErrors.name} required>
                   <input
                     value={input.name}
                     onChange={(e) => set({ name: e.target.value })}
@@ -442,7 +480,7 @@ function Editor() {
                   />
                 </Field>
                 <Field
-                  label="One-Sentence Pitch"
+                  label="One-Sentence Pitch" name="tagline" error={fieldErrors.tagline}
                   required
                   hint="For example: an offline field notebook for environmental researchers."
                 >
@@ -455,6 +493,8 @@ function Editor() {
                 <div className="form-row">
                   <MultiSelect
                     label="Project Categories"
+                    name="categories"
+                    error={fieldErrors.categories}
                     options={categoryOptions}
                     value={input.categories}
                     onChange={(values) =>
@@ -475,7 +515,7 @@ function Editor() {
                   <StageFields value={input} onChange={set} />
                 </div>
                 <Field
-                  label="Overview"
+                  label="Overview" name="overview" error={fieldErrors.overview}
                   required
                   hint="Describe the product, who it serves and the work a collaborator would take on."
                 >
@@ -505,7 +545,7 @@ function Editor() {
             ) : step === 1 ? (
               <>
                 <Field
-                  label="What Already Exists"
+                  label="What Already Exists" name="completed" error={fieldErrors.completed}
                   required
                   hint="Name working systems, completed assets or substantive design work. For example: a playable movement prototype with three tested levels."
                 >
@@ -528,7 +568,7 @@ function Editor() {
                 </p>
                 {input.evidence.map((artifact) => (
                   <div
-                    className="panel evidence-editor"
+                    className="panel evidence-editor" data-workflow-field="evidence" tabIndex={-1}
                     key={artifact.id}
                     role="group"
                     aria-label={artifact.title || "Evidence Artifact"}
@@ -700,7 +740,7 @@ function Editor() {
             ) : step === 3 ? (
               <>
                 <Field
-                  label="Next Milestone"
+                  label="Next Milestone" name="nextMilestone" error={fieldErrors.nextMilestone}
                   required
                   hint="For example: implement keyboard navigation for the existing inventory screen, with a short usability check."
                 >
@@ -736,6 +776,8 @@ function Editor() {
               <>
                 <MultiSelect
                   label="Engine or Stack"
+                  name="stack"
+                  error={fieldErrors.stack}
                   required
                   searchable
                   allowCustom
@@ -744,13 +786,13 @@ function Editor() {
                   onChange={(stack) => set({ stack })}
                 />
 
-                <Field label="Platforms" required>
+                <Field label="Platforms" name="platforms" error={fieldErrors.platforms} required>
                   <input
                     value={input.platforms}
                     onChange={(e) => set({ platforms: e.target.value })}
                   />
                 </Field>
-                <Field label="AI Tools" required>
+                <Field label="AI Tools" name="aiTools" error={fieldErrors.aiTools} required>
                   <textarea
                     value={input.aiTools}
                     rows={3}
@@ -759,6 +801,8 @@ function Editor() {
                 </Field>
                 <Field
                   label="AI and Contributor Responsibilities"
+                  name="aiResponsibilities"
+                  error={fieldErrors.aiResponsibilities}
                   required
                   hint="Who owns tasks? How is generated material identified?"
                 >
@@ -770,7 +814,7 @@ function Editor() {
                     }
                   />
                 </Field>
-                <Field label="Human Review Process" required>
+                <Field label="Human Review Process" name="humanReview" error={fieldErrors.humanReview} required>
                   <textarea
                     rows={4}
                     value={input.humanReview}
@@ -1158,12 +1202,13 @@ function Editor() {
               </>
             )}
             <ErrorBox error={task.error} />
+            </fieldset>
             <div className="editor-footer">
               <button
                 type="button"
                 className="button subtle"
                 onClick={() => move(step - 1)}
-                disabled={step === 0}
+                disabled={step === 0 || task.pending}
               >
                 Back
               </button>

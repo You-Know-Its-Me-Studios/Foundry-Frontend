@@ -1,3 +1,4 @@
+import { availableStep, prerequisiteIssues, projectWorkflowIssues } from "../domain/editor-workflow";
 import {
   matchesWeekly,
   recruitmentPolicy,
@@ -669,7 +670,7 @@ export class MockFoundry implements FoundryServices {
       }),
   };
   projects: FoundryServices["projects"] = {
-    save: (input, roles, projectId) =>
+    save: (input, roles, projectId, advanceTo) =>
       this.transact("projects.save", (d, actorId) => {
         const actor = this.actor(d, actorId);
         const current = projectId
@@ -748,6 +749,10 @@ export class MockFoundry implements FoundryServices {
               "Choose listed role disciplines.",
             );
         }
+        const workflow = projectWorkflowIssues(p, nextRoles);
+        const fields = advanceTo === undefined ? {} : prerequisiteIssues(workflow, advanceTo);
+        if (Object.keys(fields).length) throw new ServiceError("VALIDATION", "Complete the current project step before continuing.", fields);
+        p.editingStep = Math.min(advanceTo ?? input.editingStep ?? 0, availableStep(workflow));
         syncRecruitmentSummary(p, nextRoles);
         if (
           current?.status === "published" &&

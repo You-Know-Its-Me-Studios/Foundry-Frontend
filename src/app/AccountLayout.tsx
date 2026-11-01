@@ -4,7 +4,6 @@ const destinations = [
   ["/workspace/settings", "Profile & Privacy"],
   ["/workspace/account", "Account & Sign-In"],
   ["/workspace/security", "Security"],
-  ["/workspace/goals", "Goals & Setup"],
   ["/workspace/notifications/preferences", "Notification Preferences"],
   ["/workspace/billing", "Billing & Introductions"],
   ["/workspace/publishing", "Portfolio Publishing"],

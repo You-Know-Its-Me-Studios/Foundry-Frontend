@@ -77,6 +77,13 @@ export function MultiSelect({
       !query ||
       `${o.label} ${o.group || ""}`.toLowerCase().includes(query.toLowerCase()),
   );
+  const groups = new Map<string, typeof visible>();
+  for (const option of visible) {
+    const group = option.group || "";
+    const items = groups.get(group);
+    if (items) items.push(option);
+    else groups.set(group, [option]);
+  }
   const [selected, setSelected] = useState<readonly string[]>(value);
   const selectionKey = value.join("|");
   useEffect(() => {
@@ -86,6 +93,14 @@ export function MultiSelect({
     setSelected(next);
     onChange(next);
   };
+  const choice = (option: typeof visible[number]) => (
+    <label key={option.value} className={`choice-chip ${selected.includes(option.value) ? "selected" : ""}`}>
+      <input type="checkbox" checked={selected.includes(option.value)} onChange={event =>
+        choose(event.target.checked ? [...selected, option.value] : selected.filter(value => value !== option.value))
+      } />
+      <span>{option.label}</span>
+    </label>
+  );
   const choices = (
     <>
       {searchable && (
@@ -133,31 +148,13 @@ export function MultiSelect({
       {searchable && !visible.length && !allowCustom && (
         <p className="small muted">No matching options.</p>
       )}
-      <div className="option-grid" id={searchId}>
-        {visible.map((o, index) => (
-          <div className="multi-option" key={o.value}>
-            {o.group &&
-              (index === 0 || visible[index - 1].group !== o.group) && (
-                <h4>{o.group}</h4>
-              )}
-            <label
-              className={`choice-chip ${selected.includes(o.value) ? "selected" : ""}`}
-            >
-              <input
-                type="checkbox"
-                checked={selected.includes(o.value)}
-                onChange={(e) =>
-                  choose(
-                    e.target.checked
-                      ? [...selected, o.value]
-                      : selected.filter((v) => v !== o.value),
-                  )
-                }
-              />
-              {o.label}
-            </label>
-          </div>
-        ))}
+      <div className="multi-select-options" id={searchId}>
+        {Array.from(groups, ([group, items]) => group ? (
+          <fieldset className="multi-select-group" key={group}>
+            <legend>{group}</legend>
+            <div className="option-grid">{items.map(choice)}</div>
+          </fieldset>
+        ) : <div className="option-grid" key="ungrouped">{items.map(choice)}</div>)}
       </div>
     </>
   );

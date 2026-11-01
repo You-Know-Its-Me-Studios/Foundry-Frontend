@@ -102,10 +102,11 @@
   border-color: var(--accent);
   background: var(--accent-soft);
 }
-.resource-type-options > label:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+html[data-input-mode="keyboard"] .resource-type-options > label:has(input:focus-visible) {
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
 }
+.resource-type-options input:focus-visible { outline: none; }
 .resource-type-options input {
   width: 17px;
   height: 17px;

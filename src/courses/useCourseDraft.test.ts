@@ -5,14 +5,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { courseServices } from "../services/courses";
 import { useCourseDraft } from "./useCourseDraft";
 import type { Course, CourseData, CourseDraft } from "../domain/courses";
-const data: CourseData = { title: "Saved", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", resultMediaIds: [], referenceFilesApplicable: false, finishedReferenceIds: [], sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0, taxCode: "" } };
+const data: CourseData = { title: "Saved", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", resultMediaIds: [], referenceFilesApplicable: false, finishedReferenceIds: [], sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
 const draft = (id = "a", revision = 1, form = data): CourseDraft => ({ id, courseId: id, ownerId: "owner", revision, baseVersion: 0, data: form, mediaIds: [], updatedAt: "2026-10-31T00:00:00.000Z" });
 const header = (id: string): Course => ({ id, ownerId: "owner", revision: 1, draftRevision: 1, title: "", summary: "", state: "draft", createdAt: "2026-10-31T00:00:00.000Z", updatedAt: "2026-10-31T00:00:00.000Z", publishedVersion: 0, everEnrolled: false, categories: [] });
 let root: Root, container: HTMLDivElement, state: ReturnType<typeof useCourseDraft>;
 function Harness({ id }: { id: string }) { state = useCourseDraft(id); return createElement("div", null, state.form?.title); }
 beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  vi.spyOn(courseServices, "manage").mockImplementation(async id => ({ course: header(id), draft: draft(id), hasDraft: true }));
+  vi.spyOn(courseServices, "manage").mockImplementation(async id => ({ course: header(id), draft: draft(id), hasDraft: true, checklist: { issues: [], stages: [], earliestIncomplete: 0, maximumStage: 0 } }));
   vi.spyOn(courseServices, "save").mockImplementation(async (id, revision, form) => draft(id, revision + 1, form));
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   await act(async () => { root.render(createElement(Harness, { id: "a" })); });

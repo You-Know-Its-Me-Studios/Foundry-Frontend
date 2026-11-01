@@ -12,9 +12,11 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
   const { data: app, account, mutationRevision } = useApp(),
     load = useRef(loader);
   load.current = loader;
-  const [data, setData] = useState<T>(),
-    [error, setError] = useState<Error>(),
-    [loading, setLoading] = useState(true),
+  const resource = JSON.stringify([key, app.session.profileId]), currentResource = useRef(resource);
+  currentResource.current = resource;
+  const [result, setResult] = useState<{ resource: string; value: T }>(),
+    [failure, setFailure] = useState<{ resource: string; value: Error }>(),
+    [activity, setActivity] = useState({ resource, loading: true }),
     generation = useRef(0),
     dataRef = useRef<T | undefined>(undefined),
     failedRead = useRef(false),
@@ -35,20 +37,21 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
       )
         return;
       if (flight.current) return flight.current;
+      const owner = currentResource.current;
       const g = ++generation.current;
       const abort = new AbortController();
       controller.current = abort;
       if (!options?.background && dataRef.current === undefined)
-        setLoading(true);
-      setError(undefined);
+        setActivity({ resource: owner, loading: true });
+      setFailure(undefined);
       const work = (async () => {
         try {
           const next = await withReadScope(abort.signal, load.current);
           if (g === generation.current) {
             failedRead.current = false;
             dataRef.current = next;
-            setData(next);
-            setError(undefined);
+            setResult({ resource: owner, value: next });
+            setFailure(undefined);
           }
         } catch (e) {
           if (g === generation.current && !isRequestCancelled(e))
@@ -65,21 +68,19 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
             ].includes(String(e.code));
           if (g === generation.current && accessChanged) {
             dataRef.current = undefined;
-            setData(undefined);
+            setResult(undefined);
           }
           if (
             g === generation.current &&
             !isRequestCancelled(e) &&
             (!options?.background || options.reportError || accessChanged)
           )
-            setError(
-              e instanceof Error
+            setFailure({ resource: owner, value: e instanceof Error
                 ? e
-                : new Error("This view could not load. Retry."),
-            );
+                : new Error("This view could not load. Retry.") });
         } finally {
           if (g === generation.current) {
-            setLoading(false);
+            setActivity({ resource: owner, loading: false });
             flight.current = undefined;
           }
         }
@@ -92,7 +93,8 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
   useEffect(() => {
     dataRef.current = undefined;
     failedRead.current = false;
-    setData(undefined);
+    setResult(undefined);
+    setFailure(undefined);
     void refresh({ automatic: true });
     return () => {
       generation.current++;
@@ -128,12 +130,10 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
       if (!/^(editor:|market-editor:)/.test(key)) invalidate();
     }
   }, [mutationRevision, invalidate, key]);
-  const scope = useRef(key);
-  scope.current = key;
   const update = useCallback(
     (next: T, expectedGeneration?: number) => {
       if (
-        scope.current !== key ||
+        currentResource.current !== resource ||
         (expectedGeneration !== undefined &&
           expectedGeneration !== generation.current)
       )
@@ -143,12 +143,14 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
       flight.current = undefined;
       dataRef.current = next;
       failedRead.current = false;
-      setData(next);
-      setError(undefined);
-      setLoading(false);
+      setResult({ resource, value: next });
+      setFailure(undefined);
+      setActivity({ resource, loading: false });
     },
-    [key],
+    [resource],
   );
   const requestGeneration = useCallback(() => generation.current, []);
-  return { data, error, loading, refresh, update, requestGeneration };
+  // A route can reuse this component before its key-change effect runs. Never
+  // expose another resource's rows (or another account's records) in that render.
+  return { data: result?.resource === resource ? result.value : undefined, error: failure?.resource === resource ? failure.value : undefined, loading: activity.resource !== resource || activity.loading, refresh, update, requestGeneration };
 }

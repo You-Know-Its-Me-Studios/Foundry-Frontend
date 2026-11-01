@@ -173,9 +173,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
                         )
                       : session.account,
                 },
-                workspace: sameAccount ? previous?.workspace : undefined,
+                workspace: sameAccount && !session.account?.onboardingRequired ? previous?.workspace : undefined,
               });
-              if (next.session.profileId) {
+              if (next.session.profileId && !session.account?.onboardingRequired) {
                 const workspace = await workspaceServices.summary(
                   run.controller.signal,
                 );

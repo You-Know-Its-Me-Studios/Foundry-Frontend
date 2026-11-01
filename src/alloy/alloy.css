@@ -159,8 +159,8 @@
 .alloy-app[data-input-mode="keyboard"] input:focus-visible,
 .alloy-app[data-input-mode="keyboard"] select:focus-visible,
 .alloy-app[data-input-mode="keyboard"] textarea:focus-visible {
-  outline: 2px solid var(--alloy-accent);
-  outline-offset: 4px;
+  outline: 1px solid var(--alloy-muted);
+  outline-offset: 2px;
 }
 .alloy-app input,
 .alloy-app textarea,
@@ -346,12 +346,11 @@
 }
 .alloy-app .alloy-eyebrow {
   display: block;
-  color: var(--alloy-accent);
+  color: var(--alloy-secondary);
   font-size: var(--alloy-meta-size);
-  letter-spacing: 1.7px;
-  font-weight: 600;
-  margin-bottom: 9px;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  font-weight: 500;
+  margin-bottom: 8px;
 }
 .alloy-app .alloy-lede {
   color: var(--alloy-secondary);
@@ -1104,8 +1103,8 @@
   opacity: 0;
   cursor: pointer;
 }
-.alloy-app .alloy-upload:focus-within {
-  outline: 2px solid var(--alloy-accent);
+.alloy-app[data-input-mode="keyboard"] .alloy-upload:has(input:focus-visible) {
+  outline: 1px solid var(--alloy-muted);
 }
 .alloy-app .alloy-reply-to,
 .alloy-app .alloy-thread-banner {
@@ -1959,18 +1958,13 @@
   font-size: var(--alloy-body-size);
   min-height: 0;
 }
-.alloy-app .alloy-toolbar-search:focus-within,
-.alloy-app .alloy-search-form:focus-within,
-.alloy-app .alloy-composer:focus-within {
-  border-color: var(--alloy-border-hover);
-}
 .alloy-app[data-input-mode="keyboard"]
   .alloy-toolbar-search:has(input:focus-visible),
 .alloy-app[data-input-mode="keyboard"]
   .alloy-search-form:has(input:focus-visible),
 .alloy-app[data-input-mode="keyboard"]
   .alloy-composer:has(textarea:focus-visible) {
-  outline: 2px solid var(--alloy-accent);
+  outline: 1px solid var(--alloy-muted);
   outline-offset: 2px;
 }
 .alloy-app .alloy-toolbar-search input:focus,
@@ -2263,12 +2257,9 @@
   outline: none;
   box-shadow: none;
 }
-.alloy-app .alloy-channel-search:focus-within {
-  border-color: var(--alloy-border-hover);
-}
 .alloy-app[data-input-mode="keyboard"]
   .alloy-channel-search:has(input:focus-visible) {
-  outline: 2px solid var(--alloy-accent);
+  outline: 1px solid var(--alloy-muted);
   outline-offset: 2px;
 }
 .alloy-app .alloy-channel-search button {
@@ -2530,7 +2521,7 @@
 .alloy-app .alloy-toggle > input:checked::before { background: var(--alloy-accent); border-color: var(--alloy-accent); }
 .alloy-app .alloy-toggle > input:checked::after { left: 21px; background: var(--alloy-accent-ink); }
 .alloy-app .alloy-toggle > input:disabled { opacity: .45; cursor: not-allowed; }
-.alloy-app .alloy-toggle > input:focus-visible { outline: 2px solid var(--alloy-accent); outline-offset: 0; }
+.alloy-app .alloy-toggle > input:focus-visible { outline: 1px solid var(--alloy-muted); outline-offset: 0; }
 .alloy-app .alloy-settings-section > p {
   color: var(--alloy-muted);
 }

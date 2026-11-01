@@ -31,6 +31,7 @@ import "./styles.css";
 import "./expansion.css";
 import "./live.css";
 import { AppProvider } from "./app/state";
+import { installInputModality } from "./app/inputModality";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
 import { Home } from "./pages/Home";
@@ -63,7 +64,7 @@ import { CourseEditor } from "./courses/CourseEditor";
 import { CourseManage } from "./courses/CourseManage";
 import { CourseDashboard } from "./courses/CourseDashboard";
 import { CourseModeration } from "./courses/CourseModeration";
-import { GoalsSettings } from "./onboarding/Onboarding";
+import { OnboardingGate } from "./onboarding/Gate";
 import { Pricing } from "./pages/Pricing";
 import { Billing } from "./pages/Billing";
 import { WorkHub } from "./pages/WorkHub";
@@ -171,9 +172,9 @@ function RouteError() {
   );
 }
 const router = createBrowserRouter([
-  { path: "alloy/*", element: <AlloyRoute />, errorElement: <RouteError /> },
+  { path: "alloy/*", element: <OnboardingGate><AlloyRoute /></OnboardingGate>, errorElement: <RouteError /> },
   {
-    element: <Layout />,
+    element: <OnboardingGate><Layout /></OnboardingGate>,
     errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
@@ -335,7 +336,6 @@ const router = createBrowserRouter([
             children: [
               { path: "settings", element: <Settings /> },
               { path: "account", element: <AccountSettings /> },
-              { path: "goals", element: <GoalsSettings /> },
               { path: "security", element: <Security /> },
               {
                 path: "notifications/preferences",
@@ -378,6 +378,7 @@ const applyBranding = (pathname: string) => (window as Window & { applyApplicati
 applyBranding(router.state.location.pathname);
 router.subscribe((state) => applyBranding(state.location.pathname));
 
+installInputModality();
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     {!isFoundryHost(window.location.hostname) ? (

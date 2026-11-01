@@ -116,19 +116,7 @@ export function safeReturnPath(value: string | null, fallback: string): string {
     ? value
     : fallback;
 }
-export function checklistDestination(message: string): number {
-  if (
-    message.startsWith("Role ") ||
-    message.startsWith("At least one open role")
-  )
-    return 6;
-  if (message.startsWith("A public evidence")) return 2;
-  if (message.startsWith("Specific work")) return 1;
-  if (message.startsWith("A defined next")) return 3;
-  if (message.startsWith("Tools or stack") || message.startsWith("AI tools"))
-    return 4;
-  return 0;
-}
+export { projectIssueStep as checklistDestination } from "./editor-workflow";
 export function interfaceLabel(text: string): string {
   return text.replace(/\b(usd|utc)\b/gi, (word) => word.toUpperCase());
 }

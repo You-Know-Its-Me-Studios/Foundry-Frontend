@@ -157,7 +157,7 @@ export function Communities() {
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
-      <PageTitle eyebrow="HUBS" title="Explore Hubs">
+      <PageTitle title="Explore Hubs">
         <Link className="alloy-primary" to="/alloy/communities/new">
           <Plus size={18} /> Create a Hub
         </Link>
@@ -1267,7 +1267,7 @@ export function CommunitySettings() {
         <ArrowLeft size={17} /> Back to Hub
       </Link>
       <PageTitle
-        eyebrow={`${spaceTypeLabel(community.template).toUpperCase()} SETTINGS`}
+        eyebrow={`${spaceTypeLabel(community.template)} Settings`}
         title={active?.label || "Page Unavailable"}
       >
         {permissions.owner && section !== "ownership" && <Link className="alloy-secondary" to={`/alloy/communities/${communityId}/settings/ownership`}>Transfer Ownership</Link>}
@@ -2079,7 +2079,7 @@ export function InviteScreen() {
       />
       {state.data && (
         <div className="alloy-panel alloy-stack">
-          <span className="alloy-eyebrow">YOU’RE INVITED</span>
+          <span className="alloy-eyebrow">You’re Invited</span>
           <h1>{state.data.community.name}</h1>
           <p>{state.data.community.description}</p>
           <p className="alloy-muted">

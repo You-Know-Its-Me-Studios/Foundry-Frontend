@@ -387,14 +387,22 @@ export function MarketplaceStudio() {
     </>
   );
 }
-function StorefrontForm({
+export function StorefrontForm({
   store,
   canCreate,
   onSaved,
+  onboarding = false,
+  initialDraft,
+  onDraftChange,
+  beforeSave,
 }: {
   store?: PublicMarketStore;
   canCreate: boolean;
   onSaved: (id: string) => Promise<void>;
+  onboarding?: boolean;
+  initialDraft?: { name: string; handle: string };
+  onDraftChange?: (value: { name: string; handle: string }) => void;
+  beforeSave?: () => Promise<void>;
 }) {
   const task = useTask(),
     [form, installForm] = useState<StoreInput>(storeBlank);
@@ -402,8 +410,12 @@ function StorefrontForm({
     loadedId = useRef(store?.id);
   const setForm = (value: SetStateAction<StoreInput>) => {
     dirty.current = true;
-    installForm(value);
+    installForm(previous => {
+      const next = typeof value === "function" ? value(previous) : value;
+      return next;
+    });
   };
+  useEffect(() => { if (dirty.current) onDraftChange?.({ name: form.name, handle: form.handle }); }, [form.name, form.handle]);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       dirty.current &&
@@ -433,8 +445,9 @@ function StorefrontForm({
             supportText: store.supportText,
             sellerDisclosure: store.sellerDisclosure,
             revision: store.revision,
+            ...(onboarding ? initialDraft : {}),
           }
-        : storeBlank,
+        : { ...storeBlank, ...initialDraft },
     );
   }, [store?.id, store?.revision]);
   if (!store && !canCreate) return null;
@@ -445,15 +458,24 @@ function StorefrontForm({
         onSubmit={(e) => {
           e.preventDefault();
           void task.run(async () => {
-            const s = await market.saveStore(form, store?.id);
+            await beforeSave?.();
+            let s: PublicMarketStore;
+            try { s = await market.saveStore(form, store?.id); }
+            catch (cause) {
+              if (!onboarding || store) throw cause;
+              const current = await market.account();
+              const committed = current.stores.find(candidate => candidate.permission === "owner" && candidate.handle === form.handle.trim() && candidate.name === form.name.trim());
+              if (!committed) throw cause;
+              s = committed;
+            }
             dirty.current = false;
             await onSaved(s.id);
           });
         }}
       >
-        <h2>
+        {!onboarding && <h2>
           {store ? "Storefront Details" : "Your Storefront Name and Address"}
-        </h2>
+        </h2>}
         <div className="form-grid">
           <Field label="Storefront Name" required>
             <input
@@ -481,7 +503,7 @@ function StorefrontForm({
           Public URL: {window.location.origin}/stores/
           {form.handle || "your-handle"}
         </p>
-        {store && (
+        {store && !onboarding && (
           <>
             <Field label="Description">
               <textarea
@@ -583,7 +605,7 @@ function StorefrontForm({
             "Create Storefront"
           )}
         </button>
-        {store && (
+        {store && !onboarding && (
           <Link className="text-link" to={`/stores/${store.id}`}>
             View Storefront
           </Link>
@@ -604,12 +626,14 @@ function StorefrontForm({
     </>
   );
 }
-function SellerIdentity({
+export function SellerIdentity({
   account,
   onSaved,
+  onboarding = false,
 }: {
   account: MarketAccount;
   onSaved: () => Promise<void>;
+  onboarding?: boolean;
 }) {
   const [name, setName] = useState(account.verification.typedName || ""),
     [consent, setConsent] = useState(false),
@@ -628,7 +652,7 @@ function SellerIdentity({
   }, [account.agreement.digest, sharedAccount?.identityStatus]);
   return (
     <section className="panel market-form">
-      <h2>Seller Identity & Agreement</h2>
+      {!onboarding && <h2>Seller Identity & Agreement</h2>}
       <Field label="Full Legal Name" required>
         <input
           autoComplete="name"

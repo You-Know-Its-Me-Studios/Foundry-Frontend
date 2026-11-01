@@ -18,29 +18,30 @@ interface Verification {
     providerPrivacyUrl: string;
   };
 }
-export function AccountIdentity() {
+type IdentityProps = { onboarding?: boolean; initialName?: string; onNameChange?: (name: string) => void; beforeStart?: () => Promise<void> };
+export function AccountIdentity(props: IdentityProps = {}) {
   const { data } = useApp();
-  return <AccountIdentityForm key={data.session.profileId} />;
+  return <AccountIdentityForm key={data.session.profileId} {...props} />;
 }
-function AccountIdentityForm() {
+function AccountIdentityForm({ onboarding = false, initialName, onNameChange, beforeStart }: IdentityProps) {
   const { account } = useApp(),
     sync = useIdentitySync(),
     task = useTask();
   const state = useExpansion("account-identity", () =>
     request<Verification>("/auth/identity"),
   );
-  const [name, setName] = useState(""),
+  const [name, setName] = useState(initialName || ""),
     [disclosure, setDisclosure] = useState(false);
   const [params] = useSearchParams(),
     rawReturn = params.get("returnTo");
-  const returnTo = [
+  const returnTo = onboarding ? "/onboarding" : [
     "/workspace/storefront",
     "/workspace/account#agreements",
   ].includes(rawReturn || "")
     ? rawReturn
     : null;
   useEffect(() => {
-    if (!name && state.data?.typedName) setName(state.data.typedName);
+      if (!name && state.data?.typedName) { setName(state.data.typedName); onNameChange?.(state.data.typedName); }
   }, [state.data?.typedName]);
   useEffect(() => {
     if (params.has("identity") || window.location.hash === "#identity")
@@ -54,7 +55,7 @@ function AccountIdentityForm() {
       id="identity"
       aria-label="Account Identity"
     >
-      <h2>Identity Verification</h2>
+      {!onboarding && <h2>Identity Verification</h2>}
       <p role="status">
         {
           identityLabels[
@@ -68,6 +69,7 @@ function AccountIdentityForm() {
           onSubmit={(e) => {
             e.preventDefault();
             void task.run(async () => {
+              await beforeStart?.();
               const result = await request<{ url?: string }>(
                 "/auth/identity/start",
                 "POST",
@@ -89,7 +91,7 @@ function AccountIdentityForm() {
               value={name}
               maxLength={200}
               required
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); onNameChange?.(e.target.value); }}
             />
           </Field>
           {v.reason && (
@@ -160,7 +162,7 @@ function AccountIdentityForm() {
           Retry
         </button>
       )}
-      {returnTo && (
+      {returnTo && !onboarding && (
         <Link className="text-link" to={returnTo}>
           {returnTo.includes("storefront")
             ? "Return to Seller Setup"

@@ -88,7 +88,7 @@ export function FluxBillingScreen() {
     });
   }
   return <div className="alloy-page alloy-flux-page">
-    <PageTitle title="Flux AI" eyebrow="ALLOY" />
+    <PageTitle title="Flux AI" />
     <p>Use Flux in a DM or with /flux in an enabled Room.</p>
     <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
     {feedback && <p role="status">{feedback}</p>}

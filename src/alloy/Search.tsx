@@ -33,7 +33,7 @@ export function SearchScreen() {
   useEffect(() => setQuery(q), [q]);
   return (
     <div className="alloy-page">
-      <PageTitle eyebrow="SEARCH" title="Find Your Place in the Work." />
+      <PageTitle title={scope === "messages" ? "Search Messages" : "Search"} />
       <form
         className="alloy-search-form"
         onSubmit={(e) => {
@@ -60,7 +60,7 @@ export function SearchScreen() {
       {state.loading ? (
         <Loading label="Searching…" />
       ) : q.length < 2 ? (
-        <Empty title="A Conversation, a Person, a Contribution">
+        <Empty title="Enter a Search">
           <p>Search with at least two characters.</p>
         </Empty>
       ) : (

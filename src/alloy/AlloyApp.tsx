@@ -966,7 +966,7 @@ function HomeScreen() {
                         tabIndex={-1}
                         key={item.id}
                       >
-                        <span className="alloy-eyebrow">GROUP INVITATION</span>
+                        <span className="alloy-eyebrow">Group Invitation</span>
                         <h3>{item.subject}</h3>
                         <div className="alloy-actions">
                           <button
@@ -1005,7 +1005,7 @@ function HomeScreen() {
                         className="alloy-panel"
                         to={`/alloy/invites/${invite.id}`}
                       >
-                        <span className="alloy-eyebrow">INVITATION</span>
+                        <span className="alloy-eyebrow">Invitation</span>
                         <h3>
                           {invite.communityName || "Hub Invitation"}
                         </h3>
@@ -1022,8 +1022,8 @@ function HomeScreen() {
                       >
                         <span className="alloy-eyebrow">
                           {item.kind === "review"
-                            ? "CLOSER LOOK REQUEST"
-                            : "HELP WANTED"}
+                            ? "Closer Look Request"
+                            : "Help Wanted"}
                         </span>
                         <h3>{item.title}</h3>
                         <p>{item.body}</p>
@@ -1173,7 +1173,7 @@ function LiveScreen() {
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
-      <PageTitle eyebrow="LIVE" title="Make Room for a Conversation." />
+      <PageTitle title="Live" />
       <p className="alloy-lede">
         Voice, video, and screen sharing are not available yet. Your
         conversations and Workbench are ready to use.

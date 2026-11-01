@@ -24,6 +24,7 @@ export type Account = AccountIdentity & {
   hasPassword: boolean;
   providers: string[];
   emailNotifications: boolean;
+  onboardingRequired?: boolean;
 };
 export type AuthSession = {
   profileId: string | null;
@@ -200,6 +201,7 @@ export async function request<T = void>(
       clearSession();
       window.dispatchEvent(new Event("foundry-session-expired"));
     }
+    if (error?.code === "ONBOARDING_REQUIRED") window.dispatchEvent(new Event("foundry-account-changed"));
     const uncertain =
       method !== "GET" && [408, 502, 503, 504].includes(response.status);
     throw new ServiceError(
@@ -384,10 +386,11 @@ export class HttpFoundry implements FoundryServices {
       request(`/profiles/${id}/block`, "POST", { blocked }),
   };
   projects: FoundryServices["projects"] = {
-    save: (input, roles, id) =>
+    save: (input, roles, id, advanceTo) =>
       request(`/projects${id ? `/${id}` : ""}`, id ? "PATCH" : "POST", {
         input,
         roles,
+        ...(advanceTo === undefined ? {} : { advanceTo }),
       }),
     publish: (id) => request(`/projects/${id}/publish`, "POST"),
     setRecruitment: (id, state) =>
