@@ -1,3 +1,4 @@
+import { useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { PageNavigation } from "../components/PageNavigation";
 import { PersonSelect } from "../components/PersonSelect";
 import { mergeView } from "../app/data";
@@ -2528,6 +2529,7 @@ function ReleaseManager({
   detail: Awaited<ReturnType<typeof market.product>>;
   onSaved: () => Promise<void>;
 }) {
+  const openPicker = useUploadPicker();
   const [releasePage, setReleasePage] = useState(1), [filePage, setFilePage] = useState(1), [list, setList] = useState<"releases" | "files">("releases");
   const task = useTask(),
     [release, setRelease] = useState<MarketRelease>(),
@@ -2538,11 +2540,8 @@ function ReleaseManager({
     [targetState, setTargetState] = useState<"finished" | "early-access">(
       product.releaseState === "early-access" ? "early-access" : "finished",
     ),
-    [upload, setUpload] = useState<File>(),
-    [extraUploads, setExtraUploads] = useState<File[]>([]),
     [platform, setPlatform] = useState(product.platforms[0] || "Windows"),
     [purpose, setPurpose] = useState<"full" | "demo" | "browser">("full"),
-    [progress, setProgress] = useState<number>(),
     [confirm, setConfirm] = useState<{ id: string; scheduled: boolean }>(),
     [preview, setPreview] = useState<{
       id: string;
@@ -2681,14 +2680,7 @@ function ReleaseManager({
             5 GB Total per Downloadable Release · 500 MB Extracted per Browser
             Build
           </p>
-          <div className="form-grid" onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); const files = Array.from(event.dataTransfer.files); setUpload(files[0]); setExtraUploads(files.slice(1)); } }}>
-            <Field label="File" required>
-              <input
-                type="file"
-                multiple
-                onChange={(e) => { const files = Array.from(e.target.files || []); setUpload(files[0]); setExtraUploads(files.slice(1)); }}
-              />
-            </Field>
+          <div className="form-grid">
             <Field label="Platform">
               <input
                 value={platform}
@@ -2707,35 +2699,7 @@ function ReleaseManager({
               </select>
             </Field>
           </div>
-          <button
-            className="button subtle"
-            disabled={task.pending || !upload || !detail.uploadAvailable}
-            onClick={() =>
-              void task.run(async () => {
-                if (!upload) return;
-                await Promise.all([upload, ...extraUploads].map(file => market.upload(
-                  product.id,
-                  selected.id,
-                  file,
-                  platform,
-                  purpose,
-                  setProgress,
-                )));
-                setUpload(undefined);
-                setExtraUploads([]);
-                await details.refresh();
-                await onSaved();
-              })
-            }
-          >
-            Upload Files
-          </button>
-          {progress !== undefined && (
-            <div role="status">
-              <progress max={100} value={progress} />
-              <span>{progress}% Uploaded</span>
-            </div>
-          )}
+          <button type="button" className="button subtle" disabled={task.pending || !detail.uploadAvailable} onClick={() => openPicker({ destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : purpose === "browser" ? "Browser Build" : "Release Files"}`, accept: purpose === "browser" ? ".zip" : ".zip,.exe,.msi,.dmg,.pkg,.appimage,.deb,.rpm,.apk,.aab,.wasm,.json,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.blend,.fbx,.gltf,.glb,.obj,.wav,.mp3,.ogg,.flac,.mp4,.webm,.js,.ts,.py,.unitypackage,.godot,.pck,.cs,.cpp,.h,.uplugin,.uproject,.csv,.yaml,.yml,.toml,.html,.css", multiple: true, hint: "Files are added to this release for the selected platform and purpose.", choose: files => selectUploadFiles(task.run, async () => { await Promise.all(files.map(file => market.upload(product.id, selected.id, file, platform, purpose))); await details.refresh(); await onSaved(); }) })}>Upload File(s)</button>
           {!detail.scannerAvailable && (
             <p className="info-box">
               Uploads remain quarantined while the malware scanner is

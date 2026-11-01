@@ -267,3 +267,9 @@ Foundry exposes My Files in Workspace and the account menu; Alloy exposes it in 
 My Files provides owner-scoped folder navigation/breadcrumbs, New Folder, multi-file upload/drop, search, stable paginated sorting, list/grid views, selection/bulk organization, rename/move/star, Recent, Bin/Restore, supported previews and authorized downloads. Generic existing-file pickers reuse IDs in message and editor attachments. Course and Marketplace uploads retain their source-specific validation and ownership rules. Before Bin/permanent deletion, safe use descriptions explain retention. Referenced files cannot be permanently deleted; folders must be empty before permanent deletion. Historical Marketplace files without an explicit uploader remain excluded.
 
 Implementation/source review only for this change. No local tests, builds, browser journeys, screenshots, benchmarks or QA were executed at the owner's direction; prior evidence does not verify these interactions.
+
+### Upload Entry Points and Hub Navigation
+
+Upload entry points now use the exact label **Upload File(s)** and open the shared manager before device selection. The manager owns Browse/drop, destination restrictions and single/multiple selection; origin fields no longer expose native file inputs. Queue reopen remains available in My Files and Alloy's rail, while Uploads was removed from the account dropdown. Closing or leaving a picker drops its selection callback without cancelling queued transfers. Selection handoff is awaitable, keeps failures visible and prevents silently discarded additional batches.
+
+The Hub switcher is only in the far-left Alloy rail. The adjacent panel follows the selected Hub and shows that Hub's context, Briefing, Workbench and Rooms. Messages show People/conversations there. Hub pagination and Explore Hubs remain in the rail. This change has source inspection only; no local executable checks or browser verification were performed.

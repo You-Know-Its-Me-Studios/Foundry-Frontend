@@ -44,7 +44,7 @@ export function useCourseUpload(courseId: string, refresh: () => Promise<void>, 
         prepared = await courseServices.completeUpload(prepared.id, parts, options);
         return prepared;
       }, (value, signal) => request<UploadResult>(`/files/course/${encodeURIComponent(value.id)}/status`, "GET", undefined, { application: app, signal }));
-    } catch (cause) { if (!(cause instanceof DOMException && cause.name === "AbortError")) setLocalError(cause instanceof Error ? cause : new Error("The upload failed. Retry it from Uploads.")); }
+    } catch (cause) { if (!(cause instanceof DOMException && cause.name === "AbortError")) setLocalError(cause instanceof Error ? cause : new Error("The upload failed. Retry it from Uploads.")); throw cause; }
   }
   async function cancel() { if (field === "files") jobs.filter(value => ["Queued", "Uploading", "Processing"].includes(value.status)).forEach(value => uploadManager.cancel(value.id)); else if (job) uploadManager.cancel(job.id); setLocalError(undefined); }
   function finish() { if (job) uploadManager.acknowledge(job.id); setLocalError(undefined); }

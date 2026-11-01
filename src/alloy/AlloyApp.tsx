@@ -169,10 +169,6 @@ function Shell() {
     location = useLocation();
   const [query, setQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
-  const [sidebarSelection, setSidebarSelection] = useState<{
-    context: string;
-    mode: "communities" | "people";
-  }>();
   const [inputMode, setInputMode] = useState("none");
   const toggle = useRef<HTMLButtonElement>(null),
     back = useRef<HTMLButtonElement>(null);
@@ -198,15 +194,7 @@ function Shell() {
       : /^\/alloy\/?$/.test(location.pathname)
         ? "home"
         : undefined;
-  const sidebarContext = `${location.key}:${communityId || ""}`;
-  const sidebarMode = sidebarSelection?.context === sidebarContext
-    ? sidebarSelection.mode
-    : communityId || !messagesRoute
-      ? "communities"
-      : "people";
-  function setSidebarMode(mode: "communities" | "people") {
-    setSidebarSelection({ context: sidebarContext, mode });
-  }
+  const sidebarMode = communityId ? "communities" : "people";
   const community = home?.communities.find((c) => c.id === communityId);
   const communities = home?.communities.filter((c) => c.joined !== false) || [];
   const conversations =
@@ -230,7 +218,6 @@ function Shell() {
             : "Home Base";
   useEffect(() => {
     setNavigationOpen(false);
-    setSidebarSelection(undefined);
     if (navigationOpen)
       requestAnimationFrame(() =>
         document.getElementById("alloy-main")?.focus(),
@@ -373,6 +360,8 @@ function Shell() {
               );
             })}
           </nav>
+          {home?.pages?.hubs && <button type="button" className="alloy-rail-button" aria-label="More Hubs" data-tooltip="More Hubs" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("hubs", undefined, home.pages?.hubs))}>…</button>}
+          <Link className="alloy-rail-button" to="/alloy/communities" aria-label="Explore Hubs" data-tooltip="Explore Hubs"><UsersThree size={20} /></Link>
           <Link
             className="alloy-rail-button alloy-rail-create"
             to="/alloy/communities/new"
@@ -420,7 +409,7 @@ function Shell() {
           Back
         </button>
         <div className="alloy-sidebar-heading">
-          <h2>Your Alloy</h2>
+          <h2>{communityId ? "Hub" : "Messages"}</h2>
           <Link
             className="alloy-icon"
             to="/alloy/messages/new"
@@ -430,58 +419,18 @@ function Shell() {
             <Plus size={18} />
           </Link>
         </div>
-        <div
-          className="alloy-sidebar-tabs"
-          role="tablist"
-          aria-label="Conversation Lists"
-        >
-          {(["communities", "people"] as const).map((mode, index) => (
-            <button
-              key={mode}
-              id={`alloy-sidebar-tab-${mode}`}
-              role="tab"
-              aria-selected={sidebarMode === mode}
-              aria-controls={`alloy-sidebar-${mode}`}
-              tabIndex={sidebarMode === mode ? 0 : -1}
-              className={sidebarMode === mode ? "active" : undefined}
-              onClick={() => setSidebarMode(mode)}
-              onKeyDown={(event) => {
-                if (
-                  !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
-                    event.key,
-                  )
-                )
-                  return;
-                event.preventDefault();
-                const next =
-                  event.key === "Home"
-                    ? "communities"
-                    : event.key === "End"
-                      ? "people"
-                      : index === 0
-                        ? "people"
-                        : "communities";
-                setSidebarMode(next);
-                document.getElementById(`alloy-sidebar-tab-${next}`)?.focus();
-              }}
-            >
-              {mode === "communities" ? "Hubs" : "People"}
-            </button>
-          ))}
-        </div>
         <div className="alloy-sidebar-scroll">
           <section
             id="alloy-sidebar-communities"
-            role="tabpanel"
-            aria-labelledby="alloy-sidebar-tab-communities"
+            aria-label="Selected Hub"
             hidden={sidebarMode !== "communities"}
           >
             {loading && !home ? (
               <p className="alloy-sidebar-empty" role="status">
                 Loading hubs…
               </p>
-            ) : communities.length ? (
-              communities.map((item) => {
+            ) : community ? (
+              [community].map((item) => {
                 const destination = location.pathname === `/alloy/communities/${item.id}`
                   ? params.get("view") || "overview"
                   : null;
@@ -583,20 +532,15 @@ function Shell() {
               })
             ) : (
               <p className="alloy-sidebar-empty">
-                Hubs you join appear here.
+                Select a Hub in the left column.
               </p>
             )}
-            {home?.pages?.hubs && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("hubs", undefined, home.pages?.hubs))}>More Hubs</button>}
             <ErrorNotice error={paging.error} />
-            <Link className="alloy-sidebar-directory" to="/alloy/communities">
-              <UsersThree size={18} />
-              Explore Hubs
-            </Link>
+
           </section>
           <section
             id="alloy-sidebar-people"
-            role="tabpanel"
-            aria-labelledby="alloy-sidebar-tab-people"
+            aria-label="People and Conversations"
             hidden={sidebarMode !== "people"}
           >
             <nav

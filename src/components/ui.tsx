@@ -46,7 +46,7 @@ import type {
 } from "../domain/models";
 import { compensationLabel } from "../domain/validation";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
-import { useUploadDestination } from "../uploads/hooks";
+import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
@@ -892,86 +892,20 @@ export function MediaLink({
     <span className="muted">Loading attachment…</span>
   );
 }
-export function UploadField({
-  onStored,
-  destinationKey,
-  archive = false,
-  imageOnly = false,
-  label = "Upload Supporting Material",
-}: {
-  onStored: (mediaId: Id, name: string) => void;
-  destinationKey: string;
-  archive?: boolean;
-  imageOnly?: boolean;
-  label?: string;
+export function UploadField({ onStored, destinationKey, archive = false, imageOnly = false, label = "Upload Supporting Material" }: {
+  onStored: (mediaId: Id, name: string) => void; destinationKey: string; archive?: boolean; imageOnly?: boolean; label?: string;
 }) {
-  const { services } = useApp();
-  const task = useTask();
-  const location = useLocation(), [existing, setExisting] = useState(false);
+  const { services } = useApp(), task = useTask(), location = useLocation(), openPicker = useUploadPicker();
+  const [existing, setExisting] = useState(false), [name, setName] = useState("");
   const supersedeUpload = useUploadDestination<MediaAttachment>(destinationKey, media => { task.clearError(); setName(media.name); onStored(media.id, media.name); });
-  const [preview, setPreview] = useState("");
-  const [name, setName] = useState("");
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview);
-    },
-    [preview],
-  );
-  return (
-    <div className="upload-field">
-      <Field
-        label={label}
-        hint={`${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${isDemoSite ? 2 : 10} MB.`}
-      >
-        <input
-          type="file"
-          accept={
-            imageOnly
-              ? "image/png,image/jpeg,image/webp"
-              : `image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md${archive ? ",application/zip,application/x-zip-compressed,.zip" : ""}`
-          }
-          disabled={task.pending}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            if (
-              imageOnly &&
-              !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-            ) {
-              void task.run(async () => {
-                throw new Error("Choose a PNG, JPEG or WebP image.");
-              });
-              return;
-            }
-            setName(file.name);
-            setPreview(
-              file.type.startsWith("image/") ? URL.createObjectURL(file) : "",
-            );
-            void task.run(async () => {
-              const media = await services.media.upload(file, { destination: { key: destinationKey, label, href: location.pathname + location.search, replace: true } });
-              if (isLocalMockMode) onStored(media.id, media.name);
-            });
-          }}
-        />
-      </Field>
-      {name && (
-        <div className="attachment-preview">
-          {preview && <img src={preview} alt={`Local preview of ${name}`} />}
-          <span>
-            {name} ·{" "}
-            {task.pending
-              ? "Pending storage"
-              : task.error
-                ? "Not stored; retry upload"
-                : "Stored"}
-          </span>
-        </div>
-      )}
-      <ErrorBox error={task.error} />
-      <button type="button" className="text-link" disabled={task.pending} onClick={() => setExisting(true)}>Choose From My Files</button>
-      {existing && <ExistingFilePicker accept={imageOnly ? ["image/png", "image/jpeg", "image/webp"] : ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "text/plain", "text/markdown", ...(archive ? ["application/zip"] : [])]} close={() => setExisting(false)} choose={row => { supersedeUpload(); task.clearError(); setPreview(""); onStored(row.id, row.name); setName(row.name); setExisting(false); }} />}
-    </div>
-  );
+  const types = imageOnly ? ["image/png", "image/jpeg", "image/webp"] : ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "text/plain", "text/markdown", ...(archive ? ["application/zip"] : [])];
+  const hint = `${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${isDemoSite ? 2 : 10} MB.`;
+  return <div className="upload-field"><Field label={label} hint={hint}><button type="button" className="button subtle" disabled={task.pending} onClick={() => openPicker({
+    destination: label, accept: (imageOnly ? types : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]).join(","), multiple: false, hint,
+    choose: files => selectUploadFiles(task.run, async () => { const media = await services.media.upload(files[0], { destination: { key: destinationKey, label, href: location.pathname + location.search, replace: true } }); if (isLocalMockMode) { setName(media.name); onStored(media.id, media.name); } }),
+  })}>Upload File(s)</button></Field>{name && <div className="attachment-preview"><span>{name} · Stored</span></div>}<ErrorBox error={task.error} /><button type="button" className="text-link" disabled={task.pending} onClick={() => setExisting(true)}>Choose From My Files</button>
+    {existing && <ExistingFilePicker accept={types} close={() => setExisting(false)} choose={row => { supersedeUpload(); task.clearError(); onStored(row.id, row.name); setName(row.name); setExisting(false); }} />}
+  </div>;
 }
 export function ReportButton({
   kind,

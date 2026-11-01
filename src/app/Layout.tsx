@@ -1,5 +1,5 @@
 import { authenticationPath, isAuthenticationPath } from "../domain/application";
-import { UploadButton } from "../uploads/UploadManager";
+
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { OnboardingProvider } from "../onboarding/state";
 import { OnboardingShell } from "../onboarding/Gate";
@@ -376,7 +376,6 @@ function HeaderAccount() {
           >
             <span className="header-account-name">{person.name}</span>
             <Link to="/workspace/files"><Folder size={18} /> My Files</Link>
-            <UploadButton />
             <Link to="/workspace">
               <SquaresFour size={18} /> Workspace
             </Link>

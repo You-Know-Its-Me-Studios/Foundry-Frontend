@@ -56,6 +56,7 @@ export function ActionPopover({
       scroll!.style.maxHeight = `${Math.max(0, available - 2)}px`;
     }
     function outside(event: PointerEvent) {
+      if (document.querySelector("dialog[open]")) return;
       const target = event.target as Node;
       if (!node!.contains(target) && !anchor!.contains(target)) {
         restoreFocus = false;
@@ -63,6 +64,7 @@ export function ActionPopover({
       }
     }
     function escape(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape" && !event.defaultPrevented) {
         event.preventDefault();
         closeAction.current();

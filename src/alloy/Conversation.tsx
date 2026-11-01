@@ -1,5 +1,5 @@
 import { EmojiPicker } from "./EmojiPicker";
-import { useUploadDestination } from "../uploads/hooks";
+import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -345,7 +345,6 @@ function ConversationContent({ id }: { id: string }) {
   } | null>(null);
   const headerShare = useRef<HTMLButtonElement>(null),
     composerAdd = useRef<HTMLButtonElement>(null),
-    attachmentInput = useRef<HTMLInputElement>(null),
     searchTrigger = useRef<HTMLButtonElement>(null);
   const [composerMenu, setComposerMenu] = useState<HTMLButtonElement | null>(null),
     [emojiAnchor, setEmojiAnchor] = useState<HTMLButtonElement | null>(null),
@@ -393,9 +392,10 @@ function ConversationContent({ id }: { id: string }) {
       await global.refresh();
     }),
     upload = useAction();
+  const openPicker = useUploadPicker();
   const uploadDestination = `composer:${id}:${thread || "main"}`, [existingFiles, setExistingFiles] = useState(false);
   useUploadDestination<MediaAttachment>(uploadDestination, media => { if (state.data?.conversation.kind === "support") return; upload.clearError(); draft.change({ mediaIds: [...new Set([...draft.snapshot().mediaIds, media.id])] }); });
-  const attachFiles = (files: File[]) => void upload.run(async () => { if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only."); if (files.some(file => !["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"].includes(file.type))) throw new Error("Choose images, plain text, or Markdown files."); await Promise.all(files.map(file => services.media.upload(file, { destination: { key: uploadDestination, label: thread ? "Thread Attachments" : "Message Attachments", href: `/alloy/messages/${id}${thread ? `?thread=${encodeURIComponent(thread)}` : ""}` } }))); });
+  const attachFiles = (files: File[]) => selectUploadFiles(upload.run, async () => { if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only."); if (files.some(file => !["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"].includes(file.type))) throw new Error("Choose images, plain text, or Markdown files."); await Promise.all(files.map(file => services.media.upload(file, { destination: { key: uploadDestination, label: thread ? "Thread Attachments" : "Message Attachments", href: `/alloy/messages/${id}${thread ? `?thread=${encodeURIComponent(thread)}` : ""}` } }))); });
   const requestedUploadWork = params.get("uploadWork"), uploadWork = requestedUploadWork && ["image", "code", "text", "file"].includes(requestedUploadWork) ? requestedUploadWork as Artifact["kind"] : undefined;
   useEffect(() => { const anchor = headerShare.current || composerAdd.current; if (uploadWork && ["image", "code", "text", "file"].includes(uploadWork) && anchor && state.data?.conversation.kind !== "support" && state.data?.conversation.permissions?.send !== false) setComposePopover({ kind: "share", anchor }); }, [uploadWork, state.data?.conversation.id]);
   const readMarker = useRef("");
@@ -994,7 +994,7 @@ function ConversationContent({ id }: { id: string }) {
           {work.data?.next && <button className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => moreSection("work"))}>Load More Contributions and Requests</button>}
           {(conversation.service === "flux" || conversation.kind === "room") && <FluxRequestActivity conversationId={id} />}
           {canSend ? (
-            <form className="alloy-composer" onSubmit={submit} onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); attachFiles(Array.from(event.dataTransfer.files)); } }}>
+            <form className="alloy-composer" onSubmit={submit} onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", multiple: true, choose: attachFiles, initialFiles: Array.from(event.dataTransfer.files) }); } }}>
               {reply && (
                 <div className="alloy-reply-to">
                   <span>
@@ -1066,10 +1066,6 @@ function ConversationContent({ id }: { id: string }) {
                   <button type="submit" className="alloy-send" aria-label="Send" data-tooltip="Send" disabled={upload.pending || commandPending || (!draft.draft.body.trim() && !draft.draft.mediaIds.length)}><PaperPlaneTilt size={20} /></button>
                 </div>
               </div>
-              {!support && <input ref={attachmentInput} type="file" multiple hidden aria-label="Attach" accept="image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md" disabled={upload.pending} onChange={event => {
-                if (event.target.files) attachFiles(Array.from(event.target.files));
-                event.target.value = "";
-              }} />}
               {upload.pending && <small className="alloy-composer-status" role="status">Uploading…</small>}
             </form>
           ) : (
@@ -1083,7 +1079,7 @@ function ConversationContent({ id }: { id: string }) {
         </section>
       </div>
       <ActionPopover anchor={canSend && !support ? composerMenu : null} title="Add" close={() => setComposerMenu(null)} menu>
-        <button type="button" role="menuitem" tabIndex={-1} disabled={upload.pending} onClick={() => { attachmentInput.current?.click(); setComposerMenu(null); }}><Paperclip size={20} /> Attach</button>
+        <button type="button" role="menuitem" tabIndex={-1} disabled={upload.pending} onClick={() => { setComposerMenu(null); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", multiple: true, hint: "Images, plain text, or Markdown. Up to 10 MB per file.", choose: attachFiles }); }}><Paperclip size={20} /> Upload File(s)</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setExistingFiles(true); setComposerMenu(null); }}><FolderOpen size={20} /> My Files</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setComposerMenu(null); if (composerAdd.current) toggleCompose("share", composerAdd.current); }}><FolderOpen size={20} /> Add to Workbench</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setComposerMenu(null); if (composerAdd.current) toggleCompose("request", composerAdd.current); }}><ChatCircle size={20} /> Ask for Help</button>
@@ -2220,5 +2216,3 @@ function PinsPanel({
     </TaskPage>
   );
 }
-
-

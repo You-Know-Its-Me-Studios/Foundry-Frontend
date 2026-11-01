@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useUploadDestination } from "../uploads/hooks";
+import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import { Link, useSearchParams } from "react-router-dom";
@@ -72,6 +72,7 @@ export function ArtifactCreator({
     [media, setMedia] = useState<{ id: string; name: string }>();
   const action = useAction(),
     upload = useAction();
+  const openPicker = useUploadPicker();
   const uploadDestination = `artifact:new:${conversationId}:${kind}`;
   const [existingFiles, setExistingFiles] = useState(false);
   useEffect(() => { if (initialKind && initialKind !== kind && ["image", "code", "text", "file"].includes(initialKind)) { setMedia(undefined); setKind(initialKind); } }, [initialKind]);
@@ -79,6 +80,7 @@ export function ArtifactCreator({
   async function submit(e: FormEvent) {
     e.preventDefault();
     await action.run(async () => {
+      if (!["text", "code"].includes(kind) && !media) throw new Error("Upload or choose a file first.");
       const artifact = await alloyApi.createArtifact(conversationId, {
         title,
         kind,
@@ -162,23 +164,7 @@ export function ArtifactCreator({
                   : "UTF-8 plain text or Markdown files."
               }
             >
-              <input
-                type="file"
-                required={!media}
-                disabled={upload.pending}
-                accept={
-                  kind === "image"
-                    ? "image/png,image/jpeg,image/webp,image/gif"
-                    : "text/plain,text/markdown,.txt,.md"
-                }
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file)
-                    void upload.run(async () => {
-                      await services.media.upload(file, { destination: { key: uploadDestination, label: "New Workbench Contribution", href: `/alloy/messages/${conversationId}?uploadWork=${kind}`, replace: true } });
-                    });
-                }}
-              />
+              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "New Workbench Contribution", accept: kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", multiple: false, hint: kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown.", choose: files => selectUploadFiles(upload.run, () => services.media.upload(files[0], { destination: { key: uploadDestination, label: "New Workbench Contribution", href: `/alloy/messages/${conversationId}?uploadWork=${kind}`, replace: true } })) })}>Upload File(s)</button>
             </Field>
           )}
           {media && <p className="alloy-muted">{media.name} uploaded</p>}
@@ -869,6 +855,7 @@ function VersionCreator({
     [name, setName] = useState(""),
     action = useAction(),
     upload = useAction();
+  const openPicker = useUploadPicker();
   const uploadDestination = `artifact:iteration:${artifact.id}`;
   useUploadDestination<MediaAttachment>(uploadDestination, media => { upload.clearError(); setMediaId(media.id); setName(media.name); });
   return (
@@ -878,6 +865,7 @@ function VersionCreator({
         onSubmit={(e) => {
           e.preventDefault();
           void action.run(async () => {
+            if (!["text", "code"].includes(artifact.kind) && !mediaId) throw new Error("Upload or choose a file first.");
             await alloyApi.version(artifact.id, {
               text:
                 artifact.kind === "code" || artifact.kind === "text"
@@ -911,23 +899,7 @@ function VersionCreator({
             </Field>
           ) : (
             <Field label="Updated File">
-              <input
-                type="file"
-                accept={
-                  artifact.kind === "image"
-                    ? "image/png,image/jpeg,image/webp,image/gif"
-                    : "text/plain,text/markdown,.txt,.md"
-                }
-                required={!mediaId}
-                disabled={upload.pending}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file)
-                    void upload.run(async () => {
-                      await services.media.upload(file, { destination: { key: uploadDestination, label: "Workbench Iteration", href: `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`, replace: true } });
-                    });
-                }}
-              />
+              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "Workbench Iteration", accept: artifact.kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", multiple: false, hint: artifact.kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown.", choose: files => selectUploadFiles(upload.run, () => services.media.upload(files[0], { destination: { key: uploadDestination, label: "Workbench Iteration", href: `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`, replace: true } })) })}>Upload File(s)</button>
             </Field>
           )}
           {name && <p>{name} uploaded</p>}
@@ -950,5 +922,3 @@ function VersionCreator({
     </TaskPage>
   );
 }
-
-

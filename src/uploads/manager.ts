@@ -8,6 +8,7 @@ export type UploadEntry = { id: string; application: Application; profileId: str
 export type Transfer = { signal: AbortSignal; clientId: string; progress: (loaded: number, total: number) => void; processing: () => void };
 type Job = { entry: UploadEntry; file: File; controller: AbortController; perform: (transfer: Transfer) => Promise<unknown>; inspect?: (value: unknown, signal: AbortSignal) => Promise<UploadResult>; resolve: (value: unknown) => void; reject: (reason: unknown) => void; delivered: boolean; hidden?: boolean; generation: number; timer?: ReturnType<typeof setTimeout> };
 type Recipient = { application: Application; profileId: string; key: string; receive: (value: unknown, file: File, id: string) => void };
+export type UploadPicker = { owner: string; application: Application; profileId: string; destination: string; accept?: string; multiple: boolean; hint?: string; initialFiles?: File[]; choose: (files: File[]) => void | Promise<unknown> };
 const cancelled = () => new DOMException("Upload cancelled.", "AbortError");
 class UploadManager {
   private jobs = new Map<string, Job>();
@@ -18,11 +19,16 @@ class UploadManager {
   private latestDestination = new Map<string, number>();
   private active = 0;
   private dialog = false;
+  private picker?: UploadPicker;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   getSnapshot = () => this.snapshot;
   isOpen = () => this.dialog;
-  open = () => { this.dialog = true; this.publish(); };
-  close = () => { this.dialog = false; this.publish(); };
+  open = () => { this.picker = undefined; this.dialog = true; this.publish(); };
+  openPicker = (picker: UploadPicker) => { this.picker = picker; this.dialog = true; this.publish(); };
+  takeInitialFiles = (picker: UploadPicker) => { if (this.picker !== picker) return []; const files = picker.initialFiles || []; picker.initialFiles = undefined; return files; };
+  getPicker = (application: Application, profileId: string) => this.picker?.application === application && this.picker.profileId === profileId ? this.picker : undefined;
+  clearPicker = (owner: string) => { if (this.picker?.owner === owner) { this.picker = undefined; this.publish(); } };
+  close = () => { this.picker = undefined; this.dialog = false; this.publish(); };
   private publish() { this.snapshot = [...this.jobs.values()].filter(job => !job.hidden).map(job => ({ ...job.entry })); this.listeners.forEach(listener => listener()); }
   enqueue<T>(file: File, application: Application, profileId: string, destination: UploadDestination, perform: (transfer: Transfer) => Promise<T>, inspect?: (value: T, signal: AbortSignal) => Promise<UploadResult>) {
     const id = crypto.randomUUID();
@@ -98,7 +104,7 @@ class UploadManager {
   acknowledge(id: string) { const job = this.jobs.get(id); if (job) { job.delivered = true; job.entry.consumed = true; this.publish(); } }
   originalFile(id: string) { return this.jobs.get(id)?.file; }
   forDestination(application: Application, profileId: string | null, destination: string) { return [...this.jobs.values()].filter(job => job.entry.application === application && job.entry.profileId === profileId && job.entry.destination.key === destination && (!job.entry.destination.replace || this.latestDestination.get(`${application}:${profileId}:${destination}`) === job.entry.sequence)).map(job => ({ ...job.entry })); }
-  clearSession(application: Application, profileId?: string) { for (const [id, job] of this.jobs) if (job.entry.application === application && (!profileId || job.entry.profileId === profileId)) { job.controller.abort(); clearTimeout(job.timer); job.reject(cancelled()); this.jobs.delete(id); } for (const key of this.latestDestination.keys()) if (key.startsWith(`${application}:${profileId ? `${profileId}:` : ""}`)) this.latestDestination.delete(key); this.publish(); }
+  clearSession(application: Application, profileId?: string) { for (const [id, job] of this.jobs) if (job.entry.application === application && (!profileId || job.entry.profileId === profileId)) { job.controller.abort(); clearTimeout(job.timer); job.reject(cancelled()); this.jobs.delete(id); } for (const key of this.latestDestination.keys()) if (key.startsWith(`${application}:${profileId ? `${profileId}:` : ""}`)) this.latestDestination.delete(key); if (this.picker?.application === application && (!profileId || this.picker.profileId === profileId)) this.picker = undefined; this.publish(); }
 }
 export const uploadManager = new UploadManager();
 subscribeSessionControl((applications, profileId) => { applications.forEach(application => uploadManager.clearSession(application, profileId)); return []; });

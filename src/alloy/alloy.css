@@ -1757,28 +1757,6 @@
   font-size: var(--alloy-body-size);
   letter-spacing: 0;
 }
-.alloy-app .alloy-sidebar-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 0 16px;
-  border-bottom: 1px solid var(--alloy-border);
-}
-.alloy-app .alloy-sidebar-tabs > * {
-  text-align: center;
-  padding: 7px 4px;
-  border-radius: 0;
-  border-bottom: 3px solid transparent;
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-body-size);
-  min-height: var(--alloy-row-height);
-  border-bottom-width: 2px;
-}
-.alloy-app .alloy-sidebar-tabs [aria-selected="true"],
-.alloy-app .alloy-sidebar-tabs .active {
-  border-bottom-color: var(--alloy-accent);
-  color: var(--alloy-text);
-  font-weight: 600;
-}
 .alloy-app .alloy-sidebar-scroll {
   flex: 1;
   min-height: 0;
@@ -2694,7 +2672,6 @@
 .alloy-app .alloy-avatar > svg { width: 100%; height: 100%; }
 .alloy-app .alloy-rail-primary > a.active,
 .alloy-app .alloy-rail-utility > a.active,
-.alloy-app .alloy-sidebar-tabs [aria-selected="true"],
 .alloy-app .alloy-sidebar-space a.active,
 .alloy-app .alloy-sidebar-conversations a.active,
 .alloy-app .alloy-work-tabs [aria-pressed="true"],
@@ -2940,7 +2917,6 @@
   .alloy-app .alloy-message-actions > button { width: 44px; height: 44px; }
   .alloy-app .alloy-space-type-card, .alloy-app .alloy-membership-option { min-height: 44px; }
   .alloy-app .alloy-sidebar-space .alloy-create-channel { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
-  .alloy-app .alloy-sidebar-tabs > *,
   .alloy-app .alloy-settings-nav a { min-height: 44px; }
 }
 @media (max-width: 899px) {
