@@ -345,12 +345,14 @@ function ConversationContent({ id }: { id: string }) {
     kind: "share" | "request";
     anchor: HTMLButtonElement;
   } | null>(null);
-  const headerShare = useRef<HTMLButtonElement>(null),
+  const headerActions = useRef<HTMLButtonElement>(null),
     composerAdd = useRef<HTMLButtonElement>(null),
-    searchTrigger = useRef<HTMLButtonElement>(null);
+    searchInput = useRef<HTMLInputElement>(null);
+  const [headerMenu, setHeaderMenu] = useState<HTMLButtonElement | null>(null);
   const [composerMenu, setComposerMenu] = useState<HTMLButtonElement | null>(null),
     [emojiAnchor, setEmojiAnchor] = useState<HTMLButtonElement | null>(null),
     [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => { if (searchOpen) searchInput.current?.focus(); }, [searchOpen]);
   function toggleCompose(kind: "share" | "request", anchor: HTMLButtonElement) {
     setComposePopover((current) => current?.anchor === anchor ? null : { kind, anchor });
   }
@@ -399,7 +401,7 @@ function ConversationContent({ id }: { id: string }) {
   useUploadDestination<MediaAttachment>(uploadDestination, media => { if (state.data?.conversation.kind === "support") return; upload.clearError(); draft.change({ mediaIds: [...new Set([...draft.snapshot().mediaIds, media.id])] }); });
   const attachFiles = (files: File[]) => selectUploadFiles(upload.run, async () => { if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only."); if (files.some(file => !["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"].includes(file.type))) throw new Error("Choose images, plain text, or Markdown files."); await Promise.all(files.map(file => services.media.upload(file, { destination: { key: uploadDestination, label: thread ? "Thread Attachments" : "Message Attachments", href: `/alloy/messages/${id}${thread ? `?thread=${encodeURIComponent(thread)}` : ""}` } }))); });
   const requestedUploadWork = params.get("uploadWork"), uploadWork = requestedUploadWork && ["image", "code", "text", "file"].includes(requestedUploadWork) ? requestedUploadWork as Artifact["kind"] : undefined;
-  useEffect(() => { const anchor = headerShare.current || composerAdd.current; if (uploadWork && ["image", "code", "text", "file"].includes(uploadWork) && anchor && state.data?.conversation.kind !== "support" && state.data?.conversation.permissions?.send !== false) setComposePopover({ kind: "share", anchor }); }, [uploadWork, state.data?.conversation.id]);
+  useEffect(() => { const anchor = headerActions.current || composerAdd.current; if (uploadWork && ["image", "code", "text", "file"].includes(uploadWork) && anchor && state.data?.conversation.kind !== "support" && state.data?.conversation.permissions?.send !== false) setComposePopover({ kind: "share", anchor }); }, [uploadWork, state.data?.conversation.id]);
   const readMarker = useRef("");
   const accessGeneration = useRef(0);
   const needsWork = workShelfOpen || params.has("artifact") || !!composePopover || panel === "pins";
@@ -666,68 +668,23 @@ function ConversationContent({ id }: { id: string }) {
         >
           <ArrowLeft size={21} />
         </Link>
-        {conversation.kind === "dm" || conversation.kind === "group" ? <ConversationAvatar conversation={conversation} initials /> : <span className="alloy-channel-icon" aria-hidden="true">
-          {conversation.kind === "room" ? (
-            <Hash size={20} />
-          ) : (
-            <ChatCircle size={20} />
-          )}
-        </span>}
+        {(conversation.kind === "dm" || conversation.kind === "group") && <ConversationAvatar conversation={conversation} initials />}
         <div className="alloy-channel-title">
-          <h1>{conversation.subject}</h1>
-          <p className="alloy-channel-description">
-            {conversation.kind === "support" ? "Marketplace Support" : <>Open members to see who is here</>}
-          </p>
+          <h1>{conversation.kind === "room" ? <Hash size={18} aria-hidden="true" /> : conversation.kind === "support" ? <ChatCircle size={18} aria-hidden="true" /> : null}<span>{conversation.subject}</span></h1>
+          {support && <p className="alloy-channel-description">Marketplace Support</p>}
         </div>
-        {detail.members.length > 2 && <div className="alloy-chat-member-stack" aria-hidden="true">
-          {detail.members.slice(0, 3).map(member => <Avatar key={member.id} person={member} small initials />)}
-          {detail.members.length > 3 && <span>+{detail.members.length - 3}</span>}
-        </div>}
         <div className="alloy-actions alloy-conversation-tools">
-          <button ref={searchTrigger} type="button" className="alloy-icon" aria-label="Search Messages" data-tooltip="Search Messages" aria-expanded={searchOpen} aria-controls="alloy-conversation-search" onClick={() => setSearchOpen(current => !current)}><MagnifyingGlass size={20} /></button>
-          {!support && !selectedArtifact && <button type="button" className="alloy-secondary" aria-expanded={workShelfOpen} aria-controls="alloy-room-work" onClick={() => setWorkShelfOpen(open => !open)}><File size={17} />Workbench</button>}
-          {selectedArtifact && <button type="button" className="alloy-secondary alloy-discussion-toggle" aria-expanded={!discussionCollapsed} onClick={() => setDiscussionCollapsed(value => !value)}><ChatCircle size={17} />{discussionCollapsed ? "Show Discussion" : "Hide Discussion"}</button>}
-          {!support && (
-            <button
-              className="alloy-icon"
-              aria-label="Add to Workbench" data-tooltip="Add to Workbench"
-              ref={headerShare}
-              disabled={!canSend}
-              aria-haspopup="dialog"
-              aria-expanded={composePopover?.anchor === headerShare.current}
-              onClick={(event) => toggleCompose("share", event.currentTarget)}
-            >
-              <FolderOpen size={21} />
-            </button>
-          )}
-          <button
-            className="alloy-icon"
-            aria-label="Anchors" data-tooltip="Anchors"
-            onClick={() => setPanel("pins")}
-          >
-            <Anchor size={21} weight="bold" />
-          </button>
-          <button
-            className="alloy-secondary alloy-chat-members-button"
-            aria-label="Conversation Members"
-            onClick={() => setPanel("members")}
-          >
-            <UsersThree size={20} /><span>Members</span>
-          </button>
-          <button
-            className="alloy-icon"
-            aria-label={conversation.kind === "room" ? "Room Settings" : "Conversation Settings"} data-tooltip="Settings"
-            onClick={() => setPanel("menu")}
-          >
-            <DotsThree size={25} />
-          </button>
+          {selectedArtifact && <button type="button" className="alloy-icon alloy-discussion-toggle" aria-label={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} data-tooltip={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} aria-expanded={!discussionCollapsed} onClick={() => setDiscussionCollapsed(value => !value)}><ChatCircle size={17} /></button>}
+          <button type="button" className="alloy-icon" aria-label="Anchors" data-tooltip="Anchors" onClick={() => setPanel("pins")}><Anchor size={17} /></button>
+          <button type="button" className="alloy-icon alloy-chat-members-button" aria-label="Conversation Members" data-tooltip="Members" onClick={() => setPanel("members")}><UsersThree size={17} />{conversation.kind !== "room" && conversation.participantIds.length > 0 && <span>{conversation.participantIds.length}</span>}</button>
+          <button ref={headerActions} type="button" className="alloy-icon alloy-chat-more" aria-label="Conversation Tools" data-tooltip="Conversation Tools" aria-haspopup="menu" aria-expanded={!!headerMenu} onClick={event => { const anchor = event.currentTarget; setComposePopover(null); setComposerMenu(null); setEmojiAnchor(null); setHeaderMenu(current => current ? null : anchor); }}><DotsThree size={19} /></button>
         </div>
       </header>
-      {searchOpen && <form id="alloy-conversation-search" className="alloy-channel-search" role="search" aria-label="Search This Conversation" onSubmit={searchConversation} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); setSearchOpen(false); searchTrigger.current?.focus(); } }}>
+      {searchOpen && <form id="alloy-conversation-search" className="alloy-channel-search" role="search" aria-label="Search This Conversation" onSubmit={searchConversation} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); setSearchOpen(false); headerActions.current?.focus(); } }}>
         <MagnifyingGlass size={18} aria-hidden="true" />
-        <input type="search" autoFocus aria-label="Search This Conversation" placeholder="Search this conversation" value={search} minLength={2} maxLength={200} required disabled={action.pending} onChange={event => setSearch(event.target.value)} />
+        <input ref={searchInput} type="search" autoFocus aria-label="Search This Conversation" placeholder="Search this conversation" value={search} minLength={2} maxLength={200} required disabled={action.pending} onChange={event => setSearch(event.target.value)} />
         <button type="submit" disabled={action.pending}>Search</button>
-        <button type="button" aria-label="Close Search" onClick={() => { setSearchOpen(false); searchTrigger.current?.focus(); }}><X size={18} /></button>
+        <button type="button" aria-label="Close Search" onClick={() => { setSearchOpen(false); headerActions.current?.focus(); }}><X size={18} /></button>
       </form>}
       <ErrorNotice
         error={state.error || action.error || storageError}
@@ -1073,7 +1030,7 @@ function ConversationContent({ id }: { id: string }) {
                   }}
                 />
                 <div className="alloy-composer-controls">
-                  {!support && <button ref={composerAdd} type="button" className="alloy-icon" aria-label="Add" data-tooltip="Add" aria-haspopup="menu" aria-expanded={!!composerMenu} onClick={event => { const anchor = event.currentTarget; setComposePopover(null); setEmojiAnchor(null); setComposerMenu(current => current ? null : anchor); }}><Plus size={20} /></button>}
+                  {!support && <button ref={composerAdd} type="button" className="alloy-icon" aria-label="Add Files and Tools" data-tooltip="Add Files and Tools" aria-haspopup="menu" aria-expanded={!!composerMenu} onClick={event => { const anchor = event.currentTarget; setComposePopover(null); setEmojiAnchor(null); setComposerMenu(current => current ? null : anchor); }}><Paperclip size={18} /></button>}
                   <button type="button" className="alloy-icon" aria-label="Add Emoji" data-tooltip="Emoji" aria-haspopup="dialog" aria-expanded={!!emojiAnchor} onClick={event => { const anchor = event.currentTarget; setComposerMenu(null); setComposePopover(null); setEmojiAnchor(current => current ? null : anchor); }}><Smiley size={20} /></button>
                   <button type="submit" className="alloy-send" aria-label="Send" data-tooltip="Send" disabled={upload.pending || commandPending || (!draft.draft.body.trim() && !draft.draft.mediaIds.length)}><PaperPlaneTilt size={20} /></button>
                 </div>
@@ -1090,6 +1047,13 @@ function ConversationContent({ id }: { id: string }) {
           )}
         </section>
       </div>
+      <ActionPopover title="Conversation Tools" anchor={headerMenu} close={() => setHeaderMenu(null)} menu>
+        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setSearchOpen(value => !value); }}><MagnifyingGlass size={18} />Search Messages</button>
+        {!support && !selectedArtifact && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setWorkShelfOpen(value => !value); }}><FolderOpen size={18} />{workShelfOpen ? "Close Workbench" : "Open Workbench"}</button>}
+        {!support && <button type="button" role="menuitem" tabIndex={-1} disabled={!canSend} onClick={() => { setHeaderMenu(null); if (headerActions.current) toggleCompose("share", headerActions.current); }}><Plus size={18} />Add to Workbench</button>}
+        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setPanel("menu"); }}><DotsThree size={18} />{conversation.kind === "room" ? "Room Settings" : "Conversation Settings"}</button>
+        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); navigate(backTo); }}><ArrowLeft size={18} />{backLabel}</button>
+      </ActionPopover>
       <ActionPopover anchor={canSend && !support ? composerMenu : null} title="Add" close={() => setComposerMenu(null)} menu>
         <button type="button" role="menuitem" tabIndex={-1} disabled={upload.pending} onClick={() => { setComposerMenu(null); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", multiple: true, hint: "Images, plain text, or Markdown. Up to 10 MB per file.", choose: attachFiles }); }}><Paperclip size={20} /> Upload File(s)</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setExistingFiles(true); setComposerMenu(null); }}><FolderOpen size={20} /> My Files</button>
@@ -1143,13 +1107,16 @@ function messageDay(value?: string) {
   return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 }
 function MessageDay({ date }: { date: string }) {
-  const label = new Date(date).toLocaleDateString(undefined, { dateStyle: "full" });
-  return <div className="alloy-message-day" role="separator" aria-label={label}><span>{label}</span></div>;
+  const value = new Date(date), today = new Date(), yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  const full = value.toLocaleDateString(undefined, { dateStyle: "full" });
+  const label = messageDay(date) === messageDay(today.toISOString()) ? "Today" : messageDay(date) === messageDay(yesterday.toISOString()) ? "Yesterday" : value.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", ...(value.getFullYear() !== today.getFullYear() ? { year: "numeric" as const } : {}) });
+  return <div className="alloy-message-day" role="separator" aria-label={full}><time dateTime={date} title={full}>{label}</time></div>;
 }
 function MessageTime({ date }: { date: string }) {
   const descriptionId = useId();
   const value = new Date(date), full = value.toLocaleString(undefined, { dateStyle: "full", timeStyle: "long" });
-  return <><time dateTime={date} tabIndex={0} data-tooltip={full} aria-describedby={descriptionId}>{value.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</time><span id={descriptionId} className="sr-only">{full}</span></>;
+  return <><time dateTime={date} tabIndex={0} data-tooltip={full} aria-describedby={descriptionId}>{value.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</time><span id={descriptionId} className="sr-only">{full}</span></>;
 }
 function CopyMessageAction({ body }: { body: string }) {
   const [status, setStatus] = useState<"idle" | "copying" | "copied" | "failed">("idle");

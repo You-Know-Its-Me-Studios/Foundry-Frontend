@@ -1820,10 +1820,6 @@
   font-weight: 600;
   letter-spacing: 1px;
 }
-.alloy-app .alloy-channel-icon {
-  color: var(--alloy-muted);
-  flex: 0 0 auto;
-}
 .alloy-app .alloy-channel-title {
   flex: 1;
   min-width: 0;
@@ -2837,11 +2833,6 @@
 .alloy-app .alloy-message:focus-within .alloy-message-actions,
 .alloy-app .alloy-message-actions[data-open="true"] { opacity: 1; pointer-events: auto; }
 .alloy-app .alloy-message > .alloy-avatar-flux { border: 0; background: transparent; }
-.alloy-app .alloy-chat-member-stack { display: flex; align-items: center; flex: 0 0 auto; }
-.alloy-app .alloy-chat-member-stack > * { width: 28px; height: 28px; min-width: 28px; flex: 0 0 28px; margin-left: -6px; border: 1px solid var(--alloy-border); border-radius: 50%; background: var(--alloy-chat-surface); font-size: 11px; }
-.alloy-app .alloy-chat-member-stack > :first-child { margin-left: 0; }
-.alloy-app .alloy-chat-member-stack > span { display: grid; place-items: center; }
-.alloy-app .alloy-chat-member-stack > .alloy-avatar-flux { background: transparent; }
 .alloy-app .alloy-conversation-tools > .alloy-icon { background: transparent; }
 .alloy-app .alloy-conversation-tools > .alloy-icon:hover { background: var(--alloy-raised); }
 .alloy-app .alloy-chat-members-button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; min-height: 32px; }
@@ -2860,7 +2851,6 @@
 .alloy-app .alloy-emoji-grid button { display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 4px; font-size: 24px; }
 .alloy-app .alloy-emoji-grid button:hover, .alloy-app .alloy-emoji-grid button:focus-visible { background: var(--alloy-raised); }
 @container alloy-chat (max-width: 680px) {
-  .alloy-app .alloy-chat-member-stack { display: none; }
   .alloy-app .alloy-conversation-heading { flex-wrap: wrap; gap: 8px; padding: 6px 8px; }
   .alloy-app .alloy-channel-title { flex-basis: calc(100% - 104px); }
   .alloy-app .alloy-conversation-tools { width: 100%; justify-content: flex-end; }
