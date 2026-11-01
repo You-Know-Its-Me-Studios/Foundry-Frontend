@@ -1,3 +1,5 @@
+import { applicationUrl } from "./application";
+import type { RequestOptions } from "./connection";
 import { request } from "./api";
 import { API_ROOT } from "./connection";
 import type { Course, CourseData, CourseDraft, CourseFile, CourseOverview, CourseProgress, CourseLesson, CourseExercise, CourseAttempt, LearnerAssessment, CourseChecklist } from "../domain/courses";
@@ -30,9 +32,9 @@ export const courseServices = {
   sale: (id: string, revision: number, sale?: Course["sale"]) => request<Course>(`${root}/${path(id)}/sale`, "PUT", { revision, sale }),
   files: (id: string) => request<{ files: CourseFile[]; scannerAvailable: boolean; maximumBytes: number }>(`${root}/${path(id)}/files`),
   file: (id: string, fileId: string, version?: number, preview = false) => request<Pick<CourseFile, "id" | "name" | "mime" | "size">>(`${root}/${path(id)}/files/${path(fileId)}${query(version, preview)}`),
-  beginUpload: (id: string, clientId: string, file: File) => request<CourseFile>(`${root}/${path(id)}/files`, "POST", { clientId, name: file.name, size: file.size }),
-  uploadPart: (id: string, part: number) => request<{ url: string }>(`${root}/files/${path(id)}/parts`, "POST", { part }),
-  completeUpload: (id: string, parts: { number: number; etag: string }[]) => request<CourseFile>(`${root}/files/${path(id)}/complete`, "POST", { parts }),
-  removeFile: (id: string) => request(`${root}/files/${path(id)}`, "DELETE"),
+  beginUpload: (id: string, clientId: string, file: File, options?: RequestOptions) => request<CourseFile>(`${root}/${path(id)}/files`, "POST", { clientId, name: file.name, size: file.size }, options),
+  uploadPart: (id: string, part: number, options?: RequestOptions) => request<{ url: string }>(`${root}/files/${path(id)}/parts`, "POST", { part }, options),
+  completeUpload: (id: string, parts: { number: number; etag: string }[], options?: RequestOptions) => request<CourseFile>(`${root}/files/${path(id)}/complete`, "POST", { parts }, options),
+  removeFile: (id: string, options?: RequestOptions) => request(`${root}/files/${path(id)}`, "DELETE", undefined, options),
 };
-export const courseFileUrl = (courseId: string, fileId: string, version?: number, preview = false) => `${API_ROOT}${root}/${path(courseId)}/files/${path(fileId)}/content${query(version, preview)}`;
+export const courseFileUrl = (courseId: string, fileId: string, version?: number, preview = false) => applicationUrl(`${API_ROOT}${root}/${path(courseId)}/files/${path(fileId)}/content${query(version, preview)}`);

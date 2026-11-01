@@ -2,6 +2,20 @@
 
 This is the current implementation and acceptance checklist for the UX correction. Read it with PRODUCT-STATUS.md. Earlier release notes are historical, not a list of current limitations. Tests use isolated MongoDB databases and captured outbound email; no fictional production activity is added.
 
+## Separate App Setup Candidate
+
+Sign Up and Sign In share an app-branded form/support layout, configured providers, password visibility, recovery, email verification and MFA. App context and the safe intended destination travel through these flows; email verification completes before new-account onboarding. Shared sign-in requires an explicit action when the destination app has no application session.
+
+Required setup is a dedicated sequential route with numbered navigation, a current-step form and a profile preview; narrow screens use one column and a compact progress indicator. After verified email, **Why Are You Here?** supports the existing multiple goals, followed by **Set Up Your Profile**. Common saved details are reused, optional details remain optional, and the profile photo opens a real file picker. Public display information stays separate from private seller identity.
+
+Foundry's **Distribute or Sell Products** goal asks for **Free Distribution Only** or **Sell Paid Products** without a default. Only paid selling adds actual identity verification, the complete existing agreement/signing workflow and existing storefront setup. Provider/signature records control completion; redirects and button clicks cannot grant it. Free distribution suggests existing profile work samples and does not bypass Marketplace rules. Alloy uses its own applicable goals and never inherits Foundry seller requirements.
+
+Server revisions, saved-field validation and transactional completion fence sequential progress. Goal or prerequisite changes relock dependent steps without deleting their input. Required progress is account/application scoped and resumes after interruption. Completed legacy and established accounts retain completion; an explicitly unfinished new-account plan cannot bypass setup through Alloy. **Next Steps** at completion and the appropriate home is optional, deduplicated and derived from actual records; publishing, purchasing, project creation and portfolio work do not become app-entry requirements.
+
+Both applications expose **Sign Out** and **Sign Out of Both Apps**, including mobile and onboarding. Current-app logout preserves the other valid app session and external provider logins. Cross-tab control signals contain no credentials, and request cancellation/epochs prevent stale private responses from repopulating signed-out state. Normal profile-photo and profile editing remain available in the existing settings destinations.
+
+These flows have source review but no local execution, build, type check, browser/device check, screenshot or QA evidence for this candidate. The owner subsequently authorized release through both established main branches; configured pipeline checks remain intact, and provider deployment status is recorded separately. The historical shared-onboarding description and earlier results below do not verify or override this app-specific candidate.
+
 ## Required New-Account Setup, 2026-10-31 Local Repair
 
 New password and OAuth accounts enter the dedicated `/onboarding` flow before application access. The backend's explicit account creation marker controls this requirement; existing accounts lacking that marker remain unchanged, even when their profile or earlier optional setup is incomplete. Anonymous browsing remains available. Authentication, verification, recovery, logout and necessary legal documents remain accessible. Foundry and Alloy routes, direct links and authenticated APIs share the gate. Pending accounts receive an own-profile-only bootstrap and do not start Alloy's live connection.

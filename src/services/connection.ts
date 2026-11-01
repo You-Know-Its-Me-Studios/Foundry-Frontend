@@ -1,4 +1,6 @@
 import { ServiceError } from "../domain/models";
+import type { Application } from "../domain/application";
+import { currentApplication } from "./application";
 
 export const API_ROOT = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api"
@@ -7,8 +9,9 @@ const RECOVERY_LIMIT = 120_000;
 const REQUEST_LIMIT = 15_000;
 const CONNECTING_DELAY = 800;
 const transientStatuses = new Set([408, 429, 502, 503, 504]);
-type ReadScope = { signal?: AbortSignal; cycle?: Cycle; settled: boolean };
+type ReadScope = { application: Application; signal?: AbortSignal; cycle?: Cycle; settled: boolean };
 export type RequestOptions = {
+  application?: Application;
   signal?: AbortSignal;
   safeRead?: boolean;
   scope?: ReadScope;
@@ -59,14 +62,14 @@ export function captureReadOptions(
     scope.cycle = cycle;
     cycle.consumers++;
   }
-  return { ...options, signal: options.signal || scope?.signal, scope };
+  return { ...options, application: options.application || scope?.application, signal: options.signal || scope?.signal, scope };
 }
 export async function withReadScope<T>(
   signal: AbortSignal | undefined,
   loader: () => Promise<T>,
 ): Promise<T> {
   const previous = currentScope,
-    scope: ReadScope = { signal, settled: false };
+    scope: ReadScope = { application: currentApplication(), signal, settled: false };
   const previousForSignal = signal ? scopesBySignal.get(signal) : undefined;
   if (signal) scopesBySignal.set(signal, scope);
   try {

@@ -1,6 +1,8 @@
 (function () {
   function apply(pathname, target = document) {
-    const alloy = /^\/alloy(?:\/|$)/.test(pathname);
+    let path = pathname;
+    try { path = decodeURIComponent(pathname).toLowerCase(); } catch { path = "/"; }
+    const alloy = /^\/alloy(?:\/|$)/.test(path);
     target.title = alloy ? "Alloy" : "Foundry";
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
     icon.rel = "icon";
@@ -8,5 +10,6 @@
     icon.href = alloy ? "/media/alloy-emblem.svg?v=amber" : "/media/foundry-mark.webp?v=amber";
   }
   window.applyApplicationBranding = apply;
-  apply(location.pathname);
+  const shared = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(location.pathname.toLowerCase());
+  apply(shared && new URLSearchParams(location.search).get("app") === "alloy" ? "/alloy" : location.pathname);
 })();

@@ -9,6 +9,7 @@ import {
   aiWorkingOptions,
 } from "../domain/profile-options";
 import { ProfileBasics, focusProfileField } from "../components/ProfileBasics";
+import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import {
   profileIssues,
   needsPublicationRequirements,
@@ -435,6 +436,7 @@ export function Settings() {
       navigate("/workspace/account", { replace: true });
   }, [tab, navigate]);
   const [draft, setDraft] = useState<Profile>(person);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [previewProfile, setPreviewProfile] = useState(false),
     [showWindow, setShowWindow] = useState(
       !!person.workingWindow || !!person.workingHours,
@@ -611,6 +613,7 @@ export function Settings() {
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          if (photoUploading || task.pending) return;
           if (!validate()) return;
           if (draft.visibility !== "private" && person.visibility === "private")
             setPreviewProfile(true);
@@ -633,6 +636,7 @@ export function Settings() {
               onChange={set}
               errors={errors}
             />
+            <ProfilePhotoField profile={draft} disabled={task.pending} onUploading={setPhotoUploading} onChange={id => set({ avatarMediaId: id || "" })} error={errors.avatarMediaId} />
             <ProfileBasics
               value={draft}
               onChange={set}
@@ -891,7 +895,7 @@ export function Settings() {
               isDemoMode ? "form-footer" : "form-footer settings-save-bar"
             }
           >
-            <button className="button" disabled={task.pending}>
+            <button className="button" disabled={task.pending || photoUploading}>
               {controlLabel(
                 task.pending ? (
                   <Pending />

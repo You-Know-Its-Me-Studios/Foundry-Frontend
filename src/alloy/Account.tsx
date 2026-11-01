@@ -6,6 +6,7 @@ import { authClient } from "../services/api";
 import { alloyApi, type EmailChange } from "./api";
 import { errorText, useAction, useAlloy, useResource } from "./state";
 import { ErrorNotice, Select } from "./ui";
+import { ProfilePhotoField } from "../components/ProfilePhotoField";
 
 export function ProfileVisibility() {
   const person = usePerson()!, { refresh } = useApp();
@@ -72,7 +73,9 @@ export function AlloyAccountEditor() {
   const pending = security.data?.pending;
   const emailChanged = draft.email.trim().toLowerCase() !== saved.email;
   const needsIdentity = (emailChanged || !!pending) && !security.data?.status.recentPrimaryAuthentication;
-  const busy = action.pending;
+  const photoAction = useAction();
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const busy = action.pending || photoAction.pending || photoUploading;
   useEffect(() => {
     try {
       if (draft.name === saved.name && draft.handle === saved.handle && draft.email === saved.email) sessionStorage.removeItem(draftKey);
@@ -94,6 +97,7 @@ export function AlloyAccountEditor() {
   }
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     await action.run(async () => {
       setFields({}); setFeedback("");
       try {
@@ -135,6 +139,8 @@ export function AlloyAccountEditor() {
   const fieldError = (key: string) => fields[key] && <p className="alloy-field-error" id={`alloy-account-${key}-error`} role="alert">{fields[key]}</p>;
   return <form className="alloy-account-form" onSubmit={save}>
     <ErrorNotice error={security.error} retry={() => void security.refresh()} />
+    <ProfilePhotoField profile={person} disabled={action.pending || photoAction.pending} onUploading={setPhotoUploading} onChange={id => { void photoAction.run(async () => { await alloyApi.updateProfile({ avatarMediaId: id || "" }); await refresh(); }); }} />
+    <ErrorNotice error={photoAction.error} />
     {([['name', 'Name'], ['handle', 'Handle'], ['email', 'Email']] as const).map(([key, label]) =>
       <div className="alloy-account-edit-row" key={key}>
         <label htmlFor={`alloy-account-${key}`}>{label}</label>

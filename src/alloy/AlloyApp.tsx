@@ -56,6 +56,9 @@ import { directConversations, isDirectConversation } from "./conversations";
 import { alloyApi } from "./api";
 import { AlloyTooltips } from "./Tooltips";
 import { removeRetiredMessageDrafts } from "./retiredMessageDrafts";
+import { authClient } from "../services/api";
+import { authenticationPath } from "../domain/application";
+import { NextSteps } from "../onboarding/NextSteps";
 import "./alloy.css";
 
 export { useAlloyUnread, AlloyUnreadBridge } from "./state";
@@ -100,11 +103,11 @@ function AlloyContent() {
             className="alloy-primary"
             to={
               mfaChallenge
-                ? "/sign-in/mfa"
-                : `/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`
+                ? authenticationPath("/sign-in/mfa", "alloy", location.pathname + location.search)
+                : authenticationPath("/sign-in", "alloy", location.pathname + location.search)
             }
           >
-            Continue to Foundry Sign-in <ArrowUpRight size={18} />
+            Sign In to Alloy <ArrowUpRight size={18} />
           </Link>
         </Empty>
       </div>
@@ -679,14 +682,7 @@ function Shell() {
             <small>@{person.handle}</small>
           </span>
         </Link>
-        <NavLink
-          className="alloy-icon"
-          to="/alloy/settings"
-          aria-label="Alloy Settings"
-          data-tooltip="Alloy Settings"
-        >
-          <GearSix size={18} />
-        </NavLink>
+        <AlloyAccountMenu />
       </div>
       <div className="alloy-content">
         {community ? (
@@ -872,6 +868,22 @@ function Shell() {
     </div>
   );
 }
+function AlloyAccountMenu() {
+  const navigate = useNavigate(), [pending, setPending] = useState(false), [error, setError] = useState<string>();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const logout = async (both: boolean) => {
+    if (pending) return;
+    setPending(true); setError(undefined);
+    try { await (both ? authClient.logoutAll() : authClient.logout()); navigate(authenticationPath("/sign-in", "alloy"), { replace: true }); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Sign out could not be completed. Try again."); }
+    finally { setPending(false); }
+  };
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape" && menu.current?.open) { menu.current.open = false; menu.current.querySelector("summary")?.focus(); } };
+    document.addEventListener("keydown", close); return () => document.removeEventListener("keydown", close);
+  }, []);
+  return <details ref={menu} className="alloy-account-menu"><summary className="alloy-icon" aria-label="Account Menu"><GearSix size={18} /></summary><div className="alloy-account-actions"><Link to="/alloy/settings" onClick={() => { if (menu.current) menu.current.open = false; }}>Settings</Link><button disabled={pending} onClick={() => void logout(false)}>{pending ? "Signing Out…" : "Sign Out"}</button><button disabled={pending} onClick={() => void logout(true)}>Sign Out of Both Apps</button>{error && <p role="alert">{error}</p>}</div></details>;
+}
 function HomeScreen() {
   const location = useLocation();
   const requested = location.hash.startsWith("#alloy-request-") ? location.hash.slice("#alloy-request-".length) : undefined;
@@ -946,6 +958,7 @@ function HomeScreen() {
         </div>
         {!empty && creationActions}
       </header>
+      <NextSteps />
       <ErrorNotice error={action.error || activity.error || paging.error} retry={() => void activity.refresh()} />
       {activity.loading && <Loading label="Loading Activity..." />}
       {activity.data?.next && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(loadMore)}>Load More Activity</button>}

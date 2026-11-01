@@ -1,3 +1,5 @@
+import { applicationHeaders, applicationRequestScope, broadcastLogout, broadcastSecurityRevocation, currentApplication, dispatchAccountEvent, subscribeSessionControl, type Application } from "./application";
+import { safeApplicationDestination } from "../domain/application";
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import { isDemoHost } from "../domain/site-hosts";
 import type { FoundryServices } from "./contracts";
@@ -27,6 +29,9 @@ export type Account = AccountIdentity & {
   onboardingRequired?: boolean;
 };
 export type AuthSession = {
+  application: Application;
+  providers: ("google" | "github")[];
+  onboardingRequired?: boolean;
   profileId: string | null;
   csrfToken: string;
   account: Account | null;
@@ -52,28 +57,39 @@ export type MfaEnrollment = {
 };
 export type MfaEnrollmentStart = MfaEnrollment | { confirmationRequired: true };
 export type LoginResult =
-  | { profileId: string; emailVerified: boolean; mfaRequired?: false }
+  | { profileId: string; emailVerified: boolean; next?: string; mfaRequired?: false }
   | { mfaRequired: true; expiresAt: string; next: string };
-let csrfToken: string | undefined;
-let sessionEpoch = 0;
+
 type SessionFlight = {
   promise: Promise<AuthSession>;
   controller: AbortController;
   users: number;
 };
-let initialization: SessionFlight | undefined;
+type ApplicationSession = { profileId?: string | null; csrfToken?: string; epoch: number; initialization?: SessionFlight };
+const sessions: Record<Application, ApplicationSession> = { foundry: { epoch: 0 }, alloy: { epoch: 0 } };
 const abortSession = () =>
   new DOMException("The account request was superseded.", "AbortError");
-function clearSession() {
-  sessionEpoch++;
-  csrfToken = undefined;
-  initialization?.controller.abort(abortSession());
-  initialization = undefined;
+function clearSession(application = currentApplication()) {
+  const state = sessions[application];
+  state.epoch++;
+  state.csrfToken = undefined;
+  state.initialization?.controller.abort(abortSession());
+  state.initialization = undefined;
 }
-function validSession(value: unknown): value is AuthSession {
+subscribeSessionControl((applications, profileId, reason) => {
+  const affected = applications.filter(application => !profileId || sessions[application].profileId === profileId);
+  if (reason === "logout" && affected.includes("alloy") && sessions.alloy.profileId) {
+    try { sessionStorage.removeItem(`foundry:alloy:account-edit:${sessions.alloy.profileId}`); } catch { /* No persisted draft can be read when browser storage is unavailable. */ }
+  }
+  affected.forEach(clearSession);
+  return affected;
+});
+function validSession(value: unknown, application: Application): value is AuthSession {
   if (!value || typeof value !== "object") return false;
   const s = value as Partial<AuthSession>;
   if (
+    s.application !== application ||
+    !Array.isArray(s.providers) || !s.providers.every(provider => provider === "google" || provider === "github") ||
     typeof s.csrfToken !== "string" ||
     !s.csrfToken ||
     !(
@@ -103,14 +119,16 @@ async function session(
   signal?: AbortSignal,
   supplied?: RequestOptions,
 ): Promise<AuthSession> {
+  const application = supplied?.application || currentApplication(), state = sessions[application];
   const options = captureReadOptions({
-    ...supplied,
+    ...supplied, application,
     signal: signal || supplied?.signal,
   });
   if (options.signal?.aborted) throw options.signal.reason || abortSession();
-  if (!initialization) {
+  if (!state.initialization) {
     const controller = new AbortController(),
-      epoch = sessionEpoch;
+      epoch = state.epoch,
+      appScope = applicationRequestScope(application, controller.signal);
     const promise = Promise.resolve()
       .then(async () => {
         const { response, data } = await fetchJsonWithRecovery<unknown>(
@@ -118,26 +136,30 @@ async function session(
           {
             credentials: "include",
             cache: "no-store",
+            headers: applicationHeaders(application),
           },
-          { ...options, signal: controller.signal },
+          { ...options, signal: appScope.signal },
         );
-        if (!response.ok || !validSession(data))
+        if (!response.ok || !validSession(data, application))
           throw new ServiceError(
             "STORAGE",
-            "Foundry could not open your session. Please retry.",
+            `${application === "alloy" ? "Alloy" : "Foundry"} could not open your session. Please retry.`,
           );
-        if (epoch !== sessionEpoch || controller.signal.aborted)
+        if (epoch !== state.epoch || appScope.signal.aborted)
           throw abortSession();
-        csrfToken = data.csrfToken;
+        if (state.profileId !== undefined && state.profileId !== data.profileId) state.epoch++;
+        state.csrfToken = data.csrfToken;
+        state.profileId = data.profileId;
         return data;
       })
       .finally(() => {
-        if (initialization === flight) initialization = undefined;
+        appScope.dispose();
+        if (state.initialization === flight) state.initialization = undefined;
       });
     const flight: SessionFlight = { controller, users: 0, promise };
-    initialization = flight;
+    state.initialization = flight;
   }
-  const flight = initialization;
+  const flight = state.initialization;
   flight.users++;
   return new Promise<AuthSession>((resolve, reject) => {
     let finished = false;
@@ -146,8 +168,8 @@ async function session(
       finished = true;
       options.signal?.removeEventListener("abort", abort);
       flight.users--;
-      if (!flight.users && initialization === flight) {
-        initialization = undefined;
+      if (!flight.users && state.initialization === flight) {
+        state.initialization = undefined;
         flight.controller.abort(abortSession());
       }
       if (error) reject(error);
@@ -164,7 +186,7 @@ async function session(
   });
 }
 async function ready(options?: RequestOptions) {
-  if (!csrfToken) await session(options?.signal, options);
+  if (!sessions[options?.application || currentApplication()].csrfToken) await session(options?.signal, options);
 }
 export async function request<T = void>(
   path: string,
@@ -172,65 +194,77 @@ export async function request<T = void>(
   body?: unknown,
   supplied: RequestOptions = {},
 ): Promise<T> {
-  const options = captureReadOptions(supplied);
+  const inherited = captureReadOptions(supplied);
+  const application = inherited.application || currentApplication();
+  const options = { ...inherited, application };
   if (!options.scope && (method.toUpperCase() === "GET" || options.safeRead))
     return withReadScope(options.signal, () =>
       request<T>(path, method, body, options),
     );
-  await ready(options);
-  const { response, data } = await fetchJsonWithRecovery<any>(
-    `${API_BASE}${path}`,
-    {
-      method,
-      credentials: "include",
-      headers: {
-        ...(body instanceof FormData || body === undefined
+  const appScope = applicationRequestScope(application, options.signal);
+  try {
+    const captured = { ...options, signal: appScope.signal };
+    await ready(captured);
+    const epoch = sessions[application].epoch, profileId = sessions[application].profileId;
+    const { response, data } = await fetchJsonWithRecovery<any>(
+      `${API_BASE}${path}`,
+      {
+        method,
+        credentials: "include",
+        headers: {
+          ...applicationHeaders(application),
+          ...(body instanceof FormData || body === undefined
+            ? {}
+            : { "Content-Type": "application/json" }),
+          ...(method === "GET" ? {} : { "X-CSRF-Token": sessions[application].csrfToken! }),
+        },
+        ...(body === undefined
           ? {}
-          : { "Content-Type": "application/json" }),
-        ...(method === "GET" ? {} : { "X-CSRF-Token": csrfToken! }),
+          : { body: body instanceof FormData ? body : JSON.stringify(body) }),
       },
-      ...(body === undefined
-        ? {}
-        : { body: body instanceof FormData ? body : JSON.stringify(body) }),
-    },
-    options,
-  );
-  if (!response.ok) {
-    const error = data?.error;
-    if (response.status === 401) {
-      clearSession();
-      window.dispatchEvent(new Event("foundry-session-expired"));
-    }
-    if (error?.code === "ONBOARDING_REQUIRED") window.dispatchEvent(new Event("foundry-account-changed"));
-    const uncertain =
-      method !== "GET" && [408, 502, 503, 504].includes(response.status);
-    throw new ServiceError(
-      (error?.code || "STORAGE") as ErrorCode,
-      error?.message ||
-        (uncertain
-          ? "The request outcome could not be confirmed. Check whether it completed before trying again."
-          : "The request failed. Please retry."),
-      error?.fields || {},
+      captured,
     );
-  }
-  if (
-    method !== "GET" &&
-    /^\/auth\/(?:login|register|logout|reset-password|password|demo|demo-register|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
-      path,
+    if (appScope.signal.aborted || epoch !== sessions[application].epoch) throw abortSession();
+    if (!response.ok) {
+      const error = data?.error;
+      if (response.status === 401 && error?.code !== "NO_SSO_SESSION") {
+        clearSession(application);
+        dispatchAccountEvent("foundry-session-expired", application);
+      }
+      if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-account-changed", application);
+      const uncertain =
+        method !== "GET" && [408, 502, 503, 504].includes(response.status);
+      throw new ServiceError(
+        (error?.code || "STORAGE") as ErrorCode,
+        error?.message ||
+          (uncertain
+            ? "The request outcome could not be confirmed. Check whether it completed before trying again."
+            : "The request failed. Please retry."),
+        error?.fields || {},
+      );
+    }
+    if (
+      method !== "GET" &&
+      /^\/auth\/(?:login|sso|register|logout|logout-all|reset-password|password|demo|demo-register|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
+        path,
+      )
     )
-  )
-    clearSession();
-  if (method.toUpperCase() !== "GET" && !options.safeRead) {
-    const reads: Promise<unknown>[] = [];
-    window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path, waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
-    await Promise.all(reads);
-  }
-  return data as T;
+      clearSession(application);
+    if (method !== "GET" && /^\/auth\/(?:mfa\/(?:enrollment\/confirm|recovery-codes|disable)|alloy\/email\/confirm)$/.test(path)) broadcastSecurityRevocation(profileId);
+    if (method.toUpperCase() !== "GET" && !options.safeRead) {
+      const reads: Promise<unknown>[] = [];
+      window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application, path, waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
+      await Promise.all(reads);
+    }
+    return data as T;
+  } finally { appScope.dispose(); }
 }
-const reinitialize = async () => {
-  clearSession();
-  const value = await session();
-  window.dispatchEvent(new Event("foundry-account-changed"));
+const reinitialize = async (application = currentApplication()) => {
+  if (application !== currentApplication()) throw abortSession();
+  clearSession(application);
+  const value = await session(undefined, { application });
+  if (application !== currentApplication()) throw abortSession();
+  dispatchAccountEvent("foundry-account-changed", application);
   return value;
 };
 export const authClient = {
@@ -241,24 +275,26 @@ export const authClient = {
   registration: () =>
     request<{ name: string; next: string }>("/auth/registration"),
   async completeRegistration(name: string, handle: string) {
+    const application = currentApplication();
     const result = await request<{ next: string }>(
       "/auth/registration",
       "POST",
-      { name, handle },
+      { name, handle }, { application },
     );
-    await reinitialize();
+    await reinitialize(application);
     return result;
   },
-  session: (signal?: AbortSignal) => session(signal),
+  session: (signal?: AbortSignal, application = currentApplication()) => session(signal, { application }),
   reconcileIdentity: () =>
     request<AccountIdentity>("/auth/identity/reconcile", "POST"),
   async login(email: string, password: string, next?: string) {
+    const application = currentApplication();
     const value = await request<LoginResult>("/auth/login", "POST", {
       email,
       password,
-      ...(next ? { next } : {}),
-    });
-    await reinitialize();
+      ...(next ? { next: safeApplicationDestination(next, application) } : {}),
+    }, { application });
+    await reinitialize(application);
     return value;
   },
   async register(input: {
@@ -267,29 +303,47 @@ export const authClient = {
     name: string;
     handle: string;
     intent: Profile["intent"];
+    next?: string;
   }) {
+    const application = currentApplication();
     const value = await request<{
       profile: Profile;
       emailStatus: "sent" | "failed";
-    }>("/auth/register", "POST", input);
-    await reinitialize();
+    }>("/auth/register", "POST", input, { application });
+    await reinitialize(application);
+    return value;
+  },
+  async sso(next?: string) {
+    const application = currentApplication();
+    const value = await request<LoginResult>("/auth/sso", "POST", { next: safeApplicationDestination(next, application) }, { application });
+    await reinitialize(application);
     return value;
   },
   async logout() {
-    await request("/auth/logout", "POST");
-    await reinitialize();
+    const application = currentApplication();
+    await request("/auth/logout", "POST", undefined, { application });
+    broadcastLogout([application]);
   },
-  verify: (token: string) => request("/auth/verify", "POST", { token }),
-  resend: () => request("/auth/verification", "POST"),
-  forgot: (email: string) =>
-    request<{ message: string }>("/auth/forgot-password", "POST", { email }),
+  async logoutAll() {
+    const application = currentApplication();
+    await request("/auth/logout-all", "POST", undefined, { application });
+    broadcastLogout(["foundry", "alloy"]);
+  },
+  verify: (token: string) => request<{ verified: true; next: string }>("/auth/verify", "POST", { token }),
+  resend: (next?: string) => request("/auth/verification", "POST", { ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) }),
+  forgot: (email: string, next?: string) =>
+    request<{ message: string }>("/auth/forgot-password", "POST", { email, ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) }),
   async reset(token: string, password: string) {
-    await request("/auth/reset-password", "POST", { token, password });
-    await reinitialize();
+    const application = currentApplication();
+    const result = await request<{ reset: true; next: string }>("/auth/reset-password", "POST", { token, password }, { application });
+    broadcastSecurityRevocation();
+    return result;
   },
   async password(currentPassword: string, password: string) {
-    await request("/auth/password", "POST", { currentPassword, password });
-    await reinitialize();
+    const application = currentApplication();
+    const profileId = sessions[application].profileId;
+    await request("/auth/password", "POST", { currentPassword, password }, { application });
+    broadcastSecurityRevocation(profileId);
   },
   settings: (emailNotifications: boolean) =>
     request("/auth/settings", "PATCH", { emailNotifications }),
@@ -298,9 +352,9 @@ export const authClient = {
   link: (provider: "google" | "github") =>
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
-    `${API_BASE}/auth/${provider}?next=${encodeURIComponent(next)}`,
+    `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), next: safeApplicationDestination(next, currentApplication()) })}`,
   reauthenticationURL: (provider: "google" | "github", next: "/workspace/security" | "/alloy/settings/account" = "/workspace/security") =>
-    `${API_BASE}/auth/${provider}?reauth=true&next=${encodeURIComponent(next)}`,
+    `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), reauth: "true", next: safeApplicationDestination(next, currentApplication()) })}`,
   mfa: {
     status: () => request<MfaStatus>("/auth/mfa"),
     enrollment: (code?: string) =>
@@ -339,8 +393,9 @@ export const authClient = {
       return result;
     },
     async cancel() {
-      await request("/auth/mfa/cancel", "POST");
-      await reinitialize();
+      const application = currentApplication();
+      await request("/auth/mfa/cancel", "POST", undefined, { application });
+      await reinitialize(application);
     },
   },
 };

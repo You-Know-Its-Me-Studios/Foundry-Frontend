@@ -1,5 +1,13 @@
 # Authoritative Product Status
 
+## Working-Tree Authentication and App Setup Candidate
+
+Implemented in source with the backend: router-owned app providers, branded Sign Up/Sign In and recovery screens, independently authenticated Foundry/Alloy sessions, explicit shared sign-in, visible current-app and both-app logout, and app-scoped onboarding. New-account setup reuses common profile details, supports an uploaded profile photo, and adds seller verification/signing only for an explicit paid-selling choice. Suggested next steps remain optional and use actual persisted records. Established accounts retain their completion.
+
+The blank-startup source defect was `AlloyUnreadBridge` calling `useLocation` outside the router. The provider/bridge now mounts inside the router, with an error boundary. The blocked Cloudflare analytics beacon shown in the supplied captures is independent of that defect; no analytics or Cloudflare configuration was changed.
+
+The owner subsequently authorized release through both established main branches. At the owner's request, no local tests, builds, type checks, browser checks, screenshots, benchmarks or QA were run; configured pipeline checks remain intact. Source review is not runtime or visual verification. Exact provider deployment status is recorded separately. Historical build/release records below do not verify this authentication candidate. See ARCHITECTURE.md and UX-JOURNEYS.md for contracts, transition and release obligations.
+
 ## Working-Tree Data Loading Repair
 
 Prepared with the backend: session/account/onboarding shell bootstrap, scoped route/editor/chooser data, paginated lists, dedicated notification reads and feature-specific refresh. Alloy uses a cross-app unread summary and persistent events; its navigation and selected conversation sections load separately. Existing optimistic delivery and message-draft removal remain intact. Production data-source configuration and concurrent pricing work are preserved.

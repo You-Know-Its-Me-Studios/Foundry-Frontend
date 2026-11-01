@@ -1,4 +1,5 @@
 import { API_BASE } from "../services/api";
+import { applicationHeaders, applicationRequestScope } from "../services/application";
 import type { Conversation, Message, Person } from "./api";
 
 export type LiveEvent = {
@@ -24,13 +25,14 @@ export function connectAlloyLive(
   receive: (batch: LiveBatch) => void,
   expired: () => void,
 ) {
+  const scope = applicationRequestScope("alloy"), headers = applicationHeaders("alloy");
   let cursor = after,
     stopped = false,
     attempt = 0,
     controller: AbortController | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   function schedule() {
-    if (stopped) return;
+    if (stopped || scope.signal.aborted) return;
     timer = setTimeout(
       () => void open(),
       Math.min(15000, 500 * 2 ** Math.min(attempt++, 5)),
@@ -38,7 +40,8 @@ export function connectAlloyLive(
   }
   async function open() {
     clearTimeout(timer);
-    if (stopped || navigator.onLine === false) {
+    if (stopped || scope.signal.aborted) return;
+    if (navigator.onLine === false) {
       schedule();
       return;
     }
@@ -48,7 +51,7 @@ export function connectAlloyLive(
     try {
       const response = await fetch(`${API_BASE}/alloy/events?after=${cursor}`, {
         credentials: "include",
-        headers: { Accept: "text/event-stream" },
+        headers: { ...headers, Accept: "text/event-stream" },
         signal: current.signal,
         cache: "no-store",
       });
@@ -146,12 +149,17 @@ export function connectAlloyLive(
   }
   window.addEventListener("online", foreground);
   document.addEventListener("visibilitychange", foreground);
-  void open();
-  return () => {
+  const disconnect = () => {
     stopped = true;
     clearTimeout(timer);
     controller?.abort();
     window.removeEventListener("online", foreground);
     document.removeEventListener("visibilitychange", foreground);
+    scope.signal.removeEventListener("abort", disconnect);
+    scope.dispose();
   };
+  scope.signal.addEventListener("abort", disconnect, { once: true });
+  if (!scope.signal.aborted) void open();
+  else disconnect();
+  return disconnect;
 }

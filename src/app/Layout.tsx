@@ -1,3 +1,4 @@
+import { authenticationPath, isAuthenticationPath } from "../domain/application";
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { OnboardingProvider } from "../onboarding/state";
 import { OnboardingShell } from "../onboarding/Gate";
@@ -9,7 +10,7 @@ import {
   workspaceContext,
 } from "../domain/workspace-navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -25,11 +26,11 @@ import {
   Flask,
   CaretDown,
 } from "@phosphor-icons/react";
-import { useApp, usePerson } from "./state";
-import { Avatar, RequireSession } from "../components/ui";
+import { useApp, usePerson, useTask } from "./state";
+import { Avatar, RequireSession, ErrorBox } from "../components/ui";
 import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
-import { isDemoMode, isDemoSite } from "../services/api";
+import { authClient, isDemoMode, isDemoSite } from "../services/api";
 import { updatePublicMetadata } from "./publicMetadata";
 import { isAccountDestination } from "./AccountLayout";
 import { connectionRecovery } from "../services/connection";
@@ -72,7 +73,7 @@ function FoundryLayout() {
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
-  const { data, appLoading, mfaChallenge, account } = useApp();
+  const { data, appLoading, mfaChallenge, account, application } = useApp();
   const hasDemoData =
     data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
@@ -110,7 +111,8 @@ function FoundryLayout() {
       );
     return cancelMetadata;
   }, [location.pathname, location.search, location.hash]);
-  if (account?.onboardingRequired) return <OnboardingShell><PolicyNotices /><Outlet key={data.session.profileId || "public"} /></OnboardingShell>;
+  if (isAuthenticationPath(location.pathname)) return <main id="main"><Outlet /></main>;
+  if (account?.onboardingRequired) return <OnboardingShell>{application === "foundry" && <PolicyNotices />}<Outlet key={data.session.profileId || "public"} /></OnboardingShell>;
   return (
     <>
       <a className="skip-link" href="#main">
@@ -294,8 +296,8 @@ function FoundryLayout() {
 }
 function HeaderAccount() {
   const person = usePerson(),
-    { appLoading, mfaChallenge } = useApp(),
-    location = useLocation();
+    { appLoading, mfaChallenge, application } = useApp(),
+    location = useLocation(), navigate = useNavigate(), task = useTask();
   const [open, setOpen] = useState(false),
     root = useRef<HTMLDivElement>(null),
     toggle = useRef<HTMLButtonElement>(null);
@@ -328,7 +330,7 @@ function HeaderAccount() {
     return (
       <Link
         className="button subtle header-sign-in"
-        to={mfaChallenge ? "/sign-in/mfa" : "/sign-in"}
+        to={authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/sign-in", application, location.pathname + location.search)}
       >
         {mfaChallenge ? "Complete Sign-In" : "Log In"}
       </Link>
@@ -381,6 +383,9 @@ function HeaderAccount() {
             <Link to="/workspace/notifications/preferences">
               <Bell size={18} /> Notification Preferences
             </Link>
+            <button disabled={task.pending} onClick={() => void task.run(async () => { await authClient.logout(); navigate(authenticationPath("/sign-in", application), { replace: true }); })}>Sign Out</button>
+            <button disabled={task.pending} onClick={() => void task.run(async () => { await authClient.logoutAll(); navigate(authenticationPath("/sign-in", application), { replace: true }); })}>Sign Out of Both Apps</button>
+            <ErrorBox error={task.error} />
           </nav>
         )}
       </div>

@@ -1,5 +1,17 @@
 # Service architecture and domain rules
 
+## Split-Application Authentication Candidate
+
+`ApplicationRoot` is now a router element. It owns the application-keyed `AppProvider`, `AlloyUnreadBridge` and outlet, so the bridge's `useLocation` call is inside React Router. The previous outside-router mount could fail before bootstrap effects started. A root route error boundary now handles render failures. The supplied blocked analytics beacon is not required for application initialization; its configuration is unchanged.
+
+`src/domain/application.ts` validates app context and safe internal return paths. `src/services/application.ts` scopes requests, cancellation and cross-tab session-control events by application. `src/services/api.ts` maintains separate session/CSRF bootstrap state and request epochs for Foundry and Alloy. Authentication requests use `X-Foundry-App`; native protected media, playback and download URLs use a non-secret `app` selector. Credentials and session tokens remain in server-managed HttpOnly cookies, never browser storage or URL parameters.
+
+The backend owns independent application sessions and a separate central identity proof. A visible explicit shared-sign-in action exchanges that proof; passive session loading cannot undo an app-specific logout. Current-app logout clears only that app's private state, streams and pending reads across tabs. Both-app logout clears both and revokes central sign-in. Account-security events remain account-scoped, including when the two apps use different accounts. Late responses are fenced from restoring cleared state. The exact Alloy account-editor cache is removed on logout; unrelated storage and durable course/onboarding work are retained.
+
+Authentication uses the configured providers returned by the backend, existing MFA/recovery/email flows and validated app/return context. New registration requires existing email verification before app-specific setup. `AuthenticationFrame` supplies the branded two-panel desktop layout and single-column mobile form without fictional testimonials, statistics or identity providers. `ProfilePhotoField` uploads through the existing authenticated media pipeline; `avatarMediaId` is shared profile data, with ownership, stored-image validation, source access and deletion-reference checks enforced server-side.
+
+The owner subsequently authorized release through both established main branches. No local tests, builds, type checks, browser checks, screenshots, benchmarks or QA were run for this pass, as requested; configured pipeline checks remain intact. No production data/configuration was manually changed. Provider deployment status and exact revisions remain separate evidence. Backend ARCHITECTURE.md describes legacy-cookie transition fences and their retirement condition. A future separate Alloy origin still needs separately authorized origin, cookie and OAuth callback configuration.
+
 ## Boundaries
 
 `src/domain/models.ts` contains persisted entities, separate write inputs, domain enums and `ServiceError`. `src/domain/validation.ts` defines compensation validation, work-term requirements and the recruitment checklist. `src/services/contracts.ts` groups the asynchronous service surface by actual product domain. `src/services/mock.ts` implements it; `src/services/seed.ts` is imported only by the mock. `src/services/persistence.ts` contains IndexedDB and test memory adapters.

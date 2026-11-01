@@ -1,3 +1,4 @@
+import { cancelApplicationRequests, currentApplication, dispatchAccountEvent, eventForApplication, type Application } from "../services/application";
 import {
   createContext,
   useCallback,
@@ -27,6 +28,8 @@ import {
   withReadScope,
 } from "../services/connection";
 export interface AppState {
+  application: Application;
+  providers: AuthSession["providers"];
   data: ViewData;
   appLoading: boolean;
   workspace?: WorkspaceSummary;
@@ -77,7 +80,7 @@ type RefreshRun = {
   promise: Promise<void>;
   again: boolean;
 };
-export function AppProvider({ children }: { children: ReactNode }) {
+export function AppProvider({ children, application = currentApplication() }: { children: ReactNode; application?: Application }) {
   const [bootstrap, setBootstrap] = useState<BootstrapState>();
   const installed = useRef<BootstrapState>(undefined);
   const [error, setError] = useState<string>();
@@ -120,7 +123,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             await withReadScope(run.controller.signal, async () => {
               const nextSession = isLocalMockMode
                 ? undefined
-                : await authClient.session(run.controller.signal);
+                : await authClient.session(run.controller.signal, application);
               if (!valid()) return;
               if (
                 nextSession?.mfaChallenge &&
@@ -159,6 +162,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               const sameAccount =
                 previous?.data.session.profileId === next.session.profileId;
               const session: AuthSession = nextSession || {
+                application, providers: [],
                 profileId: next.session.profileId,
                 account: null,
                 csrfToken: "",
@@ -185,7 +189,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             reportError(
               e instanceof Error
                 ? e.message
-                : "Foundry could not load. Please retry.",
+                : `${application === "alloy" ? "Alloy" : "Foundry"} could not load. Please retry.`,
             );
           }
         } while (
@@ -198,7 +202,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
       return run.promise;
     },
-    [install, reportError],
+    [application, install, reportError],
   );
   // Explicit refreshes following a mutation must run after any older read completes.
   const refresh = useCallback(async () => {
@@ -215,7 +219,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (reconcile && profileId && !isDemoMode)
           await authClient.reconcileIdentity();
         if (controller.signal.aborted) return;
-        const next = await authClient.session(controller.signal);
+        const next = await authClient.session(controller.signal, application);
         const current = installed.current;
         if (
           generation !== accountGeneration.current ||
@@ -224,7 +228,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         )
           return;
         if (next.profileId !== profileId) {
-          window.dispatchEvent(new Event("foundry-account-changed"));
+          dispatchAccountEvent("foundry-account-changed", application);
           return;
         }
         install({
@@ -240,13 +244,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         auxiliary.current.delete(controller);
       }
     },
-    [install],
+    [application, install],
   );
   const [notificationSummary, setNotificationSummary] = useState<NotificationSummary>();
   const [notificationSummaryError, setNotificationSummaryError] = useState<Error>();
   const refreshNotificationSummary = useCallback((fresh = false): Promise<void> => {
     const profileId = installed.current?.data.session.profileId;
-    if (!profileId) return Promise.resolve();
+    if (!profileId || application !== "foundry") return Promise.resolve();
     const previous = summaryRun.current;
     if (previous?.profileId === profileId) { if (fresh) previous.again = true; return previous.promise; }
     const epoch = scope.current, run = { profileId, controller: new AbortController(), promise: Promise.resolve(), again: false };
@@ -261,7 +265,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const next = await notificationServices.summary(run.controller.signal);
           if (!valid()) return;
           if (generation !== notificationSummaryGeneration.current) continue;
-          if (next.profileId !== profileId) { window.dispatchEvent(new Event("foundry-account-changed")); return; }
+          if (next.profileId !== profileId) { dispatchAccountEvent("foundry-account-changed", application); return; }
           setNotificationSummary(next); setNotificationSummaryError(undefined);
         } catch (error) {
           if (valid() && generation === notificationSummaryGeneration.current && !isRequestCancelled(error)) setNotificationSummaryError(error instanceof Error ? error : new Error("Notification count could not load. Retry."));
@@ -269,12 +273,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       } while (valid() && run.again);
     })().finally(() => { auxiliary.current.delete(run.controller); if (summaryRun.current === run) summaryRun.current = undefined; });
     return run.promise;
-  }, []);
+  }, [application]);
   const [notice, setNotice] = useState("");
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refreshNotifications = useCallback(
     async (signal?: AbortSignal) => {
-      if (!installed.current || signal?.aborted) return;
+      if (application !== "foundry" || !installed.current || signal?.aborted) return;
       const generation = ++notificationGeneration.current;
       notificationSummaryGeneration.current++;
       const profileId = installed.current.data.session.profileId;
@@ -292,7 +296,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           profileId !== current.data.session.profileId
         )
           return;
-        if (next.profileId !== profileId) { window.dispatchEvent(new Event("foundry-account-changed")); return; }
+        if (next.profileId !== profileId) { dispatchAccountEvent("foundry-account-changed", application); return; }
         setNotificationSummaryError(undefined);
         install({
           ...current,
@@ -306,7 +310,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         auxiliary.current.delete(controller);
       }
     },
-    [install],
+    [application, install],
   );
   useEffect(() => {
     void requestRefresh();
@@ -317,11 +321,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (epoch !== scope.current) return;
       const current = installed.current;
       if (!current || errorRef.current) return;
-      window.dispatchEvent(new CustomEvent("foundry-focused", { detail: { profileId: current.data.session.profileId } }));
+      window.dispatchEvent(new CustomEvent("foundry-focused", { detail: { application, profileId: current.data.session.profileId } }));
       void refreshNotificationSummary();
     };
     window.addEventListener("focus", focus);
-    const accountChanged = () => {
+    const accountChanged = (event: Event) => {
+      if (!eventForApplication(event, application)) return;
+      cancelApplicationRequests(application);
       scope.current++;
       accountGeneration.current++;
       notificationGeneration.current++;
@@ -346,6 +352,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         void requestRefresh(true);
     });
     return () => {
+      cancelApplicationRequests(application);
       scope.current++;
       accountGeneration.current++;
       notificationGeneration.current++;
@@ -360,7 +367,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("foundry-session-expired", accountChanged);
       window.removeEventListener("foundry-account-changed", accountChanged);
     };
-  }, [install, reportError, requestRefresh, refreshNotificationSummary]);
+  }, [application, install, reportError, requestRefresh, refreshNotificationSummary]);
   const toast = useCallback((message: string) => {
     setNotice(message);
     clearTimeout(timeout.current);
@@ -371,16 +378,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const result = await task();
       if (isLocalMockMode) {
         await refresh();
-        window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "*" } }));
+        window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application, path: "*" } }));
       }
       if (message) toast(message);
       return result;
     },
-    [refresh, toast],
+    [application, refresh, toast],
   );
   return (
     <AppContext.Provider
       value={{
+        application,
+        providers: bootstrap?.session.providers || [],
         data: bootstrap?.data || unloadedView,
         appLoading: !bootstrap,
         loadError: error,

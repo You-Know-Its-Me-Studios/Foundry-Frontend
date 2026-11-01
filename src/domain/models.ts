@@ -156,6 +156,7 @@ export interface Profile extends DemoMetadata {
   portfolioUrl?: string;
   portfolio: PortfolioItem[];
   avatar?: string;
+  avatarMediaId?: string;
   visibility: "public" | "members" | "private";
   showTimezone: boolean;
   notifications: NotificationPreferences;
@@ -527,6 +528,7 @@ export type ProjectInput = Omit<
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =
+  | "NO_SSO_SESSION"
   | "ONBOARDING_REQUIRED"
   | "MFA_REQUIRED"
   | "VALIDATION"

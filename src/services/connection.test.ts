@@ -115,7 +115,7 @@ it("shares recovery through the real authenticated-session and public-news clien
     if (count === 1) return json({}, 503);
     return json(
       url.endsWith("/auth/session")
-        ? { profileId: null, account: null, csrfToken: "isolated" }
+        ? { profileId: null, account: null, application: "foundry", providers: [], csrfToken: "isolated" }
         : { items: [] },
     );
   });
@@ -125,7 +125,7 @@ it("shares recovery through the real authenticated-session and public-news clien
   const pending = Promise.all([authClient.session(), newsService.home()]);
   await vi.advanceTimersByTimeAsync(1000);
   expect(await pending).toEqual([
-    { profileId: null, account: null, csrfToken: "isolated" },
+    { profileId: null, account: null, application: "foundry", providers: [], csrfToken: "isolated" },
     { items: [] },
   ]);
   expect(

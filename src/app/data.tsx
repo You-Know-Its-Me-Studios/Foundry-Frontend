@@ -62,7 +62,7 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
   const refresh = async () => { if (refreshBootstrap || app.appLoading || app.loadError) await app.refresh(); await state.refresh({ background: true, reportError: true }); };
   const act = async <T,>(task: () => Promise<T>, message?: string) => {
     const result = await task();
-    if (isLocalMockMode) { await app.refresh(); await state.refresh({ background: true, reportError: true }); window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "*" } })); }
+    if (isLocalMockMode) { await app.refresh(); await state.refresh({ background: true, reportError: true }); window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application: app.application, path: "*" } })); }
     if (message) app.toast(message);
     return result;
   };
@@ -82,7 +82,7 @@ function routeQuery(path: string, params: URLSearchParams): { scope: DataScope; 
   const parts = path.split("/").filter(Boolean);
   if (isDemoMode && ["/sign-in", "/register"].includes(path)) return { scope: "options", query: { collection: "related", profileIds: "morgan,avery,jules" } };
   if (isDemoMode && path === "/preview") return { scope: "options", query: { ...query, collection: "personas" } };
-  if (path === "/onboarding") return { scope: "profile-edit", query: { collection: "profile" } };
+  if (path === "/onboarding" || path === "/alloy/onboarding") return { scope: "profile-edit", query: { collection: "profile" } };
   if (path === "/") return { scope: "home", query: { pageSize: 1 } };
   if (parts[0] === "projects" && parts[1] && parts[1] !== "new") return { scope: "project", query: { ...query, targetId: parts[1], collection: parts[2] === "edit" ? "edit" : params.get("collection") || undefined } };
   if (["people", "portfolio"].includes(parts[0]) && parts[1]) return { scope: "person", query: { ...query, targetId: parts[1], collection: params.get("collection") || undefined } };
@@ -107,7 +107,7 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
   const workspaceRoute = pathname === "/marketplace" || pathname === "/marketplace/sell" || /^\/(?:workspace|manage)(?:\/|$)/.test(pathname) || pathname === "/projects/new" || /^\/projects\/[^/]+\/edit$/.test(pathname);
   const workspace = useExpansion("workspace-navigation", () => workspaceServices.summary(), { enabled: workspaceRoute && !!app.data.session.profileId && !app.account?.onboardingRequired && !app.appLoading });
   const value = { ...app, workspace: workspace.data };
-  return <AppContext.Provider value={value}>{route ? <ScopedData scope={route.scope} query={route.query} refreshBootstrap={pathname === "/onboarding"} enabled={!["workspace-projects", "recruitment", "library", "notifications", "profile-edit", "moderation"].includes(route.scope) || !!app.data.session.profileId} >{children}</ScopedData> : children}</AppContext.Provider>;
+  return <AppContext.Provider value={value}>{route ? <ScopedData scope={route.scope} query={route.query} refreshBootstrap={pathname === "/onboarding" || pathname === "/alloy/onboarding"} enabled={!["workspace-projects", "recruitment", "library", "notifications", "profile-edit", "moderation"].includes(route.scope) || !!app.data.session.profileId} >{children}</ScopedData> : children}</AppContext.Provider>;
 }
 
 export function DataPagination({ collection, parameter = "page", selectCollection = false }: { collection?: string; parameter?: string; selectCollection?: boolean }) {

@@ -44,7 +44,7 @@ import type {
   ServiceError,
 } from "../domain/models";
 import { compensationLabel } from "../domain/validation";
-import { useApp, usePerson, useTask } from "../app/state";
+import { AppContext, useApp, usePerson, useTask } from "../app/state";
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
 const FieldControlContext = createContext<
@@ -278,8 +278,18 @@ export function Avatar({
   person?: Profile;
   size?: string;
 }) {
-  return person?.avatar ? (
-    <img className={`avatar ${size}`} src={person.avatar} alt="" />
+  const app = useContext(AppContext);
+  const source = person?.avatarMediaId ? "" : person?.avatar || "";
+  const [url, setUrl] = useState(source);
+  useEffect(() => {
+    let current = true;
+    setUrl(source);
+    if (person?.avatarMediaId && app?.services)
+      void app.services.media.url(person.avatarMediaId).then(value => { if (current) setUrl(value); }).catch(() => { if (current) setUrl(""); });
+    return () => { current = false; };
+  }, [source, person?.avatarMediaId, app?.services]);
+  return url ? (
+    <img className={`avatar ${size}`} src={url} alt="" onError={() => setUrl("")} />
   ) : (
     <span className={`avatar initials ${size}`} aria-hidden="true">
       {person?.name

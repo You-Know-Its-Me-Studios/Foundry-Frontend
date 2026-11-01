@@ -1,3 +1,4 @@
+import { applicationUrl } from "../services/application";
 import { request } from "../services/api";
 import type { Course, CourseData, LearnerAssessment, CourseFile } from "../domain/courses";
 import { API_ROOT } from "../services/connection";
@@ -36,4 +37,4 @@ export const courseOperations = {
   refund: (orderId: string, input: { requestId: string; reason: string }) => request(`${root}/purchases/${id(orderId)}/refund-request`, "POST", input),
   refundEvidence: (orderId: string, input: { requestId: string; text: string }) => request(`${root}/purchases/${id(orderId)}/refund-evidence`, "POST", input),
 };
-export const moderationCourseFileUrl = (courseId: string, fileId: string, version: number) => `${API_ROOT}${root}/moderation/${id(courseId)}/files/${id(fileId)}/content?version=${version}`;
+export const moderationCourseFileUrl = (courseId: string, fileId: string, version: number) => applicationUrl(`${API_ROOT}${root}/moderation/${id(courseId)}/files/${id(fileId)}/content?version=${version}`);

@@ -17,7 +17,7 @@ beforeEach(() => {
             ? {
                 profileId: "member",
                 account: { emailVerified: true },
-                csrfToken: "isolated-csrf",
+                application: "foundry", providers: [], csrfToken: "isolated-csrf",
               }
             : { attemptId: "server-bound-attempt" },
         ),

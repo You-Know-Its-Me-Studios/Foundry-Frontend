@@ -1,3 +1,4 @@
+import { applicationRequestScope, applicationUrl, currentApplication } from "./application";
 import type { ViewData } from "../domain/models";
 import type { SellerPayouts, SellerPayoutDetails } from "../domain/payouts";
 import { request, API_BASE } from "./api";
@@ -368,8 +369,8 @@ export class HttpMarketplace implements MarketplaceServices {
       },
     );
   signatureUrl = (id: string) =>
-    `${API_BASE}/marketplace/agreements/${encodeURIComponent(id)}/download`;
-  agreementUrl = () => `${API_BASE}/marketplace/policies/seller/download`;
+    applicationUrl(`${API_BASE}/marketplace/agreements/${encodeURIComponent(id)}/download`);
+  agreementUrl = () => applicationUrl(`${API_BASE}/marketplace/policies/seller/download`);
   staffList = (storeId: string, options: MarketReadOptions = {}) => request<MarketPage<NonNullable<PublicMarketStore["staff"]>[number]> & { related?: Partial<ViewData> }>(`/marketplace/stores/${storeId}/staff?${readQuery(options)}`);
   invite = (id: string, profileId: string) =>
     request<void>(`/marketplace/stores/${id}/staff`, "POST", { profileId });
@@ -454,6 +455,8 @@ export class HttpMarketplace implements MarketplaceServices {
     purpose: "full" | "demo" | "browser",
     progress: (percent: number) => void,
   ) {
+    const application = currentApplication(), scope = applicationRequestScope(application), options = { application, signal: scope.signal };
+    try {
     const sample = new Uint8Array(
       await new Blob([
         file.name,
@@ -483,7 +486,7 @@ export class HttpMarketplace implements MarketplaceServices {
         platform,
         purpose,
         fingerprint,
-      },
+      }, options,
     );
     const parts: { number: number; etag: string }[] = [];
     for (let part = 1; part <= upload.partCount; part++) {
@@ -502,11 +505,16 @@ export class HttpMarketplace implements MarketplaceServices {
         const signed = await request<{ url: string }>(
           `/marketplace/uploads/${upload.id}/part`,
           "POST",
-          { part },
+          { part }, options,
         );
         try {
           etag = await new Promise<string>((resolve, reject) => {
             const xhr = new XMLHttpRequest();
+            const abort = () => xhr.abort();
+            const detach = () => scope.signal.removeEventListener("abort", abort);
+            xhr.onabort = () => { detach(); reject(scope.signal.reason || new DOMException("Upload canceled.", "AbortError")); };
+            scope.signal.addEventListener("abort", abort, { once: true });
+            if (scope.signal.aborted) { detach(); reject(scope.signal.reason); return; }
             xhr.open("PUT", signed.url);
             xhr.withCredentials = false;
             xhr.upload.onprogress = (e) =>
@@ -516,9 +524,9 @@ export class HttpMarketplace implements MarketplaceServices {
                   Math.floor(((start + e.loaded) / file.size) * 100),
                 ),
               );
-            xhr.onerror = () =>
-              reject(new Error("The upload was interrupted. Retry the file."));
+            xhr.onerror = () => { detach(); reject(new Error("The upload was interrupted. Retry the file.")); };
             xhr.onload = () => {
+              detach();
               const value = xhr.getResponseHeader("ETag");
               xhr.status >= 200 && xhr.status < 300 && value
                 ? resolve(value)
@@ -531,7 +539,7 @@ export class HttpMarketplace implements MarketplaceServices {
             xhr.send(chunk);
           });
         } catch (error) {
-          if (retry === 2) throw error;
+          if (scope.signal.aborted || retry === 2) throw error;
         }
       }
       parts.push({ number: part, etag: etag! });
@@ -539,10 +547,11 @@ export class HttpMarketplace implements MarketplaceServices {
     const result = await request<{ id: string; state: string }>(
       `/marketplace/uploads/${upload.id}/complete`,
       "POST",
-      { parts },
+      { parts }, options,
     );
     progress(100);
     return result;
+    } finally { scope.dispose(); }
   }
   removeFile = (id: string) =>
     request<void>(`/marketplace/uploads/${id}`, "DELETE");

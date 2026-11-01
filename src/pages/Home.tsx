@@ -14,6 +14,7 @@ import { recordPath, label } from "../components/ExpansionUI";
 import { HomeNews } from "../components/News";
 import { homeProjects, projectSearchPath } from "../domain/home";
 import type { Project } from "../domain/models";
+import { NextSteps } from "../onboarding/NextSteps";
 
 function ProjectSpotlightFallback() {
   return (
@@ -174,6 +175,7 @@ export function Home() {
         </div>
       </div>
       <div className="home-editorial">
+        <NextSteps />
         <HomeNews />
         <section
           className="home-resources"

@@ -9,15 +9,15 @@ describe("HTTP Service Boundary", () => {
   it.each([
     {},
     { error: "Proxy response" },
-    { csrfToken: "isolated", profileId: null },
-    { csrfToken: "isolated", profileId: "member", account: null },
+    { application: "foundry", providers: [], csrfToken: "isolated", profileId: null },
+    { application: "foundry", providers: [], csrfToken: "isolated", profileId: "member", account: null },
     {
-      csrfToken: "isolated",
+      application: "foundry", providers: [], csrfToken: "isolated",
       profileId: null,
       account: { emailVerified: true },
     },
     {
-      csrfToken: "isolated",
+      application: "foundry", providers: [], csrfToken: "isolated",
       profileId: null,
       account: null,
       mfaChallenge: { expiresAt: "invalid", next: "/workspace" },
@@ -58,7 +58,7 @@ describe("HTTP Service Boundary", () => {
     resolveSession(
       new Response(
         JSON.stringify({
-          csrfToken: "isolated",
+          application: "foundry", providers: [], csrfToken: "isolated",
           profileId: null,
           account: null,
         }),
@@ -86,7 +86,7 @@ describe("HTTP Service Boundary", () => {
           });
         return new Response(
           JSON.stringify({
-            csrfToken: reads === 1 ? "old" : "current",
+            application: "foundry", providers: [], csrfToken: reads === 1 ? "old" : "current",
             profileId: reads === 1 ? null : "member",
             account: reads === 1 ? null : { emailVerified: true },
           }),
@@ -109,7 +109,7 @@ describe("HTTP Service Boundary", () => {
     await stale;
     resolveStale(
       new Response(
-        JSON.stringify({ csrfToken: "stale", profileId: null, account: null }),
+        JSON.stringify({ application: "foundry", providers: [], csrfToken: "stale", profileId: null, account: null }),
       ),
     );
     await Promise.resolve();
@@ -130,7 +130,7 @@ describe("HTTP Service Boundary", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            csrfToken: "isolated",
+            application: "foundry", providers: [], csrfToken: "isolated",
             profileId: null,
             account: null,
           }),
@@ -159,7 +159,7 @@ describe("HTTP Service Boundary", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            csrfToken: "isolated",
+            application: "foundry", providers: [], csrfToken: "isolated",
             profileId: null,
             account: null,
           }),
@@ -183,7 +183,7 @@ describe("HTTP Service Boundary", () => {
       .fn()
       .mockResolvedValueOnce(
         json({
-          csrfToken: "isolated",
+          application: "foundry", providers: [], csrfToken: "isolated",
           profileId: "isolated-account",
           account: { emailVerified: true },
         }),
@@ -217,7 +217,7 @@ describe("HTTP Service Boundary", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            csrfToken: "csrf-test-only",
+            application: "foundry", providers: [], csrfToken: "csrf-test-only",
             profileId: null,
             account: null,
           }),
@@ -256,7 +256,7 @@ describe("HTTP Service Boundary", () => {
       if (url.endsWith("/auth/session"))
         return new Response(
           JSON.stringify({
-            csrfToken: "csrf-test-only",
+            application: "foundry", providers: [], csrfToken: "csrf-test-only",
             profileId: null,
             account: null,
           }),
@@ -287,12 +287,12 @@ describe("HTTP Service Boundary", () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(
-        json({ csrfToken: "initial", profileId: null, account: null }),
+        json({ application: "foundry", providers: [], csrfToken: "initial", profileId: null, account: null }),
       )
       .mockResolvedValueOnce(json({ mfaRequired: true, ...challenge }))
       .mockResolvedValueOnce(
         json({
-          csrfToken: "pending",
+          application: "foundry", providers: [], csrfToken: "pending",
           profileId: null,
           account: null,
           mfaChallenge: challenge,
@@ -320,7 +320,7 @@ describe("HTTP Service Boundary", () => {
       .fn()
       .mockResolvedValueOnce(
         json({
-          csrfToken: "isolated",
+          application: "foundry", providers: [], csrfToken: "isolated",
           profileId: "isolated-account",
           account: { emailVerified: true },
         }),
@@ -349,14 +349,14 @@ describe("HTTP Service Boundary", () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(
-        json({ csrfToken: "pending", profileId: null, account: null }),
+        json({ application: "foundry", providers: [], csrfToken: "pending", profileId: null, account: null }),
       )
       .mockResolvedValueOnce(
         json({ profileId: "isolated-account", next: "/workspace" }),
       )
       .mockResolvedValueOnce(
         json({
-          csrfToken: "rotated",
+          application: "foundry", providers: [], csrfToken: "rotated",
           profileId: "isolated-account",
           account: { emailVerified: true },
         }),

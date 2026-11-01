@@ -111,6 +111,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   mocks.app = {
+    application: "foundry", providers: ["google", "github"],
     data: { session: { profileId: "isolated-account" } },
     account: { hasPassword: true, providers: ["google"] },
     refreshAccount: vi.fn().mockResolvedValue(undefined),
@@ -130,7 +131,7 @@ beforeEach(() => {
   mocks.session.mockResolvedValue({
     account: null,
     profileId: null,
-    csrfToken: "isolated",
+    application: "foundry", providers: [], csrfToken: "isolated",
   });
   mocks.qr.mockResolvedValue("data:image/png;base64,AA==");
   container = document.createElement("div");

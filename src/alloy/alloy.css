@@ -1921,6 +1921,14 @@
   border-right: 1px solid var(--alloy-border);
   padding: 12px 10px max(12px, env(safe-area-inset-bottom));
 }
+.alloy-app .alloy-account-menu { position: relative; }
+.alloy-app .alloy-account-menu > summary { list-style: none; cursor: pointer; }
+.alloy-app .alloy-account-menu > summary::-webkit-details-marker { display: none; }
+.alloy-app .alloy-account-actions { position: absolute; z-index: 30; right: 0; bottom: calc(100% + 12px); min-width: 230px; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid var(--alloy-border); border-radius: 8px; background: var(--alloy-sidebar); box-shadow: 0 8px 24px #0003; }
+.alloy-app .alloy-account-actions > a, .alloy-app .alloy-account-actions > button { display: block; width: 100%; padding: 12px; border: 0; border-radius: 4px; text-align: left; font: inherit; font-size: .9rem; color: var(--alloy-text); background: transparent; }
+.alloy-app .alloy-account-actions > a:hover, .alloy-app .alloy-account-actions > button:hover { background: var(--alloy-border); }
+.alloy-app .alloy-account-actions > p { padding: 0 12px; font-size: .85rem; }
+.alloy-app .setup-suggestions { --text: var(--alloy-text); --muted: var(--alloy-muted); --line: var(--alloy-border); }
 .alloy-app .alloy-sidebar-profile {
   display: flex;
   align-items: center;

@@ -245,7 +245,7 @@ export type SearchResult = {
 const path = (id: string) => encodeURIComponent(id);
 export type EmailChange = { id: string; email: string; expiresAt: string };
 export const alloyApi = {
-  updateProfile: (patch: { name?: string; handle?: string; visibility?: "public" | "members" | "private" }) =>
+  updateProfile: (patch: { name?: string; handle?: string; visibility?: "public" | "members" | "private"; avatarMediaId?: string }) =>
     request<Profile>("/alloy/profile", "PATCH", patch),
   emailChange: () => request<{ pending: EmailChange | null }>("/auth/alloy/email"),
   startEmailChange: (email: string) => request<EmailChange>("/auth/alloy/email", "POST", { email }),
@@ -257,6 +257,7 @@ export const alloyApi = {
     request<AlloyPreferences>("/alloy/preferences", "PATCH", patch),
   bootstrap: (signal?: AbortSignal) => request<Bootstrap>("/alloy/bootstrap", "GET", undefined, { signal }),
   summary: (signal?: AbortSignal) => request<AlloySummary>("/alloy/summary", "GET", undefined, { signal }),
+  countSummary: (signal?: AbortSignal) => request<Pick<AlloySummary, "profileId" | "unread" | "directUnread">>("/alloy/summary", "GET", undefined, { signal }),
   navigation: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", options: { after?: string; communityId?: string; conversationId?: string } = {}, signal?: AbortSignal) => request<NavigationPage>(`/alloy/navigation?${new URLSearchParams({ scope, ...Object.fromEntries(Object.entries(options).filter((entry): entry is [string, string] => !!entry[1])) })}`, "GET", undefined, { signal }),
   activity: (after?: string, signal?: AbortSignal, target?: string) => request<Activity>(`/alloy/activity?${new URLSearchParams({ ...(after ? { after } : {}), ...(target ? { target } : {}) })}`, "GET", undefined, { signal }),
   people: (q: string, after?: string) => request<{ people: Person[]; next?: string }>(`/alloy/people?${new URLSearchParams({ q, ...(after ? { after } : {}) })}`),

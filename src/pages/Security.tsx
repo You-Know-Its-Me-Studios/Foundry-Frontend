@@ -1,3 +1,5 @@
+import { authenticationPath, authenticationResultDestination, safeApplicationDestination } from "../domain/application";
+import { AuthenticationFrame } from "../components/AuthenticationFrame";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import QRCode from "qrcode";
@@ -9,7 +11,6 @@ import {
   type MfaEnrollment,
   type MfaStatus,
 } from "../services/api";
-import { safeAuthenticationDestination } from "../domain/authentication";
 import "./security.css";
 
 const asError = (error: unknown) =>
@@ -47,24 +48,24 @@ export function FactorField({
 }
 
 export function MfaChallenge() {
-  const { mfaChallenge, data, refresh } = useApp();
+  const { mfaChallenge, data, refresh, application, account } = useApp();
   const navigate = useNavigate();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error>();
   const [completed, setCompleted] = useState<string>();
   const lock = useRef(false);
-  const returnTo = useRef(safeAuthenticationDestination(mfaChallenge?.next));
+  const returnTo = useRef(authenticationResultDestination(mfaChallenge?.next, application));
   const [expired, setExpired] = useState(false);
   useEffect(() => {
     if (!mfaChallenge) return;
-    returnTo.current = safeAuthenticationDestination(mfaChallenge.next);
+    returnTo.current = authenticationResultDestination(mfaChallenge.next, application);
     const remaining = Date.parse(mfaChallenge.expiresAt) - Date.now();
     setExpired(remaining <= 0);
     const timer = setTimeout(() => setExpired(true), Math.max(0, remaining));
     return () => clearTimeout(timer);
   }, [mfaChallenge]);
-  if (data.session.profileId) return <Navigate replace to={returnTo.current} />;
+  if (data.session.profileId) return <Navigate replace to={account && !account.emailVerified ? authenticationPath("/verify-email", application, safeApplicationDestination(returnTo.current, application)) : returnTo.current} />;
   const finishSignIn = async (next: string) => {
     await authClient.session();
     await refresh();
@@ -78,7 +79,7 @@ export function MfaChallenge() {
     try {
       await authClient.mfa.cancel();
       await refresh();
-      navigate("/sign-in", { replace: true });
+      navigate(authenticationPath("/sign-in", application, returnTo.current), { replace: true });
     } catch (e) {
       setError(asError(e));
     } finally {
@@ -87,7 +88,7 @@ export function MfaChallenge() {
     }
   };
   return (
-    <div className="container narrow section account-status">
+    <AuthenticationFrame>
       <PageHead title="Verify Your Sign-In" />
       {completed ? (
         <div className="panel form-stack">
@@ -144,7 +145,7 @@ export function MfaChallenge() {
             void authClient.mfa
               .challenge(code.trim())
               .then(async (result) => {
-                returnTo.current = safeAuthenticationDestination(result.next);
+                returnTo.current = authenticationResultDestination(result.next, application);
                 setCompleted(returnTo.current);
                 setCode("");
                 await finishSignIn(returnTo.current);
@@ -180,7 +181,7 @@ export function MfaChallenge() {
           </div>
         </form>
       )}
-    </div>
+    </AuthenticationFrame>
   );
 }
 
@@ -406,7 +407,7 @@ export function Security() {
 }
 
 function SecuritySettings() {
-  const { account, refreshAccount } = useApp();
+  const { account, refreshAccount, providers } = useApp();
   const [params] = useSearchParams();
   const [status, setStatus] = useState<MfaStatus>();
   const [error, setError] = useState<Error>();
@@ -751,7 +752,7 @@ function SecuritySettings() {
                           {!account?.hasPassword &&
                             (["google", "github"] as const)
                               .filter((provider) =>
-                                account?.providers.includes(provider),
+                                account?.providers.includes(provider) && providers.includes(provider),
                               )
                               .map((provider) => (
                                 <a

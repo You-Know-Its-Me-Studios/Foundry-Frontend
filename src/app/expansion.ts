@@ -1,3 +1,4 @@
+import { dispatchAccountEvent, eventForApplication } from "../services/application";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "./state";
 import { expansionServices } from "../services";
@@ -12,10 +13,10 @@ export { expansionServices };
 export function useExpansion<T>(key: string, loader: () => Promise<T>, options: { enabled?: boolean } = {}) {
   const enabled = options.enabled !== false, enabledRef = useRef(enabled);
   enabledRef.current = enabled;
-  const { data: app, account } = useApp(),
+  const { data: app, account, application } = useApp(),
     load = useRef(loader);
   load.current = loader;
-  const resource = JSON.stringify([key, app.session.profileId]), currentResource = useRef(resource);
+  const resource = JSON.stringify([application, key, app.session.profileId]), currentResource = useRef(resource);
   currentResource.current = resource;
   const currentProfile = useRef(app.session.profileId);
   currentProfile.current = app.session.profileId;
@@ -56,7 +57,7 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>, options: 
           if (g === generation.current && next && typeof next === "object" && "session" in next) {
             const session = next.session;
             if (session && typeof session === "object" && "profileId" in session && session.profileId !== currentProfile.current) {
-              window.dispatchEvent(new Event("foundry-account-changed"));
+              dispatchAccountEvent("foundry-account-changed", application);
               throw new Error("Your account changed. Retry this view.");
             }
           }
@@ -115,7 +116,7 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>, options: 
       controller.current?.abort();
       flight.current = undefined;
     };
-  }, [key, app.session.profileId, enabled, refresh]);
+  }, [application, key, app.session.profileId, enabled, refresh]);
   useEffect(
     () =>
       subscribeRecoveryRetry(() => {
@@ -132,12 +133,13 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>, options: 
   }, [refresh]);
   useEffect(() => {
     const focus = (event: Event) => {
+      if (!eventForApplication(event, application)) return;
       if ((event as CustomEvent<{ profileId: string | null }>).detail.profileId !== currentProfile.current) return;
       if (enabledRef.current && !flight.current && document.visibilityState !== "hidden") void refresh({ background: true, automatic: true, reportError: true });
     };
     window.addEventListener("foundry-focused", focus);
     return () => window.removeEventListener("foundry-focused", focus);
-  }, [refresh]);
+  }, [application, refresh]);
   const identityRevision = useRef(account?.identityRevision);
   useEffect(() => {
     if (identityRevision.current !== account?.identityRevision) {

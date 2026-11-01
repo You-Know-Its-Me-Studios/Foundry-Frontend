@@ -335,7 +335,7 @@ export function Avatar({
   initials?: boolean;
 }) {
   const { services } = useApp(),
-    source = person?.service === "flux" ? FLUX_AVATAR : person?.avatar || "",
+    source = person?.service === "flux" ? FLUX_AVATAR : person?.avatarMediaId ? "" : person?.avatar || "",
     [url, setUrl] = useState(source);
   useEffect(() => {
     let active = true;

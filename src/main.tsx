@@ -1,3 +1,4 @@
+import { resolveApplication } from "./domain/application";
 import { News } from "./pages/News";
 import { Security, MfaChallenge } from "./pages/Security";
 import { PortfolioWizard } from "./pages/PortfolioWizard";
@@ -17,7 +18,9 @@ import {
   useRouteError,
   Link,
   Navigate,
+  Outlet,
   useParams,
+  useLocation,
 } from "react-router-dom";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
@@ -66,6 +69,7 @@ import { CourseManage } from "./courses/CourseManage";
 import { CourseDashboard } from "./courses/CourseDashboard";
 import { CourseModeration } from "./courses/CourseModeration";
 import { OnboardingGate } from "./onboarding/Gate";
+import { RequiredOnboarding } from "./onboarding/Onboarding";
 import { Pricing } from "./pages/Pricing";
 import { Billing } from "./pages/Billing";
 import { WorkHub } from "./pages/WorkHub";
@@ -172,7 +176,13 @@ function RouteError() {
     </div>
   );
 }
-const router = createBrowserRouter([
+function ApplicationRoot() {
+  const location = useLocation();
+  const application = resolveApplication(location.pathname, location.search);
+  return <AppProvider key={application} application={application}><AlloyUnreadBridge><Outlet /></AlloyUnreadBridge></AppProvider>;
+}
+const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
+  { path: "alloy/onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },
   { path: "alloy/*", element: <OnboardingGate><AlloyRoute /></OnboardingGate>, errorElement: <RouteError /> },
   {
     element: <OnboardingGate><Layout /></OnboardingGate>,
@@ -301,7 +311,7 @@ const router = createBrowserRouter([
       { path: "sign-in", element: <SignIn /> },
       { path: "sign-in/mfa", element: <MfaChallenge /> },
       { path: "register", element: <SignIn register /> },
-      { path: "onboarding", element: <Onboarding /> },
+      { path: "onboarding", element: isDemoMode ? <Onboarding /> : <RequiredOnboarding /> },
       ...(isDemoMode ? [{ path: "preview", element: <Preview /> }] : []),
       { path: "verify-email", element: <EmailVerification /> },
       { path: "forgot-password", element: <PasswordRecovery /> },
@@ -374,10 +384,10 @@ const router = createBrowserRouter([
       { path: "*", element: <Unavailable /> },
     ],
   },
-]);
-const applyBranding = (pathname: string) => (window as Window & { applyApplicationBranding?: (path: string) => void }).applyApplicationBranding?.(pathname);
-applyBranding(router.state.location.pathname);
-router.subscribe((state) => applyBranding(state.location.pathname));
+]}]);
+const applyBranding = (pathname: string, search: string) => (window as Window & { applyApplicationBranding?: (path: string) => void }).applyApplicationBranding?.(resolveApplication(pathname, search) === "alloy" ? "/alloy" : pathname);
+applyBranding(router.state.location.pathname, router.state.location.search);
+router.subscribe((state) => applyBranding(state.location.pathname, state.location.search));
 
 installInputModality();
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -385,11 +395,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     {!isFoundryHost(window.location.hostname) ? (
       <CustomPortfolio />
     ) : (
-      <AppProvider>
-        <AlloyUnreadBridge>
-          <RouterProvider router={router} />
-        </AlloyUnreadBridge>
-      </AppProvider>
+      <RouterProvider router={router} />
     )}
   </React.StrictMode>,
 );

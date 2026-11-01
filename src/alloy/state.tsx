@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useApp } from "../app/state";
 import { isDemoMode } from "../services/api";
+import { currentApplication, dispatchAccountEvent } from "../services/application";
 import { useLocation } from "react-router-dom";
 import { alloyApi, type Home } from "./api";
 import { connectAlloyLive, type LiveBatch } from "./live";
@@ -230,9 +231,10 @@ export function playNotificationSound() {
 }
 export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const { data, appLoading, account } = useApp(), location = useLocation();
+  const application = currentApplication(), alloySession = application === "alloy";
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
-  const active = location.pathname === "/alloy" || location.pathname.startsWith("/alloy/");
-  const messaging = useMemo(() => new MessagingSession(profileId || ""), [profileId]);
+  const active = alloySession && (location.pathname === "/alloy" || location.pathname.startsWith("/alloy/"));
+  const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, alloySession]);
   const [state, setState] = useState<{ home?: Home; loading: boolean; error: string }>({ loading: true, error: "" });
   const summaryReload = useRef<() => Promise<void>>(async () => {}), navigationReload = useRef<() => Promise<void>>(async () => {});
   const activeRef = useRef(active); activeRef.current = active;
@@ -271,10 +273,10 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     generation.current++; abortPages(); selectedAttempt.current = ""; liveChanges.current.clear(); revoked.current.clear(); directUnread.current = 0;
     setState({ loading: !!profileId && !isDemoMode, error: "" });
     if (isDemoMode || !profileId || appLoading) { unreadError = ""; publishAlloyUnread(0); return; }
-    messaging.resume();
+    if (alloySession) messaging.resume();
     let cancelled = false, disconnect: (() => void) | undefined, pending: Promise<void> | undefined, again = false, initialized = false;
     const controller = new AbortController(), latest = new Map<string, string>();
-    const allowed = () => navigator.onLine !== false && (document.visibilityState === "visible" || !!navigator.locks && (readDevicePreferences(profileId).browserNotifications || readDevicePreferences(profileId).sounds));
+    const allowed = () => navigator.onLine !== false && (document.visibilityState === "visible" || alloySession && !!navigator.locks && (readDevicePreferences(profileId).browserNotifications || readDevicePreferences(profileId).sounds));
     async function notices(summary: import("./api").AlloySummary, run: number) {
       for (const conversation of summary.alerts) {
         const stamp = conversation.alert?.id || "", changed = initialized && stamp && latest.get(conversation.id) !== stamp;
@@ -336,6 +338,13 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       pending = (async () => {
         try {
           const run = generation.current;
+          if (!alloySession) {
+            const summary = await alloyApi.countSummary(controller.signal);
+            if (cancelled || run !== generation.current) return;
+            publishAlloyUnread(summary.unread); unreadError = ""; listeners.forEach(listener => listener());
+            setState({ loading: false, error: "" });
+            return;
+          }
           const summary = await alloyApi.summary(controller.signal);
           if (cancelled) return;
           if (run !== generation.current) { again = true; return; }
@@ -345,7 +354,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           setState(previous => ({ ...previous, error: "", loading: activeRef.current ? previous.loading : false, home: previous.home ? { ...previous.home, directUnread: summary.directUnread, messageNotificationsEnabled: summary.messageNotificationsEnabled } : undefined }));
           await notices(summary, run);
           if (run !== generation.current) { again = true; return; }
-          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setState({ loading: false, error: "Sign in to reconnect." }); window.dispatchEvent(new Event("foundry-session-expired")); });
+          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setState({ loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); });
         } catch (error) {
           if (!cancelled) { unreadError = errorText(error); listeners.forEach(listener => listener()); setState(previous => ({ ...previous, home: error && typeof error === "object" && "code" in error && ["AUTH", "PERMISSION", "NOT_FOUND"].includes(String(error.code)) ? undefined : previous.home, loading: false, error: unreadError })); }
         } finally { pending = undefined; if (again && !cancelled) { again = false; void load(); } }
@@ -356,7 +365,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     const focus = () => { if (!pending) void load(); };
     focus(); window.addEventListener("focus", focus); window.addEventListener("online", focus); document.addEventListener("visibilitychange", focus);
     return () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); summaryReload.current = async () => {}; window.removeEventListener("focus", focus); window.removeEventListener("online", focus); document.removeEventListener("visibilitychange", focus); publishAlloyUnread(0); unreadError = ""; };
-  }, [profileId, appLoading, messaging, abortPages]);
+  }, [profileId, appLoading, messaging, abortPages, application, alloySession]);
   useEffect(() => {
     if (!active || !profileId || appLoading || isDemoMode) { navigationReload.current = async () => {}; return; }
     setState(previous => ({ ...previous, loading: !previous.home }));

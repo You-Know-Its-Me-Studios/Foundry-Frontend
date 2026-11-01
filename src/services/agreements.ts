@@ -1,3 +1,4 @@
+import { applicationUrl } from "./application";
 import { request, API_BASE } from "./api";
 import type { AgreementAccountStatus, AgreementPolicy } from "../domain/signing";
 
@@ -9,6 +10,6 @@ export const agreementClient = {
     policyId: policy.id, version: policy.version, digest: policy.digest,
     accepted: true, ...signing,
   }),
-  agreementDownloadUrl: (digest: string) => `${API_BASE}/agreements/document/download?digest=${encodeURIComponent(digest)}`,
-  signedDownloadUrl: (id: string) => `${API_BASE}/agreements/signatures/${encodeURIComponent(id)}/download`,
+  agreementDownloadUrl: (digest: string) => applicationUrl(`${API_BASE}/agreements/document/download?digest=${encodeURIComponent(digest)}`),
+  signedDownloadUrl: (id: string) => applicationUrl(`${API_BASE}/agreements/signatures/${encodeURIComponent(id)}/download`),
 };

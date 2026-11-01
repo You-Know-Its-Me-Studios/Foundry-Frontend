@@ -1,3 +1,4 @@
+import { currentApplication, type Application } from "./application";
 import type { Notification, ViewData } from "../domain/models";
 import { request, isLocalMockMode } from "./api";
 
@@ -24,9 +25,10 @@ export const notificationServices = {
   readAll: (cutoff: string) => isLocalMockMode ? import("./local-data").then(module => module.localReadAll(cutoff)) : request<void>("/notifications/read-all", "POST", { cutoff }),
 };
 
-export interface DataMutation { path: string; waitUntil?: (read: Promise<unknown>) => void }
+export interface DataMutation { application?: Application; path: string; waitUntil?: (read: Promise<unknown>) => void }
 export function subscribeMutations(listener: (mutation: DataMutation) => void) {
-  const handle = (event: Event) => listener((event as CustomEvent<DataMutation>).detail);
+  const application = currentApplication();
+  const handle = (event: Event) => { const detail = (event as CustomEvent<DataMutation>).detail; if (detail && (detail.application || currentApplication()) === application) listener(detail); };
   window.addEventListener("foundry-data-mutated", handle);
   return () => window.removeEventListener("foundry-data-mutated", handle);
 }
@@ -35,6 +37,8 @@ export function subscribeMutations(listener: (mutation: DataMutation) => void) {
 export function resourceAffected(key: string, path: string) {
   if (isLocalMockMode && path === "*") return !/^(editor:|market-editor:|course-editor:)/.test(key);
   if (/^(editor:|market-editor:|course-editor:)/.test(key)) return false;
+  if (/^next-steps:/.test(key)) return /^\/(?:profiles|projects|applications|courses|community|marketplace|alloy)(?:\/|$)/.test(path);
+  if (/^onboarding:/.test(key)) return /^\/(?:workspace\/onboarding|auth)(?:\/|$)/.test(path);
   if (key === "workspace-navigation") return /^\/(?:projects|roles|applications|invitations|offers|community|marketplace|commerce|creator-bundles)/.test(path);
   if (/^data:/.test(key)) {
     if (/^data:options:/.test(key)) return false;

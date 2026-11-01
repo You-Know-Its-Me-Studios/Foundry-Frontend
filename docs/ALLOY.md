@@ -1,5 +1,11 @@
 # Alloy frontend
 
+## Application Session Candidate
+
+Alloy retains the same account/profile IDs and owned content while authenticating through its independent application session. App-branded authentication preserves safe Alloy destinations through configured providers, MFA, verification and recovery. Required new-account setup uses Alloy-specific goals and reuses common valid profile details; it does not require Foundry seller setup. Home Base shows optional record-backed next steps. The desktop/mobile account menu exposes Sign Out and Sign Out of Both Apps. Explicit shared sign-in is required to reopen a signed-out app.
+
+The owner subsequently authorized release through both established main branches. No local tests, builds, browser checks or screenshots were performed for this pass; configured pipeline checks remain intact, and provider deployment status is recorded separately. The earlier visual/QA evidence in this document does not establish the new authentication or session behavior. The root bridge/router mount was repaired in source; the blocked analytics script was not changed.
+
 ## Approved interface vocabulary
 
 The personal landing page is **Home Base**; the sidebar heading is **Your Alloy**. **Hubs** groups Team, Community and Study Group, with **Explore Hubs**, **Create a Hub** and **Hub Settings**. A Hub has a **Briefing**, a **Workbench**, and named **Rooms**. Direct/group conversations stay conversations; replies stay **Threads**. **On Your Radar** names the attention section.
@@ -12,7 +18,7 @@ Starter rooms come directly from the backend `TEMPLATES` response, in order: Tea
 
 ## Application structure
 
-Loading is scoped: the shared bridge requests `/alloy/summary` and maintains the existing live event connection on Foundry pages without loading Alloy home. Alloy navigation uses bounded direct/Hub/Room/invitation pages. The selected conversation fetches recent history first; members, Anchors, Workbench details, iterations, annotations, threads, search and recipient results load on demand with page controls. Deep links use exact authorized lookups when their target is outside the loaded page.
+Loading is scoped: the shared bridge requests a counts-only `/alloy/summary` on Foundry pages, without initializing Alloy navigation, content, alerts or its live stream. Alloy's own valid session opens the existing persistent event connection and loads bounded direct/Hub/Room/invitation pages. The selected conversation fetches recent history first; members, Anchors, Workbench details, iterations, annotations, threads, search and recipient results load on demand with page controls. Deep links use exact authorized lookups when their target is outside the loaded page.
 
 Concurrent navigation-page reads are shared and cancellable. Account changes, access invalidation and route changes fence stale responses. Unavailable selected routes are not retried on every render. Existing optimistic message rows, retry identity, composer state and scrolling remain in the messaging session; this repair does not restore unsent-message autosaving. Persistent events invalidate relevant resources instead of periodic detail/home reloads.
 

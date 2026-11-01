@@ -53,6 +53,7 @@ function deferred<T>() {
 }
 function session(profileId: string | null): AuthSession {
   return {
+    application: "foundry", providers: [],
     profileId,
     csrfToken: "isolated-csrf",
     account: profileId
