@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Pause, Play } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { stages, type StageIndex } from "./stages";
 import type { Vortex } from "./vortex/renderer";
 import { homeCopy } from "./content";
@@ -9,7 +9,6 @@ import { MetricCounter, usePublicMetrics } from "./metrics";
 export function HomeHero({ start }: { start: string }) {
   const [selected, setSelected] = useState<StageIndex>(0),
     [ready, setReady] = useState(false),
-    [paused, setPaused] = useState(false),
     [reduced, setReduced] = useState(false);
   const surface = useRef<HTMLElement>(null),
     mount = useRef<HTMLDivElement>(null),
@@ -72,9 +71,6 @@ export function HomeHero({ start }: { start: string }) {
   useEffect(() => {
     engine.current?.select(selected);
   }, [selected]);
-  useEffect(() => {
-    engine.current?.pause(paused);
-  }, [paused]);
   function choose(index: StageIndex) {
     setSelected(index);
   }
@@ -197,38 +193,14 @@ export function HomeHero({ start }: { start: string }) {
           <span aria-hidden="true">→</span> Create{" "}
           <span aria-hidden="true">→</span> Share
         </span>
-        <span className="foundry-metrics-status" role="status">
-          {metrics.error ? (
-            metrics.data ? (
-              "Update Unavailable · Showing Last Totals"
-            ) : (
-              "Community Totals Unavailable"
-            )
-          ) : metrics.data ? (
-            <>
-              Updated{" "}
-              <time dateTime={metrics.data.updatedAt}>
-                {new Date(metrics.data.updatedAt).toLocaleString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
-              </time>
-            </>
-          ) : (
-            "Loading Community Totals…"
-          )}
-        </span>
-        {ready && !reduced && (
-          <button
-            type="button"
-            onClick={() => setPaused((value) => !value)}
-            aria-pressed={paused}
-          >
-            {paused ? <Play size={14} /> : <Pause size={14} />}
-            {paused ? "Resume Motion" : "Pause Motion"}
-          </button>
+        {(metrics.error || !metrics.data) && (
+          <span className="foundry-metrics-status" role="status">
+            {metrics.error
+              ? metrics.data
+                ? "Update Unavailable · Showing Last Totals"
+                : "Community Totals Unavailable"
+              : "Loading Community Totals…"}
+          </span>
         )}
       </div>
     </section>

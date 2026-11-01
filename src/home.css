@@ -312,22 +312,6 @@
 .foundry-hero-foot > span > span {
   color: #575752;
 }
-.foundry-hero-foot button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid #32322e;
-  border-radius: 20px;
-  font-size: 11px;
-  color: #b3b3ac;
-  background: #11111180;
-}
-.foundry-hero-foot button:hover {
-  color: #f4f3ed;
-  border-color: #676760;
-}
 
 /* Editorial sections have different rhythms rather than a repeated card grid. */
 .foundry-home-section {

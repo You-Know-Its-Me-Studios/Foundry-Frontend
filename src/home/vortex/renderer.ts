@@ -25,7 +25,6 @@ import {
 
 export type Vortex = {
   select: (stage: StageIndex) => void;
-  pause: (value: boolean) => void;
   dispose: () => void;
 };
 type Options = {
@@ -329,7 +328,6 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       wallHoverGoal = 0,
       selected: StageIndex = 0,
       inView = false,
-      paused = false,
       disposed = false,
       failed = false;
     let frame = 0,
@@ -412,15 +410,14 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       uniforms.uWallHover.value +=
         (wallHoverGoal - uniforms.uWallHover.value) * blend;
       render();
-      if (canRun() && !motion.matches && !paused)
-        frame = requestAnimationFrame(tick);
+      if (canRun() && !motion.matches) frame = requestAnimationFrame(tick);
     }
     function schedule() {
       cancelAnimationFrame(frame);
       frame = 0;
       previousTime = 0;
       if (!canRun()) return;
-      if (motion.matches || paused) {
+      if (motion.matches) {
         uniforms.uFocus.value.set(
           0,
           selected === 1 ? 1 : 0,
@@ -515,7 +512,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       cancelAnimationFrame(alignmentFrame);
       alignmentFrame = requestAnimationFrame(() => {
         alignBands();
-        if (motion.matches || paused) schedule();
+        if (motion.matches) schedule();
       });
     }
     const alignmentObserver = new ResizeObserver(queueAlignment);
@@ -540,7 +537,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       window.removeEventListener("scroll", queueAlignment, true);
     });
     function point(event: PointerEvent) {
-      if (motion.matches || paused || event.pointerType === "touch") return;
+      if (motion.matches || event.pointerType === "touch") return;
       const bounds = mount.getBoundingClientRect(),
         x = event.clientX - bounds.left,
         y = event.clientY - bounds.top;
@@ -615,7 +612,6 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       if (
         !canRun() ||
         motion.matches ||
-        paused ||
         (event.target as Element).closest("button,a,input")
       )
         return;
@@ -658,15 +654,11 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       uniforms.uBandEnabled.value = stage === 0 ? 0 : 1;
       if (stage === 0) uniforms.uFocus.value.set(0, 0, 0, 0);
       alignBands();
-      if (motion.matches || paused) schedule();
+      if (motion.matches) schedule();
     }
     resize();
     return {
       select: selectStage,
-      pause(value) {
-        paused = value;
-        schedule();
-      },
       dispose: release,
     };
   } catch (error) {
