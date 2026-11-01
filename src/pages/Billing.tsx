@@ -1,3 +1,4 @@
+import { PageNavigation } from "../components/PageNavigation";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
@@ -26,12 +27,14 @@ import {
   label,
 } from "../components/ExpansionUI";
 export function Billing() {
-  const state = useExpansion("billing", () =>
-      expansionServices.commerce.account(),
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
+  const state = useExpansion(`billing:${page}`, () =>
+      expansionServices.commerce.account(page, true),
     ),
     task = useTask(),
     person = usePerson(),
-    [params] = useSearchParams(),
     [cancel, setCancel] = useState(false),
     [refund, setRefund] = useState<Order>(),
     [refundRequestId, setRefundRequestId] = useState(""),
@@ -229,7 +232,7 @@ export function Billing() {
               <section className="billing-section">
                 <h2>Refund Requests</h2>
                 {a.refunds.map((r) => {
-                  const order = a.orders.find((o) => o.id === r.orderId);
+                  const order = r.order || a.orders.find((o) => o.id === r.orderId);
                   return (
                     <article className="panel" key={r.key}>
                       <strong>
@@ -306,6 +309,7 @@ export function Billing() {
           </>
         )}
       </DataState>
+      {a?.pagination && <PageNavigation page={a.pagination.page} pageSize={a.pagination.pageSize} total={Math.max(a.pagination.ordersTotal, a.pagination.creditsTotal, a.pagination.refundsTotal)} pending={state.loading} onPage={selectPage} label="Billing History Pages" />}
       {a && (a.seller.status !== "not-started" || a.orders.some(order => order.sellerId === person?.id)) && <StorePayouts />}
       {cancel && (
         <Confirm

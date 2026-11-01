@@ -1,3 +1,4 @@
+import { useRouteData } from "../app/data";
 import { openAlloyConversation } from "../alloy/navigation";
 import { WorkHub } from "./WorkHub";
 import { RecruitmentFields } from "../components/CollaborationFields";
@@ -11,7 +12,7 @@ import {
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -50,6 +51,7 @@ export function Manage() {
   );
 }
 function ProjectManagement() {
+  const { counts } = useRouteData();
   const { projectId, tab = "overview" } = useParams();
   const { data, services } = useApp();
   const person = usePerson()!;
@@ -183,18 +185,18 @@ function ProjectManagement() {
               <Link className="summary-card" to={`/manage/${p.id}/recruitment`}>
                 <span>Open Roles</span>
                 <strong>
-                  {roles.filter((r) => r.status === "open").length}
+                  {counts?.openRoles ?? roles.filter((r) => r.status === "open").length}
                 </strong>
               </Link>
               <Link className="summary-card" to={`/manage/${p.id}/team`}>
                 <span>Team Members</span>
-                <strong>{team.length}</strong>
+                <strong>{counts?.memberships ?? team.length}</strong>
               </Link>
               <Link className="summary-card" to={`/manage/${p.id}/recruitment`}>
                 <span>Active Applications</span>
                 <strong>
                   {
-                    applications.filter((a) =>
+                    counts?.activeApplications ?? applications.filter((a) =>
                       ["submitted", "shortlisted", "offered"].includes(
                         a.status,
                       ),
@@ -233,7 +235,7 @@ function ProjectManagement() {
             <div className="info-box">{recruitmentPolicy(p).reason}</div>
           )}
           {owner && <RecruitmentSettings project={p} />}
-          {data.expressionsOfInterest.some((e) => e.projectId === p.id) && (
+          {owner && (
             <section>
               <h2>Introductions</h2>
               <InterestList projectId={p.id} />
@@ -843,7 +845,9 @@ function ModerationQueue() {
   const { data, services } = useApp();
   const task = useTask();
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [filter, setFilter] = useState("open");
+  const [params, setParams] = useSearchParams();
+  const filter = params.get("filter") || "open";
+  const setFilter = (value: string) => { const next = new URLSearchParams(params); value === "open" ? next.delete("filter") : next.set("filter", value); next.delete("page"); setParams(next); };
   const reports = data.reports.filter(
     (r) => filter === "all" || r.status === filter,
   );

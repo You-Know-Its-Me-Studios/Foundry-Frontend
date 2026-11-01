@@ -27,7 +27,7 @@ export function AlloySettings({ section = "appearance" }: { section?: SettingsSe
 }
 function SettingsView({ section }: { section: SettingsSection }) {
   const settings = useAlloyPreferences(),
-    { home } = useAlloy(),
+    { home, loadPage } = useAlloy(),
     person = usePerson()!;
   const { data, services, act, refresh } = useApp();
   const shared = useResource(
@@ -92,12 +92,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
     );
   const appearance = settings.preferences.appearance,
     notifications = settings.preferences.notifications;
-  const departedOverrides = Object.keys(notifications.communities).filter(
-    (id) =>
-      !home?.communities.some(
-        (community) => community.id === id && community.joined,
-      ),
-  );
+  const departedOverrides = home.departedOverrideIds || [];
   return (
     <div className="alloy-settings">
       <PageTitle title="Settings" />
@@ -237,6 +232,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               </Select>
             </label>
           ))}
+        {home.pages?.hubs && <button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => loadPage("hubs", undefined, home.pages?.hubs))}>More Hubs</button>}
         {!home?.communities.some((c) => c.joined) && (
           <p>Join a hub to choose its alerts.</p>
         )}

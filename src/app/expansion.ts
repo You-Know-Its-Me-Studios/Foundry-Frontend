@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "./state";
 import { expansionServices } from "../services";
+import { resourceAffected, subscribeMutations } from "../services/data";
 import {
   connectionRecovery,
   isRequestCancelled,
@@ -8,12 +9,16 @@ import {
   withReadScope,
 } from "../services/connection";
 export { expansionServices };
-export function useExpansion<T>(key: string, loader: () => Promise<T>) {
-  const { data: app, account, mutationRevision } = useApp(),
+export function useExpansion<T>(key: string, loader: () => Promise<T>, options: { enabled?: boolean } = {}) {
+  const enabled = options.enabled !== false, enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
+  const { data: app, account } = useApp(),
     load = useRef(loader);
   load.current = loader;
   const resource = JSON.stringify([key, app.session.profileId]), currentResource = useRef(resource);
   currentResource.current = resource;
+  const currentProfile = useRef(app.session.profileId);
+  currentProfile.current = app.session.profileId;
   const [result, setResult] = useState<{ resource: string; value: T }>(),
     [failure, setFailure] = useState<{ resource: string; value: Error }>(),
     [activity, setActivity] = useState({ resource, loading: true }),
@@ -28,6 +33,7 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
       reportError?: boolean;
       automatic?: boolean;
     }) => {
+      if (!enabledRef.current) return;
       // Only an explicit Retry may reopen an exhausted recovery cycle. Focus,
       // identity updates, and rerenders retain the shared deadline/latch.
       if (
@@ -47,6 +53,13 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
       const work = (async () => {
         try {
           const next = await withReadScope(abort.signal, load.current);
+          if (g === generation.current && next && typeof next === "object" && "session" in next) {
+            const session = next.session;
+            if (session && typeof session === "object" && "profileId" in session && session.profileId !== currentProfile.current) {
+              window.dispatchEvent(new Event("foundry-account-changed"));
+              throw new Error("Your account changed. Retry this view.");
+            }
+          }
           if (g === generation.current) {
             failedRead.current = false;
             dataRef.current = next;
@@ -95,13 +108,14 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
     failedRead.current = false;
     setResult(undefined);
     setFailure(undefined);
-    void refresh({ automatic: true });
+    if (enabled) void refresh({ automatic: true });
+    else setActivity({ resource, loading: false });
     return () => {
       generation.current++;
       controller.current?.abort();
       flight.current = undefined;
     };
-  }, [key, app.session.profileId, refresh]);
+  }, [key, app.session.profileId, enabled, refresh]);
   useEffect(
     () =>
       subscribeRecoveryRetry(() => {
@@ -114,7 +128,15 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
     generation.current++;
     controller.current?.abort();
     flight.current = undefined;
-    void refresh({ background: true });
+    return refresh({ background: true, reportError: true });
+  }, [refresh]);
+  useEffect(() => {
+    const focus = (event: Event) => {
+      if ((event as CustomEvent<{ profileId: string | null }>).detail.profileId !== currentProfile.current) return;
+      if (enabledRef.current && !flight.current && document.visibilityState !== "hidden") void refresh({ background: true, automatic: true, reportError: true });
+    };
+    window.addEventListener("foundry-focused", focus);
+    return () => window.removeEventListener("foundry-focused", focus);
   }, [refresh]);
   const identityRevision = useRef(account?.identityRevision);
   useEffect(() => {
@@ -123,13 +145,9 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
       invalidate();
     }
   }, [account?.identityRevision, invalidate]);
-  const previousMutation = useRef(mutationRevision);
-  useEffect(() => {
-    if (previousMutation.current !== mutationRevision) {
-      previousMutation.current = mutationRevision;
-      if (!/^(editor:|market-editor:)/.test(key)) invalidate();
-    }
-  }, [mutationRevision, invalidate, key]);
+  useEffect(() => subscribeMutations(({ path, waitUntil }) => {
+    if (enabledRef.current && resourceAffected(key, path)) { const read = invalidate(); if (read) waitUntil?.(read); }
+  }), [key, invalidate]);
   const update = useCallback(
     (next: T, expectedGeneration?: number) => {
       if (
@@ -152,5 +170,5 @@ export function useExpansion<T>(key: string, loader: () => Promise<T>) {
   const requestGeneration = useCallback(() => generation.current, []);
   // A route can reuse this component before its key-change effect runs. Never
   // expose another resource's rows (or another account's records) in that render.
-  return { data: result?.resource === resource ? result.value : undefined, error: failure?.resource === resource ? failure.value : undefined, loading: activity.resource !== resource || activity.loading, refresh, update, requestGeneration };
+  return { data: result?.resource === resource ? result.value : undefined, error: failure?.resource === resource ? failure.value : undefined, loading: enabled && (activity.resource !== resource || activity.loading), refresh, update, requestGeneration };
 }

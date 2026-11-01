@@ -1,3 +1,5 @@
+import { PageNavigation } from "../components/PageNavigation";
+import { PersonSelect } from "../components/PersonSelect";
 import { useEffect, useState } from "react";
 import { ResourceBundles } from "../components/ResourceBundles";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
@@ -24,8 +26,9 @@ export function Administration() {
   const { data: app } = useApp(),
     [params, setParams] = useSearchParams(),
     tab = params.get("tab") || "overview",
-    state = useExpansion("administration", () =>
-      expansionServices.administration.report(),
+    state = useExpansion(`administration:${tab}:${params.get("page") || 1}`, () =>
+      expansionServices.administration.report(tab, Math.max(1, Number(params.get("page")) || 1)),
+      { enabled: ["overview", "pricing", "orders", "credits", "reports"].includes(tab) },
     ),
     task = useTask();
   const contentKind: CommunityKind =
@@ -40,11 +43,13 @@ export function Administration() {
             : tab === "campaigns"
               ? "campaigns"
               : "resources";
-  const content = useExpansion(`administration-content:${contentKind}`, () =>
+  const content = useExpansion(`administration-content:${contentKind}:${params.get("page") || 1}`, () =>
     expansionServices.community.list(contentKind, {
-      pageSize: 50,
+      page: Math.max(1, Number(params.get("page")) || 1),
+      pageSize: 20,
       scope: "management",
     }),
+    { enabled: ["resources", "inventory", "campaigns", "sponsorships"].includes(tab) },
   );
   const [price, setPrice] = useState<Record<string, any>>(),
     [reason, setReason] = useState(""),
@@ -58,6 +63,7 @@ export function Administration() {
   useEffect(() => {
     if (state.data?.pricing && !price) setPrice(state.data.pricing);
   }, [state.data]);
+  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
   const p = state.data;
   if (["products", "partners"].includes(tab))
     return <Navigate replace to="/administration/marketplace" />;
@@ -72,18 +78,6 @@ export function Administration() {
           </Link>
         }
       />
-      <DataState
-        loading={state.loading}
-        error={state.error}
-        retry={() => void state.refresh()}
-      >
-        {p && (
-          <>
-            {p.demo && (
-              <p className="demo-note">
-                Demo Administration · All Financial Activity Is Simulated
-              </p>
-            )}
             <nav className="tab-bar wrapped-tabs" aria-label="Administration">
               {[
                 "overview",
@@ -116,7 +110,20 @@ export function Administration() {
               ))}
               <Link to="/administration/marketplace">Marketplace</Link>
             </nav>
-            {tab === "overview" && (
+      <DataState
+        loading={state.loading}
+        error={state.error}
+        retry={() => void state.refresh()}
+      >
+        {p && (
+          <>
+            {p.demo && (
+              <p className="demo-note">
+                Demo Administration · All Financial Activity Is Simulated
+              </p>
+            )}
+
+            {tab === "overview" && p.totals && (
               <>
                 <dl className="business-totals">
                   {[
@@ -464,114 +471,6 @@ export function Administration() {
                 </button>
               </form>
             )}
-            {[
-              "resources",
-              "products",
-              "partners",
-              "inventory",
-              "campaigns",
-              "sponsorships",
-            ].includes(tab) && (
-              <>
-                {tab === "resources" && <ResourceBundles administrator />}
-                <div className="actions">
-                  <Link
-                    className="button subtle"
-                    to={`/workspace/editor/${contentKind}/new`}
-                  >
-                    {contentKind === "partners"
-                      ? "Add Tool"
-                      : `Create ${label(contentKind)}`}
-                  </Link>
-                </div>
-                <DataState
-                  loading={content.loading}
-                  error={content.error}
-                  retry={() => void content.refresh()}
-                >
-                  {content.data &&
-                    (!content.data.items.length ? (
-                      <p>No entries to review.</p>
-                    ) : (
-                      content.data.items.map((r: any) => (
-                        <article className="record-row" key={r.id}>
-                          <div>
-                            <h2>
-                              <Link to={recordPath(contentKind, r.id)}>
-                                {r.title}
-                              </Link>
-                            </h2>
-                            <p>{r.summary}</p>
-                            <Badge>
-                              {label(r.reviewState || r.status || r.state)}
-                            </Badge>
-                          </div>
-                          <Link
-                            className="button subtle"
-                            to={recordPath(contentKind, r.id)}
-                          >
-                            Review
-                          </Link>
-                        </article>
-                      ))
-                    ))}
-                </DataState>
-                {tab === "partners" && (
-                  <form
-                    className="panel form-stack"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void task.run(async () => {
-                        await expansionServices.administration.conversion({
-                          offerId,
-                          reference,
-                          commission: amount,
-                        });
-                        await state.refresh();
-                        setReference("");
-                      });
-                    }}
-                  >
-                    <h2>Record a Confirmed Conversion</h2>
-                    <Field label="Offer">
-                      <select
-                        required
-                        value={offerId}
-                        onChange={(e) => setOfferId(e.target.value)}
-                      >
-                        <option value="">Choose an Offer</option>
-                        {content.data?.items.map((r) => (
-                          <option value={r.id} key={r.id}>
-                            {r.title}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field label="Partner Confirmation Reference">
-                      <input
-                        required
-                        minLength={5}
-                        value={reference}
-                        onChange={(e) => setReference(e.target.value)}
-                      />
-                    </Field>
-                    <Field label="Confirmed Commission (Cents)">
-                      <input
-                        required
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={amount}
-                        onChange={(e) => setAmount(Number(e.target.value))}
-                      />
-                    </Field>
-                    <button className="button" disabled={task.pending}>
-                      Record Confirmed Conversion
-                    </button>
-                  </form>
-                )}
-              </>
-            )}
             {tab === "orders" && (
               <>
                 <h2>Orders</h2>
@@ -646,18 +545,7 @@ export function Administration() {
               >
                 <h2>Credit Adjustment</h2>
                 <Field label="Member">
-                  <select
-                    required
-                    value={profileId}
-                    onChange={(e) => setProfileId(e.target.value)}
-                  >
-                    <option value="">Choose a Member</option>
-                    {app.profiles.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+                  <PersonSelect value={profileId} onChange={setProfileId} required />
                 </Field>
                 <Field label="Credits to Add or Remove">
                   <input
@@ -762,10 +650,121 @@ export function Administration() {
                 ))}
               </>
             )}
+            {p.pages && <PageNavigation page={Math.max(1, Number(params.get("page")) || 1)} pageSize={25} total={Math.max(0, ...Object.values(p.pages).map(value => value.total))} pending={state.loading} onPage={selectPage} />}
             <ErrorBox error={task.error} />
           </>
         )}
       </DataState>
+            {[
+              "resources",
+              "products",
+              "partners",
+              "inventory",
+              "campaigns",
+              "sponsorships",
+            ].includes(tab) && (
+              <>
+                {tab === "resources" && <ResourceBundles administrator />}
+                <div className="actions">
+                  <Link
+                    className="button subtle"
+                    to={`/workspace/editor/${contentKind}/new`}
+                  >
+                    {contentKind === "partners"
+                      ? "Add Tool"
+                      : `Create ${label(contentKind)}`}
+                  </Link>
+                </div>
+                <DataState
+                  loading={content.loading}
+                  error={content.error}
+                  retry={() => void content.refresh()}
+                >
+                  {content.data &&
+                    (!content.data.items.length ? (
+                      <p>No entries to review.</p>
+                    ) : (
+                      content.data.items.map((r: any) => (
+                        <article className="record-row" key={r.id}>
+                          <div>
+                            <h2>
+                              <Link to={recordPath(contentKind, r.id)}>
+                                {r.title}
+                              </Link>
+                            </h2>
+                            <p>{r.summary}</p>
+                            <Badge>
+                              {label(r.reviewState || r.status || r.state)}
+                            </Badge>
+                          </div>
+                          <Link
+                            className="button subtle"
+                            to={recordPath(contentKind, r.id)}
+                          >
+                            Review
+                          </Link>
+                        </article>
+                      ))
+                    ))}
+                  {content.data && <PageNavigation {...content.data} pending={content.loading} onPage={selectPage} />}
+                </DataState>
+                {tab === "partners" && (
+                  <form
+                    className="panel form-stack"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void task.run(async () => {
+                        await expansionServices.administration.conversion({
+                          offerId,
+                          reference,
+                          commission: amount,
+                        });
+                        await state.refresh();
+                        setReference("");
+                      });
+                    }}
+                  >
+                    <h2>Record a Confirmed Conversion</h2>
+                    <Field label="Offer">
+                      <select
+                        required
+                        value={offerId}
+                        onChange={(e) => setOfferId(e.target.value)}
+                      >
+                        <option value="">Choose an Offer</option>
+                        {content.data?.items.map((r) => (
+                          <option value={r.id} key={r.id}>
+                            {r.title}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Partner Confirmation Reference">
+                      <input
+                        required
+                        minLength={5}
+                        value={reference}
+                        onChange={(e) => setReference(e.target.value)}
+                      />
+                    </Field>
+                    <Field label="Confirmed Commission (Cents)">
+                      <input
+                        required
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={amount}
+                        onChange={(e) => setAmount(Number(e.target.value))}
+                      />
+                    </Field>
+                    <button className="button" disabled={task.pending}>
+                      Record Confirmed Conversion
+                    </button>
+                  </form>
+                )}
+              </>
+            )}
+
       {selectedOrder && (
         <Modal title="Order Review" onClose={() => setSelectedOrder(undefined)}>
           <strong>{selectedOrder.quote.title}</strong>

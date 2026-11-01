@@ -23,7 +23,7 @@ import {
   FolderOpen,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import { useAction, useAlloy, useAlloyUnread } from "./state";
+import { useAction, useAlloy, useAlloyUnread, useResource, useTaskScope } from "./state";
 import {
   Avatar,
   CommunityArtwork,
@@ -153,9 +153,10 @@ function Shell() {
     return () => { viewport.removeEventListener("resize", resize); viewport.removeEventListener("scroll", resize); };
   }, []);
 
-  const { home, loading, error, refresh } = useAlloy(),
+  const { home, loading, error, refresh, loadPage } = useAlloy(),
     person = usePerson()!,
-    unread = directConversations(home?.conversations || []).reduce((count, c) => count + c.unread, 0);
+    unread = home?.directUnread ?? directConversations(home?.conversations || []).reduce((count, c) => count + c.unread, 0);
+  const paging = useAction();
   const { data } = useApp();
   const { preferences } = useAlloyPreferences();
   const appearance = preferences.appearance;
@@ -567,7 +568,8 @@ function Shell() {
                             )}
                           </NavLink>
                         ))}
-                        {!rooms.length && <p>No rooms available yet.</p>}
+                        {!Object.hasOwn(home?.pages || {}, `rooms:${item.id}`) ? <button onClick={() => void paging.run(() => loadPage("rooms", item.id))} disabled={paging.pending}>Show Rooms</button> : !rooms.length && <p>No rooms available yet.</p>}
+                        {home?.pages?.[`rooms:${item.id}`] && <button onClick={() => void paging.run(() => loadPage("rooms", item.id, home.pages?.[`rooms:${item.id}`]))} disabled={paging.pending}>More Rooms</button>}
                       </nav>
                   </div>
                 );
@@ -577,6 +579,8 @@ function Shell() {
                 Hubs you join appear here.
               </p>
             )}
+            {home?.pages?.hubs && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("hubs", undefined, home.pages?.hubs))}>More Hubs</button>}
+            <ErrorNotice error={paging.error} />
             <Link className="alloy-sidebar-directory" to="/alloy/communities">
               <UsersThree size={18} />
               Explore Hubs
@@ -592,6 +596,7 @@ function Shell() {
               className="alloy-sidebar-conversations"
               aria-label="People and Conversations"
             >
+              {home?.pages?.invitations && <button disabled={paging.pending} onClick={() => void paging.run(() => loadPage("invitations", undefined, home.pages?.invitations))}>More Invitations</button>}
               {home?.conversationRequests?.map((invitation) => (
                 <Link
                   key={invitation.id}
@@ -868,10 +873,25 @@ function Shell() {
   );
 }
 function HomeScreen() {
-  const { home, loading, refresh } = useAlloy();
-  const person = usePerson()!,
-    location = useLocation();
-  const action = useAction(refresh);
+  const location = useLocation();
+  const requested = location.hash.startsWith("#alloy-request-") ? location.hash.slice("#alloy-request-".length) : undefined;
+  const isCurrentTask = useTaskScope(`alloy-activity:${requested || ""}`);
+  const global = useAlloy(), activity = useResource(signal => alloyApi.activity(undefined, signal, requested), `alloy-activity:${requested || ""}`);
+  const paging = useAction(), accessEpoch = useRef(0);
+  useEffect(() => global.messaging.onEvent(event => {
+    if (!/^(presence|typing)\./.test(event.type)) { if (event.type === "reset" || event.type === "conversation.revoked" || /^(access|membership|community)\./.test(event.type)) { accessEpoch.current++; activity.invalidate(); } void activity.refresh(); }
+  }), [global.messaging, activity.refresh]);
+  const { loading, refresh } = global;
+  const home = global.home ? { ...global.home, ...activity.data, conversations: [...new Map([...global.home.conversations, ...(activity.data?.conversations || [])].map(c => [c.id, c])).values()] } : undefined;
+  async function loadMore() {
+    const next = activity.data?.next; if (!next) return;
+    const epoch = accessEpoch.current;
+    const page = await alloyApi.activity(next);
+    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
+    activity.setData(previous => previous ? { ...page, conversations: [...new Map([...previous.conversations, ...page.conversations].map(c => [c.id, c])).values()], artifacts: [...new Map([...(previous.artifacts || []), ...(page.artifacts || [])].map(a => [a.id, a])).values()], requests: [...new Map([...previous.requests, ...page.requests].map(r => [r.id, r])).values()], invites: [...new Map([...(previous.invites || []), ...(page.invites || [])].map(i => [i.id, i])).values()], conversationRequests: [...new Map([...(previous.conversationRequests || []), ...(page.conversationRequests || [])].map(i => [i.id, i])).values()] } : page);
+  }
+  const person = usePerson()!;
+  const action = useAction(async () => { await Promise.all([refresh(), activity.refresh()]); });
   const communities =
     home?.communities.filter((community) => community.joined !== false) || [];
   const conversations = [...(home?.conversations || [])].sort(
@@ -879,11 +899,7 @@ function HomeScreen() {
       (second.updatedAt || "").localeCompare(first.updatedAt || "") ||
       first.id.localeCompare(second.id),
   );
-  const artifacts = (home?.artifacts || []).filter((artifact) =>
-    conversations.some(
-      (conversation) => conversation.id === artifact.conversationId,
-    ),
-  );
+  const artifacts = home?.artifacts || [];
   const pending = conversations.filter(
     (conversation) =>
       conversation.requestState === "pending" &&
@@ -930,7 +946,9 @@ function HomeScreen() {
         </div>
         {!empty && creationActions}
       </header>
-      <ErrorNotice error={action.error} />
+      <ErrorNotice error={action.error || activity.error || paging.error} retry={() => void activity.refresh()} />
+      {activity.loading && <Loading label="Loading Activity..." />}
+      {activity.data?.next && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(loadMore)}>Load More Activity</button>}
       {empty && (
         <section className="alloy-panel alloy-home-invitation">
           <h2>Bring Your People Together</h2>
@@ -1043,7 +1061,7 @@ function HomeScreen() {
                   </div>
                   <div className="alloy-card-grid alloy-home-community-grid">
                     {communities.map((community) => {
-                      const unread = conversations
+                      const unread = community.unread ?? conversations
                         .filter(
                           (conversation) =>
                             conversation.communityId === community.id,

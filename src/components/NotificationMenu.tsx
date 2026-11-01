@@ -1,3 +1,4 @@
+import { subscribeMutations } from "../services/data";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, X } from "@phosphor-icons/react";
@@ -11,7 +12,7 @@ import {
   subscribeRecoveryRetry,
 } from "../services/connection";
 export function NotificationMenu() {
-  const { data, services, refreshNotifications } = useApp(),
+  const { data, services, refreshNotifications, notificationSummary, notificationSummaryError, refreshNotificationSummary } = useApp(),
     navigate = useNavigate(),
     location = useLocation();
   const [open, setOpen] = useState(false),
@@ -25,7 +26,12 @@ export function NotificationMenu() {
     generation = useRef(0),
     id = useId();
   const read = useNotificationRead();
-  const unread = data.notifications.filter((n) => !n.read).length;
+  const unread = notificationSummaryError ? 0 : notificationSummary?.unread || 0;
+  useEffect(() => {
+    const refresh = (fresh = false) => void refreshNotificationSummary(fresh).catch(value => setError(value instanceof Error ? value : new Error("Notification count could not load.")));
+    refresh();
+    return subscribeMutations(({ path }) => { if (path.startsWith("/notifications/")) refresh(true); });
+  }, [refreshNotificationSummary]);
   const close = (focus = false) => {
     generation.current++;
     controller.current?.abort();
@@ -97,7 +103,8 @@ export function NotificationMenu() {
       <button
         ref={trigger}
         className="icon-button notification-link"
-        aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
+        aria-label={`Notifications${notificationSummaryError ? ", Unread Count Unavailable" : unread ? `, ${unread} unread` : ""}`}
+        title={notificationSummaryError?.message}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => {
@@ -135,7 +142,7 @@ export function NotificationMenu() {
               <Pending label="Loading Notifications…" />
             </p>
           )}
-          <ErrorBox error={error} />
+          <ErrorBox error={error || notificationSummaryError} />
           <ErrorBox error={read.error} />
           {error && (
             <button

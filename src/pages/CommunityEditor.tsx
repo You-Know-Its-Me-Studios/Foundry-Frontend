@@ -1,3 +1,7 @@
+import { PersonSelect } from "../components/PersonSelect";
+import { PageNavigation } from "../components/PageNavigation";
+import { mergeView, useRelatedData } from "../app/data";
+import { readData } from "../services/data";
 import { editorGuidance, resourceHints } from "../domain/editor-guidance";
 import { Prerequisite } from "../components/JourneyControls";
 import { useEffect, useRef, useState } from "react";
@@ -271,7 +275,7 @@ export function CommunityEditor() {
   const { kind: rawKind, id = "new" } = useParams(),
     kind = rawKind as CommunityKind,
     person = usePerson()!,
-    { data: app } = useApp(),
+    { data: base } = useApp(),
     [params] = useSearchParams(),
     navigate = useNavigate(),
     task = useTask();
@@ -281,24 +285,27 @@ export function CommunityEditor() {
   const [engagementSource, setEngagementSource] = useState(
     params.get("reviewId") ? "review" : "offer",
   );
+  const [optionsPage, setOptionsPage] = useState(1);
+  const optionsState = useExpansion(`data:options:community:${kind}:${engagementSource}:${form?.projectId || params.get("projectId") || ""}:${optionsPage}`, () => readData("options", { collection: kind === "engagements" && engagementSource === "offer" ? "accepted-offers" : "community", projectId: form?.projectId || params.get("projectId") || undefined, page: optionsPage, pageSize: 20 }));
+  const selectedPeople = useRelatedData({ profileIds: [form?.buyerId, form?.sellerId, form?.subjectId, form?.mentorId, form?.expertId].filter(Boolean).join(",") });
+  const app = mergeView(mergeView(base, optionsState.data), selectedPeople.data);
   const back = editorReturn(kind);
   const backPath = safeReturnPath(params.get("returnTo"), back.to);
   const editorPath = (recordId: string) =>
     `/workspace/editor/${kind}/${recordId}?returnTo=${encodeURIComponent(backPath)}`;
   const state = useExpansion(`editor:${kind}:${id}`, async () =>
-    id === "new" ? undefined : expansionServices.community.get(kind, id),
+    id === "new" ? undefined : expansionServices.community.get(kind, id, { purpose: "edit" }),
   );
-  const resources = useExpansion(`editor-resources:${kind}`, () =>
-    expansionServices.community.list("resources", { pageSize: 50 }),
+  const [resourcePage, setResourcePage] = useState(1);
+  const resources = useExpansion(`editor-resources:${kind}:${resourcePage}`, () =>
+    expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
+    { enabled: communityFields[kind]?.some(field => ["resource", "resources"].includes(field.type || "") || ["learningIds", "resourceIds", "screeningTemplateId"].includes(field.key)) || false },
   );
   const selectedTemplate = useExpansion(
     `editor-template:${params.get("templateId")}`,
     async () =>
       !isDemoMode && kind === "rolePlans" && params.get("templateId")
-        ? expansionServices.community.get(
-            "resources",
-            params.get("templateId")!,
-          )
+        ? expansionServices.community.template(params.get("templateId")!)
         : undefined,
   );
   useEffect(() => {
@@ -319,10 +326,11 @@ export function CommunityEditor() {
   const account = useExpansion("editor-account", () =>
     expansionServices.commerce.account(),
   );
-  const related = useExpansion(`editor-related:${kind}`, async () => {
+  const [relatedPages, setRelatedPages] = useState<Record<string, number>>({});
+  const related = useExpansion(`editor-related:${kind}:${form?.projectId || ""}:${form?.targetKind || ""}:${JSON.stringify(relatedPages)}`, async () => {
     const kinds: CommunityKind[] =
       kind === "campaigns"
-        ? ["products", "portfolios", "inventory"]
+        ? ["inventory", ...(form?.targetKind === "product" ? ["products" as const] : form?.targetKind === "portfolio" ? ["portfolios" as const] : [])]
         : kind === "wrapUps"
           ? ["contributions"]
           : kind === "sessions"
@@ -336,13 +344,15 @@ export function CommunityEditor() {
       kinds.map((k) =>
         expansionServices.community.list(k, {
           mine: !["inventory", "contributions"].includes(k),
-          pageSize: 50,
+          page: relatedPages[k] || 1,
+          pageSize: 20,
+          ...(k === "contributions" ? { projectId: form?.projectId } : {}),
+          ...(kind === "engagements" && k === "reviews" ? { eligibility: "engagement" as const, mine: false } : {}),
         }),
       ),
     );
-    return Object.fromEntries(
-      kinds.map((k, i) => [k, values[i].items]),
-    ) as Record<string, any[]>;
+    return { records: Object.fromEntries(kinds.map((k, i) => [k, values[i].items])) as Record<string, any[]>, pages: Object.fromEntries(kinds.map((k, i) => [k, { page: values[i].page, pageSize: values[i].pageSize, total: values[i].total }])) };
+
   });
   useEffect(() => {
     if (!communityFields[kind]) return;
@@ -508,7 +518,7 @@ export function CommunityEditor() {
         }
       }
       if (key === "reviewId" && kind === "engagements") {
-        const review = related.data?.reviews?.find((r) => r.id === value);
+        const review = related.data?.records.reviews?.find((r) => r.id === value);
         if (review) {
           next.buyerId = review.ownerId;
           next.sellerId = review.expertId;
@@ -616,7 +626,7 @@ export function CommunityEditor() {
         <MultiSelect
           key={f.key}
           label="Project Credits"
-          options={(related.data?.contributions || [])
+          options={(related.data?.records.contributions || [])
             .filter(
               (r) => r.projectId === form?.projectId && r.state === "published",
             )
@@ -628,15 +638,7 @@ export function CommunityEditor() {
       );
     if (f.type === "project")
       options = projects.map((p) => ({ value: p.id, label: p.name }));
-    if (f.type === "person")
-      options = app.profiles
-        .filter(
-          (p) =>
-            f.key === "buyerId" ||
-            p.id !== person.id ||
-            ["mentorId", "subjectId", "sellerId"].includes(f.key),
-        )
-        .map((p) => ({ value: p.id, label: p.name }));
+    if (f.type === "person") return <Field key={f.key} label={f.label}><PersonSelect value={value || ""} onChange={next => update(f.key, next)} exclude={["buyerId", "mentorId", "subjectId", "sellerId"].includes(f.key) ? undefined : person.id} /></Field>;
     if (f.type === "milestone")
       options = app.milestones
         .filter((m) => m.projectId === form?.projectId)
@@ -717,7 +719,7 @@ export function CommunityEditor() {
         </div>
       );
     if (f.key === "inventoryId")
-      options = (related.data?.inventory || []).map((r) => ({
+      options = (related.data?.records.inventory || []).map((r) => ({
         value: r.id,
         label: `${r.title} · ${isDemoMode ? r.unitPrice + " Cents" : "$" + (r.unitPrice / 100).toFixed(2)} / ${label(r.billing)}`,
       }));
@@ -739,15 +741,14 @@ export function CommunityEditor() {
             app.roles.find((r) => r.id === o.roleId)?.title || "Accepted Offer",
         }));
     if (f.key === "reviewId")
-      options = (related.data?.reviews || [])
-        .filter((r) => r.reviewMode === "professional")
+      options = (related.data?.records.reviews || [])
         .map((r) => ({ value: r.id, label: r.title }));
     if (f.key === "sponsorId")
-      options = (related.data?.sponsorships || [])
+      options = (related.data?.records.sponsorships || [])
         .filter((r) => r.confirmed && ["paid", "fulfilled"].includes(r.status))
         .map((r) => ({ value: r.id, label: r.title }));
     if (f.key === "sessionId")
-      options = (related.data?.sessions || []).map((r) => ({
+      options = (related.data?.records.sessions || []).map((r) => ({
         value: r.id,
         label: r.title,
       }));
@@ -756,11 +757,11 @@ export function CommunityEditor() {
         form?.targetKind === "project"
           ? ownedProjects.map((p) => ({ value: p.id, label: p.name }))
           : form?.targetKind === "product"
-            ? (related.data?.products || []).map((p) => ({
+            ? (related.data?.records.products || []).map((p) => ({
                 value: p.id,
                 label: p.title,
               }))
-            : (related.data?.portfolios || []).map((p) => ({
+            : (related.data?.records.portfolios || []).map((p) => ({
                 value: p.id,
                 label: p.title,
               }));
@@ -916,6 +917,8 @@ export function CommunityEditor() {
             }
           />
         )}
+        {f.type === "resource" && resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Resource Choices" />}
+        {f.type === "project" && optionsState.data?.pages.projects && <PageNavigation {...optionsState.data.pages.projects} pending={optionsState.loading} onPage={setOptionsPage} label="Project Choices" />}
       </Field>
     );
   };
@@ -960,6 +963,15 @@ export function CommunityEditor() {
   });
   return (
     <div className="editor-page expansion-editor">
+      <ErrorBox error={related.error} />
+      {related.error && <button className="text-link" onClick={() => void related.refresh()}>Retry Related Choices</button>}
+      {related.data && Object.entries(related.data.pages).map(([key, info]) => <section key={key}><p className="muted">{label(key)}</p><PageNavigation {...info} pending={related.loading} onPage={value => setRelatedPages(previous => ({ ...previous, [key]: value }))} label={`${label(key)} Choices`} /></section>)}
+      {optionsState.data?.pages.offers && <PageNavigation {...optionsState.data.pages.offers} pending={optionsState.loading} onPage={setOptionsPage} label="Accepted Offer Choices" />}
+      <ErrorBox error={resources.error} />
+      {resources.error && <button className="text-link" onClick={() => void resources.refresh()}>Retry Resource Choices</button>}
+      {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Resource Choices" />}
+      <ErrorBox error={optionsState.error} />
+      {optionsState.error && <button className="text-link" onClick={() => void optionsState.refresh()}>Retry Project Options</button>}
       <Link className="back-link" to={backPath}>
         {isDemoMode
           ? "Workspace"
@@ -985,9 +997,9 @@ export function CommunityEditor() {
         }
       />
       <DataState
-        loading={state.loading && id !== "new"}
-        error={state.error}
-        retry={() => void state.refresh()}
+        loading={(state.loading && id !== "new") || (!!params.get("templateId") && selectedTemplate.loading)}
+        error={state.error || selectedTemplate.error}
+        retry={() => { void state.refresh(); if (params.get("templateId")) void selectedTemplate.refresh(); }}
       >
         {!isDemoMode &&
         id === "new" &&
@@ -1002,19 +1014,8 @@ export function CommunityEditor() {
         ) : !isDemoMode &&
           id === "new" &&
           kind === "engagements" &&
-          related.data &&
-          !app.offers.some(
-            (o) =>
-              o.status === "accepted" &&
-              o.revisions.some(
-                (r) =>
-                  r.revision === o.acceptedRevision &&
-                  r.compensation.kinds.includes("cash"),
-              ),
-          ) &&
-          !(related.data.reviews || []).some(
-            (r) => r.reviewMode === "professional" && r.expertId,
-          ) ? (
+          optionsState.data?.counts?.acceptedOffers === 0 &&
+          optionsState.data?.counts?.professionalReviews === 0 ? (
           <Prerequisite
             title="Agree the Work First"
             body="Paid engagements start from an accepted cash offer or a professional feedback request with an assigned reviewer."
@@ -1025,7 +1026,7 @@ export function CommunityEditor() {
           id === "new" &&
           kind === "campaigns" &&
           related.data &&
-          !related.data.inventory?.length ? (
+          related.data.pages.inventory?.total === 0 ? (
           <Prerequisite
             title="Choose an Available Placement"
             body="A promotion needs a published listing you manage and available placement inventory."
@@ -1274,10 +1275,7 @@ export function CommunityEditor() {
                             if (!id) return;
                             void task.run(async () => {
                               const resource =
-                                (await expansionServices.community.get(
-                                  "resources",
-                                  id,
-                                )) as LearningResource & {
+                                (await expansionServices.community.template(id)) as LearningResource & {
                                   accessGranted: boolean;
                                 };
                               if (!resource.accessGranted)

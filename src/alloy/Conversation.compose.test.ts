@@ -15,7 +15,8 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   direct: vi.fn(),
   search: vi.fn(),
-  app: { services: { media: { url: vi.fn() } } },
+  personLookup: vi.fn(),
+  app: { data: { session: { profileId: "me" } }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false }, services: { media: { url: vi.fn() } } },
   person: { id: "me", name: "Me" },
 }));
 vi.mock("../app/state", () => ({
@@ -24,7 +25,7 @@ vi.mock("../app/state", () => ({
 }));
 vi.mock("../services/api", () => ({ request: vi.fn(), isDemoMode: false }));
 vi.mock("./api", () => ({
-  alloyApi: { createConversation: mocks.create, startDirectMessage: mocks.direct, search: mocks.search },
+  alloyApi: { createConversation: mocks.create, startDirectMessage: mocks.direct, people: mocks.search, person: mocks.personLookup },
 }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -64,6 +65,9 @@ function render(path = "/alloy/messages/new") {
     ),
   );
 }
+function recipientCheckbox() {
+  return [...container.querySelectorAll("label")].find(label => label.textContent?.includes(profile.name))?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+}
 function submit() {
   container
     .querySelector("form")!
@@ -89,11 +93,14 @@ beforeEach(() => {
   mocks.create.mockReset().mockResolvedValue({ id: "created" });
   mocks.direct.mockReset().mockResolvedValue({ id: "created" });
   mocks.search.mockReset().mockResolvedValue({ people: [profile] });
+  mocks.personLookup.mockReset().mockResolvedValue(profile);
   mocks.alloy = {
-    home: { profiles: [profile], conversations: [] },
+    home: { profileId: "me", communities: [], requests: [], conversations: [] },
     loading: false,
     error: "",
     refresh: vi.fn(async () => {}),
+    loadPage: vi.fn(async () => {}),
+    messaging: { onEvent: vi.fn(() => () => {}) },
   };
   container = document.createElement("div");
   document.body.append(container);
@@ -104,19 +111,18 @@ afterEach(async () => {
   container.remove();
   vi.restoreAllMocks();
 });
-it("waits for authorized home data before hydrating a direct recipient and sends that recipient", async () => {
+it("waits for authorized navigation before resolving a direct recipient and sends that recipient", async () => {
   mocks.alloy.home = undefined;
   mocks.alloy.loading = true;
   await act(async () => render("/alloy/messages/new?to=bob"));
   expect(container.querySelector("form")).toBeNull();
   expect(localStorage.getItem(key("bob"))).toBeNull();
-  mocks.alloy.home = { profiles: [profile], conversations: [] };
+  mocks.alloy.home = { profileId: "me", communities: [], requests: [], conversations: [] };
   mocks.alloy.loading = false;
   await act(async () => render("/alloy/messages/new?to=bob"));
   expect(container.textContent).toContain("Bob Example");
   expect(
-    container.querySelector<HTMLInputElement>('input[type="checkbox"]')
-      ?.checked,
+    recipientCheckbox()?.checked,
   ).toBe(true);
   await writeMessage();
   expect(localStorage.getItem(key("bob"))).toBeNull();
@@ -142,12 +148,11 @@ it("keeps an initial load failure recoverable without creating an empty recipien
   expect(retry).toBeTruthy();
   await act(async () => retry!.click());
   expect(mocks.alloy.refresh).toHaveBeenCalledOnce();
-  mocks.alloy.home = { profiles: [profile] };
+  mocks.alloy.home = { profileId: "me", communities: [], requests: [], conversations: [] };
   mocks.alloy.error = "";
   await act(async () => render("/alloy/messages/new?to=bob"));
   expect(
-    container.querySelector<HTMLInputElement>('input[type="checkbox"]')
-      ?.checked,
+    recipientCheckbox()?.checked,
   ).toBe(true);
 });
 it("ignores obsolete saved recipients, message content and request IDs", async () => {

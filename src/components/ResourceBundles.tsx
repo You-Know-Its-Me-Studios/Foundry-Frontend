@@ -1,3 +1,4 @@
+import { PageNavigation } from "./PageNavigation";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePerson, useTask } from "../app/state";
@@ -10,13 +11,15 @@ export function ResourceBundles({
 }: {
   administrator?: boolean;
 }) {
+  const [page, setPage] = useState(1), [resourcePage, setResourcePage] = useState(1), [proposing, setProposing] = useState(false);
   const person = usePerson(),
     task = useTask(),
-    state = useExpansion("creator-bundles", () =>
-      expansionServices.bundles.list(),
+    state = useExpansion(`creator-bundles:${page}`, () =>
+      expansionServices.bundles.list(page),
     ),
-    resources = useExpansion("bundle-resources", () =>
-      expansionServices.community.list("resources", { pageSize: 50 }),
+    resources = useExpansion(`bundle-resources:${resourcePage}`, () =>
+      expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
+      { enabled: administrator && proposing },
     ),
     [resourceId, setResourceId] = useState(""),
     [terms, setTerms] = useState(""),
@@ -24,7 +27,7 @@ export function ResourceBundles({
     [startsAt, setStartsAt] = useState(""),
     [endsAt, setEndsAt] = useState(""),
     [references, setReferences] = useState<Record<string, string>>({});
-  if (!administrator && state.data && !state.data.length) return null;
+  if (!administrator && state.data && !state.data.items.length) return null;
   return (
     <section className="resource-bundles content-stack">
       <h2>Creator Resource Bundles</h2>
@@ -33,14 +36,14 @@ export function ResourceBundles({
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {!state.data?.length ? (
+        {!state.data?.items.length ? (
           <p>No bundle proposals.</p>
         ) : (
-          state.data.map((b) => (
+          state.data.items.map((b) => (
             <article className="panel form-stack" key={b.id}>
               <Link className="text-link" to={`/learning/${b.resourceId}`}>
                 {resources.data?.items.find((r) => r.id === b.resourceId)
-                  ?.title || "Creator Resource"}
+                  ?.title || b.resourceTitle || "Creator Resource"}
               </Link>
               <Badge>{label(b.status)}</Badge>
               <p className="preserve-lines">{b.terms}</p>
@@ -118,9 +121,10 @@ export function ResourceBundles({
             </article>
           ))
         )}
+        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
       {administrator && (
-        <details className="panel">
+        <details className="panel" onToggle={event => setProposing(event.currentTarget.open)}>
           <summary>Propose a Funded Resource Bundle</summary>
           <form
             className="form-stack"
@@ -155,6 +159,8 @@ export function ResourceBundles({
                   ))}
               </select>
             </Field>
+            <ErrorBox error={resources.error} />
+            {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Resource Choices" />}
             <Field label="Bundle Terms" required>
               <textarea
                 minLength={40}

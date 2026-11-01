@@ -1,5 +1,11 @@
 # Authoritative Product Status
 
+## Working-Tree Data Loading Repair
+
+Prepared with the backend: session/account/onboarding shell bootstrap, scoped route/editor/chooser data, paginated lists, dedicated notification reads and feature-specific refresh. Alloy uses a cross-app unread summary and persistent events; its navigation and selected conversation sections load separately. Existing optimistic delivery and message-draft removal remain intact. Production data-source configuration and concurrent pricing work are preserved.
+
+The owner subsequently authorized release. Both normal production builds passed after compilation corrections; frontend production assets use the existing production API. Existing test-source callers were updated for retired contracts but not executed locally. No local tests, browser checks, benchmarks or QA were run. Deployment evidence is recorded separately, and live performance remains unverified. Backend MARKETPLACE.md records the remaining per-payment audit-evidence loading exception.
+
 Read this document and UX-JOURNEYS.md before assessing unfinished work. Distinguish implementation, external activation, local acceptance and live evidence. Earlier README limits and release notes describe historical states.
 
 | Capability | Status | Remaining Action | Completion Evidence |

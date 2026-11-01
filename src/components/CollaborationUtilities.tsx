@@ -1,3 +1,4 @@
+import { PageNavigation } from "./PageNavigation";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -68,8 +69,9 @@ export function Freshness({
   );
 }
 export function CommunityModeration() {
-  const state = useExpansion("community-moderation", async () =>
-      isLocalMockMode ? [] : expansionServices.moderation.list(),
+  const [page, setPage] = useState(1);
+  const state = useExpansion(`community-moderation:${page}`, async () =>
+      isLocalMockMode ? undefined : expansionServices.moderation.list(page),
     ),
     task = useTask(),
     [notes, setNotes] = useState<Record<string, string>>({});
@@ -83,8 +85,8 @@ export function CommunityModeration() {
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {state.data?.length ? (
-          state.data.map((r) => (
+        {state.data?.items.length ? (
+          state.data.items.map((r) => (
             <article className="panel" key={r.id}>
               <Link className="text-link" to={r.kind === "courses" || r.kind === "courseReviews" ? `/moderation/courses/${encodeURIComponent(r.courseId || r.targetId)}?report=${encodeURIComponent(r.id)}` : recordPath(r.kind, r.targetId)}>
                 Open Reported Listing
@@ -137,6 +139,7 @@ export function CommunityModeration() {
         ) : (
           <p>No community reports.</p>
         )}
+        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
       <ErrorBox error={task.error} />
     </section>

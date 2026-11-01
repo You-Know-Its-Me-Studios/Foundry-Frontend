@@ -1,3 +1,5 @@
+import { readData } from "../services/data";
+import { RelatedData } from "../app/data";
 import {
   SaveSearchButton,
   SavedSearchAccess,
@@ -26,7 +28,7 @@ import type {
   Proficiency,
 } from "../domain/labels";
 import { useEffect, useState, useRef } from "react";
-import { isDemoMode } from "../services/api";
+import { isDemoMode, isLocalMockMode } from "../services/api";
 import {
   FilterPanel,
   ActiveFilters,
@@ -116,7 +118,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
     loading: pending,
     error,
     refresh: retrySearch,
-  } = useExpansion<Page<Project | Profile>>(`catalog:${people}:${key}`, () => {
+  } = useExpansion<Page<Project | Profile>>(`catalog:${people}:${key}`, async () => {
     const filters = Object.fromEntries(new URLSearchParams(key));
     const query = {
       ...filters,
@@ -133,9 +135,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
       proficiency: filters.proficiency as Proficiency | undefined,
       page: Math.max(1, Number(filters.page) || 1),
     };
-    return people
-      ? services.catalog.people(query)
-      : services.catalog.projects(query);
+    const page: Page<Project | Profile> = people ? await services.catalog.people(query) : await services.catalog.projects(query);
+    if (isLocalMockMode) page.related = await readData("options", { collection: "related", ...(people ? { profileIds: page.items.map(item => item.id).join(",") } : { projectIds: page.items.map(item => item.id).join(",") }) });
+    return page;
   });
   const set = (name: string, value: string) => {
     setParams(
@@ -179,7 +181,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
     : Array.from(params.keys()).filter(
         (k) => !["search", "sort", "page"].includes(k),
       ).length;
-  return (
+  return (<RelatedData related={result?.related}>
     <div className="container discovery section">
       <PageHead
         eyebrow={people ? "Find a Collaborator" : "Find Your Next Contribution"}
@@ -292,11 +294,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               />
               <DisciplineSelect
                 resetKey={filterReset}
-                includeLegacy={
-                  data.profiles.some((p) =>
-                    p.disciplines.includes("AI workflows"),
-                  ) || data.roles.some((r) => r.discipline === "AI workflows")
-                }
+                includeLegacy={!!result?.legacyDisciplineAvailable || (params.get("disciplines") || params.get("discipline") || "").split(",").includes("AI workflows")}
                 value={(
                   params.get("disciplines") ||
                   params.get("discipline") ||
@@ -404,11 +402,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               />
               <DisciplineSelect
                 resetKey={filterReset}
-                includeLegacy={
-                  data.profiles.some((p) =>
-                    p.disciplines.includes("AI workflows"),
-                  ) || data.roles.some((r) => r.discipline === "AI workflows")
-                }
+                includeLegacy={!!result?.legacyDisciplineAvailable || (params.get("disciplines") || params.get("discipline") || "").split(",").includes("AI workflows")}
                 value={(
                   params.get("disciplines") ||
                   params.get("discipline") ||
@@ -606,5 +600,5 @@ export function Discovery({ people = false }: { people?: boolean }) {
         </div>
       </div>
     </div>
-  );
+  </RelatedData>);
 }

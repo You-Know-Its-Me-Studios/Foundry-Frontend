@@ -1,6 +1,6 @@
 import { request, API_ROOT, isDemoSite } from "./api";
 import { fetchJsonWithRecovery } from "./connection";
-import type { Profile } from "../domain/models";
+import { ServiceError, type Profile } from "../domain/models";
 import type {
   ExpansionServices,
   CommunityKind,
@@ -8,6 +8,7 @@ import type {
   CommunityInput,
   CommunityFilters,
   ListResult,
+  CommunityReadOptions,
   Order,
   OrderKind,
   Quote,
@@ -15,7 +16,7 @@ import type {
 } from "../domain/expansion";
 export class HttpExpansion implements ExpansionServices {
   bundles: ExpansionServices["bundles"] = {
-    list: () => request("/creator-bundles"),
+    list: (page = 1) => request(`/creator-bundles?page=${page}`),
     propose: (input) => request("/creator-bundles", "POST", input),
     action: (id, action, reference) =>
       request(`/creator-bundles/${id}/actions`, "POST", { action, reference }),
@@ -28,8 +29,25 @@ export class HttpExpansion implements ExpansionServices {
         filters,
         { safeRead: true },
       ),
-    get: <K extends CommunityKind>(kind: K, id: string) =>
-      request<CommunityMap[K]>(`/community/${kind}/${id}`),
+    get: <K extends CommunityKind>(kind: K, id: string, options: CommunityReadOptions = {}) => {
+      const params = new URLSearchParams(); for (const [key, value] of Object.entries(options)) if (value !== undefined) params.set(key, String(value));
+      return request<CommunityMap[K]>(`/community/${kind}/${id}?${params}`);
+    },
+    template: async (id: string) => {
+      const resource = await this.community.get("resources", id, { pageSize: 50 });
+      if (!resource.accessGranted) return resource;
+      const questions = [...resource.questions], rubric = [...resource.rubric];
+      for (const key of ["questions", "rubric"] as const) {
+        const info = resource.listPages?.[key];
+        for (let page = 2; info && (page - 1) * info.pageSize < info.total; page++) {
+          const next = await this.community.get("resources", id, { collection: key, page, pageSize: info.pageSize });
+          if (!next.accessGranted) throw new ServiceError("PERMISSION", "Access to this template changed. Select it again.");
+          if (next.updatedAt !== resource.updatedAt) throw new ServiceError("CONFLICT", "This template changed while loading. Select it again.");
+          if (key === "questions") questions.push(...next.questions); else rubric.push(...next.rubric);
+        }
+      }
+      return { ...resource, questions, rubric };
+    },
     save: <K extends CommunityKind>(
       kind: K,
       input: CommunityInput<K>,
@@ -55,7 +73,7 @@ export class HttpExpansion implements ExpansionServices {
   };
   commerce: ExpansionServices["commerce"] = {
     pricing: () => request("/commerce/pricing"),
-    account: () => request("/commerce/account"),
+    account: (page = 1, history = false) => request(`/commerce/account?page=${page}&history=${history}`),
     quote: (input) => request("/commerce/quote", "POST", input),
     checkout: (quoteId, requestId, anonymous) =>
       request("/commerce/checkout", "POST", { quoteId, requestId, anonymous }),
@@ -67,7 +85,7 @@ export class HttpExpansion implements ExpansionServices {
     introduction: (id) => request(`/commerce/introduction/${id}`),
   };
   administration: ExpansionServices["administration"] = {
-    report: () => request("/administration"),
+    report: (section = "overview", page = 1) => request(`/administration?section=${encodeURIComponent(section)}&page=${page}&pageSize=25`),
     pricing: (input: unknown) =>
       request("/administration/pricing", "POST", input),
     reconcile: () => request("/administration/reconcile", "POST"),
@@ -82,12 +100,8 @@ export class HttpExpansion implements ExpansionServices {
   };
   collaboration: ExpansionServices["collaboration"] = {
     reconfirmProject: (id) => request(`/recruitment/${id}/reconfirm`, "POST"),
-    support: (id: string) =>
-      request<{
-        total: number;
-        contributions: { amount: number; name: string; createdAt: string }[];
-        refunds: number;
-      }>(`/community/support/${id}/totals`),
+    support: (id: string, page = 1) =>
+      request<{ total: number; refunds: number; contributions: { amount: number; name: string; createdAt: string }[]; contributionsTotal: number; page: number; pageSize: number }>(`/community/support/${id}/totals?page=${page}`),
     fit: (roleId: string, personId: string) =>
       request(`/fit/${roleId}/${personId}`),
     reconfirm: () => request("/availability/reconfirm", "POST"),
@@ -100,7 +114,7 @@ export class HttpExpansion implements ExpansionServices {
       }),
   };
   moderation: ExpansionServices["moderation"] = {
-    list: () => request("/community-moderation"),
+    list: (page = 1) => request(`/community-moderation?page=${page}&pageSize=20`),
     resolve: (id: string, outcome: string, note: string) =>
       request(`/community-moderation/${id}`, "POST", { outcome, note }),
   };
@@ -120,7 +134,7 @@ export class HttpExpansion implements ExpansionServices {
         placement,
         categories,
         disciplines,
-      }),
+      }, { safeRead: true }),
     event: (ticket: string, type: "impression" | "click") =>
       request("/placement-events", "POST", { ticket, type }),
     partner: (id: string) =>
@@ -129,7 +143,7 @@ export class HttpExpansion implements ExpansionServices {
   analytics: ExpansionServices["analytics"] = {
     view: (kind: string, targetId: string) =>
       request("/analytics", "POST", { kind, targetId }),
-    read: (kind: string, id: string) => request(`/analytics/${kind}/${id}`),
+    read: (kind: string, id: string, page = 1) => request(`/analytics/${kind}/${id}?page=${page}`),
   };
   orders: ExpansionServices["orders"] = {
     resume: (id) => request(`/commerce/orders/${id}/resume`, "POST"),

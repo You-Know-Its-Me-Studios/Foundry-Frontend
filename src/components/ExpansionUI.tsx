@@ -1,3 +1,4 @@
+import { mergeView, useRelatedData } from "../app/data";
 import { buttonVariants } from "@/components/ui/button";
 import {
   useEffect,
@@ -299,8 +300,9 @@ export function DataState({
   return <>{children}</>;
 }
 export function ResourceCard({ resource: r }: { resource: LearningResource }) {
-  const { data } = useApp(),
-    author = data.profiles.find((p) => p.id === r.ownerId);
+  const { data: base } = useApp();
+  const related = useRelatedData({ profileIds: r.ownerId }, !base.profiles.some(person => person.id === r.ownerId));
+  const data = mergeView(base, related.data), author = data.profiles.find((p) => p.id === r.ownerId);
   return (
     <article className="learning-card">
       <div className="tags">

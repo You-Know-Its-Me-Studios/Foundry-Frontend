@@ -1,3 +1,4 @@
+import { PageNavigation } from "./PageNavigation";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { useState } from "react";
 import { isDemoMode } from "../services/api";
@@ -375,16 +376,12 @@ function ExtendedBody(props: any) {
         ))}
         <div className="actions">
           {own && button("invite", "Invite a Member")}
-          {r.members.some(
-            (m: any) => m.personId === person?.id && m.status === "invited",
-          ) && (
+          {r.viewerMembership?.status === "invited" && (
             <button className="button" onClick={() => perform("join")}>
               Accept Crew Invitation
             </button>
           )}
-          {r.members.some(
-            (m: any) => m.personId === person?.id && m.status === "active",
-          ) &&
+          {r.viewerMembership?.status === "active" &&
             person?.id !== r.ownerId &&
             button("leave", "Leave Crew")}
           {own && button("transfer", "Transfer Ownership")}
@@ -809,9 +806,7 @@ function SessionBody({
         <TextSection title="Confirmed Prize / Credits" text={r.prize} />
       )}
       <div className="actions">
-        {r.registrations.some(
-          (x: any) => x.personId === person?.id && x.status !== "cancelled",
-        ) ? (
+        {(r.viewerRegistration && r.viewerRegistration.status !== "cancelled") ? (
           <>
             <Badge>Registered</Badge>
             {r.meetingUrl && (
@@ -1177,8 +1172,9 @@ function CommercialBody({
   return <p>{r.summary}</p>;
 }
 function SupportTotals({ id, target }: { id: string; target: number }) {
-  const state = useExpansion(`support-totals:${id}`, () =>
-    expansionServices.collaboration.support(id),
+  const [page, setPage] = useState(1);
+  const state = useExpansion(`support-totals:${id}:${page}`, () =>
+    expansionServices.collaboration.support(id, page),
   );
   return (
     <DataState
@@ -1212,6 +1208,7 @@ function SupportTotals({ id, target }: { id: string; target: number }) {
           ) : (
             <p>No completed support payments.</p>
           )}
+          <PageNavigation page={state.data.page} pageSize={state.data.pageSize} total={state.data.contributionsTotal} pending={state.loading} onPage={setPage} />
         </section>
       )}
     </DataState>

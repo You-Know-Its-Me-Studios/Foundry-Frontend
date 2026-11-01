@@ -1,8 +1,17 @@
+import type { ViewData } from "./models";
 // Shared API types, mirrored in the independent frontend repository.
 export type Money = { amount: number; currency: "usd" };
 export type RecordState = "draft" | "published" | "withdrawn" | "hidden";
 export type PaymentMode = "disabled" | "test" | "live" | "demo";
+export interface CommunityReadOptions { page?: number; pageSize?: number; collection?: string; purpose?: "edit" }
 export interface RecordBase {
+  listPages?: Record<string, { page: number; pageSize: number; total: number }>;
+  related?: Partial<ViewData>;
+  listCounts?: Record<string, number>;
+  sectionCount?: number;
+  questionCount?: number;
+  rubricCount?: number;
+  fileCount?: number;
   revision?: number;
   id: string;
   ownerId: string;
@@ -51,6 +60,7 @@ export interface LearningResource extends RecordBase {
   tools: string[];
   difficulty: "introductory" | "intermediate" | "advanced";
   format: "article" | "template" | "files" | "video" | "course" | "exercise";
+  accessGranted?: boolean;
   access: "free" | "paid" | "plus";
   price: Money;
   plusIncluded: boolean;
@@ -405,6 +415,7 @@ export type CommunityInput<K extends CommunityKind> = Partial<
 > &
   Pick<RecordBase, "title" | "summary" | "visibility">;
 export interface CommunityFilters {
+  eligibility?: "engagement";
   sessionGroup?: "sessions" | "challenges";
   scope?: "directory" | "management";
   placement?: "home";
@@ -425,6 +436,7 @@ export interface CommunityFilters {
   sort?: "recent" | "title";
 }
 export interface ListResult<T> {
+  related?: Partial<ViewData>;
   items: T[];
   total: number;
   page: number;
@@ -571,6 +583,7 @@ export interface Entitlements {
   matchingAlerts: boolean;
 }
 export interface CommerceAccount {
+  pagination?: { ordersTotal: number; creditsTotal: number; refundsTotal: number; page: number; pageSize: number };
   taxCodeOptions?: { id: string; label: string }[];
   administrator?: boolean;
   refunds: RefundRequest[];
@@ -587,6 +600,7 @@ export interface CommerceAccount {
   };
 }
 export interface RefundRequest {
+  order?: Order;
   requestId?: string;
   refundBefore?: number;
   key: string;
@@ -645,10 +659,12 @@ export interface DomainInstructions {
   expiresAt: string;
 }
 export interface AdministrationReport {
+  loadedSection?: string;
+  pages?: Record<string, { page: number; pageSize: number; total: number }>;
   demo: boolean;
   pricing: PricingConfig;
   mode: PaymentMode;
-  totals: Record<string, number>;
+  totals?: Record<string, number>;
   events: { _id: string; count: number }[];
   partners: { _id: string; count: number; confirmedCommission: number }[];
   marginExamples: {
@@ -677,7 +693,7 @@ export interface AdministrationReport {
 }
 export interface ExpansionServices {
   bundles: {
-    list(): Promise<BundleAgreement[]>;
+    list(page?: number): Promise<ListResult<BundleAgreement>>;
     propose(
       input: Pick<
         BundleAgreement,
@@ -691,7 +707,7 @@ export interface ExpansionServices {
     ): Promise<BundleAgreement>;
   };
   administration: {
-    report(): Promise<AdministrationReport>;
+    report(section?: string, page?: number): Promise<AdministrationReport>;
     pricing(input: unknown): Promise<unknown>;
     reconcile(): Promise<unknown>;
     credits(input: unknown): Promise<void>;
@@ -700,7 +716,8 @@ export interface ExpansionServices {
     reportAction(id: string, outcome: string, text: string): Promise<void>;
   };
   collaboration: {
-    support(id: string): Promise<{
+    support(id: string, page?: number): Promise<{
+      contributionsTotal: number; page: number; pageSize: number;
       total: number;
       contributions: { amount: number; name: string; createdAt: string }[];
       refunds: number;
@@ -719,7 +736,7 @@ export interface ExpansionServices {
     breakdown(id: string): Promise<LearningResource>;
   };
   moderation: {
-    list(): Promise<CommunityReport[]>;
+    list(page?: number): Promise<ListResult<CommunityReport>>;
     resolve(id: string, outcome: string, note: string): Promise<void>;
   };
   domains: {
@@ -743,10 +760,11 @@ export interface ExpansionServices {
     view(kind: string, targetId: string): Promise<void>;
     read(
       kind: string,
-      id: string,
+      id: string, page?: number,
     ): Promise<{
       kind: string;
       targetId: string;
+      totalDays: number; page: number; pageSize: number;
       days: { _id: string; views: number }[];
     }>;
   };
@@ -773,7 +791,8 @@ export interface ExpansionServices {
       kind: K,
       filters?: CommunityFilters,
     ): Promise<ListResult<CommunityMap[K]>>;
-    get<K extends CommunityKind>(kind: K, id: string): Promise<CommunityMap[K]>;
+    get<K extends CommunityKind>(kind: K, id: string, options?: CommunityReadOptions): Promise<CommunityMap[K]>;
+    template(id: string): Promise<CommunityMap["resources"]>;
     save<K extends CommunityKind>(
       kind: K,
       input: CommunityInput<K>,
@@ -797,7 +816,7 @@ export interface ExpansionServices {
       mode: PaymentMode;
       fullAccess?: boolean;
     }>;
-    account(): Promise<CommerceAccount>;
+    account(page?: number, history?: boolean): Promise<CommerceAccount>;
     quote(input: {
       kind: OrderKind;
       targetId?: string;
@@ -827,6 +846,7 @@ export interface ExpansionServices {
   };
 }
 export interface BundleAgreement {
+  resourceTitle?: string;
   id: string;
   resourceId: string;
   creatorId: string;

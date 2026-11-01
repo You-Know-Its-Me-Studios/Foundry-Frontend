@@ -1,3 +1,4 @@
+import { PageNavigation } from "../components/PageNavigation";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
@@ -12,10 +13,13 @@ export function SavedItems() {
     task = useTask(),
     [params, setParams] = useSearchParams(),
     tab = params.get("tab") || "projects";
-  const resources = useExpansion(`saved-resources:${person.id}`, () =>
-      workspaceServices.resources(),
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
+  const resources = useExpansion(`saved-resources:${person.id}:${page}`, () =>
+      workspaceServices.resources(page),
+      { enabled: tab === "resources" },
     ),
-    products = useExpansion(`market-saved:${person.id}`, () => market.saved());
+    products = useExpansion(`market-saved:${person.id}:${page}`, () => market.saved({ collection: "products", page, pageSize: 20 }), { enabled: tab === "products" });
   const projects = data.projects.filter((p) =>
       data.saved.some((s) => s.kind === "project" && s.targetId === p.id),
     ),
@@ -102,9 +106,9 @@ export function SavedItems() {
           error={resources.error}
           retry={() => void resources.refresh()}
         >
-          {resources.data?.length ? (
+          {resources.data?.items.length ? (
             <div className="feed">
-              {resources.data.map((r) => (
+              {resources.data.items.map((r) => (
                 <article className="panel" key={r.id}>
                   <h2>
                     {r.available ? (
@@ -132,6 +136,7 @@ export function SavedItems() {
           ) : (
             empty("No Saved Resources Yet", "/learning", "Explore Resources")
           )}
+          {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={selectPage} />}
         </DataState>
       ) : tab === "products" ? (
         <DataState
@@ -148,6 +153,7 @@ export function SavedItems() {
           ) : (
             empty("Your Wishlist Is Empty", "/marketplace", "Browse Products")
           )}
+          {products.data?.pages?.products && <PageNavigation {...products.data.pages.products} pending={products.loading} onPage={selectPage} />}
         </DataState>
       ) : null}
     </>

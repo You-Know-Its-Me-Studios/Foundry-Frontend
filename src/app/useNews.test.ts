@@ -6,7 +6,6 @@ vi.mock("./state", () => ({
   useApp: () => ({
     data: { session: { profileId: null } },
     account: null,
-    mutationRevision: 0,
   }),
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));

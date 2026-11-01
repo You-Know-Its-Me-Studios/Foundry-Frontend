@@ -23,12 +23,6 @@ const Context = createContext<ReturnType<typeof useExpansion<SetupState | undefi
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const person = usePerson(), { account } = useApp(), required = account?.onboardingRequired === true;
   const state = useExpansion(`onboarding:${person?.id || "public"}:${required}`, () => person && required && !isLocalMockMode ? setupServices.state() : Promise.resolve(undefined));
-  useEffect(() => {
-    if (!person || !required || isLocalMockMode) return;
-    const changed = () => { void state.refresh({ background: true, reportError: true }); };
-    window.addEventListener("focus", changed);
-    return () => window.removeEventListener("focus", changed);
-  }, [person?.id, required, state.refresh]);
   useEffect(() => { if (required && person && !isLocalMockMode) void state.refresh({ background: true, reportError: true }); }, [account?.identityRevision, account?.emailVerified]);
   return <Context.Provider value={state}>{children}</Context.Provider>;
 }

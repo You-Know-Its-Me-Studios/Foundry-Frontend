@@ -60,6 +60,7 @@ export function Recruitment() {
     setParams((p) => {
       const q = new URLSearchParams(p);
       value ? q.set(key, value) : q.delete(key);
+      q.delete("page");
       return q;
     });
   const owned = data.projects.filter((p) => p.ownerId === person.id);
@@ -113,15 +114,7 @@ export function Recruitment() {
                 ? "Introductions"
                 : "Expressions of Interest"
               : controlLabel(t)}
-            <span>
-              {t === "applications"
-                ? data.applications.length
-                : t === "invitations"
-                  ? data.invitations.length
-                  : t === "interest"
-                    ? data.expressionsOfInterest.length
-                    : data.offers.length}
-            </span>
+
           </button>
         ))}
       </div>

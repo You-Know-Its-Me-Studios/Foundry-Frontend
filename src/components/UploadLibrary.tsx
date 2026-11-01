@@ -1,15 +1,23 @@
+import { useExpansion } from "../app/expansion";
+import { readData } from "../services/data";
+import { PageNavigation } from "./PageNavigation";
+import { ErrorBox } from "./ui";
 import { useState } from "react";
 import { useApp, usePerson } from "../app/state";
 import { Confirm, MediaLink } from "./ui";
 import type { MediaAttachment } from "../domain/models";
 export function UploadLibrary() {
-  const { data, services } = useApp(),
+  const { services } = useApp(),
     person = usePerson();
-  const [deleting, setDeleting] = useState<MediaAttachment>();
-  const files = data.media.filter((m) => m.ownerId === person?.id);
+  const [deleting, setDeleting] = useState<MediaAttachment>(), [page, setPage] = useState(1);
+  const state = useExpansion(`uploads:${person?.id}:${page}`, () => readData("profile-edit", { collection: "media", page, pageSize: 20 }), { enabled: !!person });
+  const files = state.data?.media || [];
   return (
     <section className="panel">
       <h2>Uploads</h2>
+      <ErrorBox error={state.error} />
+      {state.error && <button className="text-link" onClick={() => void state.refresh()}>Retry Uploads</button>}
+      {state.loading && <p role="status">Loading Uploads...</p>}
       {files.length ? (
         <div className="upload-library">
           {files.map((file) => (
@@ -42,6 +50,7 @@ export function UploadLibrary() {
       ) : (
         <p className="muted">No uploaded files.</p>
       )}
+      {state.data?.pages.media && <PageNavigation {...state.data.pages.media} pending={state.loading} onPage={setPage} label="Upload Pages" />}
       {deleting && (
         <Confirm
           title="Delete Attachment?"
@@ -50,6 +59,7 @@ export function UploadLibrary() {
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await services.media.remove(deleting.id);
+            await state.refresh({ background: true, reportError: true });
             setDeleting(undefined);
           }}
         />

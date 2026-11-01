@@ -77,8 +77,8 @@ import { ActionPopover } from "./ActionPopover";
 import { workbenchReturn } from "./workbenchNavigation";
 
 export function Conversations() {
-  const { home, loading } = useAlloy();
-  const [limit, setLimit] = useState(50);
+  const { home, loading, loadPage } = useAlloy();
+  const paging = useAction();
   const conversations = directConversations(home?.conversations || []);
   if (loading) return <Loading />;
   return (
@@ -93,13 +93,13 @@ export function Conversations() {
       </PageTitle>
       {conversations.length ? (
         <div className="alloy-conversation-list">
-          {conversations.slice(0, limit).map((conversation) => (
+          {conversations.map((conversation) => (
             <ConversationRow
               conversation={conversation}
               key={conversation.id}
             />
           ))}
-          {conversations.length > limit && <button className="alloy-secondary" onClick={() => setLimit(limit + 50)}>Load More Conversations</button>}
+          {home?.pages?.direct && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("direct", undefined, home.pages?.direct))}>Load More Conversations</button>}<ErrorNotice error={paging.error} />
         </div>
       ) : (
         <Empty title="No Direct Conversations Yet">
@@ -135,25 +135,14 @@ export function NewConversationScreen() {
 function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const navigate = useNavigate(),
     person = usePerson()!,
-    { home, refresh } = useAlloy();
+    { refresh } = useAlloy();
   const [query, setQuery] = useState(""),
-    [people, setPeople] = useState<Person[]>(
-      home?.profiles?.filter(
-        (p) => p.service === "flux" || p.id === initialPerson,
-      ) || [],
-    ),
-    [selected, setSelected] = useState<string[]>(
-        (initialPerson &&
-        home?.profiles?.some(
-          (p) => p.id === initialPerson && p.id !== person.id,
-        )
-          ? [initialPerson]
-          : []),
-    ),
+    [people, setPeople] = useState<Person[]>([{ id: "flux-ai", name: "Flux AI", handle: "flux-ai", service: "flux" }]),
+    [selected, setSelected] = useState<string[]>([]),
     [subject, setSubject] = useState(""),
     [body, setBody] = useState("");
   const [searching, setSearching] = useState(false),
-    [searchError, setSearchError] = useState("");
+    [searchError, setSearchError] = useState(""), [peopleNext, setPeopleNext] = useState<string>();
   const action = useAction(),
     clientId = useRef(crypto.randomUUID()),
     mounted = useRef(true);
@@ -163,6 +152,16 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
       mounted.current = false;
     };
   }, []);
+  const currentSearch = useTaskScope(query);
+  const [recipientError, setRecipientError] = useState("");
+  useEffect(() => {
+    if (!initialPerson || initialPerson === "flux-ai") return;
+    const controller = new AbortController();
+    void alloyApi.person(initialPerson, controller.signal).then(person => {
+      if (!controller.signal.aborted) { setPeople(previous => [...previous.filter(p => p.id !== person.id), person]); setSelected([person.id]); setRecipientError(""); }
+    }).catch(error => { if (!controller.signal.aborted) setRecipientError(errorText(error)); });
+    return () => controller.abort();
+  }, [initialPerson]);
   useEffect(() => {
     if (initialPerson !== "flux-ai") return;
     let active = true;
@@ -178,7 +177,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
     const timer = setTimeout(() => {
       setSearching(true);
       void alloyApi
-        .search(query)
+        .people(query)
         .then((result) => {
           if (active) {
             setPeople((previous) => [
@@ -189,6 +188,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
                 ].map((p) => [p.id, p]),
               ).values(),
             ]);
+            setPeopleNext(result.next);
             setSearchError("");
           }
         })
@@ -226,15 +226,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
       >
         <ErrorNotice error={action.error || searchError} />
         <fieldset className="alloy-stack" disabled={action.pending}>
-          {initialPerson &&
-            !home?.profiles?.some(
-              (p) => p.id === initialPerson && p.id !== person.id,
-            ) && (
-              <p role="status">
-                This person is unavailable for a new conversation. Search for
-                someone else to continue.
-              </p>
-            )}
+          <ErrorNotice error={recipientError} />
           <Field label="Find People">
             <input
               autoFocus
@@ -244,6 +236,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
             />
           </Field>
           {searching && <p role="status">Searching people…</p>}
+          {peopleNext && <button type="button" disabled={searching} onClick={() => void action.run(async () => { const result = await alloyApi.people(query, peopleNext); if (!currentSearch()) return; setPeople(previous => [...new Map([...previous, ...result.people].map(p => [p.id, p])).values()]); setPeopleNext(result.next); })}>More People</button>}
           <div className="alloy-person-options">
             {people
               .filter((p) => p.id !== person.id)
@@ -392,13 +385,32 @@ function ConversationContent({ id }: { id: string }) {
   const liveRows = useSyncExternalStore(global.messaging.subscribe, global.messaging.snapshot, global.messaging.snapshot);
   const draft = useComposer(),
     action = useAction(async () => {
-      await state.refresh();
+      await refreshDetail();
       await global.refresh();
     }),
     upload = useAction();
   const readMarker = useRef("");
   const accessGeneration = useRef(0);
-  const detail = state.data,
+  const work = useResource<import("./api").ConversationSection>(signal => state.data ? alloyApi.conversationSection(id, "work", undefined, signal) : Promise.resolve({}), `${id}:work:${!!state.data}`);
+  const anchorHash = useLocation().hash;
+  const anchorTarget = anchorHash.startsWith("#alloy-anchor-") ? anchorHash.slice("#alloy-anchor-".length) : undefined;
+  const extras = useResource<import("./api").ConversationSection>(signal => state.data && (panel === "members" || panel === "pins") ? alloyApi.conversationSection(id, panel, undefined, signal, panel === "pins" ? anchorTarget : undefined) : Promise.resolve({}), `${id}:${panel || "chat"}:${anchorTarget || ""}:${!!state.data}`);
+  const more = useAction();
+  async function moreSection(section: "members" | "pins" | "work") {
+    const resource = section === "work" ? work : extras, next = resource.data?.next;
+    if (!next) return;
+    const access = accessGeneration.current;
+    const result = await alloyApi.conversationSection(id, section, next);
+    if (!isCurrentTask() || access !== accessGeneration.current) return;
+    resource.setData(previous => ({ ...previous, ...result,
+      members: [...new Map([...(previous?.members || []), ...(result.members || [])].map(item => [item.id, item])).values()],
+      pins: [...new Map([...(previous?.pins || []), ...(result.pins || [])].map(item => [item.id, item])).values()],
+      artifacts: [...new Map([...(previous?.artifacts || []), ...(result.artifacts || [])].map(item => [item.id, item])).values()],
+      requests: [...new Map([...(previous?.requests || []), ...(result.requests || [])].map(item => [item.id, item])).values()],
+    }));
+  }
+  const refreshDetail = async () => { await state.refresh(); await Promise.all([work.refresh(), extras.refresh()]); };
+  const detail = state.data ? { ...state.data, ...work.data, ...extras.data, artifacts: work.data?.artifacts || state.data.artifacts, requests: work.data?.requests || state.data.requests, pins: extras.data?.pins || state.data.pins, members: [...new Map([...state.data.members, ...(extras.data?.members || [])].map(p => [p.id, p])).values()] } : undefined,
     conversation = detail?.conversation,
     messages = mergeMessages(older, detail?.messages || []),
     selectedArtifact = params.get("artifact");
@@ -443,7 +455,7 @@ function ConversationContent({ id }: { id: string }) {
   const visible = mergeMessages<TimelineMessage>(baseVisible, liveVisible);
   const scroll = useTimelineScroll(`${id}:${thread || ""}:${targetMessage || ""}:${matches ? search : ""}`, visible.map(m => `${m.id}:${m.editedAt || ""}:${m.deletedAt || ""}:${m.delivery || ""}`).join("|"), targetMessage, !!(targetMessage || matches), visible.at(-1)?.id || "", global.messaging.positions);
   useEffect(() => global.messaging.onEvent(event => {
-    if (event.type === "reset" || /^(community|membership|access)\./.test(event.type)) { accessGeneration.current++; state.invalidate(); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); void state.refresh(); if (thread) void threadHistory.refresh(); if (targetMessage) void contextHistory.refresh(); return; }
+    if (event.type === "reset" || /^(community|membership|access)\./.test(event.type)) { work.invalidate(); extras.invalidate(); void work.refresh(); void extras.refresh(); accessGeneration.current++; state.invalidate(); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); void state.refresh(); if (thread) void threadHistory.refresh(); if (targetMessage) void contextHistory.refresh(); return; }
     if (event.type === "sources.changed") {
       accessGeneration.current++;
       const hasFlux = conversation?.service === "flux" || [...(state.data?.messages || []), ...(contextHistory.data?.messages || []), ...(threadHistory.data?.messages || []), ...(matches || []), ...liveRows, ...older, ...threadOlder].some(message => message.conversationId === id && message.senderId === "flux-ai");
@@ -457,9 +469,10 @@ function ConversationContent({ id }: { id: string }) {
       return;
     }
     if (event.conversationId !== id) return;
-    if (event.type === "conversation.revoked") { accessGeneration.current++; state.invalidate("This conversation is no longer available."); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); return; }
+    if (event.type === "conversation.revoked") { work.invalidate(); extras.invalidate(); accessGeneration.current++; state.invalidate("This conversation is no longer available."); setOlder([]); setThreadOlder([]); setMatches(null); contextHistory.invalidate(); threadHistory.invalidate(); return; }
     if (event.conversation) state.setData(previous => previous ? { ...previous, conversation: event.conversation!, members: event.author ? [...previous.members.filter(p => p.id !== event.author!.id), event.author] : previous.members } : previous);
-    if (/^(artifact|request|pin|membership)\./.test(event.type)) void state.refresh();
+    if (/^(artifact|request)\./.test(event.type)) void work.refresh();
+    if (/^(pin|membership)\./.test(event.type)) void extras.refresh();
   }), [global.messaging, id, state.refresh, state.data, contextHistory.data, threadHistory.data, matches, conversation?.service, liveRows, older, threadOlder, thread, targetMessage]);
   useEffect(() => {
     setWorkView("work");
@@ -597,6 +610,7 @@ function ConversationContent({ id }: { id: string }) {
   const canSend = conversation.permissions?.send !== false;
   const support = conversation.kind === "support";
   if (panel === "request") return <WorkRequestPage conversation={conversation} id={params.get("request") || ""} close={() => setPanel(null)} />;
+  if ((panel === "pins" || panel === "members") && extras.loading) return <Loading />;
   if (panel && ["pins", "members", "menu"].includes(panel))
     return (
       <div
@@ -608,21 +622,22 @@ function ConversationContent({ id }: { id: string }) {
           <PinsPanel
             detail={detail}
             close={() => setPanel(null)}
-            done={state.refresh}
+            done={refreshDetail}
           />
         )}
         {panel === "members" && (
           <ConversationMembers
             detail={detail}
             close={() => setPanel(null)}
-            done={state.refresh}
+            done={refreshDetail}
           />
         )}
+        {(panel === "pins" || panel === "members") && <><ErrorNotice error={extras.error || more.error} retry={() => void extras.refresh()} />{extras.data?.next && <button className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => moreSection(panel))}>Load More</button>}</>}
         {panel === "menu" && (
           <ConversationMenu
             conversation={conversation}
             close={() => setPanel(null)}
-            done={state.refresh}
+            done={refreshDetail}
           />
         )}
       </div>
@@ -649,7 +664,7 @@ function ConversationContent({ id }: { id: string }) {
         <div className="alloy-channel-title">
           <h1>{conversation.subject}</h1>
           <p className="alloy-channel-description">
-            {conversation.kind === "support" ? "Marketplace Support" : <>{detail.members.length} {detail.members.length === 1 ? "Member" : "Members"}</>}
+            {conversation.kind === "support" ? "Marketplace Support" : <>Open members to see who is here</>}
           </p>
         </div>
         {detail.members.length > 2 && <div className="alloy-chat-member-stack" aria-hidden="true">
@@ -966,6 +981,8 @@ function ConversationContent({ id }: { id: string }) {
               ))}
             </div>
           )}
+          <ErrorNotice error={work.error || more.error} retry={() => void work.refresh()} />
+          {work.data?.next && <button className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => moreSection("work"))}>Load More Contributions and Requests</button>}
           {(conversation.service === "flux" || conversation.kind === "room") && <FluxRequestActivity conversationId={id} />}
           {canSend ? (
             <form className="alloy-composer" onSubmit={submit}>
@@ -1103,7 +1120,7 @@ function ConversationContent({ id }: { id: string }) {
             <RequestCard
               key={item.id}
               item={item}
-              refresh={state.refresh}
+              refresh={refreshDetail}
               canManage={
                 conversation.permissions?.owner || item.authorId === person.id
               }
@@ -1710,7 +1727,7 @@ function RoomPermissions({
 }) {
   const isCurrentTask = useTaskScope(conversation.id);
   const state = useResource(
-    (signal) => alloyApi.community(conversation.communityId!, signal),
+    (signal) => alloyApi.community(conversation.communityId!, signal, true),
     conversation.communityId || "",
   );
   const [acl, setAcl] = useState(conversation.roomPermissions || {}),

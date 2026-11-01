@@ -10,7 +10,7 @@ const permitted = new Set(["/onboarding", "/sign-in", "/sign-in/mfa", "/register
 export function OnboardingGate({ children }: { children: ReactNode }) {
   const { account, appLoading, loadError, refresh } = useApp(), location = useLocation();
   const path = location.pathname.replace(/\/+$/, "") || "/";
-  if (!isLocalMockMode && appLoading && !permitted.has(path)) return <main className="container section"><Pending label="Loading Account…" /><ErrorBox error={loadError} />{loadError && <button className="button" onClick={() => void refresh()}>Retry</button>}</main>;
+  if (!isLocalMockMode && appLoading && (/^\/(?:workspace|manage|moderation|administration|alloy)(?:\/|$)/.test(path) || path === "/projects/new" || /^\/projects\/[^/]+\/edit$/.test(path))) return <main className="container section"><Pending label="Loading Account…" /><ErrorBox error={loadError} />{loadError && <button className="button" onClick={() => void refresh()}>Retry</button>}</main>;
   if (account?.onboardingRequired && !permitted.has(path)) return <Navigate replace to={`/onboarding?next=${encodeURIComponent(safeAuthenticationDestination(location.pathname + location.search + location.hash))}`} />;
   return children;
 }

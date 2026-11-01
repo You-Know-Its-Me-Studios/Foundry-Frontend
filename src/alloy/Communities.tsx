@@ -2,6 +2,7 @@ import { HubBriefing } from "./Briefing";
 import { contributionPath } from "./workbenchNavigation";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -153,7 +154,8 @@ function useCommunityDraft<T extends Record<string, DraftValue>>(
 }
 
 export function Communities() {
-  const { home, loading } = useAlloy();
+  const { home, loading, loadPage } = useAlloy(), paging = useAction();
+  useEffect(() => { if (home && !Object.hasOwn(home.pages || {}, "discover")) void paging.run(() => loadPage("discover")); }, [home]);
   if (loading) return <Loading />;
   return (
     <div className="alloy-page">
@@ -166,6 +168,7 @@ export function Communities() {
         Keep the conversation and the work together, with room for everyone
         involved.
       </p>
+      <ErrorNotice error={paging.error} />
       {home?.communities.length ? (
         <div className="alloy-hub-list">
           {home.communities.map((community) => (
@@ -209,6 +212,8 @@ export function Communities() {
           </Link>
         </Empty>
       )}
+      {home?.pages?.hubs && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("hubs", undefined, home.pages?.hubs))}>More Joined Hubs</button>}
+      {home?.pages?.discover && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("discover", undefined, home.pages?.discover))}>More Hubs</button>}
     </div>
   );
 }
@@ -1061,13 +1066,24 @@ export function CommunityScreen() {
     navigate = useNavigate(),
     person = usePerson()!,
     global = useAlloy();
+  const accessEpoch = useRef(0), isCurrentTask = useTaskScope(communityId);
+  const briefingVisitId = useMemo(() => crypto.randomUUID(), [communityId]);
   const state = useResource(
-    (signal) => alloyApi.community(communityId, signal, !query.has("view") || query.get("view") === "overview"),
+    (signal) => alloyApi.community(communityId, signal, !query.has("view") || query.get("view") === "overview", "work"),
     `${communityId}:${query.get("view") || "overview"}`,
   );
   useEffect(() => global.messaging.onEvent(event => {
-    if (event.communityId === communityId || event.type === "reset" || /^(access|membership)\./.test(event.type)) void state.refresh();
-  }), [communityId, global.messaging, state.refresh]);
+    if (event.type === "reset" || event.type === "conversation.revoked" || /^(access|membership|community)\./.test(event.type)) { accessEpoch.current++; state.invalidate(); void state.refresh(); }
+    else if ((event.communityId === communityId || event.conversation?.communityId === communityId) && query.get("view") === "work" && /^(artifact|request|pin)\./.test(event.type)) void state.refresh();
+  }), [communityId, query.get("view"), global.messaging, state.refresh]);
+  const paging = useAction();
+  async function loadMoreWork() {
+    const next = state.data?.next; if (!next) return;
+    const epoch = accessEpoch.current;
+    const page = await alloyApi.community(communityId, undefined, false, "work", next);
+    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
+    state.setData(previous => previous ? { ...page, artifacts: [...new Map([...previous.artifacts, ...page.artifacts].map(a => [a.id, a])).values()] } : page);
+  }
   const action = useAction(async () => {
     await state.refresh();
     await global.refresh();
@@ -1135,8 +1151,8 @@ export function CommunityScreen() {
   );
   return (
     <div className="alloy-page">
-      <ErrorNotice error={state.error || action.error} />
-      {isOverview && joined ? <HubBriefing key={communityId} community={community} purpose={purposeLabel || community.description || ""} controls={membershipControls} /> : isOverview ? (
+      <ErrorNotice error={state.error || action.error || paging.error} />
+      {isOverview && joined ? <HubBriefing key={communityId} visitId={briefingVisitId} community={community} purpose={purposeLabel || community.description || ""} controls={membershipControls} /> : isOverview ? (
         <section className="alloy-section alloy-stack alloy-space-overview">
           <div>
             <p className="alloy-eyebrow">{typeLabel}</p>
@@ -1219,6 +1235,7 @@ export function CommunityScreen() {
               </p>
             </Empty>
           )}
+          {state.data.next && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(loadMoreWork)}>More Contributions</button>}
           {!joined && membershipControls}
         </section>
       )}
@@ -1230,11 +1247,27 @@ export function CommunitySettings() {
   const { communityId = "", section = "appearance" } = useParams(),
     person = usePerson()!,
     global = useAlloy();
+  const accessEpoch = useRef(0), isCurrentTask = useTaskScope(communityId);
   const state = useResource(
-    (signal) => alloyApi.community(communityId, signal),
-    communityId,
-    15000,
+    (signal) => alloyApi.community(communityId, signal, false, section),
+    `${communityId}:${section}`,
   );
+  useEffect(() => global.messaging.onEvent(event => {
+    if (event.communityId === communityId || event.type === "reset" || /^(access|membership)\./.test(event.type)) { accessEpoch.current++; state.invalidate(); void state.refresh(); }
+  }), [communityId, section, global.messaging, state.refresh]);
+  const paging = useAction();
+  async function loadMore() {
+    const next = state.data?.next; if (!next) return;
+    const epoch = accessEpoch.current;
+    const page = await alloyApi.community(communityId, undefined, false, section, next);
+    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
+    state.setData(previous => previous ? { ...page,
+      members: [...new Map([...previous.members, ...page.members].map(m => [m.profileId, m])).values()],
+      profiles: [...new Map([...previous.profiles, ...page.profiles].map(p => [p.id, p])).values()],
+      rooms: [...new Map([...previous.rooms, ...page.rooms].map(r => [r.id, r])).values()],
+      invites: [...new Map([...previous.invites, ...page.invites].map(i => [i.id, i])).values()],
+    } : page);
+  }
   const done = async () => {
     await state.refresh();
     await global.refresh();
@@ -1272,7 +1305,7 @@ export function CommunitySettings() {
       >
         {permissions.owner && section !== "ownership" && <Link className="alloy-secondary" to={`/alloy/communities/${communityId}/settings/ownership`}>Transfer Ownership</Link>}
       </PageTitle>
-      <ErrorNotice error={state.error} />
+      <ErrorNotice error={state.error || paging.error} />
       <div className="alloy-settings-layout alloy-hub-settings">
         <nav
           className="alloy-hub-settings-nav"
@@ -1343,6 +1376,7 @@ export function CommunitySettings() {
               )}
             </>
           )}
+          {state.data.next && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(loadMore)}>Load More</button>}
         </div>
       </div>
     </div>

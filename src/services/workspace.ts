@@ -12,6 +12,10 @@ export interface WorkspaceSummary {
   profileId: string;
   areas: WorkspaceArea[];
   ownedProjectIds: string[];
+  ownedStoreCount?: number;
+  managedStoreCount?: number;
+  storeCount?: number;
+  storeInvitationsCount?: number;
   stores: {
     id: string;
     name: string;
@@ -120,10 +124,8 @@ export const workspaceServices = {
     isLocalMockMode
       ? localPreferences(value)
       : request<NotificationSettings>("/workspace/preferences", "PATCH", value),
-  resources: () =>
-    request<
-      { id: string; title: string; summary: string; available: boolean }[]
-    >("/workspace/saved-resources"),
+  resources: (page = 1, pageSize = 20, targetId?: string) =>
+    request<{ items: { id: string; title: string; summary: string; available: boolean }[]; total: number; page: number; pageSize: number }>(`/workspace/saved-resources?page=${page}&pageSize=${pageSize}${targetId ? `&targetId=${encodeURIComponent(targetId)}` : ""}`),
   saveResource: (id: string, active: boolean) =>
     request("/workspace/saved-resources/" + encodeURIComponent(id), "POST", {
       active,

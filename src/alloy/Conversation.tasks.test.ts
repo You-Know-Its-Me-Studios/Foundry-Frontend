@@ -13,6 +13,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   api: {
     conversation: vi.fn(),
+    conversationSection: vi.fn(),
     messages: vi.fn(),
     artifact: vi.fn(),
     createArtifact: vi.fn(),
@@ -30,14 +31,14 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../app/state", () => ({
   usePerson: () => ({ id: "me", name: "Member", handle: "member" }),
-  useApp: () => ({ services: mocks.services, data: { media: [] } }),
+  useApp: () => ({ services: mocks.services, data: { session: { profileId: "me" }, media: [] }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false } }),
 }));
 vi.mock("../services/api", () => ({ request: vi.fn(), isDemoMode: false }));
 vi.mock("./api", async (original) => ({ ...(await original<object>()), alloyApi: mocks.api }));
 vi.mock("./useComposer", () => ({ useComposer: () => ({ ...mocks.draft, snapshot: () => mocks.draft.draft }) }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useAlloy: () => ({ home: { profiles: [] }, refresh: mocks.refresh, messaging }),
+  useAlloy: () => ({ home: { profileId: "me", communities: [], requests: [], conversations: [] }, refresh: mocks.refresh, messaging, loadPage: vi.fn(async () => {}) }),
 }));
 import { MessagingSession } from "./delivery";
 let messaging = new MessagingSession("me");
@@ -118,12 +119,13 @@ beforeEach(() => {
       unread: 0,
     },
     messages: [],
-    artifacts: [artifact],
+    artifacts: [],
     requests: [],
     pins: [],
     members: [{ id: "me", name: "Member" }],
     presence: [],
   });
+  mocks.api.conversationSection.mockImplementation(async (_id: string, section: string) => section === "work" ? { artifacts: [artifact], requests: [] } : section === "members" ? { members: [{ id: "me", name: "Member" }] } : { pins: [] });
   mocks.api.messages.mockResolvedValue({ messages: [] });
   mocks.api.artifact.mockResolvedValue({
     artifact,

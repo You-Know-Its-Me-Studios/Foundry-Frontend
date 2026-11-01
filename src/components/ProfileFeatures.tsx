@@ -1,3 +1,4 @@
+import { mergeView, useRelatedData } from "../app/data";
 import { useApp } from "../app/state";
 import { toolOptions } from "../domain/profile-options";
 import { useExpansion, expansionServices } from "../app/expansion";
@@ -1314,7 +1315,9 @@ function ProfilePortfolioLinks({ profile: p }: { profile: Profile }) {
 }
 
 export function WorkSampleMedia({ item }: { item: PortfolioItem }) {
-  const { data } = useApp();
+  const { data: base } = useApp();
+  const related = useRelatedData({ mediaIds: item.mediaId }, !!item.mediaId && !base.media.some(media => media.id === item.mediaId));
+  const data = mergeView(base, related.data);
   if (!item.mediaId) return null;
   return data.media
     .find((m) => m.id === item.mediaId)

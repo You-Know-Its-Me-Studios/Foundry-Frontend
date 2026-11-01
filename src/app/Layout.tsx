@@ -1,3 +1,4 @@
+import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { OnboardingProvider } from "../onboarding/state";
 import { OnboardingShell } from "../onboarding/Gate";
 import "../onboarding/onboarding.css";
@@ -64,9 +65,10 @@ function ConnectionStatus() {
   );
 }
 export function Layout() {
-  return <OnboardingProvider><FoundryLayout /></OnboardingProvider>;
+  return <RouteDataProvider><OnboardingProvider><FoundryLayout /></OnboardingProvider></RouteDataProvider>;
 }
 function FoundryLayout() {
+  const routeData = useRouteData();
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
@@ -212,9 +214,7 @@ function FoundryLayout() {
         <main id="main">
           <ConnectionStatus />
           <PolicyNotices />
-          {!appLoading || location.pathname === "/" ? (
-            <Outlet key={data.session.profileId || "public"} />
-          ) : null}
+          {routeData.loading && location.pathname !== "/" ? <p role="status" className="container section">Loading…</p> : routeData.error ? <div className="container section"><p role="alert">{routeData.error.message}</p><button className="button subtle" onClick={() => void routeData.refresh()}>Retry</button></div> : <><Outlet key={data.session.profileId || "public"} /><div className="container"><RoutePages /></div></>}
         </main>
         {location.pathname !== "/" && (
           <footer className="site-footer">
@@ -427,9 +427,9 @@ function WorkspaceNavigation() {
     [
       "storefront",
       "/workspace/storefront",
-      workspace?.stores.length && workspace.stores.every((s) => s.invitation)
+      workspace?.storeCount && workspace.storeInvitationsCount === workspace.storeCount
         ? "Storefront Invitations"
-        : workspace?.stores.some((s) => s.owner)
+        : !!workspace?.ownedStoreCount
           ? "Your Storefront"
           : workspace?.stores.length
             ? "Managed Storefronts"

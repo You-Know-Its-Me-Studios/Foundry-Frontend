@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { useApp } from "../app/state";
+import { notificationServices } from "../services/data";
 import { isRequestCancelled } from "../services/connection";
 
 /** Navigation and popover lifetime never own these independent read updates. */
 export function useNotificationRead() {
-  const { data, services, refreshNotifications } = useApp();
+  const { services, refreshNotifications } = useApp();
   const pending = useRef(new Set<string>());
-  const all = useRef<string[] | undefined>(undefined);
+  const all = useRef<string | undefined>(undefined);
   const allLock = useRef(false);
   const [markingAll, setMarkingAll] = useState(false);
   const [error, setError] = useState<Error>();
@@ -31,10 +32,13 @@ export function useNotificationRead() {
     setError(undefined);
     // Retain the same boundary after uncertain failures; retry never absorbs
     // notifications that arrived after the original click.
-    all.current ??= data.notifications.filter(n => !n.read).map(n => n.id);
     try {
-      for (let offset = 0; offset < all.current.length; offset += 500)
-        await services.notifications.readAll(all.current.slice(offset, offset + 500));
+      if (!all.current) {
+        const summary = await notificationServices.summary();
+        if (!summary.unread) { await refreshNotifications(); return; }
+        all.current = summary.cutoff;
+      }
+      await notificationServices.readAll(all.current);
       await refreshNotifications();
       all.current = undefined;
     } catch (error) {

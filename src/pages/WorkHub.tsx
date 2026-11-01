@@ -1,3 +1,5 @@
+import { mergeView, useRelatedData } from "../app/data";
+import { PageNavigation } from "../components/PageNavigation";
 import { ResourceBundles } from "../components/ResourceBundles";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
@@ -70,11 +72,16 @@ export function WorkHub({
             ? ["resources"]
             : ["sessions", "reviews", "submissions"];
   const kind = tabs.includes(legacy) ? legacy : tabs[0];
-  const state = useExpansion(`workhub:${person.id}:${kind}:${projectId}`, () =>
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
+  const relatedProject = useRelatedData({ projectIds: projectId });
+  const context = mergeView(app, relatedProject.data);
+  const state = useExpansion(`workhub:${person.id}:${kind}:${projectId}:${page}`, () =>
     expansionServices.community.list(kind, {
       mine: true,
       projectId,
-      pageSize: 50,
+      page,
+      pageSize: 20,
     }),
   );
   if (creator && legacy && legacy !== "resources" && section !== "commercial") {
@@ -86,7 +93,7 @@ export function WorkHub({
         <Navigate
           replace
           to={
-            workspace?.stores.some((s) => !s.invitation)
+            !!workspace?.managedStoreCount
               ? "/workspace/storefront?tab=products"
               : "/marketplace/sell"
           }
@@ -125,7 +132,7 @@ export function WorkHub({
     return <Navigate replace to="/workspace/searches" />;
   if (!creator && !section && legacy === "crews")
     return <Navigate replace to="/workspace/teams" />;
-  const contextProject = app.projects.find((p) => p.id === projectId),
+  const contextProject = context.projects.find((p) => p.id === projectId),
     ownsProject = contextProject?.ownerId === person.id;
   const canCreate =
     section !== "project" ||
@@ -300,6 +307,7 @@ export function WorkHub({
               ))}
             </div>
           ))}
+        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={selectPage} />}
       </DataState>
     </>
   );

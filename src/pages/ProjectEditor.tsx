@@ -1,3 +1,4 @@
+import { readData } from "../services/data";
 import { availableStep, prerequisiteIssues, projectWorkflowIssues } from "../domain/editor-workflow";
 import { skillOptions, toolOptions } from "../domain/profile-options";
 import {
@@ -291,7 +292,7 @@ function Editor() {
     };
     const p = await services.projects.save(current, roles, savedId, advanceTo);
     if (!alive.current) return p;
-    const savedRoles = (await services.view()).roles.filter(
+    const savedRoles = (await readData("project", { targetId: p.id, collection: "edit" })).roles.filter(
       (r) => r.projectId === p.id,
     );
     if (!alive.current) return p;

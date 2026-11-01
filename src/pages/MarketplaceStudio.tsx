@@ -1,3 +1,6 @@
+import { PageNavigation } from "../components/PageNavigation";
+import { PersonSelect } from "../components/PersonSelect";
+import { mergeView } from "../app/data";
 import { BentoPricing, PricingCard } from "@/components/ui/bento-pricing";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
@@ -73,8 +76,8 @@ function localDateTime(value: string) {
 export function StartSelling() {
   const person = usePerson(),
     { workspace } = useApp();
-  const owned = workspace?.stores.some((s) => s.owner),
-    managed = workspace?.stores.some((s) => !s.invitation);
+  const owned = !!workspace?.ownedStoreCount,
+    managed = !!workspace?.managedStoreCount;
   return (
     <div className="container section narrow">
       <PageHead
@@ -127,7 +130,7 @@ export function MarketplaceStudio() {
   const identitySync = useIdentitySync();
   const person = usePerson()!,
     [params, setParams] = useSearchParams(),
-    state = useExpansion(`market-studio:${person.id}`, () => market.account()),
+    state = useExpansion(`market-studio:${person.id}:${params.get("storePage") || 1}:${params.get("store") || ""}`, () => market.account({ page: Math.max(1, Number(params.get("storePage")) || 1), targetId: params.get("store") || undefined })),
     task = useTask();
   useEffect(() => {
     const order = params.get("order");
@@ -139,10 +142,10 @@ export function MarketplaceStudio() {
   }, [params.get("order")]);
   const creating =
     params.get("create") === "true" &&
-    !state.data?.stores.some((s) => s.permission === "owner");
+    !(state.data?.storeSummary?.owned);
   const selected = creating
       ? undefined
-      : state.data?.stores.find((s) => s.id === params.get("store")) ||
+      : state.data?.selectedStore || state.data?.stores.find((s) => s.id === params.get("store")) ||
         state.data?.stores[0],
     tab =
       params.get("tab") ||
@@ -154,7 +157,7 @@ export function MarketplaceStudio() {
   };
   if (
     state.data &&
-    !state.data.stores.length &&
+    !state.data.stores.length && !state.data.selectedStore &&
     params.get("create") !== "true"
   )
     return <StartSelling />;
@@ -177,7 +180,7 @@ export function MarketplaceStudio() {
               Browse Marketplace
             </Link>
             {selected?.permission === "manager" &&
-              !state.data?.stores.some((s) => s.permission === "owner") && (
+              !(state.data?.storeSummary?.owned) && (
                 <Link className="text-link" to="/marketplace/sell">
                   Start Your Own Storefront
                 </Link>
@@ -244,13 +247,13 @@ export function MarketplaceStudio() {
                   </button>
                 </section>
               )}
-            {state.data.stores.length > 1 && (
+            {(state.data.pages?.stores?.total || state.data.stores.length) > 1 && (
               <Field label="Manage Storefront">
                 <select
                   value={selected?.id || ""}
                   onChange={(e) => select("store", e.target.value)}
                 >
-                  {state.data.stores.map((s) => (
+                  {[...new Map([...(state.data.selectedStore ? [state.data.selectedStore] : []), ...state.data.stores].map(store => [store.id, store])).values()].map((s) => (
                     <option value={s.id} key={s.id}>
                       {s.name} · {marketLabel(s.permission)}
                     </option>
@@ -258,6 +261,7 @@ export function MarketplaceStudio() {
                 </select>
               </Field>
             )}
+            {state.data.pages?.stores && <PageNavigation {...state.data.pages.stores} pending={state.loading} onPage={value => select("storePage", String(value))} label="Storefront Choices" />}
             {selected && selected.permission !== "visitor" && (
               <nav className="tab-bar" aria-label="Storefront Management">
                 {[
@@ -303,7 +307,7 @@ export function MarketplaceStudio() {
                       selected?.permission === "owner" ? selected : undefined
                     }
                     canCreate={
-                      !state.data.stores.some((s) => s.permission === "owner")
+                      !state.data.storeSummary?.owned
                     }
                     onSaved={async (id) => {
                       await state.refresh();
@@ -732,26 +736,25 @@ export function SellerIdentity({
       ) : (
         <p className="info-box">Marketplace Seller Agreement Signed</p>
       )}
-      {account.signatures.length > 0 && (
-        <details>
-          <summary>Signed Seller Agreement History</summary>
-          {account.signatures.map((s) => (
-            <p key={s.id}>
-              <a className="text-link" href={market.signatureUrl(s.id)}>
-                Download Version {s.version}
-              </a>{" "}
-              · <DateLabel value={s.signedAt} />
-            </p>
-          ))}
-        </details>
-      )}
+      {(account.signatures.length > 0 || !!account.pages?.signatures?.total) && <SignatureHistory />}
       <ErrorBox error={task.error} />
     </section>
   );
 }
+function SignatureHistory() {
+  const [open, setOpen] = useState(false), [page, setPage] = useState(1);
+  const state = useExpansion(`market-signatures:${page}`, () => market.account({ collection: "signatures", page, pageSize: 20 }), { enabled: open });
+  return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>Signed Seller Agreement History</summary>
+    <ErrorBox error={state.error} />{state.error && <button type="button" className="text-link" onClick={() => void state.refresh()}>Retry Agreements</button>}
+    {state.loading && <p role="status">Loading Agreements...</p>}
+    {state.data?.signatures.map(signature => <p key={signature.id}><a className="text-link" href={market.signatureUrl(signature.id)}>Download Version {signature.version}</a> <DateLabel value={signature.signedAt} /></p>)}
+    {state.data?.pages?.signatures && <PageNavigation {...state.data.pages.signatures} pending={state.loading} onPage={setPage} />}
+  </details>;
+}
 function StoreProducts({ store }: { store: PublicMarketStore }) {
-  const state = useExpansion(`market-own-products:${store.id}`, () =>
-    market.products(store.id),
+  const [page, setPage] = useState(1);
+  const state = useExpansion(`market-own-products:${store.id}:${page}`, () =>
+    market.products(store.id, { page, pageSize: 20 }),
   );
   return (
     <>
@@ -769,14 +772,14 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {!state.data?.length ? (
+        {!state.data?.items.length ? (
           <Empty
             title="No Product Drafts Yet"
             body="Start with the product, deliverables and license. Add validated release files before publishing a finished product."
           />
         ) : (
           <div className="market-manage-list">
-            {state.data.map((p) => (
+            {state.data.items.map((p) => (
               <article className="panel section-heading" key={p.id}>
                 <div>
                   <h3>
@@ -799,6 +802,7 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
             ))}
           </div>
         )}
+        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
     </>
   );
@@ -810,9 +814,11 @@ function StoreTeam({
   store: PublicMarketStore;
   onSaved: () => Promise<void>;
 }) {
-  const { data } = useApp(),
-    [personId, setPersonId] = useState(""),
+  const { data: base } = useApp(),
+    [personId, setPersonId] = useState(""), [page, setPage] = useState(1),
     task = useTask();
+  const state = useExpansion(`market-store-staff:${store.id}:${page}`, () => market.staffList(store.id, { page, pageSize: 20 }), { enabled: store.permission === "owner" });
+  const data = mergeView(base, state.data?.related);
   return (
     <section className="panel">
       <h2>Storefront Team</h2>
@@ -832,28 +838,14 @@ function StoreTeam({
             });
           }}
         >
-          <Field label="Member" required>
-            <select
-              value={personId}
-              onChange={(e) => setPersonId(e.target.value)}
-              required
-            >
-              <option value="">Select a Member</option>
-              {data.profiles
-                .filter((p) => p.id !== store.ownerId)
-                .map((p) => (
-                  <option value={p.id} key={p.id}>
-                    {p.name} · @{p.handle}
-                  </option>
-                ))}
-            </select>
+          <Field label="Member" required><PersonSelect value={personId} onChange={setPersonId} exclude={store.ownerId} required />
           </Field>
           <button className="button subtle" disabled={task.pending}>
             Invite Verified Member
           </button>
         </form>
       )}
-      {store.staff?.map((member) => (
+      {state.data?.items.map((member) => (
         <div className="setting-row" key={member.profileId}>
           <Link className="text-link" to={`/people/${member.profileId}`}>
             {data.profiles.find((p) => p.id === member.profileId)?.name ||
@@ -876,13 +868,17 @@ function StoreTeam({
           )}
         </div>
       ))}
+      <ErrorBox error={state.error} />
+      {state.error && <button type="button" className="text-link" onClick={() => void state.refresh()}>Retry Team</button>}
+      {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       <ErrorBox error={task.error} />
     </section>
   );
 }
 function StoreBilling({ store }: { store: PublicMarketStore }) {
-  const state = useExpansion(`market-billing:${store.id}`, () =>
-      market.billing(store.id),
+  const [historyPage, setHistoryPage] = useState(1), [historyCollection, setHistoryCollection] = useState("orders");
+  const state = useExpansion(`market-billing:${store.id}:${historyCollection}:${historyPage}`, () =>
+      market.billing(store.id, { page: historyPage, pageSize: 20, collection: historyCollection }),
     ),
     countries = useExpansion(`market-countries:${store.id}`, () =>
       market.countries(),
@@ -1249,15 +1245,17 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
           )}
         </>
       )}
+      {b?.pages && <div className="content-stack">{Object.entries(b.pages).map(([key, info]) => <section key={key}><p className="muted">{marketLabel(key)}</p><PageNavigation {...info} pending={state.loading} onPage={value => { setHistoryCollection(key); setHistoryPage(value); }} /></section>)}</div>}
     </DataState>
   );
 }
 function StoreDiscounts({ store }: { store: PublicMarketStore }) {
-  const state = useExpansion(`market-discounts:${store.id}`, () =>
-      market.discounts(store.id),
+  const [page, setPage] = useState(1), [productPage, setProductPage] = useState(1);
+  const state = useExpansion(`market-discounts:${store.id}:${page}`, () =>
+      market.discounts(store.id, { page, pageSize: 20 }),
     ),
-    products = useExpansion(`discount-products:${store.id}`, () =>
-      market.products(store.id),
+    products = useExpansion(`discount-products:${store.id}:${productPage}`, () =>
+      market.products(store.id, { page: productPage, pageSize: 20 }),
     ),
     task = useTask(),
     [form, setForm] = useState<
@@ -1282,7 +1280,7 @@ function StoreDiscounts({ store }: { store: PublicMarketStore }) {
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {state.data?.map((d) => (
+        {state.data?.items.map((d) => (
           <div className="setting-row" key={d.id}>
             <span>
               {d.kind === "sale" ? "Scheduled Sale" : d.code} · {d.percent}% ·{" "}
@@ -1312,6 +1310,7 @@ function StoreDiscounts({ store }: { store: PublicMarketStore }) {
             </button>
           </div>
         ))}
+        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
       <form
         className="market-form"
@@ -1413,7 +1412,7 @@ function StoreDiscounts({ store }: { store: PublicMarketStore }) {
         </div>
         <fieldset>
           <legend>Eligible Products · Leave Clear for All</legend>
-          {products.data?.map((p) => (
+          {products.data?.items.map((p) => (
             <label className="checkbox-label market-consent" key={p.id}>
               <input
                 type="checkbox"
@@ -1443,6 +1442,8 @@ function StoreDiscounts({ store }: { store: PublicMarketStore }) {
           Codes and sales do not stack. The greatest eligible single discount
           applies. Times are stored in UTC.
         </p>
+        <ErrorBox error={products.error} />
+        {products.data && <PageNavigation {...products.data} pending={products.loading} onPage={setProductPage} label="Product Choices" />}
         <ErrorBox error={task.error} />
         <button className="button subtle" disabled={task.pending}>
           Save Discount
@@ -1452,8 +1453,9 @@ function StoreDiscounts({ store }: { store: PublicMarketStore }) {
   );
 }
 function StoreTransactions({ store }: { store: PublicMarketStore }) {
-  const state = useExpansion(`market-store-orders:${store.id}`, () =>
-    market.sellerOrders(store.id),
+  const [page, setPage] = useState(1);
+  const state = useExpansion(`market-store-orders:${store.id}:${page}`, () =>
+    market.sellerOrders(store.id, { page, pageSize: 20, collection: "orders" }),
   );
   return (
     <section className="panel">
@@ -1510,6 +1512,7 @@ function StoreTransactions({ store }: { store: PublicMarketStore }) {
             </article>
           ))
         )}
+        {state.data?.pages && <PageNavigation page={page} pageSize={20} total={Math.max(0, ...Object.values(state.data.pages).map(value => value.total))} pending={state.loading} onPage={setPage} />}
       </DataState>
     </section>
   );
@@ -1556,11 +1559,11 @@ export function MarketplaceEditor() {
   const { id = "new" } = useParams(),
     [params] = useSearchParams(),
     person = usePerson()!,
-    account = useExpansion(`market-editor-account:${person.id}`, () =>
-      market.account(),
-    ),
     state = useExpansion(`market-editor:${id}`, () =>
       id === "new" ? Promise.resolve(null) : market.product(id, true),
+    ),
+    account = useExpansion(`market-editor-account:${person.id}:${state.data?.product.storefrontId || params.get("store") || ""}`, () =>
+      market.account({ targetId: state.data?.product.storefrontId || params.get("store") || undefined }),
     ),
     navigate = useNavigate(),
     task = useTask(),
@@ -1570,13 +1573,19 @@ export function MarketplaceEditor() {
     [date, setDate] = useState(""),
     [reason, setReason] = useState("");
   const shop =
-      account.data?.stores.find(
+      account.data?.selectedStore || state.data?.store || account.data?.stores.find(
         (s) =>
           s.id === (state.data?.product.storefrontId || params.get("store")),
       ) || account.data?.stores.find((s) => s.permission === "owner"),
-    all = useExpansion(`market-bundle-products:${shop?.id}`, () =>
-      shop ? market.products(shop.id) : Promise.resolve([]),
+    [bundlePage, setBundlePage] = useState(1),
+    all = useExpansion(`market-bundle-products:${shop?.id}:${bundlePage}`, () =>
+      shop ? market.products(shop.id, { page: bundlePage, pageSize: 20 }) : Promise.resolve(undefined),
+      { enabled: !!shop },
     );
+  const [policyCollection, setPolicyCollection] = useState<"licenses" | "refunds">("licenses"), [policyPage, setPolicyPage] = useState(1);
+  const policyChoices = useExpansion(`market-policy-choices:${policyCollection}:${policyPage}`, () => market.configuration({ collection: policyCollection, page: policyPage, pageSize: 20 }), { enabled: policyPage > 1 });
+  const licenseTemplates = [...new Map([...(state.data?.selectedPolicies?.licenses || []), ...(policyChoices.data?.licenses || account.data?.licenses || [])].map(policy => [`${policy.id}@${policy.version}`, policy])).values()];
+  const refundPolicies = [...new Map([...(state.data?.selectedPolicies?.refunds || []), ...(policyChoices.data?.refunds || account.data?.refunds || [])].map(policy => [policy.id, policy])).values()];
   useEffect(() => {
     if (state.data && !dirty) {
       const p = state.data.product;
@@ -2068,6 +2077,8 @@ export function MarketplaceEditor() {
                   <option value="pay-what-you-want">Pay What You Want</option>
                 </select>
               </Field>
+              <ErrorBox error={policyChoices.error} />
+              {(policyChoices.data?.policyPages?.licenses || account.data?.policyPages?.licenses) && <PageNavigation {...(policyChoices.data?.policyPages?.licenses || account.data!.policyPages!.licenses)} pending={policyChoices.loading} onPage={value => { setPolicyCollection("licenses"); setPolicyPage(value); }} label="License Template Choices" />}
               {form.licenses.map((l, i) => (
                 <section className="market-license-editor" key={l.id}>
                   <div className="form-grid">
@@ -2095,7 +2106,7 @@ export function MarketplaceEditor() {
                           })
                         }
                       >
-                        {account.data?.licenses.map((t) => (
+                        {licenseTemplates.map((t) => (
                           <option
                             value={`${t.id}@${t.version}`}
                             key={`${t.id}@${t.version}`}
@@ -2289,7 +2300,7 @@ export function MarketplaceEditor() {
                     value={form.refundPolicyId}
                     onChange={(e) => change({ refundPolicyId: e.target.value })}
                   >
-                    {account.data?.refunds.map((r) => (
+                    {refundPolicies.map((r) => (
                       <option value={r.id} key={r.id}>
                         {r.title}
                       </option>
@@ -2297,11 +2308,12 @@ export function MarketplaceEditor() {
                   </select>
                 </Field>
               </div>
+              {(policyChoices.data?.policyPages?.refunds || account.data?.policyPages?.refunds) && <PageNavigation {...(policyChoices.data?.policyPages?.refunds || account.data!.policyPages!.refunds)} pending={policyChoices.loading} onPage={value => { setPolicyCollection("refunds"); setPolicyPage(value); }} label="Refund Policy Choices" />}
               <details>
                 <summary>Selected Refund Policy</summary>
                 <p>
                   {
-                    account.data?.refunds.find(
+                    refundPolicies.find(
                       (r) => r.id === form.refundPolicyId,
                     )?.text
                   }
@@ -2309,8 +2321,8 @@ export function MarketplaceEditor() {
               </details>
               <fieldset>
                 <legend>Same-Storefront Bundle</legend>
-                {all.data
-                  ?.filter(
+                {all.data?.items
+                  .filter(
                     (p) =>
                       p.id !== id &&
                       p.state === "published" &&
@@ -2332,6 +2344,8 @@ export function MarketplaceEditor() {
                       {p.title}
                     </label>
                   ))}
+                <ErrorBox error={all.error} />
+                {all.data && <PageNavigation {...all.data} pending={all.loading} onPage={setBundlePage} label="Bundle Product Choices" />}
               </fieldset>
               <div className="form-grid">
                 <Field label="Free Browser Play">
@@ -2506,13 +2520,14 @@ export function MarketplaceEditor() {
 }
 function ReleaseManager({
   product,
-  detail,
+  detail: initialDetail,
   onSaved,
 }: {
   product: MarketProduct;
   detail: Awaited<ReturnType<typeof market.product>>;
   onSaved: () => Promise<void>;
 }) {
+  const [releasePage, setReleasePage] = useState(1), [filePage, setFilePage] = useState(1), [list, setList] = useState<"releases" | "files">("releases");
   const task = useTask(),
     [release, setRelease] = useState<MarketRelease>(),
     [version, setVersion] = useState(""),
@@ -2532,11 +2547,15 @@ function ReleaseManager({
       name: string;
       purpose: string;
     }>();
-  const selected = detail.releases.find((r) => r.id === release?.id) || release,
+  const details = useExpansion(`market-release-manager:${product.id}:${release?.id || ""}:${releasePage}:${filePage}:${list}`, () => market.product(product.id, true, { collection: list, page: list === "files" ? filePage : releasePage, pageSize: 20, targetId: release?.id }), { enabled: !!release || releasePage > 1 });
+  const detail = details.data || initialDetail;
+  const selected = detail.selectedRelease || detail.releases.find((r) => r.id === release?.id) || release,
     files = detail.files?.filter((f) => f.releaseId === selected?.id) || [];
   return (
     <section className="panel market-form">
       <h2>Releases & Files</h2>
+      <ErrorBox error={details.error} />
+      {details.error && <button type="button" className="text-link" onClick={() => void details.refresh()}>Retry Release Details</button>}
       <div className="market-manage-list">
         {detail.releases.map((r) => (
           <div className="setting-row" key={r.id}>
@@ -2545,6 +2564,8 @@ function ReleaseManager({
             <button
               className="text-link"
               onClick={() => {
+                setFilePage(1);
+                setList("files");
                 setRelease(r);
                 setVersion(r.version);
                 setMajor(r.majorVersion);
@@ -2558,6 +2579,7 @@ function ReleaseManager({
           </div>
         ))}
       </div>
+      {detail.pages?.releases && <PageNavigation {...detail.pages.releases} pending={details.loading} onPage={value => { setList("releases"); setReleasePage(value); }} label="Release Pages" />}
       <form
         className="form-stack"
         onSubmit={(e) => {
@@ -2810,6 +2832,7 @@ function ReleaseManager({
           </div>
         </>
       )}
+      {selected && detail.pages?.files && <PageNavigation {...detail.pages.files} pending={details.loading} onPage={value => { setList("files"); setFilePage(value); }} label="Release File Pages" />}
       <ErrorBox error={task.error} />
       {confirm && (
         <Confirm

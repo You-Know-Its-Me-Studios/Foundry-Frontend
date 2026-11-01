@@ -49,7 +49,7 @@ export function PortfolioWizard() {
   const state = useExpansion(`editor:portfolio:${id}`, () =>
     id === "new"
       ? Promise.resolve(undefined)
-      : expansionServices.community.get("portfolios", id),
+      : expansionServices.community.get("portfolios", id, { purpose: "edit" }),
   );
   const [form, setForm] = useState<Draft>(),
     [sample, setSample] = useState<PortfolioItem>(),

@@ -447,6 +447,7 @@ export interface PublicMarketStore {
   updatedAt: string;
   demo?: boolean;
   permission: "owner" | "manager" | "visitor";
+  staffCount?: number;
   staff?: MarketStore["staff"];
   plan?: MarketPlan;
   subscriptionStatus?: string;
@@ -460,6 +461,7 @@ export interface PublicMarketStore {
   processingDebt?: number;
 }
 export interface MarketConfiguration {
+  policyPages?: Record<string, { page: number; pageSize: number; total: number }>;
   taxCodes: { id: string; label: string }[];
   categories: readonly { value: MarketCategory; label: string }[];
   pricing: typeof MARKET_DEFAULTS & { plans: typeof SELLER_PLANS };
@@ -484,6 +486,9 @@ export interface MarketConfiguration {
   demo: boolean;
 }
 export interface MarketAccount extends MarketConfiguration {
+  storeSummary?: { owned: number; managed: number; invited: number };
+  selectedStore?: PublicMarketStore;
+  pages?: Record<string, { page: number; pageSize: number; total: number }>;
   stores: PublicMarketStore[];
   verification: MarketVerification;
   sellerEligibility?: { allowed: boolean; reason?: string };
@@ -497,6 +502,11 @@ export interface MarketAccount extends MarketConfiguration {
   agreementSigned: boolean;
 }
 export interface MarketProductDetail extends MarketConfiguration {
+  ownReview?: MarketReview | null;
+  selectedPolicies?: Pick<MarketConfiguration, "licenses" | "refunds">;
+  pages?: Record<string, { page: number; pageSize: number; total: number }>;
+  selectedRelease?: MarketRelease;
+  selectedFiles?: Omit<MarketFile, "objectKey" | "uploadId" | "archive">[];
   playables: {
     id: string;
     name: string;
@@ -541,7 +551,10 @@ export interface MarketCart {
   revision: number;
 }
 export interface MarketLibrary {
+  selectedOrder?: MarketOrder;
+  pages?: Record<string, { page: number; pageSize: number; total: number }>;
   items: {
+    order?: MarketOrder;
     entitlement: MarketEntitlement;
     product: MarketProduct;
     release: MarketRelease | null;

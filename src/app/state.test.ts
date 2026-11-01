@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   view: vi.fn(),
   session: vi.fn(),
   summary: vi.fn(),
+  notifications: vi.fn(),
   reconcile: vi.fn(),
   retryListeners: new Set<() => void>(),
 }));
@@ -35,6 +36,10 @@ vi.mock("../services/connection", () => ({
   withReadScope: (_signal: AbortSignal, loader: () => Promise<unknown>) =>
     loader(),
   isRequestCancelled: (error: Error) => error.name === "AbortError",
+}));
+vi.mock("../services/data", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../services/data")>()),
+  notificationServices: { list: mocks.notifications },
 }));
 import { AppProvider, useApp } from "./state";
 import { RequireSession } from "../components/ui";
@@ -181,6 +186,7 @@ beforeEach(() => {
     .mockImplementation(() =>
       Promise.resolve({ profileId: mocks.user, areas: [], stores: [] }),
     );
+  mocks.notifications.mockReset().mockImplementation(async () => ({ profileId: mocks.user, items: [], total: 0, unread: 0, cutoff: "boundary", page: 1, pageSize: 6 }));
   observed = [];
   container = document.createElement("div");
   document.body.append(container);
@@ -205,7 +211,7 @@ it("renders children immediately but keeps an unresolved account distinct from s
     "anonymous",
   );
   expect(container.textContent).toContain("Sign In to Continue");
-  expect(latest.mutationRevision).toBe(0);
+  expect(mocks.summary).not.toHaveBeenCalled();
 });
 it("coalesces focus while pending and installs account and scoped view together", async () => {
   mocks.user = "member-a";
@@ -225,7 +231,7 @@ it("coalesces focus while pending and installs account and scoped view together"
   expect(observed).toEqual(["none/none", "member-a/member-a@example.test"]);
   const signal = mocks.session.mock.calls[0][0];
   expect(mocks.view.mock.calls[0][0]).toBe(signal);
-  expect(mocks.summary.mock.calls[0][0]).toBe(signal);
+  expect(mocks.summary).not.toHaveBeenCalled();
 });
 it("preserves loaded content and draft input after a transient background failure", async () => {
   mocks.user = "member-a";
@@ -251,20 +257,17 @@ it("preserves loaded content and draft input after a transient background failur
   expect(latest.appLoading).toBe(false);
   expect(container.querySelector("input")).toBe(input);
   await act(async () => resumed.resolve(session("member-a")));
-  expect(latest.mutationRevision).toBe(0);
+  expect(mocks.summary).not.toHaveBeenCalled();
 });
-it("keeps an authenticated view usable when its workspace summary fails", async () => {
+it("keeps workspace summaries outside account bootstrap", async () => {
   mocks.user = "member-a";
   mocks.summary.mockRejectedValueOnce(new Error("Workspace could not load"));
   await mount();
   expect(latest.appLoading).toBe(false);
   expect(latest.account?.email).toBe("member-a@example.test");
   expect(container.textContent).toContain("Protected Content");
-  expect(latest.loadError).toBe("Workspace could not load");
-  await act(async () => {
-    mocks.retryListeners.forEach((listener) => listener());
-  });
-  expect(latest.workspace?.profileId).toBe("member-a");
+  expect(mocks.summary).not.toHaveBeenCalled();
+  expect(latest.workspace).toBeUndefined();
   expect(latest.loadError).toBeUndefined();
 });
 it("clears old private state on account changes and ignores a late old-account response", async () => {
@@ -331,7 +334,12 @@ it("queues a fresh read after a concurrent mutation without replaying the mutati
   await act(async () => {
     window.dispatchEvent(new Event("focus"));
   });
-  const mutation = vi.fn().mockResolvedValue("saved");
+  const mutation = vi.fn(async () => {
+    const reads: Promise<unknown>[] = [];
+    window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "/profiles/me", waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
+    await Promise.all(reads);
+    return "saved";
+  });
   let completion!: Promise<string>;
   await act(async () => {
     completion = latest.act(mutation);
@@ -344,7 +352,7 @@ it("queues a fresh read after a concurrent mutation without replaying the mutati
   expect(mutation).toHaveBeenCalledOnce();
   expect(mocks.view).toHaveBeenCalledTimes(3);
   expect(latest.data.revision).toBe(3);
-  expect(latest.mutationRevision).toBe(1);
+  expect(mocks.summary).not.toHaveBeenCalled();
 });
 it("does not let an initial failure become an anonymous account or sign-in prompt", async () => {
   mocks.session.mockRejectedValueOnce(new Error("Connection interrupted"));
@@ -357,18 +365,17 @@ it("does not let an initial failure become an anonymous account or sign-in promp
 it("cancels a dismissed notification read and cannot install its late result", async () => {
   mocks.user = "member-a";
   await mount();
-  const pending = deferred<ViewData>();
-  mocks.view.mockReturnValueOnce(pending.promise);
+  const pending = deferred<{ profileId: string; items: ViewData["notifications"]; total: number; unread: number; cutoff: string; page: number; pageSize: number }>();
+  mocks.notifications.mockReturnValueOnce(pending.promise);
   const controller = new AbortController();
   let completion!: Promise<void>;
   await act(async () => {
     completion = latest.refreshNotifications(controller.signal);
   });
-  const readSignal = mocks.view.mock.calls[1][0] as AbortSignal;
+  const readSignal = mocks.notifications.mock.calls[0][1] as AbortSignal;
   controller.abort();
   expect(readSignal.aborted).toBe(true);
-  const late = view("member-a", 2);
-  late.notifications = [{ id: "stale" }] as ViewData["notifications"];
+  const late = { profileId: "member-a", items: [{ id: "stale" }] as ViewData["notifications"], total: 1, unread: 1, cutoff: "late", page: 1, pageSize: 6 };
   await act(async () => {
     pending.resolve(late);
     await completion;

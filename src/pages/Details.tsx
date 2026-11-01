@@ -1,3 +1,5 @@
+import { PageNavigation } from "../components/PageNavigation";
+import { ScopedData, useRouteData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { CourseCompletions } from "../courses/CourseCompletions";
 import { isDemoMode } from "../services/api";
@@ -580,6 +582,9 @@ export function RoleDetail() {
   );
 }
 function ApplicationForm({ role }: { role: Role }) {
+  return <ScopedData scope="profile-edit" query={{ collection: "profile" }} wait><ApplicationFields role={role} /></ScopedData>;
+}
+function ApplicationFields({ role }: { role: Role }) {
   const person = usePerson()!;
   const { services } = useApp();
   const task = useTask();
@@ -680,13 +685,12 @@ function ApplicationForm({ role }: { role: Role }) {
     </form>
   );
 }
-export function InviteModal({
-  person,
-  onClose,
-}: {
-  person: Profile;
-  onClose: () => void;
-}) {
+export function InviteModal(props: { person: Profile; onClose: () => void }) {
+  const [page, setPage] = useState(1);
+  return <ScopedData scope="options" query={{ collection: "invite", profileIds: props.person.id, page, pageSize: 20 }} wait><InviteForm {...props} onPage={setPage} /></ScopedData>;
+}
+function InviteForm({ person, onClose, onPage }: { person: Profile; onClose: () => void; onPage: (page: number) => void }) {
+  const state = useRouteData();
   const { data, services } = useApp();
   const actor = usePerson();
   const allowance = useIntroductionCost(person.id);
@@ -721,7 +725,9 @@ export function InviteModal({
     );
   const [roleId, setRoleId] = useState(roles[0]?.id || "");
   const [message, setMessage] = useState("");
-  const selected = roles.find((r) => r.id === roleId);
+  const selectedRoleId = roles.some(role => role.id === roleId) ? roleId : roles[0]?.id || "";
+  const selected = roles.find((r) => r.id === selectedRoleId);
+  if (state.loading || state.error) return <Modal title={`Invite ${person.name.split(" ")[0]} to a Project`} onClose={onClose} wide><ErrorBox error={state.error} />{state.loading && <p role="status">Loading Project Choices...</p>}{state.error && <button type="button" className="button subtle" onClick={() => void state.refresh()}>Retry Project Choices</button>}</Modal>;
   return (
     <Modal
       title={`Invite ${person.name.split(" ")[0]} to a Project`}
@@ -755,7 +761,7 @@ export function InviteModal({
             e.preventDefault();
             void task.run(async () => {
               const i = await services.recruitment.invite({
-                roleId,
+                roleId: selectedRoleId,
                 recipientId: person.id,
                 message,
               });
@@ -765,7 +771,7 @@ export function InviteModal({
           }}
         >
           <Field label="Project and Role">
-            <select value={roleId} onChange={(e) => setRoleId(e.target.value)}>
+            <select value={selectedRoleId} onChange={(e) => setRoleId(e.target.value)}>
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
                   {enumLabel(

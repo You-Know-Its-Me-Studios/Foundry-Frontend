@@ -1,3 +1,6 @@
+import { PageNavigation } from "../components/PageNavigation";
+import { useState } from "react";
+import { ScopedData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { Link } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -7,6 +10,9 @@ import { DataState } from "../components/ExpansionUI";
 import { ErrorBox, PageHead } from "../components/ui";
 
 export function FollowingActivity() {
+  return <ScopedData scope="library" query={{ collection: "activity", pageSize: 5 }}><FollowingActivityBody /></ScopedData>;
+}
+function FollowingActivityBody() {
   const { data } = useApp();
   const updates = data.updates
     .filter(
@@ -61,7 +67,8 @@ export function ManageFollowing() {
   const { data, services } = useApp(),
     person = usePerson()!,
     task = useTask();
-  const creators = useExpansion(`following:${person.id}`, () => market.saved());
+  const [creatorPage, setCreatorPage] = useState(1);
+  const creators = useExpansion(`following:${person.id}:${creatorPage}`, () => market.saved({ collection: "stores", page: creatorPage, pageSize: 20 }));
   const projects = data.projects.filter((p) =>
     data.follows.some((f) => f.projectId === p.id),
   );
@@ -125,6 +132,7 @@ export function ManageFollowing() {
           ) : (
             <p>No Followed Creators</p>
           )}
+          {creators.data?.pages?.stores && <PageNavigation {...creators.data.pages.stores} pending={creators.loading} onPage={setCreatorPage} />}
         </DataState>
       </section>
       <Link className="text-link" to="/workspace/notifications/preferences">

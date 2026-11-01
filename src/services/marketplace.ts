@@ -1,3 +1,4 @@
+import type { ViewData } from "../domain/models";
 import type { SellerPayouts, SellerPayoutDetails } from "../domain/payouts";
 import { request, API_BASE } from "./api";
 import type {
@@ -20,6 +21,9 @@ import type {
   PublicMarketStore,
   MarketAllowance,
 } from "../domain/marketplace";
+export interface MarketReadOptions { page?: number; pageSize?: number; collection?: string; targetId?: string; q?: string }
+export interface MarketPageInfo { page: number; pageSize: number; total: number }
+function readQuery(options: MarketReadOptions = {}) { const params = new URLSearchParams(); for (const [key, value] of Object.entries(options)) if (value !== undefined) params.set(key, String(value)); return params.toString(); }
 export interface StoreInput {
   handle: string;
   name: string;
@@ -33,6 +37,7 @@ export interface StoreInput {
   revision: number;
 }
 export interface MarketBilling {
+  pages?: Record<string, MarketPageInfo>;
   store: PublicMarketStore;
   allowance: MarketAllowance;
   orders: MarketOrder[];
@@ -68,6 +73,7 @@ export interface CheckoutInput {
 }
 export interface MarketAdministration {
   configuration: MarketConfiguration;
+  pages?: Record<string, MarketPageInfo>;
   stores: PublicMarketStore[];
   products: MarketProduct[];
   reports: MarketSupport[];
@@ -101,11 +107,11 @@ export interface MarketplaceServices {
     text: string;
     reason: string;
   }): Promise<MarketAdministration>;
-  configuration(): Promise<MarketConfiguration>;
-  account(): Promise<MarketAccount>;
+  configuration(options?: MarketReadOptions): Promise<MarketConfiguration>;
+  account(options?: MarketReadOptions): Promise<MarketAccount>;
   search(filters: MarketSearch): Promise<MarketPage<MarketProduct>>;
-  product(id: string, manage?: boolean): Promise<MarketProductDetail>;
-  store(id: string): Promise<
+  product(id: string, manage?: boolean, options?: MarketReadOptions): Promise<MarketProductDetail>;
+  store(id: string, page?: number): Promise<
     PublicMarketStore & {
       products: MarketPage<MarketProduct>;
       following: boolean;
@@ -114,7 +120,7 @@ export interface MarketplaceServices {
   >;
   saveStore(input: StoreInput, id?: string): Promise<PublicMarketStore>;
   publishStore(id: string): Promise<void>;
-  products(storeId: string): Promise<MarketProduct[]>;
+  products(storeId: string, options?: MarketReadOptions): Promise<MarketPage<MarketProduct>>;
   saveProduct(
     storeId: string,
     input: MarketProductInput,
@@ -147,6 +153,7 @@ export interface MarketplaceServices {
   ): Promise<{ id: string; signedAt: string }>;
   signatureUrl(id: string): string;
   agreementUrl(): string;
+  staffList(storeId: string, options?: MarketReadOptions): Promise<MarketPage<NonNullable<PublicMarketStore["staff"]>[number]> & { related?: Partial<ViewData> }>;
   invite(storeId: string, profileId: string): Promise<void>;
   staff(
     storeId: string,
@@ -162,13 +169,13 @@ export interface MarketplaceServices {
   reconcile(id: string): Promise<MarketOrder>;
   retry(id: string): Promise<MarketOrder | { url: string }>;
   cancelPreorder(id: string): Promise<MarketOrder>;
-  library(): Promise<MarketLibrary>;
+  library(options?: MarketReadOptions): Promise<MarketLibrary>;
   payouts(id?: string, page?: number): Promise<SellerPayouts>;
   payoutDetails(id: string | undefined, payoutId: string): Promise<SellerPayoutDetails>;
   reconcilePayouts(id?: string, repaymentId?: string): Promise<void>;
   repaySellerBalance(id: string | undefined, requestId: string): Promise<{ id: string; url: string }>;
   retryPayout(id: string | undefined, payoutId: string): Promise<SellerPayouts>;
-  billing(id: string): Promise<MarketBilling>;
+  billing(id: string, options?: MarketReadOptions): Promise<MarketBilling>;
   planPreview(
     id: string,
     plan: MarketPlan,
@@ -189,9 +196,9 @@ export interface MarketplaceServices {
   portal(id: string): Promise<{ url: string }>;
   countries(): Promise<string[]>;
   sellerOrders(
-    id: string,
-  ): Promise<{ orders: MarketOrder[]; ledger: any[]; financial: boolean }>;
-  discounts(storeId: string): Promise<MarketDiscount[]>;
+    id: string, options?: MarketReadOptions,
+  ): Promise<{ orders: MarketOrder[]; ledger: any[]; financial: boolean; pages?: Record<string, MarketPageInfo> }>;
+  discounts(storeId: string, options?: MarketReadOptions): Promise<MarketPage<MarketDiscount>>;
   saveDiscount(
     storeId: string,
     input: Omit<MarketDiscount, "id" | "storefrontId" | "uses">,
@@ -219,13 +226,13 @@ export interface MarketplaceServices {
   }>;
   wishlist(productId: string, active: boolean): Promise<{ active: boolean }>;
   follow(storeId: string, active: boolean): Promise<{ active: boolean }>;
-  saved(): Promise<{ products: MarketProduct[]; stores: PublicMarketStore[] }>;
+  saved(options?: MarketReadOptions): Promise<{ products: MarketProduct[]; stores: PublicMarketStore[]; pages?: Record<string, MarketPageInfo> }>;
   preferences(input?: {
     creatorInApp: boolean;
     creatorEmail: boolean;
   }): Promise<{ creatorInApp: boolean; creatorEmail: boolean }>;
   review(id: string, rating: number, text: string): Promise<unknown>;
-  supportList(): Promise<MarketSupport[]>;
+  supportList(options?: MarketReadOptions): Promise<MarketPage<MarketSupport>>;
   support(id: string): Promise<MarketSupport>;
   createSupport(input: {
     productId: string;
@@ -246,7 +253,7 @@ export interface MarketplaceServices {
       allocations: { lineId: string; amount: number }[];
     },
   ): Promise<unknown>;
-  administration(): Promise<MarketAdministration>;
+  administration(options?: MarketReadOptions): Promise<MarketAdministration>;
   moderate(
     target: string,
     id: string,
@@ -274,27 +281,28 @@ export class HttpMarketplace implements MarketplaceServices {
       "POST",
       input,
     );
-  configuration = () =>
-    request<MarketConfiguration>("/marketplace/configuration");
-  account = () => request<MarketAccount>("/marketplace/account");
+  configuration = (options: MarketReadOptions = {}) =>
+    request<MarketConfiguration>(`/marketplace/configuration?${readQuery(options)}`);
+  account = (options: MarketReadOptions = {}) => request<MarketAccount>(`/marketplace/account?${readQuery(options)}`);
   search = (f: MarketSearch) =>
     request<MarketPage<MarketProduct>>(
       "/marketplace/products/search",
       "POST",
       f,
+      { safeRead: true },
     );
-  product = (id: string, manage = false) =>
+  product = (id: string, manage = false, options: MarketReadOptions = {}) =>
     request<MarketProductDetail>(
-      `/marketplace/${manage ? "manage/" : ""}products/${id}`,
+      `/marketplace/${manage ? "manage/" : ""}products/${id}?${readQuery(options)}`,
     );
-  store = (id: string) =>
+  store = (id: string, page = 1) =>
     request<
       PublicMarketStore & {
         products: MarketPage<MarketProduct>;
         following: boolean;
         owner: { id: string; name: string; handle: string; avatar: string };
       }
-    >(`/marketplace/stores/${id}`);
+    >(`/marketplace/stores/${id}?page=${page}&pageSize=12`);
   saveStore = (input: StoreInput, id?: string) =>
     request<PublicMarketStore>(
       `/marketplace/stores${id ? `/${id}` : ""}`,
@@ -303,8 +311,8 @@ export class HttpMarketplace implements MarketplaceServices {
     );
   publishStore = (id: string) =>
     request<void>(`/marketplace/stores/${id}/publish`, "POST");
-  products = (id: string) =>
-    request<MarketProduct[]>(`/marketplace/stores/${id}/products`);
+  products = (id: string, options: MarketReadOptions = {}) =>
+    request<MarketPage<MarketProduct>>(`/marketplace/stores/${id}/products?${readQuery(options)}`);
   saveProduct = (storeId: string, input: MarketProductInput, id?: string) =>
     request<MarketProduct>(
       id
@@ -362,6 +370,7 @@ export class HttpMarketplace implements MarketplaceServices {
   signatureUrl = (id: string) =>
     `${API_BASE}/marketplace/agreements/${encodeURIComponent(id)}/download`;
   agreementUrl = () => `${API_BASE}/marketplace/policies/seller/download`;
+  staffList = (storeId: string, options: MarketReadOptions = {}) => request<MarketPage<NonNullable<PublicMarketStore["staff"]>[number]> & { related?: Partial<ViewData> }>(`/marketplace/stores/${storeId}/staff?${readQuery(options)}`);
   invite = (id: string, profileId: string) =>
     request<void>(`/marketplace/stores/${id}/staff`, "POST", { profileId });
   staff = (id: string, profileId: string, action: "accept" | "revoke") =>
@@ -391,14 +400,14 @@ export class HttpMarketplace implements MarketplaceServices {
     );
   cancelPreorder = (id: string) =>
     request<MarketOrder>(`/marketplace/orders/${id}/cancel`, "POST");
-  library = () => request<MarketLibrary>("/marketplace/library");
+  library = (options: MarketReadOptions = {}) => request<MarketLibrary>(`/marketplace/library?${readQuery(options)}`);
   payouts = (id?: string, page = 1) => request<SellerPayouts>(`${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts?page=${page}`);
   payoutDetails = (id: string | undefined, payoutId: string) => request<SellerPayoutDetails>(`${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts/${payoutId}`);
   reconcilePayouts = (id?: string, repaymentId?: string) => request<void>(`${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts/reconcile`, "POST", { repaymentId });
   repaySellerBalance = (id: string | undefined, requestId: string) => request<{ id: string; url: string }>(`${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/repayments`, "POST", { requestId, accepted: true });
   retryPayout = (id: string | undefined, payoutId: string) => request<SellerPayouts>(`${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts/${payoutId}/retry`, "POST");
-  billing = (id: string) =>
-    request<MarketBilling>(`/marketplace/stores/${id}/billing`);
+  billing = (id: string, options: MarketReadOptions = {}) =>
+    request<MarketBilling>(`/marketplace/stores/${id}/billing?${readQuery(options)}`);
   planPreview = (id: string, plan: MarketPlan) =>
     request<{
       target: MarketPlan;
@@ -421,12 +430,12 @@ export class HttpMarketplace implements MarketplaceServices {
   portal = (id: string) =>
     request<{ url: string }>(`/marketplace/stores/${id}/portal`, "POST");
   countries = () => request<string[]>("/marketplace/countries");
-  sellerOrders = (id: string) =>
-    request<{ orders: MarketOrder[]; ledger: any[]; financial: boolean }>(
-      `/marketplace/stores/${id}/orders`,
+  sellerOrders = (id: string, options: MarketReadOptions = {}) =>
+    request<{ orders: MarketOrder[]; ledger: any[]; financial: boolean; pages?: Record<string, MarketPageInfo> }>(
+      `/marketplace/stores/${id}/orders?${readQuery(options)}`,
     );
-  discounts = (id: string) =>
-    request<MarketDiscount[]>(`/marketplace/stores/${id}/discounts`);
+  discounts = (id: string, options: MarketReadOptions = {}) =>
+    request<MarketPage<MarketDiscount>>(`/marketplace/stores/${id}/discounts?${readQuery(options)}`);
   saveDiscount = (
     id: string,
     input: Omit<MarketDiscount, "id" | "storefrontId" | "uses">,
@@ -563,9 +572,9 @@ export class HttpMarketplace implements MarketplaceServices {
     request<{ active: boolean }>(`/marketplace/stores/${id}/follow`, "POST", {
       active,
     });
-  saved = () =>
-    request<{ products: MarketProduct[]; stores: PublicMarketStore[] }>(
-      "/marketplace/saved",
+  saved = (options: MarketReadOptions = {}) =>
+    request<{ products: MarketProduct[]; stores: PublicMarketStore[]; pages?: Record<string, MarketPageInfo> }>(
+      `/marketplace/saved?${readQuery(options)}`,
     );
   preferences = (input?: { creatorInApp: boolean; creatorEmail: boolean }) =>
     request<{ creatorInApp: boolean; creatorEmail: boolean }>(
@@ -575,7 +584,7 @@ export class HttpMarketplace implements MarketplaceServices {
     );
   review = (id: string, rating: number, text: string) =>
     request(`/marketplace/products/${id}/review`, "POST", { rating, text });
-  supportList = () => request<MarketSupport[]>("/marketplace/support");
+  supportList = (options: MarketReadOptions = {}) => request<MarketPage<MarketSupport>>(`/marketplace/support?${readQuery(options)}`);
   support = (id: string) =>
     request<MarketSupport>(`/marketplace/support/${id}`);
   createSupport = (input: {
@@ -601,8 +610,8 @@ export class HttpMarketplace implements MarketplaceServices {
       allocations: { lineId: string; amount: number }[];
     },
   ) => request(`/marketplace/orders/${id}/refunds`, "POST", input);
-  administration = () =>
-    request<MarketAdministration>("/marketplace/administration");
+  administration = (options: MarketReadOptions = {}) =>
+    request<MarketAdministration>(`/marketplace/administration?${readQuery(options)}`);
   moderate = (target: string, id: string, action: string, reason: string) =>
     request<void>("/marketplace/administration/moderate", "POST", {
       target,

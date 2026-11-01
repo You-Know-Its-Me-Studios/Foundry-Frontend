@@ -571,6 +571,8 @@ export function ProjectCard({
   const roles = data.roles.filter(
     (r) => r.projectId === project.id && r.status === "open",
   );
+  const openRoleCount = project.openRoleCount ?? roles.length;
+  const compensationKinds = project.compensationKinds ?? [...new Set(roles.flatMap(role => role.compensation.kinds))];
   return (
     <article className={`project-card ${compact ? "compact" : ""}`}>
       <Link className="project-image-link" to={`/projects/${project.id}`}>
@@ -599,7 +601,7 @@ export function ProjectCard({
         </span>
         <span className={project.recruitment === "active" ? "accent" : ""}>
           {project.recruitment === "active"
-            ? `${roles.length} Open ${roles.length === 1 ? "Role" : "Roles"}`
+            ? `${openRoleCount} Open ${openRoleCount === 1 ? "Role" : "Roles"}`
             : enumLabel(project.recruitment)}
           {project.recruitment === "active" &&
             project.applicationAccess === "invite-only" &&
@@ -613,9 +615,7 @@ export function ProjectCard({
             {project.completed}
           </p>
           <div className="tags">
-            {Array.from(
-              new Set(roles.flatMap((r) => r.compensation.kinds)),
-            ).map((k) => (
+            {compensationKinds.map((k) => (
               <span key={k}>{enumLabel(k)}</span>
             ))}
           </div>
@@ -632,6 +632,7 @@ export function PersonCard({
   compact?: boolean;
 }) {
   const actor = usePerson();
+  const shippedWorkCount = person.shippedWorkCount ?? person.shippedWork.length;
   return (
     <article className={`person-card ${compact ? "compact" : ""}`}>
       <div className="person-card-head">
@@ -671,10 +672,10 @@ export function PersonCard({
                 {t.name} · {enumLabel(t.proficiency)}
               </span>
             ))}
-            {person.shippedWork.length > 0 && (
+            {shippedWorkCount > 0 && (
               <span>
-                {person.shippedWork.length}{" "}
-                {person.shippedWork.length === 1 ? "Release" : "Releases"}
+                {shippedWorkCount}{" "}
+                {shippedWorkCount === 1 ? "Release" : "Releases"}
               </span>
             )}
           </div>

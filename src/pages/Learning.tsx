@@ -1,3 +1,4 @@
+import { RelatedData } from "../app/data";
 import { BeginnerPaths } from "./BeginLearning";
 import { LearningNavigation } from "../courses/LearningNavigation";
 import { SessionCard } from "../components/SessionCard";
@@ -93,7 +94,7 @@ export function Learning({ kind = "resources", challenges = false }: { kind?: Co
     const path = `/workspace/editor/${kind}/new?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}${kind === "sessions" ? `&sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
     return person ? path : `/sign-in?next=${encodeURIComponent(path)}`;
   };
-  return (
+  return (<RelatedData related={state.data?.related}>
     <div className="container section expansion-page learning-page">
       <PageHead
         eyebrow={kind === "resources" ? "Foundry Learning" : "Community"}
@@ -389,5 +390,5 @@ export function Learning({ kind = "resources", challenges = false }: { kind?: Co
       </div>
       {kind === "resources" && !params.size && <BeginnerPaths />}
     </div>
-  );
+  </RelatedData>);
 }

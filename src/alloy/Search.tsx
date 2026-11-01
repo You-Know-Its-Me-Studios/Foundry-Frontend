@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { alloyApi } from "./api";
-import { humanDate, useResource } from "./state";
+import { humanDate, useResource, useAlloy, useAction, useTaskScope } from "./state";
 import {
   Avatar,
   ConversationCard,
@@ -17,7 +17,10 @@ export function SearchScreen() {
     q = params.get("q") || "",
     scope = params.get("scope") === "messages" ? "messages" : "all",
     [query, setQuery] = useState(q);
-  const state = useResource(
+  const isCurrentTask = useTaskScope(`${scope}:${q}`);
+  const accessEpoch = useRef(0);
+  const global = useAlloy(), paging = useAction();
+  const state = useResource<import("./api").SearchResult>(
     () =>
       q.trim().length >= 2
         ? alloyApi.search(q, scope)
@@ -30,6 +33,20 @@ export function SearchScreen() {
           }),
     `${scope}:${q}`,
   );
+  useEffect(() => global.messaging.onEvent(event => { if (event.type === "reset" || event.type === "sources.changed" || event.type === "conversation.revoked" || /^(access|membership|community)\./.test(event.type)) { accessEpoch.current++; state.invalidate(); void state.refresh(); } }), [global.messaging, state.refresh]);
+  async function more() {
+    const after = state.data?.next; if (!after) return;
+    const epoch = accessEpoch.current;
+    const page = await alloyApi.search(q, scope, after);
+    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
+    state.setData(previous => previous ? { ...page,
+      conversations: [...new Map([...previous.conversations, ...page.conversations].map(c => [c.id, c])).values()],
+      messages: [...new Map([...previous.messages, ...page.messages].map(m => [m.id, m])).values()],
+      people: [...new Map([...previous.people, ...page.people].map(p => [p.id, p])).values()],
+      artifacts: [...new Map([...previous.artifacts, ...page.artifacts].map(a => [a.id, a])).values()],
+      communities: [...new Map([...(previous.communities || []), ...(page.communities || [])].map(c => [c.id, c])).values()],
+    } : page);
+  }
   useEffect(() => setQuery(q), [q]);
   return (
     <div className="alloy-page">
@@ -56,7 +73,7 @@ export function SearchScreen() {
       <p className="alloy-muted">
         {scope === "messages" ? "Search your direct and group messages, including your private Flux AI conversation." : "Find listed hubs, and conversations and contributions you have access to."}
       </p>
-      <ErrorNotice error={state.error} retry={() => void state.refresh()} />
+      <ErrorNotice error={state.error || paging.error} retry={() => void state.refresh()} />
       {state.loading ? (
         <Loading label="Searching…" />
       ) : q.length < 2 ? (
@@ -66,6 +83,7 @@ export function SearchScreen() {
       ) : (
         state.data && (
           <div className="alloy-search-results">
+            {state.data.next && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(more)}>More Results</button>}
             {!!state.data.communities?.length && (
               <section>
                 <h2>Hubs</h2>

@@ -3,10 +3,11 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({ refresh: vi.fn(), read: vi.fn(), href: "/projects/one" }));
+const mock = vi.hoisted(() => ({ refresh: vi.fn(), read: vi.fn(), refreshSummary: vi.fn().mockResolvedValue(undefined), href: "/projects/one" }));
 vi.mock("../app/state", () => ({
   useApp: () => ({
     data: {
+      session: { profileId: "member" },
       notifications: [
         {
           id: "one",
@@ -20,9 +21,16 @@ vi.mock("../app/state", () => ({
     },
     services: { notifications: { read: mock.read } },
     refreshNotifications: mock.refresh,
+    refreshNotificationSummary: mock.refreshSummary,
+    notificationSummary: { profileId: "member", unread: 1, total: 1, cutoff: "boundary" },
+    account: null,
   }),
   useTask: () => ({}),
   usePerson: () => undefined,
+}));
+vi.mock("../services/data", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../services/data")>()),
+  notificationServices: { list: async () => ({ profileId: "member", items: [{ id: "one", title: "New Update", body: "A stored update", href: mock.href, read: false, createdAt: "2026-10-27T10:00:00Z" }], total: 1, unread: 1, cutoff: "boundary", page: 1, pageSize: 20 }) },
 }));
 import { NotificationMenu } from "./NotificationMenu";
 import { Notifications } from "../pages/Workspace";

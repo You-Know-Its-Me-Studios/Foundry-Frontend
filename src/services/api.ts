@@ -220,6 +220,11 @@ export async function request<T = void>(
     )
   )
     clearSession();
+  if (method.toUpperCase() !== "GET" && !options.safeRead) {
+    const reads: Promise<unknown>[] = [];
+    window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path, waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
+    await Promise.all(reads);
+  }
   return data as T;
 }
 const reinitialize = async () => {

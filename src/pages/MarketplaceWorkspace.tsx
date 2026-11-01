@@ -1,3 +1,4 @@
+import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
@@ -29,13 +30,15 @@ import {
   marketFileSize,
 } from "../components/MarketplaceUI";
 export function MarketplaceLibrary() {
+  const [params, setParams] = useSearchParams();
+  const collection = params.get("collection") || (params.has("order") ? "orders" : "entitlements"), page = Math.max(1, Number(params.get("page")) || 1);
+  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
   const person = usePerson()!,
-    state = useExpansion(`market-library:${person.id}`, () => market.library()),
+    state = useExpansion(`market-library:${person.id}:${collection}:${page}:${params.get("order") || ""}`, () => market.library({ collection, page, pageSize: 20, targetId: params.get("order") || undefined })),
     config = useExpansion("market-library-config", () =>
       market.configuration(),
     ),
     task = useTask(),
-    [params] = useSearchParams(),
     [access, setAccess] = useState<{
       file: { id: string; name: string; purpose: string };
       paid: boolean;
@@ -61,6 +64,7 @@ export function MarketplaceLibrary() {
           </Link>
         }
       />
+      <nav className="tab-bar" aria-label="Library History">{[["entitlements", "Products"], ["orders", "Orders & Preorders"], ["legacyOrders", "Earlier Purchases"]].map(([key, title]) => <button key={key} className={collection === key ? "active" : ""} onClick={() => { const next = new URLSearchParams(params); next.set("collection", key); next.delete("page"); next.delete("order"); setParams(next); }}>{title}</button>)}</nav>
       <DataState
         loading={state.loading}
         error={state.error}
@@ -71,7 +75,7 @@ export function MarketplaceLibrary() {
             {state.data.demo && (
               <p className="demo-note">Demo Purchases · No Real Payments</p>
             )}
-            {!state.data.items.length ? (
+            {collection === "entitlements" && (!state.data.items.length ? (
               <Empty
                 title="No Products Acquired Yet"
                 body="Free claims and completed purchases appear here. Unfulfilled preorders stay in your order list."
@@ -139,9 +143,7 @@ export function MarketplaceLibrary() {
                               onClick={() =>
                                 setAccess({
                                   file,
-                                  paid: !!state.data?.orders.find(
-                                    (o) => o.id === item.entitlement.orderId,
-                                  )?.productAmount,
+                                  paid: !!item.order?.productAmount,
                                   kind: "download",
                                 })
                               }
@@ -155,9 +157,7 @@ export function MarketplaceLibrary() {
                                 onClick={() =>
                                   setAccess({
                                     file,
-                                    paid: !!state.data?.orders.find(
-                                      (o) => o.id === item.entitlement.orderId,
-                                    )?.productAmount,
+                                    paid: !!item.order?.productAmount,
                                     kind: "play",
                                   })
                                 }
@@ -186,14 +186,14 @@ export function MarketplaceLibrary() {
                   </article>
                 ))}
               </div>
-            )}
-            {!!state.data.orders.length && (
+            ))}
+            {collection === "orders" && (
               <section className="market-section">
                 <h2>Orders & Preorders</h2>
-                {!state.data.orders.length ? (
+                {!state.data.orders.length && !state.data.selectedOrder ? (
                   <p>No orders yet.</p>
                 ) : (
-                  state.data.orders.map((order) => (
+                  [...new Map([...(state.data.selectedOrder ? [state.data.selectedOrder] : []), ...state.data.orders].map(order => [order.id, order])).values()].map((order) => (
                     <details
                       className="market-order"
                       key={order.id}
@@ -326,7 +326,7 @@ export function MarketplaceLibrary() {
                 )}
               </section>
             )}
-            {state.data.legacyOrders.length > 0 && (
+            {collection === "legacyOrders" && (
               <section className="market-section">
                 <h2>Earlier Product Purchases</h2>
                 {state.data.legacyOrders.map((o) => (
@@ -341,6 +341,7 @@ export function MarketplaceLibrary() {
             )}
           </>
         )}
+        {state.data?.pages?.[collection] && <PageNavigation {...state.data.pages[collection]} pending={state.loading} onPage={selectPage} />}
       </DataState>
       <div className="actions mt">
         <Link className="text-link" to="/workspace/saved?tab=products">
@@ -373,19 +374,18 @@ export function MarketplaceLibrary() {
   );
 }
 export function MarketplaceSupport() {
+  const [requestPage, setRequestPage] = useState(1), [orderPage, setOrderPage] = useState(1);
   const person = usePerson()!,
     [params, setParams] = useSearchParams(),
-    state = useExpansion(`market-support:${person.id}`, () =>
-      market.supportList(),
+    state = useExpansion(`market-support:${person.id}:${requestPage}`, () =>
+      market.supportList({ page: requestPage, pageSize: 20 }),
     ),
     config = useExpansion("market-support-config", () =>
       market.configuration(),
     ),
-    library = useExpansion(`support-library:${person.id}`, () =>
-      market.library(),
-    ),
-    account = useExpansion(`support-account:${person.id}`, () =>
-      market.account(),
+    library = useExpansion(`support-library:${person.id}:${orderPage}`, () =>
+      market.library({ collection: "orders", page: orderPage, pageSize: 20 }),
+      { enabled: !params.has("case") },
     ),
     task = useTask();
   const [productId, setProductId] = useState(params.get("product") || ""),
@@ -405,7 +405,7 @@ export function MarketplaceSupport() {
     [refundAmount, setRefundAmount] = useState<Record<string, string>>({}),
     [reason, setReason] = useState("");
   useEffect(() => setResolutionNote(""), [caseId]);
-  const inspectedOrder = selected?.orderId || params.get("order");
+  const inspectedOrder = selected?.orderId || orderId || params.get("order");
   const currentOrder = useExpansion(
     `support-order:${person.id}:${inspectedOrder}`,
     () =>
@@ -461,8 +461,8 @@ export function MarketplaceSupport() {
             error={state.error}
             retry={() => void state.refresh()}
           >
-            {state.data?.length ? (
-              state.data.map((t) => (
+            {state.data?.items.length ? (
+              state.data.items.map((t) => (
                 <button
                   className={`market-thread-choice ${selected?.id === t.id ? "active" : ""}`}
                   key={t.id}
@@ -482,6 +482,7 @@ export function MarketplaceSupport() {
             ) : (
               <p>No support requests yet.</p>
             )}
+            {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setRequestPage} label="Support Requests" />}
           </DataState>
         </aside>
         <div>
@@ -741,7 +742,7 @@ export function MarketplaceSupport() {
                   }}
                 >
                   <option value="">No Order / Product Question</option>
-                  {library.data?.orders
+                  {[...new Map([...(currentOrder.data ? [currentOrder.data] : []), ...(library.data?.orders || [])].map(order => [order.id, order])).values()]
                     .filter((o) => o.lines.length)
                     .map((o) => (
                       <option value={o.id} key={o.id}>
@@ -751,6 +752,8 @@ export function MarketplaceSupport() {
                     ))}
                 </select>
               </Field>
+              <ErrorBox error={library.error} />
+              {library.data?.pages?.orders && <PageNavigation {...library.data.pages.orders} pending={library.loading} onPage={setOrderPage} label="Order Choices" />}
               <Field label="Request Type">
                 <select
                   value={kind}
@@ -880,8 +883,13 @@ export function MarketplaceSupport() {
   );
 }
 export function MarketplaceAdministration() {
-  const state = useExpansion("market-administration", () =>
-      market.administration(),
+  const [params, setParams] = useSearchParams();
+  const collection = params.get("collection") || "products", page = Math.max(1, Number(params.get("page")) || 1);
+  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
+  const [productPage, setProductPage] = useState(1);
+  const productChoices = useExpansion(`market-administration-products:${productPage}`, () => market.administration({ collection: "products", page: productPage, pageSize: 20 }), { enabled: collection === "limits" });
+  const state = useExpansion(`market-administration:${collection}:${page}`, () =>
+      market.administration({ collection, page, pageSize: 20 }),
     ),
     task = useTask(),
     [moderation, setModeration] = useState<{
@@ -926,6 +934,7 @@ export function MarketplaceAdministration() {
           </>
         }
       />
+      <nav className="tab-bar wrapped-tabs" aria-label="Marketplace Administration">{["products", "stores", "reports", "orders", "refunds", "limits", "jobs", "policies", "reviews", "audit"].map(key => <button key={key} className={collection === key ? "active" : ""} onClick={() => setParams({ collection: key })}>{marketLabel(key)}</button>)}</nav>
       <DataState
         loading={state.loading}
         error={state.error}
@@ -964,7 +973,7 @@ export function MarketplaceAdministration() {
                 fees are not net profit.
               </p>
             </section>
-            <section className="panel">
+            {collection === "products" && (<section className="panel">
               <h2>Products</h2>
               {!state.data.products.length ? (
                 <p>No Marketplace products.</p>
@@ -996,8 +1005,8 @@ export function MarketplaceAdministration() {
                   </div>
                 ))
               )}
-            </section>
-            <section className="panel">
+            </section>)}
+            {collection === "stores" && (<section className="panel">
               <h2>Storefronts</h2>
               {state.data.stores.map((s) => (
                 <div className="setting-row" key={s.id}>
@@ -1022,8 +1031,8 @@ export function MarketplaceAdministration() {
                   </button>
                 </div>
               ))}
-            </section>
-            <section className="panel">
+            </section>)}
+            {collection === "reports" && (<section className="panel">
               <h2>Escalated Support & Reports</h2>
               {state.data.reports.length ? (
                 state.data.reports.map((t) => (
@@ -1040,8 +1049,8 @@ export function MarketplaceAdministration() {
               ) : (
                 <p>No escalated cases.</p>
               )}
-            </section>
-            <section className="panel">
+            </section>)}
+            {["orders", "refunds"].includes(collection) && (<section className="panel">
               <h2>Orders & Refunds</h2>
               {state.data.orders.length ? (
                 state.data.orders.map((o) => (
@@ -1063,7 +1072,7 @@ export function MarketplaceAdministration() {
                   </details>
                 ))
               ) : (
-                <p>No Marketplace orders.</p>
+                collection === "orders" ? <p>No Marketplace orders.</p> : null
               )}
               {state.data.refunds.map((r) => (
                 <p key={r.id}>
@@ -1071,8 +1080,8 @@ export function MarketplaceAdministration() {
                   Commission {marketLabel(r.commissionState || "pending")}
                 </p>
               ))}
-            </section>
-            <section className="panel market-form">
+            </section>)}
+            {collection === "limits" && (<section className="panel market-form">
               <h2>Download Limit Exception</h2>
               <form
                 className="form-stack"
@@ -1095,13 +1104,15 @@ export function MarketplaceAdministration() {
                     onChange={(e) => setLimitId(e.target.value)}
                   >
                     <option value="">Choose Product</option>
-                    {state.data.products.map((p) => (
+                    {productChoices.data?.products.map((p) => (
                       <option value={p.id} key={p.id}>
                         {p.title}
                       </option>
                     ))}
                   </select>
                 </Field>
+                <ErrorBox error={productChoices.error} />
+                {productChoices.data?.pages?.products && <PageNavigation {...productChoices.data.pages.products} pending={productChoices.loading} onPage={setProductPage} label="Product Choices" />}
                 <Field label="Total Release Limit (GB)">
                   <input
                     type="number"
@@ -1123,8 +1134,8 @@ export function MarketplaceAdministration() {
                   Approve Limit Exception
                 </button>
               </form>
-            </section>
-            <section className="panel">
+            </section>)}
+            {collection === "jobs" && (<section className="panel">
               <h2>Background Work</h2>
               {state.data.jobs.length ? (
                 state.data.jobs.map((job) => (
@@ -1137,8 +1148,8 @@ export function MarketplaceAdministration() {
               ) : (
                 <p>No pending Marketplace work.</p>
               )}
-            </section>
-            <section className="panel">
+            </section>)}
+            {collection === "policies" && (<section className="panel">
               <h2>Published Policy Templates</h2>
               <details>
                 <summary>Publish a New Policy Version</summary>
@@ -1264,8 +1275,8 @@ export function MarketplaceAdministration() {
                   )}
                 </details>
               ))}
-            </section>
-            <section className="panel">
+            </section>)}
+            {collection === "reviews" && (<section className="panel">
               <h2>Product Reviews</h2>
               {state.data.reviews.length ? (
                 state.data.reviews.map((r) => (
@@ -1303,17 +1314,18 @@ export function MarketplaceAdministration() {
               ) : (
                 <p>No product reviews submitted.</p>
               )}
-            </section>
-            <section className="panel">
+            </section>)}
+            {collection === "audit" && (<section className="panel">
               <h2>Audit Trail</h2>
               {state.data.audit.map((a) => (
                 <p className="small" key={a.id}>
                   {a.action} · {a.targetId} · <DateLabel value={a.at} />
                 </p>
               ))}
-            </section>
+            </section>)}
           </>
         )}
+        {state.data?.pages?.[collection] && <PageNavigation {...state.data.pages[collection]} pending={state.loading} onPage={selectPage} />}
       </DataState>
       <ErrorBox error={task.error} />
       {moderation && (

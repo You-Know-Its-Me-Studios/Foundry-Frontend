@@ -104,6 +104,7 @@ export type Community = {
   listingVisibility?: ListingVisibility;
   permissions?: Permissions;
   memberCount?: number;
+  unread?: number;
   memberProfiles?: Person[];
   visibility: "public" | "restricted" | "private";
   roles: Role[];
@@ -182,8 +183,10 @@ export type Home = {
   artifacts?: Artifact[];
   requests: WorkRequest[];
   invites?: Invite[];
-  profiles?: Person[];
   cursor?: number;
+  directUnread?: number;
+  departedOverrideIds?: string[];
+  pages?: Record<string, string | undefined>;
   conversationRequests?: {
     id: string;
     subject: string;
@@ -223,7 +226,13 @@ export type Detail = {
   call?: unknown;
   nextBefore?: string;
 };
+export type ConversationSection = { members?: Person[]; pins?: Pin[]; artifacts?: Artifact[]; requests?: WorkRequest[]; next?: string };
+export type Bootstrap = Pick<Home, "profileId" | "preferences" | "messageNotificationsEnabled" | "templates" | "cursor" | "capabilities" | "iceServers" | "departedOverrideIds">;
+export type AlloySummary = { profileId: string; unread: number; directUnread: number; alerts: Conversation[]; cursor: number; messageNotificationsEnabled: boolean };
+export type NavigationPage = { conversations: Conversation[]; communities: Community[]; conversationRequests?: Home["conversationRequests"]; next?: string };
+export type Activity = Pick<Home, "requests" | "artifacts" | "invites" | "conversationRequests"> & { conversations: Conversation[]; next?: string };
 export type SearchResult = {
+  next?: string;
   conversations: Conversation[];
   communities?: Pick<
     Community,
@@ -246,8 +255,14 @@ export const alloyApi = {
   preferences: () => request<AlloyPreferences>("/alloy/preferences"),
   savePreferences: (patch: PreferencePatch) =>
     request<AlloyPreferences>("/alloy/preferences", "PATCH", patch),
-  home: (signal?: AbortSignal) =>
-    request<Home>("/alloy/home", "GET", undefined, { signal }),
+  bootstrap: (signal?: AbortSignal) => request<Bootstrap>("/alloy/bootstrap", "GET", undefined, { signal }),
+  summary: (signal?: AbortSignal) => request<AlloySummary>("/alloy/summary", "GET", undefined, { signal }),
+  navigation: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", options: { after?: string; communityId?: string; conversationId?: string } = {}, signal?: AbortSignal) => request<NavigationPage>(`/alloy/navigation?${new URLSearchParams({ scope, ...Object.fromEntries(Object.entries(options).filter((entry): entry is [string, string] => !!entry[1])) })}`, "GET", undefined, { signal }),
+  activity: (after?: string, signal?: AbortSignal, target?: string) => request<Activity>(`/alloy/activity?${new URLSearchParams({ ...(after ? { after } : {}), ...(target ? { target } : {}) })}`, "GET", undefined, { signal }),
+  people: (q: string, after?: string) => request<{ people: Person[]; next?: string }>(`/alloy/people?${new URLSearchParams({ q, ...(after ? { after } : {}) })}`),
+  person: (id: string, signal?: AbortSignal) => request<Person>(`/alloy/people/${path(id)}`, "GET", undefined, { signal }),
+  conversationSection: (id: string, section: "members" | "pins" | "work", after?: string, signal?: AbortSignal, target?: string) => request<ConversationSection>(`/alloy/conversations/${path(id)}/sections/${section}?${new URLSearchParams({ ...(after ? { after } : {}), ...(target ? { target } : {}) })}`, "GET", undefined, { signal }),
+  conversationSummary: (id: string, signal?: AbortSignal) => request<Conversation>(`/alloy/conversations/${path(id)}/summary`, "GET", undefined, { signal }),
   conversation: (id: string, signal?: AbortSignal) =>
     request<Detail>(`/alloy/conversations/${path(id)}`, "GET", undefined, {
       signal,
@@ -306,13 +321,13 @@ export const alloyApi = {
     data: Record<string, unknown> = {},
   ) =>
     request(`/alloy/messages/${path(id)}/actions`, "POST", { action, ...data }),
-  search: (q: string, scope: "all" | "messages" = "all") =>
-    request<SearchResult>(`/alloy/search?${new URLSearchParams({ q, scope })}`),
+  search: (q: string, scope: "all" | "messages" = "all", after?: string) =>
+    request<SearchResult>(`/alloy/search?${new URLSearchParams({ q, scope, ...(after ? { after } : {}) })}`),
   startBriefingVisit: (id: string, visitId: string) => request(`/alloy/communities/${path(id)}/briefing/visits`, "POST", { visitId }),
   briefing: (id: string, visitId: string, after?: string, signal?: AbortSignal) => request<Briefing>(`/alloy/communities/${path(id)}/briefing?${new URLSearchParams({ visitId, ...(after ? { after } : {}) })}`, "GET", undefined, { signal }),
   markMessageWork: (id: string, input: Pick<WorkMarker, "kind" | "state"> & { expectedRevision: number; assignToMe?: boolean }) => request<WorkMarker>(`/alloy/messages/${path(id)}/work`, "POST", input),
   workRequest: (id: string) => request<WorkRequest>(`/alloy/requests/${path(id)}`),
-  community: (id: string, signal?: AbortSignal, summaryOnly = false) =>
+  community: (id: string, signal?: AbortSignal, summaryOnly = false, section = "members", after?: string) =>
     request<{
       community: Community;
       members: Member[];
@@ -323,7 +338,8 @@ export const alloyApi = {
       permissions: Permissions;
       joined: boolean;
       requested?: boolean;
-    }>(`/alloy/communities/${path(id)}${summaryOnly ? "?view=briefing" : ""}`, "GET", undefined, { signal }),
+      next?: string;
+    }>(`/alloy/communities/${path(id)}?${new URLSearchParams({ ...(summaryOnly ? { view: "briefing" } : {}), section, ...(after ? { after } : {}) })}`, "GET", undefined, { signal }),
   saveCommunity: (data: Record<string, unknown>, id?: string) =>
     request<Community>(
       `/alloy/communities${id ? `/${path(id)}/actions` : ""}`,
@@ -371,12 +387,14 @@ export const alloyApi = {
       "POST",
       input,
     ),
-  artifact: (id: string, signal?: AbortSignal) =>
+  artifact: (id: string, signal?: AbortSignal, options: { versionId?: string; before?: number; history?: boolean; afterAnnotation?: string } = {}) =>
     request<{
       artifact: Artifact;
       versions: ArtifactVersion[];
       annotations: Annotation[];
-    }>(`/alloy/artifacts/${path(id)}`, "GET", undefined, { signal }),
+      nextVersion?: number;
+      nextAnnotation?: string;
+    }>(`/alloy/artifacts/${path(id)}?${new URLSearchParams(Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined && value !== false).map(([key, value]) => [key, String(value)])))}`, "GET", undefined, { signal }),
   version: (id: string, input: Record<string, unknown>) =>
     request<ArtifactVersion>(
       `/alloy/artifacts/${path(id)}/versions`,

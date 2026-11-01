@@ -1,3 +1,5 @@
+import { useExpansion } from "../app/expansion";
+import { notificationServices } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { ProfileNames } from "../components/ProfileNames";
@@ -219,6 +221,7 @@ export function WorkspaceProjects() {
               setParams((p) => {
                 const next = new URLSearchParams(p);
                 next.set("tab", t);
+                next.delete("page");
                 return next;
               })
             }
@@ -321,15 +324,16 @@ export function Following() {
   return <Navigate replace to="/workspace/following" />;
 }
 export function Notifications() {
-  const { data, services } = useApp();
+  const { services } = useApp();
   const task = useTask();
   const read = useNotificationRead();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const unreadOnly = params.get("filter") === "unread";
-  const items = data.notifications
-    .filter((n) => !unreadOnly || !n.read)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const state = useExpansion(`notifications:${page}:${unreadOnly}`, () => notificationServices.list({ page, pageSize: 20, unread: unreadOnly || undefined }));
+  const items = state.data?.items || [];
+  const selectPage = (value: number) => { const next = new URLSearchParams(params); if (value > 1) next.set("page", String(value)); else next.delete("page"); setParams(next); };
   return (
     <>
       <PageHead
@@ -337,7 +341,7 @@ export function Notifications() {
         actions={
           <button
             className="button subtle"
-            disabled={read.markingAll || !data.notifications.some((n) => !n.read)}
+            disabled={read.markingAll || !state.data?.unread}
             onClick={() => void read.markAllRead()}
           >
             Mark All Read
@@ -355,9 +359,12 @@ export function Notifications() {
           className={unreadOnly ? "active" : ""}
           onClick={() => setParams({ filter: "unread" })}
         >
-          Unread <span>{data.notifications.filter((n) => !n.read).length}</span>
+          Unread <span>{state.data?.unread || 0}</span>
         </button>
       </div>
+      <ErrorBox error={state.error} />
+      {state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}
+      {state.loading && <p role="status">Loading Notifications...</p>}
       <ErrorBox error={task.error} />
       <ErrorBox error={read.error} />
       {items.length ? (
@@ -391,7 +398,7 @@ export function Notifications() {
             );
           })}
         </div>
-      ) : (
+      ) : !state.loading && !state.error ? (
         <Empty
           title={unreadOnly ? "You’re up to Date" : "No Notifications Yet"}
           body={
@@ -408,7 +415,8 @@ export function Notifications() {
             </Link>
           }
         />
-      )}
+      ) : null}
+      {state.data && state.data.total > state.data.pageSize && <nav className="pagination" aria-label="Notification Pages"><button className="button subtle" disabled={state.loading || page <= 1} onClick={() => selectPage(page - 1)}>Previous</button><span>Page {page} of {Math.ceil(state.data.total / state.data.pageSize)}</span><button className="button subtle" disabled={state.loading || page * state.data.pageSize >= state.data.total} onClick={() => selectPage(page + 1)}>Next</button></nav>}
     </>
   );
 }
@@ -583,6 +591,7 @@ export function Settings() {
                 setParams((p) => {
                   const next = new URLSearchParams(p);
                   next.set("tab", t);
+                next.delete("page");
                   return next;
                 })
               }
@@ -805,7 +814,7 @@ export function Settings() {
             </Link>
             <h2>Blocked People</h2>
             {person.blockedIds.length ? (
-              person.blockedIds.map((id) => (
+              data.blockedPeople.map(({ id }) => (
                 <div className="compact-row" key={id}>
                   <span>
                     {data.blockedPeople.find((p) => p.id === id)?.name ||

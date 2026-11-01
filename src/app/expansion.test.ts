@@ -6,13 +6,11 @@ import { ServiceError } from "../domain/models";
 import { captureReadOptions } from "../services/connection";
 const state = vi.hoisted(() => ({
   profileId: null as string | null,
-  mutationRevision: 0,
 }));
 vi.mock("./state", () => ({
   useApp: () => ({
     data: { session: { profileId: state.profileId } },
     account: null,
-    mutationRevision: state.mutationRevision,
   }),
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));
@@ -41,7 +39,6 @@ function Probe({
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   state.profileId = null;
-  state.mutationRevision = 0;
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -111,9 +108,8 @@ it("supersedes a pending read after a successful mutation", async () => {
       return stale.promise;
     })
     .mockResolvedValue("After Mutation");
-  await act(async () => root.render(createElement(Probe, { loader })));
-  state.mutationRevision++;
-  await act(async () => root.render(createElement(Probe, { loader })));
+  await act(async () => root.render(createElement(Probe, { scope: "catalog:projects", loader })));
+  await act(async () => { window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "/projects/one" } })); });
   expect(oldSignal?.aborted).toBe(true);
   await act(async () => stale.resolve("Before Mutation"));
   expect(view.data).toBe("After Mutation");

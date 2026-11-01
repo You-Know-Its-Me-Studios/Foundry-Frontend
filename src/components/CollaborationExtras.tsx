@@ -1,3 +1,5 @@
+import { PageNavigation } from "./PageNavigation";
+import { mergeView } from "../app/data";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
@@ -80,7 +82,7 @@ export function RolePlanPanel({
   projectId: string;
   roleId: string;
 }) {
-  const { data } = useApp(),
+  const { data: base } = useApp(),
     person = usePerson(),
     task = useTask();
   const state = useExpansion(`role-plan:${roleId}`, async () =>
@@ -91,6 +93,7 @@ export function RolePlanPanel({
           pageSize: 30,
         }),
   );
+  const data = mergeView(base, state.data?.related);
   if (isLocalMockMode) return null;
   const plan = state.data?.items.find((p) => p.roleId === roleId) as any,
     owner =
@@ -339,6 +342,7 @@ export function ApplicationFeedback({
   applicationId: string;
   owner: boolean;
 }) {
+  const [resourcePage, setResourcePage] = useState(1);
   const state = useExpansion(
       `application-feedback:${applicationId}`,
       async () =>
@@ -346,10 +350,11 @@ export function ApplicationFeedback({
           ? undefined
           : expansionServices.collaboration.feedback(applicationId),
     ),
-    resources = useExpansion("feedback-resource-options", async () =>
+    resources = useExpansion(`feedback-resource-options:${resourcePage}`, async () =>
       isLocalMockMode
         ? undefined
-        : expansionServices.community.list("resources", { pageSize: 50 }),
+        : expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
+      { enabled: owner && !isLocalMockMode },
     ),
     task = useTask(),
     [text, setText] = useState(""),
@@ -412,6 +417,8 @@ export function ApplicationFeedback({
             onChange={setSelected}
             searchable
           />
+          <ErrorBox error={resources.error} />
+          {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Suggested Resource Choices" />}
           <ErrorBox error={task.error} />
           <button className="button subtle" disabled={task.pending}>
             {task.pending ? <Pending /> : "Share Feedback"}

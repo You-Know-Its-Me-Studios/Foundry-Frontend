@@ -130,6 +130,7 @@ export interface NotificationPreferences {
   updates: boolean;
 }
 export interface Profile extends DemoMetadata {
+  shippedWorkCount?: number;
   id: Id;
   name: string;
   handle: string;
@@ -190,6 +191,8 @@ export interface Evidence {
   mediaId?: Id;
 }
 export interface Project extends DemoMetadata {
+  openRoleCount?: number;
+  compensationKinds?: string[];
   editingStep?: number;
   id: Id;
   ownerId: Id;
@@ -440,11 +443,15 @@ export interface PreviewConfig {
   failNext: string | null;
 }
 export type ViewData = Omit<DomainData, "conversations" | "messages"> & {
+  shellProjection?: { profileIds: string[]; omittedFields: string[] };
+  summaryProjection?: { profiles?: { ids: string[]; omittedFields: string[] }; projects?: { ids: string[]; omittedFields: string[] } };
   session: Session;
   config: PreviewConfig;
   blockedPeople: { id: Id; name: string }[];
 };
 export interface Page<T> {
+  related?: Partial<ViewData>;
+  legacyDisciplineAvailable?: boolean;
   items: T[];
   total: number;
   page: number;

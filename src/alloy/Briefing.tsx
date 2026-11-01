@@ -11,9 +11,8 @@ const sections = [
   ["discussions", "Active Discussions", "No Recent Discussions"],
   ["decisions", "Decisions", "No Decisions or Anchors Yet"],
 ] as const;
-export function HubBriefing({ community, controls, purpose }: { community: Community; controls: ReactNode; purpose: string }) {
+export function HubBriefing({ community, controls, purpose, visitId }: { community: Community; controls: ReactNode; purpose: string; visitId: string }) {
   const { messaging } = useAlloy();
-  const [visitId] = useState(() => crypto.randomUUID());
   const [cursors, setCursors] = useState<string[]>([""]);
   const [page, setPage] = useState(0);
   const visit = useRef<Promise<unknown> | undefined>(undefined);

@@ -12,6 +12,12 @@ Starter rooms come directly from the backend `TEMPLATES` response, in order: Tea
 
 ## Application structure
 
+Loading is scoped: the shared bridge requests `/alloy/summary` and maintains the existing live event connection on Foundry pages without loading Alloy home. Alloy navigation uses bounded direct/Hub/Room/invitation pages. The selected conversation fetches recent history first; members, Anchors, Workbench details, iterations, annotations, threads, search and recipient results load on demand with page controls. Deep links use exact authorized lookups when their target is outside the loaded page.
+
+Concurrent navigation-page reads are shared and cancellable. Account changes, access invalidation and route changes fence stale responses. Unavailable selected routes are not retried on every render. Existing optimistic message rows, retry identity, composer state and scrolling remain in the messaging session; this repair does not restore unsent-message autosaving. Persistent events invalidate relevant resources instead of periodic detail/home reloads.
+
+The owner subsequently authorized release and both normal production builds passed. No local tests, browser checks or benchmarks were run; deployment evidence is recorded separately.
+
 Alloy is the native Foundry communication workspace at `/alloy/*`. `AlloyApp` uses the existing `AppProvider`, Foundry account/session, CSRF-aware `request` client, media upload/download service, and React Router. It is mounted outside the Foundry navigation layout. All Alloy styling is scoped below `.alloy-app`.
 
 The current hub layout uses a distinct hub icon rail, contextual Hubs/People sidebar, and remaining-width workspace. Each hub provides Briefing, Workbench, and a Rooms heading with its existing conversations; authorized managers can create a room from the adjacent plus action. Active destination styling follows the current pathname and view query. There is no horizontal space tab strip. Desktop widths are 72/248px; 900–1199px uses 64/224px. Below 900px, navigation is a full-height application view with Back, while the active conversation remains mounted. There is no dock, marketing-width application container, or modal navigation drawer.

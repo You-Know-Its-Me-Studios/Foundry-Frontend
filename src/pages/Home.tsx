@@ -1,3 +1,4 @@
+import { RelatedData } from "../app/data";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -83,7 +84,7 @@ export function Home() {
       pageSize: 2,
     }),
   );
-  return (
+  return (<RelatedData related={resources.data?.related}>
     <div className="home-page">
       <div className="home-introduction">
         <div className="home-introduction-content">
@@ -236,5 +237,5 @@ export function Home() {
         </footer>
       </div>
     </div>
-  );
+  </RelatedData>);
 }

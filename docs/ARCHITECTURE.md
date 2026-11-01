@@ -4,7 +4,7 @@
 
 `src/domain/models.ts` contains persisted entities, separate write inputs, domain enums and `ServiceError`. `src/domain/validation.ts` defines compensation validation, work-term requirements and the recruitment checklist. `src/services/contracts.ts` groups the asynchronous service surface by actual product domain. `src/services/mock.ts` implements it; `src/services/seed.ts` is imported only by the mock. `src/services/persistence.ts` contains IndexedDB and test memory adapters.
 
-`src/services/index.ts` selects the implementation once. `src/app/state.tsx` supplies the interface and read model to hooks and screens, refreshes committed changes, and exposes explicit pending/error state. Reusable presentation and form components live in `src/components`; major routes live in `src/pages`. Discovery requests with identical in-flight keys are shared so a Strict Mode effect remount cannot consume a targeted failure invisibly. Search, filters, sort and pagination are supplied to typed catalog operations and represented in URLs.
+`src/services/index.ts` selects the configured implementation once. Production uses the existing authenticated HTTP adapter and production data source; local mocks remain explicitly selected development infrastructure and never replace a failed HTTP response. `src/app/state.tsx` loads session, current-account/onboarding identity and the current profile's shell projection. Public routes render independently of unrelated workspace loading. Reusable components live in `src/components`; routes live in `src/pages`. Search, filters, sorting and database-backed pagination are represented in typed requests and route URLs.
 
 ## Service groups
 
@@ -23,7 +23,9 @@
 | `moderation`    | Reports and moderator-only dismissal/hiding                                                      |
 | `preview`       | Explicit latency, matching one-shot errors and controlled seed reset                             |
 
-`view()` supplies an aggregate read model scoped to the active persona, including public discovery records and their authorized workspace records. A future HTTP implementation can compose endpoint responses or provide a dedicated bootstrap/read-model endpoint. It must preserve the scoping semantics, not expose the mock database wholesale.
+`view()` now supplies shell data only. `src/app/data.tsx` composes route/panel-scoped responses from `/data/:scope` with the shell; unrelated collections stay unloaded. `shellProjection` prevents deliberately omitted shell fields from overwriting a complete profile. Catalogues, project/person details, recruitment, activity, saved content, notifications, editor choices and moderation fetch their own authorized pages. Nested community lists use server counts and `listPages`; editors request `purpose=edit` to receive the complete single editable entity. Workspace summary arrays are bounded previews, while exact counts govern navigation/eligibility. Billing alone requests commerce history; other consumers request compact account metadata.
+
+Mutation events invalidate only affected mounted features. Reads are deduplicated, cancellable and fenced by account/request generations; stale responses cannot replace newer account state. Focus refresh remains local. Notification list/count requests never call the broad view endpoint. The Alloy bridge uses its own unread summary/live events on Foundry pages and initializes navigation/details only within Alloy.
 
 ## Relationships
 
@@ -45,7 +47,7 @@ Conversations have project/role context and explicit participants. Messages refe
 - **Report open → dismissed/hidden:** moderator persona only, with a recorded reason. Hiding removes public discovery/access; decisions remain local.
 - **Block:** hides a person and their owned projects from the blocker’s discovery, prevents connected recruitment and messaging, and can be reversed in Settings.
 
-## Persistence and errors
+## Legacy local-preview persistence and errors
 
 IndexedDB database `foundry-preview`, database version 1, has `state` and `blobs` stores. The domain record has `schemaVersion: 4` and a monotonically increasing revision. Session and preview configuration use separate keys. Mutations run in a serialized queue, operate on a cloned loaded record and commit only after validation. IndexedDB compares the expected revision inside a write transaction to reject cross-tab lost updates. Focus refreshes the read model. Unsupported future schemas require explicit reset; supported old schemas migrate in place without discarding data.
 
@@ -53,9 +55,11 @@ IndexedDB database `foundry-preview`, database version 1, has `state` and `blobs
 
 Media starts as a pending local file/preview in the upload component and becomes a typed stored attachment only when blob and metadata storage finish. Blobs never enter localStorage or the JSON record. Failed uploads clean their blob. Object URLs are revoked by upload/media presentation components. Referenced attachments cannot be deleted through the media service. Reset clears records and blobs in one transaction.
 
-## HTTP implementation responsibilities
+## HTTP persistence and loading
 
-Implement the same typed asynchronous operations in a new adapter and select it in `index.ts`. Map server errors into the existing error codes. Move authoritative domain validation and all actor/resource checks to the server. Use server transactions and uniqueness/idempotency constraints for applications, offers, messages and memberships. Use server timestamps, explicit accepted-revision comparisons, real session credentials, upload permissions and storage lifecycle controls. Replace the aggregate read-model composition without changing the route screens. Preview configuration/reset should remain development-only controls and never become ordinary production account endpoints.
+The HTTP adapter maps server errors into typed service errors. MongoDB enforces validation, actor/resource permissions, transactional revisions, uniqueness/idempotency, media access and persistence in the independent backend. Scoped domain mutations load an explicit operation graph; no production request falls back to a full domain snapshot. Existing optimistic Alloy delivery and persistent event transport remain authoritative for messages. Message-draft persistence remains removed.
+
+The owner subsequently authorized release. Both normal production builds passed after compilation corrections, with the frontend built against the production API. No local tests, browser checks or benchmarks were run. Deployment results are recorded separately; source review and builds do not establish a live performance improvement.
 
 ## Expanded categories, profiles and opportunities
 

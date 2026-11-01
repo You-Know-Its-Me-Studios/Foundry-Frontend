@@ -25,6 +25,7 @@ import {
   useAction,
   useResource,
   useTaskScope,
+  useAlloy,
 } from "./state";
 import {
   Avatar,
@@ -219,25 +220,37 @@ export function Worktable({
   related?: Artifact[];
   close: () => void;
 }) {
-  const isCurrentTask = useTaskScope(id);
-  const state = useResource(
-      (signal) => alloyApi.artifact(id, signal),
-      id,
-      10000,
-    ),
-    { services } = useApp(),
-    person = usePerson()!;
-  const [url, setUrl] = useState(""),
-    [mediaError, setMediaError] = useState(""),
-    [zoom, setZoom] = useState(1),
-    [anchor, setAnchor] = useState<Anchor>(),
-    [body, setBody] = useState(""),
-    [history, setHistory] = useState(false),
-    [compareId, setCompareId] = useState("");
-  const [imageSize, setImageSize] = useState<{ url: string; ratio: number }>();
+  const isCurrentTask = useTaskScope(id), global = useAlloy();
   const [params, setParams] = useSearchParams();
-  const addVersion = params.get("version") === "new";
   const versionId = params.get("iteration") || "";
+  const [history, setHistory] = useState(false), [compareId, setCompareId] = useState("");
+  const state = useResource(signal => alloyApi.artifact(id, signal, { ...(versionId ? { versionId } : {}) }), `${id}:${versionId}`);
+  const iterations = useResource(signal => history ? alloyApi.artifact(id, signal, { history: true }) : Promise.resolve(undefined), `${id}:iterations:${history}`);
+  const { services } = useApp(), person = usePerson()!;
+  const [url, setUrl] = useState(""), [mediaError, setMediaError] = useState(""), [zoom, setZoom] = useState(1), [anchor, setAnchor] = useState<Anchor>(), [body, setBody] = useState("");
+  const paging = useAction(), accessEpoch = useRef(0);
+  useEffect(() => global.messaging.onEvent(event => {
+    if (event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "conversation.revoked" && event.conversationId === conversation.id) {
+      accessEpoch.current++; state.invalidate(); iterations.invalidate();
+      if (event.type !== "conversation.revoked") { void state.refresh(); if (history) void iterations.refresh(); }
+    } else if (event.targetId === id && /^(artifact|annotation)\./.test(event.type)) { void state.refresh(); if (history) void iterations.refresh(); }
+  }), [id, versionId, history, conversation.id, global.messaging, state.refresh, iterations.refresh]);
+  async function moreIterations() {
+    const before = iterations.data?.nextVersion; if (!before) return;
+    const epoch = accessEpoch.current;
+    const page = await alloyApi.artifact(id, undefined, { history: true, before });
+    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
+    iterations.setData(previous => previous ? { ...page, versions: [...new Map([...previous.versions, ...page.versions].map(v => [v.id, v])).values()].sort((a, b) => a.version - b.version) } : page);
+  }
+  async function moreAnnotations() {
+    const afterAnnotation = state.data?.nextAnnotation; if (!afterAnnotation) return;
+    const epoch = accessEpoch.current;
+    const page = await alloyApi.artifact(id, undefined, { ...(versionId ? { versionId } : {}), afterAnnotation });
+    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
+    state.setData(previous => previous ? { ...page, annotations: [...new Map([...previous.annotations, ...page.annotations].map(a => [a.id, a])).values()] } : page);
+  }
+  const [imageSize, setImageSize] = useState<{ url: string; ratio: number }>();
+  const addVersion = params.get("version") === "new";
   function setVersionId(value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set("iteration", value); else next.delete("iteration");
@@ -253,7 +266,7 @@ export function Worktable({
   const media = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const action = useAction(state.refresh),
     urlAction = useAction();
-  const versions = state.data?.versions || [],
+  const versions = [...new Map([...(iterations.data?.versions || []), ...(state.data?.versions || [])].map(v => [v.id, v])).values()].sort((a, b) => a.version - b.version),
     version = versions.find((v) => v.id === versionId) || versions.at(-1),
     artifact = state.data?.artifact,
     comparison = versions.find((v) => v.id === compareId);
@@ -605,6 +618,9 @@ export function Worktable({
       {history && (
         <div className="alloy-version-history">
           <h3>Iterations</h3>
+          {iterations.loading && <Loading label="Loading Iterations..." />}
+          <ErrorNotice error={iterations.error || paging.error} retry={() => void iterations.refresh()} />
+          {iterations.data?.nextVersion && <button disabled={paging.pending} onClick={() => void paging.run(moreIterations)}>Earlier Iterations</button>}
           {versions.map((v) => (
             <div className="alloy-list-row" key={v.id}>
               <button
@@ -632,6 +648,7 @@ export function Worktable({
           ))}
         </div>
       )}
+      {state.data?.nextAnnotation && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(moreAnnotations)}>More Observations</button>}
       <div className="alloy-worktable-actions">
         {canRevise && (
           <button

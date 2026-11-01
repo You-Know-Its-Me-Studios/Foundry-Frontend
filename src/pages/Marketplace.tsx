@@ -1,3 +1,4 @@
+import { PageNavigation } from "../components/PageNavigation";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { useEffect, useState } from "react";
@@ -90,14 +91,14 @@ export function Marketplace() {
             <Link
               className="button subtle"
               to={
-                workspace?.stores.some((s) => !s.invitation)
+                !!workspace?.managedStoreCount
                   ? "/workspace/storefront"
                   : "/marketplace/sell"
               }
             >
-              {workspace?.stores.some((s) => s.owner)
+              {!!workspace?.ownedStoreCount
                 ? "Your Storefront"
-                : workspace?.stores.some((s) => !s.invitation)
+                : !!workspace?.managedStoreCount
                   ? "Managed Storefronts"
                   : "Start Selling"}
             </Link>
@@ -272,12 +273,15 @@ export function Marketplace() {
   );
 }
 export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(1, Number(params.get("page")) || 1), collection = params.get("collection") || undefined;
+  const selectPage = (key: string, value: number) => { const next = new URLSearchParams(params); next.set("collection", key); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
   const { id = "" } = useParams(),
     person = usePerson(),
     navigate = useNavigate(),
     task = useTask(),
-    state = useExpansion(`market-product:${id}:${person?.id}:${preview}`, () =>
-      market.product(id, preview),
+    state = useExpansion(`market-product:${id}:${person?.id}:${preview}:${collection}:${page}`, () =>
+      market.product(id, preview, { collection, page, pageSize: 20 }),
     );
   const [licenseId, setLicenseId] = useState(""),
     [play, setPlay] = useState<{
@@ -297,6 +301,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
       setAmount(String((p.licenses[0]?.price || 0) / 100));
     }
   }, [p?.id]);
+  useEffect(() => { if (d?.ownReview) { setRating(d.ownReview.rating); setReview(d.ownReview.text); } }, [d?.ownReview?.id]);
   const option = p?.licenses.find((l) => l.id === licenseId),
     signedAction = (action: () => Promise<unknown>) =>
       person
@@ -469,6 +474,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     <p>No full release is available yet.</p>
                   )}
                 </section>
+                  {d.pages?.releases && <PageNavigation {...d.pages.releases} pending={state.loading} onPage={value => selectPage("releases", value)} label="Release Pages" />}
                 <section className="market-section">
                   <h2>Ratings & Reviews</h2>
                   {d.reviews.length ? (
@@ -506,6 +512,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   ) : (
                     <p>No reviews yet.</p>
                   )}
+                  {d.pages?.reviews && <PageNavigation {...d.pages.reviews} pending={state.loading} onPage={value => selectPage("reviews", value)} label="Review Pages" />}
                   {person && (
                     <form className="form-stack"
                       onSubmit={(e) => {
@@ -753,12 +760,15 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   );
 }
 export function MarketplaceStore() {
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
   const { id = "" } = useParams(),
     person = usePerson(),
     navigate = useNavigate(),
     task = useTask(),
-    state = useExpansion(`market-store:${id}:${person?.id}`, () =>
-      market.store(id),
+    state = useExpansion(`market-store:${id}:${person?.id}:${page}`, () =>
+      market.store(id, page),
     );
   const s = state.data;
   const featured = s?.products.items.find(p => p.category === "small-games" && p.previews.some(media => media.kind === "image"));
@@ -830,6 +840,7 @@ export function MarketplaceStore() {
                 <MarketCard product={p} key={p.id} />
               ))}
             </div>
+            <PageNavigation {...s.products} pending={state.loading} onPage={selectPage} />
             {!s.products.items.length && (
               <Empty
                 title="No Published Products"

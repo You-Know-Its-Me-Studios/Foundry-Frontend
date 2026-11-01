@@ -1,0 +1,130 @@
+import { isLocalMockMode, isDemoMode } from "../services/api";
+import { createContext, useContext, useMemo, useRef, type ReactNode } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
+import type { ViewData } from "../domain/models";
+import { readData, type DataPage, type DataQuery, type DataScope } from "../services/data";
+import { workspaceServices } from "../services/workspace";
+import { AppContext, useApp } from "./state";
+import { useExpansion } from "./expansion";
+
+const arrays = ["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "follows", "notifications", "media", "reports", "blockedPeople"] as const;
+export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData {
+  if (!related) return base;
+  const next = { ...base };
+  const shellIds = new Set(base.shellProjection?.profileIds || []);
+  const summaryIds = { profiles: new Set(base.summaryProjection?.profiles?.ids || []), projects: new Set(base.summaryProjection?.projects?.ids || []) };
+  for (const key of arrays) {
+    const records = new Map<string, unknown>();
+    for (const row of base[key]) records.set(row.id, row);
+    for (const row of related[key] || []) {
+      const previous = records.get(row.id) as Record<string, unknown> | undefined;
+      const value = { ...row } as Record<string, unknown>;
+      const collection = key === "profiles" || key === "projects" ? key : undefined;
+      const incomingSummary = collection ? related.summaryProjection?.[collection] : undefined;
+      const isSummary = !!incomingSummary?.ids.includes(row.id);
+      const isShell = key === "profiles" && !!related.shellProjection?.profileIds.includes(row.id);
+      const fullExisting = !!previous && !!collection && !summaryIds[collection].has(row.id) && (collection !== "profiles" || !shellIds.has(row.id)) && Array.isArray(previous[collection === "profiles" ? "portfolio" : "evidence"]);
+      if (fullExisting && isShell) for (const field of related.shellProjection!.omittedFields) delete value[field];
+      if (fullExisting && isSummary) for (const field of incomingSummary!.omittedFields) delete value[field];
+      records.set(row.id, { ...previous, ...value });
+      if (collection) {
+        const fullIncoming = !isSummary && !isShell && Array.isArray(value[collection === "profiles" ? "portfolio" : "evidence"]);
+        if (fullExisting || fullIncoming) {
+          summaryIds[collection].delete(row.id);
+          if (collection === "profiles") shellIds.delete(row.id);
+        } else {
+          if (isSummary) summaryIds[collection].add(row.id);
+          if (isShell) shellIds.add(row.id);
+        }
+      }
+    }
+    (next[key] as unknown[]) = [...records.values()];
+  }
+  next.shellProjection = shellIds.size ? { profileIds: [...shellIds], omittedFields: [...new Set([...(base.shellProjection?.omittedFields || []), ...(related.shellProjection?.omittedFields || [])])] } : undefined;
+  next.summaryProjection = {};
+  for (const key of ["profiles", "projects"] as const) if (summaryIds[key].size) next.summaryProjection[key] = { ids: [...summaryIds[key]], omittedFields: [...new Set([...(base.summaryProjection?.[key]?.omittedFields || []), ...(related.summaryProjection?.[key]?.omittedFields || [])])] };
+  return next;
+}
+
+interface DataState { loading: boolean; error?: Error; refresh: () => Promise<void>; pages: Record<string, DataPage>; counts?: Record<string, number> }
+const DataContext = createContext<DataState>({ loading: false, refresh: async () => {}, pages: {} });
+export const useRouteData = () => useContext(DataContext);
+
+export function ScopedData({ scope, query = {}, enabled = true, children, wait = false, refreshBootstrap = false }: { scope: DataScope; query?: DataQuery; enabled?: boolean; children: ReactNode; wait?: boolean; refreshBootstrap?: boolean }) {
+  const app = useApp();
+  const key = `data:${scope}:${JSON.stringify(query)}`;
+  const state = useExpansion(key, () => readData(scope, query), { enabled: enabled && !app.appLoading });
+  const data = useMemo(() => mergeView(app.data, state.data), [app.data, state.data]);
+  const identity = JSON.stringify([scope, query.targetId, query.projectId, query.profileIds, app.data.session.profileId]);
+  const ready = useRef({ identity, loaded: false });
+  if (ready.current.identity !== identity) ready.current = { identity, loaded: false };
+  if (state.data) ready.current.loaded = true;
+  const refresh = async () => { if (refreshBootstrap || app.appLoading || app.loadError) await app.refresh(); await state.refresh({ background: true, reportError: true }); };
+  const act = async <T,>(task: () => Promise<T>, message?: string) => {
+    const result = await task();
+    if (isLocalMockMode) { await app.refresh(); await state.refresh({ background: true, reportError: true }); window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "*" } })); }
+    if (message) app.toast(message);
+    return result;
+  };
+  return <AppContext.Provider value={{ ...app, data, refresh, act }}><DataContext.Provider value={{ loading: enabled && (app.appLoading || state.loading), error: state.error, refresh, pages: state.data?.pages || {}, counts: state.data?.counts }}>
+    {wait && enabled && !ready.current.loaded ? <div className="container section" aria-busy={state.loading}><p role={state.error ? "alert" : "status"}>{state.error?.message || "Loading…"}</p>{state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}</div> : children}
+  </DataContext.Provider></AppContext.Provider>;
+}
+
+/** List responses already contain only the current page's related display records. */
+export function RelatedData({ related, children }: { related?: Partial<ViewData>; children: ReactNode }) {
+  const app = useApp(), data = useMemo(() => mergeView(app.data, related), [app.data, related]);
+  return <AppContext.Provider value={{ ...app, data }}>{children}</AppContext.Provider>;
+}
+
+function routeQuery(path: string, params: URLSearchParams): { scope: DataScope; query: DataQuery } | undefined {
+  const query: DataQuery = { page: Math.max(1, Number(params.get("page")) || 1), pageSize: 20 };
+  const parts = path.split("/").filter(Boolean);
+  if (isDemoMode && ["/sign-in", "/register"].includes(path)) return { scope: "options", query: { collection: "related", profileIds: "morgan,avery,jules" } };
+  if (isDemoMode && path === "/preview") return { scope: "options", query: { ...query, collection: "personas" } };
+  if (path === "/onboarding") return { scope: "profile-edit", query: { collection: "profile" } };
+  if (path === "/") return { scope: "home", query: { pageSize: 1 } };
+  if (parts[0] === "projects" && parts[1] && parts[1] !== "new") return { scope: "project", query: { ...query, targetId: parts[1], collection: parts[2] === "edit" ? "edit" : params.get("collection") || undefined } };
+  if (["people", "portfolio"].includes(parts[0]) && parts[1]) return { scope: "person", query: { ...query, targetId: parts[1], collection: params.get("collection") || undefined } };
+  if (parts[0] === "manage" && parts[1]) return { scope: "project", query: { ...query, targetId: parts[1], purpose: "manage", collection: params.get("collection") || ({ recruitment: "applications", team: "memberships", updates: "updates", milestones: "milestones" } as Record<string, string>)[parts[2] || ""] || "overview" } };
+  if (path === "/moderation") return { scope: "moderation", query: { ...query, collection: params.get("filter") || "open" } };
+  if (parts[0] !== "workspace") return;
+  if (parts.length === 1) return { scope: "workspace-projects", query: { pageSize: 4 } };
+  if (parts[1] === "analytics") return { scope: "workspace-projects", query: { ...query, collection: "owned" } };
+  if (parts[1] === "projects") return { scope: "workspace-projects", query: { ...query, collection: params.get("tab") || "all" } };
+  if (parts[1] === "recruitment") return { scope: "recruitment", query: { ...query, collection: params.get("tab") === "interest" ? "expressionsOfInterest" : params.get("tab") === "incoming" ? "applications" : params.get("tab") || "applications", direction: params.get("direction") || (params.get("tab") === "incoming" ? "incoming" : "outgoing"), projectId: params.get("project") || undefined } };
+  if (["applications", "invitations", "offers"].includes(parts[1]) && parts[2]) return { scope: "recruitment", query: { ...query, targetId: parts[2], collection: parts[1] } };
+  if (["saved", "following", "updates", "searches", "compare", "analytics"].includes(parts[1])) {
+    const collection = parts[1] === "saved" ? params.get("tab") || "projects" : parts[1] === "updates" ? "activity" : parts[1] === "searches" ? "searches" : parts[1];
+    if (!["resources", "products"].includes(collection)) return { scope: "library", query: { ...query, collection } };
+  }
+  if (["settings", "publishing", "portfolio", "editor"].includes(parts[1])) return { scope: "profile-edit", query: { ...query, collection: parts[1] === "settings" && params.get("tab") === "privacy" ? "blockedPeople" : "profile" } };
+}
+
+export function RouteDataProvider({ children }: { children: ReactNode }) {
+  const { pathname, search } = useLocation(), app = useApp();
+  const params = new URLSearchParams(search), route = routeQuery(pathname, params);
+  const workspaceRoute = pathname === "/marketplace" || pathname === "/marketplace/sell" || /^\/(?:workspace|manage)(?:\/|$)/.test(pathname) || pathname === "/projects/new" || /^\/projects\/[^/]+\/edit$/.test(pathname);
+  const workspace = useExpansion("workspace-navigation", () => workspaceServices.summary(), { enabled: workspaceRoute && !!app.data.session.profileId && !app.account?.onboardingRequired && !app.appLoading });
+  const value = { ...app, workspace: workspace.data };
+  return <AppContext.Provider value={value}>{route ? <ScopedData scope={route.scope} query={route.query} refreshBootstrap={pathname === "/onboarding"} enabled={!["workspace-projects", "recruitment", "library", "notifications", "profile-edit", "moderation"].includes(route.scope) || !!app.data.session.profileId} >{children}</ScopedData> : children}</AppContext.Provider>;
+}
+
+export function DataPagination({ collection, parameter = "page", selectCollection = false }: { collection?: string; parameter?: string; selectCollection?: boolean }) {
+  const { pages, loading } = useRouteData(), [params, setParams] = useSearchParams();
+  const page = collection ? pages[collection] : Object.values(pages)[0];
+  if (!page || page.total <= page.pageSize) return null;
+  const select = (value: number) => { const next = new URLSearchParams(params); if (selectCollection && collection) next.set("collection", collection); if (value > 1) next.set(parameter, String(value)); else next.delete(parameter); setParams(next); };
+  return <nav className="pagination" aria-label="Results Pagination"><button className="button subtle" disabled={loading || page.page <= 1} onClick={() => select(page.page - 1)}>Previous</button><span>Page {page.page} of {Math.ceil(page.total / page.pageSize)}</span><button className="button subtle" disabled={loading || page.page * page.pageSize >= page.total} onClick={() => select(page.page + 1)}>Next</button></nav>;
+}
+
+export function RoutePages() {
+  const { pages } = useRouteData(), { pathname } = useLocation();
+  if (pathname === "/" || pathname === "/workspace" || /^\/manage\/[^/]+(?:\/(?:overview|terms|settings|work))?$/.test(pathname)) return null;
+  return <>{Object.entries(pages).filter(([, value]) => value.total > value.pageSize).map(([key]) => <section key={key} className="content-stack"><span className="muted">{key.replace(/([A-Z])/g, " $1").replace(/^./, letter => letter.toUpperCase())}</span><DataPagination collection={key} selectCollection /></section>)}</>;
+}
+
+export function useRelatedData(query: DataQuery, enabled = true) {
+  const active = enabled && Object.values(query).some(value => !!value);
+  return useExpansion(`data:options:related:${JSON.stringify(query)}`, () => readData("options", { collection: "related", ...query }), { enabled: active });
+}

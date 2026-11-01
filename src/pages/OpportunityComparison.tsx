@@ -1,3 +1,5 @@
+import { PageNavigation } from "../components/PageNavigation";
+import { mergeView, useRelatedData } from "../app/data";
 import { Link, useSearchParams } from "react-router-dom";
 import { isDemoMode } from "../services/api";
 import { useApp, usePerson } from "../app/state";
@@ -14,9 +16,11 @@ import { weeklyLabel } from "../domain/collaboration";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { DataState, label } from "../components/ExpansionUI";
 export function OpportunityComparison() {
-  const { data } = useApp(),
+  const { data: base } = useApp(),
     person = usePerson()!,
-    [params, setParams] = useSearchParams(),
+    [params, setParams] = useSearchParams();
+  const selectedRecords = useRelatedData({ projectIds: params.get("projects")?.split(",").slice(0, 3).join(",") });
+  const data = mergeView(base, selectedRecords.data),
     saved = data.projects.filter((p) =>
       data.saved.some((s) => s.kind === "project" && s.targetId === p.id),
     );
@@ -142,16 +146,17 @@ export function EngagementAnalytics() {
     [params, setParams] = useSearchParams(),
     kind = params.get("kind") || "profile",
     target = params.get("target") || person.id;
-  const state = useExpansion(`analytics:${kind}:${target}`, async () => {
+  const page = Math.max(1, Number(params.get("daysPage")) || 1);
+  const state = useExpansion(`analytics:${kind}:${target}:${page}`, async () => {
     let fullAccess = false;
     if (!isDemoMode) {
       const account = await expansionServices.commerce.account();
       fullAccess = account.entitlements.fullAccess === true;
       if (!account.entitlements.engagementAnalytics)
-        return { access: false, days: [], fullAccess };
+        return { access: false, days: [], fullAccess, totalDays: 0, page, pageSize: 90 };
     }
     return {
-      ...(await expansionServices.analytics.read(kind, target)),
+      ...(await expansionServices.analytics.read(kind, target, page)),
       access: true,
       fullAccess,
     };
@@ -220,6 +225,7 @@ export function EngagementAnalytics() {
             </>
           )
         )}
+        {state.data?.access && <PageNavigation page={state.data.page} pageSize={state.data.pageSize} total={state.data.totalDays} pending={state.loading} onPage={value => { const next = new URLSearchParams(params); value > 1 ? next.set("daysPage", String(value)) : next.delete("daysPage"); setParams(next); }} label="Analytics History" />}
       </DataState>
       <Link className="text-link" to="/pricing">
         Plans & Entitlements

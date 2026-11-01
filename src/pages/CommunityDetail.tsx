@@ -1,3 +1,6 @@
+import { PageNavigation } from "../components/PageNavigation";
+import { PersonSelect } from "../components/PersonSelect";
+import { RelatedData, mergeView, useRelatedData } from "../app/data";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { workspaceServices } from "../services/workspace";
@@ -5,7 +8,7 @@ import { useState, useEffect } from "react";
 import { isDemoMode } from "../services/api";
 import { editorReturn } from "../domain/live-ux";
 import { resourceTypeLabel, resourceFormatLabel } from "../domain/learning";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
@@ -35,34 +38,43 @@ import {
   introductionAllowed,
 } from "../components/CollaborationExtras";
 export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
+  const [search, setSearch] = useSearchParams();
+  const page = Math.max(1, Number(search.get("page")) || 1), collection = search.get("collection") || undefined;
+  const selectPage = (key: string, value: number) => { const next = new URLSearchParams(search); next.set("collection", key); value > 1 ? next.set("page", String(value)) : next.delete("page"); setSearch(next); };
   const params = useParams(),
     kind = fixedKind || (params.kind as CommunityKind),
     id = params.id!,
     person = usePerson(),
-    { data: app } = useApp(),
+    { data: base } = useApp(),
     task = useTask(),
     navigate = useNavigate();
-  const savedResources = useExpansion(`saved-resources:${person?.id}`, () =>
-    person ? workspaceServices.resources() : Promise.resolve([]),
+  const savedResources = useExpansion(`saved-resources:${person?.id}:${id}`, () =>
+    person && kind === "resources" ? workspaceServices.resources(1, 1, id) : Promise.resolve(undefined),
+    { enabled: !!person && kind === "resources" },
   );
-  const state = useExpansion(`record:${kind}:${id}`, () =>
-    expansionServices.community.get(kind, id),
+  const state = useExpansion(`record:${kind}:${id}:${collection}:${page}`, () =>
+    expansionServices.community.get(kind, id, { collection, page, pageSize: 20 }),
   );
   const account = useExpansion(`detail-account:${person?.id}`, async () =>
     person ? expansionServices.commerce.account() : undefined,
-  );
-  const resources = useExpansion(`feedback-resources:${kind}`, () =>
-    expansionServices.community.list("resources", { pageSize: 50 }),
   );
   const [dialog, setDialog] = useState<string>(),
     [text, setText] = useState(""),
     [url, setUrl] = useState(""),
     [selected, setSelected] = useState<string[]>([]),
     [personId, setPersonId] = useState("");
+  const [resourcePage, setResourcePage] = useState(1);
+  const resources = useExpansion(`feedback-resources:${kind}:${resourcePage}`, () =>
+    expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
+    { enabled: dialog === "respond" && ["reviews", "submissions"].includes(kind) },
+  );
   const introduction = useIntroductionCost(
     dialog === "invite" ? personId : undefined,
   );
-  const r = state.data as any,
+  const record = state.data as any;
+  const joined = useRelatedData({ profileIds: [record?.ownerId, record?.memberId, record?.subjectId, record?.expertId, record?.buyerId, record?.sellerId, record?.mentorId, ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key => (Array.isArray(record?.[key]) ? record[key] : []).map((member: any) => typeof member === "string" ? member : member.profileId || member.personId))].filter(Boolean).join(","), projectIds: [record?.projectId, ...(record?.projectIds || [])].filter(Boolean).join(",") }, !!record && !record.related);
+  const app = mergeView(base, record?.related || joined.data);
+  const r = record,
     administrator = (account.data as any)?.administrator,
     own = !!person && (r?.ownerId === person.id || administrator),
     author = app.profiles.find((p) => p.id === r?.ownerId),
@@ -91,10 +103,12 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     setSelected([]);
     setDialog(action);
   };
-  return (
+  return (<RelatedData related={record?.related || joined.data}>
     <div
       className={`container section expansion-page community-detail ${kind === "sessions" ? "session-detail" : ""}`}
     >
+      <ErrorBox error={joined.error} />
+      {joined.error && <button className="text-link" onClick={() => void joined.refresh()}>Retry Linked Details</button>}
       <Link
         className="back-link"
         to={
@@ -182,13 +196,13 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       void task.run(async () => {
                         await workspaceServices.saveResource(
                           id,
-                          !savedResources.data?.some((s) => s.id === id),
+                          !savedResources.data?.items.some((s) => s.id === id),
                         );
                         await savedResources.refresh();
                       });
                     }}
                   >
-                    {savedResources.data?.some((s) => s.id === id)
+                    {savedResources.data?.items.some((s) => s.id === id)
                       ? "Remove from Saved"
                       : "Save Resource"}
                   </button>
@@ -366,6 +380,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
           </>
         )}
       </DataState>
+      {record?.listPages && <div className="content-stack">{Object.entries(record.listPages as Record<string, { page: number; pageSize: number; total: number }>).filter(([, value]) => value.total > value.pageSize).map(([key, info]) => <section key={key}><p className="muted">{label(key)}</p><PageNavigation {...info} pending={state.loading} onPage={value => selectPage(key, value)} label={`${label(key)} Pages`} /></section>)}</div>}
       {dialog && (
         <Modal
           title={
@@ -400,20 +415,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
           >
             {["invite", "transfer"].includes(dialog) && (
               <Field label="Person" required>
-                <select
-                  required
-                  value={personId}
-                  onChange={(e) => setPersonId(e.target.value)}
-                >
-                  <option value="">Choose a Person</option>
-                  {app.profiles
-                    .filter((p) => p.id !== person?.id)
-                    .map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                </select>
+                <PersonSelect value={personId} onChange={setPersonId} exclude={person?.id} required />
               </Field>
             )}
             {dialog === "invite" && <IntroductionCost state={introduction} />}
@@ -470,6 +472,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   searchable
                 />
               )}
+            {dialog === "respond" && ["reviews", "submissions"].includes(kind) && <><ErrorBox error={resources.error} />{resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Suggested Resource Choices" />}</>}
             {dialog === "publish-portfolio" && (
               <p>
                 This adds the selected work to your public profile portfolio.
@@ -495,5 +498,5 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
         </Modal>
       )}
     </div>
-  );
+  </RelatedData>);
 }

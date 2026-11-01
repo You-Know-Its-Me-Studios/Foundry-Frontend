@@ -1,3 +1,5 @@
+import { PageNavigation } from "./PageNavigation";
+import { ScopedData, useRouteData } from "../app/data";
 import { openAlloyConversation } from "../alloy/navigation";
 import { useState } from "react";
 import { isDemoMode } from "../services/api";
@@ -20,7 +22,7 @@ export function InterestAction({ project }: { project: Project }) {
   const [params] = useSearchParams();
   const [open, setOpen] = useState(!!person && params.get("interest") === "1");
   const [message, setMessage] = useState("");
-  const allowance = useIntroductionCost(project.ownerId);
+  const allowance = useIntroductionCost(open ? project.ownerId : undefined);
   if (!recruitmentPolicy(project).interest || person?.id === project.ownerId)
     return null;
   const sent = data.expressionsOfInterest.some(
@@ -91,13 +93,13 @@ export function InterestAction({ project }: { project: Project }) {
     </>
   );
 }
-export function InterestList({
-  projectId,
-  direction = "all",
-}: {
-  projectId?: string;
-  direction?: string;
-}) {
+export function InterestList(props: { projectId?: string; direction?: string }) {
+  const [page, setPage] = useState(1);
+  if (props.projectId) return <ScopedData scope="recruitment" query={{ collection: "expressionsOfInterest", projectId: props.projectId, direction: props.direction || "all", page, pageSize: 20 }} wait><InterestListBody {...props} onPage={setPage} /></ScopedData>;
+  return <InterestListBody {...props} />;
+}
+function InterestListBody({ projectId, direction = "all", onPage }: { projectId?: string; direction?: string; onPage?: (page: number) => void }) {
+  const state = useRouteData();
   const { data, services } = useApp(),
     person = usePerson()!,
     task = useTask();
@@ -109,6 +111,8 @@ export function InterestList({
           ? e.personId === person.id
           : e.personId !== person.id)),
   );
+  if (state.loading) return <p role="status">Loading Expressions of Interest...</p>;
+  if (state.error) return <><ErrorBox error={state.error} /><button type="button" className="button subtle" onClick={() => void state.refresh()}>Retry Expressions of Interest</button></>;
   if (!items.length)
     return (
       <Empty
@@ -131,6 +135,7 @@ export function InterestList({
     );
   return (
     <div className="interest-list">
+      <ErrorBox error={state.error} />
       <ErrorBox error={task.error} />
       {items.map((e) => {
         const p = data.projects.find((p) => p.id === e.projectId),
@@ -200,6 +205,7 @@ export function InterestList({
           </article>
         );
       })}
+      {onPage && state.pages.expressionsOfInterest && <PageNavigation {...state.pages.expressionsOfInterest} pending={state.loading} onPage={onPage} />}
     </div>
   );
 }

@@ -29,6 +29,8 @@ vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAlloy: () => ({
     refresh: vi.fn(async () => {}),
+    loadPage: vi.fn(async () => {}),
+    messaging: { onEvent: vi.fn(() => () => {}) },
     home: {
       communities: [{ id: "room-community", name: "Builders", joined: true }],
     },
@@ -56,8 +58,8 @@ beforeEach(() => {
     blockedIds: ["blocked"],
   };
   mocks.app = {
-    data: { blockedPeople: [{ id: "blocked", name: "Blocked Person" }] },
-    account: { email: "test@example.test" },
+    data: { session: { profileId: "me" }, blockedPeople: [{ id: "blocked", name: "Blocked Person" }] },
+    account: { id: "account-me", profileId: "me", email: "test@example.test", emailVerified: true, onboardingRequired: false },
     services: { profiles: { update: mocks.profileUpdate, block: mocks.block } },
     act: vi.fn(async (task: () => Promise<unknown>) => task()),
     refresh: vi.fn(async () => {}),
