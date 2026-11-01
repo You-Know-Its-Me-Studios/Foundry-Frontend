@@ -16,21 +16,27 @@ import { useLocation } from "react-router-dom";
 import { alloyApi, type Home } from "./api";
 import { connectAlloyLive, type LiveBatch } from "./live";
 import { MessagingSession } from "./delivery";
-import { redactConversationPreview, type RetainedData } from "./retained";
+import { redactConversationPreview, type RetainedData, type RetainedResource, type HistoryData, type HistoryKey } from "./retained";
 
 function latestConversation(row: import("./api").Conversation, started: Map<string, import("./api").Conversation>, current: Map<string, import("./api").Conversation>) {
   const event = current.get(row.id);
   return event && event !== started.get(row.id) ? event : row;
 }
 
-export function useConversationResource<T extends RetainedData>(id: string, key: string, load: (signal: AbortSignal) => Promise<T>) {
-  const { messaging } = useAlloy();
-  const resource = messaging.conversations.resource<T>(id, key);
+function useRetainedResource<T extends RetainedData>(resource: RetainedResource<T>, load: (signal: AbortSignal) => Promise<T>) {
   const loader = useMemo(() => ({ current: load }), [resource]); loader.current = load;
   const snapshot = useSyncExternalStore(resource.subscribe, resource.snapshot, resource.snapshot);
   const refresh = useCallback(() => resource.refresh(loader.current, true), [resource, loader]);
   useEffect(() => { void resource.refresh(loader.current); }, [resource, loader]);
   return { ...snapshot, refresh, setData: resource.setData, invalidate: resource.invalidate };
+}
+export function useConversationDetail(id: string) {
+  const { messaging } = useAlloy();
+  return useRetainedResource(messaging.conversations.main(id), signal => alloyApi.conversation(id, signal));
+}
+export function useConversationHistory(id: string, key: HistoryKey, load: (signal: AbortSignal) => Promise<HistoryData>) {
+  const { messaging } = useAlloy();
+  return useRetainedResource(messaging.conversations.history(id, key), load);
 }
 
 export function errorText(error: unknown) {
@@ -250,7 +256,9 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const application = currentApplication(), alloySession = application === "alloy";
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
   const active = alloySession && (location.pathname === "/alloy" || location.pathname.startsWith("/alloy/"));
-  const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, account?.id, alloySession]);
+  // The public session identifies the account by profileId; logout/session
+  // changes clear that identity and dispose its scoped messaging state.
+  const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, alloySession]);
   const [state, setState] = useState<{ home?: Home; loading: boolean; error: string }>({ loading: true, error: "" });
   const homeRef = useRef(state.home); homeRef.current = state.home;
   const [connection, setConnection] = useState<"connecting" | "connected" | "recovering">("connecting");

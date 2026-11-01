@@ -1,4 +1,10 @@
-import { alloyApi, type Conversation, type Message, type Person } from "./api";
+import {
+  alloyApi,
+  type Conversation,
+  type Detail,
+  type Message,
+  type Person,
+} from "./api";
 import type { LiveEvent } from "./live";
 import { ServiceError } from "../domain/models";
 
@@ -18,6 +24,11 @@ export type RetainedData = {
   members?: Person[];
   nextBefore?: string;
 };
+export type HistoryData = RetainedData & { messages: Message[] };
+export type HistoryKey = `thread:${string}` | `context:${string}`;
+type CachedResource =
+  | { kind: "main"; value: RetainedResource<Detail> }
+  | { kind: "history"; value: RetainedResource<HistoryData> };
 type Update<T> = T | undefined | ((previous: T | undefined) => T | undefined);
 export type RetainedSnapshot<T> = {
   data?: T;
@@ -217,6 +228,71 @@ export class RetainedResource<T extends RetainedData> {
     this.invalidate();
     this.stopped = true;
   }
+  redactSources() {
+    this.setData((previous) =>
+      previous?.messages
+        ? {
+            ...previous,
+            ...(previous.conversation
+              ? {
+                  conversation: redactConversationPreview(
+                    previous.conversation,
+                  ),
+                }
+              : {}),
+            messages: previous.messages.map((message) =>
+              message.senderId === "flux-ai"
+                ? { ...message, body: "Refreshing…", mediaIds: [] }
+                : message,
+            ),
+          }
+        : previous,
+    );
+  }
+  receive(event: LiveEvent, key: string) {
+    this.setData((previous) => {
+      if (!previous) return previous;
+      let next = previous;
+      if (event.conversation && previous.conversation)
+        next = { ...next, conversation: event.conversation };
+      if (event.message && previous.messages) {
+        const message = event.message;
+        if (previous.messages.some((row) => row.id === message.id))
+          next = {
+            ...next,
+            messages: previous.messages.map((row) =>
+              row.id === message.id ? message : row,
+            ),
+          };
+        else if (
+          event.type === "message.created" &&
+          (key === "main" || key === `thread:${message.threadId}`)
+        )
+          next = {
+            ...next,
+            messages: ordered([...previous.messages, message]),
+          };
+        if (event.author && previous.members)
+          next = {
+            ...next,
+            members: [
+              ...previous.members.filter(
+                (person) => person.id !== event.author!.id,
+              ),
+              event.author,
+            ],
+          };
+      }
+      if (event.type === "message.removed" && previous.messages)
+        next = {
+          ...next,
+          messages: previous.messages.filter(
+            (message) => message.id !== event.targetId,
+          ),
+        };
+      return next;
+    });
+  }
 }
 
 /** In-memory only: at most 20 inactive conversations / 5,000 retained messages. */
@@ -224,7 +300,7 @@ export class ConversationCache {
   private entries = new Map<
     string,
     {
-      resources: Map<string, RetainedResource<RetainedData>>;
+      resources: Map<string, CachedResource>;
       communityId?: string;
     }
   >();
@@ -234,10 +310,7 @@ export class ConversationCache {
     private evicted: (id: string) => void,
     private accepted: (id: string) => void,
   ) {}
-  resource<T extends RetainedData>(
-    id: string,
-    key: string,
-  ): RetainedResource<T> {
+  private entry(id: string) {
     let entry = this.entries.get(id);
     if (!entry) {
       entry = { resources: new Map() };
@@ -245,38 +318,48 @@ export class ConversationCache {
     }
     this.entries.delete(id);
     this.entries.set(id, entry);
-    let resource = entry.resources.get(key);
-    if (!resource) {
-      const thread = key.startsWith("thread:") ? key.slice(7) : undefined;
-      const history =
-        key === "main" || thread
-          ? (before: string, signal: AbortSignal) =>
-              alloyApi.messages(
-                id,
-                before,
-                undefined,
-                thread,
-                undefined,
-                signal,
-              )
-          : undefined;
-      resource = new RetainedResource(
-        () => this.revoked(id),
-        () => this.trim(),
-        (data) => {
-          if (data.conversation) this.accepted(data.conversation.id);
-        },
-        history,
-      );
-      entry.resources.set(key, resource);
-    }
-    return resource as RetainedResource<T>;
+    return entry;
+  }
+  main(id: string): RetainedResource<Detail> {
+    const entry = this.entry(id),
+      cached = entry.resources.get("main");
+    if (cached?.kind === "main") return cached.value;
+    const value = this.create<Detail>(id, "main");
+    entry.resources.set("main", { kind: "main", value });
+    return value;
+  }
+  history(id: string, key: HistoryKey): RetainedResource<HistoryData> {
+    const entry = this.entry(id),
+      cached = entry.resources.get(key);
+    if (cached?.kind === "history") return cached.value;
+    const value = this.create<HistoryData>(id, key);
+    entry.resources.set(key, { kind: "history", value });
+    return value;
+  }
+  private create<T extends RetainedData>(
+    id: string,
+    key: string,
+  ): RetainedResource<T> {
+    const thread = key.startsWith("thread:") ? key.slice(7) : undefined;
+    const history =
+      key === "main" || thread
+        ? (before: string, signal: AbortSignal) =>
+            alloyApi.messages(id, before, undefined, thread, undefined, signal)
+        : undefined;
+    return new RetainedResource<T>(
+      () => this.revoked(id),
+      () => this.trim(),
+      (data) => {
+        if (data.conversation) this.accepted(data.conversation.id);
+      },
+      history,
+    );
   }
   async revalidate(ids = this.ids()) {
     for (const id of ids) {
       const entry = this.entries.get(id);
       if (!entry) continue;
-      for (const [key, resource] of entry.resources)
+      for (const [key, { value: resource }] of entry.resources)
         if (key === "main" || (key.startsWith("thread:") && key !== "thread:"))
           await resource.revalidate();
     }
@@ -288,7 +371,7 @@ export class ConversationCache {
           !communityId ||
           entry.communityId === communityId ||
           [...entry.resources.values()].some(
-            (resource) =>
+            ({ value: resource }) =>
               resource.snapshot().data?.conversation?.communityId ===
               communityId,
           ),
@@ -307,7 +390,7 @@ export class ConversationCache {
         ids
           .flatMap((id) =>
             [...(this.entries.get(id)?.resources.values() || [])].flatMap(
-              (resource) => resource.snapshot().data?.messages || [],
+              ({ value: resource }) => resource.snapshot().data?.messages || [],
             ),
           )
           .map((message) => [message.id, message]),
@@ -316,7 +399,7 @@ export class ConversationCache {
   }
   private trim() {
     for (const entry of this.entries.values()) {
-      for (const [key, resource] of entry.resources) {
+      for (const [key, { value: resource }] of entry.resources) {
         if (entry.resources.size <= 12) break;
         if (key !== "main" && !resource.listeners.size) {
           resource.dispose();
@@ -329,13 +412,13 @@ export class ConversationCache {
       if (this.entries.size <= 20 && messages <= 5000) break;
       if (
         [...entry.resources.values()].some(
-          (resource) => resource.listeners.size,
+          ({ value: resource }) => resource.listeners.size,
         )
       )
         continue;
       messages -= this.messageIds([id]).length;
       this.entries.delete(id);
-      entry.resources.forEach((resource) => resource.dispose());
+      entry.resources.forEach(({ value: resource }) => resource.dispose());
       this.evicted(id);
     }
   }
@@ -346,26 +429,8 @@ export class ConversationCache {
       )
     ) {
       for (const entry of this.entries.values())
-        for (const resource of entry.resources.values())
-          resource.setData((previous) =>
-            previous?.messages
-              ? {
-                  ...previous,
-                  ...(previous.conversation
-                    ? {
-                        conversation: redactConversationPreview(
-                          previous.conversation,
-                        ),
-                      }
-                    : {}),
-                  messages: previous.messages.map((message) =>
-                    message.senderId === "flux-ai"
-                      ? { ...message, body: "Refreshing…", mediaIds: [] }
-                      : message,
-                  ),
-                }
-              : previous,
-          );
+        for (const { value: resource } of entry.resources.values())
+          resource.redactSources();
     }
     const id = event.conversationId || event.conversation?.id;
     if (!id) return;
@@ -374,7 +439,7 @@ export class ConversationCache {
     const entry = this.entries.get(id);
     if (!entry) return;
     if (event.type === "conversation.revoked") {
-      entry.resources.forEach((resource) =>
+      entry.resources.forEach(({ value: resource }) =>
         resource.invalidate("This conversation is no longer available."),
       );
       return;
@@ -386,57 +451,15 @@ export class ConversationCache {
     )
       return;
     if (event.conversation) entry.communityId = event.conversation.communityId;
-    for (const [key, resource] of entry.resources)
-      resource.setData((previous) => {
-        if (!previous) return previous;
-        let next = previous;
-        if (event.conversation && previous.conversation)
-          next = { ...next, conversation: event.conversation };
-        if (event.message && previous.messages) {
-          // Main/history queries keep their own ranges; the delivery store supplies new arrivals.
-          const message = event.message;
-          if (previous.messages.some((row) => row.id === message.id))
-            next = {
-              ...next,
-              messages: previous.messages.map((row) =>
-                row.id === message.id ? message : row,
-              ),
-            };
-          else if (
-            event.type === "message.created" &&
-            (key === "main" || key === `thread:${message.threadId}`)
-          )
-            next = {
-              ...next,
-              messages: ordered([...previous.messages, message]),
-            };
-          if (event.author && previous.members)
-            next = {
-              ...next,
-              members: [
-                ...previous.members.filter(
-                  (person) => person.id !== event.author!.id,
-                ),
-                event.author,
-              ],
-            };
-        }
-        if (event.type === "message.removed" && previous.messages)
-          next = {
-            ...next,
-            messages: previous.messages.filter(
-              (message) => message.id !== event.targetId,
-            ),
-          };
-        return next;
-      });
+    for (const [key, { value: resource }] of entry.resources)
+      resource.receive(event, key);
   }
   clear() {
     const entries = [...this.entries.values()];
     this.entries.clear();
     this.revisions.clear();
     entries.forEach((entry) =>
-      entry.resources.forEach((resource) => resource.dispose()),
+      entry.resources.forEach(({ value: resource }) => resource.dispose()),
     );
   }
 }

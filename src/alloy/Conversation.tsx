@@ -53,7 +53,8 @@ import {
   useAction,
   useAlloy,
   useResource,
-  useConversationResource,
+  useConversationDetail,
+  useConversationHistory,
   useTaskScope,
 } from "./state";
 import {
@@ -331,7 +332,7 @@ function ConversationContent({ id }: { id: string }) {
     { services, data: foundry } = useApp(),
     [params, setParams] = useSearchParams(),
     navigate = useNavigate();
-  const state = useConversationResource(id, "main", signal => alloyApi.conversation(id, signal));
+  const state = useConversationDetail(id);
   const before = state.data?.nextBefore;
   const [reply, setReply] = useState<Message>(),
     [search, setSearch] = useState(""),
@@ -369,7 +370,7 @@ function ConversationContent({ id }: { id: string }) {
     else next.delete("panel");
     setParams(next);
   }
-  const threadHistory = useConversationResource(id, `thread:${thread || ""}`,
+  const threadHistory = useConversationHistory(id, `thread:${thread || ""}`,
     signal =>
       thread
         ? alloyApi.messages(id, undefined, undefined, thread, undefined, signal)
@@ -377,7 +378,7 @@ function ConversationContent({ id }: { id: string }) {
   );
   const threadBefore = threadHistory.data?.nextBefore;
   const targetMessage = params.get("message");
-  const contextHistory = useConversationResource(id, `context:${targetMessage || ""}:${thread || ""}`,
+  const contextHistory = useConversationHistory(id, `context:${targetMessage || ""}:${thread || ""}`,
     signal =>
       targetMessage
         ? alloyApi.messages(id, undefined, undefined, thread, targetMessage, signal)
