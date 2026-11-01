@@ -145,7 +145,7 @@ function FoundryLayout() {
                 ["/marketplace", "Marketplace"],
                 ["/learning", "Learning"],
                 ["/news", "News"],
-              ].filter(([path]) => !isHome || !["/", "/news"].includes(path)).map(([path, title]) => (
+              ].filter(([path]) => !isHome || path !== "/").map(([path, title]) => (
                 <Link
                   key={path}
                   to={path}
