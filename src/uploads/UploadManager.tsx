@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CloudArrowUp, File, X, ArrowClockwise, Check, ArrowSquareOut } from "@phosphor-icons/react";
+import { CloudArrowUp, File as FileIcon, X, ArrowClockwise, Check, ArrowSquareOut } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { Modal, ErrorBox } from "../components/ui";
 import { safeApplicationDestination } from "../domain/application";
@@ -28,7 +28,7 @@ export function UploadManagerHost() {
     <div className="upload-manager"><p className="upload-summary">{completed} of {jobs.length} Complete · {fileSize(total)} Total</p>
       <div className="upload-drop-zone" onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); addFiles(Array.from(event.dataTransfer.files)); } }}><CloudArrowUp size={25} /><button type="button" className="text-link" onClick={() => input.current?.click()}>Drop Files Here or Browse</button><small>Upload to My Files. Destination-specific files use their original upload controls.</small><input ref={input} hidden type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,application/zip,text/plain,text/markdown,.txt,.md,.zip" onChange={event => { addFiles(Array.from(event.target.files || [])); event.target.value = ""; }} /></div><ErrorBox error={error} />
       {jobs.length ? <section className="upload-queue" aria-label="Upload Queue">{jobs.map(job => <article className={`upload-queue-row upload-${job.status.toLowerCase()}`} key={job.id}>
-        <File size={21} aria-hidden="true" /><div className="upload-queue-copy"><div className="upload-queue-name"><strong title={job.name}>{job.name}</strong><span>{fileSize(job.size)}</span></div>
+        <FileIcon size={21} aria-hidden="true" /><div className="upload-queue-copy"><div className="upload-queue-name"><strong title={job.name}>{job.name}</strong><span>{fileSize(job.size)}</span></div>
           {["Uploading", "Processing", "Failed"].includes(job.status) && job.total > 0 && <progress value={job.loaded} max={job.total} aria-label={`${job.name} Transfer`} />}
           <div className="upload-queue-status"><span>{job.status === "Uploaded" && <Check size={12} />}{job.status}</span><Link to={safeApplicationDestination(job.destination.href, application)} onClick={uploadManager.close}>{job.destination.label}<ArrowSquareOut size={12} /></Link></div>
           {job.error && <p role={job.status === "Failed" ? "alert" : "status"}>{job.error}</p>}
@@ -40,3 +40,4 @@ export function UploadManagerHost() {
     </div>
   </Modal>;
 }
+
