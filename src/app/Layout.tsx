@@ -101,6 +101,7 @@ function FoundryLayout() {
     };
   }, [menu]);
   const location = useLocation();
+  const isHome = location.pathname === "/";
   useEffect(() => {
     setMenu(false);
     const cancelMetadata = updatePublicMetadata(location.pathname, location.search);
@@ -120,7 +121,7 @@ function FoundryLayout() {
         Skip to content
       </a>
       <header
-        className="site-header"
+        className={`site-header${isHome ? " foundry-home-header" : ""}`}
         ref={header}
         onBlur={(event) => {
           if (
@@ -144,7 +145,7 @@ function FoundryLayout() {
                 ["/marketplace", "Marketplace"],
                 ["/learning", "Learning"],
                 ["/news", "News"],
-              ].map(([path, title]) => (
+              ].filter(([path]) => !isHome || !["/", "/news"].includes(path)).map(([path, title]) => (
                 <Link
                   key={path}
                   to={path}
@@ -181,7 +182,7 @@ function FoundryLayout() {
             </nav>
             <nav className="secondary-navigation" aria-label="About Foundry">
               <NavLink to="/pricing">Pricing</NavLink>
-              <NavLink to="/how-it-works">How It Works</NavLink>
+              {!isHome && <NavLink to="/how-it-works">How It Works</NavLink>}
               {isDemoMode && <NavLink to="/preview">Preview Controls</NavLink>}
             </nav>
           </div>
@@ -213,11 +214,11 @@ function FoundryLayout() {
           /^\/projects\/[^/]+\/edit/.test(location.pathname)) && (
           <WorkspaceNavigation />
         )}
-      <div className="app-content">
+      <div className={`app-content${isHome ? " foundry-home-content" : ""}`}>
         <main id="main">
           <ConnectionStatus />
           <PolicyNotices />
-          {routeData.loading && location.pathname !== "/" ? <p role="status" className="container section">Loading…</p> : routeData.error ? <div className="container section"><p role="alert">{routeData.error.message}</p><button className="button subtle" onClick={() => void routeData.refresh()}>Retry</button></div> : <><Outlet key={data.session.profileId || "public"} /><div className="container"><RoutePages /></div></>}
+          {routeData.loading && !isHome ? <p role="status" className="container section">Loading…</p> : routeData.error && !isHome ? <div className="container section"><p role="alert">{routeData.error.message}</p><button className="button subtle" onClick={() => void routeData.refresh()}>Retry</button></div> : <><Outlet key={data.session.profileId || "public"} />{!isHome && <div className="container"><RoutePages /></div>}</>}
         </main>
         {location.pathname !== "/" && (
           <footer className="site-footer">

@@ -1,10 +1,6 @@
-import { Link } from "react-router-dom";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
-import { useNews } from "../app/useNews";
-import { newsService } from "../services/news";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import type { NewsArticle } from "../domain/news";
-import { ErrorBox, Pending } from "./ui";
 export function NewsAttribution({
   article,
   showAuthor = true,
@@ -35,11 +31,9 @@ export function NewsAttribution({
 export function NewsStory({
   article,
   featured = false,
-  homepage = false,
 }: {
   article: NewsArticle;
   featured?: boolean;
-  homepage?: boolean;
 }) {
   const [failedImage, setFailedImage] = useState<string>();
   const image = article.sourceId !== "techrepublic" && article.image;
@@ -79,7 +73,7 @@ export function NewsStory({
         </figure>
       )}
       <div className="news-story-copy">
-        <NewsAttribution article={article} showAuthor={!homepage} />
+        <NewsAttribution article={article} />
         <h3>
           <a
             href={article.url}
@@ -118,41 +112,5 @@ export function NewsStory({
         )}
       </div>
     </article>
-  );
-}
-export function HomeNews() {
-  const state = useNews("home-news", newsService.home);
-  const [featured, ...headlines] = state.data?.items || [];
-  return (
-    <section className="home-news" aria-labelledby="home-news-heading">
-      <div className="section-heading">
-        <h2 id="home-news-heading">In the Loop</h2>
-        <Link className="text-link" to="/news">
-          View All News <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
-      {state.loading && (
-        <p role="status">
-          <Pending label="Loading News…" />
-        </p>
-      )}
-      <ErrorBox error={state.error} />
-      {state.error && (
-        <button className="text-link" onClick={() => void state.refresh()}>
-          Retry
-        </button>
-      )}
-      {!state.loading && !state.error && !featured && (
-        <p className="muted">No recent stories to show.</p>
-      )}
-      {featured && <NewsStory article={featured} featured homepage />}
-      {!!headlines.length && (
-        <div className="news-headlines">
-          {headlines.slice(0, 2).map((article) => (
-            <NewsStory article={article} key={article.id} homepage />
-          ))}
-        </div>
-      )}
-    </section>
   );
 }

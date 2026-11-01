@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
-const news = vi.hoisted(() => ({ state: {} as any }));
-vi.mock("../app/useNews", () => ({ useNews: () => news.state }));
-import { HomeNews, NewsStory } from "./News";
+import { afterEach, expect, it } from "vitest";
+import { NewsStory } from "./News";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -135,70 +132,4 @@ it("falls back to the same attributed text story when a reviewed image fails", a
   expect(container.textContent).toContain("Blender Developer Blog");
   expect(container.textContent).toContain("A permitted short description.");
   expect(container.querySelector(".news-story-copy")).not.toBeNull();
-});
-
-it("shows a home lead and two secondary stories while retaining its permitted image and licensing attribution", async () => {
-  news.state = {
-    loading: false,
-    refresh: vi.fn(),
-    data: {
-      items: [0, 1, 2, 3].map((index) => ({
-        id: `home-story-${index}`,
-        sourceId: "blender",
-        publisher: "Blender Developer Blog",
-        title: `Story ${index}`,
-        url: `https://code.blender.org/story-${index}/`,
-        publishedAt: "2026-10-20T12:00:00Z",
-        topics: ["game-development"],
-        excerpt: "A permitted short description.",
-        image: {
-          url: "https://code.blender.org/reviewed.png",
-          alt: "Reviewed illustration",
-          credit: "The Creator",
-          licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
-        },
-        license: {
-          attribution: "Required Attribution",
-          attributionUrl: "https://code.blender.org/",
-          label: "CC BY-SA 3.0",
-          url: "https://creativecommons.org/licenses/by-sa/3.0/",
-          modified: true,
-        },
-      })),
-    },
-  };
-  root = createRoot(container);
-  await act(() =>
-    root!.render(createElement(MemoryRouter, {}, createElement(HomeNews))),
-  );
-  expect(container.querySelectorAll("article")).toHaveLength(3);
-  expect(container.querySelectorAll(".news-headlines article")).toHaveLength(2);
-  expect(container.querySelectorAll("figure img")).toHaveLength(1);
-  expect(container.querySelector("figcaption")?.textContent).toContain(
-    "The Creator",
-  );
-  expect(container.textContent).toContain("Blender Developer Blog");
-  expect(container.textContent).toContain("Required Attribution");
-  expect(container.textContent).toContain("Excerpt Adapted");
-  expect(container.textContent).not.toContain("Story 3");
-  expect(container.querySelector('a[href="/news"]')).not.toBeNull();
-});
-
-it("distinguishes empty news from failed loading and retries the actual request", async () => {
-  news.state = { loading: false, refresh: vi.fn(), data: { items: [] } };
-  root = createRoot(container);
-  await act(() =>
-    root!.render(createElement(MemoryRouter, {}, createElement(HomeNews))),
-  );
-  expect(container.textContent).toContain("No recent stories to show.");
-  news.state = { ...news.state, error: new Error("News could not load.") };
-  await act(() =>
-    root!.render(createElement(MemoryRouter, {}, createElement(HomeNews))),
-  );
-  expect(container.textContent).not.toContain("No recent stories");
-  expect(container.querySelector('[role="alert"]')?.textContent).toContain(
-    "News could not load.",
-  );
-  await act(() => container.querySelector("button")!.click());
-  expect(news.state.refresh).toHaveBeenCalledOnce();
 });

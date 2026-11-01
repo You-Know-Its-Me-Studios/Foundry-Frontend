@@ -4,6 +4,8 @@ import { StaticRouter } from "react-router-dom";
 import { pages, faq } from "../src/content/information-copy";
 import { paths as learningGuides } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
+import { homeCopy } from "../src/home/content";
+import { stages } from "../src/home/stages";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
@@ -60,7 +62,10 @@ function nodeMarkdown(node: ReactNode): string {
   return text;
 }
 function staticContent(path: string): PageContent | undefined {
-  if (path === "/") return { path, title: "Foundry", description: "A place to make games, build software, and find your people.", html: `<h1>Welcome to Foundry</h1><p>A place to make games, build software, and find your people.</p><nav aria-label="Explore Foundry">${[...DIRECTORY_PATHS.filter(p => !["/learning/courses", "/learning/resources"].includes(p)), "/about", "/how-it-works", "/help"].map(p => `<p><a href="${p}">${escape(({ "/people": "People", "/projects": "Projects", "/learning": "Courses", "/learning/sessions": "Sessions", "/learning/challenges": "Challenges", "/marketplace": "Marketplace", "/crews": "Crews" } as Record<string, string>)[p] || informationMetadata[p].title)}</a></p>`).join("")}</nav>` };
+  if (path === "/") return {
+    path, title: informationMetadata["/"].title, description: homeCopy.description,
+    html: `<h1>${escape(homeCopy.headline)}</h1><p>${escape(homeCopy.introduction)}</p><p><a href="/register?app=foundry&amp;next=%2Fprojects%2Fnew">Start a Project</a> · <a href="/projects">Explore Projects</a></p><section><h2>From Idea to Finished Work</h2><p>Example Project: Night Signal. An illustrative project, not a live listing.</p>${stages.map(stage => `<section><h3>${stage.label}: ${escape(stage.title)}</h3><p>${escape(stage.detail)}</p><p>${escape(stage.note)}</p></section>`).join("")}</section><section><h2>Find Your Team. Find Your Flow.</h2><p>Meet through Foundry. Bring the conversation into Alloy, where Hubs, Rooms and the Workbench give your team a place to develop the work.</p><a href="/alloy">Open Alloy</a></section><nav aria-label="Explore Foundry">${[["/projects", "Projects"], ["/people", "People"], ["/learning", "Learning"], ["/marketplace", "Marketplace"], ["/pricing", "Pricing"], ["/about", "About"], ["/how-it-works", "How It Works"], ["/news", "News"], ["/help", "Help & FAQ"], ["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/commercial-access-agreement", "Commercial Access Agreement"]].map(([href, label]) => `<p><a href="${href}">${escape(label)}</a></p>`).join("")}</nav>`,
+  };
   const guide = /^\/learning\/start\/(join|project|work)$/.exec(path);
   if (guide) {
     const value = learningGuides[guide[1] as keyof typeof learningGuides];

@@ -122,7 +122,7 @@ it("shares recovery through the real authenticated-session and public-news clien
   vi.stubGlobal("fetch", fetcher);
   const { authClient } = await import("./api");
   const { newsService } = await import("./news");
-  const pending = Promise.all([authClient.session(), newsService.home()]);
+  const pending = Promise.all([authClient.session(), newsService.list([], 1)]);
   await vi.advanceTimersByTimeAsync(1000);
   expect(await pending).toEqual([
     { profileId: null, account: null, application: "foundry", providers: [], csrfToken: "isolated" },
@@ -132,7 +132,7 @@ it("shares recovery through the real authenticated-session and public-news clien
     fetcher.mock.calls.filter(([url]) => url.endsWith("/ready")),
   ).toHaveLength(1);
   expect(
-    fetcher.mock.calls.find(([url]) => url.endsWith("/news/home"))?.[1]
+    fetcher.mock.calls.find(([url]) => url.endsWith("/news?page=1"))?.[1]
       ?.credentials,
   ).toBe("omit");
   expect(

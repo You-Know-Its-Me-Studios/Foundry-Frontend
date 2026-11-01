@@ -1,10 +1,16 @@
 # Foundry Visual System and Editorial Layout
 
-## Current local direction, 2026-10-28
+## Homepage: From Idea to Finished Work, 2026-11-01
 
-The main Foundry site uses a horizontal header, dark-neutral surfaces and the exact gold `#E4BC62` supplied mark. The previous main-site navigation rail and its layout offsets are removed. Alloy remains a separate application with its own community/conversation sidebar, preferences and scoped theme; see [ALLOY.md](ALLOY.md). Both layout changes are implemented and browser-verified locally, **not deployed**.
+The Foundry homepage uses the existing amber branding, Inter typography, a compact horizontal navigation and a dark, spacious composition. Its route-specific header styling does not change other Foundry pages or Alloy. The complete page follows Idea → Team → Create → Share, with project/signup actions, a Foundry-to-Alloy collaboration section, Projects/People/Learning/Marketplace routes, one eligible public project, a closing invitation and one footer. Pricing remains at its existing authoritative `/pricing` destination; the prior homepage had no inline pricing block.
 
-The homepage has two desktop columns separated by a thin divider. The left contains the welcome, real project search, one eligible project spotlight and one Start a Project invitation. The right contains In the Loop, two Practical Learning entries and the compact homepage footer. Narrow layouts stack these areas in reading order. The former fixed 40rem blocks and empty center gutter no longer define this layout. There is no duplicate global footer on the homepage.
+`src/home/HomeHero.tsx` keeps the headline, actions and four keyboard-operable stage controls in HTML. Night Signal is explicitly an example project; its brief, sound-design role, Workbench feedback/iteration and finished presentation have no mutation controls. The separate collaboration illustration uses the same example. Real spotlight records retain Demo labels and publication/access rules. Authentication actions preserve the Foundry application and `/projects/new` return destination through the existing verification/onboarding gates.
+
+The home-only dynamic renderer uses Three.js/WebGL2, an original sampled floor/elbow/funnel profile, 56 ribbons with 640 segments, 2,400 progressing particles, float lookup textures, custom core/halo/depth shaders and four bloom resolutions. It uses the architecture of the supplied [Hero 29 reference](https://pro.reactbits.dev/docs/blocks/hero-section/hero-29?variantSort=latest&browse=blocks); no minified preview bundle is shipped. Stage anchors project from the camera. Pointer swelling and travelling pulses preserve the continuous funnel. Particle organization increases through the stages instead of dropping particles.
+
+The renderer owns its frame loop and reusable GPU buffers outside React, caps DPR/pixel area, pauses offscreen or in hidden tabs, supports explicit pause/reduced motion, and disposes resources and listeners. A locally generated SVG of the same profile remains visible while loading and when WebGL2 fails. Mobile uses a stacked visual and stage controls. The worker's initial HTML and metadata carry the same headline and journey without requiring the animation.
+
+The retired two-column editorial homepage, HomeNews component, homepage news styles, home-only learning request and Bodoni font dependency are removed. News remains a separate public destination. Existing homepage tests were adjusted for the replacement and obsolete HomeNews tests removed; no tests, builds, type checks, browser checks, screenshots, benchmarks or QA were executed for this implementation, as requested. Historical evidence below describes older layouts only.
 
 The spotlight uses an actual eligible project and its own existing artwork. Missing or failed artwork falls back to text without an empty image frame. A genuinely empty catalogue says that there is no project to feature; loading and request failure have separate states and retry controls. No member activity or project is invented to fill the page.
 
@@ -18,11 +24,11 @@ The spotlight uses an actual eligible project and its own existing artwork. Miss
 
 ## Data and interaction boundaries
 
-Project selection retains public, published, non-hidden recruitment/open-interest eligibility and blocked/self exclusions. Search uses `/projects?search=`. Learning uses `scope: "directory", placement: "home"` and the existing publication/audience rules. News retains the permission-filtered headline, publisher, date, excerpt, image credit and license. Missing permission or imagery produces a text-only story, never substituted artwork; see [NEWS.md](NEWS.md).
+Project selection retains public, published, non-hidden recruitment/open-interest eligibility and blocked/self exclusions through the existing one-project home query. Search uses `/projects?search=`. Suggested Next Steps remain account-scoped. The homepage no longer requests learning/news lists or Alloy workspace records. The separate News page retains publisher, date, permitted excerpt and image licensing; see [NEWS.md](NEWS.md).
 
 Identity, electronic agreements, authorization, payments, pricing, commissions, storefront ownership/staff and purchase/download entitlements are unchanged by the Foundry visual changes. No production sample activity, financial transaction, signature or identity submission was used to validate the layouts.
 
-## Local verification
+## Historical Verification of the Previous Layout
 
 `artifacts/redesign/foundry-browser-report.json` records public homepage/news and navigation checks at 390, 820, 1440, 1672 and 1920px; mobile navigation focus/Escape return; secure new-tab Alloy entry; encoded project search; and read-only views of pricing, billing, Workspace, profile and project forms using an isolated signed-in test account. Its error and overflow arrays are empty. The report records two blocked POST requests to the resource search endpoint; it is not proof of a fully unrestricted production journey.
 

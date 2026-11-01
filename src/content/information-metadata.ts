@@ -1,7 +1,13 @@
+import { homeCopy } from "../home/content";
+
 export const informationMetadata: Record<
   string,
   { title: string; description: string }
 > = {
+  "/": {
+    title: "Foundry · From Idea to Finished Work",
+    description: homeCopy.description,
+  },
   "/commercial-access-agreement": {
     title: "Foundry Commercial Access Agreement",
     description:
