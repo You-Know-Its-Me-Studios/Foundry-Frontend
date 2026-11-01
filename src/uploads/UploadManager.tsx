@@ -8,10 +8,10 @@ import { useUploads } from "./hooks";
 import { uploadManager } from "./manager";
 import "./uploads.css";
 export const fileSize = (size: number) => size < 1024 ? `${size} B` : size < 1024 ** 2 ? `${(size / 1024).toFixed(1)} KB` : size < 1024 ** 3 ? `${(size / 1024 ** 2).toFixed(1)} MB` : `${(size / 1024 ** 3).toFixed(2)} GB`;
-export function UploadButton({ compact = false }: { compact?: boolean }) {
+export function UploadButton() {
   const { application, data } = useApp(), all = useUploads();
   const jobs = all.filter(job => job.application === application && job.profileId === data.session.profileId), active = jobs.filter(job => ["Queued", "Uploading", "Processing"].includes(job.status)).length;
-  return <button type="button" className={compact ? "alloy-icon" : "button subtle uploads-open"} aria-label={active ? `Uploads, ${active} Active` : "Uploads"} onClick={uploadManager.open}><CloudArrowUp size={19} />{!compact && <span>Uploads{active ? ` (${active})` : ""}</span>}{compact && active > 0 && <small>{active}</small>}</button>;
+  return <button type="button" className="button subtle uploads-open" aria-label={active ? `Uploads, ${active} Active` : "Uploads"} onClick={uploadManager.open}><CloudArrowUp size={19} /><span>Uploads{active ? ` (${active})` : ""}</span></button>;
 }
 export function UploadManagerHost() {
   const { application, data, services } = useApp(), profileId = data.session.profileId, jobs = useUploads().filter(job => job.application === application && job.profileId === profileId);
