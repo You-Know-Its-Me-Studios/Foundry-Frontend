@@ -102,6 +102,11 @@
   border-radius: 18px;
   background: #090909;
 }
+.foundry-hero-visual {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .foundry-vortex {
   position: absolute;
   inset: 0;
@@ -170,10 +175,11 @@
 .foundry-stage-controls {
   position: absolute;
   right: clamp(24px, 2.6vw, 40px);
-  bottom: 132px;
+  bottom: clamp(180px, 26%, 265px);
   width: clamp(248px, 25vw, 304px);
   display: grid;
   gap: 32px;
+  pointer-events: auto;
 }
 .foundry-stage-group {
   position: relative;
@@ -198,8 +204,7 @@
   font-weight: 550;
   pointer-events: auto;
 }
-.foundry-stage::before {
-  content: "";
+.foundry-stage-connector {
   position: absolute;
   left: 0;
   top: 15px;
@@ -222,7 +227,7 @@
 .foundry-stage:hover {
   color: #f4f3ed;
 }
-.foundry-stage[aria-pressed="true"]::before {
+.foundry-stage[aria-pressed="true"] .foundry-stage-connector {
   width: 16px;
   left: 16px;
   background: var(--home-accent);
@@ -241,9 +246,14 @@
 }
 .foundry-home-page .foundry-stage-destination:hover,
 .foundry-home-page
-  .foundry-stage-group[data-selected="true"]
+  .foundry-stage-group[data-selected="true"]:not([data-stage="idea"])
   .foundry-stage-destination {
   color: var(--home-accent);
+}
+.foundry-home-page
+  .foundry-stage-group[data-stage="idea"]
+  .foundry-stage-destination:hover {
+  color: #84847f;
 }
 .foundry-hero-foot .foundry-metrics-status {
   display: block;
@@ -843,14 +853,16 @@
   .foundry-home-page .foundry-home-link {
     font-size: 13px;
   }
-  .foundry-vortex {
+  .foundry-hero-visual {
     position: relative;
     inset: auto;
-    z-index: 0;
     order: 1;
     height: clamp(330px, 70vw, 440px);
     width: 100%;
     margin-top: 10px;
+  }
+  .foundry-vortex {
+    z-index: 0;
   }
   .foundry-vortex-still {
     object-position: 69% center;
@@ -859,25 +871,29 @@
     display: none;
   }
   .foundry-stage-controls {
-    position: relative;
-    inset: auto;
-    width: auto;
-    order: 2;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin: 0 24px;
-    padding-block: 12px;
-    border-block: 1px solid var(--home-line);
+    top: 9%;
+    right: 16px;
+    bottom: 20%;
+    width: min(54%, 256px);
+    gap: 10px;
+    align-content: space-between;
   }
   .foundry-stage-controls .foundry-stage-group {
-    position: static;
-    width: auto;
-    min-width: 0;
-    padding: 8px;
+    padding-left: 20px;
   }
-  .foundry-stage::before {
-    display: none;
+  .foundry-stage-connector,
+  .foundry-stage[aria-pressed="true"] .foundry-stage-connector {
+    top: 10px;
+    left: 0;
+    width: 12px;
+  }
+  .foundry-stage {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .foundry-home-page .foundry-stage-destination {
+    font-size: 10px;
+    line-height: 1.4;
   }
   .foundry-stage-example {
     position: relative;
@@ -1019,7 +1035,7 @@
   .foundry-home-page :is(a, button),
   .foundry-vortex-canvas,
   .foundry-vortex-still,
-  .foundry-stage::before {
+  .foundry-stage-connector {
     transition: none;
   }
 }

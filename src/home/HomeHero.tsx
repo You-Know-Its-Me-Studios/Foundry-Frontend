@@ -15,8 +15,8 @@ export function HomeHero({ start }: { start: string }) {
     mount = useRef<HTMLDivElement>(null),
     engine = useRef<Vortex | undefined>(undefined);
   const controls = useRef<(HTMLButtonElement | null)[]>([]),
-    selectedRef = useRef(selected),
-    hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    selectedRef = useRef(selected);
+  const connectors = useRef<(HTMLSpanElement | null)[]>([]);
   const id = useId();
   const metrics = usePublicMetrics(surface);
   selectedRef.current = selected;
@@ -40,6 +40,8 @@ export function HomeHero({ start }: { start: string }) {
             if (disposed) return;
             engine.current = createVortex(host, {
               surface: area,
+              connectors: connectors.current,
+              onStage: setSelected,
               ready() {
                 if (!disposed) setReady(true);
               },
@@ -63,7 +65,6 @@ export function HomeHero({ start }: { start: string }) {
       disposed = true;
       observer.disconnect();
       media.removeEventListener("change", preference);
-      clearTimeout(hover.current);
       engine.current?.dispose();
       engine.current = undefined;
     };
@@ -75,7 +76,6 @@ export function HomeHero({ start }: { start: string }) {
     engine.current?.pause(paused);
   }, [paused]);
   function choose(index: StageIndex) {
-    clearTimeout(hover.current);
     setSelected(index);
   }
   function keys(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -99,14 +99,6 @@ export function HomeHero({ start }: { start: string }) {
       aria-labelledby="foundry-hero-title"
       data-visual={ready ? "live" : "still"}
     >
-      <div ref={mount} className="foundry-vortex" aria-hidden="true">
-        <img
-          src="/media/foundry-vortex-still.svg"
-          alt=""
-          className="foundry-vortex-still"
-          fetchPriority="high"
-        />
-      </div>
       <div className="foundry-hero-copy">
         <p className="foundry-home-kicker">From Idea to Finished Work</p>
         <h1 id="foundry-hero-title">{homeCopy.headline}</h1>
@@ -120,59 +112,71 @@ export function HomeHero({ start }: { start: string }) {
           </Link>
         </div>
       </div>
-      <div
-        className="foundry-stage-controls"
-        role="group"
-        aria-label="From Idea to Finished Work"
-      >
-        {stages.map((item, index) => (
-          <div
-            key={item.id}
-            className="foundry-stage-group"
-            data-selected={selected === index}
-          >
-            <button
-              ref={(element) => {
-                controls.current[index] = element;
-              }}
-              type="button"
-              id={`${id}-${item.id}`}
-              aria-pressed={selected === index}
-              aria-describedby={`${id}-${item.id}-metric`}
-              aria-controls={`${id}-example`}
-              tabIndex={selected === index ? 0 : -1}
-              className="foundry-stage"
-              onClick={() => choose(index as StageIndex)}
-              onFocus={() => choose(index as StageIndex)}
-              onKeyDown={(event) => keys(event, index)}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") {
-                  clearTimeout(hover.current);
-                  hover.current = setTimeout(
-                    () => choose(index as StageIndex),
-                    200,
-                  );
-                }
-              }}
-              onPointerLeave={() => clearTimeout(hover.current)}
+      <div className="foundry-hero-visual">
+        <div ref={mount} className="foundry-vortex" aria-hidden="true">
+          <img
+            src="/media/foundry-vortex-still.svg"
+            alt=""
+            className="foundry-vortex-still"
+            fetchPriority="high"
+          />
+        </div>
+        <div
+          className="foundry-stage-controls"
+          role="group"
+          aria-label="From Idea to Finished Work"
+        >
+          {stages.map((item, index) => (
+            <div
+              key={item.id}
+              className="foundry-stage-group"
+              data-selected={selected === index}
+              data-stage={item.id}
             >
-              <span>{item.label}</span>
-              <MetricCounter
-                value={metrics.data?.[item.metric]}
-                visible={metrics.visible}
-                reduced={reduced}
-                failed={metrics.error}
-              />
-            </button>
-            <Link
-              id={`${id}-${item.id}-metric`}
-              className="foundry-stage-destination"
-              to={item.destination}
-            >
-              {item.description} <ArrowRight size={12} aria-hidden="true" />
-            </Link>
-          </div>
-        ))}
+              <button
+                ref={(element) => {
+                  controls.current[index] = element;
+                }}
+                type="button"
+                id={`${id}-${item.id}`}
+                aria-pressed={selected === index}
+                aria-describedby={`${id}-${item.id}-metric`}
+                aria-controls={`${id}-example`}
+                tabIndex={selected === index ? 0 : -1}
+                className="foundry-stage"
+                onClick={() => choose(index as StageIndex)}
+                onFocus={() => choose(index as StageIndex)}
+                onKeyDown={(event) => keys(event, index)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse")
+                    choose(index as StageIndex);
+                }}
+              >
+                <span
+                  className="foundry-stage-connector"
+                  aria-hidden="true"
+                  ref={(element) => {
+                    connectors.current[index] = element;
+                  }}
+                />
+                <span>{item.label}</span>
+                <MetricCounter
+                  value={metrics.data?.[item.metric]}
+                  visible={metrics.visible}
+                  reduced={reduced}
+                  failed={metrics.error}
+                />
+              </button>
+              <Link
+                id={`${id}-${item.id}-metric`}
+                className="foundry-stage-destination"
+                to={item.destination}
+              >
+                {item.description} <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            </div>
+          ))}
+        </div>
       </div>
       <div
         className="foundry-stage-example"

@@ -1,6 +1,17 @@
 import * as THREE from "three";
-import { stages, type StageIndex } from "../stages";
-import { DUST, SEGMENTS, STRANDS, makeProfile, seededRandom } from "./profile";
+import type { StageIndex } from "../stages";
+import {
+  DUST,
+  FLOOR_FRACTION,
+  FLOOR_STRANDS,
+  SEGMENTS,
+  STRANDS,
+  TOP,
+  makeProfile,
+  seededRandom,
+  wallRadius,
+} from "./profile";
+import { createStrandLighting } from "./lighting";
 import {
   ribbonVertex,
   ribbonFragment,
@@ -19,6 +30,8 @@ export type Vortex = {
 };
 type Options = {
   surface: HTMLElement;
+  connectors: readonly (HTMLElement | null)[];
+  onStage: (stage: StageIndex) => void;
   ready: () => void;
   unavailable: () => void;
 };
@@ -81,59 +94,53 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       value.needsUpdate = true;
       return value;
     }
-    const path = texture(profile.path, SEGMENTS + 1),
-      travel = texture(profile.travel, 1024);
+    const floorPath = texture(profile.floor.path, SEGMENTS + 1);
+    const wallPath = texture(profile.wall.path, SEGMENTS + 1);
+    const floorTravel = texture(profile.floor.travel, 1024);
+    const wallTravel = texture(profile.wall.travel, 1024);
+    const floorPhases = new Float32Array(FLOOR_STRANDS);
+    const floorSeeds = new Float32Array(FLOOR_STRANDS);
+    for (let strand = 0; strand < FLOOR_STRANDS; strand++) {
+      floorPhases[strand] =
+        (strand / FLOOR_STRANDS) * Math.PI * 2 + (random() - 0.5) * 0.035;
+      floorSeeds[strand] = random();
+    }
+    const wallRandom = seededRandom(11);
+    const wallPhases = new Float32Array(STRANDS),
+      wallSeeds = new Float32Array(STRANDS);
+    const wallRadii = new Float32Array(STRANDS),
+      wallPitches = new Float32Array(STRANDS);
+    for (let strand = 0; strand < STRANDS; strand++) {
+      wallPhases[strand] =
+        (strand / STRANDS) * Math.PI * 2 +
+        (((wallRandom() - 0.5) * Math.PI * 2) / STRANDS) * 0.8;
+      wallRadii[strand] = (wallRandom() - 0.5) * 0.06;
+      wallPitches[strand] = (wallRandom() - 0.5) * 0.08;
+      wallSeeds[strand] = wallRandom();
+    }
+    const lighting = createStrandLighting(wallPhases, wallSeeds);
+    keep(lighting.texture);
     const pulses = Array.from(
       { length: 6 },
       () => new THREE.Vector4(0, -100, 0, 0),
     );
     const uniforms = {
-      uPath: { value: path },
-      uTravel: { value: travel },
       uTime: { value: 0 },
-      uFocus: { value: stages[0].height as number },
+      uLightHead: { value: 0 },
+      uFocus: { value: new THREE.Vector4() },
+      uBandHeights: { value: new THREE.Vector4() },
+      uBandWidths: { value: new THREE.Vector4(0.03, 0.03, 0.03, 0.03) },
+      uBandEnabled: { value: 0 },
+      uWallHover: { value: 0 },
+      uWallStretch: { value: 1 },
       uPixelRatio: { value: 1 },
       uResolution: { value: new THREE.Vector2(1, 1) },
       uOffset: { value: new THREE.Vector2(0.34, 0) },
       uPointer: { value: new THREE.Vector3(0, 0.5, 0) },
       uPulses: { value: pulses },
     };
-    const geometry = keep(new THREE.BufferGeometry()),
-      vertices = STRANDS * (SEGMENTS + 1) * 2;
-    const samples = new Float32Array(vertices * 3),
-      seeds = new Float32Array(vertices * 2),
-      indices = new Uint32Array(STRANDS * SEGMENTS * 6);
-    for (let strand = 0; strand < STRANDS; strand++) {
-      const phase = (strand / STRANDS) * Math.PI * 2 + (random() - 0.5) * 0.035,
-        seed = random();
-      for (let segment = 0; segment <= SEGMENTS; segment++) {
-        const vertex = (strand * (SEGMENTS + 1) + segment) * 2;
-        samples.set([segment, -1, strand, segment, 1, strand], vertex * 3);
-        seeds.set([phase, seed, phase, seed], vertex * 2);
-        if (segment < SEGMENTS)
-          indices.set(
-            [
-              vertex,
-              vertex + 2,
-              vertex + 1,
-              vertex + 1,
-              vertex + 2,
-              vertex + 3,
-            ],
-            (strand * SEGMENTS + segment) * 6,
-          );
-      }
-    }
-    geometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(new Float32Array(vertices * 3), 3),
-    );
-    geometry.setAttribute("aSample", new THREE.BufferAttribute(samples, 3));
-    geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 2));
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
     const luminous: THREE.ShaderMaterialParameters = {
       glslVersion: THREE.GLSL3,
-      uniforms,
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -142,39 +149,108 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       blendSrc: THREE.OneFactor,
       blendDst: THREE.OneFactor,
     };
-    const lines = new THREE.Mesh(
-      geometry,
-      keep(
-        new THREE.ShaderMaterial({
-          ...luminous,
-          vertexShader: ribbonVertex,
-          fragmentShader: ribbonFragment,
-        }),
-      ),
-    );
-    lines.frustumCulled = false;
-    scene.add(lines);
-    const dustGeometry = keep(new THREE.BufferGeometry()),
-      dustSeeds = new Float32Array(DUST * 4);
-    for (let index = 0; index < DUST; index++)
-      dustSeeds.set([random(), random(), random(), random()], index * 4);
-    dustGeometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(new Float32Array(DUST * 3), 3),
-    );
-    dustGeometry.setAttribute("aDust", new THREE.BufferAttribute(dustSeeds, 4));
-    const dust = new THREE.Points(
-      dustGeometry,
-      keep(
-        new THREE.ShaderMaterial({
-          ...luminous,
-          vertexShader: dustVertex,
-          fragmentShader: dustFragment,
-        }),
-      ),
-    );
-    dust.frustumCulled = false;
-    scene.add(dust);
+    function ribbons(floor: boolean) {
+      const count = floor ? FLOOR_STRANDS : STRANDS,
+        segments = floor ? profile.floor.segments : SEGMENTS;
+      const vertices = count * (segments + 1) * 2;
+      const samples = new Float32Array(vertices * 3),
+        seeds = new Float32Array(vertices * 4);
+      const joins = new Float32Array(vertices),
+        indices = new Uint32Array(count * segments * 6);
+      for (let strand = 0; strand < count; strand++) {
+        const phase = floor ? floorPhases[strand] : wallPhases[strand];
+        const seed = floor ? floorSeeds[strand] : wallSeeds[strand];
+        const radius = floor ? 0 : wallRadii[strand],
+          pitch = floor ? 0 : wallPitches[strand];
+        const join =
+          floorPhases[
+            Math.round((strand / count) * FLOOR_STRANDS) % FLOOR_STRANDS
+          ];
+        for (let segment = 0; segment <= segments; segment++) {
+          const vertex = (strand * (segments + 1) + segment) * 2;
+          samples.set([segment, -1, strand, segment, 1, strand], vertex * 3);
+          seeds.set(
+            [phase, seed, radius, pitch, phase, seed, radius, pitch],
+            vertex * 4,
+          );
+          joins[vertex] = joins[vertex + 1] = join;
+          if (segment < segments)
+            indices.set(
+              [
+                vertex,
+                vertex + 2,
+                vertex + 1,
+                vertex + 1,
+                vertex + 2,
+                vertex + 3,
+              ],
+              (strand * segments + segment) * 6,
+            );
+        }
+      }
+      const geometry = keep(new THREE.BufferGeometry());
+      geometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(new Float32Array(vertices * 3), 3),
+      );
+      geometry.setAttribute("aSample", new THREE.BufferAttribute(samples, 3));
+      geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 4));
+      geometry.setAttribute("aJoin", new THREE.BufferAttribute(joins, 1));
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+      const mesh = new THREE.Mesh(
+        geometry,
+        keep(
+          new THREE.ShaderMaterial({
+            ...luminous,
+            uniforms: {
+              ...uniforms,
+              uFloor: { value: floor ? 1 : 0 },
+              uPath: { value: floor ? floorPath : wallPath },
+              uLight: { value: lighting.texture },
+            },
+            vertexShader: ribbonVertex,
+            fragmentShader: ribbonFragment,
+          }),
+        ),
+      );
+      mesh.frustumCulled = false;
+      scene.add(mesh);
+    }
+    ribbons(true);
+    ribbons(false);
+    function particles(floor: boolean) {
+      // Retain the accepted floor population; distribute the remaining population around the wall.
+      const count = floor ? DUST : Math.round(DUST * (1 - FLOOR_FRACTION));
+      const seeds = new Float32Array(count * 4),
+        next = floor ? random : seededRandom(29);
+      for (let i = 0; i < count; i++)
+        seeds.set([next(), next(), next(), next()], i * 4);
+      const geometry = keep(new THREE.BufferGeometry());
+      geometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(new Float32Array(count * 3), 3),
+      );
+      geometry.setAttribute("aDust", new THREE.BufferAttribute(seeds, 4));
+      const points = new THREE.Points(
+        geometry,
+        keep(
+          new THREE.ShaderMaterial({
+            ...luminous,
+            uniforms: {
+              ...uniforms,
+              uFloor: { value: floor ? 1 : 0 },
+              uTravel: { value: floor ? floorTravel : wallTravel },
+            },
+            vertexShader: dustVertex,
+            fragmentShader: dustFragment,
+          }),
+        ),
+      );
+      points.frustumCulled = false;
+      scene.add(points);
+    }
+    particles(true);
+    particles(false);
 
     const targetType = renderer.extensions.has("EXT_color_buffer_float")
       ? THREE.HalfFloatType
@@ -250,6 +326,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
     const compositionPoint = new THREE.Vector3();
     let width = 1,
       height = 1,
+      wallHoverGoal = 0,
       selected: StageIndex = 0,
       inView = false,
       paused = false,
@@ -321,9 +398,19 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       elapsed += delta;
       uniforms.uTime.value = elapsed;
       const blend = 1 - Math.exp(-delta * 7);
-      uniforms.uFocus.value +=
-        (stages[selected].height - uniforms.uFocus.value) * blend;
+      uniforms.uLightHead.value = lighting.advance(delta, elapsed);
+      for (let stage = 1; stage < 4; stage++) {
+        const weight = uniforms.uFocus.value.getComponent(stage);
+        uniforms.uFocus.value.setComponent(
+          stage,
+          weight +
+            ((selected === stage ? 1 : 0) - weight) *
+              (1 - Math.exp(-delta / 0.28)),
+        );
+      }
       uniforms.uPointer.value.lerp(pointerGoal, blend);
+      uniforms.uWallHover.value +=
+        (wallHoverGoal - uniforms.uWallHover.value) * blend;
       render();
       if (canRun() && !motion.matches && !paused)
         frame = requestAnimationFrame(tick);
@@ -334,8 +421,14 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       previousTime = 0;
       if (!canRun()) return;
       if (motion.matches || paused) {
-        uniforms.uFocus.value = stages[selected].height;
+        uniforms.uFocus.value.set(
+          0,
+          selected === 1 ? 1 : 0,
+          selected === 2 ? 1 : 0,
+          selected === 3 ? 1 : 0,
+        );
         uniforms.uPointer.value.z = 0;
+        uniforms.uWallHover.value = 0;
         render();
       } else frame = requestAnimationFrame(tick);
     }
@@ -356,13 +449,14 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         Math.round(height * ratio),
       );
       uniforms.uPixelRatio.value = ratio;
+      uniforms.uWallStretch.value = mobile ? 1.18 : 1;
       uniforms.uOffset.value.set(mobile ? 0 : 0.34, mobile ? -0.02 : 0);
       camera.fov = mobile ? 32 : 26;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       if (!mobile) {
-        // Keep the established scene framing independent of upper-wall geometry and HTML rows.
+        // Accepted floor framing only: this reference never positions metric rows or bands.
         const edgeSpace = Math.min(
           252,
           Math.max(160, window.innerWidth * 0.18),
@@ -383,8 +477,68 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         levels[level].setSize(w, h);
         scratch[level].setSize(w, h);
       }
+      alignBands();
       schedule();
     }
+    const bandNdc = new THREE.Vector2(),
+      bandPoint = new THREE.Vector3();
+    function bandHeight(y: number, bounds: DOMRect) {
+      bandNdc.set(
+        -uniforms.uOffset.value.x,
+        1 - ((y - bounds.top) / bounds.height) * 2 - uniforms.uOffset.value.y,
+      );
+      raycaster.setFromCamera(bandNdc, camera);
+      return raycaster.ray.intersectPlane(plane, bandPoint)
+        ? bandPoint.y
+        : undefined;
+    }
+    function alignBands() {
+      const bounds = mount.getBoundingClientRect();
+      if (!bounds.height) return;
+      options.connectors.forEach((connector, index) => {
+        if (!connector) return;
+        const rect = connector.getBoundingClientRect(),
+          center = rect.top + rect.height / 2;
+        const height = bandHeight(center, bounds),
+          edge = bandHeight(center + 24, bounds);
+        if (height !== undefined && edge !== undefined) {
+          uniforms.uBandHeights.value.setComponent(index, height);
+          uniforms.uBandWidths.value.setComponent(
+            index,
+            Math.abs(edge - height),
+          );
+        }
+      });
+    }
+    let alignmentFrame = 0;
+    function queueAlignment() {
+      cancelAnimationFrame(alignmentFrame);
+      alignmentFrame = requestAnimationFrame(() => {
+        alignBands();
+        if (motion.matches || paused) schedule();
+      });
+    }
+    const alignmentObserver = new ResizeObserver(queueAlignment);
+    options.connectors.forEach((connector) => {
+      if (connector) {
+        alignmentObserver.observe(connector);
+        if (connector.parentElement?.parentElement)
+          alignmentObserver.observe(connector.parentElement.parentElement);
+      }
+    });
+    alignmentObserver.observe(options.surface);
+    window.addEventListener("scroll", queueAlignment, {
+      passive: true,
+      capture: true,
+    });
+    void document.fonts.ready.then(() => {
+      if (!disposed) queueAlignment();
+    });
+    cleanups.push(() => {
+      alignmentObserver.disconnect();
+      cancelAnimationFrame(alignmentFrame);
+      window.removeEventListener("scroll", queueAlignment, true);
+    });
     function point(event: PointerEvent) {
       if (motion.matches || paused || event.pointerType === "touch") return;
       const bounds = mount.getBoundingClientRect(),
@@ -398,6 +552,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         (!compact.matches && x < width * 0.36)
       ) {
         pointerGoal.z = 0;
+        wallHoverGoal = 0;
         return;
       }
       pointerNdc.set(
@@ -405,15 +560,56 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         1 - (y / height) * 2 - uniforms.uOffset.value.y,
       );
       raycaster.setFromCamera(pointerNdc, camera);
-      if (raycaster.ray.intersectPlane(plane, pointerWorld))
+      if (raycaster.ray.intersectPlane(plane, pointerWorld)) {
         pointerGoal.set(
           pointerWorld.x,
-          THREE.MathUtils.clamp(pointerWorld.y, 0, 1),
+          THREE.MathUtils.clamp(
+            pointerWorld.y,
+            0,
+            TOP * uniforms.uWallStretch.value,
+          ),
           1,
         );
+        const radius =
+          wallRadius(
+            0.1 + (pointerGoal.y - 0.1) / uniforms.uWallStretch.value,
+          ) *
+            1.2 +
+          0.05;
+        wallHoverGoal =
+          (1 -
+            THREE.MathUtils.smoothstep(
+              Math.abs(pointerWorld.x),
+              radius,
+              radius + 0.3,
+            )) *
+          THREE.MathUtils.smoothstep(pointerWorld.y, 0.05, 0.15) *
+          (1 - THREE.MathUtils.smoothstep(pointerWorld.y, TOP * 0.85, TOP));
+        if (wallHoverGoal > 0.5) {
+          let nearest: StageIndex = 0;
+          for (let index = 1; index < 4; index++) {
+            if (
+              Math.abs(
+                pointerWorld.y -
+                  uniforms.uBandHeights.value.getComponent(index),
+              ) <
+              Math.abs(
+                pointerWorld.y -
+                  uniforms.uBandHeights.value.getComponent(nearest),
+              )
+            )
+              nearest = index as StageIndex;
+          }
+          if (nearest !== selected) {
+            selectStage(nearest);
+            options.onStage(nearest);
+          }
+        }
+      }
     }
     function leave() {
       pointerGoal.z = 0;
+      wallHoverGoal = 0;
     }
     function click(event: PointerEvent) {
       if (
@@ -457,12 +653,16 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       options.surface.removeEventListener("pointerdown", click);
       canvas.removeEventListener("webglcontextlost", contextLost);
     });
+    function selectStage(stage: StageIndex) {
+      selected = stage;
+      uniforms.uBandEnabled.value = stage === 0 ? 0 : 1;
+      if (stage === 0) uniforms.uFocus.value.set(0, 0, 0, 0);
+      alignBands();
+      if (motion.matches || paused) schedule();
+    }
     resize();
     return {
-      select(stage) {
-        selected = stage;
-        if (motion.matches || paused) schedule();
-      },
+      select: selectStage,
       pause(value) {
         paused = value;
         schedule();
