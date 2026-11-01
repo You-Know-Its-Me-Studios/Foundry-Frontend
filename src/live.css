@@ -66,53 +66,12 @@ html[data-experience="live"] .live-resource-contents {
 html[data-experience="live"] .resource-section {
   scroll-margin-top: 32px;
 }
-html[data-experience="live"] .live-filter-footer {
-  position: sticky;
-  bottom: 0;
-  background: var(--bg);
-  padding: 16px 0 0;
-  z-index: 2;
-}
 @media (max-width: 900px) {
   html[data-experience="live"] .live-readable-resource .resource-body {
     grid-row: 1;
   }
   html[data-experience="live"] .live-readable-resource .resource-aside {
     grid-row: auto;
-  }
-  html[data-experience="live"] .discovery .filter-toggle {
-    display: inline-flex;
-  }
-  html[data-experience="live"] .discovery-body {
-    display: block;
-  }
-  html[data-experience="live"] .live-filter-content {
-    padding-bottom: 0;
-  }
-  html[data-experience="live"] dialog:has(> .live-filter-content) {
-    padding-bottom: 0;
-  }
-  html[data-experience="live"] .live-filter-content .live-filter-footer {
-    padding-bottom: 23px;
-  }
-  html[data-experience="live"] .live-filter-content .mobile-filter-done {
-    display: inline-flex;
-    width: 100%;
-    justify-content: center;
-  }
-  html[data-experience="live"] .live-filter-content .filters-title {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  html[data-experience="live"] .live-filter-content .filters-title h2 {
-    display: none;
-  }
-  html[data-experience="live"] .live-filter-content .filters-title {
-    justify-content: flex-end;
-  }
-  html[data-experience="live"] .discovery-toolbar {
-    flex-wrap: wrap;
   }
 }
 .electronic-signing { margin-block: 1.5rem; }

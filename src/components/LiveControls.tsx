@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef } from "react";
 import { X } from "@phosphor-icons/react";
 import { useSearchParams } from "react-router-dom";
-import { isDemoMode } from "../services/api";
-import { Modal, Field } from "./ui";
+import { Field } from "./ui";
 import {
   enumLabel,
   PROJECT_CATEGORIES,
@@ -20,44 +19,6 @@ import {
   type WorkingWindow,
 } from "../domain/working-time";
 
-export function FilterPanel({
-  children,
-  open,
-  onClose,
-}: {
-  children: ReactNode;
-  open: boolean;
-  onClose: () => void;
-}) {
-  const [mobile, setMobile] = useState(
-    () => matchMedia("(max-width:900px)").matches,
-  );
-  useEffect(() => {
-    const q = matchMedia("(max-width:900px)");
-    const change = () => setMobile(q.matches);
-    q.addEventListener("change", change);
-    return () => q.removeEventListener("change", change);
-  }, []);
-  if (isDemoMode)
-    return (
-      <aside className={`filters ${open ? "show" : ""}`} id="discovery-filters">
-        {children}
-      </aside>
-    );
-  if (!mobile)
-    return (
-      <aside className="filters" id="discovery-filters">
-        {children}
-      </aside>
-    );
-  return open ? (
-    <Modal title="Filters" onClose={onClose}>
-      <div className="live-filter-content" id="discovery-filters">
-        {children}
-      </div>
-    </Modal>
-  ) : null;
-}
 const optionLabels = new Map<string, string>([
   ...PROJECT_CATEGORIES,
   ...OPENNESS_OPTIONS.map(([a, b]) => [a, b] as const),
@@ -102,7 +63,11 @@ export function searchSummary(
         : [],
     );
 }
-export function ActiveFilters() {
+export function ActiveFilters({
+  parameterLabels = {},
+}: {
+  parameterLabels?: Record<string, string>;
+}) {
   const [params, setParams] = useSearchParams();
   const values = searchSummary(params.toString());
   const host = useRef<HTMLDivElement>(null);
@@ -113,7 +78,7 @@ export function ActiveFilters() {
         <button
           key={`${key}:${value}`}
           type="button"
-          aria-label={`Remove Filter ${label}`}
+          aria-label={`Remove Filter ${parameterLabels[key] ? parameterLabels[key] + ": " : ""}${label}`}
           onClick={() => {
             const next = new URLSearchParams(params);
             if (key === "overlap")
@@ -138,11 +103,12 @@ export function ActiveFilters() {
               if (nextButton) nextButton.focus();
               else
                 document
-                  .querySelector<HTMLInputElement>(".discovery-toolbar input")
+                  .querySelector<HTMLInputElement>(".browse-search input")
                   ?.focus();
             });
           }}
         >
+          {parameterLabels[key] && `${parameterLabels[key]}: `}
           {label}
           <X size={13} />
         </button>

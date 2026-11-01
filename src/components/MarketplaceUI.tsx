@@ -11,6 +11,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { useTask } from "../app/state";
 import { isDemoSite } from "../services/api";
 import { Badge, DateLabel, ErrorBox, Modal, Pending } from "./ui";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 export const marketLabels: Record<string, string> = {
   "small-games": "Small Games",
   "tools-utilities": "Tools & Utilities",
@@ -112,8 +113,47 @@ export function productPrice(product: MarketProduct) {
         : "Pay What You Want"
       : `From ${money(min)}`;
 }
-export function MarketCard({ product }: { product: MarketProduct }) {
+export function MarketCard({
+  product,
+  browse = false,
+  creator,
+}: {
+  product: MarketProduct;
+  browse?: boolean;
+  creator?: { id: string; name: string };
+}) {
   const preview = product.previews.find((p) => p.kind === "image");
+  if (browse)
+    return (
+      <article className="browse-card">
+        <BrowseMedia
+          to={`/marketplace/products/${product.id}`}
+          src={preview?.url}
+          alt={preview?.alt}
+          badge={product.demo ? "Demo" : undefined}
+        />
+        <BrowseCardTitle
+          to={`/marketplace/products/${product.id}`}
+          title={product.title}
+        />
+        <p className="browse-card-secondary">
+          {creator && (
+            <>
+              <Link to={`/people/${creator.id}`}>{creator.name}</Link> ·{" "}
+            </>
+          )}
+          {marketLabel(product.category)}
+        </p>
+        <strong className="browse-card-price">{productPrice(product)}</strong>
+        <p className="browse-card-description">{product.summary}</p>
+        <BrowseMetadata>
+          <span>{marketLabel(product.releaseState)}</span>
+          {product.platforms.slice(0, 3).map((platform) => (
+            <span key={platform}>{platform}</span>
+          ))}
+        </BrowseMetadata>
+      </article>
+    );
   return (
     <article className="market-card" data-category={product.category}>
       <Link

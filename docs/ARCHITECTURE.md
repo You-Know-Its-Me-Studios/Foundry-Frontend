@@ -18,6 +18,14 @@ The owner subsequently authorized release through both established main branches
 
 `src/services/index.ts` selects the configured implementation once. Production uses the existing authenticated HTTP adapter and production data source; local mocks remain explicitly selected development infrastructure and never replace a failed HTTP response. `src/app/state.tsx` loads session, current-account/onboarding identity and the current profile's shell projection. Public routes render independently of unrelated workspace loading. Reusable components live in `src/components`; routes live in `src/pages`. Search, filters, sorting and database-backed pagination are represented in typed requests and route URLs.
 
+## Public Browsing Presentation
+
+Marketplace, People, Projects, Courses, Sessions, Challenges and Resources use `src/components/browse` for the padded catalog panel, responsive sidebar, toolbar, accordion filters, square media tiles and compact metadata. Long filter lists offer search and Show More. Mobile filters reuse the native dialog's focus trapping, Escape handling and focus restoration. URL filters, existing sorting/pagination and People/Projects saved searches remain the source of truth.
+
+Existing cards opt into the browsing presentation; homepage cards, detail views, workspaces, checkout and Alloy keep their existing variants. Profile and course imagery still uses the authorized delivery components. Resources and Sessions have no thumbnail field in their current public models, so they use deliberate book/calendar/date fallbacks. Creator names for Marketplace and Courses use bounded related-profile reads for the displayed page. No catalogue-wide downloads, publication changes or data filtering were introduced.
+
+Courses retain their existing pagination and Learning navigation without unsupported search/filter controls. Public catalogs retain loaded results during recoverable refresh errors; authorization failures still clear unavailable data. This presentation change has not been exercised through local tests, builds, typechecks or browser QA, at the owner's request.
+
 ## Service groups
 
 | Contract        | Responsibility                                                                                   |

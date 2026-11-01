@@ -1,3 +1,7 @@
+import { useRelatedData } from "../app/data";
+import { BrowseChoices as MultiSelect, BrowseFilterSection } from "../components/browse/BrowseFilters";
+import { BrowseHeader, BrowseLayout, BrowseToolbar, BrowseFilterToggle } from "../components/browse/BrowseLayout";
+import { ActiveFilters } from "../components/LiveControls";
 import { PageNavigation } from "../components/PageNavigation";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
@@ -28,7 +32,6 @@ import {
   DateLabel,
   MediaImage,
 } from "../components/ui";
-import { MultiSelect } from "../components/ProfileFeatures";
 import { DataState } from "../components/ExpansionUI";
 import {
   MarketCard,
@@ -42,9 +45,7 @@ import {
 export function Marketplace() {
   const { workspace } = useApp();
   const [params, setParams] = useSearchParams();
-  const [filtersOpen, setFiltersOpen] = useState(
-    () => window.innerWidth >= 900,
-  );
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const get = (key: string) =>
     params.get(key)?.split(",").filter(Boolean) || [];
   const set = (key: string, value: string | string[]) => {
@@ -74,6 +75,17 @@ export function Marketplace() {
   const state = useExpansion(`market-search:${params}`, () =>
     market.search(filters),
   );
+  const creators = useRelatedData({
+    profileIds: [
+      ...new Set(state.data?.items.map((product) => product.ownerId) || []),
+    ].join(","),
+  });
+  const activeCount = [...params]
+    .filter(([key]) => !["q", "sort", "page"].includes(key))
+    .reduce(
+      (count, [, value]) => count + value.split(",").filter(Boolean).length,
+      0,
+    );
   const page = (n: number) => {
     const next = new URLSearchParams(params);
     if (n > 1) next.set("page", String(n));
@@ -81,10 +93,9 @@ export function Marketplace() {
     setParams(next);
   };
   return (
-    <div className="container section market-page">
-      <PageHead
-        eyebrow="Foundry Marketplace"
-        title="Products from Independent Creators"
+    <div className="browse-page">
+      <BrowseHeader
+        title="Marketplace"
         body="Games, tools and creative assets delivered through Foundry."
         actions={
           <>
@@ -109,109 +120,127 @@ export function Marketplace() {
           </>
         }
       />
-      <div className="directory-search">
-        {" "}
-        <Field label="Search">
-          <input
-            value={params.get("q") || ""}
-            placeholder="Products, Platforms or Compatibility"
-            onChange={(e) => set("q", e.target.value)}
-          />
-        </Field>
-      </div>
-      <div className="market-directory">
-        <details
-          className="market-filters"
-          open={filtersOpen}
-          onToggle={(e) => setFiltersOpen(e.currentTarget.open)}
-        >
-          <summary>Filters</summary>
-
-          <MultiSelect
-            label="Categories"
-            searchable
-            options={MARKET_CATEGORIES.map((c) => ({ ...c }))}
-            value={get("categories")}
-            onChange={(v) => set("categories", v)}
-          />
-          <MultiSelect
-            label="Price"
-            options={["free", "fixed", "pay-what-you-want"].map((value) => ({
-              value,
-              label: marketLabel(value),
-            }))}
-            value={get("pricing")}
-            onChange={(v) => set("pricing", v)}
-          />
-          <details className="advanced-filters">
-            <summary>Advanced Filters</summary>
+      <BrowseLayout
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        filters={
+          <>
             <MultiSelect
-              label="Release State"
-              options={["finished", "early-access", "preorder"].map(
-                (value) => ({
-                  value,
-                  label: marketLabel(value),
-                }),
-              )}
-              value={get("releases")}
-              onChange={(v) => set("releases", v)}
+              label="Categories"
+              searchable
+              options={MARKET_CATEGORIES.map((c) => ({ ...c }))}
+              value={get("categories")}
+              onChange={(v) => set("categories", v)}
             />
-            <div className="form-grid">
-              <Field label="Minimum Price (USD)">
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={params.get("min") || ""}
-                  onChange={(e) => set("min", e.target.value)}
-                />
-              </Field>
-              <Field label="Maximum Price (USD)">
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={params.get("max") || ""}
-                  onChange={(e) => set("max", e.target.value)}
-                />
-              </Field>
-            </div>
-            <Field label="Platform / Compatibility">
-              <input
-                value={params.get("platforms") || ""}
-                placeholder="Windows, macOS, Browser"
-                onChange={(e) => set("platforms", e.target.value)}
+            <MultiSelect
+              label="Price"
+              options={["free", "fixed", "pay-what-you-want"].map((value) => ({
+                value,
+                label: marketLabel(value),
+              }))}
+              value={get("pricing")}
+              onChange={(v) => set("pricing", v)}
+            />
+            <BrowseFilterSection label="Price & Compatibility" open={false}>
+              <MultiSelect
+                label="Release State"
+                options={["finished", "early-access", "preorder"].map(
+                  (value) => ({
+                    value,
+                    label: marketLabel(value),
+                  }),
+                )}
+                value={get("releases")}
+                onChange={(v) => set("releases", v)}
               />
-            </Field>
-          </details>
-          <button className="text-link" onClick={() => setParams({})}>
-            Reset Filters
-          </button>
-        </details>
-        <div>
-          <div className="section-heading">
-            <p aria-live="polite">
-              {state.data
-                ? `${state.data.total} Product${state.data.total === 1 ? "" : "s"}`
-                : ""}
-            </p>
-            <Field label="Sort By">
-              <select
-                value={filters.sort}
-                onChange={(e) => set("sort", e.target.value)}
-              >
-                <option value="recent">Newest Releases</option>
-                <option value="title">Title</option>
-                <option value="price-low">Price: Low to High</option>
-              </select>
-            </Field>
-          </div>
-          <DataState
-            loading={state.loading}
-            error={state.error}
-            retry={() => void state.refresh()}
-          >
-            {state.data && !state.data.items.length ? (
+              <div className="form-grid">
+                <Field label="Minimum Price (USD)">
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={params.get("min") || ""}
+                    onChange={(e) => set("min", e.target.value)}
+                  />
+                </Field>
+                <Field label="Maximum Price (USD)">
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={params.get("max") || ""}
+                    onChange={(e) => set("max", e.target.value)}
+                  />
+                </Field>
+              </div>
+              <Field label="Platform / Compatibility">
+                <input
+                  value={params.get("platforms") || ""}
+                  placeholder="Windows, macOS, Browser"
+                  onChange={(e) => set("platforms", e.target.value)}
+                />
+              </Field>
+            </BrowseFilterSection>
+            <button
+              className="text-link browse-reset"
+              onClick={() => setParams({})}
+            >
+              Reset Filters
+            </button>
+          </>
+        }
+      >
+        <BrowseToolbar>
+          <label className="browse-search">
+            <span className="sr-only">Search Marketplace</span>{" "}
+            <input
+              value={params.get("q") || ""}
+              placeholder="Products, Platforms or Compatibility"
+              onChange={(e) => set("q", e.target.value)}
+            />
+          </label>
+          <BrowseFilterToggle
+            open={filtersOpen}
+            onClick={() => setFiltersOpen(true)}
+            count={activeCount}
+          />{" "}
+          <label className="browse-sort">
+            <span>Sort By</span>
+            <select
+              value={filters.sort}
+              onChange={(e) => set("sort", e.target.value)}
+            >
+              <option value="recent">Newest Releases</option>
+              <option value="title">Title</option>
+              <option value="price-low">Price: Low to High</option>
+            </select>
+          </label>
+        </BrowseToolbar>
+        <BrowseToolbar>
+          <p className="browse-result-count" aria-live="polite">
+            {state.data
+              ? `${state.data.total} Product${state.data.total === 1 ? "" : "s"}`
+              : ""}
+          </p>
+        </BrowseToolbar>
+        <ActiveFilters
+          parameterLabels={{
+            q: "Search",
+            min: "Minimum USD",
+            max: "Maximum USD",
+            platforms: "Platform",
+            pricing: "Price",
+            releases: "Release",
+          }}
+        />
+        <DataState
+          loading={state.loading}
+          retainContent
+          error={state.error}
+          retry={() => void state.refresh()}
+        >
+          {state.data &&
+            (!state.data.items.length ? (
               <Empty
                 title={
                   params.size
@@ -239,36 +268,42 @@ export function Marketplace() {
                 }
               />
             ) : (
-              <div className="market-grid">
+              <div className="browse-grid">
                 {state.data?.items.map((p) => (
-                  <MarketCard key={p.id} product={p} />
+                  <MarketCard
+                    browse
+                    key={p.id}
+                    product={p}
+                    creator={creators.data?.profiles.find(
+                      (profile) => profile.id === p.ownerId,
+                    )}
+                  />
                 ))}
               </div>
-            )}
-          </DataState>
-          {state.data && state.data.total > 12 && (
-            <nav className="pagination" aria-label="Marketplace Pages">
-              <button
-                className="button subtle"
-                disabled={filters.page === 1}
-                onClick={() => page(filters.page! - 1)}
-              >
-                Previous
-              </button>
-              <span>
-                Page {filters.page} of {Math.ceil(state.data.total / 12)}
-              </span>
-              <button
-                className="button subtle"
-                disabled={filters.page! * 12 >= state.data.total}
-                onClick={() => page(filters.page! + 1)}
-              >
-                Next
-              </button>
-            </nav>
-          )}
-        </div>
-      </div>
+            ))}
+        </DataState>
+        {state.data && state.data.total > 12 && (
+          <nav className="pagination" aria-label="Marketplace Pages">
+            <button
+              className="button subtle"
+              disabled={filters.page === 1}
+              onClick={() => page(filters.page! - 1)}
+            >
+              Previous
+            </button>
+            <span>
+              Page {filters.page} of {Math.ceil(state.data.total / 12)}
+            </span>
+            <button
+              className="button subtle"
+              disabled={filters.page! * 12 >= state.data.total}
+              onClick={() => page(filters.page! + 1)}
+            >
+              Next
+            </button>
+          </nav>
+        )}
+      </BrowseLayout>
     </div>
   );
 }

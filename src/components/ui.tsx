@@ -1,4 +1,5 @@
 import { PROFILE_FIELD_LABELS } from "../domain/profile-publication";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { isDemoMode, isDemoSite, isLocalMockMode } from "../services/api";
 import { interfaceLabel } from "../domain/live-ux";
 import {
@@ -576,16 +577,60 @@ export function ProjectMedia({
 export function ProjectCard({
   project,
   compact = false,
+  browse = false,
 }: {
   project: Project;
   compact?: boolean;
+  browse?: boolean;
 }) {
   const { data } = useApp();
   const roles = data.roles.filter(
     (r) => r.projectId === project.id && r.status === "open",
   );
   const openRoleCount = project.openRoleCount ?? roles.length;
-  const compensationKinds = project.compensationKinds ?? [...new Set(roles.flatMap(role => role.compensation.kinds))];
+  const compensationKinds = project.compensationKinds ?? [
+    ...new Set(roles.flatMap((role) => role.compensation.kinds)),
+  ];
+  if (browse)
+    return (
+      <article className="browse-card">
+        <BrowseMedia
+          to={`/projects/${project.id}`}
+          src={
+            project.preview === "image" || project.preview === "product"
+              ? project.cover
+              : undefined
+          }
+          alt={project.coverAlt || ""}
+          kind={project.preview === "product" ? "product" : "image"}
+          badge={project.demo ? "Demo" : undefined}
+        />
+        <BrowseCardTitle
+          to={`/projects/${project.id}`}
+          title={project.name}
+          action={<SaveButton kind="project" targetId={project.id} compact />}
+        />
+        <p className="browse-card-description">{project.tagline}</p>
+        <p className="browse-card-secondary">
+          {enumLabel(project.stage)}
+          {project.earlyAccess && " · Early Access"}
+        </p>
+        <BrowseMetadata>
+          <span>
+            {project.recruitment === "active"
+              ? `${openRoleCount} Open ${openRoleCount === 1 ? "Role" : "Roles"}`
+              : enumLabel(project.recruitment)}
+          </span>
+          {project.recruitment === "active" &&
+            project.applicationAccess === "invite-only" && (
+              <span>Invite Only</span>
+            )}
+          {compensationKinds.map((kind) => (
+            <span key={kind}>{enumLabel(kind)}</span>
+          ))}
+        </BrowseMetadata>
+      </article>
+    );
   return (
     <article className={`project-card ${compact ? "compact" : ""}`}>
       <Link className="project-image-link" to={`/projects/${project.id}`}>
@@ -640,12 +685,74 @@ export function ProjectCard({
 export function PersonCard({
   person,
   compact = false,
+  browse = false,
 }: {
   person: Profile;
   compact?: boolean;
+  browse?: boolean;
 }) {
   const actor = usePerson();
   const shippedWorkCount = person.shippedWorkCount ?? person.shippedWork.length;
+  if (browse)
+    return (
+      <article className="browse-card">
+        <BrowseMedia
+          to={`/people/${person.id}`}
+          kind="person"
+          badge={person.demo ? "Demo" : undefined}
+        >
+          <Avatar person={person} size="large" />
+        </BrowseMedia>
+        <BrowseCardTitle
+          to={`/people/${person.id}`}
+          title={person.name}
+          action={<SaveButton kind="person" targetId={person.id} compact />}
+        />
+        <p className="browse-card-description">{person.headline}</p>
+        <p className="browse-card-secondary">
+          {person.availability === "open"
+            ? "Open to Projects"
+            : person.availability === "limited"
+              ? "Limited Availability"
+              : person.availability === "unset"
+                ? "Availability Not Set"
+                : "Unavailable"}
+          {(person.weeklyCommitment?.min !== undefined ||
+            person.weeklyCommitment?.max !== undefined ||
+            person.weeklyCommitment?.flexible ||
+            person.hours > 0) &&
+            ` · ${weeklyLabel(person)}`}
+        </p>
+        <BrowseMetadata>
+          {person.skills.slice(0, 3).map((skill) => (
+            <span key={skill}>{skill}</span>
+          ))}
+          {person.technologyExperience.slice(0, 2).map((item) => (
+            <span key={item.id}>
+              {item.name} · {enumLabel(item.proficiency)}
+            </span>
+          ))}
+        </BrowseMetadata>
+        <div className="browse-card-actions">
+          <Link className="text-link" to={`/people/${person.id}`}>
+            View Profile <Arrow />
+          </Link>
+          {actor?.id !== person.id &&
+            !person.demo &&
+            !actor?.blockedIds.includes(person.id) && (
+              <Link
+                className="text-link"
+                to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}
+              >
+                Message <Arrow up />
+              </Link>
+            )}
+        </div>
+      </article>
+    );
   return (
     <article className={`person-card ${compact ? "compact" : ""}`}>
       <div className="person-card-head">

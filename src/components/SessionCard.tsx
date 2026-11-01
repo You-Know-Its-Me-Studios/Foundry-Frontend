@@ -3,15 +3,87 @@ import { ArrowRight, CalendarBlank } from "@phosphor-icons/react";
 import type { MemberSession } from "../domain/expansion";
 import { label, dollars, recordPath } from "./ExpansionUI";
 import { Badge } from "./ui";
+import { useApp } from "../app/state";
+import {
+  BrowseMedia,
+  BrowseCardTitle,
+  BrowseMetadata,
+} from "./browse/BrowseCard";
 export function SessionCard({
   session,
   compact = false,
+  browse = false,
 }: {
   session: MemberSession;
   compact?: boolean;
+  browse?: boolean;
 }) {
+  const { data } = useApp();
   const date = new Date(session.startsAt),
     hasDate = Number.isFinite(date.getTime());
+  const creator = data.profiles.find(
+    (profile) => profile.id === session.ownerId,
+  );
+  if (browse)
+    return (
+      <article className="browse-card">
+        <BrowseMedia
+          to={recordPath("sessions", session.id)}
+          kind="session"
+          alt={hasDate ? date.toLocaleDateString("en-US", { dateStyle: "long" }) : ""}
+          fallback={
+            hasDate ? (
+              <time className="browse-session-date" dateTime={session.startsAt}>
+                <strong>
+                  {date.toLocaleDateString("en-US", { day: "numeric" })}
+                </strong>
+                <span>
+                  {date.toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
+              </time>
+            ) : (
+              <CalendarBlank size={42} weight="thin" />
+            )
+          }
+          badge={session.demo ? "Demo" : undefined}
+        />
+        <BrowseCardTitle
+          to={recordPath("sessions", session.id)}
+          title={session.title}
+        />
+        {creator && (
+          <p className="browse-card-secondary">
+            <Link to={`/people/${creator.id}`}>{creator.name}</Link>
+          </p>
+        )}
+        <strong className="browse-card-price">
+          {session.price.amount ? dollars(session.price.amount) : "Free"}
+        </strong>
+        <p className="browse-card-description">{session.summary}</p>
+        <BrowseMetadata>
+          <span>{label(session.kind)}</span>
+          {hasDate && (
+            <span>
+              {date.toLocaleString("en-US", {
+                weekday: "short",
+                hour: "numeric",
+                minute: "2-digit",
+                timeZoneName: "short",
+              })}
+            </span>
+          )}
+        </BrowseMetadata>
+        <div className="browse-card-actions">
+          <Link className="text-link" to={recordPath("sessions", session.id)}>
+            {session.kind === "challenge" ? "View Challenge" : "View Session"}
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+      </article>
+    );
   return (
     <article className={`session-card ${compact ? "compact" : ""}`}>
       {hasDate ? (

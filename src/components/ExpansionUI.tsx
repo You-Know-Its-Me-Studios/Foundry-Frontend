@@ -1,4 +1,6 @@
 import { mergeView, useRelatedData } from "../app/data";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import { BookOpen } from "@phosphor-icons/react";
 import { buttonVariants } from "@/components/ui/button";
 import {
   useEffect,
@@ -254,11 +256,13 @@ export function DataState({
   error,
   retry,
   children,
+  retainContent = false,
 }: {
   loading: boolean;
   error?: Error;
   retry: () => void;
   children?: ReactNode;
+  retainContent?: boolean;
 }) {
   if (
     error &&
@@ -288,7 +292,9 @@ export function DataState({
             Retry
           </button>
         </div>
-        {"code" in error && error.code === "STORAGE" ? children : null}
+        {retainContent || ("code" in error && error.code === "STORAGE")
+          ? children
+          : null}
       </>
     );
   if (loading && !children)
@@ -299,10 +305,49 @@ export function DataState({
     );
   return <>{children}</>;
 }
-export function ResourceCard({ resource: r }: { resource: LearningResource }) {
+export function ResourceCard({
+  resource: r,
+  browse = false,
+}: {
+  resource: LearningResource;
+  browse?: boolean;
+}) {
   const { data: base } = useApp();
-  const related = useRelatedData({ profileIds: r.ownerId }, !base.profiles.some(person => person.id === r.ownerId));
-  const data = mergeView(base, related.data), author = data.profiles.find((p) => p.id === r.ownerId);
+  const related = useRelatedData(
+    { profileIds: r.ownerId },
+    !base.profiles.some((person) => person.id === r.ownerId),
+  );
+  const data = mergeView(base, related.data),
+    author = data.profiles.find((p) => p.id === r.ownerId);
+  if (browse)
+    return (
+      <article className="browse-card">
+        <BrowseMedia
+          to={recordPath("resources", r.id)}
+          fallback={<BookOpen size={42} weight="thin" />}
+          badge={r.demo ? "Demo" : undefined}
+        />
+        <BrowseCardTitle to={recordPath("resources", r.id)} title={r.title} />
+        {(r.authorKind === "foundry" || author) && (
+          <p className="browse-card-secondary">
+            {r.authorKind === "foundry" ? "Foundry" : author?.name}
+          </p>
+        )}
+        <strong className="browse-card-price">
+          {r.access === "free"
+            ? "Free"
+            : r.plusIncluded
+              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus`
+              : dollars(r.price.amount)}
+        </strong>
+        <p className="browse-card-description">{r.summary}</p>
+        <BrowseMetadata>
+          <span>{resourceTypeLabel(r.kind)}</span>
+          <span>{label(r.difficulty)}</span>
+          <span>{label(r.format)}</span>
+        </BrowseMetadata>
+      </article>
+    );
   return (
     <article className="learning-card">
       <div className="tags">

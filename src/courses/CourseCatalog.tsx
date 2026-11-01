@@ -1,11 +1,14 @@
 import { useRef, useState } from "react";
+import { useRelatedData } from "../app/data";
+import { BrowseHeader, BrowseLayout, BrowseToolbar, BrowseFilterToggle } from "../components/browse/BrowseLayout";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../components/browse/BrowseCard";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { Empty, ErrorBox, PageHead } from "../components/ui";
 import { courseServices } from "../services/courses";
-import { CourseThumbnail } from "./CourseMedia";
+import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
 import { LearningNavigation } from "./LearningNavigation";
 import { coursePath } from "./coursePaths";
 import { Learning } from "../pages/Learning";
@@ -19,27 +22,271 @@ export function LearningHome() {
 }
 
 export function CourseCatalog({ mine = false }: { mine?: boolean }) {
-  const person = usePerson(), navigate = useNavigate(), [params, setParams] = useSearchParams(), page = Math.max(1, Number(params.get("page")) || 1);
-  const state = useExpansion(`courses:${mine}:${page}`, () => courseServices.list(page, mine));
-  const [pending, setPending] = useState(false), [error, setError] = useState<Error>(), creating = useRef(false), requestId = useRef(crypto.randomUUID());
+  const person = usePerson(),
+    navigate = useNavigate(),
+    [params, setParams] = useSearchParams(),
+    page = Math.max(1, Number(params.get("page")) || 1);
+  const state = useExpansion(`courses:${mine}:${page}`, () =>
+    courseServices.list(page, mine),
+  );
+  const creators = useRelatedData(
+    {
+      profileIds: [
+        ...new Set(state.data?.items.map((course) => course.ownerId) || []),
+      ].join(","),
+    },
+    !mine,
+  );
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const [pending, setPending] = useState(false),
+    [error, setError] = useState<Error>(),
+    creating = useRef(false),
+    requestId = useRef(crypto.randomUUID());
   const create = async () => {
     if (creating.current) return;
-    if (!person) { navigate("/sign-in?next=%2Fworkspace%2Fcourses"); return; }
-    creating.current = true; setPending(true); setError(undefined);
-    try { const draft = await courseServices.create(requestId.current); navigate(`/workspace/courses/${encodeURIComponent(draft.courseId)}/edit`); }
-    catch (e) { setError(e instanceof Error ? e : new Error("The course could not be created. Retry.")); }
-    finally { creating.current = false; setPending(false); }
+    if (!person) {
+      navigate("/sign-in?next=%2Fworkspace%2Fcourses");
+      return;
+    }
+    creating.current = true;
+    setPending(true);
+    setError(undefined);
+    try {
+      const draft = await courseServices.create(requestId.current);
+      navigate(`/workspace/courses/${encodeURIComponent(draft.courseId)}/edit`);
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e
+          : new Error("The course could not be created. Retry."),
+      );
+    } finally {
+      creating.current = false;
+      setPending(false);
+    }
   };
-  return <div className={mine ? "course-page" : "container section course-page"}>
-    <PageHead title={mine ? "My Courses" : "Courses"} body={mine ? undefined : "Self-paced instruction with practical work."} actions={<><Link className="button subtle" to={mine ? "/learning" : "/workspace/learning/courses"}>{mine ? "Explore Courses" : "My Learning"}</Link>{!mine && <Link className="button subtle" to="/workspace/courses">Manage Courses</Link>}{mine && <button className="button" disabled={pending} onClick={() => void create()}>{pending ? "Creating…" : "Create Course"}</button>}</>} />
-    {!mine && <LearningNavigation active="courses" />}<ErrorBox error={error} />
-    <DataState loading={state.loading} error={state.error} retry={() => void state.refresh()}>{state.data && (state.data.items.length ? <div className="course-catalog-grid">{state.data.items.map(course => <article className="course-catalog-item" key={course.id}>
-      <Link to={mine ? `/workspace/courses/${encodeURIComponent(course.id)}` : coursePath(course.id)} tabIndex={-1} aria-hidden="true"><CourseThumbnail courseId={course.id} fileId={course.thumbnailId} difficulty={course.difficulty} preview={mine && !course.publishedVersion} /></Link>
-      <div><h2><Link to={mine ? `/workspace/courses/${encodeURIComponent(course.id)}` : coursePath(course.id)}>{course.title || "Untitled Course"}</Link></h2><p>{course.summary}</p><div className="course-card-meta">{mine && <span>{course.state === "draft" ? "Draft" : course.state === "published" ? "Published" : "Unpublished"}</span>}<strong>{course.pricingMode === "paid" && course.price ? <>{dollars(course.purchaseAmount ?? course.price.amount)}{course.purchaseAmount !== undefined && course.purchaseAmount < course.price.amount && <> <s className="muted small">{dollars(course.price.amount)}</s></>}</> : course.publishedVersion ? "Free" : "Unpublished"}</strong></div></div>
-    </article>)}</div> : <Empty title={mine ? "No Courses Yet" : "No Courses Published Yet"} body={mine ? "Create a private draft to start teaching." : "Published courses will appear here."} />)}</DataState>
-    <CoursePagination page={page} next={state.data?.next} pending={state.loading} onPage={value => setParams({ page: String(value) })} />
-    {!mine && <div className="course-secondary-actions"><Link className="text-link" to="/learning/resources">Browse Existing Resources</Link></div>}
-  </div>;
+  if (!mine)
+    return (
+      <div className="browse-page">
+        <BrowseHeader
+          title="Courses"
+          body="Self-paced instruction with practical work."
+          actions={
+            <>
+              <Link className="button subtle" to="/workspace/learning/courses">
+                My Learning
+              </Link>
+              <Link className="button subtle" to="/workspace/courses">
+                Manage Courses
+              </Link>
+            </>
+          }
+        />
+        <BrowseLayout
+          open={navigationOpen}
+          onClose={() => setNavigationOpen(false)}
+          filterTitle="Explore Learning"
+          filters={
+            <>
+              <LearningNavigation active="courses" />
+              <div className="browse-sidebar-links">
+                <Link to="/workspace/learning/courses">My Learning</Link>
+                <Link to="/learning/start/join">Prepare to Join a Project</Link>
+              </div>
+            </>
+          }
+        >
+          <BrowseToolbar>
+            <p className="browse-result-count">
+              Published Courses{page > 1 && ` · Page ${page}`}
+            </p>
+            <BrowseFilterToggle
+              label="Explore Learning"
+              open={navigationOpen}
+              onClick={() => setNavigationOpen(true)}
+            />
+          </BrowseToolbar>
+          <DataState
+            loading={state.loading}
+            error={state.error}
+            retry={() => void state.refresh()}
+            retainContent
+          >
+            {state.data &&
+              (state.data.items.length ? (
+                <div className="browse-grid">
+                  {state.data.items.map((course) => {
+                    const creator = creators.data?.profiles.find(
+                      (profile) => profile.id === course.ownerId,
+                    );
+                    return (
+                      <article className="browse-card" key={course.id}>
+                        <BrowseMedia to={coursePath(course.id)}>
+                          <CourseThumbnail
+                            browse
+                            courseId={course.id}
+                            fileId={course.thumbnailId}
+                          />
+                        </BrowseMedia>
+                        <BrowseCardTitle
+                          to={coursePath(course.id)}
+                          title={course.title || "Untitled Course"}
+                        />
+                        {creator && (
+                          <p className="browse-card-secondary">
+                            <Link to={`/people/${creator.id}`}>
+                              {creator.name}
+                            </Link>
+                          </p>
+                        )}
+                        <strong className="browse-card-price">
+                          {course.pricingMode === "paid" && course.price ? (
+                            <>
+                              {dollars(
+                                course.purchaseAmount ?? course.price.amount,
+                              )}
+                              {course.purchaseAmount !== undefined &&
+                                course.purchaseAmount < course.price.amount && (
+                                  <>
+                                    {" "}
+                                    <s>{dollars(course.price.amount)}</s>
+                                  </>
+                                )}
+                            </>
+                          ) : (
+                            "Free"
+                          )}
+                        </strong>
+                        <p className="browse-card-description">
+                          {course.summary}
+                        </p>
+                        <BrowseMetadata>
+                          {course.difficulty && (
+                            <span>{difficultyLabel(course.difficulty)}</span>
+                          )}
+                          <span>Self-Paced Course</span>
+                        </BrowseMetadata>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <Empty
+                  title="No Courses Published Yet"
+                  body="Published courses will appear here."
+                />
+              ))}
+          </DataState>
+          <CoursePagination
+            page={page}
+            next={state.data?.next}
+            pending={state.loading}
+            onPage={(value) => setParams({ page: String(value) })}
+          />
+        </BrowseLayout>
+      </div>
+    );
+  return (
+    <div className="course-page">
+      <PageHead
+        title="My Courses"
+        actions={
+          <>
+            <Link className="button subtle" to="/learning">
+              Explore Courses
+            </Link>
+            <button
+              className="button"
+              disabled={pending}
+              onClick={() => void create()}
+            >
+              {pending ? "Creating…" : "Create Course"}
+            </button>
+          </>
+        }
+      />
+      <ErrorBox error={error} />
+      <DataState
+        loading={state.loading}
+        error={state.error}
+        retry={() => void state.refresh()}
+      >
+        {state.data &&
+          (state.data.items.length ? (
+            <div className="course-catalog-grid">
+              {state.data.items.map((course) => (
+                <article className="course-catalog-item" key={course.id}>
+                  <Link
+                    to={`/workspace/courses/${encodeURIComponent(course.id)}`}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    <CourseThumbnail
+                      courseId={course.id}
+                      fileId={course.thumbnailId}
+                      difficulty={course.difficulty}
+                      preview={!course.publishedVersion}
+                    />
+                  </Link>
+                  <div>
+                    <h2>
+                      <Link
+                        to={`/workspace/courses/${encodeURIComponent(course.id)}`}
+                      >
+                        {course.title || "Untitled Course"}
+                      </Link>
+                    </h2>
+                    <p>{course.summary}</p>
+                    <div className="course-card-meta">
+                      <span>
+                        {course.state === "draft"
+                          ? "Draft"
+                          : course.state === "published"
+                            ? "Published"
+                            : "Unpublished"}
+                      </span>
+                      <strong>
+                        {course.pricingMode === "paid" && course.price ? (
+                          <>
+                            {dollars(
+                              course.purchaseAmount ?? course.price.amount,
+                            )}
+                            {course.purchaseAmount !== undefined &&
+                              course.purchaseAmount < course.price.amount && (
+                                <>
+                                  {" "}
+                                  <s className="muted small">
+                                    {dollars(course.price.amount)}
+                                  </s>
+                                </>
+                              )}
+                          </>
+                        ) : course.publishedVersion ? (
+                          "Free"
+                        ) : (
+                          "Unpublished"
+                        )}
+                      </strong>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <Empty
+              title="No Courses Yet"
+              body="Create a private draft to start teaching."
+            />
+          ))}
+      </DataState>
+      <CoursePagination
+        page={page}
+        next={state.data?.next}
+        pending={state.loading}
+        onPage={(value) => setParams({ page: String(value) })}
+      />
+    </div>
+  );
 }
 export function CoursePagination({ page, next, pending, onPage }: { page: number; next?: number; pending: boolean; onPage: (page: number) => void }) {
   if (page === 1 && !next) return null;

@@ -1,11 +1,62 @@
 import { useState } from "react";
+import { BookOpen } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import { ErrorBox } from "../components/ui";
 import { courseServices, courseFileUrl } from "../services/courses";
 import type { CourseData } from "../domain/courses";
 export const difficultyLabel = (value?: CourseData["difficulty"]) => value === "beginner" ? "Beginner" : value === "intermediate" ? "Intermediate" : value === "advanced" ? "Advanced" : undefined;
-export function CourseThumbnail({ courseId, fileId, difficulty, version, preview = false }: { courseId: string; fileId?: string; difficulty?: CourseData["difficulty"]; version?: number; preview?: boolean }) {
-  return <div className="course-thumbnail">{fileId ? <img src={courseFileUrl(courseId, fileId, version, preview)} alt="" loading="lazy" /> : <span className="course-thumbnail-empty">No Thumbnail</span>}{difficulty && <span className="course-difficulty">{difficultyLabel(difficulty)}</span>}</div>;
+export function CourseThumbnail({
+  courseId,
+  fileId,
+  difficulty,
+  version,
+  preview = false,
+  browse = false,
+}: {
+  courseId: string;
+  fileId?: string;
+  difficulty?: CourseData["difficulty"];
+  version?: number;
+  preview?: boolean;
+  browse?: boolean;
+}) {
+  const [failed, setFailed] = useState<string>();
+  const source = fileId
+    ? courseFileUrl(courseId, fileId, version, preview)
+    : undefined;
+  if (browse)
+    return (
+      <div className="browse-course-thumbnail">
+        {source && failed !== source ? (
+          <img
+            src={source}
+            alt=""
+            loading="lazy"
+            onError={() => setFailed(source)}
+          />
+        ) : (
+          <span className="browse-media-fallback">
+            <BookOpen size={42} weight="thin" />
+          </span>
+        )}
+      </div>
+    );
+  return (
+    <div className="course-thumbnail">
+      {fileId ? (
+        <img
+          src={courseFileUrl(courseId, fileId, version, preview)}
+          alt=""
+          loading="lazy"
+        />
+      ) : (
+        <span className="course-thumbnail-empty">No Thumbnail</span>
+      )}
+      {difficulty && (
+        <span className="course-difficulty">{difficultyLabel(difficulty)}</span>
+      )}
+    </div>
+  );
 }
 export function CourseDownloads({ courseId, ids, version, preview = false, title }: { courseId: string; ids: string[]; version: number; preview?: boolean; title: string }) {
   const state = useExpansion(`course-downloads:${courseId}:${version}:${preview}:${ids.join(",")}`, () => Promise.all(ids.map(id => courseServices.file(courseId, id, version, preview))));
