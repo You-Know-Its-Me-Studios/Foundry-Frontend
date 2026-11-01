@@ -1,0 +1,18 @@
+// This build artifact is supplied to the separately run sitemap publisher.
+// It never collects application data or executes during an HTTP request.
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { CANONICAL_ORIGIN, STATIC_PATHS, DIRECTORY_PATHS, ADDITIONAL_PUBLIC_PATHS, publicIndexCandidate } from "../src/domain/public-routes.ts";
+const escape = value => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS.filter(path => path !== "/learning"), ...ADDITIONAL_PUBLIC_PATHS];
+if (paths.length > 50000 || new Set(paths).size !== paths.length || paths.some(path => !publicIndexCandidate(path) || new URL(path, CANONICAL_ORIGIN).pathname !== path || /[?#]/.test(path))) throw new Error("Invalid public sitemap route inventory");
+const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path => `<url><loc>${escape(CANONICAL_ORIGIN + path)}</loc></url>`).join("")}</urlset>`;
+const output = new URL("../public/sitemaps/", import.meta.url);
+await mkdir(output, { recursive: true });
+const final = new URL("pages.xml", output);
+let previous;
+try { previous = await readFile(final, "utf8"); } catch (error) { if (error.code !== "ENOENT") throw error; }
+if (previous !== xml) {
+  const temporary = new URL(`pages.${process.pid}.tmp`, output);
+  try { await writeFile(temporary, xml, "utf8"); await rename(temporary, final); }
+  finally { await rm(temporary, { force: true }); }
+}

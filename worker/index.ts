@@ -1,9 +1,11 @@
+import { sitemapResource } from "./sitemaps";
 import { isDemoHost, isFoundryHost } from "../src/domain/site-hosts";
 import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource } from "./discovery";
 
 interface Env {
   ASSETS: Fetcher;
+  SITEMAPS?: R2Bucket;
   API_BASE_URL: string;
   PAYMENT_JOB_SECRET?: string;
 }
@@ -111,6 +113,8 @@ export default {
       }
     }
     if (platform) {
+      const sitemap = await sitemapResource(request, env);
+      if (sitemap) return withSecurityHeaders(sitemap);
       const discovery = await discoveryResource(request, env);
       if (discovery) return withSecurityHeaders(discovery);
     }

@@ -4,6 +4,7 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-25",
   "workers_dev": true,
+  "r2_buckets": [{ "binding": "SITEMAPS", "bucket_name": "foundry-uploads" }],
   "triggers": { "crons": ["*/15 * * * *"] },
   "assets": {
     "directory": "./dist",

@@ -30,7 +30,7 @@ This is an additional hosting target for the existing Vite frontend. Render, Mon
 
 No additional build variables are required. `.node-version` and `package.json` pin Node **22.23.4**. Cloudflare Builds reads `.node-version`; `NODE_VERSION=22.23.4` is an optional explicit override if the setup form supplies a conflicting version. `.npmrc` enables `legacy-peer-deps` for automatic dependency installation and `npm ci`.
 
-Wrangler **4.152.0** is pinned in the lockfile and supports both setup-form commands, including the current Preview API. `wrangler.jsonc` includes the required preview configuration. The public metadata API variable is explicitly supplied to deployments and previews, because preview runtime variables are not inherited. There are no KV, database, R2, paid resource, route, or custom-domain bindings in this configuration.
+Wrangler **4.152.0** is pinned in the lockfile and supports both setup-form commands, including the current Preview API. `wrangler.jsonc` includes the required preview configuration. The public metadata API variable is explicitly supplied to deployments and previews, because preview runtime variables are not inherited. The sitemap candidate adds the `SITEMAPS` binding to the existing private R2 bucket; its activation and initial snapshot are separate release steps described below. No new paid resource or custom domain is introduced.
 
 ## Request Routing
 
@@ -67,3 +67,8 @@ For a hosting-only commit, include `[skip netlify]` in its commit message. GitHu
 - [Workers Previews](https://developers.cloudflare.com/workers/previews/)
 - [Build Image and Node Selection](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)
 - [Static Redirect Limitations](https://developers.cloudflare.com/workers/static-assets/redirects/)
+
+
+## Local Sitemap Delivery Repair
+
+The new candidate adds `SITEMAPS` bound to the existing `foundry-uploads` bucket. Recognized sitemap requests are handled before dynamic discovery/SPA rendering and read only completed pre-generated XML generations. Neither a missing object nor a cache miss calls Render. `npm run build` prepares the static public-route XML artifact; the separately authorized backend bootstrap/background publisher supplies complete dynamic snapshots. See [Discovery](DISCOVERY.md) and the backend publication guide for release sequencing. This source change has not changed live bindings, generated provider objects, deployed code, or received new runtime/build verification.

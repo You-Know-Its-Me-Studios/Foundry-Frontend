@@ -7,8 +7,6 @@ import { informationMetadata } from "../src/content/information-metadata";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
-const XMLNS = "http://www.sitemaps.org/schemas/sitemap/0.9";
-export const SITEMAP_KINDS = ["people", "projects", "resources", "sessions", "courses", "products", "stores", "crews"] as const;
 const disallowed = ["/alloy", "/workspace", "/manage", "/moderation", "/api/", "/sign-in", "/register", "/onboarding", "/forgot-password", "/reset-password", "/verify-email", "/marketplace/cart", "/projects/new", "/projects/*/edit", "/learning/courses/*/tests/", "/*?*"];
 const bots = ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "Claude-SearchBot", "ClaudeBot", "Claude-User", "Google-Extended", "PerplexityBot", "Perplexity-User", "Applebot", "Applebot-Extended", "CCBot"];
 type Env = { API_BASE_URL: string };
@@ -49,30 +47,6 @@ async function api(env: Env, path: string): Promise<unknown> {
   return JSON.parse(text);
 }
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
-export function sitemapXml(entries: { path: string; lastmod?: string }[]): string {
-  if (entries.length > 1000) throw new DiscoveryFailure(503);
-  const seen = new Set<string>();
-  const urls = entries.map(entry => {
-    const path = canonicalPath(entry.path);
-    if (!path || !publicIndexCandidate(path) || seen.has(path)) throw new DiscoveryFailure(503);
-    seen.add(path);
-    const modified = entry.lastmod && /^\d{4}-\d{2}-\d{2}T/.test(entry.lastmod) && Number.isFinite(Date.parse(entry.lastmod)) ? `<lastmod>${escape(entry.lastmod)}</lastmod>` : "";
-    return `<url><loc>${escape(CANONICAL_ORIGIN + path)}</loc>${modified}</url>`;
-  }).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="${XMLNS}">${urls}</urlset>`;
-}
-async function sitemapIndex(env: Env): Promise<string> {
-  const value = await api(env, "/discovery/sitemaps");
-  if (!isObject(value) || value.pageSize !== 1000 || !Array.isArray(value.groups)) throw new DiscoveryFailure(503);
-  const files = ["/sitemaps/pages.xml"], seen = new Set<string>();
-  for (const group of value.groups) {
-    if (!isObject(group) || !SITEMAP_KINDS.includes(group.kind as typeof SITEMAP_KINDS[number]) || !Number.isSafeInteger(group.pages) || Number(group.pages) < 0 || seen.has(String(group.kind))) throw new DiscoveryFailure(503);
-    seen.add(String(group.kind));
-    if (files.length + Number(group.pages) > 50_000) throw new DiscoveryFailure(503);
-    for (let page = 1; page <= Number(group.pages); page++) files.push(`/sitemaps/${group.kind}-${page}.xml`);
-  }
-  return `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="${XMLNS}">${files.map(path => `<sitemap><loc>${CANONICAL_ORIGIN}${path}</loc></sitemap>`).join("")}</sitemapindex>`;
-}
 function nodeMarkdown(node: ReactNode): string {
   if (node === null || node === undefined || typeof node === "boolean") return "";
   if (typeof node === "string" || typeof node === "number") return String(node).replace(/\s+/g, " ");
@@ -150,15 +124,7 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
     if (path === "/robots.txt") response = textResponse(robots(production), "text/plain");
     else if (path === "/llms.txt") response = textResponse(llms(), "text/plain");
     else if (path === "/agents.txt") response = textResponse(agents(), "text/plain");
-    else if (path === "/sitemap.xml") response = textResponse(await sitemapIndex(env), "application/xml", 200, "no-store");
-    else if (path === "/sitemaps/pages.xml") response = textResponse(sitemapXml([...STATIC_PATHS, ...DIRECTORY_PATHS.filter(path => path !== "/learning"), ...ADDITIONAL_PUBLIC_PATHS].map(path => ({ path }))), "application/xml");
-    else if (path.startsWith("/sitemaps/")) {
-      const match = /^\/sitemaps\/([a-z]+)-([1-9]\d{0,5})\.xml$/.exec(path);
-      if (!match || !SITEMAP_KINDS.includes(match[1] as typeof SITEMAP_KINDS[number])) throw new DiscoveryFailure(404);
-      const data = await api(env, `/discovery/sitemap/${match[1]}?page=${match[2]}`);
-      if (!isObject(data) || !Array.isArray(data.entries) || data.page !== Number(match[2])) throw new DiscoveryFailure(503);
-      response = textResponse(sitemapXml(data.entries as { path: string; lastmod?: string }[]), "application/xml", 200, "no-store");
-    } else if (path.endsWith(".md")) {
+    else if (path.endsWith(".md")) {
       const source = path.slice(0, -3);
       if (!STATIC_PATHS.includes(source) || source === "/") return;
       const page = await content(env, source, url.searchParams.get("version"));

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash, randomUUID } from "node:crypto";
+import { getPlatformProxy } from "wrangler";
 import { JSDOM } from "jsdom";
 import { createServer, request as httpRequest } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -9,19 +11,11 @@ import { setTimeout as delay } from "node:timers/promises";
 // Local workerd + synthetic public metadata. No Cloudflare deployment or live writes.
 const calls = [];
 let withdrawn = false;
-let invalidEntries;
 const fixture = createServer((request, response) => {
   calls.push({ path: request.url, cookie: request.headers.cookie, authorization: request.headers.authorization });
   response.setHeader("Content-Type", "application/json");
   const url = new URL(request.url, "http://fixture.local");
   const send = value => response.end(JSON.stringify(value));
-  if (url.pathname === "/api/discovery/sitemaps") return send({ pageSize: 1000, groups: [{ kind: "people", pages: 1 }, { kind: "courses", pages: 1 }, { kind: "crews", pages: 1 }] });
-  if (url.pathname.startsWith("/api/discovery/sitemap/")) {
-    if (url.searchParams.get("page") !== "1") return response.writeHead(404).end("{}");
-    const kind = url.pathname.split("/").at(-1);
-    const path = { people: "/people/public", courses: "/learning/courses/public", crews: "/crews/public" }[kind];
-    return send({ page: 1, pages: 1, entries: invalidEntries || (withdrawn ? [] : [{ path, lastmod: "2026-10-31T12:00:00.000Z" }]) });
-  }
   if (url.pathname === "/api/discovery/page") {
     const path = url.searchParams.get("path");
     if (/missing|private|paid-lesson/.test(path) || withdrawn) return response.writeHead(404).end("{}");
@@ -43,6 +37,35 @@ portProbe.listen(0, "127.0.0.1");
 await once(portProbe, "listening");
 const port = portProbe.address().port;
 await new Promise((resolve) => portProbe.close(resolve));
+
+// The existing HTTP suite now supplies completed local R2 artifacts instead of
+// synthesizing retired request-time sitemap API responses. Never use remote R2.
+const platform = await getPlatformProxy({ remoteBindings: false, envFiles: [] });
+const bucket = platform.env.SITEMAPS;
+const digest = body => createHash("sha256").update(body).digest("hex");
+let activeManifest;
+async function publishSnapshot(excludePeople = false) {
+  const generation = randomUUID(), prefix = `public-discovery/v1/generations/${generation}/`;
+  const files = [];
+  const store = async (name, body) => {
+    const bytes = Buffer.from(body), file = { key: prefix + name, bytes: bytes.length, sha256: digest(bytes) };
+    await bucket.put(file.key, bytes, { customMetadata: { sha256: file.sha256 } });
+    return file;
+  };
+  const pages = await store("pages.xml", await readFile("dist/sitemaps/pages.xml"));
+  files.push({ ...pages, path: `/sitemaps/${generation}/pages.xml` });
+  for (const [kind, path] of [["people", "/people/public"], ["courses", "/learning/courses/public"], ["crews", "/crews/public"]]) {
+    if (excludePeople && kind === "people") continue;
+    const file = await store(`${kind}-1.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://joinfoundry.xyz${path}</loc><lastmod>2026-10-31T12:00:00.000Z</lastmod></url></urlset>`);
+    files.push({ ...file, path: `/sitemaps/${generation}/${kind}-1.xml` });
+  }
+  const index = await store("index.xml", `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${files.map(file => `<sitemap><loc>https://joinfoundry.xyz${file.path}</loc></sitemap>`).join("")}</sitemapindex>`);
+  const manifest = { version: 1, fence: 1, generation, generatedAt: new Date().toISOString(), index, files };
+  await bucket.put(prefix + "manifest.json", JSON.stringify(manifest));
+  await bucket.put("public-discovery/v1/current.json", JSON.stringify(manifest));
+  activeManifest = manifest;
+}
+await publishSnapshot();
 
 const worker = spawn(
   process.execPath,
@@ -177,6 +200,7 @@ try {
   }
   const dom = new JSDOM("");
   const xml = body => { const document = new dom.window.DOMParser().parseFromString(body, "application/xml"); assert.equal(document.querySelector("parsererror"), null); assert.equal(document.documentElement.namespaceURI, "http://www.sitemaps.org/schemas/sitemap/0.9"); return document; };
+  const sitemapCallBoundary = calls.length;
   const index = await get("/sitemap.xml"); assert.equal(index.status, 200); assert.match(index.headers["content-type"], /application\/xml/);
   const children = [...xml(index.body).querySelectorAll("loc")].map(node => node.textContent);
   assert.equal(new Set(children).size, children.length); assert.equal(children.length, 4);
@@ -190,13 +214,28 @@ try {
     checks++;
   }
   assert.equal(new Set(urls).size, urls.length); assert.ok(!urls.some(url => /workspace|alloy|lessons|tests|sign-in/.test(url)));
-  for (const entries of [[{ path: "/people/public" }, { path: "/people/public" }], [{ path: "https://other.example/private" }], [{ path: "/workspace/account" }], Array.from({ length: 1001 }, (_, index) => ({ path: `/people/p${index}` }))]) {
-    invalidEntries = entries; assert.equal((await get("/sitemaps/people-1.xml")).status, 503); checks++;
+  const validManifest = structuredClone(activeManifest);
+  for (const manifest of [
+    { ...validManifest, index: { ...validManifest.index, key: "private/asset.xml" } },
+    { ...validManifest, files: [...validManifest.files, validManifest.files[0]] },
+    { ...validManifest, files: validManifest.files.map(file => ({ ...file, bytes: 0 })) },
+    { ...validManifest, index: { ...validManifest.index, sha256: "0".repeat(64) } },
+  ]) {
+    await bucket.put("public-discovery/v1/current.json", JSON.stringify(manifest));
+    assert.equal((await get("/sitemap.xml")).status, 503); checks++;
   }
-  invalidEntries = undefined;
+  await bucket.put("public-discovery/v1/current.json", JSON.stringify(validManifest));
   for (const path of ["/sitemaps/people-2.xml", "/sitemaps/invalid-1.xml", "/sitemaps/people-0.xml"]) assert.equal((await get(path)).status, 404);
+  // The pre-generated snapshot is independent of application availability and
+  // changes only when the separate publisher activates a new complete snapshot.
   withdrawn = true;
-  assert.equal(xml((await get("/sitemaps/people-1.xml")).body).querySelectorAll("url").length, 0);
+  assert.equal((await get("/sitemap.xml")).status, 200);
+  assert.equal(xml((await get("/sitemaps/people-1.xml")).body).querySelectorAll("url").length, 1);
+  assert.equal(calls.length, sitemapCallBoundary, "Sitemap delivery called the application backend");
+  await publishSnapshot(true);
+  assert.equal((await get("/sitemaps/people-1.xml")).status, 404);
+  assert.equal((await get(`/sitemaps/${validManifest.generation}/people-1.xml`)).status, 200);
+  assert.equal(calls.length, sitemapCallBoundary, "Snapshot delivery called the application backend");
   assert.equal((await get("/people/public")).status, 404); withdrawn = false; checks++;
   const robots = await get("/robots.txt"); assert.match(robots.headers["content-type"], /text\/plain/); assert.match(robots.body, /Content-Signal: search=yes, ai-input=yes, ai-train=yes/); assert.doesNotMatch(robots.body, /ai-train=no|ai-input=no|search=no/);
   assert.match(robots.body, /Sitemap: https:\/\/joinfoundry.xyz\/sitemap.xml/);
@@ -245,5 +284,6 @@ try {
     worker.kill("SIGTERM");
     if (worker.exitCode === null) await once(worker, "exit");
   }
+  await platform.dispose();
   await new Promise((resolve) => fixture.close(resolve));
 }
