@@ -175,7 +175,7 @@
 .foundry-stage-controls {
   position: absolute;
   right: clamp(24px, 2.6vw, 40px);
-  bottom: clamp(180px, 26%, 265px);
+  bottom: calc(clamp(180px, 26%, 265px) + 36px);
   width: clamp(248px, 25vw, 304px);
   display: grid;
   gap: 32px;
