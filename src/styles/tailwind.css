@@ -1,0 +1,40 @@
+@layer theme, base, components, utilities;
+/* Existing application resets remain authoritative. Only prefixed utilities are generated. */
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none) important;
+@source "../components/ui";
+
+@theme inline {
+  --spacing: 4px;
+  --color-background: var(--bento-background, var(--panel));
+  --color-foreground: var(--bento-foreground, var(--text));
+  --color-primary: var(--bento-primary, var(--accent));
+  --color-primary-foreground: var(--bento-primary-foreground, var(--nav));
+  --color-secondary: var(--bento-secondary, var(--panel2));
+  --color-secondary-foreground: var(--bento-foreground, var(--text));
+  --color-muted-foreground: var(--bento-muted, var(--muted));
+  --color-accent: var(--bento-secondary, var(--panel2));
+  --color-accent-foreground: var(--bento-foreground, var(--text));
+  --color-destructive: var(--error-border);
+  --color-destructive-foreground: var(--text);
+  --color-input: var(--bento-border, var(--line));
+  --radius-md: var(--bento-radius, 6px);
+}
+.alloy-app {
+  --bento-background: var(--alloy-surface);
+  --bento-foreground: var(--alloy-text);
+  --bento-muted: var(--alloy-secondary);
+  --bento-primary: var(--alloy-accent);
+  --bento-primary-foreground: var(--alloy-accent-ink);
+  --bento-secondary: var(--alloy-raised);
+  --bento-border: var(--alloy-border);
+  --bento-radius: 0px;
+}
+.bento-pricing { margin-block: 24px; }
+.bento-pricing-card { min-width: 0; }
+.bento-pricing-card :is(p, h2, h3, ul) { margin-block: 0; }
+.bento-price-value { overflow-wrap: anywhere; }
+.bento-pricing-content > * { margin-block: 0; min-width: 0; }
+.bento-pricing-pattern { pointer-events: none; position: absolute; inset: 0; opacity: .045; background-image: linear-gradient(to right, currentColor 1px, transparent 1px); background-size: 24px 24px; mask-image: linear-gradient(white, transparent); }
+
+.bento-pricing-inline { width: 100%; }

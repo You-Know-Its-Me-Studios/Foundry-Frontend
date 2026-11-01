@@ -1,3 +1,5 @@
+import { PricingCard } from "@/components/ui/bento-pricing";
+import { buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
 import { CourseRefund } from "../courses/CourseRefund";
 import { useState } from "react";
@@ -64,11 +66,7 @@ export function Billing() {
               </p>
             )}
             <div className="billing-summary">
-              <section className="panel">
-                <div className="section-heading">
-                  <h2>{a.entitlements.fullAccess ? "Full Access" : a.entitlements.plus ? "Foundry Plus" : "Free"}</h2>
-                  <Badge>{a.entitlements.fullAccess ? "Complimentary" : sub ? label(sub.status) : "Active"}</Badge>
-                </div>
+              <PricingCard titleBadge={a.entitlements.fullAccess ? "Full Access" : a.entitlements.plus ? "Foundry Plus" : "Free"} status={a.entitlements.fullAccess ? "Complimentary" : sub ? label(sub.status) : "Active"}>
                 {a.entitlements.fullAccess && (
                   <p>Your Foundry features are included. No Plus purchase is needed.</p>
                 )}
@@ -82,7 +80,7 @@ export function Billing() {
                     </p>
                     <div className="actions">
                       <button
-                        className="button subtle"
+                        className={buttonVariants({ variant: "outline" })}
                         disabled={task.pending}
                         onClick={() =>
                           void task.run(async () => {
@@ -115,9 +113,8 @@ export function Billing() {
                     </Link>
                   </>
                 ) : null}
-              </section>
-              <section className="panel">
-                <h2>{a.entitlements.introductionsUnlimited ? "Introductions Included" : `${a.entitlements.introductions} Introductions Available`}</h2>
+              </PricingCard>
+              <PricingCard titleBadge="Introductions" priceLabel={a.entitlements.introductionsUnlimited ? "Included" : a.entitlements.introductions.toLocaleString()} priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}>
                 {a.entitlements.introductionsUnlimited && <p>New introductions do not use credits. Your stored credit balances are preserved.</p>}
                 <dl className="compact-definition">
                   <div>
@@ -138,8 +135,9 @@ export function Billing() {
                 {!a.entitlements.fullAccess && <PurchaseButton
                   kind="introductions"
                   title="Review Credit Pack"
+                  className={buttonVariants({ variant: "outline" })}
                 />}
-              </section>
+              </PricingCard>
             </div>
             <ErrorBox error={task.error} />
             <section className="billing-section">

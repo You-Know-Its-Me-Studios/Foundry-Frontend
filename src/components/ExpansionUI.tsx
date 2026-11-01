@@ -1,3 +1,4 @@
+import { buttonVariants } from "@/components/ui/button";
 import {
   useEffect,
   useRef,
@@ -334,7 +335,7 @@ export function PurchaseButton({
   targetId,
   amount,
   title = "Review Purchase",
-  className = "button",
+  className = buttonVariants(),
   onComplete,
 }: {
   kind: OrderKind;

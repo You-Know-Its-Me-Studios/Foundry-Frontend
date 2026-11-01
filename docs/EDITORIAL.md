@@ -31,3 +31,16 @@ Identity, electronic agreements, authorization, payments, pricing, commissions, 
 The reports list their screenshots under `artifacts/redesign/`. Alloy's separate populated chat/worktable, settings, menus, search, setup and responsive captures are under `artifacts/alloy-layout/`; `artifacts/alloy-layout-results/.last-run.json` records the passing local browser run. These checks support the tested states and viewports, not universal browser/device coverage or owner appearance approval. No deployment of this redesign is claimed.
 
 Earlier release evidence remains in `artifacts/redesign-release.json`, `artifacts/homepage-refinement-release.json` and `artifacts/startup-recovery-release.json`. Those receipts describe the prior deployed layouts and do not establish deployment of the current horizontal redesign.
+
+
+## Shared Bento Pricing Components
+
+Plan/package pricing and purchase surfaces use `src/components/ui/bento-pricing.tsx`: Foundry Free/Plus/introduction packs, public and owner seller plans, extra release slots, Alloy Flux offers, account access summaries, Course enrollment, Marketplace license purchases and legacy resource/session access. Data and actions come from the existing catalogs, permissions, quotes, checkout review and subscription owners. Financial histories, negotiated terms and creator price-entry forms keep their existing purpose. No sample tiers, amounts, claims or recommendation labels are published.
+
+TypeScript was already installed. Tailwind v4 now uses the Vite plugin, `src/styles/tailwind.css`, `tw:`-prefixed utilities and no Preflight reset. Its explicit source directory is the shared UI folder; prefixed important utilities allow these components to coexist with the existing unlayered styles without changing unrelated class names. Theme tokens map to Foundry/Alloy surfaces and amber; Alloy retains zero rectangular corner radii. No images or additional providers are required.
+
+`components.json` defines the shadcn-compatible structure. `@/components/ui` resolves to `src/components/ui/`; `@/lib/utils` resolves to `src/lib/utils.ts`. Keeping this folder allows generated/imported components to resolve consistently. The existing `src/components/ui.tsx` remains the older application helper module and is not replaced by the new folder.
+
+The setup was applied manually using the official shadcn existing-project path. To reproduce dependency setup: `npm install lucide-react class-variance-authority @radix-ui/react-slot clsx tailwind-merge` and `npm install -D tailwindcss @tailwindcss/vite`. Vite, TypeScript and Vitest share the `@` alias. Future CLI additions can use `npx shadcn@latest add <component>` with the checked-in configuration; review generated imports and prefixed classes rather than reinitializing global styles.
+
+References: [Tailwind Vite](https://tailwindcss.com/docs/installation/using-vite), [Preflight and partial imports](https://tailwindcss.com/docs/preflight), [shadcn components configuration](https://ui.shadcn.com/docs/components-json). No test execution, browser acceptance, provider transaction or new image generation is claimed for this change.

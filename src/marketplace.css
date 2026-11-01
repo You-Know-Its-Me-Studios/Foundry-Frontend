@@ -76,12 +76,7 @@
 .market-purchase {
   position: sticky;
   top: calc(var(--site-header-height) + 20px);
-  display: grid;
-  gap: 0.75rem;
   min-width: 0;
-  padding: var(--panel-padding);
-  background: var(--panel);
-  border: 1px solid var(--line);
 }
 .market-purchase h2 {
   margin: 0;
@@ -186,30 +181,6 @@
   font-size: 1.4rem;
   line-height: 1.3;
   overflow-wrap: anywhere;
-}
-.market-plan-grid {
-  display: grid;
-  gap: 1rem;
-  margin: 1.5rem 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-}
-.market-plan-grid article {
-  border: 1px solid var(--line);
-  padding: 1.2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  min-width: 0;
-}
-.market-plan-grid article h3 {
-  margin: 0;
-}
-.market-plan-grid article p {
-  font-size: 0.85rem;
-  margin: 0;
-}
-.market-plan-grid article .button {
-  margin-top: auto;
 }
 .market-manage-list {
   display: grid;

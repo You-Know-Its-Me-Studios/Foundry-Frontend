@@ -1,3 +1,4 @@
+import { BentoPricing } from "@/components/ui/bento-pricing";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePerson } from "../app/state";
@@ -97,11 +98,19 @@ export function FluxBillingScreen() {
       {state.data.fullAccess && <section className="alloy-flux-wallet"><h2>Full Access</h2><p>No credits required.</p></section>}
       {!state.data.fullAccess && <>
         <section className="alloy-flux-wallet"><h2>Your Flux Wallet</h2><strong>{fluxCredits(state.data.balanceMicroUsd)} credits available</strong><p>{state.data.includedCredits.toLocaleString()} monthly · {state.data.purchasedCredits.toLocaleString()} purchased · {state.data.reservedCredits.toLocaleString()} reserved</p>{state.data.renewalAt && <p>Next allowance: {new Date(state.data.renewalAt).toLocaleDateString()}</p>}</section>
-        <div className="alloy-flux-offers">{offers.map(offer => <section key={offer.id}>
-          <h2>{offer.name}</h2><p className="alloy-flux-price">{offer.price}</p><p className="alloy-muted">{offer.intervalLabel}</p>
-          <p>{offer.credits.toLocaleString()} credits{offer.id === "pack" ? "" : " each month"}</p>
-          <button className="alloy-primary" disabled={!state.data!.purchaseAvailable || action.pending || (offer.id !== "pack" && !!state.data!.subscription && ["active", "trialing", "past_due"].includes(state.data!.subscription.status))} onClick={() => checkout(offer.id)}>{offer.id === "pack" ? "Buy Credits" : "Subscribe"}</button>
-        </section>)}</div>
+        <BentoPricing plans={offers.map((offer, index) => ({
+          id: offer.id, titleBadge: offer.name, priceLabel: offer.price,
+          priceSuffix: offer.interval === "month" ? "/month" : offer.interval === "year" ? "/year" : "once",
+          featured: index === 0, description: offer.intervalLabel,
+          features: [
+            `${offer.credits.toLocaleString()} credits${offer.id === "pack" ? "" : " each month"}`,
+            offer.id === "pack" ? "No subscription required" : "All four Flux capabilities",
+            offer.id === "pack" ? "Credits do not expire" : "Unused monthly credits expire at renewal",
+          ],
+          cta: offer.id === "pack" ? "Buy Credits" : "Subscribe",
+          onAction: () => checkout(offer.id),
+          disabled: !state.data!.purchaseAvailable || action.pending || (offer.id !== "pack" && !!state.data!.subscription && ["active", "trialing", "past_due"].includes(state.data!.subscription.status)),
+        }))} />
       </>}
       <section className="alloy-flux-details"><h2>Billing Details</h2>
         <ul>

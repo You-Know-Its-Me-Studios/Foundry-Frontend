@@ -27,6 +27,7 @@ import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-500.css";
 import "@fontsource/bodoni-moda/latin-600.css";
 import "@fontsource/bodoni-moda/latin-700.css";
+import "./styles/tailwind.css";
 import "./styles.css";
 import "./expansion.css";
 import "./live.css";
@@ -154,7 +155,7 @@ function RouteError() {
   const error = useRouteError();
   return (
     <div className="container narrow section content-stack">
-      <h1>This View Couldn’t Open</h1>
+      <h1>This View Couldnâ€™t Open</h1>
       <p role="alert">
         {error instanceof Error
           ? error.message

@@ -1,3 +1,4 @@
+import { PricingCard } from "@/components/ui/bento-pricing";
 import { useState } from "react";
 import { isDemoMode } from "../services/api";
 import { Link, useNavigate } from "react-router-dom";
@@ -744,12 +745,7 @@ function ResourceBody({
           )}
         </>
       ) : (
-        <div className="locked-resource panel">
-          <h2>
-            {fullAccess
-              ? r.price.amount > 0 ? "Purchase Access" : "Access Unavailable"
-              : r.plusIncluded ? "Included with Plus" : "Purchase Access"}
-          </h2>
+        <PricingCard className="locked-resource" titleBadge={fullAccess ? r.price.amount > 0 ? "Purchase Access" : "Access Unavailable" : r.plusIncluded ? "Included With Plus" : "Purchase Access"} priceLabel={r.price.amount > 0 ? dollars(r.price.amount) : undefined}>
           {r.price.amount > 0 && (
             <PurchaseButton
               kind="resource"
@@ -763,7 +759,7 @@ function ResourceBody({
               <ArrowRight size={16} />
             </Link>
           )}
-        </div>
+        </PricingCard>
       )}
     </>
   );
@@ -833,11 +829,7 @@ function SessionBody({
             {button("cancel-registration", "Cancel Registration")}
           </>
         ) : r.price.amount ? (
-          <PurchaseButton
-            kind="session"
-            targetId={r.id}
-            title={`Review Place · ${dollars(r.price.amount)}`}
-          />
+          <PricingCard className="bento-pricing-inline" titleBadge="Session Place" priceLabel={dollars(r.price.amount)} action={<PurchaseButton kind="session" targetId={r.id} title="Review Place" />} />
         ) : person ? (
           <button
             className="button"

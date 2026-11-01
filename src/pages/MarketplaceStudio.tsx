@@ -1,3 +1,5 @@
+import { BentoPricing, PricingCard } from "@/components/ui/bento-pricing";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import {
@@ -1011,31 +1013,17 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 </dd>
               </div>}
             </dl>
-            {!b.allowance.fullAccess && <div className="market-plan-grid">
-              {(
-                Object.entries(b.plans) as [
-                  MarketPlan,
-                  MarketBilling["plans"][MarketPlan],
-                ][]
-              ).map(([id, plan]) => (
-                <article key={id}>
-                  <h3>{plan.name}</h3>
-                  <strong>
-                    {money(plan.monthly)}
-                    {plan.monthly > 0 ? " / Month" : ""}
-                  </strong>
-                  <p>
-                    {plan.allowance === null
-                      ? "Unlimited New Paid Products"
-                      : `${plan.allowance} New Paid Products / Subscription Year`}
-                  </p>
-                  <p>
-                    {plan.commissionBps / 100}% Commission on the Entire Paid
-                    Catalog
-                  </p>
-                  {id !== b.allowance.plan && (
-                    <button
-                      className="button subtle"
+            {!b.allowance.fullAccess && <BentoPricing plans={(
+              Object.entries(b.plans) as [MarketPlan, MarketBilling["plans"][MarketPlan]][]
+            ).sort(([a], [c]) => Number(c === b.allowance.plan) - Number(a === b.allowance.plan)).map(([id, plan]) => ({
+              id, titleBadge: plan.name, priceLabel: money(plan.monthly), priceSuffix: plan.monthly > 0 ? "/month" : undefined,
+              featured: id === b.allowance.plan, status: id === b.allowance.plan ? "Current Plan" : undefined,
+              features: [
+                plan.allowance === null ? "Unlimited New Paid Products" : `${plan.allowance} New Paid Products / Subscription Year`,
+                `${plan.commissionBps / 100}% Commission on the Entire Paid Catalog`,
+              ],
+              action: id !== b.allowance.plan ? (
+                    <Button variant="outline"
                       disabled={
                         task.pending || (id !== "standard" && !b.paidAvailable)
                       }
@@ -1062,11 +1050,9 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                       }
                     >
                       {id === "standard" ? "Cancel to Standard" : "Choose Plan"}
-                    </button>
-                  )}
-                </article>
-              ))}
-            </div>}
+                    </Button>
+              ) : undefined,
+            }))} />}
             {b.store.paidThrough && (
               <p>
                 {b.store.cancelAtPeriodEnd
@@ -1125,12 +1111,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 )}
             </div>
           </section>
-          {!b.allowance.fullAccess && <section className="panel">
-            <h2>Extra Paid-Release Slots</h2>
-            <p>
-              {money(b.extraSlotPrice)} Each · One-Time Purchase · Unused Slots
-              Do Not Expire
-            </p>
+          {!b.allowance.fullAccess && <PricingCard titleBadge="Extra Paid-Release Slots" priceLabel={money(b.extraSlotPrice)} priceSuffix="each" features={["One-time purchase", "Unused slots do not expire"]}>
             <Field label="Slot Quantity">
               <input
                 type="number"
@@ -1142,7 +1123,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
               />
             </Field>
             <button
-              className="button subtle"
+              className={buttonVariants({ variant: "outline" })}
               disabled={
                 task.pending ||
                 !b.paidAvailable ||
@@ -1163,7 +1144,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
             >
               Review Slot Purchase
             </button>
-          </section>}
+          </PricingCard>}
           <section className="panel">
             <h2>Seller Billing History</h2>
             {!!b.invoices?.length && (

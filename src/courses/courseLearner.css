@@ -17,7 +17,6 @@
 .course-overview-main h3 { margin: 20px 0 10px; }
 .course-overview-aside { display: grid; gap: 24px; }
 .course-overview-aside .actions { align-items: center; flex-wrap: wrap; }
-.course-overview-price { font-size: 25px; font-weight: 700; margin: 0; }
 .course-facts { display: grid; gap: 20px; }
 .course-facts dt { font-weight: 700; margin-bottom: 5px; }
 .course-facts dd { margin: 0; white-space: pre-wrap; }

@@ -1,3 +1,5 @@
+import { PricingCard } from "@/components/ui/bento-pricing";
+import { buttonVariants } from "@/components/ui/button";
 import { workspaceServices } from "../services/workspace";
 import { useState, useEffect } from "react";
 import { isDemoMode } from "../services/api";
@@ -240,17 +242,9 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 <ErrorBox error={task.error} />
               </article>
               <aside className="resource-aside">
-                <section className="panel form-stack">
+                <PricingCard titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : label(kind)} priceLabel={kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
                   {kind === "resources" ? (
                     <>
-                      <p className="eyebrow">{resourceFormatLabel(r.format)}</p>
-                      <h2>
-                        {r.access === "free"
-                          ? "Free"
-                          : r.plusIncluded
-                            ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus`
-                            : dollars(r.price.amount)}
-                      </h2>
                       <div className="tags">
                         <span>{label(r.difficulty)}</span>
                         {r.tools.map((t: string) => (
@@ -279,12 +273,11 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                     </>
                   ) : kind === "products" ? (
                     <>
-                      <p className="eyebrow">Digital Product</p>
-                      <h2>{dollars(r.price.amount)}</h2>
                       <PurchaseButton
                         kind="product"
                         targetId={id}
                         title="Review Product Purchase"
+                        className={buttonVariants()}
                       />
                     </>
                   ) : (
@@ -367,7 +360,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       Report This Listing
                     </button>
                   )}
-                </section>
+                </PricingCard>
               </aside>
             </div>
           </>

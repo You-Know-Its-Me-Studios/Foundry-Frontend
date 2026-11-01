@@ -3179,9 +3179,6 @@
 .alloy-app .alloy-flux-page { display:flex; flex-direction:column; gap:var(--alloy-section-gap); }
 .alloy-app .alloy-flux-page p { margin:0; }
 .alloy-app .alloy-flux-wallet { display:grid; gap:8px; }
-.alloy-app .alloy-flux-offers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:24px; }
-.alloy-app .alloy-flux-offers section { border-block:1px solid var(--alloy-border); padding:16px 0; display:flex; flex-direction:column; align-items:start; gap:12px; }
-.alloy-app .alloy-flux-price { font-size: var(--alloy-title-size); font-weight: 600; }
 .alloy-app .alloy-flux-details { display: grid; gap: 12px; }
 .alloy-app .alloy-flux-details ul { padding-left: 20px; display: grid; gap: 8px; }
 .alloy-app .alloy-room-access { display: grid; gap: 12px; }

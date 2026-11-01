@@ -459,13 +459,6 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     gap: var(--space-6);
   }
-  .pricing-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .plus-plan {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
 }
 @container page (width < 48rem) {
   .discovery-body,

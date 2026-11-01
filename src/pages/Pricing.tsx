@@ -1,10 +1,12 @@
+import { BentoPricing } from "@/components/ui/bento-pricing";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { DataState, PurchaseButton, dollars } from "../components/ExpansionUI";
-import { PageHead, Badge } from "../components/ui";
+import { PageHead } from "../components/ui";
 import { marketplaceServices as market } from "../services/marketplace";
 import { money } from "../components/MarketplaceUI";
 export function Pricing() {
@@ -43,121 +45,45 @@ export function Pricing() {
                 <Link className="text-link" to="/workspace/billing">Your Access & Billing</Link>
               </section>
             )}
-            <div className="pricing-columns">
-              <section className="plan-column">
-                <p className="eyebrow">Free</p>
-                <h2>$0</h2>
-                <p>
-                  {p.freeIntroductions} new introductions per calendar month.
-                </p>
-                <ul className="benefit-list">
-                  <li>
-                    <Check />
-                    Project and People Discovery
-                  </li>
-                  <li>
-                    <Check />
-                    Applications and Conversations
-                  </li>
-                  <li>
-                    <Check />
-                    Professional Profile and Portfolio Evidence
-                  </li>
-                  <li>
-                    <Check />
-                    Standard Screening Templates
-                  </li>
-                  <li>
-                    <Check />
-                    Project Credits and Community Feedback
-                  </li>
-                </ul>
-                <Link
-                  className="button subtle full"
-                  to={person ? "/workspace" : "/register"}
-                >
-                  {person ? "Your Workspace" : "Create an Account"}
-                  <ArrowRight size={17} />
-                </Link>
-                <p className="small muted">No payment card required.</p>
-              </section>
-              <section className="plan-column plus-plan">
-                <div className="section-heading">
-                  <p className="eyebrow">Foundry Plus</p>
-                  <div
-                    className="billing-toggle"
-                    role="group"
-                    aria-label="Billing Period"
-                  >
-                    <button
-                      className={!annual ? "selected" : ""}
-                      aria-pressed={!annual}
-                      onClick={() => setAnnual(false)}
-                    >
-                      Monthly
-                    </button>
-                    <button
-                      className={annual ? "selected" : ""}
-                      aria-pressed={annual}
-                      onClick={() => setAnnual(true)}
-                    >
-                      Annual
-                    </button>
-                  </div>
-                </div>
-                <h2>
-                  {dollars(annual ? p.plusAnnual : p.plusMonthly)}
-                  <span> / {annual ? "Year" : "Month"}</span>
-                </h2>
-                <p>
-                  A total of {p.plusIntroductions} introductions per subscription month.
-                </p>
-                <ul className="benefit-list">
-                  <li>
-                    <Check />
-                    Saved Matching Alerts
-                  </li>
-                  <li>
-                    <Check />
-                    Profile and Project Engagement Analytics
-                  </li>
-                  <li>
-                    <Check />
-                    Curated Public Portfolio Publishing
-                  </li>
-                  <li>
-                    <Check />
-                    Designated Foundry Premium Resources
-                  </li>
-                </ul>
-                {fullAccess ? (
-                  <p className="info-box">Included with your full access.</p>
-                ) : <PurchaseButton
-                  kind={annual ? "plus-annual" : "plus-monthly"}
-                  title={
-                    mode === "demo" ? "Try Plus in the Demo" : "Review Plus"
-                  }
-                />}
-                {!fullAccess && <p className="small muted">
-                  {annual
-                    ? "Annual billing; introductions are granted monthly."
-                    : "Monthly renewal. Cancel from Billing."}
-                </p>}
-              </section>
-            </div>
-            {!fullAccess && <section className="intro-pack panel">
-              <div>
-                <p className="eyebrow">Additional Introductions</p>
-                <h2>
-                  {dollars(p.packPrice)} for {p.packCredits}
-                </h2>
-                <p>
-                  Purchased credits do not expire. Included allowances are used
-                  first.
-                </p>
+            <div className="actions end">
+              <div className="billing-toggle" role="group" aria-label="Billing Period">
+                <button className={!annual ? "selected" : ""} aria-pressed={!annual} onClick={() => setAnnual(false)}>Monthly</button>
+                <button className={annual ? "selected" : ""} aria-pressed={annual} onClick={() => setAnnual(true)}>Annual</button>
               </div>
-              <PurchaseButton kind="introductions" title="Review Credit Pack" />
-            </section>}
+            </div>
+            <BentoPricing plans={[
+              {
+                id: "plus", titleBadge: "Foundry Plus", featured: true,
+                priceLabel: dollars(annual ? p.plusAnnual : p.plusMonthly),
+                priceSuffix: annual ? "/year" : "/month",
+                description: annual ? "Annual billing; introductions are granted monthly." : "Monthly renewal. Cancel from Billing.",
+                status: fullAccess ? "Included" : undefined,
+                features: [
+                  `${p.plusIntroductions} introductions per subscription month`,
+                  "Saved Matching Alerts",
+                  "Profile and Project Engagement Analytics",
+                  "Curated Public Portfolio Publishing",
+                  "Designated Foundry Premium Resources",
+                ],
+                action: fullAccess ? <Button asChild variant="outline"><Link to="/workspace/billing">Your Billing</Link></Button> : <PurchaseButton kind={annual ? "plus-annual" : "plus-monthly"} title={mode === "demo" ? "Try Plus in the Demo" : "Review Plus"} className={buttonVariants()} />,
+              },
+              {
+                id: "free", titleBadge: "Free", priceLabel: "$0",
+                features: [
+                  `${p.freeIntroductions} introductions per calendar month`,
+                  "Project and People Discovery", "Applications and Conversations",
+                  "Professional Profile and Portfolio Evidence", "Standard Screening Templates",
+                  "Project Credits and Community Feedback",
+                ],
+                action: <Button asChild variant="outline"><Link to={person ? "/workspace" : "/register"}>{person ? "Your Workspace" : "Create an Account"}<ArrowRight size={17} /></Link></Button>,
+                footer: "No payment card required.",
+              },
+              ...(!fullAccess ? [{
+                id: "introductions", titleBadge: "Additional Introductions", priceLabel: dollars(p.packPrice), priceSuffix: "once",
+                features: [`${p.packCredits} introduction credits`, "Purchased credits do not expire", "Included allowances are used first"],
+                action: <PurchaseButton kind="introductions" title="Review Credit Pack" className={buttonVariants({ variant: "outline" })} />,
+              }] : []),
+            ]} />
             <section className="pricing-details">
               <h2>When Credits Apply</h2>
               <dl>
@@ -220,27 +146,14 @@ export function Pricing() {
                 Separate from Foundry Plus. Free-only products do not use
                 paid-release slots.
               </p>
-              <div className="market-plan-grid">
-                {Object.entries(marketplace.data.pricing.plans).map(
-                  ([id, plan]) => (
-                    <article className="panel" key={id}>
-                      <h3>{plan.name}</h3>
-                      <strong>
-                        {money(plan.monthly)}
-                        {plan.monthly > 0 ? " / Month" : ""}
-                      </strong>
-                      <p>
-                        {plan.allowance === null ? "Unlimited" : plan.allowance}{" "}
-                        New Paid Products / Subscription Year
-                      </p>
-                      <p>
-                        {plan.commissionBps / 100}% Commission on the Entire
-                        Paid Catalog
-                      </p>
-                    </article>
-                  ),
-                )}
-              </div>
+              <BentoPricing plans={Object.entries(marketplace.data.pricing.plans).map(([id, plan], index) => ({
+                id, titleBadge: plan.name, featured: index === 0,
+                priceLabel: money(plan.monthly), priceSuffix: plan.monthly > 0 ? "/month" : undefined,
+                features: [
+                  `${plan.allowance === null ? "Unlimited" : plan.allowance} New Paid Products / Subscription Year`,
+                  `${plan.commissionBps / 100}% Commission on the Entire Paid Catalog`,
+                ],
+              }))} />
               <p>
                 Extra Slots: {money(marketplace.data.pricing.extraSlotPrice)}{" "}
                 Each · Unused Purchases Do Not Expire

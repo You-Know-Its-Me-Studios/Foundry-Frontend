@@ -1,3 +1,5 @@
+import { PricingCard } from "@/components/ui/bento-pricing";
+import { buttonVariants } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -552,15 +554,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   )}
                 </section>
               </div>
-              <aside className="panel market-purchase">
-                <div className="chips">
-                  <Badge
-                    tone={p.releaseState === "preorder" ? "neutral" : "active"}
-                  >
-                    {marketLabel(p.releaseState)}
-                  </Badge>
-                </div>
-                <h2>{productPrice(p)}</h2>
+              <aside className="market-purchase">
+                <PricingCard titleBadge="Product License" priceLabel={productPrice(p)} status={marketLabel(p.releaseState)}>
                 <p>
                   By{" "}
                   <Link className="text-link" to={`/stores/${d.store.id}`}>
@@ -607,7 +602,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 )}
                 <p>{marketLabel(p.updatePolicy.kind)}</p>
                 <button
-                  className="button"
+                  className={buttonVariants()}
                   disabled={
                     preview ||
                     p.state !== "published" ||
@@ -739,6 +734,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </Link>
                   )}
                 </div>
+                </PricingCard>
               </aside>
             </div>
           </>
