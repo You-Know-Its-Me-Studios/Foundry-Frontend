@@ -1,3 +1,5 @@
+import { STRANDS } from "./profile";
+
 const shared = `
 uniform float uTime;
 uniform float uFocus;
@@ -38,6 +40,7 @@ out float vFront;
 out float vHeight;
 out float vFlow;
 out float vBlur;
+out float vGroundFade;
 ${shared}
 vec4 curve(int sampleIndex) { return texelFetch(uPath,ivec2(clamp(sampleIndex,0,640),0),0); }
 void main() {
@@ -57,6 +60,7 @@ void main() {
   vHeight=p.y;
   vFlow=curve(sampleIndex).w+aSeed.y;
   vBlur=blur;
+  vGroundFade=mix(1.0,1.0-.94*smoothstep(.28,1.65,curve(sampleIndex).x),1.0-smoothstep(.015,.1,p.y));
 }
 `;
 export const ribbonFragment = `
@@ -68,17 +72,18 @@ in float vFront;
 in float vHeight;
 in float vFlow;
 in float vBlur;
+in float vGroundFade;
 out vec4 outColor;
 void main() {
   float distance=abs(vSide)*7.0;
   float core=exp(-pow(distance/(.38*vBlur),2.0));
-  float halo=exp(-distance/(1.0*vBlur))*.12;
-  float front=mix(.13,1.05,pow(vFront,1.4));
+  float halo=exp(-distance/(1.0*vBlur))*.075;
+  float front=mix(.09,.9,pow(vFront,1.4));
   float organized=1.0-smoothstep(.05,.9,vHeight);
   float flow=.62+.38*pow(.5+.5*sin(vFlow*34.0+uTime*(1.1+organized*.4)),4.0);
   float focus=exp(-pow((vHeight-uFocus)/.065,2.0));
   vec3 color=mix(vec3(.66,.69,.72),vec3(1.0,.64,.055),focus);
-  float energy=(core+halo)*front*flow*(1.0+focus*1.8);
+  float energy=(core+halo)*front*flow*(1.0+focus*1.8)*vGroundFade;
   outColor=vec4(color*energy,energy);
 }
 `;
@@ -96,7 +101,7 @@ vec4 travel(float t) {
 void main() {
   // Every particle joins and progresses along the path; none are dropped at a stage.
   vec4 path=travel(1.0-fract(aDust.x+uTime*.028));
-  float phase=floor(aDust.y*56.0)/56.0*6.2831853;
+  float phase=floor(aDust.y*${STRANDS}.0)/${STRANDS}.0*6.2831853;
   float disorder=path.y*path.y;
   phase+=sin(aDust.z*31.0+uTime*.3)*.14*disorder;
   path.x*=1.0+aDust.z*.22*disorder;
@@ -105,7 +110,8 @@ void main() {
   gl_Position=clip;
   gl_PointSize=(1.1+aDust.w*1.7)*uPixelRatio*clamp(3.2/clip.w,.65,1.6);
   vHeight=p.y;
-  vStrength=.12+.65*pow(aDust.z,3.0);
+  float groundFade=mix(1.0,1.0-.94*smoothstep(.28,1.65,path.x),1.0-smoothstep(.015,.1,p.y));
+  vStrength=(.12+.65*pow(aDust.z,3.0))*groundFade;
 }
 `;
 export const dustFragment = `
@@ -165,8 +171,8 @@ in vec2 vUv;
 out vec4 outColor;
 void main() {
   vec3 glow=texture(uBloom0,vUv).rgb*.5+texture(uBloom1,vUv).rgb*.4+texture(uBloom2,vUv).rgb*.3+texture(uBloom3,vUv).rgb*.2;
-  vec3 energy=texture(uScene,vUv).rgb+glow*.7;
-  vec3 color=1.0-exp(-energy*.95);
+  vec3 energy=texture(uScene,vUv).rgb+glow*.38;
+  vec3 color=1.0-exp(-energy*.82);
   color=pow(clamp(color,0.0,1.0),vec3(1.0/2.2));
   outColor=vec4(vec3(.035)+color*.965,1.0);
 }

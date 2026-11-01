@@ -1,5 +1,5 @@
 /** Original continuous floor / rounded elbow / funnel profile, sampled by arc length. */
-export const STRANDS = 56;
+export const STRANDS = 36;
 export const SEGMENTS = 640;
 export const DUST = 2400;
 export function wallRadius(height: number) {

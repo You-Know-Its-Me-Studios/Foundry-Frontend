@@ -26,6 +26,7 @@ export type Vortex = {
 };
 type Options = {
   surface: HTMLElement;
+  labelElements: readonly (HTMLElement | null)[];
   project: (points: Float32Array) => void;
   ready: () => void;
   unavailable: () => void;
@@ -370,6 +371,19 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
+      if (!mobile) {
+        const labelWidth = Math.max(
+          0,
+          ...options.labelElements.map((element) => element?.offsetWidth || 0),
+        );
+        projected
+          .set(wallRadius(stages[0].height), stages[0].height, 0.025)
+          .project(camera);
+        uniforms.uOffset.value.x = Math.min(
+          0.34,
+          ((width - labelWidth - 44) / width) * 2 - 1 - projected.x,
+        );
+      }
       source.setSize(Math.round(width * ratio), Math.round(height * ratio));
       for (let level = 0; level < levels.length; level++) {
         const divisor = 2 ** (level + 1);
@@ -382,10 +396,8 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         projected
           .set(wallRadius(stages[stage].height), stages[stage].height, 0.025)
           .project(camera);
-        anchors[stage * 2] = Math.min(
-          width - 190,
-          ((projected.x + uniforms.uOffset.value.x + 1) / 2) * width + 20,
-        );
+        anchors[stage * 2] =
+          ((projected.x + uniforms.uOffset.value.x + 1) / 2) * width + 20;
         anchors[stage * 2 + 1] =
           ((1 - projected.y - uniforms.uOffset.value.y) / 2) * height;
       }
@@ -449,6 +461,9 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       visibility.disconnect();
     });
     resizeObserver.observe(mount);
+    options.labelElements.forEach((element) => {
+      if (element) resizeObserver.observe(element);
+    });
     visibility.observe(mount);
     document.addEventListener("visibilitychange", schedule);
     motion.addEventListener("change", schedule);

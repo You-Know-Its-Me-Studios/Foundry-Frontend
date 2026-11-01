@@ -4,6 +4,8 @@ import { ArrowRight, Pause, Play } from "@phosphor-icons/react";
 import { stages, type StageIndex } from "./stages";
 import type { Vortex } from "./vortex/renderer";
 import { homeCopy } from "./content";
+import { MetricCounter, usePublicMetrics } from "./metrics";
+import { useStagePositions } from "./stage-positions";
 
 export function HomeHero({ start }: { start: string }) {
   const [selected, setSelected] = useState<StageIndex>(0),
@@ -17,6 +19,9 @@ export function HomeHero({ start }: { start: string }) {
     selectedRef = useRef(selected),
     hover = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const id = useId();
+  const groups = useRef<(HTMLDivElement | null)[]>([]);
+  const positionStages = useStagePositions(surface, groups);
+  const metrics = usePublicMetrics(surface);
   selectedRef.current = selected;
   useEffect(() => {
     const host = mount.current,
@@ -38,15 +43,8 @@ export function HomeHero({ start }: { start: string }) {
             if (disposed) return;
             engine.current = createVortex(host, {
               surface: area,
-              project(points) {
-                for (let index = 0; index < stages.length; index++) {
-                  const button = controls.current[index];
-                  if (button) {
-                    button.style.left = `${points[index * 2]}px`;
-                    button.style.top = `${points[index * 2 + 1]}px`;
-                  }
-                }
-              },
+              labelElements: groups.current,
+              project: positionStages,
               ready() {
                 if (!disposed) setReady(true);
               },
@@ -74,7 +72,7 @@ export function HomeHero({ start }: { start: string }) {
       engine.current?.dispose();
       engine.current = undefined;
     };
-  }, []);
+  }, [positionStages]);
   useEffect(() => {
     engine.current?.select(selected);
   }, [selected]);
@@ -129,45 +127,65 @@ export function HomeHero({ start }: { start: string }) {
       </div>
       <div
         className="foundry-stage-controls"
-        role="tablist"
+        role="group"
         aria-label="From Idea to Finished Work"
       >
         {stages.map((item, index) => (
-          <button
+          <div
             key={item.id}
             ref={(element) => {
-              controls.current[index] = element;
+              groups.current[index] = element;
             }}
-            type="button"
-            role="tab"
-            id={`${id}-${item.id}`}
-            aria-selected={selected === index}
-            aria-controls={`${id}-example`}
-            tabIndex={selected === index ? 0 : -1}
-            className={`foundry-stage foundry-stage-${item.id}`}
-            onClick={() => choose(index as StageIndex)}
-            onFocus={() => choose(index as StageIndex)}
-            onKeyDown={(event) => keys(event, index)}
-            onPointerEnter={(event) => {
-              if (event.pointerType === "mouse") {
-                clearTimeout(hover.current);
-                hover.current = setTimeout(
-                  () => choose(index as StageIndex),
-                  200,
-                );
-              }
-            }}
-            onPointerLeave={() => clearTimeout(hover.current)}
+            className={`foundry-stage-group foundry-stage-${item.id}`}
+            data-selected={selected === index}
           >
-            <span className="foundry-stage-number">0{index + 1}</span>
-            <span>{item.label}</span>
-          </button>
+            <button
+              ref={(element) => {
+                controls.current[index] = element;
+              }}
+              type="button"
+              id={`${id}-${item.id}`}
+              aria-pressed={selected === index}
+              aria-describedby={`${id}-${item.id}-metric`}
+              aria-controls={`${id}-example`}
+              tabIndex={selected === index ? 0 : -1}
+              className="foundry-stage"
+              onClick={() => choose(index as StageIndex)}
+              onFocus={() => choose(index as StageIndex)}
+              onKeyDown={(event) => keys(event, index)}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") {
+                  clearTimeout(hover.current);
+                  hover.current = setTimeout(
+                    () => choose(index as StageIndex),
+                    200,
+                  );
+                }
+              }}
+              onPointerLeave={() => clearTimeout(hover.current)}
+            >
+              <span>{item.label}</span>
+              <MetricCounter
+                value={metrics.data?.[item.metric]}
+                visible={metrics.visible}
+                reduced={reduced}
+                failed={metrics.error}
+              />
+            </button>
+            <Link
+              id={`${id}-${item.id}-metric`}
+              className="foundry-stage-destination"
+              to={item.destination}
+            >
+              {item.description} <ArrowRight size={12} aria-hidden="true" />
+            </Link>
+          </div>
         ))}
       </div>
       <div
         className="foundry-stage-example"
         id={`${id}-example`}
-        role="tabpanel"
+        role="region"
         aria-labelledby={`${id}-${stage.id}`}
         tabIndex={0}
         aria-live="polite"
@@ -182,6 +200,29 @@ export function HomeHero({ start }: { start: string }) {
           Idea <span aria-hidden="true">→</span> Team{" "}
           <span aria-hidden="true">→</span> Create{" "}
           <span aria-hidden="true">→</span> Share
+        </span>
+        <span className="foundry-metrics-status" role="status">
+          {metrics.error ? (
+            metrics.data ? (
+              "Update Unavailable · Showing Last Totals"
+            ) : (
+              "Community Totals Unavailable"
+            )
+          ) : metrics.data ? (
+            <>
+              Updated{" "}
+              <time dateTime={metrics.data.updatedAt}>
+                {new Date(metrics.data.updatedAt).toLocaleString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
+              </time>
+            </>
+          ) : (
+            "Loading Community Totals…"
+          )}
         </span>
         {ready && !reduced && (
           <button

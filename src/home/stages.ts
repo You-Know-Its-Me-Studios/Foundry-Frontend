@@ -2,6 +2,9 @@ export const stages = [
   {
     id: "idea",
     label: "Idea",
+    metric: "projects",
+    description: "Projects Published",
+    destination: "/projects",
     height: 0.79,
     title: "A Brief With a Clear Outcome",
     detail: "A ten-minute co-op mystery set inside an abandoned radio station.",
@@ -10,6 +13,9 @@ export const stages = [
   {
     id: "team",
     label: "Team",
+    metric: "people",
+    description: "Public Creator Profiles",
+    destination: "/people",
     height: 0.55,
     title: "The Right Skill, at the Right Moment",
     detail: "Open Role: Sound Designer",
@@ -18,6 +24,9 @@ export const stages = [
   {
     id: "create",
     label: "Create",
+    metric: "products",
+    description: "Assets & Tools Available",
+    destination: "/marketplace",
     height: 0.31,
     title: "Feedback Becomes the Next Iteration",
     detail: "Workbench: Radio Room Ambience · Iteration 2",
@@ -26,6 +35,9 @@ export const stages = [
   {
     id: "share",
     label: "Share",
+    metric: "learning",
+    description: "Courses & Resources Published",
+    destination: "/learning",
     height: 0.095,
     title: "A Finished Piece, Ready to Show",
     detail: "Night Signal · Playable Scene",
