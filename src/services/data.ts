@@ -64,6 +64,7 @@ export function resourceAffected(key: string, path: string) {
   }
   if (/^uploads:/.test(key)) return /^\/media(?:\/|$)/.test(path);
   if (/^(?:account-|policy-notices)/.test(key)) return /^\/(?:auth|agreements|policies)/.test(path);
+  if (/^notification-preferences:/.test(key)) return /^\/workspace\/preferences(?:\?|$)|^\/auth\/settings(?:\?|$)/.test(path);
   if (/^(?:notification-|notifications)/.test(key)) return /^\/notifications/.test(path);
   if (/^(?:market-config|market-library-config|market-support-config|market-countries|market-policy-choices)/.test(key)) return /^\/marketplace\/administration\/(?:policies|configuration)/.test(path);
   if (/^(?:market-saved|following:)/.test(key)) return /^\/marketplace\/(?:products\/[^/]+\/wishlist|stores\/[^/]+\/follow)/.test(path);

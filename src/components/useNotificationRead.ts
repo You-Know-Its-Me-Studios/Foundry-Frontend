@@ -1,32 +1,55 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../app/state";
 import { notificationServices } from "../services/data";
 import { isRequestCancelled } from "../services/connection";
 
 /** Navigation and popover lifetime never own these independent read updates. */
 export function useNotificationRead() {
-  const { services, refreshNotifications } = useApp();
+  const { services, refreshNotifications, data, application } = useApp();
   const pending = useRef(new Set<string>());
   const all = useRef<string | undefined>(undefined);
   const allLock = useRef(false);
   const [markingAll, setMarkingAll] = useState(false);
   const [error, setError] = useState<Error>();
+  const failed = useRef<{ id?: string } | undefined>(undefined);
+  const account = `${application}:${data?.session?.profileId || ""}`;
+  const identity = useRef(account);
+  identity.current = account;
+  useEffect(() => {
+    pending.current = new Set();
+    all.current = undefined;
+    allLock.current = false;
+    failed.current = undefined;
+    setError(undefined);
+    setMarkingAll(false);
+  }, [account]);
   async function markRead(id: string) {
     if (pending.current.has(id)) return;
-    pending.current.add(id);
+    const owner = identity.current,
+      requests = pending.current;
+    requests.add(id);
     setError(undefined);
     try {
       await services.notifications.read(id);
+      if (identity.current !== owner) return;
       await refreshNotifications();
+      if (identity.current === owner) failed.current = undefined;
     } catch (error) {
-      if (!isRequestCancelled(error))
-        setError(error instanceof Error ? error : new Error("Could not mark this notification as read. Try again."));
+      if (identity.current === owner && !isRequestCancelled(error)) {
+        failed.current = { id };
+        setError(
+          error instanceof Error
+            ? error
+            : new Error("Could not mark this notification as read. Try again."),
+        );
+      }
     } finally {
-      pending.current.delete(id);
+      requests.delete(id);
     }
   }
   async function markAllRead() {
     if (allLock.current) return;
+    const owner = identity.current;
     allLock.current = true;
     setMarkingAll(true);
     setError(undefined);
@@ -35,19 +58,40 @@ export function useNotificationRead() {
     try {
       if (!all.current) {
         const summary = await notificationServices.summary();
-        if (!summary.unread) { await refreshNotifications(); return; }
+        if (identity.current !== owner) return;
+        if (!summary.unread) {
+          await refreshNotifications();
+          return;
+        }
         all.current = summary.cutoff;
       }
       await notificationServices.readAll(all.current);
+      if (identity.current !== owner) return;
       await refreshNotifications();
+      if (identity.current !== owner) return;
       all.current = undefined;
+      failed.current = undefined;
     } catch (error) {
-      if (!isRequestCancelled(error))
-        setError(error instanceof Error ? error : new Error("Could not mark notifications as read. Try again."));
+      if (identity.current === owner && !isRequestCancelled(error)) {
+        failed.current = {};
+        setError(
+          error instanceof Error
+            ? error
+            : new Error("Could not mark notifications as read. Try again."),
+        );
+      }
     } finally {
-      allLock.current = false;
-      setMarkingAll(false);
+      if (identity.current === owner) {
+        allLock.current = false;
+        setMarkingAll(false);
+      }
     }
   }
-  return { markRead, markAllRead, markingAll, error };
+  const retry = () =>
+    failed.current?.id
+      ? markRead(failed.current.id)
+      : failed.current
+        ? markAllRead()
+        : Promise.resolve();
+  return { markRead, markAllRead, markingAll, error, retry };
 }

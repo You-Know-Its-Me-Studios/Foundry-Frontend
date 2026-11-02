@@ -248,22 +248,6 @@
 .connection-status .button {
   flex-shrink: 0;
 }
-.notification-popover {
-  position: absolute;
-  top: calc(100% + 18px);
-  right: 0;
-  width: min(400px, calc(100vw - 32px));
-  max-height: min(640px, calc(100dvh - 110px));
-  overflow-y: auto;
-  padding: var(--panel-padding);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: 0 16px 32px #0005;
-  z-index: 100;
-}
-.notification-popover h2 {
-  font-size: var(--heading-3);
-}
 .site-footer {
   padding-inline: var(--page-gutter);
 }
@@ -366,7 +350,6 @@
     padding: 8px;
     overflow-wrap: anywhere;
   }
-  .notification-popover,
   .header-account-menu {
     position: fixed;
     inset: calc(var(--site-header-height, 68px) + 8px) 16px auto;

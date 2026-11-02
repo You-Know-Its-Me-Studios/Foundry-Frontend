@@ -51,9 +51,6 @@
   color: var(--muted);
   font-size: 0.85rem;
 }
-.preference-table {
-  width: 100%;
-}
 .profile-preview {
   border: 1px solid var(--line);
   padding: 1.25rem;
@@ -69,18 +66,6 @@
 .journey-action p {
   font-size: 0.9rem;
 }
-.preference-row {
-  display: grid;
-  align-items: center;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 5.5rem) minmax(0, 4rem);
-  gap: var(--space-2);
-}
-.preference-row input {
-  width: 20px;
-  height: 20px;
-}
 .advanced-filters > summary {
   font-weight: 600;
   padding: 14px 0;
@@ -95,9 +80,6 @@
 @media (max-width: 680px) {
   .journey-actions {
     gap: 12px;
-  }
-  .preference-row {
-    font-size: 0.85rem;
   }
 }
 
@@ -209,16 +191,9 @@
   pointer-events: none;
 }
 
-/* Workspace quick navigation and the in-place notification view. */
+/* Workspace quick navigation. */
 .workspace-start { margin-block: 24px; }
 .workspace-start .actions { gap: 16px 24px; }
-.notification-menu { position: relative; }
-.notification-recent { display: grid; margin-block: 12px 20px; }
-.notification-preview { display: block; padding: 14px 8px; text-align: left; background: transparent; color: inherit; border: 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.notification-preview.unread { border-left: 3px solid var(--accent); padding-left: 12px; }
-.notification-preview p { margin-block: 6px; font-size: 13px; }
-.notification-preview span { color: var(--muted); font-size: 12px; }
-.notification-preview:hover { background: #ffffff08; }
 
 .work-sample-image { display: block; width: 100%; height: auto; object-fit: contain; margin-block: 16px; }
 .portfolio-selection { display: grid; gap: 16px; margin-block: 24px; }

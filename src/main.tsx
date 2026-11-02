@@ -113,6 +113,7 @@ import "./news.css";
 import "./shell.css";
 import "./home.css";
 import "./collections.css";
+import "./components/notifications.css";
 import { MarketplaceDemo } from "./pages/MarketplaceDemo";
 import { SellerAgreement } from "./pages/SellerAgreement";
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";

@@ -1,191 +1,320 @@
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { Link, useLocation } from "react-router-dom";
+import {
+  Bell,
+  ChatCircle,
+  Checks,
+  Megaphone,
+  Users,
+} from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
-import { notificationServices } from "../services/data";
-import { subscribeMutations } from "../services/data";
-import { useEffect, useId, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Bell, X } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
+import { notificationServices, subscribeMutations } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "./useNotificationRead";
-import { DateLabel, ErrorBox, Pending } from "./ui";
-import {
-  connectionRecovery,
-} from "../services/connection";
+import { ErrorBox } from "./ui";
+
+export function notificationAge(value: string, now: number) {
+  const elapsed = Math.max(0, now - Date.parse(value));
+  if (!Number.isFinite(elapsed)) return "";
+  const minutes = Math.floor(elapsed / 60_000);
+  if (!minutes) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}h`;
+  return `${Math.floor(minutes / 1440)}d`;
+}
+
 export function NotificationMenu() {
-  const { services, refreshNotifications, notificationSummary, notificationSummaryError, refreshNotificationSummary } = useApp(),
-    navigate = useNavigate(),
-    location = useLocation();
-  const [open, setOpen] = useState(false),
-    [actionError, setError] = useState<Error>(),
-    [pending, setPending] = useState<string>();
-  const root = useRef<HTMLDivElement>(null),
-    trigger = useRef<HTMLButtonElement>(null),
-    panel = useRef<HTMLElement>(null),
-    generation = useRef(0),
-    id = useId();
+  const {
+    notificationSummary,
+    notificationSummaryError,
+    refreshNotificationSummary,
+  } = useApp();
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [now, setNow] = useState(Date.now);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
   const read = useNotificationRead();
-  const recent = useExpansion("notifications:recent", () => notificationServices.list({ page: 1, pageSize: 6 }), { enabled: open });
+  const recent = useExpansion(
+    filter === "all" ? "notifications:recent" : "notifications:recent:unread",
+    () =>
+      notificationServices.list({
+        page: 1,
+        pageSize: 6,
+        unread: filter === "unread" || undefined,
+      }),
+    { enabled: open },
+  );
   const items = recent.data?.items || [];
-  const loading = recent.loading, error = actionError || recent.error;
-  const load = () => { setError(undefined); return recent.refresh(); };
-  const unread = notificationSummaryError ? 0 : notificationSummary?.unread || 0;
-  useEffect(() => {
-    const refresh = (fresh = false) => void refreshNotificationSummary(fresh).catch(value => setError(value instanceof Error ? value : new Error("Notification count could not load.")));
-    refresh();
-    return subscribeMutations(({ path }) => { if (path.startsWith("/notifications/")) refresh(true); });
-  }, [refreshNotificationSummary]);
-  const close = (focus = false) => {
-    generation.current++;
+  const unread = notificationSummary?.unread;
+
+  const close = (restoreFocus = false) => {
     setOpen(false);
-    setPending(undefined);
-    if (focus) trigger.current?.focus();
+    if (restoreFocus) trigger.current?.focus();
   };
   useEffect(() => {
-    close();
+    setOpen(false);
   }, [location.key]);
-  useEffect(
-    () => () => {
-      generation.current++;
-    },
-    [],
-  );
+  useEffect(() => {
+    void refreshNotificationSummary();
+    return subscribeMutations(({ path }) => {
+      if (path.startsWith("/notifications/"))
+        void refreshNotificationSummary(true);
+    });
+  }, [refreshNotificationSummary]);
   useEffect(() => {
     if (!open) return;
-    panel.current?.focus({ preventScroll: true });
-    const outside = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) close();
+    tabs.current[filter === "all" ? 0 : 1]?.focus({ preventScroll: true });
+    setNow(Date.now());
+    // Refresh labels only while visible; this timer never fetches notifications.
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) close();
     };
-    const keyboard = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
         close(true);
       }
     };
     document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", keyboard);
+    document.addEventListener("keydown", escape);
     return () => {
+      clearInterval(timer);
       document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", keyboard);
+      document.removeEventListener("keydown", escape);
     };
   }, [open]);
+
   return (
     <div
       className="notification-menu"
       ref={root}
-      onBlur={(e) => {
+      onBlur={(event) => {
         if (
-          e.relatedTarget &&
-          !e.currentTarget.contains(e.relatedTarget as Node)
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget as Node)
         )
           close();
       }}
     >
       <button
         ref={trigger}
+        type="button"
         className="icon-button notification-link"
-        aria-label={`Notifications${notificationSummaryError ? ", Unread Count Unavailable" : unread ? `, ${unread} unread` : ""}`}
-        title={notificationSummaryError?.message}
+        aria-label={`Notifications${notificationSummaryError ? ", unread count could not refresh" : unread !== undefined ? `, ${unread} unread` : ", unread count loading"}`}
         aria-expanded={open}
-        aria-controls={id}
-        onClick={() => {
-          if (open) close();
-          else setOpen(true);
+        aria-controls={open ? id : undefined}
+        aria-haspopup="dialog"
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setOpen(true);
+          }
         }}
       >
-        <Bell size={21} />
-        {unread > 0 && <span className="notification-dot" />}
+        <Bell size={18} aria-hidden="true" />
+        {unread !== undefined && unread > 0 && (
+          <span className="notification-count" aria-hidden="true">
+            {unread}
+          </span>
+        )}
       </button>
       {open && (
         <section
-          ref={panel}
           id={id}
-          tabIndex={-1}
           className="notification-popover"
-          aria-label="Recent Notifications"
+          role="dialog"
+          aria-label="Recent notifications"
         >
-          <div className="section-heading">
-            <h2>Notifications</h2>
-            <button
-              className="icon-button"
-              aria-label="Close Notifications"
-              onClick={() => close(true)}
+          <div className="notification-toolbar">
+            <div
+              className="notification-tabs"
+              role="tablist"
+              aria-label="Notification filter"
             >
-              <X size={20} />
+              {(["all", "unread"] as const).map((value, index) => (
+                <button
+                  key={value}
+                  type="button"
+                  ref={(element) => {
+                    tabs.current[index] = element;
+                  }}
+                  role="tab"
+                  id={`${id}-${value}`}
+                  aria-selected={filter === value}
+                  aria-controls={`${id}-results`}
+                  tabIndex={filter === value ? 0 : -1}
+                  onClick={() => setFilter(value)}
+                  onKeyDown={(event) => {
+                    if (
+                      !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                        event.key,
+                      )
+                    )
+                      return;
+                    event.preventDefault();
+                    const next =
+                      event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? 1
+                          : 1 - index;
+                    setFilter(next ? "unread" : "all");
+                    tabs.current[next]?.focus();
+                  }}
+                >
+                  {value === "all" ? "All" : "Unread"}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="notification-action"
+              disabled={read.markingAll || !unread}
+              onClick={() => void read.markAllRead()}
+            >
+              <Checks size={14} aria-hidden="true" />
+              {read.markingAll ? "Marking read…" : "Mark all read"}
             </button>
           </div>
-          <button className="text-link notification-read-all" disabled={read.markingAll || !unread}
-            onClick={() => void read.markAllRead()}>
-            {read.markingAll ? "Marking Read…" : "Mark All Read"}
-          </button>
-          {loading && !items.length && (
-            <p role="status">
-              <Pending label="Loading Notifications…" />
-            </p>
-          )}
-          <ErrorBox error={error || notificationSummaryError} />
-          <ErrorBox error={read.error} />
-          {error && (
-            <button
-              className="text-link"
-              onClick={() => {
-                setError(undefined);
-                if (!connectionRecovery.retry()) void load();
-              }}
-            >
-              Retry
-            </button>
-          )}
-          {!loading && !error && !items.length && (
-            <p className="muted">No Notifications Yet</p>
-          )}
-          {(!!recent.data || !error) && (
-            <div className="notification-recent">
-              {[...items]
-                .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-                .slice(0, 6)
-                .map((n) => {
-                  const href = alloyDestination(n.href);
-                  const content = <>
-                    <strong>{n.title}</strong>
-                    <p>{n.body}</p>
-                    <span><DateLabel value={n.createdAt} />{!n.read && " · Unread"}</span>
-                  </>;
-                  const className = `notification-preview ${n.read ? "" : "unread"}`;
-                  return href ? (
-                    <a key={n.id} className={className} href={href} target="_blank" rel="noopener noreferrer"
-                      aria-label={`${n.title} (opens in a new tab)`}
-                      onClick={() => { void read.markRead(n.id); close(); }}
-                      onAuxClick={event => { if (event.button === 1) { void read.markRead(n.id); close(); } }}
-                    >{content}</a>
-                  ) : (
-                    <button key={n.id} disabled={!!pending} className={className}
-                      onClick={async () => {
-                        const request = generation.current;
-                        setPending(n.id);
-                        setError(undefined);
-                        try {
-                          await services.notifications.read(n.id);
-                          await refreshNotifications();
-                          if (request !== generation.current) return;
-                          close();
-                          navigate(n.href);
-                        } catch (e) {
-                          if (request === generation.current) setError(e as Error);
-                        } finally {
-                          if (request === generation.current) setPending(undefined);
-                        }
-                      }}
-                    >{content}</button>
-                  );
-                })}
+          {notificationSummaryError && (
+            <div className="notification-feedback">
+              <ErrorBox error={notificationSummaryError} />
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => void refreshNotificationSummary(true)}
+              >
+                Retry unread count
+              </button>
             </div>
           )}
+          {read.error && (
+            <div className="notification-feedback">
+              <ErrorBox error={read.error} />
+              <button
+                type="button"
+                className="text-link"
+                disabled={read.markingAll}
+                onClick={() => void read.retry()}
+              >
+                Retry read update
+              </button>
+            </div>
+          )}
+          <div
+            id={`${id}-results`}
+            role="tabpanel"
+            aria-labelledby={`${id}-${filter}`}
+            tabIndex={0}
+            className="notification-results"
+          >
+            {recent.loading && (
+              <p role="status" className="notification-state">
+                Loading notifications…
+              </p>
+            )}
+            {recent.error && (
+              <div className="notification-feedback">
+                <ErrorBox error={recent.error} />
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => void recent.refresh()}
+                >
+                  Retry notifications
+                </button>
+              </div>
+            )}
+            {recent.data && !recent.error && !items.length && (
+              <p className="notification-state">
+                {filter === "unread"
+                  ? "You’re all caught up."
+                  : "No notifications yet."}
+              </p>
+            )}
+            {!!items.length && (
+              <ul className="notification-recent">
+                {items.map((notice) => {
+                  const external = alloyDestination(notice.href);
+                  const Icon =
+                    notice.kind === "messages"
+                      ? ChatCircle
+                      : notice.kind === "recruitment"
+                        ? Users
+                        : notice.kind === "updates"
+                          ? Megaphone
+                          : Bell;
+                  const content = (
+                    <>
+                      <Icon
+                        className="notification-event-icon"
+                        size={15}
+                        aria-hidden="true"
+                      />
+                      <span className="notification-message">
+                        <strong>{notice.title}</strong>
+                        {notice.body && <span>{notice.body}</span>}
+                        {!notice.read && (
+                          <span className="sr-only">Unread. </span>
+                        )}
+                      </span>
+                      <time
+                        dateTime={notice.createdAt}
+                        title={new Date(notice.createdAt).toLocaleString()}
+                      >
+                        {notificationAge(notice.createdAt, now)}
+                      </time>
+                    </>
+                  );
+                  const props = {
+                    className: `notification-preview${notice.read ? "" : " unread"}`,
+                    onClick: () => {
+                      if (!notice.read) void read.markRead(notice.id);
+                      close();
+                    },
+                    onAuxClick: (event: MouseEvent) => {
+                      if (event.button === 1) {
+                        if (!notice.read) void read.markRead(notice.id);
+                        close();
+                      }
+                    },
+                  };
+                  return (
+                    <li key={notice.id}>
+                      {external ? (
+                        <a
+                          {...props}
+                          href={external}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${notice.title}: ${notice.body} (opens in a new tab)`}
+                        >
+                          {content}
+                        </a>
+                      ) : (
+                        <Link {...props} to={notice.href}>
+                          {content}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
           <Link
-            className="text-link"
+            className="notification-center-link"
             to="/workspace/notifications"
             onClick={() => close()}
           >
-            View All Notifications
+            Open notification center
           </Link>
         </section>
       )}

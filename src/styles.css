@@ -471,15 +471,6 @@ hr {
 .notification-link {
   position: relative;
 }
-.notification-dot {
-  position: absolute;
-  right: 7px;
-  top: 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
 .skip-link {
   position: fixed;
   top: -80px;
@@ -4179,10 +4170,6 @@ dialog > .actions {
   gap: 15px;
   flex-wrap: wrap;
   margin-top: 19px;
-}
-.preference-row {
-  padding: 20px 0;
-  border-bottom: 1px solid var(--line);
 }
 .openness-editor > h2 {
   margin: 30px 0 25px;
