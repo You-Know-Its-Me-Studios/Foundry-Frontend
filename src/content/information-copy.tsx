@@ -153,176 +153,103 @@ export const pages: Record<string, PageCopy> = {
   "how-it-works": {
     title: "How It Works",
     intro:
-      "Start with the work you can show and the collaboration you need. Foundry supports people looking for contributors and people looking for a project to join.",
+      "Start with the work you can show and the collaboration you need. Find contributors for your project, or a project you can help move forward.",
     sections: [
       {
         id: "choose",
         title: "Choose Where to Start",
-        body: (
-          <p>
-            You can collaborate, recruit, learn, buy or sell with the same
-            account. <Link to="/learning">Learning</Link> has guides for your
-            first project and work sample.{" "}
-            <Link to="/marketplace">Marketplace</Link> offers products with
-            clear delivery and license terms. Your workspace adds management
-            areas as you use them.
-          </p>
-        ),
+        body: <p>
+          Collaborate, recruit, learn, buy or sell with the same account.
+          Explore <Link to="/learning">Learning</Link> for guides and work samples,
+          or <Link to="/marketplace">Marketplace</Link> for products with clear
+          delivery and license terms. Your workspace adds management areas as you use them.
+        </p>,
       },
-
       {
         id: "prepare",
-        title: "Prepare a Project People Can Evaluate",
-        body: (
-          <>
-            <p>
-              Create a project draft with a clear purpose, current stage, and
-              next milestone. Add meaningful evidence: a prototype, walkthrough,
-              implemented interface, completed assets, or substantive design or
-              technical preparation. A title and cover image are not enough to
-              recruit.
-            </p>
-            <p>
-              Explain what is complete, how AI is used, and who reviews its
-              output. You can save an incomplete draft and return before
-              publishing.
-            </p>
-            <Link className="text-link" to="/projects/new">
-              Start a Project
-            </Link>
-          </>
-        ),
-      },
-      {
-        id: "define",
-        title: "Describe the Contribution",
-        body: (
-          <>
-            <p>
-              Add roles with responsibilities, disciplines, weekly hours or a
-              flexible arrangement, expected duration, and deliverables. State
-              the current compensation and any conditions separately from
-              possibilities such as future funding or employment.
-            </p>
-            <p>
-              Include the working setup, first useful contribution, milestone,
-              and mentoring support where relevant. Choose whether to accept
-              open applications or invitations, and keep recruitment status
-              current.
-            </p>
-          </>
-        ),
+        title: "Show Credible Work",
+        body: <>
+          <p>
+            Build a profile with your disciplines, tools, experience, selected work
+            and actual contribution to team projects. Explain what you and AI
+            handled and how you checked the result. Set your hours, working
+            preferences and What I’m Open To; these can be acceptable alternatives.
+          </p>
+          <p>
+            Recruiting? Prepare a draft with a clear purpose, stage, next milestone
+            and meaningful evidence: a prototype, walkthrough, completed assets or
+            substantive design or technical work. A title and cover alone are not
+            enough. Explain what is complete, how AI is used and who reviews it.
+            Save unfinished drafts and return before publishing.
+          </p>
+          <div className="how-it-works-links">
+            <Link to="/workspace/settings">Edit Your Profile</Link>
+            <Link to="/projects/new">Start a Project</Link>
+          </div>
+        </>,
       },
       {
         id: "find",
-        title: "Find and Review People",
-        body: (
-          <>
-            <p>
-              Search people by discipline, skills, tools, availability,
-              interests, and acceptable arrangements. Read their work examples
-              and their actual contribution to team projects. Check working
-              windows and commitment before inviting someone.
-            </p>
-            <p>
-              A proactive introduction to a new person uses the allowance shown
-              before sending. Replies, applications, and existing collaboration
-              conversations remain free. Use recruitment screening questions to
-              compare the evidence relevant to your role.
-            </p>
-            <Link className="text-link" to="/people">
-              Find Collaborators
-            </Link>
-          </>
-        ),
-      },
-      {
-        id: "profile",
-        title: "Show What You Can Contribute",
-        body: (
-          <>
-            <p>
-              Build a profile with disciplines, tools, experience, and selected
-              work. Describe your role in shipped team projects and, where
-              useful, what AI handled, what you handled, and how you verified
-              the result.
-            </p>
-            <p>
-              Set your available hours, working preferences, and What I’m Open
-              To selections. These can be acceptable alternatives; choosing paid
-              work and equity does not require every opportunity to provide
-              both.
-            </p>
-            <Link className="text-link" to="/workspace/settings">
-              Edit Your Profile
-            </Link>
-          </>
-        ),
-      },
-      {
-        id: "apply",
-        title: "Choose a Project and Apply",
-        body: (
-          <>
-            <p>
-              Filter projects, inspect their evidence and progress, and open a
-              role to review its responsibilities and terms. Apply with a
-              relevant explanation, work examples, and your availability. You
-              will need a signed-in account and verified email.
-            </p>
-            <p>
-              Track the application in Recruitment. An owner can shortlist,
-              decline, begin a conversation, or propose explicit terms.
-              Invitations begin a discussion; they do not add you to a team
-              automatically.
-            </p>
-            <Link className="text-link" to="/projects">
-              Explore Projects
-            </Link>
-          </>
-        ),
+        title: "Find Your Next Collaboration",
+        body: <>
+          <p>
+            Search people by skills, tools, availability, interests and arrangements;
+            check work examples, working windows and commitment before inviting.
+            Or explore projects, inspect their evidence and progress, and review a role’s
+            responsibilities and terms. Apply with relevant work, an explanation
+            and your availability. Applying requires sign-in and verified email.
+          </p>
+          <p>
+            Track applications in Recruitment. Owners can shortlist, decline,
+            discuss or offer terms; invitations start a discussion, not membership.
+            New proactive introductions use the allowance shown before sending.
+            Replies, applications and existing collaboration conversations stay free.
+            Screening questions help compare relevant evidence.
+          </p>
+          <div className="how-it-works-links">
+            <Link to="/people">Find Collaborators</Link>
+            <Link to="/projects">Explore Projects</Link>
+          </div>
+        </>,
       },
       {
         id: "agreement",
-        title: "Agree Before Beginning",
-        body: (
-          <>
-            <p>
-              Resolve scope, hours, access, review, ownership, portfolio use,
-              credit, and departure arrangements in the project conversation.
-              Review each component of hybrid compensation, including conditions
-              attached to shares, equity, or deferred cash.
-            </p>
-            <p>
-              Accepting the current offer revision adds the contributor to the
-              team and records that revision. Changes proposed before acceptance
-              require another review. A role advertising cash does not mean
-              Foundry has collected or guaranteed payment.
-            </p>
-          </>
-        ),
+        title: "Agree on the Contribution",
+        body: <>
+          <p>
+            Define responsibilities, disciplines, deliverables, hours or flexibility,
+            duration, working setup, the first milestone and any mentoring support.
+            Keep application or invitation choices and recruitment status current.
+            Separate current compensation and its conditions from possible future
+            funding or employment.
+          </p>
+          <p>
+            Before work starts, agree scope, access, review, ownership, portfolio use,
+            credit and departure arrangements in the project conversation. Check
+            every part of hybrid compensation, including conditional shares, equity
+            or deferred cash. Accepting the current offer revision records that
+            revision and team membership; a changed offer needs fresh review.
+            Advertised cash does not mean Foundry has collected or guaranteed payment.
+          </p>
+        </>,
       },
       {
         id: "progress",
-        title: "Keep the Collaboration Current",
-        body: (
-          <>
-            <p>
-              Owners can publish updates and manage milestones. Members can
-              record contributions and request collaborator confirmation. When
-              work ships, pauses, or ends, a wrap-up can preserve outcomes,
-              lessons, and credit.
-            </p>
-            <p>
-              Hivecoding is collaborative development with AI. People still own
-              the decisions, review, permissions, and commitments that make it
-              workable.
-            </p>
-            <Link className="text-link" to="/workspace">
-              Open Your Workspace
-            </Link>
-          </>
-        ),
+        title: "Keep the Work Moving",
+        body: <>
+          <p>
+            Owners publish updates and manage milestones. Members record contributions
+            and request collaborator confirmation. When work ships, pauses or ends,
+            preserve outcomes, lessons and credit in a wrap-up.
+          </p>
+          <p>
+            Hivecoding means developing together with AI. People remain responsible
+            for decisions, review, permissions and commitments.
+          </p>
+          <div className="how-it-works-links">
+            <Link to="/workspace">Open Your Workspace</Link>
+          </div>
+        </>,
       },
     ],
   },

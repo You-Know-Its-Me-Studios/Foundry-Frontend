@@ -2,7 +2,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { PageHead } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { useExpansion } from "../app/expansion";
-import { isDemoSite, isDemoMode } from "../services/api";
+import { isDemoSite } from "../services/api";
+import { HowItWorks } from "./HowItWorks";
 import { policyClient } from "../services/policies";
 import type { PolicySection } from "../domain/policies";
 import {
@@ -12,13 +13,7 @@ import {
   type PolicyKind,
 } from "../domain/policies";
 import { contact, pages, faq, type Section } from "../content/information-copy";
-function SectionList({
-  sections,
-  nested = false,
-}: {
-  sections: Section[];
-  nested?: boolean;
-}) {
+function SectionList({ sections }: { sections: Section[] }) {
   return (
     <div className="prose-sections">
       {sections.map((s, i) => (
@@ -27,15 +22,11 @@ function SectionList({
             {String(i + 1).padStart(2, "0")}
           </span>
           <div>
-            {nested ? (
-              <h3>{s.title}</h3>
-            ) : (
-              <h2>
-                {s.title === "Foundry and These Terms"
-                  ? "About These Terms"
-                  : s.title}
-              </h2>
-            )}
+            <h2>
+              {s.title === "Foundry and These Terms"
+                ? "About These Terms"
+                : s.title}
+            </h2>
             {s.body}
           </div>
         </section>
@@ -197,43 +188,8 @@ export function LiveInformation({ page }: { page: string }) {
     return <PolicyPage kind="commercial-access" />;
   if (page === "terms" || page === "privacy") return <PolicyPage kind={page} />;
   if (page === "help") return <HelpPage />;
+  if (page === "how-it-works") return <HowItWorks />;
   const c = pages[page] || pages.about;
-  if (!isDemoMode && page === "how-it-works") {
-    const groups = [
-      {
-        id: "creators",
-        title: "For Project Creators",
-        sections: c.sections.filter((s) =>
-          ["prepare", "define", "find"].includes(s.id),
-        ),
-      },
-      {
-        id: "contributors",
-        title: "For Contributors",
-        sections: c.sections.filter((s) => ["profile", "apply"].includes(s.id)),
-      },
-      {
-        id: "collaboration",
-        title: "Once You Agree to Work Together",
-        sections: c.sections.filter((s) =>
-          ["agreement", "progress"].includes(s.id),
-        ),
-      },
-    ];
-    return (
-      <div className="container prose-page section">
-        <PageHead title={c.title} body={c.intro} />
-        <Contents sections={groups} />
-        <SectionList sections={c.sections.filter((s) => s.id === "choose")} />
-        {groups.map((group) => (
-          <section className="how-it-works-path" id={group.id} key={group.id}>
-            <h2>{group.title}</h2>
-            <SectionList sections={group.sections} nested />
-          </section>
-        ))}
-      </div>
-    );
-  }
   return (
     <div className="container prose-page section">
       <PageHead title={c.title} body={c.intro} />
