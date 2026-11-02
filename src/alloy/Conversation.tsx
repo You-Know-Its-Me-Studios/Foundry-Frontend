@@ -633,7 +633,6 @@ function ConversationContent({ id }: { id: string }) {
         <div className="alloy-channel-title">
           <h1>{conversation.kind === "room" ? <Hash size={18} aria-hidden="true" /> : conversation.kind === "support" ? <ChatCircle size={18} aria-hidden="true" /> : null}<span>{conversation.subject}</span></h1>
           {support && <p className="alloy-channel-description">Marketplace Support</p>}
-          {global.connection === "recovering" && <p className="alloy-channel-description" role="status">Reconnecting… Your loaded conversation is still available.</p>}
         </div>
         <div className="alloy-actions alloy-conversation-tools">
           {selectedArtifact && <button type="button" className="alloy-icon alloy-discussion-toggle" aria-label={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} data-tooltip={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} aria-expanded={!discussionCollapsed} onClick={() => setDiscussionCollapsed(value => !value)}><ChatCircle size={17} /></button>}

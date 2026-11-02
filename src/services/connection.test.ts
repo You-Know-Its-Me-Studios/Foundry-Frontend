@@ -40,11 +40,7 @@ it("shares one readiness sequence between concurrent API and public news reads",
     fetchJsonWithRecovery(`${API_ROOT}/news/home`),
     fetchJsonWithRecovery(`${API_ROOT}/marketplace/products`),
   ]);
-  await vi.advanceTimersByTimeAsync(799);
-  expect(connectionRecovery.getSnapshot().status).toBe("idle");
-  await vi.advanceTimersByTimeAsync(1);
-  expect(connectionRecovery.getSnapshot().status).toBe("connecting");
-  await vi.advanceTimersByTimeAsync(6200);
+  await vi.advanceTimersByTimeAsync(7000);
   expect((await pending).map(({ data }) => data)).toHaveLength(3);
   expect(
     fetcher.mock.calls.filter(([url]) => url.endsWith("/ready")),
@@ -180,7 +176,7 @@ it("counts initial fetch and a hanging response body inside the same 120 seconds
     fetchJsonWithRecovery(`${API_ROOT}/view`),
   ).rejects.toMatchObject({ code: "STORAGE" });
   await vi.advanceTimersByTimeAsync(119999);
-  expect(connectionRecovery.getSnapshot().status).toBe("connecting");
+  expect(connectionRecovery.getSnapshot().status).toBe("idle");
   await vi.advanceTimersByTimeAsync(1);
   await rejection;
   expect(connectionRecovery.getSnapshot().status).toBe("failed");
@@ -276,7 +272,7 @@ it("cancels one subscriber without interrupting another and stops when all deman
   await vi.advanceTimersByTimeAsync(1000);
   first.abort();
   await one;
-  expect(connectionRecovery.getSnapshot().status).toBe("connecting");
+  expect(connectionRecovery.getSnapshot().status).toBe("idle");
   second.abort();
   await two;
   await vi.advanceTimersByTimeAsync(0);

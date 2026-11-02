@@ -196,7 +196,6 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, alloySession]);
   const [state, setState] = useState<{ home?: Home; loading: boolean; error: string }>({ loading: true, error: "" });
   const homeRef = useRef(state.home); homeRef.current = state.home;
-  const [connection, setConnection] = useState<"connecting" | "connected" | "recovering">("connecting");
   const summaryReload = useRef<() => Promise<void>>(async () => {}), navigationReload = useRef<() => Promise<void>>(async () => {});
   const activeRef = useRef(active); activeRef.current = active;
   const routeRef = useRef(location.pathname); routeRef.current = location.pathname;
@@ -390,7 +389,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           setState(previous => ({ ...previous, error: "", loading: activeRef.current ? previous.loading : false, home: previous.home ? { ...previous.home, directUnread: summary.directUnread, messageNotificationsEnabled: summary.messageNotificationsEnabled } : undefined }));
           await notices(summary, run);
           if (run !== generation.current) { again = true; return; }
-          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setState({ loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); }, value => { if (!cancelled) setConnection(value); });
+          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setState({ loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); });
         } catch (error) {
           if (!cancelled) { unreadError = errorText(error); listeners.forEach(listener => listener()); setState(previous => ({ ...previous, home: error && typeof error === "object" && "code" in error && ["AUTH", "PERMISSION", "NOT_FOUND"].includes(String(error.code)) ? undefined : previous.home, loading: false, error: unreadError })); }
         } finally { pending = undefined; if (again && !cancelled) { again = false; void load(); } }
@@ -470,9 +469,9 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     }
     if (hubId && hubId !== "new" && !Object.hasOwn(state.home.pages || {}, `rooms:${hubId}`)) void loadPage("rooms", hubId).catch(error => setState(previous => ({ ...previous, error: errorText(error) })));
   }, [location.pathname, state.home, active, profileId, loadPage, messaging]);
-  return <Context.Provider value={{ ...state, home: state.home?.profileId === profileId ? state.home : undefined, messaging, connection, refresh, loadPage }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, home: state.home?.profileId === profileId ? state.home : undefined, messaging, refresh, loadPage }}>{children}</Context.Provider>;
 }
-const Context = createContext<{ messaging: MessagingSession; connection: "connecting" | "connected" | "recovering"; home?: Home; loading: boolean; error: string; refresh: () => Promise<void>; loadPage: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", communityId?: string, after?: string) => Promise<void> } | null>(null);
+const Context = createContext<{ messaging: MessagingSession; home?: Home; loading: boolean; error: string; refresh: () => Promise<void>; loadPage: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", communityId?: string, after?: string) => Promise<void> } | null>(null);
 export function useAlloy() {
   const state = useContext(Context);
   if (!state) throw new Error("AlloyUnreadBridge is missing");

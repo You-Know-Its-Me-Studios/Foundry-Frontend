@@ -230,24 +230,6 @@
 .workspace-main {
   min-width: 0;
 }
-.connection-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  margin: 20px var(--page-gutter) 0;
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-.connection-status p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.connection-status .button {
-  flex-shrink: 0;
-}
 .site-footer {
   padding-inline: var(--page-gutter);
 }

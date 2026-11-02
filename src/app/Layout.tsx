@@ -11,7 +11,7 @@ import {
   publicDestination,
   workspaceContext,
 } from "../domain/workspace-navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -35,38 +35,8 @@ import type { CommunityKind } from "../domain/expansion";
 import { authClient, isDemoMode, isDemoSite } from "../services/api";
 import { updatePublicMetadata } from "./publicMetadata";
 import { isAccountDestination } from "./AccountLayout";
-import { connectionRecovery } from "../services/connection";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
-function ConnectionStatus() {
-  const { appLoading, loadError, refresh } = useApp();
-  const connection = useSyncExternalStore(
-    connectionRecovery.subscribe,
-    connectionRecovery.getSnapshot,
-    connectionRecovery.getSnapshot,
-  );
-  const failed = connection.status === "failed" || !!loadError;
-  if (!failed && !appLoading) return null;
-  return (
-    <aside className="connection-status" role={failed ? "alert" : "status"}>
-      <p>
-        {failed
-          ? loadError || "Foundry could not be reached. Please retry."
-          : "Connecting to Foundry…"}
-      </p>
-      {failed && (
-        <button
-          className="button subtle"
-          onClick={() => {
-            if (!connectionRecovery.retry()) void refresh();
-          }}
-        >
-          Retry
-        </button>
-      )}
-    </aside>
-  );
-}
 export function Layout() {
   return <RouteDataProvider><OnboardingProvider><FoundryLayout /></OnboardingProvider></RouteDataProvider>;
 }
@@ -76,7 +46,7 @@ function FoundryLayout() {
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
-  const { data, appLoading, mfaChallenge, account, application } = useApp();
+  const { data, mfaChallenge, account, application } = useApp();
   const hasDemoData =
     data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
@@ -217,7 +187,6 @@ function FoundryLayout() {
         )}
       <div className={`app-content${isHome ? " foundry-home-content" : ""}`}>
         <main id="main">
-          <ConnectionStatus />
           <PolicyNotices />
           {routeData.loading && !isHome ? <p role="status" className="container section">Loading…</p> : routeData.error && !isHome ? <div className="container section"><p role="alert">{routeData.error.message}</p><button className="button subtle" onClick={() => void routeData.refresh()}>Retry</button></div> : <><Outlet key={data.session.profileId || "public"} />{!isHome && <div className="container"><RoutePages /></div>}</>}
         </main>

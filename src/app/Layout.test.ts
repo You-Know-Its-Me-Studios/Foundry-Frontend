@@ -8,7 +8,6 @@ const state = vi.hoisted(() => ({
   appLoading: false,
   loadError: undefined as string | undefined,
   mfaChallenge: undefined as { expiresAt: string; next: string } | undefined,
-  connectionStatus: "idle" as "idle" | "connecting" | "failed",
 }));
 vi.mock("./state", () => ({
   usePerson: () => state.person,
@@ -28,10 +27,6 @@ vi.mock("./state", () => ({
   }),
 }));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
-vi.mock("../services/connection", async (original) => {
-  const actual = await original<typeof import("../services/connection")>();
-  return { ...actual, connectionRecovery: { ...actual.connectionRecovery, getSnapshot: () => ({ status: state.connectionStatus }) } };
-});
 import { Layout } from "./Layout";
 const render = (route: string, content = "Route Content") =>
   renderToStaticMarkup(
@@ -58,13 +53,12 @@ beforeEach(() => {
   state.appLoading = false;
   state.loadError = undefined;
   state.mfaChallenge = undefined;
-  state.connectionStatus = "idle";
 });
 it("keeps navigation available without presenting an unresolved account as signed out", () => {
   state.appLoading = true;
   const html = render("/", "Welcome to Foundry");
   expect(html).toContain('aria-label="Main Navigation"');
-  expect(html).toContain("Connecting to Foundry");
+  expect(html).not.toContain('class="connection-status"');
   expect(html).not.toContain('href="/sign-in"');
   expect(html).toContain('aria-busy="true"');
   expect(html).toContain("Welcome to Foundry");
@@ -73,23 +67,15 @@ it("keeps unresolved direct routes gated instead of rendering false missing-reco
   state.appLoading = true;
   const html = render("/projects/not-loaded", "This Project Is Unavailable");
   expect(html).toContain('aria-label="Main Navigation"');
-  expect(html).toContain("Connecting to Foundry");
+  expect(html).not.toContain('class="connection-status"');
   expect(html).not.toContain("This Project Is Unavailable");
 });
-it("shows one recoverable error while leaving already loaded page content mounted", () => {
+it("keeps already loaded page content mounted without a global connection banner", () => {
   state.loadError = "Connection interrupted";
   const html = render("/workspace/settings", "Your Unfinished Profile");
   expect(html).toContain("Your Unfinished Profile");
-  expect(html.match(/role="alert"/g)).toHaveLength(1);
-  expect(html).toContain("Connection interrupted");
-  expect(html).toContain(">Retry</button>");
-});
-it("keeps loaded content quiet during a routine background connection cycle", () => {
-  state.connectionStatus = "connecting";
-  const html = render("/workspace/settings", "Your Unfinished Profile");
-  expect(html).toContain("Your Unfinished Profile");
-  expect(html).not.toContain("Connecting to Foundry");
   expect(html).not.toContain('class="connection-status"');
+  expect(html).not.toContain("Connection interrupted");
 });
 it("shows a pending MFA completion action instead of normal account access", () => {
   state.mfaChallenge = {

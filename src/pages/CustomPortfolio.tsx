@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import {
   connectionRecovery,
   isRequestCancelled,
@@ -11,10 +11,6 @@ import { Avatar, ErrorBox } from "../components/ui";
 
 // Custom domains do not initialize the Foundry session or call private APIs.
 export function CustomPortfolio() {
-  const connection = useSyncExternalStore(
-    connectionRecovery.subscribe,
-    connectionRecovery.getSnapshot,
-  );
   const [data, setData] = useState<{
       portfolio: PortfolioSite;
       profile: Profile;
@@ -66,11 +62,7 @@ export function CustomPortfolio() {
           </button>
         </>
       ) : !site || !person ? (
-        <p role="status">
-          {connection.status === "connecting"
-            ? "Connecting to Foundry…"
-            : "Loading Portfolio…"}
-        </p>
+        <p role="status">Loading Portfolio…</p>
       ) : (
         <>
           <header className="portfolio-header">

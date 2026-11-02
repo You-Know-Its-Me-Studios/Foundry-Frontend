@@ -28,7 +28,6 @@ export function connectAlloyLive(
   after: number,
   receive: (batch: LiveBatch) => void | Promise<void>,
   expired: () => void,
-  status: (value: "connecting" | "connected" | "recovering") => void = () => {},
 ) {
   const scope = applicationRequestScope("alloy"),
     headers = applicationHeaders("alloy");
@@ -65,7 +64,6 @@ export function connectAlloyLive(
     const current = new AbortController();
     controller = current;
     lastActivity = Date.now();
-    status(attempt ? "recovering" : "connecting");
     const currentConnection = () =>
       !stopped &&
       !scope.signal.aborted &&
@@ -192,7 +190,6 @@ export function connectAlloyLive(
           if (!currentConnection()) return;
           cursor = batch.cursor;
           attempt = 0;
-          status("connected");
         }
       }
     } catch (error) {
@@ -206,7 +203,6 @@ export function connectAlloyLive(
       if (controller === current) {
         clearTimeout(watchdog);
         controller = undefined;
-        if (!stopped) status("recovering");
         schedule();
       }
     }

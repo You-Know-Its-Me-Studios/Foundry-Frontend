@@ -7,7 +7,6 @@ export const API_ROOT = (
 ).replace(/\/+$/, "");
 const RECOVERY_LIMIT = 120_000;
 const REQUEST_LIMIT = 15_000;
-const CONNECTING_DELAY = 800;
 const transientStatuses = new Set([408, 429, 502, 503, 504]);
 type ReadScope = { application: Application; signal?: AbortSignal; cycle?: Cycle; settled: boolean; onRead?: (path: string) => void };
 export type RequestOptions = {
@@ -16,7 +15,7 @@ export type RequestOptions = {
   safeRead?: boolean;
   scope?: ReadScope;
 };
-export type ConnectionSnapshot = { status: "idle" | "connecting" | "failed" };
+export type ConnectionSnapshot = { status: "idle" | "failed" };
 
 export class ConnectionUnavailableError extends ServiceError {
   constructor() {
@@ -37,11 +36,9 @@ type Cycle = {
   retryAfterAt: number;
   probe?: Promise<void>;
   expiry: ReturnType<typeof setTimeout>;
-  notice: ReturnType<typeof setTimeout>;
 };
 let cycle: Cycle | undefined;
 let snapshot: ConnectionSnapshot = { status: "idle" };
-const listeners = new Set<() => void>();
 const retryListeners = new Set<() => void>();
 let currentScope: ReadScope | undefined;
 const scopesBySignal = new WeakMap<AbortSignal, ReadScope>();
@@ -97,38 +94,25 @@ export function subscribeRecoveryRetry(listener: () => void) {
     retryListeners.delete(listener);
   };
 }
-function publish(status: ConnectionSnapshot["status"]) {
-  if (snapshot.status === status) return;
-  snapshot = { status };
-  listeners.forEach((listener) => listener());
-}
 function stop(active: Cycle) {
   clearTimeout(active.expiry);
-  clearTimeout(active.notice);
   active.controller.abort(cancelled());
 }
 export const connectionRecovery = {
-  subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
-  },
   subscribeRetry: subscribeRecoveryRetry,
   getSnapshot: () => snapshot,
   retry() {
     if (snapshot.status !== "failed") return false;
     if (cycle) stop(cycle);
     cycle = undefined;
-    publish("idle");
+    snapshot = { status: "idle" };
     retryListeners.forEach((listener) => listener());
     return true;
   },
 };
 function expire(active: Cycle) {
   if (cycle !== active) return;
-  clearTimeout(active.notice);
-  publish("failed");
+  snapshot = { status: "failed" };
   active.controller.abort(new ConnectionUnavailableError());
 }
 function acquire(scope?: ReadScope) {
@@ -146,9 +130,6 @@ function acquire(scope?: ReadScope) {
       retryAfterAt: 0,
     } as Cycle;
     active.expiry = setTimeout(() => expire(active), RECOVERY_LIMIT);
-    active.notice = setTimeout(() => {
-      if (cycle === active && active.consumers) publish("connecting");
-    }, CONNECTING_DELAY);
     cycle = active;
   }
   cycle.consumers++;
@@ -164,7 +145,7 @@ function release(active: Cycle) {
     stop(active);
     if (cycle === active && snapshot.status !== "failed") {
       cycle = undefined;
-      publish("idle");
+      snapshot = { status: "idle" };
     }
   }
 }
