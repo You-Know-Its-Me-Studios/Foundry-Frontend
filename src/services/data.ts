@@ -25,7 +25,7 @@ export const notificationServices = {
   readAll: (cutoff: string) => isLocalMockMode ? import("./local-data").then(module => module.localReadAll(cutoff)) : request<void>("/notifications/read-all", "POST", { cutoff }),
 };
 
-export interface DataMutation { application?: Application; path: string; waitUntil?: (read: Promise<unknown>) => void }
+export interface DataMutation { application?: Application; path: string; method?: string; waitUntil?: (read: Promise<unknown>) => void }
 export function subscribeMutations(listener: (mutation: DataMutation) => void) {
   const application = currentApplication();
   const handle = (event: Event) => { const detail = (event as CustomEvent<DataMutation>).detail; if (detail && (detail.application || currentApplication()) === application) listener(detail); };
@@ -35,13 +35,26 @@ export function subscribeMutations(listener: (mutation: DataMutation) => void) {
 
 /** Keep automatic refreshes within the feature whose persisted records changed. */
 export function resourceAffected(key: string, path: string) {
+  if (/^(?:my-files:|file-folder-picker:|existing-files:)/.test(key)) return /^\/(?:files|media)(?:\/|$)/.test(path);
+  if (/^alloy-(?:people|person):/.test(key)) return /^\/(?:profiles|alloy\/(?:conversations|communities|account)|auth)(?:\/|$)/.test(path);
+  if (/^media-url:/.test(key)) return /^\/(?:media|files)(?:\/|$)/.test(path);
+  if (/^alloy-account:/.test(key)) return /^\/(?:auth|alloy\/account|profiles)(?:\/|$)/.test(path);
+  if (/^alloy-shared-notifications:/.test(key)) return /^\/workspace\/preferences/.test(path);
+  if (/^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|flux-requests:|flux-billing|alloy-search:|alloy-activity:|alloy-invite:)/.test(key)) {
+    // Visit tracking and read receipts do not change reusable page content.
+    if (/\/briefing\/visits$|\/read$/.test(path)) return false;
+    const hub = path.match(/^\/alloy\/communities\/([^/?]+)/)?.[1];
+    if (hub && /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:)/.test(key)) return key.split(":")[1] === decodeURIComponent(hub);
+    return /^\/alloy\//.test(path);
+  }
+  if (/^news/.test(key)) return /^\/news/.test(path);
   if (isLocalMockMode && path === "*") return !/^(editor:|market-editor:|course-editor:)/.test(key);
   if (/^(editor:|market-editor:|course-editor:)/.test(key)) return false;
   if (/^next-steps:/.test(key)) return /^\/(?:profiles|projects|applications|courses|community|marketplace|alloy)(?:\/|$)/.test(path);
   if (/^onboarding:/.test(key)) return /^\/(?:workspace\/onboarding|auth)(?:\/|$)/.test(path);
   if (key === "workspace-navigation") return /^\/(?:projects|roles|applications|invitations|offers|community|marketplace|commerce|creator-bundles)/.test(path);
   if (/^data:/.test(key)) {
-    if (/^data:options:/.test(key)) return false;
+    if (/^data:options:/.test(key)) return /^\/(?:profiles|projects|roles|community|applications|offers)(?:\/|$)/.test(path);
     if (/^data:(?:home|project|workspace-projects|person):/.test(key)) return /^\/(?:projects|roles|applications|invitations|offers|interest|profiles|saved|follows|recruitment|availability|community)/.test(path);
     if (/^data:recruitment:/.test(key)) return /^\/(?:applications|invitations|offers|interest|projects|roles)/.test(path);
     if (/^data:library:/.test(key)) return /^\/(?:saved|saved-searches|follows|projects|profiles|marketplace|notifications)/.test(path);

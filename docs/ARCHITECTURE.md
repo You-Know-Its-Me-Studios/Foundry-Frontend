@@ -18,6 +18,27 @@ The owner subsequently authorized release through both established main branches
 
 `src/services/index.ts` selects the configured implementation once. Production uses the existing authenticated HTTP adapter and production data source; local mocks remain explicitly selected development infrastructure and never replace a failed HTTP response. `src/app/state.tsx` loads session, current-account/onboarding identity and the current profile's shell projection. Public routes render independently of unrelated workspace loading. Reusable components live in `src/components`; routes live in `src/pages`. Search, filters, sorting and database-backed pagination are represented in typed requests and route URLs.
 
+## Session Page Retention
+
+`AppProvider` owns one in-memory `PageResourceCache` per application session. `useExpansion` and Alloy's `useResource` adapt the same `usePageResource` lifecycle. Keys include resource type, entity, query, sort and page; the owning application/session provides the account boundary. Completed results survive route unmounts. Simultaneous reads deduplicate, ordinary revalidation retains content, and failed network reads expose a retry without turning saved results into empty lists. Session changes dispose entries and abort pending reads, including same-profile logout/relogin. Identity revisions revalidate affected permission-bearing views. MFA step-up failures remain local to the protected operation.
+
+| Resource Family | Consumers / Retention |
+| --- | --- |
+| Foundry Directories | Discovery People/Projects, Marketplace, Learning Courses/Sessions/Challenges/Resources through `useExpansion` |
+| Foundry Details and Workspaces | Route-scoped project/profile data, community records, products/stores, course overview/reader/downloads, workspace summaries/lists, saved resources/searches, billing and account lists |
+| Notifications and Files | Notification pages and recent popover share retained requests; file lists, pickers and upload-change invalidation use the same application cache |
+| Alloy Navigation | Existing provider retains Home Base, Messages, Hub/Room sidebar pages and unread state; navigation does not recreate bootstrap or healthy streams |
+| Alloy Conversations | Existing `ConversationCache` remains the message-specific store for history, threads, targets, optimistic delivery and timeline position; Room searches and side sections use the page cache |
+| Alloy Hub Work | Briefing content/Catch Up, Kanban lists/tasks/options, Workbench contributions/iterations/observations, Hub settings/members, People and global search |
+
+Inactive page responses are evicted by LRU at 160 entries or approximately 20 MiB, and after 15 minutes idle. Large resources with more than 20 appended page windows are evicted as complete inactive entries; pages are never silently removed from a retained range. Mounted views retain their requested range. Ordinary freshness is 30 seconds, with media URL reads using a shorter-than-expiry reuse window. Pagination replay revalidates only pages the user loaded. Scroll positions and non-editor selections have separate 100-entry in-memory bounds. No protected response or new message draft is written to browser storage.
+
+Successful mutations invalidate matching active and inactive resources. Active refreshes coalesce and preserve the mutation's `waitUntil` contract. Alloy events carry explicit Hub/Room scopes and returned-source dependencies; confirmed denials/revocations clear protected copies and fence old reads. Transport reconciliation alone does not empty page state. Upload completion invalidates file resources even while their routes are unmounted. Tab foregrounding validates the session and refreshes stale active resources rather than fetching application bootstrap again. No polling or route-wide preloading was added.
+
+Editors retain their own unsaved-input behavior. Shared retention stores their server responses, not draft inputs; automatic ordinary refresh is disabled for editor resources, and identity/access boundaries still apply. Existing course draft behavior and public marketing/SEO reads remain separate from page navigation state.
+
+Implementation verification for this change is source inspection and independent lifecycle/access review only. No tests, builds, typechecks or browser QA were run, at the owner's request.
+
 ## Public Browsing Presentation
 
 Marketplace, People, Projects, Courses, Sessions, Challenges and Resources use `src/components/browse` for the padded catalog panel, responsive sidebar, toolbar, accordion filters, square media tiles and compact metadata. Long filter lists offer search and Show More. Mobile filters reuse the native dialog's focus trapping, Escape handling and focus restoration. URL filters, existing sorting/pagination and People/Projects saved searches remain the source of truth.

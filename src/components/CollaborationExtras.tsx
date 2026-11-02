@@ -25,7 +25,7 @@ export function IntroductionCost({
   state: ReturnType<typeof useIntroductionCost>;
 }) {
   if (isLocalMockMode) return null;
-  if (state.error)
+  if (state.error && !state.data)
     return (
       <div>
         <ErrorBox error={state.error} />
@@ -47,6 +47,7 @@ export function IntroductionCost({
   if (!state.data) return null;
   return (
     <div className="introduction-cost">
+      <ErrorBox error={state.error} />
       <strong>
         {state.data.fullAccess
           ? "Full access · Introductions included"

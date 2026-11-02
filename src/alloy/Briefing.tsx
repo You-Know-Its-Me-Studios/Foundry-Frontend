@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useApp } from "../app/state";
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
-import { humanDate, useAlloy, useResource } from "./state";
+import { humanDate, useResource } from "./state";
 import { ErrorNotice, Loading } from "./ui";
 
 const statusLabels: Record<string, string> = { "in-progress": "In Progress", "in-review": "In Review", backlog: "Backlog", blocked: "Blocked", open: "Open", resolved: "Resolved" };
@@ -14,34 +15,20 @@ const sections = [
   ["decisions", "Decisions", "No Decisions or Anchors Yet"],
 ] as const;
 export function HubBriefing({ community, controls, purpose, visitId }: { community: Community; controls: ReactNode; purpose: string; visitId: string }) {
-  const { messaging } = useAlloy();
-  const [cursors, setCursors] = useState<string[]>([""]);
-  const [page, setPage] = useState(0);
+  const { resources } = useApp();
+  const [paging, setPaging] = useState(() => resources.selection(`briefing-pages:${community.id}`, { cursors: [""], page: 0 }));
+  const { cursors, page } = paging;
+  const changePage = (next: typeof paging) => { resources.select(`briefing-pages:${community.id}`, next); setPaging(next); };
   const visit = useRef<Promise<unknown> | undefined>(undefined);
-  const state = useResource(async signal => {
+  const state = useResource(signal => alloyApi.briefing(community.id, undefined, cursors[page], signal, "content"),
+    `briefing:${community.id}:${cursors[page]}`, { hubId: community.id });
+  const catchUp = useResource(async signal => {
     if (!visit.current) visit.current = alloyApi.startBriefingVisit(community.id, visitId).catch(error => { visit.current = undefined; throw error; });
     await visit.current;
-    return alloyApi.briefing(community.id, visitId, cursors[page], signal);
-  }, `${community.id}:${visitId}:${cursors[page]}`);
-  const current = useRef(state.data);
-  current.current = state.data;
-  useEffect(() => {
-    let active = true, busy = false, dirty = false;
-    async function refresh() {
-      if (busy) { dirty = true; return; }
-      busy = true;
-      try { do { dirty = false; await state.refresh(); } while (active && dirty); }
-      finally { busy = false; }
-    }
-    const off = messaging.onEvent(event => {
-      const invalid = event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "sources.changed" || event.type === "conversation.revoked";
-      if (invalid) { state.invalidate(); void refresh(); }
-      else if ((event.communityId === community.id || current.current && Object.values(current.current.sections).flat().some(item => item.room?.id === event.conversationId)) && /^(message|artifact|request|pin|task)\./.test(event.type)) void refresh();
-      else if (event.conversation?.communityId === community.id && /^(message|artifact|request|pin|task)\./.test(event.type)) void refresh();
-    });
-    return () => { active = false; off(); };
-  }, [messaging, community.id, state.refresh, state.invalidate]);
-  const person = (id?: string) => state.data?.people.find(person => person.id === id);
+    if (signal.aborted) throw new DOMException("The visit changed.", "AbortError");
+    return alloyApi.briefing(community.id, visitId, cursors[page], signal, "catchup");
+  }, `briefing-catchup:${community.id}:${visitId}:${cursors[page]}`, { hubId: community.id });
+  const person = (id?: string) => state.data?.people.find(person => person.id === id) || catchUp.data?.people.find(person => person.id === id);
   const render = (item: BriefingEntry) => <li key={item.id}>
     <Link className="alloy-briefing-item" to={item.href}>
       <div className="alloy-briefing-item-heading"><strong>{item.title}</strong>{item.status && <span className="alloy-briefing-status">{(statusLabels[item.status] || item.status)}</span>}</div>
@@ -53,8 +40,11 @@ export function HubBriefing({ community, controls, purpose, visitId }: { communi
     <header className="alloy-briefing-heading"><div><h1 id="hub-briefing-heading">Briefing</h1>{purpose && <p>{purpose}</p>}</div>{controls}</header>
     <ErrorNotice error={state.error} retry={() => void state.refresh()} />
     {state.loading ? <Loading label="Opening Briefing…" /> : state.data && <>
-      <div className="alloy-briefing-grid">{sections.map(([key, title, empty]) => <section key={key} className={`alloy-briefing-section ${key}`} aria-labelledby={`briefing-${key}`}><h2 id={`briefing-${key}`}>{title}</h2>{state.data!.sections[key].length ? <ul>{state.data!.sections[key].map(render)}</ul> : <p className="alloy-muted">{key === "catchUp" && !state.data!.visit.since ? "No Previous Visit" : empty}</p>}</section>)}</div>
-      {(page > 0 || state.data.next) && <nav className="alloy-actions" aria-label="Briefing Pages"><button disabled={!page} onClick={() => setPage(page - 1)}>Previous Rooms</button>{state.data.next && <button onClick={() => { setCursors(current => [...current.slice(0, page + 1), state.data!.next!]); setPage(page + 1); }}>More Rooms</button>}</nav>}
+      <div className="alloy-briefing-grid">{sections.map(([key, title, empty]) => <section key={key} className={`alloy-briefing-section ${key}`} aria-labelledby={`briefing-${key}`}><h2 id={`briefing-${key}`}>{title}</h2>{key === "catchUp" ? <>
+        <ErrorNotice error={catchUp.error} retry={() => void catchUp.refresh()} />
+        {!catchUp.data ? <p className="alloy-muted" role="status">{catchUp.error ? "Catch Up Is Unavailable" : "Preparing Catch Up…"}</p> : catchUp.data.sections.catchUp.length ? <ul>{catchUp.data.sections.catchUp.map(render)}</ul> : <p className="alloy-muted">{!catchUp.data.visit?.since ? "No Previous Visit" : empty}</p>}
+      </> : state.data!.sections[key].length ? <ul>{state.data!.sections[key].map(render)}</ul> : <p className="alloy-muted">{empty}</p>}</section>)}</div>
+      {(page > 0 || state.data.next) && <nav className="alloy-actions" aria-label="Briefing Pages"><button disabled={!page} onClick={() => changePage({ cursors, page: page - 1 })}>Previous Rooms</button>{state.data.next && <button onClick={() => { changePage({ cursors: [...cursors.slice(0, page + 1), state.data!.next!], page: page + 1 }); }}>More Rooms</button>}</nav>}
     </>}
   </section>;
 }

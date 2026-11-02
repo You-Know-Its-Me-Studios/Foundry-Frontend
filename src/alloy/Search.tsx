@@ -1,8 +1,8 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { alloyApi } from "./api";
-import { humanDate, useResource, useAlloy, useAction, useTaskScope } from "./state";
+import { humanDate, useResource, useAction } from "./state";
 import {
   Avatar,
   ConversationCard,
@@ -17,9 +17,7 @@ export function SearchScreen() {
     q = params.get("q") || "",
     scope = params.get("scope") === "messages" ? "messages" : "all",
     [query, setQuery] = useState(q);
-  const isCurrentTask = useTaskScope(`${scope}:${q}`);
-  const accessEpoch = useRef(0);
-  const global = useAlloy(), paging = useAction();
+  const paging = useAction();
   const state = useResource<import("./api").SearchResult>(
     () =>
       q.trim().length >= 2
@@ -31,15 +29,11 @@ export function SearchScreen() {
             people: [],
             communities: [],
           }),
-    `${scope}:${q}`,
+    `alloy-search:${scope}:${q}`,
   );
-  useEffect(() => global.messaging.onEvent(event => { if (event.type === "reset" || event.type === "sources.changed" || event.type === "conversation.revoked" || /^(access|membership|community)\./.test(event.type)) { accessEpoch.current++; state.invalidate(); void state.refresh(); } }), [global.messaging, state.refresh]);
   async function more() {
     const after = state.data?.next; if (!after) return;
-    const epoch = accessEpoch.current;
-    const page = await alloyApi.search(q, scope, after);
-    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
-    state.setData(previous => previous ? { ...page,
+    await state.loadMore(() => alloyApi.search(q, scope, after), (previous, page) => previous ? { ...page,
       conversations: [...new Map([...previous.conversations, ...page.conversations].map(c => [c.id, c])).values()],
       messages: [...new Map([...previous.messages, ...page.messages].map(m => [m.id, m])).values()],
       people: [...new Map([...previous.people, ...page.people].map(p => [p.id, p])).values()],

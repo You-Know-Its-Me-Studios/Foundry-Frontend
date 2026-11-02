@@ -1,3 +1,4 @@
+import { useSessionSelection } from "../app/useSessionSelection";
 import { EmojiPicker } from "./EmojiPicker";
 import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
@@ -143,13 +144,21 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const navigate = useNavigate(),
     person = usePerson()!,
     { refresh } = useAlloy();
-  const [query, setQuery] = useState(""),
-    [people, setPeople] = useState<Person[]>([{ id: "flux-ai", name: "Flux AI", handle: "flux-ai", service: "flux" }]),
+  const [query, setQuery] = useSessionSelection("alloy-people-query", ""),
+    [selectedPeople, setSelectedPeople] = useState<Person[]>([]),
     [selected, setSelected] = useState<string[]>([]),
     [subject, setSubject] = useState(""),
     [body, setBody] = useState("");
-  const [searching, setSearching] = useState(false),
-    [searchError, setSearchError] = useState(""), [peopleNext, setPeopleNext] = useState<string>();
+  const [searchQuery, setSearchQuery] = useState(query), [searchError, setSearchError] = useState("");
+  useEffect(() => { const timer = setTimeout(() => setSearchQuery(query.trim()), 300); return () => clearTimeout(timer); }, [query]);
+  const results = useResource(() => alloyApi.people(searchQuery), `alloy-people:${searchQuery}`, { enabled: searchQuery.length >= 2 });
+  const recipient = useResource(signal => alloyApi.person(initialPerson!, signal), `alloy-person:${initialPerson || ""}`, { enabled: !!initialPerson && initialPerson !== "flux-ai" });
+  const searching = results.loading, peopleNext = results.data?.next;
+  const people = [...new Map<Person["id"], Person>([
+    { id: "flux-ai", name: "Flux AI", handle: "flux-ai", service: "flux" as const },
+    ...selectedPeople.filter(p => selected.includes(p.id)), ...(recipient.data ? [recipient.data] : []), ...(results.data?.people || []),
+  ].map(p => [p.id, p])).values()];
+  useEffect(() => { if (recipient.data) setSelected([recipient.data.id]); }, [recipient.data?.id]);
   const action = useAction(),
     clientId = useRef(crypto.randomUUID()),
     mounted = useRef(true);
@@ -159,16 +168,6 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
       mounted.current = false;
     };
   }, []);
-  const currentSearch = useTaskScope(query);
-  const [recipientError, setRecipientError] = useState("");
-  useEffect(() => {
-    if (!initialPerson || initialPerson === "flux-ai") return;
-    const controller = new AbortController();
-    void alloyApi.person(initialPerson, controller.signal).then(person => {
-      if (!controller.signal.aborted) { setPeople(previous => [...previous.filter(p => p.id !== person.id), person]); setSelected([person.id]); setRecipientError(""); }
-    }).catch(error => { if (!controller.signal.aborted) setRecipientError(errorText(error)); });
-    return () => controller.abort();
-  }, [initialPerson]);
   useEffect(() => {
     if (initialPerson !== "flux-ai") return;
     let active = true;
@@ -178,39 +177,6 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
     }).catch(error => { if (active) setSearchError(errorText(error)); });
     return () => { active = false; };
   }, [initialPerson]);
-  useEffect(() => {
-    if (query.trim().length < 2) return;
-    let active = true;
-    const timer = setTimeout(() => {
-      setSearching(true);
-      void alloyApi
-        .people(query)
-        .then((result) => {
-          if (active) {
-            setPeople((previous) => [
-              ...new Map(
-                [
-                  ...previous.filter((p) => selected.includes(p.id)),
-                  ...result.people,
-                ].map((p) => [p.id, p]),
-              ).values(),
-            ]);
-            setPeopleNext(result.next);
-            setSearchError("");
-          }
-        })
-        .catch((e) => {
-          if (active) setSearchError(errorText(e));
-        })
-        .finally(() => {
-          if (active) setSearching(false);
-        });
-    }, 300);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [query]);
   return (
     <div className="alloy-page alloy-compose-page">
       <PageTitle title="New Conversation">
@@ -231,9 +197,9 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           });
         }}
       >
-        <ErrorNotice error={action.error || searchError} />
+        <ErrorNotice error={action.error || searchError || results.error} retry={() => void results.refresh()} />
         <fieldset className="alloy-stack" disabled={action.pending}>
-          <ErrorNotice error={recipientError} />
+          <ErrorNotice error={recipient.error} retry={() => void recipient.refresh()} />
           <Field label="Find People">
             <input
               autoFocus
@@ -243,7 +209,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
             />
           </Field>
           {searching && <p role="status">Searching people…</p>}
-          {peopleNext && <button type="button" disabled={searching} onClick={() => void action.run(async () => { const result = await alloyApi.people(query, peopleNext); if (!currentSearch()) return; setPeople(previous => [...new Map([...previous, ...result.people].map(p => [p.id, p])).values()]); setPeopleNext(result.next); })}>More People</button>}
+          {peopleNext && <button type="button" disabled={searching} onClick={() => void action.run(() => results.loadMore(() => alloyApi.people(searchQuery, peopleNext), (previous, page) => ({ ...page, people: [...new Map([...(previous?.people || []), ...page.people].map(p => [p.id, p])).values()] })))}>More People</button>}
           <div className="alloy-person-options">
             {people
               .filter((p) => p.id !== person.id)
@@ -266,7 +232,10 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
                           if (mounted.current) navigate(`/alloy/messages/${conversation.id}`);
                           await refresh();
                         });
-                      } else setSelected(e.target.checked ? [...selected.filter(id => id !== "flux-ai"), p.id] : selected.filter(id => id !== p.id));
+                      } else {
+                        setSelectedPeople(previous => [...previous.filter(person => person.id !== p.id), p]);
+                        setSelected(e.target.checked ? [...selected.filter(id => id !== "flux-ai"), p.id] : selected.filter(id => id !== p.id));
+                      }
                     }}
                   />
                 </label>
@@ -334,10 +303,20 @@ function ConversationContent({ id }: { id: string }) {
     navigate = useNavigate();
   const state = useConversationDetail(id);
   const before = state.data?.nextBefore;
+  const [submittedSearch, setSubmittedSearch] = useSessionSelection<string | null>(`room-search-query:${id}`, null);
   const [reply, setReply] = useState<Message>(),
-    [search, setSearch] = useState(""),
-    [matches, setMatches] = useState<Message[] | null>(null),
+    [search, setSearch] = useState(submittedSearch || ""),
     [workView, setWorkView] = useState<"work" | "discussion">("work");
+  const searchResource = useResource(() => alloyApi.messages(id, undefined, submittedSearch || ""), `room-search:${id}:${submittedSearch || ""}`, { enabled: submittedSearch !== null && !!state.data, roomId: id, hubId: state.data?.conversation.communityId });
+  const matches = submittedSearch === null ? null : searchResource.data?.messages || [];
+  function setMatches(next: Message[] | null | ((previous: Message[] | null) => Message[] | null)) {
+    if (next === null) { setSubmittedSearch(null); return; }
+    searchResource.setData(previous => {
+      if (!previous) return previous;
+      const messages = typeof next === "function" ? next(previous.messages) : next;
+      return messages ? { ...previous, messages } : previous;
+    });
+  }
   const [workShelfOpen, setWorkShelfOpen] = useState(false), [discussionCollapsed, setDiscussionCollapsed] = useState(false), [discussionWidth, setDiscussionWidth] = useState(340);
   const resizeStart = useRef<{ x: number; width: number } | undefined>(undefined);
   const [composePopover, setComposePopover] = useState<{
@@ -350,7 +329,7 @@ function ConversationContent({ id }: { id: string }) {
   const [headerMenu, setHeaderMenu] = useState<HTMLButtonElement | null>(null);
   const [composerMenu, setComposerMenu] = useState<HTMLButtonElement | null>(null),
     [emojiAnchor, setEmojiAnchor] = useState<HTMLButtonElement | null>(null),
-    [searchOpen, setSearchOpen] = useState(false);
+    [searchOpen, setSearchOpen] = useState(submittedSearch !== null);
   useEffect(() => { if (searchOpen) searchInput.current?.focus(); }, [searchOpen]);
   function toggleCompose(kind: "share" | "request", anchor: HTMLButtonElement) {
     setComposePopover((current) => current?.anchor === anchor ? null : { kind, anchor });
@@ -401,18 +380,15 @@ function ConversationContent({ id }: { id: string }) {
   const readMarker = useRef("");
   const accessGeneration = useRef(0);
   const needsWork = workShelfOpen || params.has("artifact") || !!composePopover || panel === "pins";
-  const work = useResource<import("./api").ConversationSection>(signal => state.data && needsWork ? alloyApi.conversationSection(id, "work", undefined, signal) : Promise.resolve({}), `${id}:work:${!!state.data}:${needsWork}`);
+  const work = useResource<import("./api").ConversationSection>(signal => alloyApi.conversationSection(id, "work", undefined, signal), `room-section:${id}:work`, { enabled: !!state.data && needsWork, roomId: id, hubId: state.data?.conversation.communityId });
   const anchorHash = useLocation().hash;
   const anchorTarget = anchorHash.startsWith("#alloy-anchor-") ? anchorHash.slice("#alloy-anchor-".length) : undefined;
-  const extras = useResource<import("./api").ConversationSection>(signal => state.data && (panel === "members" || panel === "pins") ? alloyApi.conversationSection(id, panel, undefined, signal, panel === "pins" ? anchorTarget : undefined) : Promise.resolve({}), `${id}:${panel || "chat"}:${anchorTarget || ""}:${!!state.data}`);
+  const extras = useResource<import("./api").ConversationSection>(signal => state.data && (panel === "members" || panel === "pins") ? alloyApi.conversationSection(id, panel, undefined, signal, panel === "pins" ? anchorTarget : undefined) : Promise.resolve({}), `room-section:${id}:${panel || "chat"}:${anchorTarget || ""}`, { enabled: !!state.data && (panel === "members" || panel === "pins"), roomId: id, hubId: state.data?.conversation.communityId });
   const more = useAction();
   async function moreSection(section: "members" | "pins" | "work") {
     const resource = section === "work" ? work : extras, next = resource.data?.next;
     if (!next) return;
-    const access = accessGeneration.current;
-    const result = await alloyApi.conversationSection(id, section, next);
-    if (!isCurrentTask() || access !== accessGeneration.current) return;
-    resource.setData(previous => ({ ...previous, ...result,
+    await resource.loadMore(signal => alloyApi.conversationSection(id, section, next, signal), (previous, result) => ({ ...previous, ...result,
       members: [...new Map([...(previous?.members || []), ...(result.members || [])].map(item => [item.id, item])).values()],
       pins: [...new Map([...(previous?.pins || []), ...(result.pins || [])].map(item => [item.id, item])).values()],
       artifacts: [...new Map([...(previous?.artifacts || []), ...(result.artifacts || [])].map(item => [item.id, item])).values()],
@@ -460,7 +436,7 @@ function ConversationContent({ id }: { id: string }) {
   const [composeError, setComposeError] = useState("");
   useEffect(() => setComposeError(""), [draft.draft.body, draft.draft.mediaIds]);
   const baseVisible = (targetMessage ? contextHistory.data?.messages || [] : null) || matches || (thread ? threadHistory.data?.messages || [] : messages);
-  const history = targetMessage ? contextHistory : thread ? threadHistory : state;
+  const history = targetMessage ? contextHistory : matches ? searchResource : thread ? threadHistory : state;
   const liveVisible = liveRows.filter(message => message.conversationId === id &&
     (targetMessage || matches ? baseVisible.some(existing => existing.id === message.id) : thread ? message.threadId === thread || message.id === thread : true));
   const visible = mergeMessages<TimelineMessage>(baseVisible, liveVisible);
@@ -475,7 +451,6 @@ function ConversationContent({ id }: { id: string }) {
     if (affected && (event.type === "reset" || event.type === "connection.reconcile" || /^(community|membership|access)\./.test(event.type))) {
       accessGeneration.current++;
       if (event.type !== "reset") { void state.refresh(); if (thread) void threadHistory.refresh(); }
-      if (needsWork) void work.refresh(); if (panel === "members" || panel === "pins") void extras.refresh();
       if (targetMessage) void contextHistory.refresh();
       return;
     }
@@ -494,8 +469,6 @@ function ConversationContent({ id }: { id: string }) {
     if (event.conversation && !state.data && state.error) void state.refresh();
     if (event.conversation && state.data?.conversation.kind === "room" && JSON.stringify([state.data.conversation.roomPermissions, state.data.conversation.deniedRoleIds]) !== JSON.stringify([event.conversation.roomPermissions, event.conversation.deniedRoleIds])) void state.refresh();
     if (event.conversation) state.setData(previous => previous ? { ...previous, conversation: event.conversation!, members: event.author ? [...previous.members.filter(p => p.id !== event.author!.id), event.author] : previous.members } : previous);
-    if (/^(artifact|request)\./.test(event.type)) void work.refresh();
-    if (/^(pin|membership)\./.test(event.type)) void extras.refresh();
   }), [global.messaging, id, state.refresh, state.data, contextHistory.data, threadHistory.data, matches, conversation?.service, conversation?.communityId, liveRows, thread, targetMessage, needsWork, panel, reply]);
   useEffect(() => {
     setWorkView("work");
@@ -586,11 +559,8 @@ function ConversationContent({ id }: { id: string }) {
     void action.run(() => runSearch(search.trim()));
   }
   async function runSearch(text: string) {
-    const generation = accessGeneration.current;
-    const result = await alloyApi.messages(id, undefined, text);
-    if (!isCurrentTask() || generation !== accessGeneration.current) return;
     setSearch(text);
-    setMatches(result.messages);
+    setSubmittedSearch(text);
     setWorkView("discussion");
     if (params.has("message") || params.has("thread")) {
       const next = new URLSearchParams(params);
@@ -791,7 +761,7 @@ function ConversationContent({ id }: { id: string }) {
               <span>
                 {targetMessage
                   ? "Message Context"
-                  : `${matches?.length} Search Results`}
+                  : searchResource.data ? `${matches?.length} Search Results` : searchResource.error ? "Search Unavailable" : "Searching…"}
               </span>
               <button
                 onClick={() => {
@@ -815,13 +785,13 @@ function ConversationContent({ id }: { id: string }) {
             <div className="alloy-history-content">
             <ErrorNotice
               error={
-                thread || targetMessage ? history.error : ""
+                thread || targetMessage || submittedSearch !== null ? history.error : ""
               }
               retry={() =>
                 void history.refresh()
               }
             />
-            {(thread || targetMessage) && history.loading && !history.data && (
+            {(thread || targetMessage || submittedSearch !== null) && history.loading && !history.data && (
               <Loading label="Opening Message History…" />
             )}
             {thread && threadBefore && !targetMessage && (
@@ -1233,6 +1203,8 @@ function MessageRow({
               <div className="alloy-message-attachments">
                 {message.mediaIds.map((mediaId, index) => (
                   <MessageAttachment
+                    roomId={message.conversationId}
+                    hubId={detail.conversation.communityId}
                     key={mediaId}
                     mediaId={mediaId}
                     index={index}
@@ -1356,10 +1328,10 @@ function attachmentSize(bytes: number) {
   const unit = bytes < 1024 * 1024 ? "KB" : "MB", scale = unit === "KB" ? 1024 : 1024 * 1024;
   return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(bytes / scale)} ${unit}`;
 }
-function MessageAttachment({ mediaId, index }: { mediaId: string; index: number }) {
+function MessageAttachment({ mediaId, index, roomId, hubId }: { mediaId: string; index: number; roomId: string; hubId?: string }) {
   const { services, data } = useApp(),
     attachment = data.media.find(item => item.id === mediaId),
-    resource = useResource(() => services.media.url(mediaId), mediaId),
+    resource = useResource(() => services.media.url(mediaId), `media-url:${mediaId}`, { maxAge: 60_000, roomId, hubId }),
     download = useAction(),
     [previewFailed, setPreviewFailed] = useState(false),
     [dimensions, setDimensions] = useState<{ width: number; height: number }>(),
@@ -1680,7 +1652,8 @@ function RoomPermissions({
   const isCurrentTask = useTaskScope(conversation.id);
   const state = useResource(
     (signal) => alloyApi.community(conversation.communityId!, signal, true),
-    conversation.communityId || "",
+    `community:${conversation.communityId}:permissions`,
+    { hubId: conversation.communityId },
   );
   const [acl, setAcl] = useState(conversation.roomPermissions || {}),
     [denied, setDenied] = useState(conversation.deniedRoleIds || []);
@@ -1755,11 +1728,13 @@ function ConversationMembers({
   const person = usePerson()!,
     action = useAction(done),
     [query, setQuery] = useState(""),
-    [results, setResults] = useState<Person[]>([]),
+    [submittedQuery, setSubmittedQuery] = useState<string>(),
     [transfer, setTransfer] = useState("");
+  const search = useResource(() => alloyApi.people(submittedQuery!), `alloy-people:${submittedQuery || ""}`, { enabled: !!submittedQuery });
+  const results = search.data?.people || [];
   return (
     <TaskPage title="People in This Conversation" close={close} fullWidth>
-      <ErrorNotice error={action.error} />
+      <ErrorNotice error={action.error || search.error} retry={() => void search.refresh()} />
       <div className="alloy-stack">
         <div className="alloy-conversation-member-list">
           {detail.members.map((member) => (
@@ -1845,9 +1820,7 @@ function ConversationMembers({
               className="alloy-stack"
               onSubmit={(e) => {
                 e.preventDefault();
-                void action.run(async () =>
-                  setResults((await alloyApi.search(query)).people),
-                );
+                setSubmittedQuery(query.trim());
               }}
             >
               <Field label="Add a Person">
@@ -1891,7 +1864,7 @@ function ConversationMembers({
 }
 function WorkRequestPage({ id, conversation, close }: { id: string; conversation: Conversation; close: () => void }) {
   const person = usePerson()!;
-  const state = useResource(() => alloyApi.workRequest(id), id);
+  const state = useResource(() => alloyApi.workRequest(id), `work-request:${id}`);
   return <TaskPage title="Work Request" close={close} backLabel={conversation.kind === "room" ? "Back to Room" : "Back to Conversation"}>
     <ErrorNotice error={state.error} retry={() => void state.refresh()} />
     {state.loading ? <Loading /> : state.data?.conversationId === conversation.id ? <RequestCard item={state.data} refresh={state.refresh} canManage={conversation.permissions.owner || state.data.authorId === person.id} /> : <p>This request is unavailable here.</p>}

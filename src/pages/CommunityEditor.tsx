@@ -280,6 +280,7 @@ export function CommunityEditor() {
     [params] = useSearchParams(),
     navigate = useNavigate(),
     task = useTask();
+  const formIdentity = useRef(`${kind}:${id}`);
   const dirty = useRef(false),
     [form, setForm] = useState<Record<string, any>>(),
     [notice, setNotice] = useState("");
@@ -357,6 +358,8 @@ export function CommunityEditor() {
   });
   useEffect(() => {
     if (!communityFields[kind]) return;
+    if (formIdentity.current !== `${kind}:${id}`) { formIdentity.current = `${kind}:${id}`; dirty.current = false; }
+    if (dirty.current) return;
     if (id === "new") {
       const initial: Record<string, any> = {
         title: "",
@@ -440,7 +443,7 @@ export function CommunityEditor() {
       }
       setForm(initial);
       dirty.current = false;
-    } else if (state.data) {
+    } else if (state.data && !dirty.current) {
       setForm(state.data as any);
       dirty.current = false;
     }

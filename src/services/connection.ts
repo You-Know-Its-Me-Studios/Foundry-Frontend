@@ -9,7 +9,7 @@ const RECOVERY_LIMIT = 120_000;
 const REQUEST_LIMIT = 15_000;
 const CONNECTING_DELAY = 800;
 const transientStatuses = new Set([408, 429, 502, 503, 504]);
-type ReadScope = { application: Application; signal?: AbortSignal; cycle?: Cycle; settled: boolean };
+type ReadScope = { application: Application; signal?: AbortSignal; cycle?: Cycle; settled: boolean; onRead?: (path: string) => void };
 export type RequestOptions = {
   application?: Application;
   signal?: AbortSignal;
@@ -67,9 +67,10 @@ export function captureReadOptions(
 export async function withReadScope<T>(
   signal: AbortSignal | undefined,
   loader: () => Promise<T>,
+  onRead?: (path: string) => void,
 ): Promise<T> {
   const previous = currentScope,
-    scope: ReadScope = { application: currentApplication(), signal, settled: false };
+    scope: ReadScope = { application: currentApplication(), signal, settled: false, onRead: onRead || previous?.onRead };
   const previousForSignal = signal ? scopesBySignal.get(signal) : undefined;
   if (signal) scopesBySignal.set(signal, scope);
   try {

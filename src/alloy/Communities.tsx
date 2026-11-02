@@ -25,7 +25,7 @@ import {
   UsersThree,
   X,
 } from "@phosphor-icons/react";
-import { usePerson } from "../app/state";
+import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { alloyApi, assignableRole, type Role, type Community, type Member, type Person } from "./api";
 import {
@@ -1071,23 +1071,21 @@ function CommunityWorkspace() {
     navigate = useNavigate(),
     person = usePerson()!,
     global = useAlloy();
-  const accessEpoch = useRef(0), isCurrentTask = useTaskScope(communityId);
+  const { resources } = useApp();
   const briefingVisitId = useMemo(() => crypto.randomUUID(), [communityId]);
+  const briefingPage = resources.selection(`briefing-pages:${communityId}`, { cursors: [""], page: 0 });
+  // A known joined Hub can read its ordinary sections alongside its context.
+  useResource(signal => alloyApi.briefing(communityId, undefined, briefingPage.cursors[briefingPage.page], signal, "content"),
+    `briefing:${communityId}:${briefingPage.cursors[briefingPage.page]}`, { hubId: communityId, enabled: (!query.has("view") || query.get("view") === "overview") && !!global.home?.communities.some(hub => hub.id === communityId && hub.joined) });
   const state = useResource(
     (signal) => alloyApi.community(communityId, signal, !query.has("view") || query.get("view") === "overview", "work"),
-    `${communityId}:${query.get("view") || "overview"}`,
+    `community:${communityId}:${query.get("view") || "overview"}`,
+    { hubId: communityId },
   );
-  useEffect(() => global.messaging.onEvent(event => {
-    if (event.type === "reset" || event.type === "conversation.revoked" || /^(access|membership|community)\./.test(event.type)) { accessEpoch.current++; state.invalidate(); void state.refresh(); }
-    else if ((event.communityId === communityId || event.conversation?.communityId === communityId) && query.get("view") === "work" && /^(artifact|request|pin)\./.test(event.type)) void state.refresh();
-  }), [communityId, query.get("view"), global.messaging, state.refresh]);
   const paging = useAction();
   async function loadMoreWork() {
     const next = state.data?.next; if (!next) return;
-    const epoch = accessEpoch.current;
-    const page = await alloyApi.community(communityId, undefined, false, "work", next);
-    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
-    state.setData(previous => previous ? { ...page, artifacts: [...new Map([...previous.artifacts, ...page.artifacts].map(a => [a.id, a])).values()] } : page);
+    await state.loadMore(signal => alloyApi.community(communityId, signal, false, "work", next), (previous, page) => previous ? { ...page, artifacts: [...new Map([...previous.artifacts, ...page.artifacts].map(a => [a.id, a])).values()] } : page);
   }
   const action = useAction(async () => {
     await state.refresh();
@@ -1249,21 +1247,15 @@ export function CommunitySettings() {
   const { communityId = "", section = "appearance" } = useParams(),
     person = usePerson()!,
     global = useAlloy();
-  const accessEpoch = useRef(0), isCurrentTask = useTaskScope(communityId);
   const state = useResource(
     (signal) => alloyApi.community(communityId, signal, false, section),
-    `${communityId}:${section}`,
+    `community:${communityId}:settings:${section}`,
+    { hubId: communityId },
   );
-  useEffect(() => global.messaging.onEvent(event => {
-    if (event.communityId === communityId || event.type === "reset" || /^(access|membership)\./.test(event.type)) { accessEpoch.current++; state.invalidate(); void state.refresh(); }
-  }), [communityId, section, global.messaging, state.refresh]);
   const paging = useAction();
   async function loadMore() {
     const next = state.data?.next; if (!next) return;
-    const epoch = accessEpoch.current;
-    const page = await alloyApi.community(communityId, undefined, false, section, next);
-    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
-    state.setData(previous => previous ? { ...page,
+    await state.loadMore(signal => alloyApi.community(communityId, signal, false, section, next), (previous, page) => previous ? { ...page,
       members: [...new Map([...previous.members, ...page.members].map(m => [m.profileId, m])).values()],
       profiles: [...new Map([...previous.profiles, ...page.profiles].map(p => [p.id, p])).values()],
       rooms: [...new Map([...previous.rooms, ...page.rooms].map(r => [r.id, r])).values()],
@@ -2104,7 +2096,7 @@ export function InviteScreen() {
   const { inviteId = "" } = useParams(),
     navigate = useNavigate(),
     global = useAlloy();
-  const state = useResource(() => alloyApi.inviteInfo(inviteId), inviteId),
+  const state = useResource(() => alloyApi.inviteInfo(inviteId), `alloy-invite:${inviteId}`),
     action = useAction();
   if (state.loading) return <Loading label="Opening Invitation…" />;
   return (

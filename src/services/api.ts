@@ -205,6 +205,7 @@ export async function request<T = void>(
     return withReadScope(options.signal, () =>
       request<T>(path, method, body, options),
     );
+  if (method.toUpperCase() === "GET" || options.safeRead) options.scope?.onRead?.(path);
   const appScope = applicationRequestScope(application, options.signal);
   try {
     const captured = { ...options, signal: appScope.signal };
@@ -260,7 +261,7 @@ export async function request<T = void>(
     if (method !== "GET" && /^\/auth\/(?:mfa\/(?:enrollment\/confirm|recovery-codes|disable)|alloy\/email\/confirm)$/.test(path)) broadcastSecurityRevocation(profileId);
     if (method.toUpperCase() !== "GET" && !options.safeRead) {
       const reads: Promise<unknown>[] = [];
-      window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application, path, waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
+      window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application, path, method, waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
       await Promise.all(reads);
     }
     return data as T;

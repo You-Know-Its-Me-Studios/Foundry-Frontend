@@ -1,5 +1,5 @@
 import { isLocalMockMode, isDemoMode } from "../services/api";
-import { createContext, useContext, useMemo, useRef, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import type { ViewData } from "../domain/models";
 import { readData, type DataPage, type DataQuery, type DataScope } from "../services/data";
@@ -55,10 +55,6 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
   const key = `data:${scope}:${JSON.stringify(query)}`;
   const state = useExpansion(key, () => readData(scope, query), { enabled: enabled && !app.appLoading });
   const data = useMemo(() => mergeView(app.data, state.data), [app.data, state.data]);
-  const identity = JSON.stringify([scope, query.targetId, query.projectId, query.profileIds, app.data.session.profileId]);
-  const ready = useRef({ identity, loaded: false });
-  if (ready.current.identity !== identity) ready.current = { identity, loaded: false };
-  if (state.data) ready.current.loaded = true;
   const refresh = async () => { if (refreshBootstrap || app.appLoading || app.loadError) await app.refresh(); await state.refresh({ background: true, reportError: true }); };
   const act = async <T,>(task: () => Promise<T>, message?: string) => {
     const result = await task();
@@ -67,7 +63,7 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
     return result;
   };
   return <AppContext.Provider value={{ ...app, data, refresh, act }}><DataContext.Provider value={{ loading: enabled && (app.appLoading || state.loading), error: state.error, refresh, pages: state.data?.pages || {}, counts: state.data?.counts }}>
-    {wait && enabled && !ready.current.loaded ? <div className="container section" aria-busy={state.loading}><p role={state.error ? "alert" : "status"}>{state.error?.message || "Loading…"}</p>{state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}</div> : children}
+    {wait && enabled && !state.data ? <div className="container section" aria-busy={state.loading}><p role={state.error ? "alert" : "status"}>{state.error?.message || "Loading…"}</p>{state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}</div> : children}
   </DataContext.Provider></AppContext.Provider>;
 }
 

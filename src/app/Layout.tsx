@@ -1,3 +1,4 @@
+import { usePageScroll } from "./usePageScroll";
 import { authenticationPath, isAuthenticationPath } from "../domain/application";
 
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
@@ -70,6 +71,7 @@ export function Layout() {
   return <RouteDataProvider><OnboardingProvider><FoundryLayout /></OnboardingProvider></RouteDataProvider>;
 }
 function FoundryLayout() {
+  usePageScroll();
   const routeData = useRouteData();
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
@@ -105,8 +107,7 @@ function FoundryLayout() {
   useEffect(() => {
     setMenu(false);
     const cancelMetadata = updatePublicMetadata(location.pathname, location.search);
-    if (!location.hash) window.scrollTo(0, 0);
-    else
+    if (location.hash)
       setTimeout(
         () => document.getElementById(location.hash.slice(1))?.scrollIntoView(),
         100,

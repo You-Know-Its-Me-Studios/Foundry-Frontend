@@ -1,3 +1,4 @@
+import { useSessionSelection } from "../app/useSessionSelection";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Folder, File as FileIcon, Star, Clock, Trash, CloudArrowUp, Plus, List, SquaresFour, DownloadSimple, ArrowLeft, CaretRight } from "@phosphor-icons/react";
@@ -17,11 +18,9 @@ function FilesContent() {
   const view = ["files", "recent", "starred", "bin"].includes(params.get("view") || "") ? params.get("view")! : "files", folder = params.get("folder") || "", search = params.get("search") || "", page = Math.max(1, Number(params.get("page")) || 1), sort = params.get("sort") || "name", direction = params.get("direction") || "asc";
   const key = JSON.stringify({ view, folder, search, page, sort, direction });
   const state = useResource(signal => fileApi.list({ view, ...(folder ? { folder } : {}), search, page, sort, direction }, signal), `my-files:${key}`);
-  const [selected, setSelected] = useState(new Set<string>()), [grid, setGrid] = useState(false), [action, setAction] = useState<Action>(), [newFolder, setNewFolder] = useState(false), [preview, setPreview] = useState<FileRow>(), [error, setError] = useState<Error>(), [busy, setBusy] = useState(false), [dragging, setDragging] = useState(false);
+  const [selected, setSelected] = useSessionSelection(`file-selection:${key}`, new Set<string>()), [grid, setGrid] = useSessionSelection("file-layout", false), [action, setAction] = useState<Action>(), [newFolder, setNewFolder] = useState(false), [preview, setPreview] = useState<FileRow>(), [error, setError] = useState<Error>(), [busy, setBusy] = useState(false), [dragging, setDragging] = useState(false);
   const openPicker = useUploadPicker();
   const change = (values: Record<string, string | null>) => { const next = new URLSearchParams(params); next.delete("page"); Object.entries(values).forEach(([name, value]) => value ? next.set(name, value) : next.delete(name)); setParams(next, { replace: Object.hasOwn(values, "search") }); };
-  useEffect(() => setSelected(new Set()), [key]);
-  useEffect(() => { const refresh = (event: Event) => { const detail = (event as CustomEvent<{ profileId?: string }>).detail; if (detail?.profileId === data.session.profileId) void state.refresh(); }; window.addEventListener("foundry-files-changed", refresh); return () => window.removeEventListener("foundry-files-changed", refresh); }, [data.session.profileId, state.refresh]);
   const rows = state.data?.items || [], chosen = rows.filter(row => selected.has(row.key));
   const run = async (work: () => Promise<unknown>) => { setBusy(true); setError(undefined); try { await work(); setSelected(new Set()); await state.refresh(); } catch (cause) { setError(cause instanceof Error ? cause : new Error("This change could not be saved.")); await state.refresh(); } finally { setBusy(false); } };
   const upload = (files: FileList | File[]) => { if (view === "bin") return; return Promise.all(Array.from(files).map(file => services.media.upload(file, { folderId: folder || null, destination: { key: `my-files:${folder || "root"}`, label: state.data?.folder?.name || "My Files", href: location.pathname + location.search } }))).then(() => state.refresh()); };

@@ -1,3 +1,4 @@
+import { usePageScroll } from "../app/usePageScroll";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Link,
@@ -25,7 +26,7 @@ import {
   CaretUpDown,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import { useAction, useAlloy, useAlloyUnread, useResource, useTaskScope } from "./state";
+import { useAction, useAlloy, useAlloyUnread, useResource } from "./state";
 import {
   Avatar,
   CommunityArtwork,
@@ -55,7 +56,6 @@ import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { FluxBillingScreen } from "./Flux";
 import { AlloySettings } from "./Settings";
 import { directConversations, isDirectConversation } from "./conversations";
-import { redactConversationPreview } from "./retained";
 import { alloyApi, type Community } from "./api";
 import { AlloyTooltips } from "./Tooltips";
 import { removeRetiredMessageDrafts } from "./retiredMessageDrafts";
@@ -208,6 +208,7 @@ function Shell() {
       : /^\/alloy\/?$/.test(location.pathname)
         ? "home"
         : undefined;
+  usePageScroll("#alloy-main");
   const sidebarMode = communityId ? "communities" : "people";
   const community = home?.communities.find((c) => c.id === communityId);
   const communities = home?.communities.filter((c) => c.joined !== false) || [];
@@ -597,36 +598,13 @@ function AlloyAccountMenu() {
 function HomeScreen() {
   const location = useLocation();
   const requested = location.hash.startsWith("#alloy-request-") ? location.hash.slice("#alloy-request-".length) : undefined;
-  const isCurrentTask = useTaskScope(`alloy-activity:${requested || ""}`);
   const global = useAlloy(), activity = useResource(signal => alloyApi.activity(undefined, signal, requested), `alloy-activity:${requested || ""}`);
-  const paging = useAction(), accessEpoch = useRef(0);
-  useEffect(() => global.messaging.onEvent(event => {
-    if (/^(presence|typing)\./.test(event.type) || event.type === "conversation.authorized") return;
-    if (["sources.changed", "access.changed", "access.recheck"].includes(event.type)) activity.setData(previous => previous ? { ...previous, conversations: previous.conversations.map(redactConversationPreview) } : previous);
-    if (event.type === "conversation.revoked" || event.type === "community.revoked") {
-      accessEpoch.current++;
-      activity.setData(previous => {
-        if (!previous) return previous;
-        const ids = new Set(event.type === "community.revoked" ? previous.conversations.filter(row => row.communityId === event.communityId).map(row => row.id) : [event.conversationId]);
-        return { ...previous,
-          conversations: previous.conversations.filter(row => !ids.has(row.id)),
-          artifacts: previous.artifacts?.filter(row => !ids.has(row.conversationId)),
-          requests: previous.requests.filter(row => !ids.has(row.conversationId)),
-          conversationRequests: previous.conversationRequests?.filter(row => !ids.has(row.id)),
-          invites: event.type === "community.revoked" ? previous.invites?.filter(row => row.communityId !== event.communityId) : previous.invites,
-        };
-      });
-    } else if (event.type === "reset" || /^(access|membership|community)\./.test(event.type)) accessEpoch.current++;
-    void activity.refresh();
-  }), [global.messaging, activity.refresh]);
+  const paging = useAction();
   const { loading, refresh } = global;
   const home = global.home ? { ...global.home, ...activity.data, conversations: [...new Map([...global.home.conversations, ...(activity.data?.conversations || [])].map(c => [c.id, c])).values()] } : undefined;
   async function loadMore() {
     const next = activity.data?.next; if (!next) return;
-    const epoch = accessEpoch.current;
-    const page = await alloyApi.activity(next);
-    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
-    activity.setData(previous => previous ? { ...page, conversations: [...new Map([...previous.conversations, ...page.conversations].map(c => [c.id, c])).values()], artifacts: [...new Map([...(previous.artifacts || []), ...(page.artifacts || [])].map(a => [a.id, a])).values()], requests: [...new Map([...previous.requests, ...page.requests].map(r => [r.id, r])).values()], invites: [...new Map([...(previous.invites || []), ...(page.invites || [])].map(i => [i.id, i])).values()], conversationRequests: [...new Map([...(previous.conversationRequests || []), ...(page.conversationRequests || [])].map(i => [i.id, i])).values()] } : page);
+    await activity.loadMore(signal => alloyApi.activity(next, signal, requested), (previous, page) => previous ? { ...page, conversations: [...new Map([...previous.conversations, ...page.conversations].map(c => [c.id, c])).values()], artifacts: [...new Map([...(previous.artifacts || []), ...(page.artifacts || [])].map(a => [a.id, a])).values()], requests: [...new Map([...previous.requests, ...page.requests].map(r => [r.id, r])).values()], invites: [...new Map([...(previous.invites || []), ...(page.invites || [])].map(i => [i.id, i])).values()], conversationRequests: [...new Map([...(previous.conversationRequests || []), ...(page.conversationRequests || [])].map(i => [i.id, i])).values()] } : page);
   }
   const person = usePerson()!;
   const action = useAction(async () => { await Promise.all([refresh(), activity.refresh()]); });

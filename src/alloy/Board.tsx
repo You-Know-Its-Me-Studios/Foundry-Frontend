@@ -16,8 +16,8 @@ export function HubBoard({ communityId }: { communityId: string }) {
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => messaging.onEvent(event => {
-    if (event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "conversation.revoked") { generation.current++; state.invalidate(); void state.refresh(); }
-    else if (event.communityId === communityId && event.type.startsWith("task.")) { generation.current++; void state.refresh(); }
+    if (event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "conversation.revoked") { generation.current++; }
+    else if (event.communityId === communityId && event.type.startsWith("task.")) { generation.current++; }
   }), [messaging, communityId, state.refresh, state.invalidate]);
   const change = (name: string, value?: string) => { const next = new URLSearchParams(params); value ? next.set(name, value) : next.delete(name); setParams(next, { replace: name === "q" }); setGrabbed(undefined); };
   const open = (id: string, column?: BoardColumn) => { const next = new URLSearchParams(params); next.set("task", id); column ? next.set("column", column) : next.delete("column"); setParams(next); setGrabbed(undefined); };
@@ -35,8 +35,9 @@ export function HubBoard({ communityId }: { communityId: string }) {
       const page = copy.columns[column]; if (page) { const index = beforeId ? page.items.findIndex(item => item.id === beforeId) : afterId ? page.items.findIndex(item => item.id === afterId) + 1 : page.items.length; page.items.splice(index < 0 ? page.items.length : index, 0, { ...task, column }); }
       return copy;
     });
+    const optimisticRevision = state.requestGeneration();
     try { await boardApi.move(communityId, task, column, beforeId, afterId); if (isCurrent() && origin === currentKey.current) { setAnnouncement(`${task.title} Moved to ${columnName[column]}.`); await state.refresh(); } }
-    catch (cause) { if (isCurrent() && origin === currentKey.current) { if (epoch === generation.current) state.setData(snapshot); setError(`${errorText(cause)} The saved Kanban Board will be reloaded.`); await state.refresh(); } }
+    catch (cause) { if (isCurrent() && origin === currentKey.current) { if (epoch === generation.current) state.setData(snapshot, optimisticRevision); setError(`${errorText(cause)} The saved Kanban Board will be reloaded.`); await state.refresh(); } }
     finally { moveLock.current = false; if (mounted.current) setMoving(false); if (isCurrent() && restoreGrip) requestAnimationFrame(() => { if (document.querySelector('[role="dialog"]')) return; Array.from(document.querySelectorAll<HTMLElement>("[data-task-grip]")).find(element => element.dataset.taskGrip === task.id)?.focus(); }); }
   }
   function keyboard(event: KeyboardEvent, task: TaskSummary) {
@@ -54,8 +55,8 @@ export function HubBoard({ communityId }: { communityId: string }) {
   }
   async function more(column: BoardColumn) {
     const cursor = state.data?.columns[column]?.next; if (!cursor || loadingMore) return;
-    setLoadingMore(column); const epoch = generation.current, origin = key;
-    try { const page = await boardApi.list(communityId, { ...query, column, after: cursor }); if (!isCurrent() || origin !== currentKey.current || epoch !== generation.current) return; state.setData(previous => previous ? { ...previous, people: [...new Map([...previous.people, ...page.people].map(person => [person.id, person])).values()], columns: { ...previous.columns, [column]: { ...page.columns[column], items: [...new Map([...(previous.columns[column]?.items || []), ...(page.columns[column]?.items || [])].map(task => [task.id, task])).values()] } } } : page); }
+    setLoadingMore(column);
+    try { await state.loadMore(signal => boardApi.list(communityId, { ...query, column, after: cursor }, signal), (previous, page) => previous ? { ...previous, people: [...new Map([...previous.people, ...page.people].map(person => [person.id, person])).values()], columns: { ...previous.columns, [column]: { ...page.columns[column], items: [...new Map([...(previous.columns[column]?.items || []), ...(page.columns[column]?.items || [])].map(task => [task.id, task])).values()] } } } : page); }
     catch (cause) { if (isCurrent()) setError(errorText(cause)); } finally { if (mounted.current) setLoadingMore(undefined); }
   }
   const count = boardColumns.reduce((sum, column) => sum + (state.data?.columns[column]?.total || 0), 0), selectedTask = params.get("task"), initialColumn = boardColumns.includes(params.get("column") as BoardColumn) ? params.get("column") as BoardColumn : "backlog";
@@ -71,14 +72,12 @@ const initials = (value: string) => value.split(/\s+/).slice(0, 2).map(part => A
 function Options({ hub, kind, roomId, select }: { hub: string; kind: "people" | "projects" | "rooms" | "message" | "anchor" | "artifact"; roomId?: string; select: (item: BoardOption) => void }) {
   const [q, setQ] = useState(""), [after, setAfter] = useState<string>(), [history, setHistory] = useState<(string | undefined)[]>([]);
   const state = useResource(signal => boardApi.options(hub, kind, q, after, roomId, signal), `board-options:${hub}:${kind}:${roomId || ""}:${q}:${after || ""}`);
-  const { messaging } = useAlloy();
-  useEffect(() => messaging.onEvent(event => { if (event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "sources.changed" || event.type === "conversation.revoked") { state.invalidate(); void state.refresh(); } }), [messaging, state.invalidate, state.refresh]);
   return <div className="alloy-board-options"><input type="search" value={q} maxLength={160} placeholder="Search" aria-label={`Search ${titleCase(kind)}`} onChange={event => { setQ(event.target.value); setAfter(undefined); setHistory([]); }} /><ErrorNotice error={state.error} retry={() => void state.refresh()} />{state.loading && !state.data ? <p role="status">Loading…</p> : state.data?.items.length ? <ul>{state.data.items.map(item => <li key={item.id}><button type="button" onClick={() => select(item)}>{item.name || item.title || "Source"}</button></li>)}</ul> : <p>No Matches</p>}<div className="alloy-actions"><button type="button" className="alloy-secondary" disabled={!history.length} onClick={() => { setAfter(history.at(-1)); setHistory(history.slice(0, -1)); }}>Previous</button><button type="button" className="alloy-secondary" disabled={!state.data?.next} onClick={() => { setHistory([...history, after]); setAfter(state.data!.next); }}>Next</button></div></div>;
 }
 function FilterChoice({ hub, kind, label, value, change }: { hub: string; kind: "people" | "projects"; label: string; value?: string; change: (id?: string) => void }) {
   const [open, setOpen] = useState(false), [name, setName] = useState("");
   const { messaging } = useAlloy();
-  useEffect(() => messaging.onEvent(event => { if (event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "sources.changed" || event.type === "conversation.revoked") { setOpen(false); setName(""); } }), [messaging]);
+  useEffect(() => messaging.onEvent(event => { if (/^(access|membership)\./.test(event.type) || event.type === "sources.changed" || event.type === "conversation.revoked") { setOpen(false); setName(""); } }), [messaging]);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", outside); return () => document.removeEventListener("pointerdown", outside); }, [open]);
   return <div className="alloy-board-filter-choice" ref={root} onKeyDown={event => { if (event.key === "Escape") { setOpen(false); root.current?.querySelector<HTMLButtonElement>("button")?.focus(); } }}><button type="button" className="alloy-secondary" aria-expanded={open} onClick={() => setOpen(!open)}>{value ? name || `${label} Selected` : `All ${label === "Assignee" ? "Assignees" : "Projects"}`}</button>{open && <div className="alloy-board-filter-popover"><button type="button" className="alloy-secondary" onClick={() => { change(); setName(""); setOpen(false); }}>Clear Filter</button><Options hub={hub} kind={kind} select={item => { change(item.id); setName(item.name || ""); setOpen(false); }} /></div>}</div>;
@@ -94,7 +93,7 @@ function TaskDialog({ hub, id, initialColumn, people, canCreate, close, saved }:
   useEffect(() => { if (resource.data && !installed.current) { installed.current = true; install(resource.data); } }, [resource.data]);
   useEffect(() => { if (resource.data && originalProject.current && !resource.data.projectId) { const hidden = originalProject.current; originalProject.current = null; setData(previous => previous.projectId === hidden ? { ...previous, projectId: null } : previous); setBaseline(previous => ({ ...previous, projectId: null })); setProjectName(""); } }, [resource.data]);
   useEffect(() => { if (resource.data?.project?.id === data.projectId) setProjectName(resource.data?.project?.name || ""); }, [resource.data?.project, data.projectId]);
-  useEffect(() => messaging.onEvent(event => { if (event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "sources.changed" || event.type === "conversation.revoked") { resource.invalidate(); void resource.refresh(); setPicker(undefined); setSourceLabels([]); setExtraPeople([]); setProjectName(""); } else if (!creating && (event.communityId === hub || resource.data?.sources.some(source => source.conversationId === event.conversationId)) && /^(task|message|artifact|pin)\./.test(event.type)) void resource.refresh(); }), [messaging, hub, id, creating, resource.refresh, resource.invalidate, resource.data?.sources]);
+  useEffect(() => messaging.onEvent(event => { if (/^(access|membership)\./.test(event.type) || event.type === "sources.changed" || event.type === "conversation.revoked") { setPicker(undefined); setSourceLabels([]); setExtraPeople([]); setProjectName(""); } }), [messaging, hub, id, creating, resource.refresh, resource.invalidate, resource.data?.sources]);
   const dirty = JSON.stringify(data) !== JSON.stringify(baseline), writable = creating ? canCreate : !!resource.data?.canWrite;
   const update = <K extends keyof TaskFields>(name: K, value: TaskFields[K]) => { setData(previous => ({ ...previous, [name]: value })); setFieldErrors(previous => { const next = { ...previous }; delete next[name]; return next; }); };
   const taskPeople = [...new Map([...people, ...(resource.data?.people || []), ...extraPeople].map(person => [person.id, person])).values()];

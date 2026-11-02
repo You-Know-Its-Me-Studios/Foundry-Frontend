@@ -256,7 +256,7 @@ export function DataState({
   error,
   retry,
   children,
-  retainContent = false,
+  retainContent = true,
 }: {
   loading: boolean;
   error?: Error;
@@ -268,7 +268,7 @@ export function DataState({
     error &&
     !isDemoMode &&
     "code" in error &&
-    ["PERMISSION", "NOT_FOUND", "UNAUTHENTICATED"].includes(String(error.code))
+    ["PERMISSION", "NOT_FOUND", "UNAUTHENTICATED", "AUTH", "MFA_REQUIRED"].includes(String(error.code))
   )
     return (
       <div className="panel">

@@ -1,3 +1,6 @@
+import { reconcilePageResources } from "./pageResources";
+import type { ResourceOptions } from "../app/resources";
+import { usePageResource } from "../app/usePageResource";
 import {
   createContext,
   useCallback,
@@ -62,78 +65,10 @@ export function useTaskScope(identity = "") {
   }, []);
   return () => scope.current.mounted && scope.current.generation === generation;
 }
-export function useResource<T>(
-  load: (signal: AbortSignal) => Promise<T>,
-  key: string,
-  interval = 0,
-) {
-  const actorId = useApp().data.session.profileId;
-  const resourceKey = `${actorId || "guest"}:${key}`;
-  const [data, setData] = useState<T>();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const loader = useRef(load);
-  loader.current = load;
-  const generation = useRef(0);
-  const busy = useRef(false);
-  const abort = useRef<AbortController | undefined>(undefined);
-  const refresh = useCallback(async () => {
-    abort.current?.abort();
-    const controller = new AbortController();
-    abort.current = controller;
-    const run = ++generation.current;
-    busy.current = true;
-    try {
-      const next = await loader.current(controller.signal);
-      if (run === generation.current && !controller.signal.aborted) {
-        setData(next);
-        setError("");
-      }
-    } catch (e) {
-      if (!controller.signal.aborted && run === generation.current) {
-        setError(errorText(e));
-        if (
-          e &&
-          typeof e === "object" &&
-          "code" in e &&
-          ["PERMISSION", "NOT_FOUND", "AUTH"].includes(String(e.code))
-        )
-          setData(undefined);
-      }
-    } finally {
-      if (run === generation.current) busy.current = false;
-      if (!controller.signal.aborted && run === generation.current)
-        setLoading(false);
-    }
-  }, []);
-  useEffect(() => {
-    setData(undefined);
-    setError("");
-    setLoading(true);
-    void refresh();
-    const focus = () => {
-      if (
-        !busy.current &&
-        navigator.onLine !== false &&
-        document.visibilityState === "visible"
-      )
-        void refresh();
-    };
-    window.addEventListener("focus", focus);
-    window.addEventListener("online", focus);
-    document.addEventListener("visibilitychange", focus);
-    const timer = interval ? setInterval(focus, interval) : undefined;
-    return () => {
-      generation.current++;
-      abort.current?.abort();
-      window.removeEventListener("focus", focus);
-      window.removeEventListener("online", focus);
-      document.removeEventListener("visibilitychange", focus);
-      clearInterval(timer);
-    };
-  }, [resourceKey, refresh, interval]);
-  const invalidate = useCallback((message = "") => { generation.current++; abort.current?.abort(); busy.current = false; setData(undefined); setError(message); setLoading(!message); }, []);
-  return { data, setData, error, loading, refresh, invalidate };
+export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, key: string, options: ResourceOptions = {}) {
+  const state = usePageResource(key, load, options);
+  const refresh = useCallback(() => state.refresh({ background: true, reportError: true }), [state.refresh]);
+  return { ...state, error: state.error?.message || "", refresh };
 }
 export function useAction(after?: () => void | Promise<void>) {
   const [pending, setPending] = useState(false),
@@ -252,7 +187,7 @@ export function playNotificationSound() {
   return true;
 }
 export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
-  const { data, appLoading, account } = useApp(), location = useLocation();
+  const { data, appLoading, account, resources } = useApp(), location = useLocation();
   const application = currentApplication(), alloySession = application === "alloy";
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
   const active = alloySession && (location.pathname === "/alloy" || location.pathname.startsWith("/alloy/"));
@@ -329,6 +264,8 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       initialized = true;
     }
     const removeRevoked = messaging.onEvent(event => {
+      const communityId = event.communityId || event.conversation?.communityId || homeRef.current?.conversations.find(row => row.id === event.conversationId)?.communityId;
+      reconcilePageResources(resources, communityId ? { ...event, communityId } : event);
       if (event.type === "conversation.authorized" && event.conversationId && revoked.current.delete(event.conversationId)) {
         selectedAttempt.current = "";
         setState(previous => ({ ...previous }));
@@ -464,7 +401,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     const focus = () => { if (!pending && (!alloySession || !disconnect)) void load(); };
     focus(); window.addEventListener("focus", focus); window.addEventListener("online", focus); document.addEventListener("visibilitychange", focus);
     return () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); removeRevoked(); messaging.dispose(); summaryReload.current = async () => {}; window.removeEventListener("focus", focus); window.removeEventListener("online", focus); document.removeEventListener("visibilitychange", focus); publishAlloyUnread(0); unreadError = ""; };
-  }, [profileId, appLoading, messaging, abortPages, application, alloySession]);
+  }, [profileId, appLoading, messaging, abortPages, application, alloySession, resources]);
   useEffect(() => {
     if (!active || !profileId || appLoading || isDemoMode) { navigationReload.current = async () => {}; return; }
     setState(previous => ({ ...previous, loading: !previous.home }));

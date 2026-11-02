@@ -1,3 +1,5 @@
+import { useExpansion } from "../app/expansion";
+import { notificationServices } from "../services/data";
 import { subscribeMutations } from "../services/data";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -8,24 +10,24 @@ import { useNotificationRead } from "./useNotificationRead";
 import { DateLabel, ErrorBox, Pending } from "./ui";
 import {
   connectionRecovery,
-  isRequestCancelled,
-  subscribeRecoveryRetry,
 } from "../services/connection";
 export function NotificationMenu() {
-  const { data, services, refreshNotifications, notificationSummary, notificationSummaryError, refreshNotificationSummary } = useApp(),
+  const { services, refreshNotifications, notificationSummary, notificationSummaryError, refreshNotificationSummary } = useApp(),
     navigate = useNavigate(),
     location = useLocation();
   const [open, setOpen] = useState(false),
-    [loading, setLoading] = useState(false),
-    [error, setError] = useState<Error>(),
+    [actionError, setError] = useState<Error>(),
     [pending, setPending] = useState<string>();
   const root = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
     panel = useRef<HTMLElement>(null),
-    controller = useRef<AbortController | undefined>(undefined),
     generation = useRef(0),
     id = useId();
   const read = useNotificationRead();
+  const recent = useExpansion("notifications:recent", () => notificationServices.list({ page: 1, pageSize: 6 }), { enabled: open });
+  const items = recent.data?.items || [];
+  const loading = recent.loading, error = actionError || recent.error;
+  const load = () => { setError(undefined); return recent.refresh(); };
   const unread = notificationSummaryError ? 0 : notificationSummary?.unread || 0;
   useEffect(() => {
     const refresh = (fresh = false) => void refreshNotificationSummary(fresh).catch(value => setError(value instanceof Error ? value : new Error("Notification count could not load.")));
@@ -34,26 +36,9 @@ export function NotificationMenu() {
   }, [refreshNotificationSummary]);
   const close = (focus = false) => {
     generation.current++;
-    controller.current?.abort();
     setOpen(false);
     setPending(undefined);
     if (focus) trigger.current?.focus();
-  };
-  const load = async () => {
-    controller.current?.abort();
-    const abort = new AbortController();
-    controller.current = abort;
-    const request = ++generation.current;
-    setLoading(true);
-    setError(undefined);
-    try {
-      await refreshNotifications(abort.signal);
-    } catch (e) {
-      if (request === generation.current && !isRequestCancelled(e))
-        setError(e as Error);
-    } finally {
-      if (request === generation.current) setLoading(false);
-    }
   };
   useEffect(() => {
     close();
@@ -61,14 +46,11 @@ export function NotificationMenu() {
   useEffect(
     () => () => {
       generation.current++;
-      controller.current?.abort();
     },
     [],
   );
   useEffect(() => {
     if (!open) return;
-    void load();
-    const unsubscribe = subscribeRecoveryRetry(() => void load());
     panel.current?.focus({ preventScroll: true });
     const outside = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) close();
@@ -82,8 +64,6 @@ export function NotificationMenu() {
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", keyboard);
     return () => {
-      unsubscribe();
-      controller.current?.abort();
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", keyboard);
     };
@@ -137,7 +117,7 @@ export function NotificationMenu() {
             onClick={() => void read.markAllRead()}>
             {read.markingAll ? "Marking Read…" : "Mark All Read"}
           </button>
-          {loading && !data.notifications.length && (
+          {loading && !items.length && (
             <p role="status">
               <Pending label="Loading Notifications…" />
             </p>
@@ -148,18 +128,19 @@ export function NotificationMenu() {
             <button
               className="text-link"
               onClick={() => {
+                setError(undefined);
                 if (!connectionRecovery.retry()) void load();
               }}
             >
               Retry
             </button>
           )}
-          {!loading && !error && !data.notifications.length && (
+          {!loading && !error && !items.length && (
             <p className="muted">No Notifications Yet</p>
           )}
-          {(!error || ("code" in error && error.code === "STORAGE")) && (
+          {(!!recent.data || !error) && (
             <div className="notification-recent">
-              {[...data.notifications]
+              {[...items]
                 .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
                 .slice(0, 6)
                 .map((n) => {
@@ -184,7 +165,7 @@ export function NotificationMenu() {
                         setError(undefined);
                         try {
                           await services.notifications.read(n.id);
-                          await refreshNotifications(controller.current?.signal);
+                          await refreshNotifications();
                           if (request !== generation.current) return;
                           close();
                           navigate(n.href);

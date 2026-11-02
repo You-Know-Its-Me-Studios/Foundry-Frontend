@@ -1,3 +1,4 @@
+import { PageResourceCache, resourceEntity, resourceReferences } from "./resources";
 import { cancelApplicationRequests, currentApplication, dispatchAccountEvent, eventForApplication, type Application } from "../services/application";
 import {
   createContext,
@@ -10,7 +11,7 @@ import {
 } from "react";
 import { ServiceError, type ViewData } from "../domain/models";
 import { services } from "../services";
-import { notificationServices, subscribeMutations, type NotificationSummary } from "../services/data";
+import { notificationServices, resourceAffected, subscribeMutations, type NotificationPage, type NotificationSummary } from "../services/data";
 import {
   authClient,
   isDemoMode,
@@ -29,6 +30,7 @@ import {
 } from "../services/connection";
 export interface AppState {
   application: Application;
+  resources: PageResourceCache;
   providers: AuthSession["providers"];
   data: ViewData;
   appLoading: boolean;
@@ -81,6 +83,7 @@ type RefreshRun = {
   again: boolean;
 };
 export function AppProvider({ children, application = currentApplication() }: { children: ReactNode; application?: Application }) {
+  const [resources] = useState(() => new PageResourceCache());
   const [bootstrap, setBootstrap] = useState<BootstrapState>();
   const installed = useRef<BootstrapState>(undefined);
   const [error, setError] = useState<string>();
@@ -93,9 +96,12 @@ export function AppProvider({ children, application = currentApplication() }: { 
     activeRun = useRef<RefreshRun>(undefined),
     auxiliary = useRef(new Set<AbortController>());
   const install = useCallback((next: BootstrapState | undefined) => {
+    if (!next || installed.current?.data.session.profileId !== next.data.session.profileId) resources.clear();
+    else if (installed.current?.session.account?.identityRevision !== next.session.account?.identityRevision)
+      void resources.invalidate(() => true, false, true, undefined, true);
     installed.current = next;
     setBootstrap(next);
-  }, []);
+  }, [resources]);
   const reportError = useCallback((value?: string) => {
     errorRef.current = value;
     setError(value);
@@ -287,7 +293,12 @@ export function AppProvider({ children, application = currentApplication() }: { 
       signal?.addEventListener("abort", cancel, { once: true });
       auxiliary.current.add(controller);
       try {
-        const next = await notificationServices.list({ page: 1, pageSize: 6 }, controller.signal);
+        const resource = resources.get("notifications:recent");
+        if (resource.stale()) await resource.refresh(signal => notificationServices.list({ page: 1, pageSize: 6 }, signal));
+        const snapshot = resource.snapshot();
+        if (snapshot.error) throw snapshot.error;
+        const next = snapshot.data as NotificationPage | undefined;
+        if (!next) return;
         const current = installed.current;
         if (
           controller.signal.aborted ||
@@ -310,7 +321,7 @@ export function AppProvider({ children, application = currentApplication() }: { 
         auxiliary.current.delete(controller);
       }
     },
-    [application, install],
+    [application, install, resources],
   );
   useEffect(() => {
     void requestRefresh();
@@ -320,9 +331,9 @@ export function AppProvider({ children, application = currentApplication() }: { 
       focusing = true;
       const epoch = scope.current;
       try {
-        // Alloy's stream and retained resources reconcile workspace changes. A
-        // tab return needs current session assurance, not another app bootstrap.
-        if (application === "alloy" && installed.current) {
+        // Retained page resources reconcile changes after session assurance.
+        // Returning to a tab does not rebuild application bootstrap.
+        if (installed.current) {
           await refreshAccount();
           if (epoch === scope.current) reportError();
         }
@@ -330,6 +341,7 @@ export function AppProvider({ children, application = currentApplication() }: { 
         if (epoch !== scope.current) return;
         const current = installed.current;
         if (!current || errorRef.current) return;
+        resources.refreshActive();
         window.dispatchEvent(new CustomEvent("foundry-focused", { detail: { application, profileId: current.data.session.profileId } }));
         void refreshNotificationSummary();
       } catch (error) {
@@ -337,9 +349,12 @@ export function AppProvider({ children, application = currentApplication() }: { 
       } finally { focusing = false; }
     };
     window.addEventListener("focus", focus);
+    window.addEventListener("online", focus);
+    document.addEventListener("visibilitychange", focus);
     const accountChanged = (event: Event) => {
       if (!eventForApplication(event, application)) return;
       cancelApplicationRequests(application);
+      resources.clear();
       scope.current++;
       accountGeneration.current++;
       notificationGeneration.current++;
@@ -356,15 +371,36 @@ export function AppProvider({ children, application = currentApplication() }: { 
     };
     window.addEventListener("foundry-session-expired", accountChanged);
     window.addEventListener("foundry-account-changed", accountChanged);
-    const unsubscribeMutations = subscribeMutations(({ path, waitUntil }) => {
+    resources.onDenied = (entry, error) => {
+      if ("code" in error && ["AUTH", "UNAUTHENTICATED"].includes(String(error.code))) dispatchAccountEvent("foundry-session-expired", application);
+      else {
+        const id = [...entry.paths].map(resourceEntity).find(Boolean);
+        if (id) void resources.invalidate((key, data, other) => other !== entry && (key.split(":").includes(id) || resourceReferences(data, new Set([id])) || [...other.paths].some(path => resourceEntity(path) === id)), true, false, error);
+      }
+    };
+    const unsubscribeMutations = subscribeMutations(({ path, method, waitUntil }) => {
+      const id = resourceEntity(path);
+      if (method === "DELETE" && id) void resources.invalidate((key, data) => key.split(":").includes(id) || resourceReferences(data, new Set([id])), true, false);
+      waitUntil?.(resources.invalidate((key, data, entry) => {
+        if (!resourceAffected(key, path)) return false;
+        if (!path.startsWith("/alloy/") || !id || /^(?:alloy-search:|alloy-activity:)/.test(key)) return true;
+        return key.split(":").includes(id) || entry.scopes.has(`hub:${id}`) || entry.scopes.has(`room:${id}`) || resourceReferences(data, new Set([id])) || [...entry.paths].some(read => resourceEntity(read) === id);
+      }));
       if (/^\/(?:profiles|availability|agreements)(?:\/|$)|^\/auth\/(?:identity|mfa)(?:\/|$)/.test(path)) { const read = requestRefresh(true); waitUntil?.(read); }
     });
+    const filesChanged = (event: Event) => {
+      if (!eventForApplication(event, application) || (event as CustomEvent<{ profileId?: string }>).detail?.profileId !== installed.current?.data.session.profileId) return;
+      void resources.invalidate(key => /^(?:my-files:|file-folder-picker:|existing-files:|uploads:|course-files:)/.test(key));
+    };
+    window.addEventListener("foundry-files-changed", filesChanged);
     const unsubscribeRetry = connectionRecovery.subscribeRetry(() => {
+      resources.refreshActive(true);
       if (activeRun.current || !installed.current || errorRef.current)
         void requestRefresh(true);
     });
     return () => {
       cancelApplicationRequests(application);
+      resources.clear();
       scope.current++;
       accountGeneration.current++;
       notificationGeneration.current++;
@@ -375,11 +411,14 @@ export function AppProvider({ children, application = currentApplication() }: { 
       clearTimeout(timeout.current);
       unsubscribeRetry();
       unsubscribeMutations();
+      window.removeEventListener("foundry-files-changed", filesChanged);
       window.removeEventListener("focus", focus);
+      window.removeEventListener("online", focus);
+      document.removeEventListener("visibilitychange", focus);
       window.removeEventListener("foundry-session-expired", accountChanged);
       window.removeEventListener("foundry-account-changed", accountChanged);
     };
-  }, [application, install, reportError, requestRefresh, refreshAccount, refreshNotificationSummary]);
+  }, [application, resources, install, reportError, requestRefresh, refreshAccount, refreshNotificationSummary]);
   const toast = useCallback((message: string) => {
     setNotice(message);
     clearTimeout(timeout.current);
@@ -401,6 +440,7 @@ export function AppProvider({ children, application = currentApplication() }: { 
     <AppContext.Provider
       value={{
         application,
+        resources,
         providers: bootstrap?.session.providers || [],
         data: bootstrap?.data || unloadedView,
         appLoading: !bootstrap,

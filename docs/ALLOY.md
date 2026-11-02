@@ -222,3 +222,9 @@ Existing local Workbench/Briefing evidence includes six passing combined journey
 ## Upload Queue and Owner Files
 
 My Files and Uploads are available in Alloy's rail. Shared transfers keep the original account, conversation/thread or Workbench destination through internal navigation. Multipart progress and server processing are separate; cancelled Course media cannot later apply itself, and older replacement uploads cannot overwrite a deliberate manual file/photo choice. Existing-file reuse keeps media IDs and objects; message and Workbench reference protection remains server-enforced. This change has source review only, with runtime/UI checks left to the owner.
+
+### Retained Hub and Page Resources
+
+Alloy's ordinary page resources now use the same application-owned cache as Foundry. Stable namespaced keys replace component/boolean-dependent keys; Hub/Room/source dependencies make inactive resources participate in mutation and access invalidation. Appended Workbench, member, search, activity and Kanban pages retain their continuation windows. Conversation history/delivery remains in its specialized session store.
+
+Briefing content is cached by Hub and Room cursor. It loads independently of `startBriefingVisit`; only Catch Up waits for that idempotent operation and uses the resulting visit's fixed boundary. The backend `part=content|catchup|all` selector avoids recomputing ordinary sections for a Catch Up-only request. No old visit boundary is displayed as a new visit, and opening Briefing does not mark Room messages read.

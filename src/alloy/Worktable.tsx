@@ -1,3 +1,4 @@
+import { useSessionSelection } from "../app/useSessionSelection";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
@@ -28,7 +29,6 @@ import {
   useAction,
   useResource,
   useTaskScope,
-  useAlloy,
 } from "./state";
 import {
   Avatar,
@@ -214,34 +214,22 @@ export function Worktable({
   related?: Artifact[];
   close: () => void;
 }) {
-  const isCurrentTask = useTaskScope(id), global = useAlloy();
+  const isCurrentTask = useTaskScope(id);
   const [params, setParams] = useSearchParams();
   const versionId = params.get("iteration") || "";
-  const [history, setHistory] = useState(false), [compareId, setCompareId] = useState("");
-  const state = useResource(signal => alloyApi.artifact(id, signal, { ...(versionId ? { versionId } : {}) }), `${id}:${versionId}`);
-  const iterations = useResource(signal => history ? alloyApi.artifact(id, signal, { history: true }) : Promise.resolve(undefined), `${id}:iterations:${history}`);
+  const [history, setHistory] = useSessionSelection(`artifact-history-open:${id}`, false), [compareId, setCompareId] = useSessionSelection(`artifact-compare:${id}`, "");
+  const state = useResource(signal => alloyApi.artifact(id, signal, { ...(versionId ? { versionId } : {}) }), `artifact:${id}:${versionId}`, { roomId: conversation.id, hubId: conversation.communityId });
+  const iterations = useResource(signal => alloyApi.artifact(id, signal, { history: true }), `artifact-history:${id}`, { enabled: history, roomId: conversation.id, hubId: conversation.communityId });
   const { services } = useApp(), person = usePerson()!;
-  const [url, setUrl] = useState(""), [mediaError, setMediaError] = useState(""), [zoom, setZoom] = useState(1), [anchor, setAnchor] = useState<Anchor>(), [body, setBody] = useState("");
-  const paging = useAction(), accessEpoch = useRef(0);
-  useEffect(() => global.messaging.onEvent(event => {
-    if (event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "conversation.revoked" && event.conversationId === conversation.id) {
-      accessEpoch.current++; state.invalidate(); iterations.invalidate();
-      if (event.type !== "conversation.revoked") { void state.refresh(); if (history) void iterations.refresh(); }
-    } else if (event.targetId === id && /^(artifact|annotation)\./.test(event.type)) { void state.refresh(); if (history) void iterations.refresh(); }
-  }), [id, versionId, history, conversation.id, global.messaging, state.refresh, iterations.refresh]);
+  const [mediaError, setMediaError] = useState(""), [zoom, setZoom] = useState(1), [anchor, setAnchor] = useState<Anchor>(), [body, setBody] = useState("");
+  const paging = useAction();
   async function moreIterations() {
     const before = iterations.data?.nextVersion; if (!before) return;
-    const epoch = accessEpoch.current;
-    const page = await alloyApi.artifact(id, undefined, { history: true, before });
-    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
-    iterations.setData(previous => previous ? { ...page, versions: [...new Map([...previous.versions, ...page.versions].map(v => [v.id, v])).values()].sort((a, b) => a.version - b.version) } : page);
+    await iterations.loadMore(signal => alloyApi.artifact(id, signal, { history: true, before }), (previous, page) => previous ? { ...page, versions: [...new Map([...previous.versions, ...page.versions].map(v => [v.id, v])).values()].sort((a, b) => a.version - b.version) } : page);
   }
   async function moreAnnotations() {
     const afterAnnotation = state.data?.nextAnnotation; if (!afterAnnotation) return;
-    const epoch = accessEpoch.current;
-    const page = await alloyApi.artifact(id, undefined, { ...(versionId ? { versionId } : {}), afterAnnotation });
-    if (!isCurrentTask() || epoch !== accessEpoch.current) return;
-    state.setData(previous => previous ? { ...page, annotations: [...new Map([...previous.annotations, ...page.annotations].map(a => [a.id, a])).values()] } : page);
+    await state.loadMore(signal => alloyApi.artifact(id, signal, { ...(versionId ? { versionId } : {}), afterAnnotation }), (previous, page) => previous ? { ...page, annotations: [...new Map([...previous.annotations, ...page.annotations].map(a => [a.id, a])).values()] } : page);
   }
   const [imageSize, setImageSize] = useState<{ url: string; ratio: number }>();
   const addVersion = params.get("version") === "new";
@@ -266,27 +254,12 @@ export function Worktable({
     comparison = versions.find((v) => v.id === compareId);
   useEffect(() => {
     setAnchor(undefined);
-    setCompareId("");
     setZoom(1);
     setBody("");
   }, [id]);
-  useEffect(() => {
-    let active = true;
-    setUrl("");
-    setMediaError("");
-    if (version?.mediaId)
-      void services.media
-        .url(version.mediaId)
-        .then((result) => {
-          if (active) setUrl(result);
-        })
-        .catch((e) => {
-          if (active) setMediaError(errorText(e));
-        });
-    return () => {
-      active = false;
-    };
-  }, [version?.mediaId, services]);
+  const mediaSource = useResource(() => services.media.url(version!.mediaId!), `media-url:${version?.mediaId || ""}`, { enabled: !!version?.mediaId, maxAge: 60_000, roomId: conversation.id, hubId: conversation.communityId });
+  const url = mediaSource.data || "";
+  useEffect(() => { setMediaError(""); }, [version?.mediaId]);
   async function download() {
     if (!version?.mediaId) return;
     const target = await services.media.url(version.mediaId);
@@ -380,8 +353,8 @@ export function Worktable({
         </button>
       </header>
       <ErrorNotice
-        error={state.error || action.error || urlAction.error || mediaError}
-        retry={() => void state.refresh()}
+        error={state.error || action.error || urlAction.error || mediaError || mediaSource.error}
+        retry={() => { void state.refresh(); void mediaSource.refresh(); }}
       />
       <figure
         className="alloy-viewer"

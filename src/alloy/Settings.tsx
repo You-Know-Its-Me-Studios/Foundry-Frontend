@@ -31,8 +31,9 @@ function SettingsView({ section }: { section: SettingsSection }) {
     person = usePerson()!;
   const { data, services, act, refresh } = useApp();
   const shared = useResource(
-    () => section === "notifications" ? workspaceServices.preferences() : Promise.resolve(null),
+    () => workspaceServices.preferences(),
     `alloy-shared-notifications:${person.id}`,
+    { enabled: section === "notifications" },
   );
   const action = useAction(),
     [status, setStatus] = useState("");
