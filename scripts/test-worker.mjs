@@ -169,6 +169,23 @@ try {
     assert.equal((response.body.match(/rel="canonical"/g) || []).length, 1);
     security(response); checks++;
   }
+  // Refresh must paint the actual homepage, not the separate text-document layout.
+  const home = await get("/");
+  const homeDocument = new JSDOM(home.body).window.document;
+  assert.ok(homeDocument.querySelector(".site-header.foundry-home-header .primary-navigation"));
+  assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
+  assert.equal(homeDocument.querySelectorAll("h1").length, 1);
+  assert.ok(homeDocument.querySelector('.foundry-home-hero[data-visual="still"] .foundry-vortex-still[src="/media/foundry-vortex-still.svg"]'));
+  assert.equal(homeDocument.querySelectorAll(".foundry-stage-group").length, 4);
+  assert.equal(homeDocument.querySelectorAll(".foundry-stage-total").length, 4);
+  assert.ok(homeDocument.querySelector('.foundry-home-primary[href="/register?app=foundry&next=%2Fprojects%2Fnew"]'));
+  assert.ok(homeDocument.querySelector(".foundry-home-collaboration .foundry-collaboration-example"));
+  assert.ok(homeDocument.querySelector('.foundry-home-footer a[href="/privacy"]'));
+  assert.ok(homeDocument.querySelector('head link[rel="stylesheet"][href^="/assets/"]'));
+  assert.equal(homeDocument.querySelector("main.prose-page"), null);
+  assert.equal(calls.some(call => call.path.includes("session") || call.path.includes("metrics")), false);
+  const homeHead = await get("/", "joinfoundry.xyz", "HEAD");
+  assert.equal(homeHead.status, 200); assert.equal(homeHead.body, ""); checks++;
   const about = await get("/about.md");
   assert.equal(about.status, 200); assert.match(about.headers["content-type"], /text\/markdown/);
   assert.match(about.body, /^# About Foundry/); assert.match(about.body, /People Remain Responsible/); assert.doesNotMatch(about.body, /<!doctype/i);

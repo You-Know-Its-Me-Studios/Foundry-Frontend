@@ -1,9 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "@phosphor-icons/react";
 import { stages, type StageIndex } from "./stages";
 import type { Vortex } from "./vortex/renderer";
-import { homeCopy } from "./content";
+import { HomeHeroView } from "./HomeHeroView";
 import { MetricCounter, usePublicMetrics } from "./metrics";
 
 export function HomeHero({ start }: { start: string }) {
@@ -87,122 +85,39 @@ export function HomeHero({ start }: { start: string }) {
     choose(next as StageIndex);
     controls.current[next]?.focus();
   }
-  const stage = stages[selected];
   return (
-    <section
-      ref={surface}
-      className="foundry-home-hero"
-      aria-labelledby="foundry-hero-title"
-      data-visual={ready ? "live" : "still"}
-    >
-      <div className="foundry-hero-copy">
-        <p className="foundry-home-kicker">From Idea to Finished Work</p>
-        <h1 id="foundry-hero-title">{homeCopy.headline}</h1>
-        <p className="foundry-hero-intro">{homeCopy.introduction}</p>
-        <div className="foundry-home-actions">
-          <Link className="foundry-home-primary" to={start}>
-            Start a Project <ArrowRight size={17} />
-          </Link>
-          <Link className="foundry-home-link" to="/projects">
-            Explore Projects <ArrowRight size={17} />
-          </Link>
-        </div>
-      </div>
-      <div className="foundry-hero-visual">
-        <div ref={mount} className="foundry-vortex" aria-hidden="true">
-          <img
-            src="/media/foundry-vortex-still.svg"
-            alt=""
-            className="foundry-vortex-still"
-            fetchPriority="high"
-          />
-        </div>
-        <div
-          className="foundry-stage-controls"
-          role="group"
-          aria-label="From Idea to Finished Work"
-        >
-          {stages.map((item, index) => (
-            <div
-              key={item.id}
-              className="foundry-stage-group"
-              data-selected={selected === index}
-              data-stage={item.id}
-            >
-              <button
-                ref={(element) => {
-                  controls.current[index] = element;
-                }}
-                type="button"
-                id={`${id}-${item.id}`}
-                aria-pressed={selected === index}
-                aria-describedby={`${id}-${item.id}-metric`}
-                aria-controls={`${id}-example`}
-                tabIndex={selected === index ? 0 : -1}
-                className="foundry-stage"
-                onClick={() => choose(index as StageIndex)}
-                onFocus={() => choose(index as StageIndex)}
-                onKeyDown={(event) => keys(event, index)}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse")
-                    choose(index as StageIndex);
-                }}
-              >
-                <span
-                  className="foundry-stage-connector"
-                  aria-hidden="true"
-                  ref={(element) => {
-                    connectors.current[index] = element;
-                  }}
-                />
-                <span>{item.label}</span>
-                <MetricCounter
-                  value={metrics.data?.[item.metric]}
-                  visible={metrics.visible}
-                  reduced={reduced}
-                  failed={metrics.error}
-                />
-              </button>
-              <Link
-                id={`${id}-${item.id}-metric`}
-                className="foundry-stage-destination"
-                to={item.destination}
-              >
-                {item.description} <ArrowRight size={12} aria-hidden="true" />
-              </Link>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div
-        className="foundry-stage-example"
-        id={`${id}-example`}
-        role="region"
-        aria-labelledby={`${id}-${stage.id}`}
-        tabIndex={0}
-        aria-live="polite"
-      >
-        <p className="foundry-example-label">Example Project · Night Signal</p>
-        <h2>{stage.title}</h2>
-        <p>{stage.detail}</p>
-        <p className="foundry-example-note">{stage.note}</p>
-      </div>
-      <div className="foundry-hero-foot">
-        <span>
-          Idea <span aria-hidden="true">→</span> Team{" "}
-          <span aria-hidden="true">→</span> Create{" "}
-          <span aria-hidden="true">→</span> Share
-        </span>
-        {(metrics.error || !metrics.data) && (
-          <span className="foundry-metrics-status" role="status">
-            {metrics.error
-              ? metrics.data
-                ? "Update Unavailable · Showing Last Totals"
-                : "Community Totals Unavailable"
-              : "Loading Community Totals…"}
-          </span>
-        )}
-      </div>
-    </section>
+    <HomeHeroView
+      start={start}
+      id={id}
+      selected={selected}
+      ready={ready}
+      surfaceRef={surface}
+      mountRef={mount}
+      controlRef={(index, element) => {
+        controls.current[index] = element;
+      }}
+      connectorRef={(index, element) => {
+        connectors.current[index] = element;
+      }}
+      onChoose={choose}
+      onKeyDown={keys}
+      renderMetric={(metric) => (
+        <MetricCounter
+          value={metrics.data?.[metric]}
+          visible={metrics.visible}
+          reduced={reduced}
+          failed={metrics.error}
+        />
+      )}
+      metricStatus={
+        metrics.error || !metrics.data
+          ? metrics.error
+            ? metrics.data
+              ? "Update Unavailable · Showing Last Totals"
+              : "Community Totals Unavailable"
+            : "Loading Community Totals…"
+          : null
+      }
+    />
   );
 }

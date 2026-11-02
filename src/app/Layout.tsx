@@ -1,3 +1,4 @@
+import { HeaderNavigation } from "./HeaderNavigation";
 import { usePageScroll } from "./usePageScroll";
 import { authenticationPath, isAuthenticationPath } from "../domain/application";
 
@@ -7,15 +8,11 @@ import { OnboardingShell } from "../onboarding/Gate";
 import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { NotificationMenu } from "../components/NotificationMenu";
-import {
-  publicDestination,
-  workspaceContext,
-} from "../domain/workspace-navigation";
+import { workspaceContext } from "../domain/workspace-navigation";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowUpRight,
   Bell,
   List,
   X,
@@ -107,56 +104,14 @@ function FoundryLayout() {
             <img src="/media/foundry-mark.webp?v=amber" alt="" />
             <span>foundry</span>
           </Link>
-          <div id="app-navigation" className="site-navigation" data-open={menu}>
-            <nav className="primary-navigation" aria-label="Main Navigation">
-              {[
-                ["/", "Home"],
-                ["/projects", "Projects"],
-                ["/people", "People"],
-                ["/marketplace", "Marketplace"],
-                ["/learning", "Learning"],
-                ["/news", "News"],
-              ].filter(([path]) => !isHome || path !== "/").map(([path, title]) => (
-                <Link
-                  key={path}
-                  to={path}
-                  className={
-                    publicDestination(location.pathname) === path
-                      ? "active"
-                      : undefined
-                  }
-                  aria-current={
-                    publicDestination(location.pathname) === path
-                      ? "page"
-                      : undefined
-                  }
-                >
-                  {title}
-                </Link>
-              ))}
-              <a
-                href={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="alloy-entry"
-                aria-label={`Alloy, opens in a new tab${alloyUnreadError ? ", Unread Count Unavailable" : alloyUnread ? `, ${alloyUnread} unread messages` : ""}`}
-                title={alloyUnreadError || "Open Alloy in a New Tab"}
-              >
-                <span>Alloy</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-                {alloyUnread > 0 && !alloyUnreadError && (
-                  <span className="alloy-entry-unread" aria-hidden="true">
-                    {alloyUnread > 99 ? "99+" : alloyUnread}
-                  </span>
-                )}
-              </a>
-            </nav>
-            <nav className="secondary-navigation" aria-label="About Foundry">
-              <NavLink to="/pricing">Pricing</NavLink>
-              {!isHome && <NavLink to="/how-it-works">How It Works</NavLink>}
-              {isDemoMode && <NavLink to="/preview">Preview Controls</NavLink>}
-            </nav>
-          </div>
+          <HeaderNavigation
+            pathname={location.pathname}
+            open={menu}
+            alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"}
+            unread={alloyUnread}
+            unreadError={alloyUnreadError}
+            preview={isDemoMode}
+          />
           <div
             className="header-actions"
             onFocusCapture={(event) => {

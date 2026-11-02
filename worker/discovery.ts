@@ -5,7 +5,7 @@ import { pages, faq } from "../src/content/information-copy";
 import { paths as learningGuides } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
 import { homeCopy } from "../src/home/content";
-import { stages } from "../src/home/stages";
+import { HomeDocument } from "./HomeDocument";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
@@ -64,7 +64,7 @@ function nodeMarkdown(node: ReactNode): string {
 function staticContent(path: string): PageContent | undefined {
   if (path === "/") return {
     path, title: informationMetadata["/"].title, description: homeCopy.description,
-    html: `<h1>${escape(homeCopy.headline)}</h1><p>${escape(homeCopy.introduction)}</p><p><a href="/register?app=foundry&amp;next=%2Fprojects%2Fnew">Start a Project</a> · <a href="/projects">Explore Projects</a></p><section><h2>From Idea to Finished Work</h2><p>Example Project: Night Signal. An illustrative project, not a live listing.</p>${stages.map(stage => `<section><h3>${stage.label}: ${escape(stage.title)}</h3><p>${escape(stage.detail)}</p><p>${escape(stage.note)}</p></section>`).join("")}</section><section><h2>Find Your Team. Find Your Flow.</h2><p>Meet through Foundry. Bring the conversation into Alloy, where Hubs, Rooms and the Workbench give your team a place to develop the work.</p><a href="/alloy">Open Alloy</a></section><nav aria-label="Explore Foundry">${[["/projects", "Projects"], ["/people", "People"], ["/learning", "Learning"], ["/marketplace", "Marketplace"], ["/pricing", "Pricing"], ["/about", "About"], ["/how-it-works", "How It Works"], ["/news", "News"], ["/help", "Help & FAQ"], ["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/commercial-access-agreement", "Commercial Access Agreement"]].map(([href, label]) => `<p><a href="${href}">${escape(label)}</a></p>`).join("")}</nav>`,
+    html: renderToStaticMarkup(createElement(StaticRouter, { location: path }, createElement(HomeDocument))),
   };
   const guide = /^\/learning\/start\/(join|project|work)$/.exec(path);
   if (guide) {
@@ -176,7 +176,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const rewritten = new HTMLRewriter()
     .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"]', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags, { html: true }); } })
-    .on("#root", { element: element => { if (page) element.setInnerContent(`<header class="site-header"><div class="site-header-inner"><a class="brand" href="/" aria-label="Foundry Home"><img src="/media/foundry-mark.webp?v=amber" alt=""><span>foundry</span></a><nav aria-label="Main Navigation"><a href="/projects">Projects</a> · <a href="/people">People</a> · <a href="/learning">Learning</a> · <a href="/marketplace">Marketplace</a></nav></div></header><main id="main" class="container section prose-page">${page.html}</main><footer class="container"><a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/help">Help</a></footer>`, { html: true }); } })
+    .on("#root", { element: element => { if (page) element.setInnerContent(page.path === "/" ? page.html : `<header class="site-header"><div class="site-header-inner"><a class="brand" href="/" aria-label="Foundry Home"><img src="/media/foundry-mark.webp?v=amber" alt=""><span>foundry</span></a><nav aria-label="Main Navigation"><a href="/projects">Projects</a> · <a href="/people">People</a> · <a href="/learning">Learning</a> · <a href="/marketplace">Marketplace</a></nav></div></header><main id="main" class="container section prose-page">${page.html}</main><footer class="container"><a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/help">Help</a></footer>`, { html: true }); } })
     .transform(new Response(response.body, { status, headers }));
   return request.method === "HEAD" ? new Response(null, rewritten) : rewritten;
 }
