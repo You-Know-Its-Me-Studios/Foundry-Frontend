@@ -208,6 +208,19 @@ try {
   // Refresh must paint the actual homepage, not the separate text-document layout.
   const home = await get("/");
   const homeDocument = new JSDOM(home.body).window.document;
+  const styles = [...homeDocument.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute("href"));
+  const css = (await Promise.all(styles.map(path => get(path)))).map(response => response.body).join("\n");
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(match => match[1]);
+  for (const weight of [400, 500, 600, 700]) {
+    const matches = faces.filter(face => /font-family:\s*["']?Inter["']?\s*;/.test(face) && new RegExp(`font-weight:\\s*${weight}\\s*;`).test(face));
+    assert.equal(matches.length, 1, `One authoritative Inter ${weight} face is required`);
+    const encoded = matches[0].match(/url\(["']?data:font\/woff2;base64,([A-Za-z0-9+/=]+)["']?\)/)?.[1];
+    assert.ok(encoded, `Inter ${weight} must not arrive in a later network request`);
+    assert.deepEqual(Buffer.from(encoded, "base64"), await readFile(`node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff2`), `Preserve the existing Inter ${weight} font`);
+    checks++;
+  }
+  assert.ok(![...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')].some(link => /inter-latin-/.test(link.href)), "Remove obsolete network Inter preloads");
+  checks++;
   assert.ok(homeDocument.querySelector(".site-header.foundry-home-header .primary-navigation"));
   assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);

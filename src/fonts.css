@@ -1,4 +1,35 @@
-/* Match bundled Latin-face metrics while the critical webfonts are in flight. */
+/* Embed the existing UI faces in the render-blocking stylesheet. Native font
+   blocking only covers decoding these bytes, with no later network font swap. */
+@font-face {
+  font-family: "Inter";
+  src: url("../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+
+/* Retain metric-compatible fallbacks if a font cannot be decoded. */
 @font-face {
   font-family: "Inter Fallback";
   src: local("Arial");
