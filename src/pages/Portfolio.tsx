@@ -168,7 +168,7 @@ export function Publishing() {
     [domain, setDomain] = useState(""),
     [dns, setDns] = useState<any>();
   const selectedSite = useExpansion(`publishing-selected:${selected}`, () => expansionServices.community.get("portfolios", selected), { enabled: !!selected && !!sites.data && !sites.data.items.some(site => site.id === selected) });
-  const site = selected ? sites.data?.items.find((s) => s.id === selected) || selectedSite.data : sites.data?.items[0];
+  const site = selected ? sites.data?.items.find((s) => s.id === selected) || selectedSite.data : undefined;
   return (
     <>
       <PageHead
@@ -176,10 +176,10 @@ export function Publishing() {
         eyebrow="Professional Portfolio"
         title={isDemoMode ? "Publishing" : "Portfolio Publishing"}
       />
-      <PortfolioDestination onSaved={value => { if (value.resolved.mode === "foundry") setSelected(value.resolved.portfolioId); }} />
+      <PortfolioDestination onSaved={value => { setSelected(value.selection?.mode === "foundry" ? value.selection.portfolioId || "" : value.resolved.mode === "foundry" ? value.resolved.portfolioId : ""); }} />
       {account.data && !account.data.entitlements.portfolioPublishing && (
         <div className="info-box">
-          Preview your own work below. Publishing and custom domains are
+          Foundry portfolio publishing and custom domains are
           included with Plus. <Link to="/pricing">Plans & Pricing</Link>
         </div>
       )}
@@ -190,43 +190,17 @@ export function Publishing() {
       >
         {sites.data && (
           <>
-            <div className="portfolio-preview panel">
-              <p className="eyebrow">Presentation Preview</p>
-              <h2>{person.name}</h2>
-              <p>{person.headline}</p>
-              {person.portfolio.slice(0, 3).map((w) => (
-                <article className="record-row" key={w.id}>
-                  <div>
-                    <strong>{w.title}</strong>
-                    <p>{w.description}</p>
-                  </div>
-                </article>
-              ))}
-              {!person.portfolio.length && (
-                <Link
-                  className="text-link"
-                  to={
-                    isDemoMode
-                      ? "/workspace/settings"
-                      : "/workspace/settings?tab=portfolio&returnTo=" +
-                        encodeURIComponent("/workspace/publishing")
-                  }
-                >
-                  {isDemoMode ? "Add Portfolio Work" : "Add Work Samples"}
-                </Link>
-              )}
-            </div>
-            {site && (
-              <section className="panel">
+            {sites.data.total > 0 && <section className="panel">
                 <Field label="Saved Foundry Presentation">
                   <select
-                    value={site.id}
+                    value={selected}
                     onChange={(e) => {
                       setSelected(e.target.value);
                       setDns(undefined);
                     }}
                   >
-                    {!sites.data.items.some(item => item.id === site.id) && <option value={site.id}>{site.title}</option>}
+                    <option value="">Choose a Saved Presentation to Manage</option>
+                    {site && !sites.data.items.some(item => item.id === site.id) && <option value={site.id}>{site.title}</option>}
                     {sites.data.items.map((s) => (
                       <option value={s.id} key={s.id}>
                         {s.title}
@@ -234,6 +208,19 @@ export function Publishing() {
                     ))}
                   </select>
                 </Field>
+                {!selected && <p className="small muted">Retained drafts and historical presentations remain available here. Selecting one to manage does not change your active portfolio destination.</p>}
+              </section>}
+            {site && (
+              <>
+              <section className="portfolio-preview panel">
+                <p className="eyebrow">Saved Presentation Preview</p>
+                <h2>{site.title}</h2>
+                {site.summary && <p>{site.summary}</p>}
+                {site.description && <p className="preserve-lines">{site.description}</p>}
+                {site.selectedWorkIds.map(id => person.portfolio.find(work => work.id === id)).filter(work => !!work).map(work => <article className="record-row" key={work.id}><div><strong>{work.title}</strong><p>{work.description}</p></div></article>)}
+                {!site.selectedWorkIds.length && <p className="small muted">This saved presentation has no selected work.</p>}
+              </section>
+              <section className="panel">
                 {site.historical && <p className="info-box">This retained presentation is part of your history. It is not your active portfolio destination. Use the destination selector above to make an explicit choice.</p>}
                 {site.demo && <Badge>Demo</Badge>}
                 <div className="actions">
@@ -333,6 +320,7 @@ export function Publishing() {
                 )}
                 <ErrorBox error={task.error} />
               </section>
+              </>
             )}
             <ErrorBox error={selectedSite.error} retry={() => void selectedSite.refresh()} />
             {selectedSite.loading && <Pending label="Loading Saved Presentation…" />}
