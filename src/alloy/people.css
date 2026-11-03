@@ -1,0 +1,28 @@
+.alloy-app .alloy-people-page { width: min(100%, 980px); margin-inline: auto; }
+.alloy-app .alloy-directory-intro { margin: -10px 0 0; color: var(--alloy-secondary); }
+.alloy-app .alloy-directory-search { display: flex; align-items: center; gap: 8px; margin: 24px 0 20px; }
+.alloy-app .alloy-directory-search-field { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 0 12px; border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius); background: var(--alloy-surface); }
+.alloy-app .alloy-directory-search-field:focus-within { outline: var(--focus-ring-width, 2px) solid var(--focus-ring); outline-offset: 2px; }
+.alloy-app .alloy-directory-search-field > input { width: 100%; min-width: 0; border: 0; background: transparent; outline: 0; box-shadow: none; padding: 10px 0; }
+.alloy-app .alloy-directory-summary { margin: 0 0 20px; color: var(--alloy-secondary); font-size: var(--alloy-meta-size); }
+.alloy-app .alloy-directory-section { margin-top: 24px; }
+.alloy-app .alloy-directory-section > h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: var(--alloy-section-size); font-weight: 600; }
+.alloy-app .alloy-directory-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--alloy-border); border-radius: var(--alloy-panel-radius); overflow: hidden; background: var(--alloy-surface); }
+.alloy-app .alloy-directory-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px; min-width: 0; }
+.alloy-app .alloy-directory-row + .alloy-directory-row { border-top: 1px solid var(--alloy-border); }
+.alloy-app .alloy-directory-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.alloy-app .alloy-directory-identity > div { display: grid; min-width: 0; gap: 3px; }
+.alloy-app .alloy-directory-name { color: var(--alloy-text); font-size: var(--alloy-body-size); font-weight: 600; overflow-wrap: anywhere; }
+.alloy-app .alloy-directory-name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.alloy-app a.alloy-directory-name { text-decoration: none; }
+.alloy-app a.alloy-directory-name:hover { text-decoration: underline; }
+.alloy-app .alloy-directory-meta { color: var(--alloy-secondary); font-size: var(--alloy-meta-size); overflow-wrap: anywhere; }
+.alloy-app .alloy-directory-row > :is(a, button) { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; }
+.alloy-app .alloy-directory-more { display: flex; justify-content: center; margin-top: 20px; }
+@media (max-width: 540px) {
+  .alloy-app .alloy-directory-search { flex-wrap: wrap; gap: 8px; }
+  .alloy-app .alloy-directory-search-field { flex-basis: 100%; }
+  .alloy-app .alloy-directory-row { padding: 14px 12px; gap: 12px; }
+  .alloy-app .alloy-directory-identity { gap: 9px; }
+  .alloy-app .alloy-directory-row > :is(a, button) { min-height: 40px; padding-inline: 10px; }
+}

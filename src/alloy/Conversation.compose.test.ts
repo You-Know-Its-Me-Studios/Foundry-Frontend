@@ -10,20 +10,23 @@ import {
   type NavigateFunction,
 } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { PageResourceCache } from "../app/resources";
 const mocks = vi.hoisted(() => ({
   alloy: {} as any,
   create: vi.fn(),
   direct: vi.fn(),
   search: vi.fn(),
   personLookup: vi.fn(),
-  app: { data: { session: { profileId: "me" } }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false }, services: { media: { url: vi.fn() } } },
+  app: { data: { session: { profileId: "me" } }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false }, services: { media: { url: vi.fn() } }, resources: undefined as unknown as PageResourceCache, application: "alloy", appLoading: false },
   person: { id: "me", name: "Me" },
 }));
 vi.mock("../app/state", () => ({
   useApp: () => mocks.app,
   usePerson: () => mocks.person,
 }));
-vi.mock("../services/api", () => ({ request: vi.fn(), isDemoMode: false }));
+vi.mock("../services/api", async importOriginal => ({
+  ...(await importOriginal<object>()), request: vi.fn(), isDemoMode: false, isLocalMockMode: false,
+}));
 vi.mock("./api", () => ({
   alloyApi: { createConversation: mocks.create, startDirectMessage: mocks.direct, people: mocks.search, person: mocks.personLookup },
 }));
@@ -90,6 +93,7 @@ function deferred<T>() {
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   localStorage.clear();
+  mocks.app.resources = new PageResourceCache();
   mocks.create.mockReset().mockResolvedValue({ id: "created" });
   mocks.direct.mockReset().mockResolvedValue({ id: "created" });
   mocks.search.mockReset().mockResolvedValue({ people: [profile] });
@@ -160,7 +164,7 @@ it("ignores obsolete saved recipients, message content and request IDs", async (
   await act(async () => render());
   expect(container.textContent).not.toContain("Private old text");
   expect(container.querySelector<HTMLInputElement>('input[type="search"]')?.value || "").toBe("");
-  const open = [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Open Group Conversation")!;
+  const open = [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Select Recipients")!;
   expect(open.disabled).toBe(true); expect(mocks.direct).not.toHaveBeenCalled();
 });
 it("retains active first-message text and idempotency ID after a failed send without storing a draft", async () => {

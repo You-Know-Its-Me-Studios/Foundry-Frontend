@@ -30,6 +30,8 @@ export type Person = {
   role?: string;
   status?: string;
   service?: "flux";
+  kind?: "user" | "bot";
+  demo?: boolean;
 };
 export type Member = {
   profileId: string;
@@ -264,6 +266,7 @@ export const alloyApi = {
   navigation: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", options: { after?: string; communityId?: string; conversationId?: string } = {}, signal?: AbortSignal) => request<NavigationPage>(`/alloy/navigation?${new URLSearchParams({ scope, ...Object.fromEntries(Object.entries(options).filter((entry): entry is [string, string] => !!entry[1])) })}`, "GET", undefined, { signal }),
   activity: (after?: string, signal?: AbortSignal, target?: string) => request<Activity>(`/alloy/activity?${new URLSearchParams({ ...(after ? { after } : {}), ...(target ? { target } : {}) })}`, "GET", undefined, { signal }),
   people: (q: string, after?: string) => request<{ people: Person[]; next?: string }>(`/alloy/people?${new URLSearchParams({ q, ...(after ? { after } : {}) })}`),
+  directory: (q: string, after?: string, signal?: AbortSignal) => request<{ people: Person[]; bots: Person[]; next?: string }>(`/alloy/people?${new URLSearchParams({ directory: "1", q, ...(after ? { after } : {}) })}`, "GET", undefined, { signal }),
   person: (id: string, signal?: AbortSignal) => request<Person>(`/alloy/people/${path(id)}`, "GET", undefined, { signal }),
   conversationSection: (id: string, section: "members" | "pins" | "work", after?: string, signal?: AbortSignal, target?: string) => request<ConversationSection>(`/alloy/conversations/${path(id)}/sections/${section}?${new URLSearchParams({ ...(after ? { after } : {}), ...(target ? { target } : {}) })}`, "GET", undefined, { signal }),
   conversationSummary: (id: string, signal?: AbortSignal) => request<Conversation>(`/alloy/conversations/${path(id)}/summary`, "GET", undefined, { signal }),

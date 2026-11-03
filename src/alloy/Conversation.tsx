@@ -155,7 +155,6 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const recipient = useResource(signal => alloyApi.person(initialPerson!, signal), `alloy-person:${initialPerson || ""}`, { enabled: !!initialPerson && initialPerson !== "flux-ai" });
   const searching = results.loading, peopleNext = results.data?.next;
   const people = [...new Map<Person["id"], Person>([
-    { id: "flux-ai", name: "Flux AI", handle: "flux-ai", service: "flux" as const },
     ...selectedPeople.filter(p => selected.includes(p.id)), ...(recipient.data ? [recipient.data] : []), ...(results.data?.people || []),
   ].map(p => [p.id, p])).values()];
   useEffect(() => { if (recipient.data) setSelected([recipient.data.id]); }, [recipient.data?.id]);
@@ -212,30 +211,22 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
           {peopleNext && <button type="button" disabled={searching} onClick={() => void action.run(() => results.loadMore(() => alloyApi.people(searchQuery, peopleNext), (previous, page) => ({ ...page, people: [...new Map([...(previous?.people || []), ...page.people].map(p => [p.id, p])).values()] })))}>More People</button>}
           <div className="alloy-person-options">
             {people
-              .filter((p) => p.id !== person.id)
+              .filter((p) => p.id !== person.id && !p.service && p.kind !== "bot")
               .map((p) => (
                 <label className="alloy-list-row" key={p.id}>
                   <div className="alloy-person">
                     <Avatar person={p} />
                     <div>
                       <strong>{p.name}</strong>
-                      <small>{p.service === "flux" ? "AI assistant · private conversation" : `@${p.handle}`}</small>
+                      <small>{p.handle ? `@${p.handle}` : ""}</small>
                     </div>
                   </div>
                   <input
                     type="checkbox"
                     checked={selected.includes(p.id)}
                     onChange={(e) => {
-                      if (p.service === "flux" && e.target.checked) {
-                        void action.run(async () => {
-                          const conversation = await alloyApi.fluxConversation();
-                          if (mounted.current) navigate(`/alloy/messages/${conversation.id}`);
-                          await refresh();
-                        });
-                      } else {
-                        setSelectedPeople(previous => [...previous.filter(person => person.id !== p.id), p]);
-                        setSelected(e.target.checked ? [...selected.filter(id => id !== "flux-ai"), p.id] : selected.filter(id => id !== p.id));
-                      }
+                      setSelectedPeople(previous => [...previous.filter(person => person.id !== p.id), p]);
+                      setSelected(e.target.checked ? [...selected.filter(id => id !== p.id), p.id] : selected.filter(id => id !== p.id));
                     }}
                   />
                 </label>
@@ -283,7 +274,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
               action.pending
             }
           >
-            {action.pending ? "Sending…" : selected.length === 1 ? "Send Message" : "Open Group Conversation"}
+            {action.pending ? "Sending…" : selected.length === 0 ? "Select Recipients" : selected.length === 1 ? "Send Message" : "Open Group Conversation"}
           </button>
         </fieldset>
       </form>
