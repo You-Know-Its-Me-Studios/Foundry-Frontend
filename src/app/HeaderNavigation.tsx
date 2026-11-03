@@ -8,16 +8,13 @@ export function HeaderNavigation({
   alloy = "/alloy",
   unread = 0,
   unreadError,
-  preview = false,
 }: {
   pathname: string;
   open?: boolean;
   alloy?: string;
   unread?: number;
   unreadError?: string;
-  preview?: boolean;
 }) {
-  const isHome = pathname === "/";
   return (
     <div id="app-navigation" className="site-navigation" data-open={open}>
       <nav className="primary-navigation" aria-label="Main Navigation">
@@ -29,7 +26,6 @@ export function HeaderNavigation({
           ["/learning", "Learning"],
           ["/news", "News"],
         ]
-          .filter(([path]) => !isHome || path !== "/")
           .map(([path, title]) => (
             <Link
               key={path}
@@ -63,8 +59,7 @@ export function HeaderNavigation({
       </nav>
       <nav className="secondary-navigation" aria-label="About Foundry">
         <NavLink to="/pricing">Pricing</NavLink>
-        {!isHome && <NavLink to="/how-it-works">How It Works</NavLink>}
-        {preview && <NavLink to="/preview">Preview Controls</NavLink>}
+        <NavLink to="/how-it-works">How It Works</NavLink>
       </nav>
     </div>
   );

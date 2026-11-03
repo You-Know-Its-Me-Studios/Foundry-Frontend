@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
+import { afterEach, expect, it, vi } from "vitest";
+import { FoundryHeader } from "./FoundryHeader";
+import { AppContext, useApp } from "./state";
+import { RouteDataProvider, useRouteData } from "./data";
+
+const expansion = vi.hoisted(() => vi.fn());
+vi.mock("./expansion", () => ({ useExpansion: (...args: unknown[]) => {
+  return expansion(...args) || { data: undefined, loading: false, refresh: async () => {} };
+} }));
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+afterEach(() => { document.body.replaceChildren(); expansion.mockClear(); });
+
+const destinations = ["/", "/projects", "/people", "/marketplace", "/learning", "/news", "/alloy", "/pricing", "/how-it-works"];
+
+it("delivers the same complete navigation inventory on Home and ordinary pages", () => {
+  for (const pathname of destinations.filter(path => path !== "/alloy")) {
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(<MemoryRouter initialEntries={[pathname]}><FoundryHeader pathname={pathname} unread={4} /></MemoryRouter>);
+    expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(destinations);
+    expect(host.querySelector(".brand")?.getAttribute("href")).toBe("/");
+    expect(host.querySelector(`nav a[href="${pathname}"]`)?.getAttribute("aria-current")).toBe("page");
+    expect(host.querySelector(".alloy-entry")?.getAttribute("target")).toBe("_blank");
+    expect(host.querySelector(".alloy-entry")?.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(host.querySelector(".alloy-entry-unread")?.textContent).toBe("4");
+    expect(host.querySelector(".header-account-loading")?.getAttribute("aria-busy")).toBe("true");
+    expect(host.querySelector(".header-account-slot a,.header-account-slot button")).toBeNull();
+    expect(host.querySelector("header")?.className).toBe("site-header");
+  }
+});
+
+it("preserves the actual header node across scoped, unscoped and query route changes", async () => {
+  let navigate!: ReturnType<typeof useNavigate>;
+  const view = Object.fromEntries(["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "follows", "notifications", "media", "reports", "blockedPeople"].map(key => [key, []]));
+  const app = { data: { ...view, session: { profileId: null } }, appLoading: false, account: null };
+  function Shell() {
+    const { pathname } = useLocation();
+    const resource = useRouteData();
+    const { data } = useApp();
+    navigate = useNavigate();
+    return <><FoundryHeader pathname={pathname} onToggle={() => {}} /><main data-loading={resource.loading}>{pathname}</main><output>{data.profiles.map(person => person.id).join(",")}</output></>;
+  }
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  // A disabled scoped resource must not merge a retained prior entity into the
+  // new route, even if the lower resource layer supplies a stale snapshot.
+  expansion.mockImplementation((key: string) => ({ data: key.startsWith("data:") ? { profiles: [{ id: "scoped-only" }] } : undefined, loading: false, refresh: async () => {} }));
+  await act(async () => root.render(<MemoryRouter><AppContext.Provider value={app as never}><RouteDataProvider><Shell /></RouteDataProvider></AppContext.Provider></MemoryRouter>));
+  const header = host.querySelector("header");
+  for (const path of ["/projects", "/projects/one", "/people", "/people/one", "/pricing", "/how-it-works", "/news", "/projects?q=audio&page=2", "/"]) {
+    await act(async () => navigate(path));
+    expect(host.querySelector("header")).toBe(header);
+    expect(host.querySelector("main")?.textContent).toBe(path.split("?")[0]);
+    expect(host.querySelector("main")?.getAttribute("data-loading")).toBe("false");
+    expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(destinations);
+    if (["/projects", "/people", "/pricing", "/how-it-works", "/news", "/projects?q=audio&page=2"].includes(path)) expect(host.querySelector("output")?.textContent).toBe("");
+  }
+  expect(expansion.mock.calls.some(([key, , options]) => key === "data:unused-route" && options.enabled === false)).toBe(true);
+  await act(async () => root.unmount());
+});

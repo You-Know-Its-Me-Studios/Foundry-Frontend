@@ -9,7 +9,8 @@ const state = vi.hoisted(() => ({
   loadError: undefined as string | undefined,
   mfaChallenge: undefined as { expiresAt: string; next: string } | undefined,
 }));
-vi.mock("./state", () => ({
+vi.mock("./state", async () => ({
+  AppContext: (await import("react")).createContext(null),
   usePerson: () => state.person,
   useApp: () => ({
     data: {
@@ -23,9 +24,20 @@ vi.mock("./state", () => ({
     mfaChallenge: state.mfaChallenge,
     workspace: state.workspace,
     services: {},
+    resources: { epoch: 0 },
     account: null,
+    application: "foundry",
   }),
+  useTask: () => ({ pending: false, error: undefined, run: async (task: () => Promise<unknown>) => task() }),
 }));
+// These are layout presentation tests. Resource/provider lifecycle and header
+// persistence are exercised with the real RouteDataProvider in FoundryHeader.test.
+vi.mock("./data", () => ({
+  RouteDataProvider: ({ children }: { children: unknown }) => children,
+  RoutePages: () => null,
+  useRouteData: () => ({ loading: state.appLoading, hasData: !state.appLoading, refresh: async () => {} }),
+}));
+vi.mock("./expansion", () => ({ useExpansion: () => ({ data: undefined, loading: false, refresh: async () => {} }) }));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
 import { Layout } from "./Layout";
 const render = (route: string, content = "Route Content") =>
@@ -77,14 +89,14 @@ it("keeps already loaded page content mounted without a global connection banner
   expect(html).not.toContain('class="connection-status"');
   expect(html).not.toContain("Connection interrupted");
 });
-it("shows a pending MFA completion action instead of normal account access", () => {
+it("leaves the MFA route to its authentication view without exposing normal account access", () => {
   state.mfaChallenge = {
     expiresAt: "2030-01-01T00:00:00Z",
     next: "/workspace",
   };
   const html = render("/sign-in/mfa");
-  expect(html).toContain('href="/sign-in/mfa"');
-  expect(html).toContain("Complete Sign-In");
+  expect(html).toContain("Route Content");
+  expect(html).not.toContain('class="site-header"');
   expect(html).not.toContain('aria-label="Workspace"');
 });
 it("provides one primary navigation and one responsive control for public destinations", () => {
@@ -151,7 +163,7 @@ it("keeps first-time editors correctly located without granting unrelated manage
   );
   expect(html).not.toContain('href="/workspace/storefront"');
   expect(html).not.toContain('href="/moderation"');
-  expect(html.match(/aria-label="Notifications"/g)).toHaveLength(1);
+  expect(html.match(/aria-label="Notifications(?:, [^"]*)?"/g)).toHaveLength(1);
 });
 it("retains account location and exposes storefront management only for persisted access", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
