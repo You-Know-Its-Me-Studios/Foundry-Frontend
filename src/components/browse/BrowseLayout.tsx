@@ -67,7 +67,7 @@ export function BrowseLayout({
   filterTitle?: string;
 }) {
   const [mobile, setMobile] = useState(
-    () => matchMedia("(max-width: 800px)").matches,
+    () => typeof matchMedia === "function" && matchMedia("(max-width: 800px)").matches,
   );
   useEffect(() => {
     const query = matchMedia("(max-width: 800px)");

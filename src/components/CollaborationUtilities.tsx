@@ -81,7 +81,7 @@ export function CommunityModeration() {
       <h2>Learning, Products & Community Reports</h2>
       <Link className="text-link" to="/moderation/courses">Course Reports</Link>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >

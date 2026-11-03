@@ -652,7 +652,7 @@ function SpaceCreation() {
           <h2 ref={title} tabIndex={-1}>
             Details
           </h2>
-          <fieldset className="alloy-stack" disabled={locked}>
+          <fieldset className="alloy-stack alloy-form-fields" disabled={locked}>
             <Field
               label="Name"
               hint={`${name.length}/${communityNameLimit} characters`}
@@ -1006,7 +1006,7 @@ function CommunityAppearanceForm({
           </p>
         )}
         <fieldset
-          className="alloy-stack"
+          className="alloy-stack alloy-form-fields"
           disabled={action.pending}
         >
           <DetailsFields
@@ -1490,7 +1490,7 @@ function RoomEditor({
     >
       <h2>Create a Room</h2>
       <ErrorNotice error={action.error || draft.error} />
-      <fieldset className="alloy-stack" disabled={action.pending}>
+      <fieldset className="alloy-stack alloy-form-fields" disabled={action.pending}>
         <Field label="Room Name">
           <input
             required
@@ -1652,7 +1652,7 @@ function InviteCreator({
           </p>
         </>
       ) : (
-        <fieldset className="alloy-stack" disabled={action.pending}>
+        <fieldset className="alloy-stack alloy-form-fields" disabled={action.pending}>
           <div className="alloy-form-row">
             <Field label="Expires After">
               <Select
@@ -1936,6 +1936,7 @@ function RolesPanel({
           </button>
         ))}
         <button
+          className="alloy-text-action"
           disabled={pending}
           onClick={() => {
             if (creating) nameInput.current?.focus();

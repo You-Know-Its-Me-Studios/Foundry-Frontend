@@ -32,7 +32,7 @@ export function ResourceBundles({
     <section className="resource-bundles content-stack">
       <h2>Creator Resource Bundles</h2>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >

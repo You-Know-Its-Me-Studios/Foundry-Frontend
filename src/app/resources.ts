@@ -1,4 +1,5 @@
 import { isRequestCancelled, withReadScope } from "../services/connection";
+import { publicResourceKey } from "./publicSnapshot";
 
 export type ResourceSnapshot = { data: unknown; loaded: boolean; error?: Error; fetching: boolean };
 export type ResourceLoader = (signal: AbortSignal) => Promise<unknown>;
@@ -122,11 +123,22 @@ export class PageResource {
 /** Owned by AppProvider: never persisted, shared across routes, reset at session boundaries. */
 export class PageResourceCache {
   private entries = new Map<string, PageResource>();
+  private publicSeeds = new Set<string>();
   private positions = new Map<string, { x: number; y: number }>();
   private selections = new Map<string, unknown>();
   private scheduled = new Map<PageResource, { force: boolean; promise: Promise<void> }>();
   epoch = 0;
   onDenied?: (entry: PageResource, error: Error) => void;
+  seedPublic(entries: { key: string; data: unknown }[]) {
+    for (const { key, data } of entries) {
+      if (!publicResourceKey(key)) continue;
+      const entry = this.get(key);
+      entry.set(() => data);
+      entry.invalidate(); // Public orientation is revalidated under the restored session.
+      this.publicSeeds.add(key);
+    }
+  }
+  hasPublicSeed(key: string) { return this.publicSeeds.has(key); }
   get(key: string) {
     let entry = this.entries.get(key);
     if (!entry) { entry = new PageResource(key, () => this.trim(), (resource, error) => this.onDenied?.(resource, error)); this.entries.set(key, entry); }
@@ -159,6 +171,7 @@ export class PageResourceCache {
   }
   clear() {
     this.epoch++;
+    this.publicSeeds.clear();
     for (const entry of this.entries.values()) entry.dispose();
     this.entries.clear(); this.positions.clear(); this.selections.clear();
   }

@@ -22,6 +22,11 @@ import { useApp } from "../app/state";
 import type { Community, Conversation, Home, Person } from "./api";
 import { humanDate } from "./state";
 
+export function Status({ value }: { value: string }) {
+  const label = value.replace(/[-_]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+  return <span className="alloy-status" data-status={value}>{label}</span>;
+}
+
 export function spaceTypeLabel(template?: string) {
   const labels: Record<string, string> = {
     project: "Team",
@@ -447,7 +452,7 @@ export function ErrorNotice({
     <div className="alloy-error" role="alert">
       <span>{error}</span>
       {retry && (
-        <button onClick={retry}>
+        <button className="alloy-text-action" onClick={retry}>
           <ArrowClockwise size={16} /> Retry
         </button>
       )}

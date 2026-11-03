@@ -116,7 +116,7 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
         </article>
       ))}
       <DataState
-        loading={alerts.loading}
+        loading={alerts.loading} hasData={alerts.data !== undefined}
         error={alerts.error}
         retry={() => void alerts.refresh()}
       >

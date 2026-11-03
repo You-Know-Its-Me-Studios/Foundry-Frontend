@@ -1178,7 +1178,7 @@ function SupportTotals({ id, target }: { id: string; target: number }) {
   );
   return (
     <DataState
-      loading={state.loading}
+      loading={state.loading} hasData={state.data !== undefined}
       error={state.error}
       retry={() => void state.refresh()}
     >

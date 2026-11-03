@@ -529,6 +529,7 @@
   }
 }
 @media (max-width: 800px) {
+  .browse-layout > .browse-sidebar { display: none; }
   .browse-page {
     padding: 20px;
     margin-top: 16px;
@@ -587,6 +588,7 @@
   border-bottom: 1px solid var(--line);
 }
 .browse-card-compact > .browse-media {
+  align-self: start;
   grid-column: 1;
   grid-row: 1 / span 6;
   margin: 0;

@@ -176,22 +176,6 @@
     border: 1px solid var(--line);
     border-radius: 8px;
   }
-  .account-navigation {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 8px;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    padding: 12px 16px;
-    scroll-snap-type: x proximity;
-  }
-  .account-navigation a {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding: 10px 12px;
-    scroll-snap-align: start;
-  }
-
   /* Discovery uses its existing modal filter workflow and a search-first toolbar. */
   .app-content .browse-page {
     width: calc(100% - 20px);

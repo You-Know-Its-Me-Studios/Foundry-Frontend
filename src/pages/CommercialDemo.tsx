@@ -79,7 +79,7 @@ export function CommercialDemo({
       </p>
       {page === "checkout" && (
         <DataState
-          loading={order.loading}
+          loading={order.loading} hasData={order.data !== undefined}
           error={order.error}
           retry={() => void order.refresh()}
         >
@@ -196,7 +196,7 @@ export function CommercialDemo({
       )}
       {page === "portal" && (
         <DataState
-          loading={account.loading}
+          loading={account.loading} hasData={account.data !== undefined}
           error={account.error}
           retry={() => void account.refresh()}
         >
@@ -247,7 +247,7 @@ export function CommercialDemo({
       )}
       {page === "seller" && (
         <DataState
-          loading={account.loading}
+          loading={account.loading} hasData={account.data !== undefined}
           error={account.error}
           retry={() => void account.refresh()}
         >
@@ -324,7 +324,7 @@ export function CommercialDemo({
       )}
       {page === "meeting" && (
         <DataState
-          loading={event.loading}
+          loading={event.loading} hasData={event.data !== undefined}
           error={event.error}
           retry={() => void event.refresh()}
         >

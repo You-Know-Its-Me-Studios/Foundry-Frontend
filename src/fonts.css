@@ -1,0 +1,31 @@
+/* Match bundled Latin-face metrics while the critical webfonts are in flight. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  font-style: normal;
+  font-weight: 400 500;
+  size-adjust: 104.665%;
+  ascent-override: 92.557%;
+  descent-override: 23.046%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold");
+  font-style: normal;
+  font-weight: 600 700;
+  size-adjust: 101.3%;
+  ascent-override: 95.632%;
+  descent-override: 23.812%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Source Serif Fallback";
+  src: local("Georgia");
+  font-style: normal;
+  font-weight: 400 500;
+  size-adjust: 103.25%;
+  ascent-override: 100.339%;
+  descent-override: 32.446%;
+  line-gap-override: 0%;
+}

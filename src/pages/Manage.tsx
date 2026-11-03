@@ -1,3 +1,4 @@
+import { SectionNavigation } from "../components/SectionNavigation";
 import { useRouteData } from "../app/data";
 import { openAlloyConversation } from "../alloy/navigation";
 import { WorkHub } from "./WorkHub";
@@ -81,7 +82,7 @@ function ProjectManagement() {
   const applications = data.applications.filter((a) => a.projectId === p.id);
   const team = data.memberships.filter((m) => m.projectId === p.id);
   return (
-    <div className="container section management-page">
+    <div className="container section management-page operational-page">
       <Link className="back-link" to="/workspace/projects">
         <ArrowLeft size={16} />
         Your Projects
@@ -114,27 +115,9 @@ function ProjectManagement() {
           </>
         }
       />
-      <nav className="tab-bar management-tabs" aria-label="Project Management">
-        {[
-          "overview",
-          "recruitment",
-          "team",
-          "updates",
-          "milestones",
-          "terms",
-          "work",
-          ...(owner ? ["settings"] : []),
-        ].map((t) => (
-          <Link
-            className={tab === t ? "active" : ""}
-            aria-current={tab === t ? "page" : undefined}
-            key={t}
-            to={`/manage/${p.id}/${t}`}
-          >
-            {t === "work" ? "Project Activity" : enumLabel(t)}
-          </Link>
-        ))}
-      </nav>
+      <SectionNavigation label="Project Management" value={tab}
+        items={["overview", "recruitment", "team", "updates", "milestones", "terms", "work", ...(owner ? ["settings"] : [])].map(value => ({ value, href: `/manage/${p.id}/${value}`, label: value === "work" ? "Project Activity" : enumLabel(value) }))}
+      />
       {tab === "work" ? (
         <WorkHub section="project" projectId={p.id} />
       ) : tab === "overview" ? (
@@ -672,7 +655,7 @@ function MilestoneManager({
             />
             <div className="grow">
               <h3>{m.title}</h3>
-              <p className="small muted">Target: {m.dueAt}</p>
+              <p className="small muted">Target: <DateLabel value={m.dueAt} /></p>
             </div>
             {owner ? (
               <select

@@ -48,12 +48,13 @@ export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData
 
 interface DataState { loading: boolean; error?: Error; refresh: () => Promise<void>; pages: Record<string, DataPage>; counts?: Record<string, number> }
 const DataContext = createContext<DataState>({ loading: false, refresh: async () => {}, pages: {} });
+export { DataContext as RouteDataContext };
 export const useRouteData = () => useContext(DataContext);
 
 export function ScopedData({ scope, query = {}, enabled = true, children, wait = false, refreshBootstrap = false }: { scope: DataScope; query?: DataQuery; enabled?: boolean; children: ReactNode; wait?: boolean; refreshBootstrap?: boolean }) {
   const app = useApp();
   const key = `data:${scope}:${JSON.stringify(query)}`;
-  const state = useExpansion(key, () => readData(scope, query), { enabled: enabled && !app.appLoading });
+  const state = useExpansion(key, () => readData(scope, query), { enabled });
   const data = useMemo(() => mergeView(app.data, state.data), [app.data, state.data]);
   const refresh = async () => { if (refreshBootstrap || app.appLoading || app.loadError) await app.refresh(); await state.refresh({ background: true, reportError: true }); };
   const act = async <T,>(task: () => Promise<T>, message?: string) => {
@@ -62,7 +63,7 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
     if (message) app.toast(message);
     return result;
   };
-  return <AppContext.Provider value={{ ...app, data, refresh, act }}><DataContext.Provider value={{ loading: enabled && (app.appLoading || state.loading), error: state.error, refresh, pages: state.data?.pages || {}, counts: state.data?.counts }}>
+  return <AppContext.Provider value={{ ...app, data, refresh, act }}><DataContext.Provider value={{ loading: enabled && !state.data && (app.appLoading || state.loading), error: state.error, refresh, pages: state.data?.pages || {}, counts: state.data?.counts }}>
     {wait && enabled && !state.data ? <div className="container section" aria-busy={state.loading}><p role={state.error ? "alert" : "status"}>{state.error?.message || "Loading…"}</p>{state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}</div> : children}
   </DataContext.Provider></AppContext.Provider>;
 }

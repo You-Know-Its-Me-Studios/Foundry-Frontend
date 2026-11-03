@@ -32,7 +32,7 @@ export function DemoIdentity({ inbox = false }: { inbox?: boolean }) {
       </p>
       {inbox ? (
         <DataState
-          loading={mail.loading}
+          loading={mail.loading} hasData={mail.data !== undefined}
           error={mail.error}
           retry={() => void mail.refresh()}
         >

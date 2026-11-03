@@ -124,9 +124,9 @@ it("uses a horizontal header without retaining the retired rail containers", () 
   expect(html).toContain('href="/how-it-works"');
 });
 it("leaves the homepage footer to the homepage and retains the shared footer elsewhere", () => {
-  expect(render("/")).not.toContain('class="site-footer"');
+  expect(render("/")).not.toContain('class="foundry-footer"');
   const html = render("/pricing");
-  expect(html).toContain('class="site-footer"');
+  expect(html).toContain('class="foundry-footer"');
   expect(html).toContain('href="/commercial-access-agreement"');
   expect(html).toContain('href="/privacy"');
 });

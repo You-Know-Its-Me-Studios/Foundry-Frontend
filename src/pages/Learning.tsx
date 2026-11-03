@@ -15,7 +15,7 @@ import { LearningNavigation } from "../courses/LearningNavigation";
 import { SessionCard } from "../components/SessionCard";
 import { useEffect, useState } from "react";
 import { SponsoredSlot } from "../components/SponsoredSlot";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -52,12 +52,12 @@ export function Learning({
   challenges?: boolean;
 }) {
   const [params, setParams] = useSearchParams(),
-    person = usePerson();
-  const publicBrowse = kind === "resources" || kind === "sessions";
+    person = usePerson(), location = useLocation();
+  const publicBrowse = kind === "resources" || kind === "sessions" || kind === "crews";
   const Header = publicBrowse ? BrowseHeader : PageHead;
   const [browseFiltersOpen, setBrowseFiltersOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(
-    () => window.matchMedia("(min-width:901px)").matches,
+    () => typeof window === "undefined" || window.matchMedia("(min-width:901px)").matches,
   );
   useEffect(() => {
     const media = window.matchMedia("(min-width:901px)"),
@@ -125,7 +125,7 @@ export function Learning({
               : "Host a Session";
   const entry = (challenge = false) => {
     if (kind === "reviews") return "/alloy/messages";
-    const path = `/workspace/editor/${kind}/new?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}${kind === "sessions" ? `&sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
+    const path = `/workspace/editor/${kind}/new?returnTo=${encodeURIComponent(location.pathname + location.search)}${kind === "sessions" ? `&sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
     return person ? path : `/sign-in?next=${encodeURIComponent(path)}`;
   };
   const sorting = (
@@ -264,7 +264,7 @@ export function Learning({
         />
       )}
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         retainContent={publicBrowse}
         error={state.error}
         retry={() => void state.refresh()}
@@ -330,7 +330,7 @@ export function Learning({
             />
           ) : (
             <>
-              <div className={publicBrowse ? "browse-grid" : "directory-list"}>
+              <div className={kind === "crews" ? "hub-directory-list" : publicBrowse ? "browse-grid" : "directory-list"}>
                 {state.data.items.map((r: any) =>
                   kind === "resources" ? (
                     <ResourceCard
@@ -341,7 +341,7 @@ export function Learning({
                   ) : kind === "sessions" ? (
                     <SessionCard browse session={r} key={r.id} />
                   ) : (
-                    <article key={r.id} className="record-row">
+                    <article key={r.id} className={kind === "crews" ? "record-row hub-directory-card" : "record-row"}>
                       <div>
                         <div className="tags">
                           {r.demo && <span>Demo</span>}
@@ -454,7 +454,7 @@ export function Learning({
           categories={params.get("categories")?.split(",") || []}
           disciplines={params.get("disciplines")?.split(",") || []}
         />
-        {!publicBrowse && kind !== "crews" && (
+        {!publicBrowse && (
           <LearningNavigation
             active={kind === "reviews" ? "reviews" : "resources"}
           />
@@ -466,7 +466,7 @@ export function Learning({
             onClose={() => setBrowseFiltersOpen(false)}
             filters={
               <>
-                <LearningNavigation
+                {kind !== "crews" && <LearningNavigation
                   active={
                     kind === "sessions"
                       ? challenges
@@ -474,7 +474,7 @@ export function Learning({
                         : "sessions"
                       : "resources"
                   }
-                />
+                />}
                 {filters}
               </>
             }

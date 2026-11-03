@@ -29,6 +29,8 @@ export const DEFAULT_PREFERENCES: AlloyPreferences = {
 };
 type State = {
   preferences: AlloyPreferences;
+  ready: boolean;
+  appearanceReady: boolean;
   loading: boolean;
   saving: boolean;
   error: string;
@@ -91,7 +93,7 @@ export function AlloyPreferencesProvider({
 }) {
   const { data } = useApp(),
     profileId = data.session.profileId;
-  const { home, loading, error: loadError, refresh } = useAlloy();
+  const { bootstrap, bootstrapLoading, bootstrapError, refresh } = useAlloy();
   const cachedAppearance = useMemo(
     () => profileId ? readAppearance(profileId) : undefined,
     [profileId],
@@ -129,14 +131,14 @@ export function AlloyPreferencesProvider({
     };
   }, [profileId]);
   useEffect(() => {
-    if (!profileId || !home?.preferences) return;
-    const next = home.preferences;
+    if (!profileId || !bootstrap?.preferences) return;
+    const next = bootstrap.preferences;
     setSaved((previous) =>
       previous?.profileId === profileId && previous.preferences.revision >= next.revision
         ? previous
         : { profileId, preferences: next },
     );
-  }, [profileId, home?.preferences]);
+  }, [profileId, bootstrap?.preferences]);
   useEffect(() => {
     if (!device.sounds) return;
     const enable = () => {
@@ -149,11 +151,12 @@ export function AlloyPreferencesProvider({
       window.removeEventListener("keydown", enable);
     };
   }, [device.sounds, profileId]);
-  const serverPreferences =
+  const serverPreferences = bootstrap ? (
     saved?.profileId === profileId &&
-    saved.preferences.revision >= (home?.preferences?.revision ?? -1)
+    saved.preferences.revision >= (bootstrap?.preferences?.revision ?? -1)
       ? saved.preferences
-      : home?.preferences;
+      : bootstrap.preferences
+  ) : undefined;
   const persisted = serverPreferences || {
     ...DEFAULT_PREFERENCES,
     appearance: cachedAppearance || DEFAULT_PREFERENCES.appearance,
@@ -166,7 +169,7 @@ export function AlloyPreferencesProvider({
     ? applyPatch(persisted, pending.patch)
     : persisted;
   async function update(patch: PreferencePatch) {
-    if (!profileId || busy.current?.profileId === profileId)
+    if (!profileId || currentProfile.current !== profileId || !serverPreferences || busy.current?.profileId === profileId)
       throw new Error("Wait for your settings to finish saving.");
     const actorId = profileId, token = ++requestToken.current;
     busy.current = { profileId: actorId, token };
@@ -180,7 +183,11 @@ export function AlloyPreferencesProvider({
           ? previous
           : { profileId: actorId, preferences: next },
       );
-      await refresh();
+      // The save response is authoritative. Navigation reconciliation continues
+      // independently and must not keep a confirmed settings save pending.
+      void refresh().catch((e) => {
+        if (currentProfile.current === actorId) setError(errorText(e));
+      });
     } catch (e) {
       if (currentProfile.current === actorId) setError(errorText(e));
       throw e;
@@ -208,9 +215,11 @@ export function AlloyPreferencesProvider({
     <Context.Provider
       value={{
         preferences,
-        loading: loading && !home,
+        ready: !!serverPreferences,
+        appearanceReady: !!serverPreferences || !!cachedAppearance,
+        loading: !serverPreferences && bootstrapLoading,
         saving,
-        error: error || loadError,
+        error: error || bootstrapError,
         update,
         refresh,
         device,

@@ -67,7 +67,7 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
   const data = state.data;
   return (
     <DataState
-      loading={state.loading}
+      loading={state.loading} hasData={state.data !== undefined}
       error={state.error}
       retry={() => void state.refresh()}
     >

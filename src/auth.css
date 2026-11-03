@@ -5,7 +5,7 @@
 .authentication-brand{display:inline-flex;align-items:center;gap:10px;width:fit-content;color:var(--text);font-size:23px;font-weight:600;letter-spacing:-.6px;text-decoration:none}
 .authentication-brand img{width:32px;height:36px;object-fit:contain}
 .authentication-form-content{width:min(360px,100%);margin:auto; padding:50px 0}
-.authentication-form-content h1{font:600 clamp(27px,3vw,34px)/1.15 Inter,sans-serif;letter-spacing:-1px;margin:0 0 12px;color:var(--text)}
+.authentication-form-content h1{font:600 clamp(27px,3vw,34px)/1.15 var(--body);letter-spacing:-1px;margin:0 0 12px;color:var(--text)}
 .authentication-form-content>p{color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 26px}
 .authentication-form-content .form-stack{gap:18px}
 .authentication-form-content .field{margin:0}
@@ -31,7 +31,7 @@
 .authentication-support{display:flex;flex-direction:column;justify-content:space-between;background:var(--panel2);border-left:1px solid var(--line);padding:44px 42px;color:var(--muted)}
 .authentication-support-mark{width:64px;height:74px;object-fit:contain;opacity:.9}
 .authentication-product{font-size:13px;color:var(--auth-accent);font-weight:600;margin-bottom:16px}
-.authentication-support h2{font:500 clamp(27px,3vw,37px)/1.2 Inter,sans-serif;letter-spacing:-1.2px;color:var(--text);margin:0 0 22px}
+.authentication-support h2{font:500 clamp(27px,3vw,37px)/1.2 var(--body);letter-spacing:-1.2px;color:var(--text);margin:0 0 22px}
 .authentication-support p{font-size:14px;line-height:1.8}
 .authentication-support ul{padding:0;margin:28px 0 0;list-style:none;display:grid;gap:16px;font-size:13px}
 .authentication-support li{border-top:1px solid var(--line);padding-top:14px}

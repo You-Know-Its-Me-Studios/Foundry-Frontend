@@ -1,3 +1,4 @@
+import { FoundryFooter } from "../components/FoundryFooter";
 import type { ChangeEventHandler, FormEventHandler, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -135,7 +136,6 @@ export function HomeView({
   return (
     <div className="foundry-home-page">
       {hero}
-      <div className="foundry-home-next-steps">{nextSteps}</div>
       <section
         className="foundry-home-introduction foundry-home-section"
         aria-labelledby="foundry-introduction-heading"
@@ -298,57 +298,8 @@ export function HomeView({
           Explore Foundry Plans <ArrowUpRight size={15} />
         </Link>
       </section>
-      <footer className="foundry-home-footer">
-        <div className="foundry-home-footer-intro">
-          <Link
-            to="/"
-            className="foundry-home-wordmark"
-            aria-label="Foundry Home"
-          >
-            <img
-              src="/media/foundry-mark.webp?v=amber"
-              alt=""
-              width="30"
-              height="34"
-            />
-            <span>foundry</span>
-          </Link>
-          <p>From Idea to Finished Work.</p>
-        </div>
-        <nav aria-label="Explore Foundry">
-          <strong>Explore</strong>
-          <Link to="/projects">Projects</Link>
-          <Link to="/people">People</Link>
-          <Link to="/learning">Learning</Link>
-          <Link to="/marketplace">Marketplace</Link>
-          <a href={alloy} target="_blank" rel="noopener noreferrer">
-            Alloy <ArrowUpRight size={13} />
-            <span className="sr-only"> in a New Tab</span>
-          </a>
-        </nav>
-        <nav aria-label="About Foundry">
-          <strong>Foundry</strong>
-          <Link to="/about">About</Link>
-          <Link to="/how-it-works">How It Works</Link>
-          <Link to="/pricing">Pricing</Link>
-          <Link to="/news">News</Link>
-          <Link to="/help">Help & FAQ</Link>
-        </nav>
-        <nav aria-label="Foundry Policies">
-          <strong>The Details</strong>
-          <Link to="/guidelines">Community Guidelines</Link>
-          <Link to="/terms">Terms of Service</Link>
-          <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/commercial-access-agreement">
-            Commercial Access Agreement
-          </Link>
-          {previewLinks}
-        </nav>
-        <div className="foundry-home-footer-bottom">
-          <small>© {new Date().getFullYear()} Foundry</small>
-          <span>Bring Your Idea. Build What Comes Next.</span>
-        </div>
-      </footer>
+      <div className="foundry-home-next-steps">{nextSteps}</div>
+      <FoundryFooter marketing alloy={alloy} previewLinks={previewLinks} />
     </div>
   );
 }

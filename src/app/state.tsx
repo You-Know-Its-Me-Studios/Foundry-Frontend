@@ -1,4 +1,5 @@
 import { PageResourceCache, resourceEntity, resourceReferences } from "./resources";
+import type { PublicSnapshot } from "./publicSnapshot";
 import { cancelApplicationRequests, currentApplication, dispatchAccountEvent, eventForApplication, type Application } from "../services/application";
 import {
   createContext,
@@ -34,6 +35,7 @@ export interface AppState {
   providers: AuthSession["providers"];
   data: ViewData;
   appLoading: boolean;
+  publicPresentation?: boolean;
   workspace?: WorkspaceSummary;
   loadError?: string;
   account: AuthSession["account"];
@@ -82,8 +84,14 @@ type RefreshRun = {
   promise: Promise<void>;
   again: boolean;
 };
-export function AppProvider({ children, application = currentApplication() }: { children: ReactNode; application?: Application }) {
-  const [resources] = useState(() => new PageResourceCache());
+export function AppProvider({ children, application = currentApplication(), publicSnapshot }: { children: ReactNode; application?: Application; publicSnapshot?: PublicSnapshot }) {
+  const [presentation] = useState(() => application === "foundry" && publicSnapshot?.location === window.location.pathname + window.location.search ? publicSnapshot : undefined);
+  const [resources] = useState(() => {
+    const cache = new PageResourceCache();
+    if (presentation) cache.seedPublic(presentation.resources);
+    return cache;
+  });
+  const initialPresentation = useRef(!!presentation);
   const [bootstrap, setBootstrap] = useState<BootstrapState>();
   const installed = useRef<BootstrapState>(undefined);
   const [error, setError] = useState<string>();
@@ -96,10 +104,11 @@ export function AppProvider({ children, application = currentApplication() }: { 
     activeRun = useRef<RefreshRun>(undefined),
     auxiliary = useRef(new Set<AbortController>());
   const install = useCallback((next: BootstrapState | undefined) => {
-    if (!next || installed.current?.data.session.profileId !== next.data.session.profileId) resources.clear();
-    else if (installed.current?.session.account?.identityRevision !== next.session.account?.identityRevision)
+    if (!next || !initialPresentation.current && installed.current?.data.session.profileId !== next.data.session.profileId) resources.clear();
+    else if (installed.current && installed.current.session.account?.identityRevision !== next.session.account?.identityRevision)
       void resources.invalidate(() => true, false, true, undefined, true);
     installed.current = next;
+    initialPresentation.current = false;
     setBootstrap(next);
   }, [resources]);
   const reportError = useCallback((value?: string) => {
@@ -442,8 +451,9 @@ export function AppProvider({ children, application = currentApplication() }: { 
         application,
         resources,
         providers: bootstrap?.session.providers || [],
-        data: bootstrap?.data || unloadedView,
+        data: bootstrap?.data || (initialPresentation.current && presentation?.location === window.location.pathname + window.location.search ? presentation.data : unloadedView),
         appLoading: !bootstrap,
+        publicPresentation: initialPresentation.current && presentation?.location === window.location.pathname + window.location.search,
         loadError: error,
         mfaChallenge: bootstrap?.session.mfaChallenge,
         account: bootstrap?.session.account || null,

@@ -1,3 +1,4 @@
+import { SectionNavigation } from "../components/SectionNavigation";
 import { useExpansion } from "../app/expansion";
 import { notificationServices } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
@@ -584,40 +585,10 @@ export function Settings() {
           }}
         />
       )}
-      <div className="tab-bar" role="group" aria-label="Profile Sections">
-        {[
-          "profile",
-          "portfolio",
-          "experience",
-          "availability",
-          "privacy",
-          "account",
-        ]
-          .filter((t) => isDemoMode || t !== "account")
-          .map((t) => (
-            <button
-              className={tab === t ? "active" : ""}
-            aria-pressed={tab === t}
-              key={t}
-              onClick={() =>
-                setParams((p) => {
-                  const next = new URLSearchParams(p);
-                  next.set("tab", t);
-                next.delete("page");
-                  return next;
-                })
-              }
-            >
-              {controlLabel(
-                t === "portfolio"
-                  ? "Work Samples"
-                  : t === "privacy"
-                    ? "Privacy & Visibility"
-                    : t,
-              )}
-            </button>
-          ))}
-      </div>
+      <SectionNavigation label="Profile Sections" value={tab}
+        items={["profile", "portfolio", "experience", "availability", "privacy", ...(isDemoMode ? ["account"] : [])].map(value => ({ value, label: value === "portfolio" ? "Work Samples" : value === "privacy" ? "Privacy & Visibility" : value.charAt(0).toUpperCase() + value.slice(1) }))}
+        onChange={value => setParams(previous => { const next = new URLSearchParams(previous); next.set("tab", value); next.delete("page"); return next; })}
+      />
       <form
         className="settings-form"
         noValidate
@@ -800,6 +771,7 @@ export function Settings() {
           </>
         ) : tab === "privacy" ? (
           <>
+            <section className="operational-section">
             <h2>Profile Visibility</h2>
             <ProfileVisibility
               value={draft.visibility}
@@ -826,6 +798,8 @@ export function Settings() {
             >
               Notification Preferences
             </Link>
+            </section>
+            <section className="operational-section">
             <h2>Blocked People</h2>
             {person.blockedIds.length ? (
               data.blockedPeople.map(({ id }) => (
@@ -851,6 +825,7 @@ export function Settings() {
             ) : (
               <p className="muted small">None</p>
             )}
+            </section>
           </>
         ) : (
           <>

@@ -97,6 +97,15 @@
   gap: 16px;
   margin-left: auto;
 }
+.header-account-slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 144px;
+  width: 144px;
+  min-height: var(--foundry-control-height, 40px);
+}
+.header-account-slot > .header-account-loading { width: 100%; text-align: right; }
 .header-account {
   gap: 16px;
   border-left: 1px solid var(--line);
@@ -195,12 +204,20 @@
 .workspace-navigation nav {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 1;
+  height: 48px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   gap: 4px 16px;
   min-width: 0;
 }
 .workspace-navigation nav a {
   display: flex;
+  flex: 0 0 auto;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   min-height: var(--foundry-control-height);
@@ -232,66 +249,44 @@
 .workspace-main {
   min-width: 0;
 }
-.site-footer {
-  padding-inline: var(--page-gutter);
-}
-.footer-top {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: var(--space-6);
-}
-.footer-top a {
-  overflow-wrap: anywhere;
-}
 .demo-ribbon {
   z-index: 40;
 }
-@media (max-width: 1499px) {
-  .site-header-inner {
-    justify-content: space-between;
-  }
-  .site-navigation-toggle {
-    display: inline-flex;
-  }
-  .site-navigation {
-    display: none;
-    position: absolute;
-    top: 100%;
-    inset-inline: 0;
-    max-height: calc(100dvh - var(--site-header-height, 68px));
-    overflow-y: auto;
-    padding: 16px var(--page-gutter) 24px;
-    background: var(--nav, #0c0e10);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 18px 28px #0005;
-  }
-  .site-navigation[data-open="true"] {
-    display: block;
-  }
-  .primary-navigation {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px 24px;
-  }
-  .primary-navigation a {
-    min-height: var(--foundry-control-height);
-    padding: 8px;
-  }
-  .secondary-navigation {
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  .secondary-navigation a {
-    min-height: var(--foundry-control-height);
-    padding: 8px;
-  }
-  .header-account {
-    border: 0;
-    padding-left: 0;
-  }
+/* The header chooses its layout from the measured complete navigation, not the route. */
+.site-header[data-navigation="inline"] .site-navigation-toggle { display: none; }
+.site-header[data-navigation="collapsed"] .site-header-inner { justify-content: space-between; }
+.site-header[data-navigation="collapsed"] .site-navigation-toggle { display: inline-flex; }
+.site-header[data-navigation="collapsed"] .site-navigation { display: none; position: absolute; top: 100%; inset-inline: 0; max-height: calc(100dvh - var(--site-header-height,68px)); overflow-y: auto; padding: 16px var(--page-gutter) 24px; background: var(--nav); border-bottom: 1px solid var(--line); box-shadow: 0 18px 28px #0005; }
+.site-header[data-navigation="collapsed"] .site-navigation[data-open="true"] { display: block; }
+.site-header[data-navigation="collapsed"] .primary-navigation { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px 24px; }
+.site-header[data-navigation="collapsed"] .primary-navigation a { min-height: var(--foundry-control-height); padding: 8px; }
+.site-header[data-navigation="collapsed"] .secondary-navigation { flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.site-header[data-navigation="collapsed"] .secondary-navigation a { min-height: var(--foundry-control-height); padding: 8px; }
+.site-header[data-navigation="collapsed"] .header-account { border: 0; padding-left: 0; }
+.site-header .site-navigation.site-navigation-measure { display: flex; position: absolute; inset: auto; left: -10000px; width: max-content; min-width: max-content; max-height: none; overflow: visible; visibility: hidden; pointer-events: none; padding: 0; border: 0; box-shadow: none; gap: 24px; }
+.site-header .site-navigation-measure :is(.primary-navigation,.secondary-navigation) { display: flex; width: max-content; flex-wrap: nowrap; gap: 24px; padding: 0; margin: 0; border: 0; }
+.site-header .site-navigation-measure :is(.primary-navigation,.secondary-navigation) a { padding-inline: 0; min-height: 67px; }
+/* Public first-paint HTML has no measured state until the controller mounts. */
+@media (max-width: 760px) {
+  .site-header:not([data-navigation]) .site-navigation { display: none; }
+  .site-header:not([data-navigation]) .site-navigation-toggle { display: inline-flex; }
 }
+@media (max-width: 600px) {
+  .header-account-slot { flex-basis: 128px; width: 128px; }
+}
+.foundry-footer { display: grid; grid-template-columns: 1.2fr repeat(3,1fr); gap: 36px; max-width: 1600px; margin: 0 auto; padding: 48px var(--page-gutter,40px) 24px; border-top: 1px solid var(--line); color: var(--muted); font: 12px/1.7 var(--body); }
+.foundry-footer-marketing { padding-block: 64px 24px; }
+.foundry-footer-wordmark { display: inline-flex; align-items: center; gap: 12px; color: var(--text); font: 600 28px/1.2 var(--body); letter-spacing: -.04em; }
+.foundry-footer-wordmark img { object-fit: contain; }
+.foundry-footer-intro p { margin-top: 24px; }
+.foundry-footer nav { display: flex; flex-direction: column; align-items: start; gap: 12px; }
+.foundry-footer nav strong { margin-bottom: 8px; font-weight: 600; color: var(--text); }
+.foundry-footer nav a { color: var(--muted); overflow-wrap: anywhere; }
+.foundry-footer nav a:hover { color: var(--text); }
+.foundry-footer nav a svg { display: inline; vertical-align: middle; }
+.foundry-footer-bottom { grid-column: 1/-1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; margin-top: 20px; border-top: 1px solid var(--line); }
+.foundry-footer-bottom small { font-size: inherit; }
+@media(max-width:760px) { .foundry-footer { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 32px 20px 24px; gap: 28px; } .foundry-footer-intro { grid-column: 1/-1; } .foundry-footer-marketing { padding-top: 40px; } }
 @media (max-width: 900px) {
   .workspace-navigation {
     display: block;
@@ -322,6 +317,8 @@
   }
   .workspace-navigation nav {
     display: none;
+    height: auto;
+    overflow: visible;
     margin-top: 16px;
   }
   .workspace-navigation[data-open="true"] nav {
@@ -378,7 +375,7 @@
   .header-sign-in {
     padding-inline: 10px;
   }
-  .primary-navigation {
+  .site-header[data-navigation="collapsed"] .primary-navigation {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 16px;
   }

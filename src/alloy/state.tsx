@@ -1,5 +1,5 @@
 import { reconcilePageResources } from "./pageResources";
-import type { ResourceOptions } from "../app/resources";
+import { accessFailure, type ResourceOptions } from "../app/resources";
 import { usePageResource } from "../app/usePageResource";
 import {
   createContext,
@@ -16,7 +16,7 @@ import { useApp } from "../app/state";
 import { isDemoMode } from "../services/api";
 import { currentApplication, dispatchAccountEvent } from "../services/application";
 import { useLocation } from "react-router-dom";
-import { alloyApi, type Home } from "./api";
+import { alloyApi, type Bootstrap, type Community, type Conversation, type Home } from "./api";
 import { connectAlloyLive, type LiveBatch } from "./live";
 import { MessagingSession } from "./delivery";
 import { redactConversationPreview, type RetainedData, type RetainedResource, type HistoryData, type HistoryKey } from "./retained";
@@ -194,7 +194,9 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   // The public session identifies the account by profileId; logout/session
   // changes clear that identity and dispose its scoped messaging state.
   const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, alloySession]);
-  const [state, setState] = useState<{ home?: Home; loading: boolean; error: string }>({ loading: true, error: "" });
+  const [state, setState] = useState<{ profileId?: string; home?: Home; loading: boolean; error: string }>({ loading: true, error: "" });
+  const [bootstrapState, setBootstrapState] = useState<{ profileId: string; data?: Bootstrap; error: string }>();
+  const [routeContext, setRouteContext] = useState<RouteContext>();
   const homeRef = useRef(state.home); homeRef.current = state.home;
   const summaryReload = useRef<() => Promise<void>>(async () => {}), navigationReload = useRef<() => Promise<void>>(async () => {});
   const activeRef = useRef(active); activeRef.current = active;
@@ -236,7 +238,9 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => { await summaryReload.current(); if (activeRef.current) await navigationReload.current(); }, []);
   useEffect(() => {
     generation.current++; abortPages(); selectedAttempt.current = ""; liveChanges.current.clear(); revoked.current.clear(); revokedHubs.current.clear(); hubRevisions.current.clear(); directUnread.current = 0;
-    setState({ loading: !!profileId && !isDemoMode, error: "" });
+    setState({ profileId: profileId || undefined, loading: !!profileId && !isDemoMode, error: "" });
+    setBootstrapState(undefined);
+    setRouteContext(undefined);
     if (isDemoMode || !profileId || appLoading) { unreadError = ""; publishAlloyUnread(0); return; }
     if (alloySession) messaging.resume();
     let cancelled = false, disconnect: (() => void) | undefined, pending: Promise<void> | undefined, again = false, initialized = false;
@@ -267,9 +271,11 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       reconcilePageResources(resources, communityId ? { ...event, communityId } : event);
       if (event.type === "conversation.authorized" && event.conversationId && revoked.current.delete(event.conversationId)) {
         selectedAttempt.current = "";
+        setRouteContext(previous => previous?.route === `/alloy/messages/${event.conversationId}` ? undefined : previous);
         setState(previous => ({ ...previous }));
       }
       if (event.type === "community.revoked" && event.communityId) {
+        setRouteContext(previous => previous && (previous.community?.id === event.communityId || previous.conversation?.communityId === event.communityId) ? { ...previous, conversation: undefined, community: undefined, resolved: true } : previous);
         revokedHubs.current.add(event.communityId);
         hubRevisions.current.set(event.communityId, (hubRevisions.current.get(event.communityId) || 0) + 1);
         const ids = new Set([...(homeRef.current?.conversations || []).filter(row => row.communityId === event.communityId).map(row => row.id), ...messaging.conversations.ids(event.communityId)]);
@@ -278,6 +284,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       }
       if (event.type !== "conversation.revoked" || !event.conversationId) return;
       revoked.current.add(event.conversationId); liveChanges.current.delete(event.conversationId);
+      setRouteContext(previous => previous && previous.conversation?.id === event.conversationId ? { ...previous, conversation: undefined, community: undefined, resolved: true } : previous);
       setState(previous => previous.home ? { ...previous, home: { ...previous.home, conversations: previous.home.conversations.filter(row => row.id !== event.conversationId) } } : previous);
     });
     async function reconcile(event: import("./live").LiveEvent) {
@@ -371,13 +378,13 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       if (cancelled || !allowed()) return;
       if (pending) { again = true; return pending; }
       pending = (async () => {
+        const run = generation.current;
         try {
-          const run = generation.current;
           if (!alloySession) {
             const summary = await alloyApi.countSummary(controller.signal);
             if (cancelled || run !== generation.current) return;
             publishAlloyUnread(summary.unread); unreadError = ""; listeners.forEach(listener => listener());
-            setState({ loading: false, error: "" });
+            setState({ profileId: profileId || undefined, loading: false, error: "" });
             return;
           }
           const summary = await alloyApi.summary(controller.signal);
@@ -389,9 +396,18 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           setState(previous => ({ ...previous, error: "", loading: activeRef.current ? previous.loading : false, home: previous.home ? { ...previous.home, directUnread: summary.directUnread, messageNotificationsEnabled: summary.messageNotificationsEnabled } : undefined }));
           await notices(summary, run);
           if (run !== generation.current) { again = true; return; }
-          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setState({ loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); });
+          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setBootstrapState(undefined); setState({ profileId: profileId || undefined, loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); });
         } catch (error) {
-          if (!cancelled) { unreadError = errorText(error); listeners.forEach(listener => listener()); setState(previous => ({ ...previous, home: error && typeof error === "object" && "code" in error && ["AUTH", "PERMISSION", "NOT_FOUND"].includes(String(error.code)) ? undefined : previous.home, loading: false, error: unreadError })); }
+          if (!cancelled && run === generation.current) {
+            const denied = accessFailure(error);
+            if (denied) {
+              generation.current++; abortPages();
+              setBootstrapState({ profileId: profileId!, error: errorText(error) });
+              setRouteContext(undefined);
+            }
+            unreadError = errorText(error); listeners.forEach(listener => listener());
+            setState(previous => ({ ...previous, home: denied ? undefined : previous.home, loading: false, error: unreadError }));
+          }
         } finally { pending = undefined; if (again && !cancelled) { again = false; void load(); } }
       })();
       return pending;
@@ -411,37 +427,68 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       const run = generation.current, route = routeRef.current, started = new Map(liveChanges.current);
       selectedAttempt.current = `${profileId}:${route}:${run}`;
       running = (async () => {
+        let actorDenied = false;
         try {
           const conversationId = /^\/alloy\/messages\/([^/]+)/.exec(route)?.[1];
           const retainedBase = homeRef.current?.profileId === profileId ? homeRef.current : undefined;
-          const [base, direct, hubs, invitations, selected] = await Promise.all([
-            retainedBase ? alloyApi.preferences(controller.signal).then(preferences => ({ ...retainedBase, preferences })) : alloyApi.bootstrap(controller.signal),
-            alloyApi.navigation("direct", { ...(conversationId && conversationId !== "new" ? { conversationId } : {}) }, controller.signal),
-            alloyApi.navigation("hubs", {}, controller.signal),
-            alloyApi.navigation("invitations", {}, controller.signal),
-            conversationId && conversationId !== "new" ? alloyApi.conversationSummary(conversationId, controller.signal).catch(error => {
+          // Preferences belong to the authenticated actor, not to completion of
+          // unrelated navigation populations. Publish this existing read early.
+          const baseRequest = (retainedBase ? alloyApi.preferences(controller.signal).then(preferences => ({ ...retainedBase, preferences })) : alloyApi.bootstrap(controller.signal)).then(base => {
+            if (cancelled || run !== generation.current || actorDenied) return base;
+            if (base.profileId !== profileId) throw new Error("Your Alloy account changed. Reload Alloy to continue.");
+            setBootstrapState(previous => ({ profileId, error: "", data: previous?.profileId === profileId && previous.data && previous.data.preferences.revision > base.preferences.revision ? { ...base, preferences: previous.data.preferences } : base }));
+            return base;
+          }).catch(error => {
+            if (!cancelled && run === generation.current) {
+              actorDenied ||= accessFailure(error);
+              setBootstrapState(previous => ({ profileId, error: errorText(error), data: actorDenied ? undefined : previous?.profileId === profileId ? previous.data : undefined }));
+              if (actorDenied) setRouteContext({ profileId, route, resolved: true, error: errorText(error) });
+            }
+            throw error;
+          });
+          const selectedRequest = conversationId && conversationId !== "new" ? alloyApi.conversationSummary(conversationId, controller.signal).catch(error => {
               if (cancelled || run !== generation.current) return undefined;
               if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) { messaging.receive({ seq: 0, type: "conversation.revoked", conversationId }); return undefined; }
               throw error;
-            }) : Promise.resolve(undefined),
-          ]);
-          if (cancelled || run !== generation.current || route !== routeRef.current) { again = !cancelled; return; }
-          const hubId = /^\/alloy\/communities\/([^/]+)/.exec(route)?.[1] || selected?.communityId;
-          const rooms = hubId && hubId !== "new" ? await alloyApi.navigation("rooms", { communityId: hubId }, controller.signal).catch(error => {
-            if (cancelled || run !== generation.current) return undefined;
-            if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) { messaging.receive({ seq: 0, type: "community.revoked", communityId: hubId }); return undefined; }
+            }) : Promise.resolve(undefined);
+          const contextRequest = selectedRequest.then(async selected => {
+            const hubId = /^\/alloy\/communities\/([^/]+)/.exec(route)?.[1] || selected?.communityId;
+            const rooms = hubId && hubId !== "new" ? await alloyApi.navigation("rooms", { communityId: hubId }, controller.signal).catch(error => {
+              if (cancelled || run !== generation.current) return undefined;
+              if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) { messaging.receive({ seq: 0, type: "community.revoked", communityId: hubId }); return undefined; }
+              throw error;
+            }) : undefined;
+            if (!cancelled && run === generation.current && !actorDenied && route === routeRef.current) setRouteContext({ profileId, route, conversation: selected && !revoked.current.has(selected.id) && !revokedHubs.current.has(selected.communityId || "") ? selected : undefined, community: rooms?.communities.find(hub => hub.id === hubId && !revokedHubs.current.has(hub.id)), resolved: true, error: "" });
+            return { selected, rooms, hubId };
+          }).catch(error => {
+            if (!cancelled && run === generation.current && route === routeRef.current) setRouteContext({ profileId, route, resolved: true, error: errorText(error) });
             throw error;
-          }) : undefined;
+          });
+          const [base, direct, hubs, invitations, { selected, rooms, hubId }] = await Promise.all([
+            baseRequest,
+            alloyApi.navigation("direct", { ...(conversationId && conversationId !== "new" ? { conversationId } : {}) }, controller.signal),
+            alloyApi.navigation("hubs", {}, controller.signal),
+            alloyApi.navigation("invitations", {}, controller.signal),
+            contextRequest,
+          ]);
           if (cancelled || run !== generation.current || route !== routeRef.current) { again = !cancelled; return; }
           setState(previous => {
             const retained = previous.home?.profileId === profileId ? previous.home : undefined;
-            return { loading: false, error: "", home: { ...base, directUnread: directUnread.current, conversationRequests: invitations.conversationRequests,
+            return { profileId, loading: false, error: "", home: { ...base, directUnread: directUnread.current, conversationRequests: invitations.conversationRequests,
               communities: [...new Map([...(retained?.communities || []), ...hubs.communities, ...(rooms?.communities || [])].filter(c => !revokedHubs.current.has(c.id)).map(c => [c.id, c])).values()],
               conversations: [...new Map([...(retained?.conversations || []), ...[...direct.conversations, ...(rooms?.conversations || []), ...(selected ? [selected] : [])].map(c => latestConversation(c, started, liveChanges.current))].filter(c => !revoked.current.has(c.id) && !revokedHubs.current.has(c.communityId || "")).map(c => [c.id, c])).values()],
               requests: [], pages: { direct: direct.next, hubs: hubs.next, invitations: invitations.next, ...(hubId ? { [`rooms:${hubId}`]: rooms?.next } : {}), ...retained?.pages },
             } };
           });
-        } catch (error) { if (!cancelled && run === generation.current) setState(previous => ({ ...previous, home: error && typeof error === "object" && "code" in error && String(error.code) === "AUTH" ? undefined : previous.home, loading: false, error: errorText(error) })); }
+        } catch (error) { if (!cancelled && run === generation.current) {
+          const expired = accessFailure(error);
+          if (expired) {
+            actorDenied = true;
+            setBootstrapState({ profileId, error: errorText(error) });
+            setRouteContext({ profileId, route, resolved: true, error: errorText(error) });
+          }
+          setState(previous => ({ ...previous, home: expired ? undefined : previous.home, loading: false, error: errorText(error) }));
+        } }
         finally { running = undefined; if (again && !cancelled) { again = false; void load(); } }
       })(); return running;
     };
@@ -462,16 +509,24 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
         if (conversation.communityId) await loadPage("rooms", conversation.communityId);
       }).catch(error => {
         if (controller.signal.aborted || run !== generation.current) return;
+        if (routeRef.current === location.pathname) setRouteContext({ profileId: profileId!, route: location.pathname, resolved: true, error: error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code)) ? "" : errorText(error) });
         if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) messaging.receive({ seq: 0, type: "conversation.revoked", conversationId });
         else setState(previous => ({ ...previous, error: errorText(error) }));
       }).finally(() => { if (pageRequests.current.get(key)?.controller === controller) pageRequests.current.delete(key); });
       pageRequests.current.set(key, { controller, generation: run, promise });
     }
-    if (hubId && hubId !== "new" && !Object.hasOwn(state.home.pages || {}, `rooms:${hubId}`)) void loadPage("rooms", hubId).catch(error => setState(previous => ({ ...previous, error: errorText(error) })));
+    if (hubId && hubId !== "new" && !Object.hasOwn(state.home.pages || {}, `rooms:${hubId}`)) void loadPage("rooms", hubId).catch(error => {
+      if (routeRef.current === location.pathname) setRouteContext({ profileId: profileId!, route: location.pathname, resolved: true, error: errorText(error) });
+      setState(previous => ({ ...previous, error: errorText(error) }));
+    });
   }, [location.pathname, state.home, active, profileId, loadPage, messaging]);
-  return <Context.Provider value={{ ...state, home: state.home?.profileId === profileId ? state.home : undefined, messaging, refresh, loadPage }}>{children}</Context.Provider>;
+  const currentActor = state.profileId === (profileId || undefined);
+  const bootstrap = bootstrapState?.profileId === profileId ? bootstrapState.data : undefined;
+  const bootstrapError = bootstrapState?.profileId === profileId ? bootstrapState.error : "";
+  return <Context.Provider value={{ home: currentActor && state.home?.profileId === profileId ? state.home : undefined, loading: !!profileId && (!currentActor || state.loading), error: currentActor ? state.error : "", routeContext: routeContext?.profileId === profileId && routeContext.route === location.pathname ? routeContext : undefined, bootstrap, bootstrapLoading: !!profileId && !bootstrap && !bootstrapError, bootstrapError, messaging, refresh, loadPage }}>{children}</Context.Provider>;
 }
-const Context = createContext<{ messaging: MessagingSession; home?: Home; loading: boolean; error: string; refresh: () => Promise<void>; loadPage: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", communityId?: string, after?: string) => Promise<void> } | null>(null);
+type RouteContext = { profileId: string; route: string; conversation?: Conversation; community?: Community; resolved: boolean; error: string };
+const Context = createContext<{ messaging: MessagingSession; home?: Home; loading: boolean; error: string; routeContext?: RouteContext; bootstrap?: Bootstrap; bootstrapLoading: boolean; bootstrapError: string; refresh: () => Promise<void>; loadPage: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", communityId?: string, after?: string) => Promise<void> } | null>(null);
 export function useAlloy() {
   const state = useContext(Context);
   if (!state) throw new Error("AlloyUnreadBridge is missing");

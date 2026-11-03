@@ -26,8 +26,19 @@ export function CourseInstruction({ text }: { text: string }) {
       while (i < lines.length && /^[-*]\s+/.test(lines[i])) items.push(<li key={i}>{inline(lines[i++].replace(/^[-*]\s+/, ""))}</li>);
       blocks.push(<ul key={i}>{items}</ul>); continue;
     }
+    const ordered = /^(\d+)\.\s+(.+)$/.exec(lines[i]);
+    if (ordered) {
+      const items: ReactNode[] = [], start = Number(ordered[1]);
+      let expected = start;
+      while (i < lines.length) {
+        const item = /^(\d+)\.\s+(.+)$/.exec(lines[i]);
+        if (!item || Number(item[1]) !== expected) break;
+        items.push(<li key={i}>{inline(item[2])}</li>); i++; expected++;
+      }
+      blocks.push(<ol key={i} start={start}>{items}</ol>); continue;
+    }
     const paragraph: string[] = [];
-    while (i < lines.length && lines[i].trim() && !/^(?:#{1,3}\s|```|[-*]\s)/.test(lines[i])) paragraph.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() && !/^(?:#{1,3}\s|```|[-*]\s|\d+\.\s)/.test(lines[i])) paragraph.push(lines[i++]);
     if (!paragraph.length) paragraph.push(lines[i++]);
     blocks.push(<p key={i}>{inline(paragraph.join("\n"))}</p>);
   }

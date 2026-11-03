@@ -436,11 +436,32 @@ function OrderedRecords<T extends { id: string }>({
     [next[i], next[i + delta]] = [next[i + delta], next[i]];
     onChange(next);
   };
+  const addRecord = (
+    <button
+      type="button"
+      className="button subtle"
+      onClick={() => {
+        const next = create();
+        onChange([...items, next]);
+        setOpenId(next.id);
+      }}
+    >
+      <Plus size={16} />
+      Add{controlLabel(" ")}
+      {controlLabel(
+        title === "Technology Experience" ? "Tool or Technology"
+          : title === "Professional Experience" ? "Position"
+          : title === "Shipped Work" ? "Release"
+          : title === "Education & Training" ? "Education or Training"
+          : title === "Work Samples" ? "Work Sample" : "Case Study",
+      )}
+    </button>
+  );
   return (
-    <section className="record-group">
-      <div className="section-heading">
-        <h2>{title}</h2>
-        <Badge>{items.length}</Badge>
+    <section className="record-group operational-section">
+      <div className="section-heading operational-section-heading">
+        <div className="operational-section-title"><h2>{title}</h2><Badge>{items.length}</Badge></div>
+        {addRecord}
       </div>
       {items.map((item, i) => (
         <details
@@ -493,31 +514,6 @@ function OrderedRecords<T extends { id: string }>({
           )}
         </details>
       ))}
-      <button
-        type="button"
-        className="button subtle"
-        onClick={() => {
-          const next = create();
-          onChange([...items, next]);
-          setOpenId(next.id);
-        }}
-      >
-        <Plus size={16} />
-        Add{controlLabel(" ")}
-        {controlLabel(
-          title === "Technology Experience"
-            ? "Tool or Technology"
-            : title === "Professional Experience"
-              ? "Position"
-              : title === "Shipped Work"
-                ? "Release"
-                : title === "Education & Training"
-                  ? "Education or Training"
-                  : title === "Work Samples"
-                    ? "Work Sample"
-                    : "Case Study",
-        )}
-      </button>
     </section>
   );
 }
@@ -621,7 +617,7 @@ export function ProfessionalEditor({
                   ))}
                 </select>
               </Field>
-              <Field label="Self-Assessed Proficiency">
+              <Field label="Self-Assessed Proficiency" hint={PROFICIENCIES.find(([id]) => id === x.proficiency)?.[2]}>
                 <select
                   value={x.proficiency}
                   onChange={(e) =>
@@ -639,9 +635,6 @@ export function ProfessionalEditor({
                 </select>
               </Field>
             </div>
-            <p className="small muted proficiency-definition">
-              {PROFICIENCIES.find(([id]) => id === x.proficiency)?.[2]}
-            </p>
             <Field label="What I Use It For" required>
               <textarea
                 rows={3}
@@ -819,7 +812,7 @@ export function ProfessionalEditor({
     </>
   ) : (
     <>
-      <section className="record-group">
+      <section className="record-group operational-section">
         <h2>Portfolio</h2>
         <div className="actions">
           <button

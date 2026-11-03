@@ -113,7 +113,7 @@ export function Administration() {
               <Link to="/administration/marketplace">Marketplace</Link>
             </nav>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -678,7 +678,7 @@ export function Administration() {
                   </Link>
                 </div>
                 <DataState
-                  loading={content.loading}
+                  loading={content.loading} hasData={content.data !== undefined}
                   error={content.error}
                   retry={() => void content.refresh()}
                 >

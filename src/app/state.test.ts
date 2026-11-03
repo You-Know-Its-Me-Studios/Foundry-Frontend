@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AuthSession } from "../services/api";
 import type { Profile, ViewData } from "../domain/models";
+import type { PublicSnapshot } from "./publicSnapshot";
 
 const mocks = vi.hoisted(() => ({
   user: null as string | null,
@@ -161,13 +162,13 @@ function Probe() {
     }),
   );
 }
-async function mount() {
+async function mount(publicSnapshot?: PublicSnapshot) {
   await act(async () =>
     root.render(
       createElement(
         MemoryRouter,
         {},
-        createElement(AppProvider, { children: createElement(Probe) }),
+        createElement(AppProvider, { children: createElement(Probe), publicSnapshot }),
       ),
     ),
   );
@@ -213,6 +214,44 @@ it("renders children immediately but keeps an unresolved account distinct from s
   );
   expect(container.textContent).toContain("Sign In to Continue");
   expect(mocks.summary).not.toHaveBeenCalled();
+});
+
+function publicSnapshot(): PublicSnapshot {
+  const data = view(null);
+  data.profiles = [{ ...profile("public-orientation"), visibility: "public" }];
+  return { version: 1, location: window.location.pathname + window.location.search, data, resources: [{ key: "catalog:false:", data: { items: [], total: 0 } }] };
+}
+it("uses public orientation only initially and never resurrects it after an account clear", async () => {
+  mocks.user = "member-a";
+  const initial = deferred<AuthSession>();
+  mocks.session.mockReturnValueOnce(initial.promise);
+  await mount(publicSnapshot());
+  expect(latest.data.profiles.map(profile => profile.id)).toEqual(["public-orientation"]);
+  expect(latest.account).toBeNull();
+  expect(latest.appLoading).toBe(true);
+  expect(latest.publicPresentation).toBe(true);
+  await act(async () => initial.resolve(session("member-a")));
+  expect(latest.account?.email).toBe("member-a@example.test");
+  const next = deferred<AuthSession>();
+  mocks.user = "member-b";
+  mocks.session.mockReturnValueOnce(next.promise);
+  await act(async () => window.dispatchEvent(new CustomEvent("foundry-account-changed", { detail: { application: "foundry" } })));
+  expect(latest.appLoading).toBe(true);
+  expect(latest.account).toBeNull();
+  expect(latest.data.profiles).toEqual([]);
+  expect(latest.publicPresentation).toBe(false);
+  expect(latest.resources.get("catalog:false:").snapshot().data).toBeUndefined();
+  await act(async () => next.resolve(session("member-b")));
+  expect(latest.data.profiles.map(profile => profile.id)).toEqual(["member-b"]);
+});
+it("clears public orientation when the initial session and view do not agree", async () => {
+  mocks.user = "member-a";
+  mocks.view.mockResolvedValueOnce(view("member-b"));
+  await mount(publicSnapshot());
+  expect(latest.loadError).toContain("session changed");
+  expect(latest.data.profiles).toEqual([]);
+  expect(latest.account).toBeNull();
+  expect(latest.publicPresentation).toBe(false);
 });
 it("coalesces focus while pending and installs account and scoped view together", async () => {
   mocks.user = "member-a";

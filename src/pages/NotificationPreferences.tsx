@@ -67,7 +67,7 @@ export function NotificationPreferences() {
         <h1 id="notification-preferences-title">Notification preferences</h1>
       </header>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
