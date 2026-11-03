@@ -224,7 +224,8 @@ try {
   assert.ok(homeDocument.querySelector(".site-header.foundry-home-header .primary-navigation"));
   assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);
-  assert.ok(homeDocument.querySelector('.foundry-home-hero[data-visual="still"] .foundry-vortex-still[src="/media/foundry-vortex-still.svg"]'));
+  assert.ok(homeDocument.querySelector('.foundry-home-hero[data-visual="still"] .foundry-vortex-still img[src="/media/foundry-vortex-900.webp"]'));
+  assert.ok(homeDocument.querySelector('.foundry-vortex-still source[media="(max-width: 759px)"][srcset="/media/foundry-vortex-mobile.webp"]'));
   assert.equal(homeDocument.querySelectorAll(".foundry-stage-group").length, 4);
   assert.equal(homeDocument.querySelectorAll(".foundry-stage-total").length, 4);
   assert.ok(homeDocument.querySelector('.foundry-home-primary[href="/register?app=foundry&next=%2Fprojects%2Fnew"]'));

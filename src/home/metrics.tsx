@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 import { API_ROOT } from "../services/connection";
 
 export type PublicMetrics = {
@@ -27,15 +27,11 @@ function parseMetrics(value: unknown): PublicMetrics {
   return record as PublicMetrics;
 }
 
-export function usePublicMetrics(surface: RefObject<HTMLElement | null>) {
+export function usePublicMetrics() {
   const [data, setData] = useState(cached),
-    [error, setError] = useState(false),
-    [visible, setVisible] = useState(false);
+    [error, setError] = useState(false);
   useEffect(() => {
-    const area = surface.current;
-    if (!area) return;
-    let inView = false,
-      timer: ReturnType<typeof setTimeout> | undefined,
+    let timer: ReturnType<typeof setTimeout> | undefined,
       controller: AbortController | undefined,
       disposed = false;
     const clear = () => {
@@ -85,70 +81,30 @@ export function usePublicMetrics(surface: RefObject<HTMLElement | null>) {
     }
     function visibility() {
       clear();
-      setVisible(inView && !document.hidden);
       if (!document.hidden) void refresh();
     }
-    const observer = new IntersectionObserver((entries) => {
-      inView = entries[0]?.isIntersecting || false;
-      setVisible(inView && !document.hidden);
-    });
-    observer.observe(area);
     document.addEventListener("visibilitychange", visibility);
     void refresh();
     return () => {
       disposed = true;
       clear();
-      observer.disconnect();
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [surface]);
-  return { data, error, visible };
+  }, []);
+  return { data, error };
 }
 
-export function MetricCounter({
+export function MetricTotal({
   value,
-  visible,
-  reduced,
   failed,
 }: {
   value?: number;
-  visible: boolean;
-  reduced: boolean;
   failed: boolean;
 }) {
-  const output = useRef<HTMLSpanElement>(null),
-    current = useRef(0),
-    completed = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    if (value === undefined || !output.current || (!visible && !reduced))
-      return;
-    const node = output.current;
-    if (reduced || completed.current === value) {
-      current.current = value;
-      node.textContent = formatter.format(value);
-      completed.current = value;
-      return;
-    }
-    let frame = 0,
-      started: number | undefined;
-    const initial = current.current;
-    function tick(time: number) {
-      started ??= time;
-      const progress = Math.min(1, (time - started) / 1100);
-      current.current = Math.round(
-        initial + (value! - initial) * (1 - (1 - progress) ** 3),
-      );
-      node.textContent = formatter.format(current.current);
-      if (progress < 1) frame = requestAnimationFrame(tick);
-      else completed.current = value;
-    }
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [value, visible, reduced]);
   return (
     <>
-      <span ref={output} className="foundry-stage-total" aria-hidden="true">
-        {value === undefined ? (failed ? "—" : "…") : undefined}
+      <span className="foundry-stage-total" aria-hidden="true">
+        {value === undefined ? (failed ? "—" : "…") : formatter.format(value)}
       </span>
       <span className="sr-only">
         {value === undefined

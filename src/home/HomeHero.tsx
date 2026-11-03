@@ -2,12 +2,11 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { stages, type StageIndex } from "./stages";
 import type { Vortex } from "./vortex/renderer";
 import { HomeHeroView } from "./HomeHeroView";
-import { MetricCounter, usePublicMetrics } from "./metrics";
+import { MetricTotal, usePublicMetrics } from "./metrics";
 
 export function HomeHero({ start }: { start: string }) {
   const [selected, setSelected] = useState<StageIndex>(0),
-    [ready, setReady] = useState(false),
-    [reduced, setReduced] = useState(false);
+    [ready, setReady] = useState(false);
   const surface = useRef<HTMLElement>(null),
     mount = useRef<HTMLDivElement>(null),
     engine = useRef<Vortex | undefined>(undefined);
@@ -15,7 +14,7 @@ export function HomeHero({ start }: { start: string }) {
     selectedRef = useRef(selected);
   const connectors = useRef<(HTMLSpanElement | null)[]>([]);
   const id = useId();
-  const metrics = usePublicMetrics(surface);
+  const metrics = usePublicMetrics();
   selectedRef.current = selected;
   useEffect(() => {
     const host = mount.current,
@@ -23,10 +22,6 @@ export function HomeHero({ start }: { start: string }) {
     if (!host || !area) return;
     let disposed = false,
       started = false;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const preference = () => setReduced(media.matches);
-    preference();
-    media.addEventListener("change", preference);
     const observer = new IntersectionObserver(
       (entries) => {
         if (started || !entries.some((entry) => entry.isIntersecting)) return;
@@ -61,7 +56,6 @@ export function HomeHero({ start }: { start: string }) {
     return () => {
       disposed = true;
       observer.disconnect();
-      media.removeEventListener("change", preference);
       engine.current?.dispose();
       engine.current = undefined;
     };
@@ -102,12 +96,7 @@ export function HomeHero({ start }: { start: string }) {
       onChoose={choose}
       onKeyDown={keys}
       renderMetric={(metric) => (
-        <MetricCounter
-          value={metrics.data?.[metric]}
-          visible={metrics.visible}
-          reduced={reduced}
-          failed={metrics.error}
-        />
+        <MetricTotal value={metrics.data?.[metric]} failed={metrics.error} />
       )}
       metricStatus={
         metrics.error || !metrics.data

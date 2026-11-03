@@ -9,6 +9,7 @@ import { HomeHeroView } from "./HomeHeroView";
 
 const mocks = vi.hoisted(() => ({
   select: vi.fn(),
+  create: vi.fn(),
   dispose: vi.fn(),
   host: undefined as HTMLDivElement | undefined,
   options: undefined as any,
@@ -19,6 +20,7 @@ vi.mock("./metrics", async (original) => ({
 }));
 vi.mock("./vortex/renderer", () => ({
   createVortex: (host: HTMLDivElement, options: any) => {
+    mocks.create();
     mocks.host = host;
     mocks.options = options;
     options.ready();
@@ -50,6 +52,7 @@ beforeEach(() => {
   document.body.append(container);
   root = createRoot(container);
   mocks.select.mockClear();
+  mocks.create.mockClear();
   mocks.dispose.mockClear();
 });
 afterEach(async () => {
@@ -70,6 +73,9 @@ function comparableMarkup(element: Element) {
   const clone = element.cloneNode(true) as Element;
   // React DOM sets image sources last; HTML attribute order has no presentation meaning.
   for (const node of [clone, ...clone.querySelectorAll("*")]) {
+    // DOM CSS serialization adds spaces/semicolons to the same SSR declarations.
+    if (node instanceof HTMLElement && node.hasAttribute("style"))
+      node.setAttribute("style", node.style.cssText);
     const attributes = [...node.attributes].sort((left, right) =>
       left.name.localeCompare(right.name),
     );
@@ -135,4 +141,36 @@ it("keeps stage keyboard navigation, focus and the animation surface connected",
   ).toBe("live");
   await act(() => root.render(null));
   expect(mocks.dispose).toHaveBeenCalledOnce();
+});
+
+it("keeps one renderer and its ready state through ordinary updates and repeated intersection notifications", async () => {
+  await render();
+  await act(async () => {
+    intersect(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+    await vi.dynamicImportSettled();
+  });
+  await act(() =>
+    root.render(
+      createElement(
+        MemoryRouter,
+        {},
+        createElement(HomeHero, { start: "/projects/new" }),
+      ),
+    ),
+  );
+  await act(() => {
+    container.querySelectorAll<HTMLButtonElement>(".foundry-stage")[2].click();
+    intersect(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+  });
+  expect(mocks.create).toHaveBeenCalledOnce();
+  expect(mocks.dispose).not.toHaveBeenCalled();
+  expect(
+    container.querySelector(".foundry-home-hero")?.getAttribute("data-visual"),
+  ).toBe("live");
 });

@@ -108,10 +108,12 @@
   pointer-events: none;
 }
 .foundry-vortex {
+  container-type: size;
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  overflow: hidden;
 }
 .foundry-vortex-canvas,
 .foundry-vortex-still {
@@ -119,21 +121,24 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 .foundry-vortex-canvas {
   opacity: 0;
-  transition: opacity 0.8s ease;
 }
 .foundry-vortex-still {
-  opacity: 1;
-  transition: opacity 0.8s ease;
+  display: block;
+}
+.foundry-vortex-still img {
+  position: absolute;
+  top: 0;
+  left: var(--vortex-still-center);
+  height: 100%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-67%);
 }
 .foundry-home-hero[data-visual="live"] .foundry-vortex-canvas {
   opacity: 1;
-}
-.foundry-home-hero[data-visual="live"] .foundry-vortex-still {
-  opacity: 0;
 }
 .foundry-home-hero::after {
   content: "";
@@ -217,6 +222,7 @@
     background-color 0.25s ease;
 }
 .foundry-stage-total {
+  min-inline-size: 6ch;
   color: inherit;
   font-size: inherit;
   font-variant-numeric: tabular-nums;
@@ -750,8 +756,9 @@
   .foundry-vortex {
     z-index: 0;
   }
-  .foundry-vortex-still {
-    object-position: 69% center;
+  .foundry-vortex-still img {
+    left: 50%;
+    transform: translateX(-50%);
   }
   .foundry-home-hero::after {
     display: none;
@@ -905,8 +912,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .foundry-home-page :is(a, button),
-  .foundry-vortex-canvas,
-  .foundry-vortex-still,
   .foundry-stage-connector {
     transition: none;
   }

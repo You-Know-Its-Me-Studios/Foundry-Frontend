@@ -1,8 +1,9 @@
-import type { KeyboardEvent, ReactNode, Ref } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "@phosphor-icons/react";
 import { stages, type StageIndex } from "./stages";
 import { homeCopy } from "./content";
+import { vortexStillCenter } from "./vortex/framing";
 
 type Props = {
   start: string;
@@ -67,13 +68,39 @@ export function HomeHeroView({
         </div>
       </div>
       <div className="foundry-hero-visual">
-        <div ref={mountRef} className="foundry-vortex" aria-hidden="true">
-          <img
-            src="/media/foundry-vortex-still.svg"
-            alt=""
-            className="foundry-vortex-still"
-            fetchPriority="high"
-          />
+        <div
+          ref={mountRef}
+          className="foundry-vortex"
+          aria-hidden="true"
+          style={
+            { "--vortex-still-center": vortexStillCenter } as CSSProperties
+          }
+        >
+          <picture className="foundry-vortex-still">
+            <source
+              media="(min-width: 629px) and (max-width: 759px)"
+              srcSet="/media/foundry-vortex-mobile-440.webp"
+            />
+            <source
+              media="(max-width: 759px)"
+              srcSet="/media/foundry-vortex-mobile.webp"
+            />
+            <source
+              media="(max-height: 910px)"
+              srcSet="/media/foundry-vortex-800.webp"
+            />
+            <source
+              media="(min-height: 1080px)"
+              srcSet="/media/foundry-vortex-1020.webp"
+            />
+            <img
+              src="/media/foundry-vortex-900.webp"
+              alt=""
+              width="2160"
+              height="900"
+              fetchPriority="high"
+            />
+          </picture>
         </div>
         <div
           className="foundry-stage-controls"

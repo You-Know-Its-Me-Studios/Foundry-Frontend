@@ -83,7 +83,7 @@ export function Home() {
       start={start}
       alloy={alloy}
       hero={<HomeHero start={start} />}
-      nextSteps={<NextSteps />}
+      nextSteps={<NextSteps key={data.session.profileId || "public"} />}
       query={query}
       onQueryChange={(event) => setQuery(event.target.value)}
       onSearch={(event) => {

@@ -12,6 +12,7 @@ import {
   wallRadius,
 } from "./profile";
 import { createStrandLighting } from "./lighting";
+import { desktopVortexOffset, vortexFraming } from "./framing";
 import {
   ribbonVertex,
   ribbonFragment,
@@ -31,7 +32,7 @@ type Options = {
   surface: HTMLElement;
   connectors: readonly (HTMLElement | null)[];
   onStage: (stage: StageIndex) => void;
-  ready: () => void;
+  ready: (canvas: HTMLCanvasElement) => void;
   unavailable: () => void;
 };
 
@@ -70,9 +71,14 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
     canvas.remove();
   }
   try {
-    const camera = new THREE.PerspectiveCamera(26, 1, 0.01, 20);
-    camera.position.set(0, 0.64, 3.2);
-    camera.lookAt(0, 0.46, 0);
+    const camera = new THREE.PerspectiveCamera(
+      vortexFraming.desktopFov,
+      1,
+      0.01,
+      20,
+    );
+    camera.position.set(...vortexFraming.position);
+    camera.lookAt(...vortexFraming.target);
     const scene = new THREE.Scene(),
       screen = new THREE.Scene(),
       screenCamera = new THREE.Camera();
@@ -327,9 +333,10 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
       pointerNdc = new THREE.Vector2(),
       pointerWorld = new THREE.Vector3(),
       plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    const compositionPoint = new THREE.Vector3();
-    let width = 1,
-      height = 1,
+    let width = 0,
+      height = 0,
+      pixelRatio = 0,
+      mobileLayout: boolean | undefined,
       wallHoverGoal = 0,
       selected: StageIndex = 0,
       inView = false,
@@ -355,7 +362,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
     }
     renderer.debug.onShaderError = fail;
     function render() {
-      if (!canRun()) return;
+      if (!canRun() || !width || !height) return;
       try {
         renderer.setRenderTarget(source);
         renderer.render(scene, camera);
@@ -385,7 +392,7 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         renderer.render(screen, screenCamera);
         if (!announcedReady && !failed) {
           announcedReady = true;
-          options.ready();
+          options.ready(canvas);
         }
       } catch {
         fail();
@@ -504,14 +511,28 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
     }
     function resize() {
       if (disposed) return;
-      width = Math.max(1, mount.clientWidth);
-      height = Math.max(1, mount.clientHeight);
+      const nextWidth = mount.clientWidth,
+        nextHeight = mount.clientHeight;
+      if (!nextWidth || !nextHeight) return;
       const mobile = compact.matches,
         ratio = Math.min(
           window.devicePixelRatio || 1,
           mobile ? 1 : 1.5,
-          Math.sqrt(2600000 / (width * height)),
+          Math.sqrt(2600000 / (nextWidth * nextHeight)),
         );
+      if (
+        width === nextWidth &&
+        height === nextHeight &&
+        pixelRatio === ratio &&
+        mobileLayout === mobile
+      ) {
+        alignBands();
+        return;
+      }
+      width = nextWidth;
+      height = nextHeight;
+      pixelRatio = ratio;
+      mobileLayout = mobile;
       renderer.setPixelRatio(ratio);
       renderer.setSize(width, height, false);
       uniforms.uResolution.value.set(
@@ -519,26 +540,15 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         Math.round(height * ratio),
       );
       uniforms.uPixelRatio.value = ratio;
-      uniforms.uWallStretch.value = mobile ? 1.18 : 1;
-      uniforms.uOffset.value.set(mobile ? 0 : 0.34, mobile ? -0.02 : 0);
-      camera.fov = mobile ? 32 : 26;
+      uniforms.uWallStretch.value = mobile ? vortexFraming.mobileStretch : 1;
+      uniforms.uOffset.value.set(
+        mobile ? 0 : desktopVortexOffset(width, height, window.innerWidth),
+        mobile ? vortexFraming.mobileOffsetY : 0,
+      );
+      camera.fov = mobile ? vortexFraming.mobileFov : vortexFraming.desktopFov;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-      if (!mobile) {
-        // Accepted floor framing only: this reference never positions metric rows or bands.
-        const edgeSpace = Math.min(
-          252,
-          Math.max(160, window.innerWidth * 0.18),
-        );
-        compositionPoint
-          .set(0.17 + 0.57 * (0.69 / 0.9) ** 2.4, 0.79, 0.025)
-          .project(camera);
-        uniforms.uOffset.value.x = Math.min(
-          0.34,
-          ((width - edgeSpace - 44) / width) * 2 - 1 - compositionPoint.x,
-        );
-      }
       source.setSize(Math.round(width * ratio), Math.round(height * ratio));
       for (let level = 0; level < levels.length; level++) {
         const divisor = 2 ** (level + 1);
@@ -548,6 +558,9 @@ export function createVortex(mount: HTMLElement, options: Options): Vortex {
         scratch[level].setSize(w, h);
       }
       alignBands();
+      // Resizing clears the drawing buffer. Fill it at the existing animation
+      // time before the browser can paint the resized visible canvas.
+      render();
       schedule();
     }
     const bandNdc = new THREE.Vector2(),
