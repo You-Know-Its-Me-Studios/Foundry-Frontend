@@ -1,4 +1,5 @@
 import { SectionNavigation } from "../components/SectionNavigation";
+import { ProjectTeamLifecycle, ProjectMembershipHistory, RemoveProjectMember } from "../components/ProjectMembership";
 import { useRouteData } from "../app/data";
 import { openAlloyConversation } from "../alloy/navigation";
 import { WorkHub } from "./WorkHub";
@@ -320,11 +321,13 @@ function ProjectManagement() {
           <ErrorBox error={task.error} />
         </>
       ) : tab === "team" ? (
+        <div className="form-stack">
         <section className="panel">
           <div className="section-heading">
             <h2>Team Roster</h2>
             <Badge>{team.length} Members</Badge>
           </div>
+          <ProjectTeamLifecycle project={p} />
           {team.map((m) => {
             const profile = data.profiles.find((p) => p.id === m.profileId);
             return (
@@ -356,6 +359,7 @@ function ProjectManagement() {
                   </span>
                 </div>
                 <Badge>{enumLabel(m.permission)}</Badge>
+                {owner && m.profileId !== p.ownerId && <RemoveProjectMember projectId={p.id} membershipId={m.id} />}
                 {m.offerId && (owner || m.profileId === person.id) && (
                   <Link
                     className="text-link small"
@@ -389,6 +393,8 @@ function ProjectManagement() {
           })}
           <ErrorBox error={task.error} />
         </section>
+        <ProjectMembershipHistory projectId={p.id} />
+        </div>
       ) : tab === "updates" ? (
         <UpdateManager projectId={p.id} owner={owner} />
       ) : tab === "milestones" ? (

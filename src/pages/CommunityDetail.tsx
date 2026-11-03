@@ -1,4 +1,5 @@
 import { PageNavigation } from "../components/PageNavigation";
+import { BrowseReturn } from "../components/BrowseReturn";
 import { PersonSelect } from "../components/PersonSelect";
 import { RelatedData, mergeView, useRelatedData } from "../app/data";
 import { PricingCard } from "@/components/ui/bento-pricing";
@@ -108,13 +109,13 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     >
       <ErrorBox error={joined.error} />
       {joined.error && <button className="text-link" onClick={() => void joined.refresh()}>Retry Linked Details</button>}
-      <Link
-        className="back-link"
-        to={
+      <BrowseReturn
+        paths={kind === "resources" ? ["/learning/resources"] : kind === "sessions" ? [r?.kind === "challenge" ? "/learning/challenges" : "/learning/sessions"] : []}
+        fallback={
           kind === "resources"
-            ? "/learning"
+            ? "/learning/resources"
             : kind === "sessions"
-              ? "/learning/sessions"
+              ? r?.kind === "challenge" ? "/learning/challenges" : "/learning/sessions"
               : kind === "reviews"
                 ? "/learning/reviews"
                 : kind === "partners"
@@ -133,18 +134,16 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       : editorReturn(kind).to
                     : "/workspace/learning"
         }
-      >
-        Back To{" "}
-        {kind === "resources"
-          ? "Learning"
+        label={`Back to ${kind === "resources"
+          ? "Resources"
           : kind === "sessions"
-            ? "Sessions & Challenges"
+            ? r?.kind === "challenge" ? "Challenges" : "Sessions"
             : kind === "reviews"
               ? "Get Feedback"
               : kind === "partners"
                 ? "Tools"
-                : "Workspace"}
-      </Link>
+                : "Workspace"}`}
+      />
       <DataState
         loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
@@ -251,6 +250,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   act={act}
                   pending={task.pending}
                   task={task}
+                  retry={() => void state.refresh()}
                 />
                 <ErrorBox error={task.error} />
               </article>
@@ -326,6 +326,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           Withdraw Listing
                         </button>
                       )}
+                      {kind === "sessions" && !r.cancelledAt && r.state !== "draft" && <button className="button danger" type="button" disabled={task.pending} onClick={() => open("cancel-session")}>Cancel {r.kind === "challenge" ? "Challenge" : "Session"}</button>}
                       {["resources", "products"].includes(kind) &&
                         r.reviewState !== "approved" && (
                           <button
@@ -393,6 +394,8 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               deliver: "Submit Delivery",
               report: "Report Listing",
               "confirm-offer": "Confirm Tool Listing",
+              "cancel-session": r?.kind === "challenge" ? "Cancel Challenge" : "Cancel Session",
+              "cancel-registration": "Cancel Your Registration",
             }[dialog] || label(dialog)
           }
           onClose={() => setDialog(undefined)}
@@ -479,10 +482,11 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             )}
             {dialog === "withdraw" && (
               <p>
-                The listing stops accepting new purchases or participation.
-                Existing purchased access is preserved.
+                {kind === "sessions" ? "This hides the listing and stops new bookings. It does not cancel the event or start refunds. Use the event cancellation action to cancel the Session or Challenge." : "The listing stops accepting new purchases or participation. Existing purchased access is preserved."}
               </p>
             )}
+            {dialog === "cancel-registration" && <><p>Your registration will be cancelled.</p><p>{r?.cancellationPolicy}</p></>}
+            {dialog === "cancel-session" && <p>This cancels the event and stops new bookings. Full refunds will be requested automatically for all paid attendees. Refund processing remains pending until confirmed.</p>}
             <ErrorBox error={task.error} />
             <button
               className="button"

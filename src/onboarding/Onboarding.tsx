@@ -10,8 +10,9 @@ import { authClient } from "../services/api";
 import { currentApplication } from "../services/application";
 import { safeAuthenticationDestination } from "../domain/authentication";
 import { marketplaceServices } from "../services/marketplace";
+import { clearSetupReturn, restoredSetupNext } from "../services/setupReturn";
 import { useExpansion } from "../app/expansion";
-import { SellerIdentity, StorefrontForm } from "../pages/MarketplaceStudio";
+import { SellerIdentity, StorefrontForm } from "../pages/SellerSetup";
 import { setupServices, useOnboarding, type SetupDraft, type SetupInput, type SetupSave, type SetupState, type SetupStep } from "./state";
 import "./onboarding.css";
 
@@ -21,8 +22,14 @@ const descriptions: Record<SetupStep, string> = { email: "Confirm the address yo
 const fields = (step: SetupStep, input: SetupInput): Pick<SetupSave, "goals" | "salesIntent" | "profile" | "legalName" | "storefront"> => step === "goals" ? { goals: [...input.goals].sort(), ...(input.goals.includes("sell") && input.salesIntent ? { salesIntent: input.salesIntent } : {}) } : step === "profile" ? { profile: input.profile } : step === "identity" ? { legalName: input.legalName || "" } : step === "storefront" ? { storefront: input.storefront || { name: "", handle: "" } } : {};
 export function RequiredOnboarding() { return <RequireSession><SetupContent /></RequireSession>; }
 function SetupContent() {
-  const state = useOnboarding(), person = usePerson()!, { account } = useApp(), [params] = useSearchParams();
-  const application = currentApplication(), destination = safeAuthenticationDestination(params.get("next"), application);
+  const state = useOnboarding(), person = usePerson()!, { account } = useApp(), [params, setParams] = useSearchParams();
+  const application = currentApplication();
+  const [recovered] = useState(() => restoredSetupNext(application, person.id));
+  const destination = safeAuthenticationDestination(params.get("next") || recovered, application);
+  useEffect(() => {
+    if (!account?.onboardingRequired) { clearSetupReturn(application, person.id); return; }
+    if (!params.has("next") && recovered) setParams(previous => { const next = new URLSearchParams(previous); next.set("app", application); next.set("next", recovered); return next; }, { replace: true });
+  }, [account?.onboardingRequired, application, person.id, recovered, params, setParams]);
   if (!account?.onboardingRequired) return <Navigate replace to={destination.startsWith("/onboarding") ? "/workspace" : destination} />;
   if (!state.data) return <div className="container section setup-page"><PageHead title="Set Up Your Account" /><ErrorBox error={state.error} />{state.error ? <button className="button subtle" onClick={() => void state.refresh()}>Retry</button> : <Pending label="Loading Setup…" />}</div>;
   return <SetupForm key={person.id} initialState={state.data} />;
@@ -91,6 +98,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       if (!alive.current) return;
       if (result.complete) {
         const target = safeAuthenticationDestination(destination, application);
+        clearSetupReturn(application, app.data.session.profileId);
         setParams(previous => { const updated = new URLSearchParams(previous); updated.set("next", target); return updated; }, { replace: true });
         await app.refresh(); navigate(target, { replace: true });
       }

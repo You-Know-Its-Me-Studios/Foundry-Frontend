@@ -97,6 +97,7 @@ export function Learning({
   };
   const state = useExpansion(`learning:${kind}:${challenges}:${params}`, () =>
     expansionServices.community.list(kind, f),
+    { searchOnly: publicBrowse },
   );
   const account = useExpansion(`learning-account:${person?.id}`, async () =>
     person ? expansionServices.commerce.account() : undefined,
@@ -115,7 +116,7 @@ export function Learning({
     kind === "resources"
       ? "Create Resource"
       : kind === "reviews"
-        ? "Request Feedback"
+        ? "Request Feedback in Alloy"
         : kind === "crews"
           ? "Create a Hub"
           : kind === "partners"
@@ -222,7 +223,7 @@ export function Learning({
       {kind === "reviews" && (
         <p className="learning-context">
           Other members can respond to community requests. You can mark your
-          request resolved.
+          request resolved. Request Feedback in Alloy opens Alloy Messages in a new tab. Sign in to Alloy if needed; this Foundry page stays open. No request is sent automatically.
         </p>
       )}
       <div className={publicBrowse ? "browse-toolbar" : "results-toolbar"}>
@@ -307,6 +308,8 @@ export function Learning({
                 ) : (
                   <Link
                     className="button subtle"
+                    target={kind === "reviews" ? "_blank" : undefined}
+                    rel={kind === "reviews" ? "noopener noreferrer" : undefined}
                     to={
                       kind === "resources"
                         ? "/learning/start/join"
@@ -322,7 +325,7 @@ export function Learning({
                       : kind === "sessions"
                         ? "Explore Resources"
                         : kind === "reviews"
-                          ? "Request Feedback"
+                          ? "Request Feedback in Alloy"
                           : "Explore Projects"}
                   </Link>
                 )
@@ -441,7 +444,7 @@ export function Learning({
           actions={
             canCreate ? (
               <>
-                <Link className="button subtle" to={entry(challenges)}>
+                <Link className="button subtle" to={entry(challenges)} target={kind === "reviews" ? "_blank" : undefined} rel={kind === "reviews" ? "noopener noreferrer" : undefined}>
                   {createLabel}
                   <Plus size={17} />
                 </Link>

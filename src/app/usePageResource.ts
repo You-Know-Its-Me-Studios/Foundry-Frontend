@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useSyncExternalStore, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type SetStateAction } from "react";
 import { useApp } from "./state";
 import { connectionRecovery } from "../services/connection";
 import { dispatchAccountEvent } from "../services/application";
-import { editorResource, type ResourceOptions } from "./resources";
+import { editorResource, type PageResource, type ResourceOptions } from "./resources";
 
 export function usePageResource<T>(key: string, load: (signal: AbortSignal) => Promise<T>, options: ResourceOptions = {}) {
   const { resources, application, data, appLoading, loadError, refresh: refreshApplication } = useApp();
@@ -33,12 +33,16 @@ export function usePageResource<T>(key: string, load: (signal: AbortSignal) => P
   const snapshot = useSyncExternalStore(entry.subscribe, entry.snapshot, entry.snapshot);
   const publicOrientation = requested && appLoading && resources.hasPublicSeed(key) && snapshot.loaded;
   const automatic = options.automatic ?? !editorResource(key);
+  const previousSearch = useRef<PageResource | undefined>(undefined);
   useEffect(() => {
     if (!enabled) return;
     const detach = entry.attach(owner, read, automatic);
+    const previous = previousSearch.current;
+    previousSearch.current = options.searchOnly ? entry : undefined;
+    if (options.searchOnly && previous && previous !== entry) previous.supersedeSearch();
     if (entry.stale(options.maxAge)) void entry.refresh(read);
     return detach;
-  }, [entry, owner, read, enabled, automatic, options.maxAge]);
+  }, [entry, owner, read, enabled, automatic, options.maxAge, options.searchOnly]);
   const refresh = useCallback(async (options?: { background?: boolean; reportError?: boolean; automatic?: boolean }) => {
     if (requested && appLoading) { await refreshApplication(); return; }
     if (!enabled) return;

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { DataState, dollars } from "../components/ExpansionUI";
-import { PageHead } from "../components/ui";
+import { Badge, PageHead } from "../components/ui";
 import { courseOperations } from "./courseOperations";
 import { CourseProblemRecord, CourseSubmission } from "./CourseFeedback";
 import { CourseReviews } from "./CourseReviews";
@@ -13,7 +13,7 @@ export function CourseDashboard() {
   const state = useExpansion(`course-dashboard:${courseId}:${version}`, () => courseOperations.dashboard(courseId, version));
   const data = state.data;
   return <div className="course-page course-operational"><PageHead variant="operational" title="Course Dashboard" actions={<Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}`}>Manage Course</Link>} /><DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()}>{data && <>
-    <h2>{data.course.title || "Untitled Course"}</h2>{data.course.enrollmentLock && <section className="course-moderation-corrections"><h2>Required Corrections</h2><p>{data.course.enrollmentLock.reason}</p><ul>{data.course.enrollmentLock.checklist.map((item, index) => <li key={index}>{item}</li>)}</ul><p className="small">New enrollments are paused until Foundry verifies the corrections.</p></section>}{data.course.takedown && <section className="course-moderation-corrections"><h2>Course Unavailable</h2><p>{data.course.takedown.reason}</p></section>}
+    <h2>{data.course.title || "Untitled Course"}</h2>{data.course.demo && <Badge>Demo</Badge>}{data.course.enrollmentLock && <section className="course-moderation-corrections"><h2>Required Corrections</h2><p>{data.course.enrollmentLock.reason}</p><ul>{data.course.enrollmentLock.checklist.map((item, index) => <li key={index}>{item}</li>)}</ul><p className="small">New enrollments are paused until Foundry verifies the corrections.</p></section>}{data.course.takedown && <section className="course-moderation-corrections"><h2>Course Unavailable</h2><p>{data.course.takedown.reason}</p></section>}
     <dl className="course-dashboard-stats"><div><dt>Enrollments</dt><dd>{data.enrollments}</dd></div><div><dt>Completions</dt><dd>{data.completions}</dd></div><div><dt>Rating</dt><dd>{data.ratings.count ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(data.ratings.average || 0)} / 5` : "No Ratings"}</dd></div><div><dt>Purchases</dt><dd>{data.sales.purchases}</dd></div><div><dt>Gross Sales</dt><dd>{dollars(data.sales.gross)}</dd></div><div><dt>Refunded</dt><dd>{dollars(data.sales.refunded)}</dd></div></dl>
     <CourseProblems courseId={courseId} />
     <CourseSubmissions courseId={courseId} />

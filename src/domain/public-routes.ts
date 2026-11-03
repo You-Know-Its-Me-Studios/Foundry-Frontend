@@ -9,6 +9,7 @@ export function publicDynamicPath(path: string) {
     || /^\/learning\/(?!start\/|courses\/|sessions\/)[a-zA-Z0-9_-]+$/.test(path) && !["/learning/reviews", "/learning/tools"].includes(path)
     || /^\/learning\/(courses|sessions)\/[a-zA-Z0-9_-]+$/.test(path)
     || /^\/learning\/courses\/[a-zA-Z0-9_-]+\/lessons\/[a-zA-Z0-9_-]+$/.test(path)
+    || /^\/projects\/[a-zA-Z0-9_-]{1,100}\/roles\/[a-zA-Z0-9_-]{1,100}$/.test(path)
     || /^\/marketplace\/products\/[a-zA-Z0-9_-]+$/.test(path);
 }
 export function publicIndexCandidate(path: string) {

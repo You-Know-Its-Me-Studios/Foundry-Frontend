@@ -3,7 +3,7 @@ import { AppContext, type AppState } from "../src/app/state";
 import { PageResourceCache } from "../src/app/resources";
 import type { PublicSnapshot } from "../src/app/publicSnapshot";
 import { Discovery } from "../src/pages/Discovery";
-import { ProjectDetail, PersonDetail } from "../src/pages/Details";
+import { ProjectDetail, PersonDetail, RoleDetail } from "../src/pages/Details";
 import { LiveInformation } from "../src/pages/LiveInformation";
 import { LearningStart } from "../src/pages/BeginLearning";
 import { CourseCatalog, LearningHome } from "../src/courses/CourseCatalog";
@@ -35,6 +35,7 @@ export function PublicDocument({ snapshot, apiBase }: { snapshot: PublicSnapshot
     <Route path="projects" element={<Discovery />} />
     <Route path="people" element={<Discovery people />} />
     <Route path="projects/:projectId" element={<ProjectDetail />} />
+    <Route path="projects/:projectId/roles/:roleId" element={<RoleDetail />} />
     <Route path="people/:personId" element={<PersonDetail />} />
     <Route path="learning" element={<LearningHome />} />
     <Route path="learning/courses" element={<CourseCatalog />} />

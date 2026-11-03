@@ -1,9 +1,12 @@
 (function () {
-  function apply(pathname, target = document) {
+  function apply(pathname, target = document, title) {
     let path = pathname;
     try { path = decodeURIComponent(pathname).toLowerCase(); } catch { path = "/"; }
     const alloy = /^\/alloy(?:\/|$)/.test(path);
-    target.title = alloy ? "Alloy" : "Foundry";
+    const titleNode = target.querySelector("title");
+    const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
+    target.title = alloy ? "Alloy" : title || initialTitle || "Foundry";
+    target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
     icon.rel = "icon";
     icon.type = alloy ? "image/svg+xml" : "image/webp";

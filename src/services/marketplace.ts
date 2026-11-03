@@ -99,6 +99,8 @@ export interface MarketAdministration {
   };
 }
 export interface MarketplaceServices {
+  sellerReadiness(): Promise<{ identityReady: boolean; agreementReady: boolean; paymentStatus: string; country: string; ready: boolean; available: boolean; storefrontId?: string }>;
+  setupSeller(country?: string): Promise<{ url: string; status: string }>;
   demoCheckout(id: string, fail?: boolean): Promise<MarketOrder>;
   demoOnboard(id: string): Promise<unknown>;
   publishPolicy(input: {
@@ -148,7 +150,7 @@ export interface MarketplaceServices {
     >,
     id?: string,
   ): Promise<MarketRelease>;
-  publishRelease(id: string, scheduled: boolean): Promise<MarketProductDetail>;
+  publishRelease(id: string, scheduled: boolean, expectedRevision: number): Promise<MarketProductDetail>;
   sign(
     name: string,
     agreement: MarketConfiguration["agreement"],
@@ -267,6 +269,8 @@ export interface MarketplaceServices {
   runJobs(): Promise<MarketAdministration>;
 }
 export class HttpMarketplace implements MarketplaceServices {
+  sellerReadiness = () => request<Awaited<ReturnType<MarketplaceServices["sellerReadiness"]>>>("/marketplace/seller-readiness");
+  setupSeller = (country?: string) => request<{ url: string; status: string }>("/marketplace/seller-setup/onboard", "POST", { ...(country ? { country } : {}) });
   demoCheckout = (id: string, fail = false) =>
     request<MarketOrder>(`/marketplace/demo/checkout/${id}`, "POST", { fail });
   demoOnboard = (id: string) =>
@@ -349,11 +353,11 @@ export class HttpMarketplace implements MarketplaceServices {
       id ? "PATCH" : "POST",
       input,
     );
-  publishRelease = (id: string, scheduled: boolean) =>
+  publishRelease = (id: string, scheduled: boolean, expectedRevision: number) =>
     request<MarketProductDetail>(
       `/marketplace/manage/releases/${id}/publish`,
       "POST",
-      { scheduled },
+      { scheduled, expectedRevision },
     );
   sign = (
     name: string,

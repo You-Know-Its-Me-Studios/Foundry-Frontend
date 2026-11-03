@@ -3,15 +3,19 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
+import { PageResourceCache } from "../app/resources";
 
 vi.mock("../app/state", () => ({
   useApp: () => ({
     data: { session: { profileId: null } },
     account: null,
+    application: "foundry",
+    appLoading: false,
+    resources: mocks.cache,
   }),
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));
-const mocks = vi.hoisted(() => ({ list: vi.fn() }));
+const mocks = vi.hoisted(() => ({ list: vi.fn(), cache: undefined as unknown as PageResourceCache }));
 vi.mock("../services/news", () => ({ newsService: { list: mocks.list } }));
 import { News } from "./News";
 
@@ -21,6 +25,7 @@ beforeEach(() => {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
+  mocks.cache = new PageResourceCache();
   mocks.list
     .mockReset()
     .mockResolvedValue({ items: [], page: 1, pageSize: 12, total: 0 });
@@ -86,4 +91,14 @@ it("recovers a mixed valid/invalid URL by selecting the clicked category rather 
   expect(mocks.list).toHaveBeenCalledWith(["game-development"], 1);
   expect(categoryButtons()[1].getAttribute("aria-pressed")).toBe("true");
   expect(container.querySelector('[role="alert"]')).toBeNull();
+});
+
+it("keeps loaded stories visible when an ordinary background refresh fails", async () => {
+  mocks.list.mockResolvedValueOnce({ items: [{ id: "retained", sourceId: "source", publisher: "Publisher", title: "Previously loaded story", url: "https://example.test/story", publishedAt: "2026-11-01T12:00:00Z", topics: ["game-development"] }], page: 1, pageSize: 12, total: 1 }).mockRejectedValue(new Error("News refresh failed."));
+  await render("/news");
+  expect(container.textContent).toContain("Previously loaded story");
+  await act(async () => mocks.cache.get("news::1:false").refresh());
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain("News refresh failed.");
+  expect(container.textContent).toContain("Previously loaded story");
+  expect(container.textContent).not.toContain("No News Yet");
 });

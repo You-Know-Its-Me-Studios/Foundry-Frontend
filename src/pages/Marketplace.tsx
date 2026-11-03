@@ -1,4 +1,5 @@
 import { useRelatedData } from "../app/data";
+import { BrowseReturn } from "../components/BrowseReturn";
 import { BrowseChoices as MultiSelect, BrowseFilterSection } from "../components/browse/BrowseFilters";
 import { BrowseHeader, BrowseLayout, BrowseToolbar, BrowseFilterToggle } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
@@ -36,6 +37,7 @@ import { DataState } from "../components/ExpansionUI";
 import {
   MarketCard,
   MarketCheckout,
+  MarketCapability,
   MarketAccess,
   MarketLinks,
   marketLabel,
@@ -74,6 +76,7 @@ export function Marketplace() {
   };
   const state = useExpansion(`market-search:${params}`, () =>
     market.search(filters),
+    { searchOnly: true },
   );
   const creators = useRelatedData({
     profileIds: [
@@ -346,9 +349,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
           );
   return (
     <div className={`container section market-page market-product-page detail-page ${p?.category === "small-games" ? "game-product" : ""}`}>
-      <Link className="text-link" to="/marketplace">
-        Marketplace
-      </Link>
+      <BrowseReturn paths={["/marketplace"]} fallback="/marketplace" label="Marketplace" className="text-link" />
       <DataState
         loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
@@ -376,9 +377,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
               }
             />
             {p.demo && (
-              <p className="demo-note">
-                Demo Product · Sample Creator and Simulated Purchases
-              </p>
+              <Badge>Demo</Badge>
             )}
             {preview && (
               <p className="info-box">
@@ -643,6 +642,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </Field>
                 )}
                 <p>{marketLabel(p.updatePolicy.kind)}</p>
+                {p.pricing !== "free" && !(p.pricing === "pay-what-you-want" && Number(amount) === 0) && <MarketCapability kind="payment" available={d.paidAvailable} reason={d.paymentReason} />}
                 <button
                   className={buttonVariants()}
                   disabled={
@@ -935,6 +935,7 @@ export function MarketplaceCart() {
           </Link>
         }
       />
+      {state.data?.items.some(({ product, selection }) => product && product.pricing !== "free" && !(product.pricing === "pay-what-you-want" && selection.amount === 0)) && <MarketCapability kind="payment" available={config.data?.paidAvailable} error={config.error} retry={() => void config.refresh()} reason={config.data?.paymentReason} />}
       <DataState
         loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
@@ -1069,7 +1070,10 @@ export function MarketplaceCart() {
       {quote && (
         <MarketCheckout
           quote={quote}
-          paidAvailable={!!config.data?.paidAvailable}
+          paidAvailable={config.data?.paidAvailable}
+          availabilityError={config.error}
+          paymentReason={config.data?.paymentReason}
+          retryAvailability={() => void config.refresh()}
           onClose={() => setQuote(undefined)}
           onComplete={async () => {
             for (const line of quote.lines)

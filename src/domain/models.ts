@@ -192,6 +192,7 @@ export interface Evidence {
   mediaId?: Id;
 }
 export interface Project extends DemoMetadata {
+  editingRevision?: number;
   openRoleCount?: number;
   compensationKinds?: string[];
   editingStep?: number;
@@ -524,7 +525,7 @@ export interface OfferInput {
 }
 export type ProjectInput = Omit<
   Project,
-  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory"
+  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory" | "editingRevision"
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =

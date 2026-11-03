@@ -4,7 +4,7 @@ import { useApp } from "../app/state";
 import { authClient } from "../services/api";
 import { ErrorBox } from "../components/ui";
 import { safeAuthenticationDestination } from "../domain/authentication";
-import { authenticationPath, onboardingPath } from "../domain/application";
+import { authenticationPath, onboardingPath, setupReturnDestination } from "../domain/application";
 import { currentApplication } from "../services/application";
 
 const permitted = new Set(["/onboarding", "/alloy/onboarding", "/sign-in", "/sign-in/mfa", "/register", "/verify-email", "/forgot-password", "/reset-password", "/terms", "/privacy", "/guidelines", "/marketplace/seller-agreement"]);
@@ -17,9 +17,10 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
 }
 
 export function OnboardingShell({ children }: { children: ReactNode }) {
-  const { refresh } = useApp(), navigate = useNavigate(), location = useLocation();
+  const { refresh, data } = useApp(), navigate = useNavigate(), location = useLocation();
   const [pending, setPending] = useState(false), [error, setError] = useState<Error>();
   const application = currentApplication(), setupPath = application === "alloy" ? "/alloy/onboarding" : "/onboarding";
+  const setupReturn = setupReturnDestination(location.state, application, data.session.profileId) || setupPath;
   const logout = async (both = false) => {
     if (pending) return;
     setPending(true); setError(undefined);
@@ -30,6 +31,6 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
   return <div className="setup-shell">
     <a className="skip-link" href="#main">Skip to Content</a>
     <header className="setup-shell-header"><span className="brand"><img src={application === "alloy" ? "/media/alloy-emblem.svg?v=amber" : "/media/foundry-mark.webp?v=amber"} alt="" /><span>{application === "alloy" ? "Alloy" : "foundry"}</span></span><div className="actions"><button className="button subtle" disabled={pending} onClick={() => void logout()}>{pending ? "Signing Out…" : "Sign Out"}</button><button className="text-link" disabled={pending} onClick={() => void logout(true)}>Sign Out of Both Apps</button></div></header>
-    <main id="main"><ErrorBox error={error} />{location.pathname !== setupPath && <div className="container"><Link className="text-link" to={setupPath}>Back to Account Setup</Link></div>}{children}</main>
+    <main id="main"><ErrorBox error={error} />{location.pathname !== setupPath && <div className="container"><Link className="text-link" to={setupReturn}>Back to Account Setup</Link></div>}{children}</main>
   </div>;
 }

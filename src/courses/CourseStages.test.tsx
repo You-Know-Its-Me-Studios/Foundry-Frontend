@@ -10,7 +10,7 @@ const data: CourseData = { title: "", summary: "", description: "", updateMessag
 const check = (form: CourseData): CourseChecklist => { const issues = [...(!form.title ? [{ path: "title", message: "Add a course title." }] : []), { path: "lessons", message: "Add a teaching lesson." }], maximumStage = form.title ? 1 : 0; return { issues, maximumStage, earliestIncomplete: maximumStage, stages: [0, 1, 2, 3, 4].map(index => ({ index, complete: index === 0 && !!form.title, available: index <= maximumStage, issues: issues.filter(issue => index === (issue.path === "title" ? 0 : 1)) })) }; };
 const course: Course = { id: "course", ownerId: "owner", revision: 1, draftRevision: 1, title: "", summary: "", state: "draft", createdAt: "2026-10-31T00:00:00Z", updatedAt: "2026-10-31T00:00:00Z", publishedVersion: 0, everEnrolled: false, categories: [] };
 const draft = (form = data, revision = 1): CourseDraft => ({ id: "draft", courseId: "course", ownerId: "owner", revision, baseVersion: 0, data: form, mediaIds: [], updatedAt: "2026-10-31T00:00:00Z" });
-vi.mock("../app/expansion", () => ({ useExpansion: () => ({ loading: false, data: { categories: [], disciplines: [], aiUses: [], reuse: [], minimumPrice: 100 }, refresh: vi.fn() }) }));
+vi.mock("../app/expansion", () => ({ useExpansion: () => ({ loading: false, data: { categories: [], disciplines: [], aiUses: [], reuse: [] }, refresh: vi.fn() }) }));
 let root: Root, container: HTMLDivElement;
 let router: ReturnType<typeof createMemoryRouter>;
 const button = (text: string) => Array.from(container.querySelectorAll("button")).find(item => item.textContent === text)!;

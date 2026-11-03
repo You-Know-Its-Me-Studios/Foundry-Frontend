@@ -10,14 +10,16 @@ import { FoundryFooter } from "../src/components/FoundryFooter";
 import { PublicDocument } from "./PublicDocument";
 import { emptyPublicView, publicResourceKey, PUBLIC_SNAPSHOT_ID, type PublicSnapshot } from "../src/app/publicSnapshot";
 import { newsQuery } from "../src/domain/news";
+import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
+import { publicRedirect, publicRedirectResponse } from "./public-redirect";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
 const disallowed = ["/alloy", "/workspace", "/manage", "/moderation", "/api/", "/sign-in", "/register", "/onboarding", "/forgot-password", "/reset-password", "/verify-email", "/marketplace/cart", "/projects/new", "/projects/*/edit", "/learning/courses/*/tests/", "/*?*"];
 const bots = ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "Claude-SearchBot", "ClaudeBot", "Claude-User", "Google-Extended", "PerplexityBot", "Perplexity-User", "Applebot", "Applebot-Extended", "CCBot"];
 type Env = { API_BASE_URL: string };
-export interface PublicPage { path: string; title: string; description: string; image?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
-export interface PageContent { path: string; title: string; description: string; html: string; markdown?: string; image?: string; snapshot?: PublicSnapshot }
+export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
+export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot }
 class DiscoveryFailure extends Error { constructor(readonly status: number) { super("Public content is unavailable"); } }
 export function escape(value: string) { return value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
 export function canonicalPath(value: unknown): string | undefined {
@@ -97,7 +99,9 @@ export function readPublicPage(value: unknown, path: string): PageContent {
     if (!Array.isArray(links) || links.length > 200 || links.some(link => !isObject(link) || typeof link.label !== "string" || typeof link.href !== "string" || !href(link.href))) throw new DiscoveryFailure(503);
   });
   const image = typeof value.image === "string" && href(value.image);
-  return { path: String(value.path), title: value.title, description: value.description, image: image || undefined, html: "" };
+  const redirect = value.redirect === undefined ? undefined : publicRedirect(value.redirect, CANONICAL_ORIGIN + path);
+  if (value.redirect !== undefined && !redirect) throw new DiscoveryFailure(503);
+  return { path: String(value.path), title: value.title, description: value.description, image: image || undefined, redirect, html: "" };
 }
 async function content(env: Env, path: string, version?: string | null, query = ""): Promise<PageContent | undefined> {
   const local = staticContent(path, query, env.API_BASE_URL);
@@ -137,8 +141,11 @@ async function content(env: Env, path: string, version?: string | null, query = 
   }
   if (publicDynamicPath(path)) {
     const value = await api(env, `/discovery/representation?${new URLSearchParams({ path, query })}`);
-    if (!isObject(value) || !isObject(value.snapshot)) throw new DiscoveryFailure(503);
-    const page = readPublicPage(value.page, path), snapshot = value.snapshot as unknown as PublicSnapshot;
+    if (!isObject(value)) throw new DiscoveryFailure(503);
+    const page = readPublicPage(value.page, path);
+    if (page.redirect) return page;
+    if (!isObject(value.snapshot)) throw new DiscoveryFailure(503);
+    const snapshot = value.snapshot as unknown as PublicSnapshot;
     if (snapshot.version !== 1 || snapshot.location !== path + (query ? `?${query}` : "") || !snapshot.data || snapshot.data.session?.profileId !== null || !Array.isArray(snapshot.resources) || snapshot.resources.length > 80 || snapshot.resources.some(entry => !entry || typeof entry.key !== "string" || !publicResourceKey(entry.key))) throw new DiscoveryFailure(503);
     page.snapshot = snapshot; page.html = renderPublic(snapshot, env.API_BASE_URL);
     return page;
@@ -154,8 +161,9 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
     else if (path === "/agents.txt") response = textResponse(agents(), "text/plain");
     else if (path.endsWith(".md")) {
       const source = path.slice(0, -3);
-      if (!STATIC_PATHS.includes(source) || source === "/") return;
+      if ((!STATIC_PATHS.includes(source) && !/^\/portfolio\/[a-zA-Z0-9_-]+$/.test(source)) || source === "/") return;
       const page = await content(env, source, url.searchParams.get("version"), url.search.slice(1));
+      if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
       if (!page?.markdown) throw new DiscoveryFailure(404);
       response = textResponse(page.markdown, "text/markdown", 200, policies[source] ? "no-store" : "public, max-age=300");
       response.headers.set("Link", `<${CANONICAL_ORIGIN}${source}>; rel="canonical", <${CANONICAL_ORIGIN}/llms.txt>; rel="describedby"`);
@@ -183,6 +191,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
     if (status === 404 && publicDynamicPath(url.pathname) && !DIRECTORY_PATHS.includes(url.pathname)) unavailableApplicationDetail = true;
     else page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? "<h1>Page Not Found</h1><p>This page is unavailable or is not public.</p>" : "<h1>Temporarily Unavailable</h1><p>Please retry shortly.</p>" };
   }
+  if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
   if (page && page.path !== url.pathname) return new Response(null, { status: 301, headers: { Location: CANONICAL_ORIGIN + page.path + url.search, "Cache-Control": "no-store" } });
   if (page) {
     // Static controls have no handlers yet. Native links remain usable, while
@@ -205,6 +214,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const canonical = CANONICAL_ORIGIN + (url.pathname === "/learning" && !url.search ? "/learning/courses" : page?.path || url.pathname);
   const tags = `<meta name="robots" content="${indexable ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" content="${escape(page.description)}"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}">${page.image ? `<meta property="og:image" content="${escape(page.image)}">` : ""}` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
+    .on("title", { element: element => { if (page) { element.setInnerContent(brandedTitle(url.pathname === "/learning" ? foundryPageLabel(url.pathname, url.search) : page.title)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || url.pathname === "/how-it-works" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
     .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"]', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags, { html: true }); } })

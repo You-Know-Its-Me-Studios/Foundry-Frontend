@@ -160,6 +160,8 @@ describe("catalog and persisted editing", () => {
       { ...p, stage: "research-validation", earlyAccess: true },
       roles,
       p.id,
+      undefined,
+      p.editingRevision ?? 0,
     );
     const reloaded = new MockFoundry(store);
     const next = await reloaded.view();
@@ -292,6 +294,8 @@ describe("recruitment policy and transitions", () => {
       { ...p, applicationAccess: "invite-only" },
       d.roles.filter((r) => r.projectId === p.id),
       p.id,
+      undefined,
+      p.editingRevision ?? 0,
     );
     const invite = await api.recruitment.invite({
       roleId: applyInput.roleId,
@@ -343,6 +347,8 @@ describe("recruitment policy and transitions", () => {
       { ...p, recruitmentType: "ongoing" },
       d.roles.filter((r) => r.projectId === p.id),
       p.id,
+      undefined,
+      p.editingRevision ?? 0,
     );
     await api.session.enter("avery");
     const a = await api.recruitment.apply(applyInput);

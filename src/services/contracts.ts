@@ -59,7 +59,7 @@ export interface FoundryServices {
     block(personId: Id, blocked: boolean): Promise<void>;
   };
   projects: {
-    save(input: ProjectInput, roles: RoleInput[], id?: Id, advanceTo?: number): Promise<Project>;
+    save(input: ProjectInput, roles: RoleInput[], id?: Id, advanceTo?: number, expectedRevision?: number): Promise<Project>;
     publish(id: Id): Promise<Project>;
     setRecruitment(id: Id, state: Project["recruitment"]): Promise<void>;
     archive(id: Id): Promise<void>;

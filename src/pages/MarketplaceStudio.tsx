@@ -1,30 +1,28 @@
 import { useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { PageNavigation } from "../components/PageNavigation";
+import { StartSelling } from "./StartSelling";
+import { SellerIdentity, StorefrontForm } from "./SellerSetup";
 import { PersonSelect } from "../components/PersonSelect";
 import { mergeView } from "../app/data";
 import { BentoPricing, PricingCard } from "@/components/ui/bento-pricing";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
-import { useEffect, useRef, useState, type SetStateAction } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Link,
   useNavigate,
   useParams,
   useSearchParams,
-  useBeforeUnload,
-  useBlocker,
 } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useIdentitySync } from "../app/identity";
 import {
   marketplaceServices as market,
-  type StoreInput,
   type MarketBilling,
 } from "../services/marketplace";
 import {
   MARKET_CATEGORIES,
-  type MarketAccount,
   type MarketProductInput,
   type MarketProduct,
   type MarketQuote,
@@ -55,17 +53,6 @@ import {
   money,
   marketFileSize,
 } from "../components/MarketplaceUI";
-const storeBlank: StoreInput = {
-  handle: "",
-  name: "",
-  description: "",
-  brandingUrl: "",
-  website: "",
-  supportEmail: "",
-  supportText: "",
-  sellerDisclosure: "",
-  revision: 0,
-};
 function localDateTime(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
@@ -73,49 +60,6 @@ function localDateTime(value: string) {
         .toISOString()
         .slice(0, 16)
     : "";
-}
-export function StartSelling() {
-  const person = usePerson(),
-    { workspace } = useApp();
-  const owned = !!workspace?.ownedStoreCount,
-    managed = !!workspace?.managedStoreCount;
-  return (
-    <div className="container section narrow seller-start operational-page">
-      <PageHead
-        variant="operational"
-        eyebrow="Marketplace"
-        title="Start Selling"
-        body="Distribute your games, tools and creative assets through Foundry."
-      />
-      <ol className="seller-steps">
-        <li><span className="seller-step-number" aria-hidden="true">1</span><div><h2>Complete Seller Setup</h2><p>Verify your identity, accept the Marketplace Seller Agreement and complete payment readiness before creating or publishing your storefront.</p></div></li>
-        <li><span className="seller-step-number" aria-hidden="true">2</span><div><h2>Create Your Storefront</h2><p>Choose its name and public address, and add clear seller and support details.</p></div></li>
-        <li><span className="seller-step-number" aria-hidden="true">3</span><div><h2>Publish Your Product</h2><p>Add previews, clear license terms and a release ready for validation before publishing.</p></div></li>
-      </ol>
-      <div className="actions">
-        <Link
-          className="button"
-          to={
-            owned
-              ? "/workspace/storefront"
-              : person
-                ? "/workspace/storefront?create=true"
-                : "/sign-in?next=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue"
-          }
-        >
-          {owned ? "Your Storefront" : "Set Up Selling"}
-        </Link>
-        {managed && !owned && (
-          <Link className="text-link" to="/workspace/storefront">
-            Manage Another Storefront
-          </Link>
-        )}
-        <Link className="text-link" to="/pricing#marketplace-plans">
-          Seller Plans & Fees
-        </Link>
-      </div>
-    </div>
-  );
 }
 export function MarketplaceStudio() {
   const identitySync = useIdentitySync();
@@ -296,6 +240,7 @@ export function MarketplaceStudio() {
             )}
             {(!selected || tab === "setup") && (
               <>
+                {!selected && <SellerIdentity key={person.id} account={state.data} onSaved={() => state.refresh()} />}
                 {(!selected || selected.permission === "owner") && (
                   <StorefrontForm
                     store={
@@ -387,365 +332,6 @@ export function MarketplaceStudio() {
       <ErrorBox error={task.error} />
     </>
   );
-}
-export function StorefrontForm({
-  store,
-  canCreate,
-  onSaved,
-  onboarding = false,
-  initialDraft,
-  onDraftChange,
-  beforeSave,
-}: {
-  store?: PublicMarketStore;
-  canCreate: boolean;
-  onSaved: (id: string) => Promise<void>;
-  onboarding?: boolean;
-  initialDraft?: { name: string; handle: string };
-  onDraftChange?: (value: { name: string; handle: string }) => void;
-  beforeSave?: () => Promise<void>;
-}) {
-  const task = useTask(),
-    [form, installForm] = useState<StoreInput>(storeBlank);
-  const dirty = useRef(false),
-    loadedId = useRef(store?.id);
-  const setForm = (value: SetStateAction<StoreInput>) => {
-    dirty.current = true;
-    installForm(previous => {
-      const next = typeof value === "function" ? value(previous) : value;
-      return next;
-    });
-  };
-  useEffect(() => { if (dirty.current) onDraftChange?.({ name: form.name, handle: form.handle }); }, [form.name, form.handle]);
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty.current &&
-      (currentLocation.pathname !== nextLocation.pathname ||
-        currentLocation.search !== nextLocation.search),
-  );
-  useBeforeUnload((e) => {
-    if (dirty.current) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
-  });
-  useEffect(() => {
-    if (loadedId.current === store?.id && dirty.current) return;
-    loadedId.current = store?.id;
-    dirty.current = false;
-    installForm(
-      store
-        ? {
-            handle: store.handle,
-            name: store.name,
-            description: store.description,
-            brandingUrl: store.brandingUrl,
-            brandingMediaId: store.brandingMediaId,
-            website: store.website,
-            supportEmail: store.supportEmail,
-            supportText: store.supportText,
-            sellerDisclosure: store.sellerDisclosure,
-            revision: store.revision,
-            ...(onboarding ? initialDraft : {}),
-          }
-        : { ...storeBlank, ...initialDraft },
-    );
-  }, [store?.id, store?.revision]);
-  if (!store && !canCreate) return null;
-  return (
-    <>
-      <form
-        className="panel market-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void task.run(async () => {
-            await beforeSave?.();
-            let s: PublicMarketStore;
-            try { s = await market.saveStore(form, store?.id); }
-            catch (cause) {
-              if (!onboarding || store) throw cause;
-              const current = await market.account();
-              const committed = current.stores.find(candidate => candidate.permission === "owner" && candidate.handle === form.handle.trim() && candidate.name === form.name.trim());
-              if (!committed) throw cause;
-              s = committed;
-            }
-            dirty.current = false;
-            await onSaved(s.id);
-          });
-        }}
-      >
-        {!onboarding && <h2>
-          {store ? "Storefront Details" : "Your Storefront Name and Address"}
-        </h2>}
-        <div className="form-grid">
-          <Field label="Storefront Name" required>
-            <input
-              value={form.name}
-              required
-              minLength={2}
-              maxLength={100}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </Field>
-          <Field label="Storefront Handle" required>
-            <input
-              value={form.handle}
-              required
-              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-              minLength={3}
-              maxLength={60}
-              onChange={(e) =>
-                setForm({ ...form, handle: e.target.value.toLowerCase() })
-              }
-            />
-          </Field>
-        </div>
-        <p className="journey-url">
-          Public URL: {window.location.origin}/stores/
-          {form.handle || "your-handle"}
-        </p>
-        {store && !onboarding && (
-          <>
-            <Field label="Description">
-              <textarea
-                value={form.description}
-                maxLength={3000}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
-              />
-            </Field>
-            <div className="form-grid">
-              <div>
-                {form.brandingMediaId && (
-                  <MediaImage
-                    mediaId={form.brandingMediaId}
-                    alt={`${form.name} branding`}
-                    className="store-branding"
-                  />
-                )}
-                <UploadField
-                  destinationKey={`storefront-branding:${store?.id || "new"}`}
-                  imageOnly
-                  label="Storefront Branding"
-                  onStored={(id) =>
-                    setForm((v) => ({ ...v, brandingMediaId: id }))
-                  }
-                />
-                <details>
-                  <summary>Use an Image Link</summary>
-                  <Field label="Branding Image Link">
-                    <input
-                      value={form.brandingUrl}
-                      type="url"
-                      onChange={(e) =>
-                        setForm({ ...form, brandingUrl: e.target.value })
-                      }
-                    />
-                  </Field>
-                </details>
-              </div>
-              <Field label="Creator Website">
-                <input
-                  value={form.website}
-                  type="url"
-                  placeholder="https://"
-                  onChange={(e) =>
-                    setForm({ ...form, website: e.target.value })
-                  }
-                />
-              </Field>
-              <Field
-                label="Public Support Email"
-                required={store.visibility !== "private"}
-                hint={
-                  store.visibility === "private"
-                    ? "Required to publish your storefront."
-                    : undefined
-                }
-              >
-                <input
-                  type="email"
-                  value={form.supportEmail}
-                  required={store.visibility !== "private"}
-                  onChange={(e) =>
-                    setForm({ ...form, supportEmail: e.target.value })
-                  }
-                />
-              </Field>
-              <Field label="Support Arrangements">
-                <input
-                  value={form.supportText}
-                  maxLength={1500}
-                  onChange={(e) =>
-                    setForm({ ...form, supportText: e.target.value })
-                  }
-                />
-              </Field>
-            </div>
-            <Field
-              label="Public Seller Disclosures"
-              hint="Include the business or trader information required for your selling status. Identity-verification data stays private."
-            >
-              <textarea
-                value={form.sellerDisclosure}
-                maxLength={2000}
-                onChange={(e) =>
-                  setForm({ ...form, sellerDisclosure: e.target.value })
-                }
-              />
-            </Field>
-          </>
-        )}
-        <ErrorBox error={task.error} />
-        <button className="button" disabled={task.pending}>
-          {task.pending ? (
-            <Pending />
-          ) : store ? (
-            "Save Storefront Changes"
-          ) : (
-            "Create Storefront"
-          )}
-        </button>
-        {store && !onboarding && (
-          <Link className="text-link" to={`/stores/${store.id}`}>
-            View Storefront
-          </Link>
-        )}
-      </form>
-      {blocker.state === "blocked" && (
-        <Confirm
-          title="Leave Unsaved Storefront Changes?"
-          body="Your changes have not been saved."
-          confirmLabel="Leave Without Saving"
-          onClose={() => blocker.reset()}
-          onConfirm={async () => {
-            dirty.current = false;
-            blocker.proceed();
-          }}
-        />
-      )}
-    </>
-  );
-}
-export function SellerIdentity({
-  account,
-  onSaved,
-  onboarding = false,
-}: {
-  account: MarketAccount;
-  onSaved: () => Promise<void>;
-  onboarding?: boolean;
-}) {
-  const [name, setName] = useState(account.verification.typedName || ""),
-    [consent, setConsent] = useState(false),
-    task = useTask(),
-    { account: sharedAccount } = useApp(),
-    v = account.verification,
-    verified = account.demo
-      ? v.verified
-      : sharedAccount?.identityVerified === true,
-    eligible = verified && account.sellerEligibility?.allowed !== false;
-  useEffect(() => {
-    if (!name && v.typedName) setName(v.typedName);
-  }, [v.typedName]);
-  useEffect(() => {
-    setConsent(false);
-  }, [account.agreement.digest, sharedAccount?.identityStatus]);
-  return (
-    <section className="panel market-form">
-      {!onboarding && <h2>Seller Identity & Agreement</h2>}
-      <Field label="Full Legal Name" required>
-        <input
-          autoComplete="name"
-          value={name}
-          maxLength={200}
-          onChange={(e) => {
-            setName(e.target.value);
-            setConsent(false);
-          }}
-        />
-      </Field>
-      {!verified && !account.demo && (
-        <p>
-          <Link
-            className="text-link"
-            to="/workspace/account?returnTo=%2Fworkspace%2Fstorefront#identity"
-          >
-            Verify Identity in Account & Sign-In
-          </Link>
-        </p>
-      )}
-      <h3>{account.agreement.title}</h3>
-      <a className="text-link" href={market.agreementUrl()} download>
-        Download Seller Agreement
-      </a>
-      <p className="small">
-        Version {account.agreement.version} · Effective{" "}
-        <DateLabel value={account.agreement.effectiveAt} />
-      </p>
-      <p>
-        <Link
-          className="text-link"
-          to="/marketplace/seller-agreement"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Read the Seller Agreement
-        </Link>
-      </p>
-      {account.sellerEligibility?.allowed === false && (
-        <p className="info-box" role="status">
-          {account.sellerEligibility.reason}
-        </p>
-      )}
-      {!verified && (
-        <p className="small">
-          Complete identity verification to sign the seller agreement.
-        </p>
-      )}
-      {!account.agreementSigned ? (
-        <>
-          <label className="checkbox-label market-consent">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              disabled={!eligible || task.pending}
-            />
-            {account.consent}
-          </label>
-          <button
-            className="button"
-            disabled={task.pending || !eligible || !consent || !name.trim()}
-            onClick={() =>
-              void task.run(async () => {
-                await market.sign(name, account.agreement, account.consent);
-                setConsent(false);
-                await onSaved();
-              })
-            }
-          >
-            {task.pending ? <Pending /> : "Sign Seller Agreement"}
-          </button>
-        </>
-      ) : (
-        <p className="info-box">Marketplace Seller Agreement Signed</p>
-      )}
-      {(account.signatures.length > 0 || !!account.pages?.signatures?.total) && <SignatureHistory />}
-      <ErrorBox error={task.error} />
-    </section>
-  );
-}
-function SignatureHistory() {
-  const [open, setOpen] = useState(false), [page, setPage] = useState(1);
-  const state = useExpansion(`market-signatures:${page}`, () => market.account({ collection: "signatures", page, pageSize: 20 }), { enabled: open });
-  return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>Signed Seller Agreement History</summary>
-    <ErrorBox error={state.error} />{state.error && <button type="button" className="text-link" onClick={() => void state.refresh()}>Retry Agreements</button>}
-    {state.loading && <p role="status">Loading Agreements...</p>}
-    {state.data?.signatures.map(signature => <p key={signature.id}><a className="text-link" href={market.signatureUrl(signature.id)}>Download Version {signature.version}</a> <DateLabel value={signature.signedAt} /></p>)}
-    {state.data?.pages?.signatures && <PageNavigation {...state.data.pages.signatures} pending={state.loading} onPage={setPage} />}
-  </details>;
 }
 function StoreProducts({ store }: { store: PublicMarketStore }) {
   const [page, setPage] = useState(1);
@@ -2526,6 +2112,7 @@ function ReleaseManager({
 }) {
   const openPicker = useUploadPicker();
   const [releasePage, setReleasePage] = useState(1), [filePage, setFilePage] = useState(1), [list, setList] = useState<"releases" | "files">("releases");
+  const [publicationConflict, setPublicationConflict] = useState(false);
   const task = useTask(),
     [release, setRelease] = useState<MarketRelease>(),
     [version, setVersion] = useState(""),
@@ -2537,7 +2124,7 @@ function ReleaseManager({
     ),
     [platform, setPlatform] = useState(product.platforms[0] || "Windows"),
     [purpose, setPurpose] = useState<"full" | "demo" | "browser">("full"),
-    [confirm, setConfirm] = useState<{ id: string; scheduled: boolean }>(),
+    [confirm, setConfirm] = useState<{ id: string; scheduled: boolean; expectedRevision: number }>(),
     [preview, setPreview] = useState<{
       id: string;
       name: string;
@@ -2551,6 +2138,7 @@ function ReleaseManager({
     <section className="panel market-form">
       <h2>Releases & Files</h2>
       <ErrorBox error={details.error} />
+      {publicationConflict && <div className="notice" role="status"><p>The saved release changed before publication. Your editor text is preserved. Reload its current saved files and revision, review them, and choose Publish or Schedule again.</p><button className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { await details.refresh(); await onSaved(); setPublicationConflict(false); })}>Reload Saved Release for Review</button></div>}
       {details.error && <button type="button" className="text-link" onClick={() => void details.refresh()}>Retry Release Details</button>}
       <div className="market-manage-list">
         {detail.releases.map((r) => (
@@ -2763,10 +2351,11 @@ function ReleaseManager({
             </button>
             <button
               className="button"
-              disabled={task.pending || !selected.files.length}
+              disabled={task.pending || publicationConflict || !selected.files.length}
               onClick={() =>
                 setConfirm({
                   id: selected.id,
+                  expectedRevision: selected.revision ?? 0,
                   scheduled:
                     !!selected.availableAt &&
                     Date.parse(selected.availableAt) > Date.now(),
@@ -2800,7 +2389,12 @@ function ReleaseManager({
           }
           onClose={() => setConfirm(undefined)}
           onConfirm={async () => {
-            await market.publishRelease(confirm.id, confirm.scheduled);
+            try {
+              await market.publishRelease(confirm.id, confirm.scheduled, confirm.expectedRevision);
+            } catch (error) {
+              if ((error as { code?: string }).code === "CONFLICT") setPublicationConflict(true);
+              throw error;
+            }
             await onSaved();
           }}
         />

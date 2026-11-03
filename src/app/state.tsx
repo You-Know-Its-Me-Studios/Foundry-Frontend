@@ -1,4 +1,6 @@
 import { PageResourceCache, resourceEntity, resourceReferences } from "./resources";
+import { clearSetupReturn } from "../services/setupReturn";
+import { clearAccountRefundIntents } from "../services/refundIntent";
 import type { PublicSnapshot } from "./publicSnapshot";
 import { cancelApplicationRequests, currentApplication, dispatchAccountEvent, eventForApplication, type Application } from "../services/application";
 import {
@@ -104,13 +106,18 @@ export function AppProvider({ children, application = currentApplication(), publ
     activeRun = useRef<RefreshRun>(undefined),
     auxiliary = useRef(new Set<AbortController>());
   const install = useCallback((next: BootstrapState | undefined) => {
+    const previousProfile = installed.current?.data.session.profileId;
+    if (previousProfile && (!next || previousProfile !== next.data.session.profileId)) {
+      clearSetupReturn(application, previousProfile);
+      clearAccountRefundIntents(application, previousProfile);
+    }
     if (!next || !initialPresentation.current && installed.current?.data.session.profileId !== next.data.session.profileId) resources.clear();
     else if (installed.current && installed.current.session.account?.identityRevision !== next.session.account?.identityRevision)
       void resources.invalidate(() => true, false, true, undefined, true);
     installed.current = next;
     initialPresentation.current = false;
     setBootstrap(next);
-  }, [resources]);
+  }, [resources, application]);
   const reportError = useCallback((value?: string) => {
     errorRef.current = value;
     setError(value);

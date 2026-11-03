@@ -46,7 +46,7 @@ export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData
   return next;
 }
 
-interface DataState { loading: boolean; error?: Error; refresh: () => Promise<void>; pages: Record<string, DataPage>; counts?: Record<string, number> }
+interface DataState { loading: boolean; hasData?: boolean; error?: Error; refresh: () => Promise<void>; pages: Record<string, DataPage>; counts?: Record<string, number> }
 const DataContext = createContext<DataState>({ loading: false, refresh: async () => {}, pages: {} });
 export { DataContext as RouteDataContext };
 export const useRouteData = () => useContext(DataContext);
@@ -63,7 +63,7 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
     if (message) app.toast(message);
     return result;
   };
-  return <AppContext.Provider value={{ ...app, data, refresh, act }}><DataContext.Provider value={{ loading: enabled && !state.data && (app.appLoading || state.loading), error: state.error, refresh, pages: state.data?.pages || {}, counts: state.data?.counts }}>
+  return <AppContext.Provider value={{ ...app, data, refresh, act }}><DataContext.Provider value={{ loading: enabled && !state.data && (app.appLoading || state.loading), hasData: state.data !== undefined, error: state.error, refresh, pages: state.data?.pages || {}, counts: state.data?.counts }}>
     {wait && enabled && !state.data ? <div className="container section" aria-busy={state.loading}><p role={state.error ? "alert" : "status"}>{state.error?.message || "Loading…"}</p>{state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}</div> : children}
   </DataContext.Provider></AppContext.Provider>;
 }

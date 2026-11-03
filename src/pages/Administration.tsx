@@ -268,8 +268,6 @@ export function Administration() {
                     plusAnnual: "Plus Annual Price (Cents)",
                     marketplaceFeeBps: "Marketplace Fee (Basis Points)",
                     supportFeeBps: "Support Fee (Basis Points)",
-                    minimumCash: "Minimum Cash Purchase (Cents)",
-                    minimumSupport: "Minimum Support (Cents)",
                     processingBps: "Estimated Processing (Basis Points)",
                     processingFixed: "Estimated Fixed Processing (Cents)",
                     billingBps: "Estimated Billing (Basis Points)",
@@ -360,7 +358,7 @@ export function Administration() {
                           }
                         />
                       </Field>
-                      <Field label="Expires at (UTC)">
+                      <Field label="Redemption Deadline (UTC)" hint="This is the last time the discount can be redeemed; it does not end an accepted recurring benefit.">
                         <input
                           required
                           type="datetime-local"
@@ -410,6 +408,10 @@ export function Administration() {
                           ))}
                         </select>
                       </Field>
+                      {d.kinds.some((kind: string) => kind.startsWith("plus-")) && <>
+                        <Field label="Recurring Benefit Duration" required hint="Choose and disclose the benefit duration before offering this discount. Accepted terms remain authoritative."><select required value={d.recurringDuration?.kind || ""} onChange={event => setPrice({ ...price, discounts: price.discounts.map((value: any, index: number) => index === i ? { ...value, recurringDuration: event.target.value ? { kind: event.target.value, ...(event.target.value === "repeating" ? { months: undefined } : {}) } : undefined } : value) })}><option value="" disabled>Choose a Duration</option><option value="once">First Payment Only</option><option value="repeating">A Specified Number of Months</option><option value="forever">For the Recurring Subscription</option></select></Field>
+                        {d.recurringDuration?.kind === "repeating" && <Field label="Benefit Duration (Months)" required><input type="number" required min={1} step={1} value={d.recurringDuration.months ?? ""} onChange={event => setPrice({ ...price, discounts: price.discounts.map((value: any, index: number) => index === i ? { ...value, recurringDuration: { kind: "repeating", months: event.target.value ? Number(event.target.value) : undefined } } : value) })} /></Field>}
+                      </>}
                       <button
                         type="button"
                         className="text-link"

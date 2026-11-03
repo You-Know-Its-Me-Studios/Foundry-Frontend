@@ -381,6 +381,19 @@ describe("invitations, paused recruitment and moderation", () => {
   });
 });
 describe("draft publication, progress, persistence and recoverable failures", () => {
+  it("rejects stale aggregate project edits and preserves the later saved project and roles", async () => {
+    await api.session.enter("morgan");
+    const view = await api.view(), project = view.projects.find(item => item.id === "relay")!, roles = view.roles.filter(role => role.projectId === project.id);
+    const saved = await api.projects.save({ ...project, name: "Current saved project" }, roles, project.id, undefined, project.editingRevision ?? 0);
+    expect(saved.editingRevision).toBe(1);
+    await expect(api.projects.save({ ...project, name: "Stale tab overwrite" }, roles, project.id, undefined, 0)).rejects.toMatchObject({ code: "CONFLICT" });
+    expect((await api.view()).projects.find(item => item.id === project.id)?.name).toBe("Current saved project");
+    await api.projects.setRecruitment(project.id, "paused");
+    await expect(api.projects.save(saved, roles, saved.id, undefined, saved.editingRevision)).rejects.toMatchObject({ code: "CONFLICT" });
+    const latest = (await api.view()).projects.find(item => item.id === project.id)!;
+    expect(latest.editingRevision).toBe(2);
+    expect(latest.recruitment).toBe("paused");
+  });
   it("saves incomplete drafts, resumes through a new service and requires public evidence", async () => {
     await api.session.enter("morgan");
     const source = (await api.view()).projects[0];
@@ -389,6 +402,7 @@ describe("draft publication, progress, persistence and recoverable failures", ()
       [],
     );
     const reloaded = new MockFoundry(store);
+    expect(draft.editingRevision).toBe(1);
     expect(
       (await reloaded.view()).projects.find((p) => p.id === draft.id)?.status,
     ).toBe("draft");
@@ -402,6 +416,8 @@ describe("draft publication, progress, persistence and recoverable failures", ()
       { ...source, name: "New sample draft", status: "draft" },
       roles,
       draft.id,
+      undefined,
+      draft.editingRevision ?? 0,
     );
     await api.projects.publish(draft.id);
     expect(

@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { DataState, dollars, PurchaseButton } from "../components/ExpansionUI";
-import { ErrorBox, Field } from "../components/ui";
+import { Badge, ErrorBox, Field } from "../components/ui";
 import type { CourseOverview as Overview } from "../domain/courses";
 import { courseServices } from "../services/courses";
 import { CourseDownloads, CourseThumbnail, CourseVideo, CourseResultMedia } from "./CourseMedia";
@@ -26,7 +26,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
   return <div className="container section course-page detail-page">
     {preview ? <CoursePreviewBar courseId={courseId} fromStage={fromStage} /> : <Link className="text-link" to="/learning">Back to Courses</Link>}
     <DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()}>{data && <>
-      <header className="course-page-heading"><div><h1>{data.details.title || "Untitled Course"}</h1><p>{data.details.summary}</p>{data.creator && <p className="small">By <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>{data.creator.name}</Link></p>}</div>{!preview && person?.id === data.course.ownerId && <Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}`}>Manage Course</Link>}</header>
+      <header className="course-page-heading"><div><h1>{data.details.title || "Untitled Course"}</h1>{data.course.demo && <Badge>Demo</Badge>}<p>{data.details.summary}</p>{data.creator && <p className="small">By <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>{data.creator.name}</Link></p>}</div>{!preview && person?.id === data.course.ownerId && <Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}`}>Manage Course</Link>}</header>
       {!preview && <CourseVersions courseId={courseId} selected={data.version} entitled={data.entitled} latest={data.course.publishedVersion} />}
       <div className="course-overview-grid"><div className="course-overview-main">
         <section><h2>About This Course</h2><CourseInstruction text={data.details.description} /></section>

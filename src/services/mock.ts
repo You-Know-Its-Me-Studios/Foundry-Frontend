@@ -130,8 +130,14 @@ export class MockFoundry implements FoundryServices {
         await this.gate(operation);
         const d = await this.state();
         const prior = d.revision;
+        const projectEditState = (project: Project) => JSON.stringify({ project: { ...project, editingRevision: undefined }, roles: d.roles.filter(role => role.projectId === project.id) });
+        const revisions = new Map(d.projects.map(project => [project.id, { revision: project.editingRevision || 0, value: projectEditState(project) }]));
         const session = await this.persistence.session();
         const value = await fn(d, session.profileId);
+        for (const project of d.projects) {
+          const previous = revisions.get(project.id);
+          project.editingRevision = !previous ? 1 : previous.value !== projectEditState(project) ? previous.revision + 1 : previous.revision;
+        }
         d.revision++;
         await this.persistence.write(d, prior);
         return structuredClone(value);
@@ -670,12 +676,13 @@ export class MockFoundry implements FoundryServices {
       }),
   };
   projects: FoundryServices["projects"] = {
-    save: (input, roles, projectId, advanceTo) =>
+    save: (input, roles, projectId, advanceTo, expectedRevision) =>
       this.transact("projects.save", (d, actorId) => {
         const actor = this.actor(d, actorId);
         const current = projectId
           ? this.owner(d, projectId, actorId)
           : undefined;
+        if (current && expectedRevision !== (current.editingRevision || 0)) throw new ServiceError("CONFLICT", "This project changed after you opened it. Reload the saved project before editing again.");
         validateCategories(input.categories);
         if (
           ![
@@ -817,7 +824,7 @@ export class MockFoundry implements FoundryServices {
             "Close a role with applications instead of removing it.",
           );
         d.roles = d.roles.filter((r) => r.projectId !== p.id).concat(nextRoles);
-        return p;
+        return current || p;
       }),
     publish: (projectId) =>
       this.transact("projects.publish", (d, actorId) => {

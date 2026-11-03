@@ -1,0 +1,15 @@
+import { Link, useLocation, type LinkProps } from "react-router-dom";
+import { browseLocation, browseReturn } from "../domain/browse-return";
+import { ArrowLeft } from "@phosphor-icons/react";
+
+/** Router state records this navigation's origin, without adding a browsing history store. */
+export function BrowseLink({ state, ...props }: LinkProps) {
+  const origin = browseLocation(useLocation());
+  return <Link {...props} state={origin ? { ...state, browseLocation: origin } : state} />;
+}
+
+export function BrowseReturn({ paths, fallback, label, className = "back-link" }: { paths: readonly string[]; fallback: string; label: string; className?: string }) {
+  const location = useLocation();
+  const origin = browseReturn(browseLocation(location), paths);
+  return <Link className={className} to={origin || fallback}>{className === "back-link" && <ArrowLeft size={16} />}{origin ? "Return to Results" : label}</Link>;
+}

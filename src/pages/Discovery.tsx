@@ -36,7 +36,7 @@ import type {
   OpennessKind,
   Proficiency,
 } from "../domain/labels";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isDemoMode, isLocalMockMode } from "../services/api";
 import {
   ActiveFilters,
@@ -118,9 +118,13 @@ export function Discovery({ people = false }: { people?: boolean }) {
     setFilterReset((n) => n + 1);
   };
   const key = params.toString();
+  const previousQuery = useRef(key), changedQuery = useRef(false);
+  if (previousQuery.current !== key) { changedQuery.current = true; previousQuery.current = key; }
+  const [typingSearch, setTypingSearch] = useState(false);
   const {
     data: result,
     loading: pending,
+    refreshing,
     error,
     refresh: retrySearch,
   } = useExpansion<Page<Project | Profile>>(
@@ -154,6 +158,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
         });
       return page;
     },
+    { searchOnly: true },
   );
   const set = (name: string, value: string) => {
     setParams(
@@ -477,8 +482,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
               </span>
               <input
                 aria-label={people ? "Search People" : "Search Projects"}
+                aria-describedby="discovery-search-announcement-help"
                 value={params.get("search") || ""}
-                onChange={(e) => set("search", e.target.value)}
+                onChange={(e) => { setTypingSearch(true); set("search", e.target.value); }}
+                onBlur={() => setTypingSearch(false)}
+                onKeyDown={event => { if (event.key === "Enter") setTypingSearch(false); }}
                 placeholder={
                   people
                     ? "Search names, skills, or disciplines"
@@ -524,6 +532,10 @@ export function Discovery({ people = false }: { people?: boolean }) {
           </BrowseToolbar>
           <BrowseToolbar>
             {" "}
+            <span id="discovery-search-announcement-help" className="sr-only">Results update as you type. Press Enter to hear the latest result count.</span>
+            <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+              {changedQuery.current && !typingSearch && !error && result ? pending || refreshing ? "Updating results…" : `${result.total} ${people ? result.total === 1 ? "person" : "people" : result.total === 1 ? "project" : "projects"} found.` : ""}
+            </span>
             <div className="browse-result-count">
               <span>
                 {pending

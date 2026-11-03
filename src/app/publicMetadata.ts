@@ -9,7 +9,7 @@ function meta(attribute: "name" | "property", key: string, value: string) {
   return node;
 }
 const storeAlias = (from: string, to: unknown): to is string => /^\/stores\/[a-zA-Z0-9_-]+$/.test(from) && typeof to === "string" && /^\/stores\/[a-zA-Z0-9_-]+$/.test(to);
-/** The document title/favicon belong exclusively to application-branding.js. */
+/** Public metadata stays separate from the shell's authorized page-title/branding authority. */
 export function updatePublicMetadata(pathname: string, search: string) {
   const canonicalPath = pathname === "/learning" && !search ? "/learning/courses" : pathname;
   let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');

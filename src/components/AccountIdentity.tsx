@@ -5,6 +5,9 @@ import { useExpansion } from "../app/expansion";
 import { useIdentitySync } from "../app/identity";
 import { request } from "../services/api";
 import { identityLabels, type IdentityStatus } from "../domain/identity";
+import { safeAuthenticationDestination } from "../domain/authentication";
+import { onboardingPath } from "../domain/application";
+import { rememberSetupReturn } from "../services/setupReturn";
 import { ErrorBox, Field, Pending } from "./ui";
 interface Verification {
   available: boolean;
@@ -24,7 +27,7 @@ export function AccountIdentity(props: IdentityProps = {}) {
   return <AccountIdentityForm key={data.session.profileId} {...props} />;
 }
 function AccountIdentityForm({ onboarding = false, initialName, onNameChange, beforeStart }: IdentityProps) {
-  const { account } = useApp(),
+  const { account, application, data } = useApp(),
     sync = useIdentitySync(),
     task = useTask();
   const state = useExpansion("account-identity", () =>
@@ -34,7 +37,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
     [disclosure, setDisclosure] = useState(false);
   const [params] = useSearchParams(),
     rawReturn = params.get("returnTo");
-  const returnTo = onboarding ? "/onboarding" : [
+  const returnTo = onboarding ? onboardingPath(application, safeAuthenticationDestination(params.get("next"), application)) : [
     "/workspace/storefront",
     "/workspace/account#agreements",
   ].includes(rawReturn || "")
@@ -70,7 +73,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
             e.preventDefault();
             void task.run(async () => {
               await beforeStart?.();
-              const result = await request<{ url?: string }>(
+              const result = await request<{ url?: string; returnTo?: string }>(
                 "/auth/identity/start",
                 "POST",
                 {
@@ -80,6 +83,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
                   ...(returnTo ? { returnTo } : {}),
                 },
               );
+              if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
               if (result.url) window.location.assign(result.url);
               else await sync.retry();
             });
@@ -101,7 +105,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
           )}
           <p>{v.disclosure.text}</p>
           <p>
-            <Link className="text-link" to="/privacy">
+            <Link className="text-link" to="/privacy" state={onboarding ? { setupReturn: { application, profileId: data.session.profileId, next: safeAuthenticationDestination(params.get("next"), application) } } : undefined}>
               Privacy Policy
             </Link>
             {" · "}

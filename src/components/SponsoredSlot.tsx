@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { Badge } from "./ui";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { isLocalMockMode } from "../services/api";
 export function SponsoredSlot({
@@ -50,7 +51,7 @@ export function SponsoredSlot({
   if (!p) return null;
   return (
     <aside ref={ref} className="sponsored-slot">
-      <span className="eyebrow">Sponsored{p.demo ? " · Demo" : ""}</span>
+      <span className="eyebrow">Sponsored</span>{p.demo && <Badge>Demo</Badge>}
       <Link
         to={p.url}
         onClick={() => {
