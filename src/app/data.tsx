@@ -58,7 +58,11 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
   const state = useExpansion(key, () => { if (!scope) throw new Error("No route data is requested."); return readData(scope, query); }, { enabled: active });
   const scoped = active ? state.data : undefined;
   const data = useMemo(() => mergeView(app.data, scoped), [app.data, scoped]);
-  const refresh = async () => { if (refreshBootstrap || app.appLoading || app.loadError) await app.refresh(); if (active) await state.refresh({ background: true, reportError: true }); };
+  const refresh = async () => {
+    if (!active) { await app.refresh(); return; }
+    if (refreshBootstrap || app.appLoading || app.loadError) await app.refresh();
+    await state.refresh({ background: true, reportError: true });
+  };
   const act = async <T,>(task: () => Promise<T>, message?: string) => {
     const result = await task();
     if (isLocalMockMode) { await app.refresh(); if (active) await state.refresh({ background: true, reportError: true }); window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application: app.application, path: "*" } })); }

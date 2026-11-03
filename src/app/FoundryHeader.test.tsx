@@ -64,3 +64,22 @@ it("preserves the actual header node across scoped, unscoped and query route cha
   expect(expansion.mock.calls.some(([key, , options]) => key === "data:unused-route" && options.enabled === false)).toBe(true);
   await act(async () => root.unmount());
 });
+
+it("refreshes bootstrap on an unscoped route without invoking its disabled scoped loader", async () => {
+  const refreshBootstrap = vi.fn(async () => {}), refreshScoped = vi.fn(async () => {});
+  const app = { data: { profiles: [], session: { profileId: null } }, appLoading: false, account: null, refresh: refreshBootstrap };
+  expansion.mockImplementation(() => ({ data: undefined, loading: false, refresh: refreshScoped }));
+  function VerifyEmail() {
+    const { refresh } = useApp();
+    return <button onClick={() => void refresh()}>Refresh account after verification</button>;
+  }
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await act(async () => root.render(<MemoryRouter initialEntries={["/verify-email"]}><AppContext.Provider value={app as never}><RouteDataProvider><VerifyEmail /></RouteDataProvider></AppContext.Provider></MemoryRouter>));
+  await act(async () => host.querySelector("button")!.click());
+  expect(refreshBootstrap).toHaveBeenCalledTimes(1);
+  expect(refreshScoped).not.toHaveBeenCalled();
+  expect(expansion.mock.calls.some(([key, , options]) => key === "data:unused-route" && options.enabled === false)).toBe(true);
+  await act(async () => root.unmount());
+});
