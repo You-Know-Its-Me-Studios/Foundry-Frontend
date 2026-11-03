@@ -325,7 +325,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
         <p>
           New direct conversations use Foundry’s introduction and acceptance
           rules. You can accept or decline requests in{" "}
-          <Link to="/alloy/messages">Messages</Link>.
+          <Link to="/alloy/messages">Direct Messages</Link>.
         </p>
         <ProfileVisibility />
         <p>

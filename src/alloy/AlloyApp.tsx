@@ -200,7 +200,8 @@ function Shell() {
       : undefined);
   const messagesRoute =
     location.pathname === "/alloy/messages" ||
-    location.pathname.startsWith("/alloy/messages/");
+    location.pathname.startsWith("/alloy/messages/") ||
+    location.pathname === "/alloy/search" && new URLSearchParams(location.search).get("scope") === "messages";
   // Ownership must resolve before a channel can be classified as a personal conversation.
   const primaryDestination = communityId
     ? `space:${communityId}`
@@ -224,6 +225,7 @@ function Shell() {
   const communities = home?.communities.filter((c) => c.joined !== false) || [];
   const conversations =
     directConversations(home?.conversations || []);
+  const directInvitations = (home?.conversationRequests || []).filter(isDirectConversation);
   const params = new URLSearchParams(location.search);
   const title = location.pathname.startsWith("/alloy/settings")
     ? "Settings"
@@ -236,11 +238,11 @@ function Shell() {
     : location.pathname === "/alloy/flux"
       ? "Flux AI"
     : location.pathname.startsWith("/alloy/search")
-      ? "Search"
+      ? params.get("scope") === "messages" ? "Search Direct Messages" : "Search"
       : community
         ? community.name
         : location.pathname.startsWith("/alloy/messages")
-          ? "Messages"
+          ? privateConversation && current && !isDirectConversation(current) ? "Conversation" : "Direct Messages"
           : location.pathname.startsWith("/alloy/communities")
             ? "Hubs"
             : "Home Base";
@@ -345,10 +347,10 @@ function Shell() {
           <nav className="alloy-workspace-nav" aria-label="Workspace">
             <h2>Workspace</h2>
             <Link to="/alloy" className={primaryDestination === "home" ? "active" : undefined} aria-current={primaryDestination === "home" ? "page" : undefined}><House size={17} /><span>Home Base</span></Link>
-            <Link to="/alloy/messages" className={primaryDestination === "messages" ? "active" : undefined} aria-current={primaryDestination === "messages" ? "page" : undefined}><ChatCircle size={17} /><span>Messages</span>{unread > 0 && <span className="alloy-sidebar-unread" aria-label={`${unread} Unread`}>{unread > 99 ? "99+" : unread}</span>}</Link>
+            <Link to="/alloy/messages" className={primaryDestination === "messages" ? "active" : undefined} aria-current={primaryDestination === "messages" ? "page" : undefined}><ChatCircle size={17} /><span>Direct Messages</span>{unread > 0 && <span className="alloy-sidebar-unread" aria-label={`${unread} Unread`}>{unread > 99 ? "99+" : unread}</span>}</Link>
             <NavLink to="/alloy/people"><UsersThree size={17} /><span>People</span></NavLink>
           </nav>
-          <div className="alloy-sidebar-heading"><h2>{community ? "Hub" : "Conversations"}</h2></div>
+          <div className="alloy-sidebar-heading"><h2>{community ? "Hub" : "Direct Messages"}</h2></div>
           <section
             id="alloy-sidebar-communities"
             aria-label="Selected Hub"
@@ -442,15 +444,15 @@ function Shell() {
           </section>
           <section
             id="alloy-sidebar-people"
-            aria-label="People and Conversations"
+            aria-label="Direct Messages and Invitations"
             hidden={sidebarMode !== "people"}
           >
             <nav
               className="alloy-sidebar-conversations"
-              aria-label="People and Conversations"
+              aria-label="Direct Messages and Invitations"
             >
               {home?.pages?.invitations && <button disabled={paging.pending} onClick={() => void paging.run(() => loadPage("invitations", undefined, home.pages?.invitations))}>More Invitations</button>}
-              {home?.conversationRequests?.map((invitation) => (
+              {directInvitations.map((invitation) => (
                 <Link
                   key={invitation.id}
                   to={`/alloy#${encodeURIComponent(`alloy-request-${invitation.id}`)}`}
@@ -494,13 +496,13 @@ function Shell() {
             </nav>
             {loading && !home ? (
               <p className="alloy-sidebar-empty" role="status">
-                Loading conversations…
+                Loading direct messages…
               </p>
             ) : (
               !conversations.length &&
-              !home?.conversationRequests?.length && (
+              !directInvitations.length && (
                 <p className="alloy-sidebar-empty">
-                  Start a conversation when you are ready.
+                  Start a direct conversation when you are ready.
                 </p>
               )
             )}
@@ -899,9 +901,9 @@ function HomeScreen() {
               aria-labelledby="alloy-home-recent-title"
             >
               <div className="alloy-section-title">
-                <h2 id="alloy-home-recent-title">Recent Conversations</h2>
+                <h2 id="alloy-home-recent-title">Recent Direct Messages</h2>
                 <Link to="/alloy/messages">
-                  All Messages
+                  All Direct Messages
                 </Link>
               </div>
               <div className="alloy-home-conversation-list">
