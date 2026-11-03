@@ -1,7 +1,7 @@
 import { resourceReferences, type PageResourceCache } from "../app/resources";
 import type { LiveEvent } from "./live";
 
-const protectedPage = /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|flux-requests:|alloy-search:|alloy-activity:|alloy-people:|alloy-person:|alloy-invite:|media-url:)/;
+const protectedPage = /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|flux-requests:|alloy-search:|alloy-activity:|alloy-directory:|alloy-people:|alloy-person:|alloy-invite:|media-url:)/;
 export function reconcilePageResources(cache: PageResourceCache, event: LiveEvent) {
   if (event.type === "flux.changed") void cache.invalidate(key => key === "flux-billing");
   if (event.type === "connection.reconcile") { cache.refreshActive(); return; }
@@ -13,7 +13,7 @@ export function reconcilePageResources(cache: PageResourceCache, event: LiveEven
   const revoked = /\.revoked$/.test(event.type);
   void cache.invalidate((key, data, entry) => {
     if (!protectedPage.test(key)) return false;
-    if (access && (/^alloy-(?:people|person):/.test(key) || !entry.snapshot().loaded)) return true;
+    if (access && (/^alloy-(?:directory|people|person):/.test(key) || !entry.snapshot().loaded)) return true;
     if (event.type === "reset" && !ids.size || access && !ids.size) return true;
     if (/^(?:alloy-search:|alloy-activity:)/.test(key)) return true;
     if (hub && (entry.scopes.has(`hub:${hub}`) || key.split(":")[1] === hub)) return true;

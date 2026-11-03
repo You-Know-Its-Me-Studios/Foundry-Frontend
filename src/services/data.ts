@@ -37,7 +37,7 @@ export function subscribeMutations(listener: (mutation: DataMutation) => void) {
 export function resourceAffected(key: string, path: string) {
   if (/^project-(?:ownership-transfers|membership-history):/.test(key)) return /^\/(?:projects|project-ownership-transfers)(?:\/|$)/.test(path);
   if (/^(?:my-files:|file-folder-picker:|existing-files:)/.test(key)) return /^\/(?:files|media)(?:\/|$)/.test(path);
-  if (/^alloy-(?:people|person):/.test(key)) return /^\/(?:profiles|alloy\/(?:conversations|communities|account)|auth)(?:\/|$)/.test(path);
+  if (/^alloy-(?:directory|people|person):/.test(key)) return /^\/(?:profiles|alloy\/(?:conversations|communities|account|people)|auth)(?:\/|$)/.test(path);
   if (/^media-url:/.test(key)) return /^\/(?:media|files)(?:\/|$)/.test(path);
   if (/^alloy-account:/.test(key)) return /^\/(?:auth|alloy\/account|profiles)(?:\/|$)/.test(path);
   if (/^alloy-shared-notifications:/.test(key)) return /^\/workspace\/preferences/.test(path);

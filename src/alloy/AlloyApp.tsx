@@ -56,6 +56,7 @@ import { SearchScreen } from "./Search";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { FluxBillingScreen } from "./Flux";
 import { AlloySettings } from "./Settings";
+import { PeopleDirectory } from "./People";
 import { directConversations, isDirectConversation } from "./conversations";
 import { alloyApi, type Community } from "./api";
 import { AlloyTooltips } from "./Tooltips";
@@ -228,8 +229,10 @@ function Shell() {
     ? "Settings"
     : location.pathname.startsWith("/alloy/files")
       ? "My Files"
-    : location.pathname === "/alloy/messages/new"
+    : location.pathname === "/alloy/people"
       ? "People"
+    : location.pathname === "/alloy/messages/new"
+      ? "New Conversation"
     : location.pathname === "/alloy/flux"
       ? "Flux AI"
     : location.pathname.startsWith("/alloy/search")
@@ -342,8 +345,8 @@ function Shell() {
           <nav className="alloy-workspace-nav" aria-label="Workspace">
             <h2>Workspace</h2>
             <Link to="/alloy" className={primaryDestination === "home" ? "active" : undefined} aria-current={primaryDestination === "home" ? "page" : undefined}><House size={17} /><span>Home Base</span></Link>
-            <Link to="/alloy/messages" className={primaryDestination === "messages" && location.pathname !== "/alloy/messages/new" ? "active" : undefined} aria-current={primaryDestination === "messages" && location.pathname !== "/alloy/messages/new" ? "page" : undefined}><ChatCircle size={17} /><span>Messages</span>{unread > 0 && <span className="alloy-sidebar-unread" aria-label={`${unread} Unread`}>{unread > 99 ? "99+" : unread}</span>}</Link>
-            <NavLink to="/alloy/messages/new"><UsersThree size={17} /><span>People</span></NavLink>
+            <Link to="/alloy/messages" className={primaryDestination === "messages" ? "active" : undefined} aria-current={primaryDestination === "messages" ? "page" : undefined}><ChatCircle size={17} /><span>Messages</span>{unread > 0 && <span className="alloy-sidebar-unread" aria-label={`${unread} Unread`}>{unread > 99 ? "99+" : unread}</span>}</Link>
+            <NavLink to="/alloy/people"><UsersThree size={17} /><span>People</span></NavLink>
           </nav>
           <div className="alloy-sidebar-heading"><h2>{community ? "Hub" : "Conversations"}</h2></div>
           <section
@@ -543,6 +546,7 @@ function Shell() {
             <Route path="flux" element={<FluxBillingScreen />} />
             <Route path="files" element={<MyFiles />} />
             <Route path="messages" element={<Conversations />} />
+            <Route path="people" element={<PeopleDirectory />} />
             <Route path="messages/new" element={<NewConversationScreen />} />
             <Route
               path="messages/:conversationId"

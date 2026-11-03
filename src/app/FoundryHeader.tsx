@@ -1,0 +1,34 @@
+import { forwardRef, type FocusEventHandler, type ReactNode, type Ref } from "react";
+import { Link } from "react-router-dom";
+import { List, X } from "@phosphor-icons/react";
+import { HeaderNavigation } from "./HeaderNavigation";
+import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
+
+/** Shared public and interactive presentation. Account identity and browser
+ * behavior are supplied by the persistent application layout after startup. */
+export const FoundryHeader = forwardRef<HTMLElement, {
+  pathname: string;
+  open?: boolean;
+  collapsed?: boolean;
+  alloy?: string;
+  unread?: number;
+  unreadError?: string;
+  account?: ReactNode;
+  toggleRef?: Ref<HTMLButtonElement>;
+  onToggle?: () => void;
+  onBlur?: FocusEventHandler<HTMLElement>;
+  onAccountFocus?: FocusEventHandler<HTMLDivElement>;
+}>(function FoundryHeader({ pathname, open = false, collapsed, alloy, unread, unreadError, account, toggleRef, onToggle, onBlur, onAccountFocus }, ref) {
+  return <header className="site-header" ref={ref} data-navigation={collapsed === undefined ? undefined : collapsed ? "collapsed" : "inline"} onBlur={onBlur}>
+    <div className="site-header-inner">
+      <Link className="brand" to="/" aria-label="Foundry Home"><img src="/media/foundry-mark.webp?v=amber" alt="" /><span>foundry</span></Link>
+      <HeaderNavigation pathname={pathname} open={open} alloy={alloy} unread={unread} unreadError={unreadError} />
+      <div className="header-actions" onFocusCapture={onAccountFocus}>
+        <HeaderAccountSlot>{account}</HeaderAccountSlot>
+        <button ref={toggleRef} className="icon-button site-navigation-toggle" type="button" aria-label={open ? "Close Navigation" : "Open Navigation"} aria-expanded={open} aria-controls="app-navigation" disabled={!onToggle} aria-busy={!onToggle || undefined} onClick={onToggle}>
+          {open ? <X size={23} /> : <List size={23} />}
+        </button>
+      </div>
+    </div>
+  </header>;
+});

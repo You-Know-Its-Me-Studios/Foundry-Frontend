@@ -1,13 +1,4 @@
 /* The marketing homepage owns its composition; application and Alloy styles remain separate. */
-.foundry-home-header {
-  background: #0a0a0a;
-  border-color: #242424;
-}
-.foundry-home-header .site-header-inner {
-  max-width: 1600px;
-  margin: auto;
-  padding-inline: clamp(24px, 4vw, 64px);
-}
 .foundry-home-content {
   background: #0a0a0a;
 }
@@ -28,8 +19,7 @@
   font-family: var(--body);
   color: inherit;
 }
-.foundry-home-page :is(a, button, [tabindex]):focus-visible,
-.foundry-home-header :is(a, button):focus-visible {
+.foundry-home-page :is(a, button, [tabindex]):focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 5px;
   box-shadow: none;
@@ -707,9 +697,6 @@
   .foundry-home-page {
     --home-gutter: 24px;
     padding: 12px 12px 0;
-  }
-  .foundry-home-header .site-header-inner {
-    padding-inline: 24px;
   }
   .foundry-home-hero {
     display: flex;

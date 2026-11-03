@@ -1,8 +1,8 @@
 import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
-import { HeaderNavigation } from "./HeaderNavigation";
+import { FoundryHeader } from "./FoundryHeader";
 import { headerNeedsCollapse } from "./headerFit";
-import { HeaderAccountPending, HeaderAccountSlot } from "../components/HeaderAccountSlot";
+import { HeaderAccountPending } from "../components/HeaderAccountSlot";
 import { usePageScroll } from "./usePageScroll";
 import { authenticationPath, isAuthenticationPath } from "../domain/application";
 
@@ -18,8 +18,6 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import {
   ArrowRight,
   Bell,
-  List,
-  X,
   SquaresFour,
   Folder,
   Users,
@@ -141,10 +139,18 @@ function FoundryLayout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header
-        className={`site-header${isHome ? " foundry-home-header" : ""}`}
-        data-navigation={collapsedNavigation ? "collapsed" : "inline"}
+      <FoundryHeader
         ref={header}
+        pathname={location.pathname}
+        collapsed={collapsedNavigation}
+        open={menu}
+        alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"}
+        unread={alloyUnread}
+        unreadError={alloyUnreadError}
+        account={<HeaderAccount />}
+        toggleRef={menuToggle}
+        onToggle={() => setMenu(!menu)}
+        onAccountFocus={(event) => { if ((event.target as Node) !== menuToggle.current) setMenu(false); }}
         onBlur={(event) => {
           if (
             event.relatedTarget &&
@@ -152,40 +158,7 @@ function FoundryLayout() {
           )
             setMenu(false);
         }}
-      >
-        <div className="site-header-inner">
-          <Link className="brand" to="/" aria-label="Foundry Home">
-            <img src="/media/foundry-mark.webp?v=amber" alt="" />
-            <span>foundry</span>
-          </Link>
-          <HeaderNavigation
-            pathname={location.pathname}
-            open={menu}
-            alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"}
-            unread={alloyUnread}
-            unreadError={alloyUnreadError}
-            preview={isDemoMode}
-          />
-          <div
-            className="header-actions"
-            onFocusCapture={(event) => {
-              if ((event.target as Node) !== menuToggle.current) setMenu(false);
-            }}
-          >
-            <HeaderAccountSlot><HeaderAccount /></HeaderAccountSlot>
-            <button
-              ref={menuToggle}
-              className="icon-button site-navigation-toggle"
-              aria-label={menu ? "Close Navigation" : "Open Navigation"}
-              aria-expanded={menu}
-              aria-controls="app-navigation"
-              onClick={() => setMenu(!menu)}
-            >
-              {menu ? <X size={23} /> : <List size={23} />}
-            </button>
-          </div>
-        </div>
-      </header>
+      />
       {(initializing && (location.pathname.startsWith("/workspace") || location.pathname.startsWith("/manage/") || location.pathname === "/projects/new" || /^\/projects\/[^/]+\/edit/.test(location.pathname)) || person &&
         !mfaChallenge &&
         (location.pathname.startsWith("/workspace") ||

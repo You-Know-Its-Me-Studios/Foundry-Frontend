@@ -3,34 +3,37 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { AppContext, type AppState } from "./state";
+import { PageResourceCache } from "./resources";
+import type { ViewData } from "../domain/models";
 
-const state = vi.hoisted(() => ({
-  person: { id: "member", name: "Test Member", avatar: "", moderator: false },
-}));
-vi.mock("./state", () => ({
-  usePerson: () => state.person,
-  useApp: () => ({
-    data: {
-      projects: [],
-      roles: [],
-      profiles: [],
-      notifications: [],
-      session: { profileId: state.person.id },
-    },
-    appLoading: false,
-    workspace: { areas: [], stores: [] },
-    services: {},
-  }),
-}));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
 import { Layout } from "./Layout";
 
-let root: Root, container: HTMLDivElement;
+let root: Root, container: HTMLDivElement, app: AppState;
 beforeEach(() => {
   (
     globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("requestAnimationFrame", () => 0);
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  Object.defineProperty(document, "fonts", { configurable: true, value: { ready: Promise.resolve() } });
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  const person = { id: "member", name: "Test Member", avatar: "", moderator: false };
+  const collections = Object.fromEntries(["projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "follows", "notifications", "media", "reports", "blockedPeople"].map(key => [key, []]));
+  const data = { ...collections, profiles: [person], schemaVersion: 6, revision: 1, config: { latency: 0, failNext: null }, session: { profileId: person.id } } as unknown as ViewData;
+  const resources = new PageResourceCache();
+  const workspace = { profileId: person.id, areas: [], stores: [], ownedProjectIds: [], attention: [], counts: { projects: 0, resources: 0, sessions: 0, feedback: 0, submissions: 0, orders: 0 } };
+  resources.get("workspace-navigation").set(() => workspace);
+  resources.get('data:profile-edit:{"page":1,"pageSize":20,"collection":"profile"}').set(() => ({ ...data, pages: {} }));
+  app = {
+    application: "foundry", resources, providers: [], data, appLoading: false,
+    workspace, account: null, services: {} as AppState["services"],
+    refresh: async () => {}, refreshAccount: async () => {},
+    refreshNotifications: async () => {}, refreshNotificationSummary: async () => {},
+    act: async task => task(), toast: () => {},
+  };
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -38,6 +41,8 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+  app.resources.clear();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 async function mount(path = "/workspace/editor/resources/new") {
@@ -51,7 +56,7 @@ async function mount(path = "/workspace/editor/resources/new") {
           {},
           createElement(
             Route,
-            { element: createElement(Layout) },
+            { element: createElement(AppContext.Provider, { value: app }, createElement(Layout)) },
             createElement(Route, {
               path: "*",
               element: createElement(

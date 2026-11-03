@@ -234,7 +234,10 @@ try {
   }
   assert.ok(![...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')].some(link => /inter-latin-/.test(link.href)), "Remove obsolete network Inter preloads");
   checks++;
-  assert.ok(homeDocument.querySelector(".site-header.foundry-home-header .primary-navigation"));
+  assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));
+  assert.equal(homeDocument.querySelector(".foundry-home-header"), null);
+  assert.ok(homeDocument.querySelector('.primary-navigation a[href="/"]'));
+  assert.ok(homeDocument.querySelector('.secondary-navigation a[href="/how-it-works"]'));
   assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);
   assert.ok(homeDocument.querySelector('.foundry-home-hero[data-visual="still"] .foundry-vortex-still img[src="/media/foundry-vortex-900.webp"]'));
@@ -393,6 +396,10 @@ try {
   }
   const demo = await get("/portfolio/test", "demo.joinfoundry.xyz"); assert.match(demo.body, /Demo Portfolio/); assert.match(demo.headers["x-robots-tag"], /noindex/); assert.equal(calls.at(-1).path, "/api/showcase/domain/portfolio-metadata/test"); assert.match((await get("/robots.txt", "demo.joinfoundry.xyz")).body, /Disallow: \//); checks++;
   assert.ok(calls.every(call => !call.cookie && !call.authorization), "Visitor credentials leaked to the anonymous discovery API");
+  if (process.env.HEADER_BROWSER_CHECK === "1") {
+    const { checkHeaderBrowser } = await import("./test-header-browser.mjs");
+    await checkHeaderBrowser({ port, fixturePort, publicData });
+  }
   if (process.env.CSP_BROWSER_CHECK === "1") {
     const { chromium } = await import("@playwright/test");
     const browser = await chromium.launch({ channel: "chrome", headless: true });
