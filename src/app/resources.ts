@@ -26,7 +26,7 @@ export class PageResource {
   private readers = new Map<object, { load: ResourceLoader; automatic: boolean }>();
   private run?: { controller: AbortController; promise: Promise<void> };
   private stopped = false;
-  private pageReads = new Set<AbortController>();
+  private pageReads = new Map<AbortController, Promise<void>>();
   private supersededSearch = false;
   revision = 0;
   savedAt = 0;
@@ -52,12 +52,26 @@ export class PageResource {
   /** A consumer selected another search key; ordinary unmount alone never retires a read. */
   supersedeSearch() { this.supersededSearch = true; this.retireUnusedSearch(); }
   private retireUnusedSearch() {
-    if (!this.supersededSearch || this.active || !this.run) return;
+    if (!this.supersededSearch || this.active || !this.run && !this.pageReads.size) return;
     this.cancel();
     this.dirty = true;
     this.publish({ ...this.value, fetching: false });
   }
   stale(maxAge = this.freshFor) { return this.dirty || !this.value.loaded || Date.now() - this.savedAt >= maxAge; }
+  private waitForPages(signal: AbortSignal) {
+    if (signal.aborted || !this.pageReads.size) return Promise.resolve();
+    return new Promise<void>(resolve => {
+      const finish = () => { signal.removeEventListener("abort", finish); resolve(); };
+      signal.addEventListener("abort", finish, { once: true });
+      void Promise.all([...this.pageReads.values()]).then(finish);
+    });
+  }
+  private install(data: unknown, fetching = false, loaded = data !== undefined) {
+    this.savedAt = Date.now();
+    this.bytes = (JSON.stringify(data)?.length || 0) * 2;
+    this.publish({ data, loaded, fetching });
+    this.changed();
+  }
   refresh = (load?: ResourceLoader, forceReader = false): Promise<void> => {
     if (this.stopped) return Promise.resolve();
     if (this.run) return this.run.promise;
@@ -68,17 +82,18 @@ export class PageResource {
     this.publish({ ...this.value, fetching: true, error: undefined });
     run.promise = (async () => {
       try {
+        if (this.pageReads.size) await this.waitForPages(run.controller.signal);
+        if (this.stopped || run.controller.signal.aborted || revision !== this.revision) return;
         let data = await withReadScope(run.controller.signal, () => read(run.controller.signal), path => this.paths.add(path));
+        if (this.pageReads.size) await this.waitForPages(run.controller.signal);
         for (const page of this.pages) {
           if (run.controller.signal.aborted || revision !== this.revision) return;
           const next = await withReadScope(run.controller.signal, () => page.load(run.controller.signal), path => this.paths.add(path));
           data = page.merge(data, next);
         }
         if (this.stopped || run.controller.signal.aborted || revision !== this.revision) return;
-        this.savedAt = Date.now(); this.dirty = false;
-        this.bytes = (JSON.stringify(data)?.length || 0) * 2;
-        this.publish({ data, loaded: true, fetching: false });
-        this.changed();
+        this.dirty = false;
+        this.install(data, false, true);
       } catch (cause) {
         if (this.stopped || run.controller.signal.aborted || revision !== this.revision || isRequestCancelled(cause)) return;
         const error = cause instanceof Error ? cause : new Error("This view could not load. Retry.");
@@ -93,36 +108,46 @@ export class PageResource {
   };
   private cancel() {
     this.revision++; this.run?.controller.abort(); this.run = undefined;
-    for (const controller of this.pageReads) controller.abort();
+    for (const controller of this.pageReads.keys()) controller.abort();
     this.pageReads.clear();
   }
   async append(load: ResourceLoader, merge: (previous: unknown, page: unknown) => unknown) {
     if (this.stopped) return;
     const revision = this.revision;
     const controller = new AbortController();
-    this.pageReads.add(controller);
+    let settled!: () => void;
+    this.pageReads.set(controller, new Promise<void>(resolve => { settled = resolve; }));
     try {
       const next = await withReadScope(controller.signal, () => load(controller.signal), path => this.paths.add(path));
       if (this.stopped || controller.signal.aborted || revision !== this.revision) return;
-      this.set(previous => merge(previous, next), revision);
+      const data = merge(this.value.data, next);
+      if (this.stopped || controller.signal.aborted || revision !== this.revision) return;
       this.pages.push({ load, merge });
+      // This extends the same authorized population. Unlike an authoritative
+      // set(), it must not cancel a background refresh waiting to replay pages
+      // or erase a soft invalidation that still needs revalidation.
+      this.install(data, !!this.run);
     } catch (cause) {
       if (controller.signal.aborted || revision !== this.revision || isRequestCancelled(cause)) return;
       if (accessFailure(cause)) { const error = cause instanceof Error ? cause : new Error("This content is no longer available."); this.invalidate(true, error); this.denied(this, error); }
       throw cause;
-    } finally { this.pageReads.delete(controller); }
+    } finally { this.pageReads.delete(controller); settled(); }
   }
   set(update: (previous: unknown) => unknown, expectedRevision?: number) {
     if (this.stopped || expectedRevision !== undefined && expectedRevision !== this.revision) return;
     this.cancel();
     const data = update(this.value.data);
-    this.savedAt = Date.now(); this.dirty = false;
-    this.bytes = (JSON.stringify(data)?.length || 0) * 2;
-    this.publish({ data, loaded: data !== undefined, fetching: false });
-    this.changed();
+    this.dirty = false;
+    this.install(data);
   }
   invalidate(remove = false, error?: Error) {
     if (this.stopped) return;
+    if (!remove && this.pageReads.size) {
+      this.run?.controller.abort(); this.run = undefined;
+      this.dirty = true;
+      this.publish({ ...this.value, fetching: false });
+      return;
+    }
     this.cancel(); this.dirty = true;
     if (remove) { this.pages = []; this.bytes = 0; this.publish({ ...empty(), error }); }
     else this.publish({ ...this.value, fetching: false });
