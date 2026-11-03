@@ -189,6 +189,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
   return (
     <div className="course-page">
       <PageHead
+        variant="operational"
         title="My Courses"
         actions={
           <>
@@ -295,7 +296,7 @@ export function CoursePagination({ page, next, pending, onPage }: { page: number
 export function CourseLibrary() {
   const [params, setParams] = useSearchParams(), page = Math.max(1, Number(params.get("page")) || 1);
   const state = useExpansion(`course-library:${page}`, () => courseServices.library(page));
-  return <div className="course-page"><PageHead title="My Learning" actions={<><Link className="button subtle" to="/learning">Explore Courses</Link><Link className="text-link" to="/workspace/learning">Other Learning Activity</Link></>} /><DataState loading={state.loading} error={state.error} retry={() => void state.refresh()}>{state.data && (state.data.items.length ? ([ ["not-started", "Not Started"], ["in-progress", "In Progress"], ["completed", "Completed"] ] as const).map(([status, heading]) => {
+  return <div className="course-page"><PageHead variant="operational" title="My Learning" actions={<><Link className="button subtle" to="/learning">Explore Courses</Link><Link className="text-link" to="/workspace/learning">Other Learning Activity</Link></>} /><DataState loading={state.loading} error={state.error} retry={() => void state.refresh()}>{state.data && (state.data.items.length ? ([ ["not-started", "Not Started"], ["in-progress", "In Progress"], ["completed", "Completed"] ] as const).map(([status, heading]) => {
     const rows = state.data!.items.filter(row => row.status === status);
     return rows.length ? <section className="course-library-group" key={status}><h2>{heading}</h2><div className="course-catalog-grid">{rows.map(row => <article className="course-catalog-item" key={row.course.id}><CourseThumbnail courseId={row.course.id} fileId={row.course.thumbnailId} difficulty={row.course.difficulty} version={row.version} /><div><h3><Link to={coursePath(row.course.id)}>{row.course.title}</Link></h3>{row.historicalCompletion && <p className="small">Completed Version {row.historicalCompletion.version}</p>}{row.updatedAvailable && <p className="small">Updated Material Available</p>}<Link className="button subtle" to={coursePath(row.course.id, { lessonId: row.continueLessonId, version: row.version })}>{status === "not-started" ? "Start Learning" : "Continue"}</Link></div></article>)}</div></section> : null;
   }) : <Empty title="No Enrolled Courses" body="Your courses will appear here after enrollment." action={<Link className="button" to="/learning">Explore Courses</Link>} />)}</DataState><CoursePagination page={page} next={state.data?.next} pending={state.loading} onPage={value => setParams({ page: String(value) })} /></div>;

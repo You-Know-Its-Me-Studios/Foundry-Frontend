@@ -36,7 +36,7 @@ export const displayLabels: Record<string, string> = {
   reviews: "Get Feedback",
   submissions: "Practice Submissions",
   references: "Owner References",
-  crews: "Crews & Studios",
+  crews: "Hubs",
   sessions: "Sessions & Challenges",
   rolePlans: "Recruitment Plans",
   wrapUps: "Project Wrap-Ups",
@@ -92,7 +92,7 @@ export const displayLabels: Record<string, string> = {
   submitted: "Submitted",
   completed: "Self-Reported Completion",
   "peer-reviewed": "Peer-Reviewed",
-  crew: "Crew",
+  crew: "Hub",
   studio: "Studio",
   demonstration: "Demonstration",
   troubleshooting: "Troubleshooting",
@@ -257,12 +257,14 @@ export function DataState({
   retry,
   children,
   retainContent = true,
+  variant = "section",
 }: {
   loading: boolean;
   error?: Error;
   retry: () => void;
   children?: ReactNode;
   retainContent?: boolean;
+  variant?: "inline" | "section" | "page";
 }) {
   if (
     error &&
@@ -271,7 +273,7 @@ export function DataState({
     ["PERMISSION", "NOT_FOUND", "UNAUTHENTICATED", "AUTH", "MFA_REQUIRED"].includes(String(error.code))
   )
     return (
-      <div className="panel">
+      <section className={`data-state data-state-${variant}`}>
         <h2>
           {String(error.code) === "NOT_FOUND"
             ? "Unavailable"
@@ -281,17 +283,12 @@ export function DataState({
         <Link className="text-link" to="/workspace">
           Return to Workspace
         </Link>
-      </div>
+      </section>
     );
   if (error)
     return (
       <>
-        <div className="panel">
-          <ErrorBox error={error} />
-          <button className="button subtle" onClick={retry}>
-            Retry
-          </button>
-        </div>
+        <ErrorBox error={error} variant={variant} retry={retry} />
         {retainContent || ("code" in error && error.code === "STORAGE")
           ? children
           : null}
@@ -299,7 +296,7 @@ export function DataState({
     );
   if (loading && !children)
     return (
-      <div className="panel" role="status">
+      <div className={`data-state data-state-${variant}`} role="status">
         Loading…
       </div>
     );

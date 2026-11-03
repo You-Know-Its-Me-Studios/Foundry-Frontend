@@ -265,6 +265,7 @@ function OnboardingForm() {
   return (
     <div className="container narrow section">
       <PageHead
+        variant="operational"
         title="Choose Your Starting Point"
         body="You can change these preferences later."
       />
@@ -355,6 +356,7 @@ export function Preview() {
   return (
     <div className="container section preview-page">
       <PageHead
+        variant="operational"
         eyebrow={
           isDemoSite ? "DEMO · SAMPLE DATA" : "LOCAL CONCEPT · SAMPLE DATA"
         }

@@ -91,7 +91,7 @@ export function ProjectDetail() {
         <div className="detail-heading">
           <div>
             <div className="tags">
-              {p.demo && <Badge>Demo Project</Badge>}
+              {p.demo && <Badge>Demo</Badge>}
               {categoryLabels(p.categories, p.legacyCategory).map((c) => (
                 <Badge key={c}>{c}</Badge>
               ))}
@@ -852,7 +852,7 @@ export function PersonDetail() {
           <h1>{profile.name}</h1>
           <p className="lede">{profile.headline}</p>
           <span className="muted">@{profile.handle}</span>
-          {profile.demo && <span className="demo-label">Demo Profile</span>}
+          {profile.demo && <Badge>Demo</Badge>}
         </div>
         <div className="actions">
           <SaveButton kind="person" targetId={profile.id} />
@@ -1004,8 +1004,9 @@ export function PersonDetail() {
       )}{" "}
       {block && (
         <Confirm
+          intent={blocked ? "primary" : "danger"}
           title={`${blocked ? "Unblock" : "Block"} ${profile.name}?`}
-          body="Blocking removes this profile from your discovery and prevents invitations and conversations. You can undo it in Settings."
+          body={blocked ? "The block will be removed. You can block this person again in Settings." : "Blocking removes this profile from your discovery and prevents invitations and conversations. You can undo it in Settings."}
           confirmLabel={blocked ? "Unblock person" : "Block person"}
           onClose={() => setBlock(false)}
           onConfirm={async () => {

@@ -93,7 +93,7 @@ export function FluxBillingScreen() {
       {state.data.fullAccess && <section className="alloy-flux-wallet"><h2>Full Access</h2><p>No credits required.</p></section>}
       {!state.data.fullAccess && <>
         <section className="alloy-flux-wallet"><h2>Your Flux Wallet</h2><strong>{fluxCredits(state.data.balanceMicroUsd)} credits available</strong><p>{state.data.includedCredits.toLocaleString()} monthly · {state.data.purchasedCredits.toLocaleString()} purchased · {state.data.reservedCredits.toLocaleString()} reserved</p>{state.data.renewalAt && <p>Next allowance: {new Date(state.data.renewalAt).toLocaleDateString()}</p>}</section>
-        <BentoPricing plans={offers.map((offer, index) => ({
+        <BentoPricing className="alloy-flux-pricing" plans={offers.map((offer, index) => ({
           id: offer.id, titleBadge: offer.name, priceLabel: offer.price,
           priceSuffix: offer.interval === "month" ? "/month" : offer.interval === "year" ? "/year" : "once",
           featured: index === 0, description: offer.intervalLabel,

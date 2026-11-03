@@ -55,6 +55,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
       <span>{label}</span>
       <input
         type="checkbox"
+        role="switch"
         checked={checked}
         disabled={disabled || extraDisabled}
         onChange={(e) => change(e.target.checked)}

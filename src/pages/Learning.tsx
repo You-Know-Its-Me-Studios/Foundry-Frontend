@@ -109,7 +109,7 @@ export function Learning({
         : "Sessions"
       : kind === "reviews"
         ? "Previous Feedback Requests"
-        : directory?.title || "Crews & Studios";
+        : directory?.title || "Hubs";
   const canCreate = kind !== "partners" || !!account.data?.administrator;
   const createLabel =
     kind === "resources"
@@ -117,7 +117,7 @@ export function Learning({
       : kind === "reviews"
         ? "Request Feedback"
         : kind === "crews"
-          ? "Create a Crew"
+          ? "Create a Hub"
           : kind === "partners"
             ? "Add Tool"
             : challenges
@@ -286,7 +286,7 @@ export function Learning({
                     ? challenges
                       ? "No Challenges Published Yet"
                       : "No Sessions Published Yet"
-                    : directory?.empty || "No Crews Published Yet"
+                    : directory?.empty || "No Hubs Published Yet"
                   : kind === "sessions"
                     ? challenges
                       ? "No Matching Challenges"
@@ -491,7 +491,7 @@ export function Learning({
                       ? challenges
                         ? "Search Challenges"
                         : "Search Sessions"
-                      : directory?.search || "Search Crews"
+                      : directory?.search || "Search Hubs"
                   }
                 />
               </label>
@@ -520,7 +520,7 @@ export function Learning({
                   <input
                     value={params.get("q") || ""}
                     onChange={(e) => set("q", e.target.value)}
-                    placeholder={directory?.search || "Search Crews"}
+                    placeholder={directory?.search || "Search Hubs"}
                   />
                 </div>
               </Field>

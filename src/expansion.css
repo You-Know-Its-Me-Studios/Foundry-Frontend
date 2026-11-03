@@ -103,7 +103,7 @@
   background: var(--accent-soft);
 }
 html[data-input-mode="keyboard"] .resource-type-options > label:has(input:focus-visible) {
-  outline: 1px solid var(--muted);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
 .resource-type-options input:focus-visible { outline: none; }

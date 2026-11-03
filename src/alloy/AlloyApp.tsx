@@ -568,7 +568,7 @@ function Shell() {
             <Route
               path="*"
               element={
-                <Empty title="This Hub Could Not Be Found">
+                <Empty title="This Page Is Unavailable">
                   <Link to="/alloy">Back to Home Base</Link>
                 </Empty>
               }

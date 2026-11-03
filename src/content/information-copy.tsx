@@ -52,7 +52,7 @@ export const pages: Record<string, PageCopy> = {
             <p>
               Solo creators can find a first collaborator. Contributors can look
               for a bounded role. Potential cofounders can discuss a longer
-              commitment. Crews and studios can bring people together across
+              commitment. Hubs can bring people together across
               projects without making organization membership a requirement.
             </p>
           </>
@@ -153,13 +153,13 @@ export const pages: Record<string, PageCopy> = {
   "how-it-works": {
     title: "How It Works",
     intro:
-      "Start with the work you can show and the collaboration you need. Find contributors for your project, or a project you can help move forward.",
+      "Show what you can do. Find the people or project you need. Agree on the contribution, then move the work forward together.",
     sections: [
       {
         id: "choose",
         title: "Choose Where to Start",
         body: <p>
-          Collaborate, recruit, learn, buy or sell with the same account.
+          Use the same account to collaborate, recruit, learn, buy or sell.
           Explore <Link to="/learning">Learning</Link> for guides and work samples,
           or <Link to="/marketplace">Marketplace</Link> for products with clear
           delivery and license terms. Your workspace adds management areas as you use them.
@@ -169,18 +169,19 @@ export const pages: Record<string, PageCopy> = {
         id: "prepare",
         title: "Show Credible Work",
         body: <>
+          <p className="how-it-works-step-lead">Give people evidence they can inspect.</p>
           <p>
-            Build a profile with your disciplines, tools, experience, selected work
+            On your profile, show your disciplines, tools, experience, selected work
             and actual contribution to team projects. Explain what you and AI
             handled and how you checked the result. Set your hours, working
             preferences and What I’m Open To; these can be acceptable alternatives.
           </p>
           <p>
-            Recruiting? Prepare a draft with a clear purpose, stage, next milestone
+            Recruiting? Save a draft with a clear purpose, stage, next milestone
             and meaningful evidence: a prototype, walkthrough, completed assets or
             substantive design or technical work. A title and cover alone are not
             enough. Explain what is complete, how AI is used and who reviews it.
-            Save unfinished drafts and return before publishing.
+            Return to unfinished drafts before publishing.
           </p>
           <div className="how-it-works-links">
             <Link to="/workspace/settings">Edit Your Profile</Link>
@@ -190,21 +191,22 @@ export const pages: Record<string, PageCopy> = {
       },
       {
         id: "find",
-        title: "Find Your Next Collaboration",
+        title: "Find Your Collaboration",
         body: <>
+          <p className="how-it-works-step-lead">Find a person or role that fits the work and commitment.</p>
           <p>
-            Search people by skills, tools, availability, interests and arrangements;
-            check work examples, working windows and commitment before inviting.
-            Or explore projects, inspect their evidence and progress, and review a role’s
-            responsibilities and terms. Apply with relevant work, an explanation
-            and your availability. Applying requires sign-in and verified email.
+            Search people by skills, tools, availability, interests and arrangements.
+            Check work examples, working windows and commitment before inviting.
+            For projects, inspect the evidence, progress, role responsibilities and terms.
+            Apply with relevant work, an explanation and your availability.
+            Applying requires sign-in and verified email.
           </p>
           <p>
             Track applications in Recruitment. Owners can shortlist, decline,
             discuss or offer terms; invitations start a discussion, not membership.
-            New proactive introductions use the allowance shown before sending.
-            Replies, applications and existing collaboration conversations stay free.
-            Screening questions help compare relevant evidence.
+            Screening questions help compare relevant evidence. New proactive
+            introductions use the allowance shown before sending. Replies,
+            applications and existing collaboration conversations stay free.
           </p>
           <div className="how-it-works-links">
             <Link to="/people">Find Collaborators</Link>
@@ -216,20 +218,21 @@ export const pages: Record<string, PageCopy> = {
         id: "agreement",
         title: "Agree on the Contribution",
         body: <>
+          <p className="how-it-works-step-lead">Set the scope, responsibilities and terms before work starts.</p>
           <p>
-            Define responsibilities, disciplines, deliverables, hours or flexibility,
-            duration, working setup, the first milestone and any mentoring support.
-            Keep application or invitation choices and recruitment status current.
-            Separate current compensation and its conditions from possible future
-            funding or employment.
+            Define disciplines, deliverables, hours or flexibility, duration,
+            working setup, the first milestone and any mentoring support. In the
+            project conversation, agree access, review, ownership, portfolio use,
+            credit and departure arrangements. Keep application or invitation
+            choices and recruitment status current.
           </p>
           <p>
-            Before work starts, agree scope, access, review, ownership, portfolio use,
-            credit and departure arrangements in the project conversation. Check
-            every part of hybrid compensation, including conditional shares, equity
-            or deferred cash. Accepting the current offer revision records that
-            revision and team membership; a changed offer needs fresh review.
-            Advertised cash does not mean Foundry has collected or guaranteed payment.
+            Separate current compensation and its conditions from possible future
+            funding or employment. Check every part of hybrid compensation,
+            including conditional shares, equity or deferred cash. Accepting the
+            current offer revision records that revision and team membership;
+            a changed offer needs fresh review. Advertised cash does not mean
+            Foundry has collected or guaranteed payment.
           </p>
         </>,
       },
@@ -237,10 +240,11 @@ export const pages: Record<string, PageCopy> = {
         id: "progress",
         title: "Keep the Work Moving",
         body: <>
+          <p className="how-it-works-step-lead">Share progress, confirm contributions and preserve the outcome.</p>
           <p>
             Owners publish updates and manage milestones. Members record contributions
             and request collaborator confirmation. When work ships, pauses or ends,
-            preserve outcomes, lessons and credit in a wrap-up.
+            keep outcomes, lessons and credit in a wrap-up.
           </p>
           <p>
             Hivecoding means developing together with AI. People remain responsible

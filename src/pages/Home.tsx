@@ -44,7 +44,7 @@ function ProjectSpotlight({ project }: { project: Project }) {
       <div className="foundry-project-copy">
         <div className="foundry-spotlight-label">
           <p className="foundry-home-kicker">Project Spotlight</p>
-          {project.demo && <Badge>Demo Project</Badge>}
+          {project.demo && <Badge>Demo</Badge>}
         </div>
         <h3>
           <Link to={`/projects/${project.id}`}>{project.name}</Link>

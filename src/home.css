@@ -30,7 +30,7 @@
 }
 .foundry-home-page :is(a, button, [tabindex]):focus-visible,
 .foundry-home-header :is(a, button):focus-visible {
-  outline: 1px solid var(--accent);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 5px;
   box-shadow: none;
 }

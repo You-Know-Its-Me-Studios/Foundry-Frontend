@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:shrink-0 tw:max-w-full tw:whitespace-normal tw:rounded-md tw:border tw:border-solid tw:text-sm tw:font-medium tw:no-underline tw:transition-colors tw:focus-visible:outline tw:focus-visible:outline-1 tw:focus-visible:outline-muted-foreground tw:focus-visible:outline-offset-2 tw:disabled:pointer-events-none tw:disabled:opacity-50",
+  "ui-button tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:shrink-0 tw:max-w-full tw:whitespace-normal tw:border tw:border-solid tw:no-underline tw:transition-colors tw:focus-visible:outline tw:focus-visible:outline-2 tw:focus-visible:outline-[var(--focus-ring)] tw:focus-visible:outline-offset-2 tw:disabled:pointer-events-none tw:disabled:opacity-50",
   { variants: {
     variant: {
       default: "tw:border-transparent tw:bg-primary tw:text-primary-foreground tw:hover:bg-primary/90",
@@ -14,7 +14,7 @@ const buttonVariants = cva(
       ghost: "tw:border-transparent tw:bg-transparent tw:text-foreground tw:hover:bg-accent",
       link: "tw:border-transparent tw:bg-transparent tw:text-primary tw:underline-offset-4 tw:hover:underline",
     },
-    size: { default: "tw:min-h-10 tw:max-md:min-h-11 tw:px-4 tw:py-2", sm: "tw:min-h-9 tw:max-md:min-h-11 tw:px-3 tw:py-2", lg: "tw:min-h-11 tw:px-8 tw:py-2", icon: "tw:size-10 tw:max-md:size-11 tw:p-2" },
+    size: { default: "control-default", sm: "control-compact", lg: "control-large", icon: "control-icon" },
   }, defaultVariants: { variant: "default", size: "default" } },
 );
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> { asChild?: boolean }

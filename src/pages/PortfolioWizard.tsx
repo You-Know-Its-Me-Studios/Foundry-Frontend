@@ -176,6 +176,7 @@ export function PortfolioWizard() {
         Back to Portfolio Publishing
       </Link>
       <PageHead
+        variant="operational"
         title={
           id === "new" ? "Create a Foundry Portfolio" : "Edit Your Portfolio"
         }

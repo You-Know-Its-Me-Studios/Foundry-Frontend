@@ -14,43 +14,6 @@
 .market-page .page-head {
   margin-top: 1.5rem;
 }
-.market-card {
-  min-width: 0;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 1.4rem;
-}
-.market-category {
-  position: absolute;
-  left: 0.65rem;
-  top: 0.65rem;
-  background: color-mix(in srgb, var(--nav) 94%, transparent) !important;
-}
-.market-product-type {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--display);
-  font-size: 2rem;
-  padding: 1.5rem;
-}
-.market-card-heading {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-.market-card-heading h2 {
-  overflow-wrap: anywhere;
-}
-.market-card-heading > strong {
-  font-size: 0.86rem;
-  flex-shrink: 0;
-}
-.market-card p {
-  font-size: 0.9rem;
-  color: var(--muted);
-  margin: 0.7rem 0 1rem;
-}
 .market-product-layout {
   display: grid;
   align-items: start;
@@ -324,9 +287,6 @@
   }
   .market-metrics dd {
     font-size: 1.1rem;
-  }
-  .market-card-heading {
-    flex-wrap: wrap;
   }
   .market-page .section-heading {
     align-items: start;

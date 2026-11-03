@@ -12,7 +12,7 @@ const titles: Partial<Record<CommunityKind, string>> = {
   sessions: "Sessions & Challenges",
   reviews: "Feedback Activity",
   submissions: "Practice Work",
-  crews: "Crews & Studios",
+  crews: "Hubs",
   contributions: "Project Credits",
   references: "Owner References",
   engagements: "Paid Engagements",
@@ -27,7 +27,7 @@ const actions: Partial<Record<CommunityKind, string>> = {
   sessions: "Host a Session",
   reviews: "Request Feedback",
   submissions: "Find a Practice Brief",
-  crews: "Create a Crew",
+  crews: "Create a Hub",
   contributions: "Record a Contribution",
   references: "Write an Owner Reference",
   engagements: "Propose Paid Work",
@@ -147,13 +147,14 @@ export function WorkHub({
     <>
       {!section && <div className="actions"><Link className="button subtle" to={creator ? "/workspace/courses" : "/workspace/learning/courses"}>{creator ? "Manage Courses" : "My Courses"}</Link></div>}
       <PageHead
+        variant="operational"
         title={
           section === "commercial"
             ? "Promotions & Sponsorships"
             : section === "project"
               ? titles[kind]!
               : section === "teams"
-                ? "Crews & Studios"
+                ? "Hubs"
                 : creator
                   ? "Your Content"
                   : "Learning Activity"
@@ -186,7 +187,7 @@ export function WorkHub({
       {creator && kind === "resources" && <ResourceBundles />}
       {section === "teams" && (
         <p>
-          Keep a crew or studio together across projects, with shared membership
+          Keep a Hub together across projects, with shared membership
           and individual credits. You can join projects without creating one.
         </p>
       )}
@@ -217,6 +218,7 @@ export function WorkHub({
               <button
                 key={t}
                 className={kind === t ? "active" : ""}
+                aria-pressed={kind === t}
                 onClick={() => setParams({ tab: t })}
               >
                 {titles[t]}

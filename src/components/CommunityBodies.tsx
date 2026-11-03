@@ -378,12 +378,12 @@ function ExtendedBody(props: any) {
           {own && button("invite", "Invite a Member")}
           {r.viewerMembership?.status === "invited" && (
             <button className="button" onClick={() => perform("join")}>
-              Accept Crew Invitation
+              Accept Hub Invitation
             </button>
           )}
           {r.viewerMembership?.status === "active" &&
             person?.id !== r.ownerId &&
-            button("leave", "Leave Crew")}
+            button("leave", "Leave Hub")}
           {own && button("transfer", "Transfer Ownership")}
         </div>
         <h2>Collective Work</h2>
@@ -406,7 +406,7 @@ function ExtendedBody(props: any) {
             target="_blank"
             rel="noreferrer"
           >
-            Crew Website
+            Hub Website
             <ArrowUpRight size={16} />
           </a>
         )}

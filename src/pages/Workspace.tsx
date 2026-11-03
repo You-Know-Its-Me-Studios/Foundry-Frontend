@@ -2,6 +2,7 @@ import { useExpansion } from "../app/expansion";
 import { notificationServices } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "../components/useNotificationRead";
+import { NotificationEventIcon, notificationAge } from "../components/NotificationMenu";
 import { ProfileNames } from "../components/ProfileNames";
 import {
   skillOptions,
@@ -52,7 +53,7 @@ import {
   useBeforeUnload,
   useSearchParams,
 } from "react-router-dom";
-import { ArrowRight, Bell, CheckCircle, Plus } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
 import { COMPENSATION_KINDS, DISCIPLINES } from "../domain/validation";
@@ -83,6 +84,7 @@ export function Dashboard() {
   return (
     <>
       <PageHead
+        variant="operational"
         title="Home"
         eyebrow={`Welcome, ${person.name.split(" ")[0]}`}
       />
@@ -110,7 +112,7 @@ export function Dashboard() {
             Create a Resource
           </Link>
           <Link className="text-link" to="/workspace/teams">
-            Crews & Studios
+            Hubs
           </Link>
           {!workspace?.areas.includes("storefront") && (
             <Link className="text-link" to="/marketplace/sell">
@@ -196,6 +198,7 @@ export function WorkspaceProjects() {
   return (
     <>
       <PageHead
+        variant="operational"
         title="Your Projects"
         actions={
           <Link className="button" to="/projects/new">
@@ -217,6 +220,7 @@ export function WorkspaceProjects() {
         {["all", "owned", "joined", "drafts"].map((t) => (
           <button
             className={tab === t ? "active" : ""}
+            aria-pressed={tab === t}
             key={t}
             onClick={() =>
               setParams((p) => {
@@ -338,26 +342,29 @@ export function Notifications() {
   return (
     <>
       <PageHead
+        variant="operational"
         title="Notifications"
         actions={
-          <button
+          <><Link className="button subtle" to="/workspace/notifications/preferences">Notification preferences</Link><button
             className="button subtle"
             disabled={read.markingAll || !state.data?.unread}
             onClick={() => void read.markAllRead()}
           >
             Mark All Read
-          </button>
+          </button></>
         }
       />
-      <div className="tab-bar">
+      <div className="tab-bar" role="group" aria-label="Notification filters">
         <button
           className={!unreadOnly ? "active" : ""}
+          aria-pressed={!unreadOnly}
           onClick={() => setParams({})}
         >
           All
         </button>
         <button
           className={unreadOnly ? "active" : ""}
+          aria-pressed={unreadOnly}
           onClick={() => setParams({ filter: "unread" })}
         >
           Unread <span>{state.data?.unread || 0}</span>
@@ -373,16 +380,16 @@ export function Notifications() {
           {items.map((n) => {
             const href = alloyDestination(n.href);
             const content = <>
-              <Bell size={21} />
+              <NotificationEventIcon kind={n.kind} size={21} />
               <div>
                 <strong>{n.title}</strong>
                 <p>{n.body}</p>
-                <DateLabel value={n.createdAt} />
+                <time className="notification-center-time" dateTime={n.createdAt} title={new Date(n.createdAt).toLocaleString()}>{notificationAge(n.createdAt, Date.now())}</time>
               </div>
               {controlLabel(!n.read && <Badge tone="active">Unread</Badge>)}
               <ArrowRight size={18} />
             </>;
-            const className = `notification-row ${!n.read ? "unread" : ""}`;
+            const className = `notification-row notification-center-row ${!n.read ? "unread" : ""}`;
             return href ? (
               <a key={n.id} className={className} href={href} target="_blank" rel="noopener noreferrer"
                 aria-label={`${n.title} (opens in a new tab)`}
@@ -401,6 +408,7 @@ export function Notifications() {
         </div>
       ) : !state.loading && !state.error ? (
         <Empty
+          icon="notifications"
           title={unreadOnly ? "You’re up to Date" : "No Notifications Yet"}
           body={
             isDemoMode
@@ -540,6 +548,7 @@ export function Settings() {
   return (
     <>
       <PageHead
+        variant="operational"
         title="Your Profile"
         actions={
           <button className="button subtle" type="button" onClick={openPreview}>
@@ -575,7 +584,7 @@ export function Settings() {
           }}
         />
       )}
-      <div className="tab-bar" role="navigation" aria-label="Profile Sections">
+      <div className="tab-bar" role="group" aria-label="Profile Sections">
         {[
           "profile",
           "portfolio",
@@ -588,6 +597,7 @@ export function Settings() {
           .map((t) => (
             <button
               className={tab === t ? "active" : ""}
+            aria-pressed={tab === t}
               key={t}
               onClick={() =>
                 setParams((p) => {

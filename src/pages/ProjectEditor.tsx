@@ -334,6 +334,7 @@ function Editor() {
     return (
       <div className="container section narrow">
         <PageHead
+        variant="operational"
           title="Start a Project"
           body="Give it a name to save a private draft. Prepare the evidence and opening when you are ready."
         />
@@ -383,6 +384,7 @@ function Editor() {
         Your Projects
       </Link>
       <PageHead
+        variant="operational"
         eyebrow={
           existing?.status === "published"
             ? "EDIT PROJECT"
@@ -431,6 +433,7 @@ function Editor() {
         }
       />
       <div className="editor-layout">
+        <label className="mobile-editor-stage">Project Step<select value={step} disabled={task.pending} onChange={event => move(Number(event.target.value))}>{visibleSteps.map(({ label, index }, position) => <option key={index} value={index} disabled={index > maxStep}>{position + 1}. {controlLabel(label)}</option>)}</select></label>
         <nav className="editor-steps" aria-label="Project Submission Steps">
           {visibleSteps.map(({ label: s, index: i }, position) => (
             <button

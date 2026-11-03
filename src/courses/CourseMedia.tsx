@@ -43,11 +43,12 @@ export function CourseThumbnail({
     );
   return (
     <div className="course-thumbnail">
-      {fileId ? (
+      {source && failed !== source ? (
         <img
-          src={courseFileUrl(courseId, fileId, version, preview)}
+          src={source}
           alt=""
           loading="lazy"
+          onError={() => setFailed(source)}
         />
       ) : (
         <span className="course-thumbnail-empty">No Thumbnail</span>

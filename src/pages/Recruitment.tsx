@@ -97,15 +97,16 @@ export function Recruitment() {
   return (
     <>
       <PageHead
+        variant="operational"
         eyebrow="Applications, Invitations & Offers"
         title="Recruitment"
         body="Apply or invite, discuss the work, review an offer and accept its terms to join."
       />
-      <div className="tab-bar" role="tablist" aria-label="Recruitment Type">
+      <div className="tab-bar" role="group" aria-label="Recruitment Type">
         {["applications", "invitations", "offers", "interest"].map((t) => (
           <button
-            role="tab"
-            aria-selected={tab === t}
+            type="button"
+            aria-pressed={tab === t}
             key={t}
             onClick={() => set("tab", t)}
           >
@@ -382,6 +383,7 @@ export function ApplicationDetail() {
         Recruitment
       </Link>
       <PageHead
+        variant="operational"
         eyebrow={owner ? "Incoming Application" : "Your Application"}
         title={r?.title || "Application"}
         body={`${p?.name || "Unavailable project"} · submitted ${new Date(a.createdAt).toLocaleDateString()}`}
@@ -652,6 +654,7 @@ export function InvitationDetail() {
         Invitations
       </Link>
       <PageHead
+        variant="operational"
         eyebrow={recipient ? "Your Invitation" : "Sent Invitation"}
         title={r?.title || "Invitation"}
         body={`${p?.name || "Unavailable project"} · ${sender?.name} → ${to?.name}`}
@@ -801,6 +804,7 @@ export function OfferDetail() {
         Offers
       </Link>
       <PageHead
+        variant="operational"
         eyebrow="Offer Terms"
         title={r?.title || "Offer"}
         body={`${p?.name} · for ${data.profiles.find((p) => p.id === o.recipientId)?.name}`}

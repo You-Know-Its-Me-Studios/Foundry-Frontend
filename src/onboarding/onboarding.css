@@ -12,7 +12,7 @@
 .setup-step small { margin-top: 4px; font-size: .8rem; line-height: 1.45; color: var(--muted); }
 .setup-mobile-progress { display: none; }
 .setup-step:disabled { opacity: .55; cursor: not-allowed; }
-.setup-step:focus-visible { outline: 2px solid var(--amber, #ffbf00); outline-offset: 3px; }
+.setup-step:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 3px; }
 .setup-stage { min-width: 0; width: 100%; }
 .setup-stage > h2 { margin: 0 0 8px; }
 .setup-stage-description { color: var(--muted); margin: 0 0 28px; }
@@ -21,7 +21,7 @@
 .setup-goals legend { margin-bottom: 16px; }
 .setup-goal { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 10px; padding: 18px 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .setup-goal.is-selected { border-color: var(--amber, #ffbf00); }
-.setup-goal:focus-within { outline: 2px solid var(--amber, #ffbf00); outline-offset: 2px; }
+.setup-goal:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
 .setup-goal input { margin-top: 5px; }
 .setup-goal strong, .setup-goal small { display: block; }
 .setup-goal small { margin-top: 4px; color: var(--muted); }

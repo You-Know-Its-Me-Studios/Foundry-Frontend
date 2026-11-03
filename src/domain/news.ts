@@ -21,7 +21,14 @@ export interface NewsArticle {
     notice?: string;
     modified: boolean;
   };
-  image?: { url: string; alt: string; credit: string; licenseUrl: string };
+  image?: {
+    url: string;
+    alt: string;
+    credit: string;
+    licenseUrl: string;
+    width?: number;
+    height?: number;
+  };
 }
 export interface NewsPage {
   items: NewsArticle[];

@@ -371,7 +371,7 @@ function WorkspaceNavigation() {
       Folder,
     ],
     ["library", "/workspace/library", "Library", BookmarkSimple],
-    ["teams", "/workspace/teams", "Crews & Studios", Users],
+    ["teams", "/workspace/teams", "Hubs", Users],
     ["publishing", "/workspace/publishing", "Portfolio Publishing", Rss],
   ] as const;
   const context = workspaceContext(location.pathname);

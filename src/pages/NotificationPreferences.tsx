@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, EnvelopeSimple } from "@phosphor-icons/react";
+import { Bell, Check, EnvelopeSimple } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import {
@@ -12,7 +12,6 @@ import { ErrorBox } from "../components/ui";
 const groups = [
   {
     name: "Projects & communication",
-    description: "Activity from your collaborations and conversations.",
     events: [
       {
         name: "Applications, invitations & offers",
@@ -36,7 +35,6 @@ const groups = [
   },
   {
     name: "Marketplace",
-    description: "Optional updates from creators you follow.",
     events: [
       {
         name: "Creator releases",
@@ -67,10 +65,6 @@ export function NotificationPreferences() {
     >
       <header className="notification-preferences-heading">
         <h1 id="notification-preferences-title">Notification preferences</h1>
-        <p>
-          Choose which updates you receive for your account and where they reach
-          you.
-        </p>
       </header>
       <DataState
         loading={state.loading}
@@ -193,7 +187,6 @@ export function PreferencesForm({
           <strong>
             {enabled} of {events.length * 2} optional deliveries enabled
           </strong>
-          <p>Across {events.length} supported event types.</p>
         </div>
         <div className="notification-email-control">
           <EnvelopeSimple size={18} aria-hidden="true" />
@@ -206,88 +199,104 @@ export function PreferencesForm({
           />
         </div>
       </div>
+      <div className="notification-preferences-columns" aria-hidden="true">
+        <span>Event</span>
+        <span>
+          <Bell size={12} /> In-app
+        </span>
+        <span>
+          <EnvelopeSimple size={12} /> Email
+        </span>
+      </div>
+      <div className="notification-preference-groups">
+        {groups.map((group) => (
+          <table
+            className="notification-preferences-table"
+            key={group.name}
+            aria-label={`${group.name} notification preferences`}
+          >
+            <thead>
+              <tr className="notification-preference-group">
+                <th scope="col">
+                  <strong>{group.name}</strong>
+                </th>
+                {(["app", "email"] as const).map((channel) => {
+                  const selected = group.events.every(
+                    (event) => value[event[channel]],
+                  );
+                  const mixed =
+                    !selected &&
+                    group.events.some((event) => value[event[channel]]);
+                  return (
+                    <th scope="col" key={channel}>
+                      <span className="sr-only">
+                        {channel === "app" ? "In-app" : "Email"}
+                      </span>
+                      <button
+                        type="button"
+                        className="notification-group-action"
+                        aria-label={`${selected ? "Disable" : "Enable"} all ${group.name.toLowerCase()} ${channel === "app" ? "in-app" : "email"} notifications${mixed ? ", some enabled" : ""}`}
+                        disabled={
+                          pending ||
+                          (channel === "email" && !value.emailEnabled)
+                        }
+                        onClick={() => {
+                          setValue((current) => {
+                            const next = { ...current };
+                            group.events.forEach((event) => {
+                              next[event[channel]] = !selected;
+                            });
+                            return next;
+                          });
+                          setConfirmed(false);
+                        }}
+                      >
+                        {selected ? "None" : "All"}
+                      </button>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {group.events.map((event) => (
+                <tr key={event.app}>
+                  <th scope="row">
+                    <span>{event.name}</span>
+                    <p>{event.description}</p>
+                  </th>
+                  <td>
+                    <PreferenceSwitch
+                      checked={value[event.app]}
+                      label={`${event.name}: in-app`}
+                      disabled={pending}
+                      onChange={(checked) => edit(event.app, checked)}
+                    />
+                  </td>
+                  <td>
+                    <PreferenceSwitch
+                      checked={value[event.email]}
+                      label={`${event.name}: email`}
+                      disabled={pending || !value.emailEnabled}
+                      onChange={(checked) => edit(event.email, checked)}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+      </div>
+      <p className="notification-essential-note">
+        Account security, orders and required service notices are sent
+        separately. These choices affect future optional notifications.
+      </p>
       <p className="notification-channel-note">
         In-app and optional email preferences are supported. Push and SMS are
         not available.{" "}
         {value.emailEnabled
           ? "Email delivery remains subject to availability."
           : "Optional email is paused; your event choices are kept."}
-      </p>
-      <table className="notification-preferences-table">
-        <thead>
-          <tr>
-            <th scope="col">Activity</th>
-            <th scope="col">In-app</th>
-            <th scope="col">Email</th>
-          </tr>
-        </thead>
-        {groups.map((group) => (
-          <tbody key={group.name}>
-            <tr className="notification-preference-group">
-              <th scope="row">
-                <strong>{group.name}</strong>
-                <p>{group.description}</p>
-              </th>
-              {(["app", "email"] as const).map((channel) => {
-                const selected = group.events.every(
-                  (event) => value[event[channel]],
-                );
-                const mixed =
-                  !selected &&
-                  group.events.some((event) => value[event[channel]]);
-                return (
-                  <td key={channel}>
-                    <PreferenceSwitch
-                      checked={selected}
-                      label={`${selected ? "Disable" : "Enable"} all ${group.name.toLowerCase()} ${channel === "app" ? "in-app" : "email"} notifications${mixed ? ", some enabled" : ""}`}
-                      disabled={
-                        pending || (channel === "email" && !value.emailEnabled)
-                      }
-                      onChange={(checked) => {
-                        setValue((current) => {
-                          const next = { ...current };
-                          group.events.forEach((event) => {
-                            next[event[channel]] = checked;
-                          });
-                          return next;
-                        });
-                        setConfirmed(false);
-                      }}
-                    />
-                  </td>
-                );
-              })}
-            </tr>
-            {group.events.map((event) => (
-              <tr key={event.app}>
-                <th scope="row">
-                  <span>{event.name}</span>
-                  <p>{event.description}</p>
-                </th>
-                <td>
-                  <PreferenceSwitch
-                    checked={value[event.app]}
-                    label={`${event.name}: in-app`}
-                    disabled={pending}
-                    onChange={(checked) => edit(event.app, checked)}
-                  />
-                </td>
-                <td>
-                  <PreferenceSwitch
-                    checked={value[event.email]}
-                    label={`${event.name}: email`}
-                    disabled={pending || !value.emailEnabled}
-                    onChange={(checked) => edit(event.email, checked)}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        ))}
-      </table>
-      <p className="notification-essential-note">
-        Account security, orders and required service notices are sent
-        separately. These choices affect future optional notifications.
       </p>
       {error && (
         <div className="notification-save-error">

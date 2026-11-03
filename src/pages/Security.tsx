@@ -89,7 +89,7 @@ export function MfaChallenge() {
   };
   return (
     <AuthenticationFrame>
-      <PageHead title="Verify Your Sign-In" />
+      <PageHead variant="operational" title="Verify Your Sign-In" />
       {completed ? (
         <div className="panel form-stack">
           <p role="status">Your code was accepted.</p>
@@ -562,7 +562,7 @@ function SecuritySettings() {
   if (isDemoMode)
     return (
       <>
-        <PageHead title="Security" />
+        <PageHead variant="operational" title="Security" />
         <p>Manage account security on Foundry.</p>
         <a className="button" href="https://joinfoundry.xyz/workspace/security">
           Open Account Security
@@ -572,6 +572,7 @@ function SecuritySettings() {
   return (
     <div className="security-settings form-stack">
       <PageHead
+        variant="operational"
         title="Security"
         body="Protect your account with an authenticator app."
       />

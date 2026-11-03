@@ -125,7 +125,7 @@ export function AccountSettings() {
   const a = session?.account;
   return (
     <>
-      <PageHead title="Account Settings" />
+      <PageHead variant="operational" title="Account Settings" />
       {isDemoSite && (
         <p className="demo-note">
           Demo Account · Passwords Are Not Stored ·{" "}

@@ -133,3 +133,25 @@ it("falls back to the same attributed text story when a reviewed image fails", a
   expect(container.textContent).toContain("A permitted short description.");
   expect(container.querySelector(".news-story-copy")).not.toBeNull();
 });
+
+it.each([
+  { width: 1600, height: 900 },
+  {},
+  { width: 1600 },
+  { width: 0, height: 900 },
+])("reserves only the supplied valid paired image dimensions $width × $height", async (dimensions) => {
+  root = createRoot(container);
+  await act(() => root!.render(createElement(NewsStory, {
+    featured: true,
+    article: {
+      id: "dimensioned-fixture", sourceId: "blender", publisher: "Blender Developer Blog",
+      title: "Reviewed Image", url: "https://code.blender.org/example/", publishedAt: "2026-10-20T12:00:00Z", topics: ["game-development"],
+      image: { url: "https://code.blender.org/reviewed.png", alt: "Reviewed illustration", credit: "The Creator", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", ...dimensions },
+    },
+  })));
+  const image = container.querySelector("img")!;
+  const known = dimensions.width === 1600 && dimensions.height === 900;
+  expect(image.getAttribute("width")).toBe(known ? "1600" : null);
+  expect(image.getAttribute("height")).toBe(known ? "900" : null);
+  expect(image.style.aspectRatio).toBe("");
+});

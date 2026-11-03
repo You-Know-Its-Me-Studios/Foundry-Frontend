@@ -120,7 +120,7 @@ export function directoryCountLabel(kind: string, count: number): string {
     sessions: ["Session or Challenge", "Sessions & Challenges"],
     reviews: ["Feedback Request", "Feedback Requests"],
     partners: ["Tool", "Tools"],
-    crews: ["Crew", "Crews"],
+    crews: ["Hub", "Hubs"],
   };
   return (labels[kind] || ["Result", "Results"])[count === 1 ? 0 : 1];
 }

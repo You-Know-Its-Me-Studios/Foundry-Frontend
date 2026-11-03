@@ -1,0 +1,493 @@
+/* Foundry's narrow task layouts. Alloy keeps its own navigation and composition. */
+.mobile-editor-stage,
+.mobile-course-jump {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .app-content
+    :is(
+      .project-detail-body,
+      .person-detail,
+      .profile-body,
+      .role-detail,
+      .management-overview,
+      .resource-layout,
+      .market-product-layout,
+      .market-support-layout,
+      .course-overview-grid
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .app-content
+    :is(
+      .project-sidebar,
+      .resource-aside,
+      .market-purchase,
+      .course-lesson-nav
+    ) {
+    position: static;
+    min-width: 0;
+  }
+  .app-content .project-sidebar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+  .app-content .market-support-layout > aside {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding-block: 4px 12px;
+    scroll-snap-type: x proximity;
+  }
+  .app-content .market-thread-choice {
+    flex: 0 0 min(80%, 300px);
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    scroll-snap-align: start;
+  }
+  .app-content :is(.course-reader-layout, .editor-layout) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-content .editor-steps {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --page-gutter: 16px;
+    --foundry-control-height: 44px;
+    --foundry-control-height-compact: 44px;
+    --layout-gap: 24px;
+  }
+  .app-content :is(.container, .workspace-main, .editor-page) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-content .section {
+    padding-block: 24px 36px;
+  }
+  .app-content
+    :is(
+      .page-head,
+      .section-heading,
+      .course-page-heading,
+      .detail-heading,
+      .portfolio-header
+    ) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .app-content :is(.page-head, .course-page-heading) > :first-child {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .app-content :is(.page-head, .course-page-heading) > .actions {
+    width: 100%;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .app-content
+    :is(.actions, .recruitment-filters, .results-toolbar, .record-management) {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .app-content :is(.button, .icon-button, .text-link, summary) {
+    min-height: 44px;
+  }
+  .app-content :is(.button, .icon-button) {
+    white-space: normal;
+  }
+  .app-content .icon-button {
+    min-width: 44px;
+  }
+  .app-content
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    font-size: max(16px, 1em);
+  }
+  .app-content
+    :is(
+      .form-grid,
+      .form-row,
+      .preview-grid,
+      .option-grid,
+      .project-grid,
+      .workspace-project-grid,
+      .market-library-grid,
+      .course-catalog-grid,
+      .learning-grid,
+      .portfolio-work-grid,
+      .profile-work-gallery,
+      .opportunity-comparison,
+      .pricing-details dl > div
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Existing navigation becomes distinct, thumb-sized destinations rather than a squeezed header. */
+  .site-header-inner {
+    padding-inline: 16px;
+    gap: 12px;
+  }
+  .site-header .primary-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .site-header :is(.primary-navigation a, .secondary-navigation a) {
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  .site-header .secondary-navigation {
+    gap: 8px;
+  }
+  .site-header .header-actions {
+    gap: 4px;
+  }
+  .site-header :is(.icon-button, .header-profile .account-toggle) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .workspace-navigation {
+    padding: 12px 16px;
+  }
+  .workspace-navigation-heading {
+    align-items: flex-start;
+  }
+  .workspace-navigation-toggle {
+    min-height: 44px;
+    max-width: 75%;
+  }
+  .workspace-navigation[data-open="true"] nav a {
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .account-navigation {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: 12px 16px;
+    scroll-snap-type: x proximity;
+  }
+  .account-navigation a {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 12px;
+    scroll-snap-align: start;
+  }
+
+  /* Discovery uses its existing modal filter workflow and a search-first toolbar. */
+  .app-content .browse-page {
+    width: calc(100% - 20px);
+    padding: 16px;
+  }
+  .app-content .browse-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .app-content .browse-toolbar .browse-search {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+  }
+  .app-content .browse-toolbar .browse-filter-toggle {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .app-content .browse-toolbar .browse-sort {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .app-content .browse-result-count {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
+  }
+  .app-content .browse-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-dialog[data-application="foundry"]:has(.browse-filter-content) {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    margin: auto 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .browse-filter-content .browse-filter-done {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 16px;
+  }
+
+  /* Narrow editors select a current step using the exact existing guarded handlers. */
+  .mobile-editor-stage,
+  .mobile-course-jump {
+    display: grid;
+    width: 100%;
+    gap: 8px;
+    margin-bottom: 16px;
+    font: 500 14px/1.5 var(--body);
+  }
+  .mobile-editor-stage select,
+  .mobile-course-jump select {
+    width: 100%;
+    min-height: 48px;
+  }
+  .app-content .mobile-editor-stage + .editor-steps {
+    display: none;
+  }
+  .app-content :is(.editor-layout, .course-editor-layout) {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .app-content :is(.editor-layout, .course-editor-layout) > * {
+    width: 100%;
+  }
+  .app-content
+    :is(
+      .editor-content,
+      .editor-fieldset,
+      .editor-record,
+      .course-editor-record,
+      .course-question-editor,
+      .market-editor-row,
+      .market-license-editor
+    ) {
+    padding: 16px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-content
+    :is(
+      .editor-footer,
+      .editor-save-bar,
+      .course-stage-actions,
+      .course-secondary-actions
+    ) {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .app-content :is(.editor-footer, .course-stage-actions) > .button {
+    flex: 1 1 130px;
+  }
+  .app-content .course-publication-checklist {
+    position: static;
+    order: 0;
+    margin: 0;
+  }
+  .app-content .course-editor-content {
+    order: 1;
+  }
+  .app-content .course-lesson-nav {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  .app-content .course-lesson-nav details {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .app-content .course-lesson-nav ol a {
+    display: block;
+    min-height: 44px;
+    padding-block: 10px;
+  }
+
+  /* Operational rows become task cards; relational reports retain their table structure. */
+  .app-content
+    :is(
+      .record-row,
+      .managed-record,
+      .order-row,
+      .ledger-row,
+      .dashboard-project
+    ) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    padding-block: 20px;
+  }
+  .app-content :is(.record-row, .managed-record, .order-row) > div:first-child {
+    flex: 1 1 100%;
+  }
+  .app-content
+    :is(.record-row, .managed-record, .order-row, .market-order, .market-file)
+    .actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .app-content :is(.table-scroll, .course-table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .app-content :is(.table-scroll, .course-table-scroll) :is(th, td) {
+    min-width: 112px;
+    padding: 12px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .app-content :is(.table-scroll, .course-table-scroll) th {
+    background: var(--panel);
+  }
+  .app-content :is(.table-scroll, .course-table-scroll) td:first-child {
+    min-width: 150px;
+  }
+  .app-content :is(.pagination, .my-files-pagination) {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .app-content :is(.session-facts, .compact-definition, .editorial-dl) > div {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .app-content :is(.session-facts, .compact-definition) dd {
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .app-content :is(.market-purchase, .resource-aside, .course-overview-aside) {
+    position: static;
+    width: 100%;
+  }
+  .app-content :is(.market-purchase, .resource-aside) .button {
+    width: 100%;
+  }
+
+  /* Overlays are bounded by the visual viewport and leave their contents readable. */
+  .app-dialog[data-application="foundry"] {
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 20px;
+  }
+  .app-dialog[data-application="foundry"] .dialog-head {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .app-dialog[data-application="foundry"] .dialog-head h2 {
+    overflow-wrap: anywhere;
+    font-size: 22px;
+  }
+  .app-dialog[data-application="foundry"] :is(.actions, .form-row) {
+    flex-wrap: wrap;
+  }
+  .app-dialog[data-application="foundry"] .actions > .button {
+    flex: 1 1 120px;
+    min-height: 44px;
+  }
+  .app-dialog[data-application="foundry"]
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 16px;
+    max-width: 100%;
+  }
+  dialog[data-application="foundry"]:has(.upload-manager) {
+    width: calc(100% - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  [data-application="foundry"] .upload-queue-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  [data-application="foundry"] .upload-queue-copy {
+    flex-basis: calc(100% - 40px);
+  }
+  [data-application="foundry"] .upload-queue-status {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  [data-application="foundry"] .upload-queue-controls {
+    margin-inline-start: auto;
+  }
+  [data-application="foundry"] .upload-queue-controls button {
+    width: 44px;
+    height: 44px;
+  }
+  .app-content :is(.prose-page, .resource-body, .course-instruction) {
+    overflow-wrap: anywhere;
+  }
+  .app-content
+    :is(.prose-page, .resource-body, .course-instruction)
+    :is(pre, table) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .authentication-page[data-application="foundry"] .authentication-form-side {
+    padding: 24px 20px;
+  }
+  .authentication-page[data-application="foundry"] .authentication-providers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .authentication-page[data-application="foundry"] .authentication-footer {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header .brand span {
+    font-size: 20px;
+  }
+  .site-header .brand {
+    gap: 6px;
+  }
+  .app-content :is(.page-head, .course-page-heading) > .actions > .button {
+    flex: 1 1 130px;
+  }
+  .app-content
+    :is(
+      .summary-grid,
+      .course-dashboard-stats,
+      .business-totals,
+      .market-metrics
+    ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .app-content .summary-card {
+    padding: 16px 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .notification-preferences
+    :is(
+      .notification-switch,
+      .notification-group-action,
+      .notification-preferences-footer button
+    ) {
+    min-height: 44px;
+  }
+  .notification-preferences .notification-switch {
+    min-width: 44px;
+  }
+  .notification-preferences .notification-group-action {
+    min-width: 44px;
+  }
+}

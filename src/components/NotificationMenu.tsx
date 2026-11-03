@@ -24,6 +24,26 @@ export function notificationAge(value: string, now: number) {
   return `${Math.floor(minutes / 1440)}d`;
 }
 
+export function NotificationEventIcon({
+  kind,
+  size = 15,
+}: {
+  kind: string;
+  size?: number;
+}) {
+  const Icon =
+    kind === "messages"
+      ? ChatCircle
+      : kind === "recruitment"
+        ? Users
+        : kind === "updates"
+          ? Megaphone
+          : Bell;
+  return (
+    <Icon className="notification-event-icon" size={size} aria-hidden="true" />
+  );
+}
+
 export function NotificationMenu() {
   const {
     notificationSummary,
@@ -243,21 +263,9 @@ export function NotificationMenu() {
               <ul className="notification-recent">
                 {items.map((notice) => {
                   const external = alloyDestination(notice.href);
-                  const Icon =
-                    notice.kind === "messages"
-                      ? ChatCircle
-                      : notice.kind === "recruitment"
-                        ? Users
-                        : notice.kind === "updates"
-                          ? Megaphone
-                          : Bell;
                   const content = (
                     <>
-                      <Icon
-                        className="notification-event-icon"
-                        size={15}
-                        aria-hidden="true"
-                      />
+                      <NotificationEventIcon kind={notice.kind} />
                       <span className="notification-message">
                         <strong>{notice.title}</strong>
                         {notice.body && <span>{notice.body}</span>}

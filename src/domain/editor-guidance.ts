@@ -16,7 +16,7 @@ export const editorGuidance: Partial<
   },
   crews: {
     body: "Create a reusable team identity with a shared description and member permissions. Invitations are sent separately after you create the crew.",
-    action: "Create Crew",
+    action: "Create Hub",
   },
   sessions: {
     body: "Describe the session or challenge, who it is for and how to take part. Publishing makes it available for registration; keep private meeting details in the member fields.",

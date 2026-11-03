@@ -62,6 +62,7 @@ export function SavedItems() {
           <button
             key={id}
             className={tab === id ? "active" : ""}
+            aria-pressed={tab === id}
             onClick={() => setParams({ tab: id })}
           >
             {label}
@@ -70,9 +71,9 @@ export function SavedItems() {
       </nav>
       {tab === "projects" ? (
         projects.length ? (
-          <div className="project-grid">
+          <div className="browse-grid saved-gallery">
             {projects.map((p) => (
-              <ProjectCard key={p.id} project={p} />
+              <ProjectCard key={p.id} project={p} variant="gallery" />
             ))}
           </div>
         ) : (
@@ -86,9 +87,9 @@ export function SavedItems() {
         )
       ) : tab === "people" ? (
         people.length ? (
-          <div className="people-grid">
+          <div className="browse-grid saved-gallery">
             {people.map((p) => (
-              <PersonCard key={p.id} person={p} />
+              <PersonCard key={p.id} person={p} variant="gallery" />
             ))}
           </div>
         ) : (
@@ -145,9 +146,9 @@ export function SavedItems() {
           retry={() => void products.refresh()}
         >
           {products.data?.products.length ? (
-            <div className="market-grid">
+            <div className="browse-grid saved-gallery">
               {products.data.products.map((p) => (
-                <MarketCard key={p.id} product={p} />
+                <MarketCard key={p.id} product={p} variant="gallery" />
               ))}
             </div>
           ) : (

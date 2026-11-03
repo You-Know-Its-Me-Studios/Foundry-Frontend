@@ -168,6 +168,7 @@ export function EngagementAnalytics() {
   return (
     <>
       <PageHead
+        variant="operational"
         eyebrow={state.data?.fullAccess ? "Full access" : "Plus"}
         title="Engagement Analytics"
       />

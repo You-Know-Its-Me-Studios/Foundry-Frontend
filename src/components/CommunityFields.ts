@@ -154,7 +154,7 @@ export const communityFields: Partial<
     field("scope", "Scope Management", "area"),
   ],
   crews: [
-    field("kind", "Team Type", "select", ["crew", "studio"]),
+    field("kind", "Hub Type", "select", ["crew", "studio"]),
     field("website", "Website", "url"),
     field("projectIds", "Collective Projects", "work"),
   ],

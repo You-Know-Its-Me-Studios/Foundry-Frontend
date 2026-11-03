@@ -70,6 +70,7 @@ export function Administration() {
   return (
     <div className="container section expansion-page admin-page">
       <PageHead
+        variant="operational"
         eyebrow="Owner Controls"
         title="Administration"
         actions={
@@ -92,6 +93,7 @@ export function Administration() {
               ].map((t) => (
                 <button
                   className={tab === t ? "active" : ""}
+                  aria-pressed={tab === t}
                   onClick={() => setParams({ tab: t })}
                   key={t}
                 >

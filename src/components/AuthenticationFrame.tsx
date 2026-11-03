@@ -7,7 +7,7 @@ import "../auth.css";
 
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
   const { application } = useApp(), alloy = application === "alloy", name = alloy ? "Alloy" : "Foundry";
-  return <div className={`authentication-page authentication-${application}`}>
+  return <div data-application={application} className={`authentication-page authentication-${application}`}>
     <div className="authentication-card">
       <section className="authentication-form-side" aria-label={`${name} Account`}>
         <Link className="authentication-brand" to={alloy ? "/alloy" : "/"} aria-label={`${name} Home`}><img src={alloy ? "/media/alloy-emblem.svg?v=amber" : "/media/foundry-mark.webp?v=amber"} alt="" /><span>{name}</span></Link>

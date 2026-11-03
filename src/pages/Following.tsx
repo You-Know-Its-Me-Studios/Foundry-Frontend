@@ -75,6 +75,7 @@ export function ManageFollowing() {
   return (
     <>
       <PageHead
+        variant="operational"
         title="Following"
         actions={
           <Link className="text-link" to="/workspace">

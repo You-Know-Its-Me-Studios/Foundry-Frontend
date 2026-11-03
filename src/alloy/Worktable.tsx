@@ -782,6 +782,7 @@ function TextPreview({
               type="button"
               disabled={!select}
               aria-label={`Add an observation on line ${index + 1}`}
+              aria-pressed={!!(selected && (selected.kind === "code" || selected.kind === "text") && selected.startLine === index + 1)}
               onClick={() =>
                 select?.({ kind, startLine: index + 1, endLine: index + 1 })
               }

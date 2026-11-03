@@ -1,0 +1,234 @@
+// @vitest-environment jsdom
+import { act, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  app: {} as any,
+  page: {} as any,
+  change: vi.fn(async () => ({})),
+  refresh: vi.fn(async () => {}),
+}));
+vi.mock("../app/state", () => ({ useApp: () => mocks.app }));
+vi.mock("../alloy/state", () => ({
+  useResource: () => ({
+    data: mocks.page,
+    loading: false,
+    refresh: mocks.refresh,
+  }),
+}));
+vi.mock("../uploads/hooks", () => ({ useUploadPicker: () => vi.fn() }));
+vi.mock("../uploads/UploadManager", () => ({
+  UploadButton: () => null,
+  fileSize: (size: number) => `${size} B`,
+}));
+vi.mock("../services/api", () => ({ applicationProfile: () => "me" }));
+vi.mock("../components/ui", () => ({
+  RequireSession: ({ children }: { children: ReactNode }) => children,
+  Field: ({ children }: { children: ReactNode }) => children,
+  Modal: ({ children }: { children: ReactNode }) => children,
+  ErrorBox: ({ error }: { error?: Error }) =>
+    error ? <p role="alert">{error.message}</p> : null,
+}));
+vi.mock("./api", () => ({
+  fileApi: { change: mocks.change, content: () => "/authorized-file-content" },
+}));
+import { MyFiles } from "./MyFiles";
+
+let root: Root,
+  container: HTMLDivElement,
+  narrow: boolean,
+  listeners: Set<() => void>;
+const selections = new Map<string, unknown>();
+const file = {
+  key: "media:file",
+  id: "file",
+  source: "media",
+  kind: "file",
+  name: "A long descriptive diagram.png",
+  mime: "image/png",
+  size: 1024,
+  state: "stored",
+  modifiedAt: "2026-11-01T12:00:00Z",
+  folderId: null,
+  starred: false,
+  revision: 4,
+};
+const folder = {
+  ...file,
+  key: "folder:reference",
+  id: "reference",
+  source: "folder",
+  kind: "folder",
+  name: "Reference",
+};
+function Location() {
+  const location = useLocation();
+  return <output>{location.pathname + location.search}</output>;
+}
+async function mount() {
+  await act(() =>
+    root.render(
+      <MemoryRouter initialEntries={["/workspace/files?search=diagram&page=2"]}>
+        <MyFiles />
+        <Location />
+      </MemoryRouter>,
+    ),
+  );
+}
+beforeEach(() => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  narrow = true;
+  listeners = new Set();
+  selections.clear();
+  mocks.app = {
+    application: "foundry",
+    data: {},
+    services: {},
+    resources: {
+      epoch: 0,
+      selection: (key: string, initial: unknown) =>
+        selections.has(key) ? selections.get(key) : initial,
+      select: (key: string, value: unknown) => selections.set(key, value),
+    },
+  };
+  mocks.page = {
+    items: [file, folder],
+    total: 55,
+    page: 2,
+    pageSize: 50,
+    folder: null,
+    breadcrumbs: [],
+  };
+  mocks.change.mockReset().mockResolvedValue({});
+  mocks.refresh.mockClear();
+  vi.stubGlobal("matchMedia", () => ({
+    get matches() {
+      return narrow;
+    },
+    addEventListener: (_name: string, listener: () => void) =>
+      listeners.add(listener),
+    removeEventListener: (_name: string, listener: () => void) =>
+      listeners.delete(listener),
+  }));
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+});
+afterEach(async () => {
+  await act(() => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+it("uses compact authorized file cards and keeps folder, sort and view navigation in the existing query", async () => {
+  await mount();
+  expect(
+    container.querySelectorAll(".my-files-mobile-cards > li"),
+  ).toHaveLength(2);
+  expect(container.querySelector("table")).toBeNull();
+  expect(container.querySelector(".my-files-sidebar")).toBeNull();
+  const sort = container.querySelector<HTMLSelectElement>(
+    ".my-files-mobile-list-controls select",
+  )!;
+  await act(() => {
+    sort.value = "modified:desc";
+    sort.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(container.querySelector("output")?.textContent).toContain(
+    "sort=modified&direction=desc",
+  );
+  expect(container.querySelector("output")?.textContent).not.toContain(
+    "page=2",
+  );
+  const openFolder = [
+    ...container.querySelectorAll<HTMLButtonElement>(".my-files-mobile-open"),
+  ].find((button) => button.textContent?.includes("Reference"))!;
+  await act(() => openFolder.click());
+  expect(container.querySelector("output")?.textContent).toContain(
+    "folder=reference",
+  );
+  expect(container.querySelector("output")?.textContent).not.toContain(
+    "search=",
+  );
+  const view = container.querySelector<HTMLSelectElement>(
+    ".my-files-mobile-locations select",
+  )!;
+  await act(() => {
+    view.value = "starred";
+    view.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(container.querySelector("output")?.textContent).toContain(
+    "view=starred",
+  );
+  expect(container.querySelector("output")?.textContent).not.toContain(
+    "folder=",
+  );
+});
+
+it("keeps selection and the saved desktop grid preference through breakpoint transitions", async () => {
+  selections.set("file-layout", true);
+  await mount();
+  const checkbox = container.querySelector<HTMLInputElement>(
+    '[aria-label="Select A long descriptive diagram.png"]',
+  )!;
+  await act(() => checkbox.click());
+  expect(container.querySelector(".my-files-bulk")?.textContent).toContain(
+    "1 Selected",
+  );
+  await act(() => {
+    narrow = false;
+    listeners.forEach((listener) => listener());
+  });
+  expect(container.querySelector(".my-files-mobile-cards")).toBeNull();
+  expect(container.querySelector(".my-files-grid-table")).not.toBeNull();
+  expect(
+    container.querySelector<HTMLInputElement>(
+      '[aria-label="Select A long descriptive diagram.png"]',
+    )?.checked,
+  ).toBe(true);
+  expect(selections.get("file-layout")).toBe(true);
+});
+
+it("uses the same revision-bound bulk action and preserves errors instead of claiming a failed action saved", async () => {
+  await mount();
+  await act(() =>
+    container
+      .querySelector<HTMLInputElement>('[aria-label="Select This Page"]')!
+      .click(),
+  );
+  mocks.change.mockRejectedValueOnce(
+    new Error("The files changed. Refresh and retry."),
+  );
+  const star = [
+    ...container.querySelectorAll<HTMLButtonElement>(".my-files-bulk button"),
+  ].find((button) => button.textContent === "Star")!;
+  await act(() => star.click());
+  expect(mocks.change).toHaveBeenCalledWith([file, folder], "star", {
+    starred: true,
+  });
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+    "The files changed.",
+  );
+  expect(container.querySelector(".my-files-bulk")?.textContent).toContain(
+    "2 Selected",
+  );
+});
+
+it("dismisses file actions with Escape and returns focus to the same file's summary", async () => {
+  await mount();
+  const menu =
+    container.querySelector<HTMLDetailsElement>(".my-files-row-menu")!;
+  await act(() => {
+    menu.open = true;
+    menu.dispatchEvent(new Event("toggle"));
+  });
+  await act(() =>
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    ),
+  );
+  expect(menu.open).toBe(false);
+  expect(document.activeElement).toBe(menu.querySelector("summary"));
+});

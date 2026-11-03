@@ -79,7 +79,7 @@
   color: var(--accent);
 }
 .how-it-works-panel a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 5px;
 }
 .how-it-works-steps {
@@ -123,6 +123,11 @@
   font-size: 14px;
   line-height: 1.75;
   overflow-wrap: anywhere;
+}
+.how-it-works-step-copy .how-it-works-step-lead {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
 }
 .how-it-works-step-copy p + p {
   margin-top: 10px;

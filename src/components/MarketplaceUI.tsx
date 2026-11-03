@@ -6,12 +6,16 @@ import {
   DownloadSimple,
 } from "@phosphor-icons/react";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
-import { MARKET_CATEGORIES, SELLER_PLANS } from "../domain/marketplace";
+import { SELLER_PLANS } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { useTask } from "../app/state";
 import { isDemoSite } from "../services/api";
 import { Badge, DateLabel, ErrorBox, Modal, Pending } from "./ui";
-import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import {
+  BrowseMedia,
+  BrowseCardTitle,
+  BrowseMetadata,
+} from "./browse/BrowseCard";
 export const marketLabels: Record<string, string> = {
   "small-games": "Small Games",
   "tools-utilities": "Tools & Utilities",
@@ -115,81 +119,50 @@ export function productPrice(product: MarketProduct) {
 }
 export function MarketCard({
   product,
-  browse = false,
+  variant = "gallery",
   creator,
 }: {
   product: MarketProduct;
-  browse?: boolean;
+  variant?: "gallery" | "compact";
   creator?: { id: string; name: string };
 }) {
   const preview = product.previews.find((p) => p.kind === "image");
-  if (browse)
-    return (
-      <article className="browse-card">
-        <BrowseMedia
-          to={`/marketplace/products/${product.id}`}
-          src={preview?.url}
-          alt={preview?.alt}
-          badge={product.demo ? "Demo" : undefined}
-        />
-        <BrowseCardTitle
-          to={`/marketplace/products/${product.id}`}
-          title={product.title}
-        />
-        <p className="browse-card-secondary">
-          {creator && (
-            <>
-              <Link to={`/people/${creator.id}`}>{creator.name}</Link> ·{" "}
-            </>
-          )}
-          {marketLabel(product.category)}
-        </p>
-        <strong className="browse-card-price">{productPrice(product)}</strong>
-        <p className="browse-card-description">{product.summary}</p>
-        <BrowseMetadata>
-          <span>{marketLabel(product.releaseState)}</span>
-          {product.platforms.slice(0, 3).map((platform) => (
-            <span key={platform}>{platform}</span>
-          ))}
-        </BrowseMetadata>
-      </article>
-    );
   return (
-    <article className="market-card" data-category={product.category}>
-      <Link
-        className="market-card-image"
+    <article
+      className={`browse-card browse-card-${variant}`}
+      data-category={product.category}
+    >
+      <BrowseMedia
         to={`/marketplace/products/${product.id}`}
-      >
-        {preview ? (
-          <img src={preview.url} alt={preview.alt} loading="lazy" />
-        ) : (
-          <span className="market-product-type">
-            {MARKET_CATEGORIES.find((c) => c.value === product.category)?.label}
-          </span>
+        src={preview?.url}
+        alt={preview?.alt}
+        kind="product"
+        badge={product.demo ? "Demo" : undefined}
+      />
+      <BrowseCardTitle
+        to={`/marketplace/products/${product.id}`}
+        title={product.title}
+      />
+      <p className="browse-card-secondary">
+        {creator && (
+          <>
+            <Link to={`/people/${creator.id}`}>{creator.name}</Link> ·{" "}
+          </>
         )}
-        <span className="market-category badge">
-          {marketLabel(product.category)}
-        </span>
-      </Link>
-      <div className="market-card-heading">
-        <h2>
-          <Link to={`/marketplace/products/${product.id}`}>
-            {product.title}
-          </Link>
-        </h2>
-        <strong>{productPrice(product)}</strong>
-      </div>
-      <p>{product.summary}</p>
-      <div className="chips">
-        <Badge>{marketLabel(product.releaseState)}</Badge>
-        {product.platforms.slice(0, 3).map((p) => (
-          <Badge key={p}>{p}</Badge>
+        {marketLabel(product.category)}
+      </p>
+      <strong className="browse-card-price">{productPrice(product)}</strong>
+      <p className="browse-card-description">{product.summary}</p>
+      <BrowseMetadata>
+        <span>{marketLabel(product.releaseState)}</span>
+        {product.platforms.slice(0, 3).map((platform) => (
+          <span key={platform}>{platform}</span>
         ))}
-        {product.demo && <Badge>Demo Product</Badge>}
-      </div>
+      </BrowseMetadata>
     </article>
   );
 }
+
 export function MarketCheckout({
   quote,
   paidAvailable,
@@ -289,11 +262,28 @@ export function MarketCheckout({
       </dl>
       {subscription && (
         <p>
-          Renews monthly. Includes {SELLER_PLANS[quote.plan!].allowance === null ? "unlimited paid releases" : `${SELLER_PLANS[quote.plan!].allowance} paid releases per subscription year`} and {SELLER_PLANS[quote.plan!].commissionBps / 100}% commission across your paid catalog. Annual release allowances reset on your original subscription anniversary. Cancel before your next renewal; Standard rates apply after paid access ends.
+          Renews monthly. Includes{" "}
+          {SELLER_PLANS[quote.plan!].allowance === null
+            ? "unlimited paid releases"
+            : `${SELLER_PLANS[quote.plan!].allowance} paid releases per subscription year`}{" "}
+          and {SELLER_PLANS[quote.plan!].commissionBps / 100}% commission across
+          your paid catalog. Annual release allowances reset on your original
+          subscription anniversary. Cancel before your next renewal; Standard
+          rates apply after paid access ends.
         </p>
       )}
-      {quote.kind === "extra-slots" && <p>One-time purchase. Each slot covers one additional paid release and remains available until used. Free releases do not use slots.</p>}
-      {preorder && <p>No charge today. Your saved payment method is charged when the release becomes available. You can cancel before release.</p>}
+      {quote.kind === "extra-slots" && (
+        <p>
+          One-time purchase. Each slot covers one additional paid release and
+          remains available until used. Free releases do not use slots.
+        </p>
+      )}
+      {preorder && (
+        <p>
+          No charge today. Your saved payment method is charged when the release
+          becomes available. You can cancel before release.
+        </p>
+      )}
       {preorder && (
         <label className="checkbox-label market-consent">
           <input

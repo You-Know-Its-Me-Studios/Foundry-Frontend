@@ -45,6 +45,7 @@ export function Billing() {
   return (
     <>
       <PageHead
+        variant="operational"
         eyebrow="Account"
         title="Billing & Introductions"
         actions={

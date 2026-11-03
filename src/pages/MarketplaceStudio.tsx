@@ -82,6 +82,7 @@ export function StartSelling() {
   return (
     <div className="container section narrow">
       <PageHead
+        variant="operational"
         eyebrow="Marketplace"
         title="Start Selling"
         body="Distribute your games, tools and creative assets through Foundry."
@@ -165,6 +166,7 @@ export function MarketplaceStudio() {
   return (
     <>
       <PageHead
+        variant="operational"
         eyebrow="Marketplace"
         title={
           selected?.permission === "visitor"
@@ -283,6 +285,7 @@ export function MarketplaceStudio() {
                     <button
                       key={t}
                       className={tab === t ? "active" : ""}
+                      aria-pressed={tab === t}
                       onClick={() => select("tab", t)}
                     >
                       {
@@ -1639,6 +1642,7 @@ export function MarketplaceEditor() {
   return (
     <>
       <PageHead
+        variant="operational"
         eyebrow="Storefront Products"
         title={
           id === "new"

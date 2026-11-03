@@ -85,7 +85,7 @@ it("shows only eligible public work and retains demo labeling", async () => {
   await render();
   const spotlight = container.querySelector(".foundry-project-spotlight")!;
   expect(spotlight.textContent).toContain("Public Project");
-  expect(spotlight.textContent).toContain("Demo Project");
+  expect(spotlight.textContent).toContain("Demo");
   expect(spotlight.textContent).not.toMatch(/Hidden|Private|Blocked/);
   expect(container.querySelectorAll(".foundry-project-spotlight")).toHaveLength(
     1,

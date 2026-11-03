@@ -24,11 +24,11 @@
   --bento-background: var(--alloy-surface);
   --bento-foreground: var(--alloy-text);
   --bento-muted: var(--alloy-secondary);
-  --bento-primary: var(--alloy-accent);
-  --bento-primary-foreground: var(--alloy-accent-ink);
+  --bento-primary: var(--alloy-primary, #f0f0ee);
+  --bento-primary-foreground: var(--alloy-primary-ink, #101010);
   --bento-secondary: var(--alloy-raised);
   --bento-border: var(--alloy-border);
-  --bento-radius: 0px;
+  --bento-radius: var(--alloy-panel-radius, 6px);
 }
 .bento-pricing { margin-block: 24px; }
 .bento-pricing-card { min-width: 0; }

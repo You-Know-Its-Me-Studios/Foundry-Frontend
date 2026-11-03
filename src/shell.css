@@ -140,16 +140,17 @@
 }
 .header-account-menu {
   position: absolute;
-  top: calc(100% + 18px);
+  top: calc(100% + var(--popover-gap));
   right: 0;
   width: min(320px, calc(100vw - 32px));
   max-height: calc(100dvh - 110px);
   overflow: auto;
   display: grid;
   gap: 4px;
-  padding: 16px;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  padding: var(--popover-padding);
+  background: var(--popover-bg);
+  border: 1px solid var(--popover-border);
+  border-radius: var(--popover-radius);
   box-shadow: 0 16px 32px #0005;
 }
 .header-account-name {
@@ -165,7 +166,8 @@
   min-height: var(--foundry-control-height);
   padding: 8px 10px;
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
+  border-radius: 4px;
 }
 .header-account-menu a:hover {
   color: var(--accent);

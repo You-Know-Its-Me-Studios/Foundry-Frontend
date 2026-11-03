@@ -271,7 +271,7 @@ export function Marketplace() {
               <div className="browse-grid">
                 {state.data?.items.map((p) => (
                   <MarketCard
-                    browse
+                    variant="gallery"
                     key={p.id}
                     product={p}
                     creator={creators.data?.profiles.find(
@@ -870,9 +870,9 @@ export function MarketplaceStore() {
               <Link to={`/marketplace/products/${featured.id}`}><img src={featuredImage.url} alt={featuredImage.alt} /></Link>
               <div><div><h2><Link to={`/marketplace/products/${featured.id}`}>{featured.title}</Link></h2><p>{featured.summary}</p></div><Link className="button subtle" to={`/marketplace/products/${featured.id}`}>View Game<ArrowRight size={18} /></Link></div>
             </section>}
-            <div className="market-grid">
+            <div className="browse-grid storefront-gallery">
               {s.products.items.map((p) => (
-                <MarketCard product={p} key={p.id} />
+                <MarketCard product={p} key={p.id} variant="gallery" />
               ))}
             </div>
             <PageNavigation {...s.products} pending={state.loading} onPage={selectPage} />

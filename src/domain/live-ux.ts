@@ -54,7 +54,7 @@ export const editorTitles: Record<CommunityKind, string> = {
   reviews: "Request Feedback",
   submissions: "Submit Practice Work",
   references: "Write an Owner Reference",
-  crews: "Create a Crew",
+  crews: "Create a Hub",
   sessions: "Host a Session",
   rolePlans: "Create Recruitment Plan",
   wrapUps: "Write a Project Wrap-Up",
@@ -100,7 +100,7 @@ export function editorReturn(kind: CommunityKind): {
       label: "Your Projects",
     };
   if (kind === "crews")
-    return { to: "/workspace/teams", label: "Crews & Studios" };
+    return { to: "/workspace/teams", label: "Hubs" };
   if (kind === "alerts")
     return { to: "/workspace/searches", label: "Saved Searches" };
   const creator = creatorKinds.includes(kind);

@@ -56,6 +56,7 @@ export function MarketplaceLibrary() {
   return (
     <>
       <PageHead
+        variant="operational"
         eyebrow="Marketplace"
         title="Your Library"
         actions={
@@ -64,7 +65,7 @@ export function MarketplaceLibrary() {
           </Link>
         }
       />
-      <nav className="tab-bar" aria-label="Library History">{[["entitlements", "Products"], ["orders", "Orders & Preorders"], ["legacyOrders", "Earlier Purchases"]].map(([key, title]) => <button key={key} className={collection === key ? "active" : ""} onClick={() => { const next = new URLSearchParams(params); next.set("collection", key); next.delete("page"); next.delete("order"); setParams(next); }}>{title}</button>)}</nav>
+      <nav className="tab-bar" aria-label="Library History">{[["entitlements", "Products"], ["orders", "Orders & Preorders"], ["legacyOrders", "Earlier Purchases"]].map(([key, title]) => <button key={key} className={collection === key ? "active" : ""} aria-pressed={collection === key} onClick={() => { const next = new URLSearchParams(params); next.set("collection", key); next.delete("page"); next.delete("order"); setParams(next); }}>{title}</button>)}</nav>
       <DataState
         loading={state.loading}
         error={state.error}
@@ -445,6 +446,7 @@ export function MarketplaceSupport() {
   return (
     <>
       <PageHead
+        variant="operational"
         eyebrow="Marketplace"
         title="Product Support"
         actions={
@@ -465,6 +467,7 @@ export function MarketplaceSupport() {
               state.data.items.map((t) => (
                 <button
                   className={`market-thread-choice ${selected?.id === t.id ? "active" : ""}`}
+                  aria-pressed={selected?.id === t.id}
                   key={t.id}
                   onClick={() => {
                     const next = new URLSearchParams(params);
@@ -912,6 +915,7 @@ export function MarketplaceAdministration() {
   return (
     <div className="container section market-page">
       <PageHead
+        variant="operational"
         eyebrow="Administration"
         title="Marketplace Administration"
         actions={
@@ -934,7 +938,7 @@ export function MarketplaceAdministration() {
           </>
         }
       />
-      <nav className="tab-bar wrapped-tabs" aria-label="Marketplace Administration">{["products", "stores", "reports", "orders", "refunds", "limits", "jobs", "policies", "reviews", "audit"].map(key => <button key={key} className={collection === key ? "active" : ""} onClick={() => setParams({ collection: key })}>{marketLabel(key)}</button>)}</nav>
+      <nav className="tab-bar wrapped-tabs" aria-label="Marketplace Administration">{["products", "stores", "reports", "orders", "refunds", "limits", "jobs", "policies", "reviews", "audit"].map(key => <button key={key} className={collection === key ? "active" : ""} aria-pressed={collection === key} onClick={() => setParams({ collection: key })}>{marketLabel(key)}</button>)}</nav>
       <DataState
         loading={state.loading}
         error={state.error}

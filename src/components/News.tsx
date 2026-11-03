@@ -38,6 +38,8 @@ export function NewsStory({
   const [failedImage, setFailedImage] = useState<string>();
   const image = article.sourceId !== "techrepublic" && article.image;
   const showImage = featured && image && failedImage !== image.url;
+  const knownDimensions = image && Number.isSafeInteger(image.width) && Number(image.width) > 0 &&
+    Number.isSafeInteger(image.height) && Number(image.height) > 0;
   const excerpt = article.excerpt?.trim();
   return (
     <article
@@ -55,6 +57,8 @@ export function NewsStory({
             <img
               src={image.url}
               alt={image.alt}
+              width={knownDimensions ? image.width : undefined}
+              height={knownDimensions ? image.height : undefined}
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={() => setFailedImage(image.url)}

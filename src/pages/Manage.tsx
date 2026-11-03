@@ -87,6 +87,7 @@ function ProjectManagement() {
         Your Projects
       </Link>
       <PageHead
+        variant="operational"
         eyebrow={owner ? "Project Management" : "Team Workspace"}
         title={p.name}
         body={p.tagline}
@@ -126,6 +127,7 @@ function ProjectManagement() {
         ].map((t) => (
           <Link
             className={tab === t ? "active" : ""}
+            aria-current={tab === t ? "page" : undefined}
             key={t}
             to={`/manage/${p.id}/${t}`}
           >
@@ -854,7 +856,8 @@ function ModerationQueue() {
   return (
     <div className="container section moderation-page">
       <PageHead
-        eyebrow="Moderator Preview"
+        variant="operational"
+        eyebrow="Moderation"
         title="Reports Requiring a Decision"
         body="Hiding a listing removes it from public discovery."
       />
@@ -864,6 +867,7 @@ function ModerationQueue() {
         {["open", "all"].map((t) => (
           <button
             className={filter === t ? "active" : ""}
+            aria-pressed={filter === t}
             key={t}
             onClick={() => setFilter(t)}
           >
