@@ -99,7 +99,7 @@ export async function checkAccountMenuBrowser({ port, fixturePort, publicData })
       let geometry = await fit(page);
       assert.equal(geometry.fits && !geometry.overflowX, true, JSON.stringify(geometry));
       assert.equal(geometry.radius, "12px");
-      results.push({ width, height: 900, ...geometry });
+      results.push({ viewportWidth: width, viewportHeight: 900, ...geometry });
       await page.screenshot({ path: `${artifacts}/${width}-header-menu.png` });
       await page.locator(".header-account-menu").screenshot({ path: `${artifacts}/${width}-menu.png` });
       await page.keyboard.press("Escape");
