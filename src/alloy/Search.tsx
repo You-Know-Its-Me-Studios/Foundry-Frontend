@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { alloyApi } from "./api";
 import { humanDate, useResource, useAction } from "./state";
+import { isDirectConversation } from "./conversations";
 import {
   Avatar,
   ConversationCard,
@@ -31,6 +32,12 @@ export function SearchScreen() {
           }),
     `alloy-search:${scope}:${q}`,
   );
+  const result = state.data && (scope === "messages" ? {
+    ...state.data,
+    conversations: state.data.conversations.filter(isDirectConversation),
+    people: [],
+    communities: [],
+  } : state.data);
   async function more() {
     const after = state.data?.next; if (!after) return;
     await state.loadMore(() => alloyApi.search(q, scope, after), (previous, page) => previous ? { ...page,
@@ -44,7 +51,7 @@ export function SearchScreen() {
   useEffect(() => setQuery(q), [q]);
   return (
     <div className="alloy-page">
-      <PageTitle title={scope === "messages" ? "Search Messages" : "Search"} />
+      <PageTitle title={scope === "messages" ? "Search Direct Messages" : "Search"} />
       <form
         className="alloy-search-form"
         onSubmit={(e) => {
@@ -75,14 +82,14 @@ export function SearchScreen() {
           <p>Search with at least two characters.</p>
         </Empty>
       ) : (
-        state.data && (
+        result && (
           <div className="alloy-search-results">
-            {state.data.next && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(more)}>More Results</button>}
-            {!!state.data.communities?.length && (
+            {result.next && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(more)}>More Results</button>}
+            {!!result.communities?.length && (
               <section>
                 <h2>Hubs</h2>
                 <div className="alloy-card-grid">
-                  {state.data.communities.map((community) => (
+                  {result.communities.map((community) => (
                     <Link
                       key={community.id}
                       className="alloy-panel"
@@ -95,11 +102,11 @@ export function SearchScreen() {
                 </div>
               </section>
             )}
-            {state.data.people?.length > 0 && (
+            {result.people?.length > 0 && (
               <section>
                 <h2>People</h2>
                 <div className="alloy-card-grid">
-                  {state.data.people.map((person) => (
+                  {result.people.map((person) => (
                     <Link
                       key={person.id}
                       className="alloy-room-card"
@@ -115,21 +122,21 @@ export function SearchScreen() {
                 </div>
               </section>
             )}
-            {state.data.conversations?.length > 0 && (
+            {result.conversations?.length > 0 && (
               <section>
                 <h2>Conversations</h2>
                 <div className="alloy-card-grid">
-                  {state.data.conversations.map((c) => (
+                  {result.conversations.map((c) => (
                     <ConversationCard key={c.id} conversation={c} />
                   ))}
                 </div>
               </section>
             )}
-            {state.data.messages?.length > 0 && (
+            {result.messages?.length > 0 && (
               <section>
                 <h2>Messages</h2>
                 <div className="alloy-stack">
-                  {state.data.messages.map((message) => (
+                  {result.messages.map((message) => (
                     <Link
                       className="alloy-panel"
                       to={`/alloy/messages/${message.conversationId}?message=${message.id}`}
@@ -142,11 +149,11 @@ export function SearchScreen() {
                 </div>
               </section>
             )}
-            {state.data.artifacts?.length > 0 && (
+            {result.artifacts?.length > 0 && (
               <section>
                 <h2>Contributions</h2>
                 <div className="alloy-card-grid">
-                  {state.data.artifacts.map((artifact) => (
+                  {result.artifacts.map((artifact) => (
                     <Link
                       key={artifact.id}
                       className="alloy-panel"
@@ -162,11 +169,11 @@ export function SearchScreen() {
               </section>
             )}
             {![
-              state.data.people,
-              state.data.conversations,
-              state.data.messages,
-              state.data.artifacts,
-              state.data.communities,
+              result.people,
+              result.conversations,
+              result.messages,
+              result.artifacts,
+              result.communities,
             ].some((items) => items?.length) && (
               <Empty title="No Matches Yet">
                 <p>Try a different name or phrase.</p>

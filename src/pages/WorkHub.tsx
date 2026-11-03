@@ -177,7 +177,7 @@ export function WorkHub({
           ) : undefined
         }
       />
-      {kind === "reviews" && <p className="small muted">Opens Alloy Messages in a new tab. Sign in to Alloy if needed; this Foundry page stays open. No feedback request is sent automatically.</p>}
+      {kind === "reviews" && <p className="small muted">Opens Alloy Direct Messages in a new tab. Sign in to Alloy if needed; this Foundry page stays open. No feedback request is sent automatically.</p>}
       {creator &&
       !section &&
       (workspace?.counts.promotions || workspace?.counts.sponsorships) ? (

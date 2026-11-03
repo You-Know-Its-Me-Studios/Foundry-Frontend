@@ -223,7 +223,7 @@ export function Learning({
       {kind === "reviews" && (
         <p className="learning-context">
           Other members can respond to community requests. You can mark your
-          request resolved. Request Feedback in Alloy opens Alloy Messages in a new tab. Sign in to Alloy if needed; this Foundry page stays open. No request is sent automatically.
+          request resolved. Request Feedback in Alloy opens Alloy Direct Messages in a new tab. Sign in to Alloy if needed; this Foundry page stays open. No request is sent automatically.
         </p>
       )}
       <div className={publicBrowse ? "browse-toolbar" : "results-toolbar"}>

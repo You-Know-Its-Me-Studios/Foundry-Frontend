@@ -94,7 +94,7 @@ test("explicit user actions reuse a DM or select a new recipient without sending
   await checkbox.check();
   await expect(page.getByRole("textbox", { name: "Message Casey Park" })).toBeVisible();
   expect(sends).toBe(0);
-  await page.getByRole("link", { name: "Back to Messages", exact: true }).click();
+  await page.getByRole("link", { name: "Back to Direct Messages", exact: true }).click();
   await page.getByRole("link", { name: "New Conversation", exact: true }).first().click();
   await expect(page).toHaveURL("/alloy/messages/new");
   expect(sends).toBe(0);

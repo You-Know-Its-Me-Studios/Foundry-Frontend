@@ -5,7 +5,8 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocked = vi.hoisted(() => ({
   app: { data: { session: { profileId: "first" }, blockedPeople: [] }, appLoading: false, resources: {}, account: undefined },
-  bootstrap: vi.fn(), navigation: vi.fn(), preferences: vi.fn(), savePreferences: vi.fn(), summary: vi.fn(), conversationSummary: vi.fn(),
+  bootstrap: vi.fn(), navigation: vi.fn(), preferences: vi.fn(), savePreferences: vi.fn(), summary: vi.fn(), conversationSummary: vi.fn(), community: vi.fn(),
+  receiveBatch: undefined as undefined | ((batch: unknown) => Promise<void>),
   session: undefined as undefined | { receive: (event: unknown) => void },
 }));
 vi.mock("../../src/app/state", () => ({ useApp: () => mocked.app, usePerson: () => ({ id: mocked.app.data.session.profileId, blockedIds: [] }) }));
@@ -14,7 +15,7 @@ vi.mock("../../src/services/api", () => ({ isDemoMode: false, isLocalMockMode: f
 vi.mock("../../src/services/workspace", () => ({ workspaceServices: { preferences: vi.fn() } }));
 vi.mock("../../src/alloy/Account", () => ({ AlloyAccountEditor: () => null, ProfileVisibility: () => null }));
 vi.mock("../../src/services/application", () => ({ currentApplication: () => "alloy", dispatchAccountEvent: vi.fn() }));
-vi.mock("../../src/alloy/live", () => ({ connectAlloyLive: () => () => {} }));
+vi.mock("../../src/alloy/live", () => ({ connectAlloyLive: (_cursor: number, receive: (batch: unknown) => Promise<void>) => { mocked.receiveBatch = receive; return () => {}; } }));
 vi.mock("../../src/alloy/pageResources", () => ({ reconcilePageResources: vi.fn() }));
 vi.mock("../../src/alloy/api", () => ({ alloyApi: mocked }));
 vi.mock("../../src/alloy/delivery", () => ({ MessagingSession: class {
@@ -28,6 +29,7 @@ vi.mock("../../src/alloy/delivery", () => ({ MessagingSession: class {
 import { AlloyUnreadBridge, useAlloy } from "../../src/alloy/state";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "../../src/alloy/preferences";
 import { AlloySettings } from "../../src/alloy/Settings";
+import { directConversations } from "../../src/alloy/conversations";
 
 function deferred<T>() { let resolve!: (value: T) => void; let reject!: (error: unknown) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; }
 const preferences = (textSize = "large") => ({ revision: 1, appearance: { textSize, density: "comfortable", reducedMotion: false }, notifications: { messages: true, mentions: true, communities: {} } });
@@ -48,6 +50,8 @@ beforeEach(() => {
   mocked.navigation.mockReset().mockImplementation(() => pendingNavigation.promise);
   mocked.summary.mockReset().mockResolvedValue({ profileId: "first", unread: 0, directUnread: 0, alerts: [] });
   mocked.conversationSummary.mockReset();
+  mocked.community.mockReset().mockResolvedValue({ community: { id: "other-hub", name: "Other Hub" } });
+  mocked.receiveBatch = undefined;
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
 });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.restoreAllMocks(); });
@@ -151,4 +155,49 @@ it("does not restore private header content from a response admitted before revo
   await act(async () => mocked.session!.receive({ type: "community.revoked", communityId: "hub", seq: 1 }));
   await act(async () => selected.resolve({ id: "room", communityId: "hub", subject: "Revoked room" }));
   expect(state.routeContext?.resolved).toBe(true); expect(state.routeContext?.conversation).toBeUndefined(); expect(state.routeContext?.community).toBeUndefined();
+});
+
+it("keeps authorized contextual deep links separate from direct pages and live retention", async () => {
+  const row = (id: string, input: Record<string, unknown> = {}) => ({ id, kind: "group", subject: id, participantIds: ["first", "one", "two", "three"], unread: 1, readAt: {}, permissions: {}, updatedAt: "2026-11-03T12:00:00Z", ...input });
+  const direct = Array.from({ length: 50 }, (_, index) => row(`direct-${index}`, index === 0 ? { kind: "dm", service: "flux" } : {}));
+  const project = row("project", { projectId: "project" });
+  const hub = row("hub-chat", { communityId: "other-hub" }), support = row("support", { supportTicketId: "case" });
+  mocked.bootstrap.mockResolvedValue(base());
+  mocked.summary.mockResolvedValue({ profileId: "first", unread: 42, directUnread: 5, alerts: [] });
+  mocked.conversationSummary.mockResolvedValue(project);
+  const invitations = [direct[1], project, hub, support].map(conversation => ({ ...conversation, id: `invite-${conversation.id}`, ownerId: "owner", createdAt: "2026-11-03T12:00:00Z" }));
+  mocked.navigation.mockImplementation((scope: string) => Promise.resolve(scope === "direct" ? { conversations: [...direct, project, hub, support], communities: [] } : scope === "invitations" ? { ...empty, conversationRequests: invitations } : empty));
+  await act(async () => render("/alloy/messages/project"));
+  expect(state.routeContext?.conversation?.id).toBe("project");
+  expect(state.home?.conversations.some(row => row.id === "project")).toBe(true);
+  expect(directConversations(state.home!.conversations)).toHaveLength(50);
+  expect(state.home?.conversations.some(row => row.id === "hub-chat" || row.id === "support")).toBe(false);
+  expect(state.home?.conversationRequests?.map(row => row.id)).toEqual(["invite-direct-1"]);
+  await act(async () => state.loadPage("direct"));
+  expect(directConversations(state.home!.conversations)).toHaveLength(50);
+  await act(async () => state.loadPage("invitations"));
+  expect(state.home?.conversationRequests?.map(row => row.id)).toEqual(["invite-direct-1"]);
+  await act(async () => mocked.receiveBatch!({ cursor: 2, events: [{ seq: 1, type: "conversation.updated", conversation: hub }] }));
+  expect(state.home?.conversations.some(row => row.id === "hub-chat")).toBe(false);
+  expect(directConversations(state.home!.conversations)).toHaveLength(50);
+  await act(async () => mocked.receiveBatch!({ cursor: 3, events: [{ seq: 2, type: "conversation.updated", conversation: { ...project, subject: "Updated project discussion" } }] }));
+  expect(state.home?.conversations.find(row => row.id === "project")?.subject).toBe("Updated project discussion");
+  expect(directConversations(state.home!.conversations)).toHaveLength(50);
+  expect(state.home?.directUnread).toBe(5);
+});
+
+it("uses refreshed navigation cursors while retaining unrelated Hub room pagination", async () => {
+  let refreshed = false;
+  mocked.bootstrap.mockResolvedValue(base());
+  mocked.navigation.mockImplementation((scope: string) => Promise.resolve({ ...empty, next: scope === "rooms" ? "retained-room-page" : refreshed ? `fresh-${scope}` : undefined }));
+  await act(async () => render());
+  expect(state.home?.pages?.direct).toBeUndefined();
+  await act(async () => state.loadPage("rooms", "retained-hub"));
+  expect(state.home?.pages?.["rooms:retained-hub"]).toBe("retained-room-page");
+  refreshed = true;
+  await act(async () => state.refresh());
+  expect(state.home?.pages?.direct).toBe("fresh-direct");
+  expect(state.home?.pages?.hubs).toBe("fresh-hubs");
+  expect(state.home?.pages?.invitations).toBe("fresh-invitations");
+  expect(state.home?.pages?.["rooms:retained-hub"]).toBe("retained-room-page");
 });

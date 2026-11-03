@@ -88,15 +88,15 @@ export function Conversations() {
   const paging = useAction();
   const conversations = directConversations(home?.conversations || []);
   if (loading && !home) return <Loading />;
-  if (!home) return <div className="alloy-page"><ErrorNotice error={error || "Conversations could not load."} retry={() => void refresh()} /></div>;
+  if (!home) return <div className="alloy-page"><ErrorNotice error={error || "Direct messages could not load."} retry={() => void refresh()} /></div>;
   return (
     <div className="alloy-page">
-      <PageTitle title="Messages">
+      <PageTitle title="Direct Messages">
         <div className="alloy-messages-actions">
           <Link className="alloy-primary" to="/alloy/messages/new">
             <Plus size={18} /> New Conversation
           </Link>
-          <Link className="alloy-secondary" to="/alloy/search?scope=messages">Search Messages</Link>
+          <Link className="alloy-secondary" to="/alloy/search?scope=messages">Search Direct Messages</Link>
         </div>
       </PageTitle>
       {conversations.length ? (
@@ -107,10 +107,10 @@ export function Conversations() {
               key={conversation.id}
             />
           ))}
-          {home?.pages?.direct && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("direct", undefined, home.pages?.direct))}>Load More Conversations</button>}<ErrorNotice error={paging.error} />
+          {home?.pages?.direct && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("direct", undefined, home.pages?.direct))}>Load More Direct Messages</button>}<ErrorNotice error={paging.error} />
         </div>
       ) : (
-        <Empty title="No Direct Conversations Yet">
+        <Empty title="No Direct Messages Yet">
           <p>Talk one to one or bring a group together.</p>
           <Link className="alloy-secondary" to="/alloy/messages/new">
             Start a Conversation
@@ -180,7 +180,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
     <div className="alloy-page alloy-compose-page">
       <PageTitle title="New Conversation">
         <Link className="alloy-secondary" to="/alloy/messages">
-          Back to Messages
+          Back to Direct Messages
         </Link>
       </PageTitle>
       <form
@@ -564,14 +564,14 @@ function ConversationContent({ id }: { id: string }) {
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/messages">Back to Messages</Link>
+        <Link to="/alloy/messages">Back to Direct Messages</Link>
       </div>
     );
   const returnTo = workbenchReturn(conversation, params.get("returnTo"));
   const closeContribution = () => navigate(returnTo);
   const contributionQuery = new URLSearchParams(params); contributionQuery.delete("version");
   const backTo = selectedArtifact && params.has("version") ? `?${contributionQuery}` : selectedArtifact ? returnTo : conversation.kind === "room" && conversation.communityId ? `/alloy/communities/${encodeURIComponent(conversation.communityId)}` : "/alloy/messages";
-  const backLabel = selectedArtifact && params.has("version") ? "Back to Contribution" : selectedArtifact ? (returnTo.includes("?view=work") ? "Back to Workbench" : returnTo.startsWith("/alloy/communities/") ? "Back to Briefing" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation") : conversation.kind === "room" ? "Back to Briefing" : "All Conversations";
+  const backLabel = selectedArtifact && params.has("version") ? "Back to Contribution" : selectedArtifact ? (returnTo.includes("?view=work") ? "Back to Workbench" : returnTo.startsWith("/alloy/communities/") ? "Back to Briefing" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation") : conversation.kind === "room" ? "Back to Briefing" : "All Direct Messages";
   const canSend = conversation.permissions?.send !== false;
   const support = conversation.kind === "support";
   if (panel === "request") return <WorkRequestPage conversation={conversation} id={params.get("request") || ""} close={() => setPanel(null)} />;

@@ -627,8 +627,11 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "Where Are Conversations and Updates?",
         <p>
-          <Link to="/alloy/messages" target="_blank" rel="noopener noreferrer" aria-label="Messages in Alloy (Opens in a New Tab)">Messages</Link> holds project and
-          recruitment conversations. Only participants can read a thread. Owners
+          <Link to="/alloy/messages" target="_blank" rel="noopener noreferrer" aria-label="Direct Messages in Alloy (Opens in a New Tab)">Direct Messages</Link> holds direct
+          conversation chains between users and private conversations with system
+          assistants, including chains with multiple participants. Hub and Room
+          conversations are under Hubs. Open project, recruitment, and support
+          conversations from their existing authorized contexts. Owners
           publish project updates and manage milestones from project management;
           followed project updates appear in{" "}
           <Link to="/workspace/updates">Following</Link>.

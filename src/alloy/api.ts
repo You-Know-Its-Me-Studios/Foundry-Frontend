@@ -192,7 +192,10 @@ export type Home = {
   conversationRequests?: {
     id: string;
     subject: string;
-    kind: string;
+    kind: Conversation["kind"];
+    communityId?: string;
+    projectId?: string;
+    supportTicketId?: string;
     ownerId: string;
     createdAt: string;
   }[];
