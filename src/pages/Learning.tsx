@@ -9,6 +9,7 @@ import {
   BrowseFilterToggle,
 } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
+import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
 import { BeginnerPaths } from "./BeginLearning";
 import { LearningNavigation } from "../courses/LearningNavigation";
@@ -420,9 +421,10 @@ export function Learning({
       </DataState>
     </section>
   );
+  const Container = publicBrowse ? PageFrame : "div";
   return (
     <RelatedData related={state.data?.related}>
-      <div
+      <Container
         className={
           publicBrowse
             ? "browse-page"
@@ -547,7 +549,7 @@ export function Learning({
         )}
 
         {kind === "resources" && !params.size && <BeginnerPaths />}
-      </div>
+      </Container>
     </RelatedData>
   );
 }

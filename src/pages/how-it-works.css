@@ -1,21 +1,15 @@
-.how-it-works-page {
-  max-width: 1360px;
-  margin-block: 24px 64px;
-}
-.how-it-works-panel {
+.how-it-works-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   gap: clamp(48px, 7vw, 100px);
-  padding: clamp(64px, 8vw, 108px) clamp(28px, 4vw, 48px);
-  border: 1px solid color-mix(in srgb, var(--line) 65%, #090a0b);
-  border-radius: 16px;
-  background: #090a0b;
-  color: var(--text);
 }
 .how-it-works-introduction,
 .how-it-works-step-copy {
   min-width: 0;
+}
+.how-it-works-step-copy {
+  max-width: 62ch;
 }
 .how-it-works-introduction h1 {
   margin: 0 0 20px;
@@ -78,7 +72,7 @@
 .how-it-works-links a:hover {
   color: var(--accent);
 }
-.how-it-works-panel a:focus-visible {
+.how-it-works-layout a:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 5px;
 }
@@ -150,13 +144,9 @@
   scroll-margin-top: calc(var(--site-header-height, 68px) + 24px);
 }
 @media (max-width: 760px) {
-  .how-it-works-page {
-    margin-block: 16px 32px;
-  }
-  .how-it-works-panel {
+  .how-it-works-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
-    padding: 36px 24px;
   }
   .how-it-works-introduction h1 {
     font-size: clamp(34px, 7vw, 48px);
@@ -170,9 +160,6 @@
   }
 }
 @media (max-width: 420px) {
-  .how-it-works-panel {
-    padding: 28px 18px;
-  }
   .how-it-works-steps > li {
     grid-template-columns: 36px minmax(0, 1fr);
     gap: 12px;

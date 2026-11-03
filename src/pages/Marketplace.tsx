@@ -1,4 +1,5 @@
 import { useRelatedData } from "../app/data";
+import { PageFrame } from "../components/PageFrame";
 import { BrowseReturn } from "../components/BrowseReturn";
 import { BrowseChoices as MultiSelect, BrowseFilterSection } from "../components/browse/BrowseFilters";
 import { BrowseHeader, BrowseLayout, BrowseToolbar, BrowseFilterToggle } from "../components/browse/BrowseLayout";
@@ -96,7 +97,7 @@ export function Marketplace() {
     setParams(next);
   };
   return (
-    <div className="browse-page">
+    <PageFrame className="browse-page">
       <BrowseHeader
         title="Marketplace"
         body="Games, tools and creative assets delivered through Foundry."
@@ -307,7 +308,7 @@ export function Marketplace() {
           </nav>
         )}
       </BrowseLayout>
-    </div>
+    </PageFrame>
   );
 }
 export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {

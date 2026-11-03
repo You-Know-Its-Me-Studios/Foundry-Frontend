@@ -6,7 +6,8 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { DataState, PurchaseButton, dollars } from "../components/ExpansionUI";
-import { PageHead } from "../components/ui";
+import { PageFrame } from "../components/PageFrame";
+import { BrowseHeader } from "../components/browse/BrowseLayout";
 import { marketplaceServices as market } from "../services/marketplace";
 import { money } from "../components/MarketplaceUI";
 export function Pricing() {
@@ -22,9 +23,8 @@ export function Pricing() {
     market.configuration(),
   );
   return (
-    <div className="container section expansion-page pricing-page">
-      <PageHead
-        eyebrow="Membership & Introductions"
+    <PageFrame className="pricing-page">
+      <BrowseHeader
         title="Plans & Pricing"
         body="Applications, replies and existing collaborations stay free."
       />
@@ -171,6 +171,6 @@ export function Pricing() {
           )}
         </DataState>
       </section>
-    </div>
+    </PageFrame>
   );
 }

@@ -56,7 +56,7 @@ const fixture = createServer((request, response) => {
   }
   if (url.pathname.startsWith("/api/policies/")) return send({ title: "Published Policy", status: "published", effectiveAt: fixtureAt, version: "1", operator: { contact: "support@example.test" }, sections: [{ id: "published", title: "Actual Published Terms", paragraphs: ["Current public policy text from the policy service."] }] });
   if (url.pathname === "/api/news") return send({ items: [{ id: "story", sourceId: "fixture", title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", author: "Original Author", publishedAt: fixtureAt, topics: [], url: "https://publisher.example/story", license: { attribution: "Original credit", attributionUrl: "https://publisher.example/story", label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/", modified: true, notice: "Original notice" } }], total: 1, page: 1, pageSize: 20 });
-  if (url.pathname === "/api/commerce/pricing") return send({ pricing: { freeIntroductions: 5, plusIntroductions: 30, plusMonthly: 999, plusAnnual: 9900, packCredits: 10, packPrice: 499 } });
+  if (url.pathname === "/api/commerce/pricing") return send({ pricing: { freeIntroductions: 5, plusIntroductions: 30, plusMonthly: 999, plusAnnual: 9900, packCredits: 10, packPrice: 499, marketplaceFeeBps: 1000, supportFeeBps: 500 } });
   if (url.pathname === "/api/marketplace/configuration") return send({ pricing: { plans: { standard: { name: "Standard", monthly: 0, allowance: 2, commissionBps: 1000 } }, extraSlotPrice: 199 } });
   if (url.pathname === "/api/portfolio-host/external.example.test") return send({ destination: { mode: "external", url: "https://portfolio.example/work" }, profile: { name: "Avery & Co" } });
   if (url.pathname === "/api/portfolio-host/previous.example.test") return send({ destination: { mode: "foundry", url: "/portfolio/public" }, profile: { name: "Avery & Co" } });
@@ -283,8 +283,18 @@ try {
   assert.equal(closedRole.status, 404); assert.match(closedRole.headers["x-robots-tag"], /noindex/);
   assert.doesNotMatch(closedRole.body, /Shape the atmosphere/);
   checks += 2;
-  assert.ok(how.querySelector(".how-it-works-panel .how-it-works-steps"));
+  assert.ok(how.querySelector(".page-frame .how-it-works-layout .how-it-works-steps"));
   assert.equal(how.querySelector("main.prose-page"), null);
+  for (const path of ["/projects", "/learning", "/news", "/pricing", "/how-it-works"]) {
+    const response = await get(path);
+    const document = new JSDOM(response.body).window.document;
+    assert.equal(response.status, 200, path);
+    assert.equal(document.querySelectorAll("main .page-frame").length, 1, path);
+    assert.equal(document.querySelectorAll("main h1").length, 1, path);
+    assert.ok(document.querySelector('head link[rel="stylesheet"][href^="/assets/"]'), path);
+    assert.equal(document.querySelector(".container.news-directory, .how-it-works-panel, .container.pricing-page"), null, path);
+    checks++;
+  }
   const projectsDocument = new JSDOM((await get("/projects?search=Actual&page=2")).body).window.document;
   assert.ok(projectsDocument.querySelector(".browse-page .browse-layout .browse-card"));
   assert.equal(projectsDocument.querySelector('input[aria-label="Search Projects"]').value, "Actual");
@@ -399,6 +409,10 @@ try {
   if (process.env.HEADER_BROWSER_CHECK === "1") {
     const { checkHeaderBrowser } = await import("./test-header-browser.mjs");
     await checkHeaderBrowser({ port, fixturePort, publicData });
+  }
+  if (process.env.PAGE_FRAME_BROWSER_CHECK === "1") {
+    const { checkPageFrameBrowser } = await import("./test-page-frame-browser.mjs");
+    await checkPageFrameBrowser({ port, fixturePort, publicData });
   }
   if (process.env.CSP_BROWSER_CHECK === "1") {
     const { chromium } = await import("@playwright/test");
