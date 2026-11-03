@@ -1,7 +1,8 @@
 import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { HeaderNavigation } from "./HeaderNavigation";
-import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
+import { headerNeedsCollapse } from "./headerFit";
+import { HeaderAccountPending, HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { usePageScroll } from "./usePageScroll";
 import { authenticationPath, isAuthenticationPath } from "../domain/application";
 
@@ -74,24 +75,7 @@ function FoundryLayout() {
     let active = true;
     const measure = () => {
       if (!active) return;
-      const navigation = element.querySelector<HTMLElement>("#app-navigation");
-      const brand = element.querySelector<HTMLElement>(".brand");
-      const account = element.querySelector<HTMLElement>(".header-account-slot");
-      if (!navigation || !brand) return;
-      const probe = navigation.cloneNode(true) as HTMLElement;
-      probe.removeAttribute("id");
-      probe.dataset.open = "false";
-      probe.querySelectorAll("[id]").forEach(child => child.removeAttribute("id"));
-      probe.className = "site-navigation site-navigation-measure";
-      probe.setAttribute("aria-hidden", "true");
-      probe.inert = true;
-      inner.append(probe);
-      const required = probe.getBoundingClientRect().width + brand.getBoundingClientRect().width + (account?.getBoundingClientRect().width || 0);
-      const style = getComputedStyle(inner);
-      const available = inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const gaps = parseFloat(style.columnGap || "24") * 2;
-      probe.remove();
-      if (active) setCollapsedNavigation(required + gaps > available);
+      setCollapsedNavigation(headerNeedsCollapse(element));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -271,12 +255,7 @@ function HeaderAccount() {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  if (appLoading)
-    return (
-      <span className="header-account-loading muted" aria-busy="true">
-        Account
-      </span>
-    );
+  if (appLoading) return <HeaderAccountPending />;
   if (!person || mfaChallenge)
     return (
       <Link
