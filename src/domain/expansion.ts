@@ -154,6 +154,10 @@ export interface Crew extends RecordBase {
   }[];
 }
 export interface MemberSession extends RecordBase {
+  booking?: { state: "open" | "closed" | "full"; reason?: string; availablePlaces?: number };
+  cancellationPolicy?: string;
+  cancelledAt?: string;
+  cancellationRefund?: { status: "not-applicable" | "not-eligible" | "pending" | "completed" | "needs-attention" };
   taxCode?: string;
   kind: "demonstration" | "workshop" | "troubleshooting" | "challenge";
   projectId?: string;
@@ -169,6 +173,9 @@ export interface MemberSession extends RecordBase {
   prize: string;
   sponsorConfirmed: boolean;
   registrations: {
+    id?: string;
+    orderId?: string;
+    cancelledAt?: string;
     personId: string;
     status: "registered" | "cancelled" | "attended";
     at: string;
@@ -228,6 +235,8 @@ export interface Product extends RecordBase {
   reviewState: "unsubmitted" | "pending" | "approved" | "rejected";
 }
 export interface PortfolioSite extends RecordBase {
+  isActiveDestination?: boolean;
+  historical?: boolean;
   editingStep?: number;
   draft?: Pick<
     PortfolioSite,
@@ -456,8 +465,6 @@ export interface PricingConfig {
   plusAnnual: number;
   marketplaceFeeBps: number;
   supportFeeBps: number;
-  minimumCash: number;
-  minimumSupport: number;
   processingBps: number;
   processingFixed: number;
   billingBps: number;
@@ -468,6 +475,7 @@ export interface PricingConfig {
   refundPolicy: string;
   disputePolicy: string;
   discounts: {
+    recurringDuration?: { kind: "once" | "forever" } | { kind: "repeating"; months: number };
     code: string;
     percent: number;
     expiresAt: string;
@@ -487,6 +495,8 @@ export type OrderKind =
   | "sponsorship"
   | "support";
 export interface Quote {
+  discountTerms?: { code: string; percent: number; redeemBy: string; recurringDuration?: { kind: "once" | "forever" } | { kind: "repeating"; months: number } };
+  membershipTerms?: { pricingVersion: number; introductionsPerMonth: number };
   summary?: string;
   taxCode?: string;
   id: string;
@@ -513,6 +523,8 @@ export interface Quote {
   updateAccess?: "all-versions" | "purchased-version" | "one-year";
 }
 export interface Order {
+  zeroPriceConfirmed?: true;
+  membershipFulfillmentHeld?: boolean;
   courseFulfillmentHeld?: boolean;
   suspendedCredits?: number;
   suspensionRevision?: number;
@@ -559,6 +571,9 @@ export interface CreditEntry {
   allocations?: { grantId: string; amount: number }[];
 }
 export interface Subscription {
+  orderId?: string;
+  fundedTerms?: { pricingVersion: number; introductionsPerMonth: number; through: string; orderId: string; renewalPrice?: number };
+  pendingTerms?: { pricingVersion: number; introductionsPerMonth: number; notifiedAt: string; effectiveAfter: string; renewalPrice?: number; changeId?: string; renewalPreparedAt?: string; transitionState?: "notified" | "awaiting-acceptance" | "prepared" | "needs-review"; transitionReason?: string };
   profileId: string;
   providerId: string;
   customerId: string;

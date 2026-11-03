@@ -1,5 +1,7 @@
 import { applicationHeaders, applicationRequestScope, broadcastLogout, broadcastSecurityRevocation, currentApplication, dispatchAccountEvent, subscribeSessionControl, type Application } from "./application";
 import { safeApplicationDestination } from "../domain/application";
+import { clearApplicationSetupReturns, clearSetupReturn } from "./setupReturn";
+import { clearAccountRefundIntents } from "./refundIntent";
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import { announceUsageLimit, parseUsageLimit } from "../usage/events";
 import { uploadManager } from "../uploads/manager";
@@ -23,6 +25,8 @@ export const isDemoSite =
       import.meta.env.MODE === "showcase"));
 export const API_BASE = API_ROOT + (isDemoSite ? "/showcase/domain" : "");
 export const isDemoMode = isLocalMockMode || isDemoSite;
+export type RegistrationTermsInput = { policyId: string; digest: string; statement: string };
+export type RegistrationTerms = RegistrationTermsInput & { version: string; publicVersion?: string; url: string };
 export type Account = AccountIdentity & {
   email: string;
   emailVerified: boolean;
@@ -81,6 +85,8 @@ function clearSession(application = currentApplication()) {
   state.initialization = undefined;
 }
 subscribeSessionControl((applications, profileId, reason) => {
+  applications.forEach(application => profileId ? clearSetupReturn(application, profileId) : clearApplicationSetupReturns(application));
+  applications.forEach(application => clearAccountRefundIntents(application, profileId));
   const affected = applications.filter(application => !profileId || sessions[application].profileId === profileId);
   if (reason === "logout" && affected.includes("alloy") && sessions.alloy.profileId) {
     try { sessionStorage.removeItem(`foundry:alloy:account-edit:${sessions.alloy.profileId}`); } catch { /* No persisted draft can be read when browser storage is unavailable. */ }
@@ -318,12 +324,13 @@ export const authClient = {
     ),
   registration: () =>
     request<{ name: string; next: string }>("/auth/registration"),
-  async completeRegistration(name: string, handle: string) {
+  registrationTerms: (signal?: AbortSignal) => request<RegistrationTerms>("/auth/registration-terms", "GET", undefined, { signal }),
+  async completeRegistration(name: string, handle: string, terms: RegistrationTermsInput) {
     const application = currentApplication();
     const result = await request<{ next: string }>(
       "/auth/registration",
       "POST",
-      { name, handle }, { application },
+      { name, handle, terms }, { application },
     );
     await reinitialize(application);
     return result;
@@ -348,6 +355,7 @@ export const authClient = {
     handle: string;
     intent: Profile["intent"];
     next?: string;
+    terms: RegistrationTermsInput;
   }) {
     const application = currentApplication();
     const value = await request<{
@@ -490,11 +498,12 @@ export class HttpFoundry implements FoundryServices {
       request(`/profiles/${id}/block`, "POST", { blocked }),
   };
   projects: FoundryServices["projects"] = {
-    save: (input, roles, id, advanceTo) =>
+    save: (input, roles, id, advanceTo, expectedRevision) =>
       request(`/projects${id ? `/${id}` : ""}`, id ? "PATCH" : "POST", {
         input,
         roles,
         ...(advanceTo === undefined ? {} : { advanceTo }),
+        ...(expectedRevision === undefined ? {} : { expectedRevision }),
       }),
     publish: (id) => request(`/projects/${id}/publish`, "POST"),
     setRecruitment: (id, state) =>

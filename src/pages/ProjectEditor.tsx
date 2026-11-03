@@ -14,6 +14,7 @@ import {
 import { roleDisciplines } from "../domain/collaboration";
 import { enumLabel, uiLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
+import { ServiceError } from "../domain/models";
 import {
   categoryOptions,
   MultiSelect,
@@ -145,6 +146,8 @@ function Editor() {
   const [params, setParams] = useSearchParams();
   const existing = data.projects.find((p) => p.id === projectId);
   const [savedId, setSavedId] = useState(projectId);
+  const expectedRevision = useRef(existing?.editingRevision ?? 0);
+  const [reloadConfirmation, setReloadConfirmation] = useState(false);
   const task = useTask();
   const [input, setInput] = useState<ProjectInput>(
     existing
@@ -290,9 +293,15 @@ function Editor() {
         deliverables: input.nextMilestone || input.terms.deliverables,
       },
     };
-    const p = await services.projects.save(current, roles, savedId, advanceTo);
+    const p = await services.projects.save(current, roles, savedId, advanceTo, savedId ? expectedRevision.current : undefined);
     if (!alive.current) return p;
-    const savedRoles = (await readData("project", { targetId: p.id, collection: "edit" })).roles.filter(
+    expectedRevision.current = p.editingRevision ?? 0;
+    setSavedId(p.id);
+    const savedView = await readData("project", { targetId: p.id, collection: "edit" });
+    if (savedView.session.profileId !== person.id) throw new ServiceError("PERMISSION", "Your account changed. Reopen the project from your workspace.");
+    const savedProject = savedView.projects.find(project => project.id === p.id);
+    if (!savedProject || (savedProject.editingRevision ?? 0) !== expectedRevision.current) throw new ServiceError("CONFLICT", "The project changed again after saving. Your input is preserved; reload the saved project to continue.");
+    const savedRoles = savedView.roles.filter(
       (r) => r.projectId === p.id,
     );
     if (!alive.current) return p;
@@ -320,6 +329,19 @@ function Editor() {
     }
     return p;
   };
+  const reloadProject = () => task.run(async () => {
+    if (!savedId) return;
+    const latest = await readData("project", { targetId: savedId, collection: "edit" });
+    if (!alive.current) return;
+    if (latest.session.profileId !== person.id) throw new ServiceError("PERMISSION", "Your account changed. Reopen the project from your workspace.");
+    const project = latest.projects.find(item => item.id === savedId);
+    if (!project || project.ownerId !== person.id) throw new ServiceError("PERMISSION", "This project is no longer available for you to edit.");
+    const nextInput = structuredClone(project), nextRoles = latest.roles.filter(role => role.projectId === savedId).map(role => structuredClone(role));
+    expectedRevision.current = project.editingRevision ?? 0;
+    setInput(nextInput); setRoles(nextRoles); setBaseline(JSON.stringify({ input: nextInput, roles: nextRoles })); setFieldErrors({}); setReloadConfirmation(false);
+    setParams(previous => { const next = new URLSearchParams(previous); next.set("step", String(project.editingStep ?? 0)); return next; }, { replace: true });
+    await refresh();
+  }, "Saved project reloaded.");
   if (projectId && !existing) return <Unavailable label="Project Draft" />;
   if (existing && existing.ownerId !== person.id)
     return (
@@ -378,7 +400,9 @@ function Editor() {
       </div>
     );
   return (
-    <div className="container section editor-page">
+    <div className="container section editor-page project-editor-operational">
+      {reloadConfirmation && <Modal title="Reload the Saved Project?" onClose={() => setReloadConfirmation(false)}><p>This replaces your unsaved project and role edits with the current saved version. Your entered text stays here until the saved version loads successfully.</p><ErrorBox error={task.error} /><div className="actions"><button className="button subtle" type="button" disabled={task.pending} onClick={() => setReloadConfirmation(false)}>Keep My Edits</button><button className="button" type="button" disabled={task.pending} onClick={() => void reloadProject()}>{task.pending ? <Pending /> : "Reload Saved Project"}</button></div></Modal>}
+      {task.error instanceof ServiceError && task.error.code === "CONFLICT" && <section className="info-box"><p>Your edits have been preserved. Reload the saved project to use its current project and role state.</p><button className="button subtle" type="button" disabled={task.pending} onClick={() => setReloadConfirmation(true)}>Review Reload</button></section>}
       <Link className="back-link" to="/workspace/projects?tab=drafts">
         <ArrowLeft size={16} />
         Your Projects
@@ -1206,7 +1230,7 @@ function Editor() {
                 </details>
               </>
             )}
-            <ErrorBox error={task.error} />
+            <ErrorBox error={task.error} hideFields={task.error?.code === "CONFLICT" && !!task.error.fields.expectedRevision} />
             </fieldset>
             <div className="editor-footer">
               <button

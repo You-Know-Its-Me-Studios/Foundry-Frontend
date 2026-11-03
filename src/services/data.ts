@@ -35,6 +35,7 @@ export function subscribeMutations(listener: (mutation: DataMutation) => void) {
 
 /** Keep automatic refreshes within the feature whose persisted records changed. */
 export function resourceAffected(key: string, path: string) {
+  if (/^project-(?:ownership-transfers|membership-history):/.test(key)) return /^\/(?:projects|project-ownership-transfers)(?:\/|$)/.test(path);
   if (/^(?:my-files:|file-folder-picker:|existing-files:)/.test(key)) return /^\/(?:files|media)(?:\/|$)/.test(path);
   if (/^alloy-(?:people|person):/.test(key)) return /^\/(?:profiles|alloy\/(?:conversations|communities|account)|auth)(?:\/|$)/.test(path);
   if (/^media-url:/.test(key)) return /^\/(?:media|files)(?:\/|$)/.test(path);
@@ -52,10 +53,10 @@ export function resourceAffected(key: string, path: string) {
   if (/^(editor:|market-editor:|course-editor:)/.test(key)) return false;
   if (/^next-steps:/.test(key)) return /^\/(?:profiles|projects|applications|courses|community|marketplace|alloy)(?:\/|$)/.test(path);
   if (/^onboarding:/.test(key)) return /^\/(?:workspace\/onboarding|auth)(?:\/|$)/.test(path);
-  if (key === "workspace-navigation") return /^\/(?:projects|roles|applications|invitations|offers|community|marketplace|commerce|creator-bundles)/.test(path);
+  if (key === "workspace-navigation") return /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|community|marketplace|commerce|creator-bundles|courses)/.test(path);
   if (/^data:/.test(key)) {
     if (/^data:options:/.test(key)) return /^\/(?:profiles|projects|roles|community|applications|offers)(?:\/|$)/.test(path);
-    if (/^data:(?:home|project|workspace-projects|person):/.test(key)) return /^\/(?:projects|roles|applications|invitations|offers|interest|profiles|saved|follows|recruitment|availability|community)/.test(path);
+    if (/^data:(?:home|project|workspace-projects|person):/.test(key)) return /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|interest|profiles|saved|follows|recruitment|availability|community)/.test(path);
     if (/^data:recruitment:/.test(key)) return /^\/(?:applications|invitations|offers|interest|projects|roles)/.test(path);
     if (/^data:library:/.test(key)) return /^\/(?:saved|saved-searches|follows|projects|profiles|marketplace|notifications)/.test(path);
     if (/^data:profile-edit:/.test(key)) return /^\/(?:profiles|media|availability)/.test(path);

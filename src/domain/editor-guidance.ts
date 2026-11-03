@@ -15,7 +15,7 @@ export const editorGuidance: Partial<
     action: "Submit Work",
   },
   crews: {
-    body: "Create a reusable team identity with a shared description and member permissions. Invitations are sent separately after you create the crew.",
+    body: "Create a reusable team identity with a shared description and member permissions. Invitations are sent separately after you create the Hub.",
     action: "Create Hub",
   },
   sessions: {

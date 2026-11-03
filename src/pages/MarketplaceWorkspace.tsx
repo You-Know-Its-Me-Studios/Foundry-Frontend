@@ -4,6 +4,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
+import { isDemoMode } from "../services/api";
+import { readRefundIntent, saveRefundIntent, clearRefundIntent, definitiveRefundFailure, type RefundIntent } from "../services/refundIntent";
 import type {
   MarketOrder,
   MarketSupport,
@@ -23,6 +25,7 @@ import {
 import { DataState } from "../components/ExpansionUI";
 import {
   MarketAccess,
+  MarketCapability,
   MarketCard,
   MarketLinks,
   marketLabel,
@@ -140,7 +143,7 @@ export function MarketplaceLibrary() {
                           <div className="actions">
                             <button
                               className="button subtle"
-                              disabled={!config.data?.deliveryAvailable}
+                              disabled={!config.data?.deliveryAvailable || !!config.error}
                               onClick={() =>
                                 setAccess({
                                   file,
@@ -154,7 +157,7 @@ export function MarketplaceLibrary() {
                             {file.purpose === "browser" && (
                               <button
                                 className="button"
-                                disabled={!config.data?.deliveryAvailable}
+                                disabled={!config.data?.deliveryAvailable || !!config.error}
                                 onClick={() =>
                                   setAccess({
                                     file,
@@ -172,12 +175,7 @@ export function MarketplaceLibrary() {
                     ) : (
                       <p>Contact support about unavailable access.</p>
                     )}
-                    {!config.data?.deliveryAvailable && (
-                      <p className="info-box">
-                        Delivery could not be opened. Contact product support
-                        for help.
-                      </p>
-                    )}
+                    {item.available && <MarketCapability kind="delivery" available={config.data?.deliveryAvailable} error={config.error} retry={() => void config.refresh()} />}
                     <Link
                       className="text-link"
                       to={`/workspace/marketplace-support?product=${item.product.id}&order=${item.entitlement.orderId}`}
@@ -210,15 +208,12 @@ export function MarketplaceLibrary() {
                       <p>
                         Order {order.id} · <DateLabel value={order.createdAt} />
                       </p>
-                      {order.kind === "preorder" &&
-                        ["pending", "awaiting-release"].includes(
-                          order.state,
-                        ) && (
+                      {order.kind === "preorder" && order.canCancel && (
                           <p className="info-box">
-                            No Product Charge Yet. Cancellation Is Available
-                            Before Charging.
+                            Cancellation is available before the full release. Any payment already collected is refunded through the recorded cancellation operation; an uncollected commitment is voided.
                           </p>
                         )}
+                      {order.cancellationStatus && <p role="status">{order.cancellationStatus === "completed" ? "Preorder cancellation completed." : order.cancellationStatus === "failed" ? "Preorder cancellation needs attention. Check the current order status before retrying." : order.cancellationStatus === "refunding" ? "Preorder cancellation recorded. Its refund is awaiting confirmation." : "Preorder cancellation requested. Payment and cancellation are still being reconciled."}</p>}
                       {order.error && (
                         <p className="error-box">{order.error}</p>
                       )}
@@ -280,10 +275,7 @@ export function MarketplaceLibrary() {
                               : "Resume Order"}
                           </button>
                         )}
-                        {order.kind === "preorder" &&
-                          ["pending", "awaiting-release"].includes(
-                            order.state,
-                          ) && (
+                        {order.kind === "preorder" && order.canCancel && (
                             <button
                               className="text-link"
                               onClick={() => setCancel(order.id)}
@@ -362,7 +354,7 @@ export function MarketplaceLibrary() {
       {cancel && (
         <Confirm
           title="Cancel This Preorder?"
-          body="The uncharged commitment ends. It will not grant a product or initiate a release charge."
+          body="Cancel this preorder before the full release. Foundry will void an uncollected commitment or request a refund for payment actually collected. Provider work can remain pending until confirmed."
           confirmLabel="Cancel Preorder"
           onClose={() => setCancel(undefined)}
           onConfirm={async () => {
@@ -375,6 +367,7 @@ export function MarketplaceLibrary() {
   );
 }
 export function MarketplaceSupport() {
+  const { application, toast } = useApp();
   const [requestPage, setRequestPage] = useState(1), [orderPage, setOrderPage] = useState(1);
   const person = usePerson()!,
     [params, setParams] = useSearchParams(),
@@ -405,6 +398,9 @@ export function MarketplaceSupport() {
   const selected = caseState.data,
     [refundAmount, setRefundAmount] = useState<Record<string, string>>({}),
     [reason, setReason] = useState("");
+  const [refundIntent, setRefundIntent] = useState<RefundIntent>(), [intentDurable, setIntentDurable] = useState(true);
+  const refundScope = (orderId: string) => ({ application, profileId: person.id, system: "marketplace" as const, orderId, showcase: isDemoMode });
+  useEffect(() => { setRefund(undefined); setRefundIntent(undefined); setReason(""); setRefundAmount({}); }, [application, person.id]);
   useEffect(() => setResolutionNote(""), [caseId]);
   const inspectedOrder = selected?.orderId || orderId || params.get("order");
   const currentOrder = useExpansion(
@@ -620,12 +616,14 @@ export function MarketplaceSupport() {
                     <button
                       className="button subtle"
                       onClick={() => {
+                        const existing = readRefundIntent(refundScope(currentOrder.data!.id));
+                        setRefundIntent(existing); setIntentDurable(true); setReason(existing?.reason || "");
                         setRefund({
                           order: currentOrder.data!,
                           ticketId: selected.id,
                         });
                         setRefundAmount(
-                          Object.fromEntries(
+                          existing?.allocations ? Object.fromEntries(existing.allocations.map(row => [row.lineId, String(row.amount / 100)])) : Object.fromEntries(
                             currentOrder.data!.lines.map((l) => [
                               l.id,
                               String(
@@ -830,6 +828,7 @@ export function MarketplaceSupport() {
                 max={(line.productAmount - line.refundedProduct) / 100}
                 step="0.01"
                 value={refundAmount[line.id] || ""}
+                readOnly={!!refundIntent}
                 onChange={(e) =>
                   setRefundAmount({
                     ...refundAmount,
@@ -842,6 +841,7 @@ export function MarketplaceSupport() {
           <Field label="Refund Decision and Reason" required>
             <textarea
               value={reason}
+              readOnly={!!refundIntent}
               minLength={10}
               required
               onChange={(e) => setReason(e.target.value)}
@@ -853,6 +853,8 @@ export function MarketplaceSupport() {
             </p>
           )}
           <ErrorBox error={task.error} />
+          {refundIntent && <p role="status">This refund's identity, amounts and reason are preserved. Continuing resumes this same operation rather than creating another refund.</p>}
+          {!intentDurable && <p role="alert">Browser session storage is unavailable. The refund has not been submitted because its retry identity could not be preserved. Your edits are still here.</p>}
           <button
             className="button"
             disabled={
@@ -862,7 +864,7 @@ export function MarketplaceSupport() {
             }
             onClick={() =>
               void task.run(async () => {
-                await market.refund(refund.order.id, {
+                const input = refundIntent || {
                   requestId: crypto.randomUUID(),
                   ticketId: refund.ticketId,
                   reason,
@@ -872,13 +874,25 @@ export function MarketplaceSupport() {
                       amount: Math.round(Number(refundAmount[l.id] || 0) * 100),
                     }))
                     .filter((a) => a.amount > 0),
-                });
+                };
+                if (!saveRefundIntent(refundScope(refund.order.id), input)) {
+                  setIntentDurable(false);
+                  throw new Error("The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry.");
+                }
+                setRefundIntent(input); setIntentDurable(true);
+                try { await market.refund(refund.order.id, { ...input, allocations: input.allocations! }); }
+                catch (error) {
+                  if (definitiveRefundFailure(error)) { clearRefundIntent(refundScope(refund.order.id)); setRefundIntent(undefined); }
+                  throw error;
+                }
+                clearRefundIntent(refundScope(refund.order.id)); setRefundIntent(undefined);
+                toast("Refund operation recorded. Its status remains subject to provider confirmation.");
                 setRefund(undefined);
                 await state.refresh();
               })
             }
           >
-            Request Provider Refund
+            {refundIntent ? "Continue This Refund Operation" : "Request Provider Refund"}
           </button>
         </Modal>
       )}

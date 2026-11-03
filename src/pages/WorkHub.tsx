@@ -25,7 +25,7 @@ const titles: Partial<Record<CommunityKind, string>> = {
 const actions: Partial<Record<CommunityKind, string>> = {
   resources: "Create Resource",
   sessions: "Host a Session",
-  reviews: "Request Feedback",
+  reviews: "Request Feedback in Alloy",
   submissions: "Find a Practice Brief",
   crews: "Create a Hub",
   contributions: "Record a Contribution",
@@ -162,7 +162,7 @@ export function WorkHub({
         actions={
           canCreate ? (
             <div className="actions">
-              <Link className="button subtle" to={create}>
+              <Link className="button subtle" to={create} target={kind === "reviews" ? "_blank" : undefined} rel={kind === "reviews" ? "noopener noreferrer" : undefined}>
                 {actions[kind]}
               </Link>
               {kind === "sessions" && (
@@ -177,6 +177,7 @@ export function WorkHub({
           ) : undefined
         }
       />
+      {kind === "reviews" && <p className="small muted">Opens Alloy Messages in a new tab. Sign in to Alloy if needed; this Foundry page stays open. No feedback request is sent automatically.</p>}
       {creator &&
       !section &&
       (workspace?.counts.promotions || workspace?.counts.sponsorships) ? (
@@ -258,6 +259,7 @@ export function WorkHub({
                         : "Your saved drafts and previous activity stay here."
               }
               action={
+                <>
                 <Link
                   className="button"
                   to={
@@ -273,11 +275,13 @@ export function WorkHub({
                   {!canCreate
                     ? "View the Team"
                     : kind === "sessions"
-                      ? "Explore Sessions & Challenges"
+                        ? "Explore Sessions"
                       : kind === "reviews"
                         ? "Explore Feedback Requests"
                         : actions[kind]}
                 </Link>
+                {canCreate && kind === "sessions" && <Link className="button subtle" to="/learning/challenges">Explore Challenges</Link>}
+                </>
               }
             />
           ) : (

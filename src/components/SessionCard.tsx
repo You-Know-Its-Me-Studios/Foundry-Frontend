@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { BrowseLink } from "./BrowseReturn";
 import { ArrowRight, CalendarBlank } from "@phosphor-icons/react";
 import type { MemberSession } from "../domain/expansion";
 import { label, dollars, recordPath } from "./ExpansionUI";
@@ -77,10 +78,10 @@ export function SessionCard({
           )}
         </BrowseMetadata>
         <div className="browse-card-actions">
-          <Link className="text-link" to={recordPath("sessions", session.id)}>
+          <BrowseLink className="text-link" to={recordPath("sessions", session.id)}>
             {session.kind === "challenge" ? "View Challenge" : "View Session"}
             <ArrowRight size={15} />
-          </Link>
+          </BrowseLink>
         </div>
       </article>
     );

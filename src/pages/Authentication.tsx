@@ -5,7 +5,8 @@ import { AccountAgreements } from "../components/AccountAgreements";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
 import { AccountIdentity } from "../components/AccountIdentity";
-import { authClient, isDemoSite, type AuthSession, type LoginResult } from "../services/api";
+import { authClient, isDemoSite, type AuthSession, type LoginResult, type RegistrationTerms } from "../services/api";
+import { ServiceError } from "../domain/models";
 import { ErrorBox, Field, Pending, PageHead } from "../components/ui";
 import { UploadLibrary } from "../components/UploadLibrary";
 import { AuthenticationFrame, AuthenticationPassword } from "../components/AuthenticationFrame";
@@ -23,6 +24,15 @@ export function Authentication({ register = false }: { register?: boolean }) {
   const appName = application === "alloy" ? "Alloy" : "Foundry", next = safeApplicationDestination(params.get("next"), application);
   const [providerError, setProviderError] = useState<Error>(), [ssoNotice, setSsoNotice] = useState("");
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [name, setName] = useState(""), [handle, setHandle] = useState("");
+  const [terms, setTerms] = useState<RegistrationTerms>(), [termsError, setTermsError] = useState<Error>(), [termsRevision, setTermsRevision] = useState(0);
+  const reloadTerms = () => { setTerms(undefined); setTermsError(undefined); setTermsRevision(value => value + 1); };
+  useEffect(() => {
+    if (!register) return;
+    const controller = new AbortController();
+    setTerms(undefined); setTermsError(undefined);
+    void authClient.registrationTerms(controller.signal).then(value => { if (!controller.signal.aborted) setTerms(value); }).catch(error => { if (!controller.signal.aborted) setTermsError(error); });
+    return () => controller.abort();
+  }, [register, application, termsRevision]);
   const providerRegistration = register && params.get("provider") === "connected";
   useEffect(() => {
     if (!providerRegistration) return;
@@ -49,30 +59,41 @@ export function Authentication({ register = false }: { register?: boolean }) {
     })}>Continue with Your Signed-In Account</button><p role={ssoNotice ? "status" : undefined}>{ssoNotice || `Already signed in to ${application === "alloy" ? "Foundry" : "Alloy"}? Continue without entering your password.`}</p></div>}
     <form className="form-stack" onSubmit={event => {
       event.preventDefault();
+      if (register && !terms) return;
       void task.run(async () => {
+        try {
+        const acceptedTerms = terms && { policyId: terms.policyId, digest: terms.digest, statement: terms.statement };
         if (providerRegistration) {
-          const result = await authClient.completeRegistration(name, handle);
+          const result = await authClient.completeRegistration(name, handle, acceptedTerms!);
           await refresh();
           if (currentApplication() !== application) return;
           navigate(authenticationResultDestination(result.next, application, next));
         } else if (register) {
-          const result = await authClient.register({ email, password, name, handle, intent: "explore", next });
+          const result = await authClient.register({ email, password, name, handle, intent: "explore", next, terms: acceptedTerms! });
           await refresh();
           if (currentApplication() !== application) return;
           navigate(authenticationPath("/verify-email", application, next, result.emailStatus === "failed" ? { delivery: "failed" } : {}));
         } else await finish(await authClient.login(email, password, next));
+        } catch (error) {
+          if (register && error instanceof ServiceError && error.fields?.terms) reloadTerms();
+          throw error;
+        }
       });
     }}>
       {register && <ProfileNames name={name} handle={handle} errors={task.error?.fields} onChange={value => { if (value.name !== undefined) setName(value.name); if (value.handle !== undefined) setHandle(value.handle); task.clearError(); }} />}
       {!providerRegistration && <><Field label="Email" required><input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} required /></Field><AuthenticationPassword value={password} onChange={setPassword} newPassword={register} />{!register && <div className="authentication-recovery"><Link to={authenticationPath("/forgot-password", application, next)}>Forgot Password?</Link></div>}</>}
       <ErrorBox error={task.error} />
-      <button className="button full" disabled={task.pending || appLoading}>{task.pending ? <Pending /> : register ? "Create Account" : "Sign In"}</button>
+      <button className="button full" disabled={task.pending || appLoading || register && !terms}>{task.pending ? <Pending /> : register ? "Create Account" : "Sign In"}</button>
     </form>
     {!providerRegistration && providers.length > 0 && <><div className="authentication-divider">Or Continue with</div><div className="authentication-providers">{providers.map(provider => <a key={provider} className="button subtle" href={authClient.providerURL(provider, next)}>{provider === "google" ? "Google" : "GitHub"}</a>)}</div></>}
     {appLoading && !loadError && <p role="status" className="small muted">Loading Sign-In Options…</p>}
     {loadError && <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry Sign-In Options</button></>}
     <p className="authentication-alternative">{register ? "Already have an account?" : "New here?"} <Link to={authenticationPath(register ? "/sign-in" : "/register", application, next)}>{register ? "Sign In" : "Create an Account"}</Link></p>
-    {register && <p className="authentication-consent">Accounts are for adults aged 18 and older. By creating an account, you agree to the <Link to="/terms">Terms of Service</Link> and <Link to="/guidelines">Community Guidelines</Link>. See our <Link to="/privacy">Privacy Policy</Link>.</p>}
+    {register && <div className="authentication-consent">
+      <p>Accounts are for adults aged 18 and older. {terms && terms.statement.split(/(Terms of Service|Community Guidelines)/).map((part, index) => part === "Terms of Service" ? <Link key={index} to={terms.url}>{part}</Link> : part === "Community Guidelines" ? <Link key={index} to="/guidelines">{part}</Link> : part)} See our <Link to="/privacy">Privacy Policy</Link>.</p>
+      {!terms && !termsError && <p role="status">Loading the Terms of Service…</p>}
+      {termsError && <><ErrorBox error={termsError} /><button type="button" className="button subtle" onClick={reloadTerms}>Retry Terms of Service</button></>}
+    </div>}
   </AuthenticationFrame>;
 }
 export function EmailVerification() {

@@ -5,7 +5,7 @@ import { isRequestCancelled } from "../services/connection";
 
 /** Navigation and popover lifetime never own these independent read updates. */
 export function useNotificationRead() {
-  const { services, refreshNotifications, data, application } = useApp();
+  const { services, refreshNotifications, data, application, toast } = useApp();
   const pending = useRef(new Set<string>());
   const all = useRef<string | undefined>(undefined);
   const allLock = useRef(false);
@@ -37,6 +37,7 @@ export function useNotificationRead() {
     } catch (error) {
       if (identity.current === owner && !isRequestCancelled(error)) {
         failed.current = { id };
+        toast?.("Could not update notification read status. You can retry from Notifications.");
         setError(
           error instanceof Error
             ? error

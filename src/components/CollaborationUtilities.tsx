@@ -111,7 +111,7 @@ export function CommunityModeration() {
                       ["hidden", "Hide Listing"],
                     ].map(([outcome, title]) => (
                       <button
-                        className="button subtle"
+                        className={`button ${outcome === "hidden" ? "danger" : "subtle"}`}
                         key={outcome}
                         disabled={
                           task.pending || (notes[r.id] || "").trim().length < 10

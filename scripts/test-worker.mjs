@@ -16,7 +16,8 @@ const publicBody = 'Actual public body <script>bad()</script>';
 const profile = { id: "public", name: '<Avery & "Studio">', handle: "avery", headline: "Builds tools", bio: publicBody, avatarMediaId: "public-avatar", disciplines: [], skills: [], tools: [], interests: [], projectInterests: [], technologyExperience: [], professionalExperience: [], shippedWork: [], education: [], openness: [], availability: "open", hours: 5, timezone: "UTC", workingHours: "", overlapStart: 9, overlapEnd: 17, compensationPreferences: [], aiWorkflow: [], portfolio: [], visibility: "public", showTimezone: false, notifications: {}, blockedIds: [], onboardingComplete: true, intent: "explore" };
 const terms = { ownership: "Author retains ownership", credit: "Named credit", portfolio: "Public work may be shown", payment: "Agreed separately", exit: "Discuss handover", access: "Shared access", departure: "Give notice", review: "Regular review", deliverables: "Working example", hours: 5, duration: "A month" };
 const project = { id: "afterlight", ownerId: "public", name: profile.name, tagline: "Public project", overview: publicBody, category: "software", categories: ["web-apps"], stage: "prototype", recruitment: "active", funding: "self-funded", status: "published", visibility: "public", hidden: false, stack: [], platforms: "Web", cover: "", preview: "image", completed: "", nextMilestone: "", aiTools: "", aiResponsibilities: "", humanReview: "", expectations: "", evidence: [], terms, termsHistory: [], createdAt: fixtureAt, updatedAt: fixtureAt };
-const publicData = () => ({ schemaVersion: 6, revision: 1, profiles: [profile], projects: [project], roles: [], applications: [], expressionsOfInterest: [], savedSearches: [], invitations: [], offers: [], memberships: [], updates: [], milestones: [], saved: [], follows: [], notifications: [], media: [], reports: [], blockedPeople: [], session: { profileId: null }, config: { latency: 0, failNext: null } });
+const role = { id: "sound-designer", projectId: project.id, title: "Sound Designer", discipline: "audio", skills: ["Sound design"], description: "Shape the atmosphere of this public project.", responsibilities: "Create and review the soundscape.", relationship: "ongoing collaborator", status: "open", compensation: { kinds: ["unpaid"], negotiable: false, currency: "USD" }, terms, seats: 1, opportunities: [] };
+const publicData = () => ({ schemaVersion: 6, revision: 1, profiles: [profile], projects: [project], roles: [role], applications: [], expressionsOfInterest: [], savedSearches: [], invitations: [], offers: [], memberships: [], updates: [], milestones: [], saved: [], follows: [], notifications: [], media: [], reports: [], blockedPeople: [], session: { profileId: null }, config: { latency: 0, failNext: null } });
 function representation(path, query) {
   const params = new URLSearchParams(query), resources = [];
   const add = (key, data) => resources.push({ key, data });
@@ -33,7 +34,7 @@ function representation(path, query) {
   if (path.startsWith("/crews/")) add("record:crews:public:undefined:1", { id: "public", ownerId: "public", title: profile.name, summary: publicBody, kind: "crew", state: "published", visibility: "public", members: [], projectIds: [], website: "", related: publicData() });
   if (path.startsWith("/stores/")) add(`market-store:${path.split("/").at(-1)}:undefined:1`, { id: "public", name: profile.name, ownerId: "public", owner: profile, description: publicBody, products: { items: [], total: 0, page: 1, pageSize: 12 }, brandingMediaId: "public-store-branding", supportEmail: "support@example.test", supportText: "Creator support", website: "", sellerDisclosure: "" });
   if (path.startsWith("/marketplace/products/")) add("market-product:public:undefined:false:undefined:1", { product: { id: "public", title: profile.name, summary: "Public product", description: publicBody, category: "tools-utilities", pricing: "free", licenses: [], previews: [{ kind: "image", url: "https://public-assets.example/preview.webp", alt: "Public product preview" }], dependencies: [], platforms: [], deliverables: "Example", compatibility: "Web", state: "published", releaseState: "finished", ownerId: "public", storefrontId: "public", bundleProductIds: [], aiDisclosure: "", documentationUrl: "", updatePolicy: { kind: "all-updates" } }, store: { id: "public", name: "Public Store" }, releases: [], reviews: [], playables: [], policies: { licenses: [], refunds: [] }, licenses: [], refunds: [], pricing: { plans: {} }, pages: {}, rating: { count: 0 }, configuration: {}, purchased: false });
-  return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, title: profile.name, description: "Actual public work & evidence", sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
+  return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, title: path.includes("/roles/") ? role.title : profile.name, description: "Actual public work & evidence", ...(path === "/portfolio/external" ? { redirect: "https://portfolio.example/work#examples" } : path === "/portfolio/profile-fallback" ? { redirect: "/people/public" } : {}), sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
 }
 const fixture = createServer((request, response) => {
   calls.push({ path: request.url, cookie: request.headers.cookie, authorization: request.headers.authorization });
@@ -42,7 +43,7 @@ const fixture = createServer((request, response) => {
   const send = value => response.end(JSON.stringify(value));
   if (url.pathname === "/api/discovery/representation") {
     const path = url.searchParams.get("path"), query = url.searchParams.get("query") || "";
-    if (/missing|private|paid-lesson/.test(path) || withdrawn) return response.writeHead(404).end("{}");
+    if (/missing|private|paid-lesson|closed-role/.test(path) || withdrawn) return response.writeHead(404).end("{}");
     if (/broken/.test(path)) return response.end("not json");
     return send(representation(path, query));
   }
@@ -56,6 +57,8 @@ const fixture = createServer((request, response) => {
   if (url.pathname === "/api/news") return send({ items: [{ id: "story", sourceId: "fixture", title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", author: "Original Author", publishedAt: fixtureAt, topics: [], url: "https://publisher.example/story", license: { attribution: "Original credit", attributionUrl: "https://publisher.example/story", label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/", modified: true, notice: "Original notice" } }], total: 1, page: 1, pageSize: 20 });
   if (url.pathname === "/api/commerce/pricing") return send({ pricing: { freeIntroductions: 5, plusIntroductions: 30, plusMonthly: 999, plusAnnual: 9900, packCredits: 10, packPrice: 499 } });
   if (url.pathname === "/api/marketplace/configuration") return send({ pricing: { plans: { standard: { name: "Standard", monthly: 0, allowance: 2, commissionBps: 1000 } }, extraSlotPrice: 199 } });
+  if (url.pathname === "/api/portfolio-host/external.example.test") return send({ destination: { mode: "external", url: "https://portfolio.example/work" }, profile: { name: "Avery & Co" } });
+  if (url.pathname === "/api/portfolio-host/previous.example.test") return send({ destination: { mode: "foundry", url: "/portfolio/public" }, profile: { name: "Avery & Co" } });
   if (url.pathname.startsWith("/api/portfolio-host/")) return send({ profile: { name: "Avery & Co", bio: "Selected work", avatar: "/media/foundry-mark.webp" }, portfolio: { title: "Independent Practice", description: "Interfaces and research" } });
   if (url.pathname.startsWith("/api/showcase/domain/portfolio-metadata/")) return send({ title: "Demo Portfolio", description: "Isolated showcase" });
   response.writeHead(404).end("{}");
@@ -85,7 +88,7 @@ async function publishSnapshot(excludePeople = false) {
   };
   const pages = await store("pages.xml", await readFile("dist/sitemaps/pages.xml"));
   files.push({ ...pages, path: `/sitemaps/${generation}/pages.xml` });
-  for (const [kind, path] of [["people", "/people/public"], ["courses", "/learning/courses/public"], ["crews", "/crews/public"]]) {
+  for (const [kind, path] of [["people", "/people/public"], ["courses", "/learning/courses/public"], ["crews", "/crews/public"], ["roles", "/projects/afterlight/roles/sound-designer"]]) {
     if (excludePeople && kind === "people") continue;
     const file = await store(`${kind}-1.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://joinfoundry.xyz${path}</loc><lastmod>2026-10-31T12:00:00.000Z</lastmod></url></urlset>`);
     files.push({ ...file, path: `/sitemaps/${generation}/${kind}-1.xml` });
@@ -194,7 +197,9 @@ try {
     assert.equal(response.status, 200, path);
     assert.match(response.body, /<h1[ >]/, path);
     assert.doesNotMatch(response.body, /<div id="root"><\/div>/, path);
-    assert.match(response.body, /<title>Foundry<\/title>/);
+    const documentTitle = new JSDOM(response.body).window.document.title;
+    assert.match(documentTitle, /.+ \| Foundry$/, path);
+    assert.notEqual(documentTitle, "Foundry", path);
     assert.match(response.body, /rel="canonical" href="https:\/\/joinfoundry.xyz/);
     assert.equal((response.body.match(/name="description"/g) || []).length, 1);
     assert.equal((response.body.match(/rel="canonical"/g) || []).length, 1);
@@ -231,9 +236,23 @@ try {
     assert.doesNotMatch(response.body, /<script>bad/);
     assert.match(response.body, /&lt;Avery &amp; &quot;Studio&quot;&gt;/);
     assert.equal(response.headers["cache-control"], "no-store");
-    assert.match(response.body, /<title>Foundry<\/title>/); checks++;
+    assert.equal(publicDocument.title, path === "/learning" ? "Courses | Foundry" : `${profile.name} | Foundry`, path); checks++;
   }
   const how = new JSDOM((await get("/how-it-works")).body).window.document;
+  const roleResponse = await get("/projects/afterlight/roles/sound-designer");
+  const roleDocument = new JSDOM(roleResponse.body).window.document;
+  assert.equal(roleResponse.status, 200);
+  assert.equal(roleDocument.title, "Sound Designer | Foundry");
+  assert.equal(roleDocument.querySelector("h1").textContent, role.title);
+  assert.match(roleDocument.querySelector("main").textContent, /Shape the atmosphere/);
+  assert.ok(roleDocument.querySelector('a[href="/projects/afterlight#roles"]'));
+  assert.equal(roleDocument.querySelector('link[rel="canonical"]').href, "https://joinfoundry.xyz/projects/afterlight/roles/sound-designer");
+  assert.equal(roleDocument.querySelector('meta[name="robots"]').content, "index, follow");
+  assert.equal(roleDocument.querySelector('script[type="application/ld+json"]'), null);
+  const closedRole = await get("/projects/afterlight/roles/closed-role");
+  assert.equal(closedRole.status, 404); assert.match(closedRole.headers["x-robots-tag"], /noindex/);
+  assert.doesNotMatch(closedRole.body, /Shape the atmosphere/);
+  checks += 2;
   assert.ok(how.querySelector(".how-it-works-panel .how-it-works-steps"));
   assert.equal(how.querySelector("main.prose-page"), null);
   const projectsDocument = new JSDOM((await get("/projects?search=Actual&page=2")).body).window.document;
@@ -273,14 +292,14 @@ try {
   const broken = await get("/people/broken"); assert.equal(broken.status, 503); assert.equal(broken.headers["cache-control"], "no-store"); checks++;
   const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
   for (const path of ["/alloy", "/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
-    const response = await get(path); assert.equal(response.status, 200); assert.match(response.body, /<title>Alloy<\/title>/); assert.match(response.body, /href="\/media\/alloy-emblem.svg\?v=amber"/); assert.match(response.headers["x-robots-tag"], /noindex/); checks++;
+    const response = await get(path); assert.equal(response.status, 200); assert.equal(new JSDOM(response.body).window.document.title, "Alloy"); assert.match(response.body, /href="\/media\/alloy-emblem.svg\?v=amber"/); assert.match(response.headers["x-robots-tag"], /noindex/); checks++;
   }
   const dom = new JSDOM("");
   const xml = body => { const document = new dom.window.DOMParser().parseFromString(body, "application/xml"); assert.equal(document.querySelector("parsererror"), null); assert.equal(document.documentElement.namespaceURI, "http://www.sitemaps.org/schemas/sitemap/0.9"); return document; };
   const sitemapCallBoundary = calls.length;
   const index = await get("/sitemap.xml"); assert.equal(index.status, 200); assert.match(index.headers["content-type"], /application\/xml/);
   const children = [...xml(index.body).querySelectorAll("loc")].map(node => node.textContent);
-  assert.equal(new Set(children).size, children.length); assert.equal(children.length, 4);
+  assert.equal(new Set(children).size, children.length); assert.equal(children.length, 5);
   const urls = [];
   for (const child of children) {
     assert.ok(child.startsWith("https://joinfoundry.xyz/sitemaps/"));
@@ -342,6 +361,9 @@ try {
   const canonical = await get("/projects?category=games", "www.joinfoundry.xyz"); assert.equal(canonical.status, 301); assert.equal(canonical.headers.location, "https://joinfoundry.xyz/projects?category=games"); checks++;
   const alias = await get("/stores/public_handle"); assert.equal(alias.status, 301); assert.equal(new URL(alias.headers.location).pathname, "/stores/public"); assert.equal(new URL(alias.headers.location).hostname, "joinfoundry.xyz"); checks++;
   const custom = await get("/", "avery.example.test"); assert.match(custom.body, /Independent Practice/); assert.equal(calls.at(-1).path, "/api/portfolio-host/avery.example.test"); checks++;
+  for (const [path, host, target] of [["/portfolio/external", "joinfoundry.xyz", "https://portfolio.example/work#examples"], ["/portfolio/external.md", "joinfoundry.xyz", "https://portfolio.example/work#examples"], ["/portfolio/profile-fallback", "joinfoundry.xyz", "https://joinfoundry.xyz/people/public"], ["/", "external.example.test", "https://portfolio.example/work"], ["/", "previous.example.test", "https://joinfoundry.xyz/portfolio/public"]]) {
+    for (const method of ["GET", "HEAD"]) { const response = await get(path, host, method); assert.equal(response.status, 302); const actual = new URL(response.headers.location), expected = new URL(target); assert.equal(actual.host, expected.host); assert.equal(actual.pathname + actual.search + actual.hash, expected.pathname + expected.search + expected.hash); if (actual.host !== host) assert.equal(actual.protocol, expected.protocol); assert.equal(response.body, ""); assert.match(response.headers["cache-control"], /private, no-store/); checks++; }
+  }
   const demo = await get("/portfolio/test", "demo.joinfoundry.xyz"); assert.match(demo.body, /Demo Portfolio/); assert.match(demo.headers["x-robots-tag"], /noindex/); assert.equal(calls.at(-1).path, "/api/showcase/domain/portfolio-metadata/test"); assert.match((await get("/robots.txt", "demo.joinfoundry.xyz")).body, /Disallow: \//); checks++;
   assert.ok(calls.every(call => !call.cookie && !call.authorization), "Visitor credentials leaked to the anonymous discovery API");
   console.log(`Passed ${checks} local workerd HTTP cases: initial readable public documents, protected shells, XML and robots policies, withdrawal, Markdown/discovery, branding, credentials, legacy redirects and assets. Synthetic backend responses; not a production crawl or provider verification.`);

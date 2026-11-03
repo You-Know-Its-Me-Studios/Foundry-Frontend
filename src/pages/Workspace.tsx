@@ -1,4 +1,5 @@
 import { SectionNavigation } from "../components/SectionNavigation";
+import { OwnershipTransfers, ProjectMembershipHistory } from "../components/ProjectMembership";
 import { useExpansion } from "../app/expansion";
 import { notificationServices } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
@@ -159,6 +160,7 @@ export function Dashboard() {
           </div>
         </section>
       )}
+      <OwnershipTransfers />
       <FollowingActivity />
       {person.visibility === "private" && (
         <section className="panel mt">
@@ -313,6 +315,7 @@ export function WorkspaceProjects() {
           }
         />
       )}
+      <ProjectMembershipHistory />
     </>
   );
 }
@@ -375,7 +378,7 @@ export function Notifications() {
       {state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}
       {state.loading && <p role="status">Loading Notifications...</p>}
       <ErrorBox error={task.error} />
-      <ErrorBox error={read.error} />
+      <ErrorBox error={read.error} retry={() => void read.retry()} />
       {items.length ? (
         <div className="notification-list">
           {items.map((n) => {
@@ -399,10 +402,10 @@ export function Notifications() {
               >{content}</a>
             ) : (
               <button className={className} key={n.id}
-                onClick={() => { void task.run(async () => {
-                  await services.notifications.read(n.id);
+                onClick={() => {
+                  if (!n.read) void read.markRead(n.id);
                   navigate(n.href);
-                }); }}
+                }}
               >{content}</button>
             );
           })}
@@ -536,7 +539,7 @@ export function Settings() {
   });
   const save = () =>
     task.run(async () => {
-      const { notifications: _notifications, ...profileInput } = draft;
+      const { notifications: _notifications, portfolioUrl: _portfolioUrl, ...profileInput } = draft;
       const saved = await services.profiles.update({
         ...profileInput,
         ...(publication ? { onboardingComplete: true } : {}),
@@ -900,7 +903,9 @@ export function Settings() {
                   ? "Continue to Portfolio Editor"
                   : params.get("returnTo")?.includes("publishing")
                     ? "Return to Portfolio Publishing"
-                    : "Return to Workspace"}
+                    : /^\/projects\/[^/]+\/roles\/[^/?#]+/.test(params.get("returnTo") || "")
+                      ? "Return to Your Application"
+                      : "Return to Workspace"}
               </Link>
             )}
             <Link className="text-link" to={`/people/${person.id}`}>

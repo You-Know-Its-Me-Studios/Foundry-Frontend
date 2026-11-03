@@ -1,6 +1,10 @@
 import { WorkSampleMedia } from "../components/ProfileFeatures";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { PortfolioDestination } from "../components/PortfolioDestination";
+import { PageNavigation } from "../components/PageNavigation";
+import { portfolioDestination } from "../services/portfolioDestination";
+import { publicRedirect } from "../domain/public-redirect";
 import { ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
@@ -17,23 +21,27 @@ import {
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
 import { isDemoSite, isDemoMode } from "../services/api";
 export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
+  const navigate = useNavigate();
   const { personId } = useParams(),
     { data } = useApp();
   const state = useExpansion(`portfolio:${personId}:${custom}`, async () =>
     custom
       ? expansionServices.customPortfolio(window.location.hostname)
-      : {
-          portfolio: (
-            await expansionServices.community.list("portfolios", {
-              ownerId: personId,
-              pageSize: 1,
-            })
-          ).items[0],
-          profile: data.profiles.find((p) => p.id === personId),
-        },
+      : await (async () => {
+          const destination = await portfolioDestination.resolve(personId!);
+          return { destination, portfolio: destination.mode === "foundry" ? await expansionServices.community.get("portfolios", destination.portfolioId) : undefined, profile: data.profiles.find((p) => p.id === personId) };
+        })(),
   );
   const site = state.data?.portfolio as any,
-    profile = state.data?.profile;
+    profile = state.data?.profile,
+    destination = state.data?.destination;
+  const destinationTarget = destination ? publicRedirect(destination.url, typeof window === "undefined" ? undefined : window.location.href) : undefined;
+  useEffect(() => {
+    if (!destination || destination.mode === "foundry" && site) return;
+    if (!destinationTarget) return;
+    if (custom || destination.mode === "external") window.location.replace(destinationTarget);
+    else navigate(destination.url, { replace: true });
+  }, [destination?.mode, destination?.url, destinationTarget, !!site, custom, navigate]);
   useEffect(() => {
     if (!site || !profile) return;
     const description = document.querySelector('meta[name="description"]');
@@ -41,6 +49,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
     void expansionServices.analytics.view("portfolio", site.id).catch(() => {});
   }, [site?.id, profile?.id]);
   if (state.data && !profile) return <Unavailable label="Portfolio" />;
+  if (destination && (destination.mode !== "foundry" || !site)) return <div className="container section narrow"><PageHead title="Portfolio Destination" />{destinationTarget ? <><p>{destination.mode === "external" ? "This portfolio opens on an external website." : "Continue to the current Foundry destination."}</p><a className="button" href={destinationTarget}>Open Portfolio Destination <ArrowUpRight size={16} /></a></> : <><p>This portfolio destination is unavailable.</p><Link className="button" to={`/people/${profile!.id}`}>View Foundry Profile</Link></>}</div>;
   if (state.data && (!site || site.publishingActive === false) && !custom)
     return isDemoMode ? (
       <PersonDetail />
@@ -133,7 +142,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
               title="Build Breakdowns & Resources"
             />
             {site.demo && (
-              <p className="demo-note">Fictional Portfolio · Demo</p>
+              <Badge>Demo</Badge>
             )}
           </>
         )}
@@ -142,11 +151,13 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   );
 }
 export function Publishing() {
+  const [sitePage, setSitePage] = useState(1);
   const person = usePerson()!,
     task = useTask(),
-    sites = useExpansion("publishing-sites", () =>
+    sites = useExpansion(`publishing-sites:${sitePage}`, () =>
       expansionServices.community.list("portfolios", {
         mine: true,
+        page: sitePage,
         pageSize: 10,
       }),
     ),
@@ -156,20 +167,16 @@ export function Publishing() {
   const [selected, setSelected] = useState(""),
     [domain, setDomain] = useState(""),
     [dns, setDns] = useState<any>();
-  const site =
-    sites.data?.items.find((s) => s.id === selected) || sites.data?.items[0];
+  const selectedSite = useExpansion(`publishing-selected:${selected}`, () => expansionServices.community.get("portfolios", selected), { enabled: !!selected && !!sites.data && !sites.data.items.some(site => site.id === selected) });
+  const site = selected ? sites.data?.items.find((s) => s.id === selected) || selectedSite.data : sites.data?.items[0];
   return (
     <>
       <PageHead
         variant="operational"
         eyebrow="Professional Portfolio"
         title={isDemoMode ? "Publishing" : "Portfolio Publishing"}
-        actions={
-          <Link className="button subtle" to="/workspace/portfolio/new">
-            Create a Portfolio
-          </Link>
-        }
       />
+      <PortfolioDestination onSaved={value => { if (value.resolved.mode === "foundry") setSelected(value.resolved.portfolioId); }} />
       {account.data && !account.data.entitlements.portfolioPublishing && (
         <div className="info-box">
           Preview your own work below. Publishing and custom domains are
@@ -211,7 +218,7 @@ export function Publishing() {
             </div>
             {site && (
               <section className="panel">
-                <Field label="Portfolio">
+                <Field label="Saved Foundry Presentation">
                   <select
                     value={site.id}
                     onChange={(e) => {
@@ -219,6 +226,7 @@ export function Publishing() {
                       setDns(undefined);
                     }}
                   >
+                    {!sites.data.items.some(item => item.id === site.id) && <option value={site.id}>{site.title}</option>}
                     {sites.data.items.map((s) => (
                       <option value={s.id} key={s.id}>
                         {s.title}
@@ -226,6 +234,8 @@ export function Publishing() {
                     ))}
                   </select>
                 </Field>
+                {site.historical && <p className="info-box">This retained presentation is part of your history. It is not your active portfolio destination. Use the destination selector above to make an explicit choice.</p>}
+                {site.demo && <Badge>Demo</Badge>}
                 <div className="actions">
                   <Link
                     className="button subtle"
@@ -233,12 +243,13 @@ export function Publishing() {
                   >
                     Edit Presentation & Work
                   </Link>
-                  <Link className="text-link" to={`/portfolio/${person.id}`}>
-                    Open Portfolio
+                  <Link className="text-link" to={site.isActiveDestination ? `/portfolio/${person.id}` : `/community/portfolios/${site.id}`}>
+                    {site.isActiveDestination ? "Open Active Portfolio" : "Open Retained Presentation Record"}
                     <ArrowUpRight size={15} />
                   </Link>
                 </div>
                 <h2>Custom Domain</h2>
+                {!site.isActiveDestination && <p className="small muted">Select this Foundry presentation as your active destination before starting or verifying a domain. Existing domain records remain available to inspect or disconnect.</p>}
                 {isDemoSite && (
                   <p className="demo-note">
                     Demo DNS · No DNS Changes Required
@@ -268,7 +279,7 @@ export function Publishing() {
                   </Field>
                   <button
                     className="button subtle"
-                    disabled={task.pending}
+                    disabled={task.pending || !site.isActiveDestination}
                   >
                     Start Ownership Check
                   </button>
@@ -291,7 +302,7 @@ export function Publishing() {
                     </dl>
                     <button
                       className="button"
-                      disabled={task.pending}
+                      disabled={task.pending || !site.isActiveDestination}
                       onClick={() =>
                         void task.run(async () => {
                           await expansionServices.domains.verify(site.id);
@@ -323,6 +334,9 @@ export function Publishing() {
                 <ErrorBox error={task.error} />
               </section>
             )}
+            <ErrorBox error={selectedSite.error} retry={() => void selectedSite.refresh()} />
+            {selectedSite.loading && <Pending label="Loading Saved Presentation…" />}
+            <PageNavigation page={sites.data.page} pageSize={sites.data.pageSize} total={sites.data.total} pending={sites.loading} onPage={setSitePage} label="Saved Foundry Presentation Pages" />
           </>
         )}
       </DataState>

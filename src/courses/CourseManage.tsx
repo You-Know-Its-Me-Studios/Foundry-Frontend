@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { DataState, dollars, MoneyInput } from "../components/ExpansionUI";
-import { ErrorBox, Field, PageHead } from "../components/ui";
+import { Badge, ErrorBox, Field, PageHead } from "../components/ui";
 import type { Course } from "../domain/courses";
 import { courseServices } from "../services/courses";
 import { coursePath } from "./coursePaths";
@@ -24,7 +24,7 @@ function Manage({ courseId }: { courseId: string }) {
   };
   const course = state.data?.course;
   return <div className="course-page course-operational"><Link to="/workspace/courses" className="text-link">Back to My Courses</Link><DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()}>{course && <>
-    <PageHead variant="operational" title={course.title || "Untitled Course"} actions={<><Link className="button" to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}>Edit Course</Link><Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}/dashboard`}>Dashboard</Link>{course.publishedVersion > 0 && <Link className="button subtle" to={coursePath(courseId)}>View Published Course</Link>}<Link className="button subtle" to={coursePath(courseId, { preview: true })}>Preview as Learner</Link></>} />
+    <PageHead variant="operational" title={course.title || "Untitled Course"} actions={<>{course.demo && <Badge>Demo</Badge>}<Link className="button" to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}>Edit Course</Link><Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}/dashboard`}>Dashboard</Link>{course.publishedVersion > 0 && <Link className="button subtle" to={coursePath(courseId)}>View Published Course</Link>}<Link className="button subtle" to={coursePath(courseId, { preview: true })}>Preview as Learner</Link></>} />
     <p>{course.state === "draft" ? "Private Draft" : course.state === "published" ? `Published · Version ${course.publishedVersion}` : "Unpublished"}{state.data?.hasDraft && course.publishedVersion > 0 && " · Unpublished Changes"}</p>
     {course.pricingMode === "paid" && <CourseSale course={course} refresh={() => void state.refresh()} />}
     <section className="course-secondary-actions"><h2>Publication</h2><ErrorBox error={error} />{action ? <div className="course-leave-warning"><p>{action === "delete" ? "Permanently delete this course and its drafts?" : "Unpublish this course? Existing learners will retain access."}</p><div className="actions"><button className="button danger" disabled={pending} onClick={() => void execute()}>{pending ? "Updating…" : action === "delete" ? "Delete Course" : "Unpublish Course"}</button><button className="button subtle" disabled={pending} onClick={() => setAction(undefined)}>Cancel</button></div></div> : <div className="actions">{course.state === "published" && <button className="button subtle" onClick={() => setAction("unpublish")}>Unpublish Course</button>}{!course.everEnrolled && <button className="button subtle danger" onClick={() => setAction("delete")}>Delete Course</button>}</div>}</section>

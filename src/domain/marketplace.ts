@@ -257,6 +257,10 @@ export interface MarketOrderLine {
   taxCode: string;
 }
 export interface MarketOrder {
+  canCancel?: boolean;
+  cancellationRequestedAt?: string;
+  cancellationStatus?: "pending" | "refunding" | "completed" | "failed";
+  cancellationRefundId?: string;
   id: string;
   buyerId: string;
   storefrontId: string;

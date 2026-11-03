@@ -3,7 +3,7 @@ import { publicResourceKey } from "./publicSnapshot";
 
 export type ResourceSnapshot = { data: unknown; loaded: boolean; error?: Error; fetching: boolean };
 export type ResourceLoader = (signal: AbortSignal) => Promise<unknown>;
-export type ResourceOptions = { enabled?: boolean; automatic?: boolean; maxAge?: number; hubId?: string; roomId?: string };
+export type ResourceOptions = { enabled?: boolean; automatic?: boolean; maxAge?: number; hubId?: string; roomId?: string; searchOnly?: boolean };
 const empty = (): ResourceSnapshot => ({ data: undefined, loaded: false, fetching: false });
 export const accessFailure = (error: unknown) => !!error && typeof error === "object" && "code" in error &&
   ["AUTH", "UNAUTHENTICATED", "MFA_REQUIRED", "PERMISSION", "NOT_FOUND"].includes(String(error.code));
@@ -27,6 +27,7 @@ export class PageResource {
   private run?: { controller: AbortController; promise: Promise<void> };
   private stopped = false;
   private pageReads = new Set<AbortController>();
+  private supersededSearch = false;
   revision = 0;
   savedAt = 0;
   freshFor = 30_000;
@@ -38,14 +39,23 @@ export class PageResource {
   private pages: { load: ResourceLoader; merge: (previous: unknown, page: unknown) => unknown }[] = [];
   constructor(readonly key: string, private changed: () => void, private denied: (entry: PageResource, error: Error) => void) {}
   snapshot = () => this.value;
-  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); this.usedAt = Date.now(); }; };
+  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); this.usedAt = Date.now(); this.retireUnusedSearch(); }; };
   get active() { return this.listeners.size > 0 || this.readers.size > 0; }
   get oversized() { return this.pages.length > 20; }
   private publish(next: ResourceSnapshot) { this.value = next; this.listeners.forEach(listener => listener()); }
   attach(owner: object, load: ResourceLoader, automatic: boolean) {
+    this.supersededSearch = false;
     this.readers.set(owner, { load, automatic });
     this.usedAt = Date.now();
-    return () => { this.readers.delete(owner); this.usedAt = Date.now(); };
+    return () => { this.readers.delete(owner); this.usedAt = Date.now(); this.retireUnusedSearch(); };
+  }
+  /** A consumer selected another search key; ordinary unmount alone never retires a read. */
+  supersedeSearch() { this.supersededSearch = true; this.retireUnusedSearch(); }
+  private retireUnusedSearch() {
+    if (!this.supersededSearch || this.active || !this.run) return;
+    this.cancel();
+    this.dirty = true;
+    this.publish({ ...this.value, fetching: false });
   }
   stale(maxAge = this.freshFor) { return this.dirty || !this.value.loaded || Date.now() - this.savedAt >= maxAge; }
   refresh = (load?: ResourceLoader, forceReader = false): Promise<void> => {

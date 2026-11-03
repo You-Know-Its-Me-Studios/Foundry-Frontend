@@ -1,5 +1,6 @@
 import { mergeView, useRelatedData } from "../app/data";
 import { useApp } from "../app/state";
+import { portfolioDestination } from "../services/portfolioDestination";
 import { toolOptions } from "../domain/profile-options";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { controlLabel } from "./ui";
@@ -527,7 +528,6 @@ export function ProfessionalEditor({
   section: "experience" | "portfolio";
 }) {
   const p = value;
-  const [linkPortfolio, setLinkPortfolio] = useState(!!p.portfolioUrl);
   const recordId = () => crypto.randomUUID();
   return section === "experience" ? (
     <>
@@ -815,30 +815,11 @@ export function ProfessionalEditor({
       <section className="record-group operational-section">
         <h2>Portfolio</h2>
         <div className="actions">
-          <button
-            type="button"
-            className="button subtle"
-            onClick={() => setLinkPortfolio(true)}
-          >
-            Link an Existing Portfolio
-          </button>
-          <Link className="button subtle" to="/workspace/portfolio/new">
-            Create a Foundry Portfolio
-          </Link>
-          <Link className="text-link" to="/workspace/publishing">
-            Your Published Portfolios & Drafts
+          <Link className="button subtle" to="/workspace/publishing">
+            Manage Your Portfolio Destination
           </Link>
         </div>
-        {linkPortfolio && (
-          <Field name="portfolioUrl" label="Portfolio or Website URL">
-            <input
-              type="url"
-              value={p.portfolioUrl || ""}
-              placeholder="https://"
-              onChange={(e) => onChange({ portfolioUrl: e.target.value })}
-            />
-          </Field>
-        )}
+        <p className="small muted">Use one active Foundry-created presentation or an external portfolio link. Work samples below remain part of your profile.</p>
       </section>
       {(["sample", "case-study"] as const).map((presentation) => (
         <OrderedRecords<PortfolioItem>
@@ -1276,34 +1257,30 @@ export function WorkSampleFields({
 }
 
 function ProfilePortfolioLinks({ profile: p }: { profile: Profile }) {
-  const site = useExpansion(`profile-portfolios:${p.id}`, () =>
-    expansionServices.community.list("portfolios", {
-      ownerId: p.id,
-      pageSize: 1,
-    }),
-  );
-  const published = site.data?.items.some((s) => s.publishingActive);
-  if (!p.portfolioUrl && !published) return null;
+  const state = useExpansion(`portfolio:destination:${p.id}:public`, () => portfolioDestination.resolve(p.id));
+  const destination = state.data;
+  if ((!destination || destination.mode === "profile") && !state.error) return null;
   return (
     <section className="detail-section">
       <h2>Portfolio</h2>
       <div className="actions">
-        {p.portfolioUrl && (
+        {destination?.mode === "external" && (
           <a
             className="text-link"
-            href={p.portfolioUrl}
+            href={destination.url}
             target="_blank"
             rel="noopener noreferrer"
           >
             Visit Portfolio <ArrowUpRight size={15} />
           </a>
         )}
-        {published && (
-          <Link className="text-link" to={`/portfolio/${p.id}`}>
+        {destination?.mode === "foundry" && (
+          <Link className="text-link" to={destination.url}>
             Foundry Portfolio
           </Link>
         )}
       </div>
+      <ErrorBox error={state.error} variant="inline" retry={() => void state.refresh()} />
     </section>
   );
 }

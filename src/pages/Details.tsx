@@ -1,4 +1,5 @@
 import { PageNavigation } from "../components/PageNavigation";
+import { BrowseLink, BrowseReturn } from "../components/BrowseReturn";
 import { ScopedData, useRouteData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { CourseCompletions } from "../courses/CourseCompletions";
@@ -30,8 +31,8 @@ import {
   OpportunitySummary,
 } from "../components/ProfileFeatures";
 import { categoryLabels } from "../domain/labels";
-import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useRef, useState, type FormEvent } from "react";
+import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -84,10 +85,7 @@ export function ProjectDetail() {
   return (
     <div className="detail-page project-detail-page">
       <div className="container detail-top">
-        <Link className="back-link" to="/projects">
-          <ArrowLeft size={16} />
-          All Projects
-        </Link>
+        <BrowseReturn paths={["/projects"]} fallback="/projects" label="All Projects" />
         <div className="detail-heading">
           <div>
             <div className="tags">
@@ -235,9 +233,9 @@ export function ProjectDetail() {
                       {r.status === "closed" && <Badge>Closed</Badge>}
                     </div>
                     <h3>
-                      <Link to={`/projects/${p.id}/roles/${r.id}`}>
+                      <BrowseLink to={`/projects/${p.id}/roles/${r.id}`}>
                         {r.title}
-                      </Link>
+                      </BrowseLink>
                     </h3>
                     <p>{r.description}</p>
                     <p className="role-pay">
@@ -247,13 +245,13 @@ export function ProjectDetail() {
                       {weeklyLabel(r.terms)} · {r.terms.duration}
                     </span>
                   </div>
-                  <Link
+                  <BrowseLink
                     className="icon-button"
                     aria-label={`View ${r.title} role`}
                     to={`/projects/${p.id}/roles/${r.id}`}
                   >
                     <ArrowRight size={23} />
-                  </Link>
+                  </BrowseLink>
                 </article>
               ))
             ) : (
@@ -513,17 +511,7 @@ export function RoleDetail() {
         </div>
         <aside className="application-panel">
           <h2>Apply to This Role</h2>
-          {p.demo && !isDemoMode ? (
-            <Empty
-              title="Demo Role"
-              body="This fictional project does not accept applications."
-              action={
-                <Link className="button subtle" to="/projects/new">
-                  Start a Project
-                </Link>
-              }
-            />
-          ) : !available ? (
+          {!available ? (
             <Empty
               icon="recruitment"
               title={
@@ -589,15 +577,38 @@ function ApplicationFields({ role }: { role: Role }) {
   const { services } = useApp();
   const task = useTask();
   const navigate = useNavigate();
+  const location = useLocation();
   const [message, setMessage] = useState("");
+  const initialAvailability = useRef(`${weeklyLabel(person)}. ${person.workingHours}`);
   const [availability, setAvailability] = useState(
-    `${weeklyLabel(person)}. ${person.workingHours}`,
+    initialAvailability.current,
   );
   const [portfolioIds, setPortfolioIds] = useState<string[]>(
     person.portfolio.slice(0, 1).map((p) => p.id),
   );
+  const initialPortfolioIds = useRef(portfolioIds);
+  const submitted = useRef(false);
+  const dirty = !!message || availability !== initialAvailability.current || JSON.stringify(portfolioIds) !== JSON.stringify(initialPortfolioIds.current);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => !submitted.current && dirty && currentLocation.pathname !== nextLocation.pathname);
+  useBeforeUnload(event => {
+    if (dirty && !submitted.current) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+  if (!person.portfolio.length) return <section id="application" className="form-stack">
+    <h3>Add a Work Sample Before Applying</h3>
+    <p>Applications need an example of your work. Add a work sample to your profile, then return to this role to write your application.</p>
+    <Link className="button" to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(location.pathname + location.search + (location.hash || "#application"))}`}>Add a Work Sample</Link>
+  </section>;
   return (
+    <>
+    {blocker.state === "blocked" && <Modal title="Leave Your Unsent Application?" onClose={() => blocker.reset()}>
+      <p>Your application has not been submitted. Leaving this page discards the text you entered.</p>
+      <div className="actions"><button className="button subtle" type="button" onClick={() => blocker.reset()}>Keep Writing</button><button className="button danger" type="button" onClick={() => blocker.proceed()}>Leave Without Submitting</button></div>
+    </Modal>}
     <form
+      id="application"
       className="form-stack"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
@@ -608,6 +619,7 @@ function ApplicationFields({ role }: { role: Role }) {
             availability,
             portfolioIds,
           });
+          submitted.current = true;
           navigate(`/workspace/applications/${a.id}`);
         }, "Application submitted.");
       }}
@@ -631,8 +643,7 @@ function ApplicationFields({ role }: { role: Role }) {
         <legend>
           Relevant Portfolio Evidence <span className="required">*</span>
         </legend>
-        {person.portfolio.length ? (
-          person.portfolio.map((p) => (
+        {person.portfolio.map((p) => (
             <label className="check-row" key={p.id}>
               <input
                 type="checkbox"
@@ -650,13 +661,7 @@ function ApplicationFields({ role }: { role: Role }) {
                 <small>{p.description}</small>
               </span>
             </label>
-          ))
-        ) : (
-          <p className="small">
-            Add an example in <Link to="/workspace/settings">Edit Profile</Link>{" "}
-            before applying.
-          </p>
-        )}
+          ))}
       </fieldset>
       <Field label="Working Availability" required>
         <textarea
@@ -683,6 +688,7 @@ function ApplicationFields({ role }: { role: Role }) {
         )}
       </button>
     </form>
+    </>
   );
 }
 export function InviteModal(props: { person: Profile; onClose: () => void }) {
@@ -840,10 +846,7 @@ export function PersonDetail() {
   const blocked = actor?.blockedIds.includes(profile.id);
   return (
     <div className="container person-detail section detail-page">
-      <Link className="back-link" to="/people">
-        <ArrowLeft size={16} />
-        All People
-      </Link>
+      <BrowseReturn paths={["/people"]} fallback="/people" label="All People" />
       <div className="profile-header">
         <Avatar person={profile} size="hero" />
         <div className="profile-heading">
@@ -858,7 +861,7 @@ export function PersonDetail() {
         <div className="actions profile-contact-actions" aria-busy={appLoading || publicPresentation || undefined}>
           {appLoading || publicPresentation ? <Pending label="Checking Available Actions…" /> : <>
           <SaveButton kind="person" targetId={profile.id} />
-          {actor?.id !== profile.id && !profile.demo && !blocked && (
+          {actor?.id !== profile.id && !blocked && (
             <Link
               className="button subtle"
               to={`/alloy/messages/new?to=${encodeURIComponent(profile.id)}`}
@@ -873,8 +876,6 @@ export function PersonDetail() {
             <Link className="button" to="/workspace/settings">
               Edit Profile
             </Link>
-          ) : profile.demo && !isDemoMode ? (
-            <span className="muted small">Fictional Sample Profile</span>
           ) : (
             <button
               className="button"
@@ -895,12 +896,10 @@ export function PersonDetail() {
           </>}
         </div>
       </div>
-      {!profile.demo && (
         <p className="small muted profile-action-help">
           Profiles support project conversations: send a message request in Alloy
           or invite a collaborator to a specific opening you manage.
         </p>
-      )}
       <div className="profile-body">
         <div>
           <section className="detail-section">
@@ -913,7 +912,7 @@ export function PersonDetail() {
           <ProfessionalSections profile={profile} />
           <Freshness personId={profile.id} />
           <ProfileExtras personId={profile.id} />
-          {!profile.demo && <CourseCompletions profileId={profile.id} />}
+          <CourseCompletions profileId={profile.id} />
           {memberProjects.length > 0 && (
             <section className="detail-section">
               <h2>Foundry Projects</h2>

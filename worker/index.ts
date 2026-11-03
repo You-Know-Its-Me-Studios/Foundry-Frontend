@@ -2,6 +2,8 @@ import { sitemapResource } from "./sitemaps";
 import { isDemoHost, isFoundryHost } from "../src/domain/site-hosts";
 import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource } from "./discovery";
+import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
+import { publicRedirectResponse } from "./public-redirect";
 
 interface Env {
   ASSETS: Fetcher;
@@ -125,7 +127,7 @@ export default {
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
       response = new HTMLRewriter()
-        .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : "Foundry"); } })
+        .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
         .on('link[rel="icon"]', { element: element => {
           element.setAttribute("type", alloy ? "image/svg+xml" : "image/webp");
           element.setAttribute("href", alloy ? "/media/alloy-emblem.svg?v=amber" : "/media/foundry-mark.webp?v=amber");
@@ -136,7 +138,7 @@ export default {
     if (platform) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     const match = url.pathname.match(/^\/portfolio\/([a-zA-Z0-9_-]+)\/?$/);
     if (
-      request.method !== "GET" ||
+      !["GET", "HEAD"].includes(request.method) ||
       (platform && !match) ||
       !response.ok ||
       !response.headers.get("Content-Type")?.includes("text/html")
@@ -153,7 +155,13 @@ export default {
         signal: AbortSignal.timeout(8000),
       });
       if (!remote.ok) return response;
-      const metadata = readMetadata(await remote.json(), !platform);
+      const payload: unknown = await remote.json();
+      if (!platform && payload && typeof payload === "object" && "destination" in payload && (!('portfolio' in payload) || !payload.portfolio)) {
+        const destination = payload.destination;
+        if (!destination || typeof destination !== "object" || !("url" in destination) || !("mode" in destination) || !["foundry", "external", "profile"].includes(String(destination.mode))) return withSecurityHeaders(publicRedirectResponse(undefined, request.url));
+        return withSecurityHeaders(publicRedirectResponse(destination.url, request.url));
+      }
+      const metadata = readMetadata(payload, !platform);
       if (!metadata) return response;
 
       const title = escapeHtml(metadata.title);
@@ -175,6 +183,7 @@ export default {
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
       return new HTMLRewriter()
+        .on("title", { element: element => { element.setInnerContent(brandedTitle(metadata.title)); element.setAttribute("data-foundry-path", url.pathname); } })
         .on(
           'meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]',
           {

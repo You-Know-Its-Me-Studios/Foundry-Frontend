@@ -35,6 +35,7 @@ import type { CommunityKind } from "../domain/expansion";
 import { authClient, isDemoMode, isDemoSite } from "../services/api";
 import { updatePublicMetadata } from "./publicMetadata";
 import { isAccountDestination } from "./AccountLayout";
+import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
 export function Layout() {
@@ -61,8 +62,6 @@ function FoundryLayout() {
     alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
   const { data, mfaChallenge, account, application, appLoading, loadError, refresh, publicPresentation } = useApp();
-  const hasDemoData =
-    data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -124,6 +123,23 @@ function FoundryLayout() {
   const isHome = location.pathname === "/";
   const publicSample = publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
+  const pageLabel = foundryPageLabel(location.pathname, location.search);
+  useLayoutEffect(() => {
+    const main = document.getElementById("main");
+    const updateTitle = () => {
+      // The visible heading has already passed this route's data/access gates.
+      // Never retain a private entity label after its content is cleared.
+      const heading = !initializing && main?.querySelector("h1")?.textContent?.trim();
+      const context = pageLabel.includes(" · ") ? pageLabel.slice(0, pageLabel.lastIndexOf(" · ")) : "";
+      const label = heading ? context ? `${context} · ${heading}` : heading : pageLabel;
+      (window as Window & { applyApplicationBranding?: (path: string, target: Document, title?: string) => void }).applyApplicationBranding?.(application === "alloy" ? "/alloy" : location.pathname, document, brandedTitle(label));
+    };
+    updateTitle();
+    if (!main) return;
+    const observer = new MutationObserver(updateTitle);
+    observer.observe(main, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [location.pathname, pageLabel, initializing, application]);
   useEffect(() => {
     setMenu(false);
     const cancelMetadata = updatePublicMetadata(location.pathname, location.search);
@@ -197,21 +213,19 @@ function FoundryLayout() {
       <div className={`app-content${isHome ? " foundry-home-content" : ""}`}>
         <main id="main">
           <PolicyNotices />
-          {initializing ? <section className="container section operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <Pending label="Opening Your Account…" />}</section> : routeData.loading && !isHome ? <div className="container section operational-page"><Pending label="Loading This View…" /></div> : routeData.error && !isHome ? <div className="container section"><DataState variant="page" loading={false} error={routeData.error} retry={() => void routeData.refresh()}>{null}</DataState></div> : <><Outlet key={data.session.profileId || "public"} />{!isHome && <div className="container"><RoutePages /></div>}</>}
+          {initializing ? <section className="container section operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <Pending label="Opening Your Account…" />}</section> : isHome ? <Outlet key={data.session.profileId || "public"} /> : <DataState variant="page" loading={routeData.loading} hasData={routeData.hasData} error={routeData.error} retry={() => void routeData.refresh()}><Outlet key={data.session.profileId || "public"} /><div className="container"><RoutePages /></div></DataState>}
         </main>
         {location.pathname !== "/" && (
-          <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode || hasDemoData} previewLinks={<>{isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
+          <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode} previewLinks={<>{isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
         )}
       </div>
-      {(isDemoMode || hasDemoData) && (
+      {isDemoMode && (
         <aside className="demo-ribbon" aria-label="Prototype Status">
           <span>
             <span className="status-dot" />
             {isDemoSite
               ? "Demo Site"
-              : isDemoMode
-                ? "Concept Preview"
-                : "Demo Preview"}{" "}
+              : "Concept Preview"}{" "}
             <span className="ribbon-detail">
               ·{" "}
               {isDemoSite
@@ -219,11 +233,9 @@ function FoundryLayout() {
                 : "Fictional Sample Data"}
             </span>
           </span>
-          <Link to={isDemoMode ? "/preview" : "/help#demo-data"}>
+          <Link to="/preview">
             <Flask size={14} />
-            {!isDemoMode
-              ? "About Demo Data"
-              : person
+            {person
                 ? `${person.name.split(" ")[0]} · Switch Persona`
                 : "Explore Demo Personas"}
             <ArrowRight size={14} />

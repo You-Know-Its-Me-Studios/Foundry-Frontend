@@ -1012,7 +1012,7 @@ export function CommunityEditor() {
           <Prerequisite
             title="Choose a Practice Brief"
             body="Open the brief to see its objectives, constraints and deliverables before submitting work."
-            to="/learning?kind=practice"
+            to="/learning/resources?kind=practice"
             action="Find a Practice Brief"
           />
         ) : !isDemoMode &&
@@ -1256,6 +1256,11 @@ export function CommunityEditor() {
                   )}
                 </section>
               )}
+              {["resources", "sessions", "engagements"].includes(kind) && Number(form.price?.amount) > 0 && (kind !== "resources" || form.access === "paid") && <section className="panel form-stack">
+                <h2>Creator Payment Setup</h2>
+                <p>Before publishing this paid offer or accepting the paid agreement, its seller must have current payment readiness. The server checks the actual seller and offer when you proceed.</p>
+                <Link className="text-link" to="/workspace/billing#creator-payments">Review Creator Payments in Billing & Introductions</Link>
+              </section>}
               {[...new Set(fields.map((f) => f.group || "Details"))].map(
                 (group) => (
                   <fieldset className="panel editor-fieldset" key={group}>

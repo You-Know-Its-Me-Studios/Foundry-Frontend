@@ -135,7 +135,7 @@ export function SavedItems() {
               ))}
             </div>
           ) : (
-            empty("No Saved Resources Yet", "/learning", "Explore Resources")
+            empty("No Saved Resources Yet", "/learning/resources", "Explore Resources")
           )}
           {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={selectPage} />}
         </DataState>

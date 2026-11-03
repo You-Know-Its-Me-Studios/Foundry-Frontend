@@ -6,10 +6,16 @@ import type { Course, CourseData, CourseDraft, CourseFile, CourseOverview, Cours
 const path = (id: string) => encodeURIComponent(id);
 const query = (version?: number, preview = false) => { const value = new URLSearchParams(); if (version) value.set("version", String(version)); if (preview) value.set("preview", "true"); return value.size ? `?${value}` : ""; };
 const root = "/courses";
+export type CourseLibraryItem = {
+  course: Pick<Course, "id" | "title" | "thumbnailId" | "difficulty" | "state" | "demo">;
+  version: number; progress: CourseProgress; historicalCompletion?: { version: number; completedAt: string }; updatedAvailable: boolean; continueLessonId?: string; status: "not-started" | "in-progress" | "completed";
+} | {
+  course: { id: string; title: string; state: "unavailable"; demo?: boolean }; version: number; status: "unavailable"; unavailable: true; unavailableReason: string; orderId?: string; historicalCompletion?: { version: number; completedAt: string };
+};
 export const courseServices = {
-  options: () => request<{ categories: { value: string; label: string }[]; disciplines: { value: string; label: string; group?: string }[]; aiUses: CourseData["aiUses"]; reuse: { id: CourseData["reuse"]; title: string; version: string; text: string }[]; minimumPrice: number }>(`${root}/options`),
+  options: () => request<{ categories: { value: string; label: string }[]; disciplines: { value: string; label: string; group?: string }[]; aiUses: CourseData["aiUses"]; reuse: { id: CourseData["reuse"]; title: string; version: string; text: string }[] }>(`${root}/options`),
   list: (page = 1, mine = false) => request<{ items: Course[]; next?: number }>(`${root}${mine ? "/mine" : ""}?page=${page}`),
-  library: (page = 1) => request<{ items: { course: Pick<Course, "id" | "title" | "thumbnailId" | "difficulty" | "state">; version: number; progress: CourseProgress; historicalCompletion?: { version: number; completedAt: string }; updatedAvailable: boolean; continueLessonId?: string; status: "not-started" | "in-progress" | "completed" }[]; next?: number }>(`${root}/library?page=${page}`),
+  library: (page = 1) => request<{ items: CourseLibraryItem[]; next?: number }>(`${root}/library?page=${page}`),
   create: (requestId: string) => request<CourseDraft>(root, "POST", { requestId }),
   draft: (id: string) => request<CourseDraft>(`${root}/${path(id)}/draft`),
   manage: (id: string) => request<{ course: Course; draft: CourseDraft; hasDraft: boolean; checklist: CourseChecklist }>(`${root}/${path(id)}/manage`),

@@ -43,6 +43,7 @@ export function CommunityBody({
   act,
   pending,
   task,
+  retry,
 }: {
   kind: CommunityKind;
   record: any;
@@ -53,6 +54,7 @@ export function CommunityBody({
   act: (a: string, input?: Record<string, unknown>) => Promise<unknown>;
   pending: boolean;
   task: ReturnType<typeof useTask>;
+  retry?: () => void;
 }) {
   const person = usePerson(),
     { data: app } = useApp(),
@@ -302,6 +304,7 @@ export function CommunityBody({
         app,
         navigate,
         task,
+        retry,
         amount,
         setAmount,
       }}
@@ -770,6 +773,7 @@ function SessionBody({
   own,
   pending,
   open,
+  retry,
 }: any) {
   return (
     <>
@@ -799,17 +803,27 @@ function SessionBody({
             / {r.capacity}
           </dd>
         </div>
+        {typeof r.booking?.availablePlaces === "number" && <div><dt>Available Places</dt><dd>{r.booking.availablePlaces}</dd></div>}
       </dl>
       <TextSection title="Agenda / Deliverables" text={r.deliverables} />
       <TextSection title="Eligibility" text={r.eligibility} />
       {r.prize && (
         <TextSection title="Confirmed Prize / Credits" text={r.prize} />
       )}
+      {r.cancellationPolicy && <section className="info-box"><h3>Cancellation &amp; Refunds</h3><p>{r.cancellationPolicy}</p></section>}
+      {r.cancelledAt && <p className="info-box">The host cancelled this {r.kind === "challenge" ? "Challenge" : "Session"}. New bookings are closed.</p>}
+      {r.cancellationRefund && r.cancellationRefund.status !== "not-applicable" && <p className="info-box" role="status">{{
+        "not-eligible": "Your registration is cancelled. This cancellation does not qualify for an automatic refund under the 24-hour rule. Other refund grounds and administrative remedies remain available.",
+        pending: "Your registration is cancelled. Your automatic full refund is pending confirmation.",
+        completed: "Your registration is cancelled and your full refund is confirmed.",
+        "needs-attention": "Your registration is cancelled, but the automatic refund needs attention. Check your order or contact support.",
+      }[r.cancellationRefund.status as "not-eligible" | "pending" | "completed" | "needs-attention"]}</p>}
       <div className="actions">
-        {(r.viewerRegistration && r.viewerRegistration.status !== "cancelled") ? (
+        {r.viewerRegistration?.status === "cancelled" && <Badge>Previous Registration Cancelled</Badge>}
+        {r.cancelledAt ? <p>Bookings are closed because the host cancelled this event. Existing participation and payment history are preserved.</p> : (r.viewerRegistration && r.viewerRegistration.status !== "cancelled") ? (
           <>
-            <Badge>Registered</Badge>
-            {r.meetingUrl && (
+            <Badge>{r.viewerRegistration.status === "registered" ? "Registered" : "Registration Pending"}</Badge>
+            {r.viewerRegistration.status === "registered" && r.meetingUrl && (
               <a
                 className="button"
                 href={r.meetingUrl}
@@ -820,9 +834,11 @@ function SessionBody({
                 <ArrowUpRight size={17} />
               </a>
             )}
-            {r.kind === "challenge" && button("submit", "Submit Work")}
+            {r.viewerRegistration.status === "registered" && r.kind === "challenge" && button("submit", "Submit Work")}
             {button("cancel-registration", "Cancel Registration")}
           </>
+        ) : r.booking?.state !== "open" ? (
+          <div>{r.booking ? <p>{r.booking.reason || (r.booking.state === "full" ? "All places are currently registered or reserved." : "Registration is closed.")}</p> : <><p role="status">Booking availability has not been confirmed.</p>{retry && <button className="button subtle" type="button" onClick={retry}>Retry Availability Check</button>}</>}</div>
         ) : r.price.amount ? (
           <PricingCard className="bento-pricing-inline" titleBadge="Session Place" priceLabel={dollars(r.price.amount)} action={<PurchaseButton kind="session" targetId={r.id} title="Review Place" />} />
         ) : person ? (
@@ -831,7 +847,7 @@ function SessionBody({
             disabled={pending}
             onClick={() => perform("register")}
           >
-            Register Free
+            {r.viewerRegistration?.status === "cancelled" ? "Register Again Free" : "Register Free"}
           </button>
         ) : (
           <Link

@@ -1,0 +1,193 @@
+{
+  "status": "prepared-inactive",
+  "scope": "FND-P12-001",
+  "preparedAt": "2026-11-03T04:23:13.167Z",
+  "candidateId": "privacy:2026-11-03-privacy-factual-1",
+  "candidateContentDigest": "effdc30da88818dbd731f6d94e7789456ff9443ba17e084d23f1bb1e62db69f1",
+  "previousPublished": {
+    "id": "privacy:2026-10-28-alloy-native-1",
+    "publicVersion": "3.4",
+    "digest": "2a0d65fe089ab03d63555e18e84602c72972944a6a7d986b9331c40a97ab7dea"
+  },
+  "publication": {
+    "authorized": false,
+    "effectiveAt": null,
+    "revisionClassification": null,
+    "note": "Preparation only. This envelope is not a publishPolicies input. An authorized publication decision must establish the effective date, notice/revision classification and complete validated publication input; historical published documents and acceptance records remain unchanged."
+  },
+  "confirmedBasis": [
+    "Current Cloudflare frontend main 6d743b09ca8c29cf5ea65548aa9b1902ebeef091 and Render backend main d5f1e73f6351e2852b5c9e41dce8f88e0db70866 were verified by the coordinating release task.",
+    "The existing R2 binding was verified during that release; storage and email implementation roles are traced in Backend/src/media.ts, src/email.ts and src/config.ts.",
+    "Separate application cookies, sessions, deliberate continuation and sign-out scope are defined in Backend/src/application-sessions.ts and Frontend/src/services/application.ts.",
+    "The coordinating task read the public current Privacy API identity/digest; no private provider settings or contracts were inspected."
+  ],
+  "unresolvedFacts": [
+    "Actual provider account settings, accepted contracts, regions and transfer arrangements are not established.",
+    "Didit secondary-training and retention settings remain unverified under Q-P12-02; this draft does not claim an opt-out or invent a retention period.",
+    "Q-P12-01 contracting identity, mailing address, markets and business/consumer facts remain unconfirmed; no new public claims about them are added."
+  ],
+  "document": {
+    "kind": "privacy",
+    "title": "Privacy Policy",
+    "version": "2026-11-03-privacy-factual-1",
+    "operator": {
+      "name": "You Know Its Me Studios",
+      "location": "Saint Augustine, Florida, United States",
+      "contact": "youknowitsmestudios@gmail.com",
+      "minimumAge": 18
+    },
+    "sections": [
+      {
+        "id": "operator",
+        "title": "Who Handles Your Information",
+        "paragraphs": [
+          "You Know Its Me Studios, based in Saint Augustine, Florida, United States, operates Foundry. Contact youknowitsmestudios@gmail.com for privacy questions and requests. This policy covers the Foundry website, account and collaboration features, and communication through Alloy.",
+          "Foundry is for adults aged 18 and older. We do not offer accounts for children. If you believe a child has provided personal information, contact us so we can review and address it."
+        ]
+      },
+      {
+        "id": "accounts",
+        "title": "Account and Sign-In Information",
+        "paragraphs": [
+          "We store your email address, account identifiers, verification status, account settings, and security-related account records. Email/password registration stores a password hash rather than a readable password. Verification and password recovery use expiring tokens.",
+          "If you choose Google or GitHub, we process the provider identifier and identity information needed for sign-in, including the email information the provider supplies. Provider access and refresh tokens for these sign-in methods are discarded after the identity flow; Foundry uses its own session. Linking another sign-in method requires the existing account’s authorization."
+        ]
+      },
+      {
+        "id": "member-content",
+        "title": "Profiles, Projects, and Collaboration Records",
+        "paragraphs": [
+          "We process information you add to your profile, including your name, handle, biography, skills, self-assessed tool experience, professional history, education, portfolio, interests, availability, and collaboration preferences. You choose which optional information to provide and the available visibility settings.",
+          "We store projects, evidence, uploaded files, roles, applications, invitations, offers and their revisions, memberships, milestones, updates, saved items, follows, messages, and notifications to provide those workflows. Learning contributions, review requests, credits, references, crew membership, and publishing records are stored when you use the corresponding features.",
+          "Avoid including sensitive personal information in a public profile, evidence artifact, application, or message. A visibility setting cannot retrieve copies another person already received or prevent someone from taking a screenshot."
+        ]
+      },
+      {
+        "id": "purposes",
+        "title": "How We Use Information",
+        "paragraphs": [
+          "We use this information to operate accounts, display the material you choose to share, support discovery and recruitment, deliver conversations and notifications, preserve collaboration records, and respond to support requests. We also use account and activity records to enforce permissions, prevent duplicates and abuse, investigate reports, and maintain the service.",
+          "Foundry does not call an AI model to process your uploads, messages, or profile as part of the current service. AI tools you or another member use outside Foundry have their own data practices; do not send another person’s private work to those tools without permission."
+        ]
+      },
+      {
+        "id": "visibility",
+        "title": "Who Can See Your Content",
+        "paragraphs": [
+          "Public profiles, published public projects, public evidence, and published public Learning or portfolio content can be viewed by visitors and may be indexed by search engines. Member-only and private settings restrict access through Foundry’s authorization rules.",
+          "Project owners can see applications submitted to their projects and the supporting material you share in that workflow. Conversation participants can read their conversations. Team and project controls determine access to the associated records. Reporting and moderation records are restricted to authorized staff; they are not public reviews.",
+          "Authorized staff may access relevant records to operate the service, investigate abuse, handle a request, or meet legal obligations. We may disclose relevant information when required by law or necessary to address fraud, security threats, or rights claims. We do not operate an advertising-data marketplace or sell member contact lists."
+        ]
+      },
+      {
+        "id": "providers",
+        "title": "Service Providers and External Links",
+        "paragraphs": [
+          "Cloudflare Workers and website assets deliver the website, and Render runs the API. Foundry stores application records and sessions in MongoDB, uses Cloudflare R2 for private uploaded objects, and integrates Resend for service email when email delivery is configured. These services process the requests, stored content, recipient addresses, and operational information needed for their respective roles. This description does not establish every provider account setting, contract, processing region, or successful delivery.",
+          "Google and GitHub process sign-in when you choose them. External portfolio, repository, store, meeting, and evidence links take you to services with their own practices. We do not control those services.",
+          "Our operator is in the United States. Providers may process information in the United States and other locations according to their service arrangements. This policy does not claim a certification or a particular international-transfer mechanism that has not been established."
+        ]
+      },
+      {
+        "id": "alloy",
+        "title": "Alloy Communication and Shared Work",
+        "paragraphs": [
+          "Foundry and Alloy share an account identity and profile, while each application keeps its own sign-in session and application-specific session cookie. Continuing with an account already signed in to the other application is a deliberate action subject to the applicable authentication checks. Signing out of the current application is distinct from signing out of both applications. We store community and room settings, memberships and roles, invitations and acceptance, message requests, messages, edits, attachments, replies, reactions, mentions, pins, and read markers so communication works across visits and devices.",
+          "We store shared-work versions and associated annotations, review requests, decisions, handoffs, notification preferences, drafts, and user-controlled presence. Work and message access follow the relevant conversation or community permissions. Community moderation does not grant access to private direct messages outside that community.",
+          "For reports we store the description, relevant content references, voluntarily supplied evidence, case status, and moderation decisions. Authorized staff may review reported content. Blocking and room notification preferences affect communication but do not erase records needed for security, rights, moderation, or financial obligations."
+        ]
+      },
+      {
+        "id": "identity-signing",
+        "title": "Identity Verification and Electronic Signing",
+        "paragraphs": [
+          "Agreement-gated commercial access requires identity verification and electronic signing where specified. Ordinary communication does not by itself require identity verification or signing. Before opening Didit, we show an identity privacy disclosure. Didit processes your identity document, passive liveness, face comparison, and device/IP analysis in its hosted verification flow. Those checks may involve sensitive identity and biometric information. Review Didit’s privacy information before choosing to proceed.",
+          "Foundry receives authenticated verification results and the verified legal name to check who is signing and whether they are at least 18. We store the typed name, verified name, relevant check outcomes, provider session and workflow references, relevant timestamps, and a keyed identity fingerprint. We do not copy ID photographs, selfies, raw document numbers, birth dates, or full provider reports into Foundry’s identity records. A browser return or approved verification by itself is not agreement acceptance.",
+          "After explicit electronic signing, Foundry retains the exact agreement and a reproducible signed copy, document identity/version/hash, typed and verified names, account identity and historical signing bindings, verification references and relevant results, exact consent and disclosure version, acceptance identifier, and server timestamp. Private signing evidence is encrypted in MongoDB and backed up as encrypted objects in private Cloudflare R2 storage. Downloads are restricted to the signer and authorized administrators. Legal names and signing evidence do not appear on public profiles or in community posts.",
+          "Verification status is rechecked to maintain access, including after relevant Didit events. Failed, incomplete, expired, invalidated, or otherwise unapproved verification cannot grant commercial access. Signing history remains when terms change, verification expires, or a community membership ends. Retention follows the agreement, security, moderation, rights, and legal needs described below; there is no promise that leaving a community deletes the record. Contact us to request access, correction, or deletion. Didit has its own privacy terms and retention settings; Foundry does not claim a verified deletion schedule for provider-held material."
+        ]
+      },
+      {
+        "id": "cookies",
+        "title": "Cookies and Browser Storage",
+        "paragraphs": [
+          "HTTP-only application session cookies keep you signed in to Foundry and Alloy separately and support request security. A necessary browser coordination cookie supports deliberate cross-application sign-in and session control. Live and demo environments remain separate. Application sessions have a rolling seven-day lifetime; the available sign-out controls distinguish the current application from both applications. Blocking essential cookies prevents signed-in features from working.",
+          "The normal website uses the backend for persistent records. Browser preferences and temporary interface state may be kept locally. The separate developer-only browser mock mode uses IndexedDB for its sample records and uploaded blobs; it is not the live account system. We do not currently use advertising cookies or a third-party behavioral analytics tracker."
+        ]
+      },
+      {
+        "id": "activity",
+        "title": "Activity, Security, and Analytics",
+        "paragraphs": [
+          "The application records relevant account, recruitment, introduction, content, and commercial events to operate features and report activity. Signed-in views of public profiles, projects, and portfolios can be recorded with the viewer, target, and date and deduplicated for that day. Owner-facing engagement reports show aggregates rather than message contents.",
+          "We also keep moderation and administrative audit records and request-security records, including hashed rate-limit keys derived from request IP information. Hosting and infrastructure providers may maintain request and operational logs. We do not include message bodies in business analytics. Demo and internal activity are separated from real financial and conversion reporting."
+        ]
+      },
+      {
+        "id": "payments",
+        "title": "Payments and Financial Information",
+        "paragraphs": [
+          "Stripe hosts payment, billing-management, and seller-onboarding forms. Foundry stores provider references, purchase and subscription states, accepted terms, entitlements, and accounting records rather than full card or bank credentials. Do not put payment credentials in messages or uploads.",
+          "Financial records include prices, discounts, separately accounted taxes, commissions, fees, refunds, disputes, transfers, payouts, seller balances, and repayments as applicable. Provider and masked payout-destination information supports billing and seller account management. Stripe processes the information you supply under its own privacy practices. Demo payment records are simulations and do not represent charges or earnings."
+        ]
+      },
+      {
+        "id": "retention",
+        "title": "Retention and Removal",
+        "paragraphs": [
+          "We retain account, project, collaboration, and content records while needed to provide the associated service and handle security, moderation, rights, and legal matters. There is no general automatic account-and-content deletion schedule at present. Expiring sessions, authentication tokens, and temporary upload records have their own cleanup behavior; expiration of those records does not delete your account.",
+          "You can edit your profile and visibility, withdraw eligible activity, remove supported content, and delete an unreferenced upload through the available controls. Account closure, access/export requests, and broader deletion requests are handled manually through the contact below. Some records may need to remain for another member’s collaboration history, contribution credit, a dispute, abuse prevention, or legal obligations. We review those needs when handling a request rather than promise that every copy will disappear immediately.",
+          "Private uploads use authorized, short-lived retrieval links. A link can remain usable until it expires, and someone who has already downloaded a file may retain a copy. Removing public visibility is not a guarantee of removing search-engine caches, shared copies, or provider backups."
+        ]
+      },
+      {
+        "id": "choices",
+        "title": "Your Choices and Privacy Requests",
+        "paragraphs": [
+          "Use Profile Settings for visibility and availability, Account Settings for email notifications and security, and the project and conversation controls for the relevant work. Turning off optional notifications does not remove messages needed for sign-in, verification, recovery, or an essential account notice.",
+          "For access, correction, export, deletion, account closure, or a privacy concern, email youknowitsmestudios@gmail.com from your account address where possible. Include your handle and the type of request; do not email a password or unnecessary identity documents. We may ask for proportionate information to confirm account ownership before acting.",
+          "Privacy rights and available remedies depend on the law that applies to you. We will assess your request under applicable requirements; this policy does not require you to waive those rights or prevent you from contacting a relevant regulator."
+        ]
+      },
+      {
+        "id": "demo",
+        "title": "The Separate Demo Environment",
+        "paragraphs": [
+          "The demo uses a separate database and sample sessions. Fictional profiles, projects, and commercial activity are marked as demo content. Production accounts, provider credentials, and financial transactions are not copied into the demo. Alloy uses the real Foundry site and account; fictional demo identities cannot access private production conversations.",
+          "Do not submit private or sensitive information to the demo. Other visitors can use the shared sample personas, and the demo can be reset. Browser cookies and information you voluntarily add to the demo are still processed to operate it, even though the seeded identities and purchases are fictional."
+        ]
+      },
+      {
+        "id": "updates",
+        "title": "Policy Updates and Contact",
+        "paragraphs": [
+          "Questions can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
+        ]
+      },
+      {
+        "id": "marketplace",
+        "title": "Marketplace Identity, Orders and Product Access",
+        "paragraphs": [
+          "For storefronts we store owner and staff relationships, branding, support details, catalog and release files, prices, selected licenses and policies, subscription and release-slot history, orders, preorder commitments and consent, refunds, support conversations, reviews, wishlists, follows and notification choices. Public storefronts show the seller disclosures supplied for the listing. Staff do not gain payment-account authority by invitation.",
+          "Didit hosts identity-document and selfie collection. Foundry stores the limited verification evidence described above and encrypts private legal-name and signature evidence. A Marketplace Seller Agreement signature records the exact accepted document, version, hash, verified identity association, typed legal name, consent and signing time, with an encrypted private archive and a signer-accessible copy. A general commercial-access agreement does not substitute for this separate seller consent.",
+          "Stripe is the selected payment and seller-onboarding provider. Stripe hosts payment and onboarding forms; Foundry stores provider references, capability status and accounting and entitlement records rather than full card or bank credentials. A preorder saves a provider payment-method reference and explicit future-charge consent, not a long-lived card authorization. Payment availability depends on account eligibility, product availability, and applicable provider and tax requirements.",
+          "Private product files use Cloudflare R2. Server-authorized, short-lived access links and delivery events record when a link was issued and when a response began, completed or was interrupted. A completed server response does not prove a buyer saved, opened or played the file. Malware and archive validation inspect uploaded bytes without executing uploaded programs on the application server. Browser-playable products run on a separate isolated delivery origin and do not inherit Foundry account cookies or application storage. Creators may allow anonymous free play or demo play; that does not create an acquisition, library entitlement or review eligibility.",
+          "Product access, support, financial audit and signing records may remain after delisting, cancellation, community membership changes or an account privacy request where needed to preserve acquired rights, administer refunds, investigate abuse or meet legal obligations. There is no promised automatic erasure schedule for those records. Send access, correction or deletion requests to youknowitsmestudios@gmail.com. Creator-follow emails are optional and have an unsubscribe control; important order and preorder notices are separate. Demo commerce remains in the isolated demo database, does not charge money or send real marketing messages, and is excluded from business revenue reporting."
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "Changes to This Policy",
+        "paragraphs": [
+          "We may update this Privacy Policy and will display its effective date. We will notify you of material changes by email or a prominent notice within Foundry before they take effect, except where an earlier change is required by law.",
+          "Where a new or changed use of your personal information requires consent, we will obtain that consent before beginning the relevant processing. Continued use of Foundry does not replace consent where the law requires it."
+        ]
+      }
+    ],
+    "publicVersion": "3.5",
+    "revision": {
+      "kind": "routine",
+      "previousId": "privacy:2026-10-26-account-revisions-1"
+    }
+  }
+}

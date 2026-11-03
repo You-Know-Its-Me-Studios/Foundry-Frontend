@@ -1,5 +1,6 @@
 import { mergeView, useRelatedData } from "../app/data";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import { BrowseLink } from "./BrowseReturn";
 import { BookOpen } from "@phosphor-icons/react";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -355,7 +356,7 @@ export function ResourceCard({
         {r.demo && <span>Demo</span>}
       </div>
       <h2>
-        <Link to={recordPath("resources", r.id)}>{r.title}</Link>
+        <BrowseLink to={recordPath("resources", r.id)}>{r.title}</BrowseLink>
       </h2>
       <p>{r.summary}</p>
       <div className="learning-card-foot">
@@ -413,12 +414,6 @@ export function PurchaseButton({
     requestId.current = crypto.randomUUID();
     setOpen(true);
   };
-  if (!isDemoMode && config.data?.mode === "disabled")
-    return (
-      <button className={className} disabled>
-        Checkout Unavailable
-      </button>
-    );
   if (!person)
     return (
       <Link
@@ -439,6 +434,7 @@ export function PurchaseButton({
         {task.pending ? <Pending /> : title}
       </button>
       {!open && <ErrorBox error={task.error} />}
+      {!open && <ErrorBox error={config.error} retry={() => void config.refresh()} />}
       {open && quote && (
         <Modal
           title={
@@ -478,7 +474,7 @@ export function PurchaseButton({
               <div>
                 <dt>Tax</dt>
                 <dd>
-                  {config.data?.mode === "demo"
+                  {quote.total === 0 ? "No Charge" : config.data?.mode === "demo"
                     ? "$0.00 · Demo"
                     : quote.tax === "stripe"
                       ? "Calculated at Checkout"
@@ -551,18 +547,22 @@ export function PurchaseButton({
               </p>
             )}
             <ErrorBox error={task.error} />
+            {quote.total > 0 && config.data?.mode === "disabled" && <p className="info-box">Paid checkout is currently unavailable. No payment has been requested.</p>}
+            {quote.total > 0 && <ErrorBox error={config.error} retry={() => void config.refresh()} />}
             <button
               className="button full"
               disabled={
                 task.pending ||
-                config.loading ||
+                quote.total > 0 && (config.loading ||
                 !!config.error ||
                 !config.data ||
-                config.data?.mode === "disabled"
+                config.data?.mode === "disabled")
               }
             >
               {task.pending ? (
                 <Pending />
+              ) : quote.total === 0 ? (
+                "Confirm No-Charge Acquisition"
               ) : config.data?.mode === "demo" ? (
                 "Continue to Demo Checkout"
               ) : (

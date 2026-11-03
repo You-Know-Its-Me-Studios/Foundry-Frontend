@@ -160,6 +160,8 @@ describe("categories, professional records and openness through contracts", () =
       { ...p, categories: ["developer-tools", "plugins-extensions"] },
       v.roles.filter((r) => r.projectId === p.id),
       p.id,
+      undefined,
+      p.editingRevision ?? 0,
     );
     expect(
       (await api.view()).projects.find((x) => x.id === p.id)?.categories,

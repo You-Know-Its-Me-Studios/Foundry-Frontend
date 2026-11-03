@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useExpansion } from "../app/expansion";
 import { readData } from "../services/data";
+import { useFieldControl } from "./ui";
 
 /** Bounded member lookup; opening a form does not download the member directory. */
 export function PersonSelect({ value, onChange, exclude, required = false, disabled = false }: { value: string; onChange: (id: string) => void; exclude?: string; required?: boolean; disabled?: boolean }) {
+  const field = useFieldControl();
   const [draft, setDraft] = useState(""), [query, setQuery] = useState(""), [page, setPage] = useState(1);
   useEffect(() => { const timer = setTimeout(() => { setQuery(draft.trim()); setPage(1); }, 250); return () => clearTimeout(timer); }, [draft]);
   const state = useExpansion(`data:options:profiles:${query}:${page}`, () => readData("options", { collection: "profiles", q: query, page, pageSize: 20 }));
@@ -11,8 +13,8 @@ export function PersonSelect({ value, onChange, exclude, required = false, disab
   const choices = new Map([...(state.data?.profiles || []), ...(selected.data?.profiles || [])].filter(person => person.id !== exclude).map(person => [person.id, person]));
   const pagination = state.data?.pages.profiles;
   return <div className="content-stack">
-    <input aria-label="Search Members" placeholder="Search name or handle" value={draft} onChange={event => setDraft(event.target.value)} disabled={disabled} />
-    <select aria-label="Choose a Member" value={value} onChange={event => onChange(event.target.value)} required={required} disabled={disabled || state.loading}>
+    <input aria-label="Search Members" aria-describedby={field?.["aria-describedby"]} aria-invalid={field?.["aria-invalid"]} placeholder="Search name or handle" value={draft} onChange={event => setDraft(event.target.value)} disabled={disabled} />
+    <select {...field} aria-label={field ? undefined : "Choose a Member"} value={value} onChange={event => onChange(event.target.value)} required={required} aria-required={required || undefined} disabled={disabled || state.loading}>
       <option value="">Choose a Member</option>{[...choices.values()].map(person => <option key={person.id} value={person.id}>{person.name} · @{person.handle}</option>)}
     </select>
     {(state.error || selected.error) && <><p role="alert">{(state.error || selected.error)?.message}</p><button type="button" className="text-link" onClick={() => void state.refresh()}>Retry Member Search</button></>}

@@ -9,8 +9,9 @@ import { ManageFollowing } from "./pages/Following";
 import { SavedSearchList } from "./components/SavedSearches";
 import { LearningStart } from "./pages/BeginLearning";
 import { NotificationPreferences } from "./pages/NotificationPreferences";
-import { StartSelling } from "./pages/MarketplaceStudio";
+import { StartSelling } from "./pages/StartSelling";
 import React from "react";
+import { brandedTitle, foundryPageLabel } from "./domain/page-title";
 import { AlloyApp, AlloyUnreadBridge } from "./alloy/AlloyApp";
 import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
 import { isFoundryHost } from "./domain/site-hosts";
@@ -60,17 +61,17 @@ import {
   InvitationDetail,
   OfferDetail,
 } from "./pages/Recruitment";
-import { ProjectEditor } from "./pages/ProjectEditor";
+
 import { Manage, Moderation } from "./pages/Manage";
 import { Unavailable, RequireSession } from "./components/ui";
 import { Learning } from "./pages/Learning";
 import { CourseCatalog, CourseLibrary, LearningHome } from "./courses/CourseCatalog";
 import { CourseOverview } from "./courses/CourseOverview";
 import { CourseReader } from "./courses/CourseReader";
-import { CourseEditor } from "./courses/CourseEditor";
-import { CourseManage } from "./courses/CourseManage";
-import { CourseDashboard } from "./courses/CourseDashboard";
-import { CourseModeration } from "./courses/CourseModeration";
+
+
+
+
 import { OnboardingGate } from "./onboarding/Gate";
 import { RequiredOnboarding } from "./onboarding/Onboarding";
 import { Pricing } from "./pages/Pricing";
@@ -81,7 +82,7 @@ import { CommunityDetail } from "./pages/CommunityDetail";
 import { PublicPortfolio, Publishing } from "./pages/Portfolio";
 import { CustomPortfolio } from "./pages/CustomPortfolio";
 import { CommercialDemo } from "./pages/CommercialDemo";
-import { Administration } from "./pages/Administration";
+
 import {
   OpportunityComparison,
   EngagementAnalytics,
@@ -100,15 +101,8 @@ import {
   MarketplaceStore,
   MarketplaceCart,
 } from "./pages/Marketplace";
-import {
-  MarketplaceStudio,
-  MarketplaceEditor,
-} from "./pages/MarketplaceStudio";
-import {
-  MarketplaceLibrary,
-  MarketplaceSupport,
-  MarketplaceAdministration,
-} from "./pages/MarketplaceWorkspace";
+
+
 import "./marketplace.css";
 import "./journeys.css";
 import "./news.css";
@@ -161,6 +155,22 @@ function ExistingEditorRoute() {
     <CommunityEditor />
   );
 }
+// Independently entered working tools retain the shared shell and resource owner.
+const ProjectEditor = React.lazy(() => import("./pages/ProjectEditor").then(module => ({ default: module.ProjectEditor })));
+const CourseEditor = React.lazy(() => import("./courses/CourseEditor").then(module => ({ default: module.CourseEditor })));
+const CourseManage = React.lazy(() => import("./courses/CourseManage").then(module => ({ default: module.CourseManage })));
+const CourseDashboard = React.lazy(() => import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard })));
+const CourseModeration = React.lazy(() => import("./courses/CourseModeration").then(module => ({ default: module.CourseModeration })));
+const Administration = React.lazy(() => import("./pages/Administration").then(module => ({ default: module.Administration })));
+const MarketplaceStudio = React.lazy(() => import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio })));
+const MarketplaceEditor = React.lazy(() => import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceEditor })));
+const MarketplaceLibrary = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceLibrary })));
+const MarketplaceSupport = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceSupport })));
+const MarketplaceAdministration = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceAdministration })));
+function DeferredView({ children }: { children: React.ReactNode }) {
+  return <React.Suspense fallback={<div className="data-state data-state-section" role="status">Loading page controls…</div>}>{children}</React.Suspense>;
+}
+
 function RouteError() {
   const error = useRouteError();
   return (
@@ -203,8 +213,8 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
       { path: "projects", element: <Discovery /> },
       { path: "people", element: <Discovery people /> },
       { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
-      { path: "projects/new", element: <ProjectEditor /> },
-      { path: "projects/:projectId/edit", element: <ProjectEditor /> },
+      { path: "projects/new", errorElement: <RouteError />, element: <DeferredView><ProjectEditor /></DeferredView> },
+      { path: "projects/:projectId/edit", errorElement: <RouteError />, element: <DeferredView><ProjectEditor /></DeferredView> },
       { path: "projects/:projectId", element: <ProjectDetail /> },
       { path: "projects/:projectId/roles/:roleId", element: <RoleDetail /> },
       { path: "people/:personId", element: <PersonDetail /> },
@@ -229,7 +239,7 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
       },
       { path: "marketplace", element: <Marketplace /> },
       { path: "marketplace/sell", element: <StartSelling /> },
-      { path: "marketplace/products/:id", element: <MarketplaceProduct /> },
+      { path: "marketplace/products/:id", errorElement: <RouteError />, element: <MarketplaceProduct /> },
       { path: "stores/:id", element: <MarketplaceStore /> },
       {
         path: "marketplace/cart",
@@ -257,17 +267,19 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
       { path: "pricing", element: <Pricing /> },
       {
         path: "administration",
+        errorElement: <RouteError />,
         element: (
           <RequireSession>
-            <Administration />
+            <DeferredView><Administration /></DeferredView>
           </RequireSession>
         ),
       },
       {
         path: "administration/marketplace",
+        errorElement: <RouteError />,
         element: (
           <RequireSession>
-            <MarketplaceAdministration />
+            <DeferredView><MarketplaceAdministration /></DeferredView>
           </RequireSession>
         ),
       },
@@ -371,18 +383,18 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
           { path: "learning", element: <WorkHub /> },
           { path: "learning/courses", element: <CourseLibrary /> },
           { path: "courses", element: <CourseCatalog mine /> },
-          { path: "courses/:courseId", element: <CourseManage /> },
-          { path: "courses/:courseId/dashboard", element: <CourseDashboard /> },
-          { path: "courses/:courseId/edit", element: <CourseEditor /> },
+          { path: "courses/:courseId", errorElement: <RouteError />, element: <DeferredView><CourseManage /></DeferredView> },
+          { path: "courses/:courseId/dashboard", errorElement: <RouteError />, element: <DeferredView><CourseDashboard /></DeferredView> },
+          { path: "courses/:courseId/edit", errorElement: <RouteError />, element: <DeferredView><CourseEditor /></DeferredView> },
           { path: "courses/:courseId/preview", element: <CourseOverview preview /> },
           { path: "courses/:courseId/preview/lessons/:lessonId", element: <CourseReader preview /> },
           { path: "courses/:courseId/preview/tests/:testId", element: <CourseReader preview test /> },
           { path: "creator", element: <WorkHub creator /> },
           { path: "teams", element: <WorkHub section="teams" /> },
-          { path: "storefront", element: <MarketplaceStudio /> },
-          { path: "marketplace/products/:id", element: <MarketplaceEditor /> },
-          { path: "library", element: <MarketplaceLibrary /> },
-          { path: "marketplace-support", element: <MarketplaceSupport /> },
+          { path: "storefront", errorElement: <RouteError />, element: <DeferredView><MarketplaceStudio /></DeferredView> },
+          { path: "marketplace/products/:id", errorElement: <RouteError />, element: <DeferredView><MarketplaceEditor /></DeferredView> },
+          { path: "library", errorElement: <RouteError />, element: <DeferredView><MarketplaceLibrary /></DeferredView> },
+          { path: "marketplace-support", errorElement: <RouteError />, element: <DeferredView><MarketplaceSupport /></DeferredView> },
           { path: "editor/:kind/:id", element: <ExistingEditorRoute /> },
           { path: "compare", element: <OpportunityComparison /> },
           { path: "analytics", element: <EngagementAnalytics /> },
@@ -390,13 +402,20 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
       },
       { path: "manage/:projectId/:tab?", element: <Manage /> },
       { path: "moderation", element: <Moderation /> },
-      { path: "moderation/courses", element: <RequireSession><CourseModeration /></RequireSession> },
-      { path: "moderation/courses/:courseId", element: <RequireSession><CourseModeration /></RequireSession> },
+      { path: "moderation/courses", errorElement: <RouteError />, element: <RequireSession><DeferredView><CourseModeration /></DeferredView></RequireSession> },
+      { path: "moderation/courses/:courseId", errorElement: <RouteError />, element: <RequireSession><DeferredView><CourseModeration /></DeferredView></RequireSession> },
       { path: "*", element: <Unavailable /> },
     ],
   },
 ]}]);
-const applyBranding = (pathname: string, search: string) => (window as Window & { applyApplicationBranding?: (path: string) => void }).applyApplicationBranding?.(resolveApplication(pathname, search) === "alloy" ? "/alloy" : pathname);
+let brandedLocation: string | undefined;
+const applyBranding = (pathname: string, search: string) => {
+  const identity = pathname + search;
+  if (brandedLocation === identity) return;
+  const initial = brandedLocation === undefined && document.querySelector("title")?.getAttribute("data-foundry-path") === pathname;
+  brandedLocation = identity;
+  (window as Window & { applyApplicationBranding?: (path: string, target: Document, title?: string) => void }).applyApplicationBranding?.(resolveApplication(pathname, search) === "alloy" ? "/alloy" : pathname, document, initial ? undefined : brandedTitle(foundryPageLabel(pathname, search)));
+};
 applyBranding(router.state.location.pathname, router.state.location.search);
 router.subscribe((state) => applyBranding(state.location.pathname, state.location.search));
 

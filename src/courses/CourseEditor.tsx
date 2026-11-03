@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
-import { Confirm, ErrorBox, Pending } from "../components/ui";
+import { Badge, Confirm, ErrorBox, Pending } from "../components/ui";
 import { ServiceError } from "../domain/models";
 import type { CourseData, CourseFile, CourseChecklist } from "../domain/courses";
 import { courseServices } from "../services/courses";
@@ -116,7 +116,7 @@ function CourseEditorBody({ id }: { id: string }) {
   const data = editor.form, props = { data, change, files, options: options.data, error: (path: string) => fields[path] };
   const savedChanges = !!editor.course.publishedVersion && !!editor.hasDraft;
   return <div className="container section course-editor course-operational operational-page" ref={form}>
-    <header className="course-page-heading"><div><h1>{editor.course.publishedVersion ? "Edit Course" : "Create Course"}</h1><p className="muted">{data.title || "Private Draft"}</p></div><div className="actions"><button type="button" className="button subtle" disabled={pending || editor.saving} onClick={() => void run(async () => { await editor.flush(); if (alive.current) setNotice("Draft Saved"); })}>Save Draft</button><button type="button" className="button subtle" disabled={pending || uploading || checking || maximumStage < 4} onClick={() => void run(preview)}>Preview as Learner</button><Link to="/workspace/courses" className="text-link">My Courses</Link></div></header>
+    <header className="course-page-heading"><div><h1>{editor.course.publishedVersion ? "Edit Course" : "Create Course"}</h1><p className="muted">{data.title || "Private Draft"}</p>{editor.course.demo && <Badge>Demo</Badge>}</div><div className="actions"><button type="button" className="button subtle" disabled={pending || editor.saving} onClick={() => void run(async () => { await editor.flush(); if (alive.current) setNotice("Draft Saved"); })}>Save Draft</button><button type="button" className="button subtle" disabled={pending || uploading || checking || maximumStage < 4} onClick={() => void run(preview)}>Preview as Learner</button><Link to="/workspace/courses" className="text-link">My Courses</Link></div></header>
     <div className="course-save-state" role="status">{editor.saving ? "Saving Draft…" : editor.dirty ? "Unsaved Changes" : notice || "Draft Saved"}</div>
     <ErrorBox error={error || editor.error} />
     {(error || editor.error) && <button type="button" className="text-link" disabled={pending || editor.saving} onClick={() => { if (editor.hasUnsaved()) setConfirmation("reload"); else void run(() => editor.reload()); }}>Reload Saved Draft</button>}

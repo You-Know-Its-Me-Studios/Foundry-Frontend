@@ -32,6 +32,14 @@ export function authenticationPath(path: string, application: Application, next?
 }
 export const onboardingPath = (application: Application, next?: string) => authenticationPath(application === "alloy" ? "/alloy/onboarding" : "/onboarding", application, next);
 
+/** A same-tab policy detour may carry orientation, scoped to the current account/app. */
+export function setupReturnDestination(state: unknown, application: Application, profileId: string | null | undefined) {
+  if (!profileId || !state || typeof state !== "object" || !("setupReturn" in state)) return;
+  const value = state.setupReturn;
+  if (!value || typeof value !== "object" || !("profileId" in value) || value.profileId !== profileId || !("application" in value) || value.application !== application || !("next" in value) || typeof value.next !== "string") return;
+  return onboardingPath(application, safeApplicationDestination(value.next, application));
+}
+
 /** Canonicalize the server's authenticated redirect, including its onboarding gate. */
 export function authenticationResultDestination(value: string | undefined, application: Application, fallback?: string) {
   if (value?.split("?", 1)[0] === (application === "alloy" ? "/alloy/onboarding" : "/onboarding")) {

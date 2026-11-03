@@ -543,7 +543,7 @@ export function SaveButton({
         disabled={task.pending}
         onClick={() => {
           if (!person) {
-            navigate(`/sign-in?next=${encodeURIComponent(location.pathname)}`);
+            navigate(`/sign-in?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`);
             return;
           }
           void task.run(
@@ -714,7 +714,6 @@ export function PersonCard({
           View Profile <Arrow />
         </Link>
         {actor?.id !== person.id &&
-          !person.demo &&
           !actor?.blockedIds.includes(person.id) && (
             <Link
               className="text-link"

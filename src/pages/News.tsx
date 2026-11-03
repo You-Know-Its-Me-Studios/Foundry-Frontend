@@ -54,7 +54,7 @@ export function News() {
           </button>
         ))}
       </div>
-      {state.loading && (
+      {state.loading && !result && (
         <p role="status">
           <Pending label="Loading News…" />
         </p>
@@ -68,7 +68,7 @@ export function News() {
           {invalidTopic ? "View All News" : "Retry"}
         </button>
       )}
-      {!invalidTopic && !state.loading && !state.error && result && (
+      {!invalidTopic && result && (
         <>
           {!result.items.length ? (
             <div className="news-empty">

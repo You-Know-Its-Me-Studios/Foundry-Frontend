@@ -1,5 +1,6 @@
 import { request, API_ROOT, isDemoSite } from "./api";
 import { fetchJsonWithRecovery } from "./connection";
+import type { PortfolioResolution } from "./portfolioDestination";
 import { ServiceError, type Profile } from "../domain/models";
 import type {
   ExpansionServices,
@@ -173,8 +174,9 @@ export class HttpExpansion implements ExpansionServices {
   };
   async customPortfolio(host: string, signal?: AbortSignal) {
     const { response: r, data } = await fetchJsonWithRecovery<{
-      portfolio: PortfolioSite;
+      portfolio?: PortfolioSite;
       profile: Profile;
+      destination?: PortfolioResolution;
     }>(
       `${API_ROOT}/portfolio-host/${encodeURIComponent(host)}`,
       { credentials: "omit", cache: "no-store" },

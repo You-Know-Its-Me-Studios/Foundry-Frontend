@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { BrowseLink } from "../BrowseReturn";
 import { ImageSquare } from "@phosphor-icons/react";
 
 /** Presentation only. Callers retain their existing media authorization and actions. */
@@ -22,7 +22,7 @@ export function BrowseMedia({
 }) {
   const [failed, setFailed] = useState<string>();
   return (
-    <Link
+    <BrowseLink
       className={`browse-media browse-media-${kind}`}
       to={to}
       tabIndex={-1}
@@ -42,7 +42,7 @@ export function BrowseMedia({
           </span>
         ))}
       {badge && <span className="browse-media-badge">{badge}</span>}
-    </Link>
+    </BrowseLink>
   );
 }
 
@@ -58,7 +58,7 @@ export function BrowseCardTitle({
   return (
     <div className="browse-card-title">
       <h2>
-        <Link to={to}>{title}</Link>
+        <BrowseLink to={to}>{title}</BrowseLink>
       </h2>
       {action}
     </div>
