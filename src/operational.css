@@ -1,0 +1,158 @@
+/* Foundry task composition. Editorial and instructional typography stays independent. */
+.operational-page,
+.account-workspace,
+.detail-page {
+  box-sizing: border-box;
+  width: calc(100% - 64px);
+  max-width: 1240px;
+  margin: 28px auto 64px;
+  padding: 28px;
+  background: #111314;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  min-width: 0;
+}
+.workspace-main.operational-page { max-width: 1400px; }
+.workspace-main:has(.account-workspace) { padding: 0; border: 0; background: transparent; }
+.workspace-main > .operational-page { width: 100%; margin: 0; padding: 0; border: 0; background: transparent; }
+.account-workspace { width: 100%; margin: 0 auto; max-width: 1240px; }
+.account-workspace-preferences { padding: 0; border: 0; background: transparent; }
+.account-workspace .settings-form,
+.account-workspace .security-settings,
+.account-workspace .account-settings { max-width: 900px; }
+.account-workspace > .container { width: 100%; padding-inline: 0; }
+.account-workspace :is(h2,h3),
+.operational-page > h2,
+.operational-page > section > h2,
+.operational-page > section > .section-heading > h2,
+.operational-page :is(.market-support-layout > aside > h2,.market-form > h2,.market-form > h3),
+.operational-section :is(h2,h3),
+.management-page :is(.section-heading h2,.section-heading h3,.manage-split > section > h2,.panel > h2,.detail-section > h2),
+.course-operational :is(.course-page-heading h1,.course-dashboard-section > h2,.course-dashboard-section > section > h3,.course-secondary-actions > h2,.course-moderation-corrections > h2,.course-editor-record > h2,.course-editor-record > h3,.course-editor-content > section > h2,.course-publication-checklist > h2) {
+  font-family: var(--body);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.course-operational .course-page-heading > div > h1 { font: 600 28px/1.3 var(--body); }
+.course-operational > h2 { font: 600 20px/1.4 var(--body); }
+.course-operational .course-editor-content :is(h2,h3,h4):not(.course-instruction *) { font: 600 18px/1.4 var(--body); }
+.course-operational .course-editor-content :is(h3,h4):not(.course-instruction *) { font-size: 16px; }
+.course-operational :is(.course-editor-record,.course-question-editor) { border-radius: 12px; }
+.course-operational .course-catalog-item :is(h2,h3) { font: 600 18px/1.4 var(--body); }
+.operational-section,
+.account-workspace .record-group,
+.account-workspace .panel,
+.operational-page > .panel,
+.operational-page > .workspace-start,
+.management-page :is(.panel,.manage-split > section),
+.course-operational :is(.course-dashboard-section,.course-secondary-actions,.course-moderation-corrections) {
+  padding: 22px;
+  margin-block: 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.account-workspace .panel .panel { background: var(--bg); }
+.account-workspace .record-group { width: 100%; }
+.operational-section-heading,
+.account-workspace .record-group .section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0 0 18px;
+}
+.operational-section-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.operational-section-title h2 { margin: 0; }
+.operational-section-title .badge { flex: 0 0 auto; }
+.operational-section-heading > .button { margin-left: auto; }
+.record-group:has(> .operational-section-heading):not(:has(.record-editor)) > .operational-section-heading { margin-bottom: 0; }
+.account-workspace .record-editor { padding: 16px; border: 1px solid var(--line); border-radius: 8px; margin-top: 14px; background: var(--bg); }
+.account-workspace .record-editor > summary { font: 600 14px/1.5 var(--body); }
+.account-workspace .record-actions { margin-block: 14px; }
+.account-workspace .record-editor .form-row + .form-row { margin-top: 18px; }
+.account-workspace :is(.weekly-editor,.working-window,.openness-editor) { min-width: 0; padding: 20px; margin-block: 0 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.account-workspace :is(.weekly-editor,.working-window) legend { font: 600 13px/1.5 var(--body); padding-inline: 6px; }
+.account-workspace .operational-section > fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.account-workspace .operational-section > fieldset legend { margin-bottom: 14px; font: 500 13px/1.5 var(--body); }
+.account-workspace .radio-option { border-radius: 8px; background: var(--bg); }
+.account-workspace .opportunity-editor { padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.account-workspace .settings-form { padding-top: 8px; }
+.account-workspace .settings-form > p { margin-bottom: 20px; }
+.account-workspace .settings-form .form-footer { padding-top: 20px; margin-top: 24px; }
+.operational-section > h2,
+.operational-page > section > h2,
+.course-operational :is(.course-dashboard-section,.course-secondary-actions) > h2 { margin: 0 0 16px; }
+.operational-page .dashboard-project { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.operational-page .dashboard-project h3 { font: 600 16px/1.4 var(--body); }
+.operational-page .dashboard-projects { gap: 14px; }
+.operational-page .managed-records { display: grid; gap: 16px; }
+.operational-page .managed-record { padding: 20px; margin: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.operational-page .managed-record h2 { font: 600 18px/1.4 var(--body); }
+.management-page > .section-navigation { margin-block: 24px; }
+.management-page .settings-form { max-width: 940px; }
+.management-page .roster-row .grow h3 { font: 600 16px/1.4 var(--body); }
+.management-page .panel > .panel { background: var(--bg); }
+.operational-page :is(.market-support-layout > aside,.market-support-layout .market-form) { padding: 20px; border-radius: 12px; }
+.management-page :is(.recruitment-settings,.recruitment-settings-fields fieldset) { border-radius: 10px; background: var(--panel); }
+.course-operational .course-dashboard-stats { gap: 14px; margin-block: 24px; }
+.course-operational .course-dashboard-stats > div { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.course-operational .course-dashboard-stats dd { font: 600 24px/1.3 var(--body); margin-top: 8px; }
+.course-operational .course-editor-content { border-radius: 12px; }
+.course-operational .course-publication-checklist { border-radius: 12px; }
+.section-navigation { margin-bottom: 24px; }
+.section-navigation-strip { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.section-navigation-strip > :is(a,button) { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 8px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: 500 13px/1.4 var(--body); text-decoration: none; }
+.section-navigation-strip > :is(a,button):hover { color: var(--text); background: var(--panel); }
+.section-navigation-strip > :is([aria-current="page"],[aria-pressed="true"]) { color: var(--text); background: var(--panel2); box-shadow: 0 0 0 1px var(--line); }
+.section-navigation-compact { display: none; }
+.hub-directory-list { display: grid; gap: 14px; }
+.hub-directory-list .hub-directory-card { display: grid; grid-template-columns: minmax(0,1fr) 20px; align-items: start; gap: 16px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.hub-directory-card h2 { font: 600 18px/1.4 var(--body); margin: 12px 0 8px; }
+.hub-directory-card h2 a { color: var(--text); }
+.hub-directory-card p { font: 14px/1.6 var(--body); color: var(--muted); }
+.detail-page { max-width: 1440px; }
+.detail-page > .container { width: 100%; max-width: none; padding-inline: 0; }
+.detail-page :is(.detail-heading,.profile-header,.course-page-heading) { gap: 24px; margin-bottom: 28px; }
+.detail-page .detail-top { padding-top: 0; }
+.detail-page :is(.project-cover,.project-media,.profile-cover,.market-preview,.course-thumbnail) { border-radius: 12px; overflow: hidden; }
+.detail-page :is(.project-detail-body,.profile-body,.resource-layout,.market-product-layout,.course-overview-grid,.two-column) { gap: 28px; min-width: 0; }
+.detail-page :is(.detail-section,.sidebar-box,.resource-body,.course-overview-main > section,.market-product-layout > div > section) { padding: 24px; margin-block: 0 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 0; }
+.detail-page :is(.detail-section,.resource-body) > :last-child { margin-bottom: 0; }
+.detail-page :is(.sidebar-box,.resource-aside,.market-purchase,.course-overview-aside) h3 { font: 600 16px/1.4 var(--body); }
+.detail-page :is(.profile-sidebar,.project-sidebar,.resource-aside,.market-purchase,.course-overview-aside) { min-width: 0; }
+.detail-page .profile-header { padding-block: 0 24px; }
+.detail-page .back-link { margin-bottom: 20px; }
+.detail-page .project-cover { margin-block: 0 28px; }
+.seller-start { max-width: 1000px; }
+.seller-steps { list-style: none; display: grid; gap: 28px; margin: 28px 0 32px; padding: 0; }
+.seller-steps > li { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 20px; align-items: start; }
+.seller-step-number { display: grid; place-items: center; width: 42px; height: 42px; background: var(--text); color: var(--bg); border-radius: 50%; font: 600 14px/1 var(--body); }
+.seller-steps h2 { font: 600 18px/1.4 var(--body); margin: 0 0 8px; }
+.seller-steps p { font: 14px/1.7 var(--body); color: var(--muted); max-width: 65ch; }
+@media (max-width: 760px) {
+  .app-content .operational-page,.app-content .detail-page { width: calc(100% - 24px); padding: 16px; margin: 16px auto 36px; border-radius: 14px; }
+  .workspace-main.operational-page { width: calc(100% - 24px); }
+  .app-content .workspace-main:has(.account-workspace) { padding: 0; }
+  .app-content .workspace-main > .operational-page { width: 100%; padding: 0; margin: 0; }
+  .account-workspace { width: 100%; padding: 16px; border-radius: 14px; }
+  .account-workspace-preferences { padding: 0; }
+  .account-workspace .settings-form { width: 100%; max-width: none; }
+  .section-navigation-strip { display: none; }
+  .section-navigation-compact { display: grid; gap: 7px; font: 500 12px/1.4 var(--body); color: var(--muted); }
+  .section-navigation-compact select { width: 100%; color: var(--text); min-height: 44px; }
+  .section-navigation { margin-bottom: 18px; }
+  .app-content .account-workspace .page-head { align-items: center; gap: 12px; }
+  .app-content .account-workspace .page-head > :first-child { flex: 1 1 140px; }
+  .app-content .account-workspace .page-head > .actions { width: auto; flex: 0 1 auto; }
+  .operational-section,.account-workspace .record-group,.account-workspace .panel,.operational-page > .panel,.management-page :is(.panel,.manage-split > section),.course-operational :is(.course-dashboard-section,.course-secondary-actions,.course-moderation-corrections) { padding: 16px; margin-bottom: 16px; }
+  .operational-section-heading > .button { margin-left: 0; }
+  .account-workspace .record-editor { padding: 12px; }
+  .detail-page :is(.detail-section,.sidebar-box,.resource-body,.course-overview-main > section,.market-product-layout > div > section) { padding: 18px; margin-bottom: 18px; }
+  .detail-page :is(.detail-heading,.profile-header,.course-page-heading) { gap: 16px; margin-bottom: 22px; }
+  .hub-directory-list .hub-directory-card { padding: 18px; }
+  .seller-steps > li { grid-template-columns: 36px minmax(0,1fr); gap: 14px; }
+  .seller-step-number { width: 36px; height: 36px; }
+}

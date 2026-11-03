@@ -180,7 +180,7 @@ try {
   assert.equal(homeDocument.querySelectorAll(".foundry-stage-total").length, 4);
   assert.ok(homeDocument.querySelector('.foundry-home-primary[href="/register?app=foundry&next=%2Fprojects%2Fnew"]'));
   assert.ok(homeDocument.querySelector(".foundry-home-collaboration .foundry-collaboration-example"));
-  assert.ok(homeDocument.querySelector('.foundry-home-footer a[href="/privacy"]'));
+  assert.ok(homeDocument.querySelector('.foundry-footer a[href="/privacy"]'));
   assert.ok(homeDocument.querySelector('head link[rel="stylesheet"][href^="/assets/"]'));
   assert.equal(homeDocument.querySelector("main.prose-page"), null);
   assert.equal(calls.some(call => call.path.includes("session") || call.path.includes("metrics")), false);

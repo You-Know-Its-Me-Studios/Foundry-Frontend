@@ -113,7 +113,7 @@ function CourseEditorBody({ id }: { id: string }) {
   if (!editor.form || !editor.course || !options.data) return <div className="container section"><ErrorBox error={editor.error || options.error} /><button className="button subtle" onClick={() => { void editor.reload(); void options.refresh(); }}>Retry</button></div>;
   const data = editor.form, props = { data, change, files, options: options.data, error: (path: string) => fields[path] };
   const savedChanges = !!editor.course.publishedVersion && !!editor.hasDraft;
-  return <div className="container section course-editor" ref={form}>
+  return <div className="container section course-editor course-operational operational-page" ref={form}>
     <header className="course-page-heading"><div><h1>{editor.course.publishedVersion ? "Edit Course" : "Create Course"}</h1><p className="muted">{data.title || "Private Draft"}</p></div><div className="actions"><button type="button" className="button subtle" disabled={pending || editor.saving} onClick={() => void run(async () => { await editor.flush(); if (alive.current) setNotice("Draft Saved"); })}>Save Draft</button><button type="button" className="button subtle" disabled={pending || uploading || checking || maximumStage < 4} onClick={() => void run(preview)}>Preview as Learner</button><Link to="/workspace/courses" className="text-link">My Courses</Link></div></header>
     <div className="course-save-state" role="status">{editor.saving ? "Saving Draft…" : editor.dirty ? "Unsaved Changes" : notice || "Draft Saved"}</div>
     <ErrorBox error={error || editor.error} />

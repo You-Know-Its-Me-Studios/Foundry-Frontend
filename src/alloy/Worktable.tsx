@@ -384,7 +384,7 @@ export function Worktable({
                 </button>
               </>
             )}
-            <button onClick={() => setHistory(!history)}>
+          <button className="alloy-text-action" onClick={() => setHistory(!history)}>
               <ClockCounterClockwise size={18} /> Iterations
             </button>
           </div>
@@ -576,7 +576,7 @@ export function Worktable({
             </span>
           </div>
           {version.mediaId && (
-            <button onClick={() => void urlAction.run(download)}>
+            <button className="alloy-text-action" onClick={() => void urlAction.run(download)}>
               <DownloadSimple size={19} /> Download
             </button>
           )}
@@ -589,9 +589,11 @@ export function Worktable({
           <ErrorNotice error={iterations.error || paging.error} retry={() => void iterations.refresh()} />
           {iterations.data?.nextVersion && <button disabled={paging.pending} onClick={() => void paging.run(moreIterations)}>Earlier Iterations</button>}
           {versions.map((v) => (
-            <div className="alloy-list-row" key={v.id}>
+            <div className="alloy-list-row alloy-iteration-row" key={v.id}>
               <button
-                className={v.id === version.id ? "active" : ""}
+                className="alloy-iteration-choice"
+                type="button"
+                aria-pressed={v.id === version.id}
                 onClick={() => {
                   setVersionId(v.id);
                   setAnchor(undefined);
@@ -606,6 +608,9 @@ export function Worktable({
               {(artifact.kind === "code" || artifact.kind === "text") &&
                 v.id !== version.id && (
                   <button
+                    className="alloy-secondary alloy-iteration-compare"
+                    type="button"
+                    aria-pressed={compareId === v.id}
                     onClick={() => setCompareId(compareId === v.id ? "" : v.id)}
                   >
                     {compareId === v.id ? "Stop Comparing" : "Compare Iterations"}
@@ -723,6 +728,7 @@ export function Worktable({
               {anchor && (
                 <button
                   type="button"
+                  className="alloy-text-action"
                   disabled={action.pending}
                   onClick={() => setAnchor(undefined)}
                 >

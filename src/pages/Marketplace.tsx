@@ -345,7 +345,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
             `/sign-in?next=${encodeURIComponent(`/marketplace/products/${id}`)}`,
           );
   return (
-    <div className={`container section market-page market-product-page ${p?.category === "small-games" ? "game-product" : ""}`}>
+    <div className={`container section market-page market-product-page detail-page ${p?.category === "small-games" ? "game-product" : ""}`}>
       <Link className="text-link" to="/marketplace">
         Marketplace
       </Link>
@@ -597,7 +597,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 </section>
               </div>
               <aside className="market-purchase">
-                <PricingCard titleBadge="Product License" priceLabel={productPrice(p)} status={marketLabel(p.releaseState)}>
+                <PricingCard valueKind={productPrice(p) === "Free" ? "text" : "amount"} titleBadge="Product License" priceLabel={productPrice(p)} status={marketLabel(p.releaseState)}>
                 <p>
                   By{" "}
                   <Link className="text-link" to={`/stores/${d.store.id}`}>
@@ -942,7 +942,7 @@ export function MarketplaceCart() {
       >
         {!state.data?.items.length ? (
           <Empty
-            title="Your Cart Is Empty"
+            icon="products" title="Your Cart Is Empty"
             body="Add a product and license option from its listing."
             action={
               <Link className="button" to="/marketplace">

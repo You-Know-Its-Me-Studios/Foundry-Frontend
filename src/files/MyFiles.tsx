@@ -31,7 +31,7 @@ function FilesContent() {
   const state = useResource(signal => fileApi.list({ view, ...(folder ? { folder } : {}), search, page, sort, direction }, signal), `my-files:${key}`);
   const [selected, setSelected] = useSessionSelection(`file-selection:${key}`, new Set<string>()), [grid, setGrid] = useSessionSelection("file-layout", false), [action, setAction] = useState<Action>(), [newFolder, setNewFolder] = useState(false), [preview, setPreview] = useState<FileRow>(), [error, setError] = useState<Error>(), [busy, setBusy] = useState(false), [dragging, setDragging] = useState(false);
   const openPicker = useUploadPicker(), narrowViewport = useNarrowFileLayout();
-  const narrow = narrowViewport && application === "foundry";
+  const narrow = narrowViewport;
   const change = (values: Record<string, string | null>) => { const next = new URLSearchParams(params); next.delete("page"); Object.entries(values).forEach(([name, value]) => value ? next.set(name, value) : next.delete(name)); setParams(next, { replace: Object.hasOwn(values, "search") }); };
   const rows = state.data?.items || [], chosen = rows.filter(row => selected.has(row.key));
   const run = async (work: () => Promise<unknown>) => { setBusy(true); setError(undefined); try { await work(); setSelected(new Set()); await state.refresh(); } catch (cause) { setError(cause instanceof Error ? cause : new Error("This change could not be saved.")); await state.refresh(); } finally { setBusy(false); } };
@@ -105,8 +105,11 @@ function DestructiveDialog({ action, close, done }: { action: Action; close: () 
 const readyFile = (row: FileRow) => !row.deletionPending && ["stored", "clean"].includes(row.state || "");
 function Preview({ row, close }: { row: FileRow; close: () => void }) {
   const src = fileApi.content(row), mime = row.mime || "";
+  const [failed, setFailed] = useState<string>(), [attempt, setAttempt] = useState(0);
+  const previewKey = `${src}:${attempt}`, unavailable = failed === previewKey;
+  const mediaEvents = { onError: () => setFailed(previewKey) };
   if (!readyFile(row)) return <Modal title={row.name} onClose={close}><p>{row.deletionPending ? "Deletion is pending." : row.state === "rejected" ? "This file did not pass validation." : "This file is not ready for preview or download. Check its status in Uploads."}</p></Modal>;
-  return <Modal title={row.name} onClose={close} wide><div className="my-files-preview">{mime.startsWith("image/") ? <img src={src} alt={row.name} /> : mime.startsWith("video/") ? <video controls src={src} /> : mime.startsWith("audio/") ? <audio controls src={src} /> : mime === "application/pdf" || mime.startsWith("text/") ? <iframe title={`Preview ${row.name}`} src={src} sandbox="" /> : <p>Preview is not available for this format.</p>}<a className="button subtle" href={fileApi.content(row, true)} target="_blank" rel="noopener noreferrer"><DownloadSimple size={17} />Download</a></div></Modal>;
+  return <Modal title={row.name} onClose={close} wide><div className="my-files-preview">{unavailable ? <ErrorBox error="This preview could not load. Try again, or use Download if you still have access to the file." retry={() => { setAttempt(value => value + 1); setFailed(undefined); }} /> : mime.startsWith("image/") ? <img key={previewKey} src={src} alt={row.name} {...mediaEvents} /> : mime.startsWith("video/") ? <video key={previewKey} controls src={src} {...mediaEvents} /> : mime.startsWith("audio/") ? <audio key={previewKey} controls src={src} {...mediaEvents} /> : mime === "application/pdf" || mime.startsWith("text/") ? <iframe key={previewKey} title={`Preview ${row.name}`} src={src} sandbox="" {...mediaEvents} /> : <p>Preview is not available for this format.</p>}<a className="button subtle" href={fileApi.content(row, true)} target="_blank" rel="noopener noreferrer"><DownloadSimple size={17} />Download</a></div></Modal>;
 }
 export function ExistingFilePicker({ close, choose, accept }: { close: () => void; choose: (row: FileRow) => void; accept: readonly string[] }) {
   const [folder, setFolder] = useState<string>(), [search, setSearch] = useState(""), [page, setPage] = useState(1);

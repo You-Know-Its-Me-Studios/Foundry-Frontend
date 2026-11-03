@@ -3,9 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
 import { humanDate, useResource } from "./state";
-import { ErrorNotice, Loading } from "./ui";
-
-const statusLabels: Record<string, string> = { "in-progress": "In Progress", "in-review": "In Review", backlog: "Backlog", blocked: "Blocked", open: "Open", resolved: "Resolved" };
+import { ErrorNotice, Loading, Status } from "./ui";
 
 const sections = [
   ["problems", "Problems and Blockers", "No Open Problems or Blockers"],
@@ -31,7 +29,7 @@ export function HubBriefing({ community, controls, purpose, visitId }: { communi
   const person = (id?: string) => state.data?.people.find(person => person.id === id) || catchUp.data?.people.find(person => person.id === id);
   const render = (item: BriefingEntry) => <li key={item.id}>
     <Link className="alloy-briefing-item" to={item.href}>
-      <div className="alloy-briefing-item-heading"><strong>{item.title}</strong>{item.status && <span className="alloy-briefing-status">{(statusLabels[item.status] || item.status)}</span>}</div>
+      <div className="alloy-briefing-item-heading"><strong>{item.title}</strong>{item.status && <Status value={item.status} />}</div>
       {item.excerpt && item.excerpt !== item.title && <p>{item.excerpt}</p>}
       <div className="alloy-briefing-meta">{item.room ? <span>#{item.room.name}</span> : <span>Kanban Board</span>}<span>{item.kind}</span>{item.iteration !== undefined && <span>Iteration {item.iteration}</span>}{person(item.ownerId) ? <span>{person(item.ownerId)!.name}</span> : person(item.authorId) && <span>{person(item.authorId)!.name}</span>}<time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>{humanDate(item.at)}</time></div>
     </Link>

@@ -31,19 +31,22 @@ export function NewsAttribution({
 export function NewsStory({
   article,
   featured = false,
+  directory = false,
 }: {
   article: NewsArticle;
   featured?: boolean;
+  directory?: boolean;
 }) {
   const [failedImage, setFailedImage] = useState<string>();
   const image = article.sourceId !== "techrepublic" && article.image;
-  const showImage = featured && image && failedImage !== image.url;
+  const expanded = featured || directory;
+  const showImage = expanded && image && failedImage !== image.url;
   const knownDimensions = image && Number.isSafeInteger(image.width) && Number(image.width) > 0 &&
     Number.isSafeInteger(image.height) && Number(image.height) > 0;
   const excerpt = article.excerpt?.trim();
   return (
     <article
-      className={`news-story${featured ? " news-story-featured" : ""}${showImage ? " news-story-with-image" : " news-story-text-only"}`}
+      className={`news-story${directory ? " news-story-directory" : ""}${featured ? " news-story-featured" : ""}${showImage ? " news-story-with-image" : " news-story-text-only"}`}
     >
       {showImage && (
         <figure className="news-image">
@@ -89,7 +92,7 @@ export function NewsStory({
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </h3>
-        {featured && excerpt && <p className="news-excerpt">{excerpt}</p>}
+        {expanded && excerpt && <p className="news-excerpt">{excerpt}</p>}
         {article.license && (
           <small className="news-license">
             <a
@@ -107,7 +110,7 @@ export function NewsStory({
             >
               {article.license.label}
             </a>
-            {featured &&
+            {expanded &&
               excerpt &&
               article.license.modified &&
               " · Excerpt Adapted"}

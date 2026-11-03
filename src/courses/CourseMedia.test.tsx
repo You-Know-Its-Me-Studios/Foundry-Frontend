@@ -23,7 +23,8 @@ it.each([false, true])("falls back on a failed thumbnail while keeping variant b
   expect(host.querySelector("img")).toBeNull();
   if (browse) expect(host.querySelector(".browse-media-fallback")).not.toBeNull();
   else {
-    expect(host.querySelector(".course-thumbnail-empty")?.textContent).toBe("No Thumbnail");
+    expect(host.querySelector(".course-thumbnail-empty")?.getAttribute("aria-label")).toBe("No course thumbnail");
+    expect(host.querySelector(".course-thumbnail-empty svg")).not.toBeNull();
     expect(host.querySelector(".course-difficulty")?.textContent).toBe("Beginner");
   }
   await act(() => root.render(createElement(CourseThumbnail, { courseId: "course", fileId: "second", difficulty: "beginner", version: 3, preview: true, browse })));

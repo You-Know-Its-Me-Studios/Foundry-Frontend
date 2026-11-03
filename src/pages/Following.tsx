@@ -27,7 +27,7 @@ function FollowingActivityBody() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 5);
   return (
-    <section className="mt">
+    <section className="mt operational-section">
       <div className="section-heading">
         <h2>Following</h2>
         <Link className="text-link" to="/workspace/following">
@@ -84,7 +84,7 @@ export function ManageFollowing() {
         }
       />
       <ErrorBox error={task.error} />
-      <section>
+      <section className="operational-section">
         <h2>Projects</h2>
         {projects.length ? (
           projects.map((p) => (
@@ -105,7 +105,7 @@ export function ManageFollowing() {
           <p>No Followed Projects</p>
         )}
       </section>
-      <section className="mt">
+      <section className="mt operational-section">
         <h2>Creators</h2>
         <DataState
           loading={creators.loading}

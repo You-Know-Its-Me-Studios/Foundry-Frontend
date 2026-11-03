@@ -130,9 +130,7 @@ button {
   border: 0;
   background: none;
 }
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
-select,
-textarea {
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]), select, textarea) {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--line);
@@ -155,7 +153,7 @@ select {
   padding-right: 30px;
   max-width: 100%;
 }
-.app-content :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select) {
+.app-content :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select:not([multiple]):not([size]), select:not([multiple])[size="1"]) {
   height: var(--foundry-control-height);
   min-height: var(--foundry-control-height);
   padding: 8px 12px;
@@ -165,6 +163,7 @@ select {
 .app-content select {
   padding-right: 30px;
 }
+.app-content select:is([multiple], [size]:not([size="1"])) { height: auto; min-height: 144px; padding: 8px 12px; }
 input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; flex: 0 0 18px; padding: 0; margin: 0; accent-color: var(--accent); }
 :focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 html[data-input-mode="pointer"] :is(input, select, textarea, button, a, [tabindex]):focus-visible { outline: none; }
@@ -501,49 +500,6 @@ hr {
 }
 .skip-link:focus {
   top: 12px;
-}
-.site-footer {
-  border-top: 1px solid var(--line);
-  padding: 40px 4.25% 52px;
-  margin-top: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.footer-top {
-  display: grid;
-  padding-bottom: 38px;
-}
-.footer-top .wordmark {
-  font-size: 21px;
-  color: var(--muted);
-}
-.footer-top p {
-  font-size: 12px;
-  margin-top: 13px;
-  line-height: 1.8;
-}
-.footer-top > div:not(:first-child) {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.footer-top strong {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  margin: 5px 0 5px;
-}
-.footer-top a:hover {
-  color: var(--accent);
-}
-.footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-  font-size: 10px;
-  color: var(--muted);
 }
 .demo-ribbon {
   position: fixed;
@@ -1863,9 +1819,10 @@ dialog > .actions {
   font-size: 12px;
   flex-wrap: wrap;
 }
-.compact-row > span {
+.compact-row > span:not(.badge):not(.count) {
   flex: 1;
 }
+.compact-row > :is(.badge, .count) { flex: 0 0 auto; }
 .compact-row > svg {
   color: var(--muted);
 }
@@ -2319,13 +2276,6 @@ dialog > .actions {
 .management-page .page-head .lede {
   font-size: 16px;
 }
-.management-tabs {
-  margin-bottom: 34px;
-}
-.management-tabs > a {
-  padding: 16px 25px;
-  font-size: 13px;
-}
 .management-overview {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
@@ -2487,10 +2437,7 @@ dialog > .actions {
   .editor-content {
     padding: 30px;
   }
-  .management-tabs > a {
-    padding-inline: 20px;
-  }
-  .manage-split {
+.manage-split {
     gap: 23px;
   }
   .milestone-card {
@@ -2636,9 +2583,6 @@ dialog > .actions {
   .manage-split {
     grid-template-columns: 1fr;
   }
-  .management-tabs > a {
-    padding-inline: 17px;
-  }
 }
 @media (max-width: 767px) {
   .app-content,
@@ -2653,46 +2597,7 @@ dialog > .actions {
     width: 30px;
     min-width: 30px;
   }
-  .site-footer {
-    padding: 33px 20px 55px;
-  }
-  .footer-top {
-    padding-bottom: 30px;
-  }
-  .footer-top > div:first-child {
-    grid-column: 1/-1;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 25px;
-  }
-  .footer-top > div:first-child p {
-    margin-top: 0;
-    font-size: 10px;
-  }
-  .footer-top .wordmark {
-    font-size: 21px;
-  }
-  .footer-top > div:not(:first-child) {
-    gap: 12px;
-  }
-  .footer-top strong {
-    font-size: 11px;
-  }
-  .footer-top a {
-    font-size: 11px;
-  }
-  .footer-bottom {
-    align-items: flex-start;
-    gap: 20px;
-    font-size: 9px;
-    line-height: 1.8;
-  }
-  .footer-bottom > span:last-child {
-    max-width: 210px;
-    text-align: right;
-  }
-  .demo-ribbon {
+.demo-ribbon {
     padding-inline: 20px;
     height: 32px;
     font-size: 9px;
@@ -3384,14 +3289,7 @@ dialog > .actions {
   .management-page .page-head > .actions {
     margin-top: 23px;
   }
-  .management-tabs {
-    margin-bottom: 26px;
-  }
-  .management-tabs > a {
-    font-size: 11px;
-    padding: 14px 16px;
-  }
-  .management-overview .panel {
+.management-overview .panel {
     padding: 23px;
   }
   .management-overview .panel p {
@@ -3656,10 +3554,7 @@ dialog > .actions {
   .small-grid .summary-card > strong {
     font-size: 29px;
   }
-  .management-tabs > a {
-    padding-inline: 15px;
-  }
-  .manage-role-list > .panel {
+.manage-role-list > .panel {
     padding: 22px 19px;
   }
   .manage-role-list > .panel > .section-heading .actions {
@@ -3681,16 +3576,7 @@ dialog > .actions {
   .report-card .section-heading {
     gap: 15px;
   }
-  .footer-top > div:first-child p {
-    font-size: 10px;
-  }
-  .footer-bottom {
-    font-size: 8px;
-  }
-  .footer-bottom > span:last-child {
-    max-width: 185px;
-  }
-  .demo-ribbon {
+.demo-ribbon {
     padding-inline: 15px;
     font-size: 8px;
   }
@@ -3845,11 +3731,6 @@ dialog > .actions {
 .record-editor .option-grid .choice-chip {
   font-size: var(--foundry-label-size);
 }
-.record-editor .proficiency-definition {
-  margin: -4px 0 23px;
-  font-size: 11px;
-  color: var(--muted);
-}
 .record-editor > details {
   margin: 25px 0 5px;
 }
@@ -3982,9 +3863,6 @@ dialog > .actions {
 }
 .account-note:empty {
   display: none;
-}
-.site-footer .footer-top > div:first-child {
-  align-items: flex-start;
 }
 .application-panel .empty {
   padding-top: 15px;
@@ -4410,9 +4288,6 @@ dialog > .actions {
 .community-header > .page-head, .community-header > .resource-byline { margin: 0; }
 .resource-section > * { margin-block: 0; min-width: 0; }
 .resource-body.content-stack > .actions { margin-block: 0; }
-.footer-top > div:first-child {
-  flex-wrap: wrap;
-}
 .record-row {
   flex-wrap: wrap;
 }
@@ -4483,3 +4358,14 @@ html[data-input-mode="pointer"] .ui-button:focus-visible { outline: none !import
 .app-dialog[data-application="alloy"] .button:not(.subtle):not(.danger) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .my-files[data-application="alloy"] .button:not(.subtle):not(.danger):hover:not(:disabled),
 .app-dialog[data-application="alloy"] .button:not(.subtle):not(.danger):hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+.bento-pricing-label, .bento-price-text { font-family: var(--body); }
+.bento-pricing-label { font-weight: 600; }
+.profile-photo-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 16px; }
+.profile-photo-copy { display: grid; justify-items: start; gap: 10px; min-width: 0; }
+.profile-photo-label { font-size: var(--foundry-label-size, 14px); font-weight: 600; }
+.profile-photo-copy small { font-size: var(--type-help-size); line-height: 1.5; color: var(--muted); }
+.profile-photo-field > :not(.avatar):not(.profile-photo-copy) { grid-column: 2; }
+.profile-photo-field[data-application="alloy"] { --text: var(--alloy-text); --muted: var(--alloy-muted); --panel: var(--alloy-surface); --panel2: var(--alloy-raised); --line: var(--alloy-border); --accent: var(--alloy-primary); }
+.profile-photo-field[data-application="alloy"] .avatar { border-radius: 50%; font: 600 18px/1 var(--body); }
+.profile-photo-field[data-application="alloy"] .profile-photo-label { font-size: var(--alloy-body-size); }

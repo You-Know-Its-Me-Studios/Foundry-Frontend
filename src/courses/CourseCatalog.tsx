@@ -187,7 +187,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
       </div>
     );
   return (
-    <div className="course-page">
+    <div className="course-page course-operational">
       <PageHead
         variant="operational"
         title="My Courses"

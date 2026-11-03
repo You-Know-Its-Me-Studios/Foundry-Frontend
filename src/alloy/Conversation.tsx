@@ -750,7 +750,7 @@ function ConversationContent({ id }: { id: string }) {
           {thread && (
             <div className="alloy-thread-banner">
               <span>Thread</span>
-              <button onClick={() => setThread(undefined)}>
+              <button className="alloy-text-action" onClick={() => setThread(undefined)}>
                 <X size={16} /> All Messages
               </button>
             </div>
@@ -763,6 +763,7 @@ function ConversationContent({ id }: { id: string }) {
                   : searchResource.data ? `${matches?.length} Search Results` : searchResource.error ? "Search Unavailable" : "Searching…"}
               </span>
               <button
+                className="alloy-text-action"
                 onClick={() => {
                   setMatches(null);
                   const next = new URLSearchParams(params);
@@ -894,6 +895,7 @@ function ConversationContent({ id }: { id: string }) {
               <span>Room Workbench</span>
               {detail.artifacts.map((artifact) => (
                 <button
+                  className="alloy-text-action"
                   key={artifact.id}
                   onClick={() => { const next = new URLSearchParams(params); next.set("artifact", artifact.id); setParams(next); }}
                 >
@@ -1551,7 +1553,7 @@ function ConversationMenu({
             Room Permissions
           </button>
         )}
-        <button onClick={() => setReport(true)}>
+        <button className="alloy-text-action" onClick={() => setReport(true)}>
           <Flag size={18} /> {room ? "Report Room" : "Report Conversation"}
         </button>
         {conversation.kind === "group" && !conversation.permissions.owner && (

@@ -104,7 +104,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   };
   return (<RelatedData related={record?.related || joined.data}>
     <div
-      className={`container section expansion-page community-detail ${kind === "sessions" ? "session-detail" : ""}`}
+      className={`container section expansion-page community-detail detail-page ${kind === "sessions" ? "session-detail" : ""}`}
     >
       <ErrorBox error={joined.error} />
       {joined.error && <button className="text-link" onClick={() => void joined.refresh()}>Retry Linked Details</button>}
@@ -255,7 +255,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 <ErrorBox error={task.error} />
               </article>
               <aside className="resource-aside">
-                <PricingCard titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : label(kind)} priceLabel={kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
+                <PricingCard valueKind={kind === "resources" && (r.access === "free" || r.plusIncluded) ? "text" : "amount"} titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : label(kind)} priceLabel={kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
                   {kind === "resources" ? (
                     <>
                       <div className="tags">
@@ -297,7 +297,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                     <>
                       <p className="eyebrow">{label(kind)}</p>
                       <p>
-                        <DateLabel value={r.createdAt} />
+                        Listing Created: <DateLabel value={r.createdAt} />
                       </p>
                     </>
                   )}

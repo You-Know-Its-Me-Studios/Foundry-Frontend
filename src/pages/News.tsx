@@ -98,7 +98,7 @@ export function News() {
               </p>
               <div className="news-list">
                 {result.items.map((article) => (
-                  <NewsStory key={article.id} article={article} featured />
+                  <NewsStory key={article.id} article={article} directory />
                 ))}
               </div>
             </>

@@ -118,7 +118,7 @@ export function Billing() {
                   </>
                 ) : null}
               </PricingCard>
-              <PricingCard titleBadge="Introductions" priceLabel={a.entitlements.introductionsUnlimited ? "Included" : a.entitlements.introductions.toLocaleString()} priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}>
+              <PricingCard titleBadge="Introductions" valueKind={a.entitlements.introductionsUnlimited ? "text" : "amount"} priceLabel={a.entitlements.introductionsUnlimited ? "Included" : a.entitlements.introductions.toLocaleString()} priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}>
                 {a.entitlements.introductionsUnlimited && <p>New introductions do not use credits. Your stored credit balances are preserved.</p>}
                 <dl className="compact-definition">
                   <div>

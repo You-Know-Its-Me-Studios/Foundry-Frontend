@@ -5,7 +5,8 @@ import { pages, faq } from "../src/content/information-copy";
 import { paths as learningGuides } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
 import { homeCopy } from "../src/home/content";
-import { HomeDocument } from "./HomeDocument";
+import { HomeDocument, PublicHeader } from "./HomeDocument";
+import { FoundryFooter } from "../src/components/FoundryFooter";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
@@ -176,7 +177,12 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const rewritten = new HTMLRewriter()
     .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"]', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags, { html: true }); } })
-    .on("#root", { element: element => { if (page) element.setInnerContent(page.path === "/" ? page.html : `<header class="site-header"><div class="site-header-inner"><a class="brand" href="/" aria-label="Foundry Home"><img src="/media/foundry-mark.webp?v=amber" alt=""><span>foundry</span></a><nav aria-label="Main Navigation"><a href="/projects">Projects</a> · <a href="/people">People</a> · <a href="/learning">Learning</a> · <a href="/marketplace">Marketplace</a></nav></div></header><main id="main" class="container section prose-page">${page.html}</main><footer class="container"><a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/help">Help</a></footer>`, { html: true }); } })
+    .on("#root", { element: element => {
+      if (!page) return;
+      const header = page.path === "/" ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(PublicHeader, { pathname: url.pathname })));
+      const footer = page.path === "/" ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(FoundryFooter)));
+      element.setInnerContent(page.path === "/" ? page.html : `${header}<main id="main" class="container section prose-page">${page.html}</main>${footer}`, { html: true });
+    } })
     .transform(new Response(response.body, { status, headers }));
   return request.method === "HEAD" ? new Response(null, rewritten) : rewritten;
 }

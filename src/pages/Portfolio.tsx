@@ -161,6 +161,7 @@ export function Publishing() {
   return (
     <>
       <PageHead
+        variant="operational"
         eyebrow="Professional Portfolio"
         title={isDemoMode ? "Publishing" : "Portfolio Publishing"}
         actions={

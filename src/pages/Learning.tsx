@@ -53,7 +53,7 @@ export function Learning({
 }) {
   const [params, setParams] = useSearchParams(),
     person = usePerson();
-  const publicBrowse = kind === "resources" || kind === "sessions";
+  const publicBrowse = kind === "resources" || kind === "sessions" || kind === "crews";
   const Header = publicBrowse ? BrowseHeader : PageHead;
   const [browseFiltersOpen, setBrowseFiltersOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(
@@ -330,7 +330,7 @@ export function Learning({
             />
           ) : (
             <>
-              <div className={publicBrowse ? "browse-grid" : "directory-list"}>
+              <div className={kind === "crews" ? "hub-directory-list" : publicBrowse ? "browse-grid" : "directory-list"}>
                 {state.data.items.map((r: any) =>
                   kind === "resources" ? (
                     <ResourceCard
@@ -341,7 +341,7 @@ export function Learning({
                   ) : kind === "sessions" ? (
                     <SessionCard browse session={r} key={r.id} />
                   ) : (
-                    <article key={r.id} className="record-row">
+                    <article key={r.id} className={kind === "crews" ? "record-row hub-directory-card" : "record-row"}>
                       <div>
                         <div className="tags">
                           {r.demo && <span>Demo</span>}
@@ -454,7 +454,7 @@ export function Learning({
           categories={params.get("categories")?.split(",") || []}
           disciplines={params.get("disciplines")?.split(",") || []}
         />
-        {!publicBrowse && kind !== "crews" && (
+        {!publicBrowse && (
           <LearningNavigation
             active={kind === "reviews" ? "reviews" : "resources"}
           />
@@ -466,7 +466,7 @@ export function Learning({
             onClose={() => setBrowseFiltersOpen(false)}
             filters={
               <>
-                <LearningNavigation
+                {kind !== "crews" && <LearningNavigation
                   active={
                     kind === "sessions"
                       ? challenges
@@ -474,7 +474,7 @@ export function Learning({
                         : "sessions"
                       : "resources"
                   }
-                />
+                />}
                 {filters}
               </>
             }

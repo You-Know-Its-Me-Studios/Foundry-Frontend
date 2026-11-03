@@ -38,6 +38,7 @@ import {
   ConversationAvatar,
   FLUX_AVATAR,
   spaceTypeLabel,
+  Status,
 } from "./ui";
 import {
   Conversations,
@@ -260,9 +261,9 @@ function Shell() {
       onClick={() => setNavigationOpen(true)}
       aria-controls="alloy-navigation"
       aria-expanded={navigationOpen}
+      aria-label="Navigation"
     >
       <List size={18} />
-      <span>Navigation</span>
     </button>
   );
   const foundryLink = (
@@ -297,7 +298,7 @@ function Shell() {
         {mobileNavigation}
         <Link className="alloy-header-brand" to="/alloy" aria-label="Alloy Home Base"><img src="/media/alloy-emblem.svg?v=amber" alt="" width={24} height={24} /><span>Alloy</span></Link>
         <nav className="alloy-context-path" aria-label="Current Location"><span aria-hidden="true">/</span><HubSelector hubs={communities} selected={community} next={home?.pages?.hubs} loading={loading} loadMore={() => loadPage("hubs", undefined, home?.pages?.hubs)} /><span aria-hidden="true">/</span><span className="alloy-context-section">{current?.subject || (community ? location.pathname.includes("/settings") ? "Hub Settings" : params.get("view") === "board" ? "Kanban Board" : params.get("view") === "work" ? "Workbench" : "Briefing" : title)}</span></nav>
-        <div className="alloy-context-actions">{community && <><Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/members`}><UsersThree size={16} /><span>Members{typeof community.memberCount === "number" ? ` · ${community.memberCount}` : ""}</span></Link>{community.permissions?.manageInvites && <Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/invitations`}><Plus size={16} />Invite</Link>}{(community.permissions?.owner || community.permissions?.manageRooms || community.permissions?.manageMembers) && <Link className="alloy-icon" to={`/alloy/communities/${community.id}/settings`} aria-label="Hub Settings" data-tooltip="Hub Settings"><GearSix size={17} /></Link>}</>}{foundryLink}</div>
+        <div className="alloy-context-actions">{community && <div className="alloy-hub-context-actions"><Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/members`}><UsersThree size={16} /><span>Members{typeof community.memberCount === "number" ? ` · ${community.memberCount}` : ""}</span></Link>{community.permissions?.manageInvites && <Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/invitations`}><Plus size={16} />Invite</Link>}{(community.permissions?.owner || community.permissions?.manageRooms || community.permissions?.manageMembers) && <Link className="alloy-icon" to={`/alloy/communities/${community.id}/settings`} aria-label="Hub Settings" data-tooltip="Hub Settings"><GearSix size={17} /></Link>}</div>}{foundryLink}</div>
       </header>
       <aside
         className="alloy-sidebar"
@@ -763,7 +764,7 @@ function HomeScreen() {
                         </span>
                         <h3>{item.title}</h3>
                         <p>{item.body}</p>
-                        <span>{item.state}</span>
+                        <Status value={item.state} />
                       </Link>
                     ))}
                   </div>

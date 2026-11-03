@@ -117,6 +117,7 @@ import "./components/notifications.css";
 import { MarketplaceDemo } from "./pages/MarketplaceDemo";
 import { SellerAgreement } from "./pages/SellerAgreement";
 import "./mobile.css";
+import "./operational.css";
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 function AlloyRoute() {
   React.useEffect(() => {

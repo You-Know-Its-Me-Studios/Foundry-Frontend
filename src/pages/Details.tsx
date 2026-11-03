@@ -82,7 +82,7 @@ export function ProjectDetail() {
   const milestones = data.milestones.filter((m) => m.projectId === p.id);
   const follows = data.follows.some((f) => f.projectId === p.id);
   return (
-    <>
+    <div className="detail-page project-detail-page">
       <div className="container detail-top">
         <Link className="back-link" to="/projects">
           <ArrowLeft size={16} />
@@ -415,7 +415,7 @@ export function ProjectDetail() {
                   <div>
                     {m.title}
                     <small>
-                      {enumLabel(m.status)} · {m.dueAt}
+                      {enumLabel(m.status)} · <DateLabel value={m.dueAt} />
                     </small>
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export function ProjectDetail() {
           <ReportButton kind="project" targetId={p.id} />
         </aside>
       </div>
-    </>
+    </div>
   );
 }
 export function RoleDetail() {
@@ -452,7 +452,7 @@ export function RoleDetail() {
     (m) => m.projectId === p.id && m.profileId === person?.id,
   );
   return (
-    <div className="container role-detail section">
+    <div className="container role-detail section detail-page">
       <Link className="back-link" to={`/projects/${p.id}#roles`}>
         <ArrowLeft size={16} />
         {p.name} / Roles
@@ -525,6 +525,7 @@ export function RoleDetail() {
             />
           ) : !available ? (
             <Empty
+              icon="recruitment"
               title={
                 r.status === "closed"
                   ? "This Role Is Closed"
@@ -838,7 +839,7 @@ export function PersonDetail() {
   );
   const blocked = actor?.blockedIds.includes(profile.id);
   return (
-    <div className="container person-detail section">
+    <div className="container person-detail section detail-page">
       <Link className="back-link" to="/people">
         <ArrowLeft size={16} />
         All People

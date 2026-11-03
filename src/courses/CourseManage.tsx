@@ -23,7 +23,7 @@ function Manage({ courseId }: { courseId: string }) {
     finally { busy.current = false; setPending(false); }
   };
   const course = state.data?.course;
-  return <div className="course-page"><Link to="/workspace/courses" className="text-link">Back to My Courses</Link><DataState loading={state.loading} error={state.error} retry={() => void state.refresh()}>{course && <>
+  return <div className="course-page course-operational"><Link to="/workspace/courses" className="text-link">Back to My Courses</Link><DataState loading={state.loading} error={state.error} retry={() => void state.refresh()}>{course && <>
     <PageHead variant="operational" title={course.title || "Untitled Course"} actions={<><Link className="button" to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}>Edit Course</Link><Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}/dashboard`}>Dashboard</Link>{course.publishedVersion > 0 && <Link className="button subtle" to={coursePath(courseId)}>View Published Course</Link>}<Link className="button subtle" to={coursePath(courseId, { preview: true })}>Preview as Learner</Link></>} />
     <p>{course.state === "draft" ? "Private Draft" : course.state === "published" ? `Published · Version ${course.publishedVersion}` : "Unpublished"}{state.data?.hasDraft && course.publishedVersion > 0 && " · Unpublished Changes"}</p>
     {course.pricingMode === "paid" && <CourseSale course={course} refresh={() => void state.refresh()} />}

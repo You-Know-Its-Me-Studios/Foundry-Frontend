@@ -35,8 +35,8 @@ export function CourseThumbnail({
             onError={() => setFailed(source)}
           />
         ) : (
-          <span className="browse-media-fallback">
-            <BookOpen size={42} weight="thin" />
+          <span className="browse-media-fallback course-thumbnail-empty" role="img" aria-label="No course thumbnail">
+            <BookOpen size={42} weight="thin" aria-hidden="true" />
           </span>
         )}
       </div>
@@ -51,7 +51,7 @@ export function CourseThumbnail({
           onError={() => setFailed(source)}
         />
       ) : (
-        <span className="course-thumbnail-empty">No Thumbnail</span>
+        <span className="course-thumbnail-empty" role="img" aria-label="No course thumbnail"><BookOpen size={42} weight="thin" aria-hidden="true" /></span>
       )}
       {difficulty && (
         <span className="course-difficulty">{difficultyLabel(difficulty)}</span>

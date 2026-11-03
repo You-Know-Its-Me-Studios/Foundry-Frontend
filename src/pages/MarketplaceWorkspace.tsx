@@ -653,12 +653,12 @@ export function MarketplaceSupport() {
                 </p>
               ))}
             </section>
-          ) : (
+          ) : state.data?.items.length ? (
             <Empty
               title="Select a Request or Contact a Seller"
               body="Start with the seller for ordinary product issues. Foundry receives escalated and direct safety or rights reports."
             />
-          )}
+          ) : null}
           {library.loading || (productId && productContext.loading) ? (
             <Pending label="Loading Product Context…" />
           ) : library.error ||
@@ -676,9 +676,9 @@ export function MarketplaceSupport() {
               {null}
             </DataState>
           ) : !productChoices.size && !productId ? (
-            <Empty
+            !selected && state.data?.items.length ? null : <Empty
               title="Choose the Product You Need Help With"
-              body="Open a product for a pre-purchase question, or start from an order in your Library. Fraud, safety, security and rights concerns can be reported directly from a product."
+              body="Open a product for a pre-purchase question, or start from an order in your Library. Start with the seller for ordinary product issues; Foundry receives escalated and direct fraud, safety, security or rights reports."
               action={
                 <Link className="button" to="/marketplace">
                   Browse Products

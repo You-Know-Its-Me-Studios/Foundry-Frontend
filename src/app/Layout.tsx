@@ -1,3 +1,5 @@
+import { DataState } from "../components/ExpansionUI";
+import { FoundryFooter } from "../components/FoundryFooter";
 import { HeaderNavigation } from "./HeaderNavigation";
 import { usePageScroll } from "./usePageScroll";
 import { authenticationPath, isAuthenticationPath } from "../domain/application";
@@ -9,7 +11,7 @@ import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { workspaceContext } from "../domain/workspace-navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -43,12 +45,47 @@ function FoundryLayout() {
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
-  const { data, mfaChallenge, account, application } = useApp();
+  const { data, mfaChallenge, account, application, appLoading } = useApp();
   const hasDemoData =
     data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const location = useLocation();
+  const [collapsedNavigation, setCollapsedNavigation] = useState(false);
+  useLayoutEffect(() => {
+    const element = header.current;
+    const inner = element?.querySelector<HTMLElement>(".site-header-inner");
+    if (!element || !inner) return;
+    let active = true;
+    const measure = () => {
+      if (!active) return;
+      const navigation = element.querySelector<HTMLElement>("#app-navigation");
+      const brand = element.querySelector<HTMLElement>(".brand");
+      const account = element.querySelector<HTMLElement>(".header-account, .header-sign-in, .header-account-loading");
+      if (!navigation || !brand) return;
+      const probe = navigation.cloneNode(true) as HTMLElement;
+      probe.removeAttribute("id");
+      probe.dataset.open = "false";
+      probe.querySelectorAll("[id]").forEach(child => child.removeAttribute("id"));
+      probe.className = "site-navigation site-navigation-measure";
+      probe.setAttribute("aria-hidden", "true");
+      probe.inert = true;
+      inner.append(probe);
+      const required = probe.getBoundingClientRect().width + brand.getBoundingClientRect().width + (account?.getBoundingClientRect().width || 0);
+      const style = getComputedStyle(inner);
+      const available = inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const gaps = parseFloat(style.columnGap || "24") * 2;
+      probe.remove();
+      if (active) setCollapsedNavigation(required + gaps > available);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(inner);
+    void document.fonts.ready.then(measure);
+    return () => { active = false; observer.disconnect(); };
+  }, [person?.id, appLoading, !!mfaChallenge, alloyUnread, alloyUnreadError, location.pathname]);
+  useEffect(() => { if (!collapsedNavigation) setMenu(false); }, [collapsedNavigation]);
   useEffect(() => {
     if (!menu) return;
     header.current
@@ -69,7 +106,6 @@ function FoundryLayout() {
       document.removeEventListener("pointerdown", outside);
     };
   }, [menu]);
-  const location = useLocation();
   const isHome = location.pathname === "/";
   useEffect(() => {
     setMenu(false);
@@ -90,6 +126,7 @@ function FoundryLayout() {
       </a>
       <header
         className={`site-header${isHome ? " foundry-home-header" : ""}`}
+        data-navigation={collapsedNavigation ? "collapsed" : "inline"}
         ref={header}
         onBlur={(event) => {
           if (
@@ -143,52 +180,10 @@ function FoundryLayout() {
       <div className={`app-content${isHome ? " foundry-home-content" : ""}`}>
         <main id="main">
           <PolicyNotices />
-          {routeData.loading && !isHome ? <p role="status" className="container section">Loading…</p> : routeData.error && !isHome ? <div className="container section"><p role="alert">{routeData.error.message}</p><button className="button subtle" onClick={() => void routeData.refresh()}>Retry</button></div> : <><Outlet key={data.session.profileId || "public"} />{!isHome && <div className="container"><RoutePages /></div>}</>}
+          {routeData.loading && !isHome ? <p role="status" className="container section">Loading…</p> : routeData.error && !isHome ? <div className="container section"><DataState variant="page" loading={false} error={routeData.error} retry={() => void routeData.refresh()}>{null}</DataState></div> : <><Outlet key={data.session.profileId || "public"} />{!isHome && <div className="container"><RoutePages /></div>}</>}
         </main>
         {location.pathname !== "/" && (
-          <footer className="site-footer">
-            <div className="footer-top">
-              <div>
-                <Link className="wordmark" to="/">
-                  Foundry
-                </Link>
-              </div>
-              <div>
-                <strong>Explore</strong>
-                <Link to="/projects">Projects</Link>
-                <Link to="/people">People</Link>
-                <Link to="/learning">Learning</Link>
-                <Link to="/marketplace">Marketplace</Link>
-                <Link to="/how-it-works">How It Works</Link>
-              </div>
-              <div>
-                <strong>Foundry</strong>
-                <Link to="/about">About</Link>
-                <Link to="/help">Help & FAQ</Link>
-                <Link to="/guidelines">Community Guidelines</Link>
-              </div>
-              <div>
-                <strong>The Details</strong>
-                <Link to="/news">News</Link>
-                <Link to="/terms">Terms of Service</Link>
-                <Link to="/commercial-access-agreement">
-                  Foundry Commercial Access Agreement
-                </Link>
-                <Link to="/privacy">Privacy Policy</Link>
-                <Link to="/pricing">Pricing</Link>
-                {isDemoSite && (
-                  <a href="https://joinfoundry.xyz">Live Foundry</a>
-                )}
-                {isDemoMode && <Link to="/preview">About This Preview</Link>}
-              </div>
-            </div>
-            <div className="footer-bottom">
-              <span>Foundry · 2026</span>
-              {(isDemoMode || hasDemoData) && (
-                <span>Demo Content Included</span>
-              )}
-            </div>
-          </footer>
+          <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode || hasDemoData} previewLinks={<>{isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
         )}
       </div>
       {(isDemoMode || hasDemoData) && (
@@ -446,7 +441,7 @@ function WorkspaceNavigation() {
 export function WorkspaceLayout() {
   return (
     <RequireSession>
-      <div className="workspace-main container section">
+      <div className="workspace-main container section operational-page">
         <Outlet />
       </div>
     </RequireSession>

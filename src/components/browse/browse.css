@@ -587,6 +587,7 @@
   border-bottom: 1px solid var(--line);
 }
 .browse-card-compact > .browse-media {
+  align-self: start;
   grid-column: 1;
   grid-row: 1 / span 6;
   margin: 0;
