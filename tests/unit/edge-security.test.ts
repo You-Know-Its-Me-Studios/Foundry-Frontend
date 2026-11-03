@@ -19,6 +19,7 @@ describe("public edge security", () => {
     expect(result.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
     expect(result.headers.get("Content-Security-Policy")).toContain(`'sha256-${createHash("sha256").update(initialHeaderFitScript()).digest("base64")}'`);
     expect(result.headers.get("Content-Security-Policy")).not.toContain("unsafe-inline");
+    expect(result.headers.get("Content-Security-Policy")).toContain("https://static.cloudflareinsights.com");
     expect(result.headers.get("Content-Security-Policy-Report-Only")).toContain("connect-src");
     expect(result.headers.get("Strict-Transport-Security")).toBe("max-age=31536000");
     expect(result.headers.get("Strict-Transport-Security")).not.toContain("includeSubDomains");
