@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Bell, CaretDown } from "@phosphor-icons/react";
+import { Bell } from "@phosphor-icons/react";
 
 /** Reserves the real controls' geometry without guessing identity or read state. */
 export function HeaderAccountPending() {
@@ -16,10 +16,7 @@ export function HeaderAccountPending() {
         </span>
       </span>
       <span className="header-profile" aria-hidden="true">
-        <span className="avatar small" />
-        <span className="icon-button account-toggle">
-          <CaretDown size={16} />
-        </span>
+        <span className="icon-button account-avatar-button"><span className="avatar small" /></span>
       </span>
     </div>
   );

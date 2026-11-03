@@ -156,7 +156,7 @@
   .site-header .header-actions {
     gap: 4px;
   }
-  .site-header :is(.icon-button, .header-profile .account-toggle) {
+  .site-header .icon-button {
     min-width: 44px;
     min-height: 44px;
   }

@@ -414,6 +414,10 @@ try {
     const { checkPageFrameBrowser } = await import("./test-page-frame-browser.mjs");
     await checkPageFrameBrowser({ port, fixturePort, publicData });
   }
+  if (process.env.ACCOUNT_MENU_BROWSER_CHECK === "1") {
+    const { checkAccountMenuBrowser } = await import("./test-account-menu-browser.mjs");
+    await checkAccountMenuBrowser({ port, fixturePort, publicData });
+  }
   if (process.env.CSP_BROWSER_CHECK === "1") {
     const { chromium } = await import("@playwright/test");
     const browser = await chromium.launch({ channel: "chrome", headless: true });

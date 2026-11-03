@@ -61,7 +61,7 @@ export async function checkHeaderBrowser({ port, fixturePort, publicData }) {
         const pendingSlot = await page.locator(".header-account-slot").boundingBox();
         if (width === 1920 || width === 390) await page.screenshot({ path: join(artifacts, `${width}-${signedIn ? "member" : "guest"}-pending.png`) });
         releaseSession();
-        await page.locator(signedIn ? ".header-profile .account-toggle" : ".header-sign-in").waitFor();
+        await page.locator(signedIn ? ".header-profile .account-avatar-button" : ".header-sign-in").waitFor();
         await page.evaluate(() => document.fonts.ready);
         const header = await page.locator(".site-header").boundingBox();
         const slot = await page.locator(".header-account-slot").boundingBox();
@@ -106,13 +106,14 @@ export async function checkHeaderBrowser({ port, fixturePort, publicData }) {
           assert.equal(await page.locator(".site-navigation").isVisible(), false);
         }
         if (signedIn) {
-          await page.locator(".header-profile .account-toggle").click();
+          await page.locator(".header-profile .account-avatar-button").click();
           await page.locator(".header-account-menu").waitFor();
           await page.keyboard.press("Escape");
           await page.locator(".notification-menu > button").click();
           await page.getByRole("button", { name: "Open notification center", exact: false }).or(page.getByRole("link", { name: "Open notification center", exact: false })).waitFor();
           await page.keyboard.press("Escape");
-          await page.locator(".account-link").click();
+          await page.locator(".header-profile .account-avatar-button").click();
+          await page.locator('.header-account-menu a[href="/workspace"]').click();
           await page.waitForURL("https://joinfoundry.xyz/workspace");
           assert.equal(await page.evaluate(() => window.__headerNode === document.querySelector(".site-header")), true, "Workspace replaced the shared header");
         }

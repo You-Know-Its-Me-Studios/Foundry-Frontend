@@ -146,17 +146,17 @@ it("retains a first-time editor's contextual activity and closes its disclosure 
 it("opens account tools while closing public navigation and follows the existing settings route", async () => {
   await mount();
   const navigation = button('[aria-controls="app-navigation"]'),
-    account = button('[aria-controls="account-options"]');
+    account = button('.account-avatar-button');
   await click(navigation);
   await click(account);
   expect(navigation.getAttribute("aria-expanded")).toBe("false");
   expect(account.getAttribute("aria-expanded")).toBe("true");
   expect(
-    container.querySelector('#account-options a[href="/workspace"]'),
+    container.querySelector('.header-account-menu a[href="/workspace"]'),
   ).not.toBeNull();
   await click(
     container.querySelector<HTMLAnchorElement>(
-      '#account-options a[href="/workspace/settings"]',
+      '.header-account-menu a[href="/workspace/settings"]',
     )!,
   );
   expect(account.getAttribute("aria-expanded")).toBe("false");

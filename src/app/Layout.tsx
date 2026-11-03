@@ -2,19 +2,18 @@ import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { FoundryHeader } from "./FoundryHeader";
 import { headerNeedsCollapse } from "./headerFit";
-import { HeaderAccountPending } from "../components/HeaderAccountSlot";
+import { HeaderAccount } from "./HeaderAccount";
 import { usePageScroll } from "./usePageScroll";
-import { authenticationPath, isAuthenticationPath } from "../domain/application";
+import { isAuthenticationPath } from "../domain/application";
 
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { OnboardingProvider } from "../onboarding/state";
 import { OnboardingShell } from "../onboarding/Gate";
 import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
-import { NotificationMenu } from "../components/NotificationMenu";
 import { workspaceContext } from "../domain/workspace-navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   Bell,
@@ -27,11 +26,11 @@ import {
   Flask,
   CaretDown,
 } from "@phosphor-icons/react";
-import { useApp, usePerson, useTask } from "./state";
-import { Avatar, RequireSession, ErrorBox, Pending } from "../components/ui";
+import { useApp, usePerson } from "./state";
+import { RequireSession, ErrorBox, Pending } from "../components/ui";
 import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
-import { authClient, isDemoMode, isDemoSite } from "../services/api";
+import { isDemoMode, isDemoSite } from "../services/api";
 import { updatePublicMetadata } from "./publicMetadata";
 import { isAccountDestination } from "./AccountLayout";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
@@ -200,100 +199,6 @@ function FoundryLayout() {
         </aside>
       )}
     </>
-  );
-}
-function HeaderAccount() {
-  const person = usePerson(),
-    { appLoading, mfaChallenge, application } = useApp(),
-    location = useLocation(), navigate = useNavigate(), task = useTask();
-  const [open, setOpen] = useState(false),
-    root = useRef<HTMLDivElement>(null),
-    toggle = useRef<HTMLButtonElement>(null);
-  useEffect(() => setOpen(false), [location.pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        toggle.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open]);
-  if (appLoading) return <HeaderAccountPending />;
-  if (!person || mfaChallenge)
-    return (
-      <Link
-        className="button subtle header-sign-in"
-        to={authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/sign-in", application, location.pathname + location.search)}
-      >
-        {mfaChallenge ? "Complete Sign-In" : "Log In"}
-      </Link>
-    );
-  return (
-    <div className="header-account">
-      <NotificationMenu key={person.id} />
-      <div
-        className="header-profile"
-        ref={root}
-        onBlur={(event) => {
-          if (
-            event.relatedTarget &&
-            !event.currentTarget.contains(event.relatedTarget as Node)
-          )
-            setOpen(false);
-        }}
-      >
-        <Link
-          className="account-link"
-          to="/workspace"
-          aria-label={`${person.name} · Workspace`}
-          title={`${person.name} · Workspace`}
-        >
-          <Avatar person={person} size="small" />
-        </Link>
-        <button
-          className="icon-button account-toggle"
-          ref={toggle}
-          aria-label="Account Options"
-          aria-expanded={open}
-          aria-controls="account-options"
-          onClick={() => setOpen(!open)}
-        >
-          <CaretDown size={16} />
-        </button>
-        {open && (
-          <nav
-            id="account-options"
-            className="header-account-menu"
-            aria-label="Account Options"
-          >
-            <span className="header-account-name">{person.name}</span>
-            <Link to="/workspace/files"><Folder size={18} /> My Files</Link>
-            <Link to="/workspace">
-              <SquaresFour size={18} /> Workspace
-            </Link>
-            <Link to="/workspace/settings">
-              <Gear size={18} /> Profile & Account
-            </Link>
-            <Link to="/workspace/notifications/preferences">
-              <Bell size={18} /> Notification Preferences
-            </Link>
-            <button disabled={task.pending} onClick={() => void task.run(async () => { await authClient.logout(); navigate(authenticationPath("/sign-in", application), { replace: true }); })}>Sign Out</button>
-            <button disabled={task.pending} onClick={() => void task.run(async () => { await authClient.logoutAll(); navigate(authenticationPath("/sign-in", application), { replace: true }); })}>Sign Out of Both Apps</button>
-            <ErrorBox error={task.error} />
-          </nav>
-        )}
-      </div>
-    </div>
   );
 }
 function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
