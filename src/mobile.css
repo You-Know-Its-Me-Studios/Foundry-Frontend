@@ -177,10 +177,6 @@
     border-radius: 8px;
   }
   /* Discovery uses its existing modal filter workflow and a search-first toolbar. */
-  .app-content .browse-page {
-    width: calc(100% - 20px);
-    padding: 16px;
-  }
   .app-content .browse-toolbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

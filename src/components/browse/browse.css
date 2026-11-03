@@ -1,13 +1,5 @@
 .browse-page {
   --foundry-control-height: 34px;
-  width: calc(100% - 64px);
-  max-width: 1600px;
-  margin: 28px auto 64px;
-  padding: 28px;
-  border: 1px solid #2a2d2f;
-  border-radius: 18px;
-  background: #111314;
-  color: #eeede8;
 }
 .browse-header {
   display: flex;
@@ -516,10 +508,6 @@
   font-size: 13px;
 }
 @media (max-width: 1150px) {
-  .browse-page {
-    width: calc(100% - 32px);
-    padding: 24px;
-  }
   .browse-layout {
     grid-template-columns: 184px minmax(0, 1fr);
     gap: 28px;
@@ -530,11 +518,6 @@
 }
 @media (max-width: 800px) {
   .browse-layout > .browse-sidebar { display: none; }
-  .browse-page {
-    padding: 20px;
-    margin-top: 16px;
-    border-radius: 12px;
-  }
   .browse-layout {
     display: block;
   }
@@ -555,10 +538,6 @@
   }
 }
 @media (max-width: 520px) {
-  .browse-page {
-    width: calc(100% - 20px);
-    padding: 16px;
-  }
   .browse-grid {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 28px;

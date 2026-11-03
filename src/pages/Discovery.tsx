@@ -1,4 +1,5 @@
 import { readData } from "../services/data";
+import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
 import {
   SaveSearchButton,
@@ -204,7 +205,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
       ).length;
   return (
     <RelatedData related={result?.related}>
-      <div className="browse-page">
+      <PageFrame className="browse-page">
         <BrowseHeader
           title={people ? "People" : "Projects"}
           body={
@@ -663,7 +664,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
             )}
           </div>
         </BrowseLayout>
-      </div>
+      </PageFrame>
     </RelatedData>
   );
 }

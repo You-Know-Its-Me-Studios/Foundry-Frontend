@@ -53,5 +53,5 @@ it("leaves the other information page renderer in place", async () => {
   expect(host.querySelector("h1")?.textContent).toBe("About Foundry");
   expect(host.querySelector(".prose-sections")).not.toBeNull();
   expect(host.querySelector(".information-contents")).not.toBeNull();
-  expect(host.querySelector(".how-it-works-panel")).toBeNull();
+  expect(host.querySelector(".how-it-works-layout")).toBeNull();
 });

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRelatedData } from "../app/data";
+import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader, BrowseLayout, BrowseToolbar, BrowseFilterToggle } from "../components/browse/BrowseLayout";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../components/browse/BrowseCard";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -74,7 +75,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
   };
   if (!mine)
     return (
-      <div className="browse-page">
+      <PageFrame className="browse-page">
         <BrowseHeader
           title="Courses"
           body="Self-paced instruction with practical work."
@@ -191,7 +192,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
             onPage={(value) => setParams({ page: String(value) })}
           />
         </BrowseLayout>
-      </div>
+      </PageFrame>
     );
   return (
     <div className="course-page course-operational">

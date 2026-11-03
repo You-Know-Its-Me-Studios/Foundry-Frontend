@@ -3,7 +3,10 @@ import { useNews } from "../app/useNews";
 import { newsService } from "../services/news";
 import { NEWS_TOPICS, newsQuery, type NewsTopic } from "../domain/news";
 import { NewsStory } from "../components/News";
-import { ErrorBox, PageHead, Pending } from "../components/ui";
+import { ErrorBox, Pending } from "../components/ui";
+import { PageFrame } from "../components/PageFrame";
+import { BrowseHeader } from "../components/browse/BrowseLayout";
+import "../news.css";
 export function News() {
   const [params, setParams] = useSearchParams(),
     { topics, page, invalidTopic } = newsQuery(params);
@@ -33,8 +36,8 @@ export function News() {
   };
   const result = state.data;
   return (
-    <div className="container news-directory section">
-      <PageHead title="AI Development News" />
+    <PageFrame className="news-directory">
+      <BrowseHeader title="AI Development News" />
       <div className="news-topics" role="group" aria-label="News Topics">
         <button
           className="chip"
@@ -126,6 +129,6 @@ export function News() {
           )}
         </>
       )}
-    </div>
+    </PageFrame>
   );
 }

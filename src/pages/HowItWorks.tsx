@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
 import { pages } from "../content/information-copy";
 import { authenticationPath } from "../domain/application";
+import { PageFrame } from "../components/PageFrame";
 import "./how-it-works.css";
 
 // Retain the old section and journey hashes after grouping the same guidance.
@@ -24,9 +25,9 @@ export function HowItWorks() {
           "/projects/new",
         );
   return (
-    <div className="container how-it-works-page">
+    <PageFrame>
       <article
-        className="how-it-works-panel"
+        className="how-it-works-layout"
         aria-labelledby="how-it-works-title"
       >
         <header className="how-it-works-introduction" id="choose">
@@ -63,6 +64,6 @@ export function HowItWorks() {
             ))}
         </ol>
       </article>
-    </div>
+    </PageFrame>
   );
 }

@@ -1,0 +1,29 @@
+.page-frame {
+  width: calc(100% - 64px);
+  max-width: 1600px;
+  margin: 28px auto 64px;
+  padding: 28px;
+  border: 1px solid #2a2d2f;
+  border-radius: 18px;
+  background: #111314;
+  color: #eeede8;
+}
+@media (max-width: 1150px) {
+  .page-frame {
+    width: calc(100% - 32px);
+    padding: 24px;
+  }
+}
+@media (max-width: 800px) {
+  .page-frame {
+    padding: 20px;
+    margin-top: 16px;
+    border-radius: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .page-frame {
+    width: calc(100% - 20px);
+    padding: 16px;
+  }
+}
