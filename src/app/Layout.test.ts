@@ -150,7 +150,7 @@ it("does not expose a loaded account's tools while MFA is pending", () => {
   };
   const html = render("/workspace/settings");
   expect(html).toContain("Complete Sign-In");
-  expect(html).not.toContain('class="account-link"');
+  expect(html).not.toContain('class="icon-button account-avatar-button"');
   expect(html).not.toContain('aria-label="Workspace"');
   expect(html).not.toContain('aria-label="Notifications"');
 });

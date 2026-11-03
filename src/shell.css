@@ -110,16 +110,7 @@
   border-left: 1px solid var(--line);
   padding-left: 20px;
 }
-.header-profile {
-  position: relative;
-  gap: 4px;
-}
-.account-link {
-  display: flex;
-  align-items: center;
-  color: var(--text);
-}
-.header-account .avatar {
+.account-avatar-button .avatar {
   width: 34px;
   height: 34px;
   border: 1px solid var(--line);
@@ -128,11 +119,17 @@
 .header-account .icon-button {
   flex-shrink: 0;
 }
-.header-profile .account-toggle {
-  width: 28px;
-  min-width: 28px;
-  min-height: var(--foundry-control-height);
-  padding: 4px;
+.header-profile .account-avatar-button {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+}
+.account-avatar-button:hover,
+.account-avatar-button[aria-expanded="true"] {
+  background: var(--panel2);
 }
 .header-sign-in {
   white-space: nowrap;
@@ -150,42 +147,95 @@
   display: none;
 }
 .header-account-menu {
-  position: absolute;
-  top: calc(100% + var(--popover-gap));
-  right: 0;
-  width: min(320px, calc(100vw - 32px));
-  max-height: calc(100dvh - 110px);
+  position: fixed;
+  z-index: 3;
   overflow: auto;
-  display: grid;
-  gap: 4px;
-  padding: var(--popover-padding);
+  overscroll-behavior: contain;
+  padding: 0;
   background: var(--popover-bg);
   border: 1px solid var(--popover-border);
-  border-radius: var(--popover-radius);
+  border-radius: 12px;
   box-shadow: 0 16px 32px #0005;
+  font: 400 0.933333rem/1.4 var(--body);
 }
-.header-account-name {
-  padding: 4px 10px 12px;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-  font-size: 12px;
-}
-.header-account-menu a {
+.header-account-menu :is(a, button) {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: var(--foundry-control-height);
-  padding: 8px 10px;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: transparent;
   color: var(--text);
-  font-size: 13px;
-  border-radius: 4px;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
 }
-.header-account-menu a:hover {
-  color: var(--accent);
-  background: var(--bg);
+.header-account-menu :is(a, button):is(:hover, :focus-visible) {
+  background: var(--panel2);
+}
+.header-account-menu :is(a, button):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: -2px;
 }
 .header-account-menu svg {
   flex-shrink: 0;
+  width: 1.285714em;
+  height: 1.285714em;
+  color: var(--muted);
+}
+.header-account-menu .header-account-identity {
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 0;
+}
+.header-account-identity .avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.header-account-identity-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.header-account-identity-copy strong {
+  font-weight: 500;
+}
+.header-account-handle {
+  color: var(--muted);
+  font-size: 0.857143em;
+}
+.header-account-view {
+  color: var(--accent);
+  font-size: 0.857143em;
+}
+.header-account-group {
+  padding: 6px;
+  border-top: 1px solid var(--popover-border);
+}
+.header-account-sign-out :is(button, svg) {
+  color: var(--error);
+}
+.header-account-menu button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+.header-account-feedback {
+  padding: 0 16px 12px;
+  overflow-wrap: anywhere;
+  font-size: 0.857143em;
+}
+.header-account-feedback p {
+  margin: 0;
 }
 .workspace-navigation {
   display: flex;
@@ -333,14 +383,6 @@
     padding: 8px;
     overflow-wrap: anywhere;
   }
-  .header-account-menu {
-    position: fixed;
-    inset: calc(var(--site-header-height, 68px) + 8px) 16px auto;
-    width: auto;
-    max-width: 400px;
-    margin-left: auto;
-    max-height: calc(100dvh - var(--site-header-height, 68px) - 28px);
-  }
 }
 @media (max-width: 480px) {
   .site-header-inner {
@@ -363,16 +405,9 @@
   .header-account {
     gap: 4px;
   }
-  .header-account .avatar {
+  .account-avatar-button .avatar {
     width: 30px;
     height: 30px;
-  }
-  .header-profile {
-    gap: 0;
-  }
-  .header-profile .account-toggle {
-    width: 24px;
-    min-width: 24px;
   }
   .header-sign-in {
     padding-inline: 10px;

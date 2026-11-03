@@ -45,7 +45,7 @@ async function inspect(route) {
 for (const route of routes) await inspect(route);
 await page.goto("http://127.0.0.1:4173/sign-in");
 await page.getByRole("button", { name: /Morgan Vale/ }).click();
-await page.locator(".account-link").waitFor();
+await page.locator(".account-avatar-button").waitFor();
 for (const route of [
   "/workspace",
   "/workspace/projects",
@@ -74,7 +74,7 @@ for (const route of [
   await inspect(route);
 await page.goto("http://127.0.0.1:4173/sign-in?next=/moderation");
 await page.getByRole("button", { name: /Jules Reed/ }).click();
-await page.locator(".account-link").waitFor();
+await page.locator(".account-avatar-button").waitFor();
 await inspect("/moderation");
 await mkdir("qa", { recursive: true });
 await writeFile("qa/interface-review.json", JSON.stringify(records, null, 2));
