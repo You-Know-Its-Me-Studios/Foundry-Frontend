@@ -44,6 +44,10 @@ Wrangler **4.152.0** is pinned in the lockfile and supports both setup-form comm
 
 Cloudflare must serve/attach the relevant hostname before it can route that hostname. The configuration does not claim to provision arbitrary portfolio domains. Current backend session/CORS settings recognize the established Foundry domains, not arbitrary `workers.dev` origins. Public server-rendered portfolio metadata can work on Workers previews, but authenticated browser flows require an explicitly allowed preview origin and compatible cookie behavior, or the established production hostname after a separately authorized cutover. Do not weaken backend origin checks or proxy credentials to hide this limitation.
 
+The production frontend disables its unneeded default `workers.dev` hostname. Version preview URLs remain enabled for the established branch-review workflow. The separate delivery Worker's `workers.dev` hostname remains the configured, signed delivery origin and must not be removed with the frontend hostname.
+
+The frontend Worker redirects nonlocal HTTP requests to HTTPS before dispatch. HSTS applies only to the current hostname (`max-age=31536000`); no subdomain or preload commitment is made. Application scripts are restricted to the same origin and the exact SHA-256 hash of the trusted synchronous header-fit script, calculated from the emitted implementation after bundling. This preserves first-paint measurement without another network request. A broader report-only CSP exercises the existing API, upload, preview and delivery origins before those additional directives are enforced. Report-only violations remain visible in browser developer tools; this rollout does not create a telemetry collection endpoint.
+
 ## Local Checks
 
 ```sh

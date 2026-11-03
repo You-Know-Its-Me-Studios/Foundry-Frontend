@@ -4,6 +4,8 @@ import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource } from "./discovery";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
 import { publicRedirectResponse } from "./public-redirect";
+import { initialHeaderFitScript } from "../src/app/headerFit";
+import { publicReadHeaders } from "./edge-identity";
 
 interface Env {
   ASSETS: Fetcher;
@@ -22,12 +24,22 @@ const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
+  "Strict-Transport-Security": "max-age=31536000",
+  "Content-Security-Policy": "script-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com; media-src 'self' https: blob:; frame-src 'self' https://api.joinfoundry.xyz https://foundry-delivery.youknowitsmestudios.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'none'",
 };
 
-function withSecurityHeaders(response: Response): Response {
+let headerScriptHash: Promise<string> | undefined;
+async function withSecurityHeaders(response: Response): Promise<Response> {
   const copy = new Response(response.body, response);
   for (const [name, value] of Object.entries(securityHeaders))
     copy.headers.set(name, value);
+  // Hash the exact emitted script after bundling, so formatting changes cannot
+  // invalidate the policy or add a round trip before the first header layout.
+  headerScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(initialHeaderFitScript())).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
+  const scriptPolicy = `script-src 'self' 'sha256-${await headerScriptHash}'`;
+  for (const header of ["Content-Security-Policy", "Content-Security-Policy-Report-Only"])
+    copy.headers.set(header, copy.headers.get(header)!.replace("script-src 'self'", scriptPolicy));
   return copy;
 }
 
@@ -91,6 +103,12 @@ export default {
   async scheduled(controller: ScheduledController, env: Env) { await runPaymentJobs(controller, env); },
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+      url.protocol = "https:";
+      url.port = "";
+      if (url.hostname === "www.joinfoundry.xyz") url.hostname = "joinfoundry.xyz";
+      return withSecurityHeaders(new Response(null, { status: 308, headers: { Location: url.href } }));
+    }
     if (url.hostname === "www.joinfoundry.xyz") {
       url.hostname = "joinfoundry.xyz";
       url.protocol = "https:";
@@ -121,7 +139,7 @@ export default {
       if (discovery) return withSecurityHeaders(discovery);
     }
     const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
-    let response = withSecurityHeaders(await env.ASSETS.fetch(assetRequest));
+    let response = await withSecurityHeaders(await env.ASSETS.fetch(assetRequest));
     if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
       const alloy = /^\/alloy(?:\/|$)/.test(url.pathname);
       response.headers.delete("Content-Length");
@@ -152,6 +170,7 @@ export default {
         ? `${base}${isDemoHost(url.hostname) ? "/showcase/domain" : ""}/portfolio-metadata/${match![1]}`
         : `${base}/portfolio-host/${encodeURIComponent(url.hostname)}`;
       const remote = await fetch(endpoint, {
+        headers: await publicReadHeaders(new URL(endpoint), request, env.PAYMENT_JOB_SECRET),
         signal: AbortSignal.timeout(8000),
       });
       if (!remote.ok) return response;

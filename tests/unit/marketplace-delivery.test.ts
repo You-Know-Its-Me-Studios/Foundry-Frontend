@@ -40,8 +40,25 @@ const env: any = {
   },
 };
 const context: any = { waitUntil: vi.fn() };
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 describe("Isolated Marketplace Delivery", () => {
+  it("authorizes HEAD before reading storage without starting delivery", async () => {
+    const fetcher = vi.fn(async (_url: string, _input: RequestInit) => Response.json({ authorized: true }));
+    vi.stubGlobal("fetch", fetcher);
+    const result = await worker.fetch(new Request(`https://delivery.test/download/${token()}/asset.txt`, { method: "HEAD" }), env, context);
+    expect(result.status).toBe(200);
+    expect(await result.text()).toBe("");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0][0]).toBe("https://api.joinfoundry.xyz/api/webhooks/marketplace/authorize");
+    expect(JSON.parse(fetcher.mock.calls[0][1].body as string)).not.toHaveProperty("event");
+    expect(fetcher.mock.invocationCallOrder[0]).toBeLessThan(env.UPLOADS.get.mock.invocationCallOrder[0]);
+  });
+  it("denies revoked HEAD access before reading any object metadata", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: {} }, { status: 403 })));
+    const result = await worker.fetch(new Request(`https://delivery.test/download/${token()}/asset.txt`, { method: "HEAD" }), env, context);
+    expect(result.status).toBe(403);
+    expect(env.UPLOADS.get).not.toHaveBeenCalled();
+  });
   it("rejects missing, forged, expired and non-product grants", async () => {
     for (const t of [
       "forged",

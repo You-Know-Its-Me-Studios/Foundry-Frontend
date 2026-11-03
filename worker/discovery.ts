@@ -12,12 +12,13 @@ import { emptyPublicView, publicResourceKey, PUBLIC_SNAPSHOT_ID, type PublicSnap
 import { newsQuery } from "../src/domain/news";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
 import { publicRedirect, publicRedirectResponse } from "./public-redirect";
+import { publicReadHeaders } from "./edge-identity";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
 const disallowed = ["/alloy", "/workspace", "/manage", "/moderation", "/api/", "/sign-in", "/register", "/onboarding", "/forgot-password", "/reset-password", "/verify-email", "/marketplace/cart", "/projects/new", "/projects/*/edit", "/learning/courses/*/tests/", "/*?*"];
 const bots = ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "Claude-SearchBot", "ClaudeBot", "Claude-User", "Google-Extended", "PerplexityBot", "Perplexity-User", "Applebot", "Applebot-Extended", "CCBot"];
-type Env = { API_BASE_URL: string };
+type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
 export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot }
 class DiscoveryFailure extends Error { constructor(readonly status: number) { super("Public content is unavailable"); } }
@@ -47,7 +48,9 @@ function textResponse(body: string, type: string, status = 200, cache = "public,
   return new Response(body, { status, headers: { "Content-Type": `${type}; charset=utf-8`, "Cache-Control": cache, "X-Content-Type-Options": "nosniff" } });
 }
 async function api(env: Env, path: string): Promise<unknown> {
-  const response = await fetch(`${env.API_BASE_URL.replace(/\/+$/, "")}${path}`, { headers: { Accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(10000), cache: "no-store" });
+  const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}${path}`);
+  const headers = env.publicRequest ? await publicReadHeaders(endpoint, env.publicRequest, env.PAYMENT_JOB_SECRET) : { Accept: "application/json" };
+  const response = await fetch(endpoint, { headers, redirect: "manual", signal: AbortSignal.timeout(10000), cache: "no-store" });
   if (!response.ok) throw new DiscoveryFailure(response.status === 404 || response.status === 403 ? 404 : 503);
   if (!response.headers.get("content-type")?.includes("application/json")) throw new DiscoveryFailure(503);
   const text = await response.text();
@@ -152,6 +155,7 @@ async function content(env: Env, path: string, version?: string | null, query = 
   }
 }
 export async function discoveryResource(request: Request, env: Env): Promise<Response | undefined> {
+  env = { ...env, publicRequest: request };
   const url = new URL(request.url), path = url.pathname, production = url.hostname === "joinfoundry.xyz";
   if (!["GET", "HEAD"].includes(request.method)) return;
   try {
@@ -180,6 +184,7 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
   }
 }
 export async function discoveryDocument(request: Request, env: Env, response: Response): Promise<Response> {
+  env = { ...env, publicRequest: request };
   const url = new URL(request.url);
   if (!["GET", "HEAD"].includes(request.method) || !response.headers.get("Content-Type")?.includes("text/html")) return response;
   let page: PageContent | undefined, status = response.status;

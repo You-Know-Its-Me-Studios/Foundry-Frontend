@@ -169,6 +169,8 @@ export default {
         grant.key.startsWith("private-agreements/")
       )
         throw Error("Invalid product-file scope.");
+      if (request.method === "HEAD")
+        await backend(env, { token }, "authorize", !!grant.demo);
       const demoResponse = grant.demo
         ? await backend(
             env,

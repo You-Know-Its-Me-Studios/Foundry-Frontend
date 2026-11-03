@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { getPlatformProxy } from "wrangler";
 import { JSDOM } from "jsdom";
-import { createServer, request as httpRequest } from "node:http";
+import { createServer } from "node:http";
+import { request as httpRequest } from "node:https";
 import { readFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -107,6 +108,8 @@ const worker = spawn(
     "node_modules/wrangler/bin/wrangler.js",
     "dev",
     "--local",
+    "--local-protocol",
+    "https",
     "--ip",
     "127.0.0.1",
     "--port",
@@ -141,6 +144,7 @@ function get(path, host = "joinfoundry.xyz", method = "GET") {
         port,
         path,
         method,
+        rejectUnauthorized: false,
         headers: {
           Host: host,
           Accept: "text/html",
@@ -172,6 +176,15 @@ function security(response) {
     response.headers["referrer-policy"],
     "strict-origin-when-cross-origin",
   );
+  assert.equal(response.headers["strict-transport-security"], "max-age=31536000");
+  const policy = response.headers["content-security-policy"];
+  assert.match(policy, /script-src 'self'/);
+  assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval/);
+  assert.match(response.headers["content-security-policy-report-only"], /connect-src/);
+  for (const script of new JSDOM(response.body).window.document.querySelectorAll("script:not([src]):not([type='application/json'])")) {
+    const hash = createHash("sha256").update(script.textContent).digest("base64");
+    assert.ok(policy.includes(`'sha256-${hash}'`), "The emitted initial script must match the enforced CSP hash");
+  }
 }
 
 try {
@@ -380,6 +393,42 @@ try {
   }
   const demo = await get("/portfolio/test", "demo.joinfoundry.xyz"); assert.match(demo.body, /Demo Portfolio/); assert.match(demo.headers["x-robots-tag"], /noindex/); assert.equal(calls.at(-1).path, "/api/showcase/domain/portfolio-metadata/test"); assert.match((await get("/robots.txt", "demo.joinfoundry.xyz")).body, /Disallow: \//); checks++;
   assert.ok(calls.every(call => !call.cookie && !call.authorization), "Visitor credentials leaked to the anonymous discovery API");
+  if (process.env.CSP_BROWSER_CHECK === "1") {
+    const { chromium } = await import("@playwright/test");
+    const browser = await chromium.launch({ channel: "chrome", headless: true });
+    try {
+      const context = await browser.newContext({ ignoreHTTPSErrors: true });
+      await context.route("**/*", async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== "https://joinfoundry.xyz") return route.abort();
+        const response = await context.request.get(`https://127.0.0.1:${port}${url.pathname}${url.search}`, { headers: { Host: "joinfoundry.xyz" } });
+        await route.fulfill({ response });
+      });
+      for (const width of [1280, 390]) {
+        const page = await context.newPage();
+        await page.setViewportSize({ width, height: 900 });
+        await page.addInitScript(() => {
+          window.__enforcedCspViolations = [];
+          window.__alloyStartupSeen = false;
+          new MutationObserver(() => {
+            if (document.documentElement?.hasAttribute("data-alloy-startup")) window.__alloyStartupSeen = true;
+          }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-alloy-startup"] });
+          document.addEventListener("securitypolicyviolation", event => {
+            if (event.disposition === "enforce") window.__enforcedCspViolations.push(event.violatedDirective);
+          });
+        });
+        for (const path of ["/", "/how-it-works", "/projects", "/alloy"]) {
+          await page.goto(`https://joinfoundry.xyz${path}`, { waitUntil: "networkidle" });
+          assert.deepEqual(await page.evaluate(() => window.__enforcedCspViolations), [], `${path} blocked an application script`);
+          if (path === "/alloy") assert.equal(await page.evaluate(() => window.__alloyStartupSeen), true, "Alloy initial appearance did not run");
+        }
+        await page.evaluate(() => { const script = document.createElement("script"); script.textContent = "window.__cspProbe = true"; document.head.appendChild(script); });
+        assert.equal(await page.evaluate(() => window.__cspProbe), undefined, "Unapproved inline script executed");
+        await page.close();
+      }
+      console.log("Passed rendered Chrome CSP/startup checks at desktop and narrow widths; unapproved inline execution blocked.");
+    } finally { await browser.close(); }
+  }
   console.log(`Passed ${checks} local workerd HTTP cases: initial readable public documents, protected shells, XML and robots policies, withdrawal, Markdown/discovery, branding, credentials, legacy redirects and assets. Synthetic backend responses; not a production crawl or provider verification.`);
 } catch (error) {
   await delay(100);
