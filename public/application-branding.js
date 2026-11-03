@@ -1,4 +1,7 @@
 (function () {
+  if (/^\/alloy(?:\/|$)/.test(location.pathname)) {
+    document.documentElement.setAttribute("data-alloy-startup", "");
+  }
   function apply(pathname, target = document, title) {
     let path = pathname;
     try { path = decodeURIComponent(pathname).toLowerCase(); } catch { path = "/"; }

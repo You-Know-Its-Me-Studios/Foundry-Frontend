@@ -401,6 +401,8 @@ export interface MediaAttachment {
   mime: string;
   size: number;
   state: "pending" | "stored";
+  scanState?: "quarantined" | "clean" | "rejected";
+  validationError?: string;
   createdAt: ISODate;
 }
 export interface Report {
