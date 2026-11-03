@@ -28,6 +28,7 @@ function CourseEditorBody({ id }: { id: string }) {
   const setGeneralUploadBusy = useCallback((value: boolean) => setUploadBusy("general", value), [setUploadBusy]);
   const [issues, setIssues] = useState<{ path: string; message: string }[]>(), [checkError, setCheckError] = useState<Error>(), [error, setError] = useState<Error>(), [notice, setNotice] = useState("");
   const [maximumStage, setMaximumStage] = useState(0), [attemptedStage, setAttemptedStage] = useState<number>(), [checking, setChecking] = useState(true);
+  const [initialized, setInitialized] = useState(false);
   const stage = Math.min(routeStage, maximumStage);
   const [pending, setPending] = useState(false), [focusPath, setFocusPath] = useState(""), [showAll, setShowAll] = useState(false);
   const [confirmation, setConfirmation] = useState<"reload" | "discard">();
@@ -38,7 +39,7 @@ function CourseEditorBody({ id }: { id: string }) {
   const refreshFiles = useCallback(async () => { const result = await courseServices.files(id); if (alive.current) setFiles(result.files); }, [id]);
   useEffect(() => { void refreshFiles().catch(value => { if (alive.current) setError(value as Error); }); }, [refreshFiles]);
   function applyChecklist(result: CourseChecklist, resume = false) {
-    setIssues(result.issues); setMaximumStage(result.maximumStage); setCheckError(undefined); setChecking(false);
+    setIssues(result.issues); setMaximumStage(result.maximumStage); setInitialized(true); setCheckError(undefined); setChecking(false);
     if (resume || routeStage > result.maximumStage) setStage(resume && !query.has("stage") ? result.earliestIncomplete ?? 4 : Math.min(routeStage, result.maximumStage));
   }
   useEffect(() => {
@@ -111,6 +112,7 @@ function CourseEditorBody({ id }: { id: string }) {
   }
   if (editor.loading || options.loading) return <div className="container section"><Pending label="Opening Course Editor…" /></div>;
   if (!editor.form || !editor.course || !options.data) return <div className="container section"><ErrorBox error={editor.error || options.error} /><button className="button subtle" onClick={() => { void editor.reload(); void options.refresh(); }}>Retry</button></div>;
+  if (!initialized) return <div className="container section"><ErrorBox error={checkError} />{checkError ? <button className="button subtle" onClick={() => void editor.reload()}>Retry Opening Course Editor</button> : <Pending label="Opening Course Editor…" />}</div>;
   const data = editor.form, props = { data, change, files, options: options.data, error: (path: string) => fields[path] };
   const savedChanges = !!editor.course.publishedVersion && !!editor.hasDraft;
   return <div className="container section course-editor course-operational operational-page" ref={form}>

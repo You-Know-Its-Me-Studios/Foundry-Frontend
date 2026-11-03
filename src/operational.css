@@ -124,6 +124,10 @@
 .detail-page :is(.sidebar-box,.resource-aside,.market-purchase,.course-overview-aside) h3 { font: 600 16px/1.4 var(--body); }
 .detail-page :is(.profile-sidebar,.project-sidebar,.resource-aside,.market-purchase,.course-overview-aside) { min-width: 0; }
 .detail-page .profile-header { padding-block: 0 24px; }
+.person-detail .profile-header > .profile-contact-actions { flex: 0 0 360px; min-height: 44px; }
+@media (max-width:800px) {
+  .person-detail .profile-header > .profile-contact-actions { flex-basis: 100%; min-height: 100px; align-content: start; justify-content: flex-start; }
+}
 .detail-page .back-link { margin-bottom: 20px; }
 .detail-page .project-cover { margin-block: 0 28px; }
 .seller-start { max-width: 1000px; }

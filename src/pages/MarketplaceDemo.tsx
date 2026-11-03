@@ -31,7 +31,7 @@ export function MarketplaceDemo() {
         This simulation collects no money or payment details.
       </p>
       <DataState
-        loading={data.loading}
+        loading={data.loading} hasData={data.data !== undefined}
         error={data.error}
         retry={() => void data.refresh()}
       >

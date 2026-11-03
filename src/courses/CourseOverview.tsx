@@ -25,7 +25,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
   const data = state.data;
   return <div className="container section course-page detail-page">
     {preview ? <CoursePreviewBar courseId={courseId} fromStage={fromStage} /> : <Link className="text-link" to="/learning">Back to Courses</Link>}
-    <DataState loading={state.loading} error={state.error} retry={() => void state.refresh()}>{data && <>
+    <DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()}>{data && <>
       <header className="course-page-heading"><div><h1>{data.details.title || "Untitled Course"}</h1><p>{data.details.summary}</p>{data.creator && <p className="small">By <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>{data.creator.name}</Link></p>}</div>{!preview && person?.id === data.course.ownerId && <Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}`}>Manage Course</Link>}</header>
       {!preview && <CourseVersions courseId={courseId} selected={data.version} entitled={data.entitled} latest={data.course.publishedVersion} />}
       <div className="course-overview-grid"><div className="course-overview-main">

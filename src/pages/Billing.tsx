@@ -55,7 +55,7 @@ export function Billing() {
         }
       />
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >

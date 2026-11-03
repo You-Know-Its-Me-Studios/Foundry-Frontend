@@ -27,7 +27,7 @@ export function AlloySettings({ section = "appearance" }: { section?: SettingsSe
 }
 function SettingsView({ section }: { section: SettingsSection }) {
   const settings = useAlloyPreferences(),
-    { home, loadPage } = useAlloy(),
+    { home, bootstrap, loading: navigationLoading, error: navigationError, loadPage } = useAlloy(),
     person = usePerson()!;
   const { data, services, act, refresh } = useApp();
   const shared = useResource(
@@ -37,7 +37,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
   );
   const action = useAction(),
     [status, setStatus] = useState("");
-  const disabled = settings.loading || settings.saving || action.pending;
+  const disabled = !settings.ready || settings.saving || action.pending;
   function save(patch: PreferencePatch) {
     setStatus("");
     void action.run(async () => {
@@ -81,20 +81,20 @@ function SettingsView({ section }: { section: SettingsSection }) {
         : "Browser notifications disabled on this device.",
     );
   }
-  if (settings.loading) return <Loading label="Loading Your Alloy Settings…" />;
-  if (!home)
+  if (!settings.ready && !settings.error) return <Loading label="Loading Your Alloy Settings…" />;
+  if (!settings.ready)
     return (
       <div className="alloy-settings">
         <PageTitle title="Settings" />
         <ErrorNotice
-          error={settings.error || "Your settings could not be loaded."}
+          error={settings.error}
           retry={() => void settings.refresh()}
         />
       </div>
     );
   const appearance = settings.preferences.appearance,
     notifications = settings.preferences.notifications;
-  const departedOverrides = home.departedOverrideIds || [];
+  const departedOverrides = bootstrap?.departedOverrideIds || [];
   return (
     <div className="alloy-settings">
       <PageTitle title="Settings" />
@@ -204,6 +204,8 @@ function SettingsView({ section }: { section: SettingsSection }) {
         <p>
           Hub alerts default to mentions. Muted conversations stay muted.
         </p>
+        {!home && navigationLoading && <Loading label="Loading Your Hubs…" />}
+        <ErrorNotice error={navigationError} retry={() => void settings.refresh()} />
         {home?.communities
           .filter((c) => c.joined)
           .map((community) => (
@@ -234,11 +236,11 @@ function SettingsView({ section }: { section: SettingsSection }) {
               </Select>
             </label>
           ))}
-        {home.pages?.hubs && <button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => loadPage("hubs", undefined, home.pages?.hubs))}>More Hubs</button>}
-        {!home?.communities.some((c) => c.joined) && (
+        {home?.pages?.hubs && <button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => loadPage("hubs", undefined, home.pages?.hubs))}>More Hubs</button>}
+        {home && !home.communities.some((c) => c.joined) && (
           <p>Join a hub to choose its alerts.</p>
         )}
-        {home && departedOverrides.length > 0 && (
+        {departedOverrides.length > 0 && (
           <button
             className="alloy-secondary"
             disabled={disabled}

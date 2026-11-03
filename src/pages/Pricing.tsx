@@ -29,7 +29,7 @@ export function Pricing() {
         body="Applications, replies and existing collaborations stay free."
       />
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -136,7 +136,7 @@ export function Pricing() {
       <section id="marketplace-plans" className="market-section">
         <h2>Marketplace Seller Plans</h2>
         <DataState
-          loading={marketplace.loading}
+          loading={marketplace.loading} hasData={marketplace.data !== undefined}
           error={marketplace.error}
           retry={() => void marketplace.refresh()}
         >

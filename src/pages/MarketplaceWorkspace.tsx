@@ -67,7 +67,7 @@ export function MarketplaceLibrary() {
       />
       <nav className="tab-bar" aria-label="Library History">{[["entitlements", "Products"], ["orders", "Orders & Preorders"], ["legacyOrders", "Earlier Purchases"]].map(([key, title]) => <button key={key} className={collection === key ? "active" : ""} aria-pressed={collection === key} onClick={() => { const next = new URLSearchParams(params); next.set("collection", key); next.delete("page"); next.delete("order"); setParams(next); }}>{title}</button>)}</nav>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -459,7 +459,7 @@ export function MarketplaceSupport() {
         <aside className="panel">
           <h2>Requests</h2>
           <DataState
-            loading={state.loading}
+            loading={state.loading} hasData={state.data !== undefined}
             error={state.error}
             retry={() => void state.refresh()}
           >
@@ -491,7 +491,7 @@ export function MarketplaceSupport() {
         <div>
           {caseId && (
             <DataState
-              loading={caseState.loading}
+              loading={caseState.loading} hasData={caseState.data !== undefined}
               error={caseState.error}
               retry={() => void caseState.refresh()}
             >
@@ -940,7 +940,7 @@ export function MarketplaceAdministration() {
       />
       <nav className="tab-bar wrapped-tabs" aria-label="Marketplace Administration">{["products", "stores", "reports", "orders", "refunds", "limits", "jobs", "policies", "reviews", "audit"].map(key => <button key={key} className={collection === key ? "active" : ""} aria-pressed={collection === key} onClick={() => setParams({ collection: key })}>{marketLabel(key)}</button>)}</nav>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >

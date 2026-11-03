@@ -37,4 +37,4 @@ export const courseServices = {
   completeUpload: (id: string, parts: { number: number; etag: string }[], options?: RequestOptions) => request<CourseFile>(`${root}/files/${path(id)}/complete`, "POST", { parts }, options),
   removeFile: (id: string, options?: RequestOptions) => request(`${root}/files/${path(id)}`, "DELETE", undefined, options),
 };
-export const courseFileUrl = (courseId: string, fileId: string, version?: number, preview = false) => applicationUrl(`${API_ROOT}${root}/${path(courseId)}/files/${path(fileId)}/content${query(version, preview)}`);
+export const courseFileUrl = (courseId: string, fileId: string, version?: number, preview = false, apiBase = API_ROOT) => applicationUrl(`${apiBase}${root}/${path(courseId)}/files/${path(fileId)}/content${query(version, preview)}`);

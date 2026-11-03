@@ -3,6 +3,7 @@ import { List } from "@phosphor-icons/react";
 import { HeaderNavigation } from "../src/app/HeaderNavigation";
 import { HomeHeroView } from "../src/home/HomeHeroView";
 import { HomeView } from "../src/home/HomeView";
+import { HeaderAccountSlot } from "../src/components/HeaderAccountSlot";
 
 // Public first paint uses the app's presentation, without reading account data or
 // importing browser-only services. Interactive controllers take over at startup.
@@ -41,15 +42,15 @@ export function PublicHeader({ pathname }: { pathname: string }) {
           </Link>
           <HeaderNavigation pathname={pathname} />
           <div className="header-actions">
-            <span className="header-account-loading muted" aria-busy="true">
-              Account
-            </span>
+            <HeaderAccountSlot />
             <button
               className="icon-button site-navigation-toggle"
               type="button"
               aria-label="Open Navigation"
               aria-expanded={false}
               aria-controls="app-navigation"
+              disabled
+              aria-busy="true"
             >
               <List size={23} />
             </button>

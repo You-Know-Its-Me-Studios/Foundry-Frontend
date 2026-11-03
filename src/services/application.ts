@@ -4,7 +4,7 @@ export type { Application } from "../domain/application";
 export const currentApplication = (): Application => typeof window === "undefined" ? "foundry" : resolveApplication(window.location.pathname, window.location.search);
 export const applicationHeaders = (application = currentApplication()) => ({ "X-Foundry-App": application });
 export function applicationUrl(value: string, application = currentApplication()) {
-  const url = new URL(value, window.location.origin);
+  const url = new URL(value, typeof window === "undefined" ? "https://joinfoundry.xyz" : window.location.origin);
   url.searchParams.set("app", application);
   return url.toString();
 }

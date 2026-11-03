@@ -158,7 +158,9 @@ export function MarketplaceStudio() {
         variant="operational"
         eyebrow="Marketplace"
         title={
-          selected?.permission === "visitor"
+          !state.data
+            ? "Storefront"
+            : selected?.permission === "visitor"
             ? "Storefront Invitations"
             : selected
               ? selected.permission === "manager"
@@ -192,7 +194,7 @@ export function MarketplaceStudio() {
         </p>
       )}
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -762,7 +764,7 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
         </Link>
       </div>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -888,7 +890,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
   const b = state.data;
   return (
     <DataState
-      loading={state.loading}
+      loading={state.loading} hasData={state.data !== undefined}
       error={state.error}
       retry={() => void state.refresh()}
     >
@@ -1270,7 +1272,7 @@ function StoreDiscounts({ store }: { store: PublicMarketStore }) {
     <section className="panel">
       <h2>Discount Codes & Scheduled Sales</h2>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -1455,7 +1457,7 @@ function StoreTransactions({ store }: { store: PublicMarketStore }) {
     <section className="panel">
       <h2>Product Orders & Transactions</h2>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >

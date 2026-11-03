@@ -1,6 +1,7 @@
 import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { HeaderNavigation } from "./HeaderNavigation";
+import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { usePageScroll } from "./usePageScroll";
 import { authenticationPath, isAuthenticationPath } from "../domain/application";
 
@@ -28,7 +29,7 @@ import {
   CaretDown,
 } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "./state";
-import { Avatar, RequireSession, ErrorBox } from "../components/ui";
+import { Avatar, RequireSession, ErrorBox, Pending } from "../components/ui";
 import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
 import { authClient, isDemoMode, isDemoSite } from "../services/api";
@@ -39,13 +40,27 @@ import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
 export function Layout() {
   return <RouteDataProvider><OnboardingProvider><FoundryLayout /></OnboardingProvider></RouteDataProvider>;
 }
+function protectedEntry(path: string) {
+  return /^\/(?:workspace|manage|moderation|administration)(?:\/|$)/.test(path) || path === "/projects/new" || /^\/projects\/[^/]+\/edit\/?$/.test(path) || path === "/marketplace/cart" || /^\/learning\/courses\/[^/]+\/(?:lessons|tests)\//.test(path);
+}
+function pendingTitle(path: string) {
+  if (path === "/marketplace/cart") return "Shopping Cart";
+  if (/\/courses\/[^/]+\/edit/.test(path)) return "Course Editor";
+  if (/\/courses\//.test(path)) return "Course";
+  if (isAccountDestination(path)) return "Profile & Account";
+  if (path.startsWith("/manage/")) return "Project Management";
+  if (path === "/projects/new" || /^\/projects\/[^/]+\/edit/.test(path)) return "Project Editor";
+  if (path.startsWith("/moderation")) return "Moderation";
+  if (path.startsWith("/administration")) return "Administration";
+  return ({ files: "My Files", notifications: "Notifications", storefront: "Storefront", recruitment: "Recruitment", saved: "Bookmarks", following: "Following", library: "Library", learning: "Learning Activity" } as Record<string, string>)[path.split("/")[2]] || "Your Workspace";
+}
 function FoundryLayout() {
   usePageScroll();
   const routeData = useRouteData();
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   const person = usePerson();
-  const { data, mfaChallenge, account, application, appLoading } = useApp();
+  const { data, mfaChallenge, account, application, appLoading, loadError, refresh, publicPresentation } = useApp();
   const hasDemoData =
     data.projects.some((p) => p.demo) || data.profiles.some((p) => p.demo);
   const [menu, setMenu] = useState(false);
@@ -62,7 +77,7 @@ function FoundryLayout() {
       if (!active) return;
       const navigation = element.querySelector<HTMLElement>("#app-navigation");
       const brand = element.querySelector<HTMLElement>(".brand");
-      const account = element.querySelector<HTMLElement>(".header-account, .header-sign-in, .header-account-loading");
+      const account = element.querySelector<HTMLElement>(".header-account-slot");
       if (!navigation || !brand) return;
       const probe = navigation.cloneNode(true) as HTMLElement;
       probe.removeAttribute("id");
@@ -107,6 +122,8 @@ function FoundryLayout() {
     };
   }, [menu]);
   const isHome = location.pathname === "/";
+  const publicSample = publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
+  const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
   useEffect(() => {
     setMenu(false);
     const cancelMetadata = updatePublicMetadata(location.pathname, location.search);
@@ -155,7 +172,7 @@ function FoundryLayout() {
               if ((event.target as Node) !== menuToggle.current) setMenu(false);
             }}
           >
-            <HeaderAccount />
+            <HeaderAccountSlot><HeaderAccount /></HeaderAccountSlot>
             <button
               ref={menuToggle}
               className="icon-button site-navigation-toggle"
@@ -169,18 +186,18 @@ function FoundryLayout() {
           </div>
         </div>
       </header>
-      {person &&
+      {(initializing && (location.pathname.startsWith("/workspace") || location.pathname.startsWith("/manage/") || location.pathname === "/projects/new" || /^\/projects\/[^/]+\/edit/.test(location.pathname)) || person &&
         !mfaChallenge &&
         (location.pathname.startsWith("/workspace") ||
           location.pathname.startsWith("/manage/") ||
           location.pathname === "/projects/new" ||
-          /^\/projects\/[^/]+\/edit/.test(location.pathname)) && (
-          <WorkspaceNavigation />
+          /^\/projects\/[^/]+\/edit/.test(location.pathname))) && (
+          <WorkspaceNavigation pending={initializing} />
         )}
       <div className={`app-content${isHome ? " foundry-home-content" : ""}`}>
         <main id="main">
           <PolicyNotices />
-          {routeData.loading && !isHome ? <p role="status" className="container section">Loading…</p> : routeData.error && !isHome ? <div className="container section"><DataState variant="page" loading={false} error={routeData.error} retry={() => void routeData.refresh()}>{null}</DataState></div> : <><Outlet key={data.session.profileId || "public"} />{!isHome && <div className="container"><RoutePages /></div>}</>}
+          {initializing ? <section className="container section operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <Pending label="Opening Your Account…" />}</section> : routeData.loading && !isHome ? <div className="container section operational-page"><Pending label="Loading This View…" /></div> : routeData.error && !isHome ? <div className="container section"><DataState variant="page" loading={false} error={routeData.error} retry={() => void routeData.refresh()}>{null}</DataState></div> : <><Outlet key={data.session.profileId || "public"} />{!isHome && <div className="container"><RoutePages /></div>}</>}
         </main>
         {location.pathname !== "/" && (
           <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode || hasDemoData} previewLinks={<>{isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
@@ -315,7 +332,7 @@ function HeaderAccount() {
     </div>
   );
 }
-function WorkspaceNavigation() {
+function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   const person = usePerson(),
     { workspace } = useApp(),
     location = useLocation();
@@ -388,9 +405,18 @@ function WorkspaceNavigation() {
       "/workspace";
   const selectedLabel =
     links.find(([path]) => path === selected)?.[1] || "Your Workspace";
+  useLayoutEffect(() => {
+    const nav = root.current?.querySelector<HTMLElement>("nav");
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current || nav.contains(document.activeElement) || getComputedStyle(nav).display === "none") return;
+    const area = nav.getBoundingClientRect(), item = current.getBoundingClientRect();
+    if (item.left < area.left) nav.scrollLeft -= area.left - item.left;
+    else if (item.right > area.right) nav.scrollLeft += item.right - area.right;
+  }, [selected, links.length, pending]);
   return (
     <section
       className="workspace-navigation"
+      aria-busy={pending || undefined}
       ref={root}
       data-open={open}
       onBlur={(event) => {
@@ -402,11 +428,12 @@ function WorkspaceNavigation() {
       }}
     >
       <div className="workspace-navigation-heading">
-        <Link to="/workspace" className="workspace-label">
+        <Link to="/workspace" className="workspace-label" aria-disabled={pending || undefined} tabIndex={pending ? -1 : undefined} onClick={event => { if (pending) event.preventDefault(); }}>
           Your Workspace
         </Link>
         <button
           ref={toggle}
+          disabled={pending}
           className="workspace-navigation-toggle"
           aria-expanded={open}
           aria-controls="workspace-navigation-links"
@@ -423,6 +450,9 @@ function WorkspaceNavigation() {
             to={path}
             className={selected === path ? "active" : undefined}
             aria-current={selected === path ? "page" : undefined}
+            aria-disabled={pending || undefined}
+            tabIndex={pending ? -1 : undefined}
+            onClick={event => { if (pending) event.preventDefault(); }}
           >
             <Icon size={17} />
             <span>{title}</span>

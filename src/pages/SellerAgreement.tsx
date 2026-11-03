@@ -12,7 +12,7 @@ export function SellerAgreement() {
     <div className="container narrow section prose-page">
       <PageHead title="Foundry Marketplace Seller Agreement" />
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={state.refresh}
       >

@@ -31,11 +31,13 @@ import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
 import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-500.css";
+import "./fonts.css";
 import "./styles/tailwind.css";
 import "./styles.css";
 import "./expansion.css";
 import "./live.css";
 import { AppProvider } from "./app/state";
+import { readPublicSnapshot } from "./app/publicSnapshot";
 import { installInputModality } from "./app/inputModality";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
@@ -180,10 +182,14 @@ function RouteError() {
     </div>
   );
 }
+let initialPublicSnapshot = readPublicSnapshot();
 function ApplicationRoot() {
   const location = useLocation();
   const application = resolveApplication(location.pathname, location.search);
-  return <AppProvider key={application} application={application}><AlloyUnreadBridge><Outlet /><UsageLimitNotice /><UploadManagerHost /></AlloyUnreadBridge></AppProvider>;
+  const presentation = React.useRef(initialPublicSnapshot), initialApplication = React.useRef(application);
+  if (application !== initialApplication.current) presentation.current = undefined;
+  React.useEffect(() => { initialPublicSnapshot = undefined; }, []);
+  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><Outlet /><UsageLimitNotice /><UploadManagerHost /></AlloyUnreadBridge></AppProvider>;
 }
 const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
   { path: "alloy/onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },

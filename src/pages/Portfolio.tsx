@@ -57,7 +57,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
       className={`container section public-portfolio ${site?.theme || "editorial"}`}
     >
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -177,7 +177,7 @@ export function Publishing() {
         </div>
       )}
       <DataState
-        loading={sites.loading}
+        loading={sites.loading} hasData={sites.data !== undefined}
         error={sites.error}
         retry={() => void sites.refresh()}
       >

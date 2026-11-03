@@ -97,6 +97,15 @@
   gap: 16px;
   margin-left: auto;
 }
+.header-account-slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 144px;
+  width: 144px;
+  min-height: var(--foundry-control-height, 40px);
+}
+.header-account-slot > .header-account-loading { width: 100%; text-align: right; }
 .header-account {
   gap: 16px;
   border-left: 1px solid var(--line);
@@ -195,12 +204,20 @@
 .workspace-navigation nav {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 1;
+  height: 48px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   gap: 4px 16px;
   min-width: 0;
 }
 .workspace-navigation nav a {
   display: flex;
+  flex: 0 0 auto;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   min-height: var(--foundry-control-height);
@@ -254,6 +271,9 @@
   .site-header:not([data-navigation]) .site-navigation { display: none; }
   .site-header:not([data-navigation]) .site-navigation-toggle { display: inline-flex; }
 }
+@media (max-width: 600px) {
+  .header-account-slot { flex-basis: 128px; width: 128px; }
+}
 .foundry-footer { display: grid; grid-template-columns: 1.2fr repeat(3,1fr); gap: 36px; max-width: 1600px; margin: 0 auto; padding: 48px var(--page-gutter,40px) 24px; border-top: 1px solid var(--line); color: var(--muted); font: 12px/1.7 var(--body); }
 .foundry-footer-marketing { padding-block: 64px 24px; }
 .foundry-footer-wordmark { display: inline-flex; align-items: center; gap: 12px; color: var(--text); font: 600 28px/1.2 var(--body); letter-spacing: -.04em; }
@@ -297,6 +317,8 @@
   }
   .workspace-navigation nav {
     display: none;
+    height: auto;
+    overflow: visible;
     margin-top: 16px;
   }
   .workspace-navigation[data-open="true"] nav {

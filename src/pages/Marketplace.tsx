@@ -234,7 +234,7 @@ export function Marketplace() {
           }}
         />
         <DataState
-          loading={state.loading}
+          loading={state.loading} hasData={state.data !== undefined}
           retainContent
           error={state.error}
           retry={() => void state.refresh()}
@@ -350,7 +350,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
         Marketplace
       </Link>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -812,7 +812,7 @@ export function MarketplaceStore() {
     <div className="container section market-page storefront-page">
       <MarketLinks />
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -936,7 +936,7 @@ export function MarketplaceCart() {
         }
       />
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >

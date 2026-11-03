@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../app/state";
-import { authClient, isLocalMockMode } from "../services/api";
-import { ErrorBox, Pending } from "../components/ui";
+import { authClient } from "../services/api";
+import { ErrorBox } from "../components/ui";
 import { safeAuthenticationDestination } from "../domain/authentication";
 import { authenticationPath, onboardingPath } from "../domain/application";
 import { currentApplication } from "../services/application";
@@ -10,9 +10,8 @@ import { currentApplication } from "../services/application";
 const permitted = new Set(["/onboarding", "/alloy/onboarding", "/sign-in", "/sign-in/mfa", "/register", "/verify-email", "/forgot-password", "/reset-password", "/terms", "/privacy", "/guidelines", "/marketplace/seller-agreement"]);
 
 export function OnboardingGate({ children }: { children: ReactNode }) {
-  const { account, application, appLoading, loadError, refresh } = useApp(), location = useLocation();
+  const { account, application } = useApp(), location = useLocation();
   const path = location.pathname.replace(/\/+$/, "") || "/";
-  if (!isLocalMockMode && appLoading && (/^\/(?:workspace|manage|moderation|administration|alloy)(?:\/|$)/.test(path) || path === "/projects/new" || /^\/projects\/[^/]+\/edit$/.test(path))) return <main className="container section"><Pending label="Loading Account…" /><ErrorBox error={loadError} />{loadError && <button className="button" onClick={() => void refresh()}>Retry</button>}</main>;
   if (account?.onboardingRequired && !permitted.has(path)) return <Navigate replace to={onboardingPath(application, safeAuthenticationDestination(location.pathname + location.search + location.hash, application))} />;
   return children;
 }

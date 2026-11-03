@@ -3,6 +3,8 @@
   "name": "foundry-frontend",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-25",
+  "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\",\"VITE_DATA_SOURCE\":\"http\"}" },
+  "rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
   "workers_dev": true,
   "r2_buckets": [{ "binding": "SITEMAPS", "bucket_name": "foundry-uploads" }],
   "triggers": { "crons": ["*/15 * * * *"] },

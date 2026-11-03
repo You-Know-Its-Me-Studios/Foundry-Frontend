@@ -20,7 +20,7 @@ export async function openAlloyTab(destination: () => Promise<string>) {
   const referrer = tab.document.createElement("meta");
   referrer.name = "referrer";
   referrer.content = "no-referrer";
-  tab.document.head.append(referrer);
+  tab.document.head.appendChild(referrer);
   (window as Window & { applyApplicationBranding?: (path: string, target: Document) => void }).applyApplicationBranding?.("/alloy", tab.document);
   tab.document.body.textContent = "Opening your Alloy conversation…";
   try {
@@ -33,7 +33,7 @@ export async function openAlloyTab(destination: () => Promise<string>) {
       link.target = "_self";
       link.rel = "noopener noreferrer";
       link.referrerPolicy = "no-referrer";
-      tab.document.body.append(link);
+      tab.document.body.appendChild(link);
       link.click();
     }
   } catch (error) {

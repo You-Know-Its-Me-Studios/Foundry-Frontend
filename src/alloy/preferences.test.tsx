@@ -42,11 +42,15 @@ function render() {
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   mocks.app.data.session.profileId = "alice";
+  const bootstrap = {
+    profileId: "alice",
+    preferences: structuredClone(DEFAULT_PREFERENCES),
+  };
   mocks.state = {
-    home: {
-      profileId: "alice",
-      preferences: structuredClone(DEFAULT_PREFERENCES),
-    },
+    home: bootstrap,
+    bootstrap,
+    bootstrapLoading: false,
+    bootstrapError: "",
     refresh: vi.fn(async () => {}),
     loading: false,
     error: "",
@@ -107,6 +111,7 @@ it("does not apply a late account A response to account B", async () => {
     profileId: "bob",
     preferences: structuredClone(DEFAULT_PREFERENCES),
   };
+  mocks.state.bootstrap = mocks.state.home;
   await act(async () => render());
   await act(async () => {
     resolve({

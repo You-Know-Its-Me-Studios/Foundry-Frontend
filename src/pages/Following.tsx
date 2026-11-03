@@ -108,7 +108,7 @@ export function ManageFollowing() {
       <section className="mt operational-section">
         <h2>Creators</h2>
         <DataState
-          loading={creators.loading}
+          loading={creators.loading} hasData={creators.data !== undefined}
           error={creators.error}
           retry={() => void creators.refresh()}
         >

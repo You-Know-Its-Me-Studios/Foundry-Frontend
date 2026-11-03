@@ -11,20 +11,51 @@ import { setTimeout as delay } from "node:timers/promises";
 // Local workerd + synthetic public metadata. No Cloudflare deployment or live writes.
 const calls = [];
 let withdrawn = false;
+const fixtureAt = "2026-10-30T12:00:00.000Z";
+const publicBody = 'Actual public body <script>bad()</script>';
+const profile = { id: "public", name: '<Avery & "Studio">', handle: "avery", headline: "Builds tools", bio: publicBody, avatarMediaId: "public-avatar", disciplines: [], skills: [], tools: [], interests: [], projectInterests: [], technologyExperience: [], professionalExperience: [], shippedWork: [], education: [], openness: [], availability: "open", hours: 5, timezone: "UTC", workingHours: "", overlapStart: 9, overlapEnd: 17, compensationPreferences: [], aiWorkflow: [], portfolio: [], visibility: "public", showTimezone: false, notifications: {}, blockedIds: [], onboardingComplete: true, intent: "explore" };
+const terms = { ownership: "Author retains ownership", credit: "Named credit", portfolio: "Public work may be shown", payment: "Agreed separately", exit: "Discuss handover", access: "Shared access", departure: "Give notice", review: "Regular review", deliverables: "Working example", hours: 5, duration: "A month" };
+const project = { id: "afterlight", ownerId: "public", name: profile.name, tagline: "Public project", overview: publicBody, category: "software", categories: ["web-apps"], stage: "prototype", recruitment: "active", funding: "self-funded", status: "published", visibility: "public", hidden: false, stack: [], platforms: "Web", cover: "", preview: "image", completed: "", nextMilestone: "", aiTools: "", aiResponsibilities: "", humanReview: "", expectations: "", evidence: [], terms, termsHistory: [], createdAt: fixtureAt, updatedAt: fixtureAt };
+const publicData = () => ({ schemaVersion: 6, revision: 1, profiles: [profile], projects: [project], roles: [], applications: [], expressionsOfInterest: [], savedSearches: [], invitations: [], offers: [], memberships: [], updates: [], milestones: [], saved: [], follows: [], notifications: [], media: [], reports: [], blockedPeople: [], session: { profileId: null }, config: { latency: 0, failNext: null } });
+function representation(path, query) {
+  const params = new URLSearchParams(query), resources = [];
+  const add = (key, data) => resources.push({ key, data });
+  if (path === "/projects" || path === "/people") add(`catalog:${path === "/people"}:${params}`, { items: path === "/people" ? [profile] : [project], total: 1, page: Number(params.get("page") || 1), pageSize: 6, related: publicData() });
+  if (path === "/learning" || path === "/learning/courses") add(`courses:false:${params.get("page") || 1}`, { items: [] });
+  if (path === "/learning/resources") add(`learning:resources:false:${params}`, { items: [], total: 0, page: 1, pageSize: 9 });
+  if (path.startsWith("/learning/courses/public")) {
+    const first = { id: "first", title: "Public Teaching Lesson", objective: "Learn the public example", format: "written" };
+    const overview = { course: { id: "public", ownerId: "public", title: "Published Course", publishedVersion: 1, state: "published", pricingMode: "free" }, details: { title: "Published Course", summary: "Public course summary", description: publicBody + "\n\n## Working Example\n\nActual Markdown content.", outcomes: ["Build the example"], tools: [], prerequisites: "", additionalCosts: "", resultMediaIds: [], aiUses: [], buildOriented: false, thumbnailId: "public-course-thumbnail" }, lessons: [first], assessments: [], exercises: [], license: { title: "Public use", text: "Retain credit" }, version: 1, preview: false, entitled: false, enrolled: false };
+    add(`${path.includes("/lessons/") ? "course-read-overview" : "course-overview"}:public:undefined:false`, overview);
+    if (path.includes("/lessons/")) add("course-lesson:public:1:first:false:true", { lesson: { ...first, instruction: publicBody, transcript: "", illustrationIds: [], starterIds: [], referenceIds: [], takeaway: "" }, version: 1, exercises: [], quizzes: [], preview: false });
+  }
+  if (path.startsWith("/portfolio/")) add("portfolio:public:false", { profile, portfolio: { id: "site", title: "Portfolio", description: publicBody, summary: "Selected work", theme: "editorial", selectedWorkIds: [], contactUrl: "", publishingActive: true } });
+  if (path.startsWith("/crews/")) add("record:crews:public:undefined:1", { id: "public", ownerId: "public", title: profile.name, summary: publicBody, kind: "crew", state: "published", visibility: "public", members: [], projectIds: [], website: "", related: publicData() });
+  if (path.startsWith("/stores/")) add(`market-store:${path.split("/").at(-1)}:undefined:1`, { id: "public", name: profile.name, ownerId: "public", owner: profile, description: publicBody, products: { items: [], total: 0, page: 1, pageSize: 12 }, brandingMediaId: "public-store-branding", supportEmail: "support@example.test", supportText: "Creator support", website: "", sellerDisclosure: "" });
+  if (path.startsWith("/marketplace/products/")) add("market-product:public:undefined:false:undefined:1", { product: { id: "public", title: profile.name, summary: "Public product", description: publicBody, category: "tools-utilities", pricing: "free", licenses: [], previews: [{ kind: "image", url: "https://public-assets.example/preview.webp", alt: "Public product preview" }], dependencies: [], platforms: [], deliverables: "Example", compatibility: "Web", state: "published", releaseState: "finished", ownerId: "public", storefrontId: "public", bundleProductIds: [], aiDisclosure: "", documentationUrl: "", updatePolicy: { kind: "all-updates" } }, store: { id: "public", name: "Public Store" }, releases: [], reviews: [], playables: [], policies: { licenses: [], refunds: [] }, licenses: [], refunds: [], pricing: { plans: {} }, pages: {}, rating: { count: 0 }, configuration: {}, purchased: false });
+  return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, title: profile.name, description: "Actual public work & evidence", sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
+}
 const fixture = createServer((request, response) => {
   calls.push({ path: request.url, cookie: request.headers.cookie, authorization: request.headers.authorization });
   response.setHeader("Content-Type", "application/json");
   const url = new URL(request.url, "http://fixture.local");
   const send = value => response.end(JSON.stringify(value));
+  if (url.pathname === "/api/discovery/representation") {
+    const path = url.searchParams.get("path"), query = url.searchParams.get("query") || "";
+    if (/missing|private|paid-lesson/.test(path) || withdrawn) return response.writeHead(404).end("{}");
+    if (/broken/.test(path)) return response.end("not json");
+    return send(representation(path, query));
+  }
   if (url.pathname === "/api/discovery/page") {
     const path = url.searchParams.get("path");
     if (/missing|private|paid-lesson/.test(path) || withdrawn) return response.writeHead(404).end("{}");
     if (/broken/.test(path)) return response.end("not json");
     return send({ path: path === "/stores/public_handle" ? "/stores/public" : path, title: '<Avery & "Studio">', description: 'Actual public work & evidence', sections: [{ heading: "Overview", paragraphs: ['Actual public body <script>bad()</script>'], links: [{ label: "Creator", href: "/people/public" }] }] });
   }
-  if (url.pathname.startsWith("/api/policies/")) return send({ title: "Published Policy", status: "published", sections: [{ title: "Actual Published Terms", paragraphs: ["Current public policy text from the policy service."] }] });
-  if (url.pathname === "/api/news") return send({ items: [{ title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", url: "https://publisher.example/story" }] });
+  if (url.pathname.startsWith("/api/policies/")) return send({ title: "Published Policy", status: "published", effectiveAt: fixtureAt, version: "1", operator: { contact: "support@example.test" }, sections: [{ id: "published", title: "Actual Published Terms", paragraphs: ["Current public policy text from the policy service."] }] });
+  if (url.pathname === "/api/news") return send({ items: [{ id: "story", sourceId: "fixture", title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", author: "Original Author", publishedAt: fixtureAt, topics: [], url: "https://publisher.example/story", license: { attribution: "Original credit", attributionUrl: "https://publisher.example/story", label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/", modified: true, notice: "Original notice" } }], total: 1, page: 1, pageSize: 20 });
   if (url.pathname === "/api/commerce/pricing") return send({ pricing: { freeIntroductions: 5, plusIntroductions: 30, plusMonthly: 999, plusAnnual: 9900, packCredits: 10, packPrice: 499 } });
+  if (url.pathname === "/api/marketplace/configuration") return send({ pricing: { plans: { standard: { name: "Standard", monthly: 0, allowance: 2, commissionBps: 1000 } }, extraSlotPrice: 199 } });
   if (url.pathname.startsWith("/api/portfolio-host/")) return send({ profile: { name: "Avery & Co", bio: "Selected work", avatar: "/media/foundry-mark.webp" }, portfolio: { title: "Independent Practice", description: "Interfaces and research" } });
   if (url.pathname.startsWith("/api/showcase/domain/portfolio-metadata/")) return send({ title: "Demo Portfolio", description: "Isolated showcase" });
   response.writeHead(404).end("{}");
@@ -194,12 +225,41 @@ try {
   for (const path of ["/projects", "/people/public", "/projects/afterlight", "/learning", "/learning/resources", "/learning/courses/public", "/marketplace/products/public", "/stores/public", "/crews/public", "/portfolio/public"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
-    assert.match(response.body, /Actual public body &lt;script&gt;bad\(\)&lt;\/script&gt;/);
+    const publicDocument = new JSDOM(response.body).window.document;
+    const snapshot = JSON.parse(publicDocument.querySelector("#foundry-public-snapshot").textContent);
+    assert.equal(snapshot.data.profiles[0].bio, publicBody, path);
     assert.doesNotMatch(response.body, /<script>bad/);
     assert.match(response.body, /&lt;Avery &amp; &quot;Studio&quot;&gt;/);
     assert.equal(response.headers["cache-control"], "no-store");
     assert.match(response.body, /<title>Foundry<\/title>/); checks++;
   }
+  const how = new JSDOM((await get("/how-it-works")).body).window.document;
+  assert.ok(how.querySelector(".how-it-works-panel .how-it-works-steps"));
+  assert.equal(how.querySelector("main.prose-page"), null);
+  const projectsDocument = new JSDOM((await get("/projects?search=Actual&page=2")).body).window.document;
+  assert.ok(projectsDocument.querySelector(".browse-page .browse-layout .browse-card"));
+  assert.equal(projectsDocument.querySelector('input[aria-label="Search Projects"]').value, "Actual");
+  const initialSnapshot = JSON.parse(projectsDocument.querySelector("#foundry-public-snapshot").textContent);
+  assert.equal(initialSnapshot.location, "/projects?search=Actual&page=2");
+  assert.ok(initialSnapshot.resources.some(entry => entry.key === "catalog:false:search=Actual&page=2"));
+  const courseDocument = new JSDOM((await get("/learning/courses/public")).body).window.document;
+  assert.ok(courseDocument.querySelector(".course-overview-grid .course-overview-main .course-instruction h3"));
+  assert.match(courseDocument.querySelector(".course-instruction").textContent, /Working Example/);
+  assert.doesNotMatch(courseDocument.querySelector(".course-instruction").textContent, /## Working/);
+  const publicThumbnail = new URL(courseDocument.querySelector(".course-thumbnail img").getAttribute("src"));
+  assert.equal(publicThumbnail.origin, `http://127.0.0.1:${fixturePort}`);
+  assert.equal(publicThumbnail.pathname, "/api/courses/public/files/public-course-thumbnail/content");
+  assert.equal(publicThumbnail.searchParams.get("app"), "foundry");
+  const productMedia = new JSDOM((await get("/marketplace/products/public")).body).window.document;
+  assert.ok(productMedia.querySelector('img[src="https://public-assets.example/preview.webp"]'));
+  const mediaIdProfile = await get("/people/public"), mediaIdStore = await get("/stores/public");
+  for (const response of [mediaIdProfile, mediaIdStore, await get("/learning/courses/public"), await get("/marketplace/products/public")]) assert.doesNotMatch(response.body, /http:\/\/localhost:3000\/api|https:\/\/api\.joinfoundry\.xyz\/api/, "Initial public media used a static API origin instead of the configured request environment");
+  assert.equal(new JSDOM(mediaIdProfile.body).window.document.querySelector(".profile-header img.avatar"), null, "A media ID must not fabricate an unsigned avatar source");
+  const newsDocument = new JSDOM((await get("/news")).body).window.document;
+  assert.match(newsDocument.querySelector(".news-attribution").textContent, /Original Author/);
+  assert.match(newsDocument.querySelector(".news-license").textContent, /Original credit.*CC BY 4.0.*Excerpt Adapted.*Original notice/s);
+  assert.match(new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent, /30 introductions per subscription month/);
+  checks += 5;
   for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/administration", "/learning/courses/public/tests/test", "/demo/checkout/example", "/learning/reviews"]) {
     const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root"><\/div>/); checks++;
   }

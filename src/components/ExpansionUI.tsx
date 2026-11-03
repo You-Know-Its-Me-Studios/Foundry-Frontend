@@ -257,6 +257,7 @@ export function DataState({
   retry,
   children,
   retainContent = true,
+  hasData = !!children,
   variant = "section",
 }: {
   loading: boolean;
@@ -264,6 +265,7 @@ export function DataState({
   retry: () => void;
   children?: ReactNode;
   retainContent?: boolean;
+  hasData?: boolean;
   variant?: "inline" | "section" | "page";
 }) {
   if (
@@ -289,12 +291,12 @@ export function DataState({
     return (
       <>
         <ErrorBox error={error} variant={variant} retry={retry} />
-        {retainContent || ("code" in error && error.code === "STORAGE")
+        {hasData && (retainContent || ("code" in error && error.code === "STORAGE"))
           ? children
           : null}
       </>
     );
-  if (loading && !children)
+  if (loading && !hasData)
     return (
       <div className={`data-state data-state-${variant}`} role="status">
         Loading…

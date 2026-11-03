@@ -89,6 +89,20 @@ it("clears protected content after a genuine access denial", async () => {
   expect(host.querySelector('a[href="/workspace"]')).not.toBeNull();
 });
 
+it("does not present a constructed empty state as an initial or failed result", async () => {
+  await act(() => root.render(<DataState loading hasData={false} retry={() => {}}><p>No Product Drafts Yet</p></DataState>));
+  expect(host.textContent).toContain("Loading");
+  expect(host.textContent).not.toContain("No Product Drafts Yet");
+  await act(() => root.render(<DataState loading={false} hasData={false} error={new Error("Read failed")} retry={() => {}}><p>No Product Drafts Yet</p></DataState>));
+  expect(host.textContent).toContain("Read failed");
+  expect(host.textContent).not.toContain("No Product Drafts Yet");
+});
+
+it("keeps explicitly established content during pending refresh", async () => {
+  await act(() => root.render(<DataState loading hasData retry={() => {}}><p>Authorized retained results</p></DataState>));
+  expect(host.textContent).toContain("Authorized retained results");
+});
+
 it("uses contextual empty-state icons without changing its task action", async () => {
   await act(() =>
     root.render(

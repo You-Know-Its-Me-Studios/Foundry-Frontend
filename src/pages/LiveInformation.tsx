@@ -70,7 +70,7 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
     <div className="container prose-page section">
       <PageHead title={POLICY_TITLES[kind]} />
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >

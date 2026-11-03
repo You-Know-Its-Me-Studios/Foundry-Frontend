@@ -1,5 +1,5 @@
 :root {
-  font-family: Inter, Arial, sans-serif;
+  font-family: Inter, "Inter Fallback", Arial, sans-serif;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -18,8 +18,8 @@
   --accent-hover: #FFD04D;
   --accent-soft: #FFBF0014;
   --ink: #0C0E10;
-  --body: Inter, Arial, sans-serif;
-  --display: "Source Serif 4", Georgia, serif;
+  --body: Inter, "Inter Fallback", Arial, sans-serif;
+  --display: "Source Serif 4", "Source Serif Fallback", Georgia, serif;
   --heading-1: clamp(1.9rem, 2.6vw, 2.7rem);
   --heading-2: clamp(1.45rem, 1.9vw, 1.9rem);
   --heading-3: 1.3rem;

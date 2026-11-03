@@ -4,9 +4,9 @@ import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
 import type { CourseOverview as Overview, CourseProgress } from "../domain/courses";
-import { courseServices, courseFileUrl } from "../services/courses";
+import { courseServices } from "../services/courses";
 import { CourseEnrollment, CoursePreviewBar } from "./CourseOverview";
-import { CourseDownloads, CourseVideo } from "./CourseMedia";
+import { CourseDownloads, CourseVideo, useCourseFileSource } from "./CourseMedia";
 import { CourseInstruction } from "./CourseInstruction";
 import { CourseQuiz } from "./CourseQuiz";
 import { CourseExerciseFeedback, CourseLessonProblem, CourseLinkedRecords } from "./CourseFeedback";
@@ -26,7 +26,7 @@ function Reader({ courseId, lessonId, testId, preview }: { courseId: string; les
   return <div className="container section course-page">
     {preview && <CoursePreviewBar courseId={courseId} fromStage={fromStage} />}
     {!preview && <CourseLinkedRecords courseId={courseId} />}
-    <DataState loading={overview.loading} error={overview.error} retry={() => void overview.refresh()}>{data && <>
+    <DataState loading={overview.loading} hasData={overview.data !== undefined} error={overview.error} retry={() => void overview.refresh()}>{data && <>
       <div className="course-page-heading"><div><Link className="text-link" to={coursePath(courseId, { version: data.version, preview, fromStage })}>Back to Course</Link><p className="muted">{data.details.title} {!preview && <>· Version {data.version}</>}</p></div></div>
       <div className="course-reader-layout"><CourseLessonNavigation overview={data} lessonId={lessonId} testId={testId} fromStage={fromStage} /><article className="course-reader-content">
         {testId ? data.entitled ? <CourseTest courseId={courseId} version={data.version} assessmentId={testId} preview={preview} onProgress={() => void overview.refresh({ background: true })} /> : <><h1>Enroll to Take This Test</h1><CourseEnrollment overview={data} refresh={() => void overview.refresh()} /></> : lessonId && <Lesson key={`${lessonId}:${data.version}:${data.enrolled}`} overview={data} lessonId={lessonId} fromStage={fromStage} refresh={() => void overview.refresh()} />}
@@ -34,13 +34,32 @@ function Reader({ courseId, lessonId, testId, preview }: { courseId: string; les
     </>}</DataState>
   </div>;
 }
-export function CourseLessonNavigation({ overview: data, lessonId, testId, fromStage }: { overview: Overview; lessonId?: string; testId?: string; fromStage?: string | null }) {
+type LessonNavigationProps = { overview: Overview; lessonId?: string; testId?: string; fromStage?: string | null };
+export function CourseLessonNavigation(props: LessonNavigationProps) {
+  const { overview: data, lessonId, testId, fromStage } = props;
   const navigate = useNavigate();
-  const [expanded, setExpanded] = useState(() => window.matchMedia("(min-width:761px)").matches);
-  useEffect(() => { const media = window.matchMedia("(min-width:761px)"), change = () => setExpanded(media.matches); media.addEventListener("change", change); return () => media.removeEventListener("change", change); }, []);
-  return <nav className="course-lesson-nav" aria-label="Course Lessons"><label className="mobile-course-jump">Lesson or Test<select value={testId ? `test:${testId}` : lessonId ? `lesson:${lessonId}` : ""} onChange={event => { const value = event.target.value, separator = value.indexOf(":"), kind = value.slice(0, separator), id = value.slice(separator + 1); if (separator < 0 || !id) return; navigate(coursePath(data.course.id, { ...(kind === "test" ? { testId: id } : { lessonId: id }), version: data.version, preview: data.preview, fromStage })); }}><option value="" disabled>Choose a Lesson or Test</option><optgroup label="Lessons">{data.lessons.map(lesson => <option key={lesson.id} value={`lesson:${lesson.id}`}>{lesson.title || "Untitled Lesson"}</option>)}</optgroup>{data.assessments.some(item => item.kind === "test") && <optgroup label="Tests">{data.assessments.filter(item => item.kind === "test").map(item => <option key={item.id} value={`test:${item.id}`}>{item.title || "Untitled Test"}</option>)}</optgroup>}</select></label><details open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary>Lessons & Tests</summary><ol>{data.lessons.map(lesson => <li key={lesson.id}><Link to={coursePath(data.course.id, { lessonId: lesson.id, version: data.version, preview: data.preview, fromStage })} aria-current={lesson.id === lessonId ? "page" : undefined}>{lesson.title || "Untitled Lesson"}</Link></li>)}</ol>{data.assessments.some(item => item.kind === "test") && <div className="course-tests-nav"><ul>{data.assessments.filter(item => item.kind === "test").map(item => <li key={item.id}><Link to={coursePath(data.course.id, { testId: item.id, version: data.version, preview: data.preview, fromStage })} aria-current={item.id === testId ? "page" : undefined}>{item.title || "Untitled Test"}</Link></li>)}</ul></div>}</details></nav>;
+  return <nav className="course-lesson-nav" aria-label="Course Lessons">
+    <label className="mobile-course-jump">Lesson or Test<select value={testId ? `test:${testId}` : lessonId ? `lesson:${lessonId}` : ""} onChange={event => {
+      const value = event.target.value, separator = value.indexOf(":"), kind = value.slice(0, separator), id = value.slice(separator + 1);
+      if (separator < 0 || !id) return;
+      navigate(coursePath(data.course.id, { ...(kind === "test" ? { testId: id } : { lessonId: id }), version: data.version, preview: data.preview, fromStage }));
+    }}><option value="" disabled>Choose a Lesson or Test</option><optgroup label="Lessons">{data.lessons.map(lesson => <option key={lesson.id} value={`lesson:${lesson.id}`}>{lesson.title || "Untitled Lesson"}</option>)}</optgroup>{data.assessments.some(item => item.kind === "test") && <optgroup label="Tests">{data.assessments.filter(item => item.kind === "test").map(item => <option key={item.id} value={`test:${item.id}`}>{item.title || "Untitled Test"}</option>)}</optgroup>}</select></label>
+    <CourseOutline {...props} compact={false} />
+    <CourseOutline {...props} compact />
+  </nav>;
+}
+function CourseOutline({ overview: data, lessonId, testId, fromStage, compact }: LessonNavigationProps & { compact: boolean }) {
+  // Each responsive disclosure has the same server/client initial state. CSS
+  // selects the visible version without a viewport-dependent first render.
+  const [expanded, setExpanded] = useState(!compact);
+  return <details className={compact ? "course-outline-mobile" : "course-outline-desktop"} open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}>
+    <summary>Lessons &amp; Tests</summary>
+    <ol>{data.lessons.map(lesson => <li key={lesson.id}><Link to={coursePath(data.course.id, { lessonId: lesson.id, version: data.version, preview: data.preview, fromStage })} aria-current={lesson.id === lessonId ? "page" : undefined}>{lesson.title || "Untitled Lesson"}</Link></li>)}</ol>
+    {data.assessments.some(item => item.kind === "test") && <div className="course-tests-nav"><ul>{data.assessments.filter(item => item.kind === "test").map(item => <li key={item.id}><Link to={coursePath(data.course.id, { testId: item.id, version: data.version, preview: data.preview, fromStage })} aria-current={item.id === testId ? "page" : undefined}>{item.title || "Untitled Test"}</Link></li>)}</ul></div>}
+  </details>;
 }
 function Lesson({ overview: data, lessonId, fromStage, refresh }: { overview: Overview; lessonId: string; fromStage?: string | null; refresh: () => void }) {
+  const fileSource = useCourseFileSource();
   const courseId = data.course.id, preview = data.preview, index = data.lessons.findIndex(lesson => lesson.id === lessonId), canRead = index === 0 || data.entitled;
   const content = useExpansion(`course-lesson:${courseId}:${data.version}:${lessonId}:${preview}:${canRead}`, () => canRead ? courseServices.lesson(courseId, lessonId, data.version, preview) : Promise.resolve(undefined));
   const progress = useExpansion(`course-lesson-progress:${courseId}:${data.version}:${data.enrolled}:${preview}`, () => data.enrolled && !preview ? courseServices.progress(courseId, data.version) : Promise.resolve(undefined));
@@ -66,12 +85,12 @@ function Lesson({ overview: data, lessonId, fromStage, refresh }: { overview: Ov
   const lesson = content.data?.lesson, next = data.lessons[index + 1], previous = data.lessons[index - 1];
   const sectionEnd = lesson?.sectionId && next?.sectionId !== lesson.sectionId;
   const tests = data.assessments.filter(item => item.kind === "test" && (item.afterLessonId ? item.afterLessonId === lessonId : item.sectionId ? sectionEnd && item.sectionId === lesson?.sectionId : !next));
-  return <DataState loading={content.loading} error={content.error} retry={() => void content.refresh()}>{lesson && <>
+  return <DataState loading={content.loading} hasData={content.data !== undefined} error={content.error} retry={() => void content.refresh()}>{lesson && <>
     <h1>{lesson.title || "Untitled Lesson"}</h1><p className="course-lesson-objective">{lesson.objective}</p>
     {lesson.videoId && <CourseVideo courseId={courseId} fileId={lesson.videoId} version={data.version} preview={preview} label={lesson.title || "Lesson Video"} />}
     {lesson.transcript && <details className="course-transcript"><summary>Transcript</summary><CourseInstruction text={lesson.transcript} /></details>}
     {lesson.instruction && <CourseInstruction text={lesson.instruction} />}
-    {!!lesson.illustrationIds.length && <div className="course-lesson-illustrations">{lesson.illustrationIds.map(fileId => <img key={fileId} src={courseFileUrl(courseId, fileId, data.version, preview)} alt={lesson.illustrationAlt?.[fileId] || "Lesson illustration"} loading="lazy" />)}</div>}
+    {!!lesson.illustrationIds.length && <div className="course-lesson-illustrations">{lesson.illustrationIds.map(fileId => <img key={fileId} src={fileSource(courseId, fileId, data.version, preview)} alt={lesson.illustrationAlt?.[fileId] || "Lesson illustration"} loading="lazy" />)}</div>}
     {lesson.exampleApplicable && lesson.workedExample && <section><h2>Worked Example</h2><CourseInstruction text={lesson.workedExample} /></section>}
     <CourseDownloads courseId={courseId} ids={lesson.starterIds} version={data.version} preview={preview} title="Starter Files" />
     <CourseDownloads courseId={courseId} ids={lesson.referenceIds} version={data.version} preview={preview} title="Supplementary Files" />

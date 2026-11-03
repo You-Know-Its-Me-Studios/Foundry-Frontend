@@ -103,7 +103,7 @@ export function SavedItems() {
         )
       ) : tab === "resources" ? (
         <DataState
-          loading={resources.loading}
+          loading={resources.loading} hasData={resources.data !== undefined}
           error={resources.error}
           retry={() => void resources.refresh()}
         >
@@ -141,7 +141,7 @@ export function SavedItems() {
         </DataState>
       ) : tab === "products" ? (
         <DataState
-          loading={products.loading}
+          loading={products.loading} hasData={products.data !== undefined}
           error={products.error}
           retry={() => void products.refresh()}
         >

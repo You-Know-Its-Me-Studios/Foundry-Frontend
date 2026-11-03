@@ -5,8 +5,9 @@ import { dispatchAccountEvent } from "../services/application";
 import { editorResource, type ResourceOptions } from "./resources";
 
 export function usePageResource<T>(key: string, load: (signal: AbortSignal) => Promise<T>, options: ResourceOptions = {}) {
-  const { resources, application, data, appLoading } = useApp();
-  const enabled = options.enabled !== false && !appLoading;
+  const { resources, application, data, appLoading, loadError, refresh: refreshApplication } = useApp();
+  const requested = options.enabled !== false;
+  const enabled = requested && !appLoading;
   const entry = resources.get(key);
   if (options.maxAge !== undefined) entry.freshFor = options.maxAge;
   if (options.hubId) entry.scopes.add(`hub:${options.hubId}`);
@@ -30,6 +31,7 @@ export function usePageResource<T>(key: string, load: (signal: AbortSignal) => P
     return next;
   }, [owner, profileId, application, key]);
   const snapshot = useSyncExternalStore(entry.subscribe, entry.snapshot, entry.snapshot);
+  const publicOrientation = requested && appLoading && resources.hasPublicSeed(key) && snapshot.loaded;
   const automatic = options.automatic ?? !editorResource(key);
   useEffect(() => {
     if (!enabled) return;
@@ -38,10 +40,11 @@ export function usePageResource<T>(key: string, load: (signal: AbortSignal) => P
     return detach;
   }, [entry, owner, read, enabled, automatic, options.maxAge]);
   const refresh = useCallback(async (options?: { background?: boolean; reportError?: boolean; automatic?: boolean }) => {
+    if (requested && appLoading) { await refreshApplication(); return; }
     if (!enabled) return;
     if (!options?.background && !options?.automatic) connectionRecovery.retry();
     await entry.refresh(read);
-  }, [entry, read, enabled]);
+  }, [entry, read, enabled, requested, appLoading, refreshApplication]);
   const setData = useCallback((next: SetStateAction<T | undefined>, expectedRevision?: number) => {
     entry.set(previous => typeof next === "function" ? (next as (previous: T | undefined) => T | undefined)(previous as T | undefined) : next, expectedRevision);
   }, [entry]);
@@ -49,6 +52,9 @@ export function usePageResource<T>(key: string, load: (signal: AbortSignal) => P
   const requestGeneration = useCallback(() => entry.revision, [entry]);
   const loadMore = useCallback(<P,>(load: (signal: AbortSignal) => Promise<P>, merge: (previous: T | undefined, page: P) => T) =>
     entry.append(load, (previous, page) => merge(previous as T | undefined, page as P)), [entry]);
-  return { data: enabled ? snapshot.data as T | undefined : undefined, error: enabled ? snapshot.error : undefined, loading: enabled && !snapshot.loaded && !snapshot.error,
-    refreshing: snapshot.fetching, refresh, setData, invalidate, requestGeneration, loadMore };
+  const initializationError = useMemo(() => appLoading && loadError ? new Error(loadError) : undefined, [appLoading, loadError]);
+  const status = !requested ? "disabled" : appLoading ? initializationError ? "error" : "initializing" : snapshot.error ? "error" : !snapshot.loaded ? "loading" : "success";
+  return { data: enabled || publicOrientation ? snapshot.data as T | undefined : undefined, error: requested ? initializationError || (enabled ? snapshot.error : undefined) : undefined,
+    status, loaded: enabled && snapshot.loaded, loading: !publicOrientation && (status === "initializing" || status === "loading"),
+    refreshing: enabled && snapshot.fetching, refresh, setData, invalidate, requestGeneration, loadMore };
 }

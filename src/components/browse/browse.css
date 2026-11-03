@@ -529,6 +529,7 @@
   }
 }
 @media (max-width: 800px) {
+  .browse-layout > .browse-sidebar { display: none; }
   .browse-page {
     padding: 20px;
     margin-top: 16px;

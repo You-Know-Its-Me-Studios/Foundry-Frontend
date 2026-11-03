@@ -821,7 +821,7 @@ function InviteForm({ person, onClose, onPage }: { person: Profile; onClose: () 
 }
 export function PersonDetail() {
   const { personId } = useParams();
-  const { data, services } = useApp();
+  const { data, services, appLoading, publicPresentation } = useApp();
   const actor = usePerson();
   const profile = data.profiles.find((p) => p.id === personId);
   useEngagementTracking("profile", profile?.id);
@@ -855,7 +855,8 @@ export function PersonDetail() {
           <span className="muted">@{profile.handle}</span>
           {profile.demo && <Badge>Demo</Badge>}
         </div>
-        <div className="actions">
+        <div className="actions profile-contact-actions" aria-busy={appLoading || publicPresentation || undefined}>
+          {appLoading || publicPresentation ? <Pending label="Checking Available Actions…" /> : <>
           <SaveButton kind="person" targetId={profile.id} />
           {actor?.id !== profile.id && !profile.demo && !blocked && (
             <Link
@@ -891,12 +892,13 @@ export function PersonDetail() {
               Invite to Project <ArrowRight size={17} />
             </button>
           )}
+          </>}
         </div>
       </div>
-      {actor?.id !== profile.id && !profile.demo && (
-        <p className="small muted">
-          Send a message request in Alloy or invite this person to a specific
-          opening you manage.
+      {!profile.demo && (
+        <p className="small muted profile-action-help">
+          Profiles support project conversations: send a message request in Alloy
+          or invite a collaborator to a specific opening you manage.
         </p>
       )}
       <div className="profile-body">

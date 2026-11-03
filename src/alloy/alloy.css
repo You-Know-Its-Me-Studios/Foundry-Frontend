@@ -67,7 +67,7 @@
   background: var(--alloy-bg);
   color: var(--alloy-text);
   font:
-    var(--alloy-body-size)/var(--alloy-body-line) Inter, sans-serif;
+    var(--alloy-body-size)/var(--alloy-body-line) var(--body);
   min-height: 100dvh;
   isolation: isolate;
   --ink: var(--alloy-text);
@@ -1426,7 +1426,7 @@
   color: inherit;
 }
 .alloy-app .alloy-text-preview.text pre code {
-  font-family: Inter, sans-serif;
+  font-family: var(--body);
   font-size: var(--alloy-body-size);
   line-height: 1.8;
 }

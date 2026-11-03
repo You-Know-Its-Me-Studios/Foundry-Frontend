@@ -15,7 +15,7 @@ import { LearningNavigation } from "../courses/LearningNavigation";
 import { SessionCard } from "../components/SessionCard";
 import { useEffect, useState } from "react";
 import { SponsoredSlot } from "../components/SponsoredSlot";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -52,12 +52,12 @@ export function Learning({
   challenges?: boolean;
 }) {
   const [params, setParams] = useSearchParams(),
-    person = usePerson();
+    person = usePerson(), location = useLocation();
   const publicBrowse = kind === "resources" || kind === "sessions" || kind === "crews";
   const Header = publicBrowse ? BrowseHeader : PageHead;
   const [browseFiltersOpen, setBrowseFiltersOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(
-    () => window.matchMedia("(min-width:901px)").matches,
+    () => typeof window === "undefined" || window.matchMedia("(min-width:901px)").matches,
   );
   useEffect(() => {
     const media = window.matchMedia("(min-width:901px)"),
@@ -125,7 +125,7 @@ export function Learning({
               : "Host a Session";
   const entry = (challenge = false) => {
     if (kind === "reviews") return "/alloy/messages";
-    const path = `/workspace/editor/${kind}/new?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}${kind === "sessions" ? `&sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
+    const path = `/workspace/editor/${kind}/new?returnTo=${encodeURIComponent(location.pathname + location.search)}${kind === "sessions" ? `&sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
     return person ? path : `/sign-in?next=${encodeURIComponent(path)}`;
   };
   const sorting = (
@@ -264,7 +264,7 @@ export function Learning({
         />
       )}
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         retainContent={publicBrowse}
         error={state.error}
         retry={() => void state.refresh()}

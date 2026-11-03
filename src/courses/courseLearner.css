@@ -34,6 +34,11 @@
 .course-result-media img { width: 100%; height: auto; object-fit: contain; }
 .course-reader-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 36px; align-items: start; }
 .course-lesson-nav { position: sticky; top: calc(var(--site-header-height) + 20px); }
+.course-lesson-nav .course-outline-mobile { display: none; }
+@media (max-width:760px) {
+  .course-lesson-nav .course-outline-desktop { display: none; }
+  .course-lesson-nav .course-outline-mobile { display: block; }
+}
 .course-lesson-nav ol { padding-left: 20px; display: grid; gap: 14px; }
 .course-lesson-nav a[aria-current=page] { font-weight: 700; color: var(--accent); }
 .course-lesson-nav .course-tests-nav { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 20px; }

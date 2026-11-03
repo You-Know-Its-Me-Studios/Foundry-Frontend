@@ -146,7 +146,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 : "Workspace"}
       </Link>
       <DataState
-        loading={state.loading}
+        loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >

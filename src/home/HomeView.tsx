@@ -136,7 +136,6 @@ export function HomeView({
   return (
     <div className="foundry-home-page">
       {hero}
-      <div className="foundry-home-next-steps">{nextSteps}</div>
       <section
         className="foundry-home-introduction foundry-home-section"
         aria-labelledby="foundry-introduction-heading"
@@ -299,6 +298,7 @@ export function HomeView({
           Explore Foundry Plans <ArrowUpRight size={15} />
         </Link>
       </section>
+      <div className="foundry-home-next-steps">{nextSteps}</div>
       <FoundryFooter marketing alloy={alloy} previewLinks={previewLinks} />
     </div>
   );
