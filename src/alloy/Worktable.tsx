@@ -21,6 +21,8 @@ import {
   Plus,
   X,
 } from "@phosphor-icons/react";
+import { ResponsiveMedia, useMediaSource } from "../components/ResponsiveMedia";
+import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { useApp, usePerson } from "../app/state";
 import {
   alloyApi,
@@ -58,15 +60,9 @@ const intentLabels = {
   "ready-review": "Ready for a Closer Look",
 };
 type CollectionArtifact = Artifact & { updatedAt?: string; observationCount?: number; previewMediaId?: string; owner?: Person; roomName?: string };
-function mediaCredentials(url: string) {
-  try { return new URL(url, window.location.origin).pathname.startsWith("/api/alloy/media/") ? "use-credentials" as const : undefined; } catch { return undefined; }
-}
 function ContributionThumbnail({ artifact }: { artifact: CollectionArtifact }) {
-  const { services } = useApp();
-  const media = useResource(() => services.media.url(artifact.previewMediaId!), `media-url:${artifact.previewMediaId || ""}`, { enabled: !!artifact.previewMediaId, roomId: artifact.conversationId, maxAge: 60_000 });
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [artifact.previewMediaId]);
-  return <span className="alloy-contribution-thumbnail">{media.data && !failed ? <img src={media.data} crossOrigin={mediaCredentials(media.data)} alt="" onError={() => setFailed(true)} /> : artifact.kind === "code" ? <Code size={34} /> : artifact.kind === "image" ? <ImageIcon size={34} /> : artifact.kind === "text" ? <FileText size={32} /> : <File size={32} />}</span>;
+  const fallback = artifact.kind === "code" ? <Code size={34} /> : artifact.kind === "image" ? <ImageIcon size={34} /> : artifact.kind === "text" ? <FileText size={32} /> : <File size={32} />;
+  return <span className="alloy-contribution-thumbnail">{artifact.previewMediaId ? <ResponsiveMedia mediaId={artifact.previewMediaId} imageWidth={128} sizes="64px" alt="" fallback={fallback} retryable={false} /> : fallback}</span>;
 }
 export function HubWorkbenchCollection({ communityId, artifacts, rooms = [], people = [], joined, more, onAdd }: { communityId: string; artifacts: CollectionArtifact[]; rooms?: Conversation[]; people?: Person[]; joined: boolean; more?: ReactNode; onAdd?: () => void }) {
   const [params, setParams] = useSearchParams();
@@ -315,9 +311,12 @@ export function Worktable({
     setPreviewAttempt(0);
     setObservationsOpen(false);
   }, [id, version?.id]);
-  const mediaSource = useResource(() => services.media.url(version!.mediaId!), `media-url:${version?.mediaId || ""}`, { enabled: !!version?.mediaId, maxAge: 60_000, roomId: conversation.id, hubId: conversation.communityId });
-  const comparisonMedia = useResource(() => services.media.url(comparison!.mediaId!), `media-url:${comparison?.mediaId || ""}`, { enabled: !!comparison?.mediaId, maxAge: 60_000, roomId: conversation.id, hubId: conversation.communityId });
-  const url = mediaSource.data || "";
+  const mediaSource = useResource(() => services.media.url(version!.mediaId!), `media-url:${version?.mediaId || ""}`, { enabled: !!version?.mediaId && artifact?.kind !== "image", maxAge: 60_000, roomId: conversation.id, hubId: conversation.communityId });
+  const comparisonMedia = useResource(() => services.media.url(comparison!.mediaId!), `media-url:${comparison?.mediaId || ""}`, { enabled: !!comparison?.mediaId && artifact?.kind !== "image", maxAge: 60_000, roomId: conversation.id, hubId: conversation.communityId });
+  const imageSource = useMediaSource(artifact?.kind === "image" ? version?.mediaId : undefined, undefined, 1920);
+  const comparisonImage = useMediaSource(artifact?.kind === "image" ? comparison?.mediaId : undefined, undefined, 1280);
+  const comparisonUrl = artifact?.kind === "image" ? comparisonImage.src : comparisonMedia.data;
+  const url = (artifact?.kind === "image" ? imageSource.src : mediaSource.data) || "";
   useEffect(() => { setMediaError(""); }, [version?.mediaId]);
   async function download() {
     if (!version?.mediaId) return;
@@ -450,7 +449,7 @@ export function Worktable({
         </div>}
         {artifact.kind === "image" && url ? (
           <div className={comparison ? "alloy-image-comparison" : undefined}>
-          {comparison && <section className="alloy-image-comparison-pane"><IterationPicker version={comparison} versions={versions} choose={chooseComparison} context="Previous" /><ErrorNotice error={comparisonMedia.error} retry={() => void comparisonMedia.refresh()} />{comparisonMedia.data ? <img key={`${comparison.id}:${previewAttempt}`} className="alloy-comparison-image" src={comparisonMedia.data} crossOrigin={mediaCredentials(comparisonMedia.data)} alt={`${artifact.title} · Iteration ${comparison.version}`} onError={() => setMediaError("The comparison image could not be displayed. Retry or choose another iteration.")} /> : !comparisonMedia.error && <Loading label="Loading Comparison Image…" />}</section>}
+          {comparison && <section className="alloy-image-comparison-pane"><IterationPicker version={comparison} versions={versions} choose={chooseComparison} context="Previous" /><ErrorNotice error={comparisonMedia.error} retry={() => void comparisonMedia.refresh()} />{comparisonUrl ? <img key={`${comparison.id}:${previewAttempt}`} className="alloy-comparison-image" src={comparisonUrl} srcSet={comparisonImage.srcSet} sizes="(max-width: 768px) 100vw, 40vw" width={comparisonImage.width} height={comparisonImage.height} crossOrigin={mediaCrossOrigin(comparisonUrl)} alt={`${artifact.title} · Iteration ${comparison.version}`} onError={() => setMediaError("The comparison image could not be displayed. Retry or choose another iteration.")} /> : !comparisonMedia.error && <Loading label="Loading Comparison Image…" />}</section>}
           <div className={comparison ? "alloy-image-comparison-pane" : undefined}>
           {comparison && <IterationPicker version={version} versions={versions} choose={setVersionId} context="Selected Iteration" />}
           <div className="alloy-image-viewport">
@@ -466,7 +465,11 @@ export function Worktable({
               <img
                 key={`${version.id}:${previewAttempt}`}
                 src={url}
-                crossOrigin={mediaCredentials(url)}
+                srcSet={imageSource.srcSet}
+                sizes={comparison ? "(max-width: 768px) 100vw, 40vw" : "(max-width: 768px) 100vw, 75vw"}
+                width={imageSource.width}
+                height={imageSource.height}
+                crossOrigin={mediaCrossOrigin(url)}
                 alt={artifact.title}
                 draggable={false}
                 onLoad={(event) => {

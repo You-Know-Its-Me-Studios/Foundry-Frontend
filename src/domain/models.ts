@@ -405,6 +405,8 @@ export interface MediaAttachment {
   state: "pending" | "stored";
   scanState?: "quarantined" | "clean" | "rejected";
   validationError?: string;
+  image?: { version: string; width: number; height: number; variants: { width: number; height: number; bytes: number }[] };
+  publicPresentation?: boolean;
   createdAt: ISODate;
 }
 export interface Report {

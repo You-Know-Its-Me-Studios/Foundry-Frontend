@@ -6,6 +6,6 @@ export function mediaCrossOrigin(source:string):"use-credentials"|undefined {
   try {
     const url=new URL(source,window.location.origin),api=new URL(API_ROOT,window.location.origin);
     const prefix=api.pathname.replace(/\/$/,"");
-    return url.origin===api.origin && url.pathname.startsWith(`${prefix}/`) && /^\/(?:alloy\/media|files\/(?:media|course|market))\/[^/]+\/content$/.test(url.pathname.slice(prefix.length)) ? "use-credentials" : undefined;
+    return url.origin===api.origin && url.pathname.startsWith(`${prefix}/`) && /^(?:\/(?:alloy\/media|files\/(?:media|course|market))\/[^/]+\/content|\/media\/[^/]+\/image\/(?:\d+|original))$/.test(url.pathname.slice(prefix.length)) ? "use-credentials" : undefined;
   } catch { return undefined; }
 }

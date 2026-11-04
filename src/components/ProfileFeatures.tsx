@@ -1230,11 +1230,12 @@ export function WorkSampleMedia({ item }: { item: PortfolioItem }) {
   const related = useRelatedData({ mediaIds: item.mediaId }, !!item.mediaId && !base.media.some(media => media.id === item.mediaId));
   const data = mergeView(base, related.data);
   if (!item.mediaId) return null;
-  return data.media
-    .find((m) => m.id === item.mediaId)
-    ?.mime.startsWith("image/") ? (
+  const media = data.media.find(m => m.id === item.mediaId);
+  if (!media) return related.error ? <ErrorBox error={related.error} retry={() => void related.refresh()} /> : <span className="work-sample-image" role="status" aria-busy={related.loading || !related.data}>{related.loading || !related.data ? "Loading preview…" : "Preview unavailable"}</span>;
+  return media.mime.startsWith("image/") ? (
     <MediaImage
       mediaId={item.mediaId}
+      media={data.media.find(media => media.id === item.mediaId)}
       alt={item.title}
       className="work-sample-image"
     />

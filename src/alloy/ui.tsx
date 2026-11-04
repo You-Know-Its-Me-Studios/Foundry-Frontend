@@ -20,10 +20,9 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { useApp } from "../app/state";
 import type { Community, Conversation, Home, Person } from "./api";
 import { humanDate } from "./state";
-import { mediaCrossOrigin } from "../services/mediaPresentation";
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { hasCommandModifier } from "../app/keyboardShortcuts";
 
 export function Status({ value }: { value: string }) {
@@ -349,86 +348,15 @@ export function Avatar({
   small?: boolean;
   initials?: boolean;
 }) {
-  const { services } = useApp(),
-    source = person?.service === "flux" ? FLUX_AVATAR : person?.avatarMediaId ? "" : person?.avatar || "",
-    [url, setUrl] = useState(source);
-  useEffect(() => {
-    let active = true;
-    setUrl(source);
-    if (!source && person?.avatarMediaId)
-      void services.media
-        .url(person.avatarMediaId)
-        .then((value) => {
-          if (active) setUrl(value);
-        })
-        .catch(() => {
-          if (active) setUrl("");
-        });
-    return () => {
-      active = false;
-    };
-  }, [source, person?.avatarMediaId, services]);
   const className = `alloy-avatar${small ? " small" : ""}${person?.service === "flux" ? " alloy-avatar-flux" : ""}`;
-  return url ? (
-    <img
-      className={className}
-      src={url}
-      crossOrigin={mediaCrossOrigin(url)}
-      alt=""
-      onError={() => setUrl("")}
-    />
-  ) : (
-    <span className={className} aria-hidden="true">
-      {initials && person?.name
-        ? person.name.trim().split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0]).join("").toLocaleUpperCase()
-        : <UserCircle size={small ? 28 : 38} weight="light" />}
-    </span>
-  );
+  const fallback = <span className={className} aria-hidden="true">{initials && person?.name ? person.name.trim().split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0]).join("").toLocaleUpperCase() : <UserCircle size={small ? 28 : 38} weight="light" />}</span>;
+  const src = person?.service === "flux" ? FLUX_AVATAR : person?.avatar;
+  return src || person?.avatarMediaId ? <ResponsiveMedia mediaId={person?.service === "flux" ? undefined : person?.avatarMediaId} src={src} imageWidth={128} sizes={small ? "28px" : "38px"} className={className} alt="" width={38} height={38} fallback={fallback} retryable={false} /> : fallback;
 }
-export function CommunityArtwork({
-  mediaId,
-  name,
-}: {
-  mediaId?: string;
-  name: string;
-}) {
-  const { services } = useApp(),
-    [url, setUrl] = useState(""),
-    [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let active = true;
-    setUrl("");
-    setFailed(false);
-    if (mediaId)
-      void services.media
-        .url(mediaId)
-        .then((value) => {
-          if (active) setUrl(value);
-        })
-        .catch(() => {
-          if (active) setFailed(true);
-        });
-    return () => {
-      active = false;
-    };
-  }, [mediaId, services]);
-  if (!mediaId) return null;
-  return failed ? (
-    <p className="alloy-muted">Hub artwork could not load.</p>
-  ) : url ? (
-    <img
-      className="alloy-community-artwork"
-      src={url}
-      crossOrigin={mediaCrossOrigin(url)}
-      alt={`${name} hub artwork`}
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <div className="alloy-artwork-loading" role="status">
-      Loading artwork…
-    </div>
-  );
+export function CommunityArtwork({ mediaId, name, cover = false }: { mediaId?: string; name: string; cover?: boolean }) {
+  return mediaId ? <ResponsiveMedia mediaId={mediaId} imageWidth={cover ? 1920 : 256} sizes={cover ? "(max-width: 768px) 100vw, calc(100vw - 300px)" : "80px"} retryable={cover} className="alloy-community-artwork" alt={`${name} hub artwork`} /> : null;
 }
+
 export function ConversationAvatar({
   conversation,
   small = false,

@@ -6,6 +6,7 @@ import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
 import { publicRedirectResponse } from "./public-redirect";
 import { initialHeaderFitScript } from "../src/app/headerFit";
 import { publicReadHeaders } from "./edge-identity";
+import { presentationImage } from "./presentation-images";
 
 interface Env {
   ASSETS: Fetcher;
@@ -101,7 +102,7 @@ function readMetadata(
 
 export default {
   async scheduled(controller: ScheduledController, env: Env) { await runPaymentJobs(controller, env); },
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
       url.protocol = "https:";
@@ -122,6 +123,10 @@ export default {
     }
 
     const platform = isFoundryHost(url.hostname);
+    if (!isDemoHost(url.hostname)) {
+      const image = await presentationImage(request, env, context);
+      if (image) return withSecurityHeaders(image);
+    }
     if (platform && ["GET", "HEAD"].includes(request.method)) {
       const legacyProduct = /^\/(?:products|community\/products)\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
       if (legacyProduct || url.pathname === "/learning/tools") {

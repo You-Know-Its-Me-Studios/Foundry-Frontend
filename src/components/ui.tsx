@@ -59,7 +59,7 @@ import { compensationLabel } from "../domain/validation";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
 import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
-import { mediaCrossOrigin } from "../services/mediaPresentation";
+import { ResponsiveMedia } from "./ResponsiveMedia";
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
 const FieldControlContext = createContext<
@@ -307,28 +307,10 @@ export function Avatar({
   person?: Profile;
   size?: string;
 }) {
-  const app = useContext(AppContext);
-  const source = person?.avatarMediaId ? "" : person?.avatar || "";
-  const [url, setUrl] = useState(source);
-  useEffect(() => {
-    let current = true;
-    setUrl(source);
-    if (person?.avatarMediaId && app?.services)
-      void app.services.media.url(person.avatarMediaId).then(value => { if (current) setUrl(value); }).catch(() => { if (current) setUrl(""); });
-    return () => { current = false; };
-  }, [source, person?.avatarMediaId, app?.services]);
-  return url ? (
-    <img className={`avatar ${size}`} src={url} crossOrigin={mediaCrossOrigin(url)} alt="" onError={() => setUrl("")} />
-  ) : (
-    <span className={`avatar initials ${size}`} aria-hidden="true">
-      {person?.name
-        .split(" ")
-        .map((s) => s[0])
-        .slice(0, 2)
-        .join("") || "?"}
-    </span>
-  );
+  const fallback = <span className={`avatar initials ${size}`} aria-hidden="true">{person?.name.split(" ").map(s => s[0]).slice(0, 2).join("") || "?"}</span>;
+  return person?.avatarMediaId || person?.avatar ? <ResponsiveMedia mediaId={person.avatarMediaId} src={person.avatar} imageWidth={128} sizes={size === "large" ? "96px" : "40px"} className={`avatar ${size}`} alt="" width={96} height={96} fallback={fallback} retryable={false} /> : fallback;
 }
+
 export function DateLabel({ value }: { value: string }) {
   return (
     <time className="date-label" dateTime={value}>
@@ -615,8 +597,10 @@ export function ProjectCard({
   project,
   compact = false,
   variant,
+  loading = "eager",
 }: {
   project: Project;
+  loading?: "eager" | "lazy";
   compact?: boolean;
   browse?: boolean;
   variant?: "gallery" | "compact";
@@ -635,6 +619,7 @@ export function ProjectCard({
       <BrowseMedia
         to={`/projects/${project.id}`}
         mediaId={projectCoverMediaId(project)}
+        loading={loading}
         src={
           project.preview === "image" || project.preview === "product"
             ? project.cover
@@ -1049,56 +1034,8 @@ export function controlLabel(value: ReactNode): ReactNode {
   return typeof value === "string" ? uiLabel(value) : value;
 }
 
-export function MediaImage({
-  mediaId,
-  alt,
-  className,
-  retryable = true,
-}: {
-  mediaId: string;
-  alt: string;
-  className?: string;
-  retryable?: boolean;
+export function MediaImage({ mediaId, alt, className, retryable = true, media, loading = "eager", sizes = "(max-width: 768px) calc(100vw - 48px), 768px" }: {
+  mediaId: string; alt: string; className?: string; retryable?: boolean; media?: MediaAttachment; loading?: "eager" | "lazy"; sizes?: string;
 }) {
-  const { services } = useApp(),
-    [image, setImage] = useState<{ id: string; services: typeof services; url: string; error?: boolean }>(),
-    [retry, setRetry] = useState(0);
-  const current = image?.id === mediaId && image.services === services ? image : undefined;
-  const url = current?.url;
-  useEffect(() => {
-    let active = true;
-    setImage(undefined);
-    void services.media
-      .url(mediaId)
-      .then((value) => {
-        if (active) setImage({ id: mediaId, services, url: value });
-      })
-      .catch(() => {
-        if (active) {
-          setImage({ id: mediaId, services, url: "", error: true });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [mediaId, services, retry]);
-  return current?.error ? (retryable ? (
-    <button
-      type="button"
-      className="text-link"
-      onClick={() => setRetry((n) => n + 1)}
-    >
-      Retry Loading Image
-    </button>
-  ) : <span className="muted">Image unavailable</span>) : url ? (
-    <img
-      src={url}
-      crossOrigin={mediaCrossOrigin(url)}
-      alt={alt}
-      className={className}
-      onError={() => {
-        setImage({ id: mediaId, services, url: "", error: true });
-      }}
-    />
-  ) : null;
+  return <ResponsiveMedia mediaId={mediaId} media={media} alt={alt} className={className} retryable={retryable} loading={loading} sizes={sizes} />;
 }

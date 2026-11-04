@@ -1204,7 +1204,7 @@ function CommunityWorkspace() {
   return (
     <div className="alloy-page">
       <ErrorNotice error={state.error || action.error || paging.error} />
-      {isOverview && community.coverMediaId && <div className="alloy-hub-cover"><CommunityArtwork mediaId={community.coverMediaId} name={community.name} /></div>}
+      {isOverview && community.coverMediaId && <div className="alloy-hub-cover"><CommunityArtwork cover mediaId={community.coverMediaId} name={community.name} /></div>}
       {isOverview && joined ? <HubBriefing key={communityId} visitId={briefingVisitId} community={community} purpose={purposeLabel || community.description || ""} controls={membershipControls} /> : isOverview ? (
         <section className="alloy-section alloy-stack alloy-space-overview">
           <div>

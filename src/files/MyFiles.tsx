@@ -1,3 +1,4 @@
+import { useMediaSource } from "../components/ResponsiveMedia";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useEffect, useRef, useState, type DragEvent } from "react";
@@ -978,6 +979,7 @@ function FileDetails({
     root.current?.focus({ preventScroll: true });
   }, [row.key]);
   const ready = readyFile(row);
+  const image = useMediaSource(row.source === "media" && row.mime?.startsWith("image/") ? row.id : undefined, fileApi.content(row), 512);
   return (
     <aside
       className="my-files-details"
@@ -1082,7 +1084,12 @@ function FileDetails({
             <img
               key={`${row.key}:${attempt}`}
               crossOrigin="use-credentials"
-              src={fileApi.content(row)}
+              src={image.src}
+              srcSet={image.srcSet}
+              sizes="(max-width: 768px) 80vw, 320px"
+              width={image.width}
+              height={image.height}
+              decoding="async"
               alt={row.name}
               onError={() => setFailed(true)}
             />
@@ -1621,6 +1628,7 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
     mime = row.mime || "";
   const [failed, setFailed] = useState<string>(),
     [attempt, setAttempt] = useState(0);
+  const image = useMediaSource(row.source === "media" && mime.startsWith("image/") ? row.id : undefined, src, 1920);
   const previewKey = `${src}:${attempt}`,
     unavailable = failed === previewKey;
   const mediaEvents = { onError: () => setFailed(previewKey) };
@@ -1651,7 +1659,12 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
           <img
             key={previewKey}
             crossOrigin="use-credentials"
-            src={src}
+            src={image.src}
+            srcSet={image.srcSet}
+            sizes="90vw"
+            width={image.width}
+            height={image.height}
+            decoding="async"
             alt={row.name}
             {...mediaEvents}
           />
