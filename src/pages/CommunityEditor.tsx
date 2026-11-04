@@ -1,10 +1,14 @@
+import { RESOURCE_LICENSES } from "../domain/resource-licenses";
+import { ResourceLicense } from "../components/ResourceLicense";
+import { resourceFormErrors, resourceServerErrors } from "../domain/resource-validation";
+import { ServiceError } from "../domain/models";
 import { PersonSelect } from "../components/PersonSelect";
 import { PageNavigation } from "../components/PageNavigation";
 import { mergeView, useRelatedData } from "../app/data";
 import { readData } from "../services/data";
 import { editorGuidance, resourceHints } from "../domain/editor-guidance";
 import { Prerequisite } from "../components/JourneyControls";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isDemoMode } from "../services/api";
 import { editorTitles, editorReturn, safeReturnPath } from "../domain/live-ux";
 import {
@@ -62,10 +66,12 @@ function ArrayEditor({
   type,
   value,
   onChange,
+  errors = {},
 }: {
   type: string;
   value: any[];
   onChange: (v: any[]) => void;
+  errors?: Record<string, string>;
 }) {
   const definition: Record<
     string,
@@ -129,8 +135,9 @@ function ArrayEditor({
       {value.map((item, i) => (
         <details
           key={item.id || i}
-          className="editor-record"
-          open={value.length < 3}
+          className={`editor-record${Object.keys(errors).some(path => path.startsWith(`${type}.${i}.`)) ? " editor-record-invalid" : ""}`}
+          data-resource-field={`${type}.${i}`}
+          open={value.length < 3 || Object.keys(errors).some(path => path.startsWith(`${type}.${i}.`))}
         >
           <summary>
             {item.question ||
@@ -185,7 +192,7 @@ function ArrayEditor({
             </button>
           </div>
           {definition[type]?.map((f) => (
-            <Field key={f.key} label={f.title}>
+            <Field key={f.key} label={f.title} name={`${type}.${i}.${f.key}`} error={errors[`${type}.${i}.${f.key}`]}>
               {f.options ? (
                 <select
                   value={item[f.key] || f.options[0]}
@@ -238,6 +245,9 @@ function ArrayEditor({
               <UploadField
                 destinationKey={`community-file:${item.id}`}
                 archive
+                name={`${type}.${i}.mediaId`}
+                error={errors[`${type}.${i}.mediaId`]}
+                initialMediaId={item.mediaId}
                 label={!isDemoMode ? "File" : undefined}
                 onStored={(mediaId, name) =>
                   update(i, {
@@ -274,6 +284,23 @@ export function CommunityEditor() {
     [params] = useSearchParams(),
     navigate = useNavigate(),
     task = useTask();
+  const editorForm = useRef<HTMLFormElement>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [focusPath, setFocusPath] = useState("");
+  const attempted = useRef<boolean | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!focusPath || task.pending) return;
+    let path = focusPath, target: HTMLElement | null = null;
+    while (path && !target) { target = editorForm.current?.querySelector<HTMLElement>(`[data-field="${CSS.escape(path)}"]`) || null; path = path.includes(".") ? path.slice(0, path.lastIndexOf(".")) : ""; }
+    target ||= editorForm.current?.querySelector<HTMLElement>(".resource-error-summary,.error-box") || null;
+    if (target) {
+      for (let node: HTMLElement | null = target; node && node !== editorForm.current; node = node.parentElement) if (node instanceof HTMLDetailsElement) node.open = true;
+      const control = target.querySelector<HTMLElement>('[aria-invalid="true"]:is(input,select,textarea,button),input:not([type="hidden"]):not(:disabled),select:not(:disabled),textarea:not(:disabled)') || target.querySelector<HTMLElement>("button:not(:disabled)") || target;
+      if (control === target) control.tabIndex = -1;
+      control.focus({ preventScroll: true }); target.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+    setFocusPath("");
+  }, [focusPath, task.pending, fieldErrors]);
   const formIdentity = useRef(`${kind}:${id}`);
   const dirty = useRef(false),
     [form, setForm] = useState<Record<string, any>>(),
@@ -330,7 +357,7 @@ export function CommunityEditor() {
   });
   useEffect(() => {
     if (!communityFields[kind]) return;
-    if (formIdentity.current !== `${kind}:${id}`) { formIdentity.current = `${kind}:${id}`; dirty.current = false; }
+    if (formIdentity.current !== `${kind}:${id}`) { formIdentity.current = `${kind}:${id}`; dirty.current = false; setFieldErrors({}); attempted.current = undefined; }
     if (dirty.current) return;
     if (id === "new") {
       const initial: Record<string, any> = {
@@ -426,6 +453,7 @@ export function CommunityEditor() {
   const update = (key: string, value: unknown) => {
     dirty.current = true;
     setNotice("");
+    if (kind === "resources") task.clearError();
     setForm((v) => {
       const next = { ...v };
       if (
@@ -494,6 +522,11 @@ export function CommunityEditor() {
       }
       return next;
     });
+    if (kind === "resources") setFieldErrors(current => {
+      const remaining = Object.fromEntries(Object.entries(current).filter(([path]) => path !== key && !path.startsWith(key + ".")));
+      const corrected = attempted.current === undefined ? {} : resourceFormErrors({ ...form, [key]: value }, attempted.current);
+      return { ...remaining, ...Object.fromEntries(Object.entries(corrected).filter(([path]) => path === key || path.startsWith(key + "."))) };
+    });
   };
   if (!communityFields[kind]) return <Unavailable label="Editor" />;
   const ownedProjects = app.projects.filter((p) => p.ownerId === person.id),
@@ -512,6 +545,13 @@ export function CommunityEditor() {
               isDemoMode || kind !== "references" || p.ownerId !== person.id,
           );
   const save = async (publish = false) => {
+    if (kind === "resources") {
+      attempted.current = publish;
+      const errors = resourceFormErrors(form || {}, publish);
+      setFieldErrors(errors);
+      if (Object.keys(errors).length) { setFocusPath(Object.keys(errors)[0]); throw new ServiceError("VALIDATION", "Check the highlighted fields.", errors); }
+    }
+    try {
     const saved = await expansionServices.community.save(
       kind,
       form as CommunityInput<typeof kind>,
@@ -521,22 +561,26 @@ export function CommunityEditor() {
     setForm(saved as any);
     setNotice("Saved.");
     if (publish) {
-      try {
         const next = await expansionServices.community.action(
           kind,
           saved.id,
           "publish",
         );
         navigate(recordPath(kind, next.id));
-      } catch (error) {
-        if (id === "new") navigate(editorPath(saved.id), { replace: true });
-        throw error;
-      }
     } else if (id === "new") navigate(editorPath(saved.id), { replace: true });
     return saved;
+    } catch (error) {
+      if (kind === "resources" && error instanceof ServiceError && Object.keys(error.fields).length) {
+        const errors = resourceServerErrors(error.fields); setFieldErrors(errors); setFocusPath(Object.keys(errors)[0]);
+      } else if (kind === "resources") setFocusPath("form");
+      throw error;
+    }
   };
   const render = (f: FieldDefinition) => {
     const value = form?.[f.key];
+    const error = Object.entries(fieldErrors).find(([path]) => path === f.key || path.startsWith(f.key + "."))?.[1];
+    if (kind === "resources" && f.key === "license") return <div key={f.key}><Field label={f.label} name="license" error={error} hint="Choose a software license for code, or a Creative Commons license for creative material."><select value={value || ""} onChange={event => update("license", event.target.value)}><option value="">No license selected</option>{["Software", "Creative work"].map(family => <optgroup key={family} label={family}>{RESOURCE_LICENSES.filter(license => license.family === family).map(license => <option key={license.id} value={license.id}>{license.name}</option>)}</optgroup>)}</select></Field><ResourceLicense id={value} />{form?.reuseTerms && <div className="resource-saved-terms"><h3>Previously Saved Reuse Terms</h3><p className="preserve-lines">{form.reuseTerms}</p></div>}</div>;
+
     const selectOptions: {
       value: string;
       label: string;
@@ -626,6 +670,7 @@ export function CommunityEditor() {
         <DisciplineSelect
           key={f.key}
           label={f.label}
+          error={error}
           value={value || []}
           onChange={(v) => update(f.key, v)}
         />
@@ -635,6 +680,7 @@ export function CommunityEditor() {
         <MultiSelect
           key={f.key}
           label={f.label}
+          error={error}
           options={categoryOptions}
           value={value || []}
           onChange={(v) => update(f.key, v)}
@@ -646,6 +692,7 @@ export function CommunityEditor() {
         <MultiSelect
           key={f.key}
           label={f.label}
+          error={error}
           options={projects.map((p) => ({ value: p.id, label: p.name }))}
           value={value || []}
           onChange={(v) => update(f.key, v)}
@@ -671,7 +718,7 @@ export function CommunityEditor() {
       )
     )
       return (
-        <div key={f.key} className="field array-field">
+        <div key={f.key} className={`field array-field${error ? " field-invalid" : ""}`} data-field={f.key}>
           <h3>{f.label}</h3>
           {resourceHints[f.key] && (
             <p className="small muted">{resourceHints[f.key]}</p>
@@ -680,7 +727,9 @@ export function CommunityEditor() {
             type={f.type!}
             value={value || []}
             onChange={(v) => update(f.key, v)}
+            errors={fieldErrors}
           />
+          {fieldErrors[f.key] && <p className="field-error">{fieldErrors[f.key]}</p>}
         </div>
       );
     if (f.key === "inventoryId")
@@ -733,6 +782,8 @@ export function CommunityEditor() {
     return (
       <Field
         key={f.key}
+        name={f.key}
+        error={error}
         hint={
           kind === "resources" && f.key === "format" && form?.format === "video"
             ? "Add the video URL under Source Links. Videos open on the linked site; files are available as downloads."
@@ -1042,14 +1093,17 @@ export function CommunityEditor() {
         ) : (
           form && (
             <form
-              className="form-stack"
+              ref={editorForm}
+              className={`form-stack${kind === "resources" ? " resource-editor" : ""}`}
+              noValidate={kind === "resources"}
               onSubmit={(e) => {
                 e.preventDefault();
                 void task.run(() => save());
               }}
             >
+              <fieldset disabled={kind === "resources" && task.pending} className="resource-form-controls">
               {kind === "resources" && (
-                <fieldset className="panel resource-type-fieldset">
+                <fieldset className={`panel resource-type-fieldset${fieldErrors.kind ? " editor-fieldset-invalid" : ""}`} data-field="kind">
                   <legend>Resource Type</legend>
                   <div className="resource-type-options">
                     {RESOURCE_TYPES.map((option) => (
@@ -1072,10 +1126,11 @@ export function CommunityEditor() {
                       </label>
                     ))}
                   </div>
+                  {fieldErrors.kind && <p className="field-error">{fieldErrors.kind}</p>}
                 </fieldset>
               )}
-              <section className="panel">
-                <Field
+              <section className={`panel${["title", "summary", "visibility"].some(key => fieldErrors[key]) ? " resource-panel-invalid" : ""}`}>
+                <Field name="title" error={fieldErrors.title}
                   label={
                     !isDemoMode && kind === "alerts" ? "Alert Name" : "Title"
                   }
@@ -1089,7 +1144,7 @@ export function CommunityEditor() {
                   />
                 </Field>
                 {(isDemoMode || kind !== "alerts") && (
-                  <Field label="Summary" required>
+                  <Field label="Summary" required name="summary" error={fieldErrors.summary}>
                     <textarea
                       rows={3}
                       maxLength={2000}
@@ -1115,7 +1170,7 @@ export function CommunityEditor() {
                     </label>
                   )}
                 {(isDemoMode || !["alerts", "engagements"].includes(kind)) && (
-                  <Field label="Visibility">
+                  <Field label="Visibility" name="visibility" error={fieldErrors.visibility}>
                     <select
                       value={form.visibility || "public"}
                       onChange={(e) => update("visibility", e.target.value)}
@@ -1221,7 +1276,7 @@ export function CommunityEditor() {
               {kind === "sessions" && <fieldset className="panel editor-fieldset"><legend>Session Image (Optional)</legend><UploadField destinationKey={`session-image:${id}`} imageOnly label="Session Image" onStored={mediaId => update("mediaIds", [mediaId])} />{form.mediaIds?.[0] && <><MediaImage mediaId={form.mediaIds[0]} alt="Session Image Preview" className="learning-session-image-preview" /><button type="button" className="text-link" onClick={() => update("mediaIds", [])}>Remove Image</button></>}</fieldset>}
               {[...new Set(fields.map((f) => f.group || "Details"))].map(
                 (group) => (
-                  <fieldset className="panel editor-fieldset" key={group}>
+                  <fieldset className={`panel editor-fieldset${fields.some(f => (f.group || "Details") === group && Object.keys(fieldErrors).some(path => path === f.key || path.startsWith(f.key + "."))) ? " editor-fieldset-invalid" : ""}`} key={group}>
                     <legend>
                       {!isDemoMode && group === "Details"
                         ? kind === "engagements"
@@ -1235,7 +1290,7 @@ export function CommunityEditor() {
                     </legend>
                     {fields
                       .filter((f) => (f.group || "Details") === group)
-                      .map(render)}
+                      .map(field => <div key={field.key} data-field={field.key}>{render(field)}</div>)}
                   </fieldset>
                 ),
               )}
@@ -1251,7 +1306,11 @@ export function CommunityEditor() {
                   </ul>
                 </details>
               )}
-              <ErrorBox error={task.error} />
+              {kind === "resources" && Object.keys(fieldErrors).length > 0 ? <div className="error-box resource-error-summary" role="alert" tabIndex={-1}><strong>Check the highlighted fields.</strong><ul>{Object.entries(fieldErrors).map(([path, message]) => {
+                const [key, index, child] = path.split("."), definition = communityFields.resources?.find(field => field.key === key);
+                const title = key === "files" && index !== undefined ? `File Versions · File ${Number(index) + 1}${child ? ` · ${{ mediaId: "File", version: "Version", notes: "Release Notes", createdAt: "Upload Details" }[child] || "Details"}` : ""}` : `${definition?.group || (key === "title" || key === "summary" ? "Resource Details" : "Requirements")} · ${definition?.label || label(key)}`;
+                return <li key={path}><button type="button" className="text-link" onClick={() => setFocusPath(path)}>{title}</button>: {message}</li>;
+              })}</ul></div> : <ErrorBox error={task.error} />}
               {notice && <p role="status">{notice}</p>}
               <div className="editor-save-bar">
                 <button
@@ -1280,7 +1339,7 @@ export function CommunityEditor() {
                     task.pending
                   }
                   onClick={(e) => {
-                    if (!isDemoMode && !e.currentTarget.form?.reportValidity())
+                    if (kind !== "resources" && !isDemoMode && !e.currentTarget.form?.reportValidity())
                       return;
                     void task.run(() => save(true));
                   }}
@@ -1291,6 +1350,7 @@ export function CommunityEditor() {
                   <ArrowRight size={17} />
                 </button>
               </div>
+              </fieldset>
             </form>
           )
         )}

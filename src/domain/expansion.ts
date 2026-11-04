@@ -74,6 +74,7 @@ export interface LearningResource extends RecordBase {
   approach: string;
   aiInvolvement: string;
   reuseTerms?: string;
+  license?: import("./resource-licenses").ResourceLicenseId | "";
   humanDecisions: string;
   failures: string;
   verification: string;

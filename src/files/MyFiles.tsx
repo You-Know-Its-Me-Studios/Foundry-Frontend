@@ -23,7 +23,7 @@ import {
   FileImage,
   FileText,
 } from "@phosphor-icons/react";
-import { useApp } from "../app/state";
+import { useApp, useTask } from "../app/state";
 import { Modal, Field, ErrorBox, RequireSession } from "../components/ui";
 import { useResource } from "../alloy/state";
 import { fileApi, type FileRow, type FileReferences } from "./api";
@@ -951,6 +951,11 @@ function FileGlyph({ row, size }: { row: FileRow; size: number }) {
           : FileIcon;
   return <Icon size={size} data-folder={row.kind === "folder" || undefined} />;
 }
+function FileValidationRecovery({ row, after }: { row: FileRow; after?: () => Promise<void> }) {
+  const { services } = useApp(), task = useTask(), [notice, setNotice] = useState("");
+  if (row.source !== "media" || !["failed", "quarantined"].includes(row.state || "") || row.binnedAt || row.deletionPending) return null;
+  return <div className="form-stack"><p role="status">{notice || row.validationError || "This file is saved but has not completed validation."}</p><button type="button" className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { const media = await services.media.retryValidation(row.id); setNotice(media.validationError || (media.scanState === "clean" ? "Validation completed. This file is ready to use." : "Validation requested. Refresh My Files to check its status.")); await after?.(); })}>{task.pending ? "Checking Validation…" : "Retry Validation"}</button><ErrorBox error={task.error} /></div>;
+}
 function FileDetails({
   row,
   view,
@@ -1040,6 +1045,7 @@ function FileDetails({
           <X size={21} />
         </button>
       </header>
+      <FileValidationRecovery key={row.key} row={row} after={() => run(async () => {})} />
       <div className="my-files-detail-preview">
         {!ready ? (
           <p role="status">
@@ -1635,6 +1641,7 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
   if (!readyFile(row))
     return (
       <Modal title={row.name} onClose={close}>
+        <FileValidationRecovery key={row.key} row={row} />
         <p>
           {row.deletionPending
             ? "Deletion is pending."

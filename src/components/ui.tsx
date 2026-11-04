@@ -905,25 +905,58 @@ export function MediaLink({
     <span className="muted">Loading attachment…</span>
   );
 }
-export function UploadField({ onStored, destinationKey, archive = false, imageOnly = false, label = "Upload Supporting Material" }: {
-  onStored: (mediaId: Id, name: string) => void; destinationKey: string; archive?: boolean; imageOnly?: boolean; label?: string;
+function UploadAction({ pending, open }: { pending: boolean; open: () => void }) {
+  const control = useFieldControl();
+  return <button type="button" {...control} className="button subtle" disabled={pending} onClick={open}>Upload File(s)</button>;
+}
+export function UploadField({ onStored, destinationKey, archive = false, imageOnly = false, label = "Upload Supporting Material", name: fieldName, error, initialMediaId }: {
+  onStored: (mediaId: Id, name: string) => void; destinationKey: string; archive?: boolean; imageOnly?: boolean; label?: string; name?: string; error?: string; initialMediaId?: string;
 }) {
-  const { services } = useApp(), task = useTask(), location = useLocation(), openPicker = useUploadPicker();
-  const [existing, setExisting] = useState(false), [name, setName] = useState(""), [validation, setValidation] = useState(""), [rejected, setRejected] = useState(false);
-  const supersedeUpload = useUploadDestination<MediaAttachment>(destinationKey, media => {
-    task.clearError(); setName(media.name);
-    const waiting = media.scanState === "quarantined" || media.scanState === "rejected" || /^(application\/(pdf|zip))$/.test(media.mime) && media.scanState !== "clean" && !isLocalMockMode;
-    setRejected(media.scanState === "rejected");
-    setValidation(waiting ? media.validationError || (media.scanState === "rejected" ? "This file did not pass validation. Choose a different file." : "Stored in My Files; validation is pending. Choose the file from My Files once validation completes.") : "");
-    if (!waiting) onStored(media.id, media.name);
-  });
+  const { services, application, data } = useApp(), task = useTask(), location = useLocation(), openPicker = useUploadPicker();
+  const scope = `${application}:${data.session.profileId || ""}:${destinationKey}`;
+  const [existing, setExisting] = useState(false), [upload, setUpload] = useState<{ scope: string; media: MediaAttachment }>(), [statusError, setStatusError] = useState("");
+  const [pollAttempt, setPollAttempt] = useState(0);
+  const latestScope = useRef(scope); latestScope.current = scope;
+  const attached = useRef(initialMediaId), onStoredRef = useRef(onStored); onStoredRef.current = onStored;
+  const media = upload?.scope === scope ? upload.media : undefined;
+  const waiting = !!media && !isLocalMockMode && /^(application\/(pdf|zip))$/.test(media.mime) && !["clean", "failed", "rejected"].includes(media.scanState || "");
+  const acceptMedia = (item: MediaAttachment) => {
+    setUpload({ scope, media: item }); setStatusError("");
+    const ready = item.state === "stored" && (!item.scanState || item.scanState === "clean") && (isLocalMockMode || !/^(application\/(pdf|zip))$/.test(item.mime) || item.scanState === "clean");
+    if (ready && attached.current !== item.id) { attached.current = item.id; onStoredRef.current(item.id, item.name); }
+  };
+  const receive = useRef(acceptMedia); receive.current = acceptMedia;
+  useEffect(() => { setUpload(undefined); setStatusError(""); setExisting(false); attached.current = initialMediaId; }, [scope]);
+  const supersedeUpload = useUploadDestination<MediaAttachment>(destinationKey, item => { task.clearError(); receive.current(item); });
+  useEffect(() => {
+    if (!initialMediaId) return;
+    const controller = new AbortController(); attached.current = initialMediaId;
+    void services.media.status(initialMediaId, controller.signal).then(item => { if (!controller.signal.aborted && latestScope.current === scope) receive.current(item); }, () => { if (!controller.signal.aborted) setStatusError("Could not check the attached file. Check its status again."); });
+    return () => controller.abort();
+  }, [initialMediaId, scope, services]);
+  useEffect(() => {
+    if (!media || !waiting) return;
+    const controller = new AbortController(), started = Date.now(); let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try { const next = await services.media.status(media.id, controller.signal); if (controller.signal.aborted || latestScope.current !== scope) return; receive.current(next); }
+      catch { if (!controller.signal.aborted) { setStatusError("Could not check validation. Your upload is saved; check its status again."); return; } }
+      if (controller.signal.aborted) return;
+      if (Date.now() - started >= 300000) { setStatusError("Validation has not completed. Your upload is saved; check its status again."); return; }
+      timer = setTimeout(() => void poll(), 2000);
+    };
+    void poll(); return () => { controller.abort(); clearTimeout(timer); };
+  }, [media?.id, waiting, scope, services, pollAttempt]);
   const types = imageOnly ? ["image/png", "image/jpeg", "image/webp"] : ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "text/plain", "text/markdown", ...(archive ? ["application/zip"] : [])];
   const hint = `${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${isDemoSite ? 2 : 10} MB.`;
-  return <div className="upload-field"><Field label={label} hint={hint}><button type="button" className="button subtle" disabled={task.pending} onClick={() => openPicker({
+  const failed = media?.scanState === "failed", rejected = media?.scanState === "rejected";
+  return <div className="upload-field"><Field label={label} hint={hint} name={fieldName} error={error}><UploadAction pending={task.pending} open={() => openPicker({
     destination: label, accept: (imageOnly ? types : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]).join(","), multiple: false, hint,
-    choose: files => selectUploadFiles(task.run, async () => { const media = await services.media.upload(files[0], { destination: { key: destinationKey, label, href: location.pathname + location.search, replace: true } }); if (isLocalMockMode) { setName(media.name); onStored(media.id, media.name); } }),
-  })}>Upload File(s)</button></Field>{name && <div className="attachment-preview"><span>{name} · {validation ? rejected ? "Validation failed" : "Awaiting validation" : "Stored"}</span></div>}{validation && <p className="hint" role="status">{validation}</p>}<ErrorBox error={task.error} /><button type="button" className="text-link" disabled={task.pending} onClick={() => setExisting(true)}>Choose From My Files</button>
-    {existing && <ExistingFilePicker accept={types} close={() => setExisting(false)} choose={row => { supersedeUpload(); task.clearError(); setValidation(""); onStored(row.id, row.name); setName(row.name); setExisting(false); }} />}
+    choose: files => selectUploadFiles(task.run, async () => { const item = await services.media.upload(files[0], { destination: { key: destinationKey, label, href: location.pathname + location.search, replace: true } }); if (isLocalMockMode) receive.current(item); }),
+  })} /></Field>{media && <div className="attachment-preview"><span>{media.name} · {failed ? "Validation unavailable" : rejected ? "Validation failed" : waiting ? "Validating file…" : "Stored"}</span></div>}
+  {(media?.validationError || statusError) && <p className={failed || rejected || statusError ? "inline-error" : "hint"} role={failed || rejected || statusError ? "alert" : "status"}>{statusError || media?.validationError}</p>}
+  {(failed || statusError) && <button type="button" className="text-link" disabled={task.pending} onClick={() => void task.run(async () => { const id = media?.id || initialMediaId; if (!id) return; const result = await (failed ? services.media.retryValidation(id) : services.media.status(id)); if (latestScope.current !== scope) return; receive.current(result); setPollAttempt(value => value + 1); })}>{failed ? "Retry Validation" : "Check Validation Status"}</button>}
+  <ErrorBox error={task.error} /><button type="button" className="text-link" disabled={task.pending} onClick={() => setExisting(true)}>Choose From My Files</button>
+    {existing && <ExistingFilePicker accept={types} close={() => setExisting(false)} choose={row => { supersedeUpload(); void task.run(async () => { const result = await services.media.status(row.id); if (latestScope.current !== scope) return; receive.current(result); setExisting(false); }); }} />}
   </div>;
 }
 export function ReportButton({

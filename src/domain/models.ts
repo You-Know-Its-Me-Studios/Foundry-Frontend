@@ -403,7 +403,7 @@ export interface MediaAttachment {
   mime: string;
   size: number;
   state: "pending" | "stored";
-  scanState?: "quarantined" | "clean" | "rejected";
+  scanState?: "quarantined" | "clean" | "rejected" | "failed";
   validationError?: string;
   image?: { version: string; width: number; height: number; variants: { width: number; height: number; bytes: number }[] };
   publicPresentation?: boolean;

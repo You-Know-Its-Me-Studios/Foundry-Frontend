@@ -1,7 +1,7 @@
 import { request, API_BASE } from "../services/api";
 import { applicationUrl, currentApplication } from "../services/application";
 export type FileSource = "media" | "course" | "market";
-export type FileRow = { key: string; id: string; source: FileSource | "folder"; kind: "file" | "folder"; name: string; originalName?: string; mime?: string; size?: number; state?: string; modifiedAt: string; createdAt: string; folderId: string | null; starred: boolean; binnedAt?: string; revision: number; deletionPending?: boolean; courseId?: string; productId?: string; releaseId?: string };
+export type FileRow = { key: string; id: string; source: FileSource | "folder"; kind: "file" | "folder"; name: string; originalName?: string; mime?: string; size?: number; state?: string; validationError?: string; modifiedAt: string; createdAt: string; folderId: string | null; starred: boolean; binnedAt?: string; revision: number; deletionPending?: boolean; courseId?: string; productId?: string; releaseId?: string };
 export type FilePage = { items: FileRow[]; total: number; page: number; pageSize: number; folder: { id: string; name: string; revision: number } | null; breadcrumbs: { id: string; name: string }[] };
 export type FileReferences = { used: boolean; items: { label: string; href?: string }[]; binConsequence: string; deleteConsequence: string };
 export const fileApi = {
