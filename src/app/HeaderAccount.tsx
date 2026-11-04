@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BookmarkSimple, Books, Browsers, CreditCard, Folder, Gear, Question, SignOut, SquaresFour } from "@phosphor-icons/react";
+import { Bell, BookmarkSimple, Books, Browsers, CreditCard, Folder, Gear, Question, SignOut, SquaresFour } from "@phosphor-icons/react";
 import { HeaderAccountPending } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { Avatar, ErrorBox, Pending } from "../components/ui";
@@ -36,7 +36,7 @@ export function HeaderAccount() {
 }
 
 function AccountMenu({ person }: { person: Profile }) {
-  const { application } = useApp();
+  const { application, account } = useApp();
   const location = useLocation(), navigate = useNavigate(), task = useTask();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), surface = useRef<HTMLElement>(null);
@@ -54,7 +54,7 @@ function AccountMenu({ person }: { person: Profile }) {
       const viewport = window.visualViewport;
       const minX = (viewport?.offsetLeft || 0) + 12;
       const maxX = minX + (viewport?.width || window.innerWidth) - 24;
-      const width = Math.min(320, maxX - minX);
+      const width = Math.min(344, maxX - minX);
       const box = anchor.getBoundingClientRect();
       const top = box.bottom + 8;
       menu.style.width = `${width}px`;
@@ -100,7 +100,7 @@ function AccountMenu({ person }: { person: Profile }) {
   });
   return (
     <div className="header-account">
-      <NotificationMenu />
+      {account?.onboardingRequired ? <span className="notification-menu"><button type="button" className="icon-button notification-link" disabled aria-label="Notifications available after account setup"><Bell size={20} /></button></span> : <NotificationMenu />}
       <div className="header-profile" ref={root} onBlur={event => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) close();
       }}>

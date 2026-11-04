@@ -272,7 +272,7 @@ export function AppProvider({ children, application = currentApplication(), publ
   const [notificationSummaryError, setNotificationSummaryError] = useState<Error>();
   const refreshNotificationSummary = useCallback((fresh = false): Promise<void> => {
     const profileId = installed.current?.data.session.profileId;
-    if (!profileId || application !== "foundry") return Promise.resolve();
+    if (!profileId || application !== "foundry" || installed.current?.session.account?.onboardingRequired) return Promise.resolve();
     const previous = summaryRun.current;
     if (previous?.profileId === profileId) { if (fresh) previous.again = true; return previous.promise; }
     const epoch = scope.current, run = { profileId, controller: new AbortController(), promise: Promise.resolve(), again: false };
@@ -300,7 +300,7 @@ export function AppProvider({ children, application = currentApplication(), publ
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refreshNotifications = useCallback(
     async (signal?: AbortSignal) => {
-      if (application !== "foundry" || !installed.current || signal?.aborted) return;
+      if (application !== "foundry" || !installed.current || installed.current.session.account?.onboardingRequired || signal?.aborted) return;
       const generation = ++notificationGeneration.current;
       notificationSummaryGeneration.current++;
       const profileId = installed.current.data.session.profileId;

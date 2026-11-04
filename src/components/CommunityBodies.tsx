@@ -1,9 +1,11 @@
+import { LearningInstruction } from "../courses/LearningInstruction";
+import { ResourceBody } from "../courses/ResourceReaderBody";
 import { PageNavigation } from "./PageNavigation";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { useState } from "react";
 import { isDemoMode } from "../services/api";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, CalendarBlank, Clock, Globe, Monitor, Tag } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { expansionServices, useExpansion } from "../app/expansion";
 import type { CommunityKind } from "../domain/expansion";
@@ -44,6 +46,7 @@ export function CommunityBody({
   pending,
   task,
   retry,
+  sessionPart,
 }: {
   kind: CommunityKind;
   record: any;
@@ -55,6 +58,7 @@ export function CommunityBody({
   pending: boolean;
   task: ReturnType<typeof useTask>;
   retry?: () => void;
+  sessionPart?: "content" | "booking";
 }) {
   const person = usePerson(),
     { data: app } = useApp(),
@@ -305,6 +309,7 @@ export function CommunityBody({
         navigate,
         task,
         retry,
+        part: sessionPart,
         amount,
         setAmount,
       }}
@@ -563,207 +568,7 @@ function ExtendedBody(props: any) {
     );
   return <CommercialBody {...props} />;
 }
-function ResourceBody({
-  r,
-  task,
-  fullAccess,
-}: {
-  r: any;
-  task: ReturnType<typeof useTask>;
-  fullAccess: boolean;
-}) {
-  return (
-    <>
-      {r.contents.length > 0 &&
-        (isDemoMode || !r.accessGranted || r.sections.length > 4) && (
-          <section
-            className={
-              !isDemoMode
-                ? "resource-contents live-resource-contents"
-                : "resource-contents"
-            }
-          >
-            <h2>Contents</h2>
-            <ol>
-              {(isDemoMode || !r.accessGranted
-                ? r.contents
-                : r.sections.map((s: any) => s.heading)
-              ).map((c: string, i: number) => (
-                <li key={i}>
-                  {!isDemoMode && r.accessGranted ? (
-                    <a href={`#resource-section-${i}`}>{c}</a>
-                  ) : (
-                    c
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-      {r.accessGranted ? (
-        <>
-          {!isDemoMode && r.kind === "practice" && (
-            <>
-              <h2>Objectives</h2>
-              <ul>
-                {r.objectives.map((o: string, i: number) => (
-                  <li key={i}>{o}</li>
-                ))}
-              </ul>
-              <TextSection title="Constraints" text={r.constraints} />
-              <TextSection title="Deliverables" text={r.deliverables} />
-            </>
-          )}
-          {r.sections.map((s: any, i: number) => (
-            <TextSection
-              id={!isDemoMode ? `resource-section-${i}` : undefined}
-              title={s.heading}
-              text={s.body}
-              key={i}
-            />
-          ))}
-          {r.questions.length > 0 && (
-            <section className="resource-section">
-              <h2>Screening Questions</h2>
-              {r.questions.map((q: any, i: number) => (
-                <details
-                  className="screening-question"
-                  key={q.id}
-                  open={i === 0}
-                >
-                  <summary>
-                    {i + 1}. {q.question}
-                    <Badge>{label(q.qualification)}</Badge>
-                  </summary>
-                  <dl>
-                    <dt>Why It Matters</dt>
-                    <dd>{q.rationale}</dd>
-                    <dt>Evidence to Request</dt>
-                    <dd>{q.evidence}</dd>
-                    <dt>Strong Answer Indicators</dt>
-                    <dd>{q.strongAnswer}</dd>
-                    <dt>Follow-Up</dt>
-                    <dd>{q.followUp}</dd>
-                  </dl>
-                </details>
-              ))}
-            </section>
-          )}
-          {r.rubric.length > 0 && (
-            <section className="resource-section">
-              <h2>Evaluation Rubric</h2>
-              {r.rubric.map((c: any) => (
-                <article className="rubric-row" key={c.id}>
-                  <strong>
-                    {c.label}
-                    <span>Weight {c.weight}</span>
-                  </strong>
-                  <p>{c.guidance}</p>
-                </article>
-              ))}
-            </section>
-          )}
-          {r.kind === "practice" && isDemoMode && (
-            <>
-              <h2>Objectives</h2>
-              <ul>
-                {r.objectives.map((o: string, i: number) => (
-                  <li key={i}>{o}</li>
-                ))}
-              </ul>
-              <TextSection title="Constraints" text={r.constraints} />
-              <TextSection title="Deliverables" text={r.deliverables} />
-              <Link
-                className="button"
-                to={`/workspace/editor/submissions/new?resourceId=${r.id}`}
-              >
-                Submit Practice Work
-                <ArrowRight size={17} />
-              </Link>
-            </>
-          )}
-          {r.kind === "practice" && !isDemoMode && (
-            <Link
-              className="button"
-              to={`/workspace/editor/submissions/new?resourceId=${r.id}&returnTo=${encodeURIComponent(`/learning/${r.id}`)}`}
-            >
-              Submit Practice Work
-              <ArrowRight size={17} />
-            </Link>
-          )}
-          {r.kind === "breakdown" &&
-            Object.entries({
-              problem: "Problem",
-              approach: "Approach",
-              aiInvolvement: "AI Involvement",
-              humanDecisions: "Human Decisions",
-              failures: "Failures and Changes",
-              verification: "Verification",
-              outcome: "Outcome",
-            }).map(([key, title]) => (
-              <TextSection key={key} title={title} text={r[key]} />
-            ))}
-          {r.files.length > 0 && (
-            <section className="resource-section">
-              <h2>Downloads</h2>
-              {r.files.map((f: any) => (
-                <button
-                  key={f.id}
-                  className="download-row text-link"
-                  disabled={task.pending}
-                  onClick={() =>
-                    void task.run(async () => {
-                      const result = await expansionServices.community.download(
-                        "resources",
-                        r.id,
-                        f.id,
-                      );
-                      window.open(result.url, "_blank", "noopener,noreferrer");
-                    })
-                  }
-                >
-                  {f.version} · {f.notes || "Download"}
-                  <ArrowUpRight size={16} />
-                </button>
-              ))}
-            </section>
-          )}
-          {r.sources?.filter(Boolean).length > 0 && (
-            <section className="resource-section">
-              <h2>Sources</h2>
-              <ul>
-                {r.sources.filter(Boolean).map((s: string) => (
-                  <li key={s}>
-                    <a href={s} target="_blank" rel="noreferrer">
-                      {new URL(s).hostname}
-                      <ArrowUpRight size={14} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </>
-      ) : (
-        <PricingCard className="locked-resource" titleBadge={fullAccess ? r.price.amount > 0 ? "Purchase Access" : "Access Unavailable" : r.plusIncluded ? "Included With Plus" : "Purchase Access"} priceLabel={r.price.amount > 0 ? dollars(r.price.amount) : undefined}>
-          {r.price.amount > 0 && (
-            <PurchaseButton
-              kind="resource"
-              targetId={r.id}
-              title="Review Resource Purchase"
-            />
-          )}
-          {r.plusIncluded && !fullAccess && (
-            <Link className="text-link" to="/pricing">
-              Compare Plus
-              <ArrowRight size={16} />
-            </Link>
-          )}
-        </PricingCard>
-      )}
-    </>
-  );
-}
+function SessionTextSection({ title, text }: { title: string; text?: string }) { return text ? <section className="resource-section"><h2>{title}</h2><LearningInstruction text={text} /></section> : null; }
 function SessionBody({
   r,
   person,
@@ -774,50 +579,18 @@ function SessionBody({
   pending,
   open,
   retry,
+  part = "all",
 }: any) {
-  return (
-    <>
-      <dl className="session-facts">
-        <div>
-          <dt>Starts</dt>
-          <dd>
-            {new Date(r.startsAt).toLocaleString(undefined, {
-              timeZoneName: "short",
-            })}
-          </dd>
-        </div>
-        <div>
-          <dt>Ends</dt>
-          <dd>
-            {new Date(r.endsAt).toLocaleString(undefined, {
-              timeZoneName: "short",
-            })}
-          </dd>
-        </div>
-        <div>
-          <dt>Places</dt>
-          <dd>
-            {r.registrationCount ??
-              r.registrations.filter((x: any) => x.status !== "cancelled")
-                .length}{" "}
-            / {r.capacity}
-          </dd>
-        </div>
-        {typeof r.booking?.availablePlaces === "number" && <div><dt>Available Places</dt><dd>{r.booking.availablePlaces}</dd></div>}
-      </dl>
-      <TextSection title="Agenda / Deliverables" text={r.deliverables} />
-      <TextSection title="Eligibility" text={r.eligibility} />
-      {r.prize && (
-        <TextSection title="Confirmed Prize / Credits" text={r.prize} />
-      )}
-      {r.cancellationPolicy && <section className="info-box"><h3>Cancellation &amp; Refunds</h3><p>{r.cancellationPolicy}</p></section>}
-      {r.cancelledAt && <p className="info-box">The host cancelled this {r.kind === "challenge" ? "Challenge" : "Session"}. New bookings are closed.</p>}
-      {r.cancellationRefund && r.cancellationRefund.status !== "not-applicable" && <p className="info-box" role="status">{{
-        "not-eligible": "Your registration is cancelled. This cancellation does not qualify for an automatic refund under the 24-hour rule. Other refund grounds and administrative remedies remain available.",
-        pending: "Your registration is cancelled. Your automatic full refund is pending confirmation.",
-        completed: "Your registration is cancelled and your full refund is confirmed.",
-        "needs-attention": "Your registration is cancelled, but the automatic refund needs attention. Check your order or contact support.",
-      }[r.cancellationRefund.status as "not-eligible" | "pending" | "completed" | "needs-attention"]}</p>}
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const facts = <dl className="session-facts">
+    <div><dt><CalendarBlank size={20} aria-hidden="true" /><span className="sr-only">Date</span></dt><dd><time dateTime={r.startsAt}>{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric", year: "numeric" }).format(new Date(r.startsAt))}</time></dd></div>
+    <div><dt><Clock size={20} aria-hidden="true" /><span className="sr-only">Time</span></dt><dd>{new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(r.startsAt))}–{new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(r.endsAt))}</dd></div>
+    <div><dt><Globe size={20} aria-hidden="true" /><span className="sr-only">Times Shown In</span></dt><dd>{timeZone}</dd></div>
+    {r.kind !== "challenge" && <div><dt><Monitor size={20} aria-hidden="true" /><span className="sr-only">Format</span></dt><dd>Online</dd></div>}
+    <div><dt><Tag size={20} aria-hidden="true" /><span className="sr-only">Price</span></dt><dd>{r.price.amount ? dollars(r.price.amount) : "Free"}</dd></div>
+    <div className="learning-session-capacity"><dt>Places</dt><dd>{r.registrationCount ?? r.registrations.filter((item: any) => item.status !== "cancelled").length} / {r.capacity}{typeof r.booking?.availablePlaces === "number" && <> · {r.booking.availablePlaces} available</>}</dd></div>
+  </dl>;
+  const booking = <>
       <div className="actions">
         {r.viewerRegistration?.status === "cancelled" && <Badge>Previous Registration Cancelled</Badge>}
         {r.cancelledAt ? <p>Bookings are closed because the host cancelled this event. Existing participation and payment history are preserved.</p> : (r.viewerRegistration && r.viewerRegistration.status !== "cancelled") ? (
@@ -840,7 +613,7 @@ function SessionBody({
         ) : r.booking?.state !== "open" ? (
           <div>{r.booking ? <p>{r.booking.reason || (r.booking.state === "full" ? "All places are currently registered or reserved." : "Registration is closed.")}</p> : <><p role="status">Booking availability has not been confirmed.</p>{retry && <button className="button subtle" type="button" onClick={retry}>Retry Availability Check</button>}</>}</div>
         ) : r.price.amount ? (
-          <PricingCard className="bento-pricing-inline" titleBadge="Session Place" priceLabel={dollars(r.price.amount)} action={<PurchaseButton kind="session" targetId={r.id} title="Review Place" />} />
+          <PurchaseButton kind="session" targetId={r.id} title="Review Place" />
         ) : person ? (
           <button
             className="button"
@@ -858,6 +631,22 @@ function SessionBody({
           </Link>
         )}
       </div>
+  </>;
+  const content = <div className="learning-session-content">
+
+      <SessionTextSection title="Agenda / Deliverables" text={r.deliverables} />
+      <SessionTextSection title="Eligibility" text={r.eligibility} />
+      {r.prize && (
+        <SessionTextSection title="Confirmed Prize / Credits" text={r.prize} />
+      )}
+      {r.cancellationPolicy && <section className="info-box"><h3>Cancellation &amp; Refunds</h3><p>{r.cancellationPolicy}</p></section>}
+      {r.cancelledAt && <p className="info-box">The host cancelled this {r.kind === "challenge" ? "Challenge" : "Session"}. New bookings are closed.</p>}
+      {r.cancellationRefund && r.cancellationRefund.status !== "not-applicable" && <p className="info-box" role="status">{{
+        "not-eligible": "Your registration is cancelled. This cancellation does not qualify for an automatic refund under the 24-hour rule. Other refund grounds and administrative remedies remain available.",
+        pending: "Your registration is cancelled. Your automatic full refund is pending confirmation.",
+        completed: "Your registration is cancelled and your full refund is confirmed.",
+        "needs-attention": "Your registration is cancelled, but the automatic refund needs attention. Check your order or contact support.",
+      }[r.cancellationRefund.status as "not-eligible" | "pending" | "completed" | "needs-attention"]}</p>}
       {r.submissions.length > 0 && (
         <section>
           <h2>Submissions</h2>
@@ -883,8 +672,8 @@ function SessionBody({
           ))}
         </section>
       )}
-    </>
-  );
+  </div>;
+  return part === "booking" ? <section className="learning-session-booking">{facts}{booking}</section> : <>{part === "all" && facts}{content}{part === "all" && booking}</>;
 }
 function EngagementBody({ r, person, memberName, button }: any) {
   return (

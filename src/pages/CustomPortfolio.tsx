@@ -1,3 +1,5 @@
+import { PageFrame } from "../components/PageFrame";
+import "./foundry-workspace.css";
 import { useEffect, useState } from "react";
 import {
   connectionRecovery,
@@ -53,9 +55,7 @@ export function CustomPortfolio() {
   const target = data?.destination && !site ? publicRedirect(data.destination.url, window.location.href) : undefined;
   useEffect(() => { if (target) window.location.replace(target); }, [target]);
   return (
-    <main
-      className={`container section public-portfolio ${site?.theme || "editorial"}`}
-    >
+    <main><PageFrame className={`foundry-public-portfolio ${site?.theme || "editorial"}`}>
       {error ? (
         <>
           <h1>Portfolio Unavailable</h1>
@@ -75,33 +75,7 @@ export function CustomPortfolio() {
         <p role="status">Loading Portfolio…</p>
       ) : (
         <>
-          <header className="portfolio-header">
-            <Avatar person={person} size="large" />
-            <div>
-              <p className="eyebrow">{person.headline}</p>
-              <h1>{person.name}</h1>
-              {site.demo && <Badge>Demo</Badge>}
-              <p>{person.bio}</p>
-              <div className="actions">
-                {site.contactUrl && (
-                  <a
-                    className="button subtle"
-                    href={site.contactUrl}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Contact
-                  </a>
-                )}
-                <a
-                  className="text-link"
-                  href={`https://joinfoundry.xyz/people/${person.id}`}
-                >
-                  Foundry Profile
-                </a>
-              </div>
-            </div>
-          </header>
+          <header className="portfolio-header"><p className="eyebrow">{person.name} · Portfolio</p><h1>{site.title}</h1><p>{site.summary}</p>{site.demo && <Badge>Demo</Badge>}<div className="actions"><a className="button" href={`https://joinfoundry.xyz/people/${person.id}`}>View Foundry Profile</a>{site.contactUrl && <a className="button subtle" href={site.contactUrl} rel="noreferrer" target="_blank">Contact</a>}</div></header>
           <h2>Selected Work</h2>
           <div className="portfolio-work-grid">
             {site.selectedWorkIds
@@ -134,6 +108,6 @@ export function CustomPortfolio() {
           </div>
         </>
       )}
-    </main>
+    </PageFrame></main>
   );
 }

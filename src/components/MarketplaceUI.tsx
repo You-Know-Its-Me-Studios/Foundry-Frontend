@@ -1,14 +1,17 @@
-import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   ShoppingCart,
   DownloadSimple,
+  BookmarkSimple,
 } from "@phosphor-icons/react";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
 import { SELLER_PLANS } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
-import { useTask } from "../app/state";
+import { usePerson, useTask } from "../app/state";
+import { authenticationPath } from "../domain/application";
+import "../foundry-commerce.css";
 import { isDemoSite } from "../services/api";
 import { Badge, DateLabel, ErrorBox, Modal, Pending } from "./ui";
 import {
@@ -121,15 +124,17 @@ export function MarketCard({
   product,
   variant = "gallery",
   creator,
+  action,
 }: {
   product: MarketProduct;
   variant?: "gallery" | "compact";
   creator?: { id: string; name: string };
+  action?: ReactNode;
 }) {
   const preview = product.previews.find((p) => p.kind === "image");
   return (
     <article
-      className={`browse-card browse-card-${variant}`}
+      className={`browse-card browse-card-${variant} market-card`}
       data-category={product.category}
     >
       <BrowseMedia
@@ -142,6 +147,7 @@ export function MarketCard({
       <BrowseCardTitle
         to={`/marketplace/products/${product.id}`}
         title={product.title}
+        action={action}
       />
       <p className="browse-card-secondary">
         {creator && (
@@ -163,14 +169,99 @@ export function MarketCard({
   );
 }
 
+export function MarketWishlistButton({
+  product,
+  saved,
+  onSaved,
+}: {
+  product: MarketProduct;
+  saved: boolean;
+  onSaved: () => Promise<unknown>;
+}) {
+  const person = usePerson(),
+    task = useTask(),
+    navigate = useNavigate(),
+    location = useLocation();
+  return (
+    <div className="market-wishlist-control">
+      <button
+        type="button"
+        className="icon-button market-wishlist"
+        aria-label={`${saved ? "Remove" : "Save"} ${product.title} ${saved ? "from" : "to"} Wishlist`}
+        aria-pressed={saved}
+        disabled={task.pending}
+        onClick={() => {
+          if (!person) {
+            navigate(
+              authenticationPath(
+                "/sign-in",
+                "foundry",
+                location.pathname + location.search + location.hash,
+              ),
+            );
+            return;
+          }
+          void task.run(async () => {
+            await market.wishlist(product.id, !saved);
+            await onSaved();
+          });
+        }}
+      >
+        <BookmarkSimple size={20} weight={saved ? "fill" : "regular"} />
+      </button>
+      <ErrorBox error={task.error} />
+    </div>
+  );
+}
+
 /** Capability reads explain availability; consequential actions still validate on the server. */
-export function MarketCapability({ kind, available, error, retry, reason }: { kind: "payment" | "delivery"; available?: boolean; error?: Error; retry?: () => void; reason?: string }) {
+export function MarketCapability({
+  kind,
+  available,
+  error,
+  retry,
+  reason,
+}: {
+  kind: "payment" | "delivery";
+  available?: boolean;
+  error?: Error;
+  retry?: () => void;
+  reason?: string;
+}) {
   if (available === true && !error) return null;
-  const subject = kind === "payment" ? "Payment availability" : "File delivery availability";
-  if (error) return <div className="info-box" role="alert"><p>{subject} could not be checked. Retry the check before continuing.</p>{retry && <button className="button subtle" type="button" onClick={retry}>Retry Availability Check</button>}</div>;
-  if (available === undefined) return <p role="status">Checking {kind === "payment" ? "payment" : "file delivery"} availability…</p>;
-  const paymentReason = reason === "Paid Marketplace checkout is not available yet." ? reason : "Paid checkout is currently unavailable. Please try again later.";
-  return <p className="info-box">{kind === "payment" ? paymentReason : "File delivery is currently unavailable. Your purchase remains in your library; try opening the file again later."}</p>;
+  const subject =
+    kind === "payment" ? "Payment availability" : "File delivery availability";
+  if (error)
+    return (
+      <div className="info-box" role="alert">
+        <p>
+          {subject} could not be checked. Retry the check before continuing.
+        </p>
+        {retry && (
+          <button className="button subtle" type="button" onClick={retry}>
+            Retry Availability Check
+          </button>
+        )}
+      </div>
+    );
+  if (available === undefined)
+    return (
+      <p role="status">
+        Checking {kind === "payment" ? "payment" : "file delivery"}{" "}
+        availability…
+      </p>
+    );
+  const paymentReason =
+    reason === "Paid Marketplace checkout is not available yet."
+      ? reason
+      : "Paid checkout is currently unavailable. Please try again later.";
+  return (
+    <p className="info-box">
+      {kind === "payment"
+        ? paymentReason
+        : "File delivery is currently unavailable. Your purchase remains in your library; try opening the file again later."}
+    </p>
+  );
 }
 
 export function MarketCheckout({
@@ -198,7 +289,8 @@ export function MarketCheckout({
     [future, setFuture] = useState(false);
   const preorder = quote.kind === "preorder",
     subscription = quote.kind === "seller-plan",
-    unavailable = quote.total > 0 && (paidAvailable !== true || !!availabilityError);
+    unavailable =
+      quote.total > 0 && (paidAvailable !== true || !!availabilityError);
   return (
     <Modal
       title={
@@ -332,7 +424,15 @@ export function MarketCheckout({
         {quote.acceptanceText}
       </label>
       <ErrorBox error={task.error} />
-      {quote.total > 0 && <MarketCapability kind="payment" available={paidAvailable} error={availabilityError} retry={retryAvailability} reason={paymentReason} />}
+      {quote.total > 0 && (
+        <MarketCapability
+          kind="payment"
+          available={paidAvailable}
+          error={availabilityError}
+          retry={retryAvailability}
+          reason={paymentReason}
+        />
+      )}
       <div className="actions">
         <button
           className="button"
@@ -370,7 +470,11 @@ export function MarketCheckout({
           {task.pending ? (
             <Pending />
           ) : unavailable ? (
-            paidAvailable === undefined && !availabilityError ? "Checking Payment Availability…" : "Checkout Unavailable"
+            paidAvailable === undefined && !availabilityError ? (
+              "Checking Payment Availability…"
+            ) : (
+              "Checkout Unavailable"
+            )
           ) : preorder ? (
             "Confirm Preorder"
           ) : subscription ? (

@@ -1,5 +1,8 @@
+import { PageFrame } from "../components/PageFrame";
+import "./below-hero.css";
+import exampleWaveform from "./example-waveform.json";
 import { FoundryFooter } from "../components/FoundryFooter";
-import type { ChangeEventHandler, FormEventHandler, ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEventHandler, type FormEventHandler, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -7,6 +10,8 @@ import {
   BookOpen,
   Folder,
   MagnifyingGlass,
+  Play,
+  Pause,
   Users,
 } from "@phosphor-icons/react";
 
@@ -41,6 +46,17 @@ const destinations = [
 
 /** An illustrative contribution, never a live Workbench or a record-creation control. */
 function CollaborationExample() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [ready, setReady] = useState(false), [playing, setPlaying] = useState(false), [pending, setPending] = useState(false), [error, setError] = useState("");
+  useEffect(() => { setReady(true); const player = audio.current; return () => { if (player && !player.paused) player.pause(); }; }, []);
+  const toggle = async () => {
+    const player = audio.current;
+    if (!player || pending) return;
+    setError("");
+    if (!player.paused) { player.pause(); return; }
+    setPending(true);
+    try { await player.play(); } catch { setError("The example audio could not play. Try again."); } finally { setPending(false); }
+  };
   return (
     <figure
       className="foundry-collaboration-example"
@@ -60,9 +76,12 @@ function CollaborationExample() {
       </div>
       <div className="foundry-contribution">
         <p className="foundry-example-label">Audio Contribution</p>
-        <h3>Radio Room Ambience</h3>
+        <h3>Radio Room Ambience · Iteration 2</h3>
+        <audio ref={audio} src="/media/foundry-example-ambience.wav" preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => { setPlaying(false); setError("The example audio could not load. Try again."); }} />
+        <div className="foundry-example-player"><button type="button" className="icon-button" disabled={!ready || pending} aria-label={playing ? "Pause Example Audio" : "Play Example Audio"} aria-pressed={playing} onClick={() => void toggle()}>{playing ? <Pause size={22} weight="fill" /> : <Play size={22} weight="fill" />}</button>
         <svg
           viewBox="0 0 640 150"
+          preserveAspectRatio="none"
           role="img"
           aria-label="Illustrative Audio Waveform"
         >
@@ -74,11 +93,8 @@ function CollaborationExample() {
             stroke="currentColor"
             opacity=".15"
           />
-          {Array.from({ length: 80 }, (_, index) => {
-            const height =
-              8 +
-              Math.abs(Math.sin(index * 0.61) * Math.sin(index * 0.13 + 0.7)) *
-                108;
+          {exampleWaveform.map((peak, index) => {
+            const height = 8 + peak * 108;
             return (
               <rect
                 key={index}
@@ -90,7 +106,8 @@ function CollaborationExample() {
               />
             );
           })}
-        </svg>
+        </svg></div>
+        {error && <p className="foundry-example-audio-error" role="status">{error}</p>}
         <div className="foundry-contribution-meta">
           <span>Iteration 2</span>
           <span>Dial Layer + Room Tone</span>
@@ -106,7 +123,7 @@ function CollaborationExample() {
         </div>
       </div>
       <figcaption>
-        Illustrative Workbench · Example Project: Night Signal
+        Illustrative Workbench · Authored Example Audio · Example Project: Night Signal
       </figcaption>
     </figure>
   );
@@ -134,8 +151,9 @@ export function HomeView({
   onSearch?: FormEventHandler<HTMLFormElement>;
 }) {
   return (
-    <div className="foundry-home-page">
-      {hero}
+    <>
+      <div className="foundry-home-page">{hero}</div>
+      <PageFrame className="foundry-below-hero">
       <section
         className="foundry-home-introduction foundry-home-section"
         aria-labelledby="foundry-introduction-heading"
@@ -143,9 +161,7 @@ export function HomeView({
         <p className="foundry-home-kicker">A Place to Begin. Room to Grow.</p>
         <div>
           <h2 id="foundry-introduction-heading">
-            Good Work Starts With an Idea.
-            <br />
-            <span>It Grows With People.</span>
+            Good Work Starts With an Idea. It Grows With People.
           </h2>
           <p>
             Bring a brief, a skill or a question. Foundry connects projects,
@@ -159,18 +175,9 @@ export function HomeView({
         aria-labelledby="foundry-collaboration-heading"
       >
         <div className="foundry-collaboration-copy">
-          <p className="foundry-home-kicker">
-            From Finding People to Making Together
-          </p>
           <h2 id="foundry-collaboration-heading">
-            Find Your Team.
-            <br />
-            <span>Find Your Flow.</span>
+            Find Your Team. Find Your Flow.
           </h2>
-          <p>
-            Meet through Foundry. Bring the conversation into Alloy, where Hubs,
-            Rooms and the Workbench give your team a place to develop the work.
-          </p>
           <ol className="foundry-collaboration-steps">
             <li>
               <span>01</span>
@@ -198,7 +205,7 @@ export function HomeView({
             </li>
           </ol>
           <a
-            className="foundry-home-link"
+            className="button subtle"
             href={alloy}
             target="_blank"
             rel="noopener noreferrer"
@@ -226,7 +233,7 @@ export function HomeView({
             aria-label="Find a Project"
             onSubmit={onSearch}
           >
-            <MagnifyingGlass size={18} aria-hidden="true" />
+            <div className="foundry-home-search-field"><MagnifyingGlass size={18} aria-hidden="true" />
             <label className="sr-only" htmlFor="foundry-project-search">
               Search Projects
             </label>
@@ -238,17 +245,17 @@ export function HomeView({
               value={query}
               onChange={onQueryChange}
             />
+            </div>
             <button type="submit" aria-label="Search Projects">
-              <ArrowRight size={19} />
+              Search
             </button>
           </form>
         </div>
-        <div className="foundry-explore-list">
+        <div className="foundry-explore-grid">
           {destinations.map(
-            ({ path, title, description, icon: Icon }, index) => (
-              <Link key={path} className="foundry-explore-row" to={path}>
-                <span className="foundry-explore-number">0{index + 1}</span>
-                <Icon size={24} weight="light" aria-hidden="true" />
+            ({ path, title, description, icon: Icon }) => (
+              <Link key={path} className="foundry-explore-card" to={path}>
+                <Icon className="foundry-explore-icon" size={30} weight="light" aria-hidden="true" />
                 <h3>{title}</h3>
                 <p>{description}</p>
                 <ArrowUpRight
@@ -276,30 +283,11 @@ export function HomeView({
         </div>
         {showcase}
       </section>
-      <section
-        className="foundry-home-closing foundry-home-section"
-        aria-labelledby="foundry-closing-heading"
-      >
-        <p className="foundry-home-kicker">Idea → Team → Create → Share</p>
-        <h2 id="foundry-closing-heading">
-          The Next Thing You Make
-          <br />
-          <span>Starts Somewhere.</span>
-        </h2>
-        <div className="foundry-home-actions">
-          <Link className="foundry-home-primary" to={start}>
-            Start a Project <ArrowRight size={18} />
-          </Link>
-          <Link className="foundry-home-link" to="/projects">
-            Find a Project to Join <ArrowRight size={18} />
-          </Link>
-        </div>
-        <Link className="foundry-home-pricing" to="/pricing">
-          Explore Foundry Plans <ArrowUpRight size={15} />
-        </Link>
-      </section>
+      </PageFrame>
+      <div className="foundry-home-page">
       <div className="foundry-home-next-steps">{nextSteps}</div>
       <FoundryFooter marketing alloy={alloy} previewLinks={previewLinks} />
-    </div>
+      </div>
+    </>
   );
 }

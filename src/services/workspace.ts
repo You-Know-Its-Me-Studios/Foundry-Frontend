@@ -12,6 +12,7 @@ export interface WorkspaceSummary {
   profileId: string;
   areas: WorkspaceArea[];
   ownedProjectIds: string[];
+  operations?: { moderation: boolean; administration: boolean };
   ownedStoreCount?: number;
   managedStoreCount?: number;
   storeCount?: number;
@@ -130,4 +131,6 @@ export const workspaceServices = {
     request("/workspace/saved-resources/" + encodeURIComponent(id), "POST", {
       active,
     }),
+  sessions: (page = 1, pageSize = 20, targetId?: string) => request<{ items: { id: string; title: string; summary: string; available: boolean; kind?: string; startsAt?: string; endsAt?: string; cancelledAt?: string }[]; total: number; page: number; pageSize: number }>(`/workspace/saved-sessions?page=${page}&pageSize=${pageSize}${targetId ? `&targetId=${encodeURIComponent(targetId)}` : ""}`),
+  saveSession: (id: string, active: boolean) => request<{ active: boolean; targetId: string }>(`/workspace/saved-sessions/${encodeURIComponent(id)}`, "POST", { active }),
 };

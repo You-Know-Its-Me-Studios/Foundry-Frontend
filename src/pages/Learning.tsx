@@ -8,6 +8,7 @@ import {
   BrowseToolbar,
   BrowseFilterToggle,
 } from "../components/browse/BrowseLayout";
+import { FoundryHubCard } from "../components/FoundryHubCard";
 import { ActiveFilters } from "../components/LiveControls";
 import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
@@ -336,7 +337,7 @@ export function Learning({
             <>
               <div className={kind === "crews" ? "hub-directory-list" : publicBrowse ? "browse-grid" : "directory-list"}>
                 {state.data.items.map((r: any) =>
-                  kind === "resources" ? (
+                  kind === "crews" ? <FoundryHubCard key={r.id} hub={r} /> : kind === "resources" ? (
                     <ResourceCard
                       browse
                       key={r.id}
@@ -345,7 +346,7 @@ export function Learning({
                   ) : kind === "sessions" ? (
                     <SessionCard browse session={r} key={r.id} />
                   ) : (
-                    <article key={r.id} className={kind === "crews" ? "record-row hub-directory-card" : "record-row"}>
+                    <article key={r.id} className="record-row">
                       <div>
                         <div className="tags">
                           {r.demo && <span>Demo</span>}

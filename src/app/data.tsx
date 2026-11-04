@@ -1,6 +1,7 @@
+import { PageNavigation } from "../components/PageNavigation";
 import { isLocalMockMode, isDemoMode } from "../services/api";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import type { ViewData } from "../domain/models";
 import { readData, type DataPage, type DataQuery, type DataScope } from "../services/data";
 import { workspaceServices } from "../services/workspace";
@@ -23,6 +24,7 @@ export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData
       const incomingSummary = collection ? related.summaryProjection?.[collection] : undefined;
       const isSummary = !!incomingSummary?.ids.includes(row.id);
       const isShell = key === "profiles" && !!related.shellProjection?.profileIds.includes(row.id);
+      if (key === "profiles" && !isShell && !Object.hasOwn(value, "workPreview")) value.workPreview = undefined;
       const fullExisting = !!previous && !!collection && !summaryIds[collection].has(row.id) && (collection !== "profiles" || !shellIds.has(row.id)) && Array.isArray(previous[collection === "profiles" ? "portfolio" : "evidence"]);
       if (fullExisting && isShell) for (const field of related.shellProjection!.omittedFields) delete value[field];
       if (fullExisting && isSummary) for (const field of incomingSummary!.omittedFields) delete value[field];
@@ -99,7 +101,7 @@ function routeQuery(path: string, params: URLSearchParams): { scope: DataScope; 
   if (["applications", "invitations", "offers"].includes(parts[1]) && parts[2]) return { scope: "recruitment", query: { ...query, targetId: parts[2], collection: parts[1] } };
   if (["saved", "following", "updates", "searches", "compare", "analytics"].includes(parts[1])) {
     const collection = parts[1] === "saved" ? params.get("tab") || "projects" : parts[1] === "updates" ? "activity" : parts[1] === "searches" ? "searches" : parts[1];
-    if (!["resources", "products"].includes(collection)) return { scope: "library", query: { ...query, collection } };
+    if (!["resources", "products", "courses"].includes(collection)) return { scope: "library", query: { ...query, collection } };
   }
   if (["settings", "publishing", "portfolio", "editor"].includes(parts[1])) return { scope: "profile-edit", query: { ...query, collection: parts[1] === "settings" && params.get("tab") === "privacy" ? "blockedPeople" : "profile" } };
 }
@@ -116,16 +118,16 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
 }
 
 export function DataPagination({ collection, parameter = "page", selectCollection = false }: { collection?: string; parameter?: string; selectCollection?: boolean }) {
-  const { pages, loading } = useRouteData(), [params, setParams] = useSearchParams();
+  const { pages, loading } = useRouteData(), [params] = useSearchParams(), location = useLocation(), navigate = useNavigate();
   const page = collection ? pages[collection] : Object.values(pages)[0];
   if (!page || page.total <= page.pageSize) return null;
-  const select = (value: number) => { const next = new URLSearchParams(params); if (selectCollection && collection) next.set("collection", collection); if (value > 1) next.set(parameter, String(value)); else next.delete(parameter); setParams(next); };
-  return <nav className="pagination" aria-label="Results Pagination"><button className="button subtle" disabled={loading || page.page <= 1} onClick={() => select(page.page - 1)}>Previous</button><span>Page {page.page} of {Math.ceil(page.total / page.pageSize)}</span><button className="button subtle" disabled={loading || page.page * page.pageSize >= page.total} onClick={() => select(page.page + 1)}>Next</button></nav>;
+  const select = (value: number) => { const next = new URLSearchParams(params); if (selectCollection && collection) next.set("collection", collection); if (value > 1) next.set(parameter, String(value)); else next.delete(parameter); navigate({ pathname: location.pathname, search: next.size ? `?${next}` : "", hash: location.hash }); };
+  return <PageNavigation {...page} pending={loading} onPage={select} label="Results Pagination" />;
 }
 
 export function RoutePages() {
   const { pages } = useRouteData(), { pathname } = useLocation();
-  if (pathname === "/" || pathname === "/workspace" || /^\/manage\/[^/]+(?:\/(?:overview|terms|settings|work))?$/.test(pathname)) return null;
+  if (pathname === "/" || pathname === "/workspace" || pathname === "/workspace/recruitment" || /^\/projects\/[^/]+$/.test(pathname) || /^\/manage\/[^/]+(?:\/(?:overview|terms|settings|work))?$/.test(pathname)) return null;
   return <>{Object.entries(pages).filter(([, value]) => value.total > value.pageSize).map(([key]) => <section key={key} className="content-stack"><span className="muted">{key.replace(/([A-Z])/g, " $1").replace(/^./, letter => letter.toUpperCase())}</span><DataPagination collection={key} selectCollection /></section>)}</>;
 }
 

@@ -12,9 +12,15 @@ export type CourseLibraryItem = {
 } | {
   course: { id: string; title: string; state: "unavailable"; demo?: boolean }; version: number; status: "unavailable"; unavailable: true; unavailableReason: string; orderId?: string; historicalCompletion?: { version: number; completedAt: string };
 };
+export type CourseCatalogueItem = Course & { saved: boolean };
+export type CourseCatalogueResult = { items: CourseCatalogueItem[]; next?: number; total: number; page: number; pageSize: number };
+export type CourseCatalogueFilters = { q?: string; difficulty?: CourseData["difficulty"]; savedOnly?: boolean };
+export type CourseBookmarkItem = CourseCatalogueItem & { available: true } | { id: string; title: string; summary: string; saved: true; available: false };
 export const courseServices = {
   options: () => request<{ categories: { value: string; label: string }[]; disciplines: { value: string; label: string; group?: string }[]; aiUses: CourseData["aiUses"]; reuse: { id: CourseData["reuse"]; title: string; version: string; text: string }[] }>(`${root}/options`),
-  list: (page = 1, mine = false) => request<{ items: Course[]; next?: number }>(`${root}${mine ? "/mine" : ""}?page=${page}`),
+  list: (page = 1, mine = false, filters: CourseCatalogueFilters = {}) => { const params = new URLSearchParams({ page: String(page) }); if (!mine) { if (filters.q) params.set("q", filters.q); if (filters.difficulty) params.set("difficulty", filters.difficulty); if (filters.savedOnly) params.set("savedOnly", "true"); } return request<CourseCatalogueResult>(`${root}${mine ? "/mine" : ""}?${params}`); },
+  bookmark: (id: string, active: boolean) => request<{ courseId: string; active: boolean }>(`${root}/${path(id)}/bookmark`, "PUT", { active }),
+  bookmarks: (page = 1) => request<{ items: CourseBookmarkItem[]; total: number; page: number; pageSize: number; next?: number }>(`${root}/bookmarks?page=${page}`),
   library: (page = 1) => request<{ items: CourseLibraryItem[]; next?: number }>(`${root}/library?page=${page}`),
   create: (requestId: string) => request<CourseDraft>(root, "POST", { requestId }),
   draft: (id: string) => request<CourseDraft>(`${root}/${path(id)}/draft`),

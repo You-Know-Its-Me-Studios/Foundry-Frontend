@@ -8,6 +8,7 @@ vi.mock("../app/state", () => ({
   usePerson: () => account.signedIn ? { id: "member" } : undefined,
   useApp: () => ({ mfaChallenge: account.challenge ? { expiresAt: "pending" } : undefined }),
 }));
+vi.mock("../app/expansion", () => ({ useExpansion: () => ({ data: { items: [], page: 1, pageSize: 2, total: 0 }, loading: false }) }));
 import { LiveInformation } from "./LiveInformation";
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>;
 beforeEach(() => {

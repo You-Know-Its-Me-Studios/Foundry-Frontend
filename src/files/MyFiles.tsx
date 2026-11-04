@@ -28,6 +28,7 @@ import { fileApi, type FileRow, type FileReferences } from "./api";
 import { useUploadPicker } from "../uploads/hooks";
 import { UploadButton, fileSize } from "../uploads/UploadManager";
 import "./files.css";
+import "./foundry-files.css";
 import { applicationProfile } from "../services/api";
 import { useAlloyBreadcrumbs } from "../alloy/PageContext";
 
@@ -45,20 +46,20 @@ const fileViews = [
   { id: "starred", label: "Starred", icon: Star },
   { id: "bin", label: "Bin", icon: Trash },
 ];
-function useNarrowFileLayout() {
+function useNarrowFileLayout(maxWidth = 760) {
   const [narrow, setNarrow] = useState(
     () =>
       typeof matchMedia === "function" &&
-      matchMedia("(max-width: 760px)").matches,
+      matchMedia(`(max-width: ${maxWidth}px)`).matches,
   );
   useEffect(() => {
     if (typeof matchMedia !== "function") return;
-    const media = matchMedia("(max-width: 760px)"),
+    const media = matchMedia(`(max-width: ${maxWidth}px)`),
       change = () => setNarrow(media.matches);
     change();
     media.addEventListener("change", change);
     return () => media.removeEventListener("change", change);
-  }, []);
+  }, [maxWidth]);
   return narrow;
 }
 function FilesContent() {
@@ -98,7 +99,8 @@ function FilesContent() {
   const [detailKey, setDetailKey] = useState<string>();
   const detailTrigger = useRef<HTMLElement | null>(null);
   const openPicker = useUploadPicker(),
-    narrowViewport = useNarrowFileLayout();
+    narrowViewport = useNarrowFileLayout(),
+    compactDetails = useNarrowFileLayout(1100);
   const narrow = narrowViewport;
   const change = (values: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -178,16 +180,16 @@ function FilesContent() {
   };
   const open = (row: FileRow) => {
     if (row.kind === "folder") change({ folder: row.id, search: null });
-    else if (alloy) {
+    else {
       detailTrigger.current = document.activeElement as HTMLElement;
       setDetailKey(row.key);
       setSelected(new Set([row.key]));
-    } else setPreview(row);
+    }
   };
   return (
     <div
       data-application={application}
-      className={`my-files${dragging ? " is-dragging" : ""}${alloy && detail ? " has-file-details" : ""}`}
+      className={`my-files${dragging ? " is-dragging" : ""}${detail ? " has-file-details" : ""}`}
       onDragOver={(event) => {
         if (view !== "bin" && event.dataTransfer.types.includes("Files")) {
           event.preventDefault();
@@ -202,7 +204,7 @@ function FilesContent() {
     >
       <div
         className="my-files-main"
-        inert={alloy && narrow && !!detail ? true : undefined}
+        inert={(alloy ? narrow : compactDetails) && !!detail ? true : undefined}
       >
         <header className="my-files-heading">
           <div>
@@ -853,12 +855,12 @@ function FilesContent() {
           </section>
         </div>
       </div>
-      {alloy && detail && (
+      {detail && (
         <FileDetails
           row={detail}
           view={view}
           busy={busy}
-          narrow={narrow}
+          narrow={alloy ? narrow : compactDetails}
           close={closeDetails}
           run={run}
           onAction={setAction}

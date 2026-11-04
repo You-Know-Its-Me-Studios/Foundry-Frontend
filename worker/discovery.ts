@@ -108,7 +108,17 @@ export function readPublicPage(value: unknown, path: string): PageContent {
 }
 async function content(env: Env, path: string, version?: string | null, query = ""): Promise<PageContent | undefined> {
   const local = staticContent(path, query, env.API_BASE_URL);
-  if (local) return local;
+  if (local) {
+    if (path === "/how-it-works" && local.snapshot) {
+      const value = await api(env, `/discovery/representation?${new URLSearchParams({ path: "/projects", query: "pageSize=2" })}`);
+      if (!isObject(value) || !isObject(value.snapshot)) throw new DiscoveryFailure(503);
+      const snapshot = value.snapshot as unknown as PublicSnapshot;
+      if (snapshot.version !== 1 || snapshot.location !== "/projects?pageSize=2" || snapshot.data?.session?.profileId !== null || !Array.isArray(snapshot.resources) || snapshot.resources.length > 80 || snapshot.resources.some(entry => !entry || typeof entry.key !== "string" || !publicResourceKey(entry.key))) throw new DiscoveryFailure(503);
+      local.snapshot = { ...snapshot, location: path + (query ? `?${query}` : "") };
+      local.html = renderPublic(local.snapshot, env.API_BASE_URL);
+    }
+    return local;
+  }
   if (path === "/news") {
     const params = new URLSearchParams(query), { topics, page: number, invalidTopic } = newsQuery(params);
     if (invalidTopic) throw new DiscoveryFailure(404);

@@ -1,8 +1,8 @@
+import { LearningDetailFrame, LearningRecordLayout, LearningRecordAside, SessionArtwork, SessionRelatedResource } from "../courses/LearningRecordLayout";
 import { PageNavigation } from "../components/PageNavigation";
 import { BrowseReturn } from "../components/BrowseReturn";
 import { PersonSelect } from "../components/PersonSelect";
 import { RelatedData, mergeView, useRelatedData } from "../app/data";
-import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { workspaceServices } from "../services/workspace";
 import { useState, useEffect } from "react";
@@ -52,6 +52,8 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     person && kind === "resources" ? workspaceServices.resources(1, 1, id) : Promise.resolve(undefined),
     { enabled: !!person && kind === "resources" },
   );
+  const savedSessions = useExpansion(`saved-sessions:${person?.id}:${id}`, () => person && kind === "sessions" ? workspaceServices.sessions(1, 1, id) : Promise.resolve(undefined), { enabled: !!person && kind === "sessions" });
+  const [copied, setCopied] = useState(false);
   const state = useExpansion(`record:${kind}:${id}:${collection}:${page}`, () =>
     expansionServices.community.get(kind, id, { collection, page, pageSize: 20 }),
   );
@@ -104,7 +106,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     setDialog(action);
   };
   return (<RelatedData related={record?.related || joined.data}>
-    <div
+    <LearningDetailFrame kind={kind}
       className={`container section expansion-page community-detail detail-page ${kind === "sessions" ? "session-detail" : ""}`}
     >
       <ErrorBox error={joined.error} />
@@ -151,23 +153,23 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
       >
         {r && (
           <>
-            <header className="community-header content-stack">
-              <div className="tags">
-                {r.demo && <span>Demo</span>}
-                <span>{label(kind)}</span>
-                {r.kind && (
+            <LearningRecordLayout kind={kind} header={
+              <header className="community-header content-stack">
+              {(kind !== "resources" || r.state !== "published" || r.status) && <div className="tags">
+                {r.demo && kind !== "resources" && <span>Demo</span>}
+                {kind !== "resources" && <span>{kind === "sessions" ? r.kind === "challenge" ? "Challenge" : "Session" : label(kind)}</span>}
+                {r.kind && kind !== "sessions" && kind !== "resources" && (
                   <span>
-                    {kind === "resources"
-                      ? resourceTypeLabel(r.kind)
-                      : label(r.kind)}
+                    {label(r.kind)}
                   </span>
                 )}
                 {r.state !== "published" && <span>{label(r.state)}</span>}
                 {r.status && <span>{label(r.status)}</span>}
-              </div>
+              </div>}
               <PageHead
                 title={r.title}
-                body={r.summary}
+                titleAccessory={kind === "resources" && r.demo ? <span className="badge">Demo</span> : undefined}
+                body={kind === "resources" ? undefined : r.summary}
                 actions={
                   own ? (
                     <Link
@@ -183,7 +185,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 <div className="actions">
                   <button
                     className="button subtle"
-                    disabled={task.pending}
+                    disabled={task.pending || !!person && savedResources.loading}
                     onClick={() => {
                       if (!person) {
                         navigate(
@@ -204,6 +206,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       ? "Remove from Saved"
                       : "Save Resource"}
                   </button>
+                  <button type="button" className="button subtle" onClick={() => void task.run(async () => { await navigator.clipboard.writeText(window.location.href); setCopied(true); })}>{copied ? "Link Copied" : "Copy Link"}</button>
                 </div>
               )}
               {kind === "sessions" && own && (
@@ -215,6 +218,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 </Link>
               )}
               <div className="resource-byline">
+                {kind === "resources" && <><span>{resourceTypeLabel(r.kind)}</span><span>{label(r.difficulty)}</span></>}
                 {r.authorKind === "foundry" ? (
                   <strong>Foundry</strong>
                 ) : author ? (
@@ -236,12 +240,12 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 )}
               </div>
             </header>
-            <div
-              className={`resource-layout${!isDemoMode && kind === "resources" && r.accessGranted ? " live-readable-resource" : ""}`}
-            >
+            }>
               <article className="resource-body content-stack">
+                {kind === "sessions" && <SessionArtwork id={r.id} mediaId={r.mediaIds?.[0]} />}
                 <CommunityBody
                   kind={kind}
+                  sessionPart={kind === "sessions" ? "content" : undefined}
                   record={r}
                   own={own}
                   administrator={administrator}
@@ -252,10 +256,14 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   task={task}
                   retry={() => void state.refresh()}
                 />
+                {kind === "sessions" && author && <section className="learning-session-facilitator"><h2>Your Facilitator</h2><Link to={`/people/${encodeURIComponent(author.id)}`}><Avatar person={author} /><div><strong>{author.name}</strong>{author.headline && <span>{author.headline}</span>}</div></Link></section>}
+                {kind === "sessions" && r.resourceId && <SessionRelatedResource id={r.resourceId} />}
                 <ErrorBox error={task.error} />
               </article>
               <aside className="resource-aside">
-                <PricingCard valueKind={kind === "resources" && (r.access === "free" || r.plusIncluded) ? "text" : "amount"} titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : label(kind)} priceLabel={kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
+                <LearningRecordAside kind={kind} valueKind={kind === "resources" && (r.access === "free" || r.plusIncluded) ? "text" : "amount"} titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : kind === "sessions" ? "Session Details" : label(kind)} priceLabel={kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
+                  {kind === "sessions" && <CommunityBody kind={kind} sessionPart="booking" record={r} own={own} administrator={administrator} fullAccess={account.data?.entitlements.fullAccess === true} open={open} act={act} pending={task.pending} task={task} retry={() => void state.refresh()} />}
+                  {kind === "sessions" && <button type="button" className="button subtle learning-save-session" aria-pressed={!!savedSessions.data?.items.some(item => item.id === id)} disabled={task.pending || !!person && savedSessions.loading} onClick={() => { if (!person) { navigate(`/sign-in?next=${encodeURIComponent(`/learning/sessions/${id}`)}`); return; } void task.run(async () => { await workspaceServices.saveSession(id, !savedSessions.data?.items.some(item => item.id === id)); await savedSessions.refresh(); }); }}>{savedSessions.data?.items.some(item => item.id === id) ? "Remove Saved Session" : "Save Session"}</button>}
                   {kind === "resources" ? (
                     <>
                       <div className="tags">
@@ -293,7 +301,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                         className={buttonVariants()}
                       />
                     </>
-                  ) : (
+                  ) : kind === "sessions" ? null : (
                     <>
                       <p className="eyebrow">{label(kind)}</p>
                       <p>
@@ -374,9 +382,9 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       Report This Listing
                     </button>
                   )}
-                </PricingCard>
+                </LearningRecordAside>
               </aside>
-            </div>
+            </LearningRecordLayout>
           </>
         )}
       </DataState>
@@ -499,6 +507,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
           </form>
         </Modal>
       )}
-    </div>
+    </LearningDetailFrame>
   </RelatedData>);
 }

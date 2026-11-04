@@ -1485,7 +1485,7 @@ dialog > .actions {
   height: 55px;
   object-fit: cover;
 }
-.account-page {
+.demo-account-page {
   display: grid;
   max-width: 1190px;
   gap: var(--layout-gap);

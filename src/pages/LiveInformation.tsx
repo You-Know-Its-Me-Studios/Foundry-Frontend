@@ -1,4 +1,7 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { PageFrame } from "../components/PageFrame";
+import "./foundry-information.css";
 import { PageHead } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { useExpansion } from "../app/expansion";
@@ -67,7 +70,7 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
     );
   const p = state.data;
   return (
-    <div className="container prose-page section">
+    <PageFrame className="prose-page">
       <PageHead title={POLICY_TITLES[kind]} />
       <DataState
         loading={state.loading} hasData={state.data !== undefined}
@@ -134,54 +137,29 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
           </>
         )}
       </DataState>
-    </div>
+    </PageFrame>
   );
 }
 function HelpPage() {
-  return (
-    <div className="container prose-page section">
-      <PageHead
-        title="Help & FAQ"
-        body="Practical answers for accounts, recruitment, collaboration, and support."
-      />
-      <Contents
-        sections={faq}
-      />
-      {isDemoSite && (
-        <aside className="demo-note">
-          <strong>Demo Environment</strong>
-          <p>
-            Sample personas share a separate dataset. Recruitment, messages,
-            purchases and payouts are simulations.
-            Do not enter private information.{" "}
-            <Link to="/preview">Preview Controls</Link>
-          </p>
-        </aside>
-      )}
-      <div className="faq-list">
-        {faq
-          .map((group) => (
-            <section id={group.id} key={group.id}>
-              <h2>{group.title}</h2>
-              {group.items.map(([q, a]) => (
-                <details key={q}>
-                  <summary>{q}</summary>
-                  {a}
-                </details>
-              ))}
-            </section>
-          ))}
-      </div>
-      <div className="actions">
-        <Link className="button subtle" to="/how-it-works">
-          How It Works
-        </Link>
-        <a className="text-link" href="mailto:youknowitsmestudios@gmail.com">
-          Contact Support
-        </a>
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const selected = faq.find(group => group.id === params.get("topic")) || faq.find(group => `#${group.id}` === location.hash) || faq[0];
+  useEffect(() => {
+    if (!location.hash) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [location.hash]);
+  return <PageFrame className="help-page">
+    <PageHead title="Help & Support" body="Find answers about your account, projects, learning and purchases." variant="operational" />
+    {isDemoSite && <aside className="demo-note"><strong>Demo Environment</strong><p>Recruitment, messages, purchases and payouts are simulations. Do not enter private information. <Link to="/preview">Preview Controls</Link></p></aside>}
+    <div className="help-layout">
+      <nav aria-label="Help Topics">{faq.map(group => <button type="button" key={group.id} aria-pressed={selected.id === group.id} onClick={() => { const next = new URLSearchParams(params); next.set("topic", group.id); setParams(next); }}>{group.title}</button>)}</nav>
+      <div className="help-answers" id={selected.id}>
+        {selected.items.map(([question, answer], index) => <details key={question} open={index === 1 || undefined}><summary>{question}</summary><div>{answer}</div></details>)}
+        <aside className="help-contact"><h2>Still Need Help?</h2><div><p>Contact support at {contact}.</p><p>For a purchase, open Product Support from <Link to="/workspace/library">Your Library</Link>.</p></div></aside>
       </div>
     </div>
-  );
+    <nav className="help-policy-links" aria-label="Policies"><Link to="/terms">Terms</Link><Link to="/privacy">Privacy Policy</Link><Link to="/guidelines">Community Guidelines</Link><a href="mailto:youknowitsmestudios@gmail.com?subject=Accessibility%20Support">Accessibility Support</a></nav>
+  </PageFrame>;
 }
 export function LiveInformation({ page }: { page: string }) {
   if (page === "commercial-access-agreement")
@@ -191,7 +169,7 @@ export function LiveInformation({ page }: { page: string }) {
   if (page === "how-it-works") return <HowItWorks />;
   const c = pages[page] || pages.about;
   return (
-    <div className="container prose-page section">
+    <PageFrame className="prose-page">
       <PageHead title={c.title} body={c.intro} />
       <Contents sections={c.sections} />
       <SectionList sections={c.sections} />
@@ -203,6 +181,6 @@ export function LiveInformation({ page }: { page: string }) {
           Find Collaborators
         </Link>
       </div>
-    </div>
+    </PageFrame>
   );
 }

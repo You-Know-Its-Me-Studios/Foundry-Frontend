@@ -1,4 +1,6 @@
 export function workspaceContext(path: string): string | undefined {
+  if (/^\/workspace\/courses(?:\/|$)/.test(path)) return "/workspace/courses";
+  if (/^\/workspace\/learning\/courses(?:\/|$)/.test(path)) return "/workspace/learning";
   if (
     path === "/projects/new" ||
     /^\/projects\/[^/]+\/edit\/?$/.test(path) ||
@@ -46,7 +48,7 @@ export function workspaceContext(path: string): string | undefined {
     return "/workspace/projects";
 }
 export function publicDestination(path: string) {
-  if (path === "/") return "/";
+  if (path === "/" || path.startsWith("/workspace")) return "/";
   if (/^\/(projects|manage)(\/|$)/.test(path)) return "/projects";
   if (/^\/(people|portfolio|crews)(\/|$)/.test(path)) return "/people";
   if (/^\/(marketplace|products|stores)(\/|$)/.test(path))

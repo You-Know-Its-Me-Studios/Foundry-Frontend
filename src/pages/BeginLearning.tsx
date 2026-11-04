@@ -1,3 +1,4 @@
+import { PageFrame } from "../components/PageFrame";
 import { Link, useParams } from "react-router-dom";
 import { PageHead, Unavailable } from "../components/ui";
 import { paths } from "../content/learning-start";
@@ -6,7 +7,7 @@ export function LearningStart() {
     guide = paths[path as keyof typeof paths];
   if (!guide) return <Unavailable label="Guide" />;
   return (
-    <div className="container section narrow">
+    <PageFrame className="learning-guide-page">
       <Link className="back-link" to="/learning">
         Learning
       </Link>
@@ -26,7 +27,7 @@ export function LearningStart() {
       <Link className="button" to={guide.to}>
         {guide.action}
       </Link>
-    </div>
+    </PageFrame>
   );
 }
 export function BeginnerPaths({

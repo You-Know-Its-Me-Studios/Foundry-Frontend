@@ -24,6 +24,7 @@ import type {
   MarketAllowance,
 } from "../domain/marketplace";
 export interface MarketReadOptions { page?: number; pageSize?: number; collection?: string; targetId?: string; q?: string }
+export interface StoreBrowseOptions { q?: string; category?: MarketProduct["category"]; sort?: MarketSearch["sort"] }
 export interface MarketPageInfo { page: number; pageSize: number; total: number }
 function readQuery(options: MarketReadOptions = {}) { const params = new URLSearchParams(); for (const [key, value] of Object.entries(options)) if (value !== undefined) params.set(key, String(value)); return params.toString(); }
 export interface StoreInput {
@@ -115,7 +116,7 @@ export interface MarketplaceServices {
   account(options?: MarketReadOptions): Promise<MarketAccount>;
   search(filters: MarketSearch): Promise<MarketPage<MarketProduct>>;
   product(id: string, manage?: boolean, options?: MarketReadOptions): Promise<MarketProductDetail>;
-  store(id: string, page?: number): Promise<
+  store(id: string, page?: number, filters?: StoreBrowseOptions): Promise<
     PublicMarketStore & {
       products: MarketPage<MarketProduct>;
       following: boolean;
@@ -302,14 +303,14 @@ export class HttpMarketplace implements MarketplaceServices {
     request<MarketProductDetail>(
       `/marketplace/${manage ? "manage/" : ""}products/${id}?${readQuery(options)}`,
     );
-  store = (id: string, page = 1) =>
+  store = (id: string, page = 1, filters: StoreBrowseOptions = {}) =>
     request<
       PublicMarketStore & {
         products: MarketPage<MarketProduct>;
         following: boolean;
         owner: { id: string; name: string; handle: string; avatar: string };
       }
-    >(`/marketplace/stores/${id}?page=${page}&pageSize=12`);
+    >(`/marketplace/stores/${id}?${readQuery({ page, pageSize: 12, ...filters })}`);
   saveStore = (input: StoreInput, id?: string) =>
     request<PublicMarketStore>(
       `/marketplace/stores${id ? `/${id}` : ""}`,

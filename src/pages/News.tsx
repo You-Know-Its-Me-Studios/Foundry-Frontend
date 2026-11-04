@@ -37,7 +37,7 @@ export function News() {
   const result = state.data;
   return (
     <PageFrame className="news-directory">
-      <BrowseHeader title="AI Development News" />
+      <BrowseHeader title="AI Development News" body="Updates across games, software and the tools behind them." />
       <div className="news-topics" role="group" aria-label="News Topics">
         <button
           className="chip"
@@ -99,11 +99,11 @@ export function News() {
               <p className="news-count">
                 {result.total} {result.total === 1 ? "Story" : "Stories"}
               </p>
-              <div className="news-list">
-                {result.items.map((article) => (
-                  <NewsStory key={article.id} article={article} directory />
-                ))}
+              <div className="news-top-stories">
+                <NewsStory article={result.items[0]} directory variant="lead" />
+                {result.items.length > 1 && <aside className="news-headlines" aria-label="More Headlines">{result.items.slice(1, 4).map(article => <NewsStory key={article.id} article={article} directory variant="compact" />)}</aside>}
               </div>
+              {result.items.length > 4 && <div className="news-list">{result.items.slice(4).map(article => <NewsStory key={article.id} article={article} directory variant="card" />)}</div>}
             </>
           )}
           {result.total > result.pageSize && (

@@ -1,3 +1,5 @@
+import { PageFrame } from "../components/PageFrame";
+import "./foundry-workspace.css";
 import { readData } from "../services/data";
 import { availableStep, prerequisiteIssues, projectWorkflowIssues } from "../domain/editor-workflow";
 import { skillOptions, toolOptions } from "../domain/profile-options";
@@ -148,6 +150,7 @@ function Editor() {
   const [savedId, setSavedId] = useState(projectId);
   const expectedRevision = useRef(existing?.editingRevision ?? 0);
   const [reloadConfirmation, setReloadConfirmation] = useState(false);
+  const [preview, setPreview] = useState(false);
   const task = useTask();
   const [input, setInput] = useState<ProjectInput>(
     existing
@@ -180,13 +183,11 @@ function Editor() {
   const maxStep = availableStep(workflow);
   const rawStep = Math.max(0, Math.min(7, Number(params.get("step") ?? maxStep) || 0));
   const allowedStep = Math.min(rawStep, maxStep);
-  const step = !isDemoMode && allowedStep === 5 ? 6 : allowedStep;
+  const step = allowedStep;
   useEffect(() => {
     if (!params.has("step") || step !== rawStep) setParams(previous => { const next = new URLSearchParams(previous); next.set("step", String(step)); return next; }, { replace: true });
   }, [rawStep, step, params, setParams]);
-  const visibleSteps = steps
-    .map((label, index) => ({ label, index }))
-    .filter((s) => isDemoMode || s.index !== 5);
+  const visibleSteps = steps.map((label, index) => ({ label, index }));
   const previousStep = useRef(step);
   useEffect(() => {
     if (!isDemoMode && previousStep.current !== step) {
@@ -241,7 +242,7 @@ function Editor() {
   const setStep = (s: number) =>
     setParams({
       ...(params.get("returnTo") ? { returnTo: params.get("returnTo")! } : {}),
-      step: String(!isDemoMode && s === 5 ? (step > 5 ? 4 : 6) : s),
+      step: String(s),
     });
   const model = {
     ...input,
@@ -269,7 +270,7 @@ function Editor() {
     });
   };
   const move = (requested: number) => {
-    const target = !isDemoMode && requested === 5 ? (step > 5 ? 4 : 6) : requested;
+    const target = requested;
     if (target <= step) { setFieldErrors({}); setStep(target); return; }
     const fields = prerequisiteIssues(workflow, target);
     if (Object.keys(fields).length) { showProblems(fields); return; }
@@ -354,7 +355,7 @@ function Editor() {
     );
   if (!savedId)
     return (
-      <div className="container section narrow">
+      <PageFrame className="foundry-page project-editor-start">
         <PageHead
         variant="operational"
           title="Start a Project"
@@ -397,42 +398,18 @@ function Editor() {
             </button>
           </Modal>
         )}
-      </div>
+      </PageFrame>
     );
   return (
-    <div className="container section editor-page project-editor-operational">
+    <PageFrame className="foundry-page editor-page project-editor-operational">
       {reloadConfirmation && <Modal title="Reload the Saved Project?" onClose={() => setReloadConfirmation(false)}><p>This replaces your unsaved project and role edits with the current saved version. Your entered text stays here until the saved version loads successfully.</p><ErrorBox error={task.error} /><div className="actions"><button className="button subtle" type="button" disabled={task.pending} onClick={() => setReloadConfirmation(false)}>Keep My Edits</button><button className="button" type="button" disabled={task.pending} onClick={() => void reloadProject()}>{task.pending ? <Pending /> : "Reload Saved Project"}</button></div></Modal>}
       {task.error instanceof ServiceError && task.error.code === "CONFLICT" && <section className="info-box"><p>Your edits have been preserved. Reload the saved project to use its current project and role state.</p><button className="button subtle" type="button" disabled={task.pending} onClick={() => setReloadConfirmation(true)}>Review Reload</button></section>}
-      <Link className="back-link" to="/workspace/projects?tab=drafts">
-        <ArrowLeft size={16} />
-        Your Projects
-      </Link>
-      <PageHead
-        variant="operational"
-        eyebrow={
-          existing?.status === "published"
-            ? "EDIT PROJECT"
-            : "PROJECT SUBMISSION"
-        }
-        title={input.name || "Prepare Your Project"}
-        body={
-          existing?.status === "published"
-            ? "Saved changes appear on the public project page."
-            : "Save at any stage. Recruitment opens only when the evidence, scope and role terms are ready."
-        }
+      <PageHead variant="operational" title={savedId ? "Edit Project" : "Start a Project"} body={`${input.name || "Untitled Project"} · ${existing?.status === "published" ? "Published" : "Private Draft"}`}
         actions={
           <>
-            <span className="small muted" role="status">
-              {dirty
-                ? "Unsaved changes"
-                : savedId
-                  ? existing?.status === "published"
-                    ? "Changes Saved"
-                    : "Draft Saved"
-                  : "New draft"}
-            </span>
+            <button className="button subtle" type="button" onClick={() => setPreview(true)}>Preview</button>
             <button
-              className="button subtle"
+              className="button"
               disabled={task.pending}
               onClick={() => {
                 void task.run(
@@ -474,6 +451,7 @@ function Editor() {
         </nav>
         <div className="editor-content">
           <form
+            id="foundry-project-editor"
             className="form-stack"
             noValidate
             onSubmit={(e) => {
@@ -590,34 +568,16 @@ function Editor() {
             ) : step === 2 ? (
               <>
                 <p className="muted">
-                  Add a playable build, interface walkthrough, completed asset
-                  set or technical design. Recruitment needs at least one public
-                  artifact showing substantive work.
+                  Add work people can inspect before they apply.
                 </p>
-                {input.evidence.map((artifact) => (
-                  <div
-                    className="panel evidence-editor" data-workflow-field="evidence" tabIndex={-1}
+                {input.evidence.map((artifact, artifactIndex) => (
+                  <details open={artifactIndex === 0}
+                    className="evidence-editor" data-workflow-field="evidence" tabIndex={-1}
                     key={artifact.id}
                     role="group"
                     aria-label={artifact.title || "Evidence Artifact"}
                   >
-                    <div className="section-heading">
-                      <h3>{artifact.title || "Evidence Artifact"}</h3>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        aria-label={`Remove ${artifact.title || "Evidence Artifact"}`}
-                        onClick={() =>
-                          set({
-                            evidence: input.evidence.filter(
-                              (e) => e.id !== artifact.id,
-                            ),
-                          })
-                        }
-                      >
-                        <Trash size={19} />
-                      </button>
-                    </div>
+                    <summary>Evidence Artifact<span className="small muted">{artifact.title}</span></summary><div className="evidence-editor-fields">
                     <Field label="Artifact Title" required>
                       <input
                         value={artifact.title}
@@ -742,7 +702,9 @@ function Editor() {
                         })
                       }
                     />
-                  </div>
+                    <div className="actions end">{artifact.mediaId && <button type="button" className="text-link" onClick={() => set({ evidence: input.evidence.map(item => item.id === artifact.id ? { ...item, mediaId: undefined } : item) })}>Remove Attachment</button>}<button type="button" className="text-link" aria-label={`Remove ${artifact.title || "Evidence Artifact"}`} onClick={() => set({ evidence: input.evidence.filter(item => item.id !== artifact.id) })}><Trash size={16} />Remove Artifact</button></div>
+                    </div>
+                  </details>
                 ))}
                 <button
                   type="button"
@@ -1232,6 +1194,11 @@ function Editor() {
             )}
             <ErrorBox error={task.error} hideFields={task.error?.code === "CONFLICT" && !!task.error.fields.expectedRevision} />
             </fieldset>
+
+          </form>
+        </div>
+        <aside className="project-editor-help"><h2>{step === 2 ? "Useful Evidence" : "Keep Your Project Clear"}</h2><p>{step === 2 ? "Show the work that already exists and make your contribution easy to understand." : "Describe the current work, the next outcome and the responsibilities you want to share."}</p><ul><li>Use a descriptive title for each artifact.</li><li>Explain what someone can inspect.</li><li>Identify your contribution and relevant limitations.</li></ul><p className="small muted">Recruitment requires at least one public artifact showing substantive work. Your unpublished draft remains private.</p></aside>
+      </div>
             <div className="editor-footer">
               <button
                 type="button"
@@ -1239,8 +1206,9 @@ function Editor() {
                 onClick={() => move(step - 1)}
                 disabled={step === 0 || task.pending}
               >
-                Back
+                Previous
               </button>
+              <span className="small muted" role="status">{dirty ? "Unsaved changes" : savedId ? "All changes saved" : "New draft"}</span>
               <div className="actions">
                 {step === 7 && (
                   <button
@@ -1262,6 +1230,7 @@ function Editor() {
                   </button>
                 )}
                 <button
+                  form="foundry-project-editor"
                   className="button"
                   disabled={
                     task.pending ||
@@ -1276,16 +1245,14 @@ function Editor() {
                     ) : step === 7 ? (
                       "Publish project"
                     ) : (
-                      "Continue"
+                      "Save & Continue"
                     ),
                   )}
                   <ArrowRight size={17} />
                 </button>
               </div>
             </div>
-          </form>
-        </div>
-      </div>
+      {preview && <Modal title="Project Preview" onClose={() => setPreview(false)}><div className="project-draft-preview"><ProjectMedia project={model} /><h2>{model.name || "Untitled Project"}</h2><p className="lede">{model.tagline}</p><p className="preserve-lines">{model.overview}</p><h3>Existing Work</h3><p className="preserve-lines">{model.completed}</p><h3>Next Milestone</h3><p className="preserve-lines">{model.nextMilestone}</p><h3>Public Evidence</h3>{model.evidence.filter(artifact => artifact.visibility === "public").map(artifact => <section key={artifact.id}><h4>{artifact.title}</h4><p>{artifact.description}</p><Badge>{enumLabel(artifact.kind)}</Badge>{artifact.mediaId && <MediaLink mediaId={artifact.mediaId} label="Open Stored Attachment" />}</section>)}{modeledRoles.filter(role => role.status === "open").map(role => <section key={role.id}><h3>{role.title || "Untitled Role"}</h3><p>{role.description}</p></section>)}</div></Modal>}
       {blocker.state === "blocked" && (
         <Modal
           title="Leave with Unsaved Changes?"
@@ -1305,6 +1272,6 @@ function Editor() {
           </div>
         </Modal>
       )}
-    </div>
+    </PageFrame>
   );
 }

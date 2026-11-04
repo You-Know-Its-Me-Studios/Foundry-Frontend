@@ -1,176 +1,37 @@
-.how-it-works-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(48px, 7vw, 100px);
-}
-.how-it-works-introduction,
-.how-it-works-step-copy {
-  min-width: 0;
-}
-.how-it-works-step-copy {
-  max-width: 62ch;
-}
-.how-it-works-introduction h1 {
-  margin: 0 0 20px;
-  font-family: var(--body);
-  font-size: clamp(36px, 4.5vw, 56px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.08;
-}
-.how-it-works-intro {
-  max-width: 43ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.8;
-}
-.how-it-works-start {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 164px;
-  min-height: 40px;
-  margin-top: 24px;
-  padding: 12px 28px;
-  border: 1px solid #fff;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  line-height: 1.4;
-  text-align: center;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-.how-it-works-start:hover {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--ink);
-}
-.how-it-works-options {
-  max-width: 47ch;
-  margin-top: 22px;
-}
-.how-it-works-options p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
-}
-.how-it-works-options a,
-.how-it-works-links a {
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.how-it-works-options a:hover,
-.how-it-works-links a:hover {
-  color: var(--accent);
-}
-.how-it-works-layout a:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 5px;
-}
-.how-it-works-steps {
-  display: grid;
-  gap: 36px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.how-it-works-steps > li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 18px;
-  margin: 0;
-  padding: 0;
-}
-.how-it-works-number {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-}
-.how-it-works-step-copy h2 {
-  margin: 3px 0 5px;
-  font-family: var(--body);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: -0.02em;
-}
-.how-it-works-step-copy p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-}
-.how-it-works-step-copy .how-it-works-step-lead {
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.65;
-}
-.how-it-works-step-copy p + p {
-  margin-top: 10px;
-}
-.how-it-works-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 10px;
-  font-size: 12px;
-  line-height: 1.7;
-}
-.how-it-works-anchor {
-  display: block;
-  height: 0;
-  scroll-margin-top: calc(var(--site-header-height, 68px) + 24px);
-}
-.how-it-works-steps > li,
-.how-it-works-introduction {
-  scroll-margin-top: calc(var(--site-header-height, 68px) + 24px);
-}
-@media (max-width: 760px) {
-  .how-it-works-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-  }
-  .how-it-works-introduction h1 {
-    font-size: clamp(34px, 7vw, 48px);
-  }
-  .how-it-works-intro,
-  .how-it-works-options {
-    max-width: 50ch;
-  }
-  .how-it-works-steps {
-    gap: 32px;
-  }
-}
-@media (max-width: 420px) {
-  .how-it-works-steps > li {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 12px;
-  }
-  .how-it-works-number {
-    width: 36px;
-    height: 36px;
-    font-size: 14px;
-  }
-  .how-it-works-step-copy h2 {
-    margin-top: 2px;
-    font-size: 16px;
-  }
-}
+.how-it-works-layout { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); gap: 38px; padding: 12px 7px 10px; }
+.how-it-works-introduction, .how-it-works-step-copy { min-width: 0; }
+.how-it-works-introduction h1 { font: 700 64px/1.1 var(--body); letter-spacing: -.035em; margin: 8px 0 18px; }
+.how-it-works-intro { max-width: 35ch; font-size: 28px; line-height: 1.25; margin: 0; }
+.how-it-works-start { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 10px 26px; margin-top: 36px; border: 1px solid var(--accent); border-radius: 9px; background: var(--accent); color: var(--ink); font-size: 24px; font-weight: 600; }
+.how-it-works-start:hover { background: var(--accent-hover); color: var(--ink); }
+.how-it-works-account-note { margin: 8px 0 0; font-size: 18px; line-height: 1.5; }
+.how-it-works-options { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 28px; font-size: 18px; }
+.how-it-works-options a + a { border-left: 1px solid var(--line); padding-left: 24px; }
+.how-it-works-projects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 48px; }
+.how-it-works-projects .browse-media { aspect-ratio: 2.05; }
+.how-it-works-projects .browse-card-title h2 { font-size: 18px; }
+.how-it-works-projects p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.how-it-works-projects small { color: var(--muted); font-size: 13px; }
+.how-it-works-steps { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0 0 0 38px; border-left: 1px solid var(--line); }
+.how-it-works-steps > li { position: relative; display: grid; grid-template-columns: 50px minmax(0,1fr); gap: 28px; margin: 0; padding: 0; scroll-margin-top: 85px; }
+.how-it-works-steps > li:not(:last-child)::after { content: ""; position: absolute; top: 54px; bottom: -10px; left: 24px; width: 1px; background: var(--line); }
+.how-it-works-number { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #303437; color: var(--text); font-size: 26px; font-weight: 600; }
+.how-it-works-step-copy { padding: 0 0 20px; border-bottom: 1px solid var(--line); }
+.how-it-works-steps > li:last-child .how-it-works-step-copy { border-bottom: 0; padding-bottom: 0; }
+.how-it-works-step-copy h2 { font: 600 26px/1.2 var(--body); letter-spacing: -.02em; margin: -2px 0 3px; }
+.how-it-works-step-copy p { margin: 0; font-size: 16px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.how-it-works-step-copy .how-it-works-step-lead { font-size: 18px; color: var(--text); margin-bottom: 4px; }
+.how-it-works-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 12px 0; }
+.how-it-works-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 20px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); font-size: 16px; font-weight: 500; }
+.how-it-works-links a:first-child { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.how-it-works-details { margin-top: 12px; padding: 0; border: 0; }
+.how-it-works-details summary { display: flex; align-items: center; justify-content: space-between; padding: 7px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 15px; cursor: pointer; list-style: none; line-height: 1.4; }
+.how-it-works-details summary::-webkit-details-marker { display: none; }
+.how-it-works-details summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -5px; }
+.how-it-works-details[open] > summary { margin-bottom: 0; }
+.how-it-works-details[open] summary::after { transform: rotate(225deg); margin-top: 5px; }
+.how-it-works-details > div { padding: 14px 2px 0; }
+.how-it-works-details p + p { margin-top: 12px; }
+.how-it-works-anchor { display: block; height: 0; scroll-margin-top: 85px; }
+@media(max-width:1100px) { .how-it-works-introduction h1 { font-size: 46px; } .how-it-works-intro { font-size: 23px; } .how-it-works-layout { gap: 24px; } .how-it-works-steps { padding-left: 24px; } .how-it-works-steps > li { gap: 16px; } }
+@media(max-width:760px) { .how-it-works-layout { display: block; padding: 0; } .how-it-works-introduction h1 { font-size: 40px; } .how-it-works-intro { font-size: 22px; } .how-it-works-projects { margin-top: 28px; } .how-it-works-steps { margin-top: 36px; border-left: 0; padding-left: 0; } .how-it-works-steps > li { grid-template-columns: 38px minmax(0,1fr); gap: 14px; } .how-it-works-number { width: 38px; height: 38px; font-size: 20px; } .how-it-works-steps > li:not(:last-child)::after { left: 18px; top: 42px; } .how-it-works-step-copy h2 { font-size: 22px; } .how-it-works-links { gap: 10px; } }

@@ -1,3 +1,4 @@
+import { FoundryHubCard } from "../components/FoundryHubCard";
 import { mergeView, useRelatedData } from "../app/data";
 import { PageNavigation } from "../components/PageNavigation";
 import { ResourceBundles } from "../components/ResourceBundles";
@@ -7,6 +8,7 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind } from "../domain/expansion";
 import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
 import { DataState, label, recordPath } from "../components/ExpansionUI";
+import { LearningActivity } from "../courses/LearningActivity";
 const titles: Partial<Record<CommunityKind, string>> = {
   resources: "Your Resources",
   sessions: "Sessions & Challenges",
@@ -45,7 +47,12 @@ const projectKinds: CommunityKind[] = [
   "support",
   "wrapUps",
 ];
-export function WorkHub({
+type WorkHubProps = { creator?: boolean; section?: "teams" | "project" | "commercial"; projectId?: string };
+export function WorkHub(props: WorkHubProps) {
+  const [params] = useSearchParams(), tab = params.get("tab");
+  return !props.creator && !props.section && (!tab || ["courses", "sessions", "reviews", "submissions"].includes(tab)) ? <LearningActivity /> : <LegacyWorkHub {...props} />;
+}
+function LegacyWorkHub({
   creator = false,
   section,
   projectId: givenProject,
@@ -162,7 +169,7 @@ export function WorkHub({
         actions={
           canCreate ? (
             <div className="actions">
-              <Link className="button subtle" to={create} target={kind === "reviews" ? "_blank" : undefined} rel={kind === "reviews" ? "noopener noreferrer" : undefined}>
+              <Link className={`button${section === "teams" ? "" : " subtle"}`} to={create} target={kind === "reviews" ? "_blank" : undefined} rel={kind === "reviews" ? "noopener noreferrer" : undefined}>
                 {actions[kind]}
               </Link>
               {kind === "sessions" && (
@@ -285,8 +292,8 @@ export function WorkHub({
               }
             />
           ) : (
-            <div className="managed-records">
-              {state.data.items.map((r: any) => (
+            <div className={section === "teams" ? "foundry-hub-list" : "managed-records"}>
+              {state.data.items.map((r: any) => section === "teams" ? <FoundryHubCard key={r.id} hub={r} editable={r.ownerId === person.id} /> : (
                 <article className="managed-record" key={r.id}>
                   <div>
                     <Badge>{label(r.state)}</Badge>
@@ -315,6 +322,7 @@ export function WorkHub({
           ))}
         {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={selectPage} />}
       </DataState>
+      {section === "teams" && <p className="hub-workspace-footnote">Project membership and individual contribution credit remain separate.</p>}
     </>
   );
 }

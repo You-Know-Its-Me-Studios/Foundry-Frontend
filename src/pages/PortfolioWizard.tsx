@@ -1,3 +1,6 @@
+import { AccountPage } from "../app/AccountLayout";
+import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
+import "./foundry-workspace.css";
 import { availableStep, portfolioWorkflowIssues, prerequisiteIssues } from "../domain/editor-workflow";
 import { WorkSampleMedia } from "../components/ProfileFeatures";
 import { useEffect, useRef, useState } from "react";
@@ -73,7 +76,7 @@ export function PortfolioWizard() {
             selectedWorkIds: site.selectedWorkIds,
             contactUrl: site.contactUrl,
             description: site.description,
-            editingStep: availableStep(portfolioWorkflowIssues(site, person.portfolio.map(work => work.id))),
+            editingStep: Math.min(site.editingStep ?? 0, availableStep(portfolioWorkflowIssues(site, person.portfolio.map(work => work.id)))),
           }
         : {
             title: `${person.name} Portfolio`,
@@ -170,24 +173,41 @@ export function PortfolioWizard() {
     [ids[index], ids[index + by]] = [ids[index + by], ids[index]];
     update({ selectedWorkIds: ids });
   };
+  const preview = form && <div className={`portfolio-draft-preview ${form.theme}`}><p className="eyebrow">Draft Preview</p><h2>{form.title}</h2><p>{form.summary}</p><div className="portfolio-draft-preview-work">{ordered.map(work => <article key={work.id}>{work.mediaId && <WorkSampleMedia item={work} />}<h3>{work.title}</h3><p>{work.description}</p></article>)}</div></div>;
   return (
-    <>
-      <Link className="back-link" to="/workspace/publishing">
-        Back to Portfolio Publishing
-      </Link>
-      <PageHead
-        variant="operational"
-        title={
-          id === "new" ? "Create a Foundry Portfolio" : "Edit Your Portfolio"
-        }
-        actions={
-          <Badge>
-            {state.data?.draft
-              ? "Unpublished Changes"
-              : state.data?.state || "New Draft"}
-          </Badge>
-        }
-      />
+    <AccountPage title={id === "new" ? "Create Your Portfolio" : "Edit Your Portfolio"} body="Build and refine your public portfolio, then review and choose when to publish." className="portfolio-editor" actions={<Badge>{state.data?.draft ? "Unpublished Changes" : state.data?.state || "New Draft"}</Badge>} footer={form ? (
+            <div className="portfolio-save-footer">
+              <button className="button subtle" disabled={task.pending || !!sample || step === 0} onClick={() => void save(step - 1)}>Previous</button>
+              <span className="muted small" role="status">{task.pending ? "Saving…" : changed ? "Unsaved changes" : "All changes saved"}</span>
+              <button
+                className="button subtle"
+                disabled={task.pending || !!sample}
+                onClick={() => void save()}
+              >
+                {task.pending ? <Pending /> : "Save Draft"}
+              </button>
+              {step < 3 ? (
+                <button
+                  className="button"
+                  disabled={task.pending || !!sample}
+                  onClick={() => void save(step + 1)}
+                >
+                  Save & Continue
+                </button>
+              ) : (
+                <button
+                  className="button"
+                  disabled={task.pending || !!sample}
+                  onClick={() => void save(3, true)}
+                >
+                  Publish Portfolio
+                </button>
+              )}
+              <Link className="text-link" to="/workspace/publishing">
+                {changed ? "Cancel" : "Back to Portfolios"}
+              </Link>
+            </div>
+    ) : undefined}>
       <DataState
         loading={state.loading && id !== "new"}
         error={state.error}
@@ -195,7 +215,7 @@ export function PortfolioWizard() {
       >
         {form && (
           <>
-            <nav className="tab-bar wrapped-tabs" aria-label="Portfolio Steps">
+            <nav className="portfolio-stepper" aria-label="Portfolio Steps">
               {steps.map((label, i) => (
                 <button
                   key={label}
@@ -204,7 +224,7 @@ export function PortfolioWizard() {
                   disabled={task.pending || !!sample || i > maxStep}
                   onClick={() => void save(i)}
                 >
-                  {i + 1}. {label}
+                  <span>{i + 1}</span>{label}
                 </button>
               ))}
             </nav>
@@ -346,12 +366,14 @@ export function PortfolioWizard() {
               </>
             )}
             {step === 2 && (
-              <section>
-                <h2>Arrange Work</h2>
+              <div className="portfolio-arrangement"><section>
+                <h2>Arrange Work</h2><p className="muted">Set the order in which your selected work appears.</p>
                 {ordered.length ? (
                   ordered.map((w, i) => (
-                    <article className="activity-row" key={w.id}>
-                      <strong className="grow">{w.title}</strong>
+                    <article className="portfolio-order-row" key={w.id}>
+                      <span className="portfolio-order-number">{i + 1}</span>
+                      <div className="portfolio-order-media">{w.mediaId ? <WorkSampleMedia item={w} /> : <span className="portfolio-order-fallback" aria-hidden="true" />}</div>
+                      <div className="grow"><strong>{w.title}</strong><p className="muted small">{w.description}</p></div>
                       <div className="actions">
                         <button
                           className="button subtle small"
@@ -359,7 +381,7 @@ export function PortfolioWizard() {
                           disabled={i === 0}
                           onClick={() => move(i, -1)}
                         >
-                          Up
+                          <ArrowUp size={17} />
                         </button>
                         <button
                           className="button subtle small"
@@ -367,7 +389,7 @@ export function PortfolioWizard() {
                           disabled={i === ordered.length - 1}
                           onClick={() => move(i, 1)}
                         >
-                          Down
+                          <ArrowDown size={17} />
                         </button>
                       </div>
                     </article>
@@ -375,24 +397,12 @@ export function PortfolioWizard() {
                 ) : (
                   <p>Select work in Choose Work.</p>
                 )}
-              </section>
+              </section><aside>{preview}</aside></div>
             )}
             {step === 3 && (
               <>
                 <p className="small">Portfolio URL: /portfolio/{person.id}</p>
-                <div className={`public-portfolio ${form.theme} panel`}>
-                  <h2>{form.title}</h2>
-                  <p>{form.summary}</p>
-                  <div className="portfolio-work-grid">
-                    {ordered.map((w) => (
-                      <article className="portfolio-work" key={w.id}>
-                        {w.mediaId && <WorkSampleMedia item={w} />}
-                        <h3>{w.title}</h3>
-                        <p>{w.description}</p>
-                      </article>
-                    ))}
-                  </div>
-                </div>
+                {preview}
                 {person.visibility === "private" && (
                   <p>
                     Choose your profile audience before publishing.{" "}
@@ -413,35 +423,7 @@ export function PortfolioWizard() {
                 )}
               </p>
             )}
-            <div className="actions mt">
-              <button
-                className="button subtle"
-                disabled={task.pending || !!sample}
-                onClick={() => void save()}
-              >
-                {task.pending ? <Pending /> : "Save Draft"}
-              </button>
-              {step < 3 ? (
-                <button
-                  className="button"
-                  disabled={task.pending || !!sample}
-                  onClick={() => void save(step + 1)}
-                >
-                  Save & Continue
-                </button>
-              ) : (
-                <button
-                  className="button"
-                  disabled={task.pending || !!sample}
-                  onClick={() => void save(3, true)}
-                >
-                  Publish Portfolio
-                </button>
-              )}
-              <Link className="text-link" to="/workspace/publishing">
-                {changed ? "Cancel" : "Back to Portfolios"}
-              </Link>
-            </div>
+
           </>
         )}
       </DataState>
@@ -460,6 +442,6 @@ export function PortfolioWizard() {
           </div>
         </Modal>
       )}
-    </>
+    </AccountPage>
   );
 }

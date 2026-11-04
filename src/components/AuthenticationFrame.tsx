@@ -2,11 +2,13 @@ import { useState, type ReactNode } from "react";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { useApp } from "../app/state";
+import { PageFrame } from "./PageFrame";
 import { Field } from "./ui";
 import "../auth.css";
 
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
   const { application } = useApp(), alloy = application === "alloy", name = alloy ? "Alloy" : "Foundry";
+  if (!alloy) return <PageFrame className="foundry-authentication"><section className="foundry-authentication-content" aria-label="Foundry Account">{children}<nav className="foundry-authentication-footer" aria-label="Account Help"><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/help">Help</Link></nav></section></PageFrame>;
   return <div data-application={application} className={`authentication-page authentication-${application}`}>
     <div className="authentication-card">
       <section className="authentication-form-side" aria-label={`${name} Account`}>

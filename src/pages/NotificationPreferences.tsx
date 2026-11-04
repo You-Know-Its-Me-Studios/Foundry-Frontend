@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Bell, Check, EnvelopeSimple } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
@@ -8,6 +8,8 @@ import {
 } from "../services/workspace";
 import { DataState } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
+import { AccountPage } from "../app/AccountLayout";
+import "./foundry-workspace.css";
 
 const groups = [
   {
@@ -58,29 +60,11 @@ export function NotificationPreferences() {
   const state = useExpansion(`notification-preferences:${person.id}`, () =>
     workspaceServices.preferences(),
   );
-  return (
-    <section
-      className="notification-preferences"
-      aria-labelledby="notification-preferences-title"
-    >
-      <header className="notification-preferences-heading">
-        <h1 id="notification-preferences-title">Notification preferences</h1>
-      </header>
-      <DataState
-        loading={state.loading} hasData={state.data !== undefined}
-        error={state.error}
-        retry={() => void state.refresh()}
-      >
-        {state.data && (
-          <PreferencesForm
-            key={person.id}
-            initial={state.data}
-            onSaved={state.update}
-          />
-        )}
-      </DataState>
-    </section>
-  );
+  if (state.data) return <PreferencesForm key={person.id} initial={state.data} onSaved={state.update} />;
+  return <AccountPage title="Notification Preferences" body="Choose how you hear about activity in Foundry." className="notification-preferences">
+    <DataState loading={state.loading} hasData={false} error={state.error} retry={() => void state.refresh()} />
+  </AccountPage>;
+
 }
 
 function PreferenceSwitch({
@@ -116,6 +100,7 @@ export function PreferencesForm({
   initial: NotificationSettings;
   onSaved: (value: NotificationSettings) => void;
 }) {
+  const formId = useId();
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const baseline = useRef(initial);
@@ -149,8 +134,57 @@ export function PreferencesForm({
     setValue((current) => ({ ...current, [key]: checked }));
     setConfirmed(false);
   };
+  const setGroup = (group: (typeof groups)[number], checked: boolean) => {
+    setValue(current => {
+      const next = { ...current };
+      group.events.forEach(event => { next[event.app] = checked; next[event.email] = checked; });
+      return next;
+    });
+    setConfirmed(false);
+  };
+  const footer = (
+      <footer className="notification-preferences-footer">
+        <p role="status" aria-live="polite">
+          {pending ? (
+            "Saving preferences…"
+          ) : dirty ? (
+            "Unsaved changes"
+          ) : confirmed ? (
+            <>
+              <Check size={15} aria-hidden="true" /> Preferences saved
+            </>
+          ) : (
+            "No unsaved changes"
+          )}
+        </p>
+        <div>
+          <button
+            type="button"
+            className="notification-action"
+            disabled={pending || !dirty}
+            onClick={() => {
+              setValue(saved);
+              setError(undefined);
+              setConfirmed(false);
+            }}
+          >
+            Reset
+          </button>
+          <button
+            type="submit"
+            form={formId}
+            className="notification-save-button"
+            disabled={pending || !dirty}
+          >
+            {pending ? "Saving…" : "Save preferences"}
+          </button>
+        </div>
+      </footer>
+  );
   return (
+    <AccountPage title="Notification Preferences" body="Choose how you hear about activity in Foundry." className="notification-preferences" footer={footer}>
     <form
+      id={formId}
       className="notification-preferences-panel"
       onSubmit={async (event) => {
         event.preventDefault();
@@ -199,15 +233,6 @@ export function PreferencesForm({
           />
         </div>
       </div>
-      <div className="notification-preferences-columns" aria-hidden="true">
-        <span>Event</span>
-        <span>
-          <Bell size={12} /> In-app
-        </span>
-        <span>
-          <EnvelopeSimple size={12} /> Email
-        </span>
-      </div>
       <div className="notification-preference-groups">
         {groups.map((group) => (
           <table
@@ -219,43 +244,12 @@ export function PreferencesForm({
               <tr className="notification-preference-group">
                 <th scope="col">
                   <strong>{group.name}</strong>
+                  <div className="notification-mobile-group-actions">{[true, false].map(checked => <button key={String(checked)} type="button" className="notification-group-action" aria-label={`${checked ? "Enable" : "Disable"} all ${group.name.toLowerCase()} notifications`} disabled={pending} onClick={() => setGroup(group, checked)}>{checked ? "All" : "None"}</button>)}</div>
                 </th>
-                {(["app", "email"] as const).map((channel) => {
-                  const selected = group.events.every(
-                    (event) => value[event[channel]],
-                  );
-                  const mixed =
-                    !selected &&
-                    group.events.some((event) => value[event[channel]]);
-                  return (
-                    <th scope="col" key={channel}>
-                      <span className="sr-only">
-                        {channel === "app" ? "In-app" : "Email"}
-                      </span>
-                      <button
-                        type="button"
-                        className="notification-group-action"
-                        aria-label={`${selected ? "Disable" : "Enable"} all ${group.name.toLowerCase()} ${channel === "app" ? "in-app" : "email"} notifications${mixed ? ", some enabled" : ""}`}
-                        disabled={
-                          pending ||
-                          (channel === "email" && !value.emailEnabled)
-                        }
-                        onClick={() => {
-                          setValue((current) => {
-                            const next = { ...current };
-                            group.events.forEach((event) => {
-                              next[event[channel]] = !selected;
-                            });
-                            return next;
-                          });
-                          setConfirmed(false);
-                        }}
-                      >
-                        {selected ? "None" : "All"}
-                      </button>
-                    </th>
-                  );
-                })}
+                {(["app", "email"] as const).map(channel => <th scope="col" key={channel}>
+                  <span className="notification-group-channel">{channel === "app" ? "In-app" : "Email"}</span>
+                  <div className="notification-group-actions">{[true, false].map(checked => <button key={String(checked)} type="button" className="notification-group-action" aria-label={`${checked ? "Enable" : "Disable"} all ${group.name.toLowerCase()} ${channel === "app" ? "in-app" : "email"} notifications`} disabled={pending || channel === "email" && !value.emailEnabled} onClick={() => { setValue(current => { const next = { ...current }; group.events.forEach(event => { next[event[channel]] = checked; }); return next; }); setConfirmed(false); }}>{checked ? "All" : "None"}</button>)}</div>
+                </th>)}
               </tr>
             </thead>
             <tbody>
@@ -266,6 +260,7 @@ export function PreferencesForm({
                     <p>{event.description}</p>
                   </th>
                   <td>
+                    <span className="notification-channel-label">In-app</span>
                     <PreferenceSwitch
                       checked={value[event.app]}
                       label={`${event.name}: in-app`}
@@ -274,6 +269,7 @@ export function PreferencesForm({
                     />
                   </td>
                   <td>
+                    <span className="notification-channel-label">Email</span>
                     <PreferenceSwitch
                       checked={value[event.email]}
                       label={`${event.name}: email`}
@@ -291,13 +287,7 @@ export function PreferencesForm({
         Account security, orders and required service notices are sent
         separately. These choices affect future optional notifications.
       </p>
-      <p className="notification-channel-note">
-        In-app and optional email preferences are supported. Push and SMS are
-        not available.{" "}
-        {value.emailEnabled
-          ? "Email delivery remains subject to availability."
-          : "Optional email is paused; your event choices are kept."}
-      </p>
+      {!value.emailEnabled && <p className="notification-channel-note">Optional email is paused; your event choices are kept.</p>}
       {error && (
         <div className="notification-save-error">
           <ErrorBox error={error} />
@@ -307,42 +297,8 @@ export function PreferencesForm({
           </p>
         </div>
       )}
-      <footer className="notification-preferences-footer">
-        <p role="status" aria-live="polite">
-          {pending ? (
-            "Saving preferences…"
-          ) : dirty ? (
-            "Unsaved changes"
-          ) : confirmed ? (
-            <>
-              <Check size={15} aria-hidden="true" /> Preferences saved
-            </>
-          ) : (
-            "No unsaved changes"
-          )}
-        </p>
-        <div>
-          <button
-            type="button"
-            className="notification-action"
-            disabled={pending || !dirty}
-            onClick={() => {
-              setValue(saved);
-              setError(undefined);
-              setConfirmed(false);
-            }}
-          >
-            Reset
-          </button>
-          <button
-            type="submit"
-            className="notification-save-button"
-            disabled={pending || !dirty}
-          >
-            {pending ? "Saving…" : "Save preferences"}
-          </button>
-        </div>
-      </footer>
+
     </form>
+    </AccountPage>
   );
 }

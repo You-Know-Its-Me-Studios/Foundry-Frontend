@@ -1,0 +1,819 @@
+import { useEffect, useState } from "react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowSquareOut,
+  BookmarkSimple,
+  FileText,
+  Cube,
+  Monitor,
+  Cpu,
+  Star,
+} from "@phosphor-icons/react";
+import { PageFrame } from "../components/PageFrame";
+import { BrowseReturn } from "../components/BrowseReturn";
+import { DataState } from "../components/ExpansionUI";
+import { Badge, DateLabel, Empty, ErrorBox, Field } from "../components/ui";
+import { PageNavigation } from "../components/PageNavigation";
+import {
+  MarketAccess,
+  MarketCapability,
+  MarketCheckout,
+  marketLabel,
+  money,
+} from "../components/MarketplaceUI";
+import { useExpansion } from "../app/expansion";
+import { usePerson, useTask } from "../app/state";
+import { marketplaceServices as market } from "../services/marketplace";
+import { authenticationPath } from "../domain/application";
+import type { MarketQuote } from "../domain/marketplace";
+
+const informationTabs = [
+  ["overview", "Overview"],
+  ["deliverables", "Deliverables"],
+  ["releases", "Releases"],
+  ["reviews", "Reviews"],
+] as const;
+
+export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
+  const { id = "" } = useParams(),
+    person = usePerson(),
+    navigate = useNavigate(),
+    location = useLocation(),
+    task = useTask();
+  const [params, setParams] = useSearchParams(),
+    page = Math.max(1, Number(params.get("page")) || 1),
+    collection = params.get("collection") || undefined;
+  const requestedTab =
+    params.get("tab") ||
+    (location.hash.startsWith("#review-") ? "reviews" : collection);
+  const tab = informationTabs.some(([key]) => key === requestedTab)
+    ? requestedTab
+    : "overview";
+  const state = useExpansion(
+    `market-product:${id}:${person?.id}:${preview}:${collection}:${page}`,
+    () => market.product(id, preview, { collection, page, pageSize: 20 }),
+  );
+  const d = state.data,
+    p = d?.product;
+  const [licenseId, setLicenseId] = useState(""),
+    [amount, setAmount] = useState(""),
+    [rating, setRating] = useState(5),
+    [review, setReview] = useState("");
+  const [selectedPreview, setSelectedPreview] = useState(0),
+    [failedPreview, setFailedPreview] = useState(false),
+    [previewAttempt, setPreviewAttempt] = useState(0);
+  const [quote, setQuote] = useState<MarketQuote>(),
+    [play, setPlay] = useState<{
+      id: string;
+      name: string;
+      purpose: string;
+      kind: "play" | "demo";
+    }>();
+  useEffect(() => {
+    if (p) {
+      setLicenseId(p.licenses[0]?.id || "");
+      setAmount(String((p.licenses[0]?.price || 0) / 100));
+      setSelectedPreview(0);
+      setFailedPreview(false);
+    }
+  }, [p?.id]);
+  useEffect(() => {
+    setQuote(undefined);
+    setPlay(undefined);
+  }, [person?.id, id]);
+  useEffect(() => {
+    if (d?.ownReview) {
+      setRating(d.ownReview.rating);
+      setReview(d.ownReview.text);
+    }
+  }, [d?.ownReview?.id]);
+  const option = p?.licenses.find((license) => license.id === licenseId),
+    media =
+      p?.previews[
+        Math.min(selectedPreview, Math.max(0, p.previews.length - 1))
+      ];
+  const license =
+    option?.kind === "upstream"
+      ? { title: option.upstreamName, text: option.upstreamText }
+      : d?.licenses.find(
+          (template) =>
+            template.id === option?.kind &&
+            (!option?.templateVersion ||
+              template.version === option.templateVersion),
+        );
+  const signIn = () =>
+    navigate(
+      authenticationPath(
+        "/sign-in",
+        "foundry",
+        location.pathname + location.search + location.hash,
+      ),
+    );
+  const signedAction = (operation: () => Promise<unknown>) =>
+    person ? void task.run(operation) : signIn();
+  const chooseTab = (value: string) => {
+    const next = new URLSearchParams(params);
+    next.set("tab", value);
+    next.delete("collection");
+    next.delete("page");
+    setParams(next);
+  };
+  const selectPage = (key: string, value: number) => {
+    const next = new URLSearchParams(params);
+    next.set("tab", key);
+    next.set("collection", key);
+    value > 1 ? next.set("page", String(value)) : next.delete("page");
+    setParams(next);
+  };
+  const choosePreview = (value: number) => {
+    setSelectedPreview(value);
+    setFailedPreview(false);
+  };
+  const requiresPayment =
+    p?.pricing !== "free" &&
+    (p?.pricing === "pay-what-you-want"
+      ? Number(amount) > 0
+      : (option?.price || 0) > 0);
+  const unavailable =
+    preview ||
+    p?.state !== "published" ||
+    task.pending ||
+    !option ||
+    (requiresPayment && !d?.paidAvailable);
+  const selectedLine = () => {
+    if (p?.pricing === "pay-what-you-want" && !amount.trim()) throw new Error("Enter your price, including zero if you want the free option.");
+    const cents =
+      p?.pricing === "pay-what-you-want"
+        ? Math.round(Number(amount) * 100)
+        : undefined;
+    if (
+      cents !== undefined &&
+      (!Number.isFinite(cents) || cents < (option?.minimum || 0))
+    )
+      throw new Error(
+        option?.minimum
+          ? `Enter at least the creator's stated ${money(option.minimum)}.`
+          : "Enter a valid amount, including zero.",
+      );
+    return {
+      productId: id,
+      licenseId,
+      ...(cents !== undefined ? { amount: cents } : {}),
+    };
+  };
+  return (
+    <PageFrame className="market-page market-product-page">
+      <div className="commerce-breadcrumb">
+        <BrowseReturn
+          paths={["/marketplace"]}
+          fallback="/marketplace"
+          label="Marketplace"
+          className="text-link"
+        />
+        {p && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span>{marketLabel(p.category)}</span>
+          </>
+        )}
+      </div>
+      <DataState
+        loading={state.loading}
+        hasData={state.data !== undefined}
+        error={state.error}
+        retry={() => void state.refresh()}
+      >
+        {p && d && (
+          <>
+            <header className="commerce-product-heading">
+              <div>
+                <div className="commerce-product-title-row">
+                  {p.demo && <Badge>Demo</Badge>}
+                  <h1>{p.title}</h1>
+                </div>
+                <p>{p.summary}</p>
+              </div>
+              <button
+                className="button subtle"
+                aria-pressed={d.wishlisted}
+                disabled={task.pending}
+                onClick={() =>
+                  signedAction(async () => {
+                    await market.wishlist(id, !d.wishlisted);
+                    await state.refresh();
+                  })
+                }
+              >
+                <BookmarkSimple
+                  size={20}
+                  weight={d.wishlisted ? "fill" : "regular"}
+                />
+                {d.wishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
+              </button>
+            </header>
+            <div className="commerce-product-byline">
+              <span>
+                by{" "}
+                <Link to={`/people/${p.ownerId}`}>
+                  {d.owner?.name || d.store.name}
+                </Link>
+              </span>
+              <Link className="text-link" to={`/stores/${d.store.id}`}>
+                View Storefront
+              </Link>
+            </div>
+            {preview && (
+              <p className="info-box">
+                Product Preview · {marketLabel(p.state)}{" "}
+                <Link
+                  className="text-link"
+                  to={`/workspace/marketplace/products/${id}`}
+                >
+                  Return to Editor
+                </Link>
+              </p>
+            )}
+            <div className="market-product-layout">
+              <div className="commerce-product-main">
+                <div className="commerce-product-gallery">
+                  <div className="commerce-product-preview">
+                    {!media ? (
+                      <Empty
+                        icon="products"
+                        title="No Preview Available"
+                        body="Product information and available actions are shown below."
+                      />
+                    ) : media.kind === "image" ? (
+                      failedPreview ? (
+                        <div className="commerce-preview-error" role="status">
+                          <p>This preview could not load.</p>
+                          <button
+                            className="button subtle"
+                            onClick={() => {
+                              setFailedPreview(false);
+                              setPreviewAttempt((value) => value + 1);
+                            }}
+                          >
+                            Retry Preview
+                          </button>
+                        </div>
+                      ) : (
+                        <img
+                          key={`${media.url}:${previewAttempt}`}
+                          src={media.url}
+                          alt={media.alt || p.title}
+                          onError={() => setFailedPreview(true)}
+                        />
+                      )
+                    ) : (
+                      <a
+                        className="button subtle"
+                        href={media.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Watch Product Preview <ArrowSquareOut size={20} />
+                      </a>
+                    )}
+                    {p.previews.length > 1 && (
+                      <>
+                        <button
+                          className="icon-button commerce-preview-previous"
+                          aria-label="Previous Product Preview"
+                          onClick={() =>
+                            choosePreview(
+                              (selectedPreview - 1 + p.previews.length) %
+                                p.previews.length,
+                            )
+                          }
+                        >
+                          <ArrowLeft size={22} />
+                        </button>
+                        <button
+                          className="icon-button commerce-preview-next"
+                          aria-label="Next Product Preview"
+                          onClick={() =>
+                            choosePreview(
+                              (selectedPreview + 1) % p.previews.length,
+                            )
+                          }
+                        >
+                          <ArrowRight size={22} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  {p.previews.length > 1 && (
+                    <div
+                      className="commerce-preview-thumbnails"
+                      aria-label="Product Previews"
+                    >
+                      {p.previews.map((item, index) => (
+                        <button
+                          key={`${item.url}:${index}`}
+                          type="button"
+                          aria-label={`Show Product Preview ${index + 1}`}
+                          aria-pressed={selectedPreview === index}
+                          onClick={() => choosePreview(index)}
+                        >
+                          {item.kind === "image" ? (
+                            <img src={item.url} alt="" />
+                          ) : (
+                            <>
+                              <ArrowSquareOut size={22} />
+                              <span>Video {index + 1}</span>
+                            </>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <nav
+                  className="tab-bar commerce-product-tabs"
+                  aria-label="Product Information"
+                >
+                  {informationTabs.map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={tab === key ? "active" : ""}
+                      aria-pressed={tab === key}
+                      onClick={() => chooseTab(key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </nav>
+                {tab === "overview" && (
+                  <>
+                    <div className="commerce-product-overview">
+                      <section>
+                        <h2>What You Receive</h2>
+                        <p className="preserve-lines">{p.description}</p>
+                      </section>
+                      <div>
+                        <section>
+                          <Monitor size={28} />
+                          <div>
+                            <h3>Compatibility</h3>
+                            <p className="preserve-lines">{p.compatibility}</p>
+                            <div className="chips">
+                              {p.platforms.map((platform) => (
+                                <Badge key={platform}>{platform}</Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </section>
+                        <section>
+                          <Cpu size={28} />
+                          <div>
+                            <h3>AI Involvement</h3>
+                            <p className="preserve-lines">{p.aiDisclosure}</p>
+                          </div>
+                        </section>
+                      </div>
+                    </div>
+                    <details className="commerce-product-notices">
+                      <summary>Dependencies & Attribution</summary>
+                      {p.dependencies.length ? (
+                        <ul>
+                          {p.dependencies.map((dependency, index) => (
+                            <li key={index}>
+                              {dependency.url ? (
+                                <a
+                                  className="text-link"
+                                  href={dependency.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {dependency.name}
+                                </a>
+                              ) : (
+                                dependency.name
+                              )}{" "}
+                              · {dependency.license}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p>No additional dependencies are listed.</p>
+                      )}
+                      {p.documentationUrl && (
+                        <a
+                          className="text-link"
+                          href={p.documentationUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Documentation
+                        </a>
+                      )}
+                      {p.projectId && (
+                        <Link
+                          className="text-link"
+                          to={`/projects/${p.projectId}`}
+                        >
+                          Related Project
+                        </Link>
+                      )}
+                      {p.portfolioId && (
+                        <Link
+                          className="text-link"
+                          to={`/people/${p.ownerId}#portfolio`}
+                        >
+                          Creator’s Work
+                        </Link>
+                      )}
+                    </details>
+                  </>
+                )}
+                {tab === "deliverables" && (
+                  <section className="commerce-product-section">
+                    <h2>Deliverables</h2>
+                    <p className="preserve-lines">{p.deliverables}</p>
+                    {p.bundleProductIds.length > 0 && (
+                      <section>
+                        <h3>Included Products</h3>
+                        {p.bundleProductIds.map((part) => (
+                          <p key={part}>
+                            <Link
+                              className="text-link"
+                              to={`/marketplace/products/${part}`}
+                            >
+                              View Included Product <ArrowRight size={16} />
+                            </Link>
+                          </p>
+                        ))}
+                      </section>
+                    )}
+                  </section>
+                )}
+                {tab === "releases" && (
+                  <section className="commerce-product-section">
+                    <h2>Releases</h2>
+                    {d.releases.length ? (
+                      d.releases.map((release) => (
+                        <details key={release.id}>
+                          <summary>
+                            Version {release.version}
+                            {release.publishedAt && (
+                              <>
+                                {" "}
+                                · <DateLabel value={release.publishedAt} />
+                              </>
+                            )}
+                          </summary>
+                          <p className="preserve-lines">{release.changelog}</p>
+                        </details>
+                      ))
+                    ) : (
+                      <p>No full release is available yet.</p>
+                    )}
+                    {d.pages?.releases && (
+                      <PageNavigation
+                        {...d.pages.releases}
+                        pending={state.loading}
+                        onPage={(value) => selectPage("releases", value)}
+                        label="Release Pages"
+                      />
+                    )}
+                  </section>
+                )}
+                {tab === "reviews" && (
+                  <section className="commerce-product-section">
+                    <h2>Ratings & Reviews</h2>
+                    {d.reviews.length ? (
+                      d.reviews.map((item) => (
+                        <article
+                          className="market-review"
+                          id={`review-${item.id}`}
+                          key={item.id}
+                        >
+                          <div className="section-heading">
+                            <Link
+                              className="text-link"
+                              to={`/people/${item.buyerId}`}
+                            >
+                              {item.authorName}
+                            </Link>
+                            <span
+                              className="commerce-review-stars"
+                              aria-label={`${item.rating} of 5 Stars`}
+                            >
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <Star
+                                  key={star}
+                                  size={18}
+                                  weight={
+                                    star <= item.rating ? "fill" : "regular"
+                                  }
+                                  aria-hidden="true"
+                                />
+                              ))}
+                            </span>
+                          </div>
+                          <p>{item.text}</p>
+                          <span className="small muted">
+                            {item.acquisition}
+                            {item.refunded ? " · Refunded" : ""}
+                          </span>
+                          <Link
+                            className="text-link small"
+                            to={`/workspace/marketplace-support?product=${id}&kind=safety&review=${item.id}`}
+                          >
+                            Report Review
+                          </Link>
+                        </article>
+                      ))
+                    ) : (
+                      <p>No reviews yet.</p>
+                    )}
+                    {d.pages?.reviews && (
+                      <PageNavigation
+                        {...d.pages.reviews}
+                        pending={state.loading}
+                        onPage={(value) => selectPage("reviews", value)}
+                        label="Review Pages"
+                      />
+                    )}
+                    {person && (
+                      <form
+                        className="form-stack"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void task.run(async () => {
+                            await market.review(id, rating, review);
+                            setReview("");
+                            await state.refresh();
+                          });
+                        }}
+                      >
+                        <h3>Review Your Purchase</h3>
+                        <Field label="Rating">
+                          <select
+                            value={rating}
+                            onChange={(event) =>
+                              setRating(Number(event.target.value))
+                            }
+                          >
+                            {[5, 4, 3, 2, 1].map((value) => (
+                              <option key={value} value={value}>
+                                {value} Star{value === 1 ? "" : "s"}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
+                        <Field label="Your Review" required>
+                          <textarea
+                            value={review}
+                            minLength={10}
+                            maxLength={5000}
+                            required
+                            onChange={(event) => setReview(event.target.value)}
+                          />
+                        </Field>
+                        <button
+                          className="button subtle"
+                          disabled={task.pending || !d.acquired}
+                        >
+                          Save Review
+                        </button>
+                        {!d.acquired && (
+                          <p className="small muted">
+                            Acquire and receive the product before reviewing it.
+                          </p>
+                        )}
+                      </form>
+                    )}
+                  </section>
+                )}
+              </div>
+              <aside className="market-purchase commerce-purchase-panel">
+                <h2>
+                  {p.pricing === "pay-what-you-want"
+                    ? "Pay What You Want"
+                    : p.pricing === "free"
+                      ? "Free"
+                      : money(option?.price || 0)}
+                </h2>
+                <Field label="License" labelHidden>
+                  <select
+                    value={licenseId}
+                    onChange={(event) => {
+                      setLicenseId(event.target.value);
+                      const chosen = p.licenses.find(
+                        (item) => item.id === event.target.value,
+                      );
+                      setAmount(String((chosen?.price || 0) / 100));
+                    }}
+                  >
+                    {p.licenses.map((item) => (
+                      <option value={item.id} key={item.id}>
+                        {d.licenses.find(
+                          (template) => template.id === item.kind,
+                        )?.title ||
+                          item.upstreamName ||
+                          "License"}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                {license?.text && (
+                  <p className="commerce-license-excerpt">{license.text}</p>
+                )}
+                {p.pricing === "pay-what-you-want" && (
+                  <Field
+                    label="Your Price (USD)"
+                    hint={
+                      option?.minimum
+                        ? `Creator's stated minimum: ${money(option.minimum)}.`
+                        : "Choose the amount you want to pay, including zero."
+                    }
+                    required
+                  >
+                    <input
+                      inputMode="decimal"
+                      type="number"
+                      min={(option?.minimum || 0) / 100}
+                      step="0.01"
+                      value={amount}
+                      onChange={(event) => setAmount(event.target.value)}
+                    />
+                  </Field>
+                )}
+                {p.pricing !== "free" &&
+                  !(
+                    p.pricing === "pay-what-you-want" && Number(amount) === 0
+                  ) && (
+                    <MarketCapability
+                      kind="payment"
+                      available={d.paidAvailable}
+                      reason={d.paymentReason}
+                    />
+                  )}
+                <div className="commerce-purchase-actions">
+                  <button
+                    className="button"
+                    disabled={unavailable}
+                    onClick={() =>
+                      signedAction(async () => {
+                        await market.addCart(selectedLine());
+                        navigate("/marketplace/cart");
+                      })
+                    }
+                  >
+                    {p.releaseState === "preorder"
+                      ? "Add Preorder to Cart"
+                      : "Add to Cart"}
+                  </button>
+                  <button
+                    className="button subtle"
+                    disabled={unavailable}
+                    onClick={() =>
+                      signedAction(async () =>
+                        setQuote(
+                          await market.quote({
+                            storefrontId: d.store.id,
+                            kind:
+                              p.releaseState === "preorder"
+                                ? "preorder"
+                                : "purchase",
+                            lines: [selectedLine()],
+                          }),
+                        ),
+                      )
+                    }
+                  >
+                    {p.releaseState === "preorder"
+                      ? "Review Preorder"
+                      : "Buy Now"}
+                  </button>
+                </div>
+                <div className="commerce-purchase-metadata">
+                  <p>
+                    <Cube size={20} />
+                    {marketLabel(p.releaseState)}
+                    {d.releases[0]?.version && <> · v{d.releases[0].version}</>}
+                  </p>
+                  <p>
+                    <FileText size={20} />
+                    Digital Product
+                  </p>
+                  <p>
+                    <DateLabel value={p.updatedAt} />
+                  </p>
+                </div>
+                <details className="commerce-license-terms">
+                  <summary>View License</summary>
+                  <p className="preserve-lines">{license?.text}</p>
+                  {option?.attribution && (
+                    <p>Required Attribution: {option.attribution}</p>
+                  )}
+                  <p>{marketLabel(p.updatePolicy.kind)}</p>
+                </details>
+                <details>
+                  <summary>
+                    {d.refunds.find((policy) => policy.id === p.refundPolicyId)
+                      ?.title || "Refund Policy"}
+                  </summary>
+                  <p>
+                    {
+                      d.refunds.find((policy) => policy.id === p.refundPolicyId)
+                        ?.text
+                    }
+                  </p>
+                </details>
+                {p.releaseState === "preorder" && (
+                  <p className="info-box">
+                    Not Charged Yet · Announced{" "}
+                    <DateLabel value={p.releaseDate!} />
+                    <br />
+                    Your payment is collected when the promised product is
+                    available.
+                  </p>
+                )}
+                {d.acquired && (
+                  <Link className="button subtle" to="/workspace/library">
+                    Open Your Library
+                  </Link>
+                )}
+                {d.playables?.map((file) => (
+                  <button
+                    className="button subtle"
+                    key={file.id}
+                    disabled={
+                      task.pending ||
+                      (file.acquisitionRequired && !d.acquired && !preview)
+                    }
+                    onClick={() =>
+                      file.signInRequired && !person ? signIn() : setPlay(file)
+                    }
+                  >
+                    {file.kind === "demo"
+                      ? "Play Demo"
+                      : file.acquisitionRequired && !d.acquired
+                        ? "Acquire to Play"
+                        : "Play Product"}
+                  </button>
+                ))}
+                <ErrorBox error={task.error} />
+                <div className="market-purchase-secondary">
+                  <Link
+                    className="text-link"
+                    to={`/workspace/marketplace-support?product=${id}`}
+                  >
+                    Product Support
+                  </Link>
+                  <Link
+                    className="text-link"
+                    to={`/workspace/marketplace-support?product=${id}&kind=rights`}
+                  >
+                    Report a Problem
+                  </Link>
+                  {person?.id === p.ownerId && (
+                    <Link
+                      className="text-link"
+                      to={`/workspace/marketplace/products/${id}`}
+                    >
+                      Manage Product
+                    </Link>
+                  )}
+                </div>
+              </aside>
+            </div>
+          </>
+        )}
+      </DataState>
+      {play && (
+        <MarketAccess
+          file={play}
+          kind={play.kind}
+          paid={p?.pricing !== "free" && play.kind !== "demo"}
+          preview={preview}
+          onClose={() => setPlay(undefined)}
+        />
+      )}
+      {quote && (
+        <MarketCheckout
+          quote={quote}
+          paidAvailable={d?.paidAvailable}
+          paymentReason={d?.paymentReason}
+          onClose={() => setQuote(undefined)}
+          onComplete={async () => {
+            setQuote(undefined);
+            await state.refresh();
+          }}
+        />
+      )}
+    </PageFrame>
+  );
+}

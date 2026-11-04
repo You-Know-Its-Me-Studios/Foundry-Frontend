@@ -47,7 +47,6 @@ vi.mock("../services/api", async (importOriginal) => ({
   },
 }));
 import { MfaChallenge, Security } from "./Security";
-import { AccountLayout } from "../app/AccountLayout";
 
 let container: HTMLDivElement, root: Root;
 const configured = {
@@ -477,7 +476,7 @@ describe("Security Controls", () => {
     );
   });
   it("keeps Security in the shared account navigation with its active destination", async () => {
-    await render(createElement(AccountLayout));
+    await render();
     expect(
       container
         .querySelector('a[href="/workspace/security"]')
@@ -491,6 +490,7 @@ describe("Security Controls", () => {
 
 describe("Pending Sign-In", () => {
   beforeEach(() => {
+    mocks.app.application = "alloy";
     mocks.app.data.session.profileId = null;
     mocks.app.account = null;
     mocks.app.mfaChallenge = {

@@ -1,3 +1,6 @@
+import { AccountPage } from "../app/AccountLayout";
+import { PageFrame } from "../components/PageFrame";
+import "./foundry-workspace.css";
 import { WorkSampleMedia } from "../components/ProfileFeatures";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -49,22 +52,21 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
     void expansionServices.analytics.view("portfolio", site.id).catch(() => {});
   }, [site?.id, profile?.id]);
   if (state.data && !profile) return <Unavailable label="Portfolio" />;
-  if (destination && (destination.mode !== "foundry" || !site)) return <div className="container section narrow"><PageHead title="Portfolio Destination" />{destinationTarget ? <><p>{destination.mode === "external" ? "This portfolio opens on an external website." : "Continue to the current Foundry destination."}</p><a className="button" href={destinationTarget}>Open Portfolio Destination <ArrowUpRight size={16} /></a></> : <><p>This portfolio destination is unavailable.</p><Link className="button" to={`/people/${profile!.id}`}>View Foundry Profile</Link></>}</div>;
+  if (destination && (destination.mode !== "foundry" || !site)) return <PageFrame className="portfolio-destination-state"><PageHead title="Portfolio Destination" />{destinationTarget ? <><p>{destination.mode === "external" ? "This portfolio opens on an external website." : "Continue to the current Foundry destination."}</p><a className="button" href={destinationTarget}>Open Portfolio Destination <ArrowUpRight size={16} /></a></> : <><p>This portfolio destination is unavailable.</p><Link className="button" to={`/people/${profile!.id}`}>View Foundry Profile</Link></>}</PageFrame>;
   if (state.data && (!site || site.publishingActive === false) && !custom)
     return isDemoMode ? (
       <PersonDetail />
     ) : (
-      <div className="container section narrow">
+      <PageFrame className="portfolio-unpublished-state">
         <PageHead title="Portfolio Not Published" />
         <Link className="button" to={`/people/${personId}`}>
           View Foundry Profile
         </Link>
-      </div>
+      </PageFrame>
     );
   return (
-    <div
-      className={`container section public-portfolio ${site?.theme || "editorial"}`}
-    >
+    <PageFrame className={`foundry-public-portfolio ${site?.theme || "editorial"}`}>
+
       <DataState
         loading={state.loading} hasData={state.data !== undefined}
         error={state.error}
@@ -73,29 +75,8 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
         {site && profile && (
           <>
             <header className="portfolio-header">
-              <Avatar person={profile} size="large" />
-              <div>
-                <p className="eyebrow">{profile.headline}</p>
-                <h1>{profile.name}</h1>
-                <p>{site.summary}</p>
-                <div className="actions">
-                  {site.contactUrl && (
-                    <a
-                      className="button subtle"
-                      href={site.contactUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Contact
-                      <ArrowUpRight size={16} />
-                    </a>
-                  )}
-                  <Link className="text-link" to={`/people/${profile.id}`}>
-                    Foundry Profile
-                    <ArrowRight size={16} />
-                  </Link>
-                </div>
-              </div>
+              <p className="eyebrow">{profile.name} · Portfolio</p><h1>{site.title}</h1><p>{site.summary}</p>
+              <div className="actions"><Link className="button" to={`/people/${profile.id}`}>View Foundry Profile<ArrowRight size={16} /></Link>{site.contactUrl && <a className="button subtle" href={site.contactUrl} target="_blank" rel="noreferrer">Contact<ArrowUpRight size={16} /></a>}</div>
             </header>
             <h2>Selected Work</h2>
             <div className="portfolio-work-grid">
@@ -147,7 +128,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
           </>
         )}
       </DataState>
-    </div>
+    </PageFrame>
   );
 }
 export function Publishing() {
@@ -170,19 +151,9 @@ export function Publishing() {
   const selectedSite = useExpansion(`publishing-selected:${selected}`, () => expansionServices.community.get("portfolios", selected), { enabled: !!selected && !!sites.data && !sites.data.items.some(site => site.id === selected) });
   const site = selected ? sites.data?.items.find((s) => s.id === selected) || selectedSite.data : undefined;
   return (
-    <>
-      <PageHead
-        variant="operational"
-        eyebrow="Professional Portfolio"
-        title={isDemoMode ? "Publishing" : "Portfolio Publishing"}
-      />
+    <AccountPage title="Portfolio Publishing" body="Choose one active portfolio destination." className="portfolio-publishing">
       <PortfolioDestination onSaved={value => { setSelected(value.selection?.mode === "foundry" ? value.selection.portfolioId || "" : value.resolved.mode === "foundry" ? value.resolved.portfolioId : ""); }} />
-      {account.data && !account.data.entitlements.portfolioPublishing && (
-        <div className="info-box">
-          Foundry portfolio publishing and custom domains are
-          included with Plus. <Link to="/pricing">Plans & Pricing</Link>
-        </div>
-      )}
+      {account.data && !account.data.entitlements.portfolioPublishing && <div className="info-box">Foundry portfolio publishing and custom domains are included with Plus. <Link to="/pricing">Plans & Pricing</Link></div>}
       <DataState
         loading={sites.loading} hasData={sites.data !== undefined}
         error={sites.error}
@@ -328,6 +299,6 @@ export function Publishing() {
           </>
         )}
       </DataState>
-    </>
+    </AccountPage>
   );
 }
