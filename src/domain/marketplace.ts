@@ -197,7 +197,9 @@ export interface MarketFile {
   uploadId?: string;
   partCount: number;
   state:
-    "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted";
+    "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted" | "inspecting" | "inspection_passed" | "threat_detected" | "review_required" | "inspection_failed";
+  inspectionState?: import("./file-inspection").InspectionState;
+  validationError?: string;
   scan: {
     engine: string;
     signatureVersion?: string;
@@ -488,6 +490,7 @@ export interface MarketConfiguration {
   paymentReason: string;
   uploadAvailable: boolean;
   scannerAvailable: boolean;
+  inspectionAvailable?: boolean;
   deliveryAvailable: boolean;
   demo: boolean;
 }

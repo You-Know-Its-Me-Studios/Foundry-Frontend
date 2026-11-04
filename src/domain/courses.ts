@@ -21,7 +21,7 @@ export type CourseProgress = { id: string; courseId: string; profileId: string; 
 export type LearnerQuestion = Omit<CourseQuestion, "correctIds" | "explanation">;
 export type LearnerAssessment = Omit<CourseAssessment, "questions"> & { questions: LearnerQuestion[] };
 export type CourseAttempt = { id: string; courseId: string; profileId: string; version: number; assessmentId: string; revision: number; questionOrder: string[]; choiceOrder: Record<string, string[]>; answers: Record<string, string[]>; state: "open" | "submitted"; startedAt: string; submittedAt?: string; score?: number; total?: number; passed?: boolean; revisitLessonIds?: string[] };
-export type CourseFile = { id: string; name: string; mime: string; size: number; state: "preparing" | "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted"; createdAt: string; duration?: number; validationError?: string; partCount: number; partSize: number };
+export type CourseFile = { id: string; name: string; mime: string; size: number; state: "preparing" | "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted" | "inspecting" | "inspection_passed" | "threat_detected" | "review_required" | "inspection_failed"; inspectionState?: import("./file-inspection").InspectionState; createdAt: string; duration?: number; validationError?: string; partCount: number; partSize: number };
 export type CourseOverview = {
   course: Course; version: number; license: { id: string; title: string; version: string; text: string }; publishedAt: string; updateMessage: string;
   details: Omit<CourseData, "lessons" | "assessments" | "exercises" | "validationInstruction" | "finishedReferenceIds" | "updateMessage">;

@@ -42,11 +42,12 @@ export const courseServices = {
   saveAttempt: (id: string, revision: number, answers: Record<string, string[]>, submit = false) => request<{ attempt: CourseAttempt; assessment: LearnerAssessment }>(`${root}/attempts/${path(id)}`, "PUT", { revision, answers, submit }),
   updates: (id: string, beforeVersion?: number, selectedVersion?: number) => { const params = new URLSearchParams(); if (beforeVersion) params.set("beforeVersion", String(beforeVersion)); if (selectedVersion) params.set("selectedVersion", String(selectedVersion)); return request<{ versions: { version: number; publishedAt: string; updateMessage: string }[]; next?: number; selectedVersion?: { version: number; publishedAt: string; updateMessage: string } }>(`${root}/${path(id)}/updates?${params}`); },
   sale: (id: string, revision: number, sale?: Course["sale"]) => request<Course>(`${root}/${path(id)}/sale`, "PUT", { revision, sale }),
-  files: (id: string) => request<{ files: CourseFile[]; scannerAvailable: boolean; maximumBytes: number }>(`${root}/${path(id)}/files`),
+  files: (id: string) => request<{ files: CourseFile[]; scannerAvailable: boolean; inspectionAvailable?: boolean; maximumBytes: number }>(`${root}/${path(id)}/files`),
   file: (id: string, fileId: string, version?: number, preview = false) => request<Pick<CourseFile, "id" | "name" | "mime" | "size">>(`${root}/${path(id)}/files/${path(fileId)}${query(version, preview)}`),
   beginUpload: (id: string, clientId: string, file: File, options?: RequestOptions) => request<CourseFile>(`${root}/${path(id)}/files`, "POST", { clientId, name: file.name, size: file.size }, options),
   uploadPart: (id: string, part: number, options?: RequestOptions) => request<{ url: string }>(`${root}/files/${path(id)}/parts`, "POST", { part }, options),
   completeUpload: (id: string, parts: { number: number; etag: string }[], options?: RequestOptions) => request<CourseFile>(`${root}/files/${path(id)}/complete`, "POST", { parts }, options),
+  retryInspection: (id: string) => request<CourseFile>(`${root}/files/${path(id)}/inspection/retry`, "POST"),
   removeFile: (id: string, options?: RequestOptions) => request(`${root}/files/${path(id)}`, "DELETE", undefined, options),
 };
 export const courseFileUrl = (courseId: string, fileId: string, version?: number, preview = false, apiBase = API_ROOT) => applicationUrl(`${apiBase}${root}/${path(courseId)}/files/${path(fileId)}/content${query(version, preview)}`);

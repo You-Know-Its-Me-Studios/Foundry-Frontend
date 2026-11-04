@@ -1,3 +1,4 @@
+import { fileReady } from "../domain/file-inspection";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
@@ -135,7 +136,7 @@ function CourseEditorBody({ id }: { id: string }) {
       <aside className="course-publication-checklist"><div className="learning-editor-tools"><Link to="/workspace/courses" className="text-link">My Courses</Link><button type="button" className="text-link" onClick={() => setFileLibraryOpen(true)}>Course Files</button></div><details open={checkOpen} onToggle={event => setCheckOpen(event.currentTarget.open)}><summary>Publication Checklist{issues ? ` (${issues.length})` : ""}</summary><ErrorBox error={checkError} />{issues ? issues.length ? <><ul>{(showAll ? issues : issues.slice(0, 12)).map((issue, index) => <li key={`${issue.path}:${index}`}><button type="button" className="text-link" disabled={stageFor(issue.path) > maximumStage || uploading || pending} onClick={() => jump(issue.path)}>{issue.message}</button></li>)}</ul>{issues.length > 12 && <button type="button" className="text-link" onClick={() => setShowAll(!showAll)}>{showAll ? "Show Fewer" : "Show All Items"}</button>}</> : <p>Ready for Publication</p> : <Pending label="Checking Publication…" />}</details></aside>
     </div>
     {!!editor.course.publishedVersion && (savedChanges || editor.dirty) && <div className="course-secondary-actions"><button type="button" className="button subtle" disabled={pending || editor.saving} onClick={() => setConfirmation("discard")}>Discard Changes</button></div>}
-    {fileLibraryOpen && <Modal title="Course Files" wide onClose={() => setFileLibraryOpen(false)}><CourseFiles key={id} courseId={id} files={files} refresh={refreshFiles} onBusy={setGeneralUploadBusy} /><ul className="course-file-status">{files.filter(file => file.state === "clean").map(file => <li key={file.id}><span>{file.name}</span><span>Ready</span></li>)}</ul></Modal>}
+    {fileLibraryOpen && <Modal title="Course Files" wide onClose={() => setFileLibraryOpen(false)}><CourseFiles key={id} courseId={id} files={files} refresh={refreshFiles} onBusy={setGeneralUploadBusy} /><ul className="course-file-status">{files.filter(fileReady).map(file => <li key={file.id}><span>{file.name}</span><span>Ready</span></li>)}</ul></Modal>}
     {confirmation && <Confirm
       title={confirmation === "discard" ? "Discard Changes" : "Reload Saved Draft"}
       body={confirmation === "discard" ? "Discard unpublished changes? The published course will remain available." : "Replace your unsaved edits with the saved draft?"}

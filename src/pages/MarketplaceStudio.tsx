@@ -1,3 +1,5 @@
+import { fileReady, inspectionFailed, inspectionNeedsReview, fileInspectionLabel } from "../domain/file-inspection";
+import { fileApi } from "../files/api";
 import { DotsThree, Storefront, Package } from "@phosphor-icons/react";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useUploadPicker, selectUploadFiles } from "../uploads/hooks";
@@ -2946,17 +2948,17 @@ function ReleaseManager({
                 Upload File(s)
               </button>
             </div>
-            {!detail.scannerAvailable && (
+            {detail.inspectionAvailable === false && (
               <p className="info-box">
-                Uploads remain quarantined while the malware scanner is
-                unavailable. Unvalidated files cannot be published or delivered.
+                File inspection is currently unavailable. Uploads remain private
+                until inspection completes; retry failed inspections from My Files.
               </p>
             )}
             {files.map((file) => (
               <article className="market-file" key={file.id}>
                 <div className="section-heading">
                   <h4>{file.name}</h4>
-                  <Badge>{marketLabel(file.state)}</Badge>
+                  <Badge>{fileInspectionLabel(file)}</Badge>
                 </div>
                 <p>
                   {marketFileSize(file.size)} · {file.platform} ·{" "}
@@ -2966,10 +2968,12 @@ function ReleaseManager({
                       ? "Browser Build"
                       : "Full Product"}
                 </p>
-                {file.scan.reason && (
-                  <p className="error-box">{file.scan.reason}</p>
+                {(file.validationError || file.scan?.reason) && (
+                  <p className="error-box">{file.validationError || file.scan?.reason}</p>
                 )}
-                {file.state === "clean" && (
+                {inspectionFailed(file) && <button type="button" className="text-link" disabled={task.pending} onClick={() => void task.run(async () => { await fileApi.retryInspection({ source: "market", id: file.id }); await details.refresh(); })}>Retry Inspection</button>}
+                {inspectionNeedsReview(file) && <Link className="text-link" to="/help">Help &amp; Support</Link>}
+                {fileReady(file) && (
                   <button
                     className="text-link"
                     onClick={() => setPreview(file)}
@@ -3057,8 +3061,8 @@ function ReleaseManager({
                     <p>
                       {file.platform} · {marketFileSize(file.size)}
                     </p>
-                    <Badge>{marketLabel(file.state)}</Badge>
-                    {file.state === "clean" && (
+                    <Badge>{fileInspectionLabel(file)}</Badge>
+                    {fileReady(file) && (
                       <button
                         className="text-link"
                         onClick={() => setPreview(file)}

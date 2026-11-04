@@ -723,8 +723,8 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           private storefront with a name and address. Complete identity
           verification and sign the separate Marketplace Seller Agreement.
           Create a draft, add previews and policies, then
-          upload a usable release. Files stay quarantined until validation and
-          malware scanning pass. Preorders need an announced date within 180
+          upload a usable release. Files stay private until file inspection passes.
+          Inspection checks structure and available threat data; it does not guarantee safety. Preorders need an announced date within 180
           days and clearly describe the future deliverable.
         </p>,
       ],

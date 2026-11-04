@@ -404,6 +404,7 @@ export interface MediaAttachment {
   size: number;
   state: "pending" | "stored";
   scanState?: "quarantined" | "clean" | "rejected" | "failed";
+  inspectionState?: import("./file-inspection").InspectionState;
   validationError?: string;
   image?: { version: string; width: number; height: number; variants: { width: number; height: number; bytes: number }[] };
   publicPresentation?: boolean;

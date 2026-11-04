@@ -1,3 +1,4 @@
+import { fileReady, fileInspectionLabel, fileInspectionMessage, inspectionBlocked } from "../domain/file-inspection";
 import { useExpansion } from "../app/expansion";
 import { readData } from "../services/data";
 import { PageNavigation } from "./PageNavigation";
@@ -31,9 +32,10 @@ export function UploadLibrary() {
                 <p className="small muted">
                   {Math.ceil(file.size / 1024)} KB ·{" "}
                   {new Date(file.createdAt).toLocaleString()} ·{" "}
-                  {file.scanState === "rejected" ? "Validation failed" : file.scanState === "quarantined" || /application\/(pdf|zip)/.test(file.mime) && file.scanState !== "clean" ? "Validation pending" : file.state === "stored" ? "Stored" : "Pending"}
+                  {fileInspectionLabel(file)}
                 </p>
-                {file.state === "stored" && (!file.scanState || file.scanState === "clean") && (!/application\/(pdf|zip)/.test(file.mime) || file.scanState === "clean") && (
+                {inspectionBlocked(file) && <p className="inline-error">{fileInspectionMessage(file)}</p>}
+                {fileReady(file) && (
                   <MediaLink mediaId={file.id} label="Open Attachment" />
                 )}
               </div>
