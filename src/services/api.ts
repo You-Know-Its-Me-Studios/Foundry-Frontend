@@ -628,6 +628,8 @@ export class HttpFoundry implements FoundryServices {
       });
     },
     url: resolveMediaUrl,
+    status: (id, signal) => request(`/media/${encodeURIComponent(id)}/status`, "GET", undefined, { signal }),
+    retryValidation: id => request(`/media/${encodeURIComponent(id)}/validation/retry`, "POST"),
     remove: (id) => request(`/media/${id}`, "DELETE"),
   };
   moderation: FoundryServices["moderation"] = {

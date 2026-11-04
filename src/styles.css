@@ -4396,3 +4396,12 @@ html[data-input-mode="pointer"] .ui-button:focus-visible { outline: none !import
 .app-dialog[data-application="foundry"] .field { margin-bottom: 12px; }
 .app-dialog[data-application="foundry"] :is(.button,.icon-button) > svg { width: 17px; height: 17px; }
 @media(max-width:760px), (pointer:coarse) { .app-dialog[data-application="foundry"] { --control-default-height: 44px; --control-compact-height: 40px; --control-icon-size: 44px; } .app-dialog[data-application="foundry"] :is(.button,input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]),select) { min-height: 44px; } .app-dialog[data-application="foundry"] :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]),select,textarea) { font-size: 16px; } }
+
+.resource-editor :is(.editor-fieldset-invalid,.editor-record-invalid,.resource-panel-invalid) { border-color:var(--error); }
+.resource-editor [data-field], .resource-editor .editor-record { scroll-margin-top:calc(var(--site-header-height) + 24px); }
+.resource-error-summary .text-link { text-align:left; }
+.resource-license { margin:8px 0 16px; font-size:14px; }
+.resource-license p { margin:6px 0; color:var(--muted); }
+.resource-saved-terms { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
+
+.resource-form-controls { display:contents; }

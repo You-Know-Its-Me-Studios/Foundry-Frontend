@@ -126,6 +126,8 @@ export interface FoundryServices {
   media: {
     upload(file: File, options?: import("../domain/uploads").MediaUploadOptions): Promise<MediaAttachment>;
     url(id: Id): Promise<string>;
+    status(id: Id, signal?: AbortSignal): Promise<MediaAttachment>;
+    retryValidation(id: Id): Promise<MediaAttachment>;
     remove(id: Id): Promise<void>;
   };
   moderation: {

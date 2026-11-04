@@ -1627,6 +1627,12 @@ export class MockFoundry implements FoundryServices {
       }),
   };
   media: FoundryServices["media"] = {
+    status: async mediaId => {
+      const view = await this.view(), media = view.media.find(item => item.id === mediaId && item.ownerId === view.session.profileId);
+      if (!media) throw new ServiceError("NOT_FOUND", "This upload is unavailable.");
+      return media;
+    },
+    retryValidation: mediaId => this.media.status(mediaId),
     upload: async (file) => {
       const types = [
         "image/png",
