@@ -6,7 +6,7 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import { controlLabel } from "./ui";
 import { isDemoMode } from "../services/api";
 import { useEffect, useState, useId, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowDown,
   ArrowUp,
@@ -899,19 +899,22 @@ export function ProfessionalEditor({
   );
 }
 export function ProfessionalSections({ profile: p, view = "overview" }: { profile: Profile; view?: "overview" | "work" | "experience" }) {
+  const location = useLocation();
+  const sectionLink = (tab: "work" | "experience", hash = "") => { const params = new URLSearchParams(location.search); params.set("tab", tab); return { pathname: location.pathname, search: `?${params}`, hash }; };
   return (
     <>
-      {view !== "experience" && <ProfilePortfolioLinks profile={p} />}
+      {view !== "experience" && <div className={view === "overview" ? "profile-portfolio-overview" : undefined}><ProfilePortfolioLinks profile={p} /></div>}
       {view !== "experience" && p.portfolio.length > 0 && <div id="portfolio">
         <section className="detail-section">
           <h2>Selected Work</h2>
           <div className="profile-work-gallery">{p.portfolio.map((item) => (
-            <article className="professional-entry" key={item.id}>
+            <article className="professional-entry profile-work-card" key={item.id} id={`work-${item.id}`}>
               <div className="work-sample-preview">{item.mediaId ? <WorkSampleMedia item={item} /> : <FileText size={40} aria-label="Work Sample" />}</div>
-              <Badge>
+              <div className="profile-work-copy">
+              <div className="profile-work-metadata"><Badge>
                 {item.presentation === "sample" ? "Work Sample" : "Case Study"}
               </Badge>{" "}
-              <Badge>{enumLabel(item.kind || "other")}</Badge>
+              <Badge>{enumLabel(item.kind || "other")}</Badge></div>
               <h3>{item.title}</h3>
               <p>{item.description}</p>
               <div className="actions">
@@ -956,11 +959,12 @@ export function ProfessionalSections({ profile: p, view = "overview" }: { profil
                   </dl>
                 </details>
               )}
+              </div>
             </article>
           ))}</div>
         </section>
       </div>}
-      {view !== "experience" && p.shippedWork.length > 0 && (
+      {view === "work" && p.shippedWork.length > 0 && (
         <section className="detail-section">
           <h2>Shipped Work</h2>
           {p.shippedWork.map((x) => (
@@ -989,12 +993,12 @@ export function ProfessionalSections({ profile: p, view = "overview" }: { profil
           ))}
         </section>
       )}
-      {p.aiWorkflow.length > 0 && <details className="profile-additional-preferences"><summary>AI Working Preferences</summary><ul>{p.aiWorkflow.map((preference, index) => <li key={index}>{preference}</li>)}</ul></details>}
+      {view === "experience" && p.aiWorkflow.length > 0 && <details className="profile-additional-preferences"><summary>AI Working Preferences</summary><ul>{p.aiWorkflow.map((preference, index) => <li key={index}>{preference}</li>)}</ul></details>}
       {view !== "work" && p.professionalExperience.length > 0 && (
-        <section className="detail-section">
+        <section className={`detail-section profile-professional-history ${view === "overview" ? "profile-overview-experience" : ""}`}>
           <div className="section-heading">
             <h2>Professional Experience</h2>
-            <Badge>Self-Reported</Badge>
+            {view === "overview" ? <Link className="text-link small" to={sectionLink("experience")}>View Experience</Link> : <Badge>Self-Reported</Badge>}
           </div>
           {p.professionalExperience.map((x) => (
             <article className="professional-entry" key={x.id}>
@@ -1003,9 +1007,10 @@ export function ProfessionalSections({ profile: p, view = "overview" }: { profil
               <p className="small muted">
                 {x.startDate} — {x.current ? "Present" : x.endDate}
               </p>
-              <p>{x.accomplishments}</p>
+              {view === "experience" && <p>{x.accomplishments}</p>}
               <details>
-                <summary>Responsibilities</summary>
+                <summary>{view === "overview" ? "Role Details" : "Responsibilities"}</summary>
+                {view === "overview" && x.accomplishments && <p>{x.accomplishments}</p>}
                 <p>{x.responsibilities}</p>
                 {x.url && (
                   <a
@@ -1022,7 +1027,8 @@ export function ProfessionalSections({ profile: p, view = "overview" }: { profil
           ))}
         </section>
       )}
-      {view !== "work" && p.technologyExperience.length > 0 && (
+      {view === "overview" && p.technologyExperience.length > 0 && <section className="detail-section profile-technology-summary"><div className="section-heading"><h2>Technology Experience</h2><Link className="text-link small" to={sectionLink("experience")}>View Details</Link></div><Tags items={p.technologyExperience.map(item => item.name)} /></section>}
+      {view === "experience" && p.technologyExperience.length > 0 && (
         <section className="detail-section">
           <div className="section-heading">
             <h2>AI Tools & Technology</h2>
@@ -1047,11 +1053,11 @@ export function ProfessionalSections({ profile: p, view = "overview" }: { profil
               {x.portfolioIds.length > 0 && (
                 <div className="example-links">
                   {x.portfolioIds.map((id) => (
-                    <a className="text-link small" href="#portfolio" key={id}>
+                    <Link className="text-link small" to={sectionLink("work", `#work-${encodeURIComponent(id)}`)} key={id}>
                       {p.portfolio.find((x) => x.id === id)?.title ||
                         "Work Example"}
                       <ArrowUpRight size={13} />
-                    </a>
+                    </Link>
                   ))}
                 </div>
               )}
@@ -1059,7 +1065,7 @@ export function ProfessionalSections({ profile: p, view = "overview" }: { profil
           ))}
         </section>
       )}
-      {view !== "work" && p.education.length > 0 && (
+      {view === "experience" && p.education.length > 0 && (
         <section className="detail-section">
           <h2>Education & Training</h2>
           {p.education.map((x) => (
@@ -1085,7 +1091,7 @@ export function ProfessionalSections({ profile: p, view = "overview" }: { profil
           ))}
         </section>
       )}
-      {p.openness.length > 0 && (
+      {view === "experience" && p.openness.length > 0 && (
         <section className="detail-section">
           <PreferenceSummary profile={p} full />
         </section>
