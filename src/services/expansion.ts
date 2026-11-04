@@ -1,7 +1,7 @@
 import { request, API_ROOT, isDemoSite } from "./api";
 import { fetchJsonWithRecovery } from "./connection";
 import type { PortfolioResolution } from "./portfolioDestination";
-import { ServiceError, type Profile } from "../domain/models";
+import type { Profile } from "../domain/models";
 import type {
   ExpansionServices,
   CommunityKind,
