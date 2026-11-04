@@ -29,7 +29,7 @@
 }
 .my-files[data-application="alloy"] .my-files-main {
   min-width: 0;
-  padding: 24px;
+  padding: var(--alloy-content-padding);
 }
 .my-files[data-application="alloy"] .my-files-heading {
   align-items: start;
@@ -37,7 +37,7 @@
 }
 .my-files[data-application="alloy"] .my-files-heading h1 {
   margin: 0;
-  font: 700 calc(var(--alloy-body-size) * 2)/1.2 var(--body);
+  font: 650 var(--alloy-title-size)/1.2 var(--body);
   letter-spacing: -0.025em;
 }
 .my-files[data-application="alloy"] .my-files-heading p {
@@ -50,30 +50,30 @@
   justify-content: flex-end;
 }
 .my-files[data-application="alloy"] .my-files-actions button {
-  min-height: 42px;
-  padding: 8px 20px;
+  min-height: var(--alloy-button-height);
+  padding: 5px 12px;
   font-size: var(--alloy-body-size);
   border-radius: 8px;
 }
 .my-files[data-application="alloy"] .my-files-tabs {
   display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 16px;
+  margin-bottom: 20px;
   border-bottom: 1px solid var(--line);
 }
 .my-files[data-application="alloy"] .my-files-tabs button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 8px 7px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px;
   border: 0;
   border-bottom: 3px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: calc(var(--alloy-body-size) * 1.125);
+  font-size: var(--alloy-nav-size);
 }
 .my-files[data-application="alloy"] .my-files-tabs button[aria-pressed="true"] {
   border-bottom-color: var(--alloy-accent);
@@ -90,8 +90,8 @@
 .my-files[data-application="alloy"] .my-files-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px 28px;
-  margin-bottom: 20px;
+  gap: 12px 16px;
+  margin-bottom: 16px;
 }
 .my-files[data-application="alloy"] .my-files-toolbar nav {
   grid-column: 1/-1;
@@ -113,14 +113,14 @@
 .my-files[data-application="alloy"] .my-files-search {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   padding: 0 12px;
-  height: 40px;
+  height: var(--alloy-input-height);
   min-width: 0;
   background: var(--alloy-raised);
   border: 1px solid var(--line);
   border-radius: 8px;
-}
+ min-height: var(--alloy-input-height); }
 .my-files[data-application="alloy"] .my-files-search > svg {
   flex-shrink: 0;
   color: var(--muted);
@@ -134,7 +134,7 @@
   height: auto;
   background: transparent;
   color: var(--text);
-  font-size: var(--alloy-body-size);
+  font-size: var(--alloy-input-size);
   box-shadow: none;
 }
 .my-files[data-application="alloy"] .my-files-search:focus-within {
@@ -151,10 +151,10 @@
   background: transparent;
 }
 .my-files[data-application="alloy"] .my-files-view button {
-  width: 50px;
-  height: 38px;
+  width: var(--alloy-button-height);
+  height: var(--alloy-button-height);
   border-radius: 7px;
-}
+ min-height: var(--alloy-button-height); }
 .my-files[data-application="alloy"] .my-files-view button[aria-pressed="true"] {
   background: var(--alloy-raised);
 }
@@ -168,11 +168,11 @@
 }
 .my-files[data-application="alloy"] .my-files-table th,
 .my-files[data-application="alloy"] .my-files-table td {
-  height: 52px;
-  padding: 10px 8px;
+  height: 44px;
+  padding: 8px;
 }
 .my-files[data-application="alloy"] .my-files-table th {
-  height: 42px;
+  height: 36px;
   color: var(--text);
   font-size: var(--alloy-meta-size);
 }
@@ -199,14 +199,14 @@
   box-shadow: inset 3px 0 var(--alloy-accent);
 }
 .my-files[data-application="alloy"] .my-files-name > button:first-child {
-  gap: 18px;
+  gap: 12px;
   min-height: 30px;
   font-size: var(--alloy-body-size);
   font-weight: 500;
 }
 .my-files[data-application="alloy"] .my-files-name > button:first-child > svg {
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
 }
 .my-files[data-application="alloy"] .my-files-name svg[data-folder] {
   color: var(--alloy-accent);
@@ -234,10 +234,10 @@
   background: var(--alloy-raised);
 }
 .my-files[data-application="alloy"] .my-files-row-menu :is(button, a) {
-  padding: 10px 12px;
+  padding: 6px 10px;
   text-align: left;
   font-size: var(--alloy-body-size);
-}
+ min-height: var(--alloy-row-height); }
 .my-files[data-application="alloy"] .my-files-grid-table tr {
   border-radius: 12px;
 }
@@ -255,9 +255,9 @@
   bottom: 12px;
   z-index: 10;
   order: 20;
-  gap: 12px;
+  gap: 8px;
   margin-top: auto;
-  padding: 10px 16px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--alloy-raised);
@@ -266,8 +266,8 @@
   font-size: var(--alloy-meta-size);
 }
 .my-files[data-application="alloy"] .my-files-bulk button {
-  min-height: 40px;
-  padding: 8px 16px;
+  min-height: var(--alloy-button-height);
+  padding: 5px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   text-decoration: none;
@@ -277,7 +277,7 @@
 }
 .my-files[data-application="alloy"] .my-files-details {
   min-width: 0;
-  padding: 14px 24px 30px;
+  padding: 16px 20px 24px;
   border-left: 1px solid var(--line);
   background: var(--alloy-bg);
   overflow-wrap: anywhere;
@@ -285,23 +285,23 @@
 .my-files[data-application="alloy"] .my-files-details > header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 .my-files[data-application="alloy"] .my-files-details h2 {
   margin: 0 auto 0 0;
-  font: 600 calc(var(--alloy-body-size) * 1.125)/1.5 var(--body);
+  font: 600 var(--alloy-section-size)/1.4 var(--body);
 }
 .my-files[data-application="alloy"] .my-files-detail-close {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: var(--alloy-button-height);
+  height: var(--alloy-button-height);
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--text);
-}
+ min-height: var(--alloy-button-height); }
 .my-files[data-application="alloy"] .my-files-detail-preview {
   display: grid;
   place-items: center;
@@ -327,9 +327,9 @@
 }
 .my-files[data-application="alloy"] .my-files-format-preview {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   justify-items: center;
-  padding: 30px;
+  padding: 20px;
   min-height: 220px;
   width: 100%;
   border: 1px solid var(--line);
@@ -339,7 +339,7 @@
 }
 .my-files[data-application="alloy"] .my-files-details h3 {
   margin: 0 0 6px;
-  font: 650 calc(var(--alloy-body-size) * 1.375)/1.4 var(--body);
+  font: 600 var(--alloy-section-size)/1.4 var(--body);
 }
 .my-files[data-application="alloy"] .my-files-details p {
   margin: 6px 0;
@@ -359,24 +359,24 @@
 .my-files[data-application="alloy"] .my-files-detail-download {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  min-height: 42px;
-  margin: 20px 0 12px;
+  min-height: var(--alloy-button-height);
+  margin: 16px 0 12px;
   border-radius: 8px;
   font-size: var(--alloy-body-size);
 }
 .my-files[data-application="alloy"] .my-files-detail-actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 60px;
-  gap: 12px;
+  grid-template-columns: minmax(0,1fr) var(--alloy-button-height);
+  gap: 8px;
 }
 .my-files[data-application="alloy"] .my-files-detail-actions button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-height: 42px;
+  gap: 8px;
+  min-height: var(--alloy-button-height);
   border-radius: 8px;
   font-size: var(--alloy-body-size);
 }
@@ -426,7 +426,7 @@
   }
   .my-files[data-application="alloy"] .my-files-details {
     position: fixed;
-    inset: 60px 0 0;
+    inset: var(--alloy-header-height,52px) 0 0;
     z-index: 35;
     overflow-y: auto;
     border-left: 0;
@@ -640,3 +640,5 @@
     height:55dvh;
   }
 }
+
+@media(max-width:899px), (pointer:coarse) { .my-files[data-application="alloy"] .my-files-tabs button, .my-files[data-application="alloy"] .my-files-row-menu > summary { min-height:44px; } }

@@ -13,6 +13,7 @@ import { notificationServices, subscribeMutations } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "./useNotificationRead";
 import { ErrorBox } from "./ui";
+import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 
 export function notificationAge(value: string, now: number) {
   const elapsed = Math.max(0, now - Date.parse(value));
@@ -96,7 +97,7 @@ export function NotificationMenu() {
       if (!root.current?.contains(event.target as Node)) close();
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (shouldDismissOnEscape(event, root.current?.querySelector<HTMLElement>('[role="dialog"]') ?? null)) {
         event.preventDefault();
         close(true);
       }
@@ -172,6 +173,7 @@ export function NotificationMenu() {
                   tabIndex={filter === value ? 0 : -1}
                   onClick={() => setFilter(value)}
                   onKeyDown={(event) => {
+                    if (event.defaultPrevented || event.nativeEvent.isComposing || hasCommandModifier(event)) return;
                     if (
                       !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
                         event.key,

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ActionPopover } from "./ActionPopover";
+import { hasCommandModifier } from "../app/keyboardShortcuts";
 
 const choices = [
   ["😀", "Smile"], ["😊", "Happy"], ["😂", "Laugh"], ["🤔", "Thinking"], ["🎉", "Celebrate"], ["❤️", "Heart"],
@@ -12,6 +13,7 @@ export function EmojiPicker({ anchor, close, select, title = "Add Emoji" }: { an
   useEffect(() => { if (anchor) grid.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true }); }, [anchor]);
   return <ActionPopover anchor={anchor} title={title} close={close}>
     <div className="alloy-emoji-grid" ref={grid} role="group" aria-label={title} onKeyDown={event => {
+      if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || hasCommandModifier(event)) return;
       const items = [...grid.current!.querySelectorAll<HTMLButtonElement>("button")];
       const current = items.indexOf(document.activeElement as HTMLButtonElement);
       const columns = getComputedStyle(grid.current!).gridTemplateColumns.split(" ").filter(Boolean).length;

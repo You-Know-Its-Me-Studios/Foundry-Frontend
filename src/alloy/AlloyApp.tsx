@@ -2,6 +2,7 @@ import "./alloy.css";
 import "./alloy-shell.css";
 import "./home.css";
 import { usePageScroll } from "../app/usePageScroll";
+import { shouldDismissOnEscape, usePrimaryShortcut } from "../app/keyboardShortcuts";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   Link,
@@ -72,6 +73,8 @@ import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import { NextSteps } from "../onboarding/NextSteps";
 import { MyFiles } from "../files/MyFiles";
+import { UploadManagerHost } from "../uploads/UploadManager";
+import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 
@@ -195,17 +198,26 @@ function Shell() {
   const [roomsOpen, setRoomsOpen] = useState(false);
   const [pageContext,setPageContext] = useState<AlloyPageContext>();
   const [inputMode, setInputMode] = useState("none");
-  useEffect(() => {
-    const search = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        if (window.matchMedia("(max-width:899px)").matches) setNavigationOpen(true);
-        requestAnimationFrame(() => searchField.current?.focus());
-      }
-    };
-    document.addEventListener("keydown", search);
-    return () => document.removeEventListener("keydown", search);
-  }, []);
+  const searchFocus = useRef<number | undefined>(undefined);
+  const searchShortcut = usePrimaryShortcut({
+    key: "k",
+    scope: shell,
+    allowFrom: searchField,
+    enabled: settings.appearanceReady,
+    invoke: () => {
+      if (!searchField.current || searchField.current.disabled) return false;
+      if (window.matchMedia("(max-width:899px)").matches) setNavigationOpen(true);
+      if (searchFocus.current !== undefined) cancelAnimationFrame(searchFocus.current);
+      searchFocus.current = requestAnimationFrame(() => {
+        searchFocus.current = undefined;
+        searchField.current?.focus();
+      });
+      return true;
+    },
+  });
+  useEffect(() => () => {
+    if (searchFocus.current !== undefined) cancelAnimationFrame(searchFocus.current);
+  }, [location.key]);
   const toggle = useRef<HTMLButtonElement>(null),
     back = useRef<HTMLButtonElement>(null);
   const conversationRoute = useMatch("/alloy/messages/:conversationId");
@@ -338,7 +350,7 @@ function Shell() {
         if (navigationOpen && (event.target as Element).closest("a[href]")) { setNavigationOpen(false); requestAnimationFrame(() => document.getElementById("alloy-main")?.focus()); }
       }}>
         <button ref={back} className="alloy-navigation-back" onClick={returnToContent}><ArrowLeft size={18} />Back to Content</button>
-        <form className="alloy-toolbar-search alloy-sidebar-search" role="search" onSubmit={event => { event.preventDefault(); navigate(`/alloy/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`); }}><MagnifyingGlass size={18} /><input ref={searchField} type="search" aria-label="Search Alloy" placeholder="Search Alloy" value={query} onChange={event => setQuery(event.target.value)} /><kbd aria-hidden="true">⌘K</kbd></form>
+        <form className="alloy-toolbar-search alloy-sidebar-search" role="search" onSubmit={event => { event.preventDefault(); navigate(`/alloy/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`); }}><MagnifyingGlass size={18} /><input ref={searchField} type="search" aria-label="Search Alloy" aria-keyshortcuts={searchShortcut} placeholder="Search Alloy" value={query} onChange={event => setQuery(event.target.value)} /></form>
         <div className="alloy-sidebar-scroll">
           <nav className="alloy-workspace-nav" aria-label="Workspace">
             <Link to="/alloy" className={primaryDestination === "home" ? "active" : undefined} aria-current={primaryDestination === "home" ? "page" : undefined}><House size={20} /><span>Home Base</span></Link>
@@ -444,6 +456,8 @@ function Shell() {
           </Routes>}
         </main>
       </div>
+      <UsageLimitNotice />
+      <UploadManagerHost />
     </div></AlloyPageContextSetter.Provider>
   );
 }
@@ -458,10 +472,10 @@ function AlloyAccountMenu() {
     finally { setPending(false); }
   };
   useEffect(() => {
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape" && menu.current?.open) { menu.current.open = false; menu.current.querySelector("summary")?.focus(); } };
+    const close = (event: KeyboardEvent) => { if (menu.current?.open && shouldDismissOnEscape(event, menu.current)) { event.preventDefault(); menu.current.open = false; menu.current.querySelector("summary")?.focus(); } };
     document.addEventListener("keydown", close); return () => document.removeEventListener("keydown", close);
   }, []);
-  return <details ref={menu} className="alloy-account-menu"><summary className="alloy-icon" aria-label="Account Menu"><GearSix size={18} /></summary><div className="alloy-account-actions"><Link to="/alloy/settings" onClick={() => { if (menu.current) menu.current.open = false; }}>Settings</Link><button disabled={pending} onClick={() => void logout(false)}>{pending ? "Signing Out…" : "Sign Out"}</button><button disabled={pending} onClick={() => void logout(true)}>Sign Out of Both Apps</button>{error && <p role="alert">{error}</p>}</div></details>;
+  return <details ref={menu} className="alloy-account-menu" data-shortcut-boundary><summary className="alloy-icon" aria-label="Account Menu"><GearSix size={18} /></summary><div className="alloy-account-actions"><Link to="/alloy/settings" onClick={() => { if (menu.current) menu.current.open = false; }}>Settings</Link><button disabled={pending} onClick={() => void logout(false)}>{pending ? "Signing Out…" : "Sign Out"}</button><button disabled={pending} onClick={() => void logout(true)}>Sign Out of Both Apps</button>{error && <p role="alert">{error}</p>}</div></details>;
 }
 function HomeScreen() {
   const location = useLocation();

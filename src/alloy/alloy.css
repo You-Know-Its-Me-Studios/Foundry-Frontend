@@ -21,23 +21,26 @@
   --alloy-error-text: #f0b7a5;
   --alloy-danger: #a93b3b;
   --alloy-font-scale: 1;
-  --alloy-panel-padding: 16px;
-  --alloy-message-gap: 10px;
+  --alloy-panel-padding: 14px;
+  --alloy-message-gap: 12px;
   --alloy-shadow: 0 12px 36px #0005;
   color-scheme: dark;
-  --alloy-content-padding: 16px;
+  --alloy-content-padding: 20px;
   --alloy-section-gap: 16px;
-  --alloy-row-height: 40px;
-  --alloy-input-height: 40px;
-  --alloy-button-height: 40px;
+  --alloy-row-height: 36px;
+  --alloy-input-height: 34px;
+  --alloy-button-height: 34px;
   --alloy-settings-row-height: 48px;
-  --alloy-avatar-size: 30px;
-  --alloy-composer-height: 44px;
-  --alloy-body-size: calc(16px * var(--alloy-font-scale));
-  --alloy-body-line: calc(24px * var(--alloy-font-scale));
-  --alloy-title-size: calc(34px * var(--alloy-font-scale));
-  --alloy-section-size: calc(24px * var(--alloy-font-scale));
-  --alloy-meta-size: calc(14px * var(--alloy-font-scale));
+  --alloy-avatar-size: 32px;
+  --alloy-composer-height: 40px;
+  --alloy-body-size: calc(14px * var(--alloy-font-scale));
+  --alloy-input-size: var(--alloy-body-size);
+  --alloy-body-line: calc(21px * var(--alloy-font-scale));
+  --alloy-title-size: calc(26px * var(--alloy-font-scale));
+  --alloy-section-size: calc(19px * var(--alloy-font-scale));
+  --alloy-meta-size: calc(12px * var(--alloy-font-scale));
+  --alloy-nav-size: calc(14px * var(--alloy-font-scale));
+  --alloy-header-height: 52px;
   --alloy-primary: #f0f0ee;
   --alloy-primary-hover: #ffffff;
   --alloy-primary-ink: #101010;
@@ -52,16 +55,16 @@
   --alloy-font-scale: 1.12;
 }
 .alloy-app[data-density="comfortable"] {
-  --alloy-panel-padding: 18px;
-  --alloy-content-padding: 24px;
-  --alloy-section-gap: 24px;
+  --alloy-panel-padding: 16px;
+  --alloy-content-padding: 20px;
+  --alloy-section-gap: 20px;
   --alloy-row-height: 40px;
-  --alloy-input-height: 44px;
-  --alloy-button-height: 42px;
-  --alloy-settings-row-height: 60px;
-  --alloy-message-gap: 18px;
-  --alloy-avatar-size: 48px;
-  --alloy-composer-height: 52px;
+  --alloy-input-height: 36px;
+  --alloy-button-height: 36px;
+  --alloy-settings-row-height: 56px;
+  --alloy-message-gap: 16px;
+  --alloy-avatar-size: 36px;
+  --alloy-composer-height: 44px;
 }
 .alloy-app {
   background: var(--alloy-bg);
@@ -72,6 +75,10 @@
   isolation: isolate;
   --ink: var(--alloy-text);
   --muted: var(--alloy-muted);
+  --control-default-height: var(--alloy-button-height);
+  --control-compact-height: max(30px, calc(var(--alloy-button-height) - 4px));
+  --control-large-height: calc(var(--alloy-button-height) + 2px);
+  --control-icon-size: var(--alloy-button-height);
 }
 .alloy-app *,
 .alloy-app *::before,
@@ -168,6 +175,7 @@
   box-shadow: none;
   min-height: var(--alloy-input-height);
   line-height: var(--alloy-body-line);
+  font-size: var(--alloy-input-size);
 }
 .alloy-app input::placeholder,
 .alloy-app textarea::placeholder {
@@ -186,7 +194,7 @@
 .alloy-app input[type="radio"] { border-radius: 50%; }
 .alloy-app input[type="file"] {
   padding: 7px;
-  font-size: var(--alloy-meta-size);
+  font-size: var(--alloy-input-size);
   color: var(--alloy-muted);
 }
 .alloy-app input[type="file"]::file-selector-button {
@@ -461,8 +469,8 @@
   font-size: var(--alloy-section-size);
 }
 .alloy-app .alloy-avatar {
-  width: 42px;
-  height: 42px;
+  width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -473,8 +481,8 @@
   object-fit: cover;
 }
 .alloy-app .alloy-avatar.small {
-  width: 33px;
-  height: 33px;
+  width: 28px;
+  height: 28px;
 }
 .alloy-app .alloy-avatar-flux {
   background: transparent;
@@ -482,9 +490,9 @@
   object-fit: contain;
 }
 .alloy-app .alloy-conversation-avatar {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
+  flex: 0 0 var(--alloy-avatar-size);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -693,7 +701,7 @@
   background: transparent;
   border: 0;
   padding: 0;
-  font-size: var(--alloy-body-size);
+  font-size: var(--alloy-input-size);
   min-height: 0;
 }
 .alloy-app .alloy-search-results {
@@ -938,7 +946,7 @@
   border-radius: 0;
   padding: 5px 4px;
   background: transparent;
-  font-size: var(--alloy-body-size);
+  font-size: var(--alloy-input-size);
   line-height: var(--alloy-body-line);
 }
 .alloy-app .alloy-send {
@@ -1187,7 +1195,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 22px;
+  padding-bottom: 16px;
 }
 .alloy-app .alloy-modal-content > header h2 {
   font-size: var(--alloy-section-size);
@@ -1334,7 +1342,7 @@
   border-radius: 0;
   background: transparent;
   min-width: 0;
-  font-size: var(--alloy-body-size);
+  font-size: var(--alloy-input-size);
   min-height: 0;
 }
 .alloy-app .alloy-channel-search input:focus,
@@ -1549,6 +1557,7 @@
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-input);
   color: var(--alloy-text);
+  font-size: var(--alloy-input-size);
 }
 .alloy-app .alloy-select-trigger:hover,
 .alloy-app .alloy-select-trigger[aria-expanded="true"] {
@@ -1575,7 +1584,7 @@
 .alloy-app .alloy-select-option {
   display: flex;
   align-items: center;
-  padding: 8px 10px;
+  padding: 6px 10px;
   white-space: normal;
   border-radius: var(--alloy-control-radius);
   cursor: pointer;
@@ -1664,7 +1673,7 @@
 .alloy-app .alloy-membership-option input { margin-top: 2px; }
 .alloy-app .alloy-membership-option[data-selected="true"] { border-color: var(--alloy-accent); background: var(--alloy-accent-soft); }
 @media (max-width: 899px), (pointer: coarse) {
-  .alloy-app:not(.alloy-modal-content) { --alloy-input-height: 44px; --alloy-button-height: 44px; --alloy-row-height: 44px; }
+  .alloy-app:not(.alloy-modal-content) { --alloy-input-height: 44px; --alloy-button-height: 44px; --alloy-row-height: 44px; --alloy-input-size: max(16px, var(--alloy-body-size)); }
   .alloy-app .alloy-primary,
 .alloy-app .alloy-secondary,
 .alloy-app .alloy-danger,
@@ -1722,7 +1731,7 @@
     display: none;
   }
   .alloy-app .alloy-search-form input {
-    font-size: var(--alloy-body-size);
+    font-size: var(--alloy-input-size);
   }
   .alloy-app .alloy-search-form button {
     padding: 10px 12px;

@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { Bell, BellSlash, MagnifyingGlass } from "@phosphor-icons/react";
 import type { Conversation } from "./api";
 import { FLUX_AVATAR } from "./ui";
+import { hasCommandModifier } from "../app/keyboardShortcuts";
 
 type CommandActions = { search: (text: string) => Promise<void>; mute: (muted: boolean) => Promise<void> };
 type CommandDefinition = {
@@ -151,8 +152,8 @@ export function useSlashCommands(
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (composing || event.nativeEvent.isComposing || event.keyCode === 229)
       return true;
-    if (!open || (input.current?.selectionStart || 0) > token!.length) return false;
-    if (event.key === "Enter" && event.shiftKey) return false;
+    if (event.defaultPrevented || !open || (input.current?.selectionStart || 0) > token!.length ||
+        hasCommandModifier(event) || event.shiftKey) return false;
     if (
       ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(event.key)
     ) {
