@@ -3,6 +3,7 @@ import { request } from "../services/api";
 
 export type AlloyPreferences = {
   revision: number;
+  hubsEntryCompleted?: boolean;
   appearance: {
     textSize: "small" | "standard" | "large";
     density: "comfortable" | "compact";
@@ -103,6 +104,8 @@ export type Community = {
   joined?: boolean;
   requested?: boolean;
   artworkMediaId?: string;
+  coverMediaId?: string;
+  permanentCommunity?: boolean;
   accent?: string;
   template?: string;
   purpose?: string;
@@ -366,6 +369,7 @@ export const alloyApi = {
       requested?: boolean;
       next?: string;
     }>(`/alloy/communities/${path(id)}?${new URLSearchParams({ ...(summaryOnly ? { view: "briefing" } : {}), section, ...(after ? { after } : {}), ...(options.q ? { q: options.q } : {}), ...(options.roomId ? { roomId: options.roomId } : {}) })}`, "GET", undefined, { signal }),
+  enterHubs: () => request<{ redirectCommunityId: string | null; entryCompleted: boolean }>("/alloy/communities/entry", "POST", {}),
   saveCommunity: (data: Record<string, unknown>, id?: string) =>
     request<Community>(
       `/alloy/communities${id ? `/${path(id)}/actions` : ""}`,
