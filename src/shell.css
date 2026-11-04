@@ -10,7 +10,7 @@
 .site-header-inner {
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 24px;
   height: 100%;
   padding-inline: max(24px, calc((100vw - 1446px) / 2));
   min-width: 0;
@@ -23,12 +23,12 @@
   color: var(--text);
 }
 .site-header .brand img {
-  width: 31px;
-  height: 34px;
+  width: 27px;
+  height: 30px;
   object-fit: contain;
 }
 .site-header .brand span {
-  font: 650 28px/1.2 var(--body);
+  font: 650 24px/1.2 var(--body);
   letter-spacing: -0.7px;
 }
 .site-navigation {
@@ -42,7 +42,7 @@
 .secondary-navigation {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 20px;
 }
 .primary-navigation a,
 .secondary-navigation a {
@@ -56,7 +56,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--text);
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -71,7 +71,7 @@
 }
 .secondary-navigation {
   margin-left: auto;
-  gap: 24px;
+  gap: 20px;
 }
 .secondary-navigation a {
   color: var(--muted);
@@ -101,8 +101,8 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex: 0 0 120px;
-  width: 120px;
+  flex: 0 0 108px;
+  width: 108px;
   min-height: var(--foundry-control-height, 40px);
 }
 .header-account {
@@ -111,8 +111,8 @@
   padding-left: 20px;
 }
 .account-avatar-button .avatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--line);
   border-radius: 50%;
 }
@@ -120,9 +120,9 @@
   flex-shrink: 0;
 }
 .header-profile .account-avatar-button {
-  width: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 34px;
+  min-width: 34px;
+  min-height: 34px;
   padding: 3px;
   border: 0;
   border-radius: 50%;
@@ -156,7 +156,7 @@
   border: 1px solid var(--popover-border);
   border-radius: 12px;
   box-shadow: 0 16px 32px #0005;
-  font: 400 16px/1.25 var(--body);
+  font: 400 14px/1.25 var(--body);
 }
 .header-account-menu :is(a, button) {
   display: flex;
@@ -196,8 +196,8 @@
   border-radius: 0;
 }
 .header-account-identity .avatar {
-  width: 56px;
-  height: 56px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
@@ -208,7 +208,7 @@
   min-width: 0;
 }
 .header-account-identity-copy strong {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
 }
 .header-account-handle {
@@ -239,19 +239,19 @@
   margin: 0;
 }
  .workspace-navigation {
-  display: flex; align-items: center; gap: 26px; min-width: 0; height: 50px;
+  display: flex; align-items: center; gap: 16px; min-width: 0; height: 42px;
   padding: 0 max(24px, calc((100vw - 1446px) / 2)); background: var(--nav); border-bottom: 1px solid var(--line);
 }
 .workspace-navigation-heading { display: none; flex: 0 0 auto; }
-.workspace-label { color: var(--text); font-size: 16px; font-weight: 600; }
-.workspace-navigation nav { display: flex; align-items: stretch; flex: 1; height: 100%; gap: 24px; min-width: 0; }
-.workspace-navigation nav a { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; min-height: 44px; padding: 4px 0 0; border-bottom: 3px solid transparent; color: var(--muted); font-size: 15px; }
+.workspace-label { color: var(--text); font-size: 14px; font-weight: 600; }
+.workspace-navigation nav { display: flex; align-items: stretch; flex: 1; height: 100%; gap: 16px; min-width: 0; }
+.workspace-navigation nav a { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; min-height: 36px; padding: 4px 0 0; border-bottom: 3px solid transparent; color: var(--muted); font-size: 14px; }
 .workspace-navigation nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
 .workspace-navigation nav a:hover { color: var(--text); }
 .workspace-navigation svg { flex-shrink: 0; }
 .workspace-navigation-toggle { display: none; }
 .workspace-area-chooser { margin-left: auto; flex: 0 1 250px; }
-.workspace-area-chooser select { width: 100%; padding: 5px 28px 5px 12px; min-height: 34px; font-size: 14px; background-color: var(--panel); border-radius: 7px; }
+.workspace-area-chooser select { width: 100%; padding: 5px 28px 5px 12px; min-height: 30px; font-size: 14px; background-color: var(--panel); border-radius: 7px; }
 .workspace-mobile-areas { display: none; }
 .app-content {
   min-width: 0;
@@ -278,7 +278,7 @@
 .site-header[data-navigation="collapsed"] .secondary-navigation a { min-height: var(--foundry-control-height); padding: 8px; }
 .site-header[data-navigation="collapsed"] .header-account { border: 0; padding-left: 0; }
 .site-header .site-navigation.site-navigation-measure { display: flex; position: absolute; inset: auto; left: -10000px; width: max-content; min-width: max-content; max-height: none; overflow: visible; visibility: hidden; pointer-events: none; padding: 0; border: 0; box-shadow: none; gap: 24px; }
-.site-header .site-navigation-measure :is(.primary-navigation,.secondary-navigation) { display: flex; width: max-content; flex-wrap: nowrap; gap: 32px; padding: 0; margin: 0; border: 0; }
+.site-header .site-navigation-measure :is(.primary-navigation,.secondary-navigation) { display: flex; width: max-content; flex-wrap: nowrap; gap: 20px; padding: 0; margin: 0; border: 0; }
 .site-header .site-navigation-measure :is(.primary-navigation,.secondary-navigation) a { padding-inline: 0; min-height: 59px; }
 /* Narrow navigation is closed before measurement, including during a resize. */
 @media (max-width: 760px) {
@@ -387,7 +387,7 @@
 .policy-notices {
   padding-block: var(--space-6);
 }
-@container page (width < 58rem) {
+@container page (width < 870px) {
   .project-detail-body,
   .profile-body,
   .resource-layout {
@@ -424,11 +424,11 @@
   .dashboard-grid > aside,
   .project-sidebar {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: var(--space-6);
   }
 }
-@container page (width < 48rem) {
+@container page (width < 720px) {
   .learning-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -440,3 +440,11 @@
 @media(max-width:760px) { .site-header { height: 52px; } .site-header .brand img { width: 23px; height: 26px; } .site-header .brand span { font-size: 24px; } .site-header .brand { gap: 8px; } .site-header .header-account .avatar { width: 28px; height: 28px; } }
 
 @media(max-width:760px) { .workspace-navigation[data-account="true"] { display: none; } }
+
+.site-header { --control-icon-size: 34px; --foundry-control-height: 34px; }
+.site-header .icon-button > svg { width: 18px; height: 18px; }
+.workspace-navigation { font-size: 13px; }
+.workspace-navigation nav a { font-size: 13px; padding-inline: 10px; }
+@media(max-width:760px), (pointer:coarse) { .site-header { --control-icon-size: 40px; --foundry-control-height: 40px; } .header-profile .account-avatar-button { min-width: 40px; min-height: 40px; width: 40px; } .workspace-navigation nav a { min-height: 44px; } }
+
+@media(max-width:760px), (pointer:coarse) { .site-header .notification-menu .notification-link { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 12px; } .site-header .header-account { gap: 4px; padding-left: 0; } .site-header .header-account-slot { flex-basis: 88px; width: 88px; } .header-account-menu :is(a,button) { min-height: 44px; } }

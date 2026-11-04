@@ -3,7 +3,7 @@
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
-  font-size: 15px;
+  font-size: 100%;
   font-weight: 400;
   --bg: #121416;
   --nav: #0C0E10;
@@ -3748,7 +3748,7 @@ dialog > .actions {
   padding-bottom: 0;
 }
 .professional-entry h3 {
-  margin: 14px 0 10px !important;
+  margin: 8px 0 6px;
 }
 .professional-entry > strong {
   font-size: 13px;
@@ -4342,9 +4342,20 @@ dialog > .actions {
 .panel > .error-box:first-child, .panel > .data-state:first-child { margin-top: 0; }
 .alloy-app { --focus-ring: var(--alloy-primary, #f0f0ee); --control-radius: var(--alloy-control-radius, 5px); --type-meta-size: var(--alloy-meta-size, 12px); --type-help-size: var(--alloy-body-size, 13px); }
 /* Native top-layer dialogs retain the application's appearance outside its shell. */
-.app-dialog[data-application="alloy"] { --bg: #101010; --panel: #191919; --panel2: #252525; --surface: #191919; --text: #efefec; --muted: #a8a8a5; --line: #333; --nav: #101010; --accent: #f0f0ee; --accent-hover: #fff; --ink: #101010; --amber: #f0f0ee; --focus-ring: #f0f0ee; --control-radius: 5px; --popover-radius: 8px; border-radius: 8px; font-family: var(--body); font-size: var(--alloy-body-size, 13px); }
-.app-dialog[data-application="alloy"] .dialog-head h2 { font: 600 18px/1.4 var(--body); letter-spacing: -.025em; }
-.app-dialog[data-application="alloy"] :is(.button, input, select, textarea) { border-radius: var(--control-radius); }
+.app-dialog[data-application="alloy"] { --bg: #101010; --panel: #191919; --panel2: #252525; --surface: #191919; --text: #efefec; --muted: #a8a8a5; --line: #333; --nav: #101010; --accent: #f0f0ee; --accent-hover: #fff; --ink: #101010; --amber: #f0f0ee; --focus-ring: #f0f0ee; --control-radius: var(--alloy-control-radius, 8px); --popover-radius: 8px; --control-default-height: var(--alloy-button-height, 34px); --control-icon-size: var(--alloy-button-height, 34px); --type-meta-size: var(--alloy-meta-size, 12px); --type-help-size: var(--alloy-body-size, 14px); border-radius: 8px; padding: var(--alloy-panel-padding, 14px); font-family: var(--body); font-size: var(--alloy-body-size, 14px); }
+.app-dialog[data-application="alloy"] .dialog-head { gap: 12px; margin-bottom: 16px; }
+.app-dialog[data-application="alloy"] .dialog-head h2 { font: 600 var(--alloy-section-size, 19px)/1.4 var(--body); letter-spacing: -.025em; }
+.app-dialog[data-application="alloy"] :is(.button, input, select, textarea) { border-radius: var(--control-radius); font-size: var(--alloy-body-size, 14px); }
+.app-dialog[data-application="alloy"] :is(.button, input:not([type="checkbox"]):not([type="radio"]), select) { min-height: var(--alloy-button-height, 34px); padding: 5px 10px; }
+.app-dialog[data-application="alloy"] :is(input, select, textarea) { font-size: var(--alloy-input-size, 14px); }
+.app-dialog[data-application="alloy"] :is(.form-stack, .form-grid, .form-row) { gap: 12px; }
+.app-dialog[data-application="alloy"] .field { margin-bottom: 12px; }
+.app-dialog[data-application="alloy"] :is(.button, .icon-button) > svg { width: 18px; height: 18px; }
+.app-dialog[data-application="alloy"] :is(.upload-summary, .upload-queue-name) { font-size: var(--alloy-body-size, 14px); }
+.app-dialog[data-application="alloy"] :is(.upload-queue-status, .upload-queue-name > span, .upload-drop-zone small, .upload-manager-footer > span) { font-size: var(--alloy-meta-size, 12px); }
+.app-dialog[data-application="alloy"] .upload-queue-row { padding-block: 12px; }
+.app-dialog[data-application="alloy"] .upload-queue-controls button { width: var(--alloy-button-height, 34px); height: var(--alloy-button-height, 34px); }
+@media(max-width:899px), (pointer:coarse) { .app-dialog[data-application="alloy"] { --control-default-height: 44px; --control-icon-size: 44px; } .app-dialog[data-application="alloy"] :is(.button,input:not([type="checkbox"]):not([type="radio"]),select) { min-height: 44px; } .app-dialog[data-application="alloy"] :is(input,select,textarea) { font-size: max(16px, var(--alloy-body-size, 14px)); } .app-dialog[data-application="alloy"] .upload-queue-controls button { width: 44px; height: 44px; } }
 .app-dialog[data-application="alloy"] .button.danger { color: var(--error); border-color: var(--error-border); background: var(--panel); }
 @media (pointer: coarse) { :root { --control-compact-height: 40px; --control-default-height: 44px; --control-icon-size: 44px; } }
 
@@ -4369,3 +4380,14 @@ html[data-input-mode="pointer"] .ui-button:focus-visible { outline: none !import
 .profile-photo-field[data-application="alloy"] { --text: var(--alloy-text); --muted: var(--alloy-muted); --panel: var(--alloy-surface); --panel2: var(--alloy-raised); --line: var(--alloy-border); --accent: var(--alloy-primary); }
 .profile-photo-field[data-application="alloy"] .avatar { border-radius: 50%; font: 600 18px/1 var(--body); }
 .profile-photo-field[data-application="alloy"] .profile-photo-label { font-size: var(--alloy-body-size); }
+
+/* Foundry dialogs live in the top layer, outside the page's density tokens. */
+.app-dialog[data-application="foundry"] { --control-default-height: 34px; --control-compact-height: 30px; --control-large-height: 36px; --control-icon-size: 32px; --type-meta-size: 12px; --type-help-size: 13px; font-size: 14px; padding: 16px; }
+.app-dialog[data-application="foundry"] .dialog-head { gap: 12px; margin-bottom: 16px; }
+.app-dialog[data-application="foundry"] .dialog-head h2 { font: 600 20px/1.3 var(--body); }
+.app-dialog[data-application="foundry"] :is(.button,input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]),select) { min-height: 34px; padding: 6px 10px; font-size: 14px; }
+.app-dialog[data-application="foundry"] textarea { padding: 8px 10px; font-size: 14px; }
+.app-dialog[data-application="foundry"] :is(.form-stack,.form-grid,.form-row) { gap: 12px; }
+.app-dialog[data-application="foundry"] .field { margin-bottom: 12px; }
+.app-dialog[data-application="foundry"] :is(.button,.icon-button) > svg { width: 17px; height: 17px; }
+@media(max-width:760px), (pointer:coarse) { .app-dialog[data-application="foundry"] { --control-default-height: 44px; --control-compact-height: 40px; --control-icon-size: 44px; } .app-dialog[data-application="foundry"] :is(.button,input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]),select) { min-height: 44px; } .app-dialog[data-application="foundry"] :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]),select,textarea) { font-size: 16px; } }

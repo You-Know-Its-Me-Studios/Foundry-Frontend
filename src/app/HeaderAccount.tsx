@@ -8,6 +8,7 @@ import { authenticationPath } from "../domain/application";
 import type { Profile } from "../domain/models";
 import { authClient } from "../services/api";
 import { useApp, usePerson, useTask } from "./state";
+import { shouldDismissOnEscape } from "./keyboardShortcuts";
 
 const workspaceLinks = [
   { to: "/workspace", label: "Workspace", Icon: SquaresFour },
@@ -84,7 +85,7 @@ function AccountMenu({ person }: { person: Profile }) {
       if (!root.current?.contains(event.target as Node)) close();
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); close(true); }
+      if (shouldDismissOnEscape(event, surface.current)) { event.preventDefault(); close(true); }
     };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
@@ -111,7 +112,7 @@ function AccountMenu({ person }: { person: Profile }) {
           }}>
           <Avatar person={person} size="small" />
         </button>
-        {open && <nav id={id} className="header-account-menu" aria-label="Account menu" ref={surface}>
+        {open && <nav id={id} className="header-account-menu" aria-label="Account menu" data-shortcut-boundary ref={surface}>
           <Link className="header-account-identity" to={`/people/${encodeURIComponent(person.id)}`} onClick={() => close(true)}>
             <Avatar person={person} size="small" />
             <span className="header-account-identity-copy">

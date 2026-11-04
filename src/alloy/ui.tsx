@@ -24,6 +24,7 @@ import { useApp } from "../app/state";
 import type { Community, Conversation, Home, Person } from "./api";
 import { humanDate } from "./state";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
+import { hasCommandModifier } from "../app/keyboardShortcuts";
 
 export function Status({ value }: { value: string }) {
   const label = value.replace(/[-_]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
@@ -248,6 +249,7 @@ export function Select({
         onClick={() => (open ? setOpen(false) : show())}
         onBlur={() => setOpen(false)}
         onKeyDown={(event) => {
+          if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || hasCommandModifier(event)) return;
           if (["ArrowDown", "ArrowUp"].includes(event.key)) {
             event.preventDefault();
             open ? move(event.key === "ArrowDown" ? 1 : -1) : show();
@@ -521,7 +523,7 @@ export function Modal({
       className="alloy-modal"
       aria-labelledby={titleId}
       onKeyDown={(e) => {
-        if (e.key !== "Tab") return;
+        if (e.key !== "Tab" || e.defaultPrevented || e.nativeEvent.isComposing || hasCommandModifier(e)) return;
         const fields = [
           ...e.currentTarget.querySelectorAll<HTMLElement>(
             'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',

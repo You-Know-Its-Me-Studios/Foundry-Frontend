@@ -1,6 +1,6 @@
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
-import { UploadManagerHost } from "./uploads/UploadManager";
+import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
 import { MyFiles } from "./files/MyFiles";
 import { News } from "./pages/News";
 import { Security, MfaChallenge } from "./pages/Security";
@@ -25,6 +25,7 @@ import {
   Outlet,
   useParams,
   useLocation,
+  useMatch,
 } from "react-router-dom";
 import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-500.css";
@@ -192,10 +193,14 @@ let initialPublicSnapshot = readPublicSnapshot();
 function ApplicationRoot() {
   const location = useLocation();
   const application = resolveApplication(location.pathname, location.search);
+  // Workspace overlays inherit Alloy appearance from its persistent shell.
+  // Authentication and onboarding keep their application-level hosts.
+  const alloyRoute = useMatch("/alloy/*"), alloyOnboarding = useMatch("/alloy/onboarding");
+  const alloyWorkspace = !!alloyRoute && !alloyOnboarding;
   const presentation = React.useRef(initialPublicSnapshot), initialApplication = React.useRef(application);
   if (application !== initialApplication.current) presentation.current = undefined;
   React.useEffect(() => { initialPublicSnapshot = undefined; }, []);
-  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><Outlet /><UsageLimitNotice /><UploadManagerHost /></AlloyUnreadBridge></AppProvider>;
+  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><UploadSessionGuard /><Outlet />{!alloyWorkspace && <><UsageLimitNotice /><UploadManagerHost /></>}</AlloyUnreadBridge></AppProvider>;
 }
 const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
   { path: "alloy/onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },

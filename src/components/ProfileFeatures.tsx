@@ -115,7 +115,7 @@ export function MultiSelect({
             onChange={(e) => setQuery(e.target.value)}
             aria-controls={searchId}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.defaultPrevented && !e.nativeEvent.isComposing && e.keyCode !== 229 && !e.altKey && !e.ctrlKey && !e.metaKey) {
                 e.preventDefault();
                 if (
                   allowCustom &&

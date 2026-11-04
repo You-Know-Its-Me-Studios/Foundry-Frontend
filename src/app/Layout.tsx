@@ -5,6 +5,7 @@ import { FoundryHeader } from "./FoundryHeader";
 import { headerNeedsCollapse } from "./headerFit";
 import { HeaderAccount } from "./HeaderAccount";
 import { usePageScroll } from "./usePageScroll";
+import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import { isAuthenticationPath, setupReturnDestination } from "../domain/application";
 
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
@@ -88,7 +89,8 @@ function FoundryLayout() {
       ?.querySelector<HTMLAnchorElement>(".primary-navigation a")
       ?.focus();
     const close = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (!shouldDismissOnEscape(event, header.current)) return;
+      event.preventDefault();
       setMenu(false);
       menuToggle.current?.focus();
     };
@@ -214,7 +216,8 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (shouldDismissOnEscape(event, root.current)) {
+        event.preventDefault();
         setOpen(false);
         toggle.current?.focus();
       }

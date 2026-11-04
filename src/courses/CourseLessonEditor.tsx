@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useSearchParams } from "react-router-dom";
 import { Plus, DotsThree, FileText, Trash, TextB, TextItalic, ListBullets, ListNumbers, LinkSimple, Code, Quotes } from "@phosphor-icons/react";
 import { Field, Modal, ErrorBox } from "../components/ui";
@@ -10,7 +11,7 @@ import { CourseFileChoice, CourseFiles, type CourseUploadContext } from "./Cours
 export function CourseLessonsFields({ data, change, files, error, courseId, refresh, setBusy }: EditorFields & CourseUploadContext) {
   const [params, setParams] = useSearchParams(), requested = params.get("lesson"), selected = data.lessons.find(item => item.id === requested) || data.lessons[0];
   const options = useRef<HTMLDetailsElement>(null);
-  useEffect(() => { const close = (event: MouseEvent | KeyboardEvent) => { const menu = options.current; if (!menu?.open) return; if (event instanceof KeyboardEvent) { if (event.key !== "Escape") return; menu.open = false; menu.querySelector("summary")?.focus(); } else if (!menu.contains(event.target as Node)) menu.open = false; }; document.addEventListener("pointerdown", close); document.addEventListener("keydown", close); return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); }; }, []);
+  useEffect(() => { const close = (event: MouseEvent | KeyboardEvent) => { const menu = options.current; if (!menu?.open) return; if (event instanceof KeyboardEvent) { if (!shouldDismissOnEscape(event, menu)) return; event.preventDefault(); menu.open = false; menu.querySelector("summary")?.focus(); } else if (!menu.contains(event.target as Node)) menu.open = false; }; document.addEventListener("pointerdown", close); document.addEventListener("keydown", close); return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); }; }, []);
   const [editingSection, setEditingSection] = useState<string>(), [fileDialog, setFileDialog] = useState<{ replace?: string }>(), [attachmentIds, setAttachmentIds] = useState<string[]>([]);
   const index = selected ? data.lessons.findIndex(item => item.id === selected.id) : -1, path = `lessons.${index}`;
   const lesson = (patch: Partial<CourseLesson>) => { if (selected) change(current => ({ ...current, lessons: current.lessons.map(item => item.id === selected.id ? { ...item, ...patch } : item) })); };

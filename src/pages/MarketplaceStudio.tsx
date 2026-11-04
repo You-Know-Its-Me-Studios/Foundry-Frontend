@@ -1,4 +1,5 @@
 import { DotsThree, Storefront, Package } from "@phosphor-icons/react";
+import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { PageNavigation } from "../components/PageNavigation";
 import { StartSelling } from "./StartSelling";
@@ -420,9 +421,8 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
         if (!menu.contains(event.target as Node)) menu.open = false;
     };
     const keyboard = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
       const menu = opened()[0];
-      if (menu) {
+      if (menu && shouldDismissOnEscape(event, menu)) {
         event.preventDefault();
         menu.open = false;
         menu.querySelector("summary")?.focus();

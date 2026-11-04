@@ -1,4 +1,5 @@
 import { useSessionSelection } from "../app/useSessionSelection";
+import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
@@ -986,7 +987,7 @@ function FileDetails({
       ref={root}
       tabIndex={-1}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !event.defaultPrevented) {
+        if (shouldDismissOnEscape(event.nativeEvent, event.currentTarget)) {
           event.preventDefault();
           const menu =
             event.currentTarget.querySelector<HTMLDetailsElement>(
@@ -997,7 +998,7 @@ function FileDetails({
             menu.querySelector("summary")?.focus();
           } else close();
         }
-        if (narrow && event.key === "Tab") {
+        if (narrow && event.key === "Tab" && !event.defaultPrevented && !event.nativeEvent.isComposing && !hasCommandModifier(event)) {
           const controls = [
             ...event.currentTarget.querySelectorAll<HTMLElement>(
               "button:not(:disabled),a[href],summary",
@@ -1193,7 +1194,7 @@ function FileActions({
       if (!root.current?.contains(event.target as Node)) close();
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
+      if (shouldDismissOnEscape(event, root.current)) {
         event.preventDefault();
         close(true);
       }
@@ -1213,6 +1214,7 @@ function FileActions({
     <details
       ref={root}
       className="my-files-row-menu"
+      data-shortcut-boundary
       onToggle={(event) => setExpanded(event.currentTarget.open)}
     >
       <summary aria-label={`Actions for ${row.name}`}>•••</summary>

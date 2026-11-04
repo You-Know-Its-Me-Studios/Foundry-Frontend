@@ -1,4 +1,5 @@
 import { HubBoard } from "./Board";
+import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { HubBriefing } from "./Briefing";
 import { HubWorkbenchCollection } from "./Worktable";
 import {
@@ -1366,9 +1367,9 @@ function HubDrawer({ title, close, children }: { title: string; close: () => voi
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     pane.current?.querySelector<HTMLElement>("h2")?.focus();
     const keydown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
-      if (event.key === "Escape") { event.preventDefault(); dismiss(); }
-      if (event.key === "Tab" && window.matchMedia("(max-width: 1050px)").matches) {
+      if (event.defaultPrevented || event.isComposing || hasCommandModifier(event)) return;
+      if (shouldDismissOnEscape(event, pane.current)) { event.preventDefault(); dismiss(); }
+      if (event.key === "Tab" && pane.current?.contains(event.target as Node) && !document.querySelector("dialog[open]") && window.matchMedia("(max-width: 1050px)").matches) {
         const controls = [...pane.current!.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex="0"]')].filter(node => node.getClientRects().length);
         const first = controls[0], last = controls.at(-1);
         if (event.shiftKey && (document.activeElement === first || document.activeElement === pane.current?.querySelector("h2"))) { event.preventDefault(); last?.focus(); }

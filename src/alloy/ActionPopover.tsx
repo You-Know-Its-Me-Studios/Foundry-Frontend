@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "@phosphor-icons/react";
+import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 
 /** Trigger-anchored, non-modal surface. Form state stays in its mounted caller. */
 export function ActionPopover({
@@ -73,14 +74,14 @@ export function ActionPopover({
       }
     }
     function escape(event: KeyboardEvent) {
-      if (document.querySelector("dialog[open]")) return;
-      if (event.key === "Escape" && !event.defaultPrevented) {
+      if (shouldDismissOnEscape(event, node)) {
         event.preventDefault();
         closeAction.current();
       }
     }
     function menuKeys(event: KeyboardEvent) {
-      if (!menu || !node!.contains(event.target as Node)) return;
+      if (!menu || !node!.contains(event.target as Node) || event.defaultPrevented ||
+          event.isComposing || event.keyCode === 229 || hasCommandModifier(event)) return;
       const items = [...node!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')];
       const index = items.indexOf(document.activeElement as HTMLButtonElement);
       if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {

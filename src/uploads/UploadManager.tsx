@@ -8,6 +8,16 @@ import { useUploads } from "./hooks";
 import { uploadManager } from "./manager";
 import "./uploads.css";
 export const fileSize = (size: number) => size < 1024 ? `${size} B` : size < 1024 ** 2 ? `${(size / 1024).toFixed(1)} KB` : size < 1024 ** 3 ? `${(size / 1024 ** 2).toFixed(1)} MB` : `${(size / 1024 ** 3).toFixed(2)} GB`;
+/** Keep identity clearing mounted even while the application's visual shell is gated. */
+export function UploadSessionGuard() {
+  const { application, data } = useApp(), profileId = data.session.profileId;
+  const previous = useRef({ application, profileId });
+  useEffect(() => {
+    if (previous.current.application === application && previous.current.profileId && previous.current.profileId !== profileId) uploadManager.clearSession(application, previous.current.profileId);
+    previous.current = { application, profileId };
+  }, [application, profileId]);
+  return null;
+}
 export function UploadButton() {
   const { application, data } = useApp(), all = useUploads();
   const jobs = all.filter(job => job.application === application && job.profileId === data.session.profileId), active = jobs.filter(job => ["Queued", "Uploading", "Processing"].includes(job.status)).length;
@@ -30,11 +40,6 @@ export function UploadManagerHost() {
   };
   useEffect(() => { selection.current++; selectionBusy.current = false; setError(undefined); setSelecting(false); }, [picker, application, profileId]);
   useEffect(() => { if (picker) { const files = uploadManager.takeInitialFiles(picker); if (files.length) addFiles(files); } }, [picker]);
-  const previous = useRef({ application, profileId });
-  useEffect(() => {
-    if (previous.current.application === application && previous.current.profileId && previous.current.profileId !== profileId) uploadManager.clearSession(application, previous.current.profileId);
-    previous.current = { application, profileId };
-  }, [application, profileId]);
   if (!profileId || !uploadManager.isOpen()) return null;
   const completed = jobs.filter(job => job.status === "Uploaded").length, total = jobs.reduce((sum, job) => sum + job.total, 0), loaded = jobs.reduce((sum, job) => sum + job.loaded, 0);
   return <Modal title="Upload File(s)" onClose={uploadManager.close}>
