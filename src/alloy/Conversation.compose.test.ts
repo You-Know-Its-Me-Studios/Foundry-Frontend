@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   direct: vi.fn(),
   search: vi.fn(),
   personLookup: vi.fn(),
+  flux: vi.fn(),
   app: { data: { session: { profileId: "me" } }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false }, services: { media: { url: vi.fn() } }, resources: undefined as unknown as PageResourceCache, application: "alloy", appLoading: false },
   person: { id: "me", name: "Me" },
 }));
@@ -28,7 +29,7 @@ vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<object>()), request: vi.fn(), isDemoMode: false, isLocalMockMode: false,
 }));
 vi.mock("./api", () => ({
-  alloyApi: { createConversation: mocks.create, startDirectMessage: mocks.direct, people: mocks.search, person: mocks.personLookup },
+  alloyApi: { createConversation: mocks.create, startDirectMessage: mocks.direct, directory: mocks.search, person: mocks.personLookup, fluxConversation: mocks.flux },
 }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -71,18 +72,8 @@ function render(path = "/alloy/messages/new") {
 function recipientCheckbox() {
   return [...container.querySelectorAll("label")].find(label => label.textContent?.includes(profile.name))?.querySelector<HTMLInputElement>('input[type="checkbox"]');
 }
-function submit() {
-  container
-    .querySelector("form")!
-    .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-}
-async function writeMessage(body = "Hello Bob") {
-  await act(async () => {
-    const input = container.querySelector<HTMLTextAreaElement>("textarea")!;
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, body);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-}
+const openButton = () => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => /^(Open Conversation|Opening…)$/u.test(button.textContent || ""))!;
+async function openConversation() { await act(async () => openButton().click()); }
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((r) => {
@@ -96,8 +87,9 @@ beforeEach(() => {
   mocks.app.resources = new PageResourceCache();
   mocks.create.mockReset().mockResolvedValue({ id: "created" });
   mocks.direct.mockReset().mockResolvedValue({ id: "created" });
-  mocks.search.mockReset().mockResolvedValue({ people: [profile] });
+  mocks.search.mockReset().mockResolvedValue({ people: [profile], bots: [] });
   mocks.personLookup.mockReset().mockResolvedValue(profile);
+  mocks.flux.mockReset().mockResolvedValue({ id: "private-flux" });
   mocks.alloy = {
     home: { profileId: "me", communities: [], requests: [], conversations: [] },
     loading: false,
@@ -115,11 +107,12 @@ afterEach(async () => {
   container.remove();
   vi.restoreAllMocks();
 });
-it("waits for authorized navigation before resolving a direct recipient and sends that recipient", async () => {
+it("waits for authorized navigation before resolving a recipient and opens the selected conversation without sending", async () => {
   mocks.alloy.home = undefined;
   mocks.alloy.loading = true;
   await act(async () => render("/alloy/messages/new?to=bob"));
   expect(container.querySelector("form")).toBeNull();
+  expect(mocks.personLookup).not.toHaveBeenCalled();
   expect(localStorage.getItem(key("bob"))).toBeNull();
   mocks.alloy.home = { profileId: "me", communities: [], requests: [], conversations: [] };
   mocks.alloy.loading = false;
@@ -128,14 +121,18 @@ it("waits for authorized navigation before resolving a direct recipient and send
   expect(
     recipientCheckbox()?.checked,
   ).toBe(true);
-  await writeMessage();
+  expect(container.querySelector("textarea")).toBeNull();
+  expect(mocks.create).not.toHaveBeenCalled();
+  expect(mocks.direct).not.toHaveBeenCalled();
   expect(localStorage.getItem(key("bob"))).toBeNull();
-  await act(async () => submit());
-  expect(mocks.direct).toHaveBeenCalledWith({
-    recipientId: "bob",
-    body: "Hello Bob",
+  await openConversation();
+  expect(mocks.create).toHaveBeenCalledWith({
+    kind: "dm",
+    participantIds: ["bob"],
+    subject: "",
     clientId: expect.any(String),
   });
+  expect(mocks.direct).not.toHaveBeenCalled();
   expect(pathname).toBe("/alloy/messages/created");
   expect(localStorage.getItem(key("bob"))).toBeNull();
 });
@@ -164,29 +161,26 @@ it("ignores obsolete saved recipients, message content and request IDs", async (
   await act(async () => render());
   expect(container.textContent).not.toContain("Private old text");
   expect(container.querySelector<HTMLInputElement>('input[type="search"]')?.value || "").toBe("");
-  const open = [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Select Recipients")!;
+  const open = openButton();
   expect(open.disabled).toBe(true); expect(mocks.direct).not.toHaveBeenCalled();
 });
-it("retains active first-message text and idempotency ID after a failed send without storing a draft", async () => {
-  mocks.direct.mockRejectedValueOnce(new Error("Temporary send failure")).mockResolvedValueOnce({id:"created"});
-  await act(async () => render("/alloy/messages/new?to=bob")); await writeMessage();
-  await act(async () => submit());
-  expect(container.querySelector("textarea")?.value).toBe("Hello Bob");
-  expect(container.textContent).toContain("Temporary send failure"); expect(localStorage.getItem(key("bob"))).toBeNull();
-  await act(async () => submit()); expect(mocks.direct.mock.calls[1]).toEqual(mocks.direct.mock.calls[0]);
-});
-it("disables every creation field while its request is pending", async () => {
-  const pending = deferred<{ id: string }>();
-  mocks.direct.mockReturnValue(pending.promise);
+it("retains selection and the idempotency ID after failed opening without creating a message draft", async () => {
+  mocks.create.mockRejectedValueOnce(new Error("Temporary opening failure")).mockResolvedValueOnce({id:"created"});
   await act(async () => render("/alloy/messages/new?to=bob"));
-  await writeMessage();
-  await act(async () => submit());
-  expect(
-    container.querySelector<HTMLFieldSetElement>("fieldset")?.disabled,
-  ).toBe(true);
-  for (const input of container.querySelectorAll("input"))
-    expect(input.matches(":disabled")).toBe(true);
-  expect(mocks.direct).toHaveBeenCalledOnce();
+  await openConversation();
+  expect(recipientCheckbox()?.checked).toBe(true);
+  expect(container.textContent).toContain("Temporary opening failure"); expect(localStorage.getItem(key("bob"))).toBeNull();
+  await openConversation(); expect(mocks.create.mock.calls[1]).toEqual(mocks.create.mock.calls[0]);
+  expect(mocks.direct).not.toHaveBeenCalled();
+});
+it("prevents repeated opening while the canonical creation request is pending", async () => {
+  const pending = deferred<{ id: string }>();
+  mocks.create.mockReturnValue(pending.promise);
+  await act(async () => render("/alloy/messages/new?to=bob"));
+  await openConversation();
+  expect(openButton().disabled).toBe(true);
+  await openConversation();
+  expect(mocks.create).toHaveBeenCalledOnce();
   await act(async () => {
     pending.resolve({ id: "created" });
     await pending.promise;
@@ -194,10 +188,9 @@ it("disables every creation field while its request is pending", async () => {
 });
 it("preserves current navigation when a prior page's create resolves late", async () => {
   const pending = deferred<{ id: string }>();
-  mocks.direct.mockReturnValue(pending.promise);
+  mocks.create.mockReturnValue(pending.promise);
   await act(async () => render("/alloy/messages/new?to=bob"));
-  await writeMessage();
-  await act(async () => submit());
+  await openConversation();
   await act(async () => navigate("/alloy/settings"));
   await act(async () => {
     pending.resolve({ id: "created-after-navigation" });
@@ -205,4 +198,26 @@ it("preserves current navigation when a prior page's create resolves late", asyn
   });
   expect(pathname).toBe("/alloy/settings");
   expect(localStorage.getItem(key("bob"))).toBeNull();
+});
+
+it("changes recipient selection without navigating or sending and deliberately opens multi-person direct chains", async () => {
+  const second = { id: "jane", name: "Jane Example", handle: "jane" };
+  mocks.search.mockResolvedValue({ people: [profile, second], bots: [] });
+  await act(async () => render());
+  const inputs = [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+  await act(async () => { inputs[0].click(); inputs[1].click(); });
+  expect(pathname).toBe("/alloy/messages/new");
+  expect(mocks.create).not.toHaveBeenCalled();
+  expect(mocks.direct).not.toHaveBeenCalled();
+  await openConversation();
+  expect(mocks.create).toHaveBeenCalledWith({ kind: "group", participantIds: ["bob", "jane"], subject: "", clientId: expect.any(String) });
+});
+
+it("preserves the Flux recipient deep link without sending a prompt", async () => {
+  await act(async () => render("/alloy/messages/new?to=flux-ai"));
+  expect(mocks.flux).toHaveBeenCalledOnce();
+  expect(mocks.personLookup).not.toHaveBeenCalled();
+  expect(mocks.create).not.toHaveBeenCalled();
+  expect(mocks.direct).not.toHaveBeenCalled();
+  expect(pathname).toBe("/alloy/messages/private-flux");
 });

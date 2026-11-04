@@ -49,7 +49,7 @@ function CollaborationExample() {
       <div className="foundry-example-toolbar">
         <span>
           <img
-            src="/media/alloy-emblem.svg?v=amber"
+            src="/media/flux-ai.png?v=1"
             alt=""
             width="20"
             height="20"

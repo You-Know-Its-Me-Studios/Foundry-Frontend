@@ -10,12 +10,12 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
   return <div data-application={application} className={`authentication-page authentication-${application}`}>
     <div className="authentication-card">
       <section className="authentication-form-side" aria-label={`${name} Account`}>
-        <Link className="authentication-brand" to={alloy ? "/alloy" : "/"} aria-label={`${name} Home`}><img src={alloy ? "/media/alloy-emblem.svg?v=amber" : "/media/foundry-mark.webp?v=amber"} alt="" /><span>{name}</span></Link>
+        <Link className="authentication-brand" to={alloy ? "/alloy" : "/"} aria-label={`${name} Home`}><img src={alloy ? "/media/flux-ai.png?v=1" : "/media/foundry-mark.webp?v=amber"} alt="" /><span>{name}</span></Link>
         <div className="authentication-form-content">{children}</div>
         <p className="authentication-footer"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/help">Help</Link></p>
       </section>
       <aside className="authentication-support" aria-label={`About ${name}`}>
-        <img className="authentication-support-mark" src={alloy ? "/media/alloy-emblem.svg?v=amber" : "/media/foundry-mark.webp?v=amber"} alt="" />
+        <img className="authentication-support-mark" src={alloy ? "/media/flux-ai.png?v=1" : "/media/foundry-mark.webp?v=amber"} alt="" />
         <div><p className="authentication-product">{name}</p><h2>{alloy ? "A Place for Your Conversations and Communities." : "Bring Your Next Project into Focus."}</h2>
           <p>{alloy ? "Message collaborators, join communities, and keep discussions together in shared rooms." : "Discover projects, find collaborators, and share the work you are building."}</p>
           <ul>{(alloy ? ["Direct and group conversations", "Communities with shared rooms", "Your Foundry identity, a separate Alloy session"] : ["Projects and people working with AI", "Courses and practical learning resources", "A workspace for your projects and portfolio"]).map(text => <li key={text}>{text}</li>)}</ul>

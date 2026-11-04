@@ -11,6 +11,15 @@ it("accepts a Workbench context only for the authorized owning Hub", () => {
   expect(workbenchReturn(room, "/alloy/communities/testing")).toBe("/alloy/communities/testing");
   expect(workbenchReturn(room, "/alloy/communities/another?view=work")).toBe("/alloy/messages/worktable");
 });
+it("retains supported Workbench search and Room context while dropping unrelated arguments", () => {
+  expect(workbenchReturn(room, "/alloy/communities/testing?view=work&q=save+format&roomId=worktable&returnTo=https://evil.test")).toBe("/alloy/communities/testing?view=work&q=save+format&roomId=worktable");
+  expect(workbenchReturn(room, `/alloy/communities/testing?view=work&q=${"x".repeat(201)}`)).toBe("/alloy/messages/worktable");
+});
+it("returns a related contribution to its same-Room work request without accepting unrelated arguments", () => {
+  expect(workbenchReturn(room, "/alloy/messages/worktable?panel=request&request=request-1&artifact=other")).toBe("/alloy/messages/worktable?panel=request&request=request-1");
+  expect(workbenchReturn(room, "/alloy/messages/worktable?panel=pins&request=request-1")).toBe("/alloy/messages/worktable?panel=pins");
+  expect(workbenchReturn(room, `/alloy/messages/worktable?panel=request&request=${"x".repeat(201)}`)).toBe("/alloy/messages/worktable");
+});
 it.each(["https://evil.test/alloy/messages/worktable", "//evil.test/", "javascript:alert(1)", "/alloy/messages/other", "/workspace/settings", "https://user:password@joinfoundry.xyz/alloy/messages/worktable"])("rejects unrelated return destinations: %s", candidate => {
   expect(workbenchReturn(room, candidate)).toBe("/alloy/messages/worktable");
 });

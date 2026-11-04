@@ -11,6 +11,7 @@ export function RoomAccessFields({ roles, value, onChange }: {
   roles: Role[]; value: RoomAccess; onChange: (next: RoomAccess) => void;
 }) {
   return <>{(["read", "send"] as const).map(permission => <fieldset key={permission} className="alloy-room-access">
+    <legend className="alloy-room-access-legend">{permission === "read" ? "Room Reading Permissions" : "Room Sending Permissions"}</legend>
     <Field label={permission === "read" ? "Read Access" : "Send Access"}>
       <Select value={value[permission] === undefined ? "default" : "selected"} onChange={event => {
         const next = { ...value };
@@ -26,5 +27,6 @@ export function RoomAccessFields({ roles, value, onChange }: {
         <input type="checkbox" checked={value[permission]!.includes(role.id)} onChange={event => onChange({ ...value, [permission]: event.target.checked ? [...value[permission]!, role.id] : value[permission]!.filter(id => id !== role.id) })} />{role.name}
       </label>)}
     </div>}
+    {value[permission] !== undefined && <p className="alloy-role-hint">Only selected roles can {permission === "read" ? "read messages" : "send messages"} here.</p>}
   </fieldset>)}</>;
 }

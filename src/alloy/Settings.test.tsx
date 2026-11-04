@@ -12,14 +12,17 @@ const mocks = vi.hoisted(() => ({
   logout: vi.fn(),
   shared: vi.fn(),
 }));
-vi.mock("../app/state", () => ({
+vi.mock("../app/state", async importOriginal => ({
+  ...await importOriginal<typeof import("../app/state")>(),
   useApp: () => mocks.app,
   usePerson: () => mocks.person,
 }));
-vi.mock("../services/api", () => ({
+vi.mock("../services/api", async importOriginal => ({
+  ...await importOriginal<typeof import("../services/api")>(),
   isDemoMode: false,
+  isLocalMockMode: false,
   authClient: { logout: mocks.logout, mfa: { status: vi.fn(async () => ({ enabled: false, recentPrimaryAuthentication: false })) } },
-  request: vi.fn((path: string, _method?: string, body?: unknown) => path === "/alloy/profile" ? mocks.profileUpdate(body) : Promise.resolve({ pending: null })),
+  request: vi.fn((path: string, _method?: string, body?: unknown) => path === "/alloy/profile" ? mocks.profileUpdate(body) : path.startsWith("/data/profile-edit") ? Promise.resolve({profiles:[mocks.person],blockedPeople:mocks.app.data.blockedPeople,pages:{blockedPeople:{page:1,pageSize:20,total:mocks.app.data.blockedPeople.length}}}) : /\/alloy\/people\/[^/]+\/block$/.test(path) ? mocks.block(path.split("/").at(-2), (body as { blocked: boolean }).blocked) : Promise.resolve({ pending: null })),
 }));
 vi.mock("../services/workspace", () => ({
   workspaceServices: { preferences: mocks.shared, savePreferences: vi.fn() },
@@ -39,6 +42,7 @@ vi.mock("./state", async (importOriginal) => ({
 import { CommunitySettings } from "./Communities";
 import { alloyApi } from "./api";
 import { AlloySettings, type SettingsSection } from "./Settings";
+import { PageResourceCache } from "../app/resources";
 let root: Root, container: HTMLDivElement;
 const button = (name: string) =>
   [...container.querySelectorAll("button")].find(
@@ -58,6 +62,9 @@ beforeEach(() => {
     blockedIds: ["blocked"],
   };
   mocks.app = {
+    resources: new PageResourceCache(),
+    application: "alloy",
+    appLoading: false,
     data: { session: { profileId: "me" }, blockedPeople: [{ id: "blocked", name: "Blocked Person" }] },
     account: { id: "account-me", profileId: "me", email: "test@example.test", emailVerified: true, onboardingRequired: false },
     services: { profiles: { update: mocks.profileUpdate, block: mocks.block } },
@@ -79,6 +86,7 @@ beforeEach(() => {
     updateDevice: vi.fn(),
     refresh: vi.fn(async () => {}),
     loading: false,
+    ready: true,
     saving: false,
     error: "",
   };
@@ -101,19 +109,14 @@ const render = (section: SettingsSection = "appearance") =>
   );
 it("saves only the selected appearance field and shows a real successful save", async () => {
   await render();
-  const trigger = container.querySelector<HTMLButtonElement>(
-    '[role="combobox"][aria-label="Text Size"]',
-  )!;
-  await act(async () => trigger.click());
-  const option = [
-    ...container.querySelectorAll<HTMLElement>('[role="option"]'),
-  ].find((node) => node.textContent === "Large")!;
-  await act(async () => option.click());
+  const group = container.querySelector('[role="group"][aria-label="Text Size"]')!;
+  expect(group.querySelector('[aria-pressed="true"]')?.textContent).toBe("Standard");
+  await act(async () => button("Large").click());
   expect(mocks.settings.update).toHaveBeenCalledWith({
     appearance: { textSize: "large" },
   });
   expect(container.querySelector('[role="status"]')?.textContent).toBe(
-    "Settings saved.",
+    "All changes saved",
   );
   expect(container.querySelector('[aria-label="Camera"]')).toBeNull();
 });
@@ -147,9 +150,7 @@ it("exposes mutation failures without a saved message", async () => {
     new Error("Settings could not be saved"),
   );
   await render("notifications");
-  expect(container.textContent).toContain(
-    "Voice and video calls are not available yet.",
-  );
+  expect(container.querySelector('a[href="/workspace/notifications/preferences"]')).not.toBeNull();
   const checkbox = [
     ...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
   ].find((input) => input.closest("label")?.textContent === "Mentions")!;
@@ -188,10 +189,40 @@ it("separates protected Owner viewing, fresh role creation and selected-role upd
   const created = { id: "custom", name: "Designers", permissions: ["read", "send"] }; roles.push(created);
   await act(async () => finish(created));
   expect(container.querySelector('button[aria-pressed="true"]')?.textContent).toBe("Designers");
-  expect(button("Update Role")).toBeTruthy();
+  expect(button("Save Role")).toBeTruthy();
   save.mockResolvedValueOnce(created);
   await act(async () => container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
   expect(save).toHaveBeenLastCalledWith("hub", { id: "custom", name: "Designers", permissions: ["read", "send"] });
   await act(async () => button(" New Role").click()); expect(container.querySelector<HTMLInputElement>('input:not([type="checkbox"])')!.value).toBe("");
-  await act(async () => button("Cancel").click()); expect(button("Update Role")).toBeTruthy();
+  await act(async () => button("Cancel").click()); expect(button("Save Role")).toBeTruthy();
+});
+
+
+it("keeps the Hub form and saved feedback mounted while retained data refreshes, then clears denied content", async () => {
+  localStorage.clear();
+  const data = { community: { id: "hub", name: "Real hub", description: "Existing purpose", visibility: "private", ownerId: "me", roles: [] }, permissions: { owner: true }, joined: true, members: [], profiles: [], invites: [], rooms: [] };
+  const entry = mocks.app.resources.get("community:hub:settings:appearance");
+  entry.set(() => data);
+  let finishRead!: (value: any) => void;
+  vi.spyOn(alloyApi, "community").mockImplementation(() => new Promise(resolve => { finishRead = resolve; }));
+  vi.spyOn(alloyApi, "saveCommunity").mockResolvedValue(data.community as any);
+  const show = () => root.render(<MemoryRouter initialEntries={["/alloy/communities/hub/settings"]}><Routes><Route path="/alloy/communities/:communityId/settings" element={<CommunitySettings />} /></Routes></MemoryRouter>);
+  await act(async () => show());
+  const form = container.querySelector<HTMLFormElement>('form[aria-label="Hub Appearance"]')!;
+  const input = form.querySelector<HTMLInputElement>("input")!;
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "Retained Hub"); input.dispatchEvent(new Event("input", { bubbles: true })); });
+  const retained = { data, loaded: false, fetching: true };
+  const snapshot = vi.spyOn(entry, "snapshot").mockReturnValue(retained);
+  await act(async () => show());
+  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
+  expect(input.isConnected).toBe(true); expect(input.value).toBe("Retained Hub");
+  await act(async () => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
+  expect(container.textContent).toContain("Hub changes saved.");
+  await act(async () => { finishRead(data as any); await Promise.resolve(); });
+  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
+  snapshot.mockReturnValue({ data: undefined, loaded: false, fetching: false, error: new Error("Access changed") } as any);
+  await act(async () => show());
+  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBeNull();
+  expect(container.textContent).not.toContain("Retained Hub");
 });

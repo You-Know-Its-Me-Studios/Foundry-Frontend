@@ -332,7 +332,7 @@ try {
   const broken = await get("/people/broken"); assert.equal(broken.status, 503); assert.equal(broken.headers["cache-control"], "no-store"); checks++;
   const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
   for (const path of ["/alloy", "/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
-    const response = await get(path); assert.equal(response.status, 200); assert.equal(new JSDOM(response.body).window.document.title, "Alloy"); assert.match(response.body, /href="\/media\/alloy-emblem.svg\?v=amber"/); assert.match(response.headers["x-robots-tag"], /noindex/); checks++;
+    const response = await get(path); assert.equal(response.status, 200); assert.equal(new JSDOM(response.body).window.document.title, "Alloy"); assert.match(response.body, /href="\/media\/flux-ai.png\?v=1"/); assert.match(response.headers["x-robots-tag"], /noindex/); checks++;
   }
   const dom = new JSDOM("");
   const xml = body => { const document = new dom.window.DOMParser().parseFromString(body, "application/xml"); assert.equal(document.querySelector("parsererror"), null); assert.equal(document.documentElement.namespaceURI, "http://www.sitemaps.org/schemas/sitemap/0.9"); return document; };

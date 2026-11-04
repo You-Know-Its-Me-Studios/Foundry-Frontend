@@ -3,7 +3,9 @@ import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
 import { humanDate, useResource } from "./state";
-import { ErrorNotice, Loading, Status } from "./ui";
+import { Avatar, ErrorNotice, Loading, Status } from "./ui";
+import { ArrowSquareOut, BookmarkSimple, ChatCircle, Cube } from "@phosphor-icons/react";
+import "./workbench.css";
 
 const sections = [
   ["problems", "Problems and Blockers", "No Open Problems or Blockers"],
@@ -18,6 +20,7 @@ export function HubBriefing({ community, controls, purpose, visitId }: { communi
   const { cursors, page } = paging;
   const changePage = (next: typeof paging) => { resources.select(`briefing-pages:${community.id}`, next); setPaging(next); };
   const visit = useRef<Promise<unknown> | undefined>(undefined);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const state = useResource(signal => alloyApi.briefing(community.id, undefined, cursors[page], signal, "content"),
     `briefing:${community.id}:${cursors[page]}`, { hubId: community.id });
   const catchUp = useResource(async signal => {
@@ -27,21 +30,29 @@ export function HubBriefing({ community, controls, purpose, visitId }: { communi
     return alloyApi.briefing(community.id, visitId, cursors[page], signal, "catchup");
   }, `briefing-catchup:${community.id}:${visitId}:${cursors[page]}`, { hubId: community.id });
   const person = (id?: string) => state.data?.people.find(person => person.id === id) || catchUp.data?.people.find(person => person.id === id);
-  const render = (item: BriefingEntry) => <li key={item.id}>
+  const render = (item: BriefingEntry, section: string) => <li key={item.id}>
     <Link className="alloy-briefing-item" to={item.href}>
-      <div className="alloy-briefing-item-heading"><strong>{item.title}</strong>{item.status && <Status value={item.status} />}</div>
+      <span className="alloy-briefing-item-icon" aria-hidden="true">{section === "decisions" ? <BookmarkSimple size={24} /> : item.kind.includes("artifact") || item.iteration !== undefined ? <Cube size={26} /> : <ChatCircle size={26} />}</span>
+      <div className="alloy-briefing-item-heading"><strong>{item.title}{item.iteration !== undefined && !item.title.includes(`Iteration ${item.iteration}`) ? ` · Iteration ${item.iteration}` : ""}</strong>{item.status && <Status value={item.status} />}</div>
+      {(section === "problems" || section === "work") && (person(item.ownerId) || person(item.authorId)) && <span className="alloy-briefing-owner"><Avatar small person={person(item.ownerId) || person(item.authorId)} /><span>{(person(item.ownerId) || person(item.authorId))?.name}</span></span>}
+      {section === "problems" && item.room && <span className="alloy-briefing-room">#{item.room.name}</span>}
       {item.excerpt && item.excerpt !== item.title && <p>{item.excerpt}</p>}
-      <div className="alloy-briefing-meta">{item.room ? <span>#{item.room.name}</span> : <span>Kanban Board</span>}<span>{item.kind}</span>{item.iteration !== undefined && <span>Iteration {item.iteration}</span>}{person(item.ownerId) ? <span>{person(item.ownerId)!.name}</span> : person(item.authorId) && <span>{person(item.authorId)!.name}</span>}<time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>{humanDate(item.at)}</time></div>
+      <div className={`alloy-briefing-meta${section === "problems" || section === "work" ? " sr-only" : ""}`}>{item.room ? <span>#{item.room.name}</span> : <span>Kanban Board</span>}<span>{item.kind}</span>{item.iteration !== undefined && <span>Iteration {item.iteration}</span>}{person(item.ownerId) ? <span>{person(item.ownerId)!.name}</span> : person(item.authorId) && <span>{person(item.authorId)!.name}</span>}<time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>{humanDate(item.at)}</time></div>
+      <ArrowSquareOut className="alloy-briefing-open" size={20} aria-label="Open Source" />
     </Link>
   </li>;
   return <section className="alloy-briefing" aria-labelledby="hub-briefing-heading">
-    <header className="alloy-briefing-heading"><div><h1 id="hub-briefing-heading">Briefing</h1>{purpose && <p>{purpose}</p>}</div>{controls}</header>
+    <header className="alloy-briefing-heading"><div><h1 id="hub-briefing-heading">Briefing</h1><p className="alloy-briefing-lead">What’s moving, what’s blocked, and where your help matters.</p>{purpose && <p>{purpose}</p>}</div>{controls}</header>
     <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-    {state.loading ? <Loading label="Opening Briefing…" /> : state.data && <>
-      <div className="alloy-briefing-grid">{sections.map(([key, title, empty]) => <section key={key} className={`alloy-briefing-section ${key}`} aria-labelledby={`briefing-${key}`}><h2 id={`briefing-${key}`}>{title}</h2>{key === "catchUp" ? <>
-        <ErrorNotice error={catchUp.error} retry={() => void catchUp.refresh()} />
-        {!catchUp.data ? <p className="alloy-muted" role="status">{catchUp.error ? "Catch Up Is Unavailable" : "Preparing Catch Up…"}</p> : catchUp.data.sections.catchUp.length ? <ul>{catchUp.data.sections.catchUp.map(render)}</ul> : <p className="alloy-muted">{!catchUp.data.visit?.since ? "No Previous Visit" : empty}</p>}
-      </> : state.data!.sections[key].length ? <ul>{state.data!.sections[key].map(render)}</ul> : <p className="alloy-muted">{empty}</p>}</section>)}</div>
+    {state.loading && !state.data ? <Loading label="Opening Briefing…" /> : state.data && <>
+      <div className="alloy-briefing-grid">{sections.map(([key, title, empty]) => {
+        const entries = key === "catchUp" ? catchUp.data?.sections.catchUp || [] : state.data!.sections[key];
+        const showAll = expanded.includes(key), visible = showAll ? entries : entries.slice(0, 3);
+        return <section key={key} className={`alloy-briefing-section ${key}`} aria-labelledby={`briefing-${key}`}><h2 id={`briefing-${key}`}>{title}</h2>{key === "catchUp" && <p className="alloy-briefing-description">Updates since your last visit.</p>}{key === "discussions" && <p className="alloy-briefing-description">Ongoing conversations in this Hub.</p>}{key === "decisions" && <p className="alloy-briefing-description">Recent decisions that guide current work.</p>}{key === "catchUp" && <ErrorNotice error={catchUp.error} retry={() => void catchUp.refresh()} />}
+          {key === "catchUp" && !catchUp.data ? <p className="alloy-muted" role="status">{catchUp.error ? "Catch Up Is Unavailable" : "Preparing Catch Up…"}</p> : entries.length ? <ul id={`briefing-${key}-items`}>{visible.map(item => render(item, key))}</ul> : <p className="alloy-muted">{key === "catchUp" && !catchUp.data?.visit?.since ? "No Previous Visit" : empty}</p>}
+          {!!entries.length && <footer className="alloy-briefing-section-links">{entries.length > 3 && <button type="button" aria-expanded={showAll} aria-controls={`briefing-${key}-items`} onClick={() => setExpanded(previous => showAll ? previous.filter(section => section !== key) : [...previous, key])}>{showAll ? "Show Less" : `View All ${title}`}</button>}{key === "work" && <Link to={`/alloy/communities/${community.id}?view=work`}>Open Workbench</Link>}{key === "problems" && <Link to={`/alloy/communities/${community.id}?view=board`}>Open Kanban Board</Link>}</footer>}
+        </section>;
+      })}</div>
       {(page > 0 || state.data.next) && <nav className="alloy-actions" aria-label="Briefing Pages"><button disabled={!page} onClick={() => changePage({ cursors, page: page - 1 })}>Previous Rooms</button>{state.data.next && <button onClick={() => { changePage({ cursors: [...cursors.slice(0, page + 1), state.data!.next!], page: page + 1 }); }}>More Rooms</button>}</nav>}
     </>}
   </section>;
