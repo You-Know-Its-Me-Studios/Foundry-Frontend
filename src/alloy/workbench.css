@@ -44,9 +44,11 @@
 .alloy-app .alloy-compound-search { display:flex; gap:12px; align-items:center; flex:1; min-width:0; border:1px solid var(--alloy-border); border-radius:8px; background:var(--alloy-raised); padding:0 14px; min-height:42px; margin:0; }
 .alloy-app .alloy-compound-search input { border:0; box-shadow:none; background:transparent; min-width:0; width:100%; padding:8px 0; margin:0; min-height:40px; outline:none; }
 .alloy-app .alloy-compound-search:focus-within { outline:2px solid var(--alloy-focus, #ffcc00); outline-offset:2px; }
-.alloy-app .alloy-workbench-room-filter { display:flex; align-items:center; gap:8px; width:208px; min-width:0; margin:0; }
+.alloy-app .alloy-workbench-room-filter { display:flex; align-items:center; gap:8px; width:208px; min-width:0; min-height:42px; padding:0 12px; margin:0; border:1px solid var(--alloy-border); border-radius:8px; background:var(--alloy-raised); }
+.alloy-app .alloy-workbench-room-filter:focus-within { outline:var(--focus-ring-width,2px) solid var(--focus-ring); outline-offset:2px; }
 .alloy-app .alloy-workbench-room-filter .alloy-select { flex:1; min-width:0; }
-.alloy-app .alloy-contribution-columns,.alloy-app .alloy-contribution-row { display:grid; grid-template-columns:minmax(300px,1.8fr) minmax(180px,1fr) minmax(130px,.75fr) minmax(140px,.7fr) minmax(180px,1fr); gap:20px; align-items:center; border-bottom:1px solid var(--alloy-border); }
+.alloy-app .alloy-workbench-room-filter .alloy-select-trigger { border:0; background:transparent; box-shadow:none; outline:0; padding:0; min-height:40px; }
+.alloy-app .alloy-contribution-columns,.alloy-app .alloy-contribution-row { display:grid; grid-template-columns:minmax(300px,1.88fr) minmax(180px,1fr) minmax(130px,.75fr) minmax(140px,.7fr) minmax(180px,1fr); gap:20px; align-items:center; border-bottom:1px solid var(--alloy-border); }
 .alloy-app .alloy-contribution-columns { padding:10px; line-height:20px; font-weight:600; }
 .alloy-app .alloy-contribution-row { min-height:89px; padding:14px 16px; }
 .alloy-app .alloy-contribution-identity { display:flex; gap:24px; align-items:center; min-width:0; }
@@ -190,7 +192,7 @@
 .alloy-app .alloy-board-filters select { width:100%; }
 .alloy-app .alloy-board-columns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; min-width:0; min-height:0; align-items:start; }
 .alloy-app .alloy-board-column { min-width:0; }
-.alloy-app .alloy-board-column > header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 0 18px; }
+.alloy-app .alloy-board-column > header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:13px 0 9px; }
 .alloy-app .alloy-board-column h2 { display:flex; align-items:center; gap:8px; font-size:var(--alloy-meta-size); font-weight:650; margin:0; white-space:nowrap; }
 .alloy-app .alloy-board-column > header .alloy-icon { min-height:24px; width:24px; padding:2px; background:transparent; }
 .alloy-app .alloy-column-dot { display:block; width:11px; height:11px; border-radius:50%; background:#bbb; flex:0 0 11px; }

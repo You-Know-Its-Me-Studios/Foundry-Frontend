@@ -19,6 +19,9 @@ test("references 09 and 13–18: Briefing, Workbench, exact iterations, creation
   await expect(page.getByRole("table", { name: "Hub Contributions" })).toBeVisible();
   await expect.poll(() => page.locator(".alloy-contribution-row").count()).toBeGreaterThanOrEqual(5);
   await capture(page, "13-Workbench.png");
+  await page.getByRole("combobox", { name: "Filter by Room", exact: true }).focus();
+  await expect(page.locator(".alloy-workbench-room-filter")).toHaveCSS("outline-style", "solid");
+  await expect(page.locator(".alloy-workbench-room-filter")).toHaveCSS("outline-width", "2px");
   const search = page.getByRole("searchbox", { name: "Find a Contribution", exact: true });
   await search.fill("Garden save compatibility"); await search.press("Enter");
   await expect(page).toHaveURL(/q=Garden\+save\+compatibility/);
