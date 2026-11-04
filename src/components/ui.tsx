@@ -10,7 +10,7 @@ import {
   roleDisciplines as displayedRoleDisciplines,
   recruitmentPolicy,
 } from "../domain/collaboration";
-import { OpportunitySummary, WorkSampleMedia } from "./ProfileFeatures";
+import { OpportunitySummary } from "./ProfileFeatures";
 import { enumLabel, uiLabel } from "../domain/labels";
 import {
   Children,
@@ -684,10 +684,9 @@ export function PersonCard({
 }) {
   compact = compact || variant === "compact";
   const actor = usePerson();
-  const featured = person.workPreview ? { ...person.workPreview, description: "" } : person.portfolio?.find(item => item.mediaId) || person.portfolio?.[0];
   if (!compact) return <article className={`browse-card browse-person-card${variant === "gallery" ? " browse-card-gallery" : ""}`}>
     <div className="browse-person-identity"><BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true"><Avatar person={person} size="large" /></BrowseLink><div><BrowseCardTitle to={`/people/${person.id}`} title={person.name} action={<SaveButton kind="person" targetId={person.id} compact />} /><p>{person.headline}</p><BrowseMetadata>{person.disciplines.slice(0, 2).map(discipline => <span key={discipline}>{enumLabel(discipline)}</span>)}</BrowseMetadata><span className="browse-person-availability" data-availability={person.availability}>{person.availability === "open" ? "Available for New Work" : person.availability === "limited" ? "Limited Availability" : person.availability === "unset" ? "Availability Not Set" : "Unavailable"}</span></div></div>
-    <div className="browse-person-work">{featured?.mediaId ? <WorkSampleMedia item={featured} /> : <span className="browse-person-work-fallback"><FileText size={30} weight="light" /><span>{featured?.title || "View Profile and Work"}</span></span>}{person.demo && <span className="browse-media-badge">Demo</span>}</div>
+    {person.demo && <span className="browse-person-demo">Demo</span>}
     <div className="browse-card-actions"><Link className="text-link" to={`/people/${person.id}`}>View Profile <Arrow /></Link>{actor?.id !== person.id && !actor?.blockedIds.includes(person.id) && <Link className="text-link" to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`} target="_blank" rel="noopener noreferrer" aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}>Message <Arrow up /></Link>}</div>
   </article>;
   return (

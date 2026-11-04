@@ -227,6 +227,7 @@ export type Home = {
   capabilities?: { calls: boolean; advancedPreviews: boolean };
 };
 export type Pin = {
+  messagePin?: boolean;
   reference?: { kind: "project" | "person" | "resource"; id: string };
   id: string;
   conversationId: string;

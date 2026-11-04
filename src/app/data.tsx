@@ -24,7 +24,6 @@ export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData
       const incomingSummary = collection ? related.summaryProjection?.[collection] : undefined;
       const isSummary = !!incomingSummary?.ids.includes(row.id);
       const isShell = key === "profiles" && !!related.shellProjection?.profileIds.includes(row.id);
-      if (key === "profiles" && !isShell && !Object.hasOwn(value, "workPreview")) value.workPreview = undefined;
       if (key === "projects" && !Object.hasOwn(value, "coverMediaId")) value.coverMediaId = undefined;
       const fullExisting = !!previous && !!collection && !summaryIds[collection].has(row.id) && (collection !== "profiles" || !shellIds.has(row.id)) && Array.isArray(previous[collection === "profiles" ? "portfolio" : "evidence"]);
       if (fullExisting && isShell) for (const field of related.shellProjection!.omittedFields) delete value[field];
