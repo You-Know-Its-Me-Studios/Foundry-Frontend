@@ -1,3 +1,4 @@
+import { LearningEmpty } from "../courses/LearningEmpty";
 import { useRouteData } from "../app/data";
 import { CourseBookmarkGallery } from "../courses/CourseCatalog";
 import { PageNavigation } from "../components/PageNavigation";
@@ -145,7 +146,7 @@ export function SavedItems() {
               ))}
             </div>
           ) : (
-            empty("No Saved Resources Yet", "/learning/resources", "Explore Resources")
+            <LearningEmpty title="No bookmarked resources yet." />
           )}
           {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={selectPage} />}
         </DataState>

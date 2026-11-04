@@ -434,12 +434,15 @@ export function CommunityEditor() {
       );
       if (source && kind === "resources") {
         Object.assign(initial, {
-          kind: "breakdown",
+          kind: "example",
           title: source.title,
           summary: source.description,
           aiInvolvement: source.aiContribution || "",
-          humanDecisions: source.humanContribution || "",
-          verification: source.review || "",
+          sections: [
+            { heading: "Work", body: source.description },
+            { heading: "Human Contribution", body: source.humanContribution || "" },
+            { heading: "Review", body: source.review || "" },
+          ].filter(section => section.body),
           visibility: "private",
         });
       }
@@ -659,7 +662,7 @@ export function CommunityEditor() {
           (r) =>
             f.key !== "resourceId" ||
             kind !== "submissions" ||
-            r.kind === "practice",
+            r.kind === "example" && !!r.objectives.length,
         )
         .map((r) => ({ value: r.id, label: r.title }));
     if (f.type === "disciplines")
@@ -946,10 +949,10 @@ export function CommunityEditor() {
       if (f.key === "kind") return false;
       if (f.group === "Screening")
         return f.key === "rubric"
-          ? ["screening", "practice"].includes(form?.kind)
-          : form?.kind === "screening";
-      if (f.group === "Practice") return form?.kind === "practice";
-      if (f.group === "Breakdown") return form?.kind === "breakdown";
+          ? ["template", "example"].includes(form?.kind)
+          : form?.kind === "template";
+      if (f.group === "Practice") return form?.kind === "example";
+      if (f.group === "Breakdown") return form?.kind === "example";
       if (f.key === "price" || f.key === "taxCode") return form?.access === "paid";
       if (f.key === "plusIncluded")
         return (
@@ -1014,7 +1017,7 @@ export function CommunityEditor() {
           <Prerequisite
             title="Choose a Practice Brief"
             body="Open the brief to see its objectives, constraints and deliverables before submitting work."
-            to="/learning/resources?kind=practice"
+            to="/learning/resources?kind=example"
             action="Find a Practice Brief"
           />
         ) : !isDemoMode &&
@@ -1302,7 +1305,7 @@ export function CommunityEditor() {
                         >
                           <option value="">Choose a Template</option>
                           {resources.data?.items
-                            .filter((r) => r.kind === "screening")
+                            .filter((r) => r.kind === "template" && !!r.questions.length)
                             .map((r) => (
                               <option value={r.id} key={r.id}>
                                 {r.title}
