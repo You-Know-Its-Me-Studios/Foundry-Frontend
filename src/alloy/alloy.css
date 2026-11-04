@@ -469,6 +469,9 @@
   font-size: var(--alloy-section-size);
 }
 .alloy-app .alloy-avatar {
+  aspect-ratio: 1;
+  max-width: none;
+  overflow: hidden;
   width: var(--alloy-avatar-size);
   height: var(--alloy-avatar-size);
   display: inline-flex;
@@ -479,6 +482,7 @@
   background: var(--alloy-raised);
   color: var(--alloy-muted);
   object-fit: cover;
+  object-position: 50% 40%;
 }
 .alloy-app .alloy-avatar.small {
   width: 28px;

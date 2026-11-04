@@ -929,7 +929,7 @@ export function ProfessionalSections({ profile: p, view = "overview" }: { profil
                   </a>
                 )}
                 {item.mediaId && (
-                  <MediaLink mediaId={item.mediaId} label="Open Attachment" />
+                  <WorkSampleLink item={item} />
                 )}
               </div>
               {(item.aiContribution ||
@@ -1217,6 +1217,12 @@ function ProfilePortfolioLinks({ profile: p }: { profile: Profile }) {
       <ErrorBox error={state.error} variant="inline" retry={() => void state.refresh()} />
     </section>
   );
+}
+
+function WorkSampleLink({ item }: { item: PortfolioItem }) {
+  const { data } = useApp();
+  const image = data.media.find(media => media.id === item.mediaId)?.mime.startsWith("image/");
+  return <MediaLink mediaId={item.mediaId!} label={image ? "Open Image" : "Open Attachment"} />;
 }
 
 export function WorkSampleMedia({ item }: { item: PortfolioItem }) {

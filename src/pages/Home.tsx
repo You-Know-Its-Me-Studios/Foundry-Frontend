@@ -3,8 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useRouteData } from "../app/data";
 import { useApp, usePerson } from "../app/state";
-import { Badge, ErrorBox } from "../components/ui";
+import { Badge, ErrorBox, ProjectMedia } from "../components/ui";
 import { authenticationPath } from "../domain/application";
+import { projectCoverMediaId } from "../domain/project-media";
 import { homeProjects, projectSearchPath } from "../domain/home";
 import type { Project } from "../domain/models";
 import { HomeView } from "../home/HomeView";
@@ -14,13 +15,7 @@ import { isDemoMode, isDemoSite } from "../services/api";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
 
 function ProjectSpotlight({ project }: { project: Project }) {
-  const [failedImage, setFailedImage] = useState<string>();
-  const image =
-    project.cover &&
-    ["image", "product"].includes(project.preview) &&
-    failedImage !== project.cover
-      ? project.cover
-      : undefined;
+  const image = projectCoverMediaId(project) || project.cover;
   return (
     <article
       className={`foundry-project-spotlight${image ? " has-image" : ""}`}
@@ -32,13 +27,7 @@ function ProjectSpotlight({ project }: { project: Project }) {
           tabIndex={-1}
           aria-hidden="true"
         >
-          <img
-            src={image}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailedImage(image)}
-          />
+          <ProjectMedia project={project} retryable={false} />
         </Link>
       )}
       <div className="foundry-project-copy">

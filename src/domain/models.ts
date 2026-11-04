@@ -217,6 +217,8 @@ export interface Project extends DemoMetadata {
   stack: string[];
   platforms: string;
   cover: string;
+  /** Read-only browse projection of the public cover evidence. */
+  coverMediaId?: Id;
   preview: "image" | "product" | "threadline" | "relay" | "software";
   coverAlt?: string;
   completed: string;
