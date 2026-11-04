@@ -11,6 +11,10 @@ const check = (form: CourseData): CourseChecklist => { const issues = [...(!form
 const course: Course = { id: "course", ownerId: "owner", revision: 1, draftRevision: 1, title: "", summary: "", state: "draft", createdAt: "2026-10-31T00:00:00Z", updatedAt: "2026-10-31T00:00:00Z", publishedVersion: 0, everEnrolled: false, categories: [] };
 const draft = (form = data, revision = 1): CourseDraft => ({ id: "draft", courseId: "course", ownerId: "owner", revision, baseVersion: 0, data: form, mediaIds: [], updatedAt: "2026-10-31T00:00:00Z" });
 vi.mock("../app/expansion", () => ({ useExpansion: () => ({ loading: false, data: { categories: [], disciplines: [], aiUses: [], reuse: [] }, refresh: vi.fn() }) }));
+// Stage authorization is exercised against the real draft hook. Uploads have a
+// separate application-scoped integration boundary and are not part of this fixture.
+vi.mock("../uploads/hooks", () => ({ useUploadPicker: () => vi.fn() }));
+vi.mock("./useCourseUpload", () => ({ useCourseUpload: () => ({ progress: undefined, completed: undefined, error: undefined, upload: vi.fn(), cancel: vi.fn(), finish: vi.fn(), retryable: false }) }));
 let root: Root, container: HTMLDivElement;
 let router: ReturnType<typeof createMemoryRouter>;
 const button = (text: string) => Array.from(container.querySelectorAll("button")).find(item => item.textContent === text)!;
@@ -35,7 +39,7 @@ afterEach(async () => { await act(async () => root.unmount()); router.dispose();
 it("clamps a direct later-stage URL and leaves incomplete draft saves locked; Next focuses the field", async () => {
   expect(router.state.location.search).toBe("?stage=0"); expect(steps()[1].disabled).toBe(true);
   await act(async () => button("Save Draft").click()); expect(steps()[1].disabled).toBe(true);
-  await act(async () => button("Next").click());
+  await act(async () => button("Save & Continue").click());
   expect(document.activeElement).toBe(container.querySelector('[data-course-path="title"] input'));
   expect(container.textContent).toContain("Add a course title."); expect(courseServices.editorStage).not.toHaveBeenCalled();
 });
@@ -43,7 +47,7 @@ it("waits for the latest save and server stage authorization before advancing", 
   await enterTitle("Valid"); await act(async () => vi.advanceTimersByTimeAsync(701));
   let resolve!: (value: CourseDraft) => void;
   vi.mocked(courseServices.save).mockImplementationOnce(() => new Promise(value => { resolve = value; }));
-  await act(async () => button("Next").click());
+  await act(async () => button("Save & Continue").click());
   expect(router.state.location.search).toBe("?stage=0"); expect(courseServices.editorStage).not.toHaveBeenCalled(); expect(steps()[1].disabled).toBe(true);
   await act(async () => resolve(draft({ ...data, title: "Valid" }, 2)));
   expect(courseServices.editorStage).toHaveBeenCalledWith("course", 2, 1); expect(router.state.location.search).toBe("?stage=1");
@@ -64,9 +68,9 @@ it("ignores an older successful validation after the current input becomes incom
 it("keeps input and stage after a failed save, retrying the same uncertain save identity", async () => {
   await enterTitle("Valid"); await act(async () => vi.advanceTimersByTimeAsync(701));
   vi.mocked(courseServices.save).mockRejectedValueOnce(new TypeError("Connection interrupted"));
-  await act(async () => button("Next").click());
+  await act(async () => button("Save & Continue").click());
   expect(router.state.location.search).toBe("?stage=0"); expect(container.querySelector<HTMLInputElement>('[data-course-path="title"] input')!.value).toBe("Valid"); expect(courseServices.editorStage).not.toHaveBeenCalled();
   const first = vi.mocked(courseServices.save).mock.calls[0];
-  await act(async () => button("Next").click());
+  await act(async () => button("Save & Continue").click());
   expect(vi.mocked(courseServices.save).mock.calls[1]).toEqual(first); expect(router.state.location.search).toBe("?stage=1");
 });

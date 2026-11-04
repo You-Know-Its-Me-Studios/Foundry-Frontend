@@ -96,7 +96,9 @@ it("leaves the MFA route to its authentication view without exposing normal acco
   };
   const html = render("/sign-in/mfa");
   expect(html).toContain("Route Content");
-  expect(html).not.toContain('class="site-header"');
+  expect(html).toContain('class="site-header"');
+  expect(html).not.toContain('class="header-account-menu"');
+  expect(html).not.toContain('class="icon-button account-avatar-button"');
   expect(html).not.toContain('aria-label="Workspace"');
 });
 it("provides one primary navigation and one responsive control for public destinations", () => {
@@ -158,9 +160,7 @@ it("keeps first-time editors correctly located without granting unrelated manage
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   const html = render("/workspace/editor/sessions/new");
   expect(html).toContain('aria-label="Workspace"');
-  expect(html).toMatch(
-    /<a(?=[^>]*href="\/workspace\/learning")(?=[^>]*aria-current="page")[^>]*>/,
-  );
+  expect(html).toContain('<option value="/workspace/learning" selected="">Learning Activity</option>');
   expect(html).not.toContain('href="/workspace/storefront"');
   expect(html).not.toContain('href="/moderation"');
   expect(html.match(/aria-label="Notifications(?:, [^"]*)?"/g)).toHaveLength(1);
@@ -176,5 +176,5 @@ it("retains account location and exposes storefront management only for persiste
     /<a(?=[^>]*href="\/workspace\/settings")(?=[^>]*aria-current="page")[^>]*>/,
   );
   expect(html).toContain("Managed Storefronts");
-  expect(html).toContain('href="/workspace/storefront"');
+  expect(html).toContain('<option value="/workspace/storefront">Managed Storefronts</option>');
 });

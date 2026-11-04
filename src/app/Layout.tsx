@@ -1,10 +1,11 @@
 import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
+import { PageFrame } from "../components/PageFrame";
 import { FoundryHeader } from "./FoundryHeader";
 import { headerNeedsCollapse } from "./headerFit";
 import { HeaderAccount } from "./HeaderAccount";
 import { usePageScroll } from "./usePageScroll";
-import { isAuthenticationPath } from "../domain/application";
+import { isAuthenticationPath, setupReturnDestination } from "../domain/application";
 
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { OnboardingProvider } from "../onboarding/state";
@@ -13,7 +14,7 @@ import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { workspaceContext } from "../domain/workspace-navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Bell,
@@ -131,8 +132,8 @@ function FoundryLayout() {
       );
     return cancelMetadata;
   }, [location.pathname, location.search, location.hash]);
-  if (isAuthenticationPath(location.pathname)) return <main id="main"><Outlet /></main>;
-  if (account?.onboardingRequired) return <OnboardingShell>{application === "foundry" && <PolicyNotices />}<Outlet key={data.session.profileId || "public"} /></OnboardingShell>;
+  if (application === "alloy" && isAuthenticationPath(location.pathname)) return <main id="main"><Outlet /></main>;
+  if (application === "alloy" && account?.onboardingRequired) return <OnboardingShell><Outlet key={data.session.profileId || "public"} /></OnboardingShell>;
   return (
     <>
       <a className="skip-link" href="#main">
@@ -169,7 +170,8 @@ function FoundryLayout() {
       <div className={`app-content${isHome ? " foundry-home-content" : ""}`}>
         <main id="main">
           <PolicyNotices />
-          {initializing ? <section className="container section operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <Pending label="Opening Your Account…" />}</section> : isHome ? <Outlet /> : <DataState variant="page" loading={routeData.loading} hasData={routeData.hasData} error={routeData.error} retry={() => void routeData.refresh()}><Outlet key={data.session.profileId || "public"} /><div className="container"><RoutePages /></div></DataState>}
+          {account?.onboardingRequired && location.pathname !== "/onboarding" && <div className="container setup-return-navigation"><Link className="text-link" to={setupReturnDestination(location.state, application, data.session.profileId) || "/onboarding"}>Back to Account Setup</Link></div>}
+          {isAuthenticationPath(location.pathname) || account?.onboardingRequired ? <Outlet key={data.session.profileId || "public"} /> : initializing ? <PageFrame className="operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <Pending label="Opening Your Account…" />}</PageFrame> : isHome ? <Outlet /> : <DataState variant="page" loading={routeData.loading} hasData={routeData.hasData} error={routeData.error} retry={() => void routeData.refresh()}><Outlet key={data.session.profileId || "public"} />{!location.pathname.startsWith("/workspace") && <div className="container"><RoutePages /></div>}</DataState>}
         </main>
         {location.pathname !== "/" && (
           <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode} previewLinks={<>{isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
@@ -204,7 +206,7 @@ function FoundryLayout() {
 function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   const person = usePerson(),
     { workspace } = useApp(),
-    location = useLocation();
+    location = useLocation(), navigate = useNavigate();
   const [open, setOpen] = useState(false),
     toggle = useRef<HTMLButtonElement>(null),
     root = useRef<HTMLElement>(null);
@@ -239,6 +241,7 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
     ["recruitment", "/workspace/recruitment", "Recruitment", Users],
     ["learning", "/workspace/learning", "Learning Activity", Rss],
     ["content", "/workspace/creator", "Your Content", Folder],
+    ["content", "/workspace/courses", "Manage Courses", Rss],
     [
       "storefront",
       "/workspace/storefront",
@@ -285,6 +288,7 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   return (
     <section
       className="workspace-navigation"
+      data-account={isAccountDestination(location.pathname) || undefined}
       aria-busy={pending || undefined}
       ref={root}
       data-open={open}
@@ -313,7 +317,7 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
         </button>
       </div>
       <nav id="workspace-navigation-links" aria-label="Workspace">
-        {links.map(([path, title, Icon]) => (
+        {core.map(([path, title]) => (
           <Link
             key={path}
             to={path}
@@ -323,26 +327,22 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
             tabIndex={pending ? -1 : undefined}
             onClick={event => { if (pending) event.preventDefault(); }}
           >
-            <Icon size={17} />
             <span>{title}</span>
           </Link>
         ))}
-        {person?.moderator && (
-          <NavLink to="/moderation">
-            <Users size={17} />
-            <span>Moderation</span>
-          </NavLink>
-        )}
       </nav>
+      <label className="workspace-area-chooser"><span className="sr-only">Choose Workspace Area</span><select value={activeActivity.some(([, path]) => path === context) ? context : ""} disabled={pending} onChange={event => { if (event.target.value) navigate(event.target.value); }}><option value="" disabled>Choose Workspace Area</option>{activeActivity.map(([, path, title]) => <option key={path} value={path}>{title}</option>)}{(workspace?.operations?.moderation || person?.moderator) && <option value="/moderation">Moderation</option>}{workspace?.operations?.administration && <option value="/administration">Administration</option>}</select></label>
+      {open && <div className="workspace-mobile-areas">{activeActivity.map(([, path, title]) => <Link key={path} to={path} aria-current={context === path ? "page" : undefined}>{title}</Link>)}{(workspace?.operations?.moderation || person?.moderator) && <Link to="/moderation">Moderation</Link>}{workspace?.operations?.administration && <Link to="/administration">Administration</Link>}</div>}
     </section>
   );
 }
 export function WorkspaceLayout() {
   return (
     <RequireSession>
-      <div className="workspace-main container section operational-page">
+      <PageFrame className="workspace-main workspace-frame operational-page">
         <Outlet />
-      </div>
+        <RoutePages />
+      </PageFrame>
     </RequireSession>
   );
 }

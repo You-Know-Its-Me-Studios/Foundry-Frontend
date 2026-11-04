@@ -1,3 +1,4 @@
+import { PageNavigation } from "../components/PageNavigation";
 import { readData } from "../services/data";
 import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
@@ -531,6 +532,16 @@ export function Discovery({ people = false }: { people?: boolean }) {
               </select>
             </label>
           </BrowseToolbar>
+          {!isDemoMode && (
+            <ActiveFilters
+              parameterLabels={{
+                search: "Search",
+                skill: "Skill",
+                stack: "Stack",
+                technology: "Technology",
+              }}
+            />
+          )}
           <BrowseToolbar>
             {" "}
             <span id="discovery-search-announcement-help" className="sr-only">Results update as you type. Press Enter to hear the latest result count.</span>
@@ -554,23 +565,14 @@ export function Discovery({ people = false }: { people?: boolean }) {
               )}
             </div>{" "}
             <div className="browse-actions">
+              <SavedSearchAccess kind={people ? "people" : "projects"} />
               <SaveSearchButton
                 kind={people ? "people" : "projects"}
                 query={params.toString()}
               />
-              <SavedSearchAccess kind={people ? "people" : "projects"} />
             </div>
           </BrowseToolbar>
-          {!isDemoMode && (
-            <ActiveFilters
-              parameterLabels={{
-                search: "Search",
-                skill: "Skill",
-                stack: "Stack",
-                technology: "Technology",
-              }}
-            />
-          )}
+
           <div>
             {error && (
               <>
@@ -638,28 +640,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     ),
                   )}
                 </div>
-                {result.total > result.pageSize && (
-                  <nav className="pagination" aria-label="Results Pages">
-                    <button
-                      className="button subtle"
-                      disabled={result.page === 1}
-                      onClick={() => set("page", String(result.page - 1))}
-                    >
-                      Previous
-                    </button>
-                    <span>
-                      Page {result.page} of{" "}
-                      {Math.ceil(result.total / result.pageSize)}
-                    </span>
-                    <button
-                      className="button subtle"
-                      disabled={result.page * result.pageSize >= result.total}
-                      onClick={() => set("page", String(result.page + 1))}
-                    >
-                      Next
-                    </button>
-                  </nav>
-                )}
+                <PageNavigation {...result} pending={pending || refreshing} onPage={value => set("page", value > 1 ? String(value) : "")} />
               </>
             )}
           </div>

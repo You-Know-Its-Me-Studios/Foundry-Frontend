@@ -32,21 +32,24 @@ export function NewsStory({
   article,
   featured = false,
   directory = false,
+  variant,
 }: {
   article: NewsArticle;
   featured?: boolean;
   directory?: boolean;
+  variant?: "lead" | "compact" | "card";
 }) {
   const [failedImage, setFailedImage] = useState<string>();
   const image = article.sourceId !== "techrepublic" && article.image;
   const expanded = featured || directory;
-  const showImage = expanded && image && failedImage !== image.url;
+  const showImage = expanded && image && failedImage !== image.url && (!variant || variant === "lead");
   const knownDimensions = image && Number.isSafeInteger(image.width) && Number(image.width) > 0 &&
     Number.isSafeInteger(image.height) && Number(image.height) > 0;
   const excerpt = article.excerpt?.trim();
+  const showExcerpt = expanded && variant !== "compact" && !!excerpt;
   return (
     <article
-      className={`news-story${directory ? " news-story-directory" : ""}${featured ? " news-story-featured" : ""}${showImage ? " news-story-with-image" : " news-story-text-only"}`}
+      className={`news-story${directory ? " news-story-directory" : ""}${variant ? ` news-story-${variant}` : ""}${featured ? " news-story-featured" : ""}${showImage ? " news-story-with-image" : " news-story-text-only"}`}
     >
       {showImage && (
         <figure className="news-image">
@@ -92,7 +95,7 @@ export function NewsStory({
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </h3>
-        {expanded && excerpt && <p className="news-excerpt">{excerpt}</p>}
+        {showExcerpt && <p className="news-excerpt">{excerpt}</p>}
         {article.license && (
           <small className="news-license">
             <a
@@ -110,8 +113,7 @@ export function NewsStory({
             >
               {article.license.label}
             </a>
-            {expanded &&
-              excerpt &&
+            {showExcerpt &&
               article.license.modified &&
               " · Excerpt Adapted"}
             {article.license.notice && <span>{article.license.notice}</span>}

@@ -1,6 +1,5 @@
 /* Foundry's narrow task layouts. Alloy keeps its own navigation and composition. */
-.mobile-editor-stage,
-.mobile-course-jump {
+.mobile-editor-stage {
   display: none;
 }
 
@@ -14,8 +13,7 @@
       .management-overview,
       .resource-layout,
       .market-product-layout,
-      .market-support-layout,
-      .course-overview-grid
+      .market-support-layout
     ) {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
@@ -24,8 +22,7 @@
     :is(
       .project-sidebar,
       .resource-aside,
-      .market-purchase,
-      .course-lesson-nav
+      .market-purchase
     ) {
     position: static;
     min-width: 0;
@@ -50,7 +47,7 @@
     border-radius: 8px;
     scroll-snap-align: start;
   }
-  .app-content :is(.course-reader-layout, .editor-layout) {
+  .app-content .editor-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .app-content .editor-steps {
@@ -78,7 +75,6 @@
     :is(
       .page-head,
       .section-heading,
-      .course-page-heading,
       .detail-heading,
       .portfolio-header
     ) {
@@ -86,11 +82,11 @@
     align-items: flex-start;
     gap: 16px;
   }
-  .app-content :is(.page-head, .course-page-heading) > :first-child {
+  .app-content .page-head > :first-child {
     min-width: 0;
     flex: 1 1 100%;
   }
-  .app-content :is(.page-head, .course-page-heading) > .actions {
+  .app-content .page-head > .actions {
     width: 100%;
     max-width: none;
     justify-content: flex-start;
@@ -124,7 +120,6 @@
       .project-grid,
       .workspace-project-grid,
       .market-library-grid,
-      .course-catalog-grid,
       .learning-grid,
       .portfolio-work-grid,
       .profile-work-gallery,
@@ -177,9 +172,9 @@
     border-radius: 8px;
   }
   /* Discovery uses its existing modal filter workflow and a search-first toolbar. */
-  .app-content .browse-toolbar {
+  .app-content .browse-toolbar:has(.browse-search) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 12px;
   }
   .app-content .browse-toolbar .browse-search {
@@ -188,15 +183,21 @@
     width: 100%;
   }
   .app-content .browse-toolbar .browse-filter-toggle {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
   }
   .app-content .browse-toolbar .browse-sort {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 2;
     min-width: 0;
     flex-wrap: wrap;
   }
+  .app-content .browse-toolbar .browse-sort > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .app-content .browse-toolbar .browse-sort select { width: 100%; max-width: none; }
+  .app-content .browse-toolbar:has(.browse-result-count) { display: flex; align-items: center; gap: 8px; }
+  .app-content .browse-toolbar:has(.browse-result-count) .browse-result-count { width: auto; margin: 0 auto 0 0; }
+  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions { gap: 5px; }
+  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions .button { padding: 5px 8px; min-height: 32px; font-size: 12px; }
   .app-content .browse-result-count {
     grid-column: 1 / -1;
     grid-row: 3;
@@ -221,28 +222,26 @@
   }
 
   /* Narrow editors select a current step using the exact existing guarded handlers. */
-  .mobile-editor-stage,
-  .mobile-course-jump {
+  .mobile-editor-stage {
     display: grid;
     width: 100%;
     gap: 8px;
     margin-bottom: 16px;
     font: 500 14px/1.5 var(--body);
   }
-  .mobile-editor-stage select,
-  .mobile-course-jump select {
+  .mobile-editor-stage select {
     width: 100%;
     min-height: 48px;
   }
   .app-content .mobile-editor-stage + .editor-steps {
     display: none;
   }
-  .app-content :is(.editor-layout, .course-editor-layout) {
+  .app-content .editor-layout {
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
-  .app-content :is(.editor-layout, .course-editor-layout) > * {
+  .app-content .editor-layout > * {
     width: 100%;
   }
   .app-content
@@ -250,8 +249,6 @@
       .editor-content,
       .editor-fieldset,
       .editor-record,
-      .course-editor-record,
-      .course-question-editor,
       .market-editor-row,
       .market-license-editor
     ) {
@@ -262,40 +259,14 @@
   .app-content
     :is(
       .editor-footer,
-      .editor-save-bar,
-      .course-stage-actions,
-      .course-secondary-actions
+      .editor-save-bar
     ) {
     flex-wrap: wrap;
     gap: 12px;
   }
-  .app-content :is(.editor-footer, .course-stage-actions) > .button {
+  .app-content .editor-footer > .button {
     flex: 1 1 130px;
   }
-  .app-content .course-publication-checklist {
-    position: static;
-    order: 0;
-    margin: 0;
-  }
-  .app-content .course-editor-content {
-    order: 1;
-  }
-  .app-content .course-lesson-nav {
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--panel);
-  }
-  .app-content .course-lesson-nav details {
-    border-bottom: 0;
-    padding-bottom: 0;
-  }
-  .app-content .course-lesson-nav ol a {
-    display: block;
-    min-height: 44px;
-    padding-block: 10px;
-  }
-
   /* Operational rows become task cards; relational reports retain their table structure. */
   .app-content
     :is(
@@ -320,23 +291,23 @@
     width: 100%;
     justify-content: flex-start;
   }
-  .app-content :is(.table-scroll, .course-table-scroll) {
+  .app-content .table-scroll {
     max-width: 100%;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     border: 1px solid var(--line);
     border-radius: 8px;
   }
-  .app-content :is(.table-scroll, .course-table-scroll) :is(th, td) {
+  .app-content .table-scroll :is(th, td) {
     min-width: 112px;
     padding: 12px;
     vertical-align: top;
     overflow-wrap: anywhere;
   }
-  .app-content :is(.table-scroll, .course-table-scroll) th {
+  .app-content .table-scroll th {
     background: var(--panel);
   }
-  .app-content :is(.table-scroll, .course-table-scroll) td:first-child {
+  .app-content .table-scroll td:first-child {
     min-width: 150px;
   }
   .app-content :is(.pagination, .my-files-pagination) {
@@ -352,7 +323,7 @@
     text-align: start;
     overflow-wrap: anywhere;
   }
-  .app-content :is(.market-purchase, .resource-aside, .course-overview-aside) {
+  .app-content :is(.market-purchase, .resource-aside) {
     position: static;
     width: 100%;
   }
@@ -437,13 +408,12 @@
   .site-header .brand {
     gap: 6px;
   }
-  .app-content :is(.page-head, .course-page-heading) > .actions > .button {
+  .app-content .page-head > .actions > .button {
     flex: 1 1 130px;
   }
   .app-content
     :is(
       .summary-grid,
-      .course-dashboard-stats,
       .business-totals,
       .market-metrics
     ) {

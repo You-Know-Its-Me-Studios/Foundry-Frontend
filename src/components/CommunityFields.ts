@@ -88,12 +88,13 @@ export const communityFields: Partial<
     ...[
       ["problem", "Problem"],
       ["approach", "Approach"],
-      ["aiInvolvement", "AI Involvement"],
       ["humanDecisions", "Human Decisions"],
       ["failures", "Failures and Changes"],
       ["verification", "Verification"],
       ["outcome", "Outcome"],
     ].map(([key, title]) => field(key, title, "area", undefined, "Breakdown")),
+    field("aiInvolvement", "AI Involvement", "area", undefined, "Disclosures & Reuse"),
+    field("reuseTerms", "Reuse Terms (Optional)", "area", undefined, "Disclosures & Reuse"),
     field("sources", "Source Links", "list", undefined, "Content"),
     field(
       "relatedProjectIds",

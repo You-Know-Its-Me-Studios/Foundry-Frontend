@@ -1,3 +1,5 @@
+import { PageFrame } from "../components/PageFrame";
+import "./foundry-workspace.css";
 import { SectionNavigation } from "../components/SectionNavigation";
 import { ProjectTeamLifecycle, ProjectMembershipHistory, RemoveProjectMember } from "../components/ProjectMembership";
 import { useRouteData } from "../app/data";
@@ -38,6 +40,7 @@ import {
   PageHead,
   Pending,
   RequireSession,
+  ProjectMedia,
   Unavailable,
 } from "../components/ui";
 import { TermsEditor } from "../components/TermsEditor";
@@ -83,12 +86,13 @@ function ProjectManagement() {
   const applications = data.applications.filter((a) => a.projectId === p.id);
   const team = data.memberships.filter((m) => m.projectId === p.id);
   return (
-    <div className="container section management-page operational-page">
+    <PageFrame className="foundry-page foundry-management">
       <Link className="back-link" to="/workspace/projects">
         <ArrowLeft size={16} />
         Your Projects
       </Link>
-      <PageHead
+      <header className="management-project-header"><div className="management-project-media"><ProjectMedia project={p} /></div>
+        <PageHead
         variant="operational"
         eyebrow={owner ? "Project Management" : "Team Workspace"}
         title={p.name}
@@ -116,6 +120,7 @@ function ProjectManagement() {
           </>
         }
       />
+      </header>
       <SectionNavigation label="Project Management" value={tab}
         items={["overview", "recruitment", "team", "updates", "milestones", "terms", "work", ...(owner ? ["settings"] : [])].map(value => ({ value, href: `/manage/${p.id}/${value}`, label: value === "work" ? "Project Activity" : enumLabel(value) }))}
       />
@@ -123,7 +128,61 @@ function ProjectManagement() {
         <WorkHub section="project" projectId={p.id} />
       ) : tab === "overview" ? (
         <>
-          <Freshness projectId={p.id} />
+          <div className="management-overview">
+            <section className="panel">
+              <p className="eyebrow">Next Milestone</p>
+              <h2>{p.nextMilestone || "Define the Next Scope"}</h2>
+              <p>{p.completed || "No completed work described yet."}</p>
+              <div className="actions">
+                {owner && (
+                  <Link className="button" to={`/projects/${p.id}/edit`}>
+                    {controlLabel(
+                      p.status === "draft" ? "Resume draft" : "Edit project",
+                    )}
+                    <ArrowRight size={17} />
+                  </Link>
+                )}
+                <Link className="text-link" to={`/manage/${p.id}/milestones`}>
+                  Milestones <ArrowRight size={16} />
+                </Link>
+              </div>
+            </section>
+            <div className="management-stats">
+              <Link className="management-stat" to={`/manage/${p.id}/recruitment`}>
+                <span>Open Roles</span>
+                <strong>
+                  {counts?.openRoles ?? roles.filter((r) => r.status === "open").length}
+                </strong>
+              </Link>
+              <Link className="management-stat" to={`/manage/${p.id}/team`}>
+                <span>Team Members</span>
+                <strong>{counts?.memberships ?? team.length}</strong>
+              </Link>
+              <Link className="management-stat" to={`/manage/${p.id}/recruitment`}>
+                <span>Active Applications</span>
+                <strong>
+                  {
+                    counts?.activeApplications ?? applications.filter((a) =>
+                      ["submitted", "shortlisted", "offered"].includes(
+                        a.status,
+                      ),
+                    ).length
+                  }
+                </strong>
+              </Link>
+            </div>
+          </div>
+          <section className="panel">
+            <h2>Current Project Scope</h2>
+            <p>{p.overview || "Add an overview in the project editor."}</p>
+            <div className="tags">
+              {p.stack.map((s) => (
+                <Badge key={s}>{s}</Badge>
+              ))}
+              <Badge>{enumLabel(p.funding)}</Badge>
+            </div>
+          </section>
+          <div className="management-activity-grid"><section className="panel"><div className="section-heading"><h2>Recent Updates</h2><Link className="text-link" to={`/manage/${p.id}/updates`}>All Updates<ArrowRight size={16} /></Link></div>{data.updates.filter(update => update.projectId === p.id && (owner || update.status === "published")).slice(0, 2).map(update => <article className="management-update" key={update.id}><h3>{update.title}</h3><DateLabel value={update.createdAt} /><p>{update.body}</p></article>)}{!data.updates.some(update => update.projectId === p.id && (owner || update.status === "published")) && <p className="muted">No project updates yet.</p>}</section><aside className="panel"><h2>Project Activity</h2>          <Freshness projectId={p.id} />
           <div className="actions">
             <Link
               className="text-link"
@@ -148,60 +207,7 @@ function ProjectManagement() {
               </Link>
             )}
           </div>
-          <div className="management-overview">
-            <section className="panel">
-              <p className="eyebrow">Next Milestone</p>
-              <h2>{p.nextMilestone || "Define the Next Scope"}</h2>
-              <p>{p.completed || "No completed work described yet."}</p>
-              <div className="actions">
-                {owner && (
-                  <Link className="button" to={`/projects/${p.id}/edit`}>
-                    {controlLabel(
-                      p.status === "draft" ? "Resume draft" : "Edit project",
-                    )}
-                    <ArrowRight size={17} />
-                  </Link>
-                )}
-                <Link className="text-link" to={`/manage/${p.id}/milestones`}>
-                  Milestones <ArrowRight size={16} />
-                </Link>
-              </div>
-            </section>
-            <div className="summary-grid small-grid">
-              <Link className="summary-card" to={`/manage/${p.id}/recruitment`}>
-                <span>Open Roles</span>
-                <strong>
-                  {counts?.openRoles ?? roles.filter((r) => r.status === "open").length}
-                </strong>
-              </Link>
-              <Link className="summary-card" to={`/manage/${p.id}/team`}>
-                <span>Team Members</span>
-                <strong>{counts?.memberships ?? team.length}</strong>
-              </Link>
-              <Link className="summary-card" to={`/manage/${p.id}/recruitment`}>
-                <span>Active Applications</span>
-                <strong>
-                  {
-                    counts?.activeApplications ?? applications.filter((a) =>
-                      ["submitted", "shortlisted", "offered"].includes(
-                        a.status,
-                      ),
-                    ).length
-                  }
-                </strong>
-              </Link>
-            </div>
-          </div>
-          <section className="panel">
-            <h2>Current Project Scope</h2>
-            <p>{p.overview || "Add an overview in the project editor."}</p>
-            <div className="tags">
-              {p.stack.map((s) => (
-                <Badge key={s}>{s}</Badge>
-              ))}
-              <Badge>{enumLabel(p.funding)}</Badge>
-            </div>
-          </section>
+<Link className="management-activity-link" to={`/manage/${p.id}/work`}>Contributions & Shared Work<ArrowRight size={16} /></Link><Link className="management-activity-link" to={`/manage/${p.id}/team`}>Team & Membership History<ArrowRight size={16} /></Link></aside></div>
         </>
       ) : tab === "recruitment" ? (
         <>
@@ -488,7 +494,7 @@ function ProjectManagement() {
           }
         />
       )}
-    </div>
+    </PageFrame>
   );
 }
 function UpdateManager({
@@ -843,11 +849,10 @@ function ModerationQueue() {
     (r) => filter === "all" || r.status === filter,
   );
   return (
-    <div className="container section moderation-page">
+    <PageFrame className="moderation-page">
       <PageHead
         variant="operational"
-        eyebrow="Moderation"
-        title="Reports Requiring a Decision"
+        title="Moderation"
         body="Hiding a listing removes it from public discovery."
       />
       <CommunityModeration />
@@ -963,7 +968,7 @@ function ModerationQueue() {
           body="Reports created from project and profile pages will appear in this moderator queue. Resolved reports remain in All reports."
         />
       )}
-    </div>
+    </PageFrame>
   );
 }
 

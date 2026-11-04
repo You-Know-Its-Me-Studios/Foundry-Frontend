@@ -11,6 +11,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
+  FileText,
   Plus,
   Trash,
   X,
@@ -416,107 +417,38 @@ export function OpportunitySummary({ items = [] }: { items?: Opportunity[] }) {
     </div>
   );
 }
-function OrderedRecords<T extends { id: string }>({
-  title,
-  items,
-  label,
-  onChange,
-  create,
-  render,
-}: {
+function OrderedRecords<T extends { id: string }>({ title, items, label, metadata, onChange, create, render }: {
   title: string;
   items: T[];
   label: (item: T) => string;
+  metadata?: (item: T) => string;
   onChange: (items: T[]) => void;
   create: () => T;
   render: (item: T, change: (input: Partial<T>) => void) => ReactNode;
 }) {
   const [openId, setOpenId] = useState<string>();
-  const move = (i: number, delta: number) => {
+  const id = useId();
+  const move = (index: number, delta: number) => {
+    if (index + delta < 0 || index + delta >= items.length) return;
     const next = [...items];
-    [next[i], next[i + delta]] = [next[i + delta], next[i]];
+    [next[index], next[index + delta]] = [next[index + delta], next[index]];
     onChange(next);
   };
-  const addRecord = (
-    <button
-      type="button"
-      className="button subtle"
-      onClick={() => {
-        const next = create();
-        onChange([...items, next]);
-        setOpenId(next.id);
-      }}
-    >
-      <Plus size={16} />
-      Add{controlLabel(" ")}
-      {controlLabel(
-        title === "Technology Experience" ? "Tool or Technology"
-          : title === "Professional Experience" ? "Position"
-          : title === "Shipped Work" ? "Release"
-          : title === "Education & Training" ? "Education or Training"
-          : title === "Work Samples" ? "Work Sample" : "Case Study",
-      )}
-    </button>
-  );
-  return (
-    <section className="record-group operational-section">
-      <div className="section-heading operational-section-heading">
-        <div className="operational-section-title"><h2>{title}</h2><Badge>{items.length}</Badge></div>
-        {addRecord}
-      </div>
-      {items.map((item, i) => (
-        <details
-          className="record-editor"
-          key={item.id}
-          open={openId === item.id}
-          onToggle={(e) => {
-            if ((e.target as HTMLDetailsElement).open) setOpenId(item.id);
-            else if (openId === item.id) setOpenId(undefined);
-          }}
-        >
-          <summary>
-            {label(item) ||
-              (title === "Case Studies"
-                ? "New Case Study"
-                : `New ${title.replace(/s$/, "")}`)}
-          </summary>
-          <div className="record-actions">
-            <button
-              className="icon-button"
-              type="button"
-              aria-label={`Move ${label(item) || title} Up`}
-              disabled={i === 0}
-              onClick={() => move(i, -1)}
-            >
-              <ArrowUp size={17} />
-            </button>
-            <button
-              className="icon-button"
-              type="button"
-              aria-label={`Move ${label(item) || title} Down`}
-              disabled={i === items.length - 1}
-              onClick={() => move(i, 1)}
-            >
-              <ArrowDown size={17} />
-            </button>
-            <button
-              className="button subtle small"
-              type="button"
-              onClick={() => onChange(items.filter((x) => x.id !== item.id))}
-            >
-              <Trash size={15} />
-              Remove Record
-            </button>
-          </div>
-          {render(item, (change) =>
-            onChange(
-              items.map((x) => (x.id === item.id ? { ...x, ...change } : x)),
-            ),
-          )}
-        </details>
-      ))}
-    </section>
-  );
+  const singular = title === "Technology Experience" ? "Tool or Technology" : title === "Professional Experience" ? "Position" : title === "Shipped Work" ? "Release" : title === "Education & Training" ? "Education or Training" : title === "Work Samples" ? "Work Sample" : "Case Study";
+  return <section className="profile-record-section">
+    <h2>{title} <span className="record-count">({items.length})</span></h2>
+    {!items.length && <p className="muted record-empty">{title === "Professional Experience" ? "Add relevant employment, freelance or other professional experience. This is optional." : title === "Education & Training" ? "Add education, courses or training you would like to share. This is optional." : `Add ${singular.toLowerCase()} details to help people understand your work.`}</p>}
+    {items.length > 0 && <div className="profile-record-list">{items.map((item, index) => {
+      const expanded = openId === item.id;
+      const name = label(item) || `New ${singular}`;
+      const panelId = `${id}-${item.id}`;
+      return <article className={`profile-record${expanded ? " is-expanded" : ""}`} key={item.id}>
+        <div className="profile-record-row"><div className="profile-record-identity"><strong>{name}</strong>{metadata && <span className="muted small">{metadata(item)}</span>}</div><button className="button subtle small" type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => setOpenId(expanded ? undefined : item.id)}>{expanded ? "Done" : "Edit"}</button><button className="button subtle small" type="button" aria-label={`Remove ${name}`} onClick={() => { onChange(items.filter(value => value.id !== item.id)); if (expanded) setOpenId(undefined); }}>Remove</button></div>
+        {expanded && <div className="profile-record-fields" id={panelId}><div className="record-actions"><button className="icon-button" type="button" aria-label={`Move ${name} Up`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={17} /></button><button className="icon-button" type="button" aria-label={`Move ${name} Down`} disabled={index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown size={17} /></button></div>{render(item, patch => onChange(items.map(value => value.id === item.id ? { ...value, ...patch } : value)))}</div>}
+      </article>;
+    })}</div>}
+    <button type="button" className="button subtle" onClick={() => { const next = create(); onChange([...items, next]); setOpenId(next.id); }}><Plus size={16} />Add {singular}</button>
+  </section>;
 }
 export function ProfessionalEditor({
   value,
@@ -539,6 +471,7 @@ export function ProfessionalEditor({
         title="Technology Experience"
         items={p.technologyExperience}
         label={(x) => x.name}
+        metadata={(x) => `${enumLabel(x.proficiency)} · ${x.portfolioIds.length} work ${x.portfolioIds.length === 1 ? "link" : "links"}`}
         onChange={(technologyExperience) => onChange({ technologyExperience })}
         create={() => ({
           id: recordId(),
@@ -965,22 +898,16 @@ export function ProfessionalEditor({
     </>
   );
 }
-export function ProfessionalSections({ profile: p }: { profile: Profile }) {
+export function ProfessionalSections({ profile: p, view = "overview" }: { profile: Profile; view?: "overview" | "work" | "experience" }) {
   return (
     <>
-      <ProfilePortfolioLinks profile={p} />
-      {p.aiWorkflow.length > 0 && (
+      {view !== "experience" && <ProfilePortfolioLinks profile={p} />}
+      {view !== "experience" && p.portfolio.length > 0 && <div id="portfolio">
         <section className="detail-section">
-          <h2>AI Working Preferences</h2>
-          <Tags items={p.aiWorkflow} />
-        </section>
-      )}
-      {p.portfolio.length > 0 && <div id="portfolio">{(["sample","case-study"] as const).map(presentation=>p.portfolio.some(w=>(w.presentation||"case-study")===presentation) && (
-        <section className="detail-section" key={presentation}>
-          <h2>{presentation==="sample" ? "Work Samples" : "Case Studies"}</h2>
-          <div className="profile-work-gallery">{p.portfolio.filter(w=>(w.presentation||"case-study")===presentation).map((item) => (
+          <h2>Selected Work</h2>
+          <div className="profile-work-gallery">{p.portfolio.map((item) => (
             <article className="professional-entry" key={item.id}>
-              {item.mediaId && <WorkSampleMedia item={item} />}
+              <div className="work-sample-preview">{item.mediaId ? <WorkSampleMedia item={item} /> : <FileText size={40} aria-label="Work Sample" />}</div>
               <Badge>
                 {item.presentation === "sample" ? "Work Sample" : "Case Study"}
               </Badge>{" "}
@@ -1032,8 +959,8 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
             </article>
           ))}</div>
         </section>
-      ))}</div>}
-      {p.shippedWork.length > 0 && (
+      </div>}
+      {view !== "experience" && p.shippedWork.length > 0 && (
         <section className="detail-section">
           <h2>Shipped Work</h2>
           {p.shippedWork.map((x) => (
@@ -1062,7 +989,8 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
           ))}
         </section>
       )}
-      {p.professionalExperience.length > 0 && (
+      {p.aiWorkflow.length > 0 && <details className="profile-additional-preferences"><summary>AI Working Preferences</summary><ul>{p.aiWorkflow.map((preference, index) => <li key={index}>{preference}</li>)}</ul></details>}
+      {view !== "work" && p.professionalExperience.length > 0 && (
         <section className="detail-section">
           <div className="section-heading">
             <h2>Professional Experience</h2>
@@ -1094,7 +1022,7 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
           ))}
         </section>
       )}
-      {p.technologyExperience.length > 0 && (
+      {view !== "work" && p.technologyExperience.length > 0 && (
         <section className="detail-section">
           <div className="section-heading">
             <h2>AI Tools & Technology</h2>
@@ -1131,7 +1059,7 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
           ))}
         </section>
       )}
-      {p.education.length > 0 && (
+      {view !== "work" && p.education.length > 0 && (
         <section className="detail-section">
           <h2>Education & Training</h2>
           {p.education.map((x) => (

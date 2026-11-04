@@ -30,8 +30,12 @@ export interface FileVersion {
   mediaId: string;
   notes: string;
   createdAt: string;
+  name?: string;
+  mime?: string;
+  size?: number;
 }
 export interface ContentSection {
+  kind?: "content" | "worked-example";
   heading: string;
   body: string;
 }
@@ -79,6 +83,7 @@ export interface LearningResource extends RecordBase {
   problem: string;
   approach: string;
   aiInvolvement: string;
+  reuseTerms?: string;
   humanDecisions: string;
   failures: string;
   verification: string;
@@ -154,6 +159,7 @@ export interface Crew extends RecordBase {
   }[];
 }
 export interface MemberSession extends RecordBase {
+  mediaIds?: string[];
   booking?: { state: "open" | "closed" | "full"; reason?: string; availablePlaces?: number };
   cancellationPolicy?: string;
   cancelledAt?: string;
@@ -687,7 +693,8 @@ export interface AdministrationReport {
     work: Pick<Quote, "platformMarginEstimate">;
     support: Pick<Quote, "platformMarginEstimate">;
   }[];
-  orders: Order[];
+  orders: AdministrationOrder[];
+  selectedOrder?: AdministrationOrder;
   refunds: RefundRequest[];
   reports: CommunityReport[];
   audit: {
@@ -706,6 +713,8 @@ export interface AdministrationReport {
     updatedAt: string;
   }[];
 }
+export interface AdministrationQuery { q?: string; status?: string; days?: number; orderId?: string }
+export type AdministrationOrder = Order & { buyer?: { id: string; name: string; handle?: string; avatarMediaId?: string } };
 export interface ExpansionServices {
   bundles: {
     list(page?: number): Promise<ListResult<BundleAgreement>>;
@@ -722,7 +731,7 @@ export interface ExpansionServices {
     ): Promise<BundleAgreement>;
   };
   administration: {
-    report(section?: string, page?: number): Promise<AdministrationReport>;
+    report(section?: string, page?: number, query?: AdministrationQuery): Promise<AdministrationReport>;
     pricing(input: unknown): Promise<unknown>;
     reconcile(): Promise<unknown>;
     credits(input: unknown): Promise<void>;

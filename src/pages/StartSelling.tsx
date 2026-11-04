@@ -1,3 +1,4 @@
+import { PageFrame } from "../components/PageFrame";
 import { Link } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
 import { PageHead } from "../components/ui";
@@ -8,7 +9,7 @@ export function StartSelling() {
   const owned = !!workspace?.ownedStoreCount,
     managed = !!workspace?.managedStoreCount;
   return (
-    <div className="container section narrow seller-start operational-page">
+    <PageFrame className="seller-start">
       <PageHead
         variant="operational"
         eyebrow="Marketplace"
@@ -42,6 +43,6 @@ export function StartSelling() {
           Seller Plans & Fees
         </Link>
       </div>
-    </div>
+    </PageFrame>
   );
 }

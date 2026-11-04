@@ -1,10 +1,25 @@
+import { AccountPage } from "../app/AccountLayout";
+import {
+  ShieldCheck,
+  GraduationCap,
+  FileText,
+  CalendarBlank,
+  ShoppingBag,
+} from "@phosphor-icons/react";
+import "../foundry-commerce.css";
 import { PageNavigation } from "../components/PageNavigation";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
 import { CourseRefund } from "../courses/CourseRefund";
 import { isDemoMode } from "../services/api";
-import { readRefundIntent, saveRefundIntent, clearRefundIntent, definitiveRefundFailure, type RefundIntent } from "../services/refundIntent";
+import {
+  readRefundIntent,
+  saveRefundIntent,
+  clearRefundIntent,
+  definitiveRefundFailure,
+  type RefundIntent,
+} from "../services/refundIntent";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "@phosphor-icons/react";
@@ -31,8 +46,27 @@ import {
 export function Billing() {
   const { application, toast } = useApp();
   const [params, setParams] = useSearchParams();
+  const tabs = [
+    ["orders", "Purchase History"],
+    ["refunds", "Refund Requests"],
+    ["credits", "Introduction Ledger"],
+    ["creator", "Creator Payments"],
+  ] as const;
+  const tab = tabs.some(([key]) => key === params.get("tab"))
+    ? params.get("tab")!
+    : "orders";
+  const selectTab = (value: string) => {
+    const next = new URLSearchParams(params);
+    next.set("tab", value);
+    next.delete("page");
+    setParams(next);
+  };
   const page = Math.max(1, Number(params.get("page")) || 1);
-  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
+  const selectPage = (value: number) => {
+    const next = new URLSearchParams(params);
+    value > 1 ? next.set("page", String(value)) : next.delete("page");
+    setParams(next);
+  };
   const state = useExpansion(`billing:${page}`, () =>
       expansionServices.commerce.account(page, true),
     ),
@@ -43,43 +77,101 @@ export function Billing() {
     [refundRequestId, setRefundRequestId] = useState(""),
     [decline, setDecline] = useState(false),
     [reason, setReason] = useState("");
-  const [refundIntent, setRefundIntent] = useState<RefundIntent>(), [intentDurable, setIntentDurable] = useState(true);
-  const refundScope = (orderId: string) => ({ application, profileId: person!.id, system: "core" as const, orderId, showcase: isDemoMode });
-  const openRefund = (order: Order, accepted?: { requestId: string; reason: string }) => {
+  const [refundIntent, setRefundIntent] = useState<RefundIntent>(),
+    [intentDurable, setIntentDurable] = useState(true);
+  const refundScope = (orderId: string) => ({
+    application,
+    profileId: person!.id,
+    system: "core" as const,
+    orderId,
+    showcase: isDemoMode,
+  });
+  const openRefund = (
+    order: Order,
+    accepted?: { requestId: string; reason: string },
+  ) => {
     const existing = readRefundIntent(refundScope(order.id));
-    setRefund(order); setRefundIntent(existing || accepted); setIntentDurable(true); setDecline(false);
-    setRefundRequestId(existing?.requestId || accepted?.requestId || crypto.randomUUID());
+    setRefund(order);
+    setRefundIntent(existing || accepted);
+    setIntentDurable(true);
+    setDecline(false);
+    setRefundRequestId(
+      existing?.requestId || accepted?.requestId || crypto.randomUUID(),
+    );
     setReason(existing?.reason || accepted?.reason || "");
   };
-  useEffect(() => { setRefund(undefined); setRefundIntent(undefined); setReason(""); }, [application, person?.id]);
+  useEffect(() => {
+    setRefund(undefined);
+    setRefundIntent(undefined);
+    setReason("");
+  }, [application, person?.id]);
   const a = state.data,
     sub = a?.subscription;
-  const fundedThrough = sub?.status === "active" ? sub.paidThrough : sub?.fundedTerms?.through;
-  const fundedPeriodCurrent = !!fundedThrough && Date.parse(fundedThrough) > Date.now();
-  const anotherFundedAllowance = !!fundedThrough && !!a?.entitlements.plus && Date.parse(a.entitlements.resetAt) < Date.parse(fundedThrough) && Date.parse(a.entitlements.resetAt) > Date.now();
+  const fundedThrough =
+    sub?.status === "active" ? sub.paidThrough : sub?.fundedTerms?.through;
+  const fundedPeriodCurrent =
+    !!fundedThrough && Date.parse(fundedThrough) > Date.now();
+  const anotherFundedAllowance =
+    !!fundedThrough &&
+    !!a?.entitlements.plus &&
+    Date.parse(a.entitlements.resetAt) < Date.parse(fundedThrough) &&
+    Date.parse(a.entitlements.resetAt) > Date.now();
   const renewalExplanation = sub?.cancelAtPeriodEnd
-    ? fundedPeriodCurrent ? "Renewal is cancelled. Your current funded benefits continue until the recorded period ends." : "Renewal is cancelled. No current funded period is established by this record."
-    : sub?.status === "past_due" || sub?.status === "unpaid" || sub?.status === "incomplete"
+    ? fundedPeriodCurrent
+      ? "Renewal is cancelled. Your current funded benefits continue until the recorded period ends."
+      : "Renewal is cancelled. No current funded period is established by this record."
+    : sub?.status === "past_due" ||
+        sub?.status === "unpaid" ||
+        sub?.status === "incomplete"
       ? `Payment or setup needs attention. Another paid period has not been confirmed.${fundedPeriodCurrent ? " Your current funded period is preserved." : ""}`
       : sub?.status === "cancelled"
-        ? fundedPeriodCurrent ? "This subscription is cancelled. Funded benefits continue until the recorded funded period ends." : "This subscription has ended. Recorded purchases and historical funded periods are preserved."
+        ? fundedPeriodCurrent
+          ? "This subscription is cancelled. Funded benefits continue until the recorded funded period ends."
+          : "This subscription has ended. Recorded purchases and historical funded periods are preserved."
         : sub?.status === "active"
-          ? fundedPeriodCurrent ? "Renewal is scheduled. The next paid period depends on successful renewal." : "This subscription is recorded as active, but another funded period has not been confirmed."
+          ? fundedPeriodCurrent
+            ? "Renewal is scheduled. The next paid period depends on successful renewal."
+            : "This subscription is recorded as active, but another funded period has not been confirmed."
           : "Subscription payment or setup is pending. Future renewal and benefit grants have not been confirmed.";
   return (
-    <>
-      <PageHead
-        variant="operational"
-        eyebrow="Account"
-        title="Billing & Introductions"
-        actions={
-          <Link className="button subtle" to="/pricing">
-            Plans & Pricing
+    <AccountPage
+      className="commerce-billing-page"
+      title="Billing & Introductions"
+      body="Your access, introductions and purchase history."
+      actions={
+        <Link className="button subtle" to="/pricing">
+          Plans & Pricing
+        </Link>
+      }
+    >
+      {a?.entitlements.fullAccess && (
+        <section className="commerce-access-banner">
+          <ShieldCheck size={24} />
+          <strong>Full Access</strong>
+          <p>Your Foundry features and introductions are included.</p>
+          <Link className="text-link" to="/pricing">
+            View Plans <ArrowUpRight size={16} />
           </Link>
-        }
-      />
+        </section>
+      )}
+      <nav
+        className="tab-bar commerce-billing-tabs"
+        aria-label="Billing Sections"
+      >
+        {tabs.map(([key, title]) => (
+          <button
+            key={key}
+            className={tab === key ? "active" : ""}
+            aria-pressed={tab === key}
+            onClick={() => selectTab(key)}
+          >
+            {title}
+          </button>
+        ))}
+      </nav>
       <DataState
-        loading={state.loading} hasData={state.data !== undefined}
+        loading={state.loading}
+        hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -93,22 +185,93 @@ export function Billing() {
                 Checkout was cancelled. No access is granted from a return link.
               </p>
             )}
-            <div className="billing-summary">
-              <PricingCard titleBadge={a.entitlements.fullAccess ? "Full Access" : a.entitlements.plus ? "Foundry Plus" : "Free"} status={a.entitlements.fullAccess ? "Complimentary" : sub ? label(sub.status) : "Active"}>
+            <div className="billing-summary" hidden={tab !== "credits"}>
+              <PricingCard
+                titleBadge={
+                  a.entitlements.fullAccess
+                    ? "Full Access"
+                    : a.entitlements.plus
+                      ? "Foundry Plus"
+                      : "Free"
+                }
+                status={
+                  a.entitlements.fullAccess
+                    ? "Complimentary"
+                    : sub
+                      ? label(sub.status)
+                      : "Active"
+                }
+              >
                 {a.entitlements.fullAccess && (
-                  <p>Your Foundry features are included. No Plus purchase is needed.</p>
+                  <p>
+                    Your Foundry features are included. No Plus purchase is
+                    needed.
+                  </p>
                 )}
                 {sub ? (
                   <>
                     <p>
-                      {a.entitlements.fullAccess && <>Existing Foundry Plus subscription · {label(sub.status)} · </>}
+                      {a.entitlements.fullAccess && (
+                        <>
+                          Existing Foundry Plus subscription ·{" "}
+                          {label(sub.status)} ·{" "}
+                        </>
+                      )}
                       {label(sub.plan)} ·{" "}
-                      {fundedThrough ? fundedPeriodCurrent ? "Current Funded Period Ends" : "Last Funded Period Ended" : "Recorded Subscription Period Ends"}{" "}
+                      {fundedThrough
+                        ? fundedPeriodCurrent
+                          ? "Current Funded Period Ends"
+                          : "Last Funded Period Ended"
+                        : "Recorded Subscription Period Ends"}{" "}
                       <DateLabel value={fundedThrough || sub.paidThrough} />
                     </p>
                     <p>{renewalExplanation}</p>
-                    {sub.fundedTerms && <p>{sub.fundedTerms.introductionsPerMonth} included introductions per subscription month {fundedPeriodCurrent ? "during this funded period" : "in the recorded funded period"}.</p>}
-                    {sub.pendingTerms && <div className="info-box"><p><strong>{sub.pendingTerms.transitionState === "prepared" ? "Next-Renewal Settings Prepared" : "Upcoming Renewal Proposal"}</strong>: {sub.pendingTerms.introductionsPerMonth} included introductions per subscription month{sub.pendingTerms.renewalPrice !== undefined && <>, {dollars(sub.pendingTerms.renewalPrice)} before tax</>}, for the applicable renewal after <DateLabel value={sub.pendingTerms.effectiveAfter} />. Your current funded period is preserved.</p><p>{sub.pendingTerms.transitionState === "prepared" ? "The provider has accepted the renewal settings. Future payment, renewal and benefit grants still require confirmation." : sub.pendingTerms.transitionState === "awaiting-acceptance" ? "The new terms still require your acceptance before they can apply." : sub.pendingTerms.transitionState === "needs-review" ? "These proposed terms need review before they can apply." : "These terms are proposed for a later renewal; another paid period has not been confirmed."}{sub.cancelAtPeriodEnd || sub.status === "cancelled" ? " Your current cancellation remains in effect." : ""}</p></div>}
+                    {sub.fundedTerms && (
+                      <p>
+                        {sub.fundedTerms.introductionsPerMonth} included
+                        introductions per subscription month{" "}
+                        {fundedPeriodCurrent
+                          ? "during this funded period"
+                          : "in the recorded funded period"}
+                        .
+                      </p>
+                    )}
+                    {sub.pendingTerms && (
+                      <div className="info-box">
+                        <p>
+                          <strong>
+                            {sub.pendingTerms.transitionState === "prepared"
+                              ? "Next-Renewal Settings Prepared"
+                              : "Upcoming Renewal Proposal"}
+                          </strong>
+                          : {sub.pendingTerms.introductionsPerMonth} included
+                          introductions per subscription month
+                          {sub.pendingTerms.renewalPrice !== undefined && (
+                            <>
+                              , {dollars(sub.pendingTerms.renewalPrice)} before
+                              tax
+                            </>
+                          )}
+                          , for the applicable renewal after{" "}
+                          <DateLabel value={sub.pendingTerms.effectiveAfter} />.
+                          Your current funded period is preserved.
+                        </p>
+                        <p>
+                          {sub.pendingTerms.transitionState === "prepared"
+                            ? "The provider has accepted the renewal settings. Future payment, renewal and benefit grants still require confirmation."
+                            : sub.pendingTerms.transitionState ===
+                                "awaiting-acceptance"
+                              ? "The new terms still require your acceptance before they can apply."
+                              : sub.pendingTerms.transitionState ===
+                                  "needs-review"
+                                ? "These proposed terms need review before they can apply."
+                                : "These terms are proposed for a later renewal; another paid period has not been confirmed."}
+                          {sub.cancelAtPeriodEnd || sub.status === "cancelled"
+                            ? " Your current cancellation remains in effect."
+                            : ""}
+                        </p>
+                      </div>
+                    )}
                     <div className="actions">
                       <button
                         className={buttonVariants({ variant: "outline" })}
@@ -145,35 +308,87 @@ export function Billing() {
                   </>
                 ) : null}
               </PricingCard>
-              <PricingCard titleBadge="Introductions" valueKind={a.entitlements.introductionsUnlimited ? "text" : "amount"} priceLabel={a.entitlements.introductionsUnlimited ? "Included" : a.entitlements.introductions.toLocaleString()} priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}>
-                {a.entitlements.introductionsUnlimited && <p>New introductions do not use credits. Your stored credit balances are preserved.</p>}
+              <PricingCard
+                titleBadge="Introductions"
+                valueKind={
+                  a.entitlements.introductionsUnlimited ? "text" : "amount"
+                }
+                priceLabel={
+                  a.entitlements.introductionsUnlimited
+                    ? "Included"
+                    : a.entitlements.introductions.toLocaleString()
+                }
+                priceSuffix={
+                  a.entitlements.introductionsUnlimited
+                    ? undefined
+                    : "available"
+                }
+              >
+                {a.entitlements.introductionsUnlimited && (
+                  <p>
+                    New introductions do not use credits. Your stored credit
+                    balances are preserved.
+                  </p>
+                )}
                 <dl className="compact-definition">
                   <div>
-                    <dt>{a.entitlements.introductionsUnlimited ? "Stored Included Credits" : "Included"}</dt>
+                    <dt>
+                      {a.entitlements.introductionsUnlimited
+                        ? "Stored Included Credits"
+                        : "Included"}
+                    </dt>
                     <dd>{a.entitlements.included}</dd>
                   </div>
                   <div>
                     <dt>Purchased / Adjusted</dt>
                     <dd>{a.entitlements.purchased}</dd>
                   </div>
-                  {!a.entitlements.introductionsUnlimited && <div>
-                    <dt>{a.entitlements.plus ? anotherFundedAllowance ? "Next Allowance Within This Paid Period" : fundedThrough ? "Funded Period Ends" : "Next Paid Allowance" : "Next Free Allowance"}</dt>
-                    <dd>
-                      {a.entitlements.plus && !anotherFundedAllowance && !fundedThrough ? "Not Established" : <DateLabel value={a.entitlements.plus && !anotherFundedAllowance && fundedThrough ? fundedThrough : a.entitlements.resetAt} />}
-                    </dd>
-                  </div>}
+                  {!a.entitlements.introductionsUnlimited && (
+                    <div>
+                      <dt>
+                        {a.entitlements.plus
+                          ? anotherFundedAllowance
+                            ? "Next Allowance Within This Paid Period"
+                            : fundedThrough
+                              ? "Funded Period Ends"
+                              : "Next Paid Allowance"
+                          : "Next Free Allowance"}
+                      </dt>
+                      <dd>
+                        {a.entitlements.plus &&
+                        !anotherFundedAllowance &&
+                        !fundedThrough ? (
+                          "Not Established"
+                        ) : (
+                          <DateLabel
+                            value={
+                              a.entitlements.plus &&
+                              !anotherFundedAllowance &&
+                              fundedThrough
+                                ? fundedThrough
+                                : a.entitlements.resetAt
+                            }
+                          />
+                        )}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
-                <p className="small muted">Purchased introductions do not expire.</p>
-                {!a.entitlements.fullAccess && <PurchaseButton
-                  kind="introductions"
-                  title="Review Credit Pack"
-                  className={buttonVariants({ variant: "outline" })}
-                />}
+                <p className="small muted">
+                  Purchased introductions do not expire.
+                </p>
+                {!a.entitlements.fullAccess && (
+                  <PurchaseButton
+                    kind="introductions"
+                    title="Review Credit Pack"
+                    className={buttonVariants({ variant: "outline" })}
+                  />
+                )}
               </PricingCard>
             </div>
             <ErrorBox error={task.error} />
-            <section className="billing-section">
-              <h2>Purchase History</h2>
+            <section className="billing-section" hidden={tab !== "orders"}>
+              <h2 className="sr-only">Purchase History</h2>
               {!a.orders.length ? (
                 <Empty
                   title="No Purchases"
@@ -181,31 +396,79 @@ export function Billing() {
                 />
               ) : (
                 <div className="order-list">
+                  <div className="commerce-order-labels" aria-hidden="true">
+                    <span>Item</span>
+                    <span>Date</span>
+                    <span>Amount</span>
+                    <span>Status</span>
+                    <span>Continue</span>
+                  </div>
                   {a.orders.map((o) => (
                     <article className="order-row" key={o.id}>
-                      <div>
+                      <div className="commerce-order-item">
+                        <span
+                          className="commerce-order-icon"
+                          aria-hidden="true"
+                        >
+                          {o.kind === "course" ? (
+                            <GraduationCap size={25} />
+                          ) : o.kind === "resource" ? (
+                            <FileText size={25} />
+                          ) : o.kind === "session" ? (
+                            <CalendarBlank size={25} />
+                          ) : (
+                            <ShoppingBag size={25} />
+                          )}
+                        </span>
                         <strong>{o.quote.title}</strong>
                         <p className="small muted">
-                          <DateLabel value={o.createdAt} /> · {o.id.slice(-8)}
+                          {label(o.kind)} · {o.id.slice(-8)}
                         </p>
                       </div>
-                      <Badge>{o.zeroPriceConfirmed || o.quote.total === 0 && ["paid", "partially-refunded", "refunded"].includes(o.status) ? "No Charge" : label(o.status)}</Badge>
-                      {o.membershipFulfillmentHeld && <p className="info-box">Membership fulfillment needs review. Your current membership remains unchanged.</p>}
+                      <span className="commerce-order-date">
+                        <DateLabel value={o.createdAt} />
+                      </span>
+                      <Badge tone={["paid", "partially-refunded"].includes(o.status) ? "commerce-confirmed" : ["refunded", "failed"].includes(o.status) ? "commerce-refunded" : ["refund-pending", "disputed"].includes(o.status) ? "commerce-attention" : "neutral"}>
+                        {o.zeroPriceConfirmed ||
+                        (o.quote.total === 0 &&
+                          ["paid", "partially-refunded", "refunded"].includes(
+                            o.status,
+                          ))
+                          ? "No Charge"
+                          : label(o.status)}
+                      </Badge>
+                      {o.membershipFulfillmentHeld && (
+                        <p className="info-box">
+                          Membership fulfillment needs review. Your current
+                          membership remains unchanged.
+                        </p>
+                      )}
                       <strong>{dollars(o.totalPaid || o.quote.total)}</strong>
                       <div className="actions">
-                        {o.kind === "course" && o.targetId && <Link className="text-link" to={`/learning/courses/${encodeURIComponent(o.targetId)}`}>View Course</Link>}
-                        {o.buyerId === person?.id && o.targetId && ["resource", "session"].includes(o.kind) && <Link className="text-link" to={o.kind === "resource" ? `/learning/${encodeURIComponent(o.targetId)}` : `/learning/sessions/${encodeURIComponent(o.targetId)}`}>{o.kind === "resource" ? "View Resource" : "View Session or Challenge"}</Link>}
-                        {o.receiptUrl && (
-                          <a
+                        {o.kind === "course" && o.targetId && (
+                          <Link
                             className="text-link"
-                            href={o.receiptUrl}
-                            target="_blank"
-                            rel="noreferrer"
+                            to={`/learning/courses/${encodeURIComponent(o.targetId)}`}
                           >
-                            {a.mode === "demo" ? "Demo Receipt" : "Receipt"}
-                            <ArrowUpRight size={14} />
-                          </a>
+                            View Course
+                          </Link>
                         )}
+                        {o.buyerId === person?.id &&
+                          o.targetId &&
+                          ["resource", "session"].includes(o.kind) && (
+                            <Link
+                              className="text-link"
+                              to={
+                                o.kind === "resource"
+                                  ? `/learning/${encodeURIComponent(o.targetId)}`
+                                  : `/learning/sessions/${encodeURIComponent(o.targetId)}`
+                              }
+                            >
+                              {o.kind === "resource"
+                                ? "View Resource"
+                                : "View Session or Challenge"}
+                            </Link>
+                          )}
                         {["pending", "refund-pending", "disputed"].includes(
                           o.status,
                         ) && (
@@ -239,28 +502,48 @@ export function Billing() {
                               : "Resume Checkout"}
                           </button>
                         )}
-                        {o.kind !== "course" && ["paid", "partially-refunded"].includes(o.status) && (
-                          <button
-                            className="text-link"
-                            onClick={() => {
-                              openRefund(o);
-                            }}
-                          >
-                            Request or Approve Refund
-                          </button>
-                        )}
+                        {o.kind !== "course" &&
+                          ["paid", "partially-refunded"].includes(o.status) && (
+                            <button
+                              className="text-link"
+                              onClick={() => {
+                                openRefund(o);
+                              }}
+                            >
+                              Request or Approve Refund
+                            </button>
+                          )}
                       </div>
-                      {o.kind === "course" && <details className="course-order-details"><summary>Purchase & Refund Details</summary>{o.courseFulfillmentHeld && <p>Payment confirmed. Course access is awaiting review.</p>}<CourseRefund orderId={o.id} /></details>}
+                      {o.kind === "course" && (
+                        <details className="course-order-details">
+                          <summary>Purchase & Refund Details</summary>
+                          {o.courseFulfillmentHeld && (
+                            <p>
+                              Payment confirmed. Course access is awaiting
+                              review.
+                            </p>
+                          )}
+                          <CourseRefund orderId={o.id} />
+                        </details>
+                      )}
                     </article>
                   ))}
                 </div>
               )}
             </section>
+            {!a.refunds.length && tab === "refunds" && (
+              <Empty
+                icon="products"
+                title="No Refund Requests"
+                body="Your refund requests and their current outcomes appear here."
+              />
+            )}
             {a.refunds.length > 0 && (
-              <section className="billing-section">
-                <h2>Refund Requests</h2>
+              <section className="billing-section" hidden={tab !== "refunds"}>
+                <h2 className="sr-only">Refund Requests</h2>
                 {a.refunds.map((r) => {
-                  const order = r.order || a.orders.find((o) => o.id === r.orderId);
+                  const order =
+                    r.order || a.orders.find((o) => o.id === r.orderId);
                   return (
                     <article className="panel" key={r.key}>
                       <strong>
@@ -271,13 +554,17 @@ export function Billing() {
                       {r.decision && <p>{r.decision}</p>}
                       {r.status === "needs-review" &&
                         order &&
-                        ((order.kind !== "course" && order.sellerId === person?.id) ||
+                        ((order.kind !== "course" &&
+                          order.sellerId === person?.id) ||
                           (a as any).administrator) && (
                           <div className="actions">
                             <button
                               className="button subtle"
                               onClick={() => {
-                                openRefund(order, { requestId: r.requestId || r.key, reason: r.reason });
+                                openRefund(order, {
+                                  requestId: r.requestId || r.key,
+                                  reason: r.reason,
+                                });
                               }}
                             >
                               Approve Refund
@@ -300,7 +587,7 @@ export function Billing() {
                 })}
               </section>
             )}
-            <section className="billing-section">
+            <section className="billing-section" hidden={tab !== "credits"}>
               <h2>Introduction Ledger</h2>
               {!a.credits.length ? (
                 <p>No introduction activity yet.</p>
@@ -335,15 +622,47 @@ export function Billing() {
           </>
         )}
       </DataState>
-      {a?.pagination && <PageNavigation page={a.pagination.page} pageSize={a.pagination.pageSize} total={Math.max(a.pagination.ordersTotal, a.pagination.creditsTotal, a.pagination.refundsTotal)} pending={state.loading} onPage={selectPage} label="Billing History Pages" />}
-      {a && <CreatorPayments seller={a.seller} refresh={state.refresh} />}
-      {a && (a.seller.status !== "not-started" || a.orders.some(order => order.sellerId === person?.id)) && <StorePayouts />}
+      {a?.pagination && (
+        <PageNavigation
+          page={a.pagination.page}
+          pageSize={a.pagination.pageSize}
+          total={
+            tab === "orders"
+              ? a.pagination.ordersTotal
+              : tab === "refunds"
+                ? a.pagination.refundsTotal
+                : tab === "credits"
+                  ? a.pagination.creditsTotal
+                  : 0
+          }
+          pending={state.loading}
+          onPage={selectPage}
+          label="Billing History Pages"
+        />
+      )}
+      {a && (
+        <div hidden={tab !== "creator"}>
+          <CreatorPayments seller={a.seller} refresh={state.refresh} />
+          {(a.seller.status !== "not-started" ||
+            a.orders.some((order) => order.sellerId === person?.id)) && (
+            <StorePayouts />
+          )}
+        </div>
+      )}
+      <footer className="commerce-billing-help">
+        <p>Access and refunds follow each order's current status.</p>
+        <Link className="text-link" to="/help">
+          Help & Billing Questions <ArrowUpRight size={17} />
+        </Link>
+      </footer>
       {cancel && (
         <Confirm
           title="Cancel Plus Renewal?"
-          body={a?.entitlements.fullAccess
-            ? "This cancels your existing paid Plus renewal. Your complimentary access, purchases and unused purchased credits are preserved."
-            : "Plus continues through the paid period. Your profile, projects, messages, purchases and unused purchased credits are preserved."}
+          body={
+            a?.entitlements.fullAccess
+              ? "This cancels your existing paid Plus renewal. Your complimentary access, purchases and unused purchased credits are preserved."
+              : "Plus continues through the paid period. Your profile, projects, messages, purchases and unused purchased credits are preserved."
+          }
           confirmLabel="Cancel Renewal"
           onClose={() => setCancel(false)}
           onConfirm={async () => {
@@ -368,20 +687,37 @@ export function Billing() {
                     reason,
                   );
                 else {
-                  const input = refundIntent || { requestId: refundRequestId, reason };
+                  const input = refundIntent || {
+                    requestId: refundRequestId,
+                    reason,
+                  };
                   if (!saveRefundIntent(refundScope(refund.id), input)) {
                     setIntentDurable(false);
-                    throw new Error("The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry.");
+                    throw new Error(
+                      "The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry.",
+                    );
                   }
                   setRefundIntent(input);
                   setIntentDurable(true);
-                  try { await expansionServices.commerce.refund(refund.id, input.requestId, input.reason, input.amount); }
-                  catch (error) {
-                    if (definitiveRefundFailure(error)) { clearRefundIntent(refundScope(refund.id)); setRefundIntent(undefined); }
+                  try {
+                    await expansionServices.commerce.refund(
+                      refund.id,
+                      input.requestId,
+                      input.reason,
+                      input.amount,
+                    );
+                  } catch (error) {
+                    if (definitiveRefundFailure(error)) {
+                      clearRefundIntent(refundScope(refund.id));
+                      setRefundIntent(undefined);
+                    }
                     throw error;
                   }
-                  clearRefundIntent(refundScope(refund.id)); setRefundIntent(undefined);
-                  toast("Refund request recorded. Check its current status in Refund Requests.");
+                  clearRefundIntent(refundScope(refund.id));
+                  setRefundIntent(undefined);
+                  toast(
+                    "Refund request recorded. Check its current status in Refund Requests.",
+                  );
                 }
                 setRefund(undefined);
                 await state.refresh();
@@ -406,8 +742,19 @@ export function Billing() {
               Buyers submit a request. Sellers and administrators can approve
               eligible refunds.
             </p>
-            {!decline && refundIntent && <p role="status">This request's identity and reason are preserved. Continuing resumes the same request rather than creating another refund.</p>}
-            {!intentDurable && <p role="alert">Browser session storage is unavailable. The refund has not been submitted because its retry identity could not be preserved. Your edits are still here.</p>}
+            {!decline && refundIntent && (
+              <p role="status">
+                This request's identity and reason are preserved. Continuing
+                resumes the same request rather than creating another refund.
+              </p>
+            )}
+            {!intentDurable && (
+              <p role="alert">
+                Browser session storage is unavailable. The refund has not been
+                submitted because its retry identity could not be preserved.
+                Your edits are still here.
+              </p>
+            )}
             <ErrorBox error={task.error} />
             <button className="button" disabled={task.pending}>
               {task.pending ? (
@@ -423,29 +770,87 @@ export function Billing() {
           </form>
         </Modal>
       )}
-    </>
+    </AccountPage>
   );
 }
 
-function CreatorPayments({ seller, refresh }: { seller: { status: string; chargesEnabled: boolean; payoutsEnabled: boolean }; refresh: () => Promise<unknown> }) {
-  const { application } = useApp(), person = usePerson(), task = useTask();
-  const scope = `${application}:${person?.id}`, currentScope = useRef(scope);
+function CreatorPayments({
+  seller,
+  refresh,
+}: {
+  seller: { status: string; chargesEnabled: boolean; payoutsEnabled: boolean };
+  refresh: () => Promise<unknown>;
+}) {
+  const { application } = useApp(),
+    person = usePerson(),
+    task = useTask();
+  const scope = `${application}:${person?.id}`,
+    currentScope = useRef(scope);
   currentScope.current = scope;
-  const ready = seller.status === "ready" && seller.chargesEnabled && seller.payoutsEnabled;
-  return <section id="creator-payments" className="billing-section panel form-stack">
-    <div className="section-heading"><h2>Creator Payments</h2><Badge>{ready ? "Ready" : seller.status === "not-started" ? "Not Set Up" : "Setup Needs Attention"}</Badge></div>
-    <p>Set up payments before publishing a seller-backed paid Resource or Session, or agreeing to paid work through Foundry. Marketplace store payments are managed separately.</p>
-    {!ready && <p className="small muted">The current provider status must permit charges and payouts before paid offers can proceed. Free and valid no-charge access remain available under their normal requirements.</p>}
-    <div className="actions">
-      <button className="button" disabled={task.pending} onClick={() => void task.run(async () => {
-        const requestedScope = currentScope.current;
-        const result = await expansionServices.commerce.seller(ready ? "dashboard" : "onboard");
-        if (requestedScope !== currentScope.current) return;
-        if (result.url) window.location.assign(result.url);
-        else await refresh();
-      })}>{task.pending ? <Pending /> : ready ? "Manage Creator Payments" : "Set Up Creator Payments"}</button>
-      <button className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { await expansionServices.commerce.seller("refresh"); await refresh(); })}>Refresh Payment Status</button>
-    </div>
-    <ErrorBox error={task.error} />
-  </section>;
+  const ready =
+    seller.status === "ready" && seller.chargesEnabled && seller.payoutsEnabled;
+  return (
+    <section id="creator-payments" className="billing-section panel form-stack">
+      <div className="section-heading">
+        <h2>Creator Payments</h2>
+        <Badge>
+          {ready
+            ? "Ready"
+            : seller.status === "not-started"
+              ? "Not Set Up"
+              : "Setup Needs Attention"}
+        </Badge>
+      </div>
+      <p>
+        Set up payments before publishing a seller-backed paid Resource or
+        Session, or agreeing to paid work through Foundry. Marketplace store
+        payments are managed separately.
+      </p>
+      {!ready && (
+        <p className="small muted">
+          The current provider status must permit charges and payouts before
+          paid offers can proceed. Free and valid no-charge access remain
+          available under their normal requirements.
+        </p>
+      )}
+      <div className="actions">
+        <button
+          className="button"
+          disabled={task.pending}
+          onClick={() =>
+            void task.run(async () => {
+              const requestedScope = currentScope.current;
+              const result = await expansionServices.commerce.seller(
+                ready ? "dashboard" : "onboard",
+              );
+              if (requestedScope !== currentScope.current) return;
+              if (result.url) window.location.assign(result.url);
+              else await refresh();
+            })
+          }
+        >
+          {task.pending ? (
+            <Pending />
+          ) : ready ? (
+            "Manage Creator Payments"
+          ) : (
+            "Set Up Creator Payments"
+          )}
+        </button>
+        <button
+          className="button subtle"
+          disabled={task.pending}
+          onClick={() =>
+            void task.run(async () => {
+              await expansionServices.commerce.seller("refresh");
+              await refresh();
+            })
+          }
+        >
+          Refresh Payment Status
+        </button>
+      </div>
+      <ErrorBox error={task.error} />
+    </section>
+  );
 }

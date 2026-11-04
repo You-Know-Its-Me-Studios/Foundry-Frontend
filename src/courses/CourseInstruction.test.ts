@@ -21,3 +21,5 @@ it("does not silently renumber a nonsequential authored instruction", () => {
   expect(html).toContain('<ol start="1"><li>First</li></ol>');
   expect(html).toContain('<ol start="3"><li>Third</li></ol>');
 });
+
+it("preserves the default quote presentation for shared consumers", () => { const html = renderToStaticMarkup(createElement(CourseInstruction, { text: "> Existing shared text" })); expect(html).toContain("<p>&gt; Existing shared text</p>"); expect(html).not.toContain("<blockquote>"); });

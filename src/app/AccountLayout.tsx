@@ -1,13 +1,16 @@
-import { Outlet, useLocation } from "react-router-dom";
-import { SectionNavigation } from "../components/SectionNavigation";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Outlet, Link, useLocation } from "react-router-dom";
+import { CaretDown, Bell, CreditCard, Globe, ShieldCheck, SignIn, UserCircle } from "@phosphor-icons/react";
+import { PageHead } from "../components/ui";
+import "./account-layout.css";
 
 const destinations = [
-  ["/workspace/settings", "Profile & Privacy"],
-  ["/workspace/account", "Account & Sign-In"],
-  ["/workspace/security", "Security"],
-  ["/workspace/notifications/preferences", "Notification Preferences"],
-  ["/workspace/billing", "Billing & Introductions"],
-  ["/workspace/publishing", "Portfolio Publishing"],
+  ["/workspace/settings", "Profile & Privacy", UserCircle],
+  ["/workspace/account", "Account & Sign-In", SignIn],
+  ["/workspace/security", "Security", ShieldCheck],
+  ["/workspace/notifications/preferences", "Notification Preferences", Bell],
+  ["/workspace/billing", "Billing & Introductions", CreditCard],
+  ["/workspace/publishing", "Portfolio Publishing", Globe],
 ] as const;
 
 const normalizedPath = (pathname: string) => pathname.replace(/\/+$/, "");
@@ -18,12 +21,38 @@ export function isAccountDestination(pathname: string) {
 }
 
 export function AccountLayout() {
+  return <div className="account-workspace"><Outlet /></div>;
+}
+
+export function AccountPage({ title, body, actions, children, footer, className = "" }: {
+  title: string;
+  body?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+}) {
   const { pathname } = useLocation();
+  const chooser = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (chooser.current) chooser.current.open = false;
+  }, [pathname]);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => { if (chooser.current?.open && !chooser.current.contains(event.target as Node)) chooser.current.open = false; };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && chooser.current?.open) { event.preventDefault(); chooser.current.open = false; chooser.current.querySelector("summary")?.focus(); } };
+    document.addEventListener("pointerdown", outside); document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, []);
   const current = pathname.startsWith("/workspace/portfolio/") ? "/workspace/publishing" : normalizedPath(pathname);
   return (
-    <div className={`account-workspace${current === "/workspace/notifications/preferences" ? " account-workspace-preferences" : ""}`}>
-      <SectionNavigation label="Profile and Account" value={current} items={destinations.map(([href, label]) => ({ value: href, href, label }))} />
-      <Outlet />
-    </div>
+    <section className={`account-page ${className}`}>
+      <details className="account-section-chooser" ref={chooser}><summary>Profile & Account<CaretDown size={20} aria-hidden="true" /></summary><nav aria-label="Account Sections">{destinations.map(([href, label]) => <Link key={href} to={href} className={current === href ? "active" : undefined} aria-current={current === href ? "page" : undefined}>{label}</Link>)}<Link to="/workspace">Return to Workspace</Link></nav></details>
+      <PageHead title={title} body={body} actions={actions} variant="operational" />
+      <div className="account-page-columns">
+        <nav className="account-section-navigation" aria-label="Profile and Account">{destinations.map(([href, label, Icon]) => <Link key={href} to={href} className={current === href ? "active" : undefined} aria-current={current === href ? "page" : undefined}><Icon size={19} aria-hidden="true" /><span>{label}</span></Link>)}</nav>
+        <div className="account-page-content">{children}</div>
+      </div>
+      {footer && <footer className="account-page-footer">{footer}</footer>}
+    </section>
   );
 }

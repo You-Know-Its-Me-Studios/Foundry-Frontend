@@ -52,7 +52,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
   const [handle, setHandle] = useState("");
   const [intent, setIntent] = useState<Profile["intent"]>("explore");
   return (
-    <div className="account-page container section">
+    <div className="demo-account-page container section">
       <div className="account-intro">
         <p className="eyebrow">Your Foundry Workspace</p>
         <h1>{register ? "Create a Demo Profile" : "Demo Sign-In"}</h1>

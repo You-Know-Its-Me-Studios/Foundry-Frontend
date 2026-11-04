@@ -55,6 +55,7 @@ import {
   Badge,
   Confirm,
   UploadField,
+  MediaImage,
   Unavailable,
   Empty,
 } from "../components/ui";
@@ -72,6 +73,7 @@ function ArrayEditor({
     { key: string; title: string; options?: string[]; type?: string }[]
   > = {
     sections: [
+      { key: "kind", title: "Section Type", options: ["content", "worked-example"] },
       { key: "heading", title: "Heading" },
       { key: "body", title: "Content", type: "area" },
     ],
@@ -1261,6 +1263,7 @@ export function CommunityEditor() {
                 <p>Before publishing this paid offer or accepting the paid agreement, its seller must have current payment readiness. The server checks the actual seller and offer when you proceed.</p>
                 <Link className="text-link" to="/workspace/billing#creator-payments">Review Creator Payments in Billing & Introductions</Link>
               </section>}
+              {kind === "sessions" && <fieldset className="panel editor-fieldset"><legend>Session Image (Optional)</legend><UploadField destinationKey={`session-image:${id}`} imageOnly label="Session Image" onStored={mediaId => update("mediaIds", [mediaId])} />{form.mediaIds?.[0] && <><MediaImage mediaId={form.mediaIds[0]} alt="Session Image Preview" className="learning-session-image-preview" /><button type="button" className="text-link" onClick={() => update("mediaIds", [])}>Remove Image</button></>}</fieldset>}
               {[...new Set(fields.map((f) => f.group || "Details"))].map(
                 (group) => (
                   <fieldset className="panel editor-fieldset" key={group}>

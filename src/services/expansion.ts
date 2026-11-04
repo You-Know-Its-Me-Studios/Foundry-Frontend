@@ -86,7 +86,11 @@ export class HttpExpansion implements ExpansionServices {
     introduction: (id) => request(`/commerce/introduction/${id}`),
   };
   administration: ExpansionServices["administration"] = {
-    report: (section = "overview", page = 1) => request(`/administration?section=${encodeURIComponent(section)}&page=${page}&pageSize=25`),
+    report: (section = "overview", page = 1, query = {}) => {
+      const params = new URLSearchParams({ section, page: String(page), pageSize: "25" });
+      for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== "") params.set(key, String(value));
+      return request(`/administration?${params}`);
+    },
     pricing: (input: unknown) =>
       request("/administration/pricing", "POST", input),
     reconcile: () => request("/administration/reconcile", "POST"),

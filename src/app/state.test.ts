@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   session: vi.fn(),
   summary: vi.fn(),
   notifications: vi.fn(),
+  notificationSummary: vi.fn(),
   reconcile: vi.fn(),
   retryListeners: new Set<() => void>(),
 }));
@@ -40,7 +41,7 @@ vi.mock("../services/connection", () => ({
 }));
 vi.mock("../services/data", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../services/data")>()),
-  notificationServices: { list: mocks.notifications },
+  notificationServices: { list: mocks.notifications, summary: mocks.notificationSummary },
 }));
 import { AppProvider, useApp } from "./state";
 import { RequireSession } from "../components/ui";
@@ -189,6 +190,7 @@ beforeEach(() => {
       Promise.resolve({ profileId: mocks.user, areas: [], stores: [] }),
     );
   mocks.notifications.mockReset().mockImplementation(async () => ({ profileId: mocks.user, items: [], total: 0, unread: 0, cutoff: "boundary", page: 1, pageSize: 6 }));
+  mocks.notificationSummary.mockReset().mockImplementation(async () => ({ profileId: mocks.user, unread: 0, total: 0, cutoff: "boundary" }));
   observed = [];
   container = document.createElement("div");
   document.body.append(container);
@@ -421,4 +423,18 @@ it("cancels a dismissed notification read and cannot install its late result", a
     await completion;
   });
   expect(latest.data.notifications).toEqual([]);
+});
+
+it("does not start optional notification reads during required setup and resumes them after authoritative completion", async () => {
+  mocks.user = "member-a";
+  mocks.session.mockImplementation(async () => { const value = session(mocks.user); return { ...value, account: { ...value.account!, onboardingRequired: true } }; });
+  await mount();
+  await act(async () => { await latest.refreshNotificationSummary(); await latest.refreshNotifications(); });
+  expect(mocks.notificationSummary).not.toHaveBeenCalled();
+  expect(mocks.notifications).not.toHaveBeenCalled();
+  expect(latest.account?.onboardingRequired).toBe(true);
+  mocks.session.mockImplementation(async () => session(mocks.user));
+  await act(async () => { await latest.refresh(); await latest.refreshNotificationSummary(); });
+  expect(mocks.notificationSummary).toHaveBeenCalledOnce();
+  expect(latest.notificationSummary?.profileId).toBe("member-a");
 });

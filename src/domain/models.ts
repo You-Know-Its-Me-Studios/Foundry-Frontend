@@ -155,6 +155,7 @@ export interface Profile extends DemoMetadata {
   aiWorkflow: string[];
   portfolioUrl?: string;
   portfolio: PortfolioItem[];
+  workPreview?: Pick<PortfolioItem, "id" | "title" | "mediaId" | "kind">;
   avatar?: string;
   avatarMediaId?: string;
   visibility: "public" | "members" | "private";

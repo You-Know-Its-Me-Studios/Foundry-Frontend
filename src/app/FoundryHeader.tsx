@@ -21,13 +21,14 @@ export const FoundryHeader = forwardRef<HTMLElement, {
 }>(function FoundryHeader({ pathname, open = false, collapsed, alloy, unread, unreadError, account, toggleRef, onToggle, onBlur, onAccountFocus }, ref) {
   return <header className="site-header" ref={ref} data-navigation={collapsed === undefined ? undefined : collapsed ? "collapsed" : "inline"} onBlur={onBlur}>
     <div className="site-header-inner">
+        <button ref={toggleRef} className="icon-button site-navigation-toggle" type="button" aria-label={open ? "Close Navigation" : "Open Navigation"} aria-expanded={open} aria-controls="app-navigation" disabled={!onToggle} aria-busy={!onToggle || undefined} onClick={onToggle}>
+          {open ? <X size={23} /> : <List size={23} />}
+        </button>
       <Link className="brand" to="/" aria-label="Foundry Home"><img src="/media/foundry-mark.webp?v=amber" alt="" /><span>foundry</span></Link>
       <HeaderNavigation pathname={pathname} open={open} alloy={alloy} unread={unread} unreadError={unreadError} />
       <div className="header-actions" onFocusCapture={onAccountFocus}>
         <HeaderAccountSlot>{account}</HeaderAccountSlot>
-        <button ref={toggleRef} className="icon-button site-navigation-toggle" type="button" aria-label={open ? "Close Navigation" : "Open Navigation"} aria-expanded={open} aria-controls="app-navigation" disabled={!onToggle} aria-busy={!onToggle || undefined} onClick={onToggle}>
-          {open ? <X size={23} /> : <List size={23} />}
-        </button>
+
       </div>
     </div>
   </header>;

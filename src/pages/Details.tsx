@@ -1,6 +1,8 @@
+import { PageFrame } from "../components/PageFrame";
+import "./foundry-details.css";
 import { PageNavigation } from "../components/PageNavigation";
 import { BrowseLink, BrowseReturn } from "../components/BrowseReturn";
-import { ScopedData, useRouteData } from "../app/data";
+import { DataPagination, ScopedData, useRouteData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { CourseCompletions } from "../courses/CourseCompletions";
 import { isDemoMode } from "../services/api";
@@ -32,7 +34,7 @@ import {
 } from "../components/ProfileFeatures";
 import { categoryLabels } from "../domain/labels";
 import { useRef, useState, type FormEvent } from "react";
-import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -68,11 +70,17 @@ import {
 } from "../components/ui";
 export function ProjectDetail() {
   const { projectId } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { data, services } = useApp();
+  const routeState = useRouteData();
   const person = usePerson();
   const p = data.projects.find((p) => p.id === projectId);
   useEngagementTracking("project", p?.id);
   const task = useTask();
+  const sectionFromHash = location.hash.slice(1), sectionFromQuery = new URLSearchParams(location.search).get("tab") || "overview";
+  const selectedSection = ["evidence", "roles", "updates", "team"].includes(sectionFromHash) ? sectionFromHash : ["evidence", "roles", "updates", "team"].includes(sectionFromQuery) ? sectionFromQuery : "overview";
+  const sectionDestination = (section: string) => { const query = new URLSearchParams(location.search); section === "overview" ? query.delete("tab") : query.set("tab", section); query.delete("page"); query.delete("collection"); return { pathname: location.pathname, search: query.size ? `?${query}` : "", hash: "" }; };
   if (!p) return <Unavailable label="Project" />;
   const roles = data.roles.filter((r) => r.projectId === p.id);
   const owner = data.profiles.find((x) => x.id === p.ownerId);
@@ -83,7 +91,7 @@ export function ProjectDetail() {
   const milestones = data.milestones.filter((m) => m.projectId === p.id);
   const follows = data.follows.some((f) => f.projectId === p.id);
   return (
-    <div className="detail-page project-detail-page">
+    <PageFrame className="detail-page project-detail-page">
       <div className="container detail-top">
         <BrowseReturn paths={["/projects"]} fallback="/projects" label="All Projects" />
         <div className="detail-heading">
@@ -106,19 +114,11 @@ export function ProjectDetail() {
             <h1>{p.name}</h1>
             <p className="lede">{p.tagline}</p>
           </div>
-          <div className="actions">
-            <SaveButton kind="project" targetId={p.id} />
-            <InterestAction project={p} />
-            {person?.id === p.ownerId ? (
+          {person?.id === p.ownerId && <div className="actions">
               <Link className="button" to={`/manage/${p.id}`}>
                 Manage Project <ArrowRight size={17} />
               </Link>
-            ) : (
-              <a className="button" href="#roles">
-                View roles <ArrowRight size={17} />
-              </a>
-            )}
-          </div>
+          </div>}
         </div>
         {p.status === "draft" && (
           <div className="info-box">
@@ -130,49 +130,25 @@ export function ProjectDetail() {
       </div>
       <div className="project-section-navigation">
         <div className="container">
-          <nav className="anchor-nav" aria-label="Project Sections">
-            <a href="#overview">Overview</a>
-            <a href="#evidence">Evidence</a>
-            <a href="#roles">
-              Roles ({roles.filter((r) => r.status === "open").length})
-            </a>
-            <a href="#updates">Updates</a>
-            <a href="#team">Team</a>
+          <nav className="anchor-nav" aria-label="Project Sections">{[["overview", "Overview"], ["evidence", "Work You Can Inspect"], ["roles", `Open Roles (${roles.filter(role => role.status === "open").length})`], ["updates", "Updates"], ["team", "Team"]].map(([key, label]) => <Link key={key} to={sectionDestination(key)} aria-current={selectedSection === key ? "location" : undefined}>{label}</Link>)}
           </nav>
         </div>
       </div>
-      <figure className="container project-cover">
-        <ProjectMedia project={p} large />
-        <figcaption className="cover-note">
-          {!isDemoMode
-            ? "Project Media"
-            : p.cover
-              ? p.category === "game"
-                ? "Environment reference · fictional sample project"
-                : "Product Interface · Sample Mockup"
-              : "Project Summary"}
-        </figcaption>
-      </figure>
       <div className="container project-detail-body">
         <div className="project-content">
-          <section id="overview" className="detail-section">
+          {selectedSection === "overview" && <section id="overview" className="detail-section">
             <p className="eyebrow">The Project</p>
             <h2>What We’re Making</h2>
             <p className="body-large">{p.overview}</p>
-            <div className="completed-block">
-              <CheckCircle size={24} />
-              <div>
-                <h3>What Already Exists</h3>
-                <p>{p.completed}</p>
-              </div>
-            </div>
+            <details className="completed-block"><summary>What Already Exists</summary><p>{p.completed}</p></details>
             <div className="next-block">
               <span className="eyebrow">Next Milestone</span>
               <h3>{p.nextMilestone}</h3>
             </div>
-          </section>
-          <section id="evidence" className="detail-section">
+          </section>}
+          {["overview", "evidence"].includes(selectedSection) && <section id="evidence" className="detail-section">
             <h2>Work You Can Inspect</h2>
+            <div className="project-evidence-layout"><figure className="project-cover"><ProjectMedia project={p} large /></figure>
             <div className="evidence-list">
               {p.evidence.map((e) => (
                 <article className="evidence-card" key={e.id}>
@@ -206,9 +182,9 @@ export function ProjectDetail() {
                   </div>
                 </article>
               ))}
-            </div>
-          </section>
-          <section id="roles" className="detail-section">
+            </div></div>
+          </section>}
+          {selectedSection === "roles" && <section id="roles" className="detail-section">
             <div className="section-heading">
               <h2>Where You Could Contribute</h2>
               <Badge>
@@ -260,9 +236,10 @@ export function ProjectDetail() {
                 body="The owner is still defining the next contribution. Follow this project for updates."
               />
             )}
-          </section>
-          <section className="detail-section">
-            <h2>How AI Fits into the Work</h2>
+            <DataPagination collection="roles" selectCollection />
+          </section>}
+          {["overview", "evidence"].includes(selectedSection) && <details className="detail-section project-ai-disclosure">
+            <summary>How AI Fits into the Work</summary>
             <dl className="editorial-dl">
               <dt>Tools</dt>
               <dd>{p.aiTools}</dd>
@@ -271,8 +248,8 @@ export function ProjectDetail() {
               <dt>Human Review</dt>
               <dd>{p.humanReview}</dd>
             </dl>
-          </section>
-          <section id="updates" className="detail-section">
+          </details>}
+          {selectedSection === "updates" && <section id="updates" className="detail-section">
             <h2>Project Updates</h2>
             {updates.length ? (
               <ActivityTimeline
@@ -290,8 +267,9 @@ export function ProjectDetail() {
                 body="Published progress notes will appear here when the owner shares them."
               />
             )}
-          </section>
-          <section id="team" className="detail-section">
+            <DataPagination collection="updates" selectCollection />
+          </section>}
+          {selectedSection === "team" && <section id="team" className="detail-section">
             <h2>The People Responsible</h2>
             <div className="team-grid">
               {team.map((m) => {
@@ -316,8 +294,9 @@ export function ProjectDetail() {
                 );
               })}
             </div>
-          </section>
-          <section className="detail-section">
+            <DataPagination collection="memberships" selectCollection />
+          </section>}
+          {selectedSection === "overview" && <section className="detail-section">
             <h2>Collaboration Expectations</h2>
             <p>{p.expectations}</p>
             <details>
@@ -341,13 +320,36 @@ export function ProjectDetail() {
                 ))}
               </dl>
             </details>
-          </section>
-          <Freshness projectId={p.id} />
-          <ProjectExtras projectId={p.id} />
+          </section>}
+          {selectedSection === "overview" && <><Freshness projectId={p.id} /><ProjectExtras projectId={p.id} /></>}
         </div>
         <aside className="project-sidebar">
-          <div className="sidebar-box">
-            <p className="eyebrow">Project Details</p>
+          <section className="sidebar-box project-contribution-summary"><h2>Where You Could Contribute</h2><p>{p.interestNeeds || "Review the open roles and the contribution each one needs."}</p>{roles.filter(role => role.status === "open").slice(0, 3).map(role => <BrowseLink key={role.id} to={`/projects/${p.id}/roles/${role.id}`} className="project-role-preview"><FileText size={25} /><span><strong>{role.title}</strong><span>{role.description}</span><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><ArrowRight size={18} /></BrowseLink>)}<Link className="button full" to={sectionDestination("roles")}>View Open Roles</Link><div className="actions project-follow-actions"><SaveButton kind="project" targetId={p.id} />            <button
+              className="button subtle full"
+              disabled={task.pending}
+              onClick={() => {
+                if (!person) {
+                  navigate(`/sign-in?next=${encodeURIComponent(`/projects/${p.id}`)}`);
+                  return;
+                }
+                void task.run(
+                  () => services.library.follow(p.id, !follows),
+                  follows
+                    ? "Unfollowed project."
+                    : "Following project updates.",
+                );
+              }}
+            >
+              {controlLabel(
+                follows ? <Check size={18} /> : <Users size={18} />,
+              )}
+              {controlLabel(" ")}
+              {controlLabel(follows ? "Following updates" : "Follow updates")}
+            </button>
+            <ErrorBox error={task.error} /></div><InterestAction project={p} /></section>
+          <section className="sidebar-box"><div className="section-heading"><h2>Team <span className="muted">({routeState.counts?.memberships ?? team.length})</span></h2><Link className="text-link" to={sectionDestination("team")}>View Team →</Link></div><div className="project-team-preview">{team.map(member => { const profile = data.profiles.find(profile => profile.id === member.profileId); return profile ? <Link key={member.id} to={`/people/${profile.id}`}><Avatar person={profile} size="medium" /><span>{profile.name}</span></Link> : <span key={member.id}>Private Profile</span>; })}</div></section>
+          {updates.length > 0 && <section className="sidebar-box"><div className="section-heading"><h2>{Number(new URLSearchParams(location.search).get("page") || 1) === 1 ? "Latest Update" : "Project Update"}</h2><DateLabel value={updates[0].createdAt} /></div><h3>{updates[0].title}</h3><p>{updates[0].body}</p><Link className="text-link" to={sectionDestination("updates")}>Read Updates →</Link></section>}
+          <details className="sidebar-box project-metadata"><summary>Project Details</summary>
             <dl>
               <dt>Development</dt>
               <dd>{enumLabel(p.stage)}</dd>
@@ -372,34 +374,9 @@ export function ProjectDetail() {
                 )}
               </div>
             </div>
-            <button
-              className="button subtle full"
-              disabled={task.pending}
-              onClick={() => {
-                if (!person) {
-                  window.location.assign(
-                    `/sign-in?next=${encodeURIComponent(`/projects/${p.id}`)}`,
-                  );
-                  return;
-                }
-                void task.run(
-                  () => services.library.follow(p.id, !follows),
-                  follows
-                    ? "Unfollowed project."
-                    : "Following project updates.",
-                );
-              }}
-            >
-              {controlLabel(
-                follows ? <Check size={18} /> : <Users size={18} />,
-              )}
-              {controlLabel(" ")}
-              {controlLabel(follows ? "Following updates" : "Follow updates")}
-            </button>
-            <ErrorBox error={task.error} />
-          </div>
-          <div className="sidebar-box">
-            <h3>Milestones</h3>
+
+          </details>
+          <details className="sidebar-box project-metadata"><summary>Milestones</summary>
             {milestones.length ? (
               milestones.map((m) => (
                 <div className="milestone-mini" key={m.id}>
@@ -423,11 +400,11 @@ export function ProjectDetail() {
                 The owner has not added a milestone yet.
               </p>
             )}
-          </div>
+          </details>
           <ReportButton kind="project" targetId={p.id} />
         </aside>
       </div>
-    </div>
+    </PageFrame>
   );
 }
 export function RoleDetail() {
@@ -450,7 +427,7 @@ export function RoleDetail() {
     (m) => m.projectId === p.id && m.profileId === person?.id,
   );
   return (
-    <div className="container role-detail section detail-page">
+    <PageFrame className="role-detail detail-page">
       <Link className="back-link" to={`/projects/${p.id}#roles`}>
         <ArrowLeft size={16} />
         {p.name} / Roles
@@ -475,8 +452,7 @@ export function RoleDetail() {
             {p.name} · {p.tagline}
           </p>
           <section className="detail-section">
-            <h2>The Contribution</h2>
-            <p>{r.description}</p>
+            <div className="role-contribution-intro"><ProjectMedia project={p} /><div><h2>The Contribution</h2><p>{r.description}</p></div></div>
             <h3>What You’d Be Responsible For</h3>
             <p>{r.responsibilities}</p>
             <Tags items={r.skills} />
@@ -566,7 +542,7 @@ export function RoleDetail() {
           )}
         </aside>
       </div>
-    </div>
+    </PageFrame>
   );
 }
 function ApplicationForm({ role }: { role: Role }) {
@@ -833,6 +809,8 @@ export function PersonDetail() {
   useEngagementTracking("profile", profile?.id);
   const location = useLocation();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const tab = ["overview", "work", "experience"].includes(params.get("tab") || "") ? params.get("tab")! : "overview";
   const [invite, setInvite] = useState(
     new URLSearchParams(location.search).get("invite") === "1",
   );
@@ -845,14 +823,11 @@ export function PersonDetail() {
   );
   const blocked = actor?.blockedIds.includes(profile.id);
   return (
-    <div className="container person-detail section detail-page">
+    <PageFrame className="person-detail detail-page">
       <BrowseReturn paths={["/people"]} fallback="/people" label="All People" />
       <div className="profile-header">
         <Avatar person={profile} size="hero" />
         <div className="profile-heading">
-          <p className="eyebrow">
-            {profile.disciplines.map(enumLabel).join(" / ")}
-          </p>
           <h1>{profile.name}</h1>
           <p className="lede">{profile.headline}</p>
           <span className="muted">@{profile.handle}</span>
@@ -860,18 +835,6 @@ export function PersonDetail() {
         </div>
         <div className="actions profile-contact-actions" aria-busy={appLoading || publicPresentation || undefined}>
           {appLoading || publicPresentation ? <Pending label="Checking Available Actions…" /> : <>
-          <SaveButton kind="person" targetId={profile.id} />
-          {actor?.id !== profile.id && !blocked && (
-            <Link
-              className="button subtle"
-              to={`/alloy/messages/new?to=${encodeURIComponent(profile.id)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Message ${profile.name} in Alloy (opens in a new tab)`}
-            >
-              Message <ArrowUpRight size={17} />
-            </Link>
-          )}
           {actor?.id === profile.id ? (
             <Link className="button" to="/workspace/settings">
               Edit Profile
@@ -893,46 +856,41 @@ export function PersonDetail() {
               Invite to Project <ArrowRight size={17} />
             </button>
           )}
+
+          {actor?.id !== profile.id && !blocked && (
+            <Link
+              className="button subtle"
+              to={`/alloy/messages/new?to=${encodeURIComponent(profile.id)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Message ${profile.name} in Alloy (opens in a new tab)`}
+            >
+              Message <ArrowUpRight size={17} />
+            </Link>
+          )}
+          <SaveButton kind="person" targetId={profile.id} compact />
           </>}
         </div>
       </div>
-        <p className="small muted profile-action-help">
-          Profiles support project conversations: send a message request in Alloy
-          or invite a collaborator to a specific opening you manage.
-        </p>
+      <nav className="profile-tabs" aria-label="Profile Sections">{[["overview", "Overview"], ["work", "Work Samples"], ["experience", "Experience"]].map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => { const next = new URLSearchParams(params); value === "overview" ? next.delete("tab") : next.set("tab", value); setParams(next); }}>{label}</button>)}</nav>
       <div className="profile-body">
         <div>
-          <section className="detail-section">
+          {tab === "overview" && <section className="detail-section">
             <h2>About {profile.name.split(" ")[0]}</h2>
             <p className="body-large">
               {profile.bio || "This contributor has not added a bio yet."}
             </p>
             <Tags items={profile.skills} />
+            <p className="small muted">{profile.disciplines.map(enumLabel).join(" / ")}</p>
           </section>
-          <ProfessionalSections profile={profile} />
+          }
+          <ProfessionalSections profile={profile} view={tab as "overview" | "work" | "experience"} />
           <Freshness personId={profile.id} />
           <ProfileExtras personId={profile.id} />
-          <CourseCompletions profileId={profile.id} />
-          {memberProjects.length > 0 && (
-            <section className="detail-section">
-              <h2>Foundry Projects</h2>
-              {memberProjects.length ? (
-                <div className="project-grid two">
-                  {memberProjects.map((p) => (
-                    <ProjectCard project={p} key={p.id} compact />
-                  ))}
-                </div>
-              ) : (
-                <p className="muted">
-                  No current Foundry project memberships. Portfolio examples
-                  above can include work outside Foundry.
-                </p>
-              )}
-            </section>
-          )}
+
         </div>
         <aside className="project-sidebar">
-          <div className="sidebar-box">
+          <div className="sidebar-box profile-availability">
             <Badge
               tone={profile.availability === "open" ? "active" : "neutral"}
             >
@@ -986,6 +944,25 @@ export function PersonDetail() {
               )}
             </dl>
           </div>
+          <details className="profile-action-help"><summary>Contacting This Person</summary><p>Send a message request in Alloy or invite this collaborator to a specific opening you manage.</p></details>
+          <CourseCompletions profileId={profile.id} />
+          {memberProjects.length > 0 && (
+            <section className="detail-section">
+              <h2>Foundry Projects</h2>
+              {memberProjects.length ? (
+                <div className="project-grid two">
+                  {memberProjects.map((p) => (
+                    <ProjectCard project={p} key={p.id} compact />
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">
+                  No current Foundry project memberships. Portfolio examples
+                  above can include work outside Foundry.
+                </p>
+              )}
+            </section>
+          )}
           {actor?.id !== profile.id && (
             <div className="report-actions">
               <ReportButton kind="person" targetId={profile.id} />
@@ -1017,6 +994,6 @@ export function PersonDetail() {
           }}
         />
       )}
-    </div>
+    </PageFrame>
   );
 }

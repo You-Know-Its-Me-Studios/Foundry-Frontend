@@ -20,7 +20,7 @@ export function SaveSearchButton({
   if (!person)
     return (
       <Link
-        className="button subtle small"
+        className="button small"
         to={`/sign-in?next=${encodeURIComponent(`/${kind}?${query}`)}`}
       >
         Save Search
@@ -28,7 +28,7 @@ export function SaveSearchButton({
     );
   return (
     <>
-      <button className="button subtle small" onClick={() => setOpen(true)}>
+      <button className="button small" onClick={() => setOpen(true)}>
         Save Search
       </button>
       {open && (
@@ -170,7 +170,7 @@ export function SavedSearchAccess({ kind }: { kind: "projects" | "people" }) {
   if (!person) return null;
   return (
     <>
-      <button className="text-link" onClick={() => setOpen(true)}>
+      <button className="button subtle small" onClick={() => setOpen(true)}>
         Saved Searches
       </button>
       {open && (

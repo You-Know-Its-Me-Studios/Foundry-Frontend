@@ -372,6 +372,7 @@ export interface MarketSearch {
   sort?: "recent" | "price-low" | "title";
 }
 export interface MarketPage<T> {
+  wishlistedIds?: string[];
   items: T[];
   total: number;
   page: number;

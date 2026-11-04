@@ -1,3 +1,6 @@
+import { AccountPage } from "../app/AccountLayout";
+import { ShieldCheck } from "@phosphor-icons/react";
+import "./foundry-workspace.css";
 import { authenticationPath, authenticationResultDestination, safeApplicationDestination } from "../domain/application";
 import { AuthenticationFrame } from "../components/AuthenticationFrame";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -570,12 +573,8 @@ function SecuritySettings() {
       </>
     );
   return (
-    <div className="security-settings form-stack">
-      <PageHead
-        variant="operational"
-        title="Security"
-        body="Protect your account with an authenticator app."
-      />
+    <AccountPage title="Security" body="Manage two-step verification and account recovery." className="foundry-security">
+    <div className="security-settings security-columns"><div className="security-primary">
       {params.get("reauth") === "failed" &&
         !status?.recentPrimaryAuthentication && (
           <ErrorBox error="We could not confirm your sign-in. Try again with an account already connected to Foundry." />
@@ -606,7 +605,7 @@ function SecuritySettings() {
         <>
           <section className="panel form-stack">
             <h2>Multi-Factor Authentication</h2>
-            <p role="status">{status.enabled ? "Enabled" : "Not Enabled"}</p>
+            <div className="security-status"><ShieldCheck size={64} weight="light" /><div><strong role="status">{status.enabled ? "Enabled" : "Not Enabled"}</strong><p className="muted">{status.enabled ? "An authenticator code protects your sign-in." : "Add an authenticator app to protect your sign-in."}</p></div></div>
             {status.enabled && (
               <p>
                 {status.recoveryRemaining} Recovery Codes Remaining
@@ -825,45 +824,11 @@ function SecuritySettings() {
                         </button>
                       </div>
                     )}
-                  {status.enabled && !action && (
-                    <div className="actions">
-                      <button
-                        type="button"
-                        className="button subtle"
-                        disabled={busy}
-                        onClick={() => {
-                          setAction("replace");
-                          setFactor("");
-                        }}
-                      >
-                        Replace Authenticator
-                      </button>
-                      <button
-                        type="button"
-                        className="button subtle"
-                        disabled={busy}
-                        onClick={() => {
-                          setAction("recovery");
-                          setFactor("");
-                        }}
-                      >
-                        Regenerate Recovery Codes
-                      </button>
-                      {!status.adminRequired && (
-                        <button
-                          type="button"
-                          className="button subtle"
-                          disabled={busy}
-                          onClick={() => {
-                            setAction("disable");
-                            setFactor("");
-                          }}
-                        >
-                          Disable MFA
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  {status.enabled && !action && <div className="security-action-list">
+                    <section><div><h3>Replace Authenticator</h3><p>Set up a different authenticator app. Confirm your sign-in and existing factor before replacing it.</p></div><button type="button" className="button subtle" disabled={busy} onClick={() => { setAction("replace"); setFactor(""); }}>Replace Authenticator</button></section>
+                    <section><div><h3>Recovery Codes</h3><p>Generate a new set if your saved codes are missing or have been used. Existing codes will be replaced.</p></div><button type="button" className="button subtle" disabled={busy} onClick={() => { setAction("recovery"); setFactor(""); }}>Regenerate Recovery Codes</button></section>
+                    {!status.adminRequired && <section><div><h3>Disable Two-Step Verification</h3><p>Remove the authenticator requirement after confirming it’s you.</p></div><button type="button" className="button subtle" disabled={busy} onClick={() => { setAction("disable"); setFactor(""); }}>Disable MFA</button></section>}
+                  </div>}
                   {action && (
                     <form
                       className="security-change form-stack"
@@ -1009,6 +974,7 @@ function SecuritySettings() {
           </p>
         </>
       )}
-    </div>
+    </div><aside className="security-help"><h2>Keep Recovery Codes Safe</h2><p>Recovery codes let you sign in if you cannot use your authenticator. Each code works once.</p><p>Keep them somewhere secure and separate from your authenticator. Generating new codes invalidates the previous set.</p><p>Never share a code with another person.</p><Link className="text-link" to="/help">Account Help</Link><hr /><h3>Sign-In Methods</h3><p>Manage your email, password and connected providers in Account & Sign-In.</p><Link className="text-link" to="/workspace/account">Account & Sign-In</Link></aside></div>
+    </AccountPage>
   );
 }

@@ -1,3 +1,5 @@
+import { useRouteData } from "../app/data";
+import { CourseBookmarkGallery } from "../courses/CourseCatalog";
 import { PageNavigation } from "../components/PageNavigation";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -6,6 +8,7 @@ import { workspaceServices } from "../services/workspace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { MarketCard } from "../components/MarketplaceUI";
 import { DataState } from "../components/ExpansionUI";
+import "./foundry-bookmarks.css";
 import { PageHead, Empty, PersonCard, ProjectCard } from "../components/ui";
 export function SavedItems() {
   const { data } = useApp(),
@@ -13,6 +16,7 @@ export function SavedItems() {
     task = useTask(),
     [params, setParams] = useSearchParams(),
     tab = params.get("tab") || "projects";
+  const { pages } = useRouteData();
   const page = Math.max(1, Number(params.get("page")) || 1);
   const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
   const resources = useExpansion(`saved-resources:${person.id}:${page}`, () =>
@@ -44,6 +48,8 @@ export function SavedItems() {
     <>
       <PageHead
         title="Bookmarks"
+        body="Return to the people, projects and resources you’ve saved."
+        variant="operational"
         actions={
           projects.length > 0 && (
             <Link className="button subtle" to="/workspace/compare">
@@ -52,11 +58,13 @@ export function SavedItems() {
           )
         }
       />
-      <nav className="tab-bar wrapped-tabs" aria-label="Bookmarks">
+      <p className="bookmarks-availability">Bookmarks keep links to items; availability can change.</p>
+      <nav className="tab-bar wrapped-tabs bookmarks-navigation" aria-label="Bookmarks">
         {[
           ["projects", "Projects"],
           ["people", "People"],
           ["resources", "Resources"],
+          ["courses", "Courses"],
           ["products", "Product Wishlist"],
         ].map(([id, label]) => (
           <button
@@ -68,7 +76,9 @@ export function SavedItems() {
             {label}
           </button>
         ))}
+        <span className="bookmarks-related-links"><Link to="/workspace/searches">Saved Searches</Link><Link to="/workspace/following">Following</Link></span>
       </nav>
+      {tab !== "courses" && <h2 className="bookmarks-count">{tab === "projects" ? `${pages.projects?.total ?? projects.length} Saved Projects` : tab === "people" ? `${pages.people?.total ?? people.length} Saved People` : tab === "resources" ? resources.data ? `${resources.data.total} Saved Resources` : "Saved Resources" : tab === "products" ? products.data?.pages?.products ? `${products.data.pages.products.total} Products in Your Wishlist` : "Product Wishlist" : "Bookmarks"}</h2>}
       {tab === "projects" ? (
         projects.length ? (
           <div className="browse-grid saved-gallery">
@@ -101,7 +111,7 @@ export function SavedItems() {
             "Find Collaborators",
           )
         )
-      ) : tab === "resources" ? (
+      ) : tab === "courses" ? <CourseBookmarkGallery /> : tab === "resources" ? (
         <DataState
           loading={resources.loading} hasData={resources.data !== undefined}
           error={resources.error}

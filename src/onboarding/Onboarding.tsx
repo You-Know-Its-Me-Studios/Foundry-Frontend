@@ -1,5 +1,7 @@
+import { PageFrame } from "../components/PageFrame";
+import "../pages/foundry-workspace.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
 import { Avatar, ErrorBox, PageHead, Pending, RequireSession } from "../components/ui";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
@@ -31,7 +33,7 @@ function SetupContent() {
     if (!params.has("next") && recovered) setParams(previous => { const next = new URLSearchParams(previous); next.set("app", application); next.set("next", recovered); return next; }, { replace: true });
   }, [account?.onboardingRequired, application, person.id, recovered, params, setParams]);
   if (!account?.onboardingRequired) return <Navigate replace to={destination.startsWith("/onboarding") ? "/workspace" : destination} />;
-  if (!state.data) return <div className="container section setup-page"><PageHead title="Set Up Your Account" /><ErrorBox error={state.error} />{state.error ? <button className="button subtle" onClick={() => void state.refresh()}>Retry</button> : <Pending label="Loading Setup…" />}</div>;
+  if (!state.data) return application === "foundry" ? <PageFrame className="foundry-page foundry-setup"><PageHead variant="operational" title="Set Up Your Account" /><ErrorBox error={state.error} />{state.error ? <button className="button subtle" onClick={() => void state.refresh()}>Retry</button> : <Pending label="Loading Setup…" />}</PageFrame> : <div className="container section setup-page"><PageHead title="Set Up Your Account" /><ErrorBox error={state.error} />{state.error ? <button className="button subtle" onClick={() => void state.refresh()}>Retry</button> : <Pending label="Loading Setup…" />}</div>;
   return <SetupForm key={person.id} initialState={state.data} />;
 }
 function SetupForm({ initialState }: { initialState: SetupState }) {
@@ -116,12 +118,13 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   const stepComplete = state.steps.find(item => item.id === step)?.complete;
   const canAdvance = step === "goals" ? input.goals.length > 0 && (!input.goals.includes("sell") || !!input.salesIntent) : step === "profile" || step === "finish" || stepComplete;
   const errors = error instanceof ServiceError ? error.fields : {};
-  return <div className="container section setup-page">
-    <PageHead title={`Welcome to ${application === "alloy" ? "Alloy" : "Foundry"}`} />
+  const Frame = application === "foundry" ? PageFrame : "div";
+  return <Frame className={application === "foundry" ? "foundry-page foundry-setup" : "container section setup-page"}>
+    <PageHead variant="operational" title="Set Up Your Account" body="A few details to help you get started." actions={<Link className="text-link" to={next}>Return to Your Destination</Link>} />
     <div className="setup-layout">
     <nav className="setup-steps" aria-label="Account Setup Steps"><p className="setup-mobile-progress">Step {state.steps.findIndex(item => item.id === step) + 1} of {state.steps.length}</p>{state.steps.map((item, index) => <button key={item.id} className="setup-step" disabled={!item.available || saving || photoUploading || (firstDirty >= 0 && index > firstDirty)} aria-current={item.id === step ? "step" : undefined} onClick={() => void changeStep(item.id)}><span className="setup-step-number" aria-hidden="true">{item.complete ? "✓" : index + 1}</span><span><strong>{item.label}</strong><small>{descriptions[item.id]}</small></span></button>)}</nav>
     <section className="setup-stage" aria-labelledby="setup-step-heading">
-      <h2 id="setup-step-heading" tabIndex={-1}>{state.steps.find(item => item.id === step)?.label}</h2>
+      <h2 id="setup-step-heading" tabIndex={-1}>{application === "foundry" && step === "profile" ? "Choose How People See You." : state.steps.find(item => item.id === step)?.label}</h2>
       <p className="setup-stage-description">{descriptions[step]}</p>
       {step === "goals" && <><fieldset className="setup-goals" data-field="goals"><legend>What Would You Like to Do? Choose All That Apply.</legend>{state.options.map(goal => <label className={`setup-goal${input.goals.includes(goal.id) ? " is-selected" : ""}`} key={goal.id}><input type="checkbox" checked={input.goals.includes(goal.id)} onChange={event => { const checked = event.target.checked; setInput(previous => ({ ...previous, goals: checked ? [...previous.goals, goal.id] : previous.goals.filter(id => id !== goal.id), ...(goal.id === "sell" && !checked ? { salesIntent: undefined } : {}) })); }} /><span><strong>{goal.label}</strong><small>{goal.description}</small></span></label>)}</fieldset>
         {application === "foundry" && input.goals.includes("sell") && <fieldset className="setup-sales-intent" data-field="salesIntent" aria-describedby={errors.salesIntent ? "setup-sales-error" : undefined}><legend>How Would You Like to Distribute Your Work?</legend><div className="setup-sales-options"><label className={`setup-goal${input.salesIntent === "free" ? " is-selected" : ""}`}><input type="radio" name="salesIntent" value="free" checked={input.salesIntent === "free"} onChange={() => setInput(previous => ({ ...previous, salesIntent: "free" }))} /><span><strong>Free Distribution Only</strong><small>Start by sharing work samples on your profile.</small></span></label><label className={`setup-goal${input.salesIntent === "paid" ? " is-selected" : ""}`}><input type="radio" name="salesIntent" value="paid" checked={input.salesIntent === "paid"} onChange={() => setInput(previous => ({ ...previous, salesIntent: "paid" }))} /><span><strong>Sell Paid Products</strong><small>Set up identity verification, the seller agreement, and your storefront.</small></span></label></div>{errors.salesIntent && <p id="setup-sales-error" className="field-error">{errors.salesIntent}</p>}</fieldset>}
@@ -132,24 +135,29 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       {(step === "seller-agreement" || step === "storefront") && <SellerSetup key={step} step={step} draft={input.storefront} onDraft={storefront => setInput(previous => ({ ...previous, storefront }))} beforeSave={() => persist("draft", "storefront").then(() => undefined)} refresh={() => setup.refresh({ background: true, reportError: true })} />}
       {step === "finish" && <p>Your details are ready. Finish setup to get started. Your home page has optional suggestions based on your goals.</p>}
       <ErrorBox error={error || setup.error} />
-      <div className="setup-feedback small muted" role="status">{saving ? "Saving…" : feedback}</div>
-      <div className="actions">{state.steps.findIndex(item => item.id === step) > 0 && <button className="button subtle" disabled={saving || photoUploading} onClick={() => void changeStep(state.steps[state.steps.findIndex(item => item.id === step) - 1].id)}>Back</button>}{blocked ? <button className="button" onClick={() => void reload()}>Reload Saved Setup</button> : <button className="button" disabled={saving || photoUploading || !canAdvance} onClick={() => void advance()}>{step === "finish" ? "Finish Setup" : "Continue"}</button>}{dirty && !blocked && <button className="button subtle" disabled={saving || photoUploading} onClick={() => void persist("draft", step).catch(() => undefined)}>Save Progress</button>}</div>
+
     </section>
     </div>
-  </div>;
+    <footer className="setup-save-footer">
+      <div className="setup-feedback small muted" role="status">{saving ? "Saving…" : feedback}</div>
+      <div className="actions">{state.steps.findIndex(item => item.id === step) > 0 && <button className="button subtle" disabled={saving || photoUploading} onClick={() => void changeStep(state.steps[state.steps.findIndex(item => item.id === step) - 1].id)}>Back</button>}{blocked ? <button className="button" onClick={() => void reload()}>Reload Saved Setup</button> : <button className="button" disabled={saving || photoUploading || !canAdvance} onClick={() => void advance()}>{step === "finish" ? "Finish Setup" : "Continue"}</button>}{dirty && !blocked && <button className="button subtle" disabled={saving || photoUploading} onClick={() => void persist("draft", step).catch(() => undefined)}>Save Progress</button>}</div>
+    </footer>
+  </Frame>;
 }
 function SetupProfile({ value, onChange, errors, disabled, onUploading }: { value: SetupDraft; onChange: (patch: Partial<SetupDraft>) => void; errors: Record<string, string>; disabled: boolean; onUploading: (value: boolean) => void }) {
+  const foundry = currentApplication() === "foundry";
   const person = usePerson()!, preview = { ...person, ...value, avatarMediaId: value.avatarMediaId || undefined };
   return <div className="setup-profile-layout"><div className="setup-profile-fields">
     <p className="muted">Your display name and profile are shared across Foundry and Alloy. Your private legal name is collected separately only if you choose to sell.</p>
+    <ProfilePhotoField profile={preview} onChange={avatarMediaId => onChange({ avatarMediaId })} disabled={disabled} onUploading={onUploading} error={errors.avatarMediaId} actionLabel={foundry ? "Upload Photo" : undefined} />
     <label data-field="name">Display Name<input value={value.name} maxLength={80} disabled={disabled} onChange={event => onChange({ name: event.target.value })} aria-invalid={!!errors.name} />{errors.name && <small className="field-error">{errors.name}</small>}</label>
     <label data-field="handle">Username<input value={value.handle} maxLength={30} autoCapitalize="none" spellCheck={false} disabled={disabled} onChange={event => onChange({ handle: event.target.value })} aria-invalid={!!errors.handle} /><small>3–30 lowercase letters, numbers, or underscores.</small>{errors.handle && <small className="field-error">{errors.handle}</small>}</label>
-    <ProfilePhotoField profile={preview} onChange={avatarMediaId => onChange({ avatarMediaId })} disabled={disabled} onUploading={onUploading} error={errors.avatarMediaId} />
+
     <label data-field="headline">Headline <span className="muted">(Optional)</span><input value={value.headline} maxLength={200} disabled={disabled} onChange={event => onChange({ headline: event.target.value })} aria-invalid={!!errors.headline} />{errors.headline && <small className="field-error">{errors.headline}</small>}</label>
     <label data-field="bio">About You <span className="muted">(Optional)</span><textarea value={value.bio} maxLength={12000} rows={4} disabled={disabled} onChange={event => onChange({ bio: event.target.value })} aria-invalid={!!errors.bio} />{errors.bio && <small className="field-error">{errors.bio}</small>}</label>
     <label>Who Can See Your Profile?<select value={value.visibility} disabled={disabled} onChange={event => onChange({ visibility: event.target.value as SetupDraft["visibility"] })}><option value="private">Private</option><option value="members">Members — signed-in members</option><option value="public">Public — anyone</option></select></label>
     <p className="muted small">You can add work samples and more profile details later.</p>
-  </div><aside className="setup-profile-preview" aria-label="Profile Preview"><Avatar person={preview} /><h3>{value.name || "Your Display Name"}</h3><p className="muted">@{value.handle || "username"}</p>{value.headline && <p>{value.headline}</p>}{value.bio && <p>{value.bio}</p>}<small>{value.visibility === "private" ? "Private Profile" : value.visibility === "members" ? "Visible to Members" : "Public Profile"}</small></aside></div>;
+  </div>{foundry ? <aside className="setup-profile-aside" aria-label="Profile Preview"><h2>Profile Preview</h2><p>Preview only — not published yet.</p><div className="setup-profile-preview"><Avatar person={preview} /><h3>{value.name || "Your Display Name"}</h3><p className="muted">@{value.handle || "username"}</p>{value.headline && <p>{value.headline}</p>}{value.bio && <p>{value.bio}</p>}<small>{value.visibility === "private" ? "Private Profile" : value.visibility === "members" ? "Visible to Members" : "Public Profile"}</small></div></aside> : <aside className="setup-profile-preview" aria-label="Profile Preview"><Avatar person={preview} /><h3>{value.name || "Your Display Name"}</h3><p className="muted">@{value.handle || "username"}</p>{value.headline && <p>{value.headline}</p>}{value.bio && <p>{value.bio}</p>}<small>{value.visibility === "private" ? "Private Profile" : value.visibility === "members" ? "Visible to Members" : "Public Profile"}</small></aside>}</div>;
 }
 function SellerSetup({ step, draft, onDraft, beforeSave, refresh }: { step: "seller-agreement" | "storefront"; draft?: { name: string; handle: string }; onDraft: (value: { name: string; handle: string }) => void; beforeSave: () => Promise<void>; refresh: () => Promise<unknown> }) {
   const person = usePerson()!, state = useExpansion(`onboarding-seller:${person.id}:${step}`, () => marketplaceServices.account());

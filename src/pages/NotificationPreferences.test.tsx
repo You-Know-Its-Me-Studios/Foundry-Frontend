@@ -89,28 +89,40 @@ it("groups the supported channels and uses All/None actions without exposing uns
   await render();
   expect(
     host.querySelector(
-      ".notification-preferences > .notification-preferences-heading h1",
+      ".notification-preferences h1",
     )?.textContent,
-  ).toBe("Notification preferences");
+  ).toBe("Notification Preferences");
   expect(
     host.querySelectorAll(".notification-preference-groups table"),
   ).toHaveLength(2);
-  expect(host.querySelectorAll(".notification-group-action")).toHaveLength(4);
+  expect(host.querySelectorAll(".notification-group-action")).toHaveLength(12);
   expect(
     [...host.querySelectorAll('[role="switch"]')].some((node) =>
       /push|sms/i.test(node.getAttribute("aria-label") || ""),
     ),
   ).toBe(false);
   const actions = [
-    ...host.querySelectorAll<HTMLButtonElement>(".notification-group-action"),
+    ...host.querySelectorAll<HTMLButtonElement>(".notification-group-actions .notification-group-action"),
   ];
-  expect(actions[0].textContent).toBe("None");
-  await act(async () => actions[0].click());
-  expect(actions[0].textContent).toBe("All");
+  expect(actions.map(action => action.textContent)).toEqual(["All", "None", "All", "None", "All", "None", "All", "None"]);
+  await act(async () => actions[1].click());
   expect(toggle("Messages: in-app").getAttribute("aria-checked")).toBe("false");
   expect(toggle("Messages: email").getAttribute("aria-checked")).toBe("true");
   await act(async () => actions[0].click());
   expect(toggle("Messages: in-app").getAttribute("aria-checked")).toBe("true");
+});
+it("mobile group actions update both event channels without enabling the email master", async () => {
+  await render();
+  await act(async () => toggle("Enable optional email notifications").click());
+  const actions = [...host.querySelectorAll<HTMLButtonElement>(".notification-mobile-group-actions .notification-group-action")];
+  await act(async () => actions[1].click());
+  expect(toggle("Messages: in-app").getAttribute("aria-checked")).toBe("false");
+  expect(toggle("Messages: email").getAttribute("aria-checked")).toBe("false");
+  await act(async () => actions[0].click());
+  expect(toggle("Messages: in-app").getAttribute("aria-checked")).toBe("true");
+  expect(toggle("Messages: email").getAttribute("aria-checked")).toBe("true");
+  expect(toggle("Enable optional email notifications").getAttribute("aria-checked")).toBe("false");
+  expect(toggle("Messages: email").disabled).toBe(true);
 });
 it("shows pending until confirmation, applies authoritative saved settings and persists after reopening", async () => {
   let finish!: (value: NotificationSettings) => void;
@@ -190,7 +202,7 @@ it("keeps creator email opt-in and event choices when optional email is paused; 
   expect(toggle("Messages: email").getAttribute("aria-checked")).toBe("true");
   expect(host.textContent).toContain("4 of 8");
   const group = [
-    ...host.querySelectorAll<HTMLButtonElement>(".notification-group-action"),
+    ...host.querySelectorAll<HTMLButtonElement>(".notification-group-actions .notification-group-action"),
   ].find((b) =>
     b
       .getAttribute("aria-label")

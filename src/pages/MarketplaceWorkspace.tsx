@@ -1,3 +1,4 @@
+import { ShoppingBag } from "@phosphor-icons/react";
 import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -5,7 +6,13 @@ import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
 import { isDemoMode } from "../services/api";
-import { readRefundIntent, saveRefundIntent, clearRefundIntent, definitiveRefundFailure, type RefundIntent } from "../services/refundIntent";
+import {
+  readRefundIntent,
+  saveRefundIntent,
+  clearRefundIntent,
+  definitiveRefundFailure,
+  type RefundIntent,
+} from "../services/refundIntent";
 import type {
   MarketOrder,
   MarketSupport,
@@ -34,10 +41,26 @@ import {
 } from "../components/MarketplaceUI";
 export function MarketplaceLibrary() {
   const [params, setParams] = useSearchParams();
-  const collection = params.get("collection") || (params.has("order") ? "orders" : "entitlements"), page = Math.max(1, Number(params.get("page")) || 1);
-  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
+  const collection =
+      params.get("collection") ||
+      (params.has("order") ? "orders" : "entitlements"),
+    page = Math.max(1, Number(params.get("page")) || 1);
+  const selectPage = (value: number) => {
+    const next = new URLSearchParams(params);
+    value > 1 ? next.set("page", String(value)) : next.delete("page");
+    setParams(next);
+  };
   const person = usePerson()!,
-    state = useExpansion(`market-library:${person.id}:${collection}:${page}:${params.get("order") || ""}`, () => market.library({ collection, page, pageSize: 20, targetId: params.get("order") || undefined })),
+    state = useExpansion(
+      `market-library:${person.id}:${collection}:${page}:${params.get("order") || ""}`,
+      () =>
+        market.library({
+          collection,
+          page,
+          pageSize: 20,
+          targetId: params.get("order") || undefined,
+        }),
+    ),
     config = useExpansion("market-library-config", () =>
       market.configuration(),
     ),
@@ -57,7 +80,7 @@ export function MarketplaceLibrary() {
       });
   }, [params.get("order")]);
   return (
-    <>
+    <div className="commerce-library-page">
       <PageHead
         variant="operational"
         eyebrow="Marketplace"
@@ -68,9 +91,31 @@ export function MarketplaceLibrary() {
           </Link>
         }
       />
-      <nav className="tab-bar" aria-label="Library History">{[["entitlements", "Products"], ["orders", "Orders & Preorders"], ["legacyOrders", "Earlier Purchases"]].map(([key, title]) => <button key={key} className={collection === key ? "active" : ""} aria-pressed={collection === key} onClick={() => { const next = new URLSearchParams(params); next.set("collection", key); next.delete("page"); next.delete("order"); setParams(next); }}>{title}</button>)}</nav>
+      <nav className="tab-bar" aria-label="Library History">
+        {[
+          ["entitlements", "Products"],
+          ["orders", "Orders & Preorders"],
+          ["legacyOrders", "Earlier Purchases"],
+        ].map(([key, title]) => (
+          <button
+            key={key}
+            className={collection === key ? "active" : ""}
+            aria-pressed={collection === key}
+            onClick={() => {
+              const next = new URLSearchParams(params);
+              next.set("collection", key);
+              next.delete("page");
+              next.delete("order");
+              setParams(next);
+            }}
+          >
+            {title}
+          </button>
+        ))}
+      </nav>
       <DataState
-        loading={state.loading} hasData={state.data !== undefined}
+        loading={state.loading}
+        hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -79,120 +124,162 @@ export function MarketplaceLibrary() {
             {state.data.demo && (
               <p className="demo-note">Demo Purchases · No Real Payments</p>
             )}
-            {collection === "entitlements" && (!state.data.items.length ? (
-              <Empty
-                title="No Products Acquired Yet"
-                body="Free claims and completed purchases appear here. Unfulfilled preorders stay in your order list."
-                action={
-                  <Link className="button" to="/marketplace">
-                    Explore Products
-                  </Link>
-                }
-              />
-            ) : (
-              <div className="market-library-grid">
-                {state.data.items.map((item) => (
-                  <article
-                    className="panel market-library-item"
-                    key={item.entitlement.id}
-                  >
-                    <div className="section-heading">
-                      <h2>
-                        <Link to={`/marketplace/products/${item.product.id}`}>
-                          {item.product.title}
-                        </Link>
-                      </h2>
-                      <Badge>
-                        {item.available
-                          ? "Available"
-                          : item.entitlement.state === "revoked"
-                            ? "Refunded Access"
-                            : "Access Unavailable"}
-                      </Badge>
-                    </div>
-                    <p>
-                      {item.entitlement.license.title} ·{" "}
-                      {marketLabel(item.entitlement.updatePolicy.kind)}
-                    </p>
-                    <p>
-                      {item.release
-                        ? `Latest Covered Version: ${item.release.version}`
-                        : "No Covered Build Available"}
-                    </p>
-                    {item.entitlement.updatesUntil && (
-                      <p>
-                        Updates Through{" "}
-                        <DateLabel value={item.entitlement.updatesUntil} />
-                      </p>
-                    )}
-                    <details>
-                      <summary>Purchased License & Rights</summary>
-                      <p>{item.entitlement.license.text}</p>
-                      <p>
-                        Acquired{" "}
-                        <DateLabel value={item.entitlement.acquiredAt} />
-                      </p>
-                    </details>
-                    {item.available ? (
-                      item.files.map((file) => (
-                        <div className="market-file" key={file.id}>
-                          <strong>{file.name}</strong>
-                          <p className="small">
-                            {file.platform} · {marketFileSize(file.size)}
-                          </p>
-                          <div className="actions">
-                            <button
-                              className="button subtle"
-                              disabled={!config.data?.deliveryAvailable || !!config.error}
-                              onClick={() =>
-                                setAccess({
-                                  file,
-                                  paid: !!item.order?.productAmount,
-                                  kind: "download",
-                                })
-                              }
-                            >
-                              Download
-                            </button>
-                            {file.purpose === "browser" && (
-                              <button
-                                className="button"
-                                disabled={!config.data?.deliveryAvailable || !!config.error}
-                                onClick={() =>
-                                  setAccess({
-                                    file,
-                                    paid: !!item.order?.productAmount,
-                                    kind: "play",
-                                  })
-                                }
-                              >
-                                Play in Browser
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <p>Contact support about unavailable access.</p>
-                    )}
-                    {item.available && <MarketCapability kind="delivery" available={config.data?.deliveryAvailable} error={config.error} retry={() => void config.refresh()} />}
-                    <Link
-                      className="text-link"
-                      to={`/workspace/marketplace-support?product=${item.product.id}&order=${item.entitlement.orderId}`}
-                    >
-                      Product Support
+            {collection === "entitlements" &&
+              (!state.data.items.length ? (
+                <Empty
+                  icon="products"
+                  title="No Products Acquired Yet"
+                  body="Free claims and completed purchases appear here. Unfulfilled preorders stay in your order list."
+                  action={
+                    <Link className="button" to="/marketplace">
+                      Explore Products
                     </Link>
-                  </article>
-                ))}
-              </div>
-            ))}
+                  }
+                />
+              ) : (
+                <div className="market-library-grid">
+                  {state.data.items.map((item) => (
+                    <article
+                      className="market-library-item commerce-library-card"
+                      key={item.entitlement.id}
+                    >
+                      <div className="commerce-library-media">
+                        {item.product.previews.find(
+                          (preview) => preview.kind === "image",
+                        ) ? (
+                          <img
+                            src={
+                              item.product.previews.find(
+                                (preview) => preview.kind === "image",
+                              )!.url
+                            }
+                            alt={item.product.title}
+                          />
+                        ) : (
+                          <ShoppingBag size={38} aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="commerce-library-content">
+                        <h2>
+                          <Link to={`/marketplace/products/${item.product.id}`}>
+                            {item.product.title}
+                          </Link>
+                        </h2>
+                        <div className="commerce-library-status">
+                          <Badge tone={item.available ? "active" : "neutral"}>
+                            {item.available
+                              ? "Available"
+                              : item.entitlement.state === "revoked"
+                                ? "Refunded Access"
+                                : "Access Unavailable"}
+                          </Badge>
+                          <Badge>{item.entitlement.license.title}</Badge>
+                        </div>
+                        <p>
+                          {item.release
+                            ? `Latest Covered Version: ${item.release.version}`
+                            : "No Covered Build Available"}
+                        </p>
+                        {item.entitlement.updatesUntil && (
+                          <p>
+                            Updates Through{" "}
+                            <DateLabel value={item.entitlement.updatesUntil} />
+                          </p>
+                        )}
+                        <details>
+                          <summary>Purchased License & Rights</summary>
+                          <p>{item.entitlement.license.text}</p>
+                          <p>
+                            {marketLabel(item.entitlement.updatePolicy.kind)}
+                          </p>
+                          <p>
+                            Acquired{" "}
+                            <DateLabel value={item.entitlement.acquiredAt} />
+                          </p>
+                        </details>
+                        {item.available ? (
+                          item.files.map((file) => (
+                            <div className="market-file" key={file.id}>
+                              <strong>{file.name}</strong>
+                              <p className="small">
+                                {file.platform} · {marketFileSize(file.size)}
+                              </p>
+                              <div className="actions">
+                                <button
+                                  className="button"
+                                  disabled={
+                                    !config.data?.deliveryAvailable ||
+                                    !!config.error
+                                  }
+                                  onClick={() =>
+                                    setAccess({
+                                      file,
+                                      paid: !!item.order?.productAmount,
+                                      kind: "download",
+                                    })
+                                  }
+                                >
+                                  Download
+                                </button>
+                                {file.purpose === "browser" && (
+                                  <button
+                                    className="button"
+                                    disabled={
+                                      !config.data?.deliveryAvailable ||
+                                      !!config.error
+                                    }
+                                    onClick={() =>
+                                      setAccess({
+                                        file,
+                                        paid: !!item.order?.productAmount,
+                                        kind: "play",
+                                      })
+                                    }
+                                  >
+                                    Play in Browser
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <p>Contact support about unavailable access.</p>
+                        )}
+                        {item.available && (
+                          <MarketCapability
+                            kind="delivery"
+                            available={config.data?.deliveryAvailable}
+                            error={config.error}
+                            retry={() => void config.refresh()}
+                          />
+                        )}
+                        <Link
+                          className="text-link"
+                          to={`/workspace/marketplace-support?product=${item.product.id}&order=${item.entitlement.orderId}`}
+                        >
+                          Product Support
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ))}
             {collection === "orders" && (
               <section className="market-section">
                 <h2>Orders & Preorders</h2>
                 {!state.data.orders.length && !state.data.selectedOrder ? (
                   <p>No orders yet.</p>
                 ) : (
-                  [...new Map([...(state.data.selectedOrder ? [state.data.selectedOrder] : []), ...state.data.orders].map(order => [order.id, order])).values()].map((order) => (
+                  [
+                    ...new Map(
+                      [
+                        ...(state.data.selectedOrder
+                          ? [state.data.selectedOrder]
+                          : []),
+                        ...state.data.orders,
+                      ].map((order) => [order.id, order]),
+                    ).values(),
+                  ].map((order) => (
                     <details
                       className="market-order"
                       key={order.id}
@@ -209,11 +296,24 @@ export function MarketplaceLibrary() {
                         Order {order.id} · <DateLabel value={order.createdAt} />
                       </p>
                       {order.kind === "preorder" && order.canCancel && (
-                          <p className="info-box">
-                            Cancellation is available before the full release. Any payment already collected is refunded through the recorded cancellation operation; an uncollected commitment is voided.
-                          </p>
-                        )}
-                      {order.cancellationStatus && <p role="status">{order.cancellationStatus === "completed" ? "Preorder cancellation completed." : order.cancellationStatus === "failed" ? "Preorder cancellation needs attention. Check the current order status before retrying." : order.cancellationStatus === "refunding" ? "Preorder cancellation recorded. Its refund is awaiting confirmation." : "Preorder cancellation requested. Payment and cancellation are still being reconciled."}</p>}
+                        <p className="info-box">
+                          Cancellation is available before the full release. Any
+                          payment already collected is refunded through the
+                          recorded cancellation operation; an uncollected
+                          commitment is voided.
+                        </p>
+                      )}
+                      {order.cancellationStatus && (
+                        <p role="status">
+                          {order.cancellationStatus === "completed"
+                            ? "Preorder cancellation completed."
+                            : order.cancellationStatus === "failed"
+                              ? "Preorder cancellation needs attention. Check the current order status before retrying."
+                              : order.cancellationStatus === "refunding"
+                                ? "Preorder cancellation recorded. Its refund is awaiting confirmation."
+                                : "Preorder cancellation requested. Payment and cancellation are still being reconciled."}
+                        </p>
+                      )}
                       {order.error && (
                         <p className="error-box">{order.error}</p>
                       )}
@@ -276,13 +376,13 @@ export function MarketplaceLibrary() {
                           </button>
                         )}
                         {order.kind === "preorder" && order.canCancel && (
-                            <button
-                              className="text-link"
-                              onClick={() => setCancel(order.id)}
-                            >
-                              Cancel Preorder
-                            </button>
-                          )}
+                          <button
+                            className="text-link"
+                            onClick={() => setCancel(order.id)}
+                          >
+                            Cancel Preorder
+                          </button>
+                        )}
                         <button
                           className="text-link"
                           disabled={task.pending}
@@ -334,7 +434,13 @@ export function MarketplaceLibrary() {
             )}
           </>
         )}
-        {state.data?.pages?.[collection] && <PageNavigation {...state.data.pages[collection]} pending={state.loading} onPage={selectPage} />}
+        {state.data?.pages?.[collection] && (
+          <PageNavigation
+            {...state.data.pages[collection]}
+            pending={state.loading}
+            onPage={selectPage}
+          />
+        )}
       </DataState>
       <div className="actions mt">
         <Link className="text-link" to="/workspace/saved?tab=products">
@@ -363,12 +469,13 @@ export function MarketplaceLibrary() {
           }}
         />
       )}
-    </>
+    </div>
   );
 }
 export function MarketplaceSupport() {
   const { application, toast } = useApp();
-  const [requestPage, setRequestPage] = useState(1), [orderPage, setOrderPage] = useState(1);
+  const [requestPage, setRequestPage] = useState(1),
+    [orderPage, setOrderPage] = useState(1);
   const person = usePerson()!,
     [params, setParams] = useSearchParams(),
     state = useExpansion(`market-support:${person.id}:${requestPage}`, () =>
@@ -377,8 +484,10 @@ export function MarketplaceSupport() {
     config = useExpansion("market-support-config", () =>
       market.configuration(),
     ),
-    library = useExpansion(`support-library:${person.id}:${orderPage}`, () =>
-      market.library({ collection: "orders", page: orderPage, pageSize: 20 }),
+    library = useExpansion(
+      `support-library:${person.id}:${orderPage}`,
+      () =>
+        market.library({ collection: "orders", page: orderPage, pageSize: 20 }),
       { enabled: !params.has("case") },
     ),
     task = useTask();
@@ -398,9 +507,21 @@ export function MarketplaceSupport() {
   const selected = caseState.data,
     [refundAmount, setRefundAmount] = useState<Record<string, string>>({}),
     [reason, setReason] = useState("");
-  const [refundIntent, setRefundIntent] = useState<RefundIntent>(), [intentDurable, setIntentDurable] = useState(true);
-  const refundScope = (orderId: string) => ({ application, profileId: person.id, system: "marketplace" as const, orderId, showcase: isDemoMode });
-  useEffect(() => { setRefund(undefined); setRefundIntent(undefined); setReason(""); setRefundAmount({}); }, [application, person.id]);
+  const [refundIntent, setRefundIntent] = useState<RefundIntent>(),
+    [intentDurable, setIntentDurable] = useState(true);
+  const refundScope = (orderId: string) => ({
+    application,
+    profileId: person.id,
+    system: "marketplace" as const,
+    orderId,
+    showcase: isDemoMode,
+  });
+  useEffect(() => {
+    setRefund(undefined);
+    setRefundIntent(undefined);
+    setReason("");
+    setRefundAmount({});
+  }, [application, person.id]);
   useEffect(() => setResolutionNote(""), [caseId]);
   const inspectedOrder = selected?.orderId || orderId || params.get("order");
   const currentOrder = useExpansion(
@@ -455,7 +576,8 @@ export function MarketplaceSupport() {
         <aside className="panel">
           <h2>Requests</h2>
           <DataState
-            loading={state.loading} hasData={state.data !== undefined}
+            loading={state.loading}
+            hasData={state.data !== undefined}
             error={state.error}
             retry={() => void state.refresh()}
           >
@@ -481,13 +603,21 @@ export function MarketplaceSupport() {
             ) : (
               <p>No support requests yet.</p>
             )}
-            {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setRequestPage} label="Support Requests" />}
+            {state.data && (
+              <PageNavigation
+                {...state.data}
+                pending={state.loading}
+                onPage={setRequestPage}
+                label="Support Requests"
+              />
+            )}
           </DataState>
         </aside>
         <div>
           {caseId && (
             <DataState
-              loading={caseState.loading} hasData={caseState.data !== undefined}
+              loading={caseState.loading}
+              hasData={caseState.data !== undefined}
               error={caseState.error}
               retry={() => void caseState.refresh()}
             >
@@ -616,21 +746,32 @@ export function MarketplaceSupport() {
                     <button
                       className="button subtle"
                       onClick={() => {
-                        const existing = readRefundIntent(refundScope(currentOrder.data!.id));
-                        setRefundIntent(existing); setIntentDurable(true); setReason(existing?.reason || "");
+                        const existing = readRefundIntent(
+                          refundScope(currentOrder.data!.id),
+                        );
+                        setRefundIntent(existing);
+                        setIntentDurable(true);
+                        setReason(existing?.reason || "");
                         setRefund({
                           order: currentOrder.data!,
                           ticketId: selected.id,
                         });
                         setRefundAmount(
-                          existing?.allocations ? Object.fromEntries(existing.allocations.map(row => [row.lineId, String(row.amount / 100)])) : Object.fromEntries(
-                            currentOrder.data!.lines.map((l) => [
-                              l.id,
-                              String(
-                                (l.productAmount - l.refundedProduct) / 100,
+                          existing?.allocations
+                            ? Object.fromEntries(
+                                existing.allocations.map((row) => [
+                                  row.lineId,
+                                  String(row.amount / 100),
+                                ]),
+                              )
+                            : Object.fromEntries(
+                                currentOrder.data!.lines.map((l) => [
+                                  l.id,
+                                  String(
+                                    (l.productAmount - l.refundedProduct) / 100,
+                                  ),
+                                ]),
                               ),
-                            ]),
-                          ),
                         );
                       }}
                     >
@@ -674,15 +815,17 @@ export function MarketplaceSupport() {
               {null}
             </DataState>
           ) : !productChoices.size && !productId ? (
-            !selected && state.data?.items.length ? null : <Empty
-              title="Choose the Product You Need Help With"
-              body="Open a product for a pre-purchase question, or start from an order in your Library. Start with the seller for ordinary product issues; Foundry receives escalated and direct fraud, safety, security or rights reports."
-              action={
-                <Link className="button" to="/marketplace">
-                  Browse Products
-                </Link>
-              }
-            />
+            !selected && state.data?.items.length ? null : (
+              <Empty
+                title="Choose the Product You Need Help With"
+                body="Open a product for a pre-purchase question, or start from an order in your Library. Start with the seller for ordinary product issues; Foundry receives escalated and direct fraud, safety, security or rights reports."
+                action={
+                  <Link className="button" to="/marketplace">
+                    Browse Products
+                  </Link>
+                }
+              />
+            )
           ) : (
             <form
               className="panel market-form"
@@ -743,7 +886,14 @@ export function MarketplaceSupport() {
                   }}
                 >
                   <option value="">No Order / Product Question</option>
-                  {[...new Map([...(currentOrder.data ? [currentOrder.data] : []), ...(library.data?.orders || [])].map(order => [order.id, order])).values()]
+                  {[
+                    ...new Map(
+                      [
+                        ...(currentOrder.data ? [currentOrder.data] : []),
+                        ...(library.data?.orders || []),
+                      ].map((order) => [order.id, order]),
+                    ).values(),
+                  ]
                     .filter((o) => o.lines.length)
                     .map((o) => (
                       <option value={o.id} key={o.id}>
@@ -754,7 +904,14 @@ export function MarketplaceSupport() {
                 </select>
               </Field>
               <ErrorBox error={library.error} />
-              {library.data?.pages?.orders && <PageNavigation {...library.data.pages.orders} pending={library.loading} onPage={setOrderPage} label="Order Choices" />}
+              {library.data?.pages?.orders && (
+                <PageNavigation
+                  {...library.data.pages.orders}
+                  pending={library.loading}
+                  onPage={setOrderPage}
+                  label="Order Choices"
+                />
+              )}
               <Field label="Request Type">
                 <select
                   value={kind}
@@ -853,8 +1010,20 @@ export function MarketplaceSupport() {
             </p>
           )}
           <ErrorBox error={task.error} />
-          {refundIntent && <p role="status">This refund's identity, amounts and reason are preserved. Continuing resumes this same operation rather than creating another refund.</p>}
-          {!intentDurable && <p role="alert">Browser session storage is unavailable. The refund has not been submitted because its retry identity could not be preserved. Your edits are still here.</p>}
+          {refundIntent && (
+            <p role="status">
+              This refund's identity, amounts and reason are preserved.
+              Continuing resumes this same operation rather than creating
+              another refund.
+            </p>
+          )}
+          {!intentDurable && (
+            <p role="alert">
+              Browser session storage is unavailable. The refund has not been
+              submitted because its retry identity could not be preserved. Your
+              edits are still here.
+            </p>
+          )}
           <button
             className="button"
             disabled={
@@ -877,22 +1046,37 @@ export function MarketplaceSupport() {
                 };
                 if (!saveRefundIntent(refundScope(refund.order.id), input)) {
                   setIntentDurable(false);
-                  throw new Error("The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry.");
+                  throw new Error(
+                    "The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry.",
+                  );
                 }
-                setRefundIntent(input); setIntentDurable(true);
-                try { await market.refund(refund.order.id, { ...input, allocations: input.allocations! }); }
-                catch (error) {
-                  if (definitiveRefundFailure(error)) { clearRefundIntent(refundScope(refund.order.id)); setRefundIntent(undefined); }
+                setRefundIntent(input);
+                setIntentDurable(true);
+                try {
+                  await market.refund(refund.order.id, {
+                    ...input,
+                    allocations: input.allocations!,
+                  });
+                } catch (error) {
+                  if (definitiveRefundFailure(error)) {
+                    clearRefundIntent(refundScope(refund.order.id));
+                    setRefundIntent(undefined);
+                  }
                   throw error;
                 }
-                clearRefundIntent(refundScope(refund.order.id)); setRefundIntent(undefined);
-                toast("Refund operation recorded. Its status remains subject to provider confirmation.");
+                clearRefundIntent(refundScope(refund.order.id));
+                setRefundIntent(undefined);
+                toast(
+                  "Refund operation recorded. Its status remains subject to provider confirmation.",
+                );
                 setRefund(undefined);
                 await state.refresh();
               })
             }
           >
-            {refundIntent ? "Continue This Refund Operation" : "Request Provider Refund"}
+            {refundIntent
+              ? "Continue This Refund Operation"
+              : "Request Provider Refund"}
           </button>
         </Modal>
       )}
@@ -901,12 +1085,27 @@ export function MarketplaceSupport() {
 }
 export function MarketplaceAdministration() {
   const [params, setParams] = useSearchParams();
-  const collection = params.get("collection") || "products", page = Math.max(1, Number(params.get("page")) || 1);
-  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
+  const collection = params.get("collection") || "products",
+    page = Math.max(1, Number(params.get("page")) || 1);
+  const selectPage = (value: number) => {
+    const next = new URLSearchParams(params);
+    value > 1 ? next.set("page", String(value)) : next.delete("page");
+    setParams(next);
+  };
   const [productPage, setProductPage] = useState(1);
-  const productChoices = useExpansion(`market-administration-products:${productPage}`, () => market.administration({ collection: "products", page: productPage, pageSize: 20 }), { enabled: collection === "limits" });
-  const state = useExpansion(`market-administration:${collection}:${page}`, () =>
-      market.administration({ collection, page, pageSize: 20 }),
+  const productChoices = useExpansion(
+    `market-administration-products:${productPage}`,
+    () =>
+      market.administration({
+        collection: "products",
+        page: productPage,
+        pageSize: 20,
+      }),
+    { enabled: collection === "limits" },
+  );
+  const state = useExpansion(
+      `market-administration:${collection}:${page}`,
+      () => market.administration({ collection, page, pageSize: 20 }),
     ),
     task = useTask(),
     [moderation, setModeration] = useState<{
@@ -952,9 +1151,35 @@ export function MarketplaceAdministration() {
           </>
         }
       />
-      <nav className="tab-bar wrapped-tabs" aria-label="Marketplace Administration">{["products", "stores", "reports", "orders", "refunds", "limits", "jobs", "policies", "reviews", "audit"].map(key => <button key={key} className={collection === key ? "active" : ""} aria-pressed={collection === key} onClick={() => setParams({ collection: key })}>{marketLabel(key)}</button>)}</nav>
+      <nav
+        className="tab-bar wrapped-tabs"
+        aria-label="Marketplace Administration"
+      >
+        {[
+          "products",
+          "stores",
+          "reports",
+          "orders",
+          "refunds",
+          "limits",
+          "jobs",
+          "policies",
+          "reviews",
+          "audit",
+        ].map((key) => (
+          <button
+            key={key}
+            className={collection === key ? "active" : ""}
+            aria-pressed={collection === key}
+            onClick={() => setParams({ collection: key })}
+          >
+            {marketLabel(key)}
+          </button>
+        ))}
+      </nav>
       <DataState
-        loading={state.loading} hasData={state.data !== undefined}
+        loading={state.loading}
+        hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -991,359 +1216,391 @@ export function MarketplaceAdministration() {
                 fees are not net profit.
               </p>
             </section>
-            {collection === "products" && (<section className="panel">
-              <h2>Products</h2>
-              {!state.data.products.length ? (
-                <p>No Marketplace products.</p>
-              ) : (
-                state.data.products.map((p) => (
-                  <div className="setting-row" key={p.id}>
-                    <Link
-                      className="text-link"
-                      to={`/marketplace/products/${p.id}`}
-                    >
-                      {p.title}
-                    </Link>
-                    <Badge>{marketLabel(p.state)}</Badge>
-                    <button
-                      className="text-link"
-                      onClick={() => {
-                        setReason("");
-                        setModeration({
-                          target: "product",
-                          id: p.id,
-                          action: p.state === "hidden" ? "restore" : "hide",
-                        });
-                      }}
-                    >
-                      {p.state === "hidden"
-                        ? "Restore to Delisted"
-                        : "Remove for Review"}
-                    </button>
-                  </div>
-                ))
-              )}
-            </section>)}
-            {collection === "stores" && (<section className="panel">
-              <h2>Storefronts</h2>
-              {state.data.stores.map((s) => (
-                <div className="setting-row" key={s.id}>
-                  <Link className="text-link" to={`/stores/${s.id}`}>
-                    {s.name}
-                  </Link>
-                  <Badge>{marketLabel(s.state)}</Badge>
-                  <button
-                    className="text-link"
-                    onClick={() => {
-                      setReason("");
-                      setModeration({
-                        target: "store",
-                        id: s.id,
-                        action: s.state === "suspended" ? "restore" : "hide",
-                      });
-                    }}
-                  >
-                    {s.state === "suspended"
-                      ? "Restore Storefront"
-                      : "Suspend Storefront"}
-                  </button>
-                </div>
-              ))}
-            </section>)}
-            {collection === "reports" && (<section className="panel">
-              <h2>Escalated Support & Reports</h2>
-              {state.data.reports.length ? (
-                state.data.reports.map((t) => (
-                  <div className="setting-row" key={t.id}>
-                    <Link
-                      className="text-link"
-                      to={`/workspace/marketplace-support?case=${t.id}`}
-                    >
-                      {t.subject}
-                    </Link>
-                    <Badge>{marketLabel(t.kind)}</Badge>
-                  </div>
-                ))
-              ) : (
-                <p>No escalated cases.</p>
-              )}
-            </section>)}
-            {["orders", "refunds"].includes(collection) && (<section className="panel">
-              <h2>Orders & Refunds</h2>
-              {state.data.orders.length ? (
-                state.data.orders.map((o) => (
-                  <details key={o.id}>
-                    <summary>
-                      {o.id} · {money(o.total)} · {marketLabel(o.state)}
-                    </summary>
-                    <p>{o.lines.map((l) => l.title).join(", ")}</p>
-                    <p>
-                      Recorded Commission: {money(o.commission)} · Refunded:{" "}
-                      {money(o.amountRefunded)}
-                    </p>
-                    <Link
-                      className="text-link"
-                      to={`/workspace/marketplace-support?order=${o.id}`}
-                    >
-                      Investigate Order
-                    </Link>
-                  </details>
-                ))
-              ) : (
-                collection === "orders" ? <p>No Marketplace orders.</p> : null
-              )}
-              {state.data.refunds.map((r) => (
-                <p key={r.id}>
-                  Refund {r.id}: {marketLabel(r.state)} · {money(r.amount)} ·
-                  Commission {marketLabel(r.commissionState || "pending")}
-                </p>
-              ))}
-            </section>)}
-            {collection === "limits" && (<section className="panel market-form">
-              <h2>Download Limit Exception</h2>
-              <form
-                className="form-stack"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void task.run(async () => {
-                    await market.limit(
-                      limitId,
-                      Math.round(gb * 1000 ** 3),
-                      limitReason,
-                    );
-                    await state.refresh();
-                  });
-                }}
-              >
-                <Field label="Product" required>
-                  <select
-                    value={limitId}
-                    required
-                    onChange={(e) => setLimitId(e.target.value)}
-                  >
-                    <option value="">Choose Product</option>
-                    {productChoices.data?.products.map((p) => (
-                      <option value={p.id} key={p.id}>
-                        {p.title}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <ErrorBox error={productChoices.error} />
-                {productChoices.data?.pages?.products && <PageNavigation {...productChoices.data.pages.products} pending={productChoices.loading} onPage={setProductPage} label="Product Choices" />}
-                <Field label="Total Release Limit (GB)">
-                  <input
-                    type="number"
-                    min={5}
-                    max={100}
-                    value={gb}
-                    onChange={(e) => setGb(Number(e.target.value))}
-                  />
-                </Field>
-                <Field label="Reason" required>
-                  <textarea
-                    value={limitReason}
-                    minLength={10}
-                    required
-                    onChange={(e) => setLimitReason(e.target.value)}
-                  />
-                </Field>
-                <button className="button subtle" disabled={task.pending}>
-                  Approve Limit Exception
-                </button>
-              </form>
-            </section>)}
-            {collection === "jobs" && (<section className="panel">
-              <h2>Background Work</h2>
-              {state.data.jobs.length ? (
-                state.data.jobs.map((job) => (
-                  <div className="market-job" key={job.id}>
-                    <strong>{job.kind}</strong>
-                    <Badge>{marketLabel(job.state)}</Badge>
-                    <p>{job.error || "Queued work"}</p>
-                  </div>
-                ))
-              ) : (
-                <p>No pending Marketplace work.</p>
-              )}
-            </section>)}
-            {collection === "policies" && (<section className="panel">
-              <h2>Published Policy Templates</h2>
-              <details>
-                <summary>Publish a New Policy Version</summary>
-                <form
-                  className="market-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void task.run(async () => {
-                      await market.publishPolicy(policy);
-                      await state.refresh();
-                    });
-                  }}
-                >
-                  <Field label="Policy Type">
-                    <select
-                      value={policy.kind}
-                      onChange={(e) =>
-                        setPolicy({
-                          ...policy,
-                          kind: e.target.value as "license" | "refund",
-                          templateId:
-                            e.target.value === "license"
-                              ? "code-commercial"
-                              : "before-access",
-                        })
-                      }
-                    >
-                      <option value="license">License</option>
-                      <option value="refund">Refund</option>
-                    </select>
-                  </Field>
-                  <Field label="Template Family">
-                    <select
-                      value={policy.templateId}
-                      onChange={(e) =>
-                        setPolicy({ ...policy, templateId: e.target.value })
-                      }
-                    >
-                      {(policy.kind === "license"
-                        ? state.data.configuration.licenses.map((p) => ({
-                            id: p.id,
-                            title: p.title,
-                          }))
-                        : state.data.configuration.refunds.map((p) => ({
-                            id: p.id.split(":")[0],
-                            title: p.title,
-                          }))
-                      )
-                        .filter(
-                          (v, i, a) => a.findIndex((t) => t.id === v.id) === i,
-                        )
-                        .map((p) => (
-                          <option value={p.id} key={p.id}>
-                            {p.title}
-                          </option>
-                        ))}
-                    </select>
-                  </Field>
-                  <Field label="New Version">
-                    <input
-                      required
-                      pattern="[0-9]+\.[0-9]+"
-                      value={policy.version}
-                      onChange={(e) =>
-                        setPolicy({ ...policy, version: e.target.value })
-                      }
-                    />
-                  </Field>
-                  <Field label="Title">
-                    <input
-                      required
-                      minLength={5}
-                      value={policy.title}
-                      onChange={(e) =>
-                        setPolicy({ ...policy, title: e.target.value })
-                      }
-                    />
-                  </Field>
-                  <Field label="Exact Policy Text">
-                    <textarea
-                      required
-                      minLength={200}
-                      rows={10}
-                      value={policy.text}
-                      onChange={(e) =>
-                        setPolicy({ ...policy, text: e.target.value })
-                      }
-                    />
-                  </Field>
-                  <Field label="Reason">
-                    <textarea
-                      required
-                      minLength={10}
-                      value={policy.reason}
-                      onChange={(e) =>
-                        setPolicy({ ...policy, reason: e.target.value })
-                      }
-                    />
-                  </Field>
-                  <p className="small">
-                    Published versions and existing purchase rights remain
-                    unchanged.
-                  </p>
-                  <button className="button subtle" disabled={task.pending}>
-                    Publish Policy Version
-                  </button>
-                </form>
-              </details>
-              {state.data.policies.map((p) => (
-                <details key={p.id}>
-                  <summary>
-                    {p.title} · Version {p.version}
-                  </summary>
-                  {p.text ? (
-                    <p>{p.text}</p>
-                  ) : (
-                    p.sections?.map((s: any) => (
-                      <section key={s.title}>
-                        <h3>{s.title}</h3>
-                        <p>{s.text}</p>
-                      </section>
-                    ))
-                  )}
-                </details>
-              ))}
-            </section>)}
-            {collection === "reviews" && (<section className="panel">
-              <h2>Product Reviews</h2>
-              {state.data.reviews.length ? (
-                state.data.reviews.map((r) => (
-                  <article className="market-review" key={r.id}>
-                    <strong>
-                      {r.authorName} · {r.rating} / 5
-                    </strong>
-                    <Badge>{marketLabel(r.state)}</Badge>
-                    <p>{r.text}</p>
-                    <div className="actions">
+            {collection === "products" && (
+              <section className="panel">
+                <h2>Products</h2>
+                {!state.data.products.length ? (
+                  <p>No Marketplace products.</p>
+                ) : (
+                  state.data.products.map((p) => (
+                    <div className="setting-row" key={p.id}>
                       <Link
                         className="text-link"
-                        to={`/marketplace/products/${r.productId}`}
+                        to={`/marketplace/products/${p.id}`}
                       >
-                        View Product
+                        {p.title}
                       </Link>
+                      <Badge>{marketLabel(p.state)}</Badge>
                       <button
                         className="text-link"
                         onClick={() => {
                           setReason("");
                           setModeration({
-                            target: "review",
-                            id: r.id,
-                            action: r.state === "hidden" ? "restore" : "hide",
+                            target: "product",
+                            id: p.id,
+                            action: p.state === "hidden" ? "restore" : "hide",
                           });
                         }}
                       >
-                        {r.state === "hidden"
-                          ? "Restore Review"
-                          : "Hide Review"}
+                        {p.state === "hidden"
+                          ? "Restore to Delisted"
+                          : "Remove for Review"}
                       </button>
                     </div>
-                  </article>
-                ))
-              ) : (
-                <p>No product reviews submitted.</p>
-              )}
-            </section>)}
-            {collection === "audit" && (<section className="panel">
-              <h2>Audit Trail</h2>
-              {state.data.audit.map((a) => (
-                <p className="small" key={a.id}>
-                  {a.action} · {a.targetId} · <DateLabel value={a.at} />
-                </p>
-              ))}
-            </section>)}
+                  ))
+                )}
+              </section>
+            )}
+            {collection === "stores" && (
+              <section className="panel">
+                <h2>Storefronts</h2>
+                {state.data.stores.map((s) => (
+                  <div className="setting-row" key={s.id}>
+                    <Link className="text-link" to={`/stores/${s.id}`}>
+                      {s.name}
+                    </Link>
+                    <Badge>{marketLabel(s.state)}</Badge>
+                    <button
+                      className="text-link"
+                      onClick={() => {
+                        setReason("");
+                        setModeration({
+                          target: "store",
+                          id: s.id,
+                          action: s.state === "suspended" ? "restore" : "hide",
+                        });
+                      }}
+                    >
+                      {s.state === "suspended"
+                        ? "Restore Storefront"
+                        : "Suspend Storefront"}
+                    </button>
+                  </div>
+                ))}
+              </section>
+            )}
+            {collection === "reports" && (
+              <section className="panel">
+                <h2>Escalated Support & Reports</h2>
+                {state.data.reports.length ? (
+                  state.data.reports.map((t) => (
+                    <div className="setting-row" key={t.id}>
+                      <Link
+                        className="text-link"
+                        to={`/workspace/marketplace-support?case=${t.id}`}
+                      >
+                        {t.subject}
+                      </Link>
+                      <Badge>{marketLabel(t.kind)}</Badge>
+                    </div>
+                  ))
+                ) : (
+                  <p>No escalated cases.</p>
+                )}
+              </section>
+            )}
+            {["orders", "refunds"].includes(collection) && (
+              <section className="panel">
+                <h2>Orders & Refunds</h2>
+                {state.data.orders.length ? (
+                  state.data.orders.map((o) => (
+                    <details key={o.id}>
+                      <summary>
+                        {o.id} · {money(o.total)} · {marketLabel(o.state)}
+                      </summary>
+                      <p>{o.lines.map((l) => l.title).join(", ")}</p>
+                      <p>
+                        Recorded Commission: {money(o.commission)} · Refunded:{" "}
+                        {money(o.amountRefunded)}
+                      </p>
+                      <Link
+                        className="text-link"
+                        to={`/workspace/marketplace-support?order=${o.id}`}
+                      >
+                        Investigate Order
+                      </Link>
+                    </details>
+                  ))
+                ) : collection === "orders" ? (
+                  <p>No Marketplace orders.</p>
+                ) : null}
+                {state.data.refunds.map((r) => (
+                  <p key={r.id}>
+                    Refund {r.id}: {marketLabel(r.state)} · {money(r.amount)} ·
+                    Commission {marketLabel(r.commissionState || "pending")}
+                  </p>
+                ))}
+              </section>
+            )}
+            {collection === "limits" && (
+              <section className="panel market-form">
+                <h2>Download Limit Exception</h2>
+                <form
+                  className="form-stack"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void task.run(async () => {
+                      await market.limit(
+                        limitId,
+                        Math.round(gb * 1000 ** 3),
+                        limitReason,
+                      );
+                      await state.refresh();
+                    });
+                  }}
+                >
+                  <Field label="Product" required>
+                    <select
+                      value={limitId}
+                      required
+                      onChange={(e) => setLimitId(e.target.value)}
+                    >
+                      <option value="">Choose Product</option>
+                      {productChoices.data?.products.map((p) => (
+                        <option value={p.id} key={p.id}>
+                          {p.title}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <ErrorBox error={productChoices.error} />
+                  {productChoices.data?.pages?.products && (
+                    <PageNavigation
+                      {...productChoices.data.pages.products}
+                      pending={productChoices.loading}
+                      onPage={setProductPage}
+                      label="Product Choices"
+                    />
+                  )}
+                  <Field label="Total Release Limit (GB)">
+                    <input
+                      type="number"
+                      min={5}
+                      max={100}
+                      value={gb}
+                      onChange={(e) => setGb(Number(e.target.value))}
+                    />
+                  </Field>
+                  <Field label="Reason" required>
+                    <textarea
+                      value={limitReason}
+                      minLength={10}
+                      required
+                      onChange={(e) => setLimitReason(e.target.value)}
+                    />
+                  </Field>
+                  <button className="button subtle" disabled={task.pending}>
+                    Approve Limit Exception
+                  </button>
+                </form>
+              </section>
+            )}
+            {collection === "jobs" && (
+              <section className="panel">
+                <h2>Background Work</h2>
+                {state.data.jobs.length ? (
+                  state.data.jobs.map((job) => (
+                    <div className="market-job" key={job.id}>
+                      <strong>{job.kind}</strong>
+                      <Badge>{marketLabel(job.state)}</Badge>
+                      <p>{job.error || "Queued work"}</p>
+                    </div>
+                  ))
+                ) : (
+                  <p>No pending Marketplace work.</p>
+                )}
+              </section>
+            )}
+            {collection === "policies" && (
+              <section className="panel">
+                <h2>Published Policy Templates</h2>
+                <details>
+                  <summary>Publish a New Policy Version</summary>
+                  <form
+                    className="market-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void task.run(async () => {
+                        await market.publishPolicy(policy);
+                        await state.refresh();
+                      });
+                    }}
+                  >
+                    <Field label="Policy Type">
+                      <select
+                        value={policy.kind}
+                        onChange={(e) =>
+                          setPolicy({
+                            ...policy,
+                            kind: e.target.value as "license" | "refund",
+                            templateId:
+                              e.target.value === "license"
+                                ? "code-commercial"
+                                : "before-access",
+                          })
+                        }
+                      >
+                        <option value="license">License</option>
+                        <option value="refund">Refund</option>
+                      </select>
+                    </Field>
+                    <Field label="Template Family">
+                      <select
+                        value={policy.templateId}
+                        onChange={(e) =>
+                          setPolicy({ ...policy, templateId: e.target.value })
+                        }
+                      >
+                        {(policy.kind === "license"
+                          ? state.data.configuration.licenses.map((p) => ({
+                              id: p.id,
+                              title: p.title,
+                            }))
+                          : state.data.configuration.refunds.map((p) => ({
+                              id: p.id.split(":")[0],
+                              title: p.title,
+                            }))
+                        )
+                          .filter(
+                            (v, i, a) =>
+                              a.findIndex((t) => t.id === v.id) === i,
+                          )
+                          .map((p) => (
+                            <option value={p.id} key={p.id}>
+                              {p.title}
+                            </option>
+                          ))}
+                      </select>
+                    </Field>
+                    <Field label="New Version">
+                      <input
+                        required
+                        pattern="[0-9]+\.[0-9]+"
+                        value={policy.version}
+                        onChange={(e) =>
+                          setPolicy({ ...policy, version: e.target.value })
+                        }
+                      />
+                    </Field>
+                    <Field label="Title">
+                      <input
+                        required
+                        minLength={5}
+                        value={policy.title}
+                        onChange={(e) =>
+                          setPolicy({ ...policy, title: e.target.value })
+                        }
+                      />
+                    </Field>
+                    <Field label="Exact Policy Text">
+                      <textarea
+                        required
+                        minLength={200}
+                        rows={10}
+                        value={policy.text}
+                        onChange={(e) =>
+                          setPolicy({ ...policy, text: e.target.value })
+                        }
+                      />
+                    </Field>
+                    <Field label="Reason">
+                      <textarea
+                        required
+                        minLength={10}
+                        value={policy.reason}
+                        onChange={(e) =>
+                          setPolicy({ ...policy, reason: e.target.value })
+                        }
+                      />
+                    </Field>
+                    <p className="small">
+                      Published versions and existing purchase rights remain
+                      unchanged.
+                    </p>
+                    <button className="button subtle" disabled={task.pending}>
+                      Publish Policy Version
+                    </button>
+                  </form>
+                </details>
+                {state.data.policies.map((p) => (
+                  <details key={p.id}>
+                    <summary>
+                      {p.title} · Version {p.version}
+                    </summary>
+                    {p.text ? (
+                      <p>{p.text}</p>
+                    ) : (
+                      p.sections?.map((s: any) => (
+                        <section key={s.title}>
+                          <h3>{s.title}</h3>
+                          <p>{s.text}</p>
+                        </section>
+                      ))
+                    )}
+                  </details>
+                ))}
+              </section>
+            )}
+            {collection === "reviews" && (
+              <section className="panel">
+                <h2>Product Reviews</h2>
+                {state.data.reviews.length ? (
+                  state.data.reviews.map((r) => (
+                    <article className="market-review" key={r.id}>
+                      <strong>
+                        {r.authorName} · {r.rating} / 5
+                      </strong>
+                      <Badge>{marketLabel(r.state)}</Badge>
+                      <p>{r.text}</p>
+                      <div className="actions">
+                        <Link
+                          className="text-link"
+                          to={`/marketplace/products/${r.productId}`}
+                        >
+                          View Product
+                        </Link>
+                        <button
+                          className="text-link"
+                          onClick={() => {
+                            setReason("");
+                            setModeration({
+                              target: "review",
+                              id: r.id,
+                              action: r.state === "hidden" ? "restore" : "hide",
+                            });
+                          }}
+                        >
+                          {r.state === "hidden"
+                            ? "Restore Review"
+                            : "Hide Review"}
+                        </button>
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <p>No product reviews submitted.</p>
+                )}
+              </section>
+            )}
+            {collection === "audit" && (
+              <section className="panel">
+                <h2>Audit Trail</h2>
+                {state.data.audit.map((a) => (
+                  <p className="small" key={a.id}>
+                    {a.action} · {a.targetId} · <DateLabel value={a.at} />
+                  </p>
+                ))}
+              </section>
+            )}
           </>
         )}
-        {state.data?.pages?.[collection] && <PageNavigation {...state.data.pages[collection]} pending={state.loading} onPage={selectPage} />}
+        {state.data?.pages?.[collection] && (
+          <PageNavigation
+            {...state.data.pages[collection]}
+            pending={state.loading}
+            onPage={selectPage}
+          />
+        )}
       </DataState>
       <ErrorBox error={task.error} />
       {moderation && (

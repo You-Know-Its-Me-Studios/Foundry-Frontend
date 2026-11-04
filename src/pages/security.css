@@ -1,6 +1,3 @@
-.security-settings {
-  max-width: 52rem;
-}
 .security-reauth,
 .security-change {
   border-top: 1px solid var(--line);

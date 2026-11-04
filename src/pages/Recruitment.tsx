@@ -1,3 +1,6 @@
+import { useRouteData } from "../app/data";
+import { PageNavigation } from "../components/PageNavigation";
+import "./foundry-workspace.css";
 import { openAlloyConversation } from "../alloy/navigation";
 import { InterestList } from "../components/Interest";
 import { isDemoMode } from "../services/api";
@@ -37,6 +40,7 @@ import {
   ErrorBox,
   Field,
   MediaLink,
+  ProjectMedia,
   Modal,
   PageHead,
   Pending,
@@ -45,6 +49,7 @@ import {
 } from "../components/ui";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 export function Recruitment() {
+  const route = useRouteData();
   const { data } = useApp();
   const person = usePerson()!;
   const [params, setParams] = useSearchParams();
@@ -95,10 +100,9 @@ export function Recruitment() {
         ? offers
         : applications;
   return (
-    <>
+    <div className="recruitment-page">
       <PageHead
         variant="operational"
-        eyebrow="Applications, Invitations & Offers"
         title="Recruitment"
         body="Apply or invite, discuss the work, review an offer and accept its terms to join."
       />
@@ -173,55 +177,18 @@ export function Recruitment() {
       {tab === "interest" ? (
         <InterestList projectId={project || undefined} direction={direction} />
       ) : items.length ? (
-        <div className="activity-list">
-          {items.map((item) => {
+        <div className="recruitment-table-wrap"><table className="recruitment-table"><thead><tr><th>{tab === "applications" ? "Applicant & Role" : "Person & Role"}</th><th>Project</th><th>Submitted</th><th>Status</th><th><span className="sr-only">Review</span></th></tr></thead><tbody>
+          {items.map(item => {
             const applicant = "applicantId" in item;
             const invitation = "message" in item && !applicant;
-            const senderId = applicant
-              ? item.applicantId
-              : (item as Invitation | Offer).senderId;
-            const recipientId = applicant
-              ? data.projects.find((p) => p.id === item.projectId)?.ownerId
-              : (item as Invitation | Offer).recipientId;
-            const other = data.profiles.find(
-              (p) => p.id === (senderId === person.id ? recipientId : senderId),
-            );
-            const role = data.roles.find((r) => r.id === item.roleId);
-            const path = applicant
-              ? "applications"
-              : invitation
-                ? "invitations"
-                : "offers";
-            return (
-              <Link
-                className="activity-row"
-                key={item.id}
-                to={`/workspace/${path}/${item.id}`}
-              >
-                <Avatar person={other} />
-                <div className="activity-copy">
-                  <span className="small muted">
-                    {data.projects.find((p) => p.id === item.projectId)?.name ||
-                      "Unavailable Project"}{" "}
-                    · {senderId === person.id ? "Outgoing" : "Incoming"}
-                  </span>
-                  <h3>{role?.title || "Unavailable Role"}</h3>
-                  <p>
-                    {applicant
-                      ? `${other?.name || "Private profile"} · ${item.message.slice(0, 95)}`
-                      : invitation
-                        ? (item as Invitation).message.slice(0, 120)
-                        : `Offer for ${data.profiles.find((p) => p.id === (item as Offer).recipientId)?.name || "recipient"} · revision ${(item as Offer).revisions.length}`}
-                  </p>
-                </div>
-                <Badge tone={item.status === "accepted" ? "active" : "neutral"}>
-                  {enumLabel(item.status)}
-                </Badge>
-                <ArrowRight size={19} />
-              </Link>
-            );
+            const senderId = applicant ? item.applicantId : (item as Invitation | Offer).senderId;
+            const recipientId = applicant ? data.projects.find(project => project.id === item.projectId)?.ownerId : (item as Invitation | Offer).recipientId;
+            const other = data.profiles.find(profile => profile.id === (senderId === person.id ? recipientId : senderId));
+            const role = data.roles.find(role => role.id === item.roleId);
+            const path = applicant ? "applications" : invitation ? "invitations" : "offers";
+            return <tr key={item.id}><td><div className="recruitment-person"><Avatar person={other} /><div><strong>{other?.name || "Private Profile"}</strong><span>{role?.title || "Unavailable Role"}</span></div></div></td><td>{data.projects.find(project => project.id === item.projectId)?.name || "Unavailable Project"}</td><td><DateLabel value={"createdAt" in item ? item.createdAt : item.revisions[0]?.createdAt} /></td><td><Badge tone={item.status === "accepted" ? "active" : "neutral"}>{enumLabel(item.status)}</Badge></td><td><Link className="button subtle small" to={`/workspace/${path}/${item.id}`}>Review<ArrowRight size={15} /></Link></td></tr>;
           })}
-        </div>
+        </tbody></table></div>
       ) : (
         <Empty
           title={
@@ -250,8 +217,9 @@ export function Recruitment() {
             </Link>
           }
         />
-      )}
-    </>
+      )}      {tab !== "interest" && route.pages[tab] && <PageNavigation {...route.pages[tab]} pending={route.loading} onPage={page => setParams(previous => { const next = new URLSearchParams(previous); page > 1 ? next.set("page", String(page)) : next.delete("page"); return next; })} />}
+      <section className="recruitment-next-step"><h2>Next Step</h2><p>Review the work and discuss expectations before an offer is accepted. Applications and invitations do not create team membership.</p></section>
+    </div>
   );
 }
 export function OfferEditor({
@@ -798,16 +766,15 @@ export function OfferDetail() {
   const recipient = o.recipientId === person.id;
   const available = !!p && !!r && recruitmentPolicy(p, r).offer;
   return (
-    <>
+    <div className="foundry-offer">
       <Link className="back-link" to="/workspace/recruitment?tab=offers">
         <ArrowLeft size={16} />
         Offers
       </Link>
       <PageHead
         variant="operational"
-        eyebrow="Offer Terms"
-        title={r?.title || "Offer"}
-        body={`${p?.name} · for ${data.profiles.find((p) => p.id === o.recipientId)?.name}`}
+        title="Review Offer"
+        body={`${r?.title || "Role"} · ${p?.name || "Unavailable Project"}`}
         actions={
           <Badge tone={o.status === "accepted" ? "active" : "neutral"}>
             {enumLabel(o.status)}
@@ -849,6 +816,7 @@ export function OfferDetail() {
       )}
       <div className="recruitment-detail">
         <div>
+          <section className="offer-current-summary">{p && <div className="offer-project-media"><ProjectMedia project={p} /></div>}<div><p className="eyebrow">{latest ? "Current Offer" : "Previous Revision"} · Revision {selected.revision}</p><h2>{r?.title || "Role"}</h2><p>{p?.name || "Unavailable Project"}</p><p className="small muted">From {data.profiles.find(profile => profile.id === o.senderId)?.name || "Project Owner"}</p></div></section>
           <section className="panel">
             <div className="section-heading">
               <h2>Offer Terms</h2>
@@ -1027,6 +995,7 @@ export function OfferDetail() {
                 </button>
               </>
             )}
+          {p && r && <button className="button subtle full" disabled={task.pending} onClick={() => void task.run(async () => { await openAlloyConversation(() => services.messaging.start(p.id, recipient ? o.senderId : o.recipientId, r.id)); })}>Discuss in Alloy<ArrowRight size={16} /></button>}
           <ErrorBox error={task.error} />
           {p && (
             <Link className="text-link" to={`/projects/${p.id}`}>
@@ -1059,7 +1028,7 @@ export function OfferDetail() {
           }
         />
       )}
-    </>
+    </div>
   );
 }
 import {

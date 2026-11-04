@@ -1,3 +1,5 @@
+import { PageFrame } from "./PageFrame";
+import { BrowseLink } from "./BrowseReturn";
 import { PROFILE_FIELD_LABELS } from "../domain/profile-publication";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { isDemoMode, isDemoSite, isLocalMockMode } from "../services/api";
@@ -7,7 +9,7 @@ import {
   roleDisciplines as displayedRoleDisciplines,
   recruitmentPolicy,
 } from "../domain/collaboration";
-import { OpportunitySummary } from "./ProfileFeatures";
+import { OpportunitySummary, WorkSampleMedia } from "./ProfileFeatures";
 import { enumLabel, uiLabel } from "../domain/labels";
 import {
   Children,
@@ -245,12 +247,14 @@ export function Loading() {
 export function PageHead({
   eyebrow,
   title,
+  titleAccessory,
   body,
   actions,
   variant = "editorial",
 }: {
   eyebrow?: string;
   title: string;
+  titleAccessory?: ReactNode;
   body?: string;
   actions?: ReactNode;
   variant?: "editorial" | "operational";
@@ -259,7 +263,7 @@ export function PageHead({
     <div className={`page-head page-head-${variant}`}>
       <div>
         {eyebrow && <p className="eyebrow">{uiLabel(eyebrow)}</p>}
-        <h1>{title}</h1>
+        {titleAccessory ? <div className="page-head-title"><h1>{title}</h1>{titleAccessory}</div> : <h1>{title}</h1>}
         {body && <p className="lede">{body}</p>}
       </div>
       {actions && <div className="actions">{actions}</div>}
@@ -445,12 +449,14 @@ export function RequireSession({
   moderator?: boolean;
 }) {
   const person = usePerson();
-  const { appLoading, mfaChallenge } = useApp();
+  const { appLoading, mfaChallenge, application } = useApp();
   const location = useLocation();
+  const Frame = application === "alloy" ? "div" : PageFrame;
+  const frameClass = application === "alloy" ? "container narrow section" : "access-state-frame";
   if (appLoading) return null;
   if (!person || mfaChallenge)
     return (
-      <div className="container narrow section">
+      <Frame className={frameClass}>
         <Empty
           title={
             mfaChallenge
@@ -478,11 +484,11 @@ export function RequireSession({
             </Link>
           }
         />
-      </div>
+      </Frame>
     );
   if (moderator && !person.moderator)
     return (
-      <div className="container narrow section">
+      <Frame className={frameClass}>
         <Empty
           title="Moderator Access Required"
           body="Your account does not have permission to review reports."
@@ -495,23 +501,25 @@ export function RequireSession({
             </Link>
           }
         />
-      </div>
+      </Frame>
     );
   return <>{children}</>;
 }
 export function Unavailable({ label = "Page" }: { label?: string }) {
+  const app = useContext(AppContext);
+  const Frame = app?.application === "alloy" ? "div" : PageFrame;
   return (
-    <div className="container narrow section">
+    <Frame className={app?.application === "alloy" ? "container narrow section" : "access-state-frame"}>
       <Empty
         title={`${label} is unavailable`}
-        body="The record may be private, archived, hidden by a moderator, or no longer available to this persona."
+        body="The record may be private, archived, removed, or unavailable to your account."
         action={
           <Link className="button" to="/projects">
             Browse Projects <Arrow />
           </Link>
         }
       />
-    </div>
+    </Frame>
   );
 }
 export function SaveButton({
@@ -618,7 +626,7 @@ export function ProjectCard({
     ...new Set(roles.flatMap((role) => role.compensation.kinds)),
   ];
   return (
-    <article className={`browse-card${compact ? " browse-card-compact" : ""}`}>
+    <article className={`browse-card${compact ? " browse-card-compact" : variant === "gallery" ? " browse-card-gallery" : ""}`}>
       <BrowseMedia
         to={`/projects/${project.id}`}
         src={
@@ -670,9 +678,14 @@ export function PersonCard({
 }) {
   compact = compact || variant === "compact";
   const actor = usePerson();
-  const shippedWorkCount = person.shippedWorkCount ?? person.shippedWork.length;
+  const featured = person.workPreview ? { ...person.workPreview, description: "" } : person.portfolio?.find(item => item.mediaId) || person.portfolio?.[0];
+  if (!compact) return <article className={`browse-card browse-person-card${variant === "gallery" ? " browse-card-gallery" : ""}`}>
+    <div className="browse-person-identity"><BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true"><Avatar person={person} size="large" /></BrowseLink><div><BrowseCardTitle to={`/people/${person.id}`} title={person.name} action={<SaveButton kind="person" targetId={person.id} compact />} /><p>{person.headline}</p><BrowseMetadata>{person.disciplines.slice(0, 2).map(discipline => <span key={discipline}>{enumLabel(discipline)}</span>)}</BrowseMetadata><span className="browse-person-availability" data-availability={person.availability}>{person.availability === "open" ? "Available for New Work" : person.availability === "limited" ? "Limited Availability" : person.availability === "unset" ? "Availability Not Set" : "Unavailable"}</span></div></div>
+    <div className="browse-person-work">{featured?.mediaId ? <WorkSampleMedia item={featured} /> : <span className="browse-person-work-fallback"><FileText size={30} weight="light" /><span>{featured?.title || "View Profile and Work"}</span></span>}{person.demo && <span className="browse-media-badge">Demo</span>}</div>
+    <div className="browse-card-actions"><Link className="text-link" to={`/people/${person.id}`}>View Profile <Arrow /></Link>{actor?.id !== person.id && !actor?.blockedIds.includes(person.id) && <Link className="text-link" to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`} target="_blank" rel="noopener noreferrer" aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}>Message <Arrow up /></Link>}</div>
+  </article>;
   return (
-    <article className={`browse-card${compact ? " browse-card-compact" : ""}`}>
+    <article className={`browse-card${compact ? " browse-card-compact" : variant === "gallery" ? " browse-card-gallery" : ""}`}>
       <BrowseMedia
         to={`/people/${person.id}`}
         kind="person"
