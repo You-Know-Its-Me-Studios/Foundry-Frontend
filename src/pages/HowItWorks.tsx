@@ -7,6 +7,7 @@ import { enumLabel } from "../domain/labels";
 import { useApp, usePerson } from "../app/state";
 import { pages } from "../content/information-copy";
 import { authenticationPath } from "../domain/application";
+import { projectCoverMediaId } from "../domain/project-media";
 import { PageFrame } from "../components/PageFrame";
 import "./how-it-works.css";
 
@@ -51,7 +52,7 @@ export function HowItWorks() {
           </Link>
           <p className="how-it-works-account-note">One account to collaborate, recruit, learn, buy or sell.</p>
           <div className="how-it-works-options"><Link to="/learning">Explore Learning ↗</Link><Link to="/marketplace">Visit Marketplace ↗</Link></div>
-          <div className="how-it-works-projects">{projects.data?.items.slice(0, 2).map(project => <article key={project.id} className="browse-card"><BrowseMedia to={`/projects/${project.id}`} src={project.cover} badge={project.demo ? "Demo" : undefined} /><BrowseCardTitle to={`/projects/${project.id}`} title={project.name} /><p>{project.tagline}</p><small>{enumLabel(project.stage)} · {enumLabel(project.recruitment)}</small></article>)}</div>
+          <div className="how-it-works-projects">{projects.data?.items.slice(0, 2).map(project => <article key={project.id} className="browse-card"><BrowseMedia to={`/projects/${project.id}`} src={project.cover} mediaId={projectCoverMediaId(project)} badge={project.demo ? "Demo" : undefined} /><BrowseCardTitle to={`/projects/${project.id}`} title={project.name} /><p>{project.tagline}</p><small>{enumLabel(project.stage)} · {enumLabel(project.recruitment)}</small></article>)}</div>
         </header>
         <ol className="how-it-works-steps" aria-label="How Foundry works">
           {copy.sections

@@ -1,4 +1,5 @@
 import { PageFrame } from "./PageFrame";
+import { projectCoverMediaId } from "../domain/project-media";
 import { BrowseLink } from "./BrowseReturn";
 import { PROFILE_FIELD_LABELS } from "../domain/profile-publication";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
@@ -583,10 +584,14 @@ export function SaveButton({
 export function ProjectMedia({
   project,
   large = false,
+  retryable = true,
 }: {
   project: Project;
   large?: boolean;
+  retryable?: boolean;
 }) {
+  const mediaId = projectCoverMediaId(project);
+  if (mediaId) return <MediaImage mediaId={mediaId} alt={project.coverAlt || `${project.name} cover`} className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`} retryable={retryable} />;
   if (
     project.cover &&
     (project.preview === "image" || project.preview === "product")
@@ -629,6 +634,7 @@ export function ProjectCard({
     <article className={`browse-card${compact ? " browse-card-compact" : variant === "gallery" ? " browse-card-gallery" : ""}`}>
       <BrowseMedia
         to={`/projects/${project.id}`}
+        mediaId={projectCoverMediaId(project)}
         src={
           project.preview === "image" || project.preview === "product"
             ? project.cover
@@ -1048,34 +1054,36 @@ export function MediaImage({
   mediaId,
   alt,
   className,
+  retryable = true,
 }: {
   mediaId: string;
   alt: string;
   className?: string;
+  retryable?: boolean;
 }) {
   const { services } = useApp(),
-    [url, setUrl] = useState(""),
-    [error, setError] = useState(false),
+    [image, setImage] = useState<{ id: string; services: typeof services; url: string; error?: boolean }>(),
     [retry, setRetry] = useState(0);
+  const current = image?.id === mediaId && image.services === services ? image : undefined;
+  const url = current?.url;
   useEffect(() => {
     let active = true;
-    setError(false);
+    setImage(undefined);
     void services.media
       .url(mediaId)
       .then((value) => {
-        if (active) setUrl(value);
+        if (active) setImage({ id: mediaId, services, url: value });
       })
       .catch(() => {
         if (active) {
-          setError(true);
-          setUrl("");
+          setImage({ id: mediaId, services, url: "", error: true });
         }
       });
     return () => {
       active = false;
     };
   }, [mediaId, services, retry]);
-  return error ? (
+  return current?.error ? (retryable ? (
     <button
       type="button"
       className="text-link"
@@ -1083,14 +1091,14 @@ export function MediaImage({
     >
       Retry Loading Image
     </button>
-  ) : url ? (
+  ) : <span className="muted">Image unavailable</span>) : url ? (
     <img
       src={url}
+      crossOrigin={mediaCrossOrigin(url)}
       alt={alt}
       className={className}
       onError={() => {
-        setUrl("");
-        setError(true);
+        setImage({ id: mediaId, services, url: "", error: true });
       }}
     />
   ) : null;

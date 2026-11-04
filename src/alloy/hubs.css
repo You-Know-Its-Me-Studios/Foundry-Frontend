@@ -1,6 +1,6 @@
 .alloy-app .alloy-hub-directory { padding-top: var(--alloy-content-padding); }
 .alloy-app .alloy-hub-cover { display:grid; place-items:center; width:100%; height:176px; overflow:hidden; margin-bottom:20px; border:1px solid var(--alloy-border); border-radius:var(--alloy-panel-radius); background:var(--alloy-raised); }
-.alloy-app .alloy-hub-cover .alloy-community-artwork { width:100%; height:100%; max-height:none; margin:0; object-fit:cover; }
+.alloy-app .alloy-hub-cover .alloy-community-artwork { width:100%; height:100%; min-height:0; max-height:none; margin:0; object-fit:cover; object-position:50% 52%; }
 @media(max-width:700px) { .alloy-app .alloy-hub-cover { height:112px; margin-bottom:16px; } }
 .alloy-app .alloy-hub-directory > .alloy-page-title { align-items: center; }
 .alloy-app .alloy-hub-directory .alloy-page-title h1 { font-size: var(--alloy-title-size); line-height: 1.2; }
