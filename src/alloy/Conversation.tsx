@@ -1044,9 +1044,9 @@ function MessageRow({
               >
                 <ThumbsUp size={20} weight="bold" />
               </button>
-              <button
-                aria-label={pinned ? "Unanchor" : "Anchor"}
-                data-tooltip={pinned ? "Unanchor" : "Anchor"}
+              {detail.conversation.permissions.pinMessages && <button
+                aria-label={pinned ? "Unpin Message" : "Pin Message"}
+                data-tooltip={pinned ? "Unpin Message" : "Pin Message"}
                 aria-pressed={pinned}
                 disabled={action.pending}
                 onClick={() =>
@@ -1058,7 +1058,7 @@ function MessageRow({
                 }
               >
                 <Anchor size={20} weight={pinned ? "fill" : "bold"} />
-              </button>
+              </button>}
               {hasMoreActions ? <>
               <button aria-label="More" data-tooltip="More" aria-haspopup="menu" aria-expanded={!!more} onClick={event => setMore(more ? null : event.currentTarget)}>
                 <DotsThree size={20} weight="bold" />
@@ -1803,11 +1803,14 @@ function useConversationPageBreadcrumbs(conversation:Conversation,label:string) 
 }
 function AnchorRow({pin,detail,pending,remove}:{pin:Detail["pins"][number];detail:Detail;pending:boolean;remove:()=>void}) {
   const person=usePerson()!,[menu,setMenu]=useState<HTMLButtonElement|null>(null),author=detail.members.find(member=>member.id===pin.authorId);
+  const canRemove = detail.conversation.kind === "room" && (pin.messagePin || pin.kind === "message" || pin.messageId)
+    ? !!detail.conversation.permissions.pinMessages
+    : pin.authorId === person.id || !!detail.conversation.permissions.manageMessages;
   const label={message:"Anchored Message",decision:"Decision",reference:"Reference",handoff:"Handoff"}[pin.kind];
   const source=pin.reference ? `${{project:"/projects",person:"/people",resource:"/community/resources"}[pin.reference.kind]}/${encodeURIComponent(pin.reference.id)}` : undefined;
   return <article className="alloy-anchor-row" data-kind={pin.kind} id={`alloy-anchor-${pin.id}`} tabIndex={-1}>
     <span className="alloy-anchor-icon">{pin.kind==="decision"?<Check size={26}/>:pin.kind==="handoff"?<ArrowUpRight size={26}/>:<Anchor size={26}/>}</span><span className="alloy-anchor-kind-cell"><span className="alloy-anchor-kind">{label}</span></span>
     <div className="alloy-anchor-content"><h2>{pin.title}</h2><p className={pin.kind==="message"?"alloy-message-anchor-excerpt":undefined}>{pin.body}</p><div className="alloy-anchor-byline"><Avatar person={author} small /><span>{author?.name || "Hub Member"}</span><span>·</span><time dateTime={pin.createdAt}>{new Date(pin.createdAt).toLocaleDateString(undefined,{dateStyle:"medium"})}</time></div></div>
-    <div className="alloy-anchor-actions">{pin.messageId&&<Link className="alloy-text-action" to={`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`}>Go to Message <ArrowUpRight size={18}/></Link>}{source&&<Link className="alloy-text-action" to={source} target="_blank" rel="noopener noreferrer">Open Reference <ArrowUpRight size={18}/></Link>}{(pin.authorId===person.id||detail.conversation.permissions.manageMessages)&&<><button type="button" className="alloy-icon" aria-label={`Actions for ${pin.title}`} aria-haspopup="menu" aria-expanded={!!menu} onClick={event=>setMenu(menu?null:event.currentTarget)}><DotsThree size={22}/></button><ActionPopover title="Anchor Actions" anchor={menu} close={()=>setMenu(null)} menu><button type="button" role="menuitem" disabled={pending} onClick={()=>{setMenu(null);remove();}}>Unanchor</button></ActionPopover></>}</div>
+    <div className="alloy-anchor-actions">{pin.messageId&&<Link className="alloy-text-action" to={`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`}>Go to Message <ArrowUpRight size={18}/></Link>}{source&&<Link className="alloy-text-action" to={source} target="_blank" rel="noopener noreferrer">Open Reference <ArrowUpRight size={18}/></Link>}{canRemove&&<><button type="button" className="alloy-icon" aria-label={`Actions for ${pin.title}`} aria-haspopup="menu" aria-expanded={!!menu} onClick={event=>setMenu(menu?null:event.currentTarget)}><DotsThree size={22}/></button><ActionPopover title="Anchor Actions" anchor={menu} close={()=>setMenu(null)} menu><button type="button" role="menuitem" disabled={pending} onClick={()=>{setMenu(null);remove();}}>Unanchor</button></ActionPopover></>}</div>
   </article>;
 }
