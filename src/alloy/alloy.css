@@ -1540,6 +1540,7 @@
   width: 100%;
   min-height: var(--alloy-input-height);
   display: flex;
+  align-items: center;
   justify-content: space-between;
   text-align: left;
   gap: 12px;
