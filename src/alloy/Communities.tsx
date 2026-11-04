@@ -13,6 +13,7 @@ import {
 } from "react";
 import {
   Link,
+  useLocation,
   useNavigate,
   useParams,
   useSearchParams,
@@ -44,7 +45,9 @@ import {
   useResource,
   useTaskScope,
   humanDate,
+  errorText,
 } from "./state";
+import { useAlloyPreferences } from "./preferences";
 import {
   Avatar,
   CommunityArtwork,
@@ -169,15 +172,51 @@ function useCommunityDraft<T extends Record<string, DraftValue>>(
   return { value, update, clear, matches, updateIfUnchanged, error };
 }
 
+function useHubsEntry() {
+  const location = useLocation(), navigate = useNavigate(), person = usePerson(), { refresh } = useAlloy();
+  const { preferences } = useAlloyPreferences();
+  const initial = useRef({ profileId: person?.id, completed: preferences.hubsEntryCompleted === true });
+  if (initial.current.profileId !== person?.id) initial.current = { profileId: person?.id, completed: preferences.hubsEntryCompleted === true };
+  const generic = /^\/alloy\/communities\/?$/.test(location.pathname) && !location.search && !location.hash;
+  const needed = generic && !initial.current.completed && !!person;
+  const [attempt, setAttempt] = useState(0), [state, setState] = useState({ loading: needed, error: "" });
+  const pending = useRef<{ profileId: string; attempt: number; promise: ReturnType<typeof alloyApi.enterHubs> } | null>(null);
+  useEffect(() => {
+    if (!needed || !person) return;
+    let current = true;
+    setState({ loading: true, error: "" });
+    // Reuse only this mounted visit's request through Strict Mode effect replay.
+    // Server-side membership and the account marker remain authoritative.
+    if (!pending.current || pending.current.profileId !== person.id || pending.current.attempt !== attempt)
+      pending.current = { profileId: person.id, attempt, promise: alloyApi.enterHubs() };
+    const operation = pending.current;
+    void operation.promise.then(result => {
+      if (initial.current.profileId === operation.profileId && result.entryCompleted) initial.current.completed = true;
+      if (pending.current === operation) pending.current = null;
+      if (!current || initial.current.profileId !== operation.profileId) return;
+      setState({ loading: false, error: "" });
+      if (result.redirectCommunityId) {
+        navigate(`/alloy/communities/${encodeURIComponent(result.redirectCommunityId)}`, { replace: true });
+        void refresh();
+      }
+    }, error => {
+      if (current) setState({ loading: false, error: errorText(error) });
+    });
+    return () => { current = false; };
+  }, [needed, person?.id, attempt, navigate, refresh]);
+  return { loading: needed && state.loading, error: generic ? state.error : "", retry: () => { setState({ loading: true, error: "" }); setAttempt(value => value + 1); } };
+}
+
 export function Communities() {
   const { home, refresh } = useAlloy(), paging = useAction();
+  const entry = useHubsEntry();
   const [params, setParams] = useSearchParams();
   const query = params.get("q") || "", scope = params.get("view") === "joined" ? "joined" : "explore";
   const [input, setInput] = useState(query), [filtersOpen, setFiltersOpen] = useState(false);
   const action = useAction(refresh);
   const filters = { q: query.trim() || undefined, template: params.get("type") || undefined, visibility: Object.hasOwn(membershipLabels, params.get("joining") || "") ? params.get("joining") as Community["visibility"] : undefined };
   const collection = scope === "joined" ? "hubs" : "discover";
-  const results = useResource(signal => alloyApi.navigation(collection, filters, signal), `alloy-search:hubs:${scope}:${query}:${filters.template || ""}:${filters.visibility || ""}`, { searchOnly: true });
+  const results = useResource(signal => alloyApi.navigation(collection, filters, signal), `alloy-search:hubs:${scope}:${query}:${filters.template || ""}:${filters.visibility || ""}`, { searchOnly: true, enabled: !entry.loading });
   useEffect(() => setInput(query), [query]);
   function updateFilter(key: string, value: string) {
     const next = new URLSearchParams(params); value ? next.set(key, value) : next.delete(key); setParams(next);
@@ -187,6 +226,7 @@ export function Communities() {
     await results.loadMore(signal => alloyApi.navigation(collection, { ...filters, after: results.data?.next }, signal), (previous, page) => previous ? { ...page, communities: [...new Map([...previous.communities, ...page.communities].map(hub => [hub.id, hub])).values()] } : page);
   }
   const hubs = results.data?.communities || [];
+  if (entry.loading) return <div className="alloy-page alloy-hub-directory"><PageTitle title="Hubs" /><Loading label="Opening Hubs…" /></div>;
   return (
     <div className="alloy-page alloy-hub-directory">
       <PageTitle title={scope === "joined" ? "Your Hubs" : "Explore Hubs"} description="Find the people and spaces you want to build with.">
@@ -194,6 +234,7 @@ export function Communities() {
           <Plus size={18} /> Create a Hub
         </Link>
       </PageTitle>
+      <ErrorNotice error={entry.error} retry={entry.retry} />
       <div className="alloy-hub-directory-toolbar">
         <form className="alloy-hub-search" onSubmit={event => { event.preventDefault(); updateFilter("q", input.trim()); }}>
           <MagnifyingGlass size={21} /><input aria-label="Search Hubs" placeholder="Search Hubs" maxLength={200} value={input} onChange={event => setInput(event.target.value)} />
@@ -1163,6 +1204,7 @@ function CommunityWorkspace() {
   return (
     <div className="alloy-page">
       <ErrorNotice error={state.error || action.error || paging.error} />
+      {isOverview && community.coverMediaId && <div className="alloy-hub-cover"><CommunityArtwork mediaId={community.coverMediaId} name={community.name} /></div>}
       {isOverview && joined ? <HubBriefing key={communityId} visitId={briefingVisitId} community={community} purpose={purposeLabel || community.description || ""} controls={membershipControls} /> : isOverview ? (
         <section className="alloy-section alloy-stack alloy-space-overview">
           <div>
@@ -1422,7 +1464,7 @@ function DeleteCommunity({ community }: { community: Community }) {
               event.preventDefault();
               if (confirmName !== community.name) return;
               void action.run(async () => {
-                await alloyApi.communityAction(community.id, "delete");
+                await alloyApi.communityAction(community.id, "delete", community.permanentCommunity ? { confirmPermanentDeletion: true } : {});
                 if (active.current)
                   navigate("/alloy/communities", { replace: true });
                 await global.refresh();
@@ -1430,6 +1472,7 @@ function DeleteCommunity({ community }: { community: Community }) {
             }}
           >
             <p>
+              {community.permanentCommunity && "This is the permanent Community Hub. Delete it only if you intend to remove this shared community. "}
               This removes the hub and access to its rooms. Type{" "}
               <strong>{community.name}</strong> to confirm.
             </p>
