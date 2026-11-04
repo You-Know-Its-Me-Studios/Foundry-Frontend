@@ -677,7 +677,7 @@ function FilesContent() {
                       </th>
                       {[
                         { key: "name", label: "Name" },
-                        ...(alloy ? [{ key: "type", label: "Type" }] : []),
+                        ...(alloy || !grid ? [{ key: "type", label: "Type" }] : []),
                         { key: "size", label: "Size" },
                         { key: "modified", label: "Modified" },
                       ].map((column) => (
@@ -750,7 +750,7 @@ function FilesContent() {
                               )}
                               <span title={row.name}>
                                 {row.name}
-                                {!alloy && (
+                                {!alloy && grid && (
                                   <small>
                                     {row.kind === "folder"
                                       ? "Folder"
@@ -786,7 +786,7 @@ function FilesContent() {
                             </button>
                           </div>
                         </td>
-                        {alloy && <td>{fileType(row)}</td>}
+                        {(alloy || !grid) && <td className={alloy ? undefined : "my-files-type"} title={alloy ? undefined : row.mime || fileType(row)}>{fileType(row)}</td>}
                         <td>
                           {row.kind === "file" ? fileSize(row.size || 0) : "—"}
                         </td>

@@ -16,6 +16,11 @@
 .my-files[data-application="foundry"] .my-files-search { min-width: 0; }
 .my-files[data-application="foundry"] .my-files-search input { min-height: 40px; width: 100%; font-size: 15px; }
 .my-files[data-application="foundry"] .my-files-table tbody td { height: 60px; }
+.my-files[data-application="foundry"] .my-files-table th:nth-child(2) { width: auto; }
+.my-files[data-application="foundry"] .my-files-table th:nth-child(3) { width: 90px; }
+.my-files[data-application="foundry"] .my-files-table th:nth-child(4) { width: 86px; }
+.my-files[data-application="foundry"] .my-files-table th:nth-child(5) { width: 118px; }
+.my-files[data-application="foundry"] .my-files-table .my-files-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .my-files[data-application="foundry"] .my-files-table tr[data-selected] { background: color-mix(in srgb,var(--accent) 13%,var(--panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent); }
 .my-files[data-application="foundry"] .my-files-row-menu { border: 0; padding: 0; margin: 0; }
 .my-files[data-application="foundry"] .my-files-row-menu > summary { margin: 0; padding: 8px; }
