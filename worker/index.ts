@@ -140,6 +140,13 @@ export default {
     }
     const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
     let response = await withSecurityHeaders(await env.ASSETS.fetch(assetRequest));
+    // Authored, self-contained project evidence is an asset, not an SPA route.
+    // An exact inventory avoids treating the SPA fallback as an existing document.
+    if (platform && ["/evidence/curated/waymark.html", "/evidence/curated/mothlight.html"].includes(url.pathname) &&
+        ["GET", "HEAD"].includes(request.method) && response.ok) {
+      response.headers.set("X-Robots-Tag", "noindex, follow");
+      return request.method === "HEAD" ? new Response(null, response) : response;
+    }
     if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
       const alloy = /^\/alloy(?:\/|$)/.test(url.pathname);
       response.headers.delete("Content-Length");
