@@ -54,10 +54,11 @@ export interface RubricCriterion {
   weight: number;
   guidance: string;
 }
+export const RESOURCE_KINDS = ["starter-kit", "template", "guide", "example", "reference"] as const;
+export type ResourceKind = typeof RESOURCE_KINDS[number];
 export interface LearningResource extends RecordBase {
   taxCode?: string;
-  kind:
-    "guide" | "screening" | "workflow" | "breakdown" | "practice" | "workshop";
+  kind: ResourceKind;
   authorKind: "member" | "foundry";
   disciplines: string[];
   categories: string[];

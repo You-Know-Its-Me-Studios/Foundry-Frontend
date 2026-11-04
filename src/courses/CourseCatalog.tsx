@@ -1,3 +1,4 @@
+import { LearningEmpty } from "./LearningEmpty";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import { useRelatedData } from "../app/data";
@@ -8,7 +9,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
-import { Badge, Empty, ErrorBox, PageHead } from "../components/ui";
+import { Badge, ErrorBox, PageHead } from "../components/ui";
 import { courseServices, type CourseCatalogueItem } from "../services/courses";
 import type { CourseData } from "../domain/courses";
 import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
@@ -24,12 +25,12 @@ import "./foundry-learning.css";
 export function LearningHome() {
   const [params] = useSearchParams();
   const location = useLocation(), navigate = useNavigate();
-  const legacyResource = RESOURCE_TYPES.some(({ value }) => value === params.get("kind"));
+  const resourceEntry = RESOURCE_TYPES.some(({ value }) => value === params.get("kind"));
   useEffect(() => {
-    if (legacyResource) navigate({ pathname: "/learning/resources", search: location.search, hash: location.hash }, { replace: true, state: location.state });
-  }, [legacyResource, location.search, location.hash, location.state, navigate]);
-  // Preserve supported historical links that explicitly name a Resource kind.
-  return legacyResource ? <Learning /> : <CourseCatalog />;
+    if (resourceEntry) navigate({ pathname: "/learning/resources", search: location.search, hash: location.hash }, { replace: true, state: location.state });
+  }, [resourceEntry, location.search, location.hash, location.state, navigate]);
+  // Explicit Resource type links stay in the Resource directory.
+  return resourceEntry ? <Learning /> : <CourseCatalog />;
 }
 
 export function CourseCatalog({ mine = false }: { mine?: boolean }) {
@@ -181,10 +182,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                   })}
                 </div>
               ) : (
-                <Empty
-                  title={q || difficulty ? "No Matching Courses" : "No Courses Published Yet"}
-                  body={q || difficulty ? "Try another search or level." : "Published courses will appear here."}
-                />
+                <LearningEmpty title="No courses available yet." matching="No matching courses" filtered={!!(q || difficulty)} pageEmpty={!!state.data.total} />
               ))}
           </DataState>
           <CoursePagination
@@ -287,10 +285,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
               ))}
             </div>
           ) : (
-            <Empty
-              title="No Courses Yet"
-              body="Create a private draft to start teaching."
-            />
+            <LearningEmpty title="No courses created yet." pageEmpty={!!state.data.total} />
           ))}
       </DataState>
       <CoursePagination
@@ -322,7 +317,7 @@ export function CourseBookmarkButton({ course, onChange }: { course: Pick<Course
 export function CourseBookmarkGallery() {
   const person = usePerson()!, [params, setParams] = useSearchParams(), page = Math.max(1, Number(params.get("page")) || 1);
   const state = useExpansion(`course-bookmarks:${person.id}:${page}`, () => courseServices.bookmarks(page));
-  return <div className="foundry-course-bookmarks"><DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()} retainContent>{state.data && (state.data.items.length ? <div className="browse-grid">{state.data.items.map(course => course.available ? <article className="browse-card" key={course.id}><BrowseMedia to={coursePath(course.id)} badge={course.demo ? "Demo" : undefined}><CourseThumbnail browse courseId={course.id} fileId={course.thumbnailId} /></BrowseMedia><BrowseCardTitle to={coursePath(course.id)} title={course.title} action={<CourseBookmarkButton course={course} onChange={() => void state.refresh({ background: true })} />} /><p className="browse-card-description">{course.summary}</p><BrowseMetadata>{difficultyLabel(course.difficulty)}<span>Self-Paced Course</span></BrowseMetadata></article> : <article className="browse-card course-unavailable-bookmark" key={course.id}><CourseThumbnail browse courseId={course.id} /><div className="browse-card-title"><h2>{course.title}</h2><CourseBookmarkButton course={course} onChange={() => void state.refresh({ background: true })} /></div><p>{course.summary}</p></article>)}</div> : <Empty title="No Bookmarked Courses" body="Bookmark a course to find it here. Enrolled courses remain in My Learning." action={<Link className="button" to="/learning">Explore Courses</Link>} />)}</DataState><CoursePagination page={page} next={state.data?.next} pending={state.loading} total={state.data?.total} onPage={value => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); }} /></div>;
+  return <div className="foundry-course-bookmarks"><DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()} retainContent>{state.data && (state.data.items.length ? <div className="browse-grid">{state.data.items.map(course => course.available ? <article className="browse-card" key={course.id}><BrowseMedia to={coursePath(course.id)} badge={course.demo ? "Demo" : undefined}><CourseThumbnail browse courseId={course.id} fileId={course.thumbnailId} /></BrowseMedia><BrowseCardTitle to={coursePath(course.id)} title={course.title} action={<CourseBookmarkButton course={course} onChange={() => void state.refresh({ background: true })} />} /><p className="browse-card-description">{course.summary}</p><BrowseMetadata>{difficultyLabel(course.difficulty)}<span>Self-Paced Course</span></BrowseMetadata></article> : <article className="browse-card course-unavailable-bookmark" key={course.id}><CourseThumbnail browse courseId={course.id} /><div className="browse-card-title"><h2>{course.title}</h2><CourseBookmarkButton course={course} onChange={() => void state.refresh({ background: true })} /></div><p>{course.summary}</p></article>)}</div> : <LearningEmpty title="No bookmarked courses yet." pageEmpty={!!state.data.total} />)}</DataState><CoursePagination page={page} next={state.data?.next} pending={state.loading} total={state.data?.total} onPage={value => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); }} /></div>;
 }
 export function CourseLibrary({ embedded = false }: { embedded?: boolean }) {
   const [params, setParams] = useSearchParams(), page = Math.max(1, Number(params.get("page")) || 1);
@@ -336,7 +331,7 @@ export function CourseLibrary({ embedded = false }: { embedded?: boolean }) {
           if (row.status === "unavailable") return <article className="course-catalog-item" key={row.course.id}><CourseThumbnail courseId={row.course.id} /><div><h3>{row.course.title}</h3>{row.course.demo && <Badge>Demo</Badge>}<p>{row.unavailableReason}</p>{row.historicalCompletion && <p className="small">Completed Version {row.historicalCompletion.version}</p>}{row.orderId && <Link className="text-link" to="/workspace/billing">View Purchase History</Link>}</div></article>;
           return <article className="course-catalog-item" key={row.course.id}><CourseThumbnail courseId={row.course.id} fileId={row.course.thumbnailId} difficulty={row.course.difficulty} version={row.version} /><div><h3><Link to={coursePath(row.course.id)}>{row.course.title}</Link></h3>{row.course.demo && <Badge>Demo</Badge>}{row.historicalCompletion && <p className="small">Completed Version {row.historicalCompletion.version}</p>}{row.updatedAvailable && <p className="small">Updated Material Available</p>}<Link className="button subtle" to={coursePath(row.course.id, { lessonId: row.continueLessonId, version: row.version })}>{status === "not-started" ? "Start Learning" : "Continue"}</Link></div></article>;
         })}</div></section> : null;
-      }) : <Empty title="No Enrolled Courses" body="Your courses will appear here after enrollment." action={<Link className="button" to="/learning">Explore Courses</Link>} />)}
+      }) : <LearningEmpty title="No enrolled courses yet." />)}
     </DataState>
     <CoursePagination page={page} next={state.data?.next} pending={state.loading} onPage={value => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); }} />
   </div>;

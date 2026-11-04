@@ -13,6 +13,7 @@ import { ActiveFilters } from "../components/LiveControls";
 import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
 import { BeginnerPaths } from "./BeginLearning";
+import { LearningEmpty } from "../courses/LearningEmpty";
 import { LearningNavigation } from "../courses/LearningNavigation";
 import { SessionCard } from "../components/SessionCard";
 import { useEffect, useState } from "react";
@@ -25,7 +26,7 @@ import {
   Plus,
 } from "@phosphor-icons/react";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { usePerson } from "../app/state";
+import { useApp, usePerson } from "../app/state";
 import {
   LEARNING_TABS,
   RESOURCE_TYPES,
@@ -38,7 +39,7 @@ import type {
   LearningResource,
 } from "../domain/expansion";
 import { categoryOptions } from "../components/ProfileFeatures";
-import { Empty, Field, PageHead, DateLabel } from "../components/ui";
+import { Field, PageHead, DateLabel } from "../components/ui";
 import {
   DataState,
   ResourceCard,
@@ -55,6 +56,7 @@ export function Learning({
 }) {
   const [params, setParams] = useSearchParams(),
     person = usePerson(), location = useLocation();
+  const app = useApp();
   const publicBrowse = kind === "resources" || kind === "sessions" || kind === "crews";
   const Header = publicBrowse ? BrowseHeader : PageHead;
   const [browseFiltersOpen, setBrowseFiltersOpen] = useState(false);
@@ -86,7 +88,8 @@ export function Learning({
             : ("sessions" as const),
         }
       : {}),
-    q: params.get("q") || undefined,
+    ...(kind === "sessions" && !challenges ? { upcoming: true } : {}),
+    q: params.get("q")?.trim() || undefined,
     kind: params.get("kind") || undefined,
     discipline: get("disciplines"),
     categories: get("categories"),
@@ -104,6 +107,8 @@ export function Learning({
   const account = useExpansion(`learning-account:${person?.id}`, async () =>
     person ? expansionServices.commerce.account() : undefined,
   );
+  const filtered = ["q", "kind", "disciplines", "categories", "access", "difficulty", "tools"].some(key => get(key).some(value => value.trim()));
+  const canHost = !!person && !!app.account?.emailVerified && !app.account.onboardingRequired && !app.appLoading;
   const directory = LEARNING_TABS[kind as keyof typeof LEARNING_TABS];
   const heading =
     kind === "sessions"
@@ -274,64 +279,12 @@ export function Learning({
       >
         {state.data &&
           (!state.data.items.length ? (
-            <Empty
-              title={
-                ![
-                  "q",
-                  "kind",
-                  "disciplines",
-                  "categories",
-                  "access",
-                  "difficulty",
-                  "tools",
-                ].some((k) => params.get(k))
-                  ? kind === "sessions"
-                    ? challenges
-                      ? "No Challenges Published Yet"
-                      : "No Sessions Published Yet"
-                    : directory?.empty || "No Hubs Published Yet"
-                  : kind === "sessions"
-                    ? challenges
-                      ? "No Matching Challenges"
-                      : "No Matching Sessions"
-                    : "No Matching Results"
-              }
-              body={
-                params.size ? "Try fewer filters or reset your search." : ""
-              }
-              action={
-                params.size ? (
-                  <button
-                    className="button subtle"
-                    onClick={() => setParams({})}
-                  >
-                    Reset Filters
-                  </button>
-                ) : (
-                  <Link
-                    className="button subtle"
-                    target={kind === "reviews" ? "_blank" : undefined}
-                    rel={kind === "reviews" ? "noopener noreferrer" : undefined}
-                    to={
-                      kind === "resources"
-                        ? "/learning/start/join"
-                        : kind === "sessions"
-                          ? "/learning/resources"
-                          : kind === "reviews"
-                            ? entry()
-                            : "/projects"
-                    }
-                  >
-                    {kind === "resources"
-                      ? "Prepare to Join a Project"
-                      : kind === "sessions"
-                        ? "Explore Resources"
-                        : kind === "reviews"
-                          ? "Request Feedback in Alloy"
-                          : "Explore Projects"}
-                  </Link>
-                )
-              }
+            <LearningEmpty
+              title={kind === "sessions" ? challenges ? "No challenges available yet." : "No upcoming sessions" : directory?.empty || "No Hubs available yet."}
+              matching={kind === "sessions" ? challenges ? "No matching challenges" : "No matching sessions" : kind === "resources" ? "No matching resources" : kind === "reviews" ? "No matching feedback requests" : "No matching results"}
+              filtered={filtered}
+              pageEmpty={state.data.total > 0}
+              startSessionTo={kind === "sessions" && !challenges && canHost && !state.loading && !state.error && state.data.total === 0 && f.page === 1 ? entry() : undefined}
             />
           ) : (
             <>
@@ -455,11 +408,11 @@ export function Learning({
             ) : undefined
           }
         />
-        <SponsoredSlot
+        {!!state.data?.items.length && <SponsoredSlot
           placement="learning"
           categories={params.get("categories")?.split(",") || []}
           disciplines={params.get("disciplines")?.split(",") || []}
-        />
+        />}
         {!publicBrowse && (
           <LearningNavigation
             active={kind === "reviews" ? "reviews" : "resources"}
@@ -549,7 +502,7 @@ export function Learning({
           </>
         )}
 
-        {kind === "resources" && !params.size && <BeginnerPaths />}
+        {kind === "resources" && !params.size && !!state.data?.items.length && <BeginnerPaths />}
       </Container>
     </RelatedData>
   );

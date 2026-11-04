@@ -4,30 +4,30 @@ export const LEARNING_TABS = {
   resources: {
     title: "Resources",
     intro:
-      "Guides, templates, workflows, and project breakdowns you can use in your own work.",
+      "Starter kits, templates, guides, examples, and references you can use in your own work.",
     search: "Search Resources",
-    empty: "No Resources Published Yet",
+    empty: "No resources available yet.",
   },
   sessions: {
     title: "Sessions & Challenges",
     intro:
       "Join workshops and demonstrations, or practice your skills through challenges.",
     search: "Search Sessions & Challenges",
-    empty: "No Sessions or Challenges Published Yet",
+    empty: "No upcoming sessions",
   },
   reviews: {
     title: "Get Feedback",
     intro:
       "Request feedback on your portfolio, prototype, technical approach, or project brief.",
     search: "Search Feedback Requests",
-    empty: "No Feedback Requests Published Yet",
+    empty: "No feedback requests available yet.",
   },
   partners: {
     title: "Tools",
     intro:
       "Explore tools recommended for software and game development, including available discounts.",
     search: "Search Tools",
-    empty: "No Tools Published Yet",
+    empty: "No tools available yet.",
   },
 } as const;
 
@@ -37,36 +37,29 @@ export const RESOURCE_TYPES: {
   description: string;
 }[] = [
   {
+    value: "starter-kit",
+    label: "Starter Kits",
+    description: "Ready-to-use foundations for starting a project.",
+  },
+  {
+    value: "template",
+    label: "Templates",
+    description: "Reusable documents, layouts and project structures.",
+  },
+  {
     value: "guide",
-    label: "Guide",
-    description: "Practical advice for a defined task.",
+    label: "Guides",
+    description: "Instructions for accomplishing a specific task.",
   },
   {
-    value: "screening",
-    label: "Screening Template",
-    description: "Questions, evidence prompts, and an evaluation rubric.",
+    value: "example",
+    label: "Examples & Samples",
+    description: "Working code, sample projects and demonstrations.",
   },
   {
-    value: "workflow",
-    label: "AI Workflow",
-    description: "A repeatable process with tools and review checks.",
-  },
-  {
-    value: "breakdown",
-    label: "Build Breakdown",
-    description:
-      "A project's approach, AI involvement, decisions, and outcome.",
-  },
-  {
-    value: "practice",
-    label: "Practice Brief",
-    description:
-      "An exercise with objectives, deliverables, and evaluation criteria.",
-  },
-  {
-    value: "workshop",
-    label: "Workshop Materials",
-    description: "Notes and files that support a workshop.",
+    value: "reference",
+    label: "References & Cheat Sheets",
+    description: "Lookups, checklists and technical reference material.",
   },
 ];
 

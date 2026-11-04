@@ -272,7 +272,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           <span key={t}>{t}</span>
                         ))}
                       </div>
-                      {r.kind === "screening" && r.accessGranted && (
+                      {r.kind === "template" && r.questions.length > 0 && r.accessGranted && (
                         <Link
                           className="button subtle"
                           to={

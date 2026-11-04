@@ -14,7 +14,7 @@ describe("Learning Labels and Creation Choices", () => {
   it("keeps the four directory labels and resource/session terminology distinct", () => {
     expect(LEARNING_TABS.reviews.title).toBe("Get Feedback");
     expect(LEARNING_TABS.partners.title).toBe("Tools");
-    expect(resourceTypeLabel("workshop")).toBe("Workshop Materials");
+    expect(resourceTypeLabel("reference")).toBe("References & Cheat Sheets");
     expect(
       RESOURCE_TYPES.every((option) => option.description.length > 10),
     ).toBe(true);

@@ -1,3 +1,4 @@
+import { LearningEmpty } from "../courses/LearningEmpty";
 import { FoundryHubCard } from "../components/FoundryHubCard";
 import { mergeView, useRelatedData } from "../app/data";
 import { PageNavigation } from "../components/PageNavigation";
@@ -148,7 +149,7 @@ function LegacyWorkHub({
       : !["rolePlans", "support", "wrapUps"].includes(kind) || ownsProject);
   const create =
     kind === "reviews" ? "/alloy/messages" : kind === "submissions"
-      ? "/learning/resources?kind=practice"
+      ? "/learning/resources?kind=example"
       : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "teams" ? "/workspace/teams" : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
     <>
@@ -242,54 +243,14 @@ function LegacyWorkHub({
       >
         {state.data &&
           (!state.data.items.length ? (
-            <Empty
-              title={
-                kind === "sessions"
-                  ? "No Session or Challenge Activity Yet"
-                  : kind === "submissions"
-                    ? "No Practice Work Yet"
-                    : kind === "resources"
-                      ? "No Resources Started Yet"
-                      : `No ${titles[kind]} Yet`
-              }
-              body={
-                !canCreate
-                  ? kind === "references"
-                    ? "Collaborators can write references about the project owner."
-                    : "This activity is managed by the project owner."
-                  : kind === "sessions"
-                    ? "Sessions and challenges you host or join appear here."
-                    : kind === "submissions"
-                      ? "Choose a practice brief and submit your work from its page."
-                      : kind === "resources"
-                        ? "Draft a guide, template, workflow or project breakdown."
-                        : "Your saved drafts and previous activity stay here."
-              }
-              action={
-                <>
-                <Link
-                  className="button"
-                  to={
-                    !canCreate
-                      ? `/manage/${projectId}/team`
-                      : kind === "sessions"
-                        ? "/learning/sessions"
-                        : kind === "reviews"
-                          ? "/learning/reviews"
-                          : create
-                  }
-                >
-                  {!canCreate
-                    ? "View the Team"
-                    : kind === "sessions"
-                        ? "Explore Sessions"
-                      : kind === "reviews"
-                        ? "Explore Feedback Requests"
-                        : actions[kind]}
-                </Link>
-                {canCreate && kind === "sessions" && <Link className="button subtle" to="/learning/challenges">Explore Challenges</Link>}
-                </>
-              }
+            ["resources", "sessions", "reviews", "submissions"].includes(kind) ? <LearningEmpty
+              title={kind === "resources" ? "No resources created yet." : kind === "sessions" ? "No session or challenge activity yet." : kind === "reviews" ? "No feedback activity yet." : "No practice work yet."}
+              filtered={!!params.get("q")?.trim()}
+              pageEmpty={state.data.total > 0}
+            /> : <Empty
+              title={`No ${titles[kind]} Yet`}
+              body={!canCreate ? kind === "references" ? "Collaborators can write references about the project owner." : "This activity is managed by the project owner." : "Your saved drafts and previous activity stay here."}
+              action={<Link className="button" to={!canCreate ? `/manage/${projectId}/team` : create}>{!canCreate ? "View the Team" : actions[kind]}</Link>}
             />
           ) : (
             <div className={section === "teams" ? "foundry-hub-list" : "managed-records"}>

@@ -3,7 +3,7 @@ export const editorGuidance: Partial<
   Record<CommunityKind, { body: string; action: string }>
 > = {
   resources: {
-    body: "Publish a guide, reusable template, practice brief or breakdown. Visibility controls who can find it; access controls who can read the full contents and files.",
+    body: "Publish a starter kit, template, guide, example or reference. Visibility controls who can find it; access controls who can read the full contents and files.",
     action: "Publish Resource",
   },
   reviews: {
