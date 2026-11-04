@@ -9,8 +9,6 @@ export interface RecordBase {
   related?: Partial<ViewData>;
   listCounts?: Record<string, number>;
   sectionCount?: number;
-  questionCount?: number;
-  rubricCount?: number;
   fileCount?: number;
   revision?: number;
   id: string;
@@ -75,8 +73,6 @@ export interface LearningResource extends RecordBase {
   sources: string[];
   relatedProjectIds: string[];
   contributorIds: string[];
-  questions: ScreeningQuestion[];
-  rubric: RubricCriterion[];
   objectives: string[];
   constraints: string;
   deliverables: string;
@@ -215,7 +211,6 @@ export interface RolePlan extends RecordBase {
   responsibilities: string;
   supportAvailability: string;
   requirements: WorkingRequirement[];
-  screeningTemplateId?: string;
   questions: ScreeningQuestion[];
   rubric: RubricCriterion[];
   reconfirmedAt?: string;
@@ -817,7 +812,6 @@ export interface ExpansionServices {
       filters?: CommunityFilters,
     ): Promise<ListResult<CommunityMap[K]>>;
     get<K extends CommunityKind>(kind: K, id: string, options?: CommunityReadOptions): Promise<CommunityMap[K]>;
-    template(id: string): Promise<CommunityMap["resources"]>;
     save<K extends CommunityKind>(
       kind: K,
       input: CommunityInput<K>,

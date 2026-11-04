@@ -33,7 +33,6 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import type {
   CommunityKind,
   CommunityInput,
-  LearningResource,
 } from "../domain/expansion";
 import {
   communityFields,
@@ -303,30 +302,8 @@ export function CommunityEditor() {
   const [resourcePage, setResourcePage] = useState(1);
   const resources = useExpansion(`editor-resources:${kind}:${resourcePage}`, () =>
     expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
-    { enabled: communityFields[kind]?.some(field => ["resource", "resources"].includes(field.type || "") || ["learningIds", "resourceIds", "screeningTemplateId"].includes(field.key)) || false },
+    { enabled: communityFields[kind]?.some(field => ["resource", "resources"].includes(field.type || "") || ["learningIds", "resourceIds"].includes(field.key)) || false },
   );
-  const selectedTemplate = useExpansion(
-    `editor-template:${params.get("templateId")}`,
-    async () =>
-      !isDemoMode && kind === "rolePlans" && params.get("templateId")
-        ? expansionServices.community.template(params.get("templateId")!)
-        : undefined,
-  );
-  useEffect(() => {
-    const template = selectedTemplate.data as
-      (LearningResource & { accessGranted: boolean }) | undefined;
-    if (template?.accessGranted && id === "new" && !dirty.current)
-      setForm((current) =>
-        current
-          ? {
-              ...current,
-              screeningTemplateId: template.id,
-              questions: template.questions,
-              rubric: template.rubric,
-            }
-          : current,
-      );
-  }, [selectedTemplate.data, !!form]);
   const account = useExpansion("editor-account", () =>
     expansionServices.commerce.account(),
   );
@@ -406,17 +383,6 @@ export function CommunityEditor() {
           summary: "New matches for the selected discovery filters.",
           enabled: true,
         });
-      if (!isDemoMode && params.get("templateId") && kind === "rolePlans") {
-        const template = resources.data?.items.find(
-          (r) => r.id === params.get("templateId") && r.access === "free",
-        );
-        if (template)
-          Object.assign(initial, {
-            screeningTemplateId: template.id,
-            questions: template.questions,
-            rubric: template.rubric,
-          });
-      }
       if (kind === "contributions") initial.memberId = person.id;
       if (kind === "engagements") initial.buyerId ||= person.id;
       if (kind === "sessions") {
@@ -947,10 +913,6 @@ export function CommunityEditor() {
     }
     if (kind === "resources") {
       if (f.key === "kind") return false;
-      if (f.group === "Screening")
-        return f.key === "rubric"
-          ? ["template", "example"].includes(form?.kind)
-          : form?.kind === "template";
       if (f.group === "Practice") return form?.kind === "example";
       if (f.group === "Breakdown") return form?.kind === "example";
       if (f.key === "price" || f.key === "taxCode") return form?.access === "paid";
@@ -1006,9 +968,9 @@ export function CommunityEditor() {
         }
       />
       <DataState
-        loading={(state.loading && id !== "new") || (!!params.get("templateId") && selectedTemplate.loading)}
-        error={state.error || selectedTemplate.error}
-        retry={() => { void state.refresh(); if (params.get("templateId")) void selectedTemplate.refresh(); }}
+        loading={state.loading && id !== "new"}
+        error={state.error}
+        retry={() => void state.refresh()}
       >
         {!isDemoMode &&
         id === "new" &&
@@ -1281,39 +1243,6 @@ export function CommunityEditor() {
                             : "Requirements"
                         : group}
                     </legend>
-                    {group === "Screening" && kind === "rolePlans" && (
-                      <Field label="Use a Screening Template">
-                        <select
-                          value={form.screeningTemplateId || ""}
-                          onChange={(e) => {
-                            const id = e.target.value;
-                            if (!id) return;
-                            void task.run(async () => {
-                              const resource =
-                                (await expansionServices.community.template(id)) as LearningResource & {
-                                  accessGranted: boolean;
-                                };
-                              if (!resource.accessGranted)
-                                throw new Error(
-                                  "Purchase access to this pack or select a free template.",
-                                );
-                              update("screeningTemplateId", id);
-                              update("questions", resource.questions);
-                              update("rubric", resource.rubric);
-                            });
-                          }}
-                        >
-                          <option value="">Choose a Template</option>
-                          {resources.data?.items
-                            .filter((r) => r.kind === "template" && !!r.questions.length)
-                            .map((r) => (
-                              <option value={r.id} key={r.id}>
-                                {r.title}
-                              </option>
-                            ))}
-                        </select>
-                      </Field>
-                    )}
                     {fields
                       .filter((f) => (f.group || "Details") === group)
                       .map(render)}

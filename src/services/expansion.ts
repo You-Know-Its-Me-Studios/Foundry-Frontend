@@ -1,7 +1,7 @@
 import { request, API_ROOT, isDemoSite } from "./api";
 import { fetchJsonWithRecovery } from "./connection";
 import type { PortfolioResolution } from "./portfolioDestination";
-import { ServiceError, type Profile } from "../domain/models";
+import type { Profile } from "../domain/models";
 import type {
   ExpansionServices,
   CommunityKind,
@@ -33,21 +33,6 @@ export class HttpExpansion implements ExpansionServices {
     get: <K extends CommunityKind>(kind: K, id: string, options: CommunityReadOptions = {}) => {
       const params = new URLSearchParams(); for (const [key, value] of Object.entries(options)) if (value !== undefined) params.set(key, String(value));
       return request<CommunityMap[K]>(`/community/${kind}/${id}?${params}`);
-    },
-    template: async (id: string) => {
-      const resource = await this.community.get("resources", id, { pageSize: 50 });
-      if (!resource.accessGranted) return resource;
-      const questions = [...resource.questions], rubric = [...resource.rubric];
-      for (const key of ["questions", "rubric"] as const) {
-        const info = resource.listPages?.[key];
-        for (let page = 2; info && (page - 1) * info.pageSize < info.total; page++) {
-          const next = await this.community.get("resources", id, { collection: key, page, pageSize: info.pageSize });
-          if (!next.accessGranted) throw new ServiceError("PERMISSION", "Access to this template changed. Select it again.");
-          if (next.updatedAt !== resource.updatedAt) throw new ServiceError("CONFLICT", "This template changed while loading. Select it again.");
-          if (key === "questions") questions.push(...next.questions); else rubric.push(...next.rubric);
-        }
-      }
-      return { ...resource, questions, rubric };
     },
     save: <K extends CommunityKind>(
       kind: K,

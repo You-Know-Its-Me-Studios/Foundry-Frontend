@@ -188,7 +188,7 @@ test("demo purchases, recovery, membership, product delivery and refund use pers
   await screenshot(page, "billing-cancelled", 375);
   expect(errors).toEqual([]);
 });
-test("screening customization, learning publication and professional portfolio preserve edits", async ({
+test("recruitment editing, learning publication and professional portfolio preserve edits", async ({
   page,
 }) => {
   await enter(
@@ -209,9 +209,6 @@ test("screening customization, learning publication and professional portfolio p
     .fill(
       "A reviewed source-to-decision trace with keyboard and recovery behavior recorded.",
     );
-  await page
-    .getByLabel("Use a Screening Template")
-    .selectOption("screening-software");
   await expect(page.locator(".screening-question")).toHaveCount(0);
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page).toHaveURL(/community\/rolePlans\//);

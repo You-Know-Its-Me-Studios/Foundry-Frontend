@@ -20,8 +20,8 @@ describe("Expansion display and purchase inputs", () => {
     expect(decimalCents("abc")).toBeUndefined();
   });
   it("uses direct public destinations for learning, products and sessions", () => {
-    expect(recordPath("resources", "screening-software")).toBe(
-      "/learning/screening-software",
+    expect(recordPath("resources", "reviewing-ai-work")).toBe(
+      "/learning/reviewing-ai-work",
     );
     expect(recordPath("products", "kit")).toBe("/products/kit");
     expect(recordPath("sessions", "workshop")).toBe(
