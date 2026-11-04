@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { resolve } from "node:path";
 import { api, capture, fixture, headers, login, post, read } from "./helpers";
 
 test("references 09 and 13–18: Briefing, Workbench, exact iterations, creation and Board drawer", async ({ page, context }) => {
@@ -264,4 +265,49 @@ test("Board persists create, archive, restore and pointer move, and preserves a 
       if (response.ok()) { const task = await response.json(); await post(context, `${taskPath(createdId)}/lifecycle`, { action: "delete", revision: task.revision, orderRevision: task.orderRevision }); }
     }
   }
+});
+
+test("image contribution and iteration upload preserve both real media versions", async ({ page, context }, testInfo) => {
+  await login(context); const data = await fixture(context), room = `/alloy/messages/${data.room}`;
+  const title = `Isolated image upload ${Date.now()}`;
+  await page.goto(`${room}?uploadWork=image`);
+  await expect(page.getByRole("heading", { name: "Add to Workbench", exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: "Title", exact: true }).fill(title);
+  await page.locator(".alloy-contribution-editor").getByText("Upload File(s)", { exact: true }).click();
+  const uploads = page.getByRole("dialog", { name: "Upload File(s)", exact: true });
+  await uploads.locator('input[type="file"]').setInputFiles({ name: "unsupported.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7 unsupported image fixture") });
+  await expect(uploads.getByRole("alert")).toContainText("Choose a supported file type for this destination.");
+  await uploads.locator('input[type="file"]').setInputFiles(resolve("public/media/morgan.webp"));
+  await expect(uploads.locator(".upload-queue-row").filter({ hasText: "morgan.webp" }).getByText("Uploaded", { exact: true })).toBeVisible();
+  await uploads.getByRole("button", { name: "Close Dialog", exact: true }).click();
+  await expect(page.getByText("morgan.webp uploaded", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add to Workbench", exact: true }).click();
+  await expect(page.locator(".alloy-worktable h1")).toHaveText(title);
+  await expect.poll(() => page.locator(".alloy-image-canvas img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const id = new URL(page.url()).searchParams.get("artifact")!;
+  const first = await read(context, `/artifacts/${id}`);
+  expect(first.versions).toHaveLength(1); expect(first.versions[0].mediaId).toBeTruthy();
+  await page.screenshot({ path: testInfo.outputPath("created-image-contribution.png") });
+  await page.getByRole("button", { name: "Iteration History", exact: true }).click();
+  await page.getByRole("button", { name: "Add an Iteration", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Add an Iteration", exact: true })).toBeVisible();
+  await page.locator(".alloy-contribution-editor").getByText("Upload File(s)", { exact: true }).click();
+  await uploads.locator('input[type="file"]').setInputFiles(resolve("public/media/woodland.webp"));
+  await expect(uploads.locator(".upload-queue-row").filter({ hasText: "woodland.webp" }).getByText("Uploaded", { exact: true })).toBeVisible();
+  await uploads.getByRole("button", { name: "Close Dialog", exact: true }).click();
+  await expect(page.getByText("woodland.webp uploaded", { exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: "What Changed?", exact: true }).fill("Real replacement image upload; earlier media must remain available.");
+  await page.getByRole("button", { name: "Add an Iteration", exact: true }).click();
+  await expect(page.locator(".alloy-worktable h1")).toHaveText(title);
+  await expect(page).not.toHaveURL(/version=new/);
+  await expect.poll(() => page.locator(".alloy-image-canvas img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const updated = await read(context, `/artifacts/${id}?history=true`);
+  expect(updated.artifact.latestVersion).toBe(2); expect(updated.versions).toHaveLength(2);
+  const newest = updated.versions.find((version: { version: number }) => version.version === 2);
+  expect(newest.mediaId).toBeTruthy(); expect(newest.mediaId).not.toBe(first.versions[0].mediaId);
+  expect(updated.versions.find((version: { version: number }) => version.version === 1).mediaId).toBe(first.versions[0].mediaId);
+  await page.screenshot({ path: testInfo.outputPath("new-image-iteration.png") });
+  await page.goto(`${room}?artifact=${id}&iteration=${first.versions[0].id}`);
+  await expect.poll(() => page.locator(".alloy-image-canvas img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator(".alloy-worktable h1")).toHaveText(title);
 });
