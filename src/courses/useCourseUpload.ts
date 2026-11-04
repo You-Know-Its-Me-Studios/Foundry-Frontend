@@ -1,3 +1,4 @@
+import { inspectionBlocked, inspectionThreat, inspectionNeedsReview } from "../domain/file-inspection";
 import { useEffect, useState } from "react";
 import { useApp } from "../app/state";
 import { currentApplication } from "../services/application";
@@ -15,7 +16,7 @@ export function useCourseUpload(courseId: string, refresh: () => Promise<void>, 
   const record = job?.result as CourseFile | undefined, file = job ? uploadManager.originalFile(job.id) : undefined;
   const transferring = jobs.filter(value => ["Queued", "Uploading"].includes(value.status) || value.status === "Processing" && !value.result);
   const progress = transferring.length ? Math.min(100, Math.round(transferring.reduce((sum, value) => sum + value.loaded, 0) / Math.max(1, transferring.reduce((sum, value) => sum + value.total, 0)) * 100)) : undefined;
-  const completed = job && record && file && !job.consumed && !["Failed", "Cancelled"].includes(job.status) ? { file, record } : undefined;
+  const completed = job && record && file && !job.consumed && !["Failed", "Cancelled", "Inspection Failed", "Threat Detected", "Review Required"].includes(job.status) ? { file, record } : undefined;
   const results = jobs.filter(value => value.result).map(value => `${value.id}:${value.status}:${(value.result as CourseFile).state}`).join("|");
   useEffect(() => { if (!results) return; if (!jobs.some(value => value.status === "Failed")) setLocalError(undefined); if (field === "files") jobs.filter(value => value.result && !["Cancelled", "Failed"].includes(value.status) && !value.consumed).forEach(value => uploadManager.acknowledge(value.id)); void refresh().catch(cause => setLocalError(cause instanceof Error ? cause : new Error("File status could not be refreshed."))); }, [results]);
   async function upload(selected?: File) {
@@ -31,7 +32,7 @@ export function useCourseUpload(courseId: string, refresh: () => Promise<void>, 
         const options = { application: app, signal: transfer.signal };
         if (!prepared || prepared.state === "preparing" || prepared.state === "rejected") prepared = await courseServices.beginUpload(courseId, transfer.clientId, selected, options);
         if (prepared.state === "preparing") throw new Error("This upload is still being prepared. Retry shortly.");
-        if (["rejected", "deleted"].includes(prepared.state)) throw new Error("This file could not be resumed. Select a corrected file.");
+        if (inspectionBlocked(prepared) && prepared.inspectionState !== "failed") throw new Error("This file could not be resumed. Select a corrected file.");
         if (prepared.state !== "uploading") { transfer.progress(selected.size, selected.size); return prepared; }
         for (let part = 1; part <= prepared.partCount; part++) {
           if (parts.some(value => value.number === part)) continue;
@@ -43,10 +44,10 @@ export function useCourseUpload(courseId: string, refresh: () => Promise<void>, 
         transfer.processing();
         prepared = await courseServices.completeUpload(prepared.id, parts, options);
         return prepared;
-      }, (value, signal) => request<UploadResult>(`/files/course/${encodeURIComponent(value.id)}/status`, "GET", undefined, { application: app, signal }));
+      }, (value, signal, retry) => request<UploadResult>(retry ? `/courses/files/${encodeURIComponent(value.id)}/inspection/retry` : `/files/course/${encodeURIComponent(value.id)}/status`, retry ? "POST" : "GET", undefined, { application: app, signal }));
     } catch (cause) { if (!(cause instanceof DOMException && cause.name === "AbortError")) setLocalError(cause instanceof Error ? cause : new Error("The upload failed. Retry it from Uploads.")); throw cause; }
   }
   async function cancel() { if (field === "files") jobs.filter(value => ["Queued", "Uploading", "Processing"].includes(value.status)).forEach(value => uploadManager.cancel(value.id)); else if (job) uploadManager.cancel(job.id); setLocalError(undefined); }
   function finish() { if (job) uploadManager.acknowledge(job.id); setLocalError(undefined); }
-  return { progress, error: localError || (job?.error ? new Error(job.error) : undefined), completed, upload, cancel, finish, retryable: !!job && ["Failed", "Cancelled"].includes(job.status) && record?.state !== "rejected" };
+  return { progress, error: localError || (job?.error ? new Error(job.error) : undefined), completed, upload, cancel, finish, retryable: !!job && ["Failed", "Cancelled", "Inspection Failed"].includes(job.status) && record?.state !== "rejected" && (!record || !inspectionThreat(record) && !inspectionNeedsReview(record)) };
 }

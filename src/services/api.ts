@@ -625,7 +625,7 @@ export class HttpFoundry implements FoundryServices {
         if (options?.folderId) await request("/files/actions", "POST", { items: [{ source: "media", id: media.id }], action: "move", target: options.folderId }, { signal: transfer.signal, application });
         if (destination.key.startsWith("my-files:")) uploadManager.acknowledge(transfer.clientId);
         return media;
-      });
+      }, (media, signal, retry) => request<MediaAttachment>(`/media/${encodeURIComponent(media.id)}/${retry ? "validation/retry" : "status"}`, retry ? "POST" : "GET", undefined, { application, signal }));
     },
     url: resolveMediaUrl,
     status: (id, signal) => request(`/media/${encodeURIComponent(id)}/status`, "GET", undefined, { signal }),

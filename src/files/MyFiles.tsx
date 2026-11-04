@@ -1,3 +1,4 @@
+import { fileReady, inspectionPending, inspectionFailed, inspectionNeedsReview, inspectionBlocked, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
@@ -595,15 +596,7 @@ function FilesContent() {
                         <span>
                           {row.name}
                           <small>
-                            {row.kind === "folder"
-                              ? "Folder"
-                              : row.deletionPending
-                                ? "Deletion Pending"
-                                : ["quarantined", "scanning"].includes(
-                                      row.state || "",
-                                    )
-                                  ? "Processing"
-                                  : row.mime || "File"}
+                            {fileType(row)}
                           </small>
                         </span>
                       </button>
@@ -754,15 +747,7 @@ function FilesContent() {
                                 {row.name}
                                 {!alloy && grid && (
                                   <small>
-                                    {row.kind === "folder"
-                                      ? "Folder"
-                                      : row.deletionPending
-                                        ? "Deletion Pending"
-                                        : ["quarantined", "scanning"].includes(
-                                              row.state || "",
-                                            )
-                                          ? "Processing"
-                                          : row.mime || "File"}
+                                    {fileType(row)}
                                   </small>
                                 )}
                               </span>
@@ -932,8 +917,7 @@ const fileDate = (value: string) =>
 function fileType(row: FileRow) {
   if (row.kind === "folder") return "Folder";
   if (row.deletionPending) return "Deletion Pending";
-  if (["quarantined", "scanning"].includes(row.state || ""))
-    return "Processing";
+  if (inspectionPending(row) || inspectionBlocked(row)) return fileInspectionLabel(row);
   if (row.mime?.startsWith("image/")) return "Image";
   if (row.mime === "text/markdown") return "Markdown";
   if (row.mime?.startsWith("text/")) return "Text";
@@ -952,9 +936,10 @@ function FileGlyph({ row, size }: { row: FileRow; size: number }) {
   return <Icon size={size} data-folder={row.kind === "folder" || undefined} />;
 }
 function FileValidationRecovery({ row, after }: { row: FileRow; after?: () => Promise<void> }) {
-  const { services } = useApp(), task = useTask(), [notice, setNotice] = useState("");
-  if (row.source !== "media" || !["failed", "quarantined"].includes(row.state || "") || row.binnedAt || row.deletionPending) return null;
-  return <div className="form-stack"><p role="status">{notice || row.validationError || "This file is saved but has not completed validation."}</p><button type="button" className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { const media = await services.media.retryValidation(row.id); setNotice(media.validationError || (media.scanState === "clean" ? "Validation completed. This file is ready to use." : "Validation requested. Refresh My Files to check its status.")); await after?.(); })}>{task.pending ? "Checking Validation…" : "Retry Validation"}</button><ErrorBox error={task.error} /></div>;
+  const task = useTask(), [notice, setNotice] = useState("");
+  if (row.kind !== "file" || fileReady(row) || row.binnedAt || row.deletionPending) return null;
+  const canRetry = inspectionFailed(row);
+  return <div className="form-stack"><p role="status">{notice || fileInspectionMessage(row)}</p>{canRetry && <button type="button" className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { const file = await fileApi.retryInspection(row); setNotice(fileInspectionMessage(file)); await after?.(); })}>{task.pending ? "Requesting Inspection…" : "Retry Inspection"}</button>}{inspectionNeedsReview(row) && <Link className="text-link" to="/help">Help &amp; Support</Link>}<ErrorBox error={task.error} /></div>;
 }
 function FileDetails({
   row,
@@ -984,7 +969,7 @@ function FileDetails({
     root.current?.focus({ preventScroll: true });
   }, [row.key]);
   const ready = readyFile(row);
-  const image = useMediaSource(row.source === "media" && row.mime?.startsWith("image/") ? row.id : undefined, fileApi.content(row), 512);
+  const image = useMediaSource(ready && row.source === "media" && row.mime?.startsWith("image/") ? row.id : undefined, fileApi.content(row), 512);
   return (
     <aside
       className="my-files-details"
@@ -1051,9 +1036,7 @@ function FileDetails({
           <p role="status">
             {row.deletionPending
               ? "Deletion is pending."
-              : row.state === "rejected"
-                ? "This file did not pass validation."
-                : "This file is not ready for preview. Check its status in Uploads."}
+              : fileInspectionMessage(row)}
           </p>
         ) : failed ? (
           <div className="my-files-preview-unavailable" role="status">
@@ -1628,13 +1611,13 @@ function DestructiveDialog({
   );
 }
 const readyFile = (row: FileRow) =>
-  !row.deletionPending && ["stored", "clean"].includes(row.state || "");
+  !row.deletionPending && !row.binnedAt && fileReady(row);
 function Preview({ row, close }: { row: FileRow; close: () => void }) {
   const src = fileApi.content(row),
     mime = row.mime || "";
   const [failed, setFailed] = useState<string>(),
     [attempt, setAttempt] = useState(0);
-  const image = useMediaSource(row.source === "media" && mime.startsWith("image/") ? row.id : undefined, src, 1920);
+  const image = useMediaSource(readyFile(row) && row.source === "media" && mime.startsWith("image/") ? row.id : undefined, src, 1920);
   const previewKey = `${src}:${attempt}`,
     unavailable = failed === previewKey;
   const mediaEvents = { onError: () => setFailed(previewKey) };
@@ -1645,9 +1628,7 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
         <p>
           {row.deletionPending
             ? "Deletion is pending."
-            : row.state === "rejected"
-              ? "This file did not pass validation."
-              : "This file is not ready for preview or download. Check its status in Uploads."}
+            : fileInspectionMessage(row)}
         </p>
       </Modal>
     );
@@ -1795,15 +1776,7 @@ export function ExistingFilePicker({
             {row.kind === "file" && (
               <small>
                 {fileSize(row.size || 0)} ·{" "}
-                {row.state === "quarantined"
-                  ? "Validation pending"
-                  : row.state === "rejected"
-                    ? "Validation failed"
-                    : readyFile(row)
-                      ? "Ready"
-                      : row.deletionPending
-                        ? "Unavailable"
-                        : "Not ready"}
+                {row.deletionPending ? "Unavailable" : fileInspectionLabel(row)}
               </small>
             )}
           </button>

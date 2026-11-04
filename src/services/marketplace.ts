@@ -469,7 +469,7 @@ export class HttpMarketplace implements MarketplaceServices {
     return uploadManager.enqueue(file, application, profileId, { key: `market:${productId}:${releaseId}:${purpose}:${platform}`, label: "Product Release Files", href: `/workspace/marketplace/products/${encodeURIComponent(productId)}` }, async transfer => {
       const result = await this.uploadRaw(productId, releaseId, file, platform, purpose, progress, transfer, application);
       uploadManager.acknowledge(transfer.clientId); return result;
-    }, (value, signal) => request<UploadResult>(`/files/market/${encodeURIComponent(value.id)}/status`, "GET", undefined, { application, signal }));
+    }, (value, signal, retry) => request<UploadResult>(retry ? `/marketplace/uploads/${encodeURIComponent(value.id)}/inspection/retry` : `/files/market/${encodeURIComponent(value.id)}/status`, retry ? "POST" : "GET", undefined, { application, signal }));
   }
   private async uploadRaw(productId: string, releaseId: string, file: File, platform: string, purpose: "full" | "demo" | "browser", progress: ((percent: number) => void) | undefined, transfer: Transfer, application: import("./application").Application) {
     const scope = applicationRequestScope(application, transfer.signal), options = { application, signal: scope.signal };
@@ -507,7 +507,7 @@ export class HttpMarketplace implements MarketplaceServices {
         clientId: transfer.clientId,
       }, options,
     );
-    if (upload.state && upload.state !== "uploading") { transfer.progress(file.size, file.size); return { id: upload.id, state: upload.state }; }
+    if (upload.state && upload.state !== "uploading") { transfer.progress(file.size, file.size); return request<UploadResult & { state: string }>(`/files/market/${encodeURIComponent(upload.id)}/status`, "GET", undefined, options); }
     const parts: { number: number; etag: string }[] = [];
     for (let part = 1; part <= upload.partCount; part++) {
       const start = (part - 1) * upload.partSize,
