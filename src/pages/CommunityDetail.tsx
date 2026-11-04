@@ -272,19 +272,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           <span key={t}>{t}</span>
                         ))}
                       </div>
-                      {r.kind === "template" && r.questions.length > 0 && r.accessGranted && (
-                        <Link
-                          className="button subtle"
-                          to={
-                            isDemoMode
-                              ? "/workspace/creator?tab=rolePlans"
-                              : `/workspace/editor/rolePlans/new?templateId=${r.id}&returnTo=${encodeURIComponent(`/learning/${r.id}`)}`
-                          }
-                        >
-                          Use in Recruitment
-                          <ArrowRight size={16} />
-                        </Link>
-                      )}
+
                       {r.plusIncluded && !account.loading && !account.error && !account.data?.entitlements.plus && (
                         <Link className="text-link" to="/pricing">
                           Plus Plans

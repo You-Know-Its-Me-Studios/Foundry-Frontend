@@ -5,7 +5,7 @@ The same React/TypeScript/Vite app serves live Foundry and its demo subdomain. T
 | Routes | Implemented Experience |
 | --- | --- |
 | `/`, `/projects`, `/projects/:id`, `/projects/:id/roles/:roleId`, `/people`, `/people/:id` | Existing discovery, evidence, profiles, applications and invitations; fit, freshness and linked learning/work/products |
-| `/learning`, `/learning/:id` | Search/filter/pagination, seven substantive Foundry-authored starter resources, screening templates, worked content, premium previews and downloads |
+| `/learning`, `/learning/:id` | Search/filter/pagination, Resource authoring, worked content, premium previews and downloads |
 | `/learning/reviews`, `/learning/sessions`, `/learning/sessions/:id`, `/learning/tools`, `/crews`, `/crews/:id` | Reviews, workshops/challenges, registration/submission/feedback, actual partner disclosures, persistent crew permissions |
 | `/community/:kind/:id` | Credits/confirmations/corrections, practice work, references, contribution plans, wrap-ups, engagements, campaigns, sponsorship and support |
 | `/products/:id` | Direct public product preview, license, price, versioned delivery and purchase flow |
@@ -24,7 +24,7 @@ Live and demo persistence details are in [Data Isolation](DEMO-DATA.md). Domain/
 
 ## Verification
 
-Frontend type checks, unit tests and production build are run before deployment. The baseline 22 browser tests cover the original discovery, recruitment, compensation, profiles, categories/stages/hours, persistence, media and moderation journeys. API browser tests additionally use isolated MongoDB and a temporary private R2 prefix. Expansion browser tests cover live/demo isolation, responsive layouts, payment decline/retry, credit/Plus/product/refund/cancellation, screening customization, resource publication, portfolio publishing, domain simulation, error-preserved profile editing and cross-persona messages.
+Frontend type checks, unit tests and production build are run before deployment. The baseline 22 browser tests cover the original discovery, recruitment, compensation, profiles, categories/stages/hours, persistence, media and moderation journeys. API browser tests additionally use isolated MongoDB and a temporary private R2 prefix. Expansion browser tests cover live/demo isolation, responsive layouts, payment decline/retry, credit/Plus/product/refund/cancellation, recruitment editing, resource publication, portfolio publishing, domain simulation, error-preserved profile editing and cross-persona messages.
 
 Representative widths: 375, 768, 1280 and 1440 pixels. Selected actual captures are retained in `screenshots/expansion/`; [Verification](VERIFICATION.md) records final results. Local provider simulations and real deployed read checks are identified separately. No live financial transaction is used as a test.
 

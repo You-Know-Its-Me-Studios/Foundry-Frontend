@@ -1,8 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { FileText, ArrowUpRight, ArrowRight, Sparkle, Stack, CaretDown } from "@phosphor-icons/react";
 import { PricingCard } from "../components/ui/bento-pricing";
-import { Badge } from "../components/ui";
-import { PurchaseButton, dollars, label } from "../components/ExpansionUI";
+import { PurchaseButton, dollars } from "../components/ExpansionUI";
 import { expansionServices } from "../app/expansion";
 import type { useTask } from "../app/state";
 import { LearningInstruction } from "./LearningInstruction";
@@ -16,8 +15,6 @@ export function ResourceBody({ r, task, fullAccess }: { r: any; task: ReturnType
   return <div className="learning-resource-reader">{!!contents?.length && <nav className="learning-resource-contents" aria-label="Resource Contents"><h2>Contents</h2><ol>{contents.map((title, index) => <li key={index}>{r.accessGranted ? <a href={`#resource-section-${index}`} aria-current={index === selectedSection ? "location" : undefined}>{title}</a> : <span>{title}</span>}</li>)}</ol></nav>}<div className="learning-resource-content">{r.accessGranted ? <>
     {r.kind === "example" && r.objectives.length > 0 && <><section className="resource-section"><h2>Objectives</h2><ul>{r.objectives.map((item: string, index: number) => <li key={index}>{item}</li>)}</ul></section>{section("Constraints", r.constraints)}{section("Deliverables", r.deliverables)}</>}
     {r.sections.map((item: any, index: number) => <div className={item.kind === "worked-example" && r.sections.findIndex((section: any) => section.kind === "worked-example") === index && files ? "learning-resource-example-row" : "learning-resource-section-row"} key={index}><section className="resource-section" id={`resource-section-${index}`}><h2>{item.heading}</h2><div className={item.kind === "worked-example" ? "learning-resource-worked-example" : undefined}><LearningInstruction text={item.body} /></div></section>{item.kind === "worked-example" && r.sections.findIndex((section: any) => section.kind === "worked-example") === index && files}</div>)}
-    {r.questions.length > 0 && <section className="resource-section"><h2>Screening Questions</h2>{r.questions.map((item: any, index: number) => <details className="screening-question" key={item.id} open={index === 0}><summary>{index + 1}. {item.question}<Badge>{label(item.qualification)}</Badge></summary><dl><dt>Why It Matters</dt><dd>{item.rationale}</dd><dt>Evidence to Request</dt><dd>{item.evidence}</dd><dt>Strong Answer Indicators</dt><dd>{item.strongAnswer}</dd><dt>Follow-Up</dt><dd>{item.followUp}</dd></dl></details>)}</section>}
-    {r.rubric.length > 0 && <section className="resource-section"><h2>Evaluation Rubric</h2>{r.rubric.map((item: any) => <article className="rubric-row" key={item.id}><strong>{item.label}<span>Weight {item.weight}</span></strong><p>{item.guidance}</p></article>)}</section>}
     {r.kind === "example" && r.objectives.length > 0 && <Link className="button" to={`/workspace/editor/submissions/new?resourceId=${encodeURIComponent(r.id)}&returnTo=${encodeURIComponent(`/learning/${r.id}`)}`}>Submit Practice Work<ArrowRight size={17} /></Link>}
     {r.kind === "example" && Object.entries({ problem: "Problem", approach: "Approach", humanDecisions: "Human Decisions", failures: "Failures and Changes", verification: "Verification", outcome: "Outcome" }).map(([key, title]) => section(title, r[key]))}
     {!!r.sources?.filter(Boolean).length && <section className="resource-section"><h2>Sources</h2><ul>{r.sources.filter(Boolean).map((url: string) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{new URL(url).hostname}<ArrowUpRight size={14} /></a></li>)}</ul></section>}

@@ -152,7 +152,7 @@ try {
   for (const path of [
     "/projects/threadline",
     "/products/demo-component-kit",
-    "/learning/screening-software",
+    "/learning/reviewing-ai-work",
     "/portfolio/avery",
   ]) {
     await navigate("https://demo.joinfoundry.xyz" + path);
