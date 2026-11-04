@@ -10,6 +10,8 @@ import {
 import { createPortal } from "react-dom";
 import {
   ArrowClockwise,
+  ArrowLeft,
+  ArrowRight,
   X,
   UserCircle,
   UsersThree,
@@ -21,6 +23,7 @@ import { useState } from "react";
 import { useApp } from "../app/state";
 import type { Community, Conversation, Home, Person } from "./api";
 import { humanDate } from "./state";
+import { mediaCrossOrigin } from "../services/mediaPresentation";
 
 export function Status({ value }: { value: string }) {
   const label = value.replace(/[-_]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
@@ -306,22 +309,27 @@ export function TaskPage({
   children,
   fullWidth = false,
   backLabel = "Back to Conversation",
+  description,
+  actions,
+  className = "",
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
   fullWidth?: boolean;
   backLabel?: string;
+  description?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
 }) {
   return (
     <section
-      className={`alloy-task-page${fullWidth ? " alloy-task-page-wide" : ""}`}
+      className={`alloy-task-page${fullWidth ? " alloy-task-page-wide" : ""} ${className}`}
     >
+      <button type="button" className="alloy-back-link" onClick={close}><ArrowLeft size={18} />{backLabel}</button>
       <header className="alloy-section-title">
-        <h2>{title}</h2>
-        <button className="alloy-secondary" onClick={close}>
-          {backLabel}
-        </button>
+        <div><h1>{title}</h1>{description && <p className="alloy-page-description">{description}</p>}</div>
+        {actions}
       </header>
       {children}
     </section>
@@ -363,6 +371,7 @@ export function Avatar({
     <img
       className={className}
       src={url}
+      crossOrigin={mediaCrossOrigin(url)}
       alt=""
       onError={() => setUrl("")}
     />
@@ -408,6 +417,7 @@ export function CommunityArtwork({
     <img
       className="alloy-community-artwork"
       src={url}
+      crossOrigin={mediaCrossOrigin(url)}
       alt={`${name} hub artwork`}
       onError={() => setFailed(true)}
     />
@@ -434,7 +444,7 @@ export function ConversationAvatar({
       {conversation.kind === "dm" || conversation.service === "flux" ? (
         <Avatar person={conversation.peer} small={small} initials={initials} />
       ) : conversation.kind === "group" ? (
-        <UsersThree size={small ? 18 : 22} />
+        conversation.participantPreview?.length ? <span className="alloy-group-avatars">{conversation.participantPreview.slice(0,2).map(person => <Avatar key={person.id} person={person} small={small} />)}</span> : <UsersThree size={small ? 18 : 22} />
       ) : (
         <ChatCircle size={small ? 18 : 22} />
       )}
@@ -570,10 +580,12 @@ export function Field({
 export function PageTitle({
   eyebrow,
   title,
+  description,
   children,
 }: {
   eyebrow?: string;
   title: string;
+  description?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -581,6 +593,7 @@ export function PageTitle({
       <div>
         {eyebrow && <span className="alloy-eyebrow">{eyebrow}</span>}
         <h1>{title}</h1>
+        {description && <p className="alloy-page-description">{description}</p>}
       </div>
       {children}
     </header>
@@ -589,11 +602,14 @@ export function PageTitle({
 export function ConversationRow({
   conversation,
   selected = false,
+  showDestination = false,
 }: {
   conversation: Conversation;
   selected?: boolean;
+  showDestination?: boolean;
 }) {
-  const timestamp = humanDate(conversation.lastMessageAt);
+  const date=conversation.lastMessageAt?new Date(conversation.lastMessageAt):undefined;
+  const timestamp=date&&Number.isFinite(date.getTime())?new Intl.DateTimeFormat(undefined,date.toDateString()===new Date().toDateString()?{hour:"numeric",minute:"2-digit"}:{month:"short",day:"numeric",year:"numeric"}).format(date):"";
   return (
     <Link
       className="alloy-conversation-row"
@@ -606,6 +622,7 @@ export function ConversationRow({
         <strong>
           {(conversation.kind === "dm" && conversation.peer?.name) ||
             conversation.subject || "Conversation"}
+          {conversation.service === "flux" && <span className="alloy-status alloy-conversation-bot-label">AI assistant</span>}
         </strong>
         <span>{conversation.lastMessage || "No messages yet"}</span>
       </span>
@@ -613,7 +630,8 @@ export function ConversationRow({
         {timestamp && (
           <time dateTime={conversation.lastMessageAt}>{timestamp}</time>
         )}
-        {conversation.unread > 0 && (
+          {conversation.unread > 0 && <span className="alloy-conversation-unread-dot" aria-hidden="true" />}
+          {conversation.unread > 0 && (
           <span
             className="alloy-conversation-row-unread"
             aria-label={`${conversation.unread} unread`}
@@ -621,6 +639,7 @@ export function ConversationRow({
             {conversation.unread > 99 ? "99+" : conversation.unread}
           </span>
         )}
+        {showDestination && <ArrowRight size={20} aria-hidden="true" />}
       </span>
     </Link>
   );

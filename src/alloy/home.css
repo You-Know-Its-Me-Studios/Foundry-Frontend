@@ -1,0 +1,43 @@
+.alloy-app .alloy-home-layout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr); gap:26px; min-width:0; }
+.alloy-home-primary { min-width:0; }
+.alloy-home-header { margin-bottom:34px; }
+.alloy-home-header > p { color:var(--alloy-secondary); font-size:18px; margin-top:2px; }
+.alloy-home-header .alloy-actions { margin-top:18px; gap:24px; }
+.alloy-app .alloy-home-page .alloy-section { margin:0; padding:0; border:0; }
+.alloy-app .alloy-home-page .alloy-section-title { margin-bottom:20px; }
+.alloy-app .alloy-home-page h2 { font-size:calc(28px * var(--alloy-font-scale)); font-weight:650; }
+.alloy-app .alloy-home-page .alloy-home-attention { padding-bottom:26px; border-bottom:1px solid var(--alloy-border); }
+.alloy-radar-list { display:grid; gap:8px; }
+.alloy-app .alloy-radar-row { display:flex; align-items:center; gap:16px; min-width:0; min-height:96px; padding:16px; border:1px solid var(--alloy-border); border-radius:12px; background:#1b1b1b; }
+.alloy-radar-row > svg { flex-shrink:0; }
+.alloy-radar-row > svg:last-child { margin-left:auto; color:var(--alloy-secondary); }
+.alloy-radar-dot { width:9px; height:9px; flex:0 0 9px; border-radius:50%; background:var(--alloy-accent); }
+.alloy-radar-copy { display:grid; gap:1px; flex:1; min-width:0; line-height:22px; }
+.alloy-radar-copy strong { font-size:18px; font-weight:600; }
+.alloy-radar-copy small { font-size:14px; color:var(--alloy-secondary); }
+.alloy-radar-copy > span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.alloy-app .alloy-home-page .alloy-home-recent { padding-top:26px; }
+.alloy-home-conversation-list { display:grid; }
+.alloy-home-conversation-list .alloy-conversation-row { padding:12px 4px; min-height:80px; border:0; background:transparent; }
+.alloy-home-conversation-list .alloy-conversation-row-copy > strong { font-size:18px; }
+.alloy-home-supporting { border-left:1px solid var(--alloy-border); margin-top:-26px; padding:42px 0 0 30px; min-width:0; }
+.alloy-home-community-grid { display:grid; gap:16px; }
+.alloy-app .alloy-home-community { display:flex; align-items:center; gap:16px; min-width:0; min-height:76px; padding:0 0 10px; border-bottom:1px solid var(--alloy-border); }
+.alloy-home-community-artwork { flex:0 0 68px; width:68px; height:68px; overflow:hidden; border-radius:10px; background:var(--alloy-raised); }
+.alloy-home-community-artwork :is(img,.alloy-community-initials) { display:flex; align-items:center; justify-content:center; width:100%; height:100%; min-height:0; margin:0; object-fit:cover; }
+.alloy-home-community-copy { flex:1; min-width:0; }
+.alloy-app .alloy-home-community h3 { font-size:20px; font-weight:600; line-height:26px; }
+.alloy-home-community-copy p { color:var(--alloy-secondary); margin-top:4px; }
+.alloy-app .alloy-home-browse { display:flex; align-items:center; gap:10px; margin-top:24px; }
+.alloy-home-create { display:inline-block; margin-top:10px; font-size:14px; color:var(--alloy-secondary); }
+.alloy-app .alloy-home-page .alloy-home-work { border-top:1px solid var(--alloy-border); margin-top:30px; padding-top:28px; }
+.alloy-home-work .alloy-section-title { margin-bottom:6px; }
+.alloy-home-work-grid { display:grid; gap:16px; margin-top:22px; }
+.alloy-app .alloy-home-work-card { display:flex; align-items:flex-start; gap:14px; min-width:0; }
+.alloy-home-work-card > svg { flex-shrink:0; }
+.alloy-home-work-card > svg:last-child { margin-left:auto; }
+.alloy-home-work-card > div { min-width:0; }
+.alloy-app .alloy-home-work-card h3 { font-size:16px; line-height:24px; font-weight:600; }
+.alloy-home-work-card p { font-size:14px; color:var(--alloy-secondary); }
+@media(max-width:1199px) { .alloy-app .alloy-home-layout { grid-template-columns:minmax(0,1fr); } .alloy-home-supporting { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; border:0; border-top:1px solid var(--alloy-border); margin-top:0; padding:24px 0 0; } .alloy-app .alloy-home-page .alloy-home-work { margin-top:0; padding-top:0; border:0; } }
+@media(max-width:599px) { .alloy-home-supporting { grid-template-columns:minmax(0,1fr); } .alloy-radar-row { flex-wrap:wrap; } .alloy-radar-row .alloy-actions { width:100%; } .alloy-home-header .alloy-actions { gap:12px; flex-wrap:wrap; } }

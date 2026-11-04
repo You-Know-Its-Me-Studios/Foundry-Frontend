@@ -52,6 +52,7 @@ export type Conversation = {
   projectId?: string;
   supportTicketId?: string;
   peer?: Person;
+  participantPreview?: Person[];
   service?: "flux";
   fluxEnabled?: boolean;
   unread: number;
@@ -68,6 +69,8 @@ export type Conversation = {
   ownerId?: string;
 };
 export type Message = {
+  author?: Person;
+  source?: { conversationId: string; kind: Conversation["kind"]; subject: string; communityId?: string; communityName?: string };
   work?: WorkMarker;
   submissionId?: string;
   automated?: boolean;
@@ -98,6 +101,7 @@ export type Community = {
   ownerId: string;
   projectId?: string;
   joined?: boolean;
+  requested?: boolean;
   artworkMediaId?: string;
   accent?: string;
   template?: string;
@@ -121,6 +125,8 @@ export type Invite = {
   revokedAt?: string;
   token?: string;
   url?: string;
+  maxUses?: number;
+  uses?: number;
 };
 export type WorkRequest = {
   id: string;
@@ -132,6 +138,7 @@ export type WorkRequest = {
   authorId: string;
   volunteerIds: string[];
   artifactId?: string;
+  createdAt?: string;
 };
 export type ArtifactVersion = {
   id: string;
@@ -155,6 +162,7 @@ export type Anchor =
     }
   | { kind: "file"; label: string };
 export type Annotation = {
+  author?: Person;
   id: string;
   artifactId: string;
   versionId: string;
@@ -175,6 +183,11 @@ export type Artifact = {
   ownerId: string;
   latestVersion: number;
   createdAt: string;
+  updatedAt?: string;
+  previewMediaId?: string;
+  observationCount?: number;
+  owner?: Person;
+  roomName?: string;
 };
 export type Home = {
   profileId: string;
@@ -211,6 +224,7 @@ export type Home = {
   capabilities?: { calls: boolean; advancedPreviews: boolean };
 };
 export type Pin = {
+  reference?: { kind: "project" | "person" | "resource"; id: string };
   id: string;
   conversationId: string;
   authorId: string;
@@ -266,7 +280,7 @@ export const alloyApi = {
   reconcile: (input: { conversationIds: string[]; communityIds: string[]; messageIds: string[] }, signal?: AbortSignal) => request<Reconciliation>("/alloy/reconcile", "POST", input, { signal, safeRead: true }),
   summary: (signal?: AbortSignal) => request<AlloySummary>("/alloy/summary", "GET", undefined, { signal }),
   countSummary: (signal?: AbortSignal) => request<Pick<AlloySummary, "profileId" | "unread" | "directUnread">>("/alloy/summary", "GET", undefined, { signal }),
-  navigation: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", options: { after?: string; communityId?: string; conversationId?: string } = {}, signal?: AbortSignal) => request<NavigationPage>(`/alloy/navigation?${new URLSearchParams({ scope, ...Object.fromEntries(Object.entries(options).filter((entry): entry is [string, string] => !!entry[1])) })}`, "GET", undefined, { signal }),
+  navigation: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", options: { after?: string; communityId?: string; conversationId?: string; q?: string; template?: string; visibility?: Community["visibility"] } = {}, signal?: AbortSignal) => request<NavigationPage>(`/alloy/navigation?${new URLSearchParams({ scope, ...Object.fromEntries(Object.entries(options).filter((entry): entry is [string, string] => !!entry[1])) })}`, "GET", undefined, { signal }),
   activity: (after?: string, signal?: AbortSignal, target?: string) => request<Activity>(`/alloy/activity?${new URLSearchParams({ ...(after ? { after } : {}), ...(target ? { target } : {}) })}`, "GET", undefined, { signal }),
   people: (q: string, after?: string) => request<{ people: Person[]; next?: string }>(`/alloy/people?${new URLSearchParams({ q, ...(after ? { after } : {}) })}`),
   directory: (q: string, after?: string, signal?: AbortSignal) => request<{ people: Person[]; bots: Person[]; next?: string }>(`/alloy/people?${new URLSearchParams({ directory: "1", q, ...(after ? { after } : {}) })}`, "GET", undefined, { signal }),
@@ -333,13 +347,13 @@ export const alloyApi = {
     data: Record<string, unknown> = {},
   ) =>
     request(`/alloy/messages/${path(id)}/actions`, "POST", { action, ...data }),
-  search: (q: string, scope: "all" | "messages" = "all", after?: string) =>
-    request<SearchResult>(`/alloy/search?${new URLSearchParams({ q, scope, ...(after ? { after } : {}) })}`),
+  search: (q: string, scope: "all" | "messages" = "all", after?: string, signal?: AbortSignal) =>
+    request<SearchResult>(`/alloy/search?${new URLSearchParams({ q, scope, ...(after ? { after } : {}) })}`, "GET", undefined, { signal }),
   startBriefingVisit: (id: string, visitId: string) => request(`/alloy/communities/${path(id)}/briefing/visits`, "POST", { visitId }),
   briefing: (id: string, visitId?: string, after?: string, signal?: AbortSignal, part: "content" | "catchup" | "all" = "all") => request<Briefing>(`/alloy/communities/${path(id)}/briefing?${new URLSearchParams({ ...(visitId ? { visitId } : {}), ...(after ? { after } : {}), part })}`, "GET", undefined, { signal }),
   markMessageWork: (id: string, input: Pick<WorkMarker, "kind" | "state"> & { expectedRevision: number; assignToMe?: boolean }) => request<WorkMarker>(`/alloy/messages/${path(id)}/work`, "POST", input),
   workRequest: (id: string) => request<WorkRequest>(`/alloy/requests/${path(id)}`),
-  community: (id: string, signal?: AbortSignal, summaryOnly = false, section = "members", after?: string) =>
+  community: (id: string, signal?: AbortSignal, summaryOnly = false, section = "members", after?: string, options: { q?: string; roomId?: string } = {}) =>
     request<{
       community: Community;
       members: Member[];
@@ -351,7 +365,7 @@ export const alloyApi = {
       joined: boolean;
       requested?: boolean;
       next?: string;
-    }>(`/alloy/communities/${path(id)}?${new URLSearchParams({ ...(summaryOnly ? { view: "briefing" } : {}), section, ...(after ? { after } : {}) })}`, "GET", undefined, { signal }),
+    }>(`/alloy/communities/${path(id)}?${new URLSearchParams({ ...(summaryOnly ? { view: "briefing" } : {}), section, ...(after ? { after } : {}), ...(options.q ? { q: options.q } : {}), ...(options.roomId ? { roomId: options.roomId } : {}) })}`, "GET", undefined, { signal }),
   saveCommunity: (data: Record<string, unknown>, id?: string) =>
     request<Community>(
       `/alloy/communities${id ? `/${path(id)}/actions` : ""}`,
@@ -375,9 +389,10 @@ export const alloyApi = {
       "POST",
       input,
     ),
-  inviteInfo: (token: string) =>
-    request<{ community: Community; invite: Invite }>(
+  inviteInfo: (token: string, signal?: AbortSignal) =>
+    request<{ community: Community; invite: Invite; joiningRoles: Role[] }>(
       `/alloy/invites/${path(token)}`,
+      "GET", undefined, { signal },
     ),
   acceptInvite: (token: string) =>
     request<{ communityId: string }>(

@@ -9,6 +9,7 @@ export type LiveEvent = {
   seq: number;
   type: string;
   recovery?: boolean;
+  contentOnly?: boolean;
   reason?: string;
   conversationId?: string;
   communityId?: string;
@@ -155,7 +156,7 @@ export function connectAlloyLive(
             continue;
           }
           if (name === "invalidate") {
-            const access = JSON.parse(data).access === true;
+            const invalidation = JSON.parse(data), access = invalidation.access === true;
             await dispatch({
               cursor,
               hasMore: false,
@@ -164,6 +165,7 @@ export function connectAlloyLive(
                   seq: cursor,
                   type: access ? "access.recheck" : "sources.changed",
                   recovery: true,
+                  ...(invalidation.contentOnly === true && !access ? { contentOnly: true } : {}),
                 },
               ],
             });

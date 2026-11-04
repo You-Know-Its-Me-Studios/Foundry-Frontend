@@ -18,5 +18,5 @@ it("preserves authorized initial titles and supports meaningful client titles wi
   expect(document.title).not.toContain("People");
   apply()("/alloy", document, "Ignored Foundry Title");
   expect(document.title).toBe("Alloy");
-  expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain("alloy-emblem.svg");
+  expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain("flux-ai.png");
 });

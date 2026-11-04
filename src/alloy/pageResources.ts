@@ -5,6 +5,14 @@ const protectedPage = /^(?:community:|briefing:|briefing-catchup:|board:|board-t
 export function reconcilePageResources(cache: PageResourceCache, event: LiveEvent) {
   if (event.type === "flux.changed") void cache.invalidate(key => key === "flux-billing");
   if (event.type === "connection.reconcile") { cache.refreshActive(); return; }
+  // Only the server may identify append-only iteration/observation or descriptive
+  // Hub changes. Durable domain events refresh working data without unmounting
+  // an active editor; derived Flux answers still require source revalidation.
+  if (event.type === "sources.changed" && event.contentOnly === true) {
+    void cache.invalidate(key => /^flux-requests:/.test(key), true);
+    void cache.invalidate(key => protectedPage.test(key) && !/^flux-requests:/.test(key));
+    return;
+  }
   const hub = event.communityId || event.conversation?.communityId;
   const ids = new Set([hub, event.conversationId, event.targetId].filter((id): id is string => !!id));
   const access = /^(?:access|membership)\./.test(event.type) || /\.revoked$/.test(event.type) || event.type === "sources.changed";

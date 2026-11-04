@@ -56,6 +56,7 @@ import { compensationLabel } from "../domain/validation";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
 import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
+import { mediaCrossOrigin } from "../services/mediaPresentation";
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
 const FieldControlContext = createContext<
@@ -312,7 +313,7 @@ export function Avatar({
     return () => { current = false; };
   }, [source, person?.avatarMediaId, app?.services]);
   return url ? (
-    <img className={`avatar ${size}`} src={url} alt="" onError={() => setUrl("")} />
+    <img className={`avatar ${size}`} src={url} crossOrigin={mediaCrossOrigin(url)} alt="" onError={() => setUrl("")} />
   ) : (
     <span className={`avatar initials ${size}`} aria-hidden="true">
       {person?.name

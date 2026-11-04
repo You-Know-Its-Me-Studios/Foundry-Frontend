@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   page: {} as any,
+  detail: undefined as any,
+  save: vi.fn(),
   move: vi.fn(async () => ({})),
   refresh: vi.fn(async () => {}),
   event: vi.fn(() => () => {}),
@@ -16,7 +18,7 @@ vi.mock("./state", () => ({
   errorText: (error: Error) => error.message,
   humanDate: () => "Today",
   useResource: (_load: unknown, key: string) => ({
-    data: key.startsWith("board-options:")
+    data: key.startsWith("board-task:") ? mocks.detail : key.startsWith("board-options:")
       ? { items: [{ id: "project-1", name: "Current Project" }] }
       : mocks.page,
     loading: false,
@@ -27,11 +29,12 @@ vi.mock("./state", () => ({
 }));
 vi.mock("./boardApi", async (original) => {
   const module = await original<typeof import("./boardApi")>();
-  return { ...module, boardApi: { ...module.boardApi, move: mocks.move } };
+  return { ...module, boardApi: { ...module.boardApi, move: mocks.move, save: mocks.save } };
 });
 import { HubBoard } from "./Board";
 
 let root: Root, container: HTMLDivElement;
+let router: ReturnType<typeof createMemoryRouter>;
 const task = {
   id: "task-1",
   title: "Review the work",
@@ -55,6 +58,8 @@ beforeEach(() => {
     columns: { backlog: { total: 1, items: [task] } },
   };
   mocks.move.mockClear();
+  mocks.save.mockReset();
+  mocks.detail = { ...task, description: "A saved task", blockedReason: "", projectId: null, sources: [], checklist: [], createdAt: "2026-11-03T10:00:00Z", canWrite: true, canManage: true, people: [] };
   mocks.refresh.mockClear();
   container = document.createElement("div");
   document.body.append(container);
@@ -65,20 +70,17 @@ afterEach(async () => {
   container.remove();
 });
 async function mount() {
+  router = createMemoryRouter([{ path: "*", element: <div className="alloy-app"><HubBoard communityId="hub-1" /></div> }]);
   await act(() =>
     root.render(
-      <MemoryRouter>
-        <div className="alloy-app">
-          <HubBoard communityId="hub-1" />
-        </div>
-      </MemoryRouter>,
+      <RouterProvider router={router} />,
     ),
   );
 }
 
 it("uses the shared anchored popover for task moves without changing the trusted move payload", async () => {
   await mount();
-  const trigger = container.querySelector<HTMLButtonElement>(
+  let trigger = container.querySelector<HTMLButtonElement>(
     '[aria-label="Move Options for Review the work"]',
   )!;
   await act(() => trigger.click());
@@ -88,9 +90,10 @@ it("uses the shared anchored popover for task moves without changing the trusted
   expect(popover.getAttribute("role")).toBe("dialog");
   expect(popover.style.left).not.toBe("");
   const select = popover.querySelector("select")!;
-  await act(() => {
+  await act(async () => {
     select.value = "in-progress";
     select.dispatchEvent(new Event("change", { bubbles: true }));
+    await Promise.resolve();
   });
   expect(mocks.move).toHaveBeenCalledWith(
     "hub-1",
@@ -105,21 +108,25 @@ it("uses the shared anchored popover for task moves without changing the trusted
 
 it("keeps filter selection in the existing query and supports Escape dismissal", async () => {
   await mount();
-  const trigger = container.querySelector<HTMLButtonElement>(
+  const filters = [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Filters")!;
+  await act(() => filters.click());
+  let trigger = container.querySelector<HTMLButtonElement>(
     ".alloy-board-filter-choice button",
   )!;
   await act(() => trigger.click());
   const filter = container.querySelector(
-    ".alloy-action-popover.alloy-board-filter-popover",
+    ".alloy-board-filter-options",
   )!;
-  expect(filter.querySelector("input")).toBe(document.activeElement);
+  expect(filter.querySelector("input")).not.toBeNull();
   await act(() =>
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     ),
   );
-  expect(container.querySelector(".alloy-board-filter-popover")).toBeNull();
-  expect(document.activeElement).toBe(trigger);
+  expect(container.querySelector(".alloy-board-filter-options")).toBeNull();
+  expect(document.activeElement).toBe(filters);
+  await act(() => filters.click());
+  trigger = container.querySelector<HTMLButtonElement>(".alloy-board-filter-choice button")!;
   await act(() => trigger.click());
   const choice = [
     ...container.querySelectorAll<HTMLButtonElement>(
@@ -128,11 +135,81 @@ it("keeps filter selection in the existing query and supports Escape dismissal",
   ].find((button) => button.textContent === "Current Project")!;
   await act(() => choice.click());
   expect(trigger.textContent).toBe("Current Project");
-  expect(container.querySelector(".alloy-board-filter-popover")).toBeNull();
+  expect(container.querySelector(".alloy-board-filter-options")).toBeNull();
 });
 
 it("does not expose task movement to a read-only Board", async () => {
   mocks.page.canWrite = false;
   await mount();
   expect(container.querySelector(".alloy-task-move-trigger")).toBeNull();
+});
+
+it("opens a contextual drawer and preserves unsaved input when saving fails", async () => {
+  await mount();
+  await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
+  expect(container.querySelector(".alloy-task-drawer")).not.toBeNull();
+  expect(container.querySelector("dialog")).toBeNull();
+  const title = container.querySelector<HTMLTextAreaElement>('[data-task-field="title"]')!;
+  await act(() => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(title, "Edited task title");
+    title.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  mocks.save.mockRejectedValueOnce(new Error("Controlled save failure"));
+  await act(async () => { container.querySelector(".alloy-task-detail form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await Promise.resolve(); });
+  expect(mocks.save).toHaveBeenCalledWith("hub-1", "task-1", 3, { title: "Edited task title" });
+  expect(title.value).toBe("Edited task title");
+  expect(container.textContent).toContain("Controlled save failure");
+  await act(() => container.querySelector(".alloy-task-drawer")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(container.textContent).toContain("Your Unsaved Edits Will Be Discarded.");
+  expect(container.querySelector(".alloy-task-drawer")).not.toBeNull();
+  await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Keep Editing")!.click());
+  expect(title.value).toBe("Edited task title");
+});
+
+it("guards browser Back and route changes until dirty edits are explicitly discarded", async () => {
+  await mount();
+  await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
+  const title = container.querySelector<HTMLTextAreaElement>('[data-task-field="title"]')!;
+  await act(() => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(title, "Keep my task edits");
+    title.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const beforeUnload = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(beforeUnload);
+  expect(beforeUnload.defaultPrevented).toBe(true);
+  await act(() => router.navigate(-1));
+  expect(router.state.location.search).toContain("task=task-1");
+  expect(container.textContent).toContain("Discard your unsaved task edits and leave this view?");
+  await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Keep Editing")!.click());
+  expect(title.value).toBe("Keep my task edits");
+  await act(() => router.navigate("/alloy/files"));
+  expect(router.state.location.pathname).toBe("/");
+  await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Discard and Leave")!.click());
+  expect(router.state.location.pathname).toBe("/alloy/files");
+  expect(container.querySelector(".alloy-task-drawer")).toBeNull();
+});
+
+it("does not permit leaving during a pending save and rearms the guard after saving", async () => {
+  await mount();
+  await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
+  const title = container.querySelector<HTMLTextAreaElement>('[data-task-field="title"]')!;
+  const change = async (value: string) => act(() => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(title, value);
+    title.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await change("Saved task edit");
+  let resolve!: (value: unknown) => void;
+  mocks.save.mockReturnValueOnce(new Promise(done => { resolve = done; }));
+  await act(() => container.querySelector(".alloy-task-detail form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  await act(() => router.navigate("/alloy/files"));
+  expect(container.textContent).toContain("Your task is saving. Wait for it to finish before leaving.");
+  expect([...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Discard and Leave")!.disabled).toBe(true);
+  expect(router.state.location.pathname).toBe("/");
+  await act(async () => { mocks.detail = { ...mocks.detail, title: "Saved task edit", revision: 4 }; resolve(mocks.detail); await Promise.resolve(); });
+  expect(router.state.location.pathname).toBe("/");
+  expect(container.textContent).not.toContain("Discard your unsaved task edits and leave this view?");
+  await change("A later unsaved edit");
+  await act(() => router.navigate("/alloy/files"));
+  expect(container.textContent).toContain("Discard your unsaved task edits and leave this view?");
+  expect(router.state.location.pathname).toBe("/");
 });

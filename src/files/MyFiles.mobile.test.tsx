@@ -51,6 +51,7 @@ const file = {
   size: 1024,
   state: "stored",
   modifiedAt: "2026-11-01T12:00:00Z",
+  createdAt: "2026-10-30T12:00:00Z",
   folderId: null,
   starred: false,
   revision: 4,
@@ -231,4 +232,108 @@ it("dismisses file actions with Escape and returns focus to the same file's summ
   );
   expect(menu.open).toBe(false);
   expect(document.activeElement).toBe(menu.querySelector("summary"));
+});
+
+it("uses the Alloy file-view tabs and opens one contextual details pane that releases its column when closed", async () => {
+  mocks.app.application = "alloy";
+  narrow = false;
+  await mount();
+  expect(container.querySelector(".my-files-sidebar")).toBeNull();
+  expect(container.querySelectorAll(".my-files-tabs button")).toHaveLength(4);
+  expect(container.querySelector(".my-files-details")).toBeNull();
+  const open = [
+    ...container.querySelectorAll<HTMLButtonElement>(".my-files-name > button"),
+  ].find((button) => button.textContent?.includes(file.name))!;
+  await act(() => {
+    open.focus();
+    open.click();
+  });
+  expect(container.querySelector(".my-files-details h3")?.textContent).toBe(
+    file.name,
+  );
+  expect(
+    container
+      .querySelector(".my-files")
+      ?.classList.contains("has-file-details"),
+  ).toBe(true);
+  expect(container.querySelectorAll(".my-files-table th")).toHaveLength(6);
+  expect(
+    container.querySelector<HTMLInputElement>(
+      `[aria-label="Select ${file.name}"]`,
+    )?.checked,
+  ).toBe(true);
+  await act(() =>
+    container
+      .querySelector<HTMLButtonElement>('[aria-label="Close File Details"]')!
+      .click(),
+  );
+  expect(container.querySelector(".my-files-details")).toBeNull();
+  expect(
+    container
+      .querySelector(".my-files")
+      ?.classList.contains("has-file-details"),
+  ).toBe(false);
+});
+
+it("makes narrow Alloy details a labelled dialog and clears the underlying inert state on dismissal", async () => {
+  mocks.app.application = "alloy";
+  await mount();
+  const open = [
+    ...container.querySelectorAll<HTMLButtonElement>(".my-files-mobile-open"),
+  ].find((button) => button.textContent?.includes(file.name))!;
+  await act(() => {
+    open.focus();
+    open.click();
+  });
+  expect(
+    container.querySelector(
+      '.my-files-details[role="dialog"][aria-modal="true"]',
+    ),
+  ).not.toBeNull();
+  expect(container.querySelector(".my-files-main")?.hasAttribute("inert")).toBe(
+    true,
+  );
+  await act(() =>
+    container
+      .querySelector(".my-files-details")!
+      .dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      ),
+  );
+  expect(container.querySelector(".my-files-details")).toBeNull();
+  expect(container.querySelector(".my-files-main")?.hasAttribute("inert")).toBe(
+    false,
+  );
+});
+
+it("shows a bounded contextual image-preview retry without removing the authorized Download action", async () => {
+  mocks.app.application = "alloy";
+  narrow = false;
+  await mount();
+  const open = [
+    ...container.querySelectorAll<HTMLButtonElement>(".my-files-name > button"),
+  ].find((button) => button.textContent?.includes(file.name))!;
+  await act(() => open.click());
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await act(() =>
+      container
+        .querySelector(".my-files-details img")!
+        .dispatchEvent(new Event("error")),
+    );
+    expect(
+      container.querySelector(".my-files-preview-unavailable")?.textContent,
+    ).toContain("This preview could not load");
+    expect(
+      container
+        .querySelector<HTMLAnchorElement>(".my-files-detail-download")
+        ?.getAttribute("href"),
+    ).toBe("/authorized-file-content");
+    const retry = [
+      ...container.querySelectorAll<HTMLButtonElement>("button"),
+    ].find((button) => button.textContent === "Retry Preview")!;
+    if (attempt < 2) {
+      expect(retry.disabled).toBe(false);
+      await act(() => retry.click());
+    } else expect(retry.disabled).toBe(true);
+  }
 });

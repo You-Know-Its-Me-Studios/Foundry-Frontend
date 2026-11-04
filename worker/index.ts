@@ -147,8 +147,8 @@ export default {
       response = new HTMLRewriter()
         .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
         .on('link[rel="icon"]', { element: element => {
-          element.setAttribute("type", alloy ? "image/svg+xml" : "image/webp");
-          element.setAttribute("href", alloy ? "/media/alloy-emblem.svg?v=amber" : "/media/foundry-mark.webp?v=amber");
+          element.setAttribute("type", alloy ? "image/png" : "image/webp");
+          element.setAttribute("href", alloy ? "/media/flux-ai.png?v=1" : "/media/foundry-mark.webp?v=amber");
         } })
         .transform(response);
     }

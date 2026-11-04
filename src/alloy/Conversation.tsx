@@ -3,7 +3,7 @@ import { EmojiPicker } from "./EmojiPicker";
 import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   Link,
   useLocation,
@@ -16,6 +16,7 @@ import {
   ArrowUpRight,
   BellSlash,
   ChatCircle,
+  Copy,
   Check,
   DotsThree,
   File,
@@ -23,7 +24,6 @@ import {
   FolderOpen,
   Hash,
   MagnifyingGlass,
-  PaperPlaneTilt,
   Smiley,
   DownloadSimple,
   Paperclip,
@@ -77,48 +77,32 @@ import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
 import { useComposer } from "./useComposer";
 import { submitMessageOnEnter } from "./messageKeyboard";
 import { ArtifactCreator, Worktable } from "./Worktable";
-import { directConversations } from "./conversations";
+import { directConversations, isDirectConversation } from "./conversations";
 import { FluxAnswer, FluxRequestActivity } from "./Flux";
 import { isIncompleteSlashCommand, parseSlashCommand, useSlashCommands, validateSlashCommand } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
 import { workbenchReturn } from "./workbenchNavigation";
+import { useAlloyBreadcrumbs } from "./PageContext";
+import "./conversations.css";
 
 export function Conversations() {
-  const { home, loading, error, refresh, loadPage } = useAlloy();
-  const paging = useAction();
+  const { home, loading, error, refresh, loadPage } = useAlloy(), actor = usePerson()!;
+  const [params] = useSearchParams(), navigate = useNavigate(), [query, setQuery] = useState("");
+  const paging = useAction(), action = useAction(refresh);
   const conversations = directConversations(home?.conversations || []);
+  const requests = conversations.filter(conversation => conversation.requestState === "pending" && conversation.requestBy !== actor.id);
+  const invitations = (home?.conversationRequests || []).filter(isDirectConversation);
+  const requestTab = params.get("tab") === "requests", requestCount = requests.length + invitations.length;
   if (loading && !home) return <Loading />;
   if (!home) return <div className="alloy-page"><ErrorNotice error={error || "Direct messages could not load."} retry={() => void refresh()} /></div>;
-  return (
-    <div className="alloy-page">
-      <PageTitle title="Direct Messages">
-        <div className="alloy-messages-actions">
-          <Link className="alloy-primary" to="/alloy/messages/new">
-            <Plus size={18} /> New Conversation
-          </Link>
-          <Link className="alloy-secondary" to="/alloy/search?scope=messages">Search Direct Messages</Link>
-        </div>
-      </PageTitle>
-      {conversations.length ? (
-        <div className="alloy-conversation-list">
-          {conversations.map((conversation) => (
-            <ConversationRow
-              conversation={conversation}
-              key={conversation.id}
-            />
-          ))}
-          {home?.pages?.direct && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("direct", undefined, home.pages?.direct))}>Load More Direct Messages</button>}<ErrorNotice error={paging.error} />
-        </div>
-      ) : (
-        <Empty title="No Direct Messages Yet">
-          <p>Talk one to one or bring a group together.</p>
-          <Link className="alloy-secondary" to="/alloy/messages/new">
-            Start a Conversation
-          </Link>
-        </Empty>
-      )}
-    </div>
-  );
+  return <div className="alloy-page alloy-dm-inbox">
+    <PageTitle title="Direct Messages" description="Conversations with people and assistants."><Link className="alloy-primary" to="/alloy/messages/new"><Plus size={20} />New Conversation</Link></PageTitle>
+    <nav className="alloy-tabs" aria-label="Direct Messages Views"><Link to="/alloy/messages" aria-current={!requestTab ? "page" : undefined}>Conversations</Link><Link to="/alloy/messages?tab=requests" aria-current={requestTab ? "page" : undefined}>Requests{requestCount > 0 && <span className="alloy-sidebar-unread">{requestCount}</span>}</Link></nav>
+    <ErrorNotice error={error || paging.error || action.error} retry={() => void refresh()} />
+    {requestTab ? <section className="alloy-dm-requests"><p className="alloy-page-description">Accept a request to continue the conversation.</p>{requests.map(conversation => <article className="alloy-dm-request" key={conversation.id}><ConversationAvatar conversation={conversation} /><div><h2>{conversation.peer?.name || conversation.subject}{conversation.peer?.handle && <small>@{conversation.peer.handle}</small>}</h2><p>{conversation.lastMessage || "A new conversation request."}</p><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(conversation.id,"accept"))}>Accept</button><button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(conversation.id,"decline"))}>Decline</button><Link to={`/alloy/messages/${conversation.id}`}>Review Request</Link></div></div></article>)}{invitations.map(invitation => <article className="alloy-dm-request" key={invitation.id}><UsersThree size={48} /><div><h2>{invitation.subject}</h2><p>Invitation to a direct conversation.</p><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(invitation.id,"accept"))}>Accept</button><button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(invitation.id,"decline"))}>Decline</button></div></div></article>)}{!requestCount && <Empty title="No Message Requests"><p>New conversation requests will appear here.</p></Empty>}{home.pages?.invitations && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("invitations",undefined,home.pages?.invitations))}>More Requests</button>}</section> : <>
+    <form className="alloy-inbox-search alloy-search-field" role="search" aria-label="Search Direct Messages" onSubmit={event => { event.preventDefault(); if (query.trim()) navigate(`/alloy/search?scope=messages&q=${encodeURIComponent(query.trim())}`); }}><button type="submit" className="alloy-icon" aria-label="Search Direct Messages"><MagnifyingGlass size={20} /></button><input aria-label="Find a Direct Message" type="search" placeholder="Search Direct Messages" value={query} onChange={event => setQuery(event.target.value)} /></form>
+    {conversations.length ? <div className="alloy-conversation-list">{conversations.map(conversation => <ConversationRow conversation={conversation} key={conversation.id} />)}{home.pages?.direct && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("direct",undefined,home.pages?.direct))}>Load More Direct Messages</button>}</div> : <Empty title="No Direct Messages Yet"><p>Start a conversation with people or an assistant.</p><Link className="alloy-secondary" to="/alloy/messages/new">Start a Conversation</Link></Empty>}</>}
+  </div>;
 }
 export function NewConversationScreen() {
   const [params] = useSearchParams();
@@ -141,151 +125,39 @@ export function NewConversationScreen() {
   );
 }
 function NewConversation({ initialPerson }: { initialPerson?: string }) {
-  const navigate = useNavigate(),
-    person = usePerson()!,
-    { refresh } = useAlloy();
-  const [query, setQuery] = useSessionSelection("alloy-people-query", ""),
-    [selectedPeople, setSelectedPeople] = useState<Person[]>([]),
-    [selected, setSelected] = useState<string[]>([]),
-    [subject, setSubject] = useState(""),
-    [body, setBody] = useState("");
-  const [searchQuery, setSearchQuery] = useState(query), [searchError, setSearchError] = useState("");
-  useEffect(() => { const timer = setTimeout(() => setSearchQuery(query.trim()), 300); return () => clearTimeout(timer); }, [query]);
-  const results = useResource(() => alloyApi.people(searchQuery), `alloy-people:${searchQuery}`, { enabled: searchQuery.length >= 2 });
-  const recipient = useResource(signal => alloyApi.person(initialPerson!, signal), `alloy-person:${initialPerson || ""}`, { enabled: !!initialPerson && initialPerson !== "flux-ai" });
-  const searching = results.loading, peopleNext = results.data?.next;
-  const people = [...new Map<Person["id"], Person>([
-    ...selectedPeople.filter(p => selected.includes(p.id)), ...(recipient.data ? [recipient.data] : []), ...(results.data?.people || []),
-  ].map(p => [p.id, p])).values()];
-  useEffect(() => { if (recipient.data) setSelected([recipient.data.id]); }, [recipient.data?.id]);
-  const action = useAction(),
-    clientId = useRef(crypto.randomUUID()),
-    mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  useEffect(() => {
-    if (initialPerson !== "flux-ai") return;
-    let active = true;
-    void alloyApi.fluxConversation().then(async conversation => {
-      if (active) navigate(`/alloy/messages/${conversation.id}`, { replace: true });
-      await refresh();
-    }).catch(error => { if (active) setSearchError(errorText(error)); });
-    return () => { active = false; };
-  }, [initialPerson]);
-  return (
-    <div className="alloy-page alloy-compose-page">
-      <PageTitle title="New Conversation">
-        <Link className="alloy-secondary" to="/alloy/messages">
-          Back to Direct Messages
-        </Link>
-      </PageTitle>
-      <form
-        className="alloy-stack"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void action.run(async () => {
-            const result = selected.length === 1
-              ? await alloyApi.startDirectMessage({ recipientId: selected[0], body, clientId: clientId.current })
-              : await alloyApi.createConversation({ kind: "group", subject: subject.trim(), participantIds: selected, clientId: clientId.current });
-            if (mounted.current) navigate(`/alloy/messages/${result.id}`);
-            await refresh();
-          });
-        }}
-      >
-        <ErrorNotice error={action.error || searchError || results.error} retry={() => void results.refresh()} />
-        <fieldset className="alloy-stack" disabled={action.pending}>
-          <ErrorNotice error={recipient.error} retry={() => void recipient.refresh()} />
-          <Field label="Find People">
-            <input
-              autoFocus
-              placeholder="Search a name or handle…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </Field>
-          {searching && <p role="status">Searching people…</p>}
-          {peopleNext && <button type="button" disabled={searching} onClick={() => void action.run(() => results.loadMore(() => alloyApi.people(searchQuery, peopleNext), (previous, page) => ({ ...page, people: [...new Map([...(previous?.people || []), ...page.people].map(p => [p.id, p])).values()] })))}>More People</button>}
-          <div className="alloy-person-options">
-            {people
-              .filter((p) => p.id !== person.id && !p.service && p.kind !== "bot")
-              .map((p) => (
-                <label className="alloy-list-row" key={p.id}>
-                  <div className="alloy-person">
-                    <Avatar person={p} />
-                    <div>
-                      <strong>{p.name}</strong>
-                      <small>{p.handle ? `@${p.handle}` : ""}</small>
-                    </div>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(p.id)}
-                    onChange={(e) => {
-                      setSelectedPeople(previous => [...previous.filter(person => person.id !== p.id), p]);
-                      setSelected(e.target.checked ? [...selected.filter(id => id !== p.id), p.id] : selected.filter(id => id !== p.id));
-                    }}
-                  />
-                </label>
-              ))}
-          </div>
-          {selected
-            .filter((id) => !people.some((p) => p.id === id))
-            .map((id) => (
-              <div className="alloy-list-row" key={id}>
-                <span>
-                  A selected person is unavailable. Search again or remove them.
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelected((previous) =>
-                      previous.filter((item) => item !== id),
-                    )
-                  }
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-          {selected.length > 0 && (
-            <p className="alloy-muted">
-              {selected.length} {selected.length === 1 ? "person" : "people"}{" "}
-              selected
-            </p>
-          )}
-          {selected.length > 1 ? (
-            <Field label="Group Name">
-              <input maxLength={100} required value={subject} onChange={(e) => setSubject(e.target.value)} />
-            </Field>
-          ) : selected.length === 1 ? (
-            <Field label={`Message ${people.find(p => p.id === selected[0])?.name || "recipient"}`}>
-              <textarea rows={3} required maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} onKeyDown={submitMessageOnEnter} placeholder="Write a message…" />
-            </Field>
-          ) : null}
-          <button
-            className="alloy-primary"
-            disabled={
-              selected.length === 0 || (selected.length === 1 && !body.trim()) ||
-              selected.some((id) => !people.some((p) => p.id === id)) ||
-              action.pending
-            }
-          >
-            {action.pending ? "Sending…" : selected.length === 0 ? "Select Recipients" : selected.length === 1 ? "Send Message" : "Open Group Conversation"}
-          </button>
-        </fieldset>
-      </form>
+  const navigate = useNavigate(), actor = usePerson()!, { refresh } = useAlloy();
+  const [query,setQuery] = useState(""), [search,setSearch] = useState(""), [selectedPeople,setSelectedPeople] = useState<Person[]>([]);
+  const results = useResource(signal => alloyApi.directory(search,undefined,signal),`alloy-recipient-directory:${search}`,{searchOnly:true});
+  const recipient = useResource(signal => alloyApi.person(initialPerson!,signal),`alloy-person:${initialPerson || ""}`,{enabled:!!initialPerson && initialPerson !== "flux-ai"});
+  const action = useAction(), clientId = useRef(crypto.randomUUID()), mounted = useTaskScope(`new-conversation:${initialPerson || ""}`);
+  const people = [...new Map([...selectedPeople,...(recipient.data ? [recipient.data] : []),...(results.data?.people || [])].map(person => [person.id,person])).values()].filter(person => person.id !== actor.id && !person.service && person.kind !== "bot");
+  useEffect(() => { if(recipient.data) setSelectedPeople([recipient.data]); },[recipient.data?.id]);
+  const openFlux = () => action.run(async () => { const conversation = await alloyApi.fluxConversation(); if(mounted()) navigate(`/alloy/messages/${conversation.id}`,{replace:initialPerson === "flux-ai"}); await refresh(); });
+  useEffect(() => { if(initialPerson === "flux-ai") void openFlux(); },[initialPerson]);
+  return <div className="alloy-page alloy-compose-page"><Link className="alloy-back-link" to="/alloy/messages"><ArrowLeft size={18} />Back to Direct Messages</Link><PageTitle title="New Conversation" />
+    <div className="alloy-recipient-form"><ErrorNotice error={action.error || results.error || recipient.error} retry={() => void results.refresh()} />
+      <form className="alloy-recipient-search" role="search" onSubmit={event => {event.preventDefault();setSearch(query.trim());}}><label htmlFor="alloy-recipient-search">To</label><div className="alloy-search-field"><button type="submit" className="alloy-icon" aria-label="Find People"><MagnifyingGlass size={20} /></button><input id="alloy-recipient-search" autoFocus type="search" placeholder="Search people or handles" value={query} onChange={event => setQuery(event.target.value)} /></div></form>
+      {!!selectedPeople.length && <div className="alloy-selected-recipients">{selectedPeople.map(person => <button type="button" key={person.id} onClick={() => setSelectedPeople(previous => previous.filter(selected => selected.id !== person.id))} aria-label={`Remove ${person.name}`}>{person.name}<X size={16} /></button>)}</div>}
+      <section className="alloy-recipient-list"><h2>People</h2>{results.loading && <Loading label="Loading People…" />}{people.map(person => <label className="alloy-recipient-row" key={person.id}><input type="checkbox" checked={selectedPeople.some(selected => selected.id === person.id)} onChange={event => setSelectedPeople(previous => event.target.checked ? [...previous.filter(selected => selected.id !== person.id),person] : previous.filter(selected => selected.id !== person.id))} /><Avatar person={person} /><span><strong>{person.name}</strong><small>{person.handle && `@${person.handle}`}</small></span></label>)}{results.loaded && !people.length && !results.error && <p className="alloy-muted">{search ? "No people match this search." : "No other people are discoverable right now."}</p>}{results.data?.next && <button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => results.loadMore(signal => alloyApi.directory(search,results.data!.next,signal),(previous,page) => ({...page,people:[...new Map([...(previous?.people || []),...page.people].map(person => [person.id,person])).values()]})))}>More People</button>}</section>
+      {!!results.data?.bots.length && <section className="alloy-recipient-bots"><h2>System Assistants</h2>{results.data.bots.map(bot => <div className="alloy-recipient-row" key={bot.id}><Avatar person={bot} /><span><strong>{bot.name}<span className="alloy-status">AI assistant</span></strong><small>Private text conversation</small></span><button type="button" className="alloy-secondary" disabled={action.pending || bot.service !== "flux"} onClick={() => void openFlux()}>Open Chat</button></div>)}</section>}
+      <p className="alloy-recipient-count">{selectedPeople.length + 1} {selectedPeople.length ? "people in this conversation, including you" : "person selected: you"}</p>
+      <div className="alloy-actions"><button type="button" className="alloy-primary" disabled={!selectedPeople.length || action.pending} onClick={() => void action.run(async () => {const conversation = await alloyApi.createConversation({kind:selectedPeople.length === 1 ? "dm" : "group",participantIds:selectedPeople.map(person => person.id),subject:"",clientId:clientId.current});if(mounted())navigate(`/alloy/messages/${conversation.id}`);await refresh();})}>{action.pending ? "Opening…" : "Open Conversation"}</button><Link to="/alloy/messages">Cancel</Link></div>
     </div>
-  );
+  </div>;
 }
 export function ConversationScreen() {
-  const { conversationId = "" } = useParams();
-  return <ConversationContent key={conversationId} id={conversationId} />;
+  const { conversationId = "" } = useParams(), {home,routeContext} = useAlloy();
+  const current = home?.conversations.find(conversation => conversation.id === conversationId) || routeContext?.conversation;
+  const [query,setQuery] = useState("");
+  const [params] = useSearchParams();
+  const thread = params.get("thread"), showThread = !!thread && !params.has("artifact") && !params.has("panel");
+  const conversations = directConversations(home?.conversations || []).filter(conversation => !query.trim() || `${conversation.subject} ${conversation.lastMessage || ""}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  return <div className={`alloy-conversation-layout${current && isDirectConversation(current) && current.service !== "flux" ? " with-direct-switcher" : ""}`}>
+    {current && isDirectConversation(current) && current.service !== "flux" && <aside className="alloy-direct-switcher" aria-label="Direct Conversations"><header><h2>Direct Messages</h2><Link className="alloy-primary" to="/alloy/messages/new"><Plus size={16} />New Message</Link></header><label className="alloy-search-field"><MagnifyingGlass size={18} /><span className="sr-only">Find a Conversation</span><input type="search" placeholder="Find a conversation" value={query} onChange={event => setQuery(event.target.value)} /></label><nav>{conversations.map(conversation => <ConversationRow key={conversation.id} conversation={conversation} selected={conversation.id === conversationId} />)}</nav></aside>}
+    <div className={`alloy-conversation-workspace${showThread ? " with-thread" : ""}`}><ConversationContent key={conversationId} id={conversationId} />{showThread && <ConversationContent key={`${conversationId}:thread:${thread}`} id={conversationId} threadOnly />}</div>
+  </div>;
 }
-function ConversationContent({ id }: { id: string }) {
+function ConversationContent({ id, threadOnly = false }: { id: string; threadOnly?: boolean }) {
   const isCurrentTask = useTaskScope(id);
   const person = usePerson()!,
     global = useAlloy(),
@@ -308,8 +180,7 @@ function ConversationContent({ id }: { id: string }) {
       return messages ? { ...previous, messages } : previous;
     });
   }
-  const [workShelfOpen, setWorkShelfOpen] = useState(false), [discussionCollapsed, setDiscussionCollapsed] = useState(false), [discussionWidth, setDiscussionWidth] = useState(340);
-  const resizeStart = useRef<{ x: number; width: number } | undefined>(undefined);
+  const [workShelfOpen, setWorkShelfOpen] = useState(false);
   const [composePopover, setComposePopover] = useState<{
     kind: "share" | "request";
     anchor: HTMLButtonElement;
@@ -325,14 +196,15 @@ function ConversationContent({ id }: { id: string }) {
   function toggleCompose(kind: "share" | "request", anchor: HTMLButtonElement) {
     setComposePopover((current) => current?.anchor === anchor ? null : { kind, anchor });
   }
-  const thread = params.get("thread") || undefined;
+  const thread = threadOnly ? params.get("thread") || undefined : undefined;
   function setThread(value?: string) {
     const next = new URLSearchParams(params);
     if (value) next.set("thread", value); else next.delete("thread");
     next.delete("message"); setParams(next);
+    if (!value) requestAnimationFrame(() => document.querySelector<HTMLElement>(`#alloy-message-${params.get("thread")}`)?.focus({preventScroll:true}));
   }
   type Panel = "members" | "pins" | "menu" | "request" | null;
-  const panel = params.get("panel") as Panel;
+  const panel = (threadOnly ? null : params.get("panel")) as Panel;
   function setPanel(value: Panel) {
     if (!isCurrentTask()) return;
     const next = new URLSearchParams(params);
@@ -410,7 +282,7 @@ function ConversationContent({ id }: { id: string }) {
     });
     observer.observe(input);
     return () => observer.disconnect();
-  }, [draft.draft.body, panel, conversation?.id, workView, selectedArtifact]);
+  }, [draft.draft.body, panel, conversation?.id, selectedArtifact]);
   function insertEmoji(emoji: string) {
     const input = messageInput.current, contents = draft.snapshot().body;
     const start = input?.selectionStart ?? contents.length, end = input?.selectionEnd ?? start;
@@ -426,12 +298,14 @@ function ConversationContent({ id }: { id: string }) {
   const fluxInvocation = conversation?.service === "flux" || (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
   const [composeError, setComposeError] = useState("");
   useEffect(() => setComposeError(""), [draft.draft.body, draft.draft.mediaIds]);
-  const baseVisible = (targetMessage ? contextHistory.data?.messages || [] : null) || matches || (thread ? threadHistory.data?.messages || [] : messages);
+  const baseVisible = (targetMessage ? contextHistory.data?.messages || [] : null) || matches || (thread ? threadHistory.data?.messages || [] : messages.filter(message => !message.threadId));
   const history = targetMessage ? contextHistory : matches ? searchResource : thread ? threadHistory : state;
   const liveVisible = liveRows.filter(message => message.conversationId === id &&
-    (targetMessage || matches ? baseVisible.some(existing => existing.id === message.id) : thread ? message.threadId === thread || message.id === thread : true));
+    (targetMessage || matches ? baseVisible.some(existing => existing.id === message.id) : thread ? message.threadId === thread || message.id === thread : !message.threadId));
   const visible = mergeMessages<TimelineMessage>(baseVisible, liveVisible);
   const scroll = useTimelineScroll(`${id}:${thread || ""}:${targetMessage || ""}:${matches ? search : ""}`, visible.map(m => `${m.id}:${m.editedAt || ""}:${m.deletedAt || ""}:${m.delivery || ""}`).join("|"), targetMessage, !!(targetMessage || matches), visible.at(-1)?.id || "", global.messaging.positions);
+  const historyNode=useRef<HTMLDivElement|null>(null);
+  const attachHistory=useCallback((node:HTMLDivElement|null)=>{historyNode.current=node;scroll.ref(node);},[scroll.ref]);
   useEffect(() => global.messaging.onEvent(event => {
     const affected = !event.conversationId && !event.communityId || event.conversationId === id || !!event.communityId && event.communityId === conversation?.communityId;
     if (affected && ["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
@@ -462,12 +336,11 @@ function ConversationContent({ id }: { id: string }) {
     if (event.conversation) state.setData(previous => previous ? { ...previous, conversation: event.conversation!, members: event.author ? [...previous.members.filter(p => p.id !== event.author!.id), event.author] : previous.members } : previous);
   }), [global.messaging, id, state.refresh, state.data, contextHistory.data, threadHistory.data, matches, conversation?.service, conversation?.communityId, liveRows, thread, targetMessage, needsWork, panel, reply]);
   useEffect(() => {
-    setWorkView("work");
-  }, [selectedArtifact]);
-  useEffect(() => {
     const last = visible.filter(message => !message.delivery).at(-1);
     if (
       !last ||
+      !historyNode.current?.isConnected || !historyNode.current.getClientRects().length ||
+      !!selectedArtifact || !!uploadWork || !!panel || composePopover?.kind === "share" ||
       !scroll.following.current ||
       readMarker.current === last.id ||
       document.visibilityState !== "visible"
@@ -480,7 +353,7 @@ function ConversationContent({ id }: { id: string }) {
         readMarker.current = "";
         setStorageError(errorText(e));
       });
-  }, [visible.at(-1)?.id, id, scroll.newMessages]);
+  }, [visible.at(-1)?.id, id, scroll.newMessages, selectedArtifact, uploadWork, panel, composePopover?.kind, params.get("thread")]);
   async function submit(e: FormEvent) {
     e.preventDefault();
     const contents = draft.snapshot();
@@ -552,7 +425,6 @@ function ConversationContent({ id }: { id: string }) {
   async function runSearch(text: string) {
     setSearch(text);
     setSubmittedSearch(text);
-    setWorkView("discussion");
     if (params.has("message") || params.has("thread")) {
       const next = new URLSearchParams(params);
       next.delete("message"); next.delete("thread");
@@ -571,10 +443,12 @@ function ConversationContent({ id }: { id: string }) {
   const closeContribution = () => navigate(returnTo);
   const contributionQuery = new URLSearchParams(params); contributionQuery.delete("version");
   const backTo = selectedArtifact && params.has("version") ? `?${contributionQuery}` : selectedArtifact ? returnTo : conversation.kind === "room" && conversation.communityId ? `/alloy/communities/${encodeURIComponent(conversation.communityId)}` : "/alloy/messages";
-  const backLabel = selectedArtifact && params.has("version") ? "Back to Contribution" : selectedArtifact ? (returnTo.includes("?view=work") ? "Back to Workbench" : returnTo.startsWith("/alloy/communities/") ? "Back to Briefing" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation") : conversation.kind === "room" ? "Back to Briefing" : "All Direct Messages";
+  const backLabel = selectedArtifact && params.has("version") ? "Back to Contribution" : selectedArtifact ? (returnTo.includes("panel=request") ? "Back to Work Request" : returnTo.includes("?view=work") ? "Back to Workbench" : returnTo.startsWith("/alloy/communities/") ? "Back to Briefing" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation") : conversation.kind === "room" ? "Back to Briefing" : "All Direct Messages";
   const canSend = conversation.permissions?.send !== false;
   const support = conversation.kind === "support";
-  if (panel === "request") return <WorkRequestPage conversation={conversation} id={params.get("request") || ""} close={() => setPanel(null)} />;
+  if (selectedArtifact) return <Worktable id={selectedArtifact} conversation={conversation} members={detail.members} related={detail.artifacts} close={closeContribution} backLabel={backLabel} />;
+  if ((composePopover?.kind === "share" || uploadWork) && canSend && !support) return <ArtifactCreator conversationId={id} backLabel={returnTo.includes("?view=work") ? "Back to Workbench" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation"} open roomName={conversation.kind === "room" ? conversation.subject : undefined} initialKind={uploadWork as Artifact["kind"] | undefined} anchor={composePopover?.anchor || null} close={() => { setComposePopover(null); if(returnTo.includes("?view=work")){navigate(returnTo);return;} const next=new URLSearchParams(params);next.delete("uploadWork");setParams(next,{replace:true}); }} done={artifact => { setComposePopover(null);const next=new URLSearchParams(params);next.delete("uploadWork");next.set("artifact",artifact.id);setParams(next);void global.refresh(); }} />;
+  if (panel === "request") return <WorkRequestPage conversation={conversation} members={detail.members} id={params.get("request") || ""} close={() => setPanel(null)} />;
   if ((panel === "pins" || panel === "members") && extras.loading) return <Loading />;
   if (panel && ["pins", "members", "menu"].includes(panel))
     return (
@@ -610,28 +484,31 @@ function ConversationContent({ id }: { id: string }) {
   const memberCount = conversation.kind === "room" ? detail.memberCount : conversation.participantIds.length;
   return (
     <div
-      className={`alloy-conversation${selectedArtifact ? " with-worktable" : ""}`}
+      data-kind={conversation.kind}
+      className={`alloy-conversation${threadOnly ? " alloy-thread-panel" : ""}${conversation.service === "flux" ? " alloy-flux-conversation" : ""}`}
     >
-      <header className="alloy-conversation-heading">
-        <Link
+      <header className="alloy-conversation-heading">{threadOnly ? <><div><h2>Thread</h2><p className="alloy-channel-description">{conversation.kind === "room" ? "#" : ""}{conversation.subject}</p></div><button type="button" className="alloy-icon" aria-label="Close Thread" onClick={() => setThread(undefined)}><X size={20} /></button></> : <>
+        {conversation.kind !== "room" && conversation.service !== "flux" && <Link
           className="alloy-icon alloy-conversation-back"
           aria-label={backLabel}
           to={backTo}
         >
           <ArrowLeft size={21} />
-        </Link>
+        </Link>}
         {(conversation.kind === "dm" || conversation.kind === "group") && <ConversationAvatar conversation={conversation} initials />}
         <div className="alloy-channel-title">
-          <h1>{conversation.kind === "room" ? <Hash size={18} aria-hidden="true" /> : conversation.kind === "support" ? <ChatCircle size={18} aria-hidden="true" /> : null}<span>{conversation.subject}</span></h1>
-          {support && <p className="alloy-channel-description">Marketplace Support</p>}
+          <h1>{conversation.kind === "room" ? <Hash size={18} aria-hidden="true" /> : conversation.kind === "support" ? <ChatCircle size={18} aria-hidden="true" /> : null}<span>{conversation.subject}</span>{conversation.service === "flux" && <span className="alloy-status">AI assistant</span>}</h1>
+          {support ? <p className="alloy-channel-description">Marketplace Support</p> : conversation.kind === "dm" && conversation.service !== "flux" ? <p className="alloy-channel-description">Direct Conversation</p> : conversation.kind === "group" ? <p className="alloy-channel-description">{memberCount} People</p> : null}
         </div>
         <div className="alloy-actions alloy-conversation-tools">
-          {selectedArtifact && <button type="button" className="alloy-icon alloy-discussion-toggle" aria-label={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} data-tooltip={discussionCollapsed ? "Show Discussion" : "Hide Discussion"} aria-expanded={!discussionCollapsed} onClick={() => setDiscussionCollapsed(value => !value)}><ChatCircle size={17} /></button>}
-          <button type="button" className="alloy-icon" aria-label="Anchors" data-tooltip="Anchors" onClick={() => setPanel("pins")}><Anchor size={17} /></button>
-          <button type="button" className="alloy-icon alloy-chat-members-button" aria-label={memberCount === undefined ? "Conversation Members" : `Conversation Members: ${memberCount}`} data-tooltip="Members" onClick={() => setPanel("members")}><UsersThree size={17} />{memberCount !== undefined && <span className="alloy-chat-member-count">{memberCount}</span>}</button>
+          {conversation.service === "flux" && <Link className="alloy-text-action" to="/alloy/flux">Usage &amp; Billing</Link>}
+
+          {conversation.kind === "room" && <button type="button" className="alloy-secondary" aria-label="Anchors" data-tooltip="Anchors" onClick={() => setPanel("pins")}><Anchor size={18} /><span className="alloy-room-tool-label">Anchors</span></button>}
+          {conversation.service !== "flux" && <button type="button" className="alloy-icon" aria-label="Search This Conversation" onClick={() => setSearchOpen(value => !value)}><MagnifyingGlass size={20} /></button>}
+          {conversation.service !== "flux" && <button type="button" className={conversation.kind === "room" ? "alloy-secondary alloy-chat-members-button" : "alloy-icon alloy-chat-members-button"} aria-label={memberCount === undefined ? "Conversation Members" : `Conversation Members: ${memberCount}`} data-tooltip="Members" onClick={() => setPanel("members")}><UsersThree size={18} /><span className="alloy-room-tool-label">Members</span>{memberCount !== undefined && <span className="sr-only">{memberCount}</span>}</button>}
           <button ref={headerActions} type="button" className="alloy-icon alloy-chat-more" aria-label="Conversation Tools" data-tooltip="Conversation Tools" aria-haspopup="menu" aria-expanded={!!headerMenu} onClick={event => { const anchor = event.currentTarget; setComposePopover(null); setComposerMenu(null); setEmojiAnchor(null); setHeaderMenu(current => current ? null : anchor); }}><DotsThree size={19} /></button>
         </div>
-      </header>
+      </>}</header>
       {searchOpen && <form id="alloy-conversation-search" className="alloy-channel-search" role="search" aria-label="Search This Conversation" onSubmit={searchConversation} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); setSearchOpen(false); headerActions.current?.focus(); } }}>
         <MagnifyingGlass size={18} aria-hidden="true" />
         <input ref={searchInput} type="search" autoFocus aria-label="Search This Conversation" placeholder="Search this conversation" value={search} minLength={2} maxLength={200} required disabled={action.pending} onChange={event => setSearch(event.target.value)} />
@@ -684,68 +561,12 @@ function ConversationContent({ id }: { id: string }) {
             </div>
           </div>
         )}
-      {selectedArtifact && (
-        <div
-          className="alloy-work-tabs"
-          role="group"
-          aria-label="Workbench View"
-        >
-          <button
-            type="button"
-            className={workView === "work" ? "active" : undefined}
-            aria-pressed={workView === "work"}
-            aria-controls="alloy-work-pane"
-            onClick={() => setWorkView("work")}
-          >
-            <File size={18} /> Contribution
-          </button>
-          <button
-            type="button"
-            className={workView === "discussion" ? "active" : undefined}
-            aria-pressed={workView === "discussion"}
-            aria-controls="alloy-discussion-pane"
-            onClick={() => setWorkView("discussion")}
-          >
-            <ChatCircle size={18} /> Discussion
-          </button>
-        </div>
-      )}
-      <div
-        className="alloy-conversation-body"
-        data-work-view={selectedArtifact ? workView : undefined}
-        data-discussion-collapsed={selectedArtifact && discussionCollapsed ? "true" : undefined}
-        style={{ "--alloy-discussion-width": `${discussionWidth}px` } as CSSProperties}
-      >
-        {selectedArtifact && (
-          <div id="alloy-work-pane" className="alloy-work-pane">
-            <Worktable
-              id={selectedArtifact}
-              conversation={conversation}
-              members={detail.members}
-              related={detail.artifacts}
-              close={closeContribution}
-            />
-          </div>
-        )}
-        {selectedArtifact && <div className="alloy-work-resizer" role="separator" aria-label="Resize Discussion" aria-orientation="vertical" aria-valuemin={280} aria-valuemax={560} aria-valuenow={discussionWidth} tabIndex={0} onKeyDown={event => { if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); setDiscussionWidth(width => Math.min(560, Math.max(280, width + (event.key === "ArrowLeft" ? 24 : -24)))); } }} onPointerDown={event => { resizeStart.current = { x: event.clientX, width: discussionWidth }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={event => { const start = resizeStart.current; if (start && event.currentTarget.hasPointerCapture(event.pointerId)) setDiscussionWidth(Math.min(560, Math.max(280, start.width + start.x - event.clientX))); }} onPointerUp={event => { resizeStart.current = undefined; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} onPointerCancel={() => { resizeStart.current = undefined; }} />}
+      <div className="alloy-conversation-body">
         <section
           id="alloy-discussion-pane"
           className="alloy-chat-panel"
           aria-label={selectedArtifact ? "Discussion" : "Conversation"}
         >
-          {selectedArtifact && (
-            <div className="alloy-panel-title">
-              <h2>Discussion</h2>
-            </div>
-          )}
-          {thread && (
-            <div className="alloy-thread-banner">
-              <span>Thread</span>
-              <button className="alloy-text-action" onClick={() => setThread(undefined)}>
-                <X size={16} /> All Messages
-              </button>
-            </div>
-          )}
           {(matches || targetMessage) && (
             <div className="alloy-thread-banner">
               <span>
@@ -768,7 +589,7 @@ function ConversationContent({ id }: { id: string }) {
           )}
           <div
             className="alloy-history"
-            ref={scroll.ref}
+            ref={attachHistory}
             role="log"
             aria-label="Message History"
             aria-live="polite"
@@ -825,7 +646,7 @@ function ConversationContent({ id }: { id: string }) {
             {visible.length ? (
               visible.map((message, index) => (
                 <Fragment key={messageIdentity(message)}>
-                {messageDay(message.createdAt) !== messageDay(visible[index - 1]?.createdAt) && <MessageDay date={message.createdAt} />}
+                {!threadOnly && messageDay(message.createdAt) !== messageDay(visible[index - 1]?.createdAt) && <MessageDay date={message.createdAt} />}
                 <MessageRow
                   previous={matches ? undefined : visible[index - 1]}
                   message={message}
@@ -846,6 +667,9 @@ function ConversationContent({ id }: { id: string }) {
                   }
                   detail={detail}
                   reply={() => setReply(message)}
+                  inThread={threadOnly}
+                  selected={!threadOnly && message.id === params.get("thread")}
+                  idPrefix={threadOnly ? "alloy-thread-message-" : "alloy-message-"}
                   thread={() => {
                     setThread(message.threadId || message.id);
                     setMatches(null);
@@ -954,7 +778,7 @@ function ConversationContent({ id }: { id: string }) {
               <div className="alloy-composer-input">
                 <textarea
                   {...commands.inputProps}
-                  aria-label="Message"
+                  aria-label={threadOnly ? "Reply in Thread" : "Message"}
                   minLength={support ? 5 : undefined}
                   placeholder={
                     thread
@@ -973,7 +797,7 @@ function ConversationContent({ id }: { id: string }) {
                 <div className="alloy-composer-controls">
                   {!support && <button ref={composerAdd} type="button" className="alloy-icon" aria-label="Add Files and Tools" data-tooltip="Add Files and Tools" aria-haspopup="menu" aria-expanded={!!composerMenu} onClick={event => { const anchor = event.currentTarget; setComposePopover(null); setEmojiAnchor(null); setComposerMenu(current => current ? null : anchor); }}><Paperclip size={18} /></button>}
                   <button type="button" className="alloy-icon" aria-label="Add Emoji" data-tooltip="Emoji" aria-haspopup="dialog" aria-expanded={!!emojiAnchor} onClick={event => { const anchor = event.currentTarget; setComposerMenu(null); setComposePopover(null); setEmojiAnchor(current => current ? null : anchor); }}><Smiley size={20} /></button>
-                  <button type="submit" className="alloy-send" aria-label="Send" data-tooltip="Send" disabled={upload.pending || commandPending || (!draft.draft.body.trim() && !draft.draft.mediaIds.length)}><PaperPlaneTilt size={20} /></button>
+                  <button type="submit" className="alloy-send" aria-label={threadOnly ? "Send Reply" : "Send"} data-tooltip="Send" disabled={upload.pending || commandPending || (!draft.draft.body.trim() && !draft.draft.mediaIds.length)}>Send</button>
                 </div>
               </div>
               {upload.pending && <small className="alloy-composer-status" role="status">Uploading…</small>}
@@ -989,6 +813,8 @@ function ConversationContent({ id }: { id: string }) {
         </section>
       </div>
       <ActionPopover title="Conversation Tools" anchor={headerMenu} close={() => setHeaderMenu(null)} menu>
+        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setPanel("pins"); }}><Anchor size={18} />Anchors</button>
+        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setPanel("members"); }}><UsersThree size={18} />Members</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setSearchOpen(value => !value); }}><MagnifyingGlass size={18} />Search Messages</button>
         {!support && !selectedArtifact && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setWorkShelfOpen(value => !value); }}><FolderOpen size={18} />{workShelfOpen ? "Close Workbench" : "Open Workbench"}</button>}
         {!support && <button type="button" role="menuitem" tabIndex={-1} disabled={!canSend} onClick={() => { setHeaderMenu(null); if (headerActions.current) toggleCompose("share", headerActions.current); }}><Plus size={18} />Add to Workbench</button>}
@@ -1003,25 +829,6 @@ function ConversationContent({ id }: { id: string }) {
       </ActionPopover>
       <EmojiPicker anchor={canSend ? emojiAnchor : null} close={() => setEmojiAnchor(null)} select={insertEmoji} />
       {existingFiles && !support && <ExistingFilePicker accept={["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"]} close={() => setExistingFiles(false)} choose={row => { draft.change({ mediaIds: [...new Set([...draft.snapshot().mediaIds, row.id])] }); setExistingFiles(false); }} />}
-      {canSend && !support && (
-        <ArtifactCreator
-          key={`${id}:${uploadWork || "new"}`}
-          conversationId={id}
-          initialKind={uploadWork as Artifact["kind"] | undefined}
-          anchor={composePopover?.kind === "share" ? composePopover.anchor : null}
-          close={() => { setComposePopover(null); if (uploadWork) { const next = new URLSearchParams(params); next.delete("uploadWork"); setParams(next, { replace: true }); } }}
-          done={(artifact) => {
-            setWorkShelfOpen(true);
-            state.setData((current) => current ? {
-              ...current,
-              artifacts: [...current.artifacts.filter((item) => item.id !== artifact.id), artifact],
-            } : current);
-            setComposePopover((current) => current?.kind === "share" ? null : current);
-            if (uploadWork) { const next = new URLSearchParams(params); next.delete("uploadWork"); setParams(next, { replace: true }); }
-            void global.refresh();
-          }}
-        />
-      )}
       {canSend && !support && (
         <RequestCreator
           conversationId={id}
@@ -1076,13 +883,16 @@ function CopyMessageAction({ body }: { body: string }) {
   const label = status === "copied" ? "Copied" : status === "failed" ? "Retry Copy" : "Copy";
   return <>
     <button type="button" className="alloy-message-copy" aria-label={label} disabled={status === "copying"} onClick={() => void copy()}>
-      {status === "copied" ? <><Check size={20} weight="bold" aria-hidden="true" /> Copied</> : status === "failed" ? "Copy Failed" : "Copy"}
+      {status === "copied" ? <><Check size={18} aria-hidden="true" /> Copied</> : <><Copy size={18} aria-hidden="true" />{status === "failed" ? "Copy Failed" : "Copy"}</>}
     </button>
     <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{status === "copied" ? "Copied to clipboard." : status === "failed" ? "Copy failed. Try again or select the text to copy it." : ""}</span>
   </>;
 }
 function MessageRow({
   message,
+  selected = false,
+  inThread = false,
+  idPrefix = "alloy-message-",
   previous,
   continuation,
   detail,
@@ -1091,6 +901,9 @@ function MessageRow({
   refresh,
   retry,
 }: {
+  selected?: boolean;
+  inThread?: boolean;
+  idPrefix?: string;
   message: TimelineMessage;
   retry: () => void;
   previous?: Message;
@@ -1129,7 +942,9 @@ function MessageRow({
     message.senderId === "flux-ai" && message.automated === true && message.replyToId === previous?.id;
   return (
     <article
-      id={`alloy-message-${message.id}`}
+      id={`${idPrefix}${message.id}`}
+      data-thread-selected={selected || undefined}
+      tabIndex={-1}
       data-message-key={messageIdentity(message)}
       data-delivery={message.delivery}
       className={`alloy-message ${continuation ? "alloy-message-continuation" : "alloy-message-group-start"}${message.deletedAt ? " deleted" : ""}`}
@@ -1258,7 +1073,6 @@ function MessageRow({
                 <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={20} weight="bold" /> Report</button>
               </ActionPopover>
               </> : <button aria-label="Report" data-tooltip="Report" onClick={() => setReport(true)}><Flag size={20} weight="bold" /></button>}
-              {message.senderId === "flux-ai" && <CopyMessageAction body={message.body} />}
             </div>}
             <EmojiPicker title="React to Message" anchor={reactionPicker} close={() => setReactionPicker(null)} select={emoji => { void action.run(() => alloyApi.messageAction(message.id, "react", { emoji })); }} />
             {Object.entries(message.reactions || {}).some(([, ids]) => ids.length > 0) && (
@@ -1280,9 +1094,10 @@ function MessageRow({
                 {!message.delivery && <button type="button" className="alloy-add-reaction" aria-label="React" data-tooltip="React" aria-haspopup="dialog" aria-expanded={!!reactionPicker} onClick={event => setReactionPicker(reactionPicker ? null : event.currentTarget)}><Plus size={16} /></button>}
               </div>
             )}
-            {!message.delivery && (message.threadId || detail.messages.some(item => item.threadId === message.id && !item.deletedAt)) && <button type="button" className="alloy-thread-link" onClick={thread}>View Thread</button>}
+            {!inThread && !message.delivery && (message.threadId || detail.messages.some(item => item.threadId === message.id && !item.deletedAt)) && <button type="button" className="alloy-thread-link" onClick={thread}>View Thread</button>}
           </>
         )}
+        {message.senderId === "flux-ai" && !message.deletedAt && <div className="alloy-flux-copy"><CopyMessageAction body={message.body} /></div>}
         <ErrorNotice error={action.error} />
       </div>
       {deleting && (
@@ -1854,71 +1669,29 @@ function ConversationMembers({
     </TaskPage>
   );
 }
-function WorkRequestPage({ id, conversation, close }: { id: string; conversation: Conversation; close: () => void }) {
+function WorkRequestPage({ id, conversation, members, close }: { id: string; conversation: Conversation; members: Person[]; close: () => void }) {
   const person = usePerson()!;
+  useConversationPageBreadcrumbs(conversation,"Work Request");
   const state = useResource(() => alloyApi.workRequest(id), `work-request:${id}`);
-  return <TaskPage title="Work Request" close={close} backLabel={conversation.kind === "room" ? "Back to Room" : "Back to Conversation"}>
+  return <TaskPage title={state.data?.title || "Work Request"} close={close} fullWidth backLabel={conversation.kind === "room" ? "Back to Room" : "Back to Conversation"} className="alloy-work-request-page">
     <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-    {state.loading ? <Loading /> : state.data?.conversationId === conversation.id ? <RequestCard item={state.data} refresh={state.refresh} canManage={conversation.permissions.owner || state.data.authorId === person.id} /> : <p>This request is unavailable here.</p>}
+    {state.loading ? <Loading /> : state.data?.conversationId === conversation.id ? <RequestCard item={state.data} refresh={state.refresh} members={members} standalone canManage={conversation.permissions.owner || state.data.authorId === person.id} /> : <p>This request is unavailable here.</p>}
   </TaskPage>;
 }
-function RequestCard({
-  item,
-  refresh,
-  canManage,
-}: {
-  item: WorkRequest;
-  refresh: () => Promise<void>;
-  canManage: boolean;
-}) {
-  const person = usePerson()!,
-    action = useAction(refresh),
-    volunteered = item.volunteerIds.includes(person.id);
-  return (
-    <div className="alloy-panel">
-      <span className="alloy-eyebrow">
-        {item.kind === "review" ? "Closer Look Request" : "Help Wanted"} ·{" "}
-        {item.state}
-      </span>
-      <h3>{item.title}</h3>
-      <p>{item.body}</p>
-      <ErrorNotice error={action.error} />
-      <div className="alloy-actions">
-        {item.state === "open" && (
-          <button
-            className="alloy-secondary"
-            disabled={action.pending}
-            onClick={() =>
-              void action.run(() =>
-                alloyApi.requestAction(
-                  item.id,
-                  volunteered ? "withdraw" : "volunteer",
-                ),
-              )
-            }
-          >
-            {volunteered ? "Step Back" : "Count Me In"}
-          </button>
-        )}
-        {canManage && (
-          <button
-            disabled={action.pending}
-            onClick={() =>
-              void action.run(() =>
-                alloyApi.requestAction(
-                  item.id,
-                  item.state === "resolved" ? "reopen" : "resolve",
-                ),
-              )
-            }
-          >
-            {item.state === "resolved" ? "Reopen Request" : "Close Request"}
-          </button>
-        )}
-        <small>{item.volunteerIds.length} volunteered</small>
-      </div>
-    </div>
-  );
+function RequestCard({ item,refresh,canManage,standalone=false,members=[] }: {item:WorkRequest;refresh:()=>Promise<void>;canManage:boolean;standalone?:boolean;members?:Person[]}) {
+  const person=usePerson()!,action=useAction(refresh),volunteered=item.volunteerIds.includes(person.id);
+  const related=useResource(signal=>alloyApi.artifact(item.artifactId!,signal),`work-request-artifact:${item.id}:${item.artifactId || ""}`,{enabled:standalone&&!!item.artifactId,roomId:item.conversationId});
+  const artifact=related.data?.artifact,author=members.find(member=>member.id===item.authorId);
+  return <div className={standalone?"alloy-work-request-detail":"alloy-panel"}>
+    <div className="alloy-work-request-status"><span className="alloy-status">{item.kind==="review"?"Closer Look Request":"Help Wanted"}</span><span className="alloy-status" data-status={item.state}>{item.state==="open"?"Open":"Closed"}</span></div>
+    {!standalone&&<h3><Link to={`/alloy/messages/${item.conversationId}?panel=request&request=${encodeURIComponent(item.id)}`}>{item.title}</Link></h3>}
+    {standalone&&<div className="alloy-work-request-author"><Avatar person={author} /><span>{author?.name || "Hub Member"}{item.createdAt&&<> · <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}</time></>}</span></div>}
+    <p className="alloy-work-request-body">{item.body}</p>
+    {standalone&&item.artifactId&&<section className="alloy-request-contribution"><h2>Related Contribution</h2><ErrorNotice error={related.error} retry={()=>void related.refresh()} />{related.loading&&!artifact&&<Loading label="Loading Related Contribution…" />}{artifact&&<><div className="alloy-request-contribution-card"><File size={36} /><div><h3>{artifact.title}</h3><p>Iteration {artifact.latestVersion}</p></div><Link className="alloy-primary" to={`/alloy/messages/${encodeURIComponent(artifact.conversationId)}?artifact=${encodeURIComponent(artifact.id)}&returnTo=${encodeURIComponent(`/alloy/messages/${item.conversationId}?panel=request&request=${item.id}`)}`}>Open Contribution <ArrowUpRight size={18} /></Link></div><p className="alloy-muted">Open the contribution to review its iterations and add observations.</p></>}</section>}
+    {standalone&&<h2>People Helping</h2>}
+    <ErrorNotice error={action.error} />
+    <div className="alloy-actions alloy-request-volunteers">{standalone&&<div className="alloy-request-volunteer-avatars">{item.volunteerIds.slice(0,5).map(id=><Avatar key={id} person={members.find(member=>member.id===id)} small />)}</div>}<span>{item.volunteerIds.length} {item.volunteerIds.length===1?"person helping":"people helping"}</span>{item.state==="open"&&<button className="alloy-secondary" disabled={action.pending} onClick={()=>void action.run(()=>alloyApi.requestAction(item.id,volunteered?"withdraw":"volunteer"))}>{volunteered?"Step Back":"Count Me In"}</button>}{canManage&&<button className="alloy-text-action" disabled={action.pending} onClick={()=>void action.run(()=>alloyApi.requestAction(item.id,item.state==="resolved"?"reopen":"resolve"))}>{item.state==="resolved"?"Reopen Request":"Close Request"}</button>}</div>
+  </div>;
 }
 function RequestCreator({
   conversationId,
@@ -2012,118 +1785,29 @@ function RequestCreator({
     </ActionPopover>
   );
 }
-function PinsPanel({
-  detail,
-  close,
-  done,
-}: {
-  detail: Detail;
-  close: () => void;
-  done: () => Promise<void>;
-}) {
-  const person = usePerson()!;
-  const [kind, setKind] = useState("decision"),
-    [title, setTitle] = useState(""),
-    [body, setBody] = useState(""),
-    action = useAction(done);
-  const { hash } = useLocation();
-  useEffect(() => {
-    if (!hash.startsWith("#alloy-anchor-")) return;
-    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-    target?.scrollIntoView({ block: "nearest" });
-    target?.focus({ preventScroll: true });
-  }, [hash, detail.pins]);
-  return (
-    <TaskPage title="Anchors" close={close} fullWidth>
-      <div className="alloy-stack">
-        <ErrorNotice error={action.error} />
-
-        {detail.pins.map((pin) => (
-          <div className="alloy-conversation-note" id={`alloy-anchor-${pin.id}`} tabIndex={-1} key={pin.id}>
-            <span className="alloy-eyebrow">{{ message: "Message", decision: "Decision", reference: "Reference", handoff: "Handoff" }[pin.kind]}</span>
-            <h3>
-              {pin.kind === "message" &&
-              pin.messageId &&
-              pin.title === "Pinned message"
-                ? "Anchored Message"
-                : pin.title}
-            </h3>
-            <p className={pin.kind === "message" ? "alloy-message-anchor-excerpt" : undefined}>{pin.body}</p>
-            {pin.messageId && (
-              <Link
-                to={`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`}
-                onClick={close}
-              >
-                Go to Message
-              </Link>
-            )}
-            {(pin.authorId === person.id ||
-              detail.conversation.permissions.manageMessages) && (
-              <button
-                className="alloy-danger-text"
-                disabled={action.pending}
-                onClick={() =>
-                  void action.run(() => alloyApi.deletePin(pin.id))
-                }
-              >
-                Unanchor
-              </button>
-            )}
-          </div>
-        ))}
-        {detail.conversation.permissions.send && (
-          <form
-            className="alloy-stack"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void action.run(async () => {
-                await alloyApi.pin(detail.conversation.id, {
-                  kind,
-                  title,
-                  body,
-                });
-                setTitle("");
-                setBody("");
-              });
-            }}
-          >
-            <ErrorNotice error={action.error} />
-            <Field label="Anchor Type">
-              <Select
-                disabled={action.pending}
-                value={kind}
-                onChange={(e) => setKind(e.target.value)}
-              >
-                <option value="decision">Decision</option>
-                <option value="reference">Reference</option>
-                <option value="handoff">Handoff</option>
-              </Select>
-            </Field>
-            <Field label="Title">
-              <input
-                disabled={action.pending}
-                required
-                value={title}
-                maxLength={100}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </Field>
-            <Field label="Context">
-              <textarea
-                disabled={action.pending}
-                required
-                rows={3}
-                value={body}
-                maxLength={5000}
-                onChange={(e) => setBody(e.target.value)}
-              />
-            </Field>
-            <button className="alloy-primary" disabled={action.pending}>
-              Create an Anchor
-            </button>
-          </form>
-        )}
-      </div>
-    </TaskPage>
-  );
+function PinsPanel({detail,close,done}:{detail:Detail;close:()=>void;done:()=>Promise<void>}) {
+  const person=usePerson()!,[creating,setCreating]=useState(false),[kind,setKind]=useState("decision"),[title,setTitle]=useState(""),[body,setBody]=useState(""),action=useAction(done);
+  useConversationPageBreadcrumbs(detail.conversation,"Anchors");
+  const {hash}=useLocation();
+  useEffect(()=>{if(!hash.startsWith("#alloy-anchor-"))return;const target=document.getElementById(decodeURIComponent(hash.slice(1)));target?.scrollIntoView({block:"nearest"});target?.focus({preventScroll:true});},[hash,detail.pins]);
+  return <TaskPage title={`${detail.conversation.kind==="room"?`#${detail.conversation.subject} `:""}Anchors`} close={close} fullWidth className="alloy-anchors-page" backLabel={detail.conversation.kind==="room"?"Back to Room":"Back to Conversation"} description="Saved messages, decisions, references and handoffs for this conversation." actions={detail.conversation.permissions.send&&<button type="button" className="alloy-primary" onClick={()=>setCreating(true)}><Plus size={18} />Add Anchor</button>}>
+    <ErrorNotice error={action.error} />
+    <div className="alloy-anchor-list">{detail.pins.map(pin=><AnchorRow key={pin.id} pin={pin} detail={detail} pending={action.pending} remove={()=>void action.run(()=>alloyApi.deletePin(pin.id))} />)}{!detail.pins.length&&<Empty title="No Anchors Yet"><p>Save a message or add a decision, reference or handoff.</p></Empty>}</div>
+    {creating&&<Modal title="Add Anchor" close={()=>{if(!action.pending)setCreating(false);}}><form className="alloy-stack" onSubmit={event=>{event.preventDefault();void action.run(async()=>{await alloyApi.pin(detail.conversation.id,{kind,title,body});setTitle("");setBody("");setCreating(false);});}}><ErrorNotice error={action.error} /><Field label="Anchor Type"><Select disabled={action.pending} value={kind} onChange={event=>setKind(event.target.value)}><option value="decision">Decision</option><option value="reference">Reference</option><option value="handoff">Handoff</option></Select></Field><Field label="Title"><input autoFocus disabled={action.pending} required value={title} maxLength={100} onChange={event=>setTitle(event.target.value)} /></Field><Field label="Context"><textarea disabled={action.pending} required rows={3} value={body} maxLength={5000} onChange={event=>setBody(event.target.value)} /></Field><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending}>{action.pending?"Saving…":"Create an Anchor"}</button><button type="button" className="alloy-secondary" disabled={action.pending} onClick={()=>setCreating(false)}>Cancel</button></div></form></Modal>}
+  </TaskPage>;
+}
+function useConversationPageBreadcrumbs(conversation:Conversation,label:string) {
+  const {home,routeContext}=useAlloy();
+  const hub=home?.communities.find(hub=>hub.id===conversation.communityId) || (routeContext?.community && routeContext.community.id===conversation.communityId?routeContext.community:undefined);
+  useAlloyBreadcrumbs(hub?[{label:"Hubs",to:"/alloy/communities"},{label:hub.name,to:`/alloy/communities/${hub.id}`},{label:`#${conversation.subject}`,to:`/alloy/messages/${conversation.id}`},{label}]:[{label:"Direct Messages",to:"/alloy/messages"},{label:conversation.subject,to:`/alloy/messages/${conversation.id}`},{label}]);
+}
+function AnchorRow({pin,detail,pending,remove}:{pin:Detail["pins"][number];detail:Detail;pending:boolean;remove:()=>void}) {
+  const person=usePerson()!,[menu,setMenu]=useState<HTMLButtonElement|null>(null),author=detail.members.find(member=>member.id===pin.authorId);
+  const label={message:"Anchored Message",decision:"Decision",reference:"Reference",handoff:"Handoff"}[pin.kind];
+  const source=pin.reference ? `${{project:"/projects",person:"/people",resource:"/community/resources"}[pin.reference.kind]}/${encodeURIComponent(pin.reference.id)}` : undefined;
+  return <article className="alloy-anchor-row" data-kind={pin.kind} id={`alloy-anchor-${pin.id}`} tabIndex={-1}>
+    <span className="alloy-anchor-icon">{pin.kind==="decision"?<Check size={26}/>:pin.kind==="handoff"?<ArrowUpRight size={26}/>:<Anchor size={26}/>}</span><span className="alloy-anchor-kind-cell"><span className="alloy-anchor-kind">{label}</span></span>
+    <div className="alloy-anchor-content"><h2>{pin.title}</h2><p className={pin.kind==="message"?"alloy-message-anchor-excerpt":undefined}>{pin.body}</p><div className="alloy-anchor-byline"><Avatar person={author} small /><span>{author?.name || "Hub Member"}</span><span>·</span><time dateTime={pin.createdAt}>{new Date(pin.createdAt).toLocaleDateString(undefined,{dateStyle:"medium"})}</time></div></div>
+    <div className="alloy-anchor-actions">{pin.messageId&&<Link className="alloy-text-action" to={`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`}>Go to Message <ArrowUpRight size={18}/></Link>}{source&&<Link className="alloy-text-action" to={source} target="_blank" rel="noopener noreferrer">Open Reference <ArrowUpRight size={18}/></Link>}{(pin.authorId===person.id||detail.conversation.permissions.manageMessages)&&<><button type="button" className="alloy-icon" aria-label={`Actions for ${pin.title}`} aria-haspopup="menu" aria-expanded={!!menu} onClick={event=>setMenu(menu?null:event.currentTarget)}><DotsThree size={22}/></button><ActionPopover title="Anchor Actions" anchor={menu} close={()=>setMenu(null)} menu><button type="button" role="menuitem" disabled={pending} onClick={()=>{setMenu(null);remove();}}>Unanchor</button></ActionPopover></>}</div>
+  </article>;
 }
