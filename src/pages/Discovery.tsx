@@ -624,7 +624,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
             ) : (
               <>
                 <div className="browse-grid">
-                  {result.items.map((item) =>
+                  {result.items.map((item, index) =>
                     people ? (
                       <PersonCard
                         browse
@@ -636,6 +636,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         browse
                         key={item.id}
                         project={item as Project}
+                        loading={index < 4 ? "eager" : "lazy"}
                       />
                     ),
                   )}

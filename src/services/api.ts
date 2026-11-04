@@ -74,12 +74,21 @@ type SessionFlight = {
 };
 type ApplicationSession = { profileId?: string | null; csrfToken?: string; epoch: number; initialization?: SessionFlight };
 const sessions: Record<Application, ApplicationSession> = { foundry: { epoch: 0 }, alloy: { epoch: 0 } };
+type MediaFlight = { promise: Promise<string>; controller: AbortController; users: number };
+const mediaReferences: Record<Application, Map<string, { url: string; expires: number }>> = { foundry: new Map(), alloy: new Map() };
+const mediaFlights: Record<Application, Map<string, MediaFlight>> = { foundry: new Map(), alloy: new Map() };
+function clearMediaReferences(application: Application) {
+  mediaReferences[application].clear();
+  for (const flight of mediaFlights[application].values()) flight.controller.abort();
+  mediaFlights[application].clear();
+}
 export const applicationProfile = (application: Application) => sessions[application].profileId;
 const abortSession = () =>
   new DOMException("The account request was superseded.", "AbortError");
 function clearSession(application = currentApplication()) {
   const state = sessions[application];
   state.epoch++;
+  clearMediaReferences(application);
   state.csrfToken = undefined;
   state.initialization?.controller.abort(abortSession());
   state.initialization = undefined;
@@ -157,7 +166,7 @@ async function session(
           );
         if (epoch !== state.epoch || appScope.signal.aborted)
           throw abortSession();
-        if (state.profileId !== undefined && state.profileId !== data.profileId) state.epoch++;
+        if (state.profileId !== undefined && state.profileId !== data.profileId) { state.epoch++; clearMediaReferences(application); }
         state.csrfToken = data.csrfToken;
         state.profileId = data.profileId;
         return data;
@@ -266,12 +275,57 @@ export async function request<T = void>(
       clearSession(application);
     if (method !== "GET" && /^\/auth\/(?:mfa\/(?:enrollment\/confirm|recovery-codes|disable)|alloy\/email\/confirm)$/.test(path)) broadcastSecurityRevocation(profileId);
     if (method.toUpperCase() !== "GET" && !options.safeRead) {
+      if (/^\/(?:media|files)(?:\/|$)/.test(path)) { clearMediaReferences("foundry"); clearMediaReferences("alloy"); }
       const reads: Promise<unknown>[] = [];
       window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application, path, method, waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
       await Promise.all(reads);
     }
     return data as T;
   } finally { appScope.dispose(); }
+}
+/** Deduplicate URL lookup only. Protected byte endpoints still authorize every read. */
+async function resolveMediaUrl(id: string): Promise<string> {
+  const options = captureReadOptions(), application = options.application || currentApplication();
+  options.scope?.onRead?.(`/media/${id}/url`);
+  await ready({ ...options, application });
+  const epoch = sessions[application].epoch, profile = sessions[application].profileId;
+  const valid = () => epoch === sessions[application].epoch && profile === sessions[application].profileId;
+  const cache = mediaReferences[application], flights = mediaFlights[application];
+  const key = `${epoch}:${profile || "anonymous"}:${id}`;
+  const cached = cache.get(key);
+  if (options.signal?.aborted) throw options.signal.reason || abortSession();
+  if (cached && cached.expires > Date.now()) return cached.url;
+  if (cached) cache.delete(key);
+  let flight = flights.get(key);
+  if (!flight) {
+    const controller = new AbortController();
+    const next: MediaFlight = { controller, users: 0, promise: Promise.resolve("") };
+    next.promise = withReadScope(controller.signal, () => request<{ url: string; expiresAt?: string }>(`/media/${encodeURIComponent(id)}/url`, "GET", undefined, { application, signal: controller.signal }), () => {}).then(result => {
+      if (!valid() || controller.signal.aborted) throw abortSession();
+      const expires = result.expiresAt ? Date.parse(result.expiresAt) - 10_000 : 0;
+      if (Number.isFinite(expires) && expires > Date.now()) {
+        if (cache.size >= 256) cache.delete(cache.keys().next().value!);
+        cache.set(key, { url: result.url, expires: Math.min(expires, Date.now() + 290_000) });
+      }
+      return result.url;
+    }).finally(() => { if (flights.get(key) === next) flights.delete(key); });
+    flights.set(key, next); flight = next;
+  }
+  const active = flight;
+  active.users++;
+  return new Promise<string>((resolve, reject) => {
+    let complete = false;
+    const finish = (url?: string, error?: unknown) => {
+      if (complete) return;
+      complete = true; options.signal?.removeEventListener("abort", abort); active.users--;
+      if (!active.users && flights.get(key) === active) { flights.delete(key); active.controller.abort(); }
+      if (error) reject(error); else if (!valid()) reject(abortSession()); else resolve(url!);
+    };
+    const abort = () => finish(undefined, options.signal?.reason || abortSession());
+    options.signal?.addEventListener("abort", abort, { once: true });
+    active.promise.then(url => finish(url), error => finish(undefined, error));
+    if (options.signal?.aborted) abort();
+  });
 }
 const reinitialize = async (application = currentApplication()) => {
   if (application !== currentApplication()) throw abortSession();
@@ -567,12 +621,13 @@ export class HttpFoundry implements FoundryServices {
       if (expected && expected !== auth.profileId) throw abortSession();
       return uploadManager.enqueue<MediaAttachment>(file, application, auth.profileId, destination, async transfer => {
         const media = await uploadBody<MediaAttachment>("/media", file, transfer.clientId, application, auth.profileId!, transfer.signal, transfer.progress, transfer.processing);
+        clearMediaReferences("foundry"); clearMediaReferences("alloy");
         if (options?.folderId) await request("/files/actions", "POST", { items: [{ source: "media", id: media.id }], action: "move", target: options.folderId }, { signal: transfer.signal, application });
         if (destination.key.startsWith("my-files:")) uploadManager.acknowledge(transfer.clientId);
         return media;
       });
     },
-    url: async (id) => (await request<{ url: string }>(`/media/${id}/url`)).url,
+    url: resolveMediaUrl,
     remove: (id) => request(`/media/${id}`, "DELETE"),
   };
   moderation: FoundryServices["moderation"] = {
