@@ -8,7 +8,6 @@ export interface RecordBase {
   listPages?: Record<string, { page: number; pageSize: number; total: number }>;
   related?: Partial<ViewData>;
   listCounts?: Record<string, number>;
-  sectionCount?: number;
   fileCount?: number;
   revision?: number;
   id: string;
@@ -31,11 +30,6 @@ export interface FileVersion {
   name?: string;
   mime?: string;
   size?: number;
-}
-export interface ContentSection {
-  kind?: "content" | "worked-example";
-  heading: string;
-  body: string;
 }
 export interface ScreeningQuestion {
   id: string;
@@ -67,7 +61,6 @@ export interface LearningResource extends RecordBase {
   access: "free" | "paid" | "plus";
   price: Money;
   plusIncluded: boolean;
-  sections: ContentSection[];
   contents: string[];
   files: FileVersion[];
   sources: string[];

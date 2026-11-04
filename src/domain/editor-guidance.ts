@@ -66,8 +66,6 @@ export const editorGuidance: Partial<
 export const resourceHints: Record<string, string> = {
   contents:
     "List what readers receive, one item per line. This is the preview shown before access.",
-  sections:
-    "Write the resource itself as titled sections. Paid sections are visible only with access.",
   plusIncluded:
     "Plus inclusion requires a funded creator agreement or Foundry administration approval.",
   access:

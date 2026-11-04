@@ -225,33 +225,14 @@ test("recruitment editing, learning publication and professional portfolio prese
     .fill(
       "A worked review of a draft-preserving recovery interaction and the evidence needed before release.",
     );
-  await page.getByRole("button", { name: "Add Section", exact: true }).click();
   await page
     .getByLabel("Contents", { exact: true })
     .fill("A recovery trace and repeatable verification checklist");
-  await page
-    .getByLabel("Heading", { exact: true })
-    .fill("Check the Failure Boundary");
-  await page
-    .getByLabel("Content", { exact: true })
-    .fill(
-      "Trace a submitted draft through its failed save, retry and confirmed response. Keep the draft visible while a request is pending, then record which identifier prevents a second submission. Reproduce a disconnected session and an unavailable destination before accepting the interaction. A reviewer should link each observation to the exact interface state and distinguish the observed result from the proposed correction. Save the trace alongside the release checklist so the next contributor can repeat it.",
-    );
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page).toHaveURL(/learning\/resources-/);
-  await expect(
-    page.getByRole("heading", {
-      name: "Check the Failure Boundary",
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(page.getByText("A recovery trace and repeatable verification checklist", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(
-    page.getByRole("heading", {
-      name: "Check the Failure Boundary",
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(page.getByText("A recovery trace and repeatable verification checklist", { exact: true })).toBeVisible();
   await screenshot(page, "authored-resource", 768);
   await enter(page, "Contributor", "/workspace/editor/portfolios/new");
   await page

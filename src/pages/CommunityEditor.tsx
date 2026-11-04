@@ -71,11 +71,6 @@ function ArrayEditor({
     string,
     { key: string; title: string; options?: string[]; type?: string }[]
   > = {
-    sections: [
-      { key: "kind", title: "Section Type", options: ["content", "worked-example"] },
-      { key: "heading", title: "Heading" },
-      { key: "body", title: "Content", type: "area" },
-    ],
     questions: [
       { key: "question", title: "Question", type: "area" },
       { key: "rationale", title: "Why It Matters", type: "area" },
@@ -138,15 +133,13 @@ function ArrayEditor({
           open={value.length < 3}
         >
           <summary>
-            {item.heading ||
-              item.question ||
+            {item.question ||
               item.label ||
               item.name ||
               item.version ||
               (!isDemoMode
                 ? (
                     {
-                      sections: "New Section",
                       questions: "New Question",
                       rubric: "New Criterion",
                       files: "New File Version",
@@ -268,7 +261,7 @@ function ArrayEditor({
               ? "Add File Version"
               : type === "requirements"
                 ? "Add Requirement"
-                : "Add Section"}
+                : "Add Item"}
       </button>
     </div>
   );
@@ -404,11 +397,8 @@ export function CommunityEditor() {
           title: source.title,
           summary: source.description,
           aiInvolvement: source.aiContribution || "",
-          sections: [
-            { heading: "Work", body: source.description },
-            { heading: "Human Contribution", body: source.humanContribution || "" },
-            { heading: "Review", body: source.review || "" },
-          ].filter(section => section.body),
+          humanDecisions: source.humanContribution || "",
+          verification: source.review || "",
           visibility: "private",
         });
       }
@@ -676,7 +666,7 @@ export function CommunityEditor() {
     if (f.type === "portfolio")
       options = person.portfolio.map((p) => ({ value: p.id, label: p.title }));
     if (
-      ["sections", "questions", "rubric", "files", "requirements"].includes(
+      ["questions", "rubric", "files", "requirements"].includes(
         f.type || "",
       )
     )
@@ -1259,12 +1249,6 @@ export function CommunityEditor() {
                       <li key={i}>{v}</li>
                     ))}
                   </ul>
-                  {(form.sections || []).map((v: any, i: number) => (
-                    <section key={v.id || i}>
-                      <h3>{v.heading}</h3>
-                      <p className="preserve-lines">{v.body}</p>
-                    </section>
-                  ))}
                 </details>
               )}
               <ErrorBox error={task.error} />

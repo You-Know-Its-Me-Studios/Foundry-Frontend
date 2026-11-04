@@ -30,7 +30,6 @@ export type FieldDefinition = {
     | "files"
     | "questions"
     | "rubric"
-    | "sections"
     | "requirements";
   options?: string[];
   group?: string;
@@ -73,7 +72,6 @@ export const communityFields: Partial<
     field("categories", "Project Categories", "categories"),
     field("tools", "Tools", "list"),
     field("contents", "Contents", "list", undefined, "Content"),
-    field("sections", "Sections", "sections", undefined, "Content"),
     field("objectives", "Learning Objectives", "list", undefined, "Practice"),
     field("constraints", "Constraints", "area", undefined, "Practice"),
     field("deliverables", "Deliverables", "area", undefined, "Practice"),

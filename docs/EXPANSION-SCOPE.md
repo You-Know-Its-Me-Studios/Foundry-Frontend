@@ -8,7 +8,7 @@ Latest steering: the main domain serves the full live application with real pers
 
 | Capability | Routes / API Boundary | Storage | Required Verification | External Dependency |
 | --- | --- | --- | --- | --- |
-| Learning and free/paid resources | `/learning`, resource detail/editor; community services | Resources, sections and file versions | Search, publication, private access | Paid checkout activation only |
+| Learning and free/paid resources | `/learning`, resource detail/editor; community services | Resources, contents and file versions | Search, publication, private access | Paid checkout activation only |
 | Credits and confirmed contributions | Project/profile work panels; community services | Contribution submissions, confirmations, corrections | Actual collaborators, withdrawal, moderation | None |
 | Breakdowns, review requests and practice | Learning and member workspace | Breakdowns, reviews, practice submissions/feedback | Explicit publication, visibility, paid review access | Connect for paid reviews |
 | Mentored openings and working setup | Role detail and recruitment settings | Role plans linked to existing roles/milestones | Mentorship separate from compensation, first deliverable | None |
