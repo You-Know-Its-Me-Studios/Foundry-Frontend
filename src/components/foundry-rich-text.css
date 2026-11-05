@@ -1,4 +1,11 @@
+/* Foundry prose uses real italic faces without changing Alloy's font family or
+   the application's existing font-synthesis and render-blocking safeguards. */
+@font-face { font-family:"Foundry Rich Text Italic"; src:url("../../node_modules/@fontsource/inter/files/inter-latin-400-italic.woff2?inline") format("woff2"); font-style:italic; font-weight:400; font-display:block; }
+@font-face { font-family:"Foundry Rich Text Italic"; src:url("../../node_modules/@fontsource/inter/files/inter-latin-500-italic.woff2?inline") format("woff2"); font-style:italic; font-weight:500; font-display:block; }
+@font-face { font-family:"Foundry Rich Text Italic"; src:url("../../node_modules/@fontsource/inter/files/inter-latin-600-italic.woff2?inline") format("woff2"); font-style:italic; font-weight:600; font-display:block; }
+@font-face { font-family:"Foundry Rich Text Italic"; src:url("../../node_modules/@fontsource/inter/files/inter-latin-700-italic.woff2?inline") format("woff2"); font-style:italic; font-weight:700; font-display:block; }
 .foundry-rich-text { min-width:0; overflow-wrap:anywhere; font:inherit; line-height:1.55; }
+.foundry-rich-text em { font-family:"Foundry Rich Text Italic",var(--body); font-style:italic; }
 .foundry-rich-text > :first-child { margin-top:0; }
 .foundry-rich-text > :last-child { margin-bottom:0; }
 .foundry-rich-text p { margin:0 0 12px; white-space:pre-wrap; }
