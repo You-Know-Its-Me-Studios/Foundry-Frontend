@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useApp } from "../app/state";
-import { uploadManager, type UploadPicker } from "./manager";
+import { uploadManager, type UploadPicker, type UploadEntry } from "./manager";
 import { useLocation } from "react-router-dom";
 export function useUploadPicker() {
   const { application, data } = useApp(), profileId = data.session.profileId, owner = useRef(crypto.randomUUID()).current, location = useLocation();
@@ -11,9 +11,14 @@ export async function selectUploadFiles(run: (work: () => Promise<boolean>) => P
   const completed = await run(async () => { await work(); return true; });
   if (!completed) throw new Error("The upload could not complete. Review the queue, or select the file again if it was not queued.");
 }
-export function useUploadDestination<T>(key: string, receive: (value: T, file: File, id: string) => void) {
+export async function uploadFiles<T>(files: File[], upload: (file: File, index: number) => Promise<T>) {
+  const results = await Promise.allSettled(files.map(upload));
+  const failures = results.filter(result => result.status === "rejected");
+  if (failures.length) throw new Error(`${failures.length} file${failures.length === 1 ? "" : "s"} could not upload. Other files were kept. ${failures[0].reason instanceof Error ? failures[0].reason.message : "Review the upload queue and retry the failed files."}`);
+}
+export function useUploadDestination<T>(key: string, receive: (value: T, file: File, id: string, entry: UploadEntry) => void) {
   const { application, data } = useApp(), profileId = data.session.profileId, callback = useRef(receive); callback.current = receive;
-  useEffect(() => { if (profileId) return uploadManager.receive({ application, profileId, key, receive: (value, file, id) => callback.current(value as T, file, id) }); }, [application, profileId, key]);
+  useEffect(() => { if (profileId) return uploadManager.receive({ application, profileId, key, receive: (value, file, id, entry) => callback.current(value as T, file, id, entry) }); }, [application, profileId, key]);
   return () => { if (profileId) uploadManager.supersede(application, profileId, key); };
 }
 export function useUploads() { return useSyncExternalStore(uploadManager.subscribe, uploadManager.getSnapshot, uploadManager.getSnapshot); }

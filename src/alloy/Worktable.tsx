@@ -1,6 +1,6 @@
 import { useSessionSelection } from "../app/useSessionSelection";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
+import { useUploadDestination, useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import { Link, useSearchParams } from "react-router-dom";
@@ -121,7 +121,7 @@ export function ArtifactCreator({
   const uploadDestination = `artifact:new:${conversationId}:${kind}`;
   const [existingFiles, setExistingFiles] = useState(false);
   useEffect(() => { if (initialKind && initialKind !== kind && ["image", "code", "text", "file"].includes(initialKind)) { setMedia(undefined); setKind(initialKind); } }, [initialKind]);
-  const supersedeUpload = useUploadDestination<MediaAttachment>(uploadDestination, media => { upload.clearError(); setMedia({ id: media.id, name: media.name }); if (!title) setTitle(media.name.slice(0, 100)); });
+  const supersedeUpload = useUploadDestination<MediaAttachment>(uploadDestination, media => { setMedia({ id: media.id, name: media.name }); if (!title) setTitle(media.name.slice(0, 100)); });
   async function submit(e: FormEvent) {
     e.preventDefault();
     await action.run(async () => {
@@ -208,11 +208,11 @@ export function ArtifactCreator({
               label="File"
               hint={
                 kind === "image"
-                  ? "PNG, JPEG, WebP, or GIF."
-                  : "UTF-8 plain text or Markdown files."
+                  ? "The first file attaches to this contribution; additional files are saved in My Files. PNG, JPEG, WebP, or GIF."
+                  : "The first file attaches to this contribution; additional files are saved in My Files. UTF-8 plain text or Markdown files."
               }
             >
-              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "New Workbench Contribution", accept: kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", multiple: false, hint: kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown.", choose: files => selectUploadFiles(upload.run, () => services.media.upload(files[0], { destination: { key: uploadDestination, label: "New Workbench Contribution", href: `/alloy/messages/${conversationId}?uploadWork=${kind}`, replace: true } })) })}>Upload File(s)</button>
+              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "New Workbench Contribution", accept: kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", hint: `The first file attaches to this contribution; additional files are saved in My Files. ${kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`, choose: files => selectUploadFiles(upload.run, () => uploadFiles(files, (file, index) => services.media.upload(file, { destination: index === 0 ? { key: uploadDestination, label: "New Workbench Contribution", href: `/alloy/messages/${conversationId}?uploadWork=${kind}`, replace: true } : { key: "my-files:root", label: "My Files", href: "/alloy/files" } }))) })}>Upload File(s)</button>
             </Field>
           )}
           {media && <p className="alloy-muted">{media.name} uploaded</p>}
@@ -916,7 +916,7 @@ function VersionCreator({
     upload = useAction();
   const openPicker = useUploadPicker();
   const uploadDestination = `artifact:iteration:${artifact.id}`;
-  useUploadDestination<MediaAttachment>(uploadDestination, media => { upload.clearError(); setMediaId(media.id); setName(media.name); });
+  useUploadDestination<MediaAttachment>(uploadDestination, media => { setMediaId(media.id); setName(media.name); });
   return (
     <section className="alloy-contribution-editor" aria-labelledby="new-iteration-heading">
       <button type="button" className="alloy-back-link" onClick={close}><ArrowLeft size={18} />Back to Contribution</button>
@@ -961,8 +961,8 @@ function VersionCreator({
               />
             </Field>
           ) : (
-            <Field label="Updated File">
-              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "Workbench Iteration", accept: artifact.kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", multiple: false, hint: artifact.kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown.", choose: files => selectUploadFiles(upload.run, () => services.media.upload(files[0], { destination: { key: uploadDestination, label: "Workbench Iteration", href: `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`, replace: true } })) })}>Upload File(s)</button>
+            <Field label="Updated File" hint="The first file attaches to this iteration; additional files are saved in My Files.">
+              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "Workbench Iteration", accept: artifact.kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", hint: `The first file attaches to this iteration; additional files are saved in My Files. ${artifact.kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`, choose: files => selectUploadFiles(upload.run, () => uploadFiles(files, (file, index) => services.media.upload(file, { destination: index === 0 ? { key: uploadDestination, label: "Workbench Iteration", href: `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`, replace: true } : { key: "my-files:root", label: "My Files", href: "/alloy/files" } }))) })}>Upload File(s)</button>
             </Field>
           )}
           {name && <p>{name} uploaded</p>}

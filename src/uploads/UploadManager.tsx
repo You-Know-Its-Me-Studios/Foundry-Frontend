@@ -5,7 +5,7 @@ import { CloudArrowUp, File as FileIcon, X, ArrowClockwise, Check, ArrowSquareOu
 import { useApp } from "../app/state";
 import { Modal, ErrorBox } from "../components/ui";
 import { safeApplicationDestination } from "../domain/application";
-import { useUploads } from "./hooks";
+import { useUploads, uploadFiles } from "./hooks";
 import { uploadManager } from "./manager";
 import "./uploads.css";
 export const fileSize = (size: number) => size < 1024 ? `${size} B` : size < 1024 ** 2 ? `${(size / 1024).toFixed(1)} KB` : size < 1024 ** 3 ? `${(size / 1024 ** 2).toFixed(1)} MB` : `${(size / 1024 ** 3).toFixed(2)} GB`;
@@ -33,11 +33,10 @@ export function UploadManagerHost() {
     setError(undefined);
     if (!files.length) return;
     if (selectionBusy.current) { setError(new Error("Wait for the current selection to finish before adding more files here.")); return; }
-    if (picker && !picker.multiple && files.length !== 1) { setError(new Error("Choose one file for this destination.")); return; }
     const allowed = accept.split(",").map(value => value.trim().toLowerCase());
     if (files.some(file => !allowed.some(type => type.startsWith(".") ? file.name.toLowerCase().endsWith(type) : type.endsWith("/*") ? file.type.toLowerCase().startsWith(type.slice(0, -1)) : file.type.toLowerCase() === type))) { setError(new Error("Choose a supported file type for this destination.")); return; }
     const current = ++selection.current; selectionBusy.current = true; setSelecting(true);
-    void Promise.resolve().then(() => picker ? picker.choose(files) : Promise.all(files.map(file => services.media.upload(file, { folderId: null, destination: { key: "my-files:root", label: "My Files", href: application === "alloy" ? "/alloy/files" : "/workspace/files" } })))).catch(cause => { if (selection.current === current) setError(cause instanceof Error ? cause : new Error("The upload failed. Retry it in the queue.")); }).finally(() => { if (selection.current === current) { selectionBusy.current = false; setSelecting(false); } });
+    void Promise.resolve().then(() => picker ? picker.choose(files) : uploadFiles(files, file => services.media.upload(file, { folderId: null, destination: { key: "my-files:root", label: "My Files", href: application === "alloy" ? "/alloy/files" : "/workspace/files" } }))).catch(cause => { if (selection.current === current) setError(cause instanceof Error ? cause : new Error("The upload failed. Retry it in the queue.")); }).finally(() => { if (selection.current === current) { selectionBusy.current = false; setSelecting(false); } });
   };
   useEffect(() => { selection.current++; selectionBusy.current = false; setError(undefined); setSelecting(false); }, [picker, application, profileId]);
   useEffect(() => { if (picker) { const files = uploadManager.takeInitialFiles(picker); if (files.length) addFiles(files); } }, [picker]);
@@ -45,7 +44,7 @@ export function UploadManagerHost() {
   const completed = jobs.filter(job => job.status === "Uploaded").length, total = jobs.reduce((sum, job) => sum + job.total, 0), loaded = jobs.reduce((sum, job) => sum + job.loaded, 0);
   return <Modal title="Upload File(s)" onClose={uploadManager.close}>
     <div className="upload-manager"><p className="upload-summary">{completed} of {jobs.length} Complete · {fileSize(total)} Total</p>
-      <p className="upload-destination">{picker?.destination || "My Files"}</p><div className="upload-drop-zone" onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); addFiles(Array.from(event.dataTransfer.files)); } }}><CloudArrowUp size={25} /><button type="button" className="text-link" disabled={selecting} onClick={() => input.current?.click()}>Drop Files Here or Browse</button><small>{picker?.hint || "Images, PDF, ZIP, text or Markdown."}</small><input ref={input} hidden type="file" disabled={selecting} multiple={picker?.multiple ?? true} accept={accept} onChange={event => { addFiles(Array.from(event.target.files || [])); event.target.value = ""; }} /></div><ErrorBox error={error} />
+      <p className="upload-destination">{picker?.destination || "My Files"}</p><div className="upload-drop-zone" onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); addFiles(Array.from(event.dataTransfer.files)); } }}><CloudArrowUp size={25} /><button type="button" className="text-link" disabled={selecting} onClick={() => input.current?.click()}>Drop Files Here or Browse</button><small>{picker?.hint || "Images, PDF, ZIP, text or Markdown."}</small><input ref={input} hidden type="file" disabled={selecting} multiple accept={accept} onChange={event => { addFiles(Array.from(event.target.files || [])); event.target.value = ""; }} /></div><ErrorBox error={error} />
       {jobs.length ? <section className="upload-queue" aria-label="Upload Queue">{jobs.map(job => <article className={`upload-queue-row upload-${job.status.toLowerCase().replaceAll(" ", "-")}`} key={job.id}>
         <FileIcon size={21} aria-hidden="true" /><div className="upload-queue-copy"><div className="upload-queue-name"><strong title={job.name}>{job.name}</strong><span>{fileSize(job.size)}</span></div>
           {["Uploading", "Processing", "Failed"].includes(job.status) && job.total > 0 && <progress value={job.loaded} max={job.total} aria-label={`${job.name} Transfer`} />}
@@ -54,7 +53,7 @@ export function UploadManagerHost() {
           {job.status === "Review Required" && <Link to="/help" onClick={uploadManager.close}>Help &amp; Support</Link>}
           {job.status === "Cancelled" && <small>The transfer stopped. A finalized file may remain in My Files.</small>}
         </div>
-        <div className="upload-queue-controls">{["Failed", "Cancelled", "Processing", "Inspection Failed"].includes(job.status) && <button type="button" className="icon-button" aria-label={`${job.status === "Processing" || job.status === "Failed" && !!job.result ? "Check Status" : job.status === "Inspection Failed" ? "Retry Inspection" : "Retry"}: ${job.name}`} onClick={() => uploadManager.retry(job.id)}><ArrowClockwise size={18} /></button>}{["Queued", "Uploading", "Processing"].includes(job.status) && <button type="button" className="icon-button" aria-label={`Cancel ${job.name}`} onClick={() => uploadManager.cancel(job.id)}><X size={18} /></button>}</div>
+        <div className="upload-queue-controls">{(["Failed", "Cancelled", "Processing", "Inspection Failed"].includes(job.status) || job.status === "Uploaded" && !!job.error) && <button type="button" className="icon-button" aria-label={`${job.status === "Uploaded" ? "Attach Again" : job.status === "Processing" || job.status === "Failed" && !!job.result ? "Check Status" : job.status === "Inspection Failed" ? "Retry Inspection" : "Retry"}: ${job.name}`} onClick={() => uploadManager.retry(job.id)}><ArrowClockwise size={18} /></button>}{["Queued", "Uploading", "Processing"].includes(job.status) && <button type="button" className="icon-button" aria-label={`Cancel ${job.name}`} onClick={() => uploadManager.cancel(job.id)}><X size={18} /></button>}</div>
       </article>)}</section> : <p className="muted">Choose Upload or attach a file from the place you want to use it.</p>}
       <footer className="upload-manager-footer"><span>{fileSize(loaded)} of {fileSize(total)} Transferred</span><button type="button" className="button subtle" disabled={!jobs.some(job => ["Queued", "Uploading", "Processing"].includes(job.status))} onClick={() => uploadManager.cancelAll(application, profileId)}>Cancel All</button><button type="button" className="button subtle" disabled={!completed} onClick={() => uploadManager.clearCompleted(application, profileId)}>Clear Completed</button></footer>
     </div>

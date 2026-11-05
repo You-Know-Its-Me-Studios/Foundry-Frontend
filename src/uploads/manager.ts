@@ -7,9 +7,9 @@ export type UploadStatus = "Queued" | "Uploading" | "Processing" | "Uploaded" | 
 export type UploadResult = InspectedFile & { id: string; name?: string; size?: number; processingAvailable?: boolean };
 export type UploadEntry = { id: string; application: Application; profileId: string; name: string; size: number; loaded: number; total: number; status: UploadStatus; destination: UploadDestination; result?: unknown; error?: string; sequence: number; consumed?: boolean };
 export type Transfer = { signal: AbortSignal; clientId: string; progress: (loaded: number, total: number) => void; processing: () => void };
-type Job = { entry: UploadEntry; file: File; controller: AbortController; perform: (transfer: Transfer) => Promise<unknown>; inspect?: (value: unknown, signal: AbortSignal, retry?: boolean) => Promise<UploadResult>; resolve: (value: unknown) => void; reject: (reason: unknown) => void; delivered: boolean; hidden?: boolean; generation: number; timer?: ReturnType<typeof setTimeout> };
-type Recipient = { application: Application; profileId: string; key: string; receive: (value: unknown, file: File, id: string) => void };
-export type UploadPicker = { owner: string; application: Application; profileId: string; destination: string; accept?: string; multiple: boolean; hint?: string; initialFiles?: File[]; choose: (files: File[]) => void | Promise<unknown> };
+type Job = { entry: UploadEntry; file: File; controller: AbortController; perform: (transfer: Transfer) => Promise<unknown>; inspect?: (value: unknown, signal: AbortSignal, retry?: boolean) => Promise<UploadResult>; resolve: (value: unknown) => void; reject: (reason: unknown) => void; delivered: boolean; inspecting?: boolean; recheck?: boolean; inspectionRetry?: boolean; hidden?: boolean; generation: number; timer?: ReturnType<typeof setTimeout> };
+type Recipient = { application: Application; profileId: string; key: string; receive: (value: unknown, file: File, id: string, entry: UploadEntry) => void };
+export type UploadPicker = { owner: string; application: Application; profileId: string; destination: string; accept?: string; hint?: string; initialFiles?: File[]; choose: (files: File[]) => void | Promise<unknown> };
 const cancelled = () => new DOMException("Upload cancelled.", "AbortError");
 class UploadManager {
   private jobs = new Map<string, Job>();
@@ -41,7 +41,7 @@ class UploadManager {
     this.dialog = true; this.publish(); this.pump(); return promise;
   }
   private pump() {
-    while (this.active < 2) {
+    while (this.active + [...this.jobs.values()].filter(job => job.inspecting).length < 2) {
       const job = [...this.jobs.values()].find(value => value.entry.status === "Queued");
       if (!job) break;
       this.active++; void this.run(job).finally(() => { this.active--; this.pump(); });
@@ -52,7 +52,7 @@ class UploadManager {
     if (job.entry.destination.replace && this.latestDestination.get(`${job.entry.application}:${job.entry.profileId}:${job.entry.destination.key}`) !== job.entry.sequence) { job.delivered = true; return; }
     const target = [...this.recipients].find(recipient => recipient.application === job.entry.application && recipient.profileId === job.entry.profileId && recipient.key === job.entry.destination.key);
     if (target) {
-      try { target.receive(job.entry.result, job.file, job.entry.id); job.delivered = true; if (job.hidden) this.jobs.delete(job.entry.id); }
+      try { target.receive(job.entry.result, job.file, job.entry.id, job.entry); job.delivered = true; job.entry.consumed = true; if (job.hidden) this.jobs.delete(job.entry.id); this.publish(); }
       catch (error) { job.entry.error = error instanceof Error ? error.message : "The file uploaded, but could not be added to its destination. Reopen the destination to try again."; this.publish(); }
     }
   }
@@ -63,6 +63,11 @@ class UploadManager {
   }
   private async run(job: Job) {
     const generation = ++job.generation;
+    if (job.recheck) {
+      const retry = job.inspectionRetry; job.recheck = false; job.inspectionRetry = false;
+      job.controller = new AbortController(); job.entry.status = "Processing"; job.inspecting = true; this.publish();
+      await this.watch(job, generation, 0, retry); return;
+    }
     job.entry.status = "Uploading"; job.entry.error = undefined;
     job.controller = new AbortController(); this.publish();
     try {
@@ -74,7 +79,7 @@ class UploadManager {
       if (inspectionBlocked(record)) {
         this.block(job, record); this.publish();
       } else if (inspectionPending(record)) {
-        job.entry.status = "Processing"; this.publish(); void this.watch(job, generation, 0);
+        job.entry.status = "Processing"; job.inspecting = true; this.publish(); void this.watch(job, generation, 0);
       } else if (fileReady(record)) {
         job.entry.status = "Uploaded"; job.entry.loaded = job.entry.total; this.publish(); this.deliver(job);
       } else { job.entry.status = "Failed"; job.entry.error = "The file status could not be confirmed. Your upload is saved; check its status again."; this.publish(); }
@@ -103,16 +108,26 @@ class UploadManager {
       job.entry.error = result.validationError; this.publish();
       job.timer = setTimeout(() => void this.watch(job, generation, attempt + 1), Math.min(15000, 3000 + attempt * 1000));
     } catch (error) { if (!job.controller.signal.aborted && job.generation === generation) { job.entry.status = "Failed"; job.entry.error = error instanceof Error ? error.message : "Inspection status could not be refreshed. Your upload is saved."; this.publish(); } }
+    finally { if (job.generation === generation && job.entry.status !== "Processing") { job.inspecting = false; this.pump(); } }
   }
-  cancel(id: string) { const job = this.jobs.get(id); if (!job || ["Uploaded", "Failed", "Cancelled", "Inspection Failed", "Review Required", "Threat Detected"].includes(job.entry.status)) return; job.controller.abort(); clearTimeout(job.timer); job.entry.status = "Cancelled"; job.reject(cancelled()); job.generation++; this.publish(); }
-  cancelAll(application: Application, profileId: string) { for (const job of this.jobs.values()) if (job.entry.application === application && job.entry.profileId === profileId) this.cancel(job.entry.id); }
-  retry(id: string) { const job = this.jobs.get(id); if (!job || ["Review Required", "Threat Detected"].includes(job.entry.status)) return; if (job.entry.result && job.inspect) { const retryInspection = inspectionFailed(job.entry.result as UploadResult); job.controller.abort(); job.generation++; job.controller = new AbortController(); job.entry.status = "Processing"; clearTimeout(job.timer); void this.watch(job, job.generation, 0, retryInspection); this.publish(); } else if (["Failed", "Cancelled"].includes(job.entry.status)) { job.entry.status = "Queued"; this.publish(); this.pump(); } }
+  cancel(id: string, resume = true) { const job = this.jobs.get(id); if (!job || ["Uploaded", "Failed", "Cancelled", "Inspection Failed", "Review Required", "Threat Detected"].includes(job.entry.status)) return; job.controller.abort(); clearTimeout(job.timer); job.entry.status = "Cancelled"; job.reject(cancelled()); job.generation++; job.inspecting = false; this.publish(); if (resume) this.pump(); }
+  cancelMany(ids: string[]) { ids.forEach(id => this.cancel(id, false)); this.pump(); }
+  cancelAll(application: Application, profileId: string) { this.cancelMany([...this.jobs.values()].filter(job => job.entry.application === application && job.entry.profileId === profileId).map(job => job.entry.id)); }
+  retry(id: string) {
+    const job = this.jobs.get(id);
+    if (!job || ["Queued", "Uploading", "Review Required", "Threat Detected"].includes(job.entry.status)) return;
+    if (job.entry.result && job.inspect) {
+      job.controller.abort(); job.generation++; clearTimeout(job.timer); job.inspecting = false;
+      job.recheck = true; job.inspectionRetry = inspectionFailed(job.entry.result as UploadResult);
+      job.entry.status = "Queued"; this.publish(); this.pump();
+    } else if (["Failed", "Cancelled"].includes(job.entry.status)) { job.entry.status = "Queued"; this.publish(); this.pump(); }
+  }
   supersede(application: Application, profileId: string, key: string) { this.latestDestination.set(`${application}:${profileId}:${key}`, ++this.sequence); this.publish(); }
   clearCompleted(application: Application, profileId: string) { for (const [id, job] of this.jobs) if (job.entry.application === application && job.entry.profileId === profileId && job.entry.status === "Uploaded") { if (job.delivered) this.jobs.delete(id); else job.hidden = true; } this.publish(); }
   acknowledge(id: string) { const job = this.jobs.get(id); if (job) { job.delivered = true; job.entry.consumed = true; this.publish(); } }
   originalFile(id: string) { return this.jobs.get(id)?.file; }
   forDestination(application: Application, profileId: string | null, destination: string) { return [...this.jobs.values()].filter(job => job.entry.application === application && job.entry.profileId === profileId && job.entry.destination.key === destination && (!job.entry.destination.replace || this.latestDestination.get(`${application}:${profileId}:${destination}`) === job.entry.sequence)).map(job => ({ ...job.entry })); }
-  clearSession(application: Application, profileId?: string) { for (const [id, job] of this.jobs) if (job.entry.application === application && (!profileId || job.entry.profileId === profileId)) { job.controller.abort(); clearTimeout(job.timer); job.reject(cancelled()); this.jobs.delete(id); } for (const key of this.latestDestination.keys()) if (key.startsWith(`${application}:${profileId ? `${profileId}:` : ""}`)) this.latestDestination.delete(key); if (this.picker?.application === application && (!profileId || this.picker.profileId === profileId)) this.picker = undefined; this.publish(); }
+  clearSession(application: Application, profileId?: string) { for (const [id, job] of this.jobs) if (job.entry.application === application && (!profileId || job.entry.profileId === profileId)) { job.controller.abort(); clearTimeout(job.timer); job.reject(cancelled()); this.jobs.delete(id); } for (const key of this.latestDestination.keys()) if (key.startsWith(`${application}:${profileId ? `${profileId}:` : ""}`)) this.latestDestination.delete(key); if (this.picker?.application === application && (!profileId || this.picker.profileId === profileId)) this.picker = undefined; this.publish(); this.pump(); }
 }
 export const uploadManager = new UploadManager();
 subscribeSessionControl((applications, profileId) => { applications.forEach(application => uploadManager.clearSession(application, profileId)); return []; });

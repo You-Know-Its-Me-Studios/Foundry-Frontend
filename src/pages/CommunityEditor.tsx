@@ -1,4 +1,4 @@
-import { ListingImageManager, listingImageIds } from "../components/ListingImages";
+import { ListingImageManager, listingImageIds, uploadBatchPosition } from "../components/ListingImages";
 import { RESOURCE_LICENSES } from "../domain/resource-licenses";
 import { ResourceLicense } from "../components/ResourceLicense";
 import { challengeFormErrors } from "../domain/challenge-validation";
@@ -117,11 +117,31 @@ function ArrayEditor({
       { key: "details", title: "Details", type: "area" },
     ],
   };
-  const update = (i: number, patch: object) =>
-    onChange(value.map((v, n) => (n === i ? { ...v, ...patch } : v)));
+  const current = useRef(value); current.current = value;
+  const change = useRef(onChange); change.current = onChange;
+  const batches = useRef(new Map<string, Map<number, string>>());
+  const activeBatches = useRef(new Map<string, string>());
+  const commit = (next: any[]) => { current.current = next; change.current(next); };
+  const update = (id: string | number, patch: object) => commit(current.current.map((v, index) => (v.id ?? index) === id ? { ...v, ...patch } : v));
+  const attach = (anchorId: string, mediaId: string, name: string, index = 0, batchId: string = crypto.randomUUID()) => {
+    const key = `${anchorId}:${batchId}`, batch = batches.current.get(key) || new Map<number, string>();
+    if (batch.has(index)) return;
+    const anchor = current.current.find(v => v.id === anchorId);
+    if (!anchor) throw new Error("This file-version entry was removed. Your uploaded file remains in My Files.");
+    if (!index && (!activeBatches.current.has(anchorId) || activeBatches.current.get(anchorId) === batchId)) {
+      batch.set(0, anchorId); batches.current.set(key, batch);
+      update(anchorId, { mediaId, notes: anchor.notes || name, createdAt: new Date().toISOString() });
+      return;
+    }
+    if (current.current.length >= 30) throw new Error("This resource already has 30 file versions. Remove an entry before adding another. Your upload remains in My Files.");
+    const entry = { id: crypto.randomUUID(), mediaId, notes: name, version: "", createdAt: new Date().toISOString() };
+    const peers = new Map(batch); if (index && !peers.has(0)) peers.set(0, anchorId);
+    const next = [...current.current]; next.splice(uploadBatchPosition(next.map(v => v.id), peers, index), 0, entry);
+    batch.set(index, entry.id); batches.current.set(key, batch); commit(next);
+  };
   const add = () =>
-    onChange([
-      ...value,
+    commit([
+      ...current.current,
       {
         id: crypto.randomUUID(),
         ...(type === "questions"
@@ -165,9 +185,9 @@ function ArrayEditor({
               aria-label={`Move Entry ${i + 1} Up`}
               disabled={!i}
               onClick={() => {
-                const n = [...value];
+                const n = [...current.current];
                 [n[i - 1], n[i]] = [n[i], n[i - 1]];
-                onChange(n);
+                commit(n);
               }}
             >
               <ArrowUp size={17} />
@@ -178,9 +198,9 @@ function ArrayEditor({
               aria-label={`Move Entry ${i + 1} Down`}
               disabled={i === value.length - 1}
               onClick={() => {
-                const n = [...value];
+                const n = [...current.current];
                 [n[i + 1], n[i]] = [n[i], n[i + 1]];
-                onChange(n);
+                commit(n);
               }}
             >
               <ArrowDown size={17} />
@@ -189,7 +209,7 @@ function ArrayEditor({
               type="button"
               className="icon-button"
               aria-label={`Remove Entry ${i + 1}`}
-              onClick={() => onChange(value.filter((_, n) => n !== i))}
+              onClick={() => commit(current.current.filter((v, index) => (v.id ?? index) !== (item.id ?? i)))}
             >
               <Trash size={17} />
             </button>
@@ -199,7 +219,7 @@ function ArrayEditor({
               {f.options ? (
                 <select
                   value={item[f.key] || f.options[0]}
-                  onChange={(e) => update(i, { [f.key]: e.target.value })}
+                  onChange={(e) => update(item.id ?? i, { [f.key]: e.target.value })}
                 >
                   {f.options.map((v) => (
                     <option key={v} value={v}>
@@ -211,13 +231,13 @@ function ArrayEditor({
                 <textarea
                   rows={3}
                   value={item[f.key] || ""}
-                  onChange={(e) => update(i, { [f.key]: e.target.value })}
+                  onChange={(e) => update(item.id ?? i, { [f.key]: e.target.value })}
                 />
               ) : f.type === "boolean" ? (
                 <input
                   type="checkbox"
                   checked={!!item[f.key]}
-                  onChange={(e) => update(i, { [f.key]: e.target.checked })}
+                  onChange={(e) => update(item.id ?? i, { [f.key]: e.target.checked })}
                 />
               ) : (
                 <input
@@ -227,7 +247,7 @@ function ArrayEditor({
                   max={f.type === "number" ? 100 : undefined}
                   step={f.type === "number" ? 1 : undefined}
                   onChange={(e) =>
-                    update(i, {
+                    update(item.id ?? i, {
                       [f.key]:
                         f.type === "number"
                           ? Number(e.target.value)
@@ -248,23 +268,20 @@ function ArrayEditor({
               <UploadField
                 destinationKey={`community-file:${item.id}`}
                 archive
+                multiple
+                maxFiles={1 + Math.max(0, 30 - value.length)}
+                onSelection={batchId => activeBatches.current.set(item.id, batchId)}
                 name={`${type}.${i}.mediaId`}
                 error={errors[`${type}.${i}.mediaId`]}
                 initialMediaId={item.mediaId}
                 label={!isDemoMode ? "File" : undefined}
-                onStored={(mediaId, name) =>
-                  update(i, {
-                    mediaId,
-                    notes: item.notes || name,
-                    createdAt: new Date().toISOString(),
-                  })
-                }
+                onStored={(mediaId, name, index, batchId) => attach(item.id, mediaId, name, index, batchId)}
               />
             </>
           )}
         </details>
       ))}
-      <button type="button" className="button subtle" onClick={add}>
+      <button type="button" className="button subtle" disabled={type === "files" && value.length >= 30} onClick={add}>
         <Plus size={16} />
         {type === "questions"
           ? "Add Question"
@@ -276,6 +293,7 @@ function ArrayEditor({
                 ? "Add Requirement"
                 : "Add Item"}
       </button>
+      {type === "files" && value.length >= 30 && <p role="status">30-file-version limit reached. Remove an entry to add another.</p>}
     </div>
   );
 }
@@ -490,6 +508,7 @@ export function CommunityEditor() {
       )
         delete next[key];
       else next[key] = value;
+      if (kind === "resources" && key === "imageMediaIds") next.thumbnailMediaId = (value as string[])[0] || "";
       if (materialEditor && key === "access") {
         if (value === "free") {
           next.price = { amount: 0, currency: "usd" };
@@ -537,10 +556,10 @@ export function CommunityEditor() {
       return next;
     });
     if (materialEditor) setFieldErrors(current => {
-      const affected = challenge && key === "access" ? ["access", "price", "taxCode", "files"] : [key];
+      const affected = kind === "resources" && key === "imageMediaIds" ? ["imageMediaIds", "thumbnailMediaId"] : challenge && key === "access" ? ["access", "price", "taxCode", "files"] : [key];
       const matches = (path: string) => affected.some(field => path === field || path.startsWith(field + "."));
       const remaining = Object.fromEntries(Object.entries(current).filter(([path]) => !matches(path)));
-      const corrected = attempted.current === undefined ? {} : formErrors({ ...form, [key]: value }, attempted.current);
+      const corrected = attempted.current === undefined ? {} : formErrors({ ...form, [key]: value, ...(kind === "resources" && key === "imageMediaIds" ? { thumbnailMediaId: (value as string[])[0] || "" } : {}) }, attempted.current);
       return { ...remaining, ...Object.fromEntries(Object.entries(corrected).filter(([path]) => matches(path))) };
     });
   };
@@ -1315,7 +1334,7 @@ export function CommunityEditor() {
               {["resources", "sessions", "products"].includes(kind) && <fieldset className={`panel editor-fieldset${fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds ? " editor-fieldset-invalid" : ""}`} data-field={kind === "resources" ? "thumbnailMediaId" : "imageMediaIds"}>
                 <legend>{kind === "resources" ? "Resource Thumbnail & Images" : "Listing Images"}</legend>
                 {kind === "resources" && <p className="hint">A thumbnail is required to publish. You can save a draft without images.</p>}
-                <ListingImageManager ids={listingImageIds(form)} destinationKey={thumbnailUpload.current.key} thumbnail={kind === "resources"} error={fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds} onChange={imageMediaIds => { update("imageMediaIds", imageMediaIds); if (kind === "resources") update("thumbnailMediaId", imageMediaIds[0] || ""); }} />
+                <ListingImageManager ids={listingImageIds(form)} destinationKey={thumbnailUpload.current.key} thumbnail={kind === "resources"} error={fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds} onChange={imageMediaIds => update("imageMediaIds", imageMediaIds)} />
               </fieldset>}
               {[...new Set(fields.map((f) => f.group || "Details"))].map(
                 (group) => (

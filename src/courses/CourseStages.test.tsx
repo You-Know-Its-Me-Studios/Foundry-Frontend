@@ -13,7 +13,8 @@ const draft = (form = data, revision = 1): CourseDraft => ({ id: "draft", course
 vi.mock("../app/expansion", () => ({ useExpansion: () => ({ loading: false, data: { categories: [], disciplines: [], aiUses: [], reuse: [] }, refresh: vi.fn() }) }));
 // Stage authorization is exercised against the real draft hook. Uploads have a
 // separate application-scoped integration boundary and are not part of this fixture.
-vi.mock("../uploads/hooks", () => ({ useUploadPicker: () => vi.fn() }));
+vi.mock("../app/state", async importOriginal => ({ ...await importOriginal<typeof import("../app/state")>(), useApp: () => ({ application: "foundry", data: { session: { profileId: "owner" } } }) }));
+vi.mock("../uploads/hooks", () => ({ useUploadPicker: () => vi.fn(), useUploadDestination: () => vi.fn() }));
 vi.mock("./useCourseUpload", () => ({ useCourseUpload: () => ({ progress: undefined, completed: undefined, error: undefined, upload: vi.fn(), cancel: vi.fn(), finish: vi.fn(), retryable: false }) }));
 let root: Root, container: HTMLDivElement;
 let router: ReturnType<typeof createMemoryRouter>;
