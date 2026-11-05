@@ -780,7 +780,7 @@ export function Administration() {
                             </h2>
                             <p>{r.summary}</p>
                             <Badge>
-                              {label(r.reviewState || r.status || r.state)}
+                              {label(r.status || r.state)}
                             </Badge>
                           </div>
                           <Link

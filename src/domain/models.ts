@@ -125,9 +125,10 @@ export interface Opportunity {
   conditions: string;
 }
 export interface NotificationPreferences {
+  /** Saved-search match delivery; creator releases have separate preferences. */
+  updates?: boolean;
   recruitment: boolean;
   messages: boolean;
-  updates: boolean;
 }
 export interface Profile extends DemoMetadata {
   shippedWorkCount?: number;
@@ -218,9 +219,11 @@ export interface Project extends DemoMetadata {
   cover: string;
   /** Read-only browse projection of the public cover evidence. */
   coverMediaId?: Id;
+  imageMediaIds?: Id[];
   preview: "image" | "product" | "threadline" | "relay" | "software";
   coverAlt?: string;
-  completed: string;
+  /** Retained historical data; no longer an editable or published project field. */
+  completed?: string;
   nextMilestone: string;
   aiTools: string;
   aiResponsibilities: string;
@@ -381,11 +384,6 @@ export interface SavedItem {
   targetId: Id;
   kind: "project" | "person";
 }
-export interface Follow {
-  id: Id;
-  profileId: Id;
-  projectId: Id;
-}
 export interface Notification {
   id: Id;
   recipientId: Id;
@@ -439,7 +437,6 @@ export interface DomainData {
   conversations: Conversation[];
   messages: Message[];
   saved: SavedItem[];
-  follows: Follow[];
   notifications: Notification[];
   media: MediaAttachment[];
   reports: Report[];
@@ -532,7 +529,7 @@ export interface OfferInput {
 }
 export type ProjectInput = Omit<
   Project,
-  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory" | "editingRevision"
+  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory" | "editingRevision" | "completed"
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =

@@ -6,6 +6,7 @@ export function resourceFormErrors(input: Record<string, any>, publish: boolean)
   if ((input.summary || "").length > 2000 || publish && (input.summary || "").length < 30) fields.summary = publish ? "Describe the resource in at least 30 characters (up to 2,000)." : "Keep the summary within 2,000 characters.";
   if (publish && !input.contents?.some((item: string) => item.trim())) fields.contents = "List what downloaders receive in Contents.";
   if (publish && !input.thumbnailMediaId) fields.thumbnailMediaId = "Add a thumbnail before publishing this resource.";
+  if ((input.imageMediaIds || []).length > 10 || new Set(input.imageMediaIds || []).size !== (input.imageMediaIds || []).length) fields.imageMediaIds = "Choose up to 10 distinct listing images.";
   for (const [index, file] of (input.files || []).entries()) {
     if (!file.mediaId) fields[`files.${index}.mediaId`] = RESOURCE_FILE_REQUIRED;
     if ((file.version || "").length > 200) fields[`files.${index}.version`] = "Keep the version name within 200 characters.";

@@ -10,26 +10,25 @@ export function prerequisiteIssues(issues: StepIssues, target: number) {
   return Object.assign({}, ...issues.slice(0, target)) as Record<string, string>;
 }
 export function projectIssueStep(message: string) {
-  if (message.startsWith("Role ") || message.startsWith("At least one open role")) return 6;
-  if (message.startsWith("A public evidence")) return 2;
-  if (message.startsWith("Specific work")) return 1;
-  if (message.startsWith("A defined next")) return 3;
-  if (message.startsWith("Tools or stack") || message.startsWith("AI tools")) return 4;
+  if (message.startsWith("Role ") || message.startsWith("At least one open role")) return 5;
+  if (message.startsWith("A public evidence")) return 1;
+  if (message.startsWith("A defined next")) return 2;
+  if (message.startsWith("Tools or stack") || message.startsWith("AI tools")) return 3;
   return 0;
 }
 export function projectWorkflowIssues(project: Project, roles: Role[]): StepIssues {
-  const issues: StepIssues = Array.from({ length: 8 }, () => ({}));
+  const issues: StepIssues = Array.from({ length: 7 }, () => ({}));
   for (const message of recruitmentChecklist(project, roles)) {
     const stage = projectIssueStep(message);
-    const field = stage === 6 ? "roles" : stage === 2 ? "evidence" : stage === 1 ? "completed" : stage === 3 ? "nextMilestone" : stage === 4 ? (message.startsWith("AI tools") ? "aiTools" : "stack") : message.startsWith("Select at least") ? "categories" : message.startsWith("A project name") ? "name" : message.startsWith("A clear pitch") ? "tagline" : "overview";
-    if (stage === 4) {
+    const field = stage === 5 ? "roles" : stage === 1 ? "evidence" : stage === 2 ? "nextMilestone" : stage === 3 ? (message.startsWith("AI tools") ? "aiTools" : "stack") : message.startsWith("Select at least") ? "categories" : message.startsWith("A project name") ? "name" : message.startsWith("A clear pitch") ? "tagline" : "overview";
+    if (stage === 3) {
       if (message.startsWith("AI tools")) {
-        if (!project.aiTools.trim()) issues[4].aiTools = "Describe the AI tools, or state that none are used.";
-        if (!project.aiResponsibilities.trim()) issues[4].aiResponsibilities = "Describe AI and contributor responsibilities.";
-        if (!project.humanReview.trim()) issues[4].humanReview = "Describe the human review process.";
+        if (!project.aiTools.trim()) issues[3].aiTools = "Describe the AI tools, or state that none are used.";
+        if (!project.aiResponsibilities.trim()) issues[3].aiResponsibilities = "Describe AI and contributor responsibilities.";
+        if (!project.humanReview.trim()) issues[3].humanReview = "Describe the human review process.";
       } else {
-        if (!project.stack.some(value => value.trim())) issues[4].stack = "Select the engine or stack.";
-        if (!project.platforms.trim()) issues[4].platforms = "Add the target platforms.";
+        if (!project.stack.some(value => value.trim())) issues[3].stack = "Select the engine or stack.";
+        if (!project.platforms.trim()) issues[3].platforms = "Add the target platforms.";
       }
     } else issues[stage][field] = message;
   }

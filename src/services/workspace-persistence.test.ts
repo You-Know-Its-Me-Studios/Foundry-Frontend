@@ -7,14 +7,31 @@ const prefs = {
   emailEnabled: false,
   recruitment: false,
   messages: true,
-  updates: true,
   recruitmentEmail: false,
   messagesEmail: true,
-  updatesEmail: false,
   creatorInApp: true,
   creatorEmail: false,
 };
 describe.sequential("Browser Preference Persistence", () => {
+  it("removes retired project follows and their notifications from stored previews without removing creator or search alerts", async () => {
+    const adapter = new BrowserPersistence();
+    const legacy = { ...makeSeed(), follows: [{ id: "legacy-follow", projectId: "threadline", profileId: "avery" }] };
+    legacy.notifications.push(
+      { id: "old-project", recipientId: "avery", kind: "updates", title: "Project update", body: "Update", href: "/projects/threadline#updates", read: false, createdAt: new Date().toISOString() },
+      { id: "market:release", recipientId: "avery", kind: "updates", title: "Creator release", body: "Release", href: "/marketplace/product", read: false, createdAt: new Date().toISOString() },
+      { id: "search-alert", recipientId: "avery", kind: "updates", title: "Matching project", body: "Match", href: "/projects?q=audio", read: false, createdAt: new Date().toISOString() },
+    );
+    await adapter.reset(legacy);
+    const loaded = await adapter.load();
+    expect(loaded).not.toHaveProperty("follows");
+    expect(loaded?.notifications.some(item => item.id === "old-project")).toBe(false);
+    expect(loaded?.notifications.some(item => item.id === "market:release")).toBe(true);
+    expect(loaded?.notifications.some(item => item.id === "search-alert")).toBe(true);
+    expect(loaded?.projects).toHaveLength(legacy.projects.length);
+    const db = await openDB("foundry-preview", 1);
+    expect(await db.get("state", "domain")).not.toHaveProperty("follows");
+    db.close();
+  });
   it("retains preferences across adapter instances and isolates accounts", async () => {
     const a = new BrowserPersistence();
     await a.reset(makeSeed());

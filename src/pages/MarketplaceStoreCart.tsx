@@ -1,3 +1,4 @@
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useState } from "react";
 import {
   Link,
@@ -426,7 +427,11 @@ export function MarketplaceCart() {
                           >
                             <div className="commerce-cart-image">
                               {image ? (
-                                <img
+                                <ResponsiveMedia
+                                  mediaId={image.mediaId}
+                                  media={image.media}
+                                  imageWidth={512}
+                                  sizes="160px"
                                   src={image.url}
                                   alt={image.alt || item.product!.title}
                                 />

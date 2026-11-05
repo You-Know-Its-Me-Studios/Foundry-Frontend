@@ -4,7 +4,7 @@ export type CourseExercise = { id: string; lessonId: string; title: string; inst
 export type CourseLesson = { id: string; sectionId?: string; title: string; format: "written" | "video" | "mixed"; objective: string; instruction: string; workedExample: string; exampleApplicable: boolean; takeaway: string; illustrationIds: string[]; illustrationAlt?: Record<string, string>; videoId?: string; transcript: string; captionsReviewed: boolean; needsStarter: boolean; starterIds: string[]; referenceIds: string[] };
 export type CourseData = {
   title: string; summary: string; description: string; updateMessage: string; categories: string[]; disciplines: string[];
-  difficulty?: "beginner" | "intermediate" | "advanced"; thumbnailId?: string; introVideoId?: string;
+  difficulty?: "beginner" | "intermediate" | "advanced"; thumbnailId?: string; imageIds?: string[]; introVideoId?: string;
   outcomes: string[]; prerequisites: string; tools: { name: string; version: string }[]; additionalCosts: string;
   aiUses: ("writing" | "narration" | "images" | "code")[]; teachesAiWorkflow: boolean; validationInstruction: string;
   rightsAttested: boolean; testedAttested: boolean; outcomeCompleteAttested: boolean;

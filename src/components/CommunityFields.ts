@@ -222,7 +222,6 @@ export const communityFields: Partial<
   ],
   products: [
     field("preview", "Product Preview", "area"),
-    field("projectId", "Related Project", "project"),
     field("portfolioId", "Portfolio Entry", "portfolio"),
     field("previewUrl", "Demonstration Link", "url"),
     field("price", "Price (USD)", "money"),

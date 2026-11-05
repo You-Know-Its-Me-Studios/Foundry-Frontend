@@ -166,6 +166,14 @@ export function matchesWeekly(c: WeeklyCommitment, values?: string[] | string) {
 }
 export const roleDisciplines = (r: Pick<Role, "discipline" | "disciplines">) =>
   r.disciplines?.length ? r.disciplines : r.discipline ? [r.discipline] : [];
+export const PUBLIC_RECRUITMENT_STATES = ["active", "interest"] as const;
+export function hasPublicRecruitment(project: Pick<Project, "status" | "visibility" | "hidden" | "recruitment">) {
+  return project.status === "published" && project.visibility === "public" && !project.hidden &&
+    (PUBLIC_RECRUITMENT_STATES as readonly string[]).includes(project.recruitment);
+}
+export function isRecruitingRole(project: Pick<Project, "recruitmentType">, role: Pick<Role, "status" | "seats">, members = 0) {
+  return role.status === "open" && (project.recruitmentType === "ongoing" || members < role.seats);
+}
 export function recruitmentPolicy(p: Project, r?: Role) {
   const publicProject =
     p.status === "published" && !p.hidden && p.visibility === "public";
@@ -204,9 +212,8 @@ export function recruitmentPolicy(p: Project, r?: Role) {
 }
 export function syncRecruitmentSummary(p: Project, roles: Role[]) {
   if (
-    p.recruitmentType !== "ongoing" &&
-    ["active", "reviewing"].includes(p.recruitment) &&
-    roles.length &&
+    p.status === "published" &&
+    ["active", "interest", "reviewing"].includes(p.recruitment) &&
     !roles.some((r) => r.status === "open")
   )
     p.recruitment = "filled";

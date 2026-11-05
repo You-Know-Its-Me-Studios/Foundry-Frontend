@@ -278,7 +278,6 @@
 .learning-record-page .resource-byline>a { display:flex; align-items:center; gap:9px; }
 .learning-record-page .resource-byline .avatar { width:34px; height:34px; }
 .learning-session-artwork { display:grid; place-items:center; aspect-ratio:4.85; width:100%; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:var(--panel); margin-bottom:16px; }
-.learning-session-artwork img { display:block; width:100%; height:100%; object-fit:cover; }
 .learning-session-artwork-empty { color:var(--muted); gap:8px; align-content:center; font-size:13px; }
 .learning-session-image-preview { width:min(100%,600px); max-height:220px; object-fit:contain; border-radius:9px; display:block; }
 .learning-session-booking .session-facts { display:grid; gap:16px; margin:0 0 16px; }

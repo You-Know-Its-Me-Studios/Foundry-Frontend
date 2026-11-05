@@ -60,7 +60,7 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 
 | Routes | Page / Variants Reviewed | Result |
 | --- | --- | --- |
-| `/workspace` | Dashboard: first-use/activity/follows/incoming obligations | Changed responsive summary/dashboard tracks and rows; artificial summary heights removed. |
+| `/workspace` | Dashboard: first-use/creator activity/incoming obligations | Changed responsive summary/dashboard tracks and rows; artificial summary heights removed. |
 | `/workspace/projects` | All/owned/joined/drafts | Changed adaptive cards; removed empty-description minimum height. |
 | `/workspace/recruitment` | Applications/applicants/invitations/offers/interest | Changed filters/records/actions. |
 | `/workspace/applications/:applicationId`, `/workspace/invitations/:invitationId`, `/workspace/offers/:offerId` | Review/discuss/offer/revise/accept/decline | Changed responsive columns, form stacks, revision rows; removed left-offset hacks. |
@@ -69,7 +69,7 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/alloy/settings`, `/alloy/communities/:communityId/settings/:section?` | Account/application preferences and community management | Saved scoped settings; community appearance, members, roles, invitations and rooms use real permission gates. Only brief community deletion confirmation remains modal. |
 | `/alloy/messages/:conversationId?panel=...`, `?artifact=:id&version=new` | Conversation tools, shared-work creation and version publishing | Search, people, settings, room permissions, help requests and work/reference tools use navigable in-page task views. Late task responses cannot reopen a departed URL; the version URL uses the same author/send-permission gate as its action. Brief message deletion and reporting dialogs remain. |
 | `/workspace/saved` | SavedItems: project/person/resource bookmarks, wishlist | Changed shared grids/tags/actions; saved data unchanged. |
-| `/workspace/following`, `/workspace/updates` | ManageFollowing and project updates | Changed shared control/list wrapping; timeline structure already consistent. |
+| `/workspace/following`, `/workspace/updates` | Creator follows and creator releases | Changed shared control/list wrapping; timeline structure already consistent. |
 | `/workspace/searches` | SavedSearchList and alerts | Changed explicit heading/content stack and search editor form. |
 | `/workspace/notifications` | Read/unread lists/actions | Changed wrapping; removed fixed minimum text widths and badge offsets. |
 | `/workspace/settings` | Profile, Portfolio, Experience, Availability, Privacy subtabs | Changed shared field/selection/experience/gallery/action layouts. Preview Profile unchanged. |

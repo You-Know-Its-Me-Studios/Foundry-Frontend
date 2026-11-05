@@ -58,7 +58,7 @@ Courses retain their existing pagination and Learning navigation without unsuppo
 | `recruitment`   | Applications, owner review, withdrawal, invitations, conversation response, offers and revisions |
 | `progress`      | Draft/public updates and milestone state                                                         |
 | `messaging`     | Contextual conversation creation, idempotent local send, read state                              |
-| `library`       | Saved projects/profiles, saved discovery queries and followed projects                           |
+| `library`       | Saved projects/profiles, saved discovery queries                           |
 | `notifications` | Read state; event creation checks the recipient’s current preferences                            |
 | `media`         | Validated upload, stored blob access and removal with reference checks                           |
 | `moderation`    | Reports and moderator-only dismissal/hiding                                                      |
@@ -72,7 +72,7 @@ Mutation events invalidate only affected mounted features. Reads are deduplicate
 
 Projects have an owner, independent categories, one development stage, Early Access release label, funding, recruitment status, application access and recruitment type, evidence, roles, terms, updates and milestones. Roles belong to one project and contain their own relationship type, seats, compensation and work terms. Applications point to an applicant and role. Invitations point to sender, recipient and role. Offers point to an application or a conversation-accepted invitation and hold immutable revision snapshots. Memberships connect people to projects with `owner` or `member` permission and, after acceptance, the offer and accepted revision.
 
-Conversations have project/role context and explicit participants. Messages refer to one conversation and its sender, with optional media IDs. Saves and follows belong to a person. Notifications have valid product deep links and a recipient. Reports refer to an existing project or profile. All timestamps use ISO 8601 UTC; milestone target dates use `YYYY-MM-DD`. Stated UTC working windows are separate from a listed timezone.
+Conversations have project/role context and explicit participants. Messages refer to one conversation and its sender, with optional media IDs. Saves belong to a person; marketplace creator follows are managed by the marketplace service. Notifications have valid product deep links and a recipient. Reports refer to an existing project or profile. All timestamps use ISO 8601 UTC; milestone target dates use `YYYY-MM-DD`. Stated UTC working windows are separate from a listed timezone.
 
 ## Important transitions
 

@@ -73,7 +73,7 @@ test("new and subsequent draft saves retain scroll, content and files; thumbnail
   await page.screenshot({ path: "artifacts/resource-upload/thumbnail-required.png" });
   const firstImage = await uploadImage(page, fixture.image, "first-thumbnail.png");
   await expect(thumbnail(page)).not.toHaveClass(/editor-fieldset-invalid/);
-  await thumbnail(page).getByRole("button", { name: "Remove Image", exact: true }).click();
+  await thumbnail(page).getByRole("button", { name: "Remove Image 1", exact: true }).click();
   await expect(page.getByRole("img", { name: "Resource thumbnail preview", exact: true })).toHaveCount(0);
   await expect(thumbnail(page)).not.toContainText("Attached · Ready");
   const secondImage = await uploadImage(page, fixture.replacementImage, "replacement-thumbnail.png");
@@ -119,10 +119,21 @@ test("first draft save during thumbnail inspection keeps the pending upload atta
   expect(uploaded.inspectionState).toBe("pending");
   await page.keyboard.press("Escape");
   await expect(thumbnail(page)).not.toContainText("Attached · Ready");
+  let releaseSave!: () => void;
+  const savedResponse = new Promise<void>(resolve => { releaseSave = resolve; });
+  await page.route("**/api/community/resources", async route => {
+    if (route.request().method() !== "POST") { await route.continue(); return; }
+    const response = await route.fetch();
+    await savedResponse;
+    await route.fulfill({ response });
+  });
   await page.getByRole("button", { name: "Save Draft", exact: true }).click();
+  await expect(thumbnail(page)).toContainText("Attached · Ready");
+  await expect(page.getByRole("img", { name: "Resource thumbnail preview", exact: true })).toHaveAttribute("src", new RegExp(uploaded.id));
+  releaseSave();
   await expect(page).not.toHaveURL(/resources\/new/);
   const id = new URL(page.url()).pathname.split("/").at(-1);
-  await expect(thumbnail(page)).toContainText("Attached · Ready");
+  await expect(page.getByText("Draft saved. New changes are ready to save.", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: "Resource thumbnail preview", exact: true })).toHaveAttribute("src", new RegExp(uploaded.id));
   const save = page.waitForResponse(response => response.url().includes(`/community/resources/${id}`) && response.request().method() === "PATCH");
   await page.getByRole("button", { name: "Save Changes", exact: true }).click();
@@ -143,7 +154,7 @@ test("existing published resource accepts a thumbnail without changing publicati
   expect((await response).status()).toBe(200);
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
   const after = (await (await page.request.get("http://localhost:3018/records")).json()).find((record: any) => record.id === fixture.publishedId);
-  expect(after).toEqual({ ...before, thumbnailMediaId: fixture.imageId });
+  expect(after).toEqual({ ...before, thumbnailMediaId: fixture.imageId, imageMediaIds: [fixture.imageId] });
   expect(after.state).toBe("published");
   await page.goto("/learning/resources");
   const card = page.locator(".browse-card").filter({ hasText: before.title });

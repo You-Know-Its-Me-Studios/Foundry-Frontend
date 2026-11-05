@@ -211,25 +211,12 @@ describe("catalog and persisted editing", () => {
       }),
     ).rejects.toMatchObject({ code: "VALIDATION" });
   });
-  it("retains groundwork requirements for early stages and supports concrete interest before named roles", () => {
-    const d = makeSeed(),
-      p = {
-        ...d.projects[0],
-        stage: "research-validation" as const,
-        recruitment: "interest" as const,
-        interestNeeds:
-          "Help validate a keyboard-accessible instrument review workflow.",
-      };
-    expect(recruitmentChecklist(p, [])).toEqual([]);
-    expect(recruitmentChecklist({ ...p, evidence: [] }, []).join(" ")).toMatch(
-      /public evidence/,
-    );
-    expect(recruitmentChecklist({ ...p, completed: "" }, []).join(" ")).toMatch(
-      /work already completed/,
-    );
-    expect(
-      recruitmentChecklist({ ...p, interestNeeds: "" }, []).join(" "),
-    ).toMatch(/open role/);
+  it("requires an open role for introductions and retains inspectable evidence without the retired field", () => {
+    const d = makeSeed(), p = { ...d.projects[0], stage: "research-validation" as const, recruitment: "interest" as const };
+    const roles = d.roles.filter(role => role.projectId === p.id);
+    expect(recruitmentChecklist(p, [])).toContain("At least one open role with work expectations and structured compensation");
+    expect(recruitmentChecklist({ ...p, completed: undefined }, roles)).toEqual([]);
+    expect(recruitmentChecklist({ ...p, evidence: [] }, roles).join(" ")).toMatch(/public evidence/);
   });
   it("saved searches retain expanded URL filters across reload and are scoped to their author", async () => {
     const { api, store } = await fixture();
@@ -279,7 +266,7 @@ describe("recruitment policy and transitions", () => {
           ...applyInput,
           portfolioIds: ["portfolio-eli-1"],
         }),
-      ).rejects.toMatchObject({ code: "CONFLICT" });
+      ).rejects.toMatchObject({ code: status === "interest" ? "CONFLICT" : "NOT_FOUND" });
       await api.session.enter("avery");
       expect((await api.view()).applications.some((x) => x.id === a.id)).toBe(
         true,
@@ -337,6 +324,18 @@ describe("recruitment policy and transitions", () => {
         (m) => m.profileId === "avery" && m.projectId === "afterlight",
       ),
     ).toBe(true);
+  });
+  it("a block after an offer prevents acceptance without losing the pending offer", async () => {
+    const { api } = await fixture();
+    await api.session.enter("avery");
+    const application = await api.recruitment.apply(applyInput);
+    await api.session.enter("morgan");
+    const role = (await api.view()).roles.find(role => role.id === application.roleId)!;
+    const offer = await api.recruitment.offer({ applicationId: application.id, roleId: role.id, recipientId: "avery", compensation: role.compensation, terms: role.terms, note: "Please review the agreed contribution scope." });
+    await api.profiles.block("avery", true);
+    await api.session.enter("avery");
+    await expect(api.recruitment.respondOffer(offer.id, 1, "accept")).rejects.toMatchObject({ code: "PERMISSION" });
+    expect((await api.view()).offers.find(item => item.id === offer.id)?.status).toBe("pending");
   });
   it("Ongoing Recruitment keeps a role open after a member accepts", async () => {
     const { api } = await fixture();

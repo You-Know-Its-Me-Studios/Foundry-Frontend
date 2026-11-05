@@ -36,7 +36,7 @@ it("delivers the same complete navigation inventory on Home and ordinary pages",
 
 it("preserves the actual header node across scoped, unscoped and query route changes", async () => {
   let navigate!: ReturnType<typeof useNavigate>;
-  const view = Object.fromEntries(["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "follows", "notifications", "media", "reports", "blockedPeople"].map(key => [key, []]));
+  const view = Object.fromEntries(["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "notifications", "media", "reports", "blockedPeople"].map(key => [key, []]));
   const app = { data: { ...view, session: { profileId: null } }, appLoading: false, account: null };
   function Shell() {
     const { pathname } = useLocation();

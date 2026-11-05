@@ -120,7 +120,6 @@ export interface FoundryServices {
       targetId: Id,
       saved: boolean,
     ): Promise<void>;
-    follow(projectId: Id, followed: boolean): Promise<void>;
   };
   notifications: { read(id: Id): Promise<void>; readAll(ids: Id[]): Promise<void> };
   media: {

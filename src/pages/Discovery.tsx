@@ -435,7 +435,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     />
                     <MultiSelect
                       label="Recruitment Status"
-                      options={RECRUITMENT_OPTIONS.map(([value, label]) => ({
+                      options={RECRUITMENT_OPTIONS.filter(([value]) => value === "active" || value === "interest").map(([value, label]) => ({
                         value,
                         label,
                       }))}

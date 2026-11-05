@@ -5,6 +5,8 @@ export type RecordState = "draft" | "published" | "withdrawn" | "hidden";
 export type PaymentMode = "disabled" | "test" | "live" | "demo";
 export interface CommunityReadOptions { page?: number; pageSize?: number; collection?: string; purpose?: "edit" }
 export interface RecordBase {
+  imageMediaIds?: string[];
+  images?: import("./models").MediaAttachment[];
   listPages?: Record<string, { page: number; pageSize: number; total: number }>;
   related?: Partial<ViewData>;
   listCounts?: Record<string, number>;
@@ -71,7 +73,6 @@ export interface LearningResource extends RecordBase {
   objectives: string[];
   constraints: string;
   deliverables: string;
-  reviewState: "unsubmitted" | "pending" | "approved" | "rejected";
   problem: string;
   approach: string;
   aiInvolvement: string;
@@ -222,7 +223,6 @@ export interface ProjectWrapUp extends RecordBase {
 }
 export interface Product extends RecordBase {
   preview?: string;
-  projectId?: string;
   portfolioId?: string;
   previewUrl: string;
   price: Money;
@@ -230,7 +230,6 @@ export interface Product extends RecordBase {
   updateTerms: string;
   files: FileVersion[];
   updateAccess: "all-versions" | "purchased-version" | "one-year";
-  reviewState: "unsubmitted" | "pending" | "approved" | "rejected";
 }
 export interface PortfolioSite extends RecordBase {
   isActiveDestination?: boolean;

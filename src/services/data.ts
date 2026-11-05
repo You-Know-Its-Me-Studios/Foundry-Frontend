@@ -56,9 +56,9 @@ export function resourceAffected(key: string, path: string) {
   if (key === "workspace-navigation") return /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|community|marketplace|commerce|creator-bundles|courses)/.test(path);
   if (/^data:/.test(key)) {
     if (/^data:options:/.test(key)) return /^\/(?:profiles|projects|roles|community|applications|offers)(?:\/|$)/.test(path);
-    if (/^data:(?:home|project|workspace-projects|person):/.test(key)) return /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|interest|profiles|saved|follows|recruitment|availability|community)/.test(path);
+    if (/^data:(?:home|project|workspace-projects|person):/.test(key)) return /^\/(?:projects|project-ownership-transfers|roles|applications|invitations|offers|interest|profiles|saved|recruitment|availability|community)/.test(path);
     if (/^data:recruitment:/.test(key)) return /^\/(?:applications|invitations|offers|interest|projects|roles)/.test(path);
-    if (/^data:library:/.test(key)) return /^\/(?:saved|saved-searches|follows|projects|profiles|marketplace|notifications)/.test(path);
+    if (/^data:library:/.test(key)) return /^\/(?:saved|saved-searches|projects|roles|offers|profiles|marketplace|notifications)/.test(path);
     if (/^data:profile-edit:/.test(key)) return /^\/(?:profiles|media|availability)/.test(path);
     if (/^data:moderation:/.test(key)) return /^\/(?:reports|community-moderation)/.test(path);
     return false;
@@ -76,7 +76,7 @@ export function resourceAffected(key: string, path: string) {
   if (/^(?:course|courses)/.test(key)) return /^\/courses/.test(path);
   if (/^(?:billing|.*-account|intro-cost|purchase-pricing|pricing)/.test(key)) return /^\/(?:commerce|marketplace|agreements|auth\/identity|administration)/.test(path);
   if (/^(?:administration|community-moderation)/.test(key)) return /^\/(?:administration|community|commerce|reports)/.test(path);
-  if (/^(?:catalog|role-plan|fit|application-feedback|comparison-plan)/.test(key)) return /^\/(?:projects|roles|profiles|recruitment|application-feedback|saved|community)/.test(path);
-  if (/^(?:learning|record|workhub|linked|editor-related|editor-resources|feedback-resource|profile-portfolio|portfolio|publishing|creator-bundles|bundle-resources|support-totals|saved-resource|saved-search-alerts)/.test(key)) return /^\/(?:community|creator-bundles|workspace\/saved-resources|saved-searches|commerce|follows|profiles)/.test(path);
+  if (/^(?:catalog|role-plan|fit|application-feedback|comparison-plan)/.test(key)) return /^\/(?:projects|roles|offers|profiles|recruitment|application-feedback|saved|community)/.test(path);
+  if (/^(?:learning|record|workhub|linked|editor-related|editor-resources|feedback-resource|profile-portfolio|portfolio|publishing|creator-bundles|bundle-resources|support-totals|saved-resource|saved-search-alerts)/.test(key)) return /^\/(?:community|creator-bundles|workspace\/saved-resources|saved-searches|commerce|profiles)/.test(path);
   return false;
 }

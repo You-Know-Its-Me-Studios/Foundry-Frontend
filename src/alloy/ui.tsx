@@ -494,14 +494,16 @@ export function Field({
   label,
   children,
   hint,
+  required = false,
 }: {
   label: string;
   children: ReactNode;
   hint?: string;
+  required?: boolean;
 }) {
   return (
     <label className="alloy-field">
-      <span>{label}</span>
+      <span>{label}{required && <span aria-hidden="true"> *</span>}</span>
       {children}
       {hint && <small>{hint}</small>}
     </label>

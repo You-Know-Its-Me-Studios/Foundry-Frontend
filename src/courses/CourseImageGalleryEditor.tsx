@@ -1,0 +1,13 @@
+import { useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Trash } from "@phosphor-icons/react";
+import { courseFileUrl } from "../services/courses";
+import { CourseFileChoice, CourseMediaPicker, type CourseUploadContext } from "./CourseFiles";
+import type { CourseFile } from "../domain/courses";
+import "../components/listing-images.css";
+export function CourseImageGalleryEditor({ ids, onChange, files, error, ...upload }: CourseUploadContext & { ids: string[]; onChange: (ids: string[]) => void; files: CourseFile[]; error?: string }) {
+ const current = useRef(ids); current.current = ids;
+ const [message, setMessage] = useState("");
+ const add = (id?: string) => { if (!id || current.current.includes(id)) return; if (current.current.length >= 10) { setMessage("Remove an image before adding another. Your upload remains in Course Files."); return; } const next = [...current.current, id]; current.current = next; onChange(next); setMessage(""); };
+ const move = (index: number, direction: number) => { const next = [...ids]; [next[index], next[index + direction]] = [next[index + direction], next[index]]; onChange(next); };
+ return <section data-course-path="imageIds" className="listing-image-manager"><h3>Thumbnail &amp; Listing Images</h3><p className="hint">{ids.length} / 10 images. The first image is the course thumbnail.</p><ol className="listing-image-list">{ids.map((id, index) => <li key={id}><img src={courseFileUrl(upload.courseId, id, undefined, true)} alt={index ? `Listing Image ${index + 1}` : "Course Thumbnail Preview"} /><div className="listing-image-actions"><span>{index ? `Image ${index + 1}` : "Thumbnail"}</span><button type="button" className="icon-button" aria-label={`Move Image ${index + 1} Earlier`} disabled={!index} onClick={() => move(index, -1)}><ArrowUp size={16} /></button><button type="button" className="icon-button" aria-label={`Move Image ${index + 1} Later`} disabled={index === ids.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} /></button><button type="button" className="icon-button" aria-label={`Remove Image ${index + 1}`} onClick={() => onChange(ids.filter((_, at) => at !== index))}><Trash size={16} /></button></div></li>)}</ol><fieldset className="listing-image-upload" disabled={ids.length >= 10}><CourseMediaPicker {...upload} label="Add Listing Image" path="thumbnailId" kind="image" files={files} error={error} change={add} /><CourseFileChoice label="Choose Existing Image" path="imageIds" value={[]} accept="image" files={files.filter(file => !ids.includes(file.id))} change={value => add(value[0])} /></fieldset>{ids.length >= 10 && <p role="status">10-image limit reached.</p>}{message && <p role="alert">{message}</p>}</section>;
+}

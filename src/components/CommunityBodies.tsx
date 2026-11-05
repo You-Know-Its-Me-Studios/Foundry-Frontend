@@ -9,7 +9,7 @@ import { ArrowRight, ArrowUpRight, CalendarBlank, Clock, Globe, Monitor, Tag } f
 import { useApp, usePerson, useTask } from "../app/state";
 import { expansionServices, useExpansion } from "../app/expansion";
 import type { CommunityKind } from "../domain/expansion";
-import { Badge, DateLabel, Field, ProjectMedia } from "./ui";
+import { Badge, DateLabel, Field } from "./ui";
 import {
   PurchaseButton,
   dollars,
@@ -64,7 +64,7 @@ export function CommunityBody({
     { data: app } = useApp(),
     navigate = useNavigate(),
     [amount, setAmount] = useState("5.00");
-  const project = app.projects.find((p) => p.id === r.projectId),
+  const project = kind === "products" ? undefined : app.projects.find((p) => p.id === r.projectId),
     memberName = (id: string) =>
       app.profiles.find((p) => p.id === id)?.name || "Member";
   const button = (action: string, title: string) => (
@@ -84,11 +84,6 @@ export function CommunityBody({
     return (
       <>
         <TextSection title="Product Preview" text={r.preview} />
-        {project && (
-          <div className="product-preview">
-            <ProjectMedia project={project} large />
-          </div>
-        )}
         <TextSection title="License / Permitted Use" text={r.license} />
         <TextSection title="Updates & Support" text={r.updateTerms} />
         <p className="small">

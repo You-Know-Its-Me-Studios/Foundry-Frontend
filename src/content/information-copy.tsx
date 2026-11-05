@@ -562,7 +562,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "What Counts as Meaningful Groundwork?",
         <p>
-          Provide a concrete brief, work already completed, a next milestone,
+          Provide a concrete brief, inspectable evidence, a next milestone,
           and substantive evidence: a prototype, walkthrough, implemented
           interface, completed assets, or technical/design preparation. A cover
           image alone does not qualify. Research and planning projects still
@@ -632,9 +632,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           assistants, including chains with multiple participants. Hub and Room
           conversations are under Hubs. Open project, recruitment, and support
           conversations from their existing authorized contexts. Owners
-          publish project updates and manage milestones from project management;
-          followed project updates appear in{" "}
-          <Link to="/workspace/updates">Following</Link>.
+          publish project updates and manage milestones from project management.
         </p>,
       ],
       [

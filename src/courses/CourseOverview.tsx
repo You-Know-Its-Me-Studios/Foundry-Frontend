@@ -7,7 +7,8 @@ import { DataState, dollars, PurchaseButton } from "../components/ExpansionUI";
 import { Badge, ErrorBox, Field } from "../components/ui";
 import { PageFrame } from "../components/PageFrame";
 import type { CourseOverview as Overview } from "../domain/courses";
-import { courseServices } from "../services/courses";
+import { ListingImageCarousel } from "../components/ListingImages";
+import { courseFileUrl, courseServices } from "../services/courses";
 import { CourseDownloads, CourseThumbnail, CourseVideo, CourseResultMedia } from "./CourseMedia";
 import { LearningInstruction as CourseInstruction } from "./LearningInstruction";
 import { CourseStructure } from "./CourseStructure";
@@ -41,7 +42,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
         {!!data.exercises.some(exercise => exercise.feedback) && <section><h2>Exercise Feedback</h2><ul>{data.exercises.filter(exercise => exercise.feedback).map(exercise => <li key={exercise.id}><strong>{exercise.title}</strong>: Response within {new Intl.NumberFormat().format(exercise.feedback!.responseHours)} {exercise.feedback!.responseHours === 1 ? "hour" : "hours"}.{exercise.feedback!.maxRounds !== undefined && <> Up to {exercise.feedback!.maxRounds} {exercise.feedback!.maxRounds === 1 ? "round" : "rounds"}.</>}</li>)}</ul></section>}
         {!!data.details.aiUses.length && <section><h2>AI Involvement</h2><p>{data.details.aiUses.map(use => ({ writing: "Writing", narration: "Narration", images: "Images", code: "Code" })[use]).join(" · ")}</p></section>}
         {!preview && <details className="learning-course-version-tools"><summary>Version {data.version} &amp; Update History</summary><CourseVersions courseId={courseId} selected={data.version} entitled={data.entitled} latest={data.course.publishedVersion} /></details>}
-      </div><aside className="course-overview-aside"><CourseThumbnail courseId={courseId} fileId={data.details.thumbnailId} difficulty={data.details.difficulty} version={data.version} preview={preview} />
+      </div><aside className="course-overview-aside">{data.details.imageIds?.length ? <ListingImageCarousel title={data.details.title} images={data.details.imageIds.map(id => ({ id, src: courseFileUrl(courseId, id, data.version, preview) }))} /> : <CourseThumbnail courseId={courseId} fileId={data.details.thumbnailId} difficulty={data.details.difficulty} version={data.version} preview={preview} />}
         {data.details.introVideoId && <section><h2>Introduction</h2><CourseVideo courseId={courseId} fileId={data.details.introVideoId} version={data.version} preview={preview} label="Course Introduction" /></section>}
         <CourseEnrollment overview={data} refresh={() => void state.refresh()} fromStage={fromStage} />
         {data.creator && <Link className="button subtle learning-view-creator" to={`/people/${encodeURIComponent(data.creator.id)}`}>View Creator</Link>}

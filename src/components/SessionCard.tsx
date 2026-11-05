@@ -1,3 +1,4 @@
+import { listingImageIds } from "./ListingImages";
 import { Link } from "react-router-dom";
 import { BrowseLink } from "./BrowseReturn";
 import { ArrowRight, CalendarBlank } from "@phosphor-icons/react";
@@ -31,6 +32,8 @@ export function SessionCard({
         <BrowseMedia
           to={recordPath("sessions", session.id)}
           kind="session"
+          mediaId={listingImageIds(session)[0]}
+          media={session.images?.find(image => image.id === listingImageIds(session)[0])}
           alt={hasDate ? date.toLocaleDateString("en-US", { dateStyle: "long" }) : ""}
           fallback={
             hasDate ? (
