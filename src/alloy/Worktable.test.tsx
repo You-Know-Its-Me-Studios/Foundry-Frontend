@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
     { id: "a2", artifactId: "work", versionId: "v2", authorId: "author", body: "Current iteration observation", anchor: { kind: "text", startLine: 2, endLine: 2 }, createdAt: "2026-11-03T10:10:00Z" },
   ],
 }));
-vi.mock("../app/state", () => ({ useApp: () => ({ services: { media: { url: vi.fn() } } }), usePerson: () => mocks.person }));
+vi.mock("../app/state", async importOriginal => ({ ...await importOriginal<typeof import("../app/state")>(), useApp: () => ({ application: "alloy", data: { session: { profileId: "author" }, media: [] }, services: { media: { url: vi.fn() } } }), usePerson: () => mocks.person }));
 vi.mock("../app/useSessionSelection", async () => { const { useState } = await import("react"); return { useSessionSelection: (_key: string, initial: unknown) => useState(initial) }; });
 vi.mock("../uploads/hooks", () => ({ useUploadDestination: () => vi.fn(), useUploadPicker: () => vi.fn(), selectUploadFiles: vi.fn() }));
 vi.mock("../files/MyFiles", () => ({ ExistingFilePicker: () => null }));

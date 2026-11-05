@@ -4,7 +4,7 @@ import { fileReady, inspectionFailed, inspectionNeedsReview, fileInspectionLabel
 import { fileApi } from "../files/api";
 import { DotsThree, Storefront, Package } from "@phosphor-icons/react";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
-import { useUploadPicker, selectUploadFiles } from "../uploads/hooks";
+import { useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
 import { PageNavigation } from "../components/PageNavigation";
 import { StartSelling } from "./StartSelling";
 import { SellerIdentity, StorefrontForm } from "./SellerSetup";
@@ -2841,21 +2841,10 @@ function ReleaseManager({
                       purpose === "browser"
                         ? ".zip"
                         : ".zip,.exe,.msi,.dmg,.pkg,.appimage,.deb,.rpm,.apk,.aab,.wasm,.json,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.blend,.fbx,.gltf,.glb,.obj,.wav,.mp3,.ogg,.flac,.mp4,.webm,.js,.ts,.py,.unitypackage,.godot,.pck,.cs,.cpp,.h,.uplugin,.uproject,.csv,.yaml,.yml,.toml,.html,.css",
-                    multiple: true,
                     hint: "Files are added to this release for the selected platform and purpose.",
                     choose: (files) =>
                       selectUploadFiles(task.run, async () => {
-                        await Promise.all(
-                          files.map((file) =>
-                            market.upload(
-                              product.id,
-                              selected.id,
-                              file,
-                              platform,
-                              purpose,
-                            ),
-                          ),
-                        );
+                        await uploadFiles(files, file => market.upload(product.id, selected.id, file, platform, purpose));
                         await details.refresh();
                         await onSaved();
                       }),

@@ -1,6 +1,7 @@
 import { useSessionSelection } from "../app/useSessionSelection";
 import { EmojiPicker } from "./EmojiPicker";
-import { useUploadDestination, useUploadPicker, selectUploadFiles } from "../uploads/hooks";
+import { useUploadDestination, useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
+import { uploadManager } from "../uploads/manager";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -238,8 +239,15 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     upload = useAction();
   const openPicker = useUploadPicker();
   const uploadDestination = `composer:${id}:${thread || "main"}`, [existingFiles, setExistingFiles] = useState(false);
-  useUploadDestination<MediaAttachment>(uploadDestination, media => { if (state.data?.conversation.kind === "support") return; upload.clearError(); draft.change({ mediaIds: [...new Set([...draft.snapshot().mediaIds, media.id])] }); });
-  const attachFiles = (files: File[]) => selectUploadFiles(upload.run, async () => { if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only."); if (files.some(file => !["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"].includes(file.type))) throw new Error("Choose images, plain text, or Markdown files."); await Promise.all(files.map(file => services.media.upload(file, { destination: { key: uploadDestination, label: thread ? "Thread Attachments" : "Message Attachments", href: `/alloy/messages/${id}${thread ? `?thread=${encodeURIComponent(thread)}` : ""}` } }))); });
+  const attachMedia = (mediaId: string) => {
+    if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only.");
+    const ids = draft.snapshot().mediaIds;
+    if (ids.includes(mediaId)) return;
+    if (ids.length >= 10) throw new Error("A message can have up to 10 attachments. Remove an attachment before adding another. Your upload remains in My Files.");
+    draft.change({ mediaIds: [...ids, mediaId] });
+  };
+  useUploadDestination<MediaAttachment>(uploadDestination, media => { attachMedia(media.id); upload.clearError(); });
+  const attachFiles = (files: File[]) => selectUploadFiles(upload.run, async () => { if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only."); const outstanding = uploadManager.forDestination("alloy", foundry.session.profileId, uploadDestination).filter(job => !job.consumed && !["Cancelled", "Threat Detected", "Review Required"].includes(job.status)).length; const remaining = Math.max(0, 10 - draft.snapshot().mediaIds.length - outstanding); if (files.length > remaining) throw new Error(`You can add ${remaining} more attachments to this message. Select fewer files or remove an attachment.`); if (files.some(file => !["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"].includes(file.type))) throw new Error("Choose images, plain text, or Markdown files."); await uploadFiles(files, file => services.media.upload(file, { destination: { key: uploadDestination, label: thread ? "Thread Attachments" : "Message Attachments", href: `/alloy/messages/${id}${thread ? `?thread=${encodeURIComponent(thread)}` : ""}` } })); });
   const requestedUploadWork = params.get("uploadWork"), uploadWork = requestedUploadWork && ["image", "code", "text", "file"].includes(requestedUploadWork) ? requestedUploadWork as Artifact["kind"] : undefined;
   useEffect(() => { const anchor = headerActions.current || composerAdd.current; if (uploadWork && ["image", "code", "text", "file"].includes(uploadWork) && anchor && state.data?.conversation.kind !== "support" && state.data?.conversation.permissions?.send !== false) setComposePopover({ kind: "share", anchor }); }, [uploadWork, state.data?.conversation.id]);
   const readMarker = useRef("");
@@ -730,7 +738,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           )}
           {(conversation.service === "flux" || conversation.kind === "room") && <FluxRequestActivity conversationId={id} />}
           {canSend ? (
-            <form className="alloy-composer" onSubmit={submit} onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", multiple: true, choose: attachFiles, initialFiles: Array.from(event.dataTransfer.files) }); } }}>
+            <form className="alloy-composer" onSubmit={submit} onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", choose: attachFiles, initialFiles: Array.from(event.dataTransfer.files) }); } }}>
               {reply && (
                 <div className="alloy-reply-to">
                   <span>
@@ -824,13 +832,13 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); navigate(backTo); }}><ArrowLeft size={18} />{backLabel}</button>
       </ActionPopover>
       <ActionPopover anchor={canSend && !support ? composerMenu : null} title="Add" close={() => setComposerMenu(null)} menu>
-        <button type="button" role="menuitem" tabIndex={-1} disabled={upload.pending} onClick={() => { setComposerMenu(null); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", multiple: true, hint: "Images, plain text, or Markdown. Up to 10 MB per file.", choose: attachFiles }); }}><Paperclip size={20} /> Upload File(s)</button>
+        <button type="button" role="menuitem" tabIndex={-1} disabled={upload.pending} onClick={() => { setComposerMenu(null); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", hint: "Images, plain text, or Markdown. Up to 10 MB per file.", choose: attachFiles }); }}><Paperclip size={20} /> Upload File(s)</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setExistingFiles(true); setComposerMenu(null); }}><FolderOpen size={20} /> My Files</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setComposerMenu(null); if (composerAdd.current) toggleCompose("share", composerAdd.current); }}><FolderOpen size={20} /> Add to Workbench</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setComposerMenu(null); if (composerAdd.current) toggleCompose("request", composerAdd.current); }}><ChatCircle size={20} /> Ask for Help</button>
       </ActionPopover>
       <EmojiPicker anchor={canSend ? emojiAnchor : null} close={() => setEmojiAnchor(null)} select={insertEmoji} />
-      {existingFiles && !support && <ExistingFilePicker accept={["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"]} close={() => setExistingFiles(false)} choose={row => { draft.change({ mediaIds: [...new Set([...draft.snapshot().mediaIds, row.id])] }); setExistingFiles(false); }} />}
+      {existingFiles && !support && <ExistingFilePicker accept={["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"]} close={() => setExistingFiles(false)} choose={row => { void upload.run(async () => { attachMedia(row.id); setExistingFiles(false); }); }} />}
       {canSend && !support && (
         <RequestCreator
           conversationId={id}

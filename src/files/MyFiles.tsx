@@ -28,7 +28,7 @@ import { useApp, useTask } from "../app/state";
 import { Modal, Field, ErrorBox, RequireSession } from "../components/ui";
 import { useResource } from "../alloy/state";
 import { fileApi, type FileRow, type FileReferences } from "./api";
-import { useUploadPicker } from "../uploads/hooks";
+import { useUploadPicker, uploadFiles } from "../uploads/hooks";
 import { UploadButton, fileSize } from "../uploads/UploadManager";
 import "./files.css";
 import "./foundry-files.css";
@@ -157,18 +157,10 @@ function FilesContent() {
   };
   const upload = (files: FileList | File[]) => {
     if (view === "bin") return;
-    return Promise.all(
-      Array.from(files).map((file) =>
-        services.media.upload(file, {
-          folderId: folder || null,
-          destination: {
-            key: `my-files:${folder || "root"}`,
-            label: state.data?.folder?.name || "My Files",
-            href: location.pathname + location.search,
-          },
-        }),
-      ),
-    ).then(() => state.refresh());
+    return uploadFiles(Array.from(files), file => services.media.upload(file, {
+      folderId: folder || null,
+      destination: { key: `my-files:${folder || "root"}`, label: state.data?.folder?.name || "My Files", href: location.pathname + location.search },
+    })).finally(() => state.refresh());
   };
   const drop = (event: DragEvent) => {
     event.preventDefault();
@@ -176,7 +168,6 @@ function FilesContent() {
     if (view !== "bin" && event.dataTransfer.files.length)
       openPicker({
         destination: state.data?.folder?.name || "My Files",
-        multiple: true,
         choose: upload,
         initialFiles: Array.from(event.dataTransfer.files),
       });
@@ -232,8 +223,7 @@ function FilesContent() {
                   onClick={() =>
                     openPicker({
                       destination: state.data?.folder?.name || "My Files",
-                      multiple: true,
-                      choose: upload,
+                                    choose: upload,
                       hint: "Images, PDF, ZIP, text or Markdown. Up to 10 MB per file.",
                     })
                   }
