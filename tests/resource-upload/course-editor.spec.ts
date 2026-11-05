@@ -25,7 +25,7 @@ test("course authoring preserves drafts and images while enforcing progressive s
     await expect(page.locator(".course-stage-actions").getByRole("button", { name: "Save Draft", exact: true })).toBeVisible();
   };
   await verifyPersistentControls();
-  await expect(page.getByText("No course files uploaded yet.", { exact: true })).toBeVisible();
+  await expect(page.getByText("No course files attached yet.", { exact: true })).toBeVisible();
   await expect(requirements).not.toContainText(/Content Rights|Instructions Tested|Outcomes Complete/);
   await page.getByLabel("Course Title", { exact: true }).fill("Inspected course image workflow");
   await page.getByLabel("Summary", { exact: true }).fill("Build a small browser project and inspect its working behavior.");
@@ -83,7 +83,9 @@ test("course authoring preserves drafts and images while enforcing progressive s
   expect(persisted.data.tools.every((tool: any) => !tool.version)).toBe(true);
   expect(persisted.data.imageIds).toEqual(order);
   expect(persisted.data.thumbnailId).toBe(order[0]);
-  await expect(page.locator(".course-editor-navigation .course-file-list li")).toHaveCount(3);
+  // Presentation images remain course uploads, not learner Course Files.
+  await expect(page.locator(".course-editor-navigation .course-file-list li")).toHaveCount(0);
+  expect(persisted.data.downloadIds).toEqual([]);
 
   // A transport failure gets a real retry control rather than a broken-image icon.
   const source = await images.first().getAttribute("src");

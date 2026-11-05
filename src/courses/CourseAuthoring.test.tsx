@@ -7,9 +7,9 @@ import { CourseLessonsFields } from "./CourseLessonEditor";
 import { CourseAssessmentFields } from "./CourseAssessmentFields";
 import { newCourseLesson, newCourseQuestion, type CourseData } from "../domain/courses";
 
-vi.mock("./CourseFiles", () => ({ CourseMediaPicker: () => null, CourseFileChoice: () => null, CourseFiles: () => null }));
+vi.mock("./CourseFiles", () => ({ CourseMediaPicker: () => null, CourseFileChoice: () => null, CourseFileUploads: () => null, CourseFiles: () => null }));
 vi.mock("./CourseImageGalleryEditor", () => ({ CourseImageGalleryEditor: () => null }));
-const initial: CourseData = { title: "Course", summary: "Summary", description: "Description", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "None", tools: [], additionalCosts: "None", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
+const initial: CourseData = { title: "Course", summary: "Summary", description: "Description", updateMessage: "", categories: [], disciplines: [], downloadIds: [], outcomes: [], prerequisites: "None", tools: [], additionalCosts: "None", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
 let root: Root, container: HTMLDivElement, current: CourseData;
 const options = { categories: [], disciplines: [], aiUses: [], reuse: [] };
 function Harness({ value, assessment = false }: { value: CourseData; assessment?: boolean }) {

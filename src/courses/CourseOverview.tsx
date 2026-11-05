@@ -9,7 +9,7 @@ import { PageFrame } from "../components/PageFrame";
 import type { CourseOverview as Overview } from "../domain/courses";
 import { ListingImageCarousel } from "../components/ListingImages";
 import { courseFileUrl, courseServices } from "../services/courses";
-import { CourseThumbnail, CourseVideo } from "./CourseMedia";
+import { CourseDownloads, CourseThumbnail, CourseVideo } from "./CourseMedia";
 import { LearningInstruction as CourseInstruction } from "./LearningInstruction";
 import { CourseStructure } from "./CourseStructure";
 import { CourseReviews, CourseReportForm } from "./CourseReviews";
@@ -33,8 +33,8 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
       <header className="course-page-heading"><div><h1>{data.details.title || "Untitled Course"}</h1>{data.course.demo && <Badge>Demo</Badge>}<p>{data.details.summary}</p>{data.creator && <p className="small">By <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>{data.creator.name}</Link></p>}</div>{!preview && person?.id === data.course.ownerId && <Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}`}>Manage Course</Link>}</header>
         <section><h2>About This Course</h2><CourseInstruction text={data.details.description} /></section>
         <section><h2>Learning Outcomes</h2>{data.details.outcomes.length ? <ul>{data.details.outcomes.map((outcome, index) => <li key={index}>{outcome}</li>)}</ul> : <p className="muted">No outcomes added yet.</p>}</section>
-        <section><h2>Lesson Outline</h2>{data.lessons.length ? <CourseStructure data={data} fromStage={fromStage} overview /> : <p className="muted">No lessons added yet.</p>}
-        </section>
+        <section><h2>Lesson Outline</h2>{data.lessons.length ? <CourseStructure data={data} fromStage={fromStage} overview /> : <p className="muted">No lessons added yet.</p>}</section>
+        {!!data.materials?.downloadIds?.length && <CourseDownloads courseId={courseId} ids={data.materials.downloadIds} version={data.version} preview={preview} title="Course Files" includeVideos />}
         <div className="learning-course-preparation">        <section><h2>Before You Start</h2><dl className="course-facts"><div><dt>Prerequisites</dt><dd>{data.details.prerequisites || "Not added yet."}</dd></div><div><dt>Software & Tools</dt><dd>{data.details.tools.length ? <ul>{data.details.tools.map((tool, index) => <li key={index}>{tool.name} {tool.version}</li>)}</ul> : "Not added yet."}</dd></div><div><dt>Additional Learner Costs</dt><dd>{data.details.additionalCosts || "Not added yet."}</dd></div></dl></section>        <section><h2>Code & Asset Reuse</h2><h3>{data.license.title}</h3><p className="preserve-lines">{data.license.text}</p>{data.details.attribution && <><h3>Attribution</h3><p className="preserve-lines">{data.details.attribution}</p></>}</section></div>
         {data.details.buildOriented && <section><h2>Finished Result</h2><CourseInstruction text={data.details.finishedResult} /></section>}
         {data.materials?.validationInstruction && <section><h2>Validation & Recovery</h2><CourseInstruction text={data.materials.validationInstruction} /></section>}

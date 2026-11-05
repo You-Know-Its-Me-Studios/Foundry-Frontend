@@ -31,6 +31,14 @@ const verified = await agent.post("/api/auth/verify").set("X-CSRF-Token", csrf).
 if (verified.status !== 200) throw Error("Verification failed.");
 await completeTestOnboarding(agent);
 const owner = registered.body.profile.id;
+const courseLearner = { email: "course-files-learner@example.test", password: "Isolated course files learner 2026!", name: "Course Files Learner" };
+const learnerAgent = applicationAgent(env.app);
+let learnerCsrf = (await learnerAgent.get("/api/auth/session")).body.csrfToken;
+const learnerRegistration = await learnerAgent.post("/api/auth/register").set("X-CSRF-Token", learnerCsrf).send(await withRegistrationTerms(env, { ...courseLearner, handle: "course_files_learner" }));
+if (learnerRegistration.status !== 201) throw Error(`Course learner registration failed: ${learnerRegistration.status}`);
+learnerCsrf = (await learnerAgent.get("/api/auth/session")).body.csrfToken;
+if ((await learnerAgent.post("/api/auth/verify").set("X-CSRF-Token", learnerCsrf).send({ token: env.mailer.token(courseLearner.email) })).status !== 200) throw Error("Course learner verification failed.");
+await completeTestOnboarding(learnerAgent);
 const sharp = createRequire(new URL("../../../Backend/package.json", import.meta.url))("sharp");
 const imageBytes = await sharp({ create: { width: 960, height: 420, channels: 3, background: "#d4a42d" } }).png().toBuffer();
 const replacementBytes = await sharp({ create: { width: 960, height: 420, channels: 3, background: "#346b8b" } }).png().toBuffer();
@@ -144,7 +152,7 @@ const info = createServer(async (req, res) => {
     const records = await env.store.db.collection("resources").find({ ownerId: owner }, { projection: { _id: 0, id: 1, title: 1, summary: 1, state: 1, files: 1, thumbnailMediaId: 1, imageMediaIds: 1, contents: 1 } }).toArray();
     res.end(JSON.stringify(records)); return;
   }
-  res.end(JSON.stringify({ email, password, sessionId: timedSession.id, marketProductId: marketDraft.id, marketStore, videoPreview, sample: bytes.toString("base64"), image: imageBytes.toString("base64"), replacementImage: replacementBytes.toString("base64"), imageId: imageUpload.body.id, existingId: existing.body.id, publishedId: published.id, drafts: drafts.map(draft => draft.id) }));
+  res.end(JSON.stringify({ email, password, courseLearner, sessionId: timedSession.id, marketProductId: marketDraft.id, marketStore, videoPreview, sample: bytes.toString("base64"), image: imageBytes.toString("base64"), replacementImage: replacementBytes.toString("base64"), imageId: imageUpload.body.id, existingId: existing.body.id, publishedId: published.id, drafts: drafts.map(draft => draft.id) }));
 }).listen(3018, "127.0.0.1");
 console.log("Isolated resource upload API ready on 3017; fixture info on 3018.");
 const stop = async () => { api.close(); info.close(); await env.close(); process.exit(0); };

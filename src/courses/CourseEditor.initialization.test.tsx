@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const fixture = vi.hoisted(() => ({ maximum: 4, seen: [] as number[] }));
 vi.mock("../app/expansion", () => ({ useExpansion: () => ({ loading: false, data: {}, refresh: async () => {} }) }));
 vi.mock("./useCourseDraft", () => ({ useCourseDraft: () => ({ loading: false, form: { title: "Saved Course" }, course: { id: "course" }, checklist: { maximumStage: fixture.maximum, earliestIncomplete: 0, issues: [] }, hasUnsaved: () => false, reload: async () => {} }) }));
-vi.mock("../services/courses", () => ({ courseServices: { files: async () => ({ files: [] }), validate: async () => ({ maximumStage: fixture.maximum, issues: [] }) } }));
+vi.mock("../services/courses", () => ({ courseServices: { uploads: async () => ({ files: [] }), validate: async () => ({ maximumStage: fixture.maximum, issues: [] }) } }));
 vi.mock("./CourseFiles", () => ({ CourseFiles: () => null }));
 vi.mock("./CourseEditorFields", () => ({
   CourseDetailsFields: () => { fixture.seen.push(0); return createElement("p", null, "Details"); },

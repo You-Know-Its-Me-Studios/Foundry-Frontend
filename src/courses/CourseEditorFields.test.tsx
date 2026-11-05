@@ -6,9 +6,9 @@ import { CourseDetailsFields, type CourseOptions } from "./CourseEditorFields";
 import { newCourseLesson, type CourseData } from "../domain/courses";
 
 vi.mock("./CourseImageGalleryEditor", () => ({ CourseImageGalleryEditor: () => null }));
-vi.mock("./CourseFiles", () => ({ CourseMediaPicker: () => null, CourseFileChoice: () => null, CourseFiles: () => null }));
+vi.mock("./CourseFiles", () => ({ CourseMediaPicker: () => null, CourseFileChoice: () => null, CourseFileUploads: () => null, CourseFiles: () => null }));
 
-const initial: CourseData = { title: "Starter Course", summary: "Course summary", description: "Course description", updateMessage: "", categories: [], disciplines: [], outcomes: ["Build a small application"], prerequisites: "None", tools: [{ name: "" }], additionalCosts: "None", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: true, finishedResult: "An application", sections: [], lessons: [{ ...newCourseLesson(), id: "lesson", title: "Lesson", referenceIds: ["existing-lesson-file"] }], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
+const initial: CourseData = { title: "Starter Course", summary: "Course summary", description: "Course description", updateMessage: "", categories: [], disciplines: [], downloadIds: [], outcomes: ["Build a small application"], prerequisites: "None", tools: [{ name: "" }], additionalCosts: "None", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: true, finishedResult: "An application", sections: [], lessons: [{ ...newCourseLesson(), id: "lesson", title: "Lesson", referenceIds: ["existing-lesson-file"] }], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
 const options: CourseOptions = { categories: [], disciplines: [], aiUses: [], reuse: [] };
 let root: Root, container: HTMLDivElement, current: CourseData;
 function Harness() {
