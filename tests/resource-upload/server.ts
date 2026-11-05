@@ -9,6 +9,9 @@ import { testEnvironment, testConfig, applicationAgent, completeTestOnboarding }
 import { withRegistrationTerms } from "../../../Backend/tests/registration-terms-fixture";
 import { createApp } from "../../../Backend/src/app";
 import { CommunityService } from "../../../Backend/src/expansion/community";
+import { MarketplaceService } from "../../../Backend/src/marketplace/service";
+import { SigningService } from "../../../Backend/src/signing/service";
+import { MarketStorageFixture } from "../../../Backend/tests/marketplace-fixture";
 
 const env = await testEnvironment();
 // Model private signed storage links locally so browser downloads verify the
@@ -71,7 +74,11 @@ const published = await service.save("resources", {
 });
 // Model an existing published record created before thumbnails were required.
 await env.store.db.collection("resources").updateOne({ id: published.id }, { $set: { state: "published" } });
-const app = createApp(env.store, { ...testConfig, PORT: 3017, FRONTEND_URL: "http://localhost:5187", BACKEND_URL: "http://localhost:3017", CORS_ORIGINS: "http://localhost:5187" }, env.mailer, env.storage);
+const config = { ...testConfig, PORT: 3017, FRONTEND_URL: "http://localhost:5187", BACKEND_URL: "http://localhost:3017", CORS_ORIGINS: "http://localhost:5187" };
+const blobs = new MarketStorageFixture();
+blobs.part = async (_key, id, part) => `http://localhost:3018/upload/${id}/${part}`;
+const marketplace = new MarketplaceService(env.store, config, new SigningService(env.store, config), { blobs });
+const app = createApp(env.store, config, env.mailer, env.storage, { marketplace });
 // Preserve the real inspector; delay only to make the pending UI observable.
 const inspect = app.locals.generalMediaValidation.inspector.inspect.bind(app.locals.generalMediaValidation.inspector);
 app.locals.generalMediaValidation.inspector.inspect = async (...args: Parameters<typeof inspect>) => { await delay(args[0].name === "save-during-inspection.png" ? 7000 : 1200); return inspect(...args); };
@@ -102,6 +109,19 @@ const timedSession = await service.save("sessions", {
 await service.action("sessions", timedSession.id, "publish");
 const api = app.listen(3017, "127.0.0.1");
 const info = createServer(async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", config.FRONTEND_URL);
+  res.setHeader("Access-Control-Allow-Methods", "GET,PUT,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Expose-Headers", "ETag");
+  if (req.method === "OPTIONS") { res.statusCode = 204; res.end(); return; }
+  const part = /^\/upload\/([^/]+)\/(\d+)$/.exec(req.url || "");
+  if (req.method === "PUT" && part) {
+    const upload = blobs.uploads.get(part[1]);
+    if (!upload) { res.statusCode = 404; res.end(); return; }
+    const chunks: Buffer[] = []; let size = 0;
+    for await (const chunk of req) { size += chunk.length; if (size > 16 * 1024 * 1024) { res.statusCode = 413; res.end(); return; } chunks.push(Buffer.from(chunk)); }
+    upload.parts.set(Number(part[2]), Buffer.concat(chunks)); res.setHeader("ETag", `part-${part[2]}`); res.end(); return;
+  }
   if (req.url?.startsWith("/objects/")) {
     const link = objectLinks.get(req.url.slice("/objects/".length));
     const bytes = link && link.expires > Date.now() ? env.storage.objects.get(link.key) : undefined;

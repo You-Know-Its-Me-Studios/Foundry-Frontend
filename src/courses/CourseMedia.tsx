@@ -1,3 +1,5 @@
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { useState } from "react";
 import { BookOpen, File, DownloadSimple } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
@@ -22,45 +24,12 @@ export function CourseThumbnail({
   preview?: boolean;
   browse?: boolean;
 }) {
-  const [failed, setFailed] = useState<string>();
   const fileSource = useCourseFileSource();
-  const source = fileId
-    ? fileSource(courseId, fileId, version, preview)
-    : undefined;
-  if (browse)
-    return (
-      <div className="browse-course-thumbnail">
-        {source && failed !== source ? (
-          <img
-            src={source}
-            alt=""
-            loading="lazy"
-            onError={() => setFailed(source)}
-          />
-        ) : (
-          <span className="browse-media-fallback course-thumbnail-empty" role="img" aria-label="No course thumbnail">
-            <BookOpen size={42} weight="thin" aria-hidden="true" />
-          </span>
-        )}
-      </div>
-    );
-  return (
-    <div className="course-thumbnail">
-      {source && failed !== source ? (
-        <img
-          src={source}
-          alt=""
-          loading="lazy"
-          onError={() => setFailed(source)}
-        />
-      ) : (
-        <span className="course-thumbnail-empty" role="img" aria-label="No course thumbnail"><BookOpen size={42} weight="thin" aria-hidden="true" /></span>
-      )}
-      {difficulty && (
-        <span className="course-difficulty">{difficultyLabel(difficulty)}</span>
-      )}
-    </div>
-  );
+  const source = fileId ? fileSource(courseId, fileId, version, preview) : undefined;
+  return <div className={browse ? "browse-course-thumbnail" : "course-thumbnail"}>
+    {source ? <ResponsiveMedia src={source} alt="" loading="lazy" retryable={!browse} /> : <span className={`${browse ? "browse-media-fallback " : ""}course-thumbnail-empty`} role="img" aria-label="No course thumbnail"><BookOpen size={42} weight="thin" aria-hidden="true" /></span>}
+    {!browse && difficulty && <span className="course-difficulty">{difficultyLabel(difficulty)}</span>}
+  </div>;
 }
 export function CourseDownloads({ courseId, ids, version, preview = false, title }: { courseId: string; ids: string[]; version: number; preview?: boolean; title: string }) {
   const fileSource = useCourseFileSource();
@@ -71,10 +40,5 @@ export function CourseDownloads({ courseId, ids, version, preview = false, title
 export function CourseVideo({ courseId, fileId, version, preview = false, label }: { courseId: string; fileId: string; version: number; preview?: boolean; label: string }) {
   const fileSource = useCourseFileSource();
   const [failed, setFailed] = useState(false), [retry, setRetry] = useState(0);
-  return <div className="course-video"><video key={retry} src={fileSource(courseId, fileId, version, preview)} controls controlsList="nodownload" preload="metadata" aria-label={label} onError={() => setFailed(true)} onLoadedData={() => setFailed(false)} />{failed && <div role="alert"><p>The video could not load.</p><button type="button" className="button subtle" onClick={() => { setFailed(false); setRetry(value => value + 1); }}>Retry Video</button></div>}</div>;
-}
-export function CourseResultMedia({ courseId, fileId, version, preview = false }: { courseId: string; fileId: string; version: number; preview?: boolean }) {
-  const fileSource = useCourseFileSource();
-  const state = useExpansion(`course-result:${courseId}:${fileId}:${version}:${preview}`, () => courseServices.file(courseId, fileId, version, preview));
-  return <div><ErrorBox error={state.error} />{state.error && <button className="text-link" onClick={() => void state.refresh()}>Retry Media</button>}{state.loading && !state.data && <p role="status">Loading Media…</p>}{state.data && (state.data.mime.startsWith("video/") ? <CourseVideo courseId={courseId} fileId={fileId} version={version} preview={preview} label={`Finished Result: ${state.data.name}`} /> : state.data.mime.startsWith("image/") ? <img src={fileSource(courseId, fileId, version, preview)} alt={`Finished Result: ${state.data.name}`} loading="lazy" /> : <a href={fileSource(courseId, fileId, version, preview)}>{state.data.name}</a>)}</div>;
+  return <div className="course-video"><video key={retry} src={fileSource(courseId, fileId, version, preview)} crossOrigin={mediaCrossOrigin(fileSource(courseId, fileId, version, preview))} controls controlsList="nodownload" preload="metadata" aria-label={label} onError={() => setFailed(true)} onLoadedData={() => setFailed(false)} />{failed && <div role="alert"><p>The video could not load.</p><button type="button" className="button subtle" onClick={() => { setFailed(false); setRetry(value => value + 1); }}>Retry Video</button></div>}</div>;
 }

@@ -5,11 +5,11 @@ export type CourseLesson = { id: string; sectionId?: string; title: string; form
 export type CourseData = {
   title: string; summary: string; description: string; updateMessage: string; categories: string[]; disciplines: string[];
   difficulty?: "beginner" | "intermediate" | "advanced"; thumbnailId?: string; imageIds?: string[]; introVideoId?: string;
-  outcomes: string[]; prerequisites: string; tools: { name: string; version: string }[]; additionalCosts: string;
+  outcomes: string[]; prerequisites: string; tools: { name: string; version?: string }[]; additionalCosts: string;
   aiUses: ("writing" | "narration" | "images" | "code")[]; teachesAiWorkflow: boolean; validationInstruction: string;
   rightsAttested: boolean; testedAttested: boolean; outcomeCompleteAttested: boolean;
   reuse: "asset-personal" | "asset-commercial" | "code-commercial"; attribution: string;
-  buildOriented: boolean; finishedResult: string; resultMediaIds: string[]; referenceFilesApplicable: boolean; finishedReferenceIds: string[];
+  buildOriented: boolean; finishedResult: string;
   sections: { id: string; title: string }[]; lessons: CourseLesson[]; exercises: CourseExercise[]; assessments: CourseAssessment[];
   pricing: { mode: "free" | "paid"; amount: number };
 };
@@ -24,11 +24,11 @@ export type CourseAttempt = { id: string; courseId: string; profileId: string; v
 export type CourseFile = { id: string; name: string; mime: string; size: number; state: "preparing" | "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted" | "inspecting" | "inspection_passed" | "threat_detected" | "review_required" | "inspection_failed"; inspectionState?: import("./file-inspection").InspectionState; createdAt: string; duration?: number; validationError?: string; partCount: number; partSize: number };
 export type CourseOverview = {
   course: Course; version: number; license: { id: string; title: string; version: string; text: string }; publishedAt: string; updateMessage: string;
-  details: Omit<CourseData, "lessons" | "assessments" | "exercises" | "validationInstruction" | "finishedReferenceIds" | "updateMessage">;
+  details: Omit<CourseData, "lessons" | "assessments" | "exercises" | "validationInstruction" | "updateMessage">;
   lessons: Pick<CourseLesson, "id" | "title" | "sectionId" | "objective" | "format">[];
   assessments: Pick<CourseAssessment, "id" | "title" | "kind" | "afterLessonId" | "sectionId">[];
   exercises: Pick<CourseExercise, "id" | "title" | "lessonId" | "feedback">[];
-  materials?: { finishedReferenceIds: string[]; validationInstruction: string };
+  materials?: { validationInstruction: string };
   entitled: boolean; enrolled: boolean; preview: boolean; creator?: { id: string; name: string; handle: string };
 };
 export const newCourseLesson = (): CourseLesson => ({ id: crypto.randomUUID(), title: "", format: "written", objective: "", instruction: "", workedExample: "", exampleApplicable: true, takeaway: "", illustrationIds: [], transcript: "", captionsReviewed: false, needsStarter: false, starterIds: [], referenceIds: [] });
