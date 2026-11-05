@@ -159,7 +159,7 @@ export interface MemberSession extends RecordBase {
   cancelledAt?: string;
   cancellationRefund?: { status: "not-applicable" | "not-eligible" | "pending" | "completed" | "needs-attention" };
   taxCode?: string;
-  kind: "demonstration" | "workshop" | "troubleshooting" | "challenge";
+  kind: "demonstration" | "workshop" | "troubleshooting";
   projectId?: string;
   resourceId?: string;
   startsAt: string;
@@ -188,6 +188,15 @@ export interface MemberSession extends RecordBase {
     at: string;
   }[];
 }
+export interface LearningChallenge extends RecordBase {
+  kind: "challenge";
+  access: "free" | "paid";
+  accessGranted?: boolean;
+  price: Money;
+  taxCode?: string;
+  files: FileVersion[];
+}
+export type LearningSession = MemberSession | LearningChallenge;
 export interface WorkingRequirement {
   name: string;
   kind: "tool" | "subscription" | "hardware" | "access";
@@ -382,7 +391,7 @@ export interface CommunityMap {
   submissions: PracticeSubmission;
   references: OwnerReference;
   crews: Crew;
-  sessions: MemberSession;
+  sessions: LearningSession;
   rolePlans: RolePlan;
   wrapUps: ProjectWrapUp;
   products: Product;
@@ -488,6 +497,7 @@ export type OrderKind =
   | "product"
   | "engagement"
   | "session"
+  | "challenge"
   | "campaign"
   | "sponsorship"
   | "support";
@@ -819,7 +829,7 @@ export interface ExpansionServices {
       input?: Record<string, unknown>,
     ): Promise<CommunityMap[K]>;
     download(
-      kind: "resources" | "products",
+      kind: "resources" | "products" | "sessions",
       id: string,
       versionId: string,
     ): Promise<{ url: string; expiresAt: string }>;

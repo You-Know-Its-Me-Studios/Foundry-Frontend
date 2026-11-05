@@ -152,7 +152,7 @@ export const communityFields: Partial<
   sessions: [
     field(
       "kind",
-      "Session / Challenge Type",
+      "Session Type",
       "select",
       SESSION_TYPES.map((option) => option.value),
     ),
@@ -166,8 +166,6 @@ export const communityFields: Partial<
     field("deliverables", "Agenda / Deliverables", "area"),
     field("price", "Price Per Place (USD)", "money"),
     field("taxCode", "Tax Classification", "tax-classification"),
-    field("sponsorId", "Confirmed Sponsorship"),
-    field("prize", "Confirmed Prize / Credits", "area"),
   ],
   rolePlans: [
     ...context,
@@ -280,7 +278,7 @@ export const communityFields: Partial<
     field("sponsorName", "Sponsor Name"),
     field("sponsorUrl", "Sponsor Website", "url"),
     field("confirmationReference", "Sponsor Confirmation Reference"),
-    field("sessionId", "Session / Challenge"),
+    field("sessionId", "Session"),
     field("startsAt", "Starts At (UTC)", "date"),
     field("endsAt", "Ends At (UTC)", "date"),
     field("deliverables", "Agreed Deliverables", "area"),
@@ -315,3 +313,10 @@ export const communityFields: Partial<
     field("enabled", "Enable Matching Alert", "boolean"),
   ],
 };
+
+export const challengeFields: FieldDefinition[] = [
+  field("access", "Access", "select", ["free", "paid"], "Access & Files"),
+  field("price", "Price (USD)", "money", undefined, "Access & Files"),
+  field("taxCode", "Tax Classification", "tax-classification", undefined, "Access & Files"),
+  field("files", "File Versions", "files", undefined, "Access & Files"),
+];

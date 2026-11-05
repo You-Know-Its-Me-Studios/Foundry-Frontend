@@ -1,3 +1,4 @@
+import { ChallengeAccess } from "../courses/ChallengeBody";
 import { ListingImageCarousel, listingImageIds } from "../components/ListingImages";
 import { LearningDetailFrame, LearningRecordLayout, LearningRecordAside, SessionArtwork, SessionRelatedResource } from "../courses/LearningRecordLayout";
 import { PageNavigation } from "../components/PageNavigation";
@@ -77,11 +78,12 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const record = state.data as any;
   const joined = useRelatedData({ profileIds: [record?.ownerId, record?.memberId, record?.subjectId, record?.expertId, record?.buyerId, record?.sellerId, record?.mentorId, ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key => (Array.isArray(record?.[key]) ? record[key] : []).map((member: any) => typeof member === "string" ? member : member.profileId || member.personId))].filter(Boolean).join(","), projectIds: kind === "products" ? "" : [record?.projectId, ...(record?.projectIds || [])].filter(Boolean).join(",") }, !!record && !record.related);
   const app = mergeView(base, record?.related || joined.data);
+  const challenge = kind === "sessions" && record?.kind === "challenge";
   const r = record,
     administrator = (account.data as any)?.administrator,
     own = !!person && (r?.ownerId === person.id || administrator),
     author = app.profiles.find((p) => p.id === r?.ownerId),
-    project = kind === "products" ? undefined : app.projects.find((p) => p.id === r?.projectId);
+    project = kind === "products" || challenge ? undefined : app.projects.find((p) => p.id === r?.projectId);
   const act = async (action: string, input: Record<string, unknown> = {}) => {
     const result = await expansionServices.community.action(
       kind,
@@ -210,7 +212,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   <button type="button" className="button subtle" onClick={() => void task.run(async () => { await navigator.clipboard.writeText(window.location.href); setCopied(true); })}>{copied ? "Link Copied" : "Copy Link"}</button>
                 </div>
               )}
-              {kind === "sessions" && own && (
+              {kind === "sessions" && !challenge && own && (
                 <Link
                   className="text-link"
                   to={`/workspace/editor/sponsorships/new?sessionId=${id}&returnTo=${encodeURIComponent(`/learning/sessions/${id}`)}`}
@@ -243,10 +245,10 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             </header>
             }>
               <article className="resource-body content-stack">
-                {["resources", "sessions", "products"].includes(kind) && listingImageIds(r).length > 0 ? <ListingImageCarousel key={`${kind}:${r.id}`} title={r.title} images={listingImageIds(r).map(mediaId => ({ id: mediaId, mediaId, media: r.images?.find((item: { id: string }) => item.id === mediaId) || (r.thumbnail?.id === mediaId ? r.thumbnail : undefined) }))} /> : kind === "sessions" ? <SessionArtwork /> : null}
+                {["resources", "sessions", "products"].includes(kind) && listingImageIds(r).length > 0 ? <ListingImageCarousel key={`${kind}:${r.id}`} title={r.title} images={listingImageIds(r).map(mediaId => ({ id: mediaId, mediaId, media: r.images?.find((item: { id: string }) => item.id === mediaId) || (r.thumbnail?.id === mediaId ? r.thumbnail : undefined) }))} /> : kind === "sessions" && !challenge ? <SessionArtwork /> : null}
                 <CommunityBody
                   kind={kind}
-                  sessionPart={kind === "sessions" ? "content" : undefined}
+                  sessionPart={kind === "sessions" && !challenge ? "content" : undefined}
                   record={r}
                   own={own}
                   administrator={administrator}
@@ -257,14 +259,15 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   task={task}
                   retry={() => void state.refresh()}
                 />
-                {kind === "sessions" && author && <section className="learning-session-facilitator"><h2>Your Facilitator</h2><Link to={`/people/${encodeURIComponent(author.id)}`}><Avatar person={author} /><div><strong>{author.name}</strong>{author.headline && <span>{author.headline}</span>}</div></Link></section>}
-                {kind === "sessions" && r.resourceId && <SessionRelatedResource id={r.resourceId} />}
+                {kind === "sessions" && !challenge && author && <section className="learning-session-facilitator"><h2>Your Facilitator</h2><Link to={`/people/${encodeURIComponent(author.id)}`}><Avatar person={author} /><div><strong>{author.name}</strong>{author.headline && <span>{author.headline}</span>}</div></Link></section>}
+                {kind === "sessions" && !challenge && r.resourceId && <SessionRelatedResource id={r.resourceId} />}
                 <ErrorBox error={task.error} />
               </article>
               <aside className="resource-aside">
-                <LearningRecordAside kind={kind} valueKind={kind === "resources" && (r.access === "free" || r.plusIncluded) ? "text" : "amount"} titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : kind === "sessions" ? "Session Details" : label(kind)} priceLabel={kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
-                  {kind === "sessions" && <CommunityBody kind={kind} sessionPart="booking" record={r} own={own} administrator={administrator} fullAccess={account.data?.entitlements.fullAccess === true} open={open} act={act} pending={task.pending} task={task} retry={() => void state.refresh()} />}
-                  {kind === "sessions" && <button type="button" className="button subtle learning-save-session" aria-pressed={!!savedSessions.data?.items.some(item => item.id === id)} disabled={task.pending || !!person && savedSessions.loading} onClick={() => { if (!person) { navigate(`/sign-in?next=${encodeURIComponent(`/learning/sessions/${id}`)}`); return; } void task.run(async () => { await workspaceServices.saveSession(id, !savedSessions.data?.items.some(item => item.id === id)); await savedSessions.refresh(); }); }}>{savedSessions.data?.items.some(item => item.id === id) ? "Remove Saved Session" : "Save Session"}</button>}
+                <LearningRecordAside kind={kind} valueKind={kind === "resources" && (r.access === "free" || r.plusIncluded) ? "text" : "amount"} titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : kind === "sessions" ? challenge ? "Challenge Access" : "Session Details" : label(kind)} priceLabel={challenge ? r.access === "free" ? "Free" : dollars(r.price.amount) : kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
+                  {challenge && <ChallengeAccess challenge={r} />}
+                  {kind === "sessions" && !challenge && <CommunityBody kind={kind} sessionPart="booking" record={r} own={own} administrator={administrator} fullAccess={account.data?.entitlements.fullAccess === true} open={open} act={act} pending={task.pending} task={task} retry={() => void state.refresh()} />}
+                  {kind === "sessions" && <button type="button" className="button subtle learning-save-session" aria-pressed={!!savedSessions.data?.items.some(item => item.id === id)} disabled={task.pending || !!person && savedSessions.loading} onClick={() => { if (!person) { navigate(`/sign-in?next=${encodeURIComponent(`/learning/sessions/${id}`)}`); return; } void task.run(async () => { await workspaceServices.saveSession(id, !savedSessions.data?.items.some(item => item.id === id)); await savedSessions.refresh(); }); }}>{savedSessions.data?.items.some(item => item.id === id) ? challenge ? "Remove Saved Challenge" : "Remove Saved Session" : challenge ? "Save Challenge" : "Save Session"}</button>}
                   {kind === "resources" ? (
                     <>
                       <div className="tags">
@@ -323,7 +326,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           Withdraw Listing
                         </button>
                       )}
-                      {kind === "sessions" && !r.cancelledAt && r.state !== "draft" && <button className="button danger" type="button" disabled={task.pending} onClick={() => open("cancel-session")}>Cancel {r.kind === "challenge" ? "Challenge" : "Session"}</button>}
+                      {kind === "sessions" && !challenge && !r.cancelledAt && r.state !== "draft" && <button className="button danger" type="button" disabled={task.pending} onClick={() => open("cancel-session")}>Cancel Session</button>}
                       {administrator && kind === "partners" && !r.confirmed && (
                         <button
                           className="button subtle"
@@ -362,7 +365,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               deliver: "Submit Delivery",
               report: "Report Listing",
               "confirm-offer": "Confirm Tool Listing",
-              "cancel-session": r?.kind === "challenge" ? "Cancel Challenge" : "Cancel Session",
+              "cancel-session": "Cancel Session",
               "cancel-registration": "Cancel Your Registration",
             }[dialog] || label(dialog)
           }
@@ -405,8 +408,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               "withdraw",
               "agree",
               "cancel",
-            ].includes(dialog) ||
-              (dialog === "submit" && kind === "sessions")) && (
+            ].includes(dialog)) && (
               <Field
                 label={dialog === "deliver" ? "Delivery Notes" : dialog === "report" ? "Reason" : "Note"}
                 required
@@ -420,8 +422,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 />
               </Field>
             )}
-            {(dialog === "deliver" ||
-              (dialog === "submit" && kind === "sessions")) && (
+            {dialog === "deliver" && (
               <Field label="Work Link">
                 <input
                   type="url"
@@ -450,7 +451,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             )}
             {dialog === "withdraw" && (
               <p>
-                {kind === "sessions" ? "This hides the listing and stops new bookings. It does not cancel the event or start refunds. Use the event cancellation action to cancel the Session or Challenge." : "The listing stops accepting new purchases or participation. Existing purchased access is preserved."}
+                {kind === "sessions" && !challenge ? "This hides the listing and stops new bookings. It does not cancel the event or start refunds. Use the event cancellation action to cancel the Session." : "The listing stops accepting new purchases or participation. Existing purchased access is preserved."}
               </p>
             )}
             {dialog === "cancel-registration" && <><p>Your registration will be cancelled.</p><p>{r?.cancellationPolicy}</p></>}

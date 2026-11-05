@@ -1,3 +1,4 @@
+import { ChallengeBody } from "../courses/ChallengeBody";
 import { LearningInstruction } from "../courses/LearningInstruction";
 import { ResourceBody } from "../courses/ResourceReaderBody";
 import { PageNavigation } from "./PageNavigation";
@@ -78,6 +79,7 @@ export function CommunityBody({
   );
   const perform = (action: string, input: Record<string, unknown> = {}) =>
     void task.run(() => act(action, input));
+  if (kind === "sessions" && r.kind === "challenge") return <ChallengeBody challenge={r} task={task} />;
   if (kind === "resources")
     return <ResourceBody r={r} task={task} fullAccess={fullAccess} />;
   if (kind === "products")
@@ -581,7 +583,7 @@ function SessionBody({
     <div><dt><CalendarBlank size={20} aria-hidden="true" /><span className="sr-only">Date</span></dt><dd><time dateTime={r.startsAt}>{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric", year: "numeric" }).format(new Date(r.startsAt))}</time></dd></div>
     <div><dt><Clock size={20} aria-hidden="true" /><span className="sr-only">Time</span></dt><dd>{new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(r.startsAt))}–{new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(r.endsAt))}</dd></div>
     <div><dt><Globe size={20} aria-hidden="true" /><span className="sr-only">Times Shown In</span></dt><dd>{timeZone}</dd></div>
-    {r.kind !== "challenge" && <div><dt><Monitor size={20} aria-hidden="true" /><span className="sr-only">Format</span></dt><dd>Online</dd></div>}
+    <div><dt><Monitor size={20} aria-hidden="true" /><span className="sr-only">Format</span></dt><dd>Online</dd></div>
     <div><dt><Tag size={20} aria-hidden="true" /><span className="sr-only">Price</span></dt><dd>{r.price.amount ? dollars(r.price.amount) : "Free"}</dd></div>
     <div className="learning-session-capacity"><dt>Places</dt><dd>{r.registrationCount ?? r.registrations.filter((item: any) => item.status !== "cancelled").length} / {r.capacity}{typeof r.booking?.availablePlaces === "number" && <> · {r.booking.availablePlaces} available</>}</dd></div>
   </dl>;
@@ -602,7 +604,6 @@ function SessionBody({
                 <ArrowUpRight size={17} />
               </a>
             )}
-            {r.viewerRegistration.status === "registered" && r.kind === "challenge" && button("submit", "Submit Work")}
             {button("cancel-registration", "Cancel Registration")}
           </>
         ) : r.booking?.state !== "open" ? (
@@ -635,7 +636,7 @@ function SessionBody({
         <SessionTextSection title="Confirmed Prize / Credits" text={r.prize} />
       )}
       {r.cancellationPolicy && <section className="info-box"><h3>Cancellation &amp; Refunds</h3><p>{r.cancellationPolicy}</p></section>}
-      {r.cancelledAt && <p className="info-box">The host cancelled this {r.kind === "challenge" ? "Challenge" : "Session"}. New bookings are closed.</p>}
+      {r.cancelledAt && <p className="info-box">The host cancelled this Session. New bookings are closed.</p>}
       {r.cancellationRefund && r.cancellationRefund.status !== "not-applicable" && <p className="info-box" role="status">{{
         "not-eligible": "Your registration is cancelled. This cancellation does not qualify for an automatic refund under the 24-hour rule. Other refund grounds and administrative remedies remain available.",
         pending: "Your registration is cancelled. Your automatic full refund is pending confirmation.",

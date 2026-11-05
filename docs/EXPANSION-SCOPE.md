@@ -14,7 +14,8 @@ Latest steering: the main domain serves the full live application with real pers
 | Mentored openings and working setup | Role detail and recruitment settings | Role plans linked to existing roles/milestones | Mentorship separate from compensation, first deliverable | None |
 | Owner references | Project/profile context | Collaboration references and responses | Membership eligibility, visibility, reports | None |
 | Crews/studios | `/crews`, workspace | Crews, consented memberships, project links | Owner/manager/member permissions | None |
-| Sessions and challenges | Learning/session detail, workspace | Sessions, registrations, submissions | External links, capacity, eligibility, feedback | Checkout for paid seats |
+| Sessions | Learning/session detail, workspace | Timed Sessions, registrations, submissions | External links, capacity, eligibility, feedback | Checkout for paid places |
+| Challenges | Learning/challenge directory, existing detail URLs, workspace | Evergreen materials, file versions, access grants | Publication, inspection, free/paid downloads | One-time material checkout |
 | Fit, feedback, comparison and freshness | Role/profile/recruitment/saved views | Role plans, feedback, reconfirmation dates | Explainable differences, same-role criteria | None |
 | Wrap-ups | Project management and public project | Outcomes, lessons, explicitly linked credits/resources | Preserve paused/ended contributions | None |
 | A: Outreach purchases | Contextual introduction quote; Billing | Allowance grants, purchases, spends, reversals, relationships | Atomic creation/debit, concurrency, demo exclusion | Stripe Checkout for packs |
@@ -25,7 +26,7 @@ Latest steering: the main domain serves the full live application with real pers
 | F: Portfolio publishing | Public portfolio, publishing settings | Curated sites, domain claims, aggregate engagement | Plus gating, ownership TXT, routing conflicts | Optional hosting API for custom domains |
 | G: Partners/deals | Learning-linked directory, administration | Verified offers, click and confirmed conversion records | Disclosure, expiry, eligibility, no click-as-revenue | Actual partner agreements |
 | H: Promotions | Contextual sponsored slot, campaign editor/admin | Inventory, campaigns, prepaid orders, event ledger | Approval, self/invalid exclusion, dedupe, budget limits | Stripe; actual approved inventory |
-| I: Sponsorship | Session/challenge proposal/admin | Sponsor proposals, invoices, fulfillment | Real sponsor confirmation, controlled publication | Real sponsor; Stripe for payment |
+| I: Sponsorship | Session proposal/admin | Sponsor proposals, invoices, fulfillment | Real sponsor confirmation, controlled publication | Real sponsor; Stripe for payment |
 | J: Project support | Project support panel | Support purposes, orders, donor privacy, refunds | Actual successful totals only, no investment claims | Stripe Connect |
 | Owner administration/reporting | `/administration` and typed admin API | Pricing revisions, audit log, financial/event aggregates | Explicit admin grant, private records, demo exclusion | None for controls |
 | Provider safety | Raw signed webhook, reconciliation job | Provider events, checkout attempts, audit trail | Disabled/test/live, duplicates/order, no redirect fulfillment | Stripe credentials absent at inspection |
