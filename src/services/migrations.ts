@@ -53,6 +53,8 @@ export function migrateDomain(raw: unknown): DomainData {
       "STORAGE",
       "This saved demo uses an unsupported data version. Reset it from Preview only if you want to remove those changes.",
     );
+  delete d.follows;
+  d.notifications = (d.notifications || []).filter((item: any) => !(item.kind === "updates" && /^\/projects\/[^/?#]+(?:#updates)?$/.test(item.href || "") && !item.id?.startsWith("market:")));
   d.expressionsOfInterest ??= [];
   d.savedSearches ??= [];
   const migrateHours = (record: any) => {

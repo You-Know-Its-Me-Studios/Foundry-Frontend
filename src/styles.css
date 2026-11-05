@@ -912,26 +912,6 @@ html[data-input-mode="keyboard"] .search-input:has(input:focus-visible) {
 .detail-section details {
   margin-top: 24px;
 }
-.completed-block {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-top: 30px;
-  padding: 25px;
-  background: var(--bg);
-  border-left: 2px solid var(--line);
-}
-.completed-block > svg {
-  flex-shrink: 0;
-  color: var(--muted);
-  margin-top: 3px;
-}
-.completed-block h3 {
-  margin: 0 0 8px;
-}
-.completed-block p {
-  font-size: 13px;
-}
 .next-block {
   border: 1px solid var(--line);
   padding: 23px 25px;
@@ -2729,14 +2709,6 @@ dialog > .actions {
     font-size: 15px !important;
     line-height: 1.9 !important;
   }
-  .completed-block {
-    padding: 20px;
-    gap: 13px;
-    margin-top: 25px;
-  }
-  .completed-block p {
-    font-size: 12px;
-  }
   .next-block {
     padding: 20px;
   }
@@ -4157,8 +4129,6 @@ dialog > .actions {
 .session-facts>div,.compact-definition>div{display:flex;justify-content:space-between;gap:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .session-facts dt,.compact-definition dt{color:var(--muted)}
 .session-facts dd,.compact-definition dd{margin:0;text-align:right}
-.product-preview{margin-bottom:32px;background:var(--panel);padding:10px;border:1px solid var(--line)}
-.product-preview .product-art{height:auto;width:100%;object-fit:contain}
 .download-row{display:flex;justify-content:space-between;gap:24px;width:100%;padding:14px 0;border-bottom:1px solid var(--line);text-align: left}
 .resource-body .actions{margin:24px 0;flex-wrap:wrap}
 .resource-body button,.resource-body .button{white-space:normal}

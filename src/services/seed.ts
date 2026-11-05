@@ -471,7 +471,7 @@ export function makeSeed(): DomainData {
         id === "avery" || id === "morgan" ? `/media/${id}.webp` : undefined,
       visibility: i === 15 ? "members" : "public",
       showTimezone: i !== 14,
-      notifications: { recruitment: true, messages: true, updates: true },
+      notifications: { recruitment: true, messages: true },
       blockedIds: [],
       ...{
         projectInterests: [],
@@ -1049,9 +1049,6 @@ export function makeSeed(): DomainData {
         targetId: "relay",
         kind: "project",
       },
-    ],
-    follows: [
-      { id: "follow-seed", profileId: "avery", projectId: "threadline" },
     ],
     notifications: [
       {

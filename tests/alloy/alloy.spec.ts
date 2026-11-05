@@ -88,7 +88,6 @@ async function fixture(page: Page) {
     updates: [],
     milestones: [],
     saved: [],
-    follows: [],
     notifications: [
       {
         id: "alloy-notification",

@@ -1,3 +1,5 @@
+import { projectListingImageIds } from "../domain/project-media";
+import { ListingImageManager } from "../components/ListingImages";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
 import { readData } from "../services/data";
@@ -80,7 +82,6 @@ import {
 } from "../domain/live-ux";
 const steps = [
   "Basics",
-  "Existing work",
   "Evidence",
   "Scope",
   "Workflow",
@@ -106,7 +107,6 @@ const blank = (): ProjectInput => ({
   platforms: "Web",
   cover: "",
   preview: "software",
-  completed: "",
   nextMilestone: "",
   aiTools: "",
   aiResponsibilities: "",
@@ -149,6 +149,7 @@ function Editor() {
   const existing = data.projects.find((p) => p.id === projectId);
   const [savedId, setSavedId] = useState(projectId);
   const expectedRevision = useRef(existing?.editingRevision ?? 0);
+  const galleryUploadKey = useRef(`project-images:${person.id}:${projectId || crypto.randomUUID()}`);
   const [reloadConfirmation, setReloadConfirmation] = useState(false);
   const [preview, setPreview] = useState(false);
   const task = useTask();
@@ -177,11 +178,11 @@ function Editor() {
         .map((r) => structuredClone(r)),
     }),
   );
-  const allowLeave = useRef(false), alive = useRef(true);
+  const allowLeave = useRef(false), alive = useRef(true), inputRevision = useRef(0);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const workflow = projectWorkflowIssues(input as Project, roles as ProjectRole[]);
   const maxStep = availableStep(workflow);
-  const rawStep = Math.max(0, Math.min(7, Number(params.get("step") ?? maxStep) || 0));
+  const rawStep = Math.max(0, Math.min(6, Number(params.get("step") ?? maxStep) || 0));
   const allowedStep = Math.min(rawStep, maxStep);
   const step = allowedStep;
   useEffect(() => {
@@ -215,6 +216,7 @@ function Editor() {
     }
   });
   const set = (p: Partial<ProjectInput>) => {
+    inputRevision.current++;
     if (p.terms)
       setRoles((current) =>
         current.map((r) =>
@@ -277,6 +279,7 @@ function Editor() {
     void task.run(async () => { const saved = await save(false, target); if (!alive.current) return; setFieldErrors({}); setStep(saved.editingStep ?? Math.min(target, maxStep)); });
   };
   const save = async (publish = false, advanceTo?: number) => {
+    const submittedRevision = inputRevision.current;
     if (
       !isDemoMode &&
       publish &&
@@ -307,15 +310,21 @@ function Editor() {
     );
     if (!alive.current) return p;
     setSavedId(p.id);
-    setInput(current);
+    setInput(latest => {
+      // Inspection callbacks can attach a finished upload while the save/readback is in flight.
+      const changed = Object.fromEntries(Object.keys(latest).filter(key => JSON.stringify(latest[key as keyof ProjectInput]) !== JSON.stringify(input[key as keyof ProjectInput])).map(key => [key, latest[key as keyof ProjectInput]]));
+      return { ...current, ...changed };
+    });
     setRoles(savedRoles);
     setBaseline(JSON.stringify({ input: current, roles: savedRoles }));
     await refresh();
     if (!alive.current) return p;
     if (publish) {
+      if (inputRevision.current !== submittedRevision) throw new ServiceError("CONFLICT", "New changes arrived while saving. Save those changes before publishing; your input has been preserved.");
       await services.projects.publish(p.id);
       await refresh();
       if (!alive.current) return p;
+      if (inputRevision.current !== submittedRevision) throw new ServiceError("CONFLICT", "The saved version was published. New changes arrived during publication and remain unsaved in this editor.");
       allowLeave.current = true;
       navigate(safeReturnPath(params.get("returnTo"), `/projects/${p.id}`));
     } else if (!savedId) {
@@ -456,7 +465,7 @@ function Editor() {
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              if (step < 7) move(step + 1);
+              if (step < 6) move(step + 1);
               else
                 void task.run(
                   () => save(true),
@@ -550,26 +559,10 @@ function Editor() {
               </>
             ) : step === 1 ? (
               <>
-                <Field
-                  label="What Already Exists" name="completed" error={fieldErrors.completed}
-                  required
-                  hint="Name working systems, completed assets or substantive design work. For example: a playable movement prototype with three tested levels."
-                >
-                  <textarea
-                    rows={7}
-                    value={input.completed}
-                    onChange={(e) => set({ completed: e.target.value })}
-                  />
-                </Field>
-                <div className="info-box">
-                  <strong>A pitch alone can remain a draft.</strong>
-                </div>
-              </>
-            ) : step === 2 ? (
-              <>
                 <p className="muted">
                   Add work people can inspect before they apply.
                 </p>
+                <section data-workflow-field="imageMediaIds"><h3>Listing Images</h3><ListingImageManager ids={projectListingImageIds(input)} destinationKey={galleryUploadKey.current} error={fieldErrors.imageMediaIds} onChange={imageMediaIds => set({ imageMediaIds })} /></section>
                 {input.evidence.map((artifact, artifactIndex) => (
                   <details open={artifactIndex === 0}
                     className="evidence-editor" data-workflow-field="evidence" tabIndex={-1}
@@ -728,7 +721,7 @@ function Editor() {
                   Add Evidence Artifact
                 </button>
               </>
-            ) : step === 3 ? (
+            ) : step === 2 ? (
               <>
                 <Field
                   label="Next Milestone" name="nextMilestone" error={fieldErrors.nextMilestone}
@@ -763,7 +756,7 @@ function Editor() {
                   onChange={(terms) => set({ terms })}
                 />
               </>
-            ) : step === 4 ? (
+            ) : step === 3 ? (
               <>
                 <MultiSelect
                   label="Engine or Stack"
@@ -813,7 +806,7 @@ function Editor() {
                   />
                 </Field>
               </>
-            ) : step === 5 ? (
+            ) : step === 4 ? (
               <>
                 <div className="team-person panel">
                   <Avatar person={person} />
@@ -847,7 +840,7 @@ function Editor() {
                   team member.
                 </div>
               </>
-            ) : step === 6 ? (
+            ) : step === 5 ? (
               <>
                 {roles.map((r, i) => (
                   <div
@@ -1158,11 +1151,7 @@ function Editor() {
                     {input.overview ||
                       "Your project overview will appear here."}
                   </p>
-                  <h3>Work Completed</h3>
-                  <p>
-                    {input.completed ||
-                      "Describe completed work in Existing work."}
-                  </p>
+                  <h3>Work You Can Inspect</h3>
                   {input.evidence
                     .filter((e) => e.visibility === "public")
                     .map((e) => (
@@ -1197,7 +1186,7 @@ function Editor() {
 
           </form>
         </div>
-        <aside className="project-editor-help"><h2>{step === 2 ? "Useful Evidence" : "Keep Your Project Clear"}</h2><p>{step === 2 ? "Show the work that already exists and make your contribution easy to understand." : "Describe the current work, the next outcome and the responsibilities you want to share."}</p><ul><li>Use a descriptive title for each artifact.</li><li>Explain what someone can inspect.</li><li>Identify your contribution and relevant limitations.</li></ul><p className="small muted">Recruitment requires at least one public artifact showing substantive work. Your unpublished draft remains private.</p></aside>
+        <aside className="project-editor-help"><h2>{step === 1 ? "Useful Evidence" : "Keep Your Project Clear"}</h2><p>{step === 1 ? "Show the work that already exists and make your contribution easy to understand." : "Describe the current work, the next outcome and the responsibilities you want to share."}</p><ul><li>Use a descriptive title for each artifact.</li><li>Explain what someone can inspect.</li><li>Identify your contribution and relevant limitations.</li></ul><p className="small muted">Recruitment requires at least one public artifact showing substantive work. Your unpublished draft remains private.</p></aside>
       </div>
             <div className="editor-footer">
               <button
@@ -1210,7 +1199,7 @@ function Editor() {
               </button>
               <span className="small muted" role="status">{dirty ? "Unsaved changes" : savedId ? "All changes saved" : "New draft"}</span>
               <div className="actions">
-                {step === 7 && (
+                {step === 6 && (
                   <button
                     type="button"
                     className="button subtle"
@@ -1235,14 +1224,14 @@ function Editor() {
                   disabled={
                     task.pending ||
                     (!isDemoMode &&
-                      step === 7 &&
+                      step === 6 &&
                       (missing.length > 0 || input.visibility !== "public"))
                   }
                 >
                   {controlLabel(
                     task.pending ? (
                       <Pending />
-                    ) : step === 7 ? (
+                    ) : step === 6 ? (
                       "Publish project"
                     ) : (
                       "Save & Continue"
@@ -1252,7 +1241,7 @@ function Editor() {
                 </button>
               </div>
             </div>
-      {preview && <Modal title="Project Preview" onClose={() => setPreview(false)}><div className="project-draft-preview"><ProjectMedia project={model} /><h2>{model.name || "Untitled Project"}</h2><p className="lede">{model.tagline}</p><p className="preserve-lines">{model.overview}</p><h3>Existing Work</h3><p className="preserve-lines">{model.completed}</p><h3>Next Milestone</h3><p className="preserve-lines">{model.nextMilestone}</p><h3>Public Evidence</h3>{model.evidence.filter(artifact => artifact.visibility === "public").map(artifact => <section key={artifact.id}><h4>{artifact.title}</h4><p>{artifact.description}</p><Badge>{enumLabel(artifact.kind)}</Badge>{artifact.mediaId && <MediaLink mediaId={artifact.mediaId} label="Open Stored Attachment" />}</section>)}{modeledRoles.filter(role => role.status === "open").map(role => <section key={role.id}><h3>{role.title || "Untitled Role"}</h3><p>{role.description}</p></section>)}</div></Modal>}
+      {preview && <Modal title="Project Preview" onClose={() => setPreview(false)}><div className="project-draft-preview"><ProjectMedia project={model} /><h2>{model.name || "Untitled Project"}</h2><p className="lede">{model.tagline}</p><p className="preserve-lines">{model.overview}</p><h3>Next Milestone</h3><p className="preserve-lines">{model.nextMilestone}</p><h3>Public Evidence</h3>{model.evidence.filter(artifact => artifact.visibility === "public").map(artifact => <section key={artifact.id}><h4>{artifact.title}</h4><p>{artifact.description}</p><Badge>{enumLabel(artifact.kind)}</Badge>{artifact.mediaId && <MediaLink mediaId={artifact.mediaId} label="Open Stored Attachment" />}</section>)}{modeledRoles.filter(role => role.status === "open").map(role => <section key={role.id}><h3>{role.title || "Untitled Role"}</h3><p>{role.description}</p></section>)}</div></Modal>}
       {blocker.state === "blocked" && (
         <Modal
           title="Leave with Unsaved Changes?"

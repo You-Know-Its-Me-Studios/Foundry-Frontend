@@ -1244,7 +1244,7 @@ function ReportPanel({
           <ErrorNotice error={action.error} />
           <ErrorNotice error={reasons.error} />
           {reasons.error && <button type="button" onClick={() => void reasons.refresh()}>Retry</button>}
-          <Field label="Reason">
+          <Field label="Reason" required>
             <Select
               value={reasonCode}
               aria-label="Reason"

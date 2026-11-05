@@ -1,3 +1,4 @@
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -266,8 +267,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                           </button>
                         </div>
                       ) : (
-                        <img
-                          key={`${media.url}:${previewAttempt}`}
+                        <ResponsiveMedia
+                          key={`${media.mediaId || media.url}:${previewAttempt}`}
+                          mediaId={media.mediaId}
+                          media={media.media}
+                          imageWidth={1280}
+                          sizes="(max-width: 760px) calc(100vw - 48px), 900px"
                           src={media.url}
                           alt={media.alt || p.title}
                           onError={() => setFailedPreview(true)}
@@ -325,7 +330,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                           onClick={() => choosePreview(index)}
                         >
                           {item.kind === "image" ? (
-                            <img src={item.url} alt="" />
+                            <ResponsiveMedia mediaId={item.mediaId} media={item.media} src={item.url} alt="" imageWidth={256} sizes="80px" retryable={false} />
                           ) : (
                             <>
                               <ArrowSquareOut size={22} />
@@ -416,14 +421,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         >
                           Documentation
                         </a>
-                      )}
-                      {p.projectId && (
-                        <Link
-                          className="text-link"
-                          to={`/projects/${p.projectId}`}
-                        >
-                          Related Project
-                        </Link>
                       )}
                       {p.portfolioId && (
                         <Link

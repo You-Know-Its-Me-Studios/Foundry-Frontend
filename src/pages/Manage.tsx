@@ -56,7 +56,7 @@ export function Manage() {
   );
 }
 function ProjectManagement() {
-  const { counts } = useRouteData();
+  const { counts, refresh } = useRouteData();
   const { projectId, tab = "overview" } = useParams();
   const { data, services } = useApp();
   const person = usePerson()!;
@@ -132,7 +132,6 @@ function ProjectManagement() {
             <section className="panel">
               <p className="eyebrow">Next Milestone</p>
               <h2>{p.nextMilestone || "Define the Next Scope"}</h2>
-              <p>{p.completed || "No completed work described yet."}</p>
               <div className="actions">
                 {owner && (
                   <Link className="button" to={`/projects/${p.id}/edit`}>
@@ -216,7 +215,7 @@ function ProjectManagement() {
             {owner && (
               <Link
                 className="button subtle"
-                to={`/projects/${p.id}/edit?step=6`}
+                to={`/projects/${p.id}/edit?step=5`}
               >
                 <Plus size={17} />
                 Edit Roles
@@ -226,7 +225,7 @@ function ProjectManagement() {
           {!recruitmentPolicy(p).apply && (
             <div className="info-box">{recruitmentPolicy(p).reason}</div>
           )}
-          {owner && <RecruitmentSettings project={p} />}
+          {owner && <RecruitmentSettings key={`${p.id}:${p.editingRevision ?? 0}`} project={p} />}
           {owner && (
             <section>
               <h2>Introductions</h2>
@@ -260,11 +259,10 @@ function ProjectManagement() {
                         disabled={task.pending}
                         onClick={() => {
                           void task.run(
-                            () =>
-                              services.projects.setRoleStatus(
-                                r.id,
-                                r.status === "open" ? "closed" : "open",
-                              ),
+                            async () => {
+                              await services.projects.setRoleStatus(r.id, r.status === "open" ? "closed" : "open");
+                              await refresh();
+                            },
                             r.status === "open"
                               ? "Role closed."
                               : "Role reopened.",
@@ -413,7 +411,7 @@ function ProjectManagement() {
             <h2>Project Visibility & Content</h2>
             <Link
               className="button subtle"
-              to={`/projects/${p.id}/edit?step=7`}
+              to={`/projects/${p.id}/edit?step=6`}
             >
               Edit Project Settings <ArrowRight size={17} />
             </Link>
@@ -425,7 +423,7 @@ function ProjectManagement() {
               acceptance. The public page stays visible.
             </p>
             <Badge>{enumLabel(p.recruitment)}</Badge>
-            {owner && <RecruitmentSettings project={p} />}
+            {owner && <RecruitmentSettings key={`${p.id}:${p.editingRevision ?? 0}`} project={p} />}
             <div className="actions mt">
               {p.status === "published" &&
                 (p.recruitment === "active" ? (
@@ -973,6 +971,7 @@ function ModerationQueue() {
 }
 
 function RecruitmentSettings({ project }: { project: Project }) {
+  const { refresh } = useRouteData();
   const { data, services } = useApp(),
     task = useTask();
   const [value, setValue] = useState(project);
@@ -982,8 +981,8 @@ function RecruitmentSettings({ project }: { project: Project }) {
       onSubmit={(e) => {
         e.preventDefault();
         void task.run(
-          () =>
-            services.projects.save(
+          async () => {
+            await services.projects.save(
               {
                 ...project,
                 recruitment: value.recruitment,
@@ -993,7 +992,11 @@ function RecruitmentSettings({ project }: { project: Project }) {
               },
               data.roles.filter((r) => r.projectId === project.id),
               project.id,
-            ),
+              undefined,
+              project.editingRevision ?? 0,
+            );
+            await refresh();
+          },
           "Recruitment settings saved.",
         );
       }}

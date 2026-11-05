@@ -86,7 +86,7 @@ export interface MarketProduct {
   deliverables: string;
   compatibility: string;
   platforms: string[];
-  previews: { kind: "image" | "video"; url: string; alt: string }[];
+  previews: { kind: "image" | "video"; url: string; alt: string; mediaId?: string; media?: import("./models").MediaAttachment }[];
   documentationUrl: string;
   dependencies: { name: string; url: string; license: string }[];
   aiDisclosure: string;
@@ -98,7 +98,6 @@ export interface MarketProduct {
   bundleProductIds: string[];
   freePlay: "anonymous" | "members";
   demoPlay: "anonymous" | "members";
-  projectId?: string;
   portfolioId?: string;
   createdAt: string;
   updatedAt: string;

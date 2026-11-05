@@ -1,3 +1,5 @@
+import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { fileReady, inspectionFailed, inspectionNeedsReview, fileInspectionLabel } from "../domain/file-inspection";
 import { fileApi } from "../files/api";
 import { DotsThree, Storefront, Package } from "@phosphor-icons/react";
@@ -494,7 +496,7 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
                 return (
                   <article className="commerce-studio-product" key={product.id}>
                     {image ? (
-                      <img src={image.url} alt={product.title} />
+                      <ResponsiveMedia mediaId={image.mediaId} media={image.media} src={image.url} alt={product.title} imageWidth={256} sizes="100px" />
                     ) : (
                       <div className="commerce-studio-product-fallback">
                         <Package size={30} />
@@ -1495,6 +1497,14 @@ export function MarketplaceEditor() {
     [confirm, setConfirm] = useState<"publish" | "delist" | "abandon">(),
     [date, setDate] = useState(""),
     [reason, setReason] = useState("");
+  const editRevision = useRef(0);
+  const acknowledgedRevision = useRef<{ id: string; revision: number } | undefined>(undefined);
+  const [saveNotice, setSaveNotice] = useState("");
+  const galleryUpload = useRef({ record: id, savedId: "", key: `marketplace-images:${crypto.randomUUID()}` });
+  if (galleryUpload.current.record !== id) {
+    if (galleryUpload.current.savedId !== id) galleryUpload.current.key = `marketplace-images:${crypto.randomUUID()}`;
+    galleryUpload.current.record = id;
+  }
   const shop =
       account.data?.selectedStore ||
       state.data?.store ||
@@ -1543,7 +1553,7 @@ export function MarketplaceEditor() {
     ).values(),
   ];
   useEffect(() => {
-    if (state.data && !dirty) {
+    if (state.data && !dirty && !(acknowledgedRevision.current?.id === state.data.product.id && state.data.product.revision < acknowledgedRevision.current.revision)) {
       const p = state.data.product;
       setForm({
         revision: p.revision,
@@ -1560,7 +1570,7 @@ export function MarketplaceEditor() {
         deliverables: p.deliverables,
         compatibility: p.compatibility,
         platforms: p.platforms,
-        previews: p.previews,
+        previews: p.previews.map(({ media: _media, ...preview }) => preview),
         documentationUrl: p.documentationUrl,
         dependencies: p.dependencies,
         aiDisclosure: p.aiDisclosure,
@@ -1571,7 +1581,6 @@ export function MarketplaceEditor() {
         demoPlay: p.demoPlay,
         releaseDate: p.releaseDate,
         bundleProductIds: p.bundleProductIds,
-        projectId: p.projectId,
         portfolioId: p.portfolioId,
       });
     }
@@ -1603,7 +1612,8 @@ export function MarketplaceEditor() {
     setParams(next);
   };
   const change = (value: Partial<MarketProductInput>) => {
-    setForm({ ...form, ...value });
+    editRevision.current++; setSaveNotice("");
+    setForm(current => ({ ...current, ...value }));
     setDirty(true);
   };
   return (
@@ -1685,17 +1695,23 @@ export function MarketplaceEditor() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   void task.run(async () => {
+                    const submittedRevision = editRevision.current;
                     const p = await market.saveProduct(
                       shop.id,
                       form,
                       id === "new" ? undefined : id,
                     );
-                    setDirty(false);
+                    acknowledgedRevision.current = { id: p.id, revision: p.revision };
+                    const changedDuringSave = editRevision.current !== submittedRevision;
+                    setDirty(changedDuringSave);
+                    setForm(current => ({ ...current, revision: p.revision }));
+                    setSaveNotice(changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved.");
+                    galleryUpload.current.savedId = p.id;
                     if (id === "new")
                       navigate(`/workspace/marketplace/products/${p.id}`, {
                         replace: true,
                       });
-                    else await state.refresh();
+                    else if (!changedDuringSave) await state.refresh();
                   });
                 }}
               >
@@ -1784,31 +1800,6 @@ export function MarketplaceEditor() {
                       />
                     </Field>
                     <div className="form-grid">
-                      <Field label="Related Project">
-                        <select
-                          value={form.projectId || ""}
-                          onChange={(e) =>
-                            change({ projectId: e.target.value || undefined })
-                          }
-                        >
-                          <option value="">No Project Linked</option>
-                          {core.projects
-                            .filter(
-                              (p) =>
-                                p.ownerId === shop.ownerId ||
-                                core.memberships.some(
-                                  (m) =>
-                                    m.projectId === p.id &&
-                                    m.profileId === shop.ownerId,
-                                ),
-                            )
-                            .map((p) => (
-                              <option value={p.id} key={p.id}>
-                                {p.name}
-                              </option>
-                            ))}
-                        </select>
-                      </Field>
                       <Field label="Related Portfolio Work">
                         <select
                           value={form.portfolioId || ""}
@@ -1863,82 +1854,7 @@ export function MarketplaceEditor() {
                 {editorStage === productStages[1][0] && (
                   <>
                     <h3>Product Previews</h3>
-                    {form.previews.map((p, i) => (
-                      <div className="market-editor-row" key={i}>
-                        <Field label="Preview Type">
-                          <select
-                            value={p.kind}
-                            onChange={(e) =>
-                              change({
-                                previews: form.previews.map((v, n) =>
-                                  n === i
-                                    ? {
-                                        ...v,
-                                        kind: e.target.value as
-                                          "image" | "video",
-                                      }
-                                    : v,
-                                ),
-                              })
-                            }
-                          >
-                            <option value="image">Image</option>
-                            <option value="video">Video Link</option>
-                          </select>
-                        </Field>
-                        <Field label="Preview URL">
-                          <input
-                            type="url"
-                            value={p.url}
-                            onChange={(e) =>
-                              change({
-                                previews: form.previews.map((v, n) =>
-                                  n === i ? { ...v, url: e.target.value } : v,
-                                ),
-                              })
-                            }
-                          />
-                        </Field>
-                        <Field label="Description / Alt Text">
-                          <input
-                            value={p.alt}
-                            maxLength={250}
-                            onChange={(e) =>
-                              change({
-                                previews: form.previews.map((v, n) =>
-                                  n === i ? { ...v, alt: e.target.value } : v,
-                                ),
-                              })
-                            }
-                          />
-                        </Field>
-                        <button
-                          type="button"
-                          className="text-link"
-                          onClick={() =>
-                            change({
-                              previews: form.previews.filter((_, n) => n !== i),
-                            })
-                          }
-                        >
-                          Remove Preview
-                        </button>
-                      </div>
-                    ))}
-                    <button
-                      className="button subtle"
-                      type="button"
-                      onClick={() =>
-                        change({
-                          previews: [
-                            ...form.previews,
-                            { kind: "image", url: "", alt: "" },
-                          ],
-                        })
-                      }
-                    >
-                      Add Preview
-                    </button>
+                    <MarketplacePreviewEditor value={form.previews} onChange={previews => change({ previews })} destinationKey={galleryUpload.current.key} />
                   </>
                 )}
                 {editorStage === productStages[2][0] && (
@@ -2465,6 +2381,7 @@ export function MarketplaceEditor() {
                     </label>
                   </>
                 )}
+                {saveNotice && <p role="status">{saveNotice}</p>}
                 <ErrorBox error={task.error} />
                 <div className="commerce-editor-footer">
                   <span className="small muted" role="status">

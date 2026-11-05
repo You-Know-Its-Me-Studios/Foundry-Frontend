@@ -1,3 +1,4 @@
+import { ListingImageManager, listingImageIds } from "../components/ListingImages";
 import { RESOURCE_LICENSES } from "../domain/resource-licenses";
 import { ResourceLicense } from "../components/ResourceLicense";
 import { resourceFormErrors, resourceServerErrors } from "../domain/resource-validation";
@@ -58,7 +59,6 @@ import {
   Badge,
   Confirm,
   UploadField,
-  MediaImage,
   Unavailable,
   Empty,
 } from "../components/ui";
@@ -302,6 +302,8 @@ export function CommunityEditor() {
     setFocusPath("");
   }, [focusPath, task.pending, fieldErrors]);
   const formIdentity = useRef(`${kind}:${id}`);
+  const editRevision = useRef(0);
+  const adoptingDraft = useRef<string | undefined>(undefined);
   const dirty = useRef(false),
     [form, setForm] = useState<Record<string, any>>(),
     [notice, setNotice] = useState("");
@@ -385,7 +387,7 @@ export function CommunityEditor() {
         "buyerId",
         "targetId",
       ])
-        if (params.get(key)) initial[key] = params.get(key);
+        if (params.get(key) && !(kind === "products" && key === "projectId")) initial[key] = params.get(key);
       if (params.get("kind")) initial.kind = params.get("kind");
       if (
         kind === "campaigns" &&
@@ -454,9 +456,10 @@ export function CommunityEditor() {
   }, []);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty.current && currentLocation.pathname !== nextLocation.pathname,
+      dirty.current && currentLocation.pathname !== nextLocation.pathname && nextLocation.pathname !== adoptingDraft.current,
   );
   const update = (key: string, value: unknown) => {
+    editRevision.current++;
     dirty.current = true;
     setNotice("");
     if (kind === "resources") task.clearError();
@@ -557,27 +560,47 @@ export function CommunityEditor() {
       setFieldErrors(errors);
       if (Object.keys(errors).length) { setFocusPath(Object.keys(errors)[0]); throw new ServiceError("VALIDATION", "Check the highlighted fields.", errors); }
     }
+    const submittedRevision = editRevision.current, submitted = structuredClone(form || {});
     try {
     const saved = await expansionServices.community.save(
       kind,
-      form as CommunityInput<typeof kind>,
+      submitted as CommunityInput<typeof kind>,
       form?.id || (id === "new" ? undefined : id),
     );
-    dirty.current = false;
-    // Keep the authoritative saved form mounted while adopting its permanent URL.
-    // Otherwise the new editor cache key briefly replaces the form with a loader.
+    const changedDuringSave = editRevision.current !== submittedRevision;
+    dirty.current = changedDuringSave;
+    // Adopt server identity/revision while retaining edits and inspection completions
+    // that arrived after this request began. They remain visibly unsaved.
     pageResources.get(`editor:${kind}:${saved.id}`).set(() => saved);
-    setForm(saved as any);
-    setNotice("Saved.");
-    if (publish) {
+    setForm(current => {
+      if (!changedDuringSave) return saved as any;
+      const merged: Record<string, any> = { ...saved };
+      for (const key of new Set([...Object.keys(submitted), ...Object.keys(current || {})])) if (JSON.stringify(current?.[key]) !== JSON.stringify(submitted[key])) {
+        if (current?.[key] === undefined) delete merged[key]; else merged[key] = current[key];
+      }
+      return merged;
+    });
+    if (id === "new") formIdentity.current = `${kind}:${saved.id}`;
+    setNotice(changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved.");
+    if (publish && !changedDuringSave) {
         const next = await expansionServices.community.action(
           kind,
           saved.id,
           "publish",
         );
-        navigate(recordPath(kind, next.id));
+        if (editRevision.current === submittedRevision) navigate(recordPath(kind, next.id));
+        else {
+          dirty.current = true;
+          setForm(current => ({ ...current, id: next.id, state: next.state, revision: next.revision, updatedAt: next.updatedAt }));
+          setNotice("Published. New changes are ready to save.");
+          if (id === "new") {
+            const destination = editorPath(saved.id); adoptingDraft.current = destination.split("?")[0];
+            pageResources.position(`document:${destination}`, { x: window.scrollX, y: window.scrollY });
+            navigate(destination, { replace: true });
+          }
+        }
     } else if (id === "new") {
-      const destination = editorPath(saved.id);
+      const destination = editorPath(saved.id); adoptingDraft.current = destination.split("?")[0];
       pageResources.position(`document:${destination}`, { x: window.scrollX, y: window.scrollY });
       navigate(destination, { replace: true });
     }
@@ -1287,12 +1310,10 @@ export function CommunityEditor() {
                 <p>Before publishing this paid offer or accepting the paid agreement, its seller must have current payment readiness. The server checks the actual seller and offer when you proceed.</p>
                 <Link className="text-link" to="/workspace/billing#creator-payments">Review Creator Payments in Billing & Introductions</Link>
               </section>}
-              {kind === "sessions" && <fieldset className="panel editor-fieldset"><legend>Session Image (Optional)</legend><UploadField destinationKey={`session-image:${id}`} imageOnly label="Session Image" onStored={mediaId => update("mediaIds", [mediaId])} />{form.mediaIds?.[0] && <><MediaImage mediaId={form.mediaIds[0]} alt="Session Image Preview" className="learning-session-image-preview" /><button type="button" className="text-link" onClick={() => update("mediaIds", [])}>Remove Image</button></>}</fieldset>}
-              {kind === "resources" && <fieldset className={`panel editor-fieldset${fieldErrors.thumbnailMediaId ? " editor-fieldset-invalid" : ""}`} data-field="thumbnailMediaId">
-                <legend>Resource Thumbnail</legend>
-                <p className="hint">Choose an image for the Learning Resources card. Required to publish; you can save a draft without it.</p>
-                {form.thumbnailMediaId && <MediaImage mediaId={form.thumbnailMediaId} media={form.thumbnail?.id === form.thumbnailMediaId ? form.thumbnail : undefined} alt="Resource thumbnail preview" className="resource-thumbnail-preview" sizes="(max-width: 600px) calc(100vw - 80px), 360px" />}
-                <UploadField destinationKey={thumbnailUpload.current.key} imageOnly label="Thumbnail" name="thumbnailMediaId" error={fieldErrors.thumbnailMediaId} initialMediaId={form.thumbnailMediaId || undefined} onStored={mediaId => update("thumbnailMediaId", mediaId)} onRemove={() => update("thumbnailMediaId", "")} />
+              {["resources", "sessions", "products"].includes(kind) && <fieldset className={`panel editor-fieldset${fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds ? " editor-fieldset-invalid" : ""}`} data-field={kind === "resources" ? "thumbnailMediaId" : "imageMediaIds"}>
+                <legend>{kind === "resources" ? "Resource Thumbnail & Images" : "Listing Images"}</legend>
+                {kind === "resources" && <p className="hint">A thumbnail is required to publish. You can save a draft without images.</p>}
+                <ListingImageManager ids={listingImageIds(form)} destinationKey={thumbnailUpload.current.key} thumbnail={kind === "resources"} error={fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds} onChange={imageMediaIds => { update("imageMediaIds", imageMediaIds); if (kind === "resources") update("thumbnailMediaId", imageMediaIds[0] || ""); }} />
               </fieldset>}
               {[...new Set(fields.map((f) => f.group || "Details"))].map(
                 (group) => (

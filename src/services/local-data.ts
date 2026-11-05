@@ -5,7 +5,7 @@ import type { DataQuery, DataScope, ScopedView } from "./data";
 export async function localData(scope: DataScope, query: DataQuery = {}, signal?: AbortSignal): Promise<ScopedView> {
   const { services } = await import("./index");
   const source = await services.view(signal), actor = source.session.profileId;
-  const keys = ["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "follows", "notifications", "media", "reports", "blockedPeople"] as const;
+  const keys = ["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "notifications", "media", "reports", "blockedPeople"] as const;
   const view = { ...source, ...Object.fromEntries(keys.map(key => [key, []])), pages: {} } as ScopedView;
   const add = (key: typeof keys[number], rows: any[]) => { const found = new Map([...view[key], ...rows].map(row => [row.id, row])); (view[key] as any[]) = [...found.values()]; };
   const paginate = <T,>(key: string, rows: T[]) => {
@@ -39,10 +39,11 @@ export async function localData(scope: DataScope, query: DataQuery = {}, signal?
     add("profiles", source.profiles.filter(person => rows.some(row => [row.applicantId, row.personId, row.senderId, row.recipientId].includes(person.id))));
     if (query.targetId) add("offers", source.offers.filter(offer => offer.applicationId === query.targetId || offer.invitationId === query.targetId));
   } else if (scope === "library") {
+    if (![undefined, "", "projects", "people", "compare", "analytics", "searches", "activity"].includes(collection)) throw new Error("Choose a library list.");
     if (collection === "searches") add("savedSearches", paginate("searches", source.savedSearches));
-    else if (collection === "activity") { add("updates", paginate("activity", source.updates.filter(update => update.status === "published" && source.follows.some(follow => follow.projectId === update.projectId)))); projects(view.updates.map(update => update.projectId)); add("notifications", source.notifications.filter(notice => notice.kind === "updates").slice(0, 5)); }
+    else if (collection === "activity") add("notifications", paginate("activity", source.notifications.filter(notice => notice.kind === "updates" && notice.id.startsWith("market:"))));
     else if (collection === "people") { const saved = source.saved.filter(item => item.kind === "person"); const rows = paginate("people", source.profiles.filter(person => saved.some(item => item.targetId === person.id))); add("profiles", rows); add("saved", saved.filter(item => rows.some(person => person.id === item.targetId))); }
-    else { const follows = collection === "following"; const rows = source.projects.filter(project => follows ? source.follows.some(follow => follow.projectId === project.id) : source.saved.some(item => item.kind === "project" && item.targetId === project.id)); projects(paginate(collection || "projects", rows).map(project => project.id)); }
+    else { const rows = source.projects.filter(project => source.saved.some(item => item.kind === "project" && item.targetId === project.id)); projects(paginate(collection || "projects", rows).map(project => project.id)); }
   } else if (scope === "profile-edit") {
     if (collection !== "profile" && collection !== "blockedPeople") add("media", paginate("media", source.media.filter(file => file.ownerId === actor)));
     if (collection !== "profile" && collection !== "media") add("blockedPeople", paginate("blockedPeople", source.blockedPeople));
@@ -58,7 +59,6 @@ export async function localData(scope: DataScope, query: DataQuery = {}, signal?
   }
   const projectIds = view.projects.map(project => project.id), profileIds = view.profiles.map(person => person.id);
   add("saved", source.saved.filter(item => item.kind === "project" ? projectIds.includes(item.targetId) : profileIds.includes(item.targetId)));
-  add("follows", source.follows.filter(item => projectIds.includes(item.projectId)));
   const mediaIds = [...view.profiles.flatMap(person => person.portfolio.map(item => item.mediaId)), ...view.projects.flatMap(project => project.evidence.map(item => item.mediaId))];
   add("media", source.media.filter(file => mediaIds.includes(file.id)));
   return view;

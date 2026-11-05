@@ -1,3 +1,4 @@
+import { ListingImageCarousel, listingImageIds } from "../components/ListingImages";
 import { LearningDetailFrame, LearningRecordLayout, LearningRecordAside, SessionArtwork, SessionRelatedResource } from "../courses/LearningRecordLayout";
 import { PageNavigation } from "../components/PageNavigation";
 import { BrowseReturn } from "../components/BrowseReturn";
@@ -74,13 +75,13 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     dialog === "invite" ? personId : undefined,
   );
   const record = state.data as any;
-  const joined = useRelatedData({ profileIds: [record?.ownerId, record?.memberId, record?.subjectId, record?.expertId, record?.buyerId, record?.sellerId, record?.mentorId, ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key => (Array.isArray(record?.[key]) ? record[key] : []).map((member: any) => typeof member === "string" ? member : member.profileId || member.personId))].filter(Boolean).join(","), projectIds: [record?.projectId, ...(record?.projectIds || [])].filter(Boolean).join(",") }, !!record && !record.related);
+  const joined = useRelatedData({ profileIds: [record?.ownerId, record?.memberId, record?.subjectId, record?.expertId, record?.buyerId, record?.sellerId, record?.mentorId, ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key => (Array.isArray(record?.[key]) ? record[key] : []).map((member: any) => typeof member === "string" ? member : member.profileId || member.personId))].filter(Boolean).join(","), projectIds: kind === "products" ? "" : [record?.projectId, ...(record?.projectIds || [])].filter(Boolean).join(",") }, !!record && !record.related);
   const app = mergeView(base, record?.related || joined.data);
   const r = record,
     administrator = (account.data as any)?.administrator,
     own = !!person && (r?.ownerId === person.id || administrator),
     author = app.profiles.find((p) => p.id === r?.ownerId),
-    project = app.projects.find((p) => p.id === r?.projectId);
+    project = kind === "products" ? undefined : app.projects.find((p) => p.id === r?.projectId);
   const act = async (action: string, input: Record<string, unknown> = {}) => {
     const result = await expansionServices.community.action(
       kind,
@@ -242,7 +243,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             </header>
             }>
               <article className="resource-body content-stack">
-                {kind === "sessions" && <SessionArtwork id={r.id} mediaId={r.mediaIds?.[0]} />}
+                {["resources", "sessions", "products"].includes(kind) && listingImageIds(r).length > 0 ? <ListingImageCarousel key={`${kind}:${r.id}`} title={r.title} images={listingImageIds(r).map(mediaId => ({ id: mediaId, mediaId, media: r.images?.find((item: { id: string }) => item.id === mediaId) || (r.thumbnail?.id === mediaId ? r.thumbnail : undefined) }))} /> : kind === "sessions" ? <SessionArtwork id={r.id} /> : null}
                 <CommunityBody
                   kind={kind}
                   sessionPart={kind === "sessions" ? "content" : undefined}
@@ -323,35 +324,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                         </button>
                       )}
                       {kind === "sessions" && !r.cancelledAt && r.state !== "draft" && <button className="button danger" type="button" disabled={task.pending} onClick={() => open("cancel-session")}>Cancel {r.kind === "challenge" ? "Challenge" : "Session"}</button>}
-                      {["resources", "products"].includes(kind) &&
-                        r.reviewState !== "approved" && (
-                          <button
-                            className="button subtle"
-                            disabled={task.pending}
-                            onClick={() =>
-                              void task.run(() => act("submit-review"))
-                            }
-                          >
-                            Submit for Publication Review
-                          </button>
-                        )}
-                      {administrator && r.reviewState === "pending" && (
-                        <button
-                          className="button subtle"
-                          disabled={task.pending}
-                          onClick={() => void task.run(() => act("approve"))}
-                        >
-                          Approve for Publication
-                        </button>
-                      )}
-                      {administrator && r.reviewState === "pending" && (
-                        <button
-                          className="text-link"
-                          onClick={() => open("reject")}
-                        >
-                          Return with Feedback
-                        </button>
-                      )}
                       {administrator && kind === "partners" && !r.confirmed && (
                         <button
                           className="button subtle"
@@ -436,7 +408,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             ].includes(dialog) ||
               (dialog === "submit" && kind === "sessions")) && (
               <Field
-                label={dialog === "deliver" ? "Delivery Notes" : "Note"}
+                label={dialog === "deliver" ? "Delivery Notes" : dialog === "report" ? "Reason" : "Note"}
                 required
               >
                 <textarea

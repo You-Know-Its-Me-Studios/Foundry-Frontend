@@ -8,7 +8,7 @@ import { workspaceServices } from "../services/workspace";
 import { AppContext, useApp } from "./state";
 import { useExpansion } from "./expansion";
 
-const arrays = ["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "follows", "notifications", "media", "reports", "blockedPeople"] as const;
+const arrays = ["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "notifications", "media", "reports", "blockedPeople"] as const;
 export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData {
   if (!related) return base;
   const next = { ...base };
@@ -99,9 +99,9 @@ function routeQuery(path: string, params: URLSearchParams): { scope: DataScope; 
   if (parts[1] === "projects") return { scope: "workspace-projects", query: { ...query, collection: params.get("tab") || "all" } };
   if (parts[1] === "recruitment") return { scope: "recruitment", query: { ...query, collection: params.get("tab") === "interest" ? "expressionsOfInterest" : params.get("tab") === "incoming" ? "applications" : params.get("tab") || "applications", direction: params.get("direction") || (params.get("tab") === "incoming" ? "incoming" : "outgoing"), projectId: params.get("project") || undefined } };
   if (["applications", "invitations", "offers"].includes(parts[1]) && parts[2]) return { scope: "recruitment", query: { ...query, targetId: parts[2], collection: parts[1] } };
-  if (["saved", "following", "updates", "searches", "compare", "analytics"].includes(parts[1])) {
+  if (["saved", "updates", "searches", "compare", "analytics"].includes(parts[1])) {
     const collection = parts[1] === "saved" ? params.get("tab") || "projects" : parts[1] === "updates" ? "activity" : parts[1] === "searches" ? "searches" : parts[1];
-    if (!["resources", "products", "courses"].includes(collection)) return { scope: "library", query: { ...query, collection } };
+    if (!["resources", "products", "courses", "following"].includes(collection)) return { scope: "library", query: { ...query, collection } };
   }
   if (["settings", "publishing", "portfolio", "editor"].includes(parts[1])) return { scope: "profile-edit", query: { ...query, collection: parts[1] === "settings" && params.get("tab") === "privacy" ? "blockedPeople" : "profile" } };
 }

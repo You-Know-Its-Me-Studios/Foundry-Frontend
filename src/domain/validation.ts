@@ -166,8 +166,6 @@ export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
     missing.push("A clear pitch of at least 15 characters");
   if (p.overview.trim().length < 80)
     missing.push("An overview of at least 80 characters");
-  if (p.completed.trim().length < 30)
-    missing.push("Specific work already completed (at least 30 characters)");
   if (!p.nextMilestone.trim()) missing.push("A defined next milestone");
   if (!p.stack.some((x) => x.trim()) || !p.platforms.trim())
     missing.push("Tools or stack and target platforms");
@@ -191,11 +189,7 @@ export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
       "A public evidence artifact with a link or stored attachment and a substantive description (at least 30 characters); a cover image does not count",
     );
   if (
-    !roles.some((r) => r.status === "open") &&
-    !(
-      p.recruitment === "interest" &&
-      (p.interestNeeds || "").trim().length >= 30
-    )
+    !roles.some((r) => r.status === "open")
   )
     missing.push(
       "At least one open role with work expectations and structured compensation",

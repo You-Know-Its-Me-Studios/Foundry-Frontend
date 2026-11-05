@@ -69,7 +69,6 @@ const unloadedView: ViewData = {
   updates: [],
   milestones: [],
   saved: [],
-  follows: [],
   notifications: [],
   media: [],
   reports: [],

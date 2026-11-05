@@ -27,12 +27,6 @@ const groups = [
         app: "messages",
         email: "messagesEmail",
       },
-      {
-        name: "Followed project updates",
-        description: "Updates from projects you follow.",
-        app: "updates",
-        email: "updatesEmail",
-      },
     ],
   },
   {

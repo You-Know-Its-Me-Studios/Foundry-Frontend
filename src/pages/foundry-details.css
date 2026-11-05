@@ -21,7 +21,6 @@
 .project-detail-page .next-block { padding:0; margin-top:16px; background: none; border: 0; }
 .project-detail-page .next-block .eyebrow { font-size:20px; font-weight: 600; color: var(--text); }
 .project-detail-page .next-block h3 { font-size:16px; font-weight: 400; line-height: 1.5; margin:6px 0 0; }
-.project-detail-page .completed-block { padding:14px; margin:16px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .project-evidence-layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap:16px; }
 .project-detail-page .project-cover { margin:0; width: 100%; }
 .project-detail-page .project-cover > :is(img,.project-media,.project-evidence-preview) { width: 100%; height: 140px; object-fit: cover; }
@@ -35,8 +34,8 @@
 .project-role-preview span span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size:15px; line-height: 1.4; color: var(--muted); }
 .project-role-preview small { display: block; font-size:14px; color: var(--muted); }
 .project-contribution-summary > .button { margin-top:14px; width: 100%; }
-.project-follow-actions { display: flex; gap:12px; margin-top:10px; }
-.project-follow-actions > .button { flex: 1; width: auto; }
+.project-save-actions { display: flex; gap:12px; margin-top:10px; }
+.project-save-actions > .button { flex: 1; width: auto; }
 .project-team-preview { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:12px; }
 .project-team-preview > a { display: flex; flex-direction: column; align-items: center; gap:6px; min-width: 0; color: var(--text); text-align: center; font-size:13px; overflow-wrap: anywhere; }
 .project-team-preview .avatar { width: 32px; height: 32px; }
@@ -110,9 +109,6 @@
 .person-detail .project-sidebar .browse-card-description { font-size:13px; }
 @media(min-width:801px) { .person-detail .detail-section > .professional-entry { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); gap:4px 16px; } .person-detail .detail-section > .professional-entry > :is(h3,strong,.small) { grid-column: 1; margin:0; } .person-detail .detail-section > .professional-entry > p:not(.small) { grid-column: 2; grid-row: 1/span 3; margin:0; } .person-detail .detail-section > .professional-entry > details { grid-column: 2; } }
 
-.project-detail-page .completed-block { display: block; padding:10px 14px; }
-.project-detail-page .completed-block > summary { font:600 14px/1.3 var(--body); padding:4px 0; color: var(--text); }
-.project-detail-page .completed-block > p { margin:12px 0 0; font-size:14px; }
 .project-detail-page .project-metadata > summary { font-size:14px; line-height: 1.3; color: var(--text); padding:0; }
 .project-detail-page .project-sidebar > section:has(a[href="#updates"]) > p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; line-height: 1.4; }
 

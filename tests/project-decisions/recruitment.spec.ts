@@ -1,0 +1,98 @@
+import { test, expect, type Page } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+
+async function login(page: Page, email: string, password: string, next: string) {
+  await page.goto(`/sign-in?next=${encodeURIComponent(next)}`);
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await expect(page).not.toHaveURL(/sign-in/);
+}
+
+test("public recruitment follows roles while owner/team retain the same project and retired UI is absent", async ({ page, browser }) => {
+  const fixture = await (await page.request.get("http://localhost:3028")).json();
+  const projectPath = `/projects/${fixture.projectId}`, managePath = `/manage/${fixture.projectId}/recruitment`;
+  await mkdir("artifacts/project-decisions", { recursive: true });
+  await login(page, fixture.owner.email, fixture.password, managePath);
+  const first = page.locator(".manage-role-list .panel").filter({ has: page.getByRole("heading", { name: "First Browser Role", exact: true }) });
+  const second = page.locator(".manage-role-list .panel").filter({ has: page.getByRole("heading", { name: "Second Browser Role", exact: true }) });
+  await expect(first.getByRole("button", { name: "Close Role", exact: true })).toBeVisible();
+  const anonymous = await browser.newContext({ baseURL: "http://localhost:5194", viewport: { width: 1440, height: 1000 } });
+  const publicPage = await anonymous.newPage();
+  await publicPage.goto(projectPath);
+  await expect(publicPage.getByRole("heading", { name: "Long-Lived Browser Project", exact: true })).toBeVisible();
+  await expect(publicPage.getByText("What Already Exists", { exact: true })).toHaveCount(0);
+  await expect(publicPage.getByText("Private instructions must not appear", { exact: false })).toHaveCount(0);
+  await expect(publicPage.getByRole("button", { name: /Follow Updates/ })).toHaveCount(0);
+  await publicPage.screenshot({ path: "artifacts/project-decisions/public-open-roles.png", fullPage: true });
+  await page.getByLabel("Recruitment Status", { exact: true }).selectOption("interest");
+  await page.getByRole("button", { name: "Save Recruitment Settings", exact: true }).click();
+  await expect(page.getByText("Recruitment settings saved.", { exact: true })).toBeVisible();
+  await publicPage.reload();
+  await expect(publicPage.getByText("The owner is accepting introductions before opening applications.", { exact: true }).first()).toBeVisible();
+  await page.getByLabel("Recruitment Status", { exact: true }).selectOption("active");
+  await page.getByRole("button", { name: "Save Recruitment Settings", exact: true }).click();
+  await expect(page.getByLabel("Recruitment Status", { exact: true })).toHaveValue("active");
+
+  await first.getByRole("button", { name: "Close Role", exact: true }).click();
+  await expect(first.getByRole("button", { name: "Reopen Role", exact: true })).toBeVisible();
+  await publicPage.reload();
+  await expect(publicPage.getByRole("heading", { name: "Long-Lived Browser Project", exact: true })).toBeVisible();
+  await second.getByRole("button", { name: "Close Role", exact: true }).click();
+  await expect(second.getByRole("button", { name: "Reopen Role", exact: true })).toBeVisible();
+  await publicPage.reload();
+  await expect(publicPage.getByRole("heading", { name: "Long-Lived Browser Project", exact: true })).toHaveCount(0);
+  await expect(publicPage.getByText(/unavailable/i).first()).toBeVisible();
+  await page.screenshot({ path: "artifacts/project-decisions/owner-closed-roles.png", fullPage: true });
+  const team = await browser.newContext({ baseURL: "http://localhost:5194" }), teamPage = await team.newPage();
+  await login(teamPage, fixture.member.email, fixture.password, projectPath);
+  await expect(teamPage.getByRole("heading", { name: "Long-Lived Browser Project", exact: true })).toBeVisible();
+  await teamPage.getByRole("button", { name: "Report Listing", exact: true }).click();
+  const reason = teamPage.getByRole("dialog").getByLabel("Reason", { exact: false });
+  await expect(reason).toBeVisible();
+  await expect(reason).toHaveAttribute("aria-required", "true");
+  await expect(teamPage.getByRole("dialog").locator("label").filter({ hasText: "Reason" })).toContainText("*");
+  await teamPage.getByRole("dialog").screenshot({ path: "artifacts/project-decisions/report-required-reason.png" });
+  await teamPage.keyboard.press("Escape");
+  await first.getByRole("button", { name: "Reopen Role", exact: true }).click();
+  await expect(first.getByRole("button", { name: "Close Role", exact: true })).toBeVisible();
+  await publicPage.reload();
+  await expect(publicPage.getByRole("heading", { name: "Long-Lived Browser Project", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Edit Roles", exact: true }).click();
+  await expect(page).toHaveURL(/step=5/);
+  await expect(page.getByRole("heading", { name: "Open Roles", exact: true })).toBeVisible();
+  await expect(page.getByText("What Already Exists", { exact: true })).toHaveCount(0);
+  await page.screenshot({ path: "artifacts/project-decisions/project-editor-roles.png", fullPage: true });
+  await page.goto(`${projectPath}/edit?step=1`);
+  await page.getByRole("button", { name: "Add Image", exact: true }).click();
+  const uploaded = page.waitForResponse(response => new URL(response.url()).pathname === "/api/media" && response.request().method() === "POST");
+  await page.getByRole("dialog").locator('input[type="file"]').setInputFiles({ name: "project-save-race.png", mimeType: "image/png", buffer: Buffer.from(fixture.image, "base64") });
+  const uploadedId = (await (await uploaded).json()).id;
+  await page.keyboard.press("Escape");
+  let releaseSave!: () => void;
+  const saveHeld = new Promise<void>(resolve => { releaseSave = resolve; });
+  await page.route(`**/api/projects/${fixture.projectId}`, async route => {
+    if (route.request().method() !== "PUT") { await route.continue(); return; }
+    const response = await route.fetch();
+    await saveHeld;
+    await route.fulfill({ response });
+  });
+  await page.getByRole("button", { name: "Save Changes", exact: true }).click();
+  await expect(page.locator(".listing-image-list > li")).toHaveCount(1);
+  releaseSave();
+  await expect(page.getByRole("button", { name: "Save Changes", exact: true })).toBeEnabled();
+  await expect(page.locator(".listing-image-list > li")).toHaveCount(1);
+  await expect(page.getByText("Unsaved changes", { exact: true })).toBeVisible();
+  await page.unroute(`**/api/projects/${fixture.projectId}`);
+  await page.getByRole("button", { name: "Save Changes", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Save Changes", exact: true })).toBeEnabled();
+  await page.reload();
+  await expect(page.locator(".listing-image-list > li")).toHaveCount(1);
+  await page.screenshot({ path: "artifacts/project-decisions/project-image-retained-after-save.png", fullPage: true });
+  const records = await (await page.request.get("http://localhost:3028/records")).json();
+  expect(records.project).toMatchObject({ id: fixture.projectId, status: "published", recruitment: "active", completed: "Historical private user information must remain stored." });
+  expect(records.project.imageMediaIds).toEqual([uploadedId]);
+  expect(records.memberships).toBe(2);
+  expect(records.roles).toHaveLength(2);
+  await anonymous.close(); await team.close();
+});

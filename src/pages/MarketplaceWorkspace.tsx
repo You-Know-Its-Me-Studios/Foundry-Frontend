@@ -1,3 +1,4 @@
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { ShoppingBag } from "@phosphor-icons/react";
 import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useState } from "react";
@@ -147,7 +148,11 @@ export function MarketplaceLibrary() {
                         {item.product.previews.find(
                           (preview) => preview.kind === "image",
                         ) ? (
-                          <img
+                          <ResponsiveMedia
+                            mediaId={item.product.previews.find(preview => preview.kind === "image")?.mediaId}
+                            media={item.product.previews.find(preview => preview.kind === "image")?.media}
+                            imageWidth={768}
+                            sizes="(max-width: 760px) calc(100vw - 48px), 360px"
                             src={
                               item.product.previews.find(
                                 (preview) => preview.kind === "image",

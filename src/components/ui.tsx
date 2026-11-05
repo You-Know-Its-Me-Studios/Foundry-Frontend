@@ -590,7 +590,7 @@ export function ProjectMedia({
   return (
     <div className="project-evidence-preview">
       <span>{project.name}</span>
-      <p>{project.completed || project.tagline}</p>
+      <p>{project.tagline}</p>
     </div>
   );
 }
@@ -1023,7 +1023,7 @@ export function ReportButton({
               }, "Report added to the moderator queue.");
             }}
           >
-            <Field label="Reason">
+            <Field label="Reason" required>
               <select
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}

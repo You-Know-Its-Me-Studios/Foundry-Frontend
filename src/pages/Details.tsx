@@ -1,3 +1,5 @@
+import { projectListingImageIds } from "../domain/project-media";
+import { ListingImageCarousel } from "../components/ListingImages";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-details.css";
 import { PageNavigation } from "../components/PageNavigation";
@@ -70,14 +72,12 @@ import {
 } from "../components/ui";
 export function ProjectDetail() {
   const { projectId } = useParams();
-  const navigate = useNavigate();
   const location = useLocation();
-  const { data, services } = useApp();
+  const { data } = useApp();
   const routeState = useRouteData();
   const person = usePerson();
   const p = data.projects.find((p) => p.id === projectId);
   useEngagementTracking("project", p?.id);
-  const task = useTask();
   const sectionFromHash = location.hash.slice(1), sectionFromQuery = new URLSearchParams(location.search).get("tab") || "overview";
   const selectedSection = ["evidence", "roles", "updates", "team"].includes(sectionFromHash) ? sectionFromHash : ["evidence", "roles", "updates", "team"].includes(sectionFromQuery) ? sectionFromQuery : "overview";
   const sectionDestination = (section: string) => { const query = new URLSearchParams(location.search); section === "overview" ? query.delete("tab") : query.set("tab", section); query.delete("page"); query.delete("collection"); return { pathname: location.pathname, search: query.size ? `?${query}` : "", hash: "" }; };
@@ -89,7 +89,6 @@ export function ProjectDetail() {
     (u) => u.projectId === p.id && u.status === "published",
   );
   const milestones = data.milestones.filter((m) => m.projectId === p.id);
-  const follows = data.follows.some((f) => f.projectId === p.id);
   return (
     <PageFrame className="detail-page project-detail-page">
       <div className="container detail-top">
@@ -140,7 +139,6 @@ export function ProjectDetail() {
             <p className="eyebrow">The Project</p>
             <h2>What We’re Making</h2>
             <p className="body-large">{p.overview}</p>
-            <details className="completed-block"><summary>What Already Exists</summary><p>{p.completed}</p></details>
             <div className="next-block">
               <span className="eyebrow">Next Milestone</span>
               <h3>{p.nextMilestone}</h3>
@@ -148,7 +146,7 @@ export function ProjectDetail() {
           </section>}
           {["overview", "evidence"].includes(selectedSection) && <section id="evidence" className="detail-section">
             <h2>Work You Can Inspect</h2>
-            <div className="project-evidence-layout"><figure className="project-cover"><ProjectMedia project={p} large /></figure>
+            <div className="project-evidence-layout"><figure className="project-cover">{projectListingImageIds(p).length ? <ListingImageCarousel key={p.id} title={p.name} images={projectListingImageIds(p).map(mediaId => ({ id: mediaId, mediaId }))} /> : <ProjectMedia project={p} large />}</figure>
             <div className="evidence-list">
               {p.evidence.map((e) => (
                 <article className="evidence-card" key={e.id}>
@@ -194,7 +192,6 @@ export function ProjectDetail() {
             {!recruitmentPolicy(p).apply && (
               <div className="info-box">
                 {recruitmentPolicy(p).reason}
-                {p.interestNeeds && <p>{p.interestNeeds}</p>}
               </div>
             )}
             {roles.length ? (
@@ -233,7 +230,7 @@ export function ProjectDetail() {
             ) : (
               <Empty
                 title="No Roles Listed Yet"
-                body="The owner is still defining the next contribution. Follow this project for updates."
+                body="The owner is still defining the next contribution. Check back when another role opens."
               />
             )}
             <DataPagination collection="roles" selectCollection />
@@ -324,29 +321,8 @@ export function ProjectDetail() {
           {selectedSection === "overview" && <><Freshness projectId={p.id} /><ProjectExtras projectId={p.id} /></>}
         </div>
         <aside className="project-sidebar">
-          <section className="sidebar-box project-contribution-summary"><h2>Where You Could Contribute</h2><p>{p.interestNeeds || "Review the open roles and the contribution each one needs."}</p>{roles.filter(role => role.status === "open").slice(0, 3).map(role => <BrowseLink key={role.id} to={`/projects/${p.id}/roles/${role.id}`} className="project-role-preview"><FileText size={25} /><span><strong>{role.title}</strong><span>{role.description}</span><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><ArrowRight size={18} /></BrowseLink>)}<Link className="button full" to={sectionDestination("roles")}>View Open Roles</Link><div className="actions project-follow-actions"><SaveButton kind="project" targetId={p.id} />            <button
-              className="button subtle full"
-              disabled={task.pending}
-              onClick={() => {
-                if (!person) {
-                  navigate(`/sign-in?next=${encodeURIComponent(`/projects/${p.id}`)}`);
-                  return;
-                }
-                void task.run(
-                  () => services.library.follow(p.id, !follows),
-                  follows
-                    ? "Unfollowed project."
-                    : "Following project updates.",
-                );
-              }}
-            >
-              {controlLabel(
-                follows ? <Check size={18} /> : <Users size={18} />,
-              )}
-              {controlLabel(" ")}
-              {controlLabel(follows ? "Following updates" : "Follow updates")}
-            </button>
-            <ErrorBox error={task.error} /></div><InterestAction project={p} /></section>
+          <section className="sidebar-box project-contribution-summary"><h2>Where You Could Contribute</h2><p>{recruitmentPolicy(p).reason}</p>{roles.filter(role => role.status === "open").slice(0, 3).map(role => <BrowseLink key={role.id} to={`/projects/${p.id}/roles/${role.id}`} className="project-role-preview"><FileText size={25} /><span><strong>{role.title}</strong><span>{role.description}</span><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><ArrowRight size={18} /></BrowseLink>)}<Link className="button full" to={sectionDestination("roles")}>View Open Roles</Link><div className="actions project-save-actions"><SaveButton kind="project" targetId={p.id} />
+            </div><InterestAction project={p} /></section>
           <section className="sidebar-box"><div className="section-heading"><h2>Team <span className="muted">({routeState.counts?.memberships ?? team.length})</span></h2><Link className="text-link" to={sectionDestination("team")}>View Team →</Link></div><div className="project-team-preview">{team.map(member => { const profile = data.profiles.find(profile => profile.id === member.profileId); return profile ? <Link key={member.id} to={`/people/${profile.id}`}><Avatar person={profile} size="medium" /><span>{profile.name}</span></Link> : <span key={member.id}>Private Profile</span>; })}</div></section>
           {updates.length > 0 && <section className="sidebar-box"><div className="section-heading"><h2>{Number(new URLSearchParams(location.search).get("page") || 1) === 1 ? "Latest Update" : "Project Update"}</h2><DateLabel value={updates[0].createdAt} /></div><h3>{updates[0].title}</h3><p>{updates[0].body}</p><Link className="text-link" to={sectionDestination("updates")}>Read Updates →</Link></section>}
           <details className="sidebar-box project-metadata"><summary>Project Details</summary>

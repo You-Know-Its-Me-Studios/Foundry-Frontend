@@ -36,7 +36,7 @@ export class BrowserPersistence implements PersistenceAdapter {
         return undefined;
       }
       const data = migrateDomain(raw);
-      if (raw.schemaVersion !== data.schemaVersion) {
+      if (raw.schemaVersion !== data.schemaVersion || Object.hasOwn(raw, "follows") || raw.notifications?.length !== data.notifications.length) {
         data.revision = raw.revision + 1;
         await tx.store.put(data, "domain");
       }
@@ -101,6 +101,11 @@ export class BrowserPersistence implements PersistenceAdapter {
           "STORAGE",
           "Saved preferences need a newer Foundry version.",
         );
+      if (record?.value && (Object.hasOwn(record.value, "updates") || Object.hasOwn(record.value, "updatesEmail"))) {
+        delete record.value.updates;
+        delete record.value.updatesEmail;
+        await db.put("state", record, key);
+      }
       return record?.value as NotificationSettings | undefined;
     });
   }

@@ -21,7 +21,7 @@ beforeEach(() => {
   Object.defineProperty(document, "fonts", { configurable: true, value: { ready: Promise.resolve() } });
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   const person = { id: "member", name: "Test Member", avatar: "", moderator: false };
-  const collections = Object.fromEntries(["projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "follows", "notifications", "media", "reports", "blockedPeople"].map(key => [key, []]));
+  const collections = Object.fromEntries(["projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "notifications", "media", "reports", "blockedPeople"].map(key => [key, []]));
   const data = { ...collections, profiles: [person], schemaVersion: 6, revision: 1, config: { latency: 0, failNext: null }, session: { profileId: person.id } } as unknown as ViewData;
   const resources = new PageResourceCache();
   const workspace = { profileId: person.id, areas: [], stores: [], ownedProjectIds: [], attention: [], counts: { projects: 0, resources: 0, sessions: 0, feedback: 0, submissions: 0, orders: 0 } };

@@ -1,3 +1,4 @@
+import { CourseImageGalleryEditor } from "./CourseImageGalleryEditor";
 import { Field } from "../components/ui";
 import { useId } from "react";
 import type { CourseData, CourseFile } from "../domain/courses";
@@ -23,7 +24,7 @@ export function CourseDetailsFields({ data, change, options, files, error, ...up
   return <div className="form-stack">
     <h2>Course Details</h2>{field("title", "Course Title")}{field("summary", "Summary", true)}{field("description", "Course Overview", true)}
     <div data-course-path="difficulty"><Field label="Difficulty" error={error("difficulty")}><select value={data.difficulty || ""} onChange={event => change(current => ({ ...current, difficulty: event.target.value as CourseData["difficulty"] || undefined }))}><option value="">Select Difficulty</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></Field></div>
-    <CourseMediaPicker {...upload} label={data.thumbnailId ? "Replace Thumbnail" : "Upload Thumbnail"} path="thumbnailId" value={data.thumbnailId} kind="image" change={thumbnailId => change(current => ({ ...current, thumbnailId }))} files={files} error={error("thumbnailId")} />
+    <CourseImageGalleryEditor {...upload} ids={data.imageIds ?? (data.thumbnailId ? [data.thumbnailId] : [])} onChange={imageIds => change(current => ({ ...current, imageIds, thumbnailId: imageIds[0] }))} files={files} error={error("thumbnailId") || error("imageIds")} />
     <CourseChoices label="Categories" path="categories" options={options.categories} value={data.categories} change={categories => change(current => ({ ...current, categories }))} error={error("categories")} />
     <CourseChoices label="Disciplines" path="disciplines" options={options.disciplines} value={data.disciplines} change={disciplines => change(current => ({ ...current, disciplines }))} error={error("disciplines")} />
     <TextField label="Learning Outcomes" path="outcomes" value={data.outcomes.join("\n")} area hint="One outcome per line." error={error("outcomes")} change={value => change(current => ({ ...current, outcomes: value.split("\n") }))} />

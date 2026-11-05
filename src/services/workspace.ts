@@ -41,10 +41,8 @@ export interface NotificationSettings {
   emailEnabled: boolean;
   recruitment: boolean;
   messages: boolean;
-  updates: boolean;
   recruitmentEmail: boolean;
   messagesEmail: boolean;
-  updatesEmail: boolean;
   creatorInApp: boolean;
   creatorEmail: boolean;
 }
@@ -60,26 +58,22 @@ async function localPreferences(
   if (value) {
     await services.profiles.update({
       notifications: {
+        ...person.notifications,
         recruitment: value.recruitment,
         messages: value.messages,
-        updates: value.updates,
       },
     });
     await adapter.notificationPreferences(person.id, value);
   }
   const saved = await adapter.notificationPreferences(person.id);
   return {
-    ...{
-      emailEnabled: true,
-      recruitmentEmail: true,
-      messagesEmail: true,
-      updatesEmail: true,
-      creatorInApp: true,
-      creatorEmail: false,
-    },
-    ...saved,
-    ...person.notifications,
-    ...value,
+    emailEnabled: value?.emailEnabled ?? saved?.emailEnabled ?? true,
+    recruitment: value?.recruitment ?? person.notifications.recruitment,
+    messages: value?.messages ?? person.notifications.messages,
+    recruitmentEmail: value?.recruitmentEmail ?? saved?.recruitmentEmail ?? true,
+    messagesEmail: value?.messagesEmail ?? saved?.messagesEmail ?? true,
+    creatorInApp: value?.creatorInApp ?? saved?.creatorInApp ?? true,
+    creatorEmail: value?.creatorEmail ?? saved?.creatorEmail ?? false,
   };
 }
 export const workspaceServices = {

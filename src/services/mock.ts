@@ -4,6 +4,8 @@ import {
   recruitmentPolicy,
   roleDisciplines,
   syncRecruitmentSummary,
+  hasPublicRecruitment,
+  isRecruitingRole,
   validateWeekly,
   weeklyOf,
   STAGE_OPTIONS,
@@ -152,9 +154,8 @@ export class MockFoundry implements FoundryServices {
         d.memberships.some(
           (m) => m.projectId === p.id && m.profileId === actorId,
         )) ||
-      (!p.hidden &&
-        p.visibility === "public" &&
-        p.status === "published" &&
+      (hasPublicRecruitment(p) &&
+        d.roles.some(r => r.projectId === p.id && isRecruitingRole(p, r, d.memberships.filter(m => m.roleId === r.id).length)) &&
         !d.profiles
           .find((x) => x.id === actorId)
           ?.blockedIds.includes(p.ownerId))
@@ -165,10 +166,11 @@ export class MockFoundry implements FoundryServices {
     roleId: Id,
     actorId: Id | null,
     action: "apply" | "invite" | "offer" = "offer",
+    authorizedRecruitment = false,
   ) {
     const r = find(d.roles, roleId, "Role");
     const p = find(d.projects, r.projectId, "Project");
-    if (!this.accessible(d, p, actorId))
+    if ((!authorizedRecruitment && !this.accessible(d, p, actorId)) || d.profiles.find(profile => profile.id === actorId)?.blockedIds.includes(p.ownerId))
       throw new ServiceError("NOT_FOUND", "This project is unavailable.");
     if (!recruitmentPolicy(p, r)[action])
       throw new ServiceError(
@@ -200,7 +202,7 @@ export class MockFoundry implements FoundryServices {
     title: string,
     body: string,
     href: string,
-    kind: "recruitment" | "messages" | "updates" = "recruitment",
+    kind: "recruitment" | "messages" = "recruitment",
   ) {
     if (find(d.profiles, recipientId).notifications[kind])
       d.notifications.unshift({
@@ -280,7 +282,7 @@ export class MockFoundry implements FoundryServices {
       })),
       config: await this.persistence.config(),
       projects: projects.map((p) => ({
-        ...p,
+        ...p, completed: undefined, ...(p.ownerId !== session.profileId ? { interestNeeds: "" } : {}),
         evidence: p.evidence.filter(
           (e) => e.visibility === "public" || p.ownerId === session.profileId,
         ),
@@ -296,7 +298,6 @@ export class MockFoundry implements FoundryServices {
                 notifications: {
                   recruitment: false,
                   messages: false,
-                  updates: false,
                 },
                 timezone: p.showTimezone ? p.timezone : "Not shared",
                 moderator: false,
@@ -349,7 +350,6 @@ export class MockFoundry implements FoundryServices {
       ),
       milestones: d.milestones.filter((m) => projectIds.has(m.projectId)),
       saved: d.saved.filter((s) => s.profileId === session.profileId),
-      follows: d.follows.filter((f) => f.profileId === session.profileId),
       notifications: d.notifications.filter(
         (n) => n.recipientId === session.profileId,
       ),
@@ -424,7 +424,7 @@ export class MockFoundry implements FoundryServices {
           portfolio: [],
           visibility: "public",
           showTimezone: true,
-          notifications: { recruitment: true, messages: true, updates: true },
+          notifications: { recruitment: true, messages: true },
           blockedIds: [],
           onboardingComplete: false,
           intent: input.intent,
@@ -443,7 +443,7 @@ export class MockFoundry implements FoundryServices {
       const search = filters.search?.toLowerCase() || "";
       let items = v.projects.filter(
         (p) =>
-          p.status === "published" && !p.hidden && p.visibility === "public",
+          hasPublicRecruitment(p) && v.roles.some(role => role.projectId === p.id && isRecruitingRole(p, role, v.memberships.filter(member => member.roleId === role.id).length)),
       );
       items = items.filter((p) => {
         const roles = v.roles.filter(
@@ -723,6 +723,7 @@ export class MockFoundry implements FoundryServices {
           }
         const p: Project = {
           ...structuredClone(input),
+          ...(current?.completed !== undefined ? { completed: current.completed } : {}),
           id: current?.id || id("project"),
           ownerId: actor.id,
           status: current?.status || "draft",
@@ -760,6 +761,8 @@ export class MockFoundry implements FoundryServices {
         const fields = advanceTo === undefined ? {} : prerequisiteIssues(workflow, advanceTo);
         if (Object.keys(fields).length) throw new ServiceError("VALIDATION", "Complete the current project step before continuing.", fields);
         p.editingStep = Math.min(advanceTo ?? input.editingStep ?? 0, availableStep(workflow));
+        if (current?.status === "published" && ["filled", "closed"].includes(current.recruitment) && ["filled", "closed"].includes(p.recruitment) &&
+          nextRoles.some(role => role.status === "open" && d.roles.find(old => old.id === role.id)?.status !== "open")) p.recruitment = "active";
         syncRecruitmentSummary(p, nextRoles);
         if (
           current?.status === "published" &&
@@ -816,12 +819,13 @@ export class MockFoundry implements FoundryServices {
               (r) =>
                 d.applications.some((a) => a.roleId === r.id) ||
                 d.memberships.some((m) => m.roleId === r.id) ||
-                d.offers.some((o) => o.roleId === r.id),
+                d.offers.some((o) => o.roleId === r.id) ||
+                d.invitations.some((i) => i.roleId === r.id),
             )
         )
           throw new ServiceError(
             "CONFLICT",
-            "Close a role with applications instead of removing it.",
+            "Close a role with recruitment history instead of removing it.",
           );
         d.roles = d.roles.filter((r) => r.projectId !== p.id).concat(nextRoles);
         return current || p;
@@ -902,6 +906,8 @@ export class MockFoundry implements FoundryServices {
             "This role’s seats are filled. Increase its scope and seats before reopening.",
           );
         r.status = state;
+        if (state === "open" && ["filled", "closed"].includes(p.recruitment)) p.recruitment = "active";
+        p.updatedAt = now();
         syncRecruitmentSummary(
           p,
           d.roles.filter((x) => x.projectId === p.id),
@@ -1118,7 +1124,7 @@ export class MockFoundry implements FoundryServices {
         const actor = this.actor(d, actorId);
         const r = find(d.roles, input.roleId, "Role");
         const p = this.owner(d, r.projectId, actorId);
-        this.roleAvailable(d, r.id, input.recipientId, "invite");
+        this.roleAvailable(d, r.id, input.recipientId, "invite", true);
         const recipient = find(d.profiles, input.recipientId, "Person");
         if (
           recipient.visibility === "private" ||
@@ -1215,7 +1221,7 @@ export class MockFoundry implements FoundryServices {
         const actor = this.actor(d, actorId);
         const r = find(d.roles, input.roleId, "Role");
         const p = this.owner(d, r.projectId, actorId);
-        this.roleAvailable(d, r.id, input.recipientId);
+        this.roleAvailable(d, r.id, input.recipientId, "offer", true);
         find(d.profiles, input.recipientId, "Recipient");
         if (!this.connected(d, actor.id, input.recipientId))
           throw new ServiceError("PERMISSION", "A block prevents this offer.");
@@ -1349,7 +1355,8 @@ export class MockFoundry implements FoundryServices {
             "The terms have changed. Review the latest revision before responding.",
           );
         if (action === "accept") {
-          const { r, p } = this.roleAvailable(d, o.roleId, actorId);
+          const { r, p } = this.roleAvailable(d, o.roleId, actorId, "offer", true);
+          if (!this.connected(d, actor.id, p.ownerId)) throw new ServiceError("PERMISSION", "This offer is unavailable to your account.");
           if (
             d.memberships.some(
               (m) => m.projectId === p.id && m.profileId === actor.id,
@@ -1453,21 +1460,11 @@ export class MockFoundry implements FoundryServices {
           ...input,
           createdAt: existing?.createdAt || now(),
         };
-        const wasDraft = existing?.status === "draft";
         if (existing) Object.assign(existing, u);
         else d.updates.unshift(u);
         if (input.status === "published") {
           p.updatedAt = now();
-          if (!existing || wasDraft)
-            for (const f of d.follows.filter((f) => f.projectId === p.id))
-              this.notify(
-                d,
-                f.profileId,
-                `${p.name}: ${u.title}`,
-                "A project you follow has a new update.",
-                `/projects/${p.id}#updates`,
-                "updates",
-              );
+
         }
         return u;
       }),
@@ -1591,18 +1588,7 @@ export class MockFoundry implements FoundryServices {
         if (saved)
           d.saved.push({ id: id("save"), profileId: actor.id, targetId, kind });
       }),
-    follow: (projectId, followed) =>
-      this.transact("library.follow", (d, actorId) => {
-        const actor = this.actor(d, actorId);
-        const p = find(d.projects, projectId);
-        if (!this.accessible(d, p, actor.id))
-          throw new ServiceError("NOT_FOUND", "Project is unavailable.");
-        d.follows = d.follows.filter(
-          (f) => !(f.profileId === actor.id && f.projectId === projectId),
-        );
-        if (followed)
-          d.follows.push({ id: id("follow"), profileId: actor.id, projectId });
-      }),
+
   };
   notifications: FoundryServices["notifications"] = {
     read: (notificationId) =>

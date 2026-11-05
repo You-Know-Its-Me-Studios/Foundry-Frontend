@@ -67,7 +67,6 @@ export function OpportunityComparison() {
                 <h2>
                   <Link to={`/projects/${id}`}>{p.name}</Link>
                 </h2>
-                <p>{p.completed}</p>
                 <Badge>{p.recruitment}</Badge>
                 {role ? (
                   <>

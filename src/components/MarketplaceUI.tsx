@@ -145,6 +145,8 @@ export function MarketCard({
       <BrowseMedia
         to={`/marketplace/products/${product.id}`}
         src={preview?.url}
+        mediaId={preview?.mediaId}
+        media={preview?.media}
         alt={preview?.alt}
         kind="product"
         badge={product.demo ? "Demo" : undefined}

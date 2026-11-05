@@ -71,7 +71,7 @@ const api = app.listen(3017, "127.0.0.1");
 const info = createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
   if (req.url === "/records") {
-    const records = await env.store.db.collection("resources").find({ ownerId: owner }, { projection: { _id: 0, id: 1, title: 1, summary: 1, state: 1, files: 1, thumbnailMediaId: 1, contents: 1 } }).toArray();
+    const records = await env.store.db.collection("resources").find({ ownerId: owner }, { projection: { _id: 0, id: 1, title: 1, summary: 1, state: 1, files: 1, thumbnailMediaId: 1, imageMediaIds: 1, contents: 1 } }).toArray();
     res.end(JSON.stringify(records)); return;
   }
   res.end(JSON.stringify({ email, password, sample: bytes.toString("base64"), image: imageBytes.toString("base64"), replacementImage: replacementBytes.toString("base64"), imageId: imageUpload.body.id, existingId: existing.body.id, publishedId: published.id, drafts: drafts.map(draft => draft.id) }));

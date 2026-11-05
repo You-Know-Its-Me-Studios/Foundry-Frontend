@@ -606,8 +606,6 @@ export class HttpFoundry implements FoundryServices {
     removeSearch: (id) => request(`/saved-searches/${id}`, "DELETE"),
     save: (kind, targetId, saved) =>
       request("/saved", "POST", { kind, targetId, saved }),
-    follow: (projectId, followed) =>
-      request("/follows", "POST", { projectId, followed }),
   };
   notifications: FoundryServices["notifications"] = {
     read: (id) => request("/notifications/read", "POST", { id }),
