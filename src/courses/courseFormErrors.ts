@@ -11,13 +11,13 @@ const labels: Record<string, string> = {
   testedAttested: "Tested Instructions", outcomeCompleteAttested: "Complete Learning Outcomes", updateMessage: "Update Message",
 };
 const fields: Record<string, string> = {
-  name: "Name", version: "Version", title: "Title", objective: "Objective", takeaway: "Takeaway",
-  instruction: "Written Instruction", videoId: "Teaching Video",
+  name: "Name", version: "Version", title: "Title", objective: "Short Introduction", takeaway: "Takeaway",
+  instruction: "Lesson Content", videoId: "Teaching Video",
   transcript: "Captions or Transcript", captionsReviewed: "Caption Review",
-  sectionId: "Section", lessonId: "Lesson",
+  sectionId: "Section", lessonId: "Lesson", lessonIds: "Lessons to Revisit", afterLessonId: "After Lesson",
   solution: "Solution", checkingCriteria: "Result-Checking Criteria", instructions: "Instructions",
   prompt: "Question", choices: "Answer Choices", correctIds: "Correct Answer", explanation: "Explanation",
-  amount: "Price", mode: "Access", taxCode: "Tax Classification", feedback: "Feedback", responseHours: "Response Time",
+  amount: "Price", mode: "Access", taxCode: "Tax Classification", feedback: "Feedback", responseHours: "Response Time", maxRounds: "Maximum Feedback Rounds", kind: "Type",
 };
 export const courseErrorPath = (path: string) => path.replace(/^(?:data|input)\./, "");
 export function courseFieldLabel(path: string): string {
@@ -25,8 +25,15 @@ export function courseFieldLabel(path: string): string {
   const item = /^(tools|lessons|sections|exercises|assessments)$/.test(group) && /^\d+$/.test(parts[1] || "");
   if (item) {
     const singular: Record<string, string> = { tools: "Tool", lessons: "Lesson", sections: "Section", exercises: "Exercise", assessments: "Assessment" };
-    const detail = fields[parts[2]] || (parts[2] === "questions" ? "Question" : undefined);
-    return `${singular[group]} ${Number(parts[1]) + 1}${detail ? `: ${detail}` : ""}${parts[2] === "questions" && /^\d+$/.test(parts[3] || "") ? ` ${Number(parts[3]) + 1}${fields[parts[4]] ? `: ${fields[parts[4]]}` : ""}` : ""}`;
+    const result = [`${singular[group]} ${Number(parts[1]) + 1}`];
+    for (let index = 2; index < parts.length; index++) {
+      const part = parts[index];
+      if (part === "questions") { result.push(/^\d+$/.test(parts[index + 1] || "") ? `Question ${Number(parts[++index]) + 1}` : "Questions"); continue; }
+      if (part === "choices" && /^\d+$/.test(parts[index + 1] || "")) { result.push(`Answer ${Number(parts[++index]) + 1}`); continue; }
+      if (part === "sectionId" && group === "assessments") result.push("Placement");
+      else if (fields[part]) result.push(fields[part]);
+    }
+    return result.join(": ");
   }
   return `${labels[group] || "Course Details"}${fields[parts[1]] ? `: ${fields[parts[1]]}` : ""}`;
 }

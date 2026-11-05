@@ -1,3 +1,4 @@
+import { FoundryRichText } from "../components/FoundryRichText";
 import { PageNavigation } from "../components/PageNavigation";
 import { mergeView, useRelatedData } from "../app/data";
 import { Link, useSearchParams } from "react-router-dom";
@@ -129,11 +130,11 @@ function ComparisonPlan({
   return plan ? (
     <div className="comparison-plan">
       <h3>First Contribution</h3>
-      <p>{plan.firstDeliverable || "No first deliverable stated."}</p>
+      <FoundryRichText text={plan.firstDeliverable || "No first deliverable stated."} />
       {plan.mentoring && (
         <>
           <h3>Mentoring</h3>
-          <p>{plan.supportAvailability}</p>
+          <FoundryRichText text={plan.supportAvailability} />
         </>
       )}
     </div>

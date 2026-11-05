@@ -1,5 +1,6 @@
 import { ChallengeBody } from "../courses/ChallengeBody";
 import { LearningInstruction } from "../courses/LearningInstruction";
+import { FoundryRichText } from "./FoundryRichText";
 import { ResourceBody } from "../courses/ResourceReaderBody";
 import { PageNavigation } from "./PageNavigation";
 import { PricingCard } from "@/components/ui/bento-pricing";
@@ -32,7 +33,7 @@ export function TextSection({
   return text ? (
     <section className="resource-section" id={id}>
       <h2>{title}</h2>
-      <p className="preserve-lines">{text}</p>
+      <FoundryRichText text={text} />
     </section>
   ) : null;
 }
@@ -107,7 +108,7 @@ export function CommunityBody({
           <article className="record-row" key={f.id}>
             <div>
               <strong>Version {f.version}</strong>
-              <p>{f.notes}</p>
+              {f.notes && <FoundryRichText text={f.notes} />}
             </div>
             <button
               className="button subtle"
@@ -465,7 +466,7 @@ function ExtendedBody(props: any) {
               <article className="record-row" key={i}>
                 <div>
                   <strong>{q.name}</strong>
-                  <p>{q.details}</p>
+                  {q.details && <FoundryRichText text={q.details} />}
                   <span>
                     {q.provided ? "Access Provided" : "Bring Your Own Access"} ·
                     Costs: {label(q.costPayer)}
@@ -483,13 +484,13 @@ function ExtendedBody(props: any) {
             </summary>
             <dl>
               <dt>Why It Matters</dt>
-              <dd>{q.rationale}</dd>
+              <dd><FoundryRichText text={q.rationale || ""} /></dd>
               <dt>Evidence to Request</dt>
-              <dd>{q.evidence}</dd>
+              <dd><FoundryRichText text={q.evidence || ""} /></dd>
               <dt>Strong Answer Indicators</dt>
-              <dd>{q.strongAnswer}</dd>
+              <dd><FoundryRichText text={q.strongAnswer || ""} /></dd>
               <dt>Follow-Up</dt>
-              <dd>{q.followUp}</dd>
+              <dd><FoundryRichText text={q.followUp || ""} /></dd>
             </dl>
           </details>
         ))}
@@ -502,7 +503,7 @@ function ExtendedBody(props: any) {
                   {c.label}
                   <span>Weight {c.weight}</span>
                 </strong>
-                <p>{c.guidance}</p>
+                {c.guidance && <FoundryRichText text={c.guidance} />}
               </article>
             ))}
           </section>

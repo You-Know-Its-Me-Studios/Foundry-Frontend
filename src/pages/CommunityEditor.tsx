@@ -1,4 +1,6 @@
 import { ListingImageManager, listingImageIds, uploadBatchPosition } from "../components/ListingImages";
+import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
+import { FoundryRichText } from "../components/FoundryRichText";
 import { RESOURCE_LICENSES } from "../domain/resource-licenses";
 import { ResourceLicense } from "../components/ResourceLicense";
 import { challengeFormErrors } from "../domain/challenge-validation";
@@ -70,11 +72,13 @@ function ArrayEditor({
   value,
   onChange,
   errors = {},
+  disabled = false,
 }: {
   type: string;
   value: any[];
   onChange: (v: any[]) => void;
   errors?: Record<string, string>;
+  disabled?: boolean;
 }) {
   const definition: Record<
     string,
@@ -227,6 +231,12 @@ function ArrayEditor({
                     </option>
                   ))}
                 </select>
+              ) : f.type === "area" && f.key !== "question" ? (
+                <FoundryRichTextEditor
+                  value={item[f.key] || ""}
+                  onChange={value => update(item.id ?? i, { [f.key]: value })}
+                  disabled={disabled}
+                />
               ) : f.type === "area" ? (
                 <textarea
                   rows={3}
@@ -319,13 +329,15 @@ export function CommunityEditor() {
     target ||= editorForm.current?.querySelector<HTMLElement>(".resource-error-summary,.error-box") || null;
     if (target) {
       for (let node: HTMLElement | null = target; node && node !== editorForm.current; node = node.parentElement) if (node instanceof HTMLDetailsElement) node.open = true;
-      const control = target.querySelector<HTMLElement>('[aria-invalid="true"]:is(input,select,textarea,button),input:not([type="hidden"]):not(:disabled),select:not(:disabled),textarea:not(:disabled)') || target.querySelector<HTMLElement>("button:not(:disabled)") || target;
+      const control = target.querySelector<HTMLElement>('[role="textbox"][contenteditable="true"]') || target.querySelector<HTMLElement>('[aria-invalid="true"]:is(input,select,textarea,button),input:not([type="hidden"]):not(:disabled),select:not(:disabled),textarea:not(:disabled)') || target.querySelector<HTMLElement>("button:not(:disabled)") || target;
       if (control === target) control.tabIndex = -1;
       control.focus({ preventScroll: true }); target.scrollIntoView({ block: "center", behavior: "instant" });
     }
     setFocusPath("");
   }, [focusPath, task.pending, fieldErrors]);
   const formIdentity = useRef(editorIdentity);
+  // First-save ID adoption updates formIdentity without starting a new editor session.
+  const editorSession = useRef(0);
   const editRevision = useRef(0);
   const adoptingDraft = useRef<string | undefined>(undefined);
   const dirty = useRef(false),
@@ -392,7 +404,7 @@ export function CommunityEditor() {
   });
   useEffect(() => {
     if (!communityFields[kind]) return;
-    if (formIdentity.current !== editorIdentity) { formIdentity.current = editorIdentity; dirty.current = false; setFieldErrors({}); setNotice(""); task.clearError(); attempted.current = undefined; }
+    if (formIdentity.current !== editorIdentity) { formIdentity.current = editorIdentity; editorSession.current++; dirty.current = false; setFieldErrors({}); setNotice(""); task.clearError(); attempted.current = undefined; }
     if (dirty.current) return;
     if (id === "new") {
       const initial: Record<string, any> = {
@@ -653,7 +665,7 @@ export function CommunityEditor() {
   const render = (f: FieldDefinition) => {
     const value = form?.[f.key];
     const error = Object.entries(fieldErrors).find(([path]) => path === f.key || path.startsWith(f.key + "."))?.[1];
-    if (kind === "resources" && f.key === "license") return <div key={f.key}><Field label={f.label} name="license" error={error} hint="Choose a software license for code, or a Creative Commons license for creative material."><select value={value || ""} onChange={event => update("license", event.target.value)}><option value="">No license selected</option>{["Software", "Creative work"].map(family => <optgroup key={family} label={family}>{RESOURCE_LICENSES.filter(license => license.family === family).map(license => <option key={license.id} value={license.id}>{license.name}</option>)}</optgroup>)}</select></Field><ResourceLicense id={value} />{form?.reuseTerms && <div className="resource-saved-terms"><h3>Previously Saved Reuse Terms</h3><p className="preserve-lines">{form.reuseTerms}</p></div>}</div>;
+    if (kind === "resources" && f.key === "license") return <div key={f.key}><Field label={f.label} name="license" error={error} hint="Choose a software license for code, or a Creative Commons license for creative material."><select value={value || ""} onChange={event => update("license", event.target.value)}><option value="">No license selected</option>{["Software", "Creative work"].map(family => <optgroup key={family} label={family}>{RESOURCE_LICENSES.filter(license => license.family === family).map(license => <option key={license.id} value={license.id}>{license.name}</option>)}</optgroup>)}</select></Field><ResourceLicense id={value} />{form?.reuseTerms && <div className="resource-saved-terms"><h3>Previously Saved Reuse Terms</h3><FoundryRichText text={form.reuseTerms} /></div>}</div>;
 
     const selectOptions: {
       value: string;
@@ -801,6 +813,7 @@ export function CommunityEditor() {
             value={value || []}
             onChange={(v) => update(f.key, v)}
             errors={fieldErrors}
+            disabled={materialEditor && task.pending}
           />
           {fieldErrors[f.key] && <p className="field-error">{fieldErrors[f.key]}</p>}
         </div>
@@ -925,19 +938,18 @@ export function CommunityEditor() {
               </option>
             ))}
           </select>
-        ) : f.type === "area" || f.type === "list" ? (
+        ) : f.type === "area" ? (
+          <FoundryRichTextEditor
+            value={value || ""}
+            onChange={value => update(f.key, value)}
+            disabled={materialEditor && task.pending}
+          />
+        ) : f.type === "list" ? (
           <textarea
-            rows={f.type === "list" || !isDemoMode ? 3 : 5}
-            value={f.type === "list" ? (value || []).join("\n") : value || ""}
-            onChange={(e) =>
-              update(
-                f.key,
-                f.type === "list" ? e.target.value.split("\n") : e.target.value,
-              )
-            }
-            aria-description={
-              f.type === "list" ? "One entry per line" : undefined
-            }
+            rows={3}
+            value={(value || []).join("\n")}
+            onChange={event => update(f.key, event.target.value.split("\n"))}
+            aria-description="One entry per line"
           />
         ) : f.type === "boolean" ? (
           <input
@@ -1171,7 +1183,7 @@ export function CommunityEditor() {
                 void task.run(() => save());
               }}
             >
-              <fieldset disabled={materialEditor && task.pending} className="resource-form-controls">
+              <fieldset key={editorSession.current} disabled={materialEditor && task.pending} className="resource-form-controls">
               {materialEditor && <p className="hint">Fields marked * are required to publish. You can save an incomplete draft.</p>}
               {kind === "resources" && (
                 <fieldset className={`panel resource-type-fieldset${fieldErrors.kind ? " editor-fieldset-invalid" : ""}`} data-field="kind">

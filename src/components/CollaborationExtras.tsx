@@ -1,4 +1,5 @@
 import { PageNavigation } from "./PageNavigation";
+import { FoundryRichText } from "./FoundryRichText";
 import { mergeView } from "../app/data";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -103,10 +104,7 @@ export function RolePlanPanel({
   return (
     <section className="detail-section role-plan-summary">
       <h2>First Contribution</h2>
-      <p>
-        {plan.firstDeliverable ||
-          "Discuss the first deliverable before accepting."}
-      </p>
+      <FoundryRichText text={plan.firstDeliverable || "Discuss the first deliverable before accepting."} />
       {plan.milestoneId && (
         <p className="small">
           Milestone:{" "}
@@ -121,8 +119,8 @@ export function RolePlanPanel({
               "Named Mentor"}{" "}
             · {plan.mentorConfirmed ? "Confirmed" : "Awaiting Confirmation"}
           </p>
-          <p>{plan.startingAbility}</p>
-          <p>{plan.supportAvailability}</p>
+          {plan.startingAbility && <FoundryRichText text={plan.startingAbility} />}
+          {plan.supportAvailability && <FoundryRichText text={plan.supportAvailability} />}
           {plan.objectives.length > 0 && (
             <ul>
               {plan.objectives.map((o: string, i: number) => (
@@ -154,11 +152,11 @@ export function RolePlanPanel({
         <>
           <h3>Working Setup</h3>
           {plan.requirements.map((r: any, i: number) => (
-            <p key={i}>
-              <strong>{r.name}</strong> · {r.provided ? "Provided" : "Required"}{" "}
-              · Usage Costs: {label(r.costPayer)}
-              {r.details && ` — ${r.details}`}
-            </p>
+            <div key={i}>
+              <p><strong>{r.name}</strong> · {r.provided ? "Provided" : "Required"}{" "}
+                · Usage Costs: {label(r.costPayer)}</p>
+              {r.details && <FoundryRichText text={r.details} />}
+            </div>
           ))}
         </>
       )}

@@ -87,7 +87,7 @@ function Lesson({ overview: data, lessonId, fromStage, refresh }: { overview: Ov
   const sectionEnd = lesson?.sectionId && next?.sectionId !== lesson.sectionId;
   const tests = data.assessments.filter(item => item.kind === "test" && (item.afterLessonId ? item.afterLessonId === lessonId : item.sectionId ? sectionEnd && item.sectionId === lesson?.sectionId : !next));
   return <DataState loading={content.loading} hasData={content.data !== undefined} error={content.error} retry={() => void content.refresh()}>{lesson && <>
-    <p className="learning-lesson-kicker">Lesson {index + 1}{lesson.sectionId && data.details.sections.find(section => section.id === lesson.sectionId) && ` · ${data.details.sections.find(section => section.id === lesson.sectionId)!.title}`}</p><h1>{lesson.title || "Untitled Lesson"}</h1>{lesson.instruction.trim() !== lesson.objective.trim() && <p className="course-lesson-objective">{lesson.objective}</p>}
+    <p className="learning-lesson-kicker">Lesson {index + 1}{lesson.sectionId && data.details.sections.find(section => section.id === lesson.sectionId) && ` · ${data.details.sections.find(section => section.id === lesson.sectionId)!.title}`}</p><h1>{lesson.title || "Untitled Lesson"}</h1>{lesson.instruction.trim() !== lesson.objective.trim() && <div className="course-lesson-objective"><CourseInstruction text={lesson.objective} /></div>}
     {lesson.videoId && <CourseVideo courseId={courseId} fileId={lesson.videoId} version={data.version} preview={preview} label={lesson.title || "Lesson Video"} />}
     {lesson.transcript && <details className="course-transcript"><summary>Transcript</summary><CourseInstruction text={lesson.transcript} /></details>}
     {lesson.instruction && <CourseInstruction text={lesson.instruction} />}
