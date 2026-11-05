@@ -1,4 +1,3 @@
-import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CaretDown } from "@phosphor-icons/react";
@@ -9,7 +8,7 @@ import { ErrorBox } from "../components/ui";
 import type { CourseOverview as Overview, CourseProgress } from "../domain/courses";
 import { courseServices } from "../services/courses";
 import { CourseEnrollment, CoursePreviewBar } from "./CourseOverview";
-import { CourseDownloads, CourseVideo, useCourseFileSource } from "./CourseMedia";
+import { CourseDownloads, CourseVideo } from "./CourseMedia";
 import { LearningInstruction as CourseInstruction } from "./LearningInstruction";
 import { CourseStructure } from "./CourseStructure";
 import { CourseQuiz } from "./CourseQuiz";
@@ -61,7 +60,6 @@ function CourseOutline({ overview: data, lessonId, testId, fromStage, compact, p
   </details>;
 }
 function Lesson({ overview: data, lessonId, fromStage, refresh }: { overview: Overview; lessonId: string; fromStage?: string | null; refresh: () => void }) {
-  const fileSource = useCourseFileSource();
   const navigate = useNavigate();
   const courseId = data.course.id, preview = data.preview, index = data.lessons.findIndex(lesson => lesson.id === lessonId), canRead = index === 0 || data.entitled;
   const content = useExpansion(`course-lesson:${courseId}:${data.version}:${lessonId}:${preview}:${canRead}`, () => canRead ? courseServices.lesson(courseId, lessonId, data.version, preview) : Promise.resolve(undefined));
@@ -93,8 +91,6 @@ function Lesson({ overview: data, lessonId, fromStage, refresh }: { overview: Ov
     {lesson.videoId && <CourseVideo courseId={courseId} fileId={lesson.videoId} version={data.version} preview={preview} label={lesson.title || "Lesson Video"} />}
     {lesson.transcript && <details className="course-transcript"><summary>Transcript</summary><CourseInstruction text={lesson.transcript} /></details>}
     {lesson.instruction && <CourseInstruction text={lesson.instruction} />}
-    {!!lesson.illustrationIds.length && <div className="course-lesson-illustrations">{lesson.illustrationIds.map(fileId => <ResponsiveMedia key={fileId} src={fileSource(courseId, fileId, data.version, preview)} alt={lesson.illustrationAlt?.[fileId] || "Lesson illustration"} loading="lazy" />)}</div>}
-    {lesson.exampleApplicable && lesson.workedExample && <section><h2>Worked Example</h2><CourseInstruction text={lesson.workedExample} /></section>}
     {content.data!.exercises.map(exercise => <section className="course-practical-activity" key={exercise.id} id={`exercise-${exercise.id}`}><h2>{exercise.title}</h2><CourseInstruction text={exercise.instructions} />{(exercise.checkingCriteria || exercise.solution) && <details className="learning-check-result"><summary>Check Your Result</summary>{exercise.checkingCriteria && <CourseInstruction text={exercise.checkingCriteria} />}{exercise.solution && <><h3>Explained Solution</h3><CourseInstruction text={exercise.solution} /></>}</details>}{data.enrolled && !preview && <CourseExerciseFeedback courseId={courseId} exerciseId={exercise.id} version={data.version} />}</section>)}
     <CourseDownloads courseId={courseId} ids={[...new Set([...lesson.starterIds, ...lesson.referenceIds])]} version={data.version} preview={preview} title="Lesson Files" />
     {lesson.takeaway && <section><h2>Takeaway</h2><CourseInstruction text={lesson.takeaway} /></section>}

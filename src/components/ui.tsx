@@ -65,7 +65,7 @@ import { ResponsiveMedia } from "./ResponsiveMedia";
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
 const FieldControlContext = createContext<
-  | { id: string; "aria-labelledby": string; "aria-describedby"?: string; "aria-invalid"?: true }
+  | { id: string; "aria-labelledby": string; "aria-describedby"?: string; "aria-invalid"?: true; "aria-required"?: true }
   | undefined
 >(undefined);
 export const useFieldControl = () => useContext(FieldControlContext);
@@ -93,7 +93,7 @@ export function Field({
   const hintId = fieldId + "-hint";
   const errorId = fieldId + "-error";
   const describedBy =
-    [hint && hintId, error && errorId].filter(Boolean).join(" ") || undefined;
+    [hint && hintId, error && errorId, required && `${fieldId}-required`].filter(Boolean).join(" ") || undefined;
   const controls = (nodes: ReactNode): ReactNode =>
     Children.map(nodes, (node) => {
       if (!isValidElement(node)) return node;
@@ -136,12 +136,14 @@ export function Field({
                 "aria-labelledby": labelId,
                 "aria-describedby": describedBy,
                 "aria-invalid": error ? true : undefined,
+                "aria-required": required ? true : undefined,
               }
             : undefined
         }
       >
         {controls(children)}
       </FieldControlContext.Provider>
+      {required && <span id={`${fieldId}-required`} className="sr-only">Required</span>}
       {hint && <small id={hintId}>{hint}</small>}
       {error && (
         <small className="field-error" id={errorId}>
@@ -908,11 +910,11 @@ export function MediaLink({
   );
 }
 function UploadAction({ pending, open }: { pending: boolean; open: () => void }) {
-  const control = useFieldControl();
+  const { "aria-required": _required, ...control } = useFieldControl() || {};
   return <button type="button" {...control} className="button subtle" disabled={pending} onClick={open}>Upload File(s)</button>;
 }
-export function UploadField({ onStored, destinationKey, archive = false, imageOnly = false, label = "Upload Supporting Material", name: fieldName, error, initialMediaId, onRemove, multiple = false, maxFiles, onSelection }: {
-  onStored: (mediaId: Id, name: string, selectionIndex?: number, batchId?: string) => void; destinationKey: string; archive?: boolean; imageOnly?: boolean; label?: string; name?: string; error?: string; initialMediaId?: string; onRemove?: () => void; multiple?: boolean; maxFiles?: number; onSelection?: (batchId: string) => void;
+export function UploadField({ onStored, destinationKey, archive = false, imageOnly = false, label = "Upload Supporting Material", name: fieldName, error, initialMediaId, onRemove, multiple = false, maxFiles, onSelection, required = false }: {
+  onStored: (mediaId: Id, name: string, selectionIndex?: number, batchId?: string) => void; destinationKey: string; archive?: boolean; imageOnly?: boolean; label?: string; name?: string; error?: string; initialMediaId?: string; onRemove?: () => void; multiple?: boolean; maxFiles?: number; onSelection?: (batchId: string) => void; required?: boolean;
 }) {
   const { services, application, data } = useApp(), task = useTask(), location = useLocation(), openPicker = useUploadPicker();
   const scope = `${application}:${data.session.profileId || ""}:${destinationKey}`;
@@ -966,7 +968,7 @@ export function UploadField({ onStored, destinationKey, archive = false, imageOn
   const types = imageOnly ? ["image/png", "image/jpeg", "image/webp"] : ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "text/plain", "text/markdown", ...(archive ? ["application/zip"] : [])];
   const hint = `${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${isDemoSite ? 2 : 10} MB per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`;
   const failed = !!media && inspectionFailed(media), blocked = !!media && inspectionBlocked(media), review = !!media && inspectionNeedsReview(media);
-  return <div className="upload-field"><Field label={label} hint={hint} name={fieldName} error={error}><UploadAction pending={task.pending} open={() => openPicker({
+  return <div className="upload-field"><Field required={required} label={label} hint={hint} name={fieldName} error={error}><UploadAction pending={task.pending} open={() => openPicker({
     destination: label, accept: (imageOnly ? types : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]).join(","), hint,
     choose: files => {
       const remaining = remainingFiles();

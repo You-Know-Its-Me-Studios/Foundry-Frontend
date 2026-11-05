@@ -1,8 +1,7 @@
-import { fileReady } from "../domain/file-inspection";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useBlocker, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useBlocker, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
-import { Badge, Confirm, ErrorBox, Pending, Modal } from "../components/ui";
+import { Badge, Confirm, ErrorBox, Pending } from "../components/ui";
 import { ServiceError } from "../domain/models";
 import type { CourseData, CourseFile, CourseChecklist } from "../domain/courses";
 import { courseServices } from "../services/courses";
@@ -16,7 +15,7 @@ import "./courses.css";
 import "./foundry-learning.css";
 
 const stages = ["Course Details", "Lessons & Sections", "Quizzes & Tests", "Pricing & Permissions", "Preview & Publish"];
-const stageFor = (path: string) => /^(lessons|sections|exercises)\b/.test(path) ? 1 : /^assessments\b/.test(path) ? 2 : /^(pricing|reuse|attribution|rightsAttested)\b/.test(path) ? 3 : /^(testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(path) ? 4 : 0;
+const stageFor = (path: string) => /^(lessons|sections|exercises)\b/.test(path) ? 1 : /^assessments\b/.test(path) ? 2 : /^(pricing|reuse|attribution)\b/.test(path) ? 3 : /^(rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(path) ? 4 : 0;
 export function CourseEditor() { const { courseId = "" } = useParams(); return <CourseEditorBody key={courseId} id={courseId} />; }
 function CourseEditorBody({ id }: { id: string }) {
   const editor = useCourseDraft(id), navigate = useNavigate();
@@ -33,9 +32,8 @@ function CourseEditorBody({ id }: { id: string }) {
   const [maximumStage, setMaximumStage] = useState(0), [attemptedStage, setAttemptedStage] = useState<number>(), [checking, setChecking] = useState(true);
   const [initialized, setInitialized] = useState(false);
   const stage = Math.min(routeStage, maximumStage);
-  const [pending, setPending] = useState(false), [focusPath, setFocusPath] = useState(""), [showAll, setShowAll] = useState(false);
+  const [pending, setPending] = useState(false), [focusPath, setFocusPath] = useState("");
   const [confirmation, setConfirmation] = useState<"reload" | "discard">();
-  const [checkOpen, setCheckOpen] = useState(false), [fileLibraryOpen, setFileLibraryOpen] = useState(false);
   const alive = useRef(true), locked = useRef(false), form = useRef<HTMLDivElement>(null), validation = useRef(0), resumed = useRef(false), latestForm = useRef(editor.form), savedPosition = useRef<{ x: number; y: number } | undefined>(undefined);
   latestForm.current = editor.form;
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -79,7 +77,7 @@ function CourseEditorBody({ id }: { id: string }) {
   const activeError = error || (editor.error ? courseFormError(editor.error) : undefined);
   const fields = { ...Object.fromEntries((issues || []).filter(issue => attemptedStage !== undefined && stageFor(issue.path) === attemptedStage).map(issue => [issue.path, courseFieldMessage(issue.message)])), ...(activeError instanceof ServiceError ? Object.fromEntries(Object.entries(activeError.fields).map(([path, value]) => [courseErrorPath(path), courseFieldMessage(value)])) : {}) };
   const change = (fn: (data: CourseData) => CourseData) => { setNotice(""); setError(undefined); setMaximumStage(current => Math.min(current, stage)); setChecking(true); editor.update(fn); };
-  function jump(path: string) { const target = stageFor(path); if (target > maximumStage) return; const next = new URLSearchParams(query); next.set("stage", String(target)); const lessonIndex = /^lessons\.(\d+)/.exec(path), exerciseIndex = /^exercises\.(\d+)/.exec(path); const selectedLesson = lessonIndex ? latestForm.current?.lessons[Number(lessonIndex[1])]?.id : exerciseIndex ? latestForm.current?.exercises[Number(exerciseIndex[1])]?.lessonId : undefined; if (selectedLesson) next.set("lesson", selectedLesson); setQuery(next, { replace: true }); setFocusPath(path); }
+  function jump(path: string, available = maximumStage) { const target = stageFor(path); if (target > available) return; const next = new URLSearchParams(query); next.set("stage", String(target)); const lessonIndex = /^lessons\.(\d+)/.exec(path), exerciseIndex = /^exercises\.(\d+)/.exec(path); const selectedLesson = lessonIndex ? latestForm.current?.lessons[Number(lessonIndex[1])]?.id : exerciseIndex ? latestForm.current?.exercises[Number(exerciseIndex[1])]?.lessonId : undefined; if (selectedLesson) next.set("lesson", selectedLesson); setQuery(next, { replace: true }); setFocusPath(path); }
   async function run(action: () => Promise<void>) {
     if (locked.current) return;
     locked.current = true; setPending(true); setError(undefined); setNotice("");
@@ -122,7 +120,7 @@ function CourseEditorBody({ id }: { id: string }) {
     const check = await courseServices.validate(id, input);
     if (!alive.current || input !== latestForm.current) throw new DOMException("The course changed.", "AbortError");
     applyChecklist(check);
-    if (target > check.maximumStage) { const issue = check.issues.find(item => stageFor(item.path) < target); if (issue) { setAttemptedStage(stageFor(issue.path)); jump(issue.path); } return; }
+    if (target > check.maximumStage) { const issue = check.issues.find(item => stageFor(item.path) < target); if (issue) { setAttemptedStage(stageFor(issue.path)); jump(issue.path, check.maximumStage); } return; }
     const result = await courseServices.editorStage(id, saved.revision, target);
     if (!alive.current || editor.hasUnsaved()) throw new DOMException("The course changed.", "AbortError");
     applyChecklist(result); setAttemptedStage(undefined); setStage(result.stage);
@@ -138,10 +136,10 @@ function CourseEditorBody({ id }: { id: string }) {
     {Object.keys(fields).length > 0 ? <div className="error-box course-validation-summary" role="alert"><div><strong>{activeError?.message || "Complete these fields to continue."}</strong><ul>{Object.entries(fields).map(([path, message]) => <li key={path}><button type="button" className="text-link" onClick={() => jump(path)}>{courseFieldLabel(path)}</button>: {message}</li>)}</ul></div></div> : <ErrorBox error={activeError} hideFields />}
     {(error || editor.error) && <button type="button" className="text-link" disabled={pending || editor.saving} onClick={() => { if (editor.hasUnsaved()) setConfirmation("reload"); else void run(() => editor.reload()); }}>Reload Saved Draft</button>}
     {blocker.state === "blocked" && <div className="course-leave-warning" role="alert"><p>Leave without saving these edits?</p><div className="actions"><button type="button" className="button subtle" onClick={() => blocker.reset()}>Stay</button><button type="button" className="button subtle" onClick={() => blocker.proceed()}>Leave Without Saving</button></div></div>}
-    <div className="course-editor-layout"><label className="mobile-editor-stage">Course Stage<select value={stage} disabled={pending || uploading} onChange={event => void run(() => advance(Number(event.target.value)))}>{stages.map((label, index) => <option key={index} value={index} disabled={index > maximumStage || checking && index > stage}>{index + 1}. {label}</option>)}</select></label><nav className="editor-steps" aria-label="Course Editor Stages">{stages.map((label, index) => <button key={label} type="button" disabled={pending || uploading || index > maximumStage || checking && index > stage} aria-current={stage === index ? "step" : undefined} className={stage === index ? "active" : ""} onClick={() => void run(() => advance(index))}><span>{index + 1}</span>{label}</button>)}</nav>
+    <div className="course-editor-layout"><aside className="course-editor-navigation"><label className="mobile-editor-stage">Course Stage<select value={stage} disabled={pending || uploading} onChange={event => void run(() => advance(Number(event.target.value)))}>{stages.map((label, index) => <option key={index} value={index}>{index + 1}. {label}</option>)}</select></label><nav className="editor-steps" aria-label="Course Editor Stages">{stages.map((label, index) => <button key={label} type="button" disabled={pending || uploading} aria-current={stage === index ? "step" : undefined} className={stage === index ? "active" : ""} onClick={() => void run(() => advance(index))}><span>{index + 1}</span>{label}</button>)}</nav><h2>Course Files</h2><CourseFiles key={id} courseId={id} files={files} refresh={refreshFiles} onBusy={setGeneralUploadBusy} /></aside>
       <fieldset className="course-editor-content" disabled={pending}>
         {stage === 0 && <CourseDetailsFields {...props} courseId={id} refresh={refreshFiles} setBusy={setUploadBusy} />}{stage === 1 && <CourseLessonsFields {...props} courseId={id} refresh={refreshFiles} setBusy={setUploadBusy} />}{stage === 2 && <CourseAssessmentFields {...props} />}{stage === 3 && <CoursePricingFields {...props} course={editor.course} />}
-        {stage === 4 && <div className="form-stack"><h2>Preview &amp; Publish</h2>
+        {stage === 4 && <div className="form-stack"><h2>Preview &amp; Publish</h2><CheckField path="rightsAttested" label="I have the rights to publish all included material." required checked={data.rightsAttested} change={rightsAttested => change(current => ({ ...current, rightsAttested }))} error={fields.rightsAttested} />
           <CheckField path="testedAttested" label="I followed and tested these instructions with the supplied starting material and tool versions." required checked={data.testedAttested} change={testedAttested => change(current => ({ ...current, testedAttested }))} error={fields.testedAttested} />
           <CheckField path="outcomeCompleteAttested" label="All promised instruction and learning outcomes are complete." required checked={data.outcomeCompleteAttested} change={outcomeCompleteAttested => change(current => ({ ...current, outcomeCompleteAttested }))} error={fields.outcomeCompleteAttested} />
           {!!editor.course.publishedVersion && <TextField path="updateMessage" label="Update Message" required value={data.updateMessage} area change={updateMessage => change(current => ({ ...current, updateMessage }))} error={fields.updateMessage} />}
@@ -149,10 +147,10 @@ function CourseEditorBody({ id }: { id: string }) {
         </div>}
         <div className="course-stage-actions actions">{stage > 0 && <button type="button" className="button subtle" disabled={uploading} onClick={() => setStage(stage - 1)}>Previous Stage</button>}<span className="course-stage-save-state" role="status">{pending || editor.saving ? "Saving…" : activeError && editor.dirty ? "Could Not Save · Unsaved Changes" : editor.dirty ? "Unsaved Changes" : notice || "Draft Saved"}</span><button type="button" className="button subtle" disabled={pending || editor.saving} onClick={() => void run(saveDraft)}>Save Draft</button>{stage < stages.length - 1 && <button type="button" className="button" disabled={uploading || editor.saving} onClick={() => void run(() => advance(stage + 1))}>Save &amp; Continue</button>}</div>
       </fieldset>
-      <aside className="course-publication-checklist"><div className="learning-editor-tools"><Link to="/workspace/courses" className="text-link">My Courses</Link><button type="button" className="text-link" onClick={() => setFileLibraryOpen(true)}>Course Files</button></div><details open={checkOpen} onToggle={event => setCheckOpen(event.currentTarget.open)}><summary>Publication Checklist{issues ? ` (${issues.length})` : ""}</summary><ErrorBox error={checkError ? courseFormError(checkError) : undefined} hideFields />{issues ? issues.length ? <><ul>{(showAll ? issues : issues.slice(0, 12)).map((issue, index) => <li key={`${issue.path}:${index}`}><button type="button" className="text-link" disabled={stageFor(issue.path) > maximumStage || uploading || pending} onClick={() => jump(issue.path)}>{issue.message}</button></li>)}</ul>{issues.length > 12 && <button type="button" className="text-link" onClick={() => setShowAll(!showAll)}>{showAll ? "Show Fewer" : "Show All Items"}</button>}</> : <p>Ready for Publication</p> : <Pending label="Checking Publication…" />}</details></aside>
+      <aside className="course-publication-checklist" aria-label="Current Step Requirements"><h2>{stage === 4 ? "Publication Confirmations" : "This Step"}</h2><ErrorBox error={checkError ? courseFormError(checkError) : undefined} hideFields />{issues ? issues.filter(issue => stageFor(issue.path) === stage).length ? <ul>{issues.filter(issue => stageFor(issue.path) === stage).map((issue, index) => <li key={`${issue.path}:${index}`}><button type="button" className="text-link" disabled={uploading || pending} onClick={() => { setAttemptedStage(stage); jump(issue.path); }}>{courseFieldLabel(issue.path)}: {courseFieldMessage(issue.message)}</button></li>)}</ul> : <p>{stage === 4 ? "Confirmations complete." : "This step is complete."}</p> : <Pending label="Checking This Step…" />}</aside>
     </div>
     {!!editor.course.publishedVersion && (savedChanges || editor.dirty) && <div className="course-secondary-actions"><button type="button" className="button subtle" disabled={pending || editor.saving} onClick={() => setConfirmation("discard")}>Discard Changes</button></div>}
-    {fileLibraryOpen && <Modal title="Course Files" wide onClose={() => setFileLibraryOpen(false)}><CourseFiles key={id} courseId={id} files={files} refresh={refreshFiles} onBusy={setGeneralUploadBusy} /><ul className="course-file-status">{files.filter(fileReady).map(file => <li key={file.id}><span>{file.name}</span><span>Ready</span></li>)}</ul></Modal>}
+
     {confirmation && <Confirm
       title={confirmation === "discard" ? "Discard Changes" : "Reload Saved Draft"}
       body={confirmation === "discard" ? "Discard unpublished changes? The published course will remain available." : "Replace your unsaved edits with the saved draft?"}

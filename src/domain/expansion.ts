@@ -66,6 +66,8 @@ export interface LearningResource extends RecordBase {
   price: Money;
   plusIncluded: boolean;
   contents: string[];
+  prerequisites?: string;
+  setupInstructions?: string;
   files: FileVersion[];
   sources: string[];
   relatedProjectIds: string[];

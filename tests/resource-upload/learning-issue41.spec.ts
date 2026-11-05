@@ -1,0 +1,40 @@
+import { test, expect } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+
+test("resource purpose/setup precede license, edit is unique, and publication markers permit incomplete drafts",async({page})=>{
+ page.setDefaultTimeout(15000);
+ const f=await(await page.request.get("http://localhost:3018")).json();
+ await page.goto(`/sign-in?next=${encodeURIComponent(`/workspace/editor/resources/${f.publishedId}`)}`);
+ await page.getByLabel("Email",{exact:true}).fill(f.email);await page.getByLabel("Password",{exact:true}).fill(f.password);await page.getByRole("button",{name:"Sign In",exact:true}).click();
+ await expect(page.getByRole("button",{name:"Account menu for Resource Upload QA"})).toBeVisible();
+ const session=await(await page.request.get("http://localhost:3017/api/auth/session",{headers:{"X-Foundry-App":"foundry"}})).json();
+ const prepared=await page.request.patch(`http://localhost:3017/api/community/resources/${f.publishedId}`,{headers:{"X-Foundry-App":"foundry","X-CSRF-Token":session.csrfToken,Origin:"http://localhost:5187"},data:{imageMediaIds:[f.imageId]}});
+ expect(prepared.status()).toBe(200);await page.reload();
+ await page.getByLabel("Prerequisites",{exact:true}).fill("The package requires Node.js and npm; see its README for the declared version.");
+ await page.getByLabel("Setup Instructions",{exact:true}).fill("Extract the ZIP, open its folder in a terminal, run npm ci, then npm run dev. Open the printed local address.");
+ await page.getByLabel("License (Optional)",{exact:true}).selectOption("MIT");
+ await page.getByRole("button",{name:"Save Changes",exact:true}).click();await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
+ await page.goto(`/learning/${f.publishedId}`);
+ await expect(page.getByRole("link",{name:"Edit",exact:true})).toHaveCount(1);
+ await expect(page.getByRole("heading",{name:"What’s Included",exact:true})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Setup Instructions",exact:true})).toBeVisible();
+ const headings=await page.locator('.resource-section h2').allTextContents();
+ expect(headings.indexOf("About This Resource")).toBeLessThan(headings.indexOf("License"));
+ expect(headings.indexOf("Setup Instructions")).toBeLessThan(headings.indexOf("License"));
+ expect(await page.locator('.learning-resource-content details').allTextContents()).not.toContain("About This Resource");
+ await mkdir("artifacts/issue41",{recursive:true});
+ for(const width of [1440,1024,390]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);await page.screenshot({path:`artifacts/issue41/resource-${width}.png`,fullPage:true});}
+ await page.goto("/workspace/editor/resources/new");
+ await expect(page.getByLabel("Title",{exact:true})).toHaveAttribute("aria-required","true");
+ await expect(page.getByLabel("What’s Included",{exact:true})).toHaveAttribute("aria-required","true");
+ await expect(page.locator('fieldset[data-field="thumbnailMediaId"] legend')).toContainText("*");
+ await page.getByRole("button",{name:"Save Draft",exact:true}).click();await expect(page.getByText("Saved.",{exact:true})).toBeVisible();await expect(page).not.toHaveURL(/resources\/new/);
+ await page.getByRole("button",{name:"Publish Resource",exact:true}).click();await expect(page.locator('.resource-error-summary')).toContainText("Title");
+ await page.goto("/workspace/editor/sessions/new?sessionType=challenge");
+ page.on("dialog",d=>d.accept());
+ await page.getByLabel("Access",{exact:true}).selectOption("paid");
+ await expect(page.locator('.array-field[data-field="files"] h3')).toContainText("*");
+ await expect(page.getByLabel("Price (USD)",{exact:true})).toHaveAttribute("aria-required","true");
+ await page.getByRole("button",{name:"Save Draft",exact:true}).click();await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
+ console.log("ISSUE41_RESOURCE_BROWSER_PASSED",JSON.stringify({widths:[1440,1024,390],singleEdit:true,setupBeforeLicense:true,incompleteDrafts:true}));
+});

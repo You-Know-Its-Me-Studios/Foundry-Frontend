@@ -274,6 +274,7 @@ function ArrayEditor({
                 name={`${type}.${i}.mediaId`}
                 error={errors[`${type}.${i}.mediaId`]}
                 initialMediaId={item.mediaId}
+                required
                 label={!isDemoMode ? "File" : undefined}
                 onStored={(mediaId, name, index, batchId) => attach(item.id, mediaId, name, index, batchId)}
               />
@@ -638,6 +639,17 @@ export function CommunityEditor() {
       throw error;
     }
   };
+  const publicationRequired = (key: string) => {
+    if (challenge) return form?.access === "paid" && ["price", "files"].includes(key);
+    if (kind !== "resources") return false;
+    if (key === "contents" || key === "access" && form?.access === "plus") return true;
+    if (form?.format === "video" && ["sources", "files"].includes(key)) return key === "sources" ? !form?.files?.length : !form?.sources?.length;
+    if (form?.kind === "example") {
+      if (form?.objectives?.length && ["objectives", "deliverables"].includes(key)) return true;
+      if (!form?.objectives?.length && form?.problem && ["problem", "approach", "humanDecisions", "failures", "verification", "outcome"].includes(key)) return true;
+    }
+    return form?.access === "paid" && key === "price";
+  };
   const render = (f: FieldDefinition) => {
     const value = form?.[f.key];
     const error = Object.entries(fieldErrors).find(([path]) => path === f.key || path.startsWith(f.key + "."))?.[1];
@@ -781,10 +793,9 @@ export function CommunityEditor() {
     )
       return (
         <div key={f.key} className={`field array-field${error ? " field-invalid" : ""}`} data-field={f.key}>
-          <h3>{f.label}</h3>
-          {resourceHints[f.key] && (
-            <p className="small muted">{resourceHints[f.key]}</p>
-          )}
+          <h3>{f.label}{publicationRequired(f.key) && <><span aria-hidden="true"> *</span><span className="sr-only"> (Required to publish)</span></>}</h3>
+          {resourceHints[f.key] && <p className="small muted">{resourceHints[f.key]}</p>}
+          {kind === "resources" && form?.format === "video" && f.key === "files" && <p className="hint">Provide at least one video source link or a downloadable file. Either option meets this requirement.</p>}
           <ArrayEditor
             type={f.type!}
             value={value || []}
@@ -839,6 +850,7 @@ export function CommunityEditor() {
               }));
     return (
       <Field
+        required={!!publicationRequired(f.key)}
         key={f.key}
         name={f.key}
         error={error}
@@ -1160,6 +1172,7 @@ export function CommunityEditor() {
               }}
             >
               <fieldset disabled={materialEditor && task.pending} className="resource-form-controls">
+              {materialEditor && <p className="hint">Fields marked * are required to publish. You can save an incomplete draft.</p>}
               {kind === "resources" && (
                 <fieldset className={`panel resource-type-fieldset${fieldErrors.kind ? " editor-fieldset-invalid" : ""}`} data-field="kind">
                   <legend>Resource Type</legend>
@@ -1195,7 +1208,7 @@ export function CommunityEditor() {
                   required
                 >
                   <input
-                    required
+                    required={!materialEditor}
                     maxLength={180}
                     value={form.title || ""}
                     onChange={(e) => update("title", e.target.value)}
@@ -1332,7 +1345,7 @@ export function CommunityEditor() {
                 <Link className="text-link" to="/workspace/billing#creator-payments">Review Creator Payments in Billing & Introductions</Link>
               </section>}
               {["resources", "sessions", "products"].includes(kind) && <fieldset className={`panel editor-fieldset${fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds ? " editor-fieldset-invalid" : ""}`} data-field={kind === "resources" ? "thumbnailMediaId" : "imageMediaIds"}>
-                <legend>{kind === "resources" ? "Resource Thumbnail & Images" : "Listing Images"}</legend>
+                <legend>{kind === "resources" ? <>Resource Thumbnail &amp; Images <span aria-hidden="true">*</span><span className="sr-only"> (Required to publish)</span></> : "Listing Images"}</legend>
                 {kind === "resources" && <p className="hint">A thumbnail is required to publish. You can save a draft without images.</p>}
                 <ListingImageManager ids={listingImageIds(form)} destinationKey={thumbnailUpload.current.key} thumbnail={kind === "resources"} error={fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds} onChange={imageMediaIds => update("imageMediaIds", imageMediaIds)} />
               </fieldset>}
@@ -1340,6 +1353,7 @@ export function CommunityEditor() {
                 (group) => (
                   <fieldset className={`panel editor-fieldset${fields.some(f => (f.group || "Details") === group && Object.keys(fieldErrors).some(path => path === f.key || path.startsWith(f.key + "."))) ? " editor-fieldset-invalid" : ""}`} key={group}>
                     <legend>
+                      {fields.some(f => (f.group || "Details") === group && publicationRequired(f.key)) && <span className="required" aria-label="Required to publish">* </span>}
                       {!isDemoMode && group === "Details"
                         ? kind === "engagements"
                           ? "Work & Fee"
@@ -1370,7 +1384,7 @@ export function CommunityEditor() {
               )}
               {materialEditor && Object.keys(fieldErrors).length > 0 ? <div className="error-box resource-error-summary" role="alert" tabIndex={-1}><strong>Check the highlighted fields.</strong><ul>{Object.entries(fieldErrors).map(([path, message]) => {
                 const [key, index, child] = path.split("."), definition = definitions.find(field => field.key === key);
-                const title = key === "thumbnailMediaId" ? "Resource Thumbnail" : key === "files" && index !== undefined ? `File Versions · File ${Number(index) + 1}${child ? ` · ${{ mediaId: "File", version: "Version", notes: "Release Notes", createdAt: "Upload Details" }[child] || "Details"}` : ""}` : `${definition?.group || (key === "title" || key === "summary" ? challenge ? "Challenge Details" : "Resource Details" : "Requirements")} · ${definition?.label || label(key)}`;
+                const title = key === "thumbnailMediaId" ? "Resource Thumbnail" : key === "files" && index !== undefined ? `File Versions · File ${Number(index) + 1}${child ? ` · ${{ mediaId: "File", version: "Version", notes: "Release Notes", createdAt: "Upload Details" }[child] || "Details"}` : ""}` : `${definition?.group || (key === "title" || key === "summary" ? challenge ? "Challenge Details" : "Resource Details" : "Requirements")} · ${definition?.label || ({title:"Title",summary:"Summary"} as Record<string,string>)[key] || label(key)}`;
                 return <li key={path}><button type="button" className="text-link" onClick={() => setFocusPath(path)}>{title}</button>: {message}</li>;
               })}</ul></div> : <ErrorBox error={task.error} />}
               {notice && <p role="status">{notice}</p>}

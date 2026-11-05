@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
-test("course draft saves preserve stage and scroll, optional tool versions and inspected gallery survive reload", async ({ page, browser }) => {
-  test.setTimeout(150000);
+test("course authoring preserves drafts and images while enforcing progressive stages and consistent saved titles", async ({ page, browser }) => {
+  test.setTimeout(210000);
+  page.setDefaultTimeout(15000);
   const fixture = await (await page.request.get("http://localhost:3018")).json();
   await page.goto("/sign-in?next=/workspace/courses");
   await page.getByLabel("Email", { exact: true }).fill(fixture.email);
@@ -16,6 +17,16 @@ test("course draft saves preserve stage and scroll, optional tool versions and i
   const draft = await created.json();
   const editorUrl = `/workspace/courses/${draft.courseId}/edit?stage=0`;
   await page.goto(editorUrl);
+  const editor = page.locator(".course-editor");
+  const requirements = page.getByRole("complementary", { name: "Current Step Requirements" });
+  const verifyPersistentControls = async () => {
+    await expect(editor.getByRole("link", { name: "My Courses", exact: true })).toHaveCount(0);
+    await expect(page.locator(".course-editor-navigation").getByRole("region", { name: "Course Files", exact: true })).toBeVisible();
+    await expect(page.locator(".course-stage-actions").getByRole("button", { name: "Save Draft", exact: true })).toBeVisible();
+  };
+  await verifyPersistentControls();
+  await expect(page.getByText("No course files uploaded yet.", { exact: true })).toBeVisible();
+  await expect(requirements).not.toContainText(/Content Rights|Instructions Tested|Outcomes Complete/);
   await page.getByLabel("Course Title", { exact: true }).fill("Inspected course image workflow");
   await page.getByLabel("Summary", { exact: true }).fill("Build a small browser project and inspect its working behavior.");
   await page.getByLabel("Course Overview", { exact: true }).fill("Create a browser project using named tools, following explicit instruction and checking the results.");
@@ -72,6 +83,7 @@ test("course draft saves preserve stage and scroll, optional tool versions and i
   expect(persisted.data.tools.every((tool: any) => !tool.version)).toBe(true);
   expect(persisted.data.imageIds).toEqual(order);
   expect(persisted.data.thumbnailId).toBe(order[0]);
+  await expect(page.locator(".course-editor-navigation .course-file-list li")).toHaveCount(3);
 
   // A transport failure gets a real retry control rather than a broken-image icon.
   const source = await images.first().getAttribute("src");
@@ -91,11 +103,83 @@ test("course draft saves preserve stage and scroll, optional tool versions and i
   await expect(page.locator('[data-course-path="title"]')).toContainText(/200/);
   await expect(page.locator(".course-validation-summary")).not.toContainText(/Invalid input|Too big/);
   await page.getByLabel("Course Title", { exact: true }).fill("Inspected course image workflow");
-  await page.getByRole("button", { name: "Save & Continue", exact: true }).click();
+  // Exercise forward navigation before the debounced checklist has updated its maximum step.
+  await page.getByRole("navigation", { name: "Course Editor Stages" }).getByRole("button", { name: /Preview & Publish/ }).click();
   await expect(page).toHaveURL(/stage=1$/);
-  await expect(page.getByRole("heading", { name: "Lessons & Sections", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Lessons & Sections/ })).toBeVisible();
+  await verifyPersistentControls();
+  await expect(requirements).not.toContainText(/Content Rights|Instructions Tested|Outcomes Complete/);
+  await expect(page.getByRole("heading", { name: "No lessons added yet", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add Lesson", exact: true })).toHaveCount(1);
+  await page.getByRole("button", { name: "Add Section", exact: true }).click();
+  await page.getByRole("dialog").getByLabel("Section Title", { exact: true }).fill("Getting Started");
+  await page.getByRole("dialog").getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Add Lesson", exact: true }).click();
+  await expect(page.getByLabel("Section (Optional)", { exact: true }).locator("option:checked")).toHaveText("Getting Started");
+  await page.getByLabel("Lesson Title", { exact: true }).fill("Build and inspect a browser project");
+  await footerSave.click();
+  await expect(page.getByText("Draft Saved", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/stage=1/);
+  await page.getByRole("button", { name: "Save & Continue", exact: true }).click();
+  await expect(page.getByLabel("Short Introduction", { exact: true })).toBeFocused();
+  await expect(page.getByLabel("Short Introduction", { exact: true })).toHaveAttribute("aria-invalid", "true");
+  await page.getByLabel("Short Introduction", { exact: true }).fill("Build the initial page and compare its result with the stated outcome.");
+  await page.getByLabel("Lesson Content", { exact: true }).fill("Create a page with an ordinary inline example: console.log('Foundry'). Open it in the browser and inspect the visible output.");
+  await expect(editor.getByText("Include a Worked Example", { exact: true })).toHaveCount(0);
+  await expect(editor.getByText("Illustrations", { exact: true })).toHaveCount(0);
+  const formatDetails = page.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Lesson Format & Takeaway" }) });
+  if (!await formatDetails.evaluate(node => (node as HTMLDetailsElement).open)) await formatDetails.locator("summary").click();
+  await page.getByLabel("Takeaway", { exact: true }).fill("Check the observable behavior after each change.");
+  const exerciseDetails = page.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Practical Exercises" }) });
+  if (!await exerciseDetails.evaluate(node => (node as HTMLDetailsElement).open)) await exerciseDetails.locator("summary").click();
+  await page.getByRole("button", { name: "Add Practical Exercise", exact: true }).click();
+  await page.getByLabel("Exercise Title", { exact: true }).fill("Verify the browser result");
+  await page.getByLabel("Practical Instructions", { exact: true }).fill("Edit the page title and confirm the browser displays your new title after refresh.");
+  await page.getByLabel("Result-Checking Criteria", { exact: true }).fill("The visible heading and browser title contain the chosen name after reload.");
+  await expect(page.getByLabel("Lesson Title", { exact: true })).toHaveAttribute("required", "");
+  await expect(page.getByLabel("Lesson Content", { exact: true })).toHaveAttribute("required", "");
+  await expect(page.getByLabel("Exercise Title", { exact: true })).toHaveAttribute("required", "");
+  await footerSave.click();
+  await expect(page.getByText("Draft Saved", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Lesson Title", { exact: true })).toHaveValue("Build and inspect a browser project");
+  await expect(page.getByLabel("Section (Optional)", { exact: true }).locator("option:checked")).toHaveText("Getting Started");
+  await page.getByRole("button", { name: "Save & Continue", exact: true }).click();
+  await expect(page).toHaveURL(/stage=2/); await verifyPersistentControls();
+  await expect(requirements).not.toContainText(/Content Rights|Instructions Tested|Outcomes Complete/);
+  await footerSave.click(); await expect(page.getByText("Draft Saved", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Save & Continue", exact: true }).click();
+  await expect(page).toHaveURL(/stage=3/); await verifyPersistentControls();
+  await expect(page.getByLabel("Course Access", { exact: true })).toHaveValue("free");
+  await expect(requirements).not.toContainText(/Content Rights|Instructions Tested|Outcomes Complete/);
+  await footerSave.click(); await expect(page.getByText("Draft Saved", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Save & Continue", exact: true }).click();
+  await expect(page).toHaveURL(/stage=4/); await verifyPersistentControls();
+  await expect(requirements).toContainText("Content Rights");
+  await footerSave.click(); await expect(page.getByText("Draft Saved", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Publish Course", exact: true }).click();
+  await expect(page.locator('[data-course-path="rightsAttested"] input')).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator('[data-course-path="rightsAttested"] input')).toBeFocused();
+  await expect(page.locator('[data-course-path="rightsAttested"] input')).toHaveAttribute("required", "");
+  const finalDraft = await (await page.request.get(`http://localhost:3017/api/courses/${draft.courseId}/draft`, { headers })).json();
+  expect(finalDraft.data.lessons[0].referenceIds).toEqual([]);
+  for (const key of ["workedExample", "exampleApplicable", "illustrationIds", "illustrationAlt"]) expect(finalDraft.data.lessons[0]).not.toHaveProperty(key);
+  await page.goto(`/workspace/courses/${draft.courseId}`);
+  await expect(page.getByRole("heading", { name: "Inspected course image workflow", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Delete Course", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Publication", exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Course Dashboard", exact: true })).toBeVisible();
+  await expect(page.locator(".page-head")).toContainText("Inspected course image workflow");
+  await page.goto(`/workspace/courses/${draft.courseId}/preview?fromStage=4`);
+  await expect(page.getByRole("heading", { name: "Inspected course image workflow", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Back to Editor", exact: true }).click();
+  await expect(page).toHaveURL(/stage=4$/);
+  await verifyPersistentControls();
+  await page.getByRole("navigation", { name: "Course Editor Stages" }).getByRole("button", { name: /Lessons & Sections/ }).click();
+  await expect(page).toHaveURL(/stage=1/);
   await page.getByRole("button", { name: "Previous Stage", exact: true }).click();
-  await expect(page).toHaveURL(/stage=0$/);
+  await expect(page).toHaveURL(/stage=0/);
 
   await mkdir("artifacts/resource-upload", { recursive: true });
   for (const width of [1440, 1024, 390]) {
@@ -106,5 +190,5 @@ test("course draft saves preserve stage and scroll, optional tool versions and i
     const tools = page.locator('[data-course-path="tools"]');
     await tools.screenshot({ path: `artifacts/resource-upload/course-tools-${width}.png` });
   }
-  console.log("COURSE_EDITOR_VERIFIED", JSON.stringify({ imageCount: order.length, imageResponses: contentResponses.slice(0, 3), savedStage: 0, saves: 2, widths: [1440, 1024, 390], anonymousDraftImageStatus: 404 }));
+  console.log("COURSE_EDITOR_VERIFIED", JSON.stringify({ imageCount: order.length, imageResponses: contentResponses.slice(0, 3), stages: [0, 1, 2, 3, 4], retainedDraft: true, publicationBlockedWithoutConfirmations: true, titleSurfaces: ["editor", "management", "dashboard", "learner preview"], widths: [1440, 1024, 390], anonymousDraftImageStatus: 404 }));
 });

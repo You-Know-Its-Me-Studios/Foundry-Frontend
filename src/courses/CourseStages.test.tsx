@@ -40,8 +40,8 @@ beforeEach(async () => {
 });
 afterEach(async () => { await act(async () => root.unmount()); router.dispose(); container.remove(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it("clamps a direct later-stage URL and saves incomplete drafts without unlocking later stages; Continue focuses missing fields", async () => {
-  expect(router.state.location.search).toBe("?stage=0"); expect(steps()[1].disabled).toBe(true);
-  await act(async () => button("Save Draft").click()); expect(steps()[1].disabled).toBe(true);
+  expect(router.state.location.search).toBe("?stage=0"); expect(steps()[1].disabled).toBe(false);
+  await act(async () => button("Save Draft").click()); expect(steps()[1].disabled).toBe(false);
   await act(async () => button("Save & Continue").click());
   expect(document.activeElement).toBe(container.querySelector('[data-course-path="title"] input'));
   expect(container.textContent).toContain("Add a course title."); expect(courseServices.editorStage).not.toHaveBeenCalled();
@@ -55,10 +55,14 @@ it("waits for the latest save and server stage authorization before advancing", 
   await act(async () => resolve(draft({ ...data, title: "Valid" }, 2)));
   expect(courseServices.editorStage).toHaveBeenCalledWith("course", 2, 1); expect(router.state.location.search).toBe("?stage=1");
 });
-it("relocks later stages immediately when earlier required content becomes invalid", async () => {
-  await enterTitle("Valid"); await act(async () => vi.advanceTimersByTimeAsync(701)); expect(steps()[1].disabled).toBe(false);
-  await enterTitle(""); expect(steps()[1].disabled).toBe(true);
-  await act(async () => vi.advanceTimersByTimeAsync(701)); expect(steps()[1].disabled).toBe(true);
+it("blocks a forward step link with specific feedback when current required content is missing", async () => {
+  await enterTitle("Valid"); await act(async () => vi.advanceTimersByTimeAsync(701));
+  await enterTitle("");
+  await act(async () => steps()[1].click());
+  expect(router.state.location.search).toBe("?stage=0");
+  expect(document.activeElement).toBe(container.querySelector('[data-course-path="title"] input'));
+  expect(container.querySelector('.course-validation-summary')?.textContent).toContain('Course Title');
+  expect(courseServices.editorStage).not.toHaveBeenCalled();
 });
 it("ignores an older successful validation after the current input becomes incomplete", async () => {
   let resolve!: (value: CourseChecklist) => void;
@@ -66,7 +70,7 @@ it("ignores an older successful validation after the current input becomes incom
   await enterTitle("Valid"); await act(async () => vi.advanceTimersByTimeAsync(701));
   await enterTitle(""); await act(async () => vi.advanceTimersByTimeAsync(701));
   await act(async () => resolve(check({ ...data, title: "Valid" })));
-  expect(steps()[1].disabled).toBe(true); expect(router.state.location.search).toBe("?stage=0");
+  expect(steps()[1].disabled).toBe(false); expect(router.state.location.search).toBe("?stage=0");
 });
 it("keeps input and stage after a failed save, retrying the same uncertain save identity", async () => {
   await enterTitle("Valid"); await act(async () => vi.advanceTimersByTimeAsync(701));
@@ -80,8 +84,9 @@ it("keeps input and stage after a failed save, retrying the same uncertain save 
 
 it("footer Save Draft persists incomplete input without advancing, scrolling to an error, or closing disclosures", async () => {
   await enterTitle("Incomplete course");
-  const disclosure = container.querySelector<HTMLDetailsElement>(".course-publication-checklist details")!;
-  await act(async () => { disclosure.open = true; disclosure.dispatchEvent(new Event("toggle")); });
+  expect(container.querySelector('.course-editor-navigation .course-files')).not.toBeNull();
+  expect(container.textContent).not.toContain('My Courses');
+  expect(container.querySelector('.course-publication-checklist')?.textContent).not.toContain('Confirm rights');
   Object.defineProperty(window, "scrollY", { configurable: true, value: 1600 });
   const footerSave = container.querySelector<HTMLButtonElement>(".course-stage-actions button")!;
   expect(footerSave.textContent).toBe("Save Draft");
@@ -89,7 +94,7 @@ it("footer Save Draft persists incomplete input without advancing, scrolling to 
   expect(courseServices.save).toHaveBeenCalledWith("course", 1, expect.objectContaining({ title: "Incomplete course", lessons: [] }), expect.any(String));
   expect(router.state.location.search).toBe("?stage=0"); expect(courseServices.editorStage).not.toHaveBeenCalled();
   expect(window.scrollTo).toHaveBeenCalledWith({ left: 0, top: 1600, behavior: "instant" });
-  expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled(); expect(disclosure.open).toBe(true);
+  expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled(); expect(container.querySelector(".course-editor-navigation .course-files")).not.toBeNull();
   expect(container.querySelector(".course-stage-save-state")?.textContent).toBe("Draft Saved");
   await enterTitle("Later incomplete edit");
   await act(async () => footerSave.click());
