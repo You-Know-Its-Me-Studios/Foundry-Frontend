@@ -164,6 +164,101 @@ select {
   padding-right: 30px;
 }
 .app-content select:is([multiple], [size]:not([size="1"])) { height: auto; min-height: 144px; padding: 8px 12px; }
+
+/* Foundry's native selects share one theme, including controls in dialogs. */
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select {
+  color-scheme: dark;
+  background-color: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select:where(:hover:not(:disabled)) {
+  border-color: color-mix(in srgb, var(--text) 30%, var(--line));
+}
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select:where(:focus-visible, :open) {
+  border-color: var(--focus-ring);
+}
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select:where(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select :is(option, optgroup) {
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select optgroup {
+  color: var(--muted);
+  font-weight: 600;
+}
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select option:checked {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: var(--accent);
+}
+:where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select option:disabled {
+  color: var(--muted);
+}
+
+/* Enhance the native picker where supported; retain the dark native fallback
+   and existing selection/keyboard behavior in other browsers. */
+@supports (appearance: base-select) {
+  :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select:not([multiple]):not([size]),
+  :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select:not([multiple])[size="1"] {
+    appearance: base-select;
+    align-items: center;
+    gap: 12px;
+    padding-inline-end: 12px;
+  }
+  :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select::picker(select) {
+    appearance: base-select;
+    background: var(--popover-bg);
+    color: var(--text);
+    color-scheme: dark;
+    font: inherit;
+    border: 1px solid var(--popover-border);
+    border-radius: var(--popover-radius);
+    padding: var(--popover-padding);
+    margin-block: var(--popover-gap);
+    max-inline-size: calc(100vw - 24px);
+    max-block-size: min(360px, 60dvh);
+    overflow: auto;
+    box-shadow: 0 8px 24px #0006;
+  }
+  :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select::picker-icon {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--muted);
+  }
+  :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select option {
+    min-block-size: 32px;
+    padding: 6px 10px;
+    gap: 10px;
+    border-radius: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select option:where(:hover:not(:disabled), :focus-visible) {
+    background: var(--panel2);
+    color: var(--text);
+  }
+  :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select option:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select option::checkmark {
+    color: var(--accent);
+  }
+  @media (max-width: 760px), (pointer: coarse) {
+    :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select option {
+      min-block-size: 44px;
+    }
+  }
+}
+
 input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; flex: 0 0 18px; padding: 0; margin: 0; accent-color: var(--accent); }
 :focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 html[data-input-mode="pointer"] :is(input, select, textarea, button, a, [tabindex]):focus-visible { outline: none; }
