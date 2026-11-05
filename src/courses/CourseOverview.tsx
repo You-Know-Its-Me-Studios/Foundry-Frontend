@@ -9,7 +9,7 @@ import { PageFrame } from "../components/PageFrame";
 import type { CourseOverview as Overview } from "../domain/courses";
 import { ListingImageCarousel } from "../components/ListingImages";
 import { courseFileUrl, courseServices } from "../services/courses";
-import { CourseDownloads, CourseThumbnail, CourseVideo, CourseResultMedia } from "./CourseMedia";
+import { CourseThumbnail, CourseVideo } from "./CourseMedia";
 import { LearningInstruction as CourseInstruction } from "./LearningInstruction";
 import { CourseStructure } from "./CourseStructure";
 import { CourseReviews, CourseReportForm } from "./CourseReviews";
@@ -36,7 +36,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
         <section><h2>Lesson Outline</h2>{data.lessons.length ? <CourseStructure data={data} fromStage={fromStage} overview /> : <p className="muted">No lessons added yet.</p>}
         </section>
         <div className="learning-course-preparation">        <section><h2>Before You Start</h2><dl className="course-facts"><div><dt>Prerequisites</dt><dd>{data.details.prerequisites || "Not added yet."}</dd></div><div><dt>Software & Tools</dt><dd>{data.details.tools.length ? <ul>{data.details.tools.map((tool, index) => <li key={index}>{tool.name} {tool.version}</li>)}</ul> : "Not added yet."}</dd></div><div><dt>Additional Learner Costs</dt><dd>{data.details.additionalCosts || "Not added yet."}</dd></div></dl></section>        <section><h2>Code & Asset Reuse</h2><h3>{data.license.title}</h3><p className="preserve-lines">{data.license.text}</p>{data.details.attribution && <><h3>Attribution</h3><p className="preserve-lines">{data.details.attribution}</p></>}</section></div>
-        {data.details.buildOriented && <section><h2>Finished Result</h2><CourseInstruction text={data.details.finishedResult} /><div className="course-result-media">{data.details.resultMediaIds.map(fileId => <CourseResultMedia key={fileId} courseId={courseId} fileId={fileId} version={data.version} preview={preview} />)}</div>{data.materials && <CourseDownloads courseId={courseId} ids={data.materials.finishedReferenceIds} version={data.version} preview={preview} title="Finished Reference Files" />}</section>}
+        {data.details.buildOriented && <section><h2>Finished Result</h2><CourseInstruction text={data.details.finishedResult} /></section>}
         {data.materials?.validationInstruction && <section><h2>Validation & Recovery</h2><CourseInstruction text={data.materials.validationInstruction} /></section>}
 
         {!!data.exercises.some(exercise => exercise.feedback) && <section><h2>Exercise Feedback</h2><ul>{data.exercises.filter(exercise => exercise.feedback).map(exercise => <li key={exercise.id}><strong>{exercise.title}</strong>: Response within {new Intl.NumberFormat().format(exercise.feedback!.responseHours)} {exercise.feedback!.responseHours === 1 ? "hour" : "hours"}.{exercise.feedback!.maxRounds !== undefined && <> Up to {exercise.feedback!.maxRounds} {exercise.feedback!.maxRounds === 1 ? "round" : "rounds"}.</>}</li>)}</ul></section>}

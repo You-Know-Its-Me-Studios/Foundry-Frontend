@@ -13,6 +13,6 @@ export function CoursePricingFields({ data, change, options, error, course }: Ed
     <div data-course-path="reuse"><Field label="Supplied Code and Asset Reuse" error={error("reuse")}><select value={data.reuse} onChange={event => change(current => ({ ...current, reuse: event.target.value as typeof current.reuse }))}>{options.reuse.map(option => <option key={option.id} value={option.id}>{option.title}</option>)}</select></Field></div>
     {license && <section className="course-license"><h3>{license.title}</h3><p>{license.text}</p></section>}
     <TextField label="Required Attribution (If Applicable)" path="attribution" value={data.attribution} area change={attribution => change(current => ({ ...current, attribution }))} error={error("attribution")} />
-    <CheckField label="I have the rights to distribute all included media, code, projects and files." path="rightsAttested" checked={data.rightsAttested} change={rightsAttested => change(current => ({ ...current, rightsAttested }))} error={error("rightsAttested")} />
+    <CheckField required label="I have the rights to distribute all included media, code, projects and files." path="rightsAttested" checked={data.rightsAttested} change={rightsAttested => change(current => ({ ...current, rightsAttested }))} error={error("rightsAttested")} />
   </div>;
 }

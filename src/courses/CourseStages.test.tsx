@@ -4,9 +4,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CourseEditor } from "./CourseEditor";
+import { ServiceError } from "../domain/models";
 import { courseServices } from "../services/courses";
 import type { Course, CourseChecklist, CourseData, CourseDraft } from "../domain/courses";
-const data: CourseData = { title: "", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", resultMediaIds: [], referenceFilesApplicable: false, finishedReferenceIds: [], sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
+const data: CourseData = { title: "", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
 const check = (form: CourseData): CourseChecklist => { const issues = [...(!form.title ? [{ path: "title", message: "Add a course title." }] : []), { path: "lessons", message: "Add a teaching lesson." }], maximumStage = form.title ? 1 : 0; return { issues, maximumStage, earliestIncomplete: maximumStage, stages: [0, 1, 2, 3, 4].map(index => ({ index, complete: index === 0 && !!form.title, available: index <= maximumStage, issues: issues.filter(issue => index === (issue.path === "title" ? 0 : 1)) })) }; };
 const course: Course = { id: "course", ownerId: "owner", revision: 1, draftRevision: 1, title: "", summary: "", state: "draft", createdAt: "2026-10-31T00:00:00Z", updatedAt: "2026-10-31T00:00:00Z", publishedVersion: 0, everEnrolled: false, categories: [] };
 const draft = (form = data, revision = 1): CourseDraft => ({ id: "draft", courseId: "course", ownerId: "owner", revision, baseVersion: 0, data: form, mediaIds: [], updatedAt: "2026-10-31T00:00:00Z" });
@@ -26,6 +27,7 @@ beforeEach(async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   Object.defineProperty(window, "matchMedia", { configurable: true, value: globalThis.matchMedia });
   HTMLElement.prototype.scrollIntoView = vi.fn();
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   vi.spyOn(courseServices, "manage").mockResolvedValue({ course, draft: draft(), hasDraft: true, checklist: check(data) });
   vi.spyOn(courseServices, "files").mockResolvedValue({ files: [], scannerAvailable: true, maximumBytes: 1000000 });
   vi.spyOn(courseServices, "validate").mockImplementation(async (_id, form) => check(form));
@@ -37,7 +39,7 @@ beforeEach(async () => {
   await act(async () => vi.advanceTimersByTimeAsync(701));
 });
 afterEach(async () => { await act(async () => root.unmount()); router.dispose(); container.remove(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-it("clamps a direct later-stage URL and leaves incomplete draft saves locked; Next focuses the field", async () => {
+it("clamps a direct later-stage URL and saves incomplete drafts without unlocking later stages; Continue focuses missing fields", async () => {
   expect(router.state.location.search).toBe("?stage=0"); expect(steps()[1].disabled).toBe(true);
   await act(async () => button("Save Draft").click()); expect(steps()[1].disabled).toBe(true);
   await act(async () => button("Save & Continue").click());
@@ -74,4 +76,38 @@ it("keeps input and stage after a failed save, retrying the same uncertain save 
   const first = vi.mocked(courseServices.save).mock.calls[0];
   await act(async () => button("Save & Continue").click());
   expect(vi.mocked(courseServices.save).mock.calls[1]).toEqual(first); expect(router.state.location.search).toBe("?stage=1");
+});
+
+it("footer Save Draft persists incomplete input without advancing, scrolling to an error, or closing disclosures", async () => {
+  await enterTitle("Incomplete course");
+  const disclosure = container.querySelector<HTMLDetailsElement>(".course-publication-checklist details")!;
+  await act(async () => { disclosure.open = true; disclosure.dispatchEvent(new Event("toggle")); });
+  Object.defineProperty(window, "scrollY", { configurable: true, value: 1600 });
+  const footerSave = container.querySelector<HTMLButtonElement>(".course-stage-actions button")!;
+  expect(footerSave.textContent).toBe("Save Draft");
+  await act(async () => footerSave.click());
+  expect(courseServices.save).toHaveBeenCalledWith("course", 1, expect.objectContaining({ title: "Incomplete course", lessons: [] }), expect.any(String));
+  expect(router.state.location.search).toBe("?stage=0"); expect(courseServices.editorStage).not.toHaveBeenCalled();
+  expect(window.scrollTo).toHaveBeenCalledWith({ left: 0, top: 1600, behavior: "instant" });
+  expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled(); expect(disclosure.open).toBe(true);
+  expect(container.querySelector(".course-stage-save-state")?.textContent).toBe("Draft Saved");
+  await enterTitle("Later incomplete edit");
+  await act(async () => footerSave.click());
+  expect(vi.mocked(courseServices.save).mock.calls.at(-1)?.[1]).toBe(2);
+  expect(router.state.location.search).toBe("?stage=0");
+});
+it("shows actionable server field errors and preserves input on a failed draft save", async () => {
+  await enterTitle("Keep this entered title");
+  vi.mocked(courseServices.save).mockRejectedValueOnce(new ServiceError("VALIDATION", "Invalid input", { "data.title": "Too big: expected string to have <=180 characters" }));
+  await act(async () => button("Save Draft").click());
+  expect(container.querySelector(".course-validation-summary")?.textContent).toContain("Course Title");
+  expect(container.querySelector(".course-validation-summary")?.textContent).toContain("Use no more than 180 characters.");
+  expect(container.textContent).not.toContain("data.title"); expect(container.textContent).not.toContain("expected string");
+  expect(container.querySelector<HTMLInputElement>('[data-course-path="title"] input')?.value).toBe("Keep this entered title");
+  expect(document.activeElement).toBe(container.querySelector('[data-course-path="title"] input'));
+  expect(container.querySelector(".course-stage-save-state")?.textContent).toContain("Unsaved Changes");
+  await enterTitle("Corrected title");
+  await act(async () => button("Save Draft").click());
+  expect(container.querySelector(".course-validation-summary")).toBeNull();
+  expect(container.querySelector(".course-stage-save-state")?.textContent).toBe("Draft Saved");
 });

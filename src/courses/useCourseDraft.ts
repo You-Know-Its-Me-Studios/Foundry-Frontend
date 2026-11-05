@@ -25,7 +25,7 @@ export function useCourseDraft(id: string) {
   }, [id, publish]);
   useEffect(() => { void load(); return () => { generation.current++; flight.current = undefined; }; }, [load]);
   const update = (fn: (data: CourseData) => CourseData) => {
-    if (current.current.form) publish({ form: fn(current.current.form) });
+    if (current.current.form) publish({ form: fn(current.current.form), ...(current.current.error && "code" in current.current.error && current.current.error.code === "VALIDATION" ? { error: undefined } : {}) });
   };
   const save = useCallback(async (): Promise<CourseDraft> => {
     if (flight.current) return flight.current;
@@ -55,7 +55,7 @@ export function useCourseDraft(id: string) {
     let saved = await save();
     if (JSON.stringify(current.current.form) !== current.current.saved) saved = await save();
     if (run !== generation.current) throw new DOMException("The course changed.", "AbortError");
-    if (JSON.stringify(current.current.form) !== current.current.saved) throw new Error("Save the latest edits before publishing.");
+    if (JSON.stringify(current.current.form) !== current.current.saved) throw new Error("New changes arrived while saving. Your work is still here; save again to include them.");
     return saved;
   };
   useEffect(() => {
