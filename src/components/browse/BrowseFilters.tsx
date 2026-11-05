@@ -83,13 +83,14 @@ export function BrowseChoices({
             <input
               type="checkbox"
               checked={value.includes(option.value)}
-              onChange={(event) =>
+              onChange={(event) => {
                 onChange(
                   event.target.checked
                     ? [...value, option.value]
                     : value.filter((item) => item !== option.value),
-                )
-              }
+                );
+                if (event.target.checked) setQuery("");
+              }}
             />
             <span>{option.label}</span>
           </label>

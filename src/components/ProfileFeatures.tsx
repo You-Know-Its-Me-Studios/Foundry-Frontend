@@ -98,9 +98,10 @@ export function MultiSelect({
   };
   const choice = (option: typeof visible[number]) => (
     <label key={option.value} className={`choice-chip ${selected.includes(option.value) ? "selected" : ""}`}>
-      <input type="checkbox" checked={selected.includes(option.value)} onChange={event =>
-        choose(event.target.checked ? [...selected, option.value] : selected.filter(value => value !== option.value))
-      } />
+      <input type="checkbox" checked={selected.includes(option.value)} onChange={event => {
+        choose(event.target.checked ? [...selected, option.value] : selected.filter(value => value !== option.value));
+        if (event.target.checked) setQuery("");
+      }} />
       <span>{option.label}</span>
     </label>
   );
