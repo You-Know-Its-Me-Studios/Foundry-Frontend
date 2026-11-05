@@ -20,6 +20,8 @@
     "API_BASE_URL": "https://api.joinfoundry.xyz/api",
   },
   "previews": {
+    // Preview Workers do not inherit this build-time definition from production.
+    "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\",\"VITE_DATA_SOURCE\":\"http\"}" },
     "vars": {
       "API_BASE_URL": "https://api.joinfoundry.xyz/api",
     },
