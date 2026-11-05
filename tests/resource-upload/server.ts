@@ -1,0 +1,61 @@
+// Loopback-only fixture. Uses a disposable MongoDB and private in-memory storage.
+import { createServer } from "node:http";
+import { crc32 } from "node:zlib";
+import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+import { testEnvironment, testConfig, applicationAgent, completeTestOnboarding } from "../../../Backend/tests/support";
+import { withRegistrationTerms } from "../../../Backend/tests/registration-terms-fixture";
+import { createApp } from "../../../Backend/src/app";
+import { CommunityService } from "../../../Backend/src/expansion/community";
+
+const env = await testEnvironment();
+const agent = applicationAgent(env.app);
+const email = "resource-upload@example.test", password = "Isolated resource upload password 2026!";
+let csrf = (await agent.get("/api/auth/session")).body.csrfToken;
+const registered = await agent.post("/api/auth/register").set("X-CSRF-Token", csrf).send(await withRegistrationTerms(env, { name: "Resource Upload QA", handle: "resource_upload_qa", email, password }));
+if (registered.status !== 201) throw Error(`Registration failed: ${registered.status}`);
+csrf = (await agent.get("/api/auth/session")).body.csrfToken;
+const verified = await agent.post("/api/auth/verify").set("X-CSRF-Token", csrf).send({ token: env.mailer.token(email) });
+if (verified.status !== 200) throw Error("Verification failed.");
+await completeTestOnboarding(agent);
+const owner = registered.body.profile.id;
+function sampleZip() {
+  const name = Buffer.from("index.js"), body = Buffer.from("export const greeting = 'Hello from a starter project';\n"), crc = crc32(body);
+  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50); local.writeUInt16LE(20, 4); local.writeUInt32LE(crc, 14); local.writeUInt32LE(body.length, 18); local.writeUInt32LE(body.length, 22); local.writeUInt16LE(name.length, 26);
+  const central = Buffer.alloc(46); central.writeUInt32LE(0x02014b50); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt32LE(crc, 16); central.writeUInt32LE(body.length, 20); central.writeUInt32LE(body.length, 24); central.writeUInt16LE(name.length, 28);
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(central.length + name.length, 12); end.writeUInt32LE(local.length + name.length + body.length, 16);
+  return Buffer.concat([local, name, body, central, name, end]);
+}
+const bytes = process.env.RESOURCE_UPLOAD_SAMPLE ? await readFile(process.env.RESOURCE_UPLOAD_SAMPLE) : sampleZip();
+const existing = await agent.post("/api/media").set("X-CSRF-Token", csrf).attach("file", bytes, { filename: "react-browser-app-starter-kit.zip", contentType: "application/zip" });
+if (existing.status !== 201) throw Error(`Initial upload failed: ${existing.status} ${existing.text}`);
+for (let attempt = 0; attempt < 120; attempt++) {
+  const file = await env.store.db.collection("media").findOne({ id: existing.body.id });
+  if (file?.inspectionState === "passed") break;
+  if (["failed", "review_required", "threat_detected"].includes(file?.inspectionState)) throw Error(`Inspection did not pass: ${file?.validationError}`);
+  if (attempt === 119) throw Error("Inspection did not finish.");
+  await delay(500);
+}
+const service = new CommunityService(env.store, owner, env.storage);
+const drafts = await Promise.all(["existing", "new", "blocked"].map(label => service.save("resources", {
+  title: `Isolated ${label} ZIP Resource`, summary: "An isolated resource used to verify attaching inspected uploads without changing the real resource.",
+  kind: "starter-kit", format: "files", access: "free", visibility: "private", license: "MIT",
+  contents: ["React browser starter files"],
+})));
+const app = createApp(env.store, { ...testConfig, PORT: 3017, FRONTEND_URL: "http://localhost:5187", BACKEND_URL: "http://localhost:3017", CORS_ORIGINS: "http://localhost:5187" }, env.mailer, env.storage);
+// Preserve the real inspector; delay only to make the pending UI observable.
+const inspect = app.locals.generalMediaValidation.inspector.inspect.bind(app.locals.generalMediaValidation.inspector);
+app.locals.generalMediaValidation.inspector.inspect = async (...args: Parameters<typeof inspect>) => { await delay(1200); return inspect(...args); };
+const api = app.listen(3017, "127.0.0.1");
+const info = createServer(async (req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  if (req.url === "/records") {
+    const records = await env.store.db.collection("resources").find({ ownerId: owner }, { projection: { _id: 0, id: 1, state: 1, files: 1 } }).toArray();
+    res.end(JSON.stringify(records)); return;
+  }
+  res.end(JSON.stringify({ email, password, sample: bytes.toString("base64"), existingId: existing.body.id, drafts: drafts.map(draft => draft.id) }));
+}).listen(3018, "127.0.0.1");
+console.log("Isolated resource upload API ready on 3017; fixture info on 3018.");
+const stop = async () => { api.close(); info.close(); await env.close(); process.exit(0); };
+process.on("SIGINT", () => void stop());
+process.on("SIGTERM", () => void stop());
