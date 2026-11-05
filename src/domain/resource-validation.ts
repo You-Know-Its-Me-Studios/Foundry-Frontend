@@ -2,9 +2,9 @@ export const RESOURCE_FILE_REQUIRED = "Attach a file to this file version or rem
 
 export function resourceFormErrors(input: Record<string, any>, publish: boolean) {
   const fields: Record<string, string> = {};
-  if (!input.title?.trim() || input.title.length > 180 || publish && input.title.length < 4) fields.title = publish ? "Enter a title between 4 and 180 characters." : "Enter a title up to 180 characters.";
+  if ((input.title || "").length > 180 || publish && (!input.title?.trim() || input.title.length < 4)) fields.title = publish ? "Enter a title between 4 and 180 characters." : "Enter a title up to 180 characters.";
   if ((input.summary || "").length > 2000 || publish && (input.summary || "").length < 30) fields.summary = publish ? "Describe the resource in at least 30 characters (up to 2,000)." : "Keep the summary within 2,000 characters.";
-  if (publish && !input.contents?.some((item: string) => item.trim())) fields.contents = "List what downloaders receive in Contents.";
+  if (publish && !input.contents?.some((item: string) => item.trim())) fields.contents = "List what downloaders receive in What’s Included.";
   if (publish && !input.thumbnailMediaId) fields.thumbnailMediaId = "Add a thumbnail before publishing this resource.";
   if ((input.imageMediaIds || []).length > 10 || new Set(input.imageMediaIds || []).size !== (input.imageMediaIds || []).length) fields.imageMediaIds = "Choose up to 10 distinct listing images.";
   for (const [index, file] of (input.files || []).entries()) {

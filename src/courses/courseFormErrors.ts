@@ -6,15 +6,15 @@ const labels: Record<string, string> = {
   outcomes: "Learning Outcomes", prerequisites: "Prerequisites", tools: "Required Software and Tools",
   additionalCosts: "Additional Learner Costs", introVideoId: "Introductory Video", aiUses: "AI Involvement",
   validationInstruction: "Validation and Recovery", finishedResult: "Finished Result", sections: "Sections",
-  lessons: "Lessons", exercises: "Practical Activities", assessments: "Quizzes and Tests", pricing: "Pricing",
+  lessons: "Lessons", exercises: "Practical Exercises", assessments: "Quizzes and Tests", pricing: "Pricing",
   reuse: "Reuse Permission", attribution: "Attribution", rightsAttested: "Content Rights",
   testedAttested: "Tested Instructions", outcomeCompleteAttested: "Complete Learning Outcomes", updateMessage: "Update Message",
 };
 const fields: Record<string, string> = {
   name: "Name", version: "Version", title: "Title", objective: "Objective", takeaway: "Takeaway",
-  instruction: "Written Instruction", workedExample: "Worked Example", videoId: "Teaching Video",
+  instruction: "Written Instruction", videoId: "Teaching Video",
   transcript: "Captions or Transcript", captionsReviewed: "Caption Review", starterIds: "Starting Material",
-  illustrationIds: "Lesson Images", illustrationAlt: "Image Description", sectionId: "Section", lessonId: "Lesson",
+  sectionId: "Section", lessonId: "Lesson",
   solution: "Solution", checkingCriteria: "Result-Checking Criteria", instructions: "Instructions",
   prompt: "Question", choices: "Answer Choices", correctIds: "Correct Answer", explanation: "Explanation",
   amount: "Price", mode: "Access", taxCode: "Tax Classification", feedback: "Feedback", responseHours: "Response Time",
@@ -24,7 +24,7 @@ export function courseFieldLabel(path: string): string {
   const parts = courseErrorPath(path).split("."), group = parts[0];
   const item = /^(tools|lessons|sections|exercises|assessments)$/.test(group) && /^\d+$/.test(parts[1] || "");
   if (item) {
-    const singular: Record<string, string> = { tools: "Tool", lessons: "Lesson", sections: "Section", exercises: "Activity", assessments: "Assessment" };
+    const singular: Record<string, string> = { tools: "Tool", lessons: "Lesson", sections: "Section", exercises: "Exercise", assessments: "Assessment" };
     const detail = fields[parts[2]] || (parts[2] === "questions" ? "Question" : undefined);
     return `${singular[group]} ${Number(parts[1]) + 1}${detail ? `: ${detail}` : ""}${parts[2] === "questions" && /^\d+$/.test(parts[3] || "") ? ` ${Number(parts[3]) + 1}${fields[parts[4]] ? `: ${fields[parts[4]]}` : ""}` : ""}`;
   }

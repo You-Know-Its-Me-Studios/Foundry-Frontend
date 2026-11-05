@@ -1,7 +1,7 @@
 export type CourseQuestion = { id: string; kind: "single" | "multiple" | "boolean"; prompt: string; choices: { id: string; text: string }[]; correctIds: string[]; explanation: string; lessonIds: string[] };
 export type CourseAssessment = { id: string; kind: "quiz" | "test"; title: string; afterLessonId?: string; sectionId?: string; questions: CourseQuestion[] };
 export type CourseExercise = { id: string; lessonId: string; title: string; instructions: string; solution: string; checkingCriteria: string; feedback?: { responseHours: number; maxRounds?: number } };
-export type CourseLesson = { id: string; sectionId?: string; title: string; format: "written" | "video" | "mixed"; objective: string; instruction: string; workedExample: string; exampleApplicable: boolean; takeaway: string; illustrationIds: string[]; illustrationAlt?: Record<string, string>; videoId?: string; transcript: string; captionsReviewed: boolean; needsStarter: boolean; starterIds: string[]; referenceIds: string[] };
+export type CourseLesson = { id: string; sectionId?: string; title: string; format: "written" | "video" | "mixed"; objective: string; instruction: string; takeaway: string; videoId?: string; transcript: string; captionsReviewed: boolean; needsStarter: boolean; starterIds: string[]; referenceIds: string[] };
 export type CourseData = {
   title: string; summary: string; description: string; updateMessage: string; categories: string[]; disciplines: string[];
   difficulty?: "beginner" | "intermediate" | "advanced"; thumbnailId?: string; imageIds?: string[]; introVideoId?: string;
@@ -31,5 +31,5 @@ export type CourseOverview = {
   materials?: { validationInstruction: string };
   entitled: boolean; enrolled: boolean; preview: boolean; creator?: { id: string; name: string; handle: string };
 };
-export const newCourseLesson = (): CourseLesson => ({ id: crypto.randomUUID(), title: "", format: "written", objective: "", instruction: "", workedExample: "", exampleApplicable: true, takeaway: "", illustrationIds: [], transcript: "", captionsReviewed: false, needsStarter: false, starterIds: [], referenceIds: [] });
+export const newCourseLesson = (): CourseLesson => ({ id: crypto.randomUUID(), title: "", format: "written", objective: "", instruction: "", takeaway: "", transcript: "", captionsReviewed: false, needsStarter: false, starterIds: [], referenceIds: [] });
 export const newCourseQuestion = (): CourseQuestion => ({ id: crypto.randomUUID(), kind: "single", prompt: "", choices: [{ id: crypto.randomUUID(), text: "" }, { id: crypto.randomUUID(), text: "" }], correctIds: [], explanation: "", lessonIds: [] });

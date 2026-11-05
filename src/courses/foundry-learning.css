@@ -208,11 +208,10 @@
 .learning-course-editor .course-page-heading p { display:inline; font-size:15px; }
 .learning-course-editor .course-page-heading .badge { margin-left:12px; }
 .learning-course-editor .course-save-state { min-height:18px; margin:0; font-size:12px; }
-.learning-editor-tools { display:flex; gap:16px; min-height:24px; margin-bottom:16px; font-size:13px; }
 .learning-course-editor .course-editor-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:16px; align-items:start; }
 .learning-course-editor .editor-steps { padding-right:16px; border-right:1px solid var(--line); position:static; display:grid; gap:8px; }
-.learning-course-editor .editor-steps>button { display:flex; align-items:center; gap:12px; padding:8px 0; min-height: 36px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--text); font-size:14px; }
-.learning-course-editor .editor-steps>button>span { display:grid; place-items:center; width:32px; height: 32px; flex-basis:32px; border:1px solid var(--muted); border-radius:50%; font-size:14px; }
+.learning-course-editor .editor-steps>button { display:flex; align-items:center; gap:10px; padding:10px 12px; min-height:44px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--text); font-size:14px; }
+.learning-course-editor .editor-steps>button>span { display:grid; place-items:center; width:32px; height:32px; flex:0 0 32px; border:1px solid var(--muted); border-radius:50%; font-size:14px; }
 .learning-course-editor .editor-steps>button.active { border-color:color-mix(in srgb,var(--accent) 40%,var(--line)); background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); }
 .learning-course-editor .editor-steps>button.active>span { background:var(--accent); color:#111; border-color:var(--accent); }
 .learning-course-editor .course-editor-content { grid-column:2; padding:0; min-width:0; }
@@ -230,6 +229,11 @@
 .learning-editor-section { padding:0; border:1px solid var(--line); border-radius:9px; background:var(--panel); padding:0 8px 8px; margin-bottom:14px; overflow:hidden; }
 .learning-editor-section summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 6px; font-size:14px; }
 .learning-editor-section summary strong { font-weight:500; }
+.learning-section-empty { margin:4px 6px 8px; }
+.learning-course-practice { margin-top:16px; display:grid; gap:8px; }
+.learning-course-practice :is(h3,p) { margin:0; }
+.learning-course-practice h3 { font-size:15px; }
+.learning-editor-outline>.field { margin:12px 0; }
 .learning-editor-section ol { list-style:none; padding:0; margin:0; }
 .learning-editor-section li>button { display:flex; align-items:flex-start; gap:9px; width:100%; padding:8px 9px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--text); text-align:left; font-size:13px; line-height:1.4; cursor:pointer; }
 .learning-editor-section li>button>svg { flex:0 0 auto; margin-top:2px; }
@@ -322,9 +326,6 @@
 .learning-resource-contents h2 { font:600 16px/1.4 var(--body); margin:0 0 16px; }
 .learning-resource-contents ol { list-style:none; margin:0; padding:0; display:grid; gap:2px; color:var(--muted); font-size:14px; line-height:1.45; }
 .learning-resource-content { min-width:0; }
-.learning-resource-about { margin-top:16px; border:1px solid var(--line); border-radius:8px; padding:12px 15px; }
-.learning-resource-about>summary { font:500 15px/1.4 var(--body); cursor:pointer; }
-.learning-resource-about p { margin:14px 0 0; }
 .learning-resource-content .learning-instruction { line-height:1.55; }
 .learning-resource-content .resource-section { scroll-margin-top:calc(var(--site-header-height) + 24px); }
 .learning-resource-files { border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:16px; min-width:0; }
@@ -411,7 +412,6 @@
  .learning-course-editor .course-stage-actions>.button { flex:1 1 160px; }
  .learning-lesson-composer { grid-template-columns:minmax(0,1fr); }
  .learning-editor-outline { max-height:290px; overflow-y:auto; }
- .learning-editor-tools { margin-top:0; justify-content:flex-start; }
  .learning-editor-attachments li { flex-wrap:wrap; }
  .learning-editor-attachments li>span { flex-basis:calc(100% - 30px); }
  .learning-course-editor .course-page-heading h1 { font-size:28px; }

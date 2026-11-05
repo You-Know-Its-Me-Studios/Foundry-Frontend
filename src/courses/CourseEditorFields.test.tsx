@@ -33,7 +33,7 @@ it("requires a named tool with an accessible inline error while allowing an omit
   expect(name.required).toBe(true); expect(name.getAttribute("aria-required")).toBe("true");
   expect(name.getAttribute("aria-invalid")).toBe("true");
   expect(container.querySelector('[data-course-path="tools.0.name"] .required')?.textContent).toContain("*");
-  expect(document.getElementById(name.getAttribute("aria-describedby")!)?.textContent).toBe("Name this tool.");
+  expect(name.getAttribute("aria-describedby")?.split(" ").map(id => document.getElementById(id)?.textContent)).toContain("Name this tool.");
   expect(version.required).toBe(false); expect(version.getAttribute("aria-required")).toBeNull();
   expect(container.querySelector('[data-course-path="tools.0.version"] label')?.textContent).toBe("Version (Optional)");
   await enter('[data-course-path="tools.0.name"] input', "VS Code");

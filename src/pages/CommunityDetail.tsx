@@ -303,12 +303,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   )}
                   {own && (
                     <div className="record-management">
-                      <Link
-                        className="text-link"
-                        to={`/workspace/editor/${kind}/${id}`}
-                      >
-                        Edit
-                      </Link>
                       {r.state !== "published" && (
                         <button
                           className="button subtle"
