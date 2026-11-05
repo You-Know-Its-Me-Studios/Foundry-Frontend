@@ -243,7 +243,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             </header>
             }>
               <article className="resource-body content-stack">
-                {["resources", "sessions", "products"].includes(kind) && listingImageIds(r).length > 0 ? <ListingImageCarousel key={`${kind}:${r.id}`} title={r.title} images={listingImageIds(r).map(mediaId => ({ id: mediaId, mediaId, media: r.images?.find((item: { id: string }) => item.id === mediaId) || (r.thumbnail?.id === mediaId ? r.thumbnail : undefined) }))} /> : kind === "sessions" ? <SessionArtwork id={r.id} /> : null}
+                {["resources", "sessions", "products"].includes(kind) && listingImageIds(r).length > 0 ? <ListingImageCarousel key={`${kind}:${r.id}`} title={r.title} images={listingImageIds(r).map(mediaId => ({ id: mediaId, mediaId, media: r.images?.find((item: { id: string }) => item.id === mediaId) || (r.thumbnail?.id === mediaId ? r.thumbnail : undefined) }))} /> : kind === "sessions" ? <SessionArtwork /> : null}
                 <CommunityBody
                   kind={kind}
                   sessionPart={kind === "sessions" ? "content" : undefined}
