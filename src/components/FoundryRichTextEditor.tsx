@@ -7,7 +7,7 @@ import LinkExtension from "@tiptap/extension-link";
 import { Markdown } from "@tiptap/markdown";
 import { ArrowCounterClockwise, ArrowClockwise, TextB, TextItalic, TextStrikethrough, ListBullets, ListNumbers, LinkSimple, Code, CodeBlock, Quotes, Minus } from "@phosphor-icons/react";
 import { ErrorBox, Field, Modal, useFieldControl } from "./ui";
-import { foundryTextLink, readFoundryText } from "./foundryRichText";
+import { foundryTextLink, readFoundryText } from "./foundry-rich-text-format";
 import "./foundry-rich-text.css";
 
 // Keep Foundry's established in-page heading levels when old content is reopened.

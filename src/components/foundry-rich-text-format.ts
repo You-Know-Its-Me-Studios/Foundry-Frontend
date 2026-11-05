@@ -17,7 +17,7 @@ export function foundryTextLink(value: string): string | undefined {
 
 const textNodes = (text: string): JSONContent[] => text ? [{ type: "text", text }] : [];
 
-function inline(tokens: Token[], depth = 0): JSONContent[] {
+function inline(tokens: Token[] = [], depth = 0): JSONContent[] {
   if (depth > 48) throw new Error("Formatting nesting limit exceeded.");
   return tokens.flatMap((token): JSONContent[] => {
     switch (token.type) {
@@ -47,7 +47,7 @@ function inline(tokens: Token[], depth = 0): JSONContent[] {
   });
 }
 
-function blocks(tokens: Token[], depth = 0): JSONContent[] {
+function blocks(tokens: Token[] = [], depth = 0): JSONContent[] {
   if (depth > 48) throw new Error("Formatting nesting limit exceeded.");
   return tokens.flatMap((token): JSONContent[] => {
     switch (token.type) {

@@ -1,6 +1,6 @@
 import { Fragment, useMemo, type ReactNode } from "react";
 import type { JSONContent } from "@tiptap/core";
-import { foundryTextLink, readFoundryText } from "./foundryRichText";
+import { foundryTextLink, readFoundryText } from "./foundry-rich-text-format";
 import "./foundry-rich-text.css";
 
 export type FoundryCodeRenderer = (code: string, language: string) => ReactNode;
