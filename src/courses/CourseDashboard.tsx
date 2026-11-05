@@ -1,3 +1,4 @@
+import { LearningInstruction } from "./LearningInstruction";
 import { LearningEmpty } from "./LearningEmpty";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
@@ -30,7 +31,7 @@ export function CourseDashboard() {
     </>}</DataState></div>;
 }
 function TestPerformance({ data }: { data: CourseDashboardData }) {
-  return <section className="course-dashboard-section"><h2>Test Performance</h2>{data.tests.length ? data.tests.map(test => <section key={test.id}><h3>{test.title}</h3><div className="course-table-scroll"><table><thead><tr><th scope="col">Question</th><th scope="col">Submitted</th><th scope="col">Correct</th><th scope="col">Success Rate</th></tr></thead><tbody>{test.questions.map(question => <tr key={question.id}><th scope="row">{question.prompt}</th><td>{question.submitted}</td><td>{question.correct}</td><td>{question.submitted ? `${Math.round(question.correct / question.submitted * 100)}%` : "—"}</td></tr>)}</tbody></table></div></section>) : <LearningEmpty title="No tests in this version." />}</section>;
+  return <section className="course-dashboard-section"><h2>Test Performance</h2>{data.tests.length ? data.tests.map(test => <section key={test.id}><h3>{test.title}</h3><div className="course-table-scroll"><table><thead><tr><th scope="col">Question</th><th scope="col">Submitted</th><th scope="col">Correct</th><th scope="col">Success Rate</th></tr></thead><tbody>{test.questions.map(question => <tr key={question.id}><th scope="row"><LearningInstruction text={question.prompt} /></th><td>{question.submitted}</td><td>{question.correct}</td><td>{question.submitted ? `${Math.round(question.correct / question.submitted * 100)}%` : "—"}</td></tr>)}</tbody></table></div></section>) : <LearningEmpty title="No tests in this version." />}</section>;
 }
 function CourseProblems({ courseId, version, onMutation }: { courseId: string; version?: number; onMutation: () => void }) {
   const [params, setParams] = useSearchParams(), selected = params.get("problem"), page = Math.max(1, Number(params.get("page")) || 1);

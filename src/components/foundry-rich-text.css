@@ -1,0 +1,42 @@
+/* Foundry prose uses real italic faces without changing Alloy's font family or
+   the application's existing font-synthesis and render-blocking safeguards. */
+@font-face { font-family:"Foundry Rich Text Italic"; src:url("../../node_modules/@fontsource/inter/files/inter-latin-400-italic.woff2?inline") format("woff2"); font-style:italic; font-weight:400; font-display:block; }
+@font-face { font-family:"Foundry Rich Text Italic"; src:url("../../node_modules/@fontsource/inter/files/inter-latin-500-italic.woff2?inline") format("woff2"); font-style:italic; font-weight:500; font-display:block; }
+@font-face { font-family:"Foundry Rich Text Italic"; src:url("../../node_modules/@fontsource/inter/files/inter-latin-600-italic.woff2?inline") format("woff2"); font-style:italic; font-weight:600; font-display:block; }
+@font-face { font-family:"Foundry Rich Text Italic"; src:url("../../node_modules/@fontsource/inter/files/inter-latin-700-italic.woff2?inline") format("woff2"); font-style:italic; font-weight:700; font-display:block; }
+.foundry-rich-text { min-width:0; overflow-wrap:anywhere; font:inherit; line-height:1.55; }
+.foundry-rich-text em { font-family:"Foundry Rich Text Italic",var(--body); font-style:italic; }
+.foundry-rich-text > :first-child { margin-top:0; }
+.foundry-rich-text > :last-child { margin-bottom:0; }
+.foundry-rich-text p { margin:0 0 12px; white-space:pre-wrap; }
+.foundry-rich-text :is(h2,h3,h4,h5,h6) { margin:20px 0 10px; font-family:var(--body); font-weight:600; line-height:1.35; }
+.foundry-rich-text h2 { font-size:20px; }
+.foundry-rich-text h3 { font-size:18px; }
+.foundry-rich-text h4 { font-size:16px; }
+.foundry-rich-text :is(h5,h6) { font-size:14px; }
+.foundry-rich-text :is(ul,ol) { margin:0 0 12px; padding-inline-start:24px; }
+.foundry-rich-text li { margin-block:4px; }
+.foundry-rich-text li > p { margin-bottom:4px; }
+.foundry-rich-text li > :is(ul,ol) { margin-block:4px; }
+.foundry-rich-text blockquote { margin:12px 0; padding:8px 14px; border-inline-start:3px solid var(--line); color:var(--muted); }
+.foundry-rich-text blockquote > :last-child { margin-bottom:0; }
+.foundry-rich-text :is(code,pre) { font-family:ui-monospace,Consolas,monospace; }
+.foundry-rich-text code { padding:1px 4px; border-radius:4px; background:var(--panel2); font-size:.92em; }
+.foundry-rich-text pre { max-width:100%; overflow:auto; padding:12px; margin:12px 0; border:1px solid var(--line); border-radius:6px; background:var(--nav); white-space:pre; }
+.foundry-rich-text pre code { padding:0; background:none; font-size:inherit; }
+.foundry-rich-text hr { margin:16px 0; border:0; border-top:1px solid var(--line); }
+.foundry-rich-text-editor { min-width:0; width:100%; }
+.foundry-rich-text-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:7px 7px 0 0; background:var(--panel2); }
+.foundry-rich-text-toolbar select { flex:0 0 auto; width:max-content; min-width:max(156px,11em); max-width:100%; min-height:32px; height:auto; padding:5px 12px; padding-right:32px; border-radius:6px; font-size:14px; line-height:1.4; white-space:nowrap; text-overflow:clip; }
+.foundry-rich-text-toolbar button { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; padding:4px; border:1px solid transparent; border-radius:4px; background:transparent; color:var(--muted); }
+.foundry-rich-text-toolbar button:where(:hover:not(:disabled),:focus-visible) { background:var(--panel); color:var(--text); }
+.foundry-rich-text-toolbar button[aria-pressed="true"] { color:var(--accent); border-color:var(--line); background:var(--panel); }
+.foundry-rich-text-input { min-height:160px; max-height:560px; overflow-y:auto; padding:12px; border:1px solid var(--line); border-radius:0 0 7px 7px; background:var(--panel); color:var(--text); outline-offset:-2px; }
+.foundry-rich-text-input[aria-disabled="true"] { color:var(--muted); }
+.foundry-rich-text-editor.is-invalid .foundry-rich-text-input,
+.field-invalid .foundry-rich-text-input { border-color:var(--error-border,var(--error)); }
+@media(max-width:760px), (pointer:coarse) {
+  .foundry-rich-text-toolbar select { min-height:44px; font-size:16px; }
+  .foundry-rich-text-toolbar button { flex-basis:44px; width:44px; height:44px; }
+  .foundry-rich-text-input { font-size:16px; min-height:180px; }
+}

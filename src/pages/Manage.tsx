@@ -1,3 +1,4 @@
+import { FoundryRichText } from "../components/FoundryRichText";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
 import { SectionNavigation } from "../components/SectionNavigation";
@@ -347,9 +348,7 @@ function ProjectManagement() {
                   </h3>
                   <p>{m.title}</p>
                   {m.firstDeliverable && (
-                    <p className="small">
-                      <strong>First Contribution</strong> · {m.firstDeliverable}
-                    </p>
+                    <div className="small"><strong>First Contribution</strong><FoundryRichText text={m.firstDeliverable} /></div>
                   )}
                   {(m.onboardingResourceIds || []).map((id) => (
                     <p key={id}>

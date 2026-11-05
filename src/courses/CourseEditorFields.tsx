@@ -1,13 +1,16 @@
+import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
 import { CourseImageGalleryEditor } from "./CourseImageGalleryEditor";
 import { Field } from "../components/ui";
-import { useId } from "react";
+import { createContext, useContext, useId } from "react";
 import type { CourseData, CourseFile } from "../domain/courses";
 import { CourseMediaPicker, type CourseUploadContext } from "./CourseFiles";
 import type { courseServices } from "../services/courses";
 export type CourseOptions = Awaited<ReturnType<typeof courseServices.options>>;
 export type EditorFields = { data: CourseData; change: (fn: (data: CourseData) => CourseData) => void; files: CourseFile[]; options: CourseOptions; error: (path: string) => string | undefined };
+export const CourseEditorPendingContext = createContext(false);
 export function TextField({ label, path, value, change, area = false, hint, error, required = false }: { label: string; path: string; value: string; change: (value: string) => void; area?: boolean; hint?: string; error?: string; required?: boolean }) {
-  return <div data-course-path={path}><Field label={label} error={error} hint={hint} required={required}>{area ? <textarea rows={4} value={value} required={required} onChange={event => change(event.target.value)} /> : <input value={value} required={required} onChange={event => change(event.target.value)} />}</Field></div>;
+  const disabled = useContext(CourseEditorPendingContext);
+  return <div data-course-path={path}><Field label={label} error={error} hint={hint} required={required}>{area ? (["outcomes", "summary", "updateMessage"].includes(path) ? <textarea rows={4} value={value} required={required} onChange={event => change(event.target.value)} /> : <FoundryRichTextEditor value={value} onChange={change} label={label} required={required} error={error} disabled={disabled} />) : <input value={value} required={required} onChange={event => change(event.target.value)} />}</Field></div>;
 }
 export function CheckField({ label, path, checked, change, error, required = false }: { label: string; path: string; checked: boolean; change: (value: boolean) => void; error?: string; required?: boolean }) {
   const errorId = useId();

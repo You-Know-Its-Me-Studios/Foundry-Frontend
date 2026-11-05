@@ -1,18 +1,9 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { Copy, Check } from "@phosphor-icons/react";
-import { CourseInstruction } from "./CourseInstruction";
+import { FoundryRichText } from "../components/FoundryRichText";
 
 export function LearningInstruction({ text }: { text: string }) {
-  return <CourseInstruction text={text} className="course-instruction learning-instruction" renderInline={teachingInline} renderBlockQuote={quote => <blockquote>{teachingInline(quote)}</blockquote>} renderCodeBlock={(code, language) => <LearningCodeBlock code={code} language={language} />} />;
-}
-function teachingInline(text: string): ReactNode[] {
-  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g).map((part, index) => {
-    if (/^`[^`]+`$/.test(part)) return <code key={index}>{part.slice(1, -1)}</code>;
-    if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={index}>{part.slice(2, -2)}</strong>;
-    if (/^\*[^*]+\*$/.test(part)) return <em key={index}>{part.slice(1, -1)}</em>;
-    const link = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part);
-    return link ? <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a> : <Fragment key={index}>{part}</Fragment>;
-  });
+  return <FoundryRichText text={text} className="course-instruction learning-instruction" renderCode={(code, language) => <LearningCodeBlock code={code} language={language} />} />;
 }
 function LearningCodeBlock({ code, language }: { code: string; language: string }) {
   const [copied, setCopied] = useState(false), [error, setError] = useState("");
