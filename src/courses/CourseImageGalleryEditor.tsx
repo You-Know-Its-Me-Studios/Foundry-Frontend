@@ -21,7 +21,7 @@ export function CourseImageGalleryEditor({ ids, onChange, files, error, ...uploa
   const batch = batches.current.get(batchId) || new Map<number, string>();
   if (batch.has(selectionIndex)) return;
   if (current.current.includes(id)) { batch.set(selectionIndex, id); batches.current.set(batchId, batch); return; }
-  if (current.current.length >= LISTING_IMAGE_LIMIT) { const reason = "This course already has 10 images. Remove an image before adding another. Your upload remains in Course Files."; setMessage(reason); throw new Error(reason); }
+  if (current.current.length >= LISTING_IMAGE_LIMIT) { const reason = "This course already has 10 images. Remove an image before adding another. Your upload remains available in Course Uploads."; setMessage(reason); throw new Error(reason); }
   const next = [...current.current]; next.splice(uploadBatchPosition(next, batch, selectionIndex), 0, id);
   batch.set(selectionIndex, id); batches.current.set(batchId, batch); commit(next); setMessage("");
  };

@@ -7,7 +7,7 @@ import { CourseEditor } from "./CourseEditor";
 import { ServiceError } from "../domain/models";
 import { courseServices } from "../services/courses";
 import type { Course, CourseChecklist, CourseData, CourseDraft } from "../domain/courses";
-const data: CourseData = { title: "", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
+const data: CourseData = { title: "", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", downloadIds: [], sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
 const check = (form: CourseData): CourseChecklist => { const issues = [...(!form.title ? [{ path: "title", message: "Add a course title." }] : []), { path: "lessons", message: "Add a teaching lesson." }], maximumStage = form.title ? 1 : 0; return { issues, maximumStage, earliestIncomplete: maximumStage, stages: [0, 1, 2, 3, 4].map(index => ({ index, complete: index === 0 && !!form.title, available: index <= maximumStage, issues: issues.filter(issue => index === (issue.path === "title" ? 0 : 1)) })) }; };
 const course: Course = { id: "course", ownerId: "owner", revision: 1, draftRevision: 1, title: "", summary: "", state: "draft", createdAt: "2026-10-31T00:00:00Z", updatedAt: "2026-10-31T00:00:00Z", publishedVersion: 0, everEnrolled: false, categories: [] };
 const draft = (form = data, revision = 1): CourseDraft => ({ id: "draft", courseId: "course", ownerId: "owner", revision, baseVersion: 0, data: form, mediaIds: [], updatedAt: "2026-10-31T00:00:00Z" });
@@ -15,8 +15,8 @@ vi.mock("../app/expansion", () => ({ useExpansion: () => ({ loading: false, data
 // Stage authorization is exercised against the real draft hook. Uploads have a
 // separate application-scoped integration boundary and are not part of this fixture.
 vi.mock("../app/state", async importOriginal => ({ ...await importOriginal<typeof import("../app/state")>(), useApp: () => ({ application: "foundry", data: { session: { profileId: "owner" } } }) }));
-vi.mock("../uploads/hooks", () => ({ useUploadPicker: () => vi.fn(), useUploadDestination: () => vi.fn() }));
-vi.mock("./useCourseUpload", () => ({ useCourseUpload: () => ({ progress: undefined, completed: undefined, error: undefined, upload: vi.fn(), cancel: vi.fn(), finish: vi.fn(), retryable: false }) }));
+vi.mock("../uploads/hooks", () => ({ useUploadPicker: () => vi.fn(), useUploadDestination: () => vi.fn(), useUploads: () => [] }));
+vi.mock("./useCourseUpload", () => ({ useCourseUpload: () => ({ pending: false, progress: undefined, completed: undefined, error: undefined, upload: vi.fn(), cancel: vi.fn(), finish: vi.fn(), retryable: false }) }));
 let root: Root, container: HTMLDivElement;
 let router: ReturnType<typeof createMemoryRouter>;
 const button = (text: string) => Array.from(container.querySelectorAll("button")).find(item => item.textContent === text)!;
@@ -29,7 +29,7 @@ beforeEach(async () => {
   HTMLElement.prototype.scrollIntoView = vi.fn();
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   vi.spyOn(courseServices, "manage").mockResolvedValue({ course, draft: draft(), hasDraft: true, checklist: check(data) });
-  vi.spyOn(courseServices, "files").mockResolvedValue({ files: [], scannerAvailable: true, maximumBytes: 1000000 });
+  vi.spyOn(courseServices, "uploads").mockResolvedValue({ files: [], scannerAvailable: true, maximumBytes: 1000000 });
   vi.spyOn(courseServices, "validate").mockImplementation(async (_id, form) => check(form));
   vi.spyOn(courseServices, "save").mockImplementation(async (_id, revision, form) => draft(form, revision + 1));
   vi.spyOn(courseServices, "editorStage").mockImplementation(async (_id, revision, stage) => ({ ...check({ ...data, title: "Valid" }), revision, stage }));

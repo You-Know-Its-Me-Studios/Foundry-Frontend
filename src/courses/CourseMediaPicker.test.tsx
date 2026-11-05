@@ -3,14 +3,14 @@ import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { CourseMediaPicker } from "./CourseFiles";
+import { CourseFiles, CourseMediaPicker } from "./CourseFiles";
 import { CourseImageGalleryEditor } from "./CourseImageGalleryEditor";
 import { courseServices } from "../services/courses";
 import { uploadManager } from "../uploads/manager";
 import type { CourseFile } from "../domain/courses";
 
 const transport = vi.hoisted(() => ({ session: vi.fn(), status: vi.fn(), part: vi.fn() }));
-vi.mock("../app/state", async importOriginal => ({ ...await importOriginal<typeof import("../app/state")>(), useApp: () => ({ application: "foundry", data: { session: { profileId: "owner" } } }) }));
+vi.mock("../app/state", async importOriginal => ({ ...await importOriginal<typeof import("../app/state")>(), useApp: () => ({ application: "foundry", data: { session: { profileId: "owner" } } }), useTask: () => ({ pending: false, error: undefined, run: async (work: () => Promise<unknown>) => work(), clearError: vi.fn() }) }));
 vi.mock("../services/api", async importOriginal => {
   const actual = await importOriginal<typeof import("../services/api")>();
   return { ...actual, authClient: { ...actual.authClient, session: transport.session }, request: transport.status };
@@ -28,6 +28,10 @@ function Harness() {
 function GalleryHarness({ initialIds = [] }: { initialIds?: string[] }) {
   const [files, setFiles] = useState(records), [ids, setIds] = useState(initialIds);
   return createElement(CourseImageGalleryEditor, { courseId: "course", ids, files, onChange: next => { changed(next); setIds(next); }, refresh: async () => setFiles(records), setBusy: busy });
+}
+function FilesHarness() {
+  const [files, setFiles] = useState(records), [ids, setIds] = useState<string[]>([]);
+  return createElement(CourseFiles, { courseId: "course", ids, files, onChange: update => setIds(previous => { const next = update(previous); changed(next); return next; }), refresh: async () => setFiles(records), onBusy: busy });
 }
 async function choose(files = [new File(["bytes"], "New.png", { type: "image/png" })], singleton = true) {
   await act(async () => Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Upload File(s)")!.click());
@@ -93,7 +97,7 @@ it("retains saved media when inspection detects a threat", async () => {
   await choose(); await inspect("replacement", { state: "threat_detected", inspectionState: "threat_detected", validationError: "The file is unsafe." });
   expect(changed).not.toHaveBeenCalled(); expect(container.textContent).toContain("The file is unsafe."); expect(container.querySelector("img")?.src).toContain("previous");
 });
-it("uploads every selected file, attaches only the first, and keeps earlier-finishing extras in Course Files", async () => {
+it("uploads every selected file, attaches only the first, and keeps earlier-finishing extras in the upload inventory", async () => {
   completed.set("extra", { ...previous, id: "extra", name: "Extra.png" });
   await choose([new File(["first"], "New.png", { type: "image/png" }), new File(["extra"], "Extra.png", { type: "image/png" })]);
   expect(courseServices.beginUpload).toHaveBeenCalledTimes(2); expect(changed).not.toHaveBeenCalled();
@@ -129,4 +133,40 @@ it("counts inspecting gallery images toward the ten-image limit before accepting
   await act(async () => { try { await picker.choose([new File(["extra"], "Extra.png", { type: "image/png" })]); } catch (cause) { failure = cause; } });
   expect(String(failure)).toContain("Choose at most 0 more images"); expect(courseServices.beginUpload).toHaveBeenCalledTimes(1);
   expect(container.querySelector<HTMLFieldSetElement>(".listing-image-upload")?.disabled).toBe(true);
+});
+
+it("keeps promotional uploads out of Course Files until explicitly attached and removes only the attachment", async () => {
+  records = [previous, { ...previous, id: "material", name: "Workbook.zip", mime: "application/zip" }];
+  await act(async () => root.render(createElement(MemoryRouter, null, createElement(FilesHarness))));
+  expect(container.querySelector(".course-file-list")).toBeNull(); expect(container.textContent).toContain("No course files attached yet.");
+  const select = container.querySelector<HTMLSelectElement>('[data-course-path="downloadIds.existing"] select')!;
+  await act(async () => { select.value = "material"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+  expect(changed).toHaveBeenLastCalledWith(["material"]); expect(container.querySelector(".course-file-list")?.textContent).toContain("Workbook.zip");
+  expect(container.querySelector(".course-file-list")?.textContent).not.toContain("Original.png");
+  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Remove Workbook.zip from Course Files"]')!.click());
+  expect(changed).toHaveBeenLastCalledWith([]); expect(courseServices.removeFile).not.toHaveBeenCalled();
+  expect(records.map(file => file.id)).toEqual(["previous", "material"]);
+});
+it("attaches all Course Files only after inspection and preserves batch selection order", async () => {
+  await act(async () => root.render(createElement(MemoryRouter, null, createElement(FilesHarness))));
+  await act(async () => container.querySelector<HTMLButtonElement>('button')!.click());
+  const picker = uploadManager.getPicker("foundry", "owner")!;
+  expect(picker.hint).toContain("Files attach to this course after inspection");
+  await act(async () => picker.choose([new File(["first"], "New.png", { type: "image/png" }), new File(["extra"], "Extra.png", { type: "image/png" })]));
+  expect(changed).not.toHaveBeenCalled(); expect(container.querySelector(".course-file-list")).toBeNull();
+  expect(uploadManager.getSnapshot().every(job => job.destination.key === "course:course:downloadIds" && job.destination.replace === false && !job.consumed)).toBe(true);
+  await inspect("extra", { state: "inspection_passed", inspectionState: "passed" });
+  expect(changed).toHaveBeenLastCalledWith(["extra"]);
+  await inspect("replacement", { state: "inspection_passed", inspectionState: "passed" });
+  expect(changed).toHaveBeenLastCalledWith(["replacement", "extra"]);
+  expect(Array.from(container.querySelectorAll(".course-file-list li>a")).map(link => link.textContent)).toEqual(["New.png", "Extra.png"]);
+  expect(uploadManager.getSnapshot().every(job => job.consumed)).toBe(true);
+});
+it("does not attach Course Files that require review or fail inspection", async () => {
+  await act(async () => root.render(createElement(MemoryRouter, null, createElement(FilesHarness))));
+  await act(async () => container.querySelector<HTMLButtonElement>('button')!.click());
+  await act(async () => uploadManager.getPicker("foundry", "owner")!.choose([new File(["file"], "New.png", { type: "image/png" })]));
+  await inspect("replacement", { state: "review_required", inspectionState: "review_required", validationError: "Review this file." });
+  expect(changed).not.toHaveBeenCalled(); expect(container.querySelector(".course-file-list")).toBeNull();
+  expect(container.textContent).toContain("The file has not been attached."); expect(records.some(file => file.id === "replacement")).toBe(true);
 });

@@ -1,10 +1,10 @@
 export type CourseQuestion = { id: string; kind: "single" | "multiple" | "boolean"; prompt: string; choices: { id: string; text: string }[]; correctIds: string[]; explanation: string; lessonIds: string[] };
 export type CourseAssessment = { id: string; kind: "quiz" | "test"; title: string; afterLessonId?: string; sectionId?: string; questions: CourseQuestion[] };
 export type CourseExercise = { id: string; lessonId: string; title: string; instructions: string; solution: string; checkingCriteria: string; feedback?: { responseHours: number; maxRounds?: number } };
-export type CourseLesson = { id: string; sectionId?: string; title: string; format: "written" | "video" | "mixed"; objective: string; instruction: string; takeaway: string; videoId?: string; transcript: string; captionsReviewed: boolean; needsStarter: boolean; starterIds: string[]; referenceIds: string[] };
+export type CourseLesson = { id: string; sectionId?: string; title: string; format: "written" | "video" | "mixed"; objective: string; instruction: string; takeaway: string; videoId?: string; transcript: string; captionsReviewed: boolean; referenceIds: string[] };
 export type CourseData = {
   title: string; summary: string; description: string; updateMessage: string; categories: string[]; disciplines: string[];
-  difficulty?: "beginner" | "intermediate" | "advanced"; thumbnailId?: string; imageIds?: string[]; introVideoId?: string;
+  difficulty?: "beginner" | "intermediate" | "advanced"; thumbnailId?: string; imageIds?: string[]; introVideoId?: string; downloadIds: string[];
   outcomes: string[]; prerequisites: string; tools: { name: string; version?: string }[]; additionalCosts: string;
   aiUses: ("writing" | "narration" | "images" | "code")[]; teachesAiWorkflow: boolean; validationInstruction: string;
   rightsAttested: boolean; testedAttested: boolean; outcomeCompleteAttested: boolean;
@@ -24,12 +24,12 @@ export type CourseAttempt = { id: string; courseId: string; profileId: string; v
 export type CourseFile = { id: string; name: string; mime: string; size: number; state: "preparing" | "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted" | "inspecting" | "inspection_passed" | "threat_detected" | "review_required" | "inspection_failed"; inspectionState?: import("./file-inspection").InspectionState; createdAt: string; duration?: number; validationError?: string; partCount: number; partSize: number };
 export type CourseOverview = {
   course: Course; version: number; license: { id: string; title: string; version: string; text: string }; publishedAt: string; updateMessage: string;
-  details: Omit<CourseData, "lessons" | "assessments" | "exercises" | "validationInstruction" | "updateMessage">;
+  details: Omit<CourseData, "lessons" | "assessments" | "exercises" | "validationInstruction" | "updateMessage" | "downloadIds">;
   lessons: Pick<CourseLesson, "id" | "title" | "sectionId" | "objective" | "format">[];
   assessments: Pick<CourseAssessment, "id" | "title" | "kind" | "afterLessonId" | "sectionId">[];
   exercises: Pick<CourseExercise, "id" | "title" | "lessonId" | "feedback">[];
-  materials?: { validationInstruction: string };
+  materials?: { validationInstruction: string; downloadIds: string[] };
   entitled: boolean; enrolled: boolean; preview: boolean; creator?: { id: string; name: string; handle: string };
 };
-export const newCourseLesson = (): CourseLesson => ({ id: crypto.randomUUID(), title: "", format: "written", objective: "", instruction: "", takeaway: "", transcript: "", captionsReviewed: false, needsStarter: false, starterIds: [], referenceIds: [] });
+export const newCourseLesson = (): CourseLesson => ({ id: crypto.randomUUID(), title: "", format: "written", objective: "", instruction: "", takeaway: "", transcript: "", captionsReviewed: false, referenceIds: [] });
 export const newCourseQuestion = (): CourseQuestion => ({ id: crypto.randomUUID(), kind: "single", prompt: "", choices: [{ id: crypto.randomUUID(), text: "" }, { id: crypto.randomUUID(), text: "" }], correctIds: [], explanation: "", lessonIds: [] });

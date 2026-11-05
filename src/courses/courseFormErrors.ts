@@ -4,7 +4,7 @@ const labels: Record<string, string> = {
   title: "Course Title", summary: "Summary", description: "Course Overview", difficulty: "Difficulty",
   thumbnailId: "Course Thumbnail", imageIds: "Listing Images", categories: "Categories", disciplines: "Disciplines",
   outcomes: "Learning Outcomes", prerequisites: "Prerequisites", tools: "Required Software and Tools",
-  additionalCosts: "Additional Learner Costs", introVideoId: "Introductory Video", aiUses: "AI Involvement",
+  additionalCosts: "Additional Learner Costs", introVideoId: "Introductory Video", downloadIds: "Course Files", aiUses: "AI Involvement",
   validationInstruction: "Validation and Recovery", finishedResult: "Finished Result", sections: "Sections",
   lessons: "Lessons", exercises: "Practical Exercises", assessments: "Quizzes and Tests", pricing: "Pricing",
   reuse: "Reuse Permission", attribution: "Attribution", rightsAttested: "Content Rights",
@@ -13,7 +13,7 @@ const labels: Record<string, string> = {
 const fields: Record<string, string> = {
   name: "Name", version: "Version", title: "Title", objective: "Objective", takeaway: "Takeaway",
   instruction: "Written Instruction", videoId: "Teaching Video",
-  transcript: "Captions or Transcript", captionsReviewed: "Caption Review", starterIds: "Starting Material",
+  transcript: "Captions or Transcript", captionsReviewed: "Caption Review",
   sectionId: "Section", lessonId: "Lesson",
   solution: "Solution", checkingCriteria: "Result-Checking Criteria", instructions: "Instructions",
   prompt: "Question", choices: "Answer Choices", correctIds: "Correct Answer", explanation: "Explanation",
