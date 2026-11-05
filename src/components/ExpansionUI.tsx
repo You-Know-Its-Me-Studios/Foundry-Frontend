@@ -320,6 +320,8 @@ export function ResourceCard({
       <article className="browse-card">
         <BrowseMedia
           to={recordPath("resources", r.id)}
+          mediaId={r.thumbnailMediaId}
+          media={r.thumbnail}
           fallback={<BookOpen size={42} weight="thin" />}
           badge={r.demo ? "Demo" : undefined}
         />
@@ -346,6 +348,7 @@ export function ResourceCard({
     );
   return (
     <article className="learning-card">
+      {r.thumbnailMediaId && <BrowseMedia to={recordPath("resources", r.id)} mediaId={r.thumbnailMediaId} media={r.thumbnail} />}
       <div className="tags">
         <span>{resourceTypeLabel(r.kind)}</span>
         <span>{label(r.difficulty)}</span>

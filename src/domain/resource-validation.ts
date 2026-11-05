@@ -5,6 +5,7 @@ export function resourceFormErrors(input: Record<string, any>, publish: boolean)
   if (!input.title?.trim() || input.title.length > 180 || publish && input.title.length < 4) fields.title = publish ? "Enter a title between 4 and 180 characters." : "Enter a title up to 180 characters.";
   if ((input.summary || "").length > 2000 || publish && (input.summary || "").length < 30) fields.summary = publish ? "Describe the resource in at least 30 characters (up to 2,000)." : "Keep the summary within 2,000 characters.";
   if (publish && !input.contents?.some((item: string) => item.trim())) fields.contents = "List what downloaders receive in Contents.";
+  if (publish && !input.thumbnailMediaId) fields.thumbnailMediaId = "Add a thumbnail before publishing this resource.";
   for (const [index, file] of (input.files || []).entries()) {
     if (!file.mediaId) fields[`files.${index}.mediaId`] = RESOURCE_FILE_REQUIRED;
     if ((file.version || "").length > 200) fields[`files.${index}.version`] = "Keep the version name within 200 characters.";

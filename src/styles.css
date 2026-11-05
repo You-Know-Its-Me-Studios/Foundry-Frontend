@@ -4405,3 +4405,5 @@ html[data-input-mode="pointer"] .ui-button:focus-visible { outline: none !import
 .resource-saved-terms { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
 
 .resource-form-controls { display:contents; }
+.resource-thumbnail-preview { display:block; width:min(100%,360px); height:auto; aspect-ratio:2.5; object-fit:cover; border-radius:9px; margin-bottom:12px; }
+.upload-field-actions { display:flex; flex-wrap:wrap; gap:12px; }

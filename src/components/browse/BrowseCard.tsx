@@ -2,12 +2,14 @@ import { type ReactNode } from "react";
 import { ResponsiveMedia } from "../ResponsiveMedia";
 import { BrowseLink } from "../BrowseReturn";
 import { ImageSquare } from "@phosphor-icons/react";
+import type { MediaAttachment } from "../../domain/models";
 
 /** Presentation only. Callers retain their existing media authorization and actions. */
 export function BrowseMedia({
   to,
   src,
   mediaId,
+  media,
   alt = "",
   children,
   fallback,
@@ -18,6 +20,7 @@ export function BrowseMedia({
   to: string;
   src?: string;
   mediaId?: string;
+  media?: MediaAttachment;
   alt?: string;
   children?: ReactNode;
   fallback?: ReactNode;
@@ -33,7 +36,7 @@ export function BrowseMedia({
       aria-hidden={alt ? undefined : true}
     >
       {children || (mediaId || src ? (
-        <ResponsiveMedia mediaId={mediaId} src={src} alt={alt} loading={loading} imageWidth={768} sizes="(max-width: 600px) calc(100vw - 64px), (max-width: 1100px) 42vw, 360px" retryable={false} />
+        <ResponsiveMedia mediaId={mediaId} media={media} src={src} alt={alt} loading={loading} imageWidth={768} sizes="(max-width: 600px) calc(100vw - 64px), (max-width: 1100px) 42vw, 360px" retryable={false} />
       ) : <span className="browse-media-fallback">{fallback || <ImageSquare size={38} weight="thin" />}</span>)}
       {badge && <span className="browse-media-badge">{badge}</span>}
     </BrowseLink>

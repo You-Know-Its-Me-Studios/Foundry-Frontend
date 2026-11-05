@@ -25,7 +25,7 @@ for (const mode of ["existing", "new"] as const) test(`${mode} inspected ZIP att
   } else {
     await version.getByRole("button", { name: "File", exact: true }).click();
     const uploadResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/media" && response.request().method() === "POST");
-    await page.getByRole("dialog").locator('input[type="file"]').setInputFiles({ name: "react-browser-app-starter-kit.zip", mimeType: "application/zip", buffer: Buffer.from(fixture.sample, "base64") });
+    await page.getByRole("dialog").locator('input[type="file"]').setInputFiles({ name: "newly-uploaded-starter-kit.zip", mimeType: "application/zip", buffer: Buffer.from(fixture.sample, "base64") });
     const uploaded = await (await uploadResponse).json(); attachedId = uploaded.id;
     expect(uploaded.inspectionState).toBe("pending");
     await expect(page.getByRole("dialog").getByText("Inspection Passed", { exact: true })).toBeVisible();
