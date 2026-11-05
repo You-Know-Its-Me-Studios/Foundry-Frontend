@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   LEARNING_TABS,
   RESOURCE_TYPES,
+  SESSION_TYPES,
   directoryCountLabel,
   professionalFeedbackAvailable,
   resourceFormats,
@@ -31,8 +32,9 @@ describe("Learning Labels and Creation Choices", () => {
     expect(resourceFormatLabel("course")).toBe("Course");
     expect(resourceFormatLabel("video")).toBe("Video Links & Downloads");
   });
-  it("preselects a valid challenge entry and rejects unknown types", () => {
-    expect(sessionTypeFromEntry("challenge")).toBe("challenge");
+  it("offers only timed Session types and rejects unrelated types", () => {
+    expect(SESSION_TYPES.map(option => option.value)).toEqual(["demonstration", "workshop", "troubleshooting"]);
+    expect(sessionTypeFromEntry("challenge")).toBe("demonstration");
     expect(sessionTypeFromEntry("workshop")).toBe("workshop");
     expect(sessionTypeFromEntry("invented")).toBe("demonstration");
   });

@@ -1,6 +1,7 @@
 import { ListingImageManager, listingImageIds } from "../components/ListingImages";
 import { RESOURCE_LICENSES } from "../domain/resource-licenses";
 import { ResourceLicense } from "../components/ResourceLicense";
+import { challengeFormErrors } from "../domain/challenge-validation";
 import { resourceFormErrors, resourceServerErrors } from "../domain/resource-validation";
 import { ServiceError } from "../domain/models";
 import { PersonSelect } from "../components/PersonSelect";
@@ -41,6 +42,7 @@ import type {
 } from "../domain/expansion";
 import {
   communityFields,
+  challengeFields,
   type FieldDefinition,
 } from "../components/CommunityFields";
 import {
@@ -62,6 +64,7 @@ import {
   Unavailable,
   Empty,
 } from "../components/ui";
+function stateKindFromEntry(params: URLSearchParams) { const kind = params.get("sessionType") || params.get("kind"); return kind === "challenge" ? kind : sessionTypeFromEntry(kind); }
 function ArrayEditor({
   type,
   value,
@@ -284,6 +287,8 @@ export function CommunityEditor() {
     [params] = useSearchParams(),
     navigate = useNavigate(),
     task = useTask();
+  const entryType = kind === "sessions" && id === "new" ? stateKindFromEntry(params) : undefined;
+  const editorIdentity = `${kind}:${id}${entryType ? `:${entryType}` : ""}`;
   const editorForm = useRef<HTMLFormElement>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [focusPath, setFocusPath] = useState("");
@@ -301,23 +306,27 @@ export function CommunityEditor() {
     }
     setFocusPath("");
   }, [focusPath, task.pending, fieldErrors]);
-  const formIdentity = useRef(`${kind}:${id}`);
+  const formIdentity = useRef(editorIdentity);
   const editRevision = useRef(0);
   const adoptingDraft = useRef<string | undefined>(undefined);
   const dirty = useRef(false),
     [form, setForm] = useState<Record<string, any>>(),
     [notice, setNotice] = useState("");
-  const thumbnailUpload = useRef({ record: `${kind}:${id}`, key: `resource-thumbnail:${crypto.randomUUID()}` });
-  if (thumbnailUpload.current.record !== `${kind}:${id}`) {
+  const challenge = kind === "sessions" && (id === "new" ? entryType : form?.kind) === "challenge";
+  const definitions = challenge ? challengeFields : communityFields[kind] || [];
+  const materialEditor = kind === "resources" || challenge;
+  const formErrors = challenge ? challengeFormErrors : resourceFormErrors;
+  const thumbnailUpload = useRef({ record: editorIdentity, key: `resource-thumbnail:${crypto.randomUUID()}` });
+  if (thumbnailUpload.current.record !== editorIdentity) {
     // A first save adopts the saved record without abandoning an inspecting upload.
     if (form?.id !== id) thumbnailUpload.current.key = `resource-thumbnail:${crypto.randomUUID()}`;
-    thumbnailUpload.current.record = `${kind}:${id}`;
+    thumbnailUpload.current.record = editorIdentity;
   }
   const [engagementSource, setEngagementSource] = useState(
     params.get("reviewId") ? "review" : "offer",
   );
   const [optionsPage, setOptionsPage] = useState(1);
-  const optionsState = useExpansion(`data:options:community:${kind}:${engagementSource}:${form?.projectId || params.get("projectId") || ""}:${optionsPage}`, () => readData("options", { collection: kind === "engagements" && engagementSource === "offer" ? "accepted-offers" : "community", projectId: form?.projectId || params.get("projectId") || undefined, page: optionsPage, pageSize: 20 }));
+  const optionsState = useExpansion(`data:options:community:${kind}:${challenge}:${engagementSource}:${form?.projectId || params.get("projectId") || ""}:${optionsPage}`, () => readData("options", { collection: kind === "engagements" && engagementSource === "offer" ? "accepted-offers" : "community", projectId: form?.projectId || params.get("projectId") || undefined, page: optionsPage, pageSize: 20 }), { enabled: !challenge });
   const selectedPeople = useRelatedData({ profileIds: [form?.buyerId, form?.sellerId, form?.subjectId, form?.mentorId, form?.expertId].filter(Boolean).join(",") });
   const app = mergeView(mergeView(base, optionsState.data), selectedPeople.data);
   const back = editorReturn(kind);
@@ -328,23 +337,21 @@ export function CommunityEditor() {
     id === "new" ? undefined : expansionServices.community.get(kind, id, { purpose: "edit" }),
   );
   const [resourcePage, setResourcePage] = useState(1);
-  const resources = useExpansion(`editor-resources:${kind}:${resourcePage}`, () =>
+  const resources = useExpansion(`editor-resources:${kind}:${challenge}:${resourcePage}`, () =>
     expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
-    { enabled: communityFields[kind]?.some(field => ["resource", "resources"].includes(field.type || "") || ["learningIds", "resourceIds"].includes(field.key)) || false },
+    { enabled: definitions.some(field => ["resource", "resources"].includes(field.type || "") || ["learningIds", "resourceIds"].includes(field.key)) || false },
   );
   const account = useExpansion("editor-account", () =>
     expansionServices.commerce.account(),
   );
   const [relatedPages, setRelatedPages] = useState<Record<string, number>>({});
-  const related = useExpansion(`editor-related:${kind}:${form?.projectId || ""}:${form?.targetKind || ""}:${JSON.stringify(relatedPages)}`, async () => {
+  const related = useExpansion(`editor-related:${kind}:${challenge}:${form?.projectId || ""}:${form?.targetKind || ""}:${JSON.stringify(relatedPages)}`, async () => {
     const kinds: CommunityKind[] =
       kind === "campaigns"
         ? ["inventory", ...(form?.targetKind === "product" ? ["products" as const] : form?.targetKind === "portfolio" ? ["portfolios" as const] : [])]
         : kind === "wrapUps"
           ? ["contributions"]
-          : kind === "sessions"
-            ? ["sponsorships"]
-            : kind === "sponsorships"
+          : kind === "sponsorships"
               ? ["sessions"]
               : kind === "engagements"
                 ? ["reviews"]
@@ -356,6 +363,7 @@ export function CommunityEditor() {
           page: relatedPages[k] || 1,
           pageSize: 20,
           ...(k === "contributions" ? { projectId: form?.projectId } : {}),
+          ...(kind === "sponsorships" && k === "sessions" ? { sessionGroup: "sessions" as const } : {}),
           ...(kind === "engagements" && k === "reviews" ? { eligibility: "engagement" as const, mine: false } : {}),
         }),
       ),
@@ -365,7 +373,7 @@ export function CommunityEditor() {
   });
   useEffect(() => {
     if (!communityFields[kind]) return;
-    if (formIdentity.current !== `${kind}:${id}`) { formIdentity.current = `${kind}:${id}`; dirty.current = false; setFieldErrors({}); attempted.current = undefined; }
+    if (formIdentity.current !== editorIdentity) { formIdentity.current = editorIdentity; dirty.current = false; setFieldErrors({}); setNotice(""); task.clearError(); attempted.current = undefined; }
     if (dirty.current) return;
     if (id === "new") {
       const initial: Record<string, any> = {
@@ -373,7 +381,7 @@ export function CommunityEditor() {
         summary: "",
         visibility: kind === "engagements" ? "private" : "public",
       };
-      for (const f of communityFields[kind]!)
+      for (const f of definitions)
         if (f.type === "select") initial[f.key] = f.options?.[0];
       for (const key of [
         "projectId",
@@ -387,7 +395,7 @@ export function CommunityEditor() {
         "buyerId",
         "targetId",
       ])
-        if (params.get(key) && !(kind === "products" && key === "projectId")) initial[key] = params.get(key);
+        if (!challenge && params.get(key) && !(kind === "products" && key === "projectId")) initial[key] = params.get(key);
       if (params.get("kind")) initial.kind = params.get("kind");
       if (
         kind === "campaigns" &&
@@ -414,10 +422,8 @@ export function CommunityEditor() {
       if (kind === "contributions") initial.memberId = person.id;
       if (kind === "engagements") initial.buyerId ||= person.id;
       if (kind === "sessions") {
-        initial.capacity = 20;
-        initial.kind = sessionTypeFromEntry(
-          params.get("sessionType") || params.get("kind"),
-        );
+        if (stateKindFromEntry(params) === "challenge") Object.assign(initial, { kind: "challenge", access: "free", price: { amount: 0, currency: "usd" }, files: [] });
+        else Object.assign(initial, { capacity: 20, kind: sessionTypeFromEntry(stateKindFromEntry(params)) });
       }
       if (kind === "references" && initial.projectId)
         initial.subjectId = app.projects.find(
@@ -443,7 +449,7 @@ export function CommunityEditor() {
       setForm(state.data as any);
       dirty.current = false;
     }
-  }, [kind, id, state.data, person.id]);
+  }, [kind, id, entryType, state.data, person.id]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty.current) {
@@ -456,13 +462,13 @@ export function CommunityEditor() {
   }, []);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty.current && currentLocation.pathname !== nextLocation.pathname && nextLocation.pathname !== adoptingDraft.current,
+      dirty.current && (currentLocation.pathname !== nextLocation.pathname || kind === "sessions" && id === "new" && stateKindFromEntry(new URLSearchParams(currentLocation.search)) !== stateKindFromEntry(new URLSearchParams(nextLocation.search))) && nextLocation.pathname !== adoptingDraft.current,
   );
   const update = (key: string, value: unknown) => {
     editRevision.current++;
     dirty.current = true;
     setNotice("");
-    if (kind === "resources") task.clearError();
+    if (materialEditor) task.clearError();
     setForm((v) => {
       const next = { ...v };
       if (
@@ -478,19 +484,18 @@ export function CommunityEditor() {
             "portfolioId",
             "offerId",
             "reviewId",
-            "sponsorId",
             "sessionId",
             "taxCode",
           ].includes(key))
       )
         delete next[key];
       else next[key] = value;
-      if (kind === "resources" && key === "access") {
+      if (materialEditor && key === "access") {
         if (value === "free") {
-          next.price = { amount: 0, currency: "USD" };
-          next.plusIncluded = false;
+          next.price = { amount: 0, currency: "usd" };
+          if (!challenge) next.plusIncluded = false;
         }
-        if (value === "plus") next.plusIncluded = true;
+        if (!challenge && value === "plus") next.plusIncluded = true;
       }
       if (key === "roleId") {
         const role = app.roles.find((r) => r.id === value);
@@ -531,10 +536,12 @@ export function CommunityEditor() {
       }
       return next;
     });
-    if (kind === "resources") setFieldErrors(current => {
-      const remaining = Object.fromEntries(Object.entries(current).filter(([path]) => path !== key && !path.startsWith(key + ".")));
-      const corrected = attempted.current === undefined ? {} : resourceFormErrors({ ...form, [key]: value }, attempted.current);
-      return { ...remaining, ...Object.fromEntries(Object.entries(corrected).filter(([path]) => path === key || path.startsWith(key + "."))) };
+    if (materialEditor) setFieldErrors(current => {
+      const affected = challenge && key === "access" ? ["access", "price", "taxCode", "files"] : [key];
+      const matches = (path: string) => affected.some(field => path === field || path.startsWith(field + "."));
+      const remaining = Object.fromEntries(Object.entries(current).filter(([path]) => !matches(path)));
+      const corrected = attempted.current === undefined ? {} : formErrors({ ...form, [key]: value }, attempted.current);
+      return { ...remaining, ...Object.fromEntries(Object.entries(corrected).filter(([path]) => matches(path))) };
     });
   };
   if (!communityFields[kind]) return <Unavailable label="Editor" />;
@@ -554,9 +561,9 @@ export function CommunityEditor() {
               isDemoMode || kind !== "references" || p.ownerId !== person.id,
           );
   const save = async (publish = false) => {
-    if (kind === "resources") {
+    if (materialEditor) {
       attempted.current = publish;
-      const errors = resourceFormErrors(form || {}, publish);
+      const errors = formErrors(form || {}, publish);
       setFieldErrors(errors);
       if (Object.keys(errors).length) { setFocusPath(Object.keys(errors)[0]); throw new ServiceError("VALIDATION", "Check the highlighted fields.", errors); }
     }
@@ -606,9 +613,9 @@ export function CommunityEditor() {
     }
     return saved;
     } catch (error) {
-      if (kind === "resources" && error instanceof ServiceError && Object.keys(error.fields).length) {
+      if (materialEditor && error instanceof ServiceError && Object.keys(error.fields).length) {
         const errors = resourceServerErrors(error.fields); setFieldErrors(errors); setFocusPath(Object.keys(errors)[0]);
-      } else if (kind === "resources") setFocusPath("form");
+      } else if (materialEditor) setFocusPath("form");
       throw error;
     }
   };
@@ -793,10 +800,6 @@ export function CommunityEditor() {
     if (f.key === "reviewId")
       options = (related.data?.records.reviews || [])
         .map((r) => ({ value: r.id, label: r.title }));
-    if (f.key === "sponsorId")
-      options = (related.data?.records.sponsorships || [])
-        .filter((r) => r.confirmed && ["paid", "fulfilled"].includes(r.status))
-        .map((r) => ({ value: r.id, label: r.title }));
     if (f.key === "sessionId")
       options = (related.data?.records.sessions || []).map((r) => ({
         value: r.id,
@@ -834,7 +837,7 @@ export function CommunityEditor() {
                     options.length === 0 &&
                     f.key === "inventoryId"
                   ? "No promotion placements are available."
-                  : resourceHints[f.key]
+                  : challenge && f.key === "access" ? "Free access or a one-time purchase." : resourceHints[f.key]
         }
         label={
           !isDemoMode
@@ -863,7 +866,6 @@ export function CommunityEditor() {
           "targetId",
           "offerId",
           "reviewId",
-          "sponsorId",
           "sessionId",
         ].includes(f.key) ? (
           <select
@@ -974,7 +976,8 @@ export function CommunityEditor() {
       </Field>
     );
   };
-  const fields = communityFields[kind]!.filter((f) => {
+  const fields = definitions.filter((f) => {
+    if (challenge && ["price", "taxCode"].includes(f.key)) return form?.access === "paid";
     if (!isDemoMode) {
       if (kind === "alerts") return false;
       if (kind === "references" && f.key === "subjectId") return false;
@@ -985,8 +988,7 @@ export function CommunityEditor() {
         if (f.key === "offerId") return engagementSource === "offer";
         if (f.key === "reviewId") return engagementSource === "review";
       }
-      if (kind === "sessions" && ["prize", "sponsorId"].includes(f.key))
-        return form?.kind === "challenge";
+
     }
     if (kind === "resources") {
       if (f.key === "kind") return false;
@@ -1039,7 +1041,7 @@ export function CommunityEditor() {
                 : editorTitles[kind]
               : `Edit ${form?.title || label(kind)}`
         }
-        body={editorGuidance[kind]?.body}
+        body={challenge ? "Share learning materials people can work through at their own pace. Offer free access or a one-time purchase." : editorGuidance[kind]?.body}
         actions={
           state.data ? <Badge>{label(state.data.state)}</Badge> : undefined
         }
@@ -1131,14 +1133,14 @@ export function CommunityEditor() {
           form && (
             <form
               ref={editorForm}
-              className={`form-stack${kind === "resources" ? " resource-editor" : ""}`}
-              noValidate={kind === "resources"}
+              className={`form-stack${materialEditor ? " resource-editor" : ""}`}
+              noValidate={materialEditor}
               onSubmit={(e) => {
                 e.preventDefault();
                 void task.run(() => save());
               }}
             >
-              <fieldset disabled={kind === "resources" && task.pending} className="resource-form-controls">
+              <fieldset disabled={materialEditor && task.pending} className="resource-form-controls">
               {kind === "resources" && (
                 <fieldset className={`panel resource-type-fieldset${fieldErrors.kind ? " editor-fieldset-invalid" : ""}`} data-field="kind">
                   <legend>Resource Type</legend>
@@ -1347,9 +1349,9 @@ export function CommunityEditor() {
                   </ul>
                 </details>
               )}
-              {kind === "resources" && Object.keys(fieldErrors).length > 0 ? <div className="error-box resource-error-summary" role="alert" tabIndex={-1}><strong>Check the highlighted fields.</strong><ul>{Object.entries(fieldErrors).map(([path, message]) => {
-                const [key, index, child] = path.split("."), definition = communityFields.resources?.find(field => field.key === key);
-                const title = key === "thumbnailMediaId" ? "Resource Thumbnail" : key === "files" && index !== undefined ? `File Versions · File ${Number(index) + 1}${child ? ` · ${{ mediaId: "File", version: "Version", notes: "Release Notes", createdAt: "Upload Details" }[child] || "Details"}` : ""}` : `${definition?.group || (key === "title" || key === "summary" ? "Resource Details" : "Requirements")} · ${definition?.label || label(key)}`;
+              {materialEditor && Object.keys(fieldErrors).length > 0 ? <div className="error-box resource-error-summary" role="alert" tabIndex={-1}><strong>Check the highlighted fields.</strong><ul>{Object.entries(fieldErrors).map(([path, message]) => {
+                const [key, index, child] = path.split("."), definition = definitions.find(field => field.key === key);
+                const title = key === "thumbnailMediaId" ? "Resource Thumbnail" : key === "files" && index !== undefined ? `File Versions · File ${Number(index) + 1}${child ? ` · ${{ mediaId: "File", version: "Version", notes: "Release Notes", createdAt: "Upload Details" }[child] || "Details"}` : ""}` : `${definition?.group || (key === "title" || key === "summary" ? challenge ? "Challenge Details" : "Resource Details" : "Requirements")} · ${definition?.label || label(key)}`;
                 return <li key={path}><button type="button" className="text-link" onClick={() => setFocusPath(path)}>{title}</button>: {message}</li>;
               })}</ul></div> : <ErrorBox error={task.error} />}
               {notice && <p role="status">{notice}</p>}
@@ -1380,7 +1382,7 @@ export function CommunityEditor() {
                     task.pending
                   }
                   onClick={(e) => {
-                    if (kind !== "resources" && !isDemoMode && !e.currentTarget.form?.reportValidity())
+                    if (!materialEditor && !isDemoMode && !e.currentTarget.form?.reportValidity())
                       return;
                     void task.run(() => save(true));
                   }}

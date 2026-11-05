@@ -43,7 +43,7 @@ test("complete route and state rendering inventory",async()=>{
     for(const r of c[kind].slice(0,2))add("detail-"+r.id,kind==="conversations"?`/alloy/messages/${r.id}`:`/workspace/${kind}/${r.id}`,Array.isArray(r[field])?r[field][0]:r[field] || "morgan");
   for(const kind of ["resources","sessions","reviews","submissions","crews","contributions","references","rolePlans","wrapUps","portfolios","campaigns","sponsorships","support","engagements","alerts"])
     add("editor-"+kind,`/workspace/editor/${kind}/new?projectId=${project.id}`,"morgan");
-  add("challenge-editor","/workspace/editor/sessions/new?type=challenge","morgan");
+  add("challenge-editor","/workspace/editor/sessions/new?sessionType=challenge","morgan");
   for(const tab of ["setup","products","team","billing","discounts","transactions"])add("storefront-"+tab,"/workspace/storefront?tab="+tab,"morgan");
   add("product-editor","/workspace/marketplace/products/new","morgan");
   for(const p of c.marketProducts.slice(0,1)){add("product-edit",`/workspace/marketplace/products/${p.id}`,"morgan");add("product-preview",`/workspace/marketplace/products/${p.id}/preview`,"morgan");}

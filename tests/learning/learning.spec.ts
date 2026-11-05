@@ -98,45 +98,24 @@ test("all three Learning directories explain their purpose and render populated 
   }
 });
 
-test("challenge filtering, URL persistence and both creation entry points work", async ({
-  page,
-}) => {
-  await login(page, "member", "/learning/sessions");
-  await page
-    .getByLabel("Session / Challenge Type", { exact: true })
-    .selectOption("challenge");
-  await expect(page.locator(".directory-list .record-row")).toHaveCount(1);
-  await expect(page.locator(".directory-list")).toContainText(
-    "Offline Reconciliation Challenge",
-  );
-  await expect(page).toHaveURL(/kind=challenge/);
-  await page.reload();
-  await expect(
-    page.getByLabel("Session / Challenge Type", { exact: true }),
-  ).toHaveValue("challenge");
-  await page
-    .getByPlaceholder("Search Sessions & Challenges")
-    .fill("offline reconciliation trace");
-  await expect(page.locator(".directory-list .record-row")).toHaveCount(1);
-  await screen(page, "challenge-filter", 768);
-  await page
-    .getByRole("link", { name: "Create a Challenge", exact: true })
-    .click();
-  await expect(
-    page.getByLabel("Session / Challenge Type", { exact: true }),
-  ).toHaveValue("challenge");
-  await expect(
-    page.getByRole("heading", { name: "Create a Challenge", exact: true }),
-  ).toBeVisible();
+test("Challenge search and fixed creation stay separate from timed Sessions", async ({ page }) => {
+  await login(page, "member", "/learning/challenges");
+  await expect(page.getByRole("heading", { name: "Challenges", exact: true })).toBeVisible();
+  const search = page.getByRole("textbox", { name: "Search Challenges", exact: true });
+  await search.fill("Offline Reconciliation");
+  await expect(page).toHaveURL(/q=Offline/);
+  await expect(page.locator(".browse-card")).toContainText("Offline Reconciliation Challenge");
+  await page.reload(); await expect(search).toHaveValue("Offline Reconciliation");
+  await page.getByRole("link", { name: "Create a Challenge", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Create a Challenge", exact: true })).toBeVisible();
+  await expect(page.getByLabel("Session Type", { exact: true })).toHaveCount(0);
+  await expect(page.locator('input[type="datetime-local"]')).toHaveCount(0);
+  await expect(page.getByLabel("Access", { exact: true })).toHaveValue("free");
   await screen(page, "challenge-editor", 375);
   await page.goto("/learning/sessions");
-  await page
-    .getByRole("link", { name: "Host a Session", exact: true })
-    .first()
-    .click();
-  await expect(
-    page.getByLabel("Session / Challenge Type", { exact: true }),
-  ).toHaveValue("demonstration");
+  await page.getByRole("link", { name: "Host a Session", exact: true }).first().click();
+  await expect(page.getByLabel("Session Type", { exact: true })).toHaveValue("demonstration");
+  await expect(page.getByLabel("Session Type", { exact: true }).locator('option[value="challenge"]')).toHaveCount(0);
 });
 
 test("resource creation starts with types, preserves drafts and publishes through the API", async ({

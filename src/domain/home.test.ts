@@ -1,12 +1,13 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { homeProjects, projectSearchPath } from "./home";
 import type { Project, Role } from "./models";
-import type { MemberSession } from "./expansion";
+import type { LearningSession } from "./expansion";
 import { SessionCard } from "../components/SessionCard";
 import { chronologicalActivity } from "../components/ActivityTimeline";
+vi.mock("../app/state", () => ({ useApp: () => ({ data: { profiles: [] } }) }));
 const project = (id: string, extra = {}) =>
   ({
     id,
@@ -57,22 +58,23 @@ it("preserves real project search terms in a safe destination", () => {
   expect(url.pathname).toBe("/projects");
   expect(url.searchParams.get("search")).toBe("shader & tools");
 });
-it("renders event-specific routes, actual dates, prices and challenge actions", () => {
+it("renders evergreen challenge routes and one-time prices without event dates", () => {
   const session = {
     id: "real-session",
     kind: "challenge",
     title: "A Rendering Challenge",
     summary: "Review the work",
-    startsAt: "2026-11-01T15:00:00Z",
+    access: "paid",
     price: { amount: 500, currency: "usd" },
-  } as MemberSession;
+  } as LearningSession;
   const html = renderToStaticMarkup(
     createElement(MemoryRouter, {}, createElement(SessionCard, { session })),
   );
   expect(html).toContain("/learning/sessions/real-session");
   expect(html).toContain("View Challenge");
   expect(html).toContain("$5.00");
-  expect(html).toContain('dateTime="2026-11-01T15:00:00Z"');
+  expect(html).not.toContain("dateTime");
+  expect(html).toContain("One-Time Purchase");
   expect(html).not.toContain("Register Free");
 });
 it("merges project progress and releases chronologically without changing records", () => {

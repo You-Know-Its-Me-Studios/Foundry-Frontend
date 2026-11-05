@@ -1,0 +1,23 @@
+import { Link } from "react-router-dom";
+import { ArrowRight, BookOpen } from "@phosphor-icons/react";
+import { useApp } from "../app/state";
+import type { LearningChallenge } from "../domain/expansion";
+import { BrowseLink } from "./BrowseReturn";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import { listingImageIds } from "./ListingImages";
+import { dollars, recordPath } from "./ExpansionUI";
+
+export function ChallengeCard({ challenge, browse = false, compact = false }: { challenge: LearningChallenge; browse?: boolean; compact?: boolean }) {
+  const { data } = useApp(), creator = data.profiles.find(person => person.id === challenge.ownerId);
+  const to = recordPath("sessions", challenge.id), mediaId = listingImageIds(challenge)[0];
+  const price = challenge.access === "free" ? "Free" : `${dollars(challenge.price.amount)} · One-Time Purchase`;
+  if (browse) return <article className="browse-card">
+    <BrowseMedia to={to} kind="resource" mediaId={mediaId} media={challenge.images?.find(image => image.id === mediaId)} alt={challenge.title} fallback={<BookOpen size={42} weight="thin" />} badge={challenge.demo ? "Demo" : undefined} />
+    <BrowseCardTitle to={to} title={challenge.title} />
+    {creator && <p className="browse-card-secondary"><Link to={`/people/${creator.id}`}>{creator.name}</Link></p>}
+    <strong className="browse-card-price">{price}</strong><p className="browse-card-description">{challenge.summary}</p>
+    <BrowseMetadata><span>Challenge</span></BrowseMetadata>
+    <div className="browse-card-actions"><BrowseLink className="text-link" to={to}>View Challenge<ArrowRight size={15} /></BrowseLink></div>
+  </article>;
+  return <article className={`session-card ${compact ? "compact" : ""}`}><BookOpen size={28} aria-hidden="true" /><div className="session-card-content"><div className="tags"><span>Challenge</span><span>{price}</span></div><h3><Link to={to}>{challenge.title}</Link></h3>{!compact && <p>{challenge.summary}</p>}<Link className="text-link" to={to}>View Challenge<ArrowRight size={17} /></Link></div></article>;
+}

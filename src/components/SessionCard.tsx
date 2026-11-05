@@ -2,7 +2,7 @@ import { listingImageIds } from "./ListingImages";
 import { Link } from "react-router-dom";
 import { BrowseLink } from "./BrowseReturn";
 import { ArrowRight, CalendarBlank } from "@phosphor-icons/react";
-import type { MemberSession } from "../domain/expansion";
+import type { MemberSession, LearningSession } from "../domain/expansion";
 import { label, dollars, recordPath } from "./ExpansionUI";
 import { Badge } from "./ui";
 import { useApp } from "../app/state";
@@ -11,7 +11,11 @@ import {
   BrowseCardTitle,
   BrowseMetadata,
 } from "./browse/BrowseCard";
-export function SessionCard({
+import { ChallengeCard } from "./ChallengeCard";
+export function SessionCard(props: { session: LearningSession; compact?: boolean; browse?: boolean }) {
+  return props.session.kind === "challenge" ? <ChallengeCard challenge={props.session} compact={props.compact} browse={props.browse} /> : <TimedSessionCard {...props} session={props.session} />;
+}
+function TimedSessionCard({
   session,
   compact = false,
   browse = false,
@@ -82,7 +86,7 @@ export function SessionCard({
         </BrowseMetadata>
         <div className="browse-card-actions">
           <BrowseLink className="text-link" to={recordPath("sessions", session.id)}>
-            {session.kind === "challenge" ? "View Challenge" : "View Session"}
+            View Session
             <ArrowRight size={15} />
           </BrowseLink>
         </div>
@@ -124,7 +128,7 @@ export function SessionCard({
           </p>
         )}
         <Link className="text-link" to={recordPath("sessions", session.id)}>
-          {session.kind === "challenge" ? "View Challenge" : "View Session"}
+          View Session
           <ArrowRight size={17} />
         </Link>
       </div>

@@ -19,7 +19,7 @@ export const editorGuidance: Partial<
     action: "Create Hub",
   },
   sessions: {
-    body: "Describe the session or challenge, who it is for and how to take part. Publishing makes it available for registration; keep private meeting details in the member fields.",
+    body: "Describe the session, who it is for and how to take part. Publishing makes it available for registration; keep private meeting details in the member fields.",
     action: "Publish Session",
   },
   contributions: {
@@ -47,7 +47,7 @@ export const editorGuidance: Partial<
     action: "Submit Campaign",
   },
   sponsorships: {
-    body: "Propose confirmed sponsor deliverables for a session or challenge. Foundry reviews the proposal before any invoice or fulfillment.",
+    body: "Propose confirmed sponsor deliverables for a session. Foundry reviews the proposal before any invoice or fulfillment.",
     action: "Send Proposal",
   },
   support: {

@@ -328,7 +328,7 @@ export function CommercialDemo({
           error={event.error}
           retry={() => void event.refresh()}
         >
-          {event.data && (
+          {event.data && event.data.kind !== "challenge" && (
             <section className="panel">
               <h2>{event.data.title}</h2>
               <p>{event.data.deliverables}</p>

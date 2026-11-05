@@ -93,7 +93,6 @@ export const SESSION_TYPES: { value: MemberSession["kind"]; label: string }[] =
     { value: "demonstration", label: "Demonstration" },
     { value: "workshop", label: "Workshop" },
     { value: "troubleshooting", label: "Troubleshooting" },
-    { value: "challenge", label: "Challenge" },
   ];
 export function sessionTypeFromEntry(
   value: string | null,

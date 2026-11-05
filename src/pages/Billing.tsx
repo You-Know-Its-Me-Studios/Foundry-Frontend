@@ -412,7 +412,7 @@ export function Billing() {
                         >
                           {o.kind === "course" ? (
                             <GraduationCap size={25} />
-                          ) : o.kind === "resource" ? (
+                          ) : ["resource", "challenge"].includes(o.kind) ? (
                             <FileText size={25} />
                           ) : o.kind === "session" ? (
                             <CalendarBlank size={25} />
@@ -455,7 +455,7 @@ export function Billing() {
                         )}
                         {o.buyerId === person?.id &&
                           o.targetId &&
-                          ["resource", "session"].includes(o.kind) && (
+                          ["resource", "session", "challenge"].includes(o.kind) && (
                             <Link
                               className="text-link"
                               to={
@@ -466,7 +466,7 @@ export function Billing() {
                             >
                               {o.kind === "resource"
                                 ? "View Resource"
-                                : "View Session or Challenge"}
+                                : o.kind === "challenge" ? "View Challenge" : "View Session"}
                             </Link>
                           )}
                         {["pending", "refund-pending", "disputed"].includes(

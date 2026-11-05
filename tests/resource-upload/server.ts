@@ -1,4 +1,5 @@
 // Loopback-only fixture. Uses a disposable MongoDB and private in-memory storage.
+import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { crc32 } from "node:zlib";
 import { readFile } from "node:fs/promises";
@@ -10,6 +11,13 @@ import { createApp } from "../../../Backend/src/app";
 import { CommunityService } from "../../../Backend/src/expansion/community";
 
 const env = await testEnvironment();
+// Model private signed storage links locally so browser downloads verify the
+// actual inspected bytes. Tokens are issued only by the real authorized resolver.
+const objectLinks = new Map<string, { key: string; mime?: string; name?: string; expires: number }>();
+env.storage.url = async (key: string, mime?: string, name?: string) => {
+  const token = randomUUID(); objectLinks.set(token, { key, mime, name, expires: Date.now() + 300_000 });
+  return `http://localhost:3018/objects/${token}`;
+};
 const agent = applicationAgent(env.app);
 const email = "resource-upload@example.test", password = "Isolated resource upload password 2026!";
 let csrf = (await agent.get("/api/auth/session")).body.csrfToken;
@@ -86,18 +94,37 @@ const marketDraft = await app.locals.marketplace.saveProduct(owner, marketStore,
   previews: [{ kind: "image", mediaId: imageUpload.body.id, url: "", alt: "Original gallery image" }, { kind: "video", url: videoPreview, alt: "Existing video preview" }],
   documentationUrl: "", dependencies: [], aiDisclosure: "None.", rightsConfirmed: true, ecosystem: "standalone", releaseDate: null, bundleProductIds: [], freePlay: "members", demoPlay: "anonymous",
 });
+const timedSession = await service.save("sessions", {
+  kind: "workshop", title: "Isolated Timed Workshop", summary: "A scheduled workshop used to verify existing Session booking and editor fields remain unchanged.", visibility: "public",
+  startsAt: new Date(Date.now() + 86400000 * 3).toISOString(), endsAt: new Date(Date.now() + 86400000 * 3 + 3600000).toISOString(), meetingUrl: "https://example.test/isolated-meeting", capacity: 12,
+  eligibility: "Anyone interested in browser state.", deliverables: "A guided walkthrough and discussion.", price: { amount: 0, currency: "usd" },
+});
+await service.action("sessions", timedSession.id, "publish");
 const api = app.listen(3017, "127.0.0.1");
 const info = createServer(async (req, res) => {
+  if (req.url?.startsWith("/objects/")) {
+    const link = objectLinks.get(req.url.slice("/objects/".length));
+    const bytes = link && link.expires > Date.now() ? env.storage.objects.get(link.key) : undefined;
+    if (!bytes) { res.statusCode = 404; res.end(); return; }
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Content-Type", link?.mime || "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename="${(link?.name || "download").replace(/[^a-zA-Z0-9._-]/g, "_")}"`);
+    res.end(bytes); return;
+  }
   res.setHeader("Content-Type", "application/json");
   if (req.url === "/market-gallery") {
     const product = await env.store.db.collection("products").findOne({ id: marketDraft.id }, { projection: { _id: 0, id: 1, state: 1, previews: 1, projectId: 1 } });
     res.end(JSON.stringify(product)); return;
   }
+  if (req.url === "/challenges") {
+    const records = await env.store.db.collection("memberSessions").find({ ownerId: owner, kind: "challenge" }, { projection: { _id: 0 } }).toArray();
+    res.end(JSON.stringify(records)); return;
+  }
   if (req.url === "/records") {
     const records = await env.store.db.collection("resources").find({ ownerId: owner }, { projection: { _id: 0, id: 1, title: 1, summary: 1, state: 1, files: 1, thumbnailMediaId: 1, imageMediaIds: 1, contents: 1 } }).toArray();
     res.end(JSON.stringify(records)); return;
   }
-  res.end(JSON.stringify({ email, password, marketProductId: marketDraft.id, marketStore, videoPreview, sample: bytes.toString("base64"), image: imageBytes.toString("base64"), replacementImage: replacementBytes.toString("base64"), imageId: imageUpload.body.id, existingId: existing.body.id, publishedId: published.id, drafts: drafts.map(draft => draft.id) }));
+  res.end(JSON.stringify({ email, password, sessionId: timedSession.id, marketProductId: marketDraft.id, marketStore, videoPreview, sample: bytes.toString("base64"), image: imageBytes.toString("base64"), replacementImage: replacementBytes.toString("base64"), imageId: imageUpload.body.id, existingId: existing.body.id, publishedId: published.id, drafts: drafts.map(draft => draft.id) }));
 }).listen(3018, "127.0.0.1");
 console.log("Isolated resource upload API ready on 3017; fixture info on 3018.");
 const stop = async () => { api.close(); info.close(); await env.close(); process.exit(0); };

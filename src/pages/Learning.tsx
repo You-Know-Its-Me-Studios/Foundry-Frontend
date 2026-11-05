@@ -90,7 +90,7 @@ export function Learning({
       : {}),
     ...(kind === "sessions" && !challenges ? { upcoming: true } : {}),
     q: params.get("q")?.trim() || undefined,
-    kind: params.get("kind") || undefined,
+    kind: challenges ? "challenge" : params.get("kind") || undefined,
     discipline: get("disciplines"),
     categories: get("categories"),
     access: get("access"),
@@ -203,6 +203,7 @@ export function Learning({
           </Field>
         </>
       )}
+      {kind === "sessions" && challenges && <MultiSelect label="Access" options={[{ value: "free", label: "Free" }, { value: "paid", label: "Paid" }]} value={f.access || []} onChange={value => set("access", value)} />}
       {kind === "sessions" && !challenges && (
         <Field label="Session Type">
           <select
@@ -210,7 +211,7 @@ export function Learning({
             onChange={(event) => set("kind", event.target.value)}
           >
             <option value="">All Types</option>
-            {SESSION_TYPES.filter((option) => option.value !== "challenge").map(
+            {SESSION_TYPES.map(
               (option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -391,7 +392,7 @@ export function Learning({
           body={
             kind === "sessions"
               ? challenges
-                ? "Organized activities for building and practicing."
+                ? "Learning materials for practicing at your own pace."
                 : "Hosted, participatory learning."
               : kind === "reviews"
                 ? undefined
