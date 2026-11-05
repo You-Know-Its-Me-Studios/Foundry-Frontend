@@ -2,6 +2,7 @@
 import { createServer } from "node:http";
 import { crc32 } from "node:zlib";
 import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 import { testEnvironment, testConfig, applicationAgent, completeTestOnboarding } from "../../../Backend/tests/support";
 import { withRegistrationTerms } from "../../../Backend/tests/registration-terms-fixture";
@@ -19,6 +20,9 @@ const verified = await agent.post("/api/auth/verify").set("X-CSRF-Token", csrf).
 if (verified.status !== 200) throw Error("Verification failed.");
 await completeTestOnboarding(agent);
 const owner = registered.body.profile.id;
+const sharp = createRequire(new URL("../../../Backend/package.json", import.meta.url))("sharp");
+const imageBytes = await sharp({ create: { width: 960, height: 420, channels: 3, background: "#d4a42d" } }).png().toBuffer();
+const replacementBytes = await sharp({ create: { width: 960, height: 420, channels: 3, background: "#346b8b" } }).png().toBuffer();
 function sampleZip() {
   const name = Buffer.from("index.js"), body = Buffer.from("export const greeting = 'Hello from a starter project';\n"), crc = crc32(body);
   const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50); local.writeUInt16LE(20, 4); local.writeUInt32LE(crc, 14); local.writeUInt32LE(body.length, 18); local.writeUInt32LE(body.length, 22); local.writeUInt16LE(name.length, 26);
@@ -37,23 +41,40 @@ for (let attempt = 0; attempt < 120; attempt++) {
   await delay(500);
 }
 const service = new CommunityService(env.store, owner, env.storage);
+const imageUpload = await agent.post("/api/media").set("X-CSRF-Token", csrf).attach("file", imageBytes, { filename: "resource-thumbnail.png", contentType: "image/png" });
+if (imageUpload.status !== 201) throw Error(`Image upload failed: ${imageUpload.status} ${imageUpload.text}`);
+for (let attempt = 0; attempt < 120; attempt++) {
+  const file = await env.store.db.collection("media").findOne({ id: imageUpload.body.id });
+  if (file?.inspectionState === "passed") break;
+  if (["failed", "review_required", "threat_detected"].includes(file?.inspectionState)) throw Error(`Image inspection did not pass: ${file?.validationError}`);
+  if (attempt === 119) throw Error("Image inspection did not finish.");
+  await delay(500);
+}
 const drafts = await Promise.all(["existing", "new", "blocked"].map(label => service.save("resources", {
   title: `Isolated ${label} ZIP Resource`, summary: "An isolated resource used to verify attaching inspected uploads without changing the real resource.",
   kind: "starter-kit", format: "files", access: "free", visibility: "private", license: "MIT",
   contents: ["React browser starter files"],
+  thumbnailMediaId: imageUpload.body.id,
 })));
+const published = await service.save("resources", {
+  title: "Existing Published Starter Resource", summary: "An already published resource retaining its content and downloadable starter files while adding a thumbnail.",
+  kind: "starter-kit", format: "files", access: "free", visibility: "public", license: "MIT", contents: ["Starter files"],
+  files: [{ id: "published-files", mediaId: existing.body.id, version: "1.0", notes: "Existing release notes", createdAt: new Date().toISOString() }],
+});
+// Model an existing published record created before thumbnails were required.
+await env.store.db.collection("resources").updateOne({ id: published.id }, { $set: { state: "published" } });
 const app = createApp(env.store, { ...testConfig, PORT: 3017, FRONTEND_URL: "http://localhost:5187", BACKEND_URL: "http://localhost:3017", CORS_ORIGINS: "http://localhost:5187" }, env.mailer, env.storage);
 // Preserve the real inspector; delay only to make the pending UI observable.
 const inspect = app.locals.generalMediaValidation.inspector.inspect.bind(app.locals.generalMediaValidation.inspector);
-app.locals.generalMediaValidation.inspector.inspect = async (...args: Parameters<typeof inspect>) => { await delay(1200); return inspect(...args); };
+app.locals.generalMediaValidation.inspector.inspect = async (...args: Parameters<typeof inspect>) => { await delay(args[0].name === "save-during-inspection.png" ? 7000 : 1200); return inspect(...args); };
 const api = app.listen(3017, "127.0.0.1");
 const info = createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
   if (req.url === "/records") {
-    const records = await env.store.db.collection("resources").find({ ownerId: owner }, { projection: { _id: 0, id: 1, state: 1, files: 1 } }).toArray();
+    const records = await env.store.db.collection("resources").find({ ownerId: owner }, { projection: { _id: 0, id: 1, title: 1, summary: 1, state: 1, files: 1, thumbnailMediaId: 1, contents: 1 } }).toArray();
     res.end(JSON.stringify(records)); return;
   }
-  res.end(JSON.stringify({ email, password, sample: bytes.toString("base64"), existingId: existing.body.id, drafts: drafts.map(draft => draft.id) }));
+  res.end(JSON.stringify({ email, password, sample: bytes.toString("base64"), image: imageBytes.toString("base64"), replacementImage: replacementBytes.toString("base64"), imageId: imageUpload.body.id, existingId: existing.body.id, publishedId: published.id, drafts: drafts.map(draft => draft.id) }));
 }).listen(3018, "127.0.0.1");
 console.log("Isolated resource upload API ready on 3017; fixture info on 3018.");
 const stop = async () => { api.close(); info.close(); await env.close(); process.exit(0); };

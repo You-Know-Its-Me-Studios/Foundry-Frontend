@@ -49,6 +49,8 @@ export interface RubricCriterion {
 export const RESOURCE_KINDS = ["starter-kit", "template", "guide", "example", "reference"] as const;
 export type ResourceKind = typeof RESOURCE_KINDS[number];
 export interface LearningResource extends RecordBase {
+  thumbnailMediaId?: string;
+  thumbnail?: import("./models").MediaAttachment;
   taxCode?: string;
   kind: ResourceKind;
   authorKind: "member" | "foundry";

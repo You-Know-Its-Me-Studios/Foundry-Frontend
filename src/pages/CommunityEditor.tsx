@@ -280,7 +280,7 @@ export function CommunityEditor() {
   const { kind: rawKind, id = "new" } = useParams(),
     kind = rawKind as CommunityKind,
     person = usePerson()!,
-    { data: base } = useApp(),
+    { data: base, resources: pageResources } = useApp(),
     [params] = useSearchParams(),
     navigate = useNavigate(),
     task = useTask();
@@ -305,6 +305,12 @@ export function CommunityEditor() {
   const dirty = useRef(false),
     [form, setForm] = useState<Record<string, any>>(),
     [notice, setNotice] = useState("");
+  const thumbnailUpload = useRef({ record: `${kind}:${id}`, key: `resource-thumbnail:${crypto.randomUUID()}` });
+  if (thumbnailUpload.current.record !== `${kind}:${id}`) {
+    // A first save adopts the saved record without abandoning an inspecting upload.
+    if (form?.id !== id) thumbnailUpload.current.key = `resource-thumbnail:${crypto.randomUUID()}`;
+    thumbnailUpload.current.record = `${kind}:${id}`;
+  }
   const [engagementSource, setEngagementSource] = useState(
     params.get("reviewId") ? "review" : "offer",
   );
@@ -558,6 +564,9 @@ export function CommunityEditor() {
       form?.id || (id === "new" ? undefined : id),
     );
     dirty.current = false;
+    // Keep the authoritative saved form mounted while adopting its permanent URL.
+    // Otherwise the new editor cache key briefly replaces the form with a loader.
+    pageResources.get(`editor:${kind}:${saved.id}`).set(() => saved);
     setForm(saved as any);
     setNotice("Saved.");
     if (publish) {
@@ -567,7 +576,11 @@ export function CommunityEditor() {
           "publish",
         );
         navigate(recordPath(kind, next.id));
-    } else if (id === "new") navigate(editorPath(saved.id), { replace: true });
+    } else if (id === "new") {
+      const destination = editorPath(saved.id);
+      pageResources.position(`document:${destination}`, { x: window.scrollX, y: window.scrollY });
+      navigate(destination, { replace: true });
+    }
     return saved;
     } catch (error) {
       if (kind === "resources" && error instanceof ServiceError && Object.keys(error.fields).length) {
@@ -1010,6 +1023,7 @@ export function CommunityEditor() {
       />
       <DataState
         loading={state.loading && id !== "new"}
+        hasData={!!form && (id === "new" || form.id === id)}
         error={state.error}
         retry={() => void state.refresh()}
       >
@@ -1274,6 +1288,12 @@ export function CommunityEditor() {
                 <Link className="text-link" to="/workspace/billing#creator-payments">Review Creator Payments in Billing & Introductions</Link>
               </section>}
               {kind === "sessions" && <fieldset className="panel editor-fieldset"><legend>Session Image (Optional)</legend><UploadField destinationKey={`session-image:${id}`} imageOnly label="Session Image" onStored={mediaId => update("mediaIds", [mediaId])} />{form.mediaIds?.[0] && <><MediaImage mediaId={form.mediaIds[0]} alt="Session Image Preview" className="learning-session-image-preview" /><button type="button" className="text-link" onClick={() => update("mediaIds", [])}>Remove Image</button></>}</fieldset>}
+              {kind === "resources" && <fieldset className={`panel editor-fieldset${fieldErrors.thumbnailMediaId ? " editor-fieldset-invalid" : ""}`} data-field="thumbnailMediaId">
+                <legend>Resource Thumbnail</legend>
+                <p className="hint">Choose an image for the Learning Resources card. Required to publish; you can save a draft without it.</p>
+                {form.thumbnailMediaId && <MediaImage mediaId={form.thumbnailMediaId} media={form.thumbnail?.id === form.thumbnailMediaId ? form.thumbnail : undefined} alt="Resource thumbnail preview" className="resource-thumbnail-preview" sizes="(max-width: 600px) calc(100vw - 80px), 360px" />}
+                <UploadField destinationKey={thumbnailUpload.current.key} imageOnly label="Thumbnail" name="thumbnailMediaId" error={fieldErrors.thumbnailMediaId} initialMediaId={form.thumbnailMediaId || undefined} onStored={mediaId => update("thumbnailMediaId", mediaId)} onRemove={() => update("thumbnailMediaId", "")} />
+              </fieldset>}
               {[...new Set(fields.map((f) => f.group || "Details"))].map(
                 (group) => (
                   <fieldset className={`panel editor-fieldset${fields.some(f => (f.group || "Details") === group && Object.keys(fieldErrors).some(path => path === f.key || path.startsWith(f.key + "."))) ? " editor-fieldset-invalid" : ""}`} key={group}>
@@ -1308,7 +1328,7 @@ export function CommunityEditor() {
               )}
               {kind === "resources" && Object.keys(fieldErrors).length > 0 ? <div className="error-box resource-error-summary" role="alert" tabIndex={-1}><strong>Check the highlighted fields.</strong><ul>{Object.entries(fieldErrors).map(([path, message]) => {
                 const [key, index, child] = path.split("."), definition = communityFields.resources?.find(field => field.key === key);
-                const title = key === "files" && index !== undefined ? `File Versions · File ${Number(index) + 1}${child ? ` · ${{ mediaId: "File", version: "Version", notes: "Release Notes", createdAt: "Upload Details" }[child] || "Details"}` : ""}` : `${definition?.group || (key === "title" || key === "summary" ? "Resource Details" : "Requirements")} · ${definition?.label || label(key)}`;
+                const title = key === "thumbnailMediaId" ? "Resource Thumbnail" : key === "files" && index !== undefined ? `File Versions · File ${Number(index) + 1}${child ? ` · ${{ mediaId: "File", version: "Version", notes: "Release Notes", createdAt: "Upload Details" }[child] || "Details"}` : ""}` : `${definition?.group || (key === "title" || key === "summary" ? "Resource Details" : "Requirements")} · ${definition?.label || label(key)}`;
                 return <li key={path}><button type="button" className="text-link" onClick={() => setFocusPath(path)}>{title}</button>: {message}</li>;
               })}</ul></div> : <ErrorBox error={task.error} />}
               {notice && <p role="status">{notice}</p>}

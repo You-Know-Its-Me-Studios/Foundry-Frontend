@@ -910,13 +910,14 @@ function UploadAction({ pending, open }: { pending: boolean; open: () => void })
   const control = useFieldControl();
   return <button type="button" {...control} className="button subtle" disabled={pending} onClick={open}>Upload File(s)</button>;
 }
-export function UploadField({ onStored, destinationKey, archive = false, imageOnly = false, label = "Upload Supporting Material", name: fieldName, error, initialMediaId }: {
-  onStored: (mediaId: Id, name: string) => void; destinationKey: string; archive?: boolean; imageOnly?: boolean; label?: string; name?: string; error?: string; initialMediaId?: string;
+export function UploadField({ onStored, destinationKey, archive = false, imageOnly = false, label = "Upload Supporting Material", name: fieldName, error, initialMediaId, onRemove }: {
+  onStored: (mediaId: Id, name: string) => void; destinationKey: string; archive?: boolean; imageOnly?: boolean; label?: string; name?: string; error?: string; initialMediaId?: string; onRemove?: () => void;
 }) {
   const { services, application, data } = useApp(), task = useTask(), location = useLocation(), openPicker = useUploadPicker();
   const scope = `${application}:${data.session.profileId || ""}:${destinationKey}`;
   const [existing, setExisting] = useState(false), [upload, setUpload] = useState<{ scope: string; media: MediaAttachment }>(), [statusError, setStatusError] = useState("");
   const [pollAttempt, setPollAttempt] = useState(0);
+  const selectionRevision = useRef(0);
   const latestScope = useRef(scope); latestScope.current = scope;
   const attached = useRef(initialMediaId), onStoredRef = useRef(onStored); onStoredRef.current = onStored;
   const media = upload?.scope === scope ? upload.media : undefined;
@@ -931,21 +932,21 @@ export function UploadField({ onStored, destinationKey, archive = false, imageOn
   const supersedeUpload = useUploadDestination<MediaAttachment>(destinationKey, item => { task.clearError(); receive.current(item); });
   useEffect(() => {
     if (!initialMediaId) return;
-    const controller = new AbortController(); attached.current = initialMediaId;
-    void services.media.status(initialMediaId, controller.signal).then(item => { if (!controller.signal.aborted && latestScope.current === scope) receive.current(item); }, () => { if (!controller.signal.aborted) setStatusError("Could not check the attached file. Check its status again."); });
+    const controller = new AbortController(), selection = selectionRevision.current; attached.current = initialMediaId;
+    void services.media.status(initialMediaId, controller.signal).then(item => { if (!controller.signal.aborted && latestScope.current === scope && selectionRevision.current === selection) receive.current(item); }, () => { if (!controller.signal.aborted && selectionRevision.current === selection) setStatusError("Could not check the attached file. Check its status again."); });
     return () => controller.abort();
   }, [initialMediaId, scope, services]);
   useEffect(() => {
     if (!media || !waiting) return;
-    const controller = new AbortController(), started = Date.now(); let timer: ReturnType<typeof setTimeout>;
+    const controller = new AbortController(), started = Date.now(), selection = selectionRevision.current; let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       try {
         const next = await services.media.status(media.id, controller.signal);
-        if (controller.signal.aborted || latestScope.current !== scope) return;
+        if (controller.signal.aborted || latestScope.current !== scope || selectionRevision.current !== selection) return;
         receive.current(next);
         if (!inspectionPending(next)) return;
       }
-      catch { if (!controller.signal.aborted) { setStatusError("Could not check inspection. Your upload is saved; check its status again."); return; } }
+      catch { if (!controller.signal.aborted && selectionRevision.current === selection) { setStatusError("Could not check inspection. Your upload is saved; check its status again."); return; } }
       if (controller.signal.aborted) return;
       if (Date.now() - started >= 300000) { setStatusError("Inspection has not completed. Your upload is saved; check its status again."); return; }
       timer = setTimeout(() => void poll(), 2000);
@@ -957,13 +958,15 @@ export function UploadField({ onStored, destinationKey, archive = false, imageOn
   const failed = !!media && inspectionFailed(media), blocked = !!media && inspectionBlocked(media), review = !!media && inspectionNeedsReview(media);
   return <div className="upload-field"><Field label={label} hint={hint} name={fieldName} error={error}><UploadAction pending={task.pending} open={() => openPicker({
     destination: label, accept: (imageOnly ? types : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]).join(","), multiple: false, hint,
-    choose: files => selectUploadFiles(task.run, async () => { const item = await services.media.upload(files[0], { destination: { key: destinationKey, label, href: location.pathname + location.search, replace: true } }); if (latestScope.current === scope) receive.current(item); }),
+    choose: files => { selectionRevision.current++; return selectUploadFiles(task.run, async () => { const item = await services.media.upload(files[0], { destination: { key: destinationKey, label, href: location.pathname + location.search, replace: true } }); if (latestScope.current === scope) receive.current(item); }); },
   })} /></Field>{media && <div className="attachment-preview"><span>{media.name} · {fileReady(media) ? "Attached · Ready" : fileInspectionLabel(media)}</span></div>}
   {(media || statusError) && <p className={blocked || statusError ? "inline-error" : "hint"} role={blocked || statusError ? "alert" : "status"}>{statusError || (media && fileInspectionMessage(media))}</p>}
   {review && <Link className="text-link" to="/help">Help &amp; Support</Link>}
   {(failed || statusError) && <button type="button" className="text-link" disabled={task.pending} onClick={() => void task.run(async () => { const id = media?.id || initialMediaId; if (!id) return; const result = await (failed ? services.media.retryValidation(id) : services.media.status(id)); if (latestScope.current !== scope) return; receive.current(result); setPollAttempt(value => value + 1); })}>{failed ? "Retry Inspection" : "Check Inspection Status"}</button>}
-  <ErrorBox error={task.error} /><button type="button" className="text-link" disabled={task.pending} onClick={() => setExisting(true)}>Choose From My Files</button>
-    {existing && <ExistingFilePicker accept={types} close={() => setExisting(false)} choose={row => { supersedeUpload(); void task.run(async () => { const result = await services.media.status(row.id); if (latestScope.current !== scope) return; receive.current(result); setExisting(false); }); }} />}
+  <ErrorBox error={task.error} /><div className="upload-field-actions"><button type="button" className="text-link" disabled={task.pending} onClick={() => setExisting(true)}>Choose From My Files</button>
+  {onRemove && (media || initialMediaId) && <button type="button" className="text-link" disabled={task.pending} onClick={() => { selectionRevision.current++; supersedeUpload(); setUpload(undefined); setStatusError(""); attached.current = undefined; onRemove(); }}>Remove Image</button>}
+  </div>
+    {existing && <ExistingFilePicker accept={types} close={() => setExisting(false)} choose={row => { const selection = ++selectionRevision.current; supersedeUpload(); void task.run(async () => { const result = await services.media.status(row.id); if (latestScope.current !== scope || selectionRevision.current !== selection) return; receive.current(result); setExisting(false); }); }} />}
   </div>;
 }
 export function ReportButton({
