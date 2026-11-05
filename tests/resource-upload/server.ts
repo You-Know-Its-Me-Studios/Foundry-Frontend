@@ -67,14 +67,37 @@ const app = createApp(env.store, { ...testConfig, PORT: 3017, FRONTEND_URL: "htt
 // Preserve the real inspector; delay only to make the pending UI observable.
 const inspect = app.locals.generalMediaValidation.inspector.inspect.bind(app.locals.generalMediaValidation.inspector);
 app.locals.generalMediaValidation.inspector.inspect = async (...args: Parameters<typeof inspect>) => { await delay(args[0].name === "save-during-inspection.png" ? 7000 : 1200); return inspect(...args); };
+// An owner draft exercises the real Marketplace editor without fabricating seller
+// verification or payment readiness. Publication guards remain unchanged.
+const ownerAccount = await env.store.db.collection("accounts").findOne({ profileId: owner });
+const marketStore = "isolated-gallery-store", at = new Date().toISOString();
+await env.store.db.collection("marketStores").insertOne({
+  id: marketStore, ownerId: owner, ownerAccountId: ownerAccount!.id, handle: "isolated-gallery-store", name: "Isolated Gallery Store",
+  description: "A private fixture storefront for gallery checks.", brandingUrl: "", visibility: "private", website: "", supportEmail: "", supportText: "", sellerDisclosure: "",
+  state: "active", staff: [], plan: "standard", originalAnniversary: null, paidThrough: null, subscriptionStatus: "none", cancelAtPeriodEnd: false, pendingPlan: null,
+  paymentStatus: "not-started", createdAt: at, updatedAt: at, revision: 1,
+});
+const videoPreview = "https://example.test/isolated-product-video";
+const marketDraft = await app.locals.marketplace.saveProduct(owner, marketStore, {
+  revision: 0, title: "Isolated Marketplace Gallery", summary: "A source package with inspected presentation images.", description: "An isolated source package used to verify ordered gallery editing while retaining video preview links and the original product record.",
+  category: "code-components", releaseState: "finished", pricing: "free", currency: "usd",
+  licenses: [{ id: "code", kind: "code-commercial", price: 0, minimum: 0, upstreamName: "", upstreamText: "", attribution: "" }], updatePolicy: { kind: "all-updates", majorVersion: "" },
+  refundPolicyId: "before-access:1.0", deliverables: "Source files and clear documentation.", compatibility: "Modern browser.", platforms: ["Browser"],
+  previews: [{ kind: "image", mediaId: imageUpload.body.id, url: "", alt: "Original gallery image" }, { kind: "video", url: videoPreview, alt: "Existing video preview" }],
+  documentationUrl: "", dependencies: [], aiDisclosure: "None.", rightsConfirmed: true, ecosystem: "standalone", releaseDate: null, bundleProductIds: [], freePlay: "members", demoPlay: "anonymous",
+});
 const api = app.listen(3017, "127.0.0.1");
 const info = createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
+  if (req.url === "/market-gallery") {
+    const product = await env.store.db.collection("products").findOne({ id: marketDraft.id }, { projection: { _id: 0, id: 1, state: 1, previews: 1, projectId: 1 } });
+    res.end(JSON.stringify(product)); return;
+  }
   if (req.url === "/records") {
     const records = await env.store.db.collection("resources").find({ ownerId: owner }, { projection: { _id: 0, id: 1, title: 1, summary: 1, state: 1, files: 1, thumbnailMediaId: 1, imageMediaIds: 1, contents: 1 } }).toArray();
     res.end(JSON.stringify(records)); return;
   }
-  res.end(JSON.stringify({ email, password, sample: bytes.toString("base64"), image: imageBytes.toString("base64"), replacementImage: replacementBytes.toString("base64"), imageId: imageUpload.body.id, existingId: existing.body.id, publishedId: published.id, drafts: drafts.map(draft => draft.id) }));
+  res.end(JSON.stringify({ email, password, marketProductId: marketDraft.id, marketStore, videoPreview, sample: bytes.toString("base64"), image: imageBytes.toString("base64"), replacementImage: replacementBytes.toString("base64"), imageId: imageUpload.body.id, existingId: existing.body.id, publishedId: published.id, drafts: drafts.map(draft => draft.id) }));
 }).listen(3018, "127.0.0.1");
 console.log("Isolated resource upload API ready on 3017; fixture info on 3018.");
 const stop = async () => { api.close(); info.close(); await env.close(); process.exit(0); };
