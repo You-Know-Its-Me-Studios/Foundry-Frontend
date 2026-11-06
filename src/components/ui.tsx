@@ -312,7 +312,7 @@ export function Avatar({
   size?: string;
 }) {
   const fallback = <span className={`avatar initials ${size}`} aria-hidden="true">{person?.name.split(" ").map(s => s[0]).slice(0, 2).join("") || "?"}</span>;
-  return person?.avatarMediaId || person?.avatar ? <ResponsiveMedia mediaId={person.avatarMediaId} src={person.avatar} imageWidth={128} sizes={size === "large" ? "96px" : "40px"} className={`avatar ${size}`} alt="" width={96} height={96} fallback={fallback} retryable= /> : fallback;
+  return person?.avatarMediaId || person?.avatar ? <ResponsiveMedia mediaId={person.avatarMediaId} src={person.avatar} imageWidth={128} sizes={size === "large" ? "96px" : "40px"} className={`avatar ${size}`} alt="" width={96} height={96} fallback={fallback} retryable={false} /> : fallback;
 }
 
 export function DateLabel({ value }: { value: string }) {

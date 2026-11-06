@@ -21,7 +21,7 @@ function ProjectSpotlight({ project }: { project: Project }) {
       className={`foundry-project-spotlight${image ? " has-image" : ""}`}
     >
       <Link className="foundry-project-image" to={`/projects/${project.id}`} tabIndex={-1} aria-hidden="true">
-        {image ? <ProjectMedia project={project} retryable= /> : <span>{project.name.slice(0, 2).toUpperCase()}</span>}
+        {image ? <ProjectMedia project={project} retryable={false} /> : <span>{project.name.slice(0, 2).toUpperCase()}</span>}
       </Link>
       <div className="foundry-project-copy">
         <div className="foundry-spotlight-label">
