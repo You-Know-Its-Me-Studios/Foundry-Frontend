@@ -5,7 +5,7 @@ import { FoundryRichText } from "../components/FoundryRichText";
 export function LearningInstruction({ text }: { text: string }) {
   return <FoundryRichText text={text} className="course-instruction learning-instruction" renderCode={(code, language) => <LearningCodeBlock code={code} language={language} />} />;
 }
-function LearningCodeBlock({ code, language }: { code: string; language: string }) {
+export function LearningCodeBlock({ code, language }: { code: string; language: string }) {
   const [copied, setCopied] = useState(false), [error, setError] = useState("");
   async function copy() { try { await navigator.clipboard.writeText(code); setCopied(true); setError(""); } catch { setError("Copy was unavailable. Select and copy the code below."); } }
   const [name, ...rest] = language.split(/\s+/), label = rest.join(" ") || name || "Code";

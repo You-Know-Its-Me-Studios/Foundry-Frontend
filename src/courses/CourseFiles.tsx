@@ -1,68 +1,156 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { Link } from "react-router-dom";
-import { fileReady, inspectionPending, inspectionBlocked, inspectionFailed, inspectionNeedsReview, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
-import { useApp, useTask } from "../app/state";
+import { fileReady, inspectionPending, inspectionBlocked, inspectionFailed, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
+import { useApp } from "../app/state";
 import { useEffect, useRef, useState } from "react";
 import { courseFileUrl, courseServices } from "../services/courses";
-import { ErrorBox, Field } from "../components/ui";
-import type { CourseFile } from "../domain/courses";
-import { useUploadPicker, useUploadDestination, useUploads, uploadFiles } from "../uploads/hooks";
-import { uploadBatchPosition } from "../components/ListingImages";
+import { ErrorBox, Field, Modal } from "../components/ui";
+import type { CourseData, CourseDocument, CourseFile } from "../domain/courses";
+import { uploadManager, type UploadEntry } from "../uploads/manager";
+import { useUploadPicker, useUploads, uploadFiles } from "../uploads/hooks";
 import { useCourseUpload } from "./useCourseUpload";
+import { ExistingFilePicker } from "../files/MyFiles";
+import type { FileRow } from "../files/api";
 
 export type CourseUploadContext = { courseId: string; refresh: () => Promise<void>; setBusy: (key: string, value: boolean) => void };
-export function CourseFiles({ courseId, ids, onChange, files, refresh, onBusy, error }: { courseId: string; ids: string[]; onChange: (update: (ids: string[]) => string[]) => void; files: CourseFile[]; refresh: () => Promise<void>; onBusy: (value: boolean) => void; error?: string }) {
-  const { application, data } = useApp(), key = `course:${courseId}:downloadIds`;
-  const jobs = useUploads().filter(job => job.application === application && job.profileId === data.session.profileId && job.destination.key === key);
-  const current = useRef(ids); current.current = ids;
-  const change = useRef(onChange); change.current = onChange;
-  const batches = useRef(new Map<string, Map<number, string>>());
-  const [message, setMessage] = useState<string>();
-  const records = new Map([...jobs.flatMap(job => job.result ? [job.result as CourseFile] : []), ...files].map(file => [file.id, file]));
-  const attached = ids.map(id => records.get(id)).filter((file): file is CourseFile => !!file);
-  const add = (file: CourseFile, index = 0, batchId: string = crypto.randomUUID()) => {
-    if (!fileReady(file)) throw new Error("Wait for this file to complete inspection before attaching it.");
-    if (current.current.includes(file.id)) return;
-    if (current.current.length >= 100) { const reason = "A course can have up to 100 attached files. Remove an attachment before adding another; the upload is kept."; setMessage(reason); throw new Error(reason); }
-    const batch = batches.current.get(batchId) || new Map<number, string>();
-    batch.set(index, file.id); batches.current.set(batchId, batch);
-    const insert = (previous: string[]) => { if (previous.includes(file.id)) return previous; const next = [...previous]; next.splice(uploadBatchPosition(next, batch, index), 0, file.id); return next; };
-    current.current = insert(current.current); change.current(insert); setMessage(undefined);
+type PersistMaterials = (update: (data: CourseData) => CourseData) => Promise<void>;
+type MaterialRole = "material" | "download";
+type MaterialKind = "image" | "video" | "audio" | "download";
+const fileName = (data: CourseData | undefined, file: CourseFile) => data ? data.downloadNames[file.id]?.trim() || file.name : file.displayName || file.name;
+const includeMaterial = (data: CourseData, id: string, role: MaterialRole): CourseData => ({ ...data, materialIds: data.materialIds.includes(id) ? data.materialIds : [...data.materialIds, id], downloadIds: role === "download" && !data.downloadIds.includes(id) ? [...data.downloadIds, id] : data.downloadIds });
+type CourseNodes = NonNullable<CourseDocument["content"]>;
+function bodyUsesFile(body: CourseDocument, id: string): boolean {
+  const visit = (node: CourseNodes[number]): boolean => node.type === "courseMedia" && node.attrs?.mediaId === id || !!node.content?.some(visit);
+  return (body.content || []).some(visit);
+}
+function removeBodyFile(body: CourseDocument, id: string): CourseDocument {
+  const visit = (nodes: CourseNodes): CourseNodes => nodes.filter(node => !(node.type === "courseMedia" && node.attrs?.mediaId === id)).map(node => {
+    if (!node.content) return node;
+    const content = visit(node.content);
+    return { ...node, content: content.length || !["listItem", "blockquote", "tableCell", "tableHeader"].includes(node.type || "") ? content : [{ type: "paragraph" }] };
+  });
+  const content = visit(body.content || []);
+  return { ...body, content: content.length ? content : [{ type: "paragraph" }] };
+}
+function materialError(cause: unknown) { return cause instanceof Error ? cause : new Error("The file could not be attached. Your upload is kept; retry the attachment."); }
+function useMaterialUploads({ courseId, field, refresh, persist, role }: { courseId: string; field: string; refresh: () => Promise<void>; persist: PersistMaterials; role: MaterialRole }) {
+  const { application, data } = useApp(), scope = `${application}:${data.session.profileId}:${courseId}:${field}`;
+  useUploads();
+  const jobs = uploadManager.forDestination(application, data.session.profileId, `course:${courseId}:${field}`);
+  const upload = useCourseUpload(courseId, refresh, field), picker = useUploadPicker();
+  const [attachments, setAttachments] = useState<Record<string, { pending?: boolean; error?: Error; ready?: boolean }>>({});
+  const [batch, setBatch] = useState<{ id: string; count: number; submitted: boolean }>();
+  const attempted = useRef(new Set<string>()), readySelections = useRef(new Map<string, { batchId?: string; index: number; id: string }>()), queue = useRef(Promise.resolve()), alive = useRef(true), currentScope = useRef(scope), save = useRef(persist);
+  currentScope.current = scope; save.current = persist;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => { attempted.current.clear(); readySelections.current.clear(); setAttachments({}); setBatch(undefined); }, [scope]);
+  const attach = (job: UploadEntry) => {
+    const record = job.result as CourseFile | undefined;
+    if (!record || !fileReady(record) || attempted.current.has(job.id)) return;
+    attempted.current.add(job.id); const selectedScope = scope;
+    setAttachments(current => ({ ...current, [job.id]: { pending: true } }));
+    queue.current = queue.current.catch(() => undefined).then(async () => {
+      if (!alive.current || currentScope.current !== selectedScope) return;
+      try {
+        await save.current(data => includeMaterial(data, record.id, role));
+        if (!alive.current || currentScope.current !== selectedScope) return;
+        readySelections.current.set(job.id, { batchId: job.destination.batchId, index: job.destination.selectionIndex || 0, id: record.id });
+        uploadManager.acknowledge(job.id);
+        setAttachments(current => ({ ...current, [job.id]: { ready: true } }));
+      } catch (cause) { if (alive.current && currentScope.current === selectedScope) setAttachments(current => ({ ...current, [job.id]: { error: materialError(cause) } })); }
+    });
   };
-  useUploadDestination<CourseFile>(key, (file, _original, _id, entry) => add(file, entry.destination.selectionIndex, entry.destination.batchId));
-  const remove = (id: string) => { current.current = current.current.filter(value => value !== id); change.current(previous => previous.filter(value => value !== id)); setMessage(undefined); };
-  const outstanding = jobs.filter(job => !job.consumed && ["Queued", "Uploading", "Processing"].includes(job.status));
-  return <section className="course-files" aria-label="Course Files" data-course-path="downloadIds">
-    <p className="small muted">Files attached here are included with this course for learners who have access. Removing an attachment keeps its uploaded file.</p>
-    {!ids.length ? <p className="muted">No course files attached yet.</p> : <ul className="course-file-list">{ids.map(id => { const file = records.get(id); return <li key={id}>{file && fileReady(file) ? <a href={courseFileUrl(courseId, id, undefined, true)} target="_blank" rel="noopener noreferrer">{file.name}</a> : <span>{file?.name || "Unavailable File"}</span>}<small>{file ? fileInspectionLabel(file) : "File details unavailable"}</small><button type="button" className="text-link" aria-label={`Remove ${file?.name || "file"} from Course Files`} onClick={() => remove(id)}>Remove</button></li>; })}</ul>}
-    <CourseFileUploads courseId={courseId} files={attached} refresh={refresh} onBusy={onBusy} remaining={Math.max(0, 100 - ids.length - outstanding.length)} field="downloadIds" destination="Course File Uploads" />
-    <CourseFileChoice label="Attach Uploaded File" path="downloadIds.existing" files={files.filter(file => fileReady(file) && !ids.includes(file.id))} value={[]} change={values => { const file = files.find(file => file.id === values[0]); if (file) { try { add(file); } catch (cause) { setMessage(cause instanceof Error ? cause.message : "The file could not be attached."); } } }} />
-    {!!outstanding.length && <ul className="course-file-status">{outstanding.map(job => <li key={job.id}><span>{job.name}</span><span>{job.status === "Processing" ? "Inspecting file..." : job.status}</span></li>)}</ul>}
-    {jobs.filter(job => !job.consumed && ["Failed", "Inspection Failed", "Threat Detected", "Review Required"].includes(job.status)).map(job => <p key={job.id} role="alert">{job.name}: {job.error || job.status}. The file has not been attached.</p>)}
-    {(error || message) && <p className="field-error" role="alert">{error || message}</p>}
+  useEffect(() => { jobs.filter(job => job.status === "Uploaded" && !job.consumed).sort((a,b) => a.sequence - b.sequence).forEach(attach); }, [jobs.map(job => `${job.id}:${job.status}:${job.consumed}`).join("|"), scope]);
+  const pending = !!batch && !batch.submitted || upload.pending || Object.values(attachments).some(item => item.pending);
+  const open = (kind: MaterialKind = "download") => picker({ destination: "Course Materials", accept: kind === "image" ? ".png,.jpg,.jpeg,.webp,.gif" : kind === "video" ? ".mp4,.webm" : kind === "audio" ? ".mp3,.wav,.ogg,.flac" : ".png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.js,.ts,.py,.json,.csv,.yaml,.yml,.toml,.html,.css,.mp4,.webm,.mp3,.wav,.ogg,.flac", hint: "Each selected file is uploaded, inspected and then attached to this course. Existing uploads are retained if attachment fails.", choose: async files => { const id = crypto.randomUUID(), selectedScope = scope; setBatch({ id, count: files.length, submitted: false }); try { await uploadFiles(files, (file,index) => upload.upload(file, field, { id, index })); } finally { if (alive.current && currentScope.current === selectedScope) setBatch(current => current?.id === id ? { ...current, submitted: true } : current); } } });
+  const readyIds = batch ? [...readySelections.current.values()].filter(item => item.batchId === batch.id).sort((a,b) => a.index - b.index).map(item => item.id) : [];
+  const statusJobs = jobs.filter(job => !job.consumed);
+  const status = <>{statusJobs.length > 0 && <ul className="course-file-status">{statusJobs.map(job => {
+    const attachment = attachments[job.id];
+    const label = attachment?.pending ? "Attaching" : attachment?.error ? "Attachment Failed" : job.status === "Processing" ? "Inspecting" : job.status === "Uploaded" ? "Attaching" : job.status;
+    return <li key={job.id}><strong>{job.name}</strong><span role="status">{label}{job.status === "Uploading" && job.total ? ` ${Math.round(job.loaded / job.total * 100)}%` : ""}</span>{attachment?.error ? <><span role="alert">{attachment.error.message}</span><button type="button" className="text-link" onClick={() => { attempted.current.delete(job.id); attach(job); }}>Retry Attachment</button></> : job.error && <span role="alert">{job.error}</span>}{["Failed", "Inspection Failed", "Cancelled"].includes(job.status) && <button type="button" className="text-link" onClick={() => uploadManager.retry(job.id)}>Retry {job.result ? "Inspection" : "Upload"}</button>}{job.status === "Review Required" && <Link to="/help">Help &amp; Support</Link>}</li>;
+  })}</ul>}{upload.pending && <button type="button" className="text-link" onClick={() => void upload.cancel()}>Cancel Uploads</button>}<ErrorBox error={upload.error} /></>;
+  return { open, pending, status, jobs, batch, readyIds, batchReady: !!batch?.submitted && readyIds.length === batch.count, clearBatch: () => setBatch(undefined), attachmentLabel: (id: string) => { const job = jobs.find(job => (job.result as CourseFile | undefined)?.id === id && !job.consumed), state = job && attachments[job.id]; return state?.error ? "Attachment Failed" : state?.pending || job?.status === "Uploaded" ? "Attaching" : undefined; } };
+}
+export function CourseFiles({ courseId, data, change, persist, files, refresh, onBusy, onSelectLesson, error }: { courseId: string; data: CourseData; change: (update: (data: CourseData) => CourseData) => void; persist: PersistMaterials; files: CourseFile[]; refresh: () => Promise<void>; onBusy: (value: boolean) => void; onSelectLesson?: (id: string) => void; error?: string }) {
+  const upload = useMaterialUploads({ courseId, field: "downloadIds", refresh, persist, role: "download" });
+  const [picker, setPicker] = useState(false), [pickerBusy,setPickerBusy] = useState(false), [remove, setRemove] = useState<{ id: string; lessonId?: string }>(), [failure, setFailure] = useState<Error>(), [pending, setPending] = useState(false), [notice, setNotice] = useState("");
+  const locked = useRef(false), records = new Map([...upload.jobs.flatMap(job => job.result ? [job.result as CourseFile] : []), ...files].map(file => [file.id,file]));
+  const update = async (work: (data: CourseData) => CourseData, message: string) => { if (locked.current) return; locked.current = true; setPending(true); setFailure(undefined); setNotice(""); try { await persist(work); setNotice(message); setRemove(undefined); } catch (cause) { setFailure(materialError(cause)); } finally { locked.current = false; setPending(false); } };
+  useEffect(() => { onBusy(upload.pending || pending || pickerBusy); return () => onBusy(false); }, [upload.pending, pending, pickerBusy, onBusy]);
+  const uses = (id: string) => data.lessons.filter(lesson => bodyUsesFile(lesson.body, id));
+  return <section className="course-files course-material-library" aria-label="Course Files" data-course-path="materialIds">
+    <h2>Course Files</h2>
+    <p className="small muted">Learning files for this course. Listing images stay separate. Reuse a file in any lesson without uploading it again.</p>
+    <div className="actions"><button type="button" className="button subtle" disabled={pending} onClick={() => upload.open()}>Upload Course Files</button><button type="button" className="text-link" disabled={pending} onClick={() => setPicker(true)}>Choose Uploaded File</button></div>
+    {data.materialIds.length ? <ul className="course-file-list">{data.materialIds.map(id => { const file = records.get(id), lessons = uses(id), name = file ? fileName(data,file) : data.downloadNames[id] || "Unavailable File"; return <li key={id}>
+      <div>{file && fileReady(file) ? <a href={courseFileUrl(courseId,id,undefined,true)} target="_blank" rel="noopener noreferrer">{name}</a> : <strong>{name}</strong>}<small>{file ? `Original file: ${file.name}` : "File details unavailable"}</small><span>{upload.attachmentLabel(id) || (file && fileReady(file) ? "Ready" : file ? fileInspectionLabel(file) : "Unavailable")}</span></div>
+      <Field label="Display Name"><input value={data.downloadNames[id] || ""} placeholder={file?.name || "File name"} maxLength={200} disabled={pending} onChange={event => { const name = event.target.value; change(current => ({ ...current, downloadNames: { ...current.downloadNames, [id]: name } })); }} /></Field>
+      <button type="button" className="text-link" disabled={pending} onClick={() => void update(current => current,"File name saved.")}>Save Display Name</button>
+      <label className="check-label"><input type="checkbox" checked={data.downloadIds.includes(id)} disabled={pending} onChange={event => { const checked = event.target.checked; void update(current => ({ ...current, downloadIds: checked ? [...new Set([...current.downloadIds,id])] : current.downloadIds.filter(value => value !== id) }), checked ? "Course download enabled." : "Course-wide download removed; lesson uses are unchanged."); }} />Include in Course Downloads</label>
+      <div className="course-file-uses"><strong>Where Used</strong>{data.downloadIds.includes(id) && <p>Course Downloads</p>}{lessons.map(lesson => <div key={lesson.id}>{onSelectLesson ? <button type="button" className="text-link" onClick={() => onSelectLesson(lesson.id)}>{lesson.title || "Untitled Lesson"}</button> : <span>{lesson.title || "Untitled Lesson"}</span>}<button type="button" className="text-link" disabled={pending} onClick={() => { setFailure(undefined); setRemove({id,lessonId:lesson.id}); }}>Remove From Lesson</button></div>)}{!lessons.length && !data.downloadIds.includes(id) && <p className="muted">Available for reuse; not currently shown to learners.</p>}{!!file?.publishedUsage?.length && <p className="small muted">Retained by published versions: {file.publishedUsage.map(usage => usage.label).join(", ")}</p>}</div>
+      <button type="button" className="text-link" disabled={pending} onClick={() => { setFailure(undefined); setRemove({id}); }}>Remove From Course</button>
+    </li>; })}</ul> : <p className="muted">No course files attached yet.</p>}
+    {upload.status}<ErrorBox error={!remove ? failure : undefined} />{error && <p role="alert" className="field-error">{error}</p>}{notice && <p role="status">{notice}</p>}
+    {picker && <CourseMaterialPicker courseId={courseId} data={data} files={files} kind="download" refresh={refresh} persist={persist} onBusy={setPickerBusy} onChoose={() => setPicker(false)} onClose={() => setPicker(false)} />}
+    {remove && <Modal title={remove.lessonId ? "Remove From Lesson" : "Remove From Course"} dismissible={!pending} onClose={() => { if (!pending) setRemove(undefined); }}><p>{remove.lessonId ? <>Remove this file from <strong>{data.lessons.find(lesson => lesson.id === remove.lessonId)?.title || "this lesson"}</strong>? Other lesson uses and course downloads stay intact.</> : <>Remove this file from the course library, course downloads and {uses(remove.id).length} lesson{uses(remove.id).length === 1 ? "" : "s"} in this draft?</>}</p><p>The uploaded file and existing published versions are preserved. Listing artwork is unchanged.</p><ErrorBox error={failure} /><div className="actions end"><button type="button" className="button subtle" autoFocus disabled={pending} onClick={() => setRemove(undefined)}>Cancel</button><button type="button" className="button danger" disabled={pending} onClick={() => void update(current => ({ ...current, ...(remove.lessonId ? {} : { materialIds: current.materialIds.filter(id => id !== remove.id), downloadIds: current.downloadIds.filter(id => id !== remove.id), downloadNames: Object.fromEntries(Object.entries(current.downloadNames).filter(([id]) => id !== remove.id)) }), lessons: current.lessons.map(lesson => !remove.lessonId || lesson.id === remove.lessonId ? { ...lesson, body: removeBodyFile(lesson.body,remove.id) } : lesson) }), remove.lessonId ? "File removed from the lesson." : "File removed from this course draft.")}>{pending ? "Removing..." : remove.lessonId ? "Remove From Lesson" : "Remove From Course"}</button></div></Modal>}
   </section>;
 }
-export function CourseFileUploads({ courseId, files, refresh, onBusy, field = "files", destination = "Course Uploads", remaining }: { courseId: string; files: CourseFile[]; refresh: () => Promise<void>; onBusy: (value: boolean) => void; field?: string; destination?: string; remaining?: number }) {
-  const openPicker = useUploadPicker(), upload = useCourseUpload(courseId, refresh, field), [error, setError] = useState<Error>();
-  const available = useRef(remaining); available.current = remaining;
-  const pendingIds = files.filter(inspectionPending).map(file => file.id).sort().join(":");
-  useEffect(() => { onBusy(upload.pending); return () => onBusy(false); }, [upload.pending, onBusy]);
-  useEffect(() => {
-    if (!pendingIds) return;
-    const started = Date.now(); let busy = false, mounted = true;
-    const timer = setInterval(() => {
-      if (busy || document.visibilityState !== "visible" || Date.now() - started > 40 * 60000) return;
-      busy = true;
-      void refresh().then(() => { if (mounted) setError(undefined); }, value => { if (mounted) setError(value as Error); }).finally(() => { busy = false; });
-    }, 3000);
-    return () => { mounted = false; clearInterval(timer); };
-  }, [pendingIds, refresh]);
-  return <section className="course-files" aria-label={destination}><Field label={field === "downloadIds" ? "Upload Course Files" : "Upload Files"}><button type="button" className="button subtle" onClick={() => openPicker({ destination, accept: ".png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.js,.ts,.py,.json,.csv,.yaml,.yml,.toml,.html,.css,.mp4,.webm", hint: field === "downloadIds" ? "Files attach to this course after inspection. Save the draft to keep these attachments." : "Upload files, then select the ones to attach to this lesson.", choose: files => { if (available.current !== undefined && files.length > available.current) throw new Error(`You can attach ${available.current} more files. Select fewer files or remove an attachment.`); const batchId = crypto.randomUUID(); return uploadFiles(files, (file, index) => upload.upload(file, field, { id: batchId, index })); } })}>Upload File(s)</button></Field><UploadState upload={upload} /><ErrorBox error={error} />{error && <button className="text-link" type="button" onClick={() => void refresh().then(() => setError(undefined), value => setError(value as Error))}>Refresh File Status</button>}{files.some(file => inspectionPending(file) || inspectionBlocked(file)) && <ul className="course-file-status">{files.filter(file => inspectionPending(file) || inspectionBlocked(file)).map(file => <CourseInspectionStatus key={file.id} file={file} refresh={refresh} />)}</ul>}</section>;
+export function CourseMaterialPicker({ courseId, data, files, kind, refresh, persist, onChoose, onClose, onBusy }: { courseId: string; data?: CourseData; files: CourseFile[]; kind: MaterialKind; refresh: () => Promise<void>; persist: PersistMaterials; onChoose: (id: string | string[]) => void; onClose: () => void; onBusy?: (value: boolean) => void }) {
+  const role = kind === "download" ? "download" : "material", upload = useMaterialUploads({ courseId, field: `material-picker:${kind}`, refresh, persist, role });
+  const [pending, setPending] = useState(false), [error, setError] = useState<Error>(), [deleting, setDeleting] = useState<CourseFile>(), [accountFiles,setAccountFiles] = useState(false), [importing,setImporting] = useState(false);
+  const locked = useRef(false), rows = [...new Map([...files, ...upload.jobs.flatMap(job => job.result && !job.consumed ? [job.result as CourseFile] : [])].map(file => [file.id,file])).values()].filter(file => file.state !== "deleted" && (kind === "download" || file.mime.startsWith(`${kind}/`)));
+  const choose = async (file: CourseFile) => { if (locked.current || !fileReady(file)) return; locked.current = true; setPending(true); setError(undefined); try { await persist(current => includeMaterial(current,file.id,role)); onChoose(file.id); } catch (cause) { setError(materialError(cause)); } finally { locked.current = false; setPending(false); } };
+  const busy = pending || upload.pending || importing;
+  const chooseBatch = useRef(onChoose); chooseBatch.current = onChoose;
+  useEffect(() => { if (upload.batchReady && !pending) { const ids = upload.readyIds; upload.clearBatch(); chooseBatch.current(ids); } }, [upload.batchReady, upload.readyIds.join("|"), pending]);
+  useEffect(() => { onBusy?.(busy); return () => onBusy?.(false); }, [busy, onBusy]);
+  return <Modal title={kind === "download" ? "Choose a Course File" : `Choose ${kind === "image" ? "an Image" : kind === "audio" ? "Audio" : "a Video"}`} onClose={() => { if (!busy) onClose(); }} dismissible={!busy} wide>
+    <p>Select a previously uploaded file, or upload a new one. Files are added to the course only after inspection and a confirmed save.</p><div className="actions"><button type="button" className="button subtle" disabled={busy} onClick={() => upload.open(kind)}>Upload File(s)</button><button type="button" className="text-link" disabled={busy} onClick={() => setAccountFiles(true)}>Choose From My Files</button></div>{upload.status}<ErrorBox error={error} />
+    {rows.length ? <ul className="course-file-picker-list">{rows.map(file => <li key={file.id}><div><strong>{fileName(data,file)}</strong><small>Original file: {file.name}</small>{!fileReady(file) && <span>{fileInspectionLabel(file)}</span>}</div><button type="button" className="button subtle" disabled={busy || !fileReady(file)} onClick={() => void choose(file)}>Use This File</button>{data && !data.materialIds.includes(file.id) && !data.imageIds?.includes(file.id) && data?.thumbnailId !== file.id && data?.introVideoId !== file.id && !data?.lessons.some(lesson => bodyUsesFile(lesson.body,file.id)) && !file.usage?.length && !file.publishedUsage?.length && <button type="button" className="text-link" disabled={busy} onClick={() => { setError(undefined); setDeleting(file); }}>Delete Uploaded File</button>}</li>)}</ul> : <p>No matching files uploaded to this course.</p>}
+    <div className="actions end">{upload.batch?.submitted && !busy && !upload.batchReady && upload.readyIds.length > 0 && <button type="button" className="button" onClick={() => { const ids = upload.readyIds; upload.clearBatch(); onChoose(ids); }}>Insert {upload.readyIds.length} Ready {upload.readyIds.length === 1 ? "File" : "Files"}</button>}<button type="button" className="button subtle" disabled={busy} onClick={onClose}>Cancel</button></div>
+    {deleting && <Modal title="Delete Uploaded File" dismissible={!pending} onClose={() => { if (!pending) setDeleting(undefined); }}><p>Permanently delete <strong>{deleting.name}</strong>? This deletes the stored file, not just an attachment. Files used by a saved draft or published version cannot be deleted.</p><ErrorBox error={error} /><div className="actions end"><button type="button" className="button subtle" autoFocus disabled={pending} onClick={() => setDeleting(undefined)}>Cancel</button><button type="button" className="button danger" disabled={pending} onClick={() => { if (locked.current) return; locked.current = true; setPending(true); setError(undefined); void courseServices.removeFile(deleting.id).then(async () => { await refresh(); setDeleting(undefined); }).catch(cause => setError(materialError(cause))).finally(() => { locked.current = false; setPending(false); }); }}>{pending ? "Deleting..." : "Delete Uploaded File"}</button></div></Modal>}
+    {accountFiles && <CourseOwnedFilePicker courseId={courseId} kind={kind} refresh={refresh} persist={persist} onChoose={id => { setAccountFiles(false); onChoose(id); }} onClose={() => setAccountFiles(false)} onBusy={setImporting} />}
+  </Modal>;
 }
-function CourseInspectionStatus({ file, refresh }: { file: CourseFile; refresh: () => Promise<void> }) {
-  const task = useTask();
-  return <li><span>{file.name}</span><span>{fileInspectionLabel(file)}</span><span className="muted">{fileInspectionMessage(file)}</span>{inspectionFailed(file) && <button type="button" className="text-link" disabled={task.pending} onClick={() => void task.run(async () => { await courseServices.retryInspection(file.id); await refresh(); })}>{task.pending ? "Requesting Inspection…" : "Retry Inspection"}</button>}{inspectionNeedsReview(file) && <Link to="/help">Help &amp; Support</Link>}<ErrorBox error={task.error} /></li>;
+function CourseOwnedFilePicker({courseId,kind,refresh,persist,onChoose,onClose,onBusy}:{courseId:string;kind:MaterialKind;refresh:()=>Promise<void>;persist:PersistMaterials;onChoose:(id:string)=>void;onClose:()=>void;onBusy:(busy:boolean)=>void}) {
+  const {application,data} = useApp(), identity = `${application}:${data.session.profileId}:${courseId}:${kind}`;
+  const [pending,setPending] = useState(false), [phase,setPhase] = useState(""), [error,setError] = useState<Error>(), [record,setRecord] = useState<CourseFile>();
+  const source = useRef<FileRow | undefined>(undefined), imported = useRef<CourseFile | undefined>(undefined), controller = useRef<AbortController | undefined>(undefined), scope = useRef(identity), alive = useRef(true); scope.current = identity;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; controller.current?.abort(); }; }, []);
+  useEffect(() => { controller.current?.abort(); source.current = undefined; imported.current = undefined; setRecord(undefined); setError(undefined); setPending(false); setPhase(""); }, [identity]);
+  useEffect(() => { onBusy(pending); return () => onBusy(false); }, [pending,onBusy]);
+  async function select(row: FileRow, retryInspection = false) {
+    if (row.source === "folder" || pending) return;
+    controller.current?.abort(); const control = new AbortController(), expected = identity; controller.current = control;
+    const active = () => alive.current && scope.current === expected && !control.signal.aborted;
+    const options = { application, signal: control.signal };
+    setPending(true); setError(undefined); setPhase("Adding to course");
+    try {
+      let file = imported.current && source.current?.key === row.key ? imported.current : await courseServices.importFile(courseId,row.source,row.id,options);
+      if (!active()) return;
+      source.current = row; imported.current = file; setRecord(file);
+      if (retryInspection) { file = { ...file, ...await courseServices.retryInspection(file.id,options) }; imported.current = file; setRecord(file); }
+      const deadline = Date.now() + 5 * 60 * 1000;
+      while (inspectionPending(file)) {
+        if (!active()) return;
+        if (Date.now() >= deadline) throw new Error("Inspection is still running. Your file is kept; choose Check File Status to continue waiting.");
+        setPhase("Inspecting");
+        await new Promise<void>((resolve,reject) => { const abort = () => { clearTimeout(timer); reject(new DOMException("File selection changed.","AbortError")); }; const timer = setTimeout(() => { control.signal.removeEventListener("abort",abort); resolve(); },1500); control.signal.addEventListener("abort",abort,{once:true}); });
+        file = { ...file, ...await courseServices.fileStatus(file.id,options) }; imported.current = file; if (active()) setRecord(file);
+      }
+      if (!fileReady(file)) throw new Error(fileInspectionMessage(file));
+      if (kind !== "download" && !file.mime.startsWith(`${kind}/`)) throw new Error(`Choose a supported ${kind} file.`);
+      if (!active()) return;
+      setPhase("Attaching"); await persist(current => includeMaterial(current,file.id,kind === "download" ? "download" : "material"));
+      if (!active()) return;
+      await refresh(); if (active()) onChoose(file.id);
+    } catch(cause) { if (active()) setError(materialError(cause)); }
+    finally { if (active()) { setPending(false); setPhase(""); } }
+  }
+  const retryable = !record || !inspectionBlocked(record) || inspectionFailed(record);
+  return <ExistingFilePicker source="all" accept={kind === "download" ? ["*"] : [`${kind}/*`]} busy={pending} close={onClose} choose={row => { source.current?.key !== row.key && (imported.current = undefined); source.current = row; void select(row); }} feedback={<><p className="small muted">Choose a file you own. Files from elsewhere are copied into this course and inspected before attachment; the originals are preserved.</p>{phase && <p role="status">{source.current?.name ? `${source.current.name}: ` : ""}{phase}...</p>}<ErrorBox error={error}/>{error && source.current && retryable && <button type="button" className="button subtle" disabled={pending} onClick={() => void select(source.current!,!!record && inspectionFailed(record))}>{record && inspectionPending(record) ? "Check File Status" : record && inspectionFailed(record) ? "Retry Inspection" : "Retry Attachment"}</button>}</>} />;
 }
 function UploadState({ upload }: { upload: ReturnType<typeof useCourseUpload> }) {
   return <>{upload.pending && upload.progress === undefined && <div className="actions"><span role="status">Inspecting files...</span><button type="button" className="text-link" onClick={() => void upload.cancel()}>Cancel Uploads</button></div>}{upload.progress !== undefined && <div className="actions"><span role="status">{upload.progress === 100 ? "Finishing Upload…" : `Uploading ${upload.progress}%`}</span><button type="button" className="button subtle" onClick={() => void upload.cancel()}>Cancel Upload</button></div>}<ErrorBox error={upload.error} />{upload.error && upload.retryable && <button type="button" className="text-link" onClick={() => void upload.upload()}>Retry Upload</button>}</>;
@@ -83,14 +171,14 @@ export function CourseMediaPicker({ label, path, value, change, files, kind, err
     if (!candidate || applied.current === candidate.id) return;
     if (inspectionBlocked(candidate)) { setValidationError(new Error(fileInspectionMessage(candidate))); return; }
     if (!fileReady(candidate)) return;
-    if (!candidate.mime.startsWith(`${kind}/`) || kind === "video" && (!candidate.duration || candidate.duration < 60 || candidate.duration > 180)) { applied.current = candidate.id; setValidationError(new Error(kind === "video" ? "Choose an introductory video between 1 and 3 minutes." : "Choose a supported thumbnail image.")); return; }
+    if (!candidate.mime.startsWith(`${kind}/`)) { applied.current = candidate.id; setValidationError(new Error(kind === "video" ? "Choose a supported introductory video." : "Choose a supported thumbnail image.")); return; }
     applied.current = candidate.id;
     if (previousUrl.current) URL.revokeObjectURL(previousUrl.current);
     const url = URL.createObjectURL(upload.completed!.file); previousUrl.current = url;
     setLocal({ id: candidate.id, url }); setValidationError(undefined); change(candidate.id); upload.finish();
   }, [candidate, change, kind, upload.completed]);
   const selected = files.find(file => file.id === value), source = value ? local?.id === value ? local.url : courseFileUrl(courseId, value, undefined, true) : undefined;
-  const hint = `The first file becomes the ${kind === "image" ? "thumbnail" : "introductory video"}; additional files remain in Course Uploads until you attach them. ${kind === "video" ? "MP4 or WebM. Introductory videos must be 1–3 minutes." : "PNG, JPEG, WebP, or GIF."}`;
+  const hint = `The first file becomes the ${kind === "image" ? "thumbnail" : "introductory video"}; additional files remain in Course Uploads until you attach them. ${kind === "video" ? "MP4 or WebM." : "PNG, JPEG, WebP, or GIF."}`;
   const choose = async (selectedFiles: File[]) => {
     const selectedScope = scope.current, current = () => alive.current && scope.current === selectedScope;
     setValidationError(undefined); setBatchError(undefined); setBatchUploading(true);

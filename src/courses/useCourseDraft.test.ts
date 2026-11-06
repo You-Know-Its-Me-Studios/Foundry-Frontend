@@ -5,14 +5,16 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { courseServices } from "../services/courses";
 import { useCourseDraft } from "./useCourseDraft";
 import type { Course, CourseData, CourseDraft } from "../domain/courses";
-const data: CourseData = { title: "Saved", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", downloadIds: [], sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
+vi.mock("../app/state", () => ({ useApp: () => ({ data: { session: { profileId: "owner" } } }) }));
+const data: CourseData = { schemaVersion: 2, materialIds: [], downloadNames: {}, outlineOrder: [], title: "Saved", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", downloadIds: [], sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
 const draft = (id = "a", revision = 1, form = data): CourseDraft => ({ id, courseId: id, ownerId: "owner", revision, baseVersion: 0, data: form, mediaIds: [], updatedAt: "2026-10-31T00:00:00.000Z" });
 const header = (id: string): Course => ({ id, ownerId: "owner", revision: 1, draftRevision: 1, title: "", summary: "", state: "draft", createdAt: "2026-10-31T00:00:00.000Z", updatedAt: "2026-10-31T00:00:00.000Z", publishedVersion: 0, everEnrolled: false, categories: [] });
 let root: Root, container: HTMLDivElement, state: ReturnType<typeof useCourseDraft>;
 function Harness({ id }: { id: string }) { state = useCourseDraft(id); return createElement("div", null, state.form?.title); }
 beforeEach(async () => {
+  localStorage.clear();
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  vi.spyOn(courseServices, "manage").mockImplementation(async id => ({ course: header(id), draft: draft(id), hasDraft: true, checklist: { issues: [], stages: [], earliestIncomplete: 0, maximumStage: 0 } }));
+  vi.spyOn(courseServices, "manage").mockImplementation(async id => ({ course: header(id), draft: draft(id), hasDraft: true, deletion: { canDelete: true }, checklist: { issues: [], areas: [] } }));
   vi.spyOn(courseServices, "save").mockImplementation(async (id, revision, form) => draft(id, revision + 1, form));
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   await act(async () => { root.render(createElement(Harness, { id: "a" })); });
@@ -31,13 +33,13 @@ it("acknowledges an older save without replacing newer edits", async () => {
   expect(courseServices.save).toHaveBeenLastCalledWith("a", 2, expect.objectContaining({ title: "Latest" }), expect.any(String));
   expect(state.dirty).toBe(false);
 });
-it("autosaves dirty course changes after five minutes and clears the unsaved warning only after acknowledgment", async () => {
+it("autosaves dirty course changes after a short editing pause and clears the unsaved warning only after acknowledgment", async () => {
   vi.useFakeTimers();
   // Remount the interval under the controlled clock.
   await act(async () => { root.render(createElement(Harness, { id: "b" })); });
-  act(() => state.update(form => ({ ...form, title: "Five Minute Edit" })));
+  act(() => state.update(form => ({ ...form, title: "Autosaved Edit" })));
   const before = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(before); expect(before.defaultPrevented).toBe(true);
-  await act(async () => { await vi.advanceTimersByTimeAsync(299999); }); expect(courseServices.save).not.toHaveBeenCalled();
+  await act(async () => { await vi.advanceTimersByTimeAsync(1499); }); expect(courseServices.save).not.toHaveBeenCalled();
   await act(async () => { await vi.advanceTimersByTimeAsync(1); }); expect(courseServices.save).toHaveBeenCalledTimes(1);
   expect(state.dirty).toBe(false);
   const after = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(after); expect(after.defaultPrevented).toBe(false);
@@ -70,13 +72,14 @@ it("does not apply a pending response to a different course", async () => {
   await act(async () => { resolve(draft("a", 2, { ...data, title: "Course A Edit" })); await saving; });
   expect(state.draft?.courseId).toBe("b"); expect(state.form?.title).toBe("Saved"); expect(state.dirty).toBe(false);
 });
-it("keeps autosave active after a connection failure and saves corrected input after retry acknowledgment", async () => {
+it("keeps edits after a connection failure and saves corrected input after reconnect acknowledgment", async () => {
   vi.useFakeTimers(); await act(async () => { root.render(createElement(Harness, { id: "b" })); });
   vi.mocked(courseServices.save).mockRejectedValueOnce(new TypeError("Offline"));
   act(() => state.update(form => ({ ...form, title: "Original Attempt" })));
-  await act(async () => { await vi.advanceTimersByTimeAsync(300000); }); expect(state.error?.message).toBe("Offline");
+  await act(async () => { await vi.advanceTimersByTimeAsync(1500); }); expect(state.error?.message).toBe("Offline");
   act(() => state.update(form => ({ ...form, title: "Latest Input" })));
-  await act(async () => { await vi.advanceTimersByTimeAsync(300000); });
+  await act(async () => window.dispatchEvent(new Event("online")));
+  await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
   expect(state.form?.title).toBe("Latest Input"); expect(state.dirty).toBe(false); expect(state.error).toBeUndefined();
   const calls = vi.mocked(courseServices.save).mock.calls; expect(calls[1][3]).toBe(calls[0][3]); expect(calls[2][2].title).toBe("Latest Input");
 });

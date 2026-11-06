@@ -5,7 +5,8 @@ import { useApp } from "./state";
 /** Restore only page scrolling; conversations own their message/anchor restoration. */
 export function usePageScroll(selector?: string) {
   const { resources, data } = useApp(), location = useLocation();
-  const key = `${selector || "document"}:${location.pathname}${location.search}`;
+  const authoring = !selector && /^\/workspace\/courses\/[^/]+\/edit\/?$/.test(location.pathname);
+  const key = `${selector || "document"}:${location.pathname}${authoring ? "" : location.search}`;
   useLayoutEffect(() => {
     const element = selector ? document.querySelector<HTMLElement>(selector) : undefined;
     if (selector && !element || location.hash || /^\/alloy\/messages\/[^/]+/.test(location.pathname)) return;

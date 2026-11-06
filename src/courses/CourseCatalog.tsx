@@ -1,3 +1,4 @@
+import { CourseListingCard } from "./CourseListingCard";
 import { LearningEmpty } from "./LearningEmpty";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
@@ -15,6 +16,7 @@ import type { CourseData } from "../domain/courses";
 import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
 import { LearningNavigation } from "./LearningNavigation";
 import { coursePath } from "./coursePaths";
+import { courseAuthoringTitle } from "./courseAuthoring";
 import { Learning } from "../pages/Learning";
 import { RESOURCE_TYPES } from "../domain/learning";
 import "./courses.css";
@@ -35,6 +37,7 @@ export function LearningHome() {
 
 export function CourseCatalog({ mine = false }: { mine?: boolean }) {
   const person = usePerson(),
+    location = useLocation(),
     navigate = useNavigate(),
     [params, setParams] = useSearchParams(),
     page = Math.max(1, Number(params.get("page")) || 1),
@@ -56,8 +59,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [pending, setPending] = useState(false),
     [error, setError] = useState<Error>(),
-    creating = useRef(false),
-    requestId = useRef(crypto.randomUUID());
+    creating = useRef(false);
   const create = async () => {
     if (creating.current) return;
     if (!person) {
@@ -68,8 +70,15 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
     setPending(true);
     setError(undefined);
     try {
-      const draft = await courseServices.create(requestId.current);
+      const key = `foundry:course-create:${person.id}`;
+      let requestId = sessionStorage.getItem(key);
+      if (!requestId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
+        requestId = crypto.randomUUID();
+        sessionStorage.setItem(key, requestId);
+      }
+      const draft = await courseServices.create(requestId);
       navigate(`/workspace/courses/${encodeURIComponent(draft.courseId)}/edit`);
+      if (sessionStorage.getItem(key) === requestId) sessionStorage.removeItem(key);
     } catch (e) {
       setError(
         e instanceof Error
@@ -136,48 +145,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                       (profile) => profile.id === course.ownerId,
                     );
                     return (
-                      <article className="browse-card" key={course.id}>
-                        <BrowseMedia to={coursePath(course.id)} badge={course.demo ? "Demo" : undefined}>
-                          <CourseThumbnail
-                            browse
-                            courseId={course.id}
-                            fileId={course.thumbnailId}
-                          />
-                        </BrowseMedia>
-                        <BrowseCardTitle
-                          to={coursePath(course.id)}
-                          title={course.title || "Untitled Course"}
-                          action={<CourseBookmarkButton course={course} onChange={active => state.update(current => current && ({ ...current, items: current.items.map(item => item.id === course.id ? { ...item, saved: active } : item) }))} />}
-                        />
-                        <strong className="browse-card-price">
-                          {course.pricingMode === "paid" && course.price ? (
-                            <>
-                              {dollars(
-                                course.purchaseAmount ?? course.price.amount,
-                              )}
-                              {course.purchaseAmount !== undefined &&
-                                course.purchaseAmount < course.price.amount && (
-                                  <>
-                                    {" "}
-                                    <s>{dollars(course.price.amount)}</s>
-                                  </>
-                                )}
-                            </>
-                          ) : (
-                            "Free"
-                          )}
-                        </strong>
-                        <p className="browse-card-description">
-                          {course.summary}
-                        </p>
-                        <BrowseMetadata>
-                          {course.difficulty && (
-                            <span>{difficultyLabel(course.difficulty)}</span>
-                          )}
-                          <span>Self-Paced Course</span>
-                          {creator && <Link className="course-card-creator" to={`/people/${creator.id}`}>{creator.name}</Link>}
-                        </BrowseMetadata>
-                      </article>
+                      <CourseListingCard key={course.id} course={course} creator={creator} action={<CourseBookmarkButton course={course} onChange={active => state.update(current => current && ({ ...current, items: current.items.map(item => item.id === course.id ? { ...item, saved: active } : item) }))} />} />
                     );
                   })}
                 </div>
@@ -198,6 +166,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
     );
   return (
     <div className="course-page course-operational">
+      {typeof location.state?.deletedCourse === "string" && <p className="notice" role="status">{location.state.deletedCourse} was permanently deleted.</p>}
       <PageHead
         variant="operational"
         title="My Courses"
@@ -236,7 +205,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                       courseId={course.id}
                       fileId={course.thumbnailId}
                       difficulty={course.difficulty}
-                      preview={!course.publishedVersion}
+                      preview
                     />
                   </Link>
                   <div>
@@ -244,7 +213,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                       <Link
                         to={`/workspace/courses/${encodeURIComponent(course.id)}`}
                       >
-                        {course.title || "Untitled Course"}
+                        {courseAuthoringTitle(course.title)}
                       </Link>
                     </h2>
                     <p>{course.summary}</p>
@@ -254,7 +223,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                         {course.state === "draft"
                           ? "Draft"
                           : course.state === "published"
-                            ? "Published"
+                            ? course.hasDraft ? "Published with Unpublished Changes" : "Published"
                             : "Unpublished"}
                       </span>
                       <strong>

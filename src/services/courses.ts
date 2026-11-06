@@ -12,7 +12,7 @@ export type CourseLibraryItem = {
 } | {
   course: { id: string; title: string; state: "unavailable"; demo?: boolean }; version: number; status: "unavailable"; unavailable: true; unavailableReason: string; orderId?: string; historicalCompletion?: { version: number; completedAt: string };
 };
-export type CourseCatalogueItem = Course & { saved: boolean };
+export type CourseCatalogueItem = Course & { saved: boolean; hasDraft?: boolean };
 export type CourseCatalogueResult = { items: CourseCatalogueItem[]; next?: number; total: number; page: number; pageSize: number };
 export type CourseCatalogueFilters = { q?: string; difficulty?: CourseData["difficulty"]; savedOnly?: boolean };
 export type CourseBookmarkItem = CourseCatalogueItem & { available: true } | { id: string; title: string; summary: string; saved: true; available: false };
@@ -24,16 +24,16 @@ export const courseServices = {
   library: (page = 1) => request<{ items: CourseLibraryItem[]; next?: number }>(`${root}/library?page=${page}`),
   create: (requestId: string) => request<CourseDraft>(root, "POST", { requestId }),
   draft: (id: string) => request<CourseDraft>(`${root}/${path(id)}/draft`),
-  manage: (id: string) => request<{ course: Course; draft: CourseDraft; hasDraft: boolean; checklist: CourseChecklist }>(`${root}/${path(id)}/manage`),
+  manage: (id: string) => request<{ course: Course; draft: CourseDraft; hasDraft: boolean; checklist: CourseChecklist; deletion: { canDelete: boolean; reason?: string } }>(`${root}/${path(id)}/manage`),
   validate: (id: string, data: CourseData) => request<CourseChecklist>(`${root}/${path(id)}/checklist`, "POST", data),
-  editorStage: (id: string, revision: number, stage: number) => request<CourseChecklist & { revision: number; stage: number }>(`${root}/${path(id)}/editor-stage`, "POST", { revision, stage }),
   save: (id: string, revision: number, data: CourseData, requestId: string = crypto.randomUUID()) => request<CourseDraft>(`${root}/${path(id)}/draft`, "PUT", { requestId, revision, data }),
   discard: (id: string, revision: number) => request<CourseDraft>(`${root}/${path(id)}/discard`, "POST", { revision }),
   checklist: (id: string) => request<CourseChecklist & { revision: number }>(`${root}/${path(id)}/checklist`),
   publish: (id: string, revision: number, updateMessage: string) => request<{ courseId: string; version: number; publishedAt: string }>(`${root}/${path(id)}/publish`, "POST", { revision, updateMessage }),
   action: (id: string, revision: number, action: "unpublish" | "delete") => request(`${root}/${path(id)}/actions`, "POST", { revision, action }),
   overview: (id: string, version?: number, preview = false) => request<CourseOverview>(`${root}/${path(id)}${query(version, preview)}`),
-  lesson: (id: string, lessonId: string, version?: number, preview = false) => request<{ lesson: CourseLesson; version: number; preview: boolean; exercises: CourseExercise[]; quizzes: LearnerAssessment[] }>(`${root}/${path(id)}/lessons/${path(lessonId)}${query(version, preview)}`),
+  lesson: (id: string, lessonId: string, version?: number, preview = false) => request<{ lesson: CourseLesson; version: number; preview: boolean; exercises: CourseExercise[]; quizzes: LearnerAssessment[]; downloadNames: Record<string,string>; downloadsAvailable: boolean }>(`${root}/${path(id)}/lessons/${path(lessonId)}${query(version, preview)}`),
+  assessment: (id: string, assessmentId: string, version?: number, preview = false) => request<{ assessment: LearnerAssessment; version: number; preview: boolean }>(`${root}/${path(id)}/assessments/${path(assessmentId)}${query(version, preview)}`),
   enroll: (id: string) => request(`${root}/${path(id)}/enroll`, "POST", {}),
   progress: (id: string, version: number) => request<CourseProgress>(`${root}/${path(id)}/progress?version=${version}`),
   saveProgress: (id: string, version: number, input: { lessonId?: string; complete?: boolean; showOnProfile?: boolean }) => request<CourseProgress>(`${root}/${path(id)}/progress`, "PUT", { version, ...input }),
@@ -44,11 +44,13 @@ export const courseServices = {
   sale: (id: string, revision: number, sale?: Course["sale"]) => request<Course>(`${root}/${path(id)}/sale`, "PUT", { revision, sale }),
   files: (id: string) => request<{ files: CourseFile[]; scannerAvailable: boolean; inspectionAvailable?: boolean; maximumBytes: number }>(`${root}/${path(id)}/files`),
   uploads: (id: string) => request<{ files: CourseFile[]; scannerAvailable: boolean; inspectionAvailable?: boolean; maximumBytes: number }>(`${root}/${path(id)}/uploads`),
+  importFile: (id: string, source: "media" | "course" | "market", fileId: string, options?: RequestOptions) => request<CourseFile>(`${root}/${path(id)}/import-file`, "POST", { source, id: fileId }, options),
+  fileStatus: (fileId: string, options?: RequestOptions) => request<CourseFile>(`/files/course/${path(fileId)}/status`, "GET", undefined, options),
   file: (id: string, fileId: string, version?: number, preview = false) => request<Pick<CourseFile, "id" | "name" | "mime" | "size">>(`${root}/${path(id)}/files/${path(fileId)}${query(version, preview)}`),
   beginUpload: (id: string, clientId: string, file: File, options?: RequestOptions) => request<CourseFile>(`${root}/${path(id)}/files`, "POST", { clientId, name: file.name, size: file.size }, options),
   uploadPart: (id: string, part: number, options?: RequestOptions) => request<{ url: string }>(`${root}/files/${path(id)}/parts`, "POST", { part }, options),
   completeUpload: (id: string, parts: { number: number; etag: string }[], options?: RequestOptions) => request<CourseFile>(`${root}/files/${path(id)}/complete`, "POST", { parts }, options),
-  retryInspection: (id: string) => request<CourseFile>(`${root}/files/${path(id)}/inspection/retry`, "POST"),
+  retryInspection: (id: string, options?: RequestOptions) => request<CourseFile>(`${root}/files/${path(id)}/inspection/retry`, "POST", undefined, options),
   removeFile: (id: string, options?: RequestOptions) => request(`${root}/files/${path(id)}`, "DELETE", undefined, options),
 };
 export const courseFileUrl = (courseId: string, fileId: string, version?: number, preview = false, apiBase = API_ROOT) => applicationUrl(`${apiBase}${root}/${path(courseId)}/files/${path(fileId)}/content${query(version, preview)}`);

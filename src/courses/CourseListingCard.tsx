@@ -1,0 +1,12 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../components/browse/BrowseCard";
+import { dollars } from "../components/ExpansionUI";
+import type { Course } from "../domain/courses";
+import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
+import { coursePath } from "./coursePaths";
+import { courseAuthoringTitle } from "./courseAuthoring";
+export function CourseListingCard({course,creator,action,preview=false,returnTo}:{course:Course;creator?:{id:string;name:string};action?:ReactNode;preview?:boolean;returnTo?:string|null}){
+ const href=coursePath(course.id,{preview,returnTo});
+ return <article className="browse-card"><BrowseMedia to={href} badge={course.demo?"Demo":undefined}><CourseThumbnail browse courseId={course.id} fileId={course.thumbnailId} preview={preview}/></BrowseMedia><BrowseCardTitle to={href} title={preview?courseAuthoringTitle(course.title):course.title} action={action}/><strong className="browse-card-price">{course.pricingMode==="paid"&&course.price?<>{dollars(course.purchaseAmount??course.price.amount)}{course.purchaseAmount!==undefined&&course.purchaseAmount<course.price.amount&&<> <s>{dollars(course.price.amount)}</s></>}</>:"Free"}</strong><p className="browse-card-description">{course.summary}</p><BrowseMetadata>{course.difficulty&&<span>{difficultyLabel(course.difficulty)}</span>}<span>Self-Paced Course</span>{creator&&<Link className="course-card-creator" to={`/people/${encodeURIComponent(creator.id)}`}>{creator.name}</Link>}</BrowseMetadata></article>;
+}

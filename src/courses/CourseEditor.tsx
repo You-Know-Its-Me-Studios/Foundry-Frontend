@@ -1,164 +1,120 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useBlocker, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
-import { Badge, Confirm, ErrorBox, Pending } from "../components/ui";
+import { Badge, ErrorBox, Modal, Pending } from "../components/ui";
 import { ServiceError } from "../domain/models";
-import type { CourseData, CourseFile, CourseChecklist } from "../domain/courses";
+import type { CourseArea, CourseChecklist, CourseData, CourseFile, CourseIssue } from "../domain/courses";
 import { courseServices } from "../services/courses";
 import { courseErrorPath, courseFieldLabel, courseFieldMessage, courseFormError } from "./courseFormErrors";
 import { useCourseDraft } from "./useCourseDraft";
-import { CourseFiles } from "./CourseFiles";
-import { CheckField, CourseDetailsFields, CourseEditorPendingContext, CourseLessonsFields, TextField } from "./CourseEditorFields";
+import { CourseFiles, CourseMaterialPicker } from "./CourseFiles";
+import { CheckField, CourseDetailsFields, CourseEditorPendingContext, TextField } from "./CourseEditorFields";
+import { CourseLessonsFields } from "./CourseLessonEditor";
+import { CourseOutlineEditor } from "./CourseOutlineEditor";
 import { CourseAssessmentFields } from "./CourseAssessmentFields";
 import { CoursePricingFields } from "./CoursePricingFields";
+import { courseAuthoringTitle } from "./courseAuthoring";
+import { removeDocumentNode } from "./courseOutline";
+import { coursePath } from "./coursePaths";
+import type { CourseMediaKind } from "./course-content";
 import "./courses.css";
 import "./foundry-learning.css";
+import "./course-authoring.css";
 
-const stages = ["Course Details", "Lessons & Sections", "Quizzes & Tests", "Pricing & Permissions", "Preview & Publish"];
-const stageFor = (path: string) => /^(lessons|sections|exercises)\b/.test(path) ? 1 : /^assessments\b/.test(path) ? 2 : /^(pricing|reuse|attribution)\b/.test(path) ? 3 : /^(rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(path) ? 4 : 0;
-export function CourseEditor() { const { courseId = "" } = useParams(); return <CourseEditorBody key={courseId} id={courseId} />; }
-function CourseEditorBody({ id }: { id: string }) {
-  const editor = useCourseDraft(id), navigate = useNavigate();
-  const [query, setQuery] = useSearchParams();
-  const options = useExpansion("course-options", () => courseServices.options());
-  const requestedStage = Number(query.get("stage") || 0);
-  const routeStage = Number.isInteger(requestedStage) && requestedStage >= 0 && requestedStage < stages.length ? requestedStage : 0;
-  const setStage = (value: number) => { const next = new URLSearchParams(query); next.set("stage", String(value)); setQuery(next, { replace: true }); };
-  const [files, setFiles] = useState<CourseFile[]>([]), [busyUploads, setBusyUploads] = useState<Set<string>>(() => new Set());
-  const uploading = busyUploads.size > 0;
-  const setUploadBusy = useCallback((key: string, value: boolean) => setBusyUploads(current => { if (current.has(key) === value) return current; const next = new Set(current); if (value) next.add(key); else next.delete(key); return next; }), []);
-  const setGeneralUploadBusy = useCallback((value: boolean) => setUploadBusy("general", value), [setUploadBusy]);
-  const [issues, setIssues] = useState<{ path: string; message: string }[]>(), [checkError, setCheckError] = useState<Error>(), [error, setError] = useState<Error>(), [notice, setNotice] = useState("");
-  const [maximumStage, setMaximumStage] = useState(0), [attemptedStage, setAttemptedStage] = useState<number>(), [checking, setChecking] = useState(true);
-  const [initialized, setInitialized] = useState(false);
-  const stage = Math.min(routeStage, maximumStage);
-  const [pending, setPending] = useState(false), [focusPath, setFocusPath] = useState("");
-  const [confirmation, setConfirmation] = useState<"reload" | "discard">();
-  const alive = useRef(true), locked = useRef(false), form = useRef<HTMLDivElement>(null), validation = useRef(0), resumed = useRef(false), latestForm = useRef(editor.form), savedPosition = useRef<{ x: number; y: number } | undefined>(undefined);
-  latestForm.current = editor.form;
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const refreshFiles = useCallback(async () => { const result = await courseServices.uploads(id); if (alive.current) setFiles(result.files); }, [id]);
-  useEffect(() => { void refreshFiles().catch(value => { if (alive.current) setError(value as Error); }); }, [refreshFiles]);
-  function applyChecklist(result: CourseChecklist, resume = false) {
-    setIssues(result.issues); setMaximumStage(result.maximumStage); setInitialized(true); setCheckError(undefined); setChecking(false);
-    if (resume || routeStage > result.maximumStage) setStage(resume && !query.has("stage") ? result.earliestIncomplete ?? 4 : Math.min(routeStage, result.maximumStage));
-  }
-  useEffect(() => {
-    if (editor.loading) { resumed.current = false; return; }
-    if (!resumed.current && editor.checklist) { resumed.current = true; applyChecklist(editor.checklist, true); }
-  }, [editor.loading, editor.checklist]);
-  useEffect(() => { if (resumed.current && !checking && routeStage > maximumStage) setStage(maximumStage); }, [routeStage, maximumStage, checking]);
-  useEffect(() => {
-    if (!editor.form) return;
-    const run = ++validation.current, input = editor.form; setChecking(true);
-    const timer = setTimeout(() => {
-      void courseServices.validate(id, input).then(result => { if (alive.current && run === validation.current && input === latestForm.current) applyChecklist(result); }, value => { if (alive.current && run === validation.current) { setCheckError(value as Error); setChecking(false); } });
-    }, 700);
-    return () => { clearTimeout(timer); validation.current++; };
-  }, [id, editor.form, files]);
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => (editor.hasUnsaved() || uploading) && currentLocation.pathname !== nextLocation.pathname);
-  useEffect(() => {
-    if (!uploading) return;
-    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
-    window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn);
-  }, [uploading]);
-  useLayoutEffect(() => {
-    if (!focusPath || pending) return;
-    let path = focusPath === "thumbnailId" ? "imageIds" : focusPath, target: HTMLElement | null | undefined;
-    while (path && !target) { target = form.current?.querySelector<HTMLElement>(`[data-course-path="${CSS.escape(path)}"]`); path = path.includes(".") ? path.slice(0, path.lastIndexOf(".")) : ""; }
-    target ||= form.current?.querySelector<HTMLElement>(".course-editor-content");
-    if (target) { let disclosure = target.closest("details"); while (disclosure) { disclosure.open = true; disclosure = disclosure.parentElement?.closest("details") || null; } const control = target.querySelector<HTMLElement>('[role="textbox"][contenteditable="true"]') || target.querySelector<HTMLElement>("input,select,textarea,button") || target; if (!control.matches('input,select,textarea,button,[role="textbox"]')) control.tabIndex = -1; control.focus({ preventScroll: true }); control.scrollIntoView({ block: "nearest" }); setFocusPath(""); }
-  }, [focusPath, stage, pending]);
-  useLayoutEffect(() => {
-    if (pending || editor.saving || !savedPosition.current) return;
-    const position = savedPosition.current; savedPosition.current = undefined;
-    window.scrollTo({ left: position.x, top: position.y, behavior: "instant" });
-  }, [pending, editor.saving]);
-  const activeError = error || (editor.error ? courseFormError(editor.error) : undefined);
-  const displayError = activeError || (checkError ? courseFormError(checkError) : undefined);
-  const fields = { ...Object.fromEntries((issues || []).filter(issue => attemptedStage !== undefined && stageFor(issue.path) === attemptedStage).map(issue => [issue.path, courseFieldMessage(issue.message)])), ...(displayError instanceof ServiceError ? Object.fromEntries(Object.entries(displayError.fields).map(([path, value]) => [courseErrorPath(path), courseFieldMessage(value)])) : {}) };
-  const change = (fn: (data: CourseData) => CourseData) => { setNotice(""); setError(undefined); setMaximumStage(current => Math.min(current, stage)); setChecking(true); editor.update(fn); };
-  function jump(path: string, available = maximumStage) { const target = stageFor(path); if (target > available) return; const next = new URLSearchParams(query); next.set("stage", String(target)); const lessonIndex = /^lessons\.(\d+)/.exec(path), exerciseIndex = /^exercises\.(\d+)/.exec(path); const selectedLesson = lessonIndex ? latestForm.current?.lessons[Number(lessonIndex[1])]?.id : exerciseIndex ? latestForm.current?.exercises[Number(exerciseIndex[1])]?.lessonId : undefined; if (selectedLesson) next.set("lesson", selectedLesson); setQuery(next, { replace: true }); setFocusPath(path); }
-  async function run(action: () => Promise<void>) {
-    if (locked.current) return;
-    locked.current = true; setPending(true); setError(undefined); setNotice("");
-    try { await action(); }
-    catch (value) { if (alive.current && !(value instanceof DOMException && value.name === "AbortError")) { const failure = courseFormError(value); setError(failure); if (failure instanceof ServiceError) { const path = Object.keys(failure.fields)[0]; if (path) jump(path); } } }
-    finally { locked.current = false; if (alive.current) setPending(false); }
-  }
-  async function confirmChange() {
-    if (locked.current) throw new Error("Wait for the current save to finish.");
-    locked.current = true;
-    setPending(true);
-    try {
-      if (confirmation === "discard" && editor.hasDraft) await courseServices.discard(id, editor.draft!.revision);
-      await editor.reload(true);
-    } finally {
-      locked.current = false;
-      if (alive.current) setPending(false);
-    }
-  }
-  async function saveDraft() {
-    const position = { x: window.scrollX, y: window.scrollY };
-    setAttemptedStage(undefined); setFocusPath("");
-    await editor.flush();
-    if (alive.current) { savedPosition.current = position; setNotice(editor.hasUnsaved() ? "Draft Saved · New Changes Are Unsaved" : "Draft Saved"); }
-  }
-  async function preview() {
-    const saved = await editor.flush(), result = await courseServices.editorStage(id, saved.revision, 4);
-    if (!alive.current || editor.hasUnsaved()) throw new DOMException("The course changed.", "AbortError");
-    applyChecklist(result);
-    navigate(`/workspace/courses/${encodeURIComponent(id)}/preview?fromStage=${stage}`);
-  }
-  async function publish() { const saved = await editor.flush(); const result = await courseServices.publish(id, saved.revision, saved.data.updateMessage); if (alive.current) navigate(`/learning/courses/${encodeURIComponent(result.courseId)}`); }
-  async function advance(target: number) {
-    if (target <= stage) { setStage(target); return; }
-    setAttemptedStage(stage);
-    const saved = await editor.flush();
-    if (!alive.current || editor.hasUnsaved()) throw new DOMException("The course changed.", "AbortError");
-    setNotice("Draft Saved");
-    const input = latestForm.current!;
-    const check = await courseServices.validate(id, input);
-    if (!alive.current || input !== latestForm.current) throw new DOMException("The course changed.", "AbortError");
-    applyChecklist(check);
-    if (target > check.maximumStage) { const issue = check.issues.find(item => stageFor(item.path) < target); if (issue) { setAttemptedStage(stageFor(issue.path)); jump(issue.path, check.maximumStage); } return; }
-    const result = await courseServices.editorStage(id, saved.revision, target);
-    if (!alive.current || editor.hasUnsaved()) throw new DOMException("The course changed.", "AbortError");
-    applyChecklist(result); setAttemptedStage(undefined); setStage(result.stage);
-  }
-  if (editor.loading || options.loading) return <div className="course-editor-opening"><Pending label="Opening Course Editor…" /></div>;
-  if (!editor.form || !editor.course || !options.data) return <div className="course-editor-opening"><ErrorBox error={editor.error || options.error} /><button className="button subtle" onClick={() => { void editor.reload(); void options.refresh(); }}>Retry</button></div>;
-  if (!initialized) return <div className="course-editor-opening"><ErrorBox error={checkError ? courseFormError(checkError) : undefined} hideFields />{checkError ? <button className="button subtle" onClick={() => void editor.reload()}>Retry Opening Course Editor</button> : <Pending label="Opening Course Editor…" />}</div>;
-  const data = editor.form, props = { data, change, files, options: options.data, error: (path: string) => fields[path] };
-  const currentRequirements = !checking && !checkError ? (issues || []).filter(issue => stageFor(issue.path) === stage) : [];
-  const savedChanges = !!editor.course.publishedVersion && !!editor.hasDraft;
-  return <div className={`course-editor course-operational operational-page learning-course-editor learning-course-editor-stage-${stage}`} ref={form}>
-    <header className="course-page-heading"><div><h1>{editor.course.publishedVersion ? "Edit Course" : "Create Course"}</h1><p className="muted">{data.title || "Private Draft"} · Draft</p>{editor.course.demo && <Badge>Demo</Badge>}</div><div className="actions"><button type="button" className="button subtle" disabled={pending || uploading || checking || maximumStage < 4} onClick={() => void run(preview)}>Preview Course</button><button type="button" className="button" disabled={pending || editor.saving} onClick={() => void run(saveDraft)}>Save Draft</button></div></header>
-    <p className="hint">Fields marked * are required to continue or publish. You can save an incomplete draft at any time.</p>
-    {Object.keys(fields).length > 0 ? <div className="error-box course-validation-summary" role="alert"><div><strong>{displayError?.message || "Complete these fields to continue."}</strong><ul>{Object.entries(fields).map(([path, message]) => <li key={path}><button type="button" className="text-link" onClick={() => jump(path)}>{courseFieldLabel(path)}</button>: {message}</li>)}</ul></div></div> : <ErrorBox error={displayError} hideFields />}
-    {(error || editor.error) && <button type="button" className="text-link" disabled={pending || editor.saving} onClick={() => { if (editor.hasUnsaved()) setConfirmation("reload"); else void run(() => editor.reload()); }}>Reload Saved Draft</button>}
-    {blocker.state === "blocked" && <div className="course-leave-warning" role="alert"><p>Leave without saving these edits?</p><div className="actions"><button type="button" className="button subtle" onClick={() => blocker.reset()}>Stay</button><button type="button" className="button subtle" onClick={() => blocker.proceed()}>Leave Without Saving</button></div></div>}
-    <div className="course-editor-layout"><aside className="course-editor-navigation"><label className="mobile-editor-stage">Course Stage<select value={stage} disabled={pending || uploading} onChange={event => void run(() => advance(Number(event.target.value)))}>{stages.map((label, index) => <option key={index} value={index}>{index + 1}. {label}</option>)}</select></label><nav className="editor-steps" aria-label="Course Editor Stages">{stages.map((label, index) => <button key={label} type="button" disabled={pending || uploading} aria-current={stage === index ? "step" : undefined} className={stage === index ? "active" : ""} onClick={() => void run(() => advance(index))}><span>{index + 1}</span>{label}</button>)}</nav><h2>Course Files</h2><CourseFiles key={id} courseId={id} files={files} ids={data.downloadIds} onChange={update => change(current => ({ ...current, downloadIds: update(current.downloadIds) }))} error={fields.downloadIds} refresh={refreshFiles} onBusy={setGeneralUploadBusy} /></aside>
-      <CourseEditorPendingContext.Provider value={pending}><fieldset className="course-editor-content" disabled={pending}>
-        {stage === 0 && <CourseDetailsFields {...props} courseId={id} refresh={refreshFiles} setBusy={setUploadBusy} />}{stage === 1 && <CourseLessonsFields {...props} courseId={id} refresh={refreshFiles} setBusy={setUploadBusy} />}{stage === 2 && <CourseAssessmentFields {...props} />}{stage === 3 && <CoursePricingFields {...props} course={editor.course} />}
-        {stage === 4 && <div className="form-stack"><h2>Preview &amp; Publish</h2><CheckField path="rightsAttested" label="I have the rights to publish all included material." required checked={data.rightsAttested} change={rightsAttested => change(current => ({ ...current, rightsAttested }))} error={fields.rightsAttested} />
-          <CheckField path="testedAttested" label="I followed and tested these instructions with the supplied starting material and tool versions." required checked={data.testedAttested} change={testedAttested => change(current => ({ ...current, testedAttested }))} error={fields.testedAttested} />
-          <CheckField path="outcomeCompleteAttested" label="All promised instruction and learning outcomes are complete." required checked={data.outcomeCompleteAttested} change={outcomeCompleteAttested => change(current => ({ ...current, outcomeCompleteAttested }))} error={fields.outcomeCompleteAttested} />
-          {!!editor.course.publishedVersion && <TextField path="updateMessage" label="Update Message" required value={data.updateMessage} area change={updateMessage => change(current => ({ ...current, updateMessage }))} error={fields.updateMessage} />}
-          <div className="actions"><button type="button" className="button subtle" disabled={uploading || checking || maximumStage < 4} onClick={() => void run(preview)}>Preview as Learner</button><button type="button" className="button primary" disabled={uploading || (!editor.dirty && !editor.hasDraft)} onClick={() => void run(publish)}>{editor.course.publishedVersion ? "Publish Update" : "Publish Course"}</button></div>
-        </div>}
-        <div className="course-stage-actions actions">{stage > 0 && <button type="button" className="button subtle" disabled={uploading} onClick={() => setStage(stage - 1)}>Previous Stage</button>}<span className="course-stage-save-state" role="status">{pending || editor.saving ? "Saving…" : activeError && editor.dirty ? "Could Not Save · Unsaved Changes" : editor.dirty ? "Unsaved Changes" : notice || "Draft Saved"}</span><button type="button" className="button subtle" disabled={pending || editor.saving} onClick={() => void run(saveDraft)}>Save Draft</button>{stage < stages.length - 1 && <button type="button" className="button" disabled={uploading || editor.saving} onClick={() => void run(() => advance(stage + 1))}>Save &amp; Continue</button>}</div>
-      </fieldset></CourseEditorPendingContext.Provider>
-      {currentRequirements.length > 0 && <aside className="course-publication-checklist" aria-label="Required to Continue"><h2>Required to Continue</h2><ul>{currentRequirements.map((issue, index) => <li key={`${issue.path}:${index}`}><button type="button" className="text-link" disabled={uploading || pending} onClick={() => { setAttemptedStage(stage); jump(issue.path); }}>{courseFieldLabel(issue.path)}: {courseFieldMessage(issue.message)}</button></li>)}</ul></aside>}
-    </div>
-    {!!editor.course.publishedVersion && (savedChanges || editor.dirty) && <div className="course-secondary-actions"><button type="button" className="button subtle" disabled={pending || editor.saving} onClick={() => setConfirmation("discard")}>Discard Changes</button></div>}
+const areas: {id: CourseArea; label: string}[] = [{id:"details",label:"Course Details"},{id:"lessons",label:"Lessons"},{id:"pricing",label:"Pricing & Access"},{id:"review",label:"Review & Publish"}];
+const areaFor = (path:string): CourseArea => /^(lessons|sections|exercises|assessments|outlineOrder|materialIds|downloadIds|downloadNames)\b/.test(path) ? "lessons" : /^(pricing|reuse|attribution)\b/.test(path) ? "pricing" : /^(rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(path) ? "review" : "details";
+export function CourseEditor(){const {courseId=""}=useParams();const {data}=useApp();return <CourseEditorBody key={`${data.session.profileId}:${courseId}`} id={courseId}/>;}
+function CourseEditorBody({id}:{id:string}){
+ const editor=useCourseDraft(id),navigate=useNavigate(),location=useLocation(),[query,setQuery]=useSearchParams();
+ const options=useExpansion("course-options",()=>courseServices.options());
+ const legacy=["details","lessons","lessons","pricing","review"][Number(query.get("stage")||0)] as CourseArea|undefined;
+ const area=areas.some(item=>item.id===query.get("area"))?query.get("area") as CourseArea:legacy||"details";
+ const areaIndex=areas.findIndex(item=>item.id===area);
+ const [files,setFiles]=useState<CourseFile[]>([]),[uploads,setUploads]=useState<Set<string>>(()=>new Set());
+ const [checklist,setChecklist]=useState<CourseChecklist>(),[issues,setIssues]=useState<CourseIssue[]>([]),[error,setError]=useState<Error>(),[checkError,setCheckError]=useState<Error>(),[pending,setPending]=useState(false),[publishing,setPublishing]=useState(false),[notice,setNotice]=useState("");
+ const [focus,setFocus]=useState<{path:string;request:number}>(),[removeAssessment,setRemoveAssessment]=useState<string>(),[discard,setDiscard]=useState(false),[recoveryOpen,setRecoveryOpen]=useState(false);
+ const [picker,setPicker]=useState<{kind:CourseMediaKind;resolve:(id?:string|string[])=>void}>();
+ const alive=useRef(true),lock=useRef(false),form=useRef<HTMLDivElement>(null),validation=useRef(0),latest=useRef(editor.form),pickerRef=useRef(picker);
+ latest.current=editor.form;pickerRef.current=picker;
+ const uploading=uploads.size>0;
+ const setBusy=useCallback((key:string,value:boolean)=>setUploads(current=>{const next=new Set(current);if(value)next.add(key);else next.delete(key);return next;}),[]);
+ const onBusy=useCallback((value:boolean)=>setBusy("materials",value),[setBusy]);
+ const onPickerBusy=useCallback((value:boolean)=>setBusy("material-picker",value),[setBusy]);
+ const refresh=useCallback(async()=>{const result=await courseServices.uploads(id);if(alive.current)setFiles(result.files);},[id]);
+ useEffect(()=>{alive.current=true;void refresh().catch(value=>setError(value as Error));return()=>{alive.current=false;pickerRef.current?.resolve(undefined);};},[refresh]);
+ useEffect(()=>{if(editor.checklist)setChecklist(editor.checklist);},[editor.checklist]);
+ useEffect(()=>{if(!editor.form)return;const run=++validation.current,input=editor.form;const timer=setTimeout(()=>{void courseServices.validate(id,input).then(result=>{if(alive.current&&run===validation.current){setChecklist(result);setCheckError(undefined);setIssues(current=>current.filter(issue=>result.issues.some(item=>item.path===issue.path)).map(issue=>result.issues.find(item=>item.path===issue.path)!));}},value=>{if(alive.current&&run===validation.current)setCheckError(value as Error);});},650);return()=>{clearTimeout(timer);validation.current++;};},[id,editor.form]);
+ useEffect(()=>{if(query.has("stage")){const next=new URLSearchParams(query);next.delete("stage");next.set("area",area);setQuery(next,{replace:true,preventScrollReset:true});}},[area,query,setQuery]);
+ useLayoutEffect(()=>{const root=form.current,header=root?.querySelector<HTMLElement>(".course-workspace-header");if(!root||!header)return;const measure=()=>{root.style.setProperty("--course-workspace-header-height",`${header.getBoundingClientRect().height}px`);root.style.setProperty("--course-editor-toolbar-top","calc(var(--site-header-height, 60px) + var(--course-workspace-header-height))");};measure();const observer=new ResizeObserver(measure);observer.observe(header);return()=>observer.disconnect();},[editor.loading,options.loading]);
+ const positionKey=`foundry:course-position:${id}`;
+ useLayoutEffect(()=>{try{const raw=sessionStorage.getItem(positionKey);if(raw){const saved=JSON.parse(raw);if(saved.url===location.pathname+location.search){requestAnimationFrame(()=>window.scrollTo({top:saved.y,behavior:"instant"}));sessionStorage.removeItem(positionKey);}}}catch{/* Position recovery is optional; course recovery is handled separately. */}},[editor.loading,positionKey,location.pathname,location.search]);
+ const change=(fn:(data:CourseData)=>CourseData)=>{setError(undefined);setNotice("");editor.update(fn);};
+ const select=(kind:"lesson"|"assessment",selected:string)=>{const next=new URLSearchParams(query);next.set("area","lessons");next.delete(kind==="lesson"?"assessment":"lesson");next.set(kind,selected);setQuery(next,{replace:true,preventScrollReset:true});};
+ const setArea=(value:CourseArea)=>{const next=new URLSearchParams(query);next.set("area",value);setQuery(next,{replace:true,preventScrollReset:true});};
+ const selectedLesson=editor.form?.lessons.find(item=>item.id===query.get("lesson"))?.id||editor.form?.lessons[0]?.id;
+ const selectedAssessment=editor.form?.assessments.find(item=>item.id===query.get("assessment"))?.id;
+ function jump(path:string){
+  const next=new URLSearchParams(query);next.set("area",areaFor(path));const data=latest.current;
+  const lesson=/^lessons\.(\d+)/.exec(path),exercise=/^exercises\.(\d+)/.exec(path),assessment=/^assessments\.(\d+)/.exec(path);
+  if(lesson||exercise){const value=lesson?data?.lessons[Number(lesson[1])]?.id:data?.exercises[Number(exercise![1])]?.lessonId;if(value)next.set("lesson",value);next.delete("assessment");}
+  if(assessment){const value=data?.assessments[Number(assessment[1])]?.id;if(value)next.set("assessment",value);next.delete("lesson");}
+  setQuery(next,{replace:true,preventScrollReset:true});setFocus(current=>({path,request:(current?.request||0)+1}));
+ }
+ useLayoutEffect(()=>{
+  if(!focus||pending||/^lessons\.\d+\.body\./.test(focus.path))return;const timer=setTimeout(()=>{let path=focus.path==="thumbnailId"?"imageIds":focus.path;let target:HTMLElement|null|undefined;
+   while(path&&!target){target=form.current?.querySelector<HTMLElement>(`[data-course-path="${CSS.escape(path)}"]`);path=path.includes(".")?path.slice(0,path.lastIndexOf(".")):"";}
+   if(!target)return;let details=target.closest("details");while(details){details.open=true;details=details.parentElement?.closest("details")||null;}
+   const control=target.querySelector<HTMLElement>('[contenteditable="true"],input,select,textarea,button')||target;if(control===target)control.tabIndex=-1;control.focus({preventScroll:true});control.scrollIntoView({block:"center",behavior:"smooth"});
+  },80);return()=>clearTimeout(timer);
+ },[focus,area,selectedLesson,selectedAssessment,pending]);
+ const blocker=useBlocker(({currentLocation,nextLocation})=>(editor.hasUnsaved()||uploading)&&currentLocation.pathname!==nextLocation.pathname);
+ useEffect(()=>{if(!uploading)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[uploading]);
+ async function run(action:()=>Promise<void>){if(lock.current)return;lock.current=true;setPending(true);setError(undefined);try{await action();}catch(value){if(alive.current&&!(value instanceof DOMException&&value.name==="AbortError")){const failure=courseFormError(value);setError(failure);if(failure instanceof ServiceError){const entries=Object.entries(failure.fields).map(([path,message])=>({path:courseErrorPath(path),message:courseFieldMessage(message)}));setIssues(entries);if(entries[0])jump(entries[0].path);}}}finally{lock.current=false;if(alive.current)setPending(false);}}
+ async function saveDraft(){const position={x:window.scrollX,y:window.scrollY};await editor.flush();if(alive.current){setNotice("Draft saved");window.scrollTo({left:position.x,top:position.y,behavior:"instant"});}}
+ async function continueArea(){await editor.flush();const data=latest.current!;const result=await courseServices.validate(id,data);if(data!==latest.current)throw new Error("The course changed. Choose Continue again to check your latest work.");setChecklist(result);const current=result.issues.filter(item=>areaFor(item.path)===area);setIssues(current);if(current.length){jump(current[0].path);return;}if(areaIndex<3)setArea(areas[areaIndex+1].id);}
 
-    {confirmation && <Confirm
-      title={confirmation === "discard" ? "Discard Changes" : "Reload Saved Draft"}
-      body={confirmation === "discard" ? "Discard unpublished changes? The published course will remain available." : "Replace your unsaved edits with the saved draft?"}
-      confirmLabel={confirmation === "discard" ? "Discard Changes" : "Reload Saved Draft"}
-      onClose={() => setConfirmation(undefined)}
-      onConfirm={confirmChange}
-    />}
-  </div>;
+ async function preview(kind:"course"|"listing"|"lesson",lessonId?:string){await editor.flush();if(editor.hasUnsaved())throw new Error("Save your latest changes before previewing.");const returnTo=location.pathname+location.search;try{sessionStorage.setItem(positionKey,JSON.stringify({url:returnTo,y:window.scrollY}));}catch{/* Saved content remains available without position recovery. */}const url=coursePath(id,{preview:true,lessonId:kind==="lesson"?lessonId:undefined,returnTo});navigate(kind==="listing"?`${url}${url.includes("?")?"&":"?"}listing=true`:url);}
+ async function publishCourse(){setPublishing(true);try{if(uploading)throw new Error("Wait for the current files to finish uploading and attaching.");const saved=await editor.flush();const result=await courseServices.validate(id,saved.data);setChecklist(result);setIssues(result.issues);if(result.issues.length){jump(result.issues[0].path);return;}await courseServices.publish(id,saved.revision,saved.data.updateMessage);await editor.reload(true);setNotice("Course published. Learners now see this version.");}finally{setPublishing(false);}}
+ function requestMedia(kind:CourseMediaKind){return new Promise<string|string[]|undefined>(resolve=>{pickerRef.current?.resolve(undefined);setPicker({kind,resolve});});}
+ function closePicker(fileId?:string|string[]){picker?.resolve(fileId);setPicker(undefined);}
+ if(editor.loading||options.loading)return <div className="course-editor-opening"><Pending label="Opening Course Workspace…"/></div>;
+ if(!editor.form||!editor.course||!options.data)return <div className="course-editor-opening"><ErrorBox error={editor.error||options.error}/><button className="button subtle" onClick={()=>{void editor.reload().catch(()=>undefined);void options.refresh();}}>Retry</button></div>;
+ const data=editor.form,course=editor.course;
+ const failure=error||(editor.error?courseFormError(editor.error):undefined);
+ const fields=Object.fromEntries(issues.map(issue=>[issue.path,courseFieldMessage(issue.message)]));
+ const props={data,change,files,options:options.data,error:(path:string)=>fields[path]};
+ const requirements=(checklist?.issues||[]).filter(issue=>areaFor(issue.path)===area);
+ const status=editor.saving?"Saving…":editor.error?"Save failed — Retry":editor.dirty?"Unsaved changes":editor.lastSavedAt?"Saved":"Draft ready";
+ const publication=course.publishedVersion?(editor.hasDraft||editor.dirty?"Published with unpublished changes":"Published"):"Draft";
+ return <div ref={form} className="course-editor course-operational operational-page course-authoring-workspace">
+  <header className="course-workspace-header"><div><h1>{courseAuthoringTitle(data.title)}</h1><div className="course-workspace-status"><Badge>{publication}</Badge><span role="status" aria-live="polite">{status}</span>{editor.dirty&&data.title!==editor.draft?.data.title&&<span className="small muted">Title awaiting save</span>}</div></div><div className="actions"><Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(id)}`}>Manage Course</Link><button type="button" className="button primary" disabled={pending||editor.saving||!!editor.conflict} onClick={()=>void run(saveDraft)}>{editor.saving?"Saving…":"Save Draft"}</button></div></header>
+  <nav className="course-workspace-tabs" aria-label="Course authoring areas">{areas.map(item=><button key={item.id} type="button" aria-current={area===item.id?"page":undefined} className={area===item.id?"active":undefined} disabled={pending} onClick={()=>setArea(item.id)}>{item.label}</button>)}</nav>
+  <p className="hint">Fields marked * are required to continue or publish. Drafts can be saved unfinished.</p>
+  {notice&&<p className="notice" role="status">{notice}{notice.startsWith("Course published")&&<> <Link to={`/learning/courses/${encodeURIComponent(id)}`}>View Course</Link></>}</p>}
+  {editor.recoveryNotice&&<p className="notice" role="status">{editor.recoveryNotice}</p>}{editor.recoveryError&&<p role="alert" className="field-error">{editor.recoveryError}</p>}
+  {editor.conflict&&<div className="notice" role="alert">A newer revision was saved in another session. Your work is kept on this device. <button type="button" className="text-link" onClick={()=>setRecoveryOpen(true)}>Review Saved and Local Work</button></div>}
+  {issues.length>0&&<div className="error-box course-validation-summary" role="alert"><div><strong>Check these fields. Your work is still here.</strong><ul>{issues.map((issue,index)=><li key={`${issue.path}:${index}`}><button type="button" className="text-link" onClick={()=>jump(issue.path)}>{courseFieldLabel(issue.path)}: {courseFieldMessage(issue.message)}</button></li>)}</ul></div></div>}
+  <ErrorBox error={failure} hideFields/>{failure&&!editor.conflict&&<button type="button" className="text-link" disabled={pending||editor.saving} onClick={()=>void run(saveDraft)}>Retry Save</button>}
+  <div className="course-workspace-layout"><aside className="course-workspace-sidebar" inert={publishing}><CourseOutlineEditor data={data} change={change} selected={selectedAssessment||selectedLesson} select={select} disabled={pending}/><CourseFiles courseId={id} data={data} change={change} persist={editor.persist} files={files} refresh={refresh} onBusy={onBusy} error={fields.materialIds||fields.downloadIds} onSelectLesson={lesson=>select("lesson",lesson)}/></aside>
+   <main className="course-workspace-main"><CourseEditorPendingContext.Provider value={publishing}><fieldset disabled={publishing} className="course-workspace-fields">
+    {area==="details"&&<CourseDetailsFields {...props} courseId={id} refresh={refresh} setBusy={setBusy} persist={editor.persist}/>}
+    {area==="lessons"&&(selectedAssessment?<CourseAssessmentFields key={selectedAssessment} {...props} selectedId={selectedAssessment} onRemove={setRemoveAssessment}/>:<CourseLessonsFields {...props} courseId={id} lessonId={selectedLesson} selectAssessment={value=>select("assessment",value)} previewLesson={value=>void run(()=>preview("lesson",value))} requestMedia={requestMedia} issuePath={focus?.path} issueRequest={focus?.request} disabled={publishing}/>)}
+    {area==="pricing"&&<CoursePricingFields {...props} course={course}/>}
+    {area==="review"&&<div className="form-stack"><header className="course-area-heading"><h2>Review &amp; Publish</h2><p>Review the saved course and publish when it is ready. Draft changes stay private until publication.</p></header><dl className="course-review-summary"><div><dt>Course</dt><dd>{courseAuthoringTitle(data.title)} · {data.difficulty||"Difficulty not selected"}</dd></div><div><dt>Teaching content</dt><dd>{data.lessons.length} lessons · {data.assessments.length} optional assessments</dd></div><div><dt>Learning materials</dt><dd>{data.materialIds.length} attached files · {data.downloadIds.length} course downloads</dd></div><div><dt>Access</dt><dd>{data.pricing.mode==="free"?"Free enrollment":`Paid enrollment · $${(data.pricing.amount/100).toFixed(2)}`}</dd></div></dl>
+     <div className="course-workspace-preview-actions actions"><button type="button" className="button subtle" onClick={()=>void run(()=>preview("course"))}>Preview Course</button><button type="button" className="button subtle" onClick={()=>void run(()=>preview("listing"))}>Preview Listing</button></div>
+     <section className="form-stack"><h3>Final confirmations</h3><CheckField path="rightsAttested" label="I have the rights to publish all included material." required checked={data.rightsAttested} change={rightsAttested=>change(current=>({...current,rightsAttested}))} error={fields.rightsAttested}/><CheckField path="testedAttested" label="I have checked the included instructions and materials." required checked={data.testedAttested} change={testedAttested=>change(current=>({...current,testedAttested}))} error={fields.testedAttested}/><CheckField path="outcomeCompleteAttested" label="The promised instruction and learning outcomes are complete." required checked={data.outcomeCompleteAttested} change={outcomeCompleteAttested=>change(current=>({...current,outcomeCompleteAttested}))} error={fields.outcomeCompleteAttested}/>{!!course.publishedVersion&&<TextField path="updateMessage" label="Update Message" required area value={data.updateMessage} change={updateMessage=>change(current=>({...current,updateMessage}))} error={fields.updateMessage}/>}</section>
+     <section className={`course-current-requirements${!checkError&&!checklist?.issues.length?" is-ready":""}`}><h3>Publication requirements</h3>{checkError?<><ErrorBox error={courseFormError(checkError)} hideFields/><button type="button" className="text-link" onClick={()=>void run(async()=>{const result=await courseServices.validate(id,latest.current!);setChecklist(result);setCheckError(undefined);})}>Retry Checking Requirements</button></>:checklist?.issues.length?<ul>{checklist.issues.map((issue,index)=><li key={`${issue.path}:${index}`}><button type="button" className="text-link" onClick={()=>{setIssues(checklist.issues);jump(issue.path);}}>{courseFieldLabel(issue.path)}: {courseFieldMessage(issue.message)}</button></li>)}</ul>:<p>Ready for final validation and publication.</p>}</section>
+     <button type="button" className="button primary" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(publishCourse)}>{course.publishedVersion?"Publish Changes":"Publish Course"}</button>
+    </div>}
+    {area!=="review"&&requirements.length>0&&<section className="course-current-requirements" aria-label={`Requirements for ${areas[areaIndex].label}`}><h3>Required to Continue</h3><ul>{requirements.map((issue,index)=><li key={`${issue.path}:${index}`}><button type="button" className="text-link" onClick={()=>{setIssues(requirements);jump(issue.path);}}>{courseFieldLabel(issue.path)}: {courseFieldMessage(issue.message)}</button></li>)}</ul></section>}
+    {area!=="review"&&<div className="course-area-actions actions"><button type="button" className="button" disabled={pending||uploading} onClick={()=>void run(continueArea)}>Continue to {areas[areaIndex+1].label}</button></div>}
+   </fieldset></CourseEditorPendingContext.Provider></main></div>
+  {!!course.publishedVersion&&(editor.hasDraft||editor.dirty)&&<div className="course-secondary-actions"><button type="button" className="text-link" disabled={pending||editor.saving} onClick={()=>setDiscard(true)}>Discard Unpublished Changes</button></div>}
+  {picker&&<CourseMaterialPicker courseId={id} files={files} kind={picker.kind} refresh={refresh} persist={editor.persist} onChoose={fileId=>closePicker(fileId)} onClose={()=>closePicker()} onBusy={onPickerBusy} data={data}/>}
+  {removeAssessment&&<Modal title="Delete Assessment" onClose={()=>setRemoveAssessment(undefined)}><p>Remove this assessment and its placements from the working draft? Published versions and previous learner records remain unchanged until publication.</p><div className="actions"><button className="button subtle" autoFocus onClick={()=>setRemoveAssessment(undefined)}>Cancel</button><button className="button danger" onClick={()=>{change(current=>({...current,assessments:current.assessments.filter(item=>item.id!==removeAssessment),outlineOrder:current.outlineOrder.filter(value=>value!==removeAssessment),lessons:current.lessons.map(item=>({...item,body:removeDocumentNode(item.body,"courseAssessment","assessmentId",removeAssessment)}))}));setRemoveAssessment(undefined);const next=new URLSearchParams(query);next.delete("assessment");setQuery(next,{replace:true,preventScrollReset:true});}}>Delete Assessment</button></div></Modal>}
+  {discard&&<Modal title="Discard Unpublished Changes" onClose={()=>setDiscard(false)}><p>Replace the working draft with the currently published course? Published lessons and learner records will remain available.</p><div className="actions"><button className="button subtle" autoFocus disabled={pending} onClick={()=>setDiscard(false)}>Cancel</button><button className="button danger" disabled={pending} onClick={()=>void run(async()=>{const saved=await editor.flush();await courseServices.discard(id,saved.revision);await editor.reload(true);setDiscard(false);})}>Discard Changes</button></div></Modal>}
+  {recoveryOpen&&<Modal title="Review Conflicting Drafts" onClose={()=>setRecoveryOpen(false)}><p>Your local work: <strong>{courseAuthoringTitle(data.title)}</strong>, {data.lessons.length} lessons.</p><p>Newer saved draft: <strong>{courseAuthoringTitle(editor.remoteDraft?.data.title)}</strong>, {editor.remoteDraft?.data.lessons.length??"—"} lessons. Saving local work replaces that reviewed revision and keeps published content unchanged.</p><div className="actions"><button className="button subtle" autoFocus disabled={pending} onClick={()=>setRecoveryOpen(false)}>Keep Reviewing</button><button className="button subtle" disabled={pending||!editor.remoteDraft} onClick={()=>void run(async()=>{await editor.resolveRecovery("saved");setRecoveryOpen(false);})}>Use Saved Draft</button><button className="button" disabled={pending||!editor.remoteDraft} onClick={()=>void run(async()=>{await editor.resolveRecovery("local");setRecoveryOpen(false);})}>Save Local Work</button></div></Modal>}
+  {blocker.state==="blocked"&&<Modal title="Save Before Leaving?" onClose={()=>blocker.reset()}><p>{uploading?"Files are still uploading or attaching. Stay here until they finish.":"Your latest work has not been saved to the server. A recovery copy is kept on this device when available."}</p><div className="actions"><button className="button subtle" autoFocus onClick={()=>blocker.reset()}>Stay</button><button className="button" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(async()=>{await editor.flush();blocker.proceed();})}>Save &amp; Leave</button><button className="button subtle" disabled={pending||uploading} onClick={()=>blocker.proceed()}>Leave Without Saving</button></div></Modal>}
+ </div>;
 }

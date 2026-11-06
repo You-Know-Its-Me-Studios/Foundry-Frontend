@@ -1,5 +1,6 @@
 import { Lexer, type Token, type Tokens } from "marked";
 import { decodeHTML } from "entities";
+import { parseFragment, serialize, defaultTreeAdapter, html as htmlConstants, type DefaultTreeAdapterTypes } from "parse5";
 import type { JSONContent } from "@tiptap/core";
 
 /** Only navigable links are supported; document text never becomes executable HTML. */
@@ -13,6 +14,28 @@ export function foundryTextLink(value: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** Parse clipboard markup as data, then rebuild only supported formatting. No browser DOM sink or resource loading. */
+export function sanitizeFoundryPaste(html: string): string {
+  const parsed = parseFragment(html), clean = defaultTreeAdapter.createDocumentFragment();
+  const allowed = new Set(["p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "blockquote", "pre", "code", "hr", "strong", "b", "em", "i", "s", "del", "a", "div", "section", "article", "main", "aside", "header", "footer", "figure", "figcaption"]);
+  const blocked = new Set(["script", "style", "iframe", "object", "embed", "img", "video", "audio", "source", "svg", "math", "form", "input", "button", "textarea", "select", "template"]);
+  const pending: { node: DefaultTreeAdapterTypes.ChildNode; parent: DefaultTreeAdapterTypes.ParentNode }[] = parsed.childNodes.slice().reverse().map(node => ({node,parent:clean}));
+  while(pending.length) {
+    const {node,parent}=pending.pop()!;
+    if(defaultTreeAdapter.isTextNode(node)){defaultTreeAdapter.insertText(parent,node.value);continue;}
+    if(!defaultTreeAdapter.isElementNode(node)||blocked.has(node.tagName))continue;
+    let destination=parent;
+    if(allowed.has(node.tagName)) {
+      const attrs=node.attrs.filter(attr=>!attr.namespace && (node.tagName==="a" && (attr.name==="title" || attr.name==="href" && !!foundryTextLink(attr.value)) || node.tagName==="ol" && attr.name==="start" && /^\d{1,6}$/.test(attr.value) || node.tagName==="code" && attr.name==="class" && /^language-[a-z0-9_+-]{1,40}$/i.test(attr.value))).map(({name,value})=>({name,value}));
+      const tag=["section","article","main","aside","header","footer","figure","figcaption"].includes(node.tagName)?"div":node.tagName==="h1"?"h2":node.tagName;
+      destination=defaultTreeAdapter.createElement(tag,htmlConstants.NS.HTML,attrs);
+      defaultTreeAdapter.appendChild(parent,destination as DefaultTreeAdapterTypes.Element);
+    }
+    for(let index=node.childNodes.length-1;index>=0;index--)pending.push({node:node.childNodes[index],parent:destination});
+  }
+  return serialize(clean);
 }
 
 const textNodes = (text: string): JSONContent[] => text ? [{ type: "text", text }] : [];

@@ -4,9 +4,12 @@ import { foundryTextLink, readFoundryText } from "./foundry-rich-text-format";
 import "./foundry-rich-text.css";
 
 export type FoundryCodeRenderer = (code: string, language: string) => ReactNode;
+export type FoundryNodeRenderer = (node: JSONContent) => ReactNode | undefined;
 
-function renderNode(node: JSONContent, renderCode?: FoundryCodeRenderer): ReactNode {
-  const children = node.content?.map((child, index) => <Fragment key={index}>{renderNode(child, renderCode)}</Fragment>);
+function renderNode(node: JSONContent, renderCode?: FoundryCodeRenderer, renderBlock?: FoundryNodeRenderer): ReactNode {
+  const custom = renderBlock?.(node);
+  if (custom !== undefined) return custom;
+  const children = node.content?.map((child, index) => <Fragment key={index}>{renderNode(child, renderCode, renderBlock)}</Fragment>);
   switch (node.type) {
     case "doc": return children;
     case "text": return (node.marks || []).reduce<ReactNode>((text, mark) => {
@@ -31,7 +34,7 @@ function renderNode(node: JSONContent, renderCode?: FoundryCodeRenderer): ReactN
     case "orderedList": return <ol start={Number(node.attrs?.start ?? 1)}>{children}</ol>;
     case "listItem": return <li>{children}</li>;
     case "blockquote": {
-      const quote = node.content?.length === 1 && node.content[0].type === "paragraph" ? node.content[0].content?.map((child, index) => <Fragment key={index}>{renderNode(child, renderCode)}</Fragment>) : children;
+      const quote = node.content?.length === 1 && node.content[0].type === "paragraph" ? node.content[0].content?.map((child, index) => <Fragment key={index}>{renderNode(child, renderCode, renderBlock)}</Fragment>) : children;
       return <blockquote>{quote}</blockquote>;
     }
     case "hardBreak": return <br />;
@@ -42,6 +45,10 @@ function renderNode(node: JSONContent, renderCode?: FoundryCodeRenderer): ReactN
     }
     default: return children;
   }
+}
+
+export function FoundryDocument({ document, className = "", renderCode, renderBlock }: { document: JSONContent; className?: string; renderCode?: FoundryCodeRenderer; renderBlock?: FoundryNodeRenderer }) {
+  return <div className={`foundry-rich-text ${className}`.trim()}>{renderNode(document, renderCode, renderBlock)}</div>;
 }
 
 /** Untrusted authored text is rendered as React nodes, never injected HTML. */
