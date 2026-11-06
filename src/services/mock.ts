@@ -505,9 +505,9 @@ export class MockFoundry implements FoundryServices {
         filters.sort === "name"
           ? a.name.localeCompare(b.name)
           : filters.sort === "roles"
-            ? v.roles.filter((r) => r.projectId === b.id && r.status === "open")
+            ? v.roles.filter((r) => r.projectId === b.id && r.status === "open" && ["active", "interest"].includes(b.recruitment))
                 .length -
-              v.roles.filter((r) => r.projectId === a.id && r.status === "open")
+              v.roles.filter((r) => r.projectId === a.id && r.status === "open" && ["active", "interest"].includes(a.recruitment))
                 .length
             : b.updatedAt.localeCompare(a.updatedAt),
       );
