@@ -24,7 +24,7 @@ export const FoundryHeader = forwardRef<HTMLElement, {
         <button ref={toggleRef} className="icon-button site-navigation-toggle" type="button" aria-label={open ? "Close Navigation" : "Open Navigation"} aria-expanded={open} aria-controls="app-navigation" disabled={!onToggle} aria-busy={!onToggle || undefined} onClick={onToggle}>
           {open ? <X size={23} /> : <List size={23} />}
         </button>
-      <Link className="brand" to="/" aria-label="Foundry Home"><img src="/media/foundry-mark.webp?v=amber" alt="" /><span>foundry</span></Link>
+      <Link className="brand" to="/" aria-label="Foundry Home"><img src="/media/foundry-mark.svg?v=blue" alt="" /><span>foundry</span></Link>
       <HeaderNavigation pathname={pathname} open={open} alloy={alloy} unread={unread} unreadError={unreadError} />
       <div className="header-actions" onFocusCapture={onAccountFocus}>
         <HeaderAccountSlot>{account}</HeaderAccountSlot>

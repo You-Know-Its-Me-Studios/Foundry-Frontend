@@ -1,6 +1,6 @@
 /* Approved Foundry design: dark navy, teal actions, mint text and four-pixel boxes.
    The scope is the Foundry shell. Shared declarations use original-value fallbacks
-   so Alloy pages, authentication and dialogs retain their existing presentation. */
+   with application-owned tokens supplied separately by Alloy’s theme. */
 body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) {
   --foundry-bg: #0b1016;
   --foundry-nav: #0b1016;
@@ -53,9 +53,6 @@ body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy
   background: var(--foundry-bg);
   color: var(--foundry-text);
   color-scheme: dark;
-}
-body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) .site-header .brand img, body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) .foundry-footer img {
-  filter: hue-rotate(120deg) saturate(.7) brightness(.9);
 }
 body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.site-header, .workspace-navigation) {
   background: var(--foundry-nav);
@@ -272,24 +269,6 @@ body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy
   padding-inline: 0;
   border-color: var(--foundry-line);
 }
-/* Alloy retains its own appearance, including native dialogs and shared files. */
-:is(.alloy-app, .authentication-alloy, [data-application="alloy"]) {
-  --foundry-bg: initial;
-  --foundry-nav: initial;
-  --foundry-panel: initial;
-  --foundry-panel-raised: initial;
-  --foundry-floating: initial;
-  --foundry-text: initial;
-  --foundry-muted: initial;
-  --foundry-line: initial;
-  --foundry-accent: initial;
-  --foundry-accent-hover: initial;
-  --foundry-accent-soft: initial;
-  --foundry-selected: initial;
-  --foundry-ink: initial;
-  --foundry-radius: initial;
-}
-
 @media (max-width: 760px), (pointer: coarse) {
   body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) .page-frame { margin-block: 24px 40px; }
   body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) :is(.page-head, .browse-header, .course-page-heading) { gap: 16px; margin-bottom: 24px; padding-bottom: 20px; }
@@ -305,4 +284,3 @@ body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy
 }
 
 body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) > main { font-size: 15px; line-height: 1.6; }
-body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) .foundry-setup-shell .brand img { filter: hue-rotate(120deg) saturate(.7) brightness(.9); }

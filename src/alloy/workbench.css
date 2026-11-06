@@ -41,10 +41,10 @@
 .alloy-app .alloy-workbench-heading h1 { font-size:var(--alloy-title-size); line-height:1.1; margin:0; }
 .alloy-app .alloy-workbench-heading p { margin:4px 0 0; font-size:var(--alloy-body-size); line-height:1.3; color:var(--alloy-secondary); }
 .alloy-app .alloy-workbench-toolbar { display:flex; gap: 12px; align-items:center; margin-bottom: 16px; }
-.alloy-app .alloy-compound-search { display:flex; gap: 8px; align-items:center; flex:1; min-width:0; border:1px solid var(--alloy-border); border-radius:8px; background:var(--alloy-raised); padding: 0 12px; min-height: var(--alloy-input-height); margin:0; }
+.alloy-app .alloy-compound-search { display:flex; gap: 8px; align-items:center; flex:1; min-width:0; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 8px); background:var(--alloy-raised); padding: 0 12px; min-height: var(--alloy-input-height); margin:0; }
 .alloy-app .alloy-compound-search input { border:0; box-shadow:none; background:transparent; min-width:0; width:100%; padding: 5px 0; margin:0; min-height: calc(var(--alloy-input-height) - 2px); outline:none;  font-size: var(--alloy-input-size); }
 .alloy-app .alloy-compound-search:focus-within { outline:2px solid var(--alloy-focus, #ffcc00); outline-offset:2px; }
-.alloy-app .alloy-workbench-room-filter { display:flex; align-items:center; gap:8px; width:208px; min-width:0; min-height: var(--alloy-input-height); padding:0 12px; margin:0; border:1px solid var(--alloy-border); border-radius:8px; background:var(--alloy-raised); }
+.alloy-app .alloy-workbench-room-filter { display:flex; align-items:center; gap:8px; width:208px; min-width:0; min-height: var(--alloy-input-height); padding:0 12px; margin:0; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 8px); background:var(--alloy-raised); }
 .alloy-app .alloy-workbench-room-filter:focus-within { outline:var(--focus-ring-width,2px) solid var(--focus-ring); outline-offset:2px; }
 .alloy-app .alloy-workbench-room-filter .alloy-select { flex:1; min-width:0; }
 .alloy-app .alloy-workbench-room-filter .alloy-select-trigger { border:0; background:transparent; box-shadow:none; outline:0; padding:0; min-height: calc(var(--alloy-input-height) - 2px); }
@@ -52,7 +52,7 @@
 .alloy-app .alloy-contribution-columns { padding:10px; line-height:20px; font-weight:600; }
 .alloy-app .alloy-contribution-row { min-height:68px; padding:12px; }
 .alloy-app .alloy-contribution-identity { display:flex; gap: 12px; align-items:center; min-width:0; }
-.alloy-app .alloy-contribution-thumbnail { width: 80px; height: 48px; flex: 0 0 80px; border-radius: 8px; background:var(--alloy-raised); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.alloy-app .alloy-contribution-thumbnail { width: 80px; height: 48px; flex: 0 0 80px; border-radius: var(--alloy-control-radius, 8px); background:var(--alloy-raised); display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .alloy-app .alloy-contribution-thumbnail img { width:100%; height:100%; object-fit:cover; }
 .alloy-app .alloy-contribution-identity > span:last-child { min-width:0; }
 .alloy-app .alloy-contribution-identity a { font-size: var(--alloy-body-size); line-height:1.3; font-weight:650; color:var(--alloy-text); text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
@@ -82,7 +82,7 @@
 .alloy-app .alloy-contribution-editor textarea[rows="3"] { min-height:96px; }
 .alloy-app .alloy-contribution-editor .alloy-iteration-content { height:196px; min-height:196px; }
 .alloy-app .alloy-contribution-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap: 20px; }
-.alloy-app .alloy-contribution-context { border:1px solid var(--alloy-border); border-radius:8px; background:var(--alloy-raised); padding:0; }
+.alloy-app .alloy-contribution-context { border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 8px); background:var(--alloy-raised); padding:0; }
 .alloy-app .alloy-contribution-context summary { display:flex; align-items:center; gap: 12px; list-style:none; cursor:pointer; padding: 10px 14px; font-size:var(--alloy-body-size); line-height: var(--alloy-body-line); }
 .alloy-app .alloy-contribution-context .alloy-field { padding:12px 18px 18px; }
 .alloy-app .alloy-contribution-editor .alloy-popover-actions { display:flex; gap: 12px; justify-content:flex-start; }
@@ -101,14 +101,14 @@
 .alloy-app .alloy-viewer-toolbar { display:flex; align-items:center; justify-content:space-between; gap: 12px; padding: 12px 0 16px; }
 .alloy-app .alloy-viewer-toolbar > .alloy-actions { display:flex; gap: 8px; align-items:center; flex-wrap:wrap; }
 .alloy-app .alloy-viewer-toolbar .alloy-select { width:154px; }
-.alloy-app .alloy-viewer-toolbar .alloy-icon { border:1px solid var(--alloy-border); border-radius:8px; width: var(--alloy-button-height); min-height: var(--alloy-button-height); background:var(--alloy-raised); }
-.alloy-app .alloy-image-viewport { overflow:auto; border-radius:10px; min-height:0; max-width:100%; }
+.alloy-app .alloy-viewer-toolbar .alloy-icon { border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 8px); width: var(--alloy-button-height); min-height: var(--alloy-button-height); background:var(--alloy-raised); }
+.alloy-app .alloy-image-viewport { overflow:auto; border-radius:var(--alloy-control-radius, 10px); min-height:0; max-width:100%; }
 .alloy-app .alloy-image-canvas { position:relative; margin-inline:auto; max-width:none; --alloy-image-fit-height:700px; }
-.alloy-app .alloy-image-canvas img { width:100%; height:auto; display:block; border-radius:10px; }
-.alloy-app .alloy-image-pin { position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; width: 32px; height: 32px; min-height:0; padding:0; border: 3px solid #ffcf00; border-radius:50%; background:#151515; color:#fff; font-size: var(--alloy-body-size); font-weight:650; }
+.alloy-app .alloy-image-canvas img { width:100%; height:auto; display:block; border-radius:var(--alloy-control-radius, 10px); }
+.alloy-app .alloy-image-pin { position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; width: 32px; height: 32px; min-height:0; padding:0; border: 3px solid #ffcf00; border-radius:50%; background:var(--alloy-sidebar, #151515); color:var(--alloy-text, #fff); font-size: var(--alloy-body-size); font-weight:650; }
 .alloy-app .alloy-image-pin::after { content:""; position:absolute; top: 25px; left: 6px; border-inline: 7px solid transparent; border-top: 14px solid #ffcf00; }
-.alloy-app .alloy-image-pin.selected { background:#ffcf00; color:#111; }
-.alloy-app .alloy-image-pin.is-active { box-shadow:0 0 0 3px #fff; }
+.alloy-app .alloy-image-pin.selected { background:#ffcf00; color:var(--alloy-bg, #111); }
+.alloy-app .alloy-image-pin.is-active { box-shadow:0 0 0 3px var(--alloy-text, #fff); }
 .alloy-app .alloy-viewer-footer { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0; color:var(--alloy-secondary); font-size:var(--alloy-meta-size); }
 .alloy-app .alloy-viewer-footer > div { display:flex; align-items:center; gap:10px; min-width:0; }
 .alloy-app .alloy-viewer-footer strong { display:block; font-size:var(--alloy-meta-size); font-weight:500; overflow-wrap:anywhere; }
@@ -122,7 +122,7 @@
 .alloy-app .alloy-version-notes summary span { margin-left:20px; color:var(--alloy-secondary); font-weight:400; }
 .alloy-app .alloy-version-notes p { margin:12px 0 0; overflow-wrap:anywhere; }
 .alloy-app .alloy-comparison-notes { margin: 20px 0 0!important; padding-top: 12px; border-top:1px solid var(--alloy-border); font-size: var(--alloy-body-size); }
-.alloy-app .alloy-version-history { margin:16px 0; padding: var(--alloy-panel-padding); border:1px solid var(--alloy-border); border-radius:12px; }
+.alloy-app .alloy-version-history { margin:16px 0; padding: var(--alloy-panel-padding); border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 12px); }
 .alloy-app .alloy-version-history h3 { font-size:var(--alloy-section-size); margin:0 0 16px; }
 .alloy-app .alloy-iteration-row { display:flex; align-items:center; gap:14px; padding-block:10px; border-top:1px solid var(--alloy-border); }
 .alloy-app .alloy-iteration-choice { display:grid; gap:4px; text-align:left; flex:1; min-width:0; background:transparent; color:var(--alloy-text); padding:8px; }
@@ -132,7 +132,7 @@
 .alloy-app .alloy-related-work { margin-top: 16px; }
 .alloy-app .alloy-related-work h3 { font-size:var(--alloy-body-size); margin-bottom:12px; }
 .alloy-app .alloy-related-list { display:flex; gap:12px; flex-wrap:wrap; }
-.alloy-app .alloy-related-item { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--alloy-border); border-radius:8px; color:var(--alloy-text); text-decoration:none; }
+.alloy-app .alloy-related-item { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 8px); color:var(--alloy-text); text-decoration:none; }
 .alloy-app .alloy-related-item strong,.alloy-app .alloy-related-item small { display:block; }
 .alloy-app .alloy-related-item small { margin-top:4px; color:var(--alloy-secondary); font-size:var(--alloy-meta-size); }
 .alloy-app .alloy-annotations { border-left:1px solid var(--alloy-border); padding: 24px 16px 20px; min-width:0; min-height:0; display:flex; flex-direction:column; }
@@ -145,14 +145,14 @@
 .alloy-app .alloy-anchor-label { display:inline-flex; padding: 3px 8px; min-height:0; margin:0 0 0 8px; font-size:var(--alloy-meta-size); border-radius:999px; background:var(--alloy-raised); color:var(--alloy-text); }
 .alloy-app .alloy-annotation p { margin: 8px 0 0; line-height:1.5; overflow-wrap:anywhere; }
 .alloy-app .alloy-annotation .alloy-observation-date { margin:4px 0 0; color:var(--alloy-secondary); font-size:var(--alloy-meta-size); }
-.alloy-app .alloy-annotation-form { margin-top: 12px; padding:12px; border:1px solid var(--alloy-border); border-radius:12px; background:var(--alloy-raised); display:grid; gap:12px; }
+.alloy-app .alloy-annotation-form { margin-top: 12px; padding:12px; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 12px); background:var(--alloy-raised); display:grid; gap:12px; }
 .alloy-app .alloy-annotation-form .alloy-list-row { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:0; border:0; }
 .alloy-app .alloy-annotation-form .alloy-list-row > label { font-size:var(--alloy-meta-size); }
 .alloy-app .alloy-annotation-form textarea { width:100%; min-height:96px; margin:0; resize:vertical; }
 .alloy-app .alloy-annotation-form .alloy-primary { width:100%; min-height: var(--alloy-button-height); }
-.alloy-app .alloy-text-preview { min-width:0; border:1px solid var(--alloy-border); border-radius:12px; overflow:hidden; background:var(--alloy-raised); }
+.alloy-app .alloy-text-preview { min-width:0; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 12px); overflow:hidden; background:var(--alloy-raised); }
 .alloy-app .alloy-text-preview pre { padding: 12px 10px 20px; margin:0; min-height:312px; overflow:auto; font: var(--alloy-body-size)/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
-.alloy-app .alloy-text-preview pre > div { display:flex; align-items:baseline; border-left:4px solid transparent; border-radius:4px; }
+.alloy-app .alloy-text-preview pre > div { display:flex; align-items:baseline; border-left:4px solid transparent; border-radius:var(--alloy-control-radius, 4px); }
 .alloy-app .alloy-text-preview pre > div.selected { background:#3b3217; border-left-color:#ffd000; }
 .alloy-app .alloy-text-preview pre > div > button { width:46px; flex:0 0 46px; min-height:0; padding:0 8px; border:0; border-radius:0; background:transparent; color:var(--alloy-secondary); font:inherit; font-size:var(--alloy-meta-size); }
 .alloy-app .alloy-text-preview pre code { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
@@ -160,7 +160,7 @@
 .alloy-app .alloy-text-comparison { min-width:0; }
 .alloy-app .alloy-text-comparison.comparing { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap: 16px; margin-top:3px; }
 .alloy-app .alloy-image-comparison { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap: 16px; margin-top:3px; }
-.alloy-app .alloy-image-comparison-pane { min-width:0; border:1px solid var(--alloy-border); border-radius:12px; overflow:hidden; background:var(--alloy-raised); }
+.alloy-app .alloy-image-comparison-pane { min-width:0; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 12px); overflow:hidden; background:var(--alloy-raised); }
 .alloy-app .alloy-comparison-image { display:block; width:100%; height:auto; }
 .alloy-app .alloy-comparison-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding: 10px 14px; border-bottom:1px solid var(--alloy-border); }
 .alloy-app .alloy-comparison-heading .alloy-select { width:148px; }
@@ -173,7 +173,7 @@
 .alloy-app .alloy-worktable.is-comparing .alloy-worktable-title h1 { font-size:var(--alloy-title-size); }
 .alloy-app .alloy-worktable.is-comparing .alloy-artifact-byline .alloy-avatar { width:36px; height:36px; flex-basis:36px; }
 .alloy-app .alloy-worktable.is-comparing .alloy-annotations { border-left:0; padding:0 26px 30px; }
-.alloy-app .alloy-worktable.is-comparing .alloy-annotations > h2 { padding:12px 18px; border:1px solid var(--alloy-border); border-radius:10px; background:var(--alloy-raised); font-size:var(--alloy-body-size); }
+.alloy-app .alloy-worktable.is-comparing .alloy-annotations > h2 { padding:12px 18px; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 10px); background:var(--alloy-raised); font-size:var(--alloy-body-size); }
 .alloy-app .alloy-worktable.is-comparing .alloy-annotations > h2 button { display:flex; width:100%; align-items:center; gap:16px; min-height:24px; padding:0; border:0; background:transparent; color:var(--alloy-text); text-align:left; font-weight:500; }
 .alloy-app .alloy-worktable.is-comparing .alloy-annotations > h2 button span { margin-left:auto; }
 .alloy-app .alloy-open-observation { align-self:flex-start; margin-top:8px; }
@@ -200,7 +200,7 @@
 .alloy-app [data-column="in-review"] .alloy-column-dot { background:#658bf1; }
 .alloy-app [data-column="done"] .alloy-column-dot { background:#60be6e; }
 .alloy-app .alloy-board-cards { display:grid; gap:12px; }
-.alloy-app .alloy-task-card { position:relative; min-width:0; padding: 12px; border:1px solid var(--alloy-border); border-radius:10px; background:var(--alloy-raised); overflow-wrap:anywhere; }
+.alloy-app .alloy-task-card { position:relative; min-width:0; padding: 12px; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 10px); background:var(--alloy-raised); overflow-wrap:anywhere; }
 .alloy-app .alloy-task-card.is-selected { border-color:#ffd000; box-shadow:inset 0 0 0 1px #ffd000; }
 .alloy-app .alloy-task-card.is-grabbed { outline:2px dashed var(--alloy-focus,#ffd000); outline-offset:3px; }
 .alloy-app .alloy-task-open { display:flex; align-items:flex-start; gap:12px; border:0; padding:0; min-height:0; width:100%; background:transparent; color:var(--alloy-text); font-size:var(--alloy-body-size); line-height:1.35; font-weight:650; text-align:left; white-space:normal; }
@@ -218,7 +218,7 @@
 .alloy-app .alloy-task-card footer > span { display:flex; gap:5px; align-items:center; }
 .alloy-app .alloy-task-card footer .alloy-task-assignees { margin-left:auto; }
 .alloy-app .alloy-task-assignees > span { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:#494949; font-size:var(--alloy-meta-size); color:var(--alloy-text); }
-.alloy-app .alloy-task-controls { display:flex; position:absolute; right:4px; bottom:2px; gap:2px; opacity:0; background:var(--alloy-raised); border-radius:5px; }
+.alloy-app .alloy-task-controls { display:flex; position:absolute; right:4px; bottom:2px; gap:2px; opacity:0; background:var(--alloy-raised); border-radius:var(--alloy-control-radius, 5px); }
 .alloy-app .alloy-task-card:is(:hover,:focus-within) .alloy-task-controls { opacity:1; }
 .alloy-app .alloy-task-controls button { width:24px; min-height:24px; padding:3px; border:0; background:transparent; color:var(--alloy-secondary); }
 .alloy-app .alloy-task-grip { cursor:grab; }
@@ -276,7 +276,7 @@
 .alloy-app .alloy-task-assignment { position:relative; }
 .alloy-app .alloy-task-detail .alloy-task-check { display:flex; align-items:center; gap:10px; order:3; }
 .alloy-app .alloy-task-detail input[type="checkbox"] { width:20px; height:20px; min-height:0; flex:0 0 20px; margin:0; accent-color:#ffd000; }
-.alloy-app .alloy-task-checklist,.alloy-app .alloy-task-sources { border:1px solid var(--alloy-border); border-radius:8px; background:var(--alloy-raised); padding:0 14px 12px; order:7; }
+.alloy-app .alloy-task-checklist,.alloy-app .alloy-task-sources { border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 8px); background:var(--alloy-raised); padding:0 14px 12px; order:7; }
 .alloy-app .alloy-task-checklist { margin-top:14px; }
 .alloy-app .alloy-task-sources { margin-top:8px; }
 .alloy-app .alloy-task-checklist summary,.alloy-app .alloy-task-sources summary { display:flex; align-items:center; gap:12px; cursor:pointer; padding:10px 0; font-weight:600; list-style:none; }
@@ -297,7 +297,7 @@
 .alloy-app .alloy-task-detail-actions > button { min-height: var(--alloy-button-height); }
 .alloy-app .alloy-task-detail-actions > .alloy-danger { margin-right:auto; }
 .alloy-app .alloy-task-error { color:var(--alloy-error-text); }
-.alloy-app .alloy-task-conflict,.alloy-app .alloy-task-confirm { padding:14px; border-left:3px solid var(--alloy-focus,#ffd000); border-radius:8px; background:var(--alloy-raised); margin:12px 0; }
+.alloy-app .alloy-task-conflict,.alloy-app .alloy-task-confirm { padding:14px; border-left:3px solid var(--alloy-focus,#ffd000); border-radius:var(--alloy-control-radius, 8px); background:var(--alloy-raised); margin:12px 0; }
 .alloy-app .alloy-task-confirm { display:flex; gap:10px; flex-wrap:wrap; }
 .alloy-app .alloy-task-confirm p { width:100%; margin:0 0 8px; }
 @media (max-width:1250px) {

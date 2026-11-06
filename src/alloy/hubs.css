@@ -6,25 +6,25 @@
 .alloy-app .alloy-hub-directory .alloy-page-title h1 { font-size: var(--alloy-title-size); line-height: 1.2; }
 .alloy-app .alloy-hub-directory .alloy-page-description { margin-top: 1px; }
 .alloy-app .alloy-hub-directory-toolbar { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
-.alloy-app .alloy-hub-search { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: var(--alloy-input-height); padding: 0 12px; border: 1px solid var(--alloy-border); border-radius: 8px; background: var(--alloy-raised, #202020); }
+.alloy-app .alloy-hub-search { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: var(--alloy-input-height); padding: 0 12px; border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 8px); background: var(--alloy-raised, #202020); }
 .alloy-app .alloy-hub-search input { width: 100%; min-width: 0; min-height: calc(var(--alloy-input-height) - 2px); padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none;  font-size: var(--alloy-input-size); }
 .alloy-app .alloy-hub-search:focus-within { outline: 2px solid var(--alloy-focus, #ffcb18); outline-offset: 3px; }
 .alloy-app .alloy-hub-search input:focus-visible { outline: none; box-shadow: none; }
 .alloy-app .alloy-hub-directory-toolbar > form { flex: 1; }
-.alloy-app .alloy-hub-directory-scope { display: flex; flex: 0 0 200px; padding: 2px; border: 1px solid var(--alloy-border); border-radius: 8px; }
-.alloy-app .alloy-hub-directory-scope button { position: relative; flex: 1; min-height: calc(var(--alloy-button-height) - 4px); padding: 0 10px; border-radius: 6px; color: var(--alloy-muted); white-space: nowrap; }
+.alloy-app .alloy-hub-directory-scope { display: flex; flex: 0 0 200px; padding: 2px; border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 8px); }
+.alloy-app .alloy-hub-directory-scope button { position: relative; flex: 1; min-height: calc(var(--alloy-button-height) - 4px); padding: 0 10px; border-radius: var(--alloy-control-radius, 6px); color: var(--alloy-muted); white-space: nowrap; }
 .alloy-app .alloy-hub-directory-scope button[aria-pressed="true"] { background: #2c2c2c; color: var(--alloy-text); font-weight: 600; }
-.alloy-app .alloy-hub-directory-scope button[aria-pressed="true"]::before { position: absolute; inset: 0 auto 0 -3px; width: 4px; border-radius: 4px; background: var(--alloy-accent); content: ""; }
+.alloy-app .alloy-hub-directory-scope button[aria-pressed="true"]::before { position: absolute; inset: 0 auto 0 -3px; width: 4px; border-radius: var(--alloy-control-radius, 4px); background: var(--alloy-accent); content: ""; }
 .alloy-app .alloy-hub-directory-toolbar > .alloy-secondary { position: relative; margin-left: 12px; }
 .alloy-app .alloy-hub-directory-toolbar > .alloy-secondary::before { position: absolute; inset: 0 auto 0 -14px; border-left: 1px solid var(--alloy-border); content: ""; }
-.alloy-app .alloy-hub-directory-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); gap: 16px; margin: 0 0 20px; padding: var(--alloy-panel-padding); border: 1px solid var(--alloy-border); border-radius: 10px; }
+.alloy-app .alloy-hub-directory-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); gap: 16px; margin: 0 0 20px; padding: var(--alloy-panel-padding); border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 10px); }
 .alloy-app .alloy-hub-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-.alloy-app .alloy-hub-card { display: flex; flex-direction: column; min-width: 0; min-height: 176px; padding: var(--alloy-panel-padding); border: 1px solid var(--alloy-border); border-radius: 12px; background: var(--alloy-raised, #202020); }
+.alloy-app .alloy-hub-card { display: flex; flex-direction: column; min-width: 0; min-height: 176px; padding: var(--alloy-panel-padding); border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 12px); background: var(--alloy-raised, #202020); }
 .alloy-app .alloy-hub-card-main { display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 12px; color: var(--alloy-text); text-decoration: none; }
-.alloy-app .alloy-hub-card-artwork { display: grid; place-items: center; width: 80px; height: 84px; overflow: hidden; border-radius: 9px; background: #292929; }
+.alloy-app .alloy-hub-card-artwork { display: grid; place-items: center; width: 80px; height: 84px; overflow: hidden; border-radius: var(--alloy-control-radius, 9px); background: #292929; }
 .alloy-app .alloy-hub-card-artwork .alloy-community-artwork { width: 100%; height: 100%; margin: 0; border-radius: inherit; object-fit: cover; }
 .alloy-app .alloy-hub-card h2 { margin: -2px 0 5px; font-size: var(--alloy-section-size); font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
-.alloy-app .alloy-hub-type { display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 3px 13px; border-radius: 999px; background: #333; color: var(--alloy-text); font-size: var(--alloy-meta-size); font-weight: 500; line-height: 1.35; }
+.alloy-app .alloy-hub-type { display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 3px 13px; border-radius: 999px; background: var(--alloy-border, #333); color: var(--alloy-text); font-size: var(--alloy-meta-size); font-weight: 500; line-height: 1.35; }
 .alloy-app .alloy-hub-card-main p { margin: 6px 0 0; font-size: var(--alloy-body-size); line-height: 1.45; }
 .alloy-app .alloy-hub-card footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; }
 .alloy-app .alloy-hub-card footer > span { display: flex; align-items: center; gap: 10px; font-size: var(--alloy-body-size); }
@@ -38,24 +38,24 @@
 .alloy-app .alloy-creation-progress li { display: flex; align-items: center; flex: 1; gap: 12px; padding: 0; border: 0; background: transparent; color: var(--alloy-text); font-size: var(--alloy-body-size); }
 .alloy-app .alloy-creation-progress li:first-child { flex: 0 0 auto; }
 .alloy-app .alloy-creation-arrow { margin-right: auto; font-size: var(--alloy-body-size); }
-.alloy-app .alloy-creation-step-label { display: flex; align-items: center; gap: 8px; min-height: var(--alloy-button-height); padding: 0 8px; border: 1px solid transparent; border-radius: 9px; font-size: var(--alloy-body-size); font-weight: 500; }
+.alloy-app .alloy-creation-step-label { display: flex; align-items: center; gap: 8px; min-height: var(--alloy-button-height); padding: 0 8px; border: 1px solid transparent; border-radius: var(--alloy-control-radius, 9px); font-size: var(--alloy-body-size); font-weight: 500; }
 .alloy-app .alloy-creation-progress li[aria-current="step"] { color: var(--alloy-text); }
 .alloy-app .alloy-creation-progress li[aria-current="step"] .alloy-creation-step-label { border-color: var(--alloy-accent); }
-.alloy-app .alloy-creation-step-mark { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #444; font-size: var(--alloy-meta-size); }
+.alloy-app .alloy-creation-step-mark { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--alloy-border-hover, #444); font-size: var(--alloy-meta-size); }
 .alloy-app .alloy-creation-progress li[data-complete="true"] .alloy-creation-step-mark { background: #58c66c; color: #102414; }
-.alloy-app .alloy-creation-progress li[aria-current="step"] .alloy-creation-step-mark { background: var(--alloy-accent); color: #111; }
+.alloy-app .alloy-creation-progress li[aria-current="step"] .alloy-creation-step-mark { background: var(--alloy-accent); color: var(--alloy-bg, #111); }
 .alloy-app .alloy-space-create .alloy-creation-step { max-width: 880px; gap: 14px; }
 .alloy-app .alloy-space-create .alloy-creation-step > h2 { font-size: var(--alloy-section-size); margin: 0; line-height: 1.2; }
 .alloy-app .alloy-space-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.alloy-app .alloy-space-type-card { padding: var(--alloy-panel-padding); min-height: 132px; text-align: left; border: 1px solid var(--alloy-border); border-radius: 12px; background: var(--alloy-raised, #202020); }
+.alloy-app .alloy-space-type-card { padding: var(--alloy-panel-padding); min-height: 132px; text-align: left; border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 12px); background: var(--alloy-raised, #202020); }
 .alloy-app .alloy-space-type-card strong { font-size: var(--alloy-section-size); }
 .alloy-app .alloy-space-type-card p { margin-top: 12px; color: var(--alloy-muted); line-height: 1.5; }
 .alloy-app .alloy-space-type-card[aria-pressed="true"] { border-color: var(--alloy-accent); }
 .alloy-app .alloy-membership-options { display: grid; gap: 14px; padding: 0; border: 0; }
-.alloy-app .alloy-membership-option { display: flex; align-items: start; gap: 12px; padding: var(--alloy-panel-padding); border: 1px solid var(--alloy-border); border-radius: 10px; }
+.alloy-app .alloy-membership-option { display: flex; align-items: start; gap: 12px; padding: var(--alloy-panel-padding); border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 10px); }
 .alloy-app .alloy-membership-option[data-selected="true"] { border-color: var(--alloy-accent); }
 .alloy-app .alloy-space-review { display: block; padding: 0; border: 0; background: transparent; }
-.alloy-app .alloy-space-review-section { position: relative; display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 12px; padding: 12px 8px; border-bottom: 1px solid #444; }
+.alloy-app .alloy-space-review-section { position: relative; display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 12px; padding: 12px 8px; border-bottom: 1px solid var(--alloy-border-hover, #444); }
 .alloy-app .alloy-space-review-section:last-child { padding-bottom: 12px; }
 .alloy-app .alloy-space-review-section > header { display: block; }
 .alloy-app .alloy-space-review-section h2 { margin: 0; font-size: var(--alloy-body-size); line-height: 1.4; }
@@ -64,7 +64,7 @@
 .alloy-app .alloy-space-review-section p { margin: 0; line-height: 1.5; }
 .alloy-app .alloy-space-review-section strong, .alloy-app .alloy-space-review-section > p { font-size: var(--alloy-body-size); font-weight: 600; }
 .alloy-app .alloy-space-review-channels { display: grid; gap: 0; padding: 0; margin: -6px 0 6px; list-style: none; }
-.alloy-app .alloy-space-review-channels li { display: flex; align-items: center; gap: 18px; min-height: 37px; padding: 0; border-bottom: 1px solid #383838; }
+.alloy-app .alloy-space-review-channels li { display: flex; align-items: center; gap: 18px; min-height: 37px; padding: 0; border-bottom: 1px solid var(--alloy-border, #383838); }
 .alloy-app .alloy-space-review-channels li:last-child { border: 0; }
 .alloy-app .alloy-space-create .alloy-creation-step > .alloy-actions { margin-top: 20px; gap: 12px; }
 .alloy-app .alloy-space-create .alloy-creation-step > .alloy-actions > span { margin-left: 12px; font-size: var(--alloy-body-size); }
@@ -92,7 +92,7 @@
 .alloy-app .alloy-hub-save-actions > .alloy-primary { min-width: 120px; }
 .alloy-app .alloy-hub-save-actions > .alloy-secondary { min-width: 100px; }
 .alloy-app .alloy-hub-advanced { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--alloy-border); }
-.alloy-app .alloy-hub-advanced summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--alloy-border); border-radius: 10px; background: var(--alloy-raised, #202020); font-size: var(--alloy-body-size); font-weight: 600; cursor: pointer; list-style: none; }
+.alloy-app .alloy-hub-advanced summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 10px); background: var(--alloy-raised, #202020); font-size: var(--alloy-body-size); font-weight: 600; cursor: pointer; list-style: none; }
 .alloy-app .alloy-hub-advanced summary > svg:last-child { margin-left: auto; }
 .alloy-app .alloy-hub-advanced[open] summary > svg:last-child { transform: rotate(180deg); }
 .alloy-app .alloy-hub-advanced > div { display: flex; flex-wrap: wrap; align-items: start; gap: 16px; padding: 16px 0; }
@@ -135,7 +135,7 @@
 .alloy-app .alloy-room-access .alloy-role-hint { font-size: var(--alloy-body-size); color: var(--alloy-muted); }
 .alloy-app .alloy-room-flux-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-block: 1px solid var(--alloy-border); }
 .alloy-app .alloy-room-flux-setting small { display: block; margin-top: 8px; color: var(--alloy-muted); }
-.alloy-app .alloy-hub-member-requests { margin: 20px 0; overflow: hidden; border: 1px solid var(--alloy-border); border-radius: 10px; background: var(--alloy-raised, #202020); }
+.alloy-app .alloy-hub-member-requests { margin: 20px 0; overflow: hidden; border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 10px); background: var(--alloy-raised, #202020); }
 .alloy-app .alloy-hub-member-requests > summary { display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 8px 16px; border-bottom: 1px solid var(--alloy-border); font-size: var(--alloy-body-size); font-weight: 600; cursor: pointer; list-style: none; }
 .alloy-app .alloy-hub-member-row { display: grid; grid-template-columns: minmax(200px, 42%) minmax(180px, 1fr) auto; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-bottom: 1px solid var(--alloy-border); }
 .alloy-app .alloy-hub-member-row .alloy-person { gap: 12px; min-width: 0; line-height: 1.25; }
@@ -145,18 +145,18 @@
 .alloy-app .alloy-hub-member-row .alloy-person p { margin-top: 2px; color: var(--alloy-muted); font-size: var(--alloy-body-size); }
 .alloy-app .alloy-hub-members > h3 { font-size: var(--alloy-section-size); margin: 20px 0 12px; }
 .alloy-app .alloy-hub-member-role-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.alloy-app .alloy-hub-member-row[data-editing="true"] { border: 1px solid var(--alloy-accent); border-radius: 9px; background: var(--alloy-raised, #202020); }
+.alloy-app .alloy-hub-member-row[data-editing="true"] { border: 1px solid var(--alloy-accent); border-radius: var(--alloy-control-radius, 9px); background: var(--alloy-raised, #202020); }
 .alloy-app .alloy-hub-member-role-editor { display: flex; align-items: center; gap: 8px; grid-column: 2 / -1; }
 .alloy-app .alloy-hub-member-role-editor .alloy-role-options { display: flex; flex: 1; flex-wrap: wrap; gap: 12px; }
 .alloy-app .alloy-hub-member-role-editor button { white-space: nowrap; }
 .alloy-app .alloy-hub-role-layout { display: grid; grid-template-columns: minmax(200px,280px) minmax(0,1fr); gap: 20px; margin-top: 20px; }
-.alloy-app .alloy-hub-role-list { overflow: hidden; border: 1px solid var(--alloy-border); border-radius: 12px; }
+.alloy-app .alloy-hub-role-list { overflow: hidden; border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 12px); }
 .alloy-app .alloy-hub-role-option { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 0; border-bottom: 1px solid var(--alloy-border); text-align: left; font-size: var(--alloy-body-size); }
 .alloy-app .alloy-hub-role-option:last-child { border-bottom: 0; }
 .alloy-app .alloy-hub-role-option strong { min-width: 0; overflow-wrap: anywhere; }
 .alloy-app .alloy-hub-role-option small { margin-left: auto; color: var(--alloy-muted); font-size: var(--alloy-meta-size); }
 .alloy-app .alloy-hub-role-option[aria-pressed="true"] { background: #2b2b2b; }
-.alloy-app .alloy-hub-role-option[aria-pressed="true"]::before { position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 4px; background: var(--alloy-accent); content: ""; }
+.alloy-app .alloy-hub-role-option[aria-pressed="true"]::before { position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: var(--alloy-control-radius, 4px); background: var(--alloy-accent); content: ""; }
 .alloy-app .alloy-hub-owner-note { display: flex; align-items: start; gap: 12px; margin: 22px 0 0; color: var(--alloy-muted); line-height: 1.5; }
 .alloy-app .alloy-hub-owner-note svg { flex: 0 0 auto; margin-top: 4px; }
 .alloy-app .alloy-hub-role-editor { padding-left: 20px; border-left: 1px solid var(--alloy-border); }
@@ -175,13 +175,13 @@
 .alloy-app .alloy-hub-transfer > form { gap: 20px; }
 .alloy-app .alloy-hub-transfer form > .alloy-field { max-width: 804px; gap: 11px; }
 .alloy-app .alloy-hub-transfer .alloy-field > span { font-size: var(--alloy-body-size); line-height: 22px; }
-.alloy-app .alloy-hub-transfer-recipient { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 12px; border: 1px solid #555; border-radius: 9px; background: #292929; }
+.alloy-app .alloy-hub-transfer-recipient { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 12px; border: 1px solid #555; border-radius: var(--alloy-control-radius, 9px); background: #292929; }
 .alloy-app .alloy-hub-transfer-recipient .alloy-avatar { width: 32px; height: 32px; }
 .alloy-app .alloy-hub-transfer-recipient { font-size: var(--alloy-body-size); }
 .alloy-app .alloy-hub-transfer-recipient > svg:last-child { margin-left: auto; }
 .alloy-app .alloy-hub-transfer-review h2 { font-size: var(--alloy-section-size); margin: 0 0 2px; }
 .alloy-app .alloy-hub-transfer-people { display: grid; grid-template-columns: minmax(0, 1.05fr) 26px minmax(0, 1fr); align-items: center; gap: 20px; max-width: 882px; }
-.alloy-app .alloy-hub-transfer-people > div { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--alloy-border); border-radius: 11px; background: var(--alloy-raised, #202020); }
+.alloy-app .alloy-hub-transfer-people > div { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--alloy-border); border-radius: var(--alloy-control-radius, 11px); background: var(--alloy-raised, #202020); }
 .alloy-app .alloy-hub-transfer-people .alloy-avatar { width: 36px; height: 36px; }
 .alloy-app .alloy-hub-transfer-review > p, .alloy-app .alloy-hub-transfer-people { font-size: var(--alloy-body-size); }
 .alloy-app .alloy-hub-transfer-review > button { align-self: start; width: fit-content; }
@@ -191,12 +191,12 @@
 .alloy-app .alloy-hub-invite-page { display: grid; align-content: start; justify-items: center; padding-top: 40px; }
 .alloy-app .alloy-hub-invite { width: min(100%, 732px); }
 .alloy-app .alloy-hub-invite > header { display: grid; grid-template-columns: 112px minmax(0,1fr); gap: 20px; align-items: start; padding-bottom: 24px; }
-.alloy-app .alloy-hub-invite-artwork { display: grid; place-items: center; width: 112px; height: 112px; overflow: hidden; border-radius: 12px; background: #282828; }
+.alloy-app .alloy-hub-invite-artwork { display: grid; place-items: center; width: 112px; height: 112px; overflow: hidden; border-radius: var(--alloy-control-radius, 12px); background: #282828; }
 .alloy-app .alloy-hub-invite-artwork .alloy-community-artwork { width: 100%; height: 100%; margin: 0; border-radius: inherit; object-fit: cover; }
 .alloy-app .alloy-hub-invite header .alloy-hub-type { margin: 4px 0 12px; padding: 4px 18px; font-size: var(--alloy-meta-size); }
 .alloy-app .alloy-hub-invite h1 { margin: 0; font-size: var(--alloy-title-size); line-height: 1.12; font-weight: 650; letter-spacing: -.6px; }
 .alloy-app .alloy-hub-invite header p { margin: 12px 0 0; color: var(--alloy-muted); font-size: var(--alloy-body-size); }
-.alloy-app .alloy-hub-invite > section { padding: 20px 0; border-top: 1px solid #444; }
+.alloy-app .alloy-hub-invite > section { padding: 20px 0; border-top: 1px solid var(--alloy-border-hover, #444); }
 .alloy-app .alloy-hub-invite > section:first-of-type { padding-bottom: 17px; }
 .alloy-app .alloy-hub-invite > section:last-child { padding-top: 28px; }
 .alloy-app .alloy-hub-invite h2 { margin: 0 0 14px; font-size: var(--alloy-section-size); }

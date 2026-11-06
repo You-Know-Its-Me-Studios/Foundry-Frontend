@@ -337,7 +337,7 @@ export function TaskPage({
   );
 }
 
-export const FLUX_AVATAR = "/media/flux-ai.png?v=1";
+export const FLUX_AVATAR = "/media/alloy-mark.svg?v=blue";
 
 export function Avatar({
   person,

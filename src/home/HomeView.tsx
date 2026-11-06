@@ -19,7 +19,7 @@ function CollaborationExample() {
   };
   return <figure className="foundry-collaboration-example" aria-label="Illustrative Workbench for the Example Project Night Signal">
     <div className="foundry-example-toolbar">
-      <span className="foundry-example-brand"><img src="/media/flux-ai.png?v=1" alt="" width="24" height="24" />Alloy</span>
+      <span className="foundry-example-brand"><img src="/media/alloy-mark.svg?v=blue" alt="" width="24" height="24" />Alloy</span>
       <span className="foundry-example-project">Night Signal / Workbench</span>
       <span className="foundry-example-label">Illustrative workspace</span>
     </div>

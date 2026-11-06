@@ -153,14 +153,14 @@ export default {
       return request.method === "HEAD" ? new Response(null, response) : response;
     }
     if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
-      const alloy = /^\/alloy(?:\/|$)/.test(url.pathname);
+      const alloy = /^\/alloy(?:\/|$)/.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
       response = new HTMLRewriter()
         .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
         .on('link[rel="icon"]', { element: element => {
-          element.setAttribute("type", alloy ? "image/png" : "image/webp");
-          element.setAttribute("href", alloy ? "/media/flux-ai.png?v=1" : "/media/foundry-mark.webp?v=amber");
+          element.setAttribute("type", "image/png");
+          element.setAttribute("href", alloy ? "/media/alloy-favicon.png?v=blue" : "/media/foundry-favicon.png?v=blue");
         } })
         .transform(response);
     }

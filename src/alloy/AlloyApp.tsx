@@ -105,7 +105,7 @@ function AlloyContent() {
     return (
       <div className="alloy-app alloy-gate">
         <Link className="alloy-wordmark" to="/alloy">
-          <img src="/media/flux-ai.png?v=1" alt="" width={32} height={32} />
+          <img src="/media/alloy-mark.svg?v=blue" alt="" width={32} height={32} />
           Alloy<span>by Foundry</span>
         </Link>
         <Empty
@@ -340,7 +340,7 @@ function Shell() {
       <a className="alloy-skip" href="#alloy-main">
         Skip to content
       </a>
-      <Link className="alloy-shell-brand" to="/alloy" aria-label="Alloy Home Base"><img src="/media/flux-ai.png?v=1" alt="" width={32} height={32} /><span>alloy</span></Link>
+      <Link className="alloy-shell-brand" to="/alloy" aria-label="Alloy Home Base"><img src="/media/alloy-mark.svg?v=blue" alt="" width={32} height={32} /><span>alloy</span></Link>
       <header className="alloy-toolbar alloy-context-toolbar" data-context-pending={contextPending || undefined} aria-busy={contextPending || undefined}>
         {mobileNavigation}
         <nav className="alloy-context-path" aria-label="Current Location">{crumbs.map((crumb,index)=><span className="alloy-breadcrumb" key={`${index}:${crumb.label}`}>{index>0&&<span aria-hidden="true">/</span>}{crumb.to&&index<crumbs.length-1?<Link to={crumb.to}>{crumb.label}</Link>:<strong>{crumb.label}</strong>}</span>)}</nav>

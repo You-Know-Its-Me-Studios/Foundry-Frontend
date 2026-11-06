@@ -1,4 +1,19 @@
 :root {
+  --foundry-bg: #0b1016;
+  --foundry-nav: #0b1016;
+  --foundry-panel: #111b24;
+  --foundry-panel-raised: #192936;
+  --foundry-floating: #0b1016ed;
+  --foundry-text: #bff2e6;
+  --foundry-muted: #bff2e6d9;
+  --foundry-line: #0c587e;
+  --foundry-accent: #35c4bc;
+  --foundry-accent-hover: #bff2e6;
+  --foundry-accent-soft: #35c4bc1a;
+  --foundry-selected: #14323b;
+  --foundry-ink: #0b1016;
+  --foundry-radius: 4px;
+
   font-family: Inter, "Inter Fallback", Arial, sans-serif;
   color: var(--text);
   background: var(--bg);

@@ -8,7 +8,7 @@
 .alloy-app .alloy-home-page h2 { font-size:var(--alloy-section-size); font-weight:650; }
 .alloy-app .alloy-home-page .alloy-home-attention { padding-bottom:20px; border-bottom:1px solid var(--alloy-border); }
 .alloy-radar-list { display:grid; gap:8px; }
-.alloy-app .alloy-radar-row { display:flex; align-items:center; gap:12px; min-width:0; min-height:64px; padding:var(--alloy-panel-padding); border:1px solid var(--alloy-border); border-radius:12px; background:#1b1b1b; }
+.alloy-app .alloy-radar-row { display:flex; align-items:center; gap:12px; min-width:0; min-height:64px; padding:var(--alloy-panel-padding); border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 12px); background:var(--alloy-surface, #1b1b1b); }
 .alloy-radar-row > svg { flex-shrink:0; width:18px; height:18px; }
 .alloy-radar-row > svg:last-child { margin-left:auto; color:var(--alloy-secondary); }
 .alloy-radar-dot { width:9px; height:9px; flex:0 0 9px; border-radius:50%; background:var(--alloy-accent); }
@@ -23,7 +23,7 @@
 .alloy-home-supporting { border-left:1px solid var(--alloy-border); margin-top:-20px; padding:28px 0 0 20px; min-width:0; }
 .alloy-home-community-grid { display:grid; gap:12px; }
 .alloy-app .alloy-home-community { display:flex; align-items:center; gap:12px; min-width:0; min-height:56px; padding:0 0 10px; border-bottom:1px solid var(--alloy-border); }
-.alloy-home-community-artwork { flex:0 0 44px; width:44px; height:44px; overflow:hidden; border-radius:10px; background:var(--alloy-raised); }
+.alloy-home-community-artwork { flex:0 0 44px; width:44px; height:44px; overflow:hidden; border-radius:var(--alloy-control-radius, 10px); background:var(--alloy-raised); }
 .alloy-home-community-artwork :is(img,.alloy-community-initials) { display:flex; align-items:center; justify-content:center; width:100%; height:100%; min-height:0; margin:0; object-fit:cover; }
 .alloy-home-community-copy { flex:1; min-width:0; }
 .alloy-app .alloy-home-community h3 { font-size:var(--alloy-body-size); font-weight:600; line-height:var(--alloy-body-line); }

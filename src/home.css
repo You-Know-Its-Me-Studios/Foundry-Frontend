@@ -1,5 +1,4 @@
-/* Homepage composition layered on the shared Foundry design system. */
-.foundry-home-page .foundry-example-brand img { filter: hue-rotate(120deg) saturate(.7) brightness(.9); }
+
 
 .foundry-home-content { background: #0b1016; }
 .foundry-home-page {

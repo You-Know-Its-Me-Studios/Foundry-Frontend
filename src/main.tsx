@@ -112,6 +112,7 @@ import { SellerAgreement } from "./pages/SellerAgreement";
 import "./mobile.css";
 import "./operational.css";
 import "./foundry-theme.css";
+import "./alloy/theme.css";
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 function AlloyRoute() {
   React.useEffect(() => {
