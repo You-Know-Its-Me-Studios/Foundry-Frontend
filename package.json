@@ -10,7 +10,6 @@
     "dev": "vite --host localhost --port 5173 --strictPort",
     "predev": "node scripts/generate-static-sitemap.mjs",
     "sitemaps:pages": "node scripts/generate-static-sitemap.mjs",
-    "home:stills": "node scripts/generate-vortex-stills.mjs",
     "build": "node scripts/generate-static-sitemap.mjs && tsc -b && tsc -p tsconfig.worker.json && vite build",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
     "dev:worker": "wrangler dev --local",

@@ -31,6 +31,7 @@ export function Status({ value }: { value: string }) {
 }
 
 export function spaceTypeLabel(template?: string) {
+  if (template === "personal") return "Personal workspace";
   const labels: Record<string, string> = {
     project: "Team",
     community: "Community",
@@ -38,7 +39,7 @@ export function spaceTypeLabel(template?: string) {
     studio: "Studio",
     blank: "Custom",
   };
-  return labels[template || ""] || "Hub";
+  return labels[template || ""] || "Workspace";
 }
 export function spacePurposeLabel(
   space: Pick<Community, "template" | "purpose">,

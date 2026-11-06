@@ -217,7 +217,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
       .transform(new Response(page.html)).text();
   }
   const privatePath = /^\/(alloy|workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password)(\/|$)/.test(url.pathname) || url.pathname === "/projects/new" || /\/edit\/?$/.test(url.pathname) || url.pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(url.pathname);
-  const knownApplication = privatePath || /^\/(administration|community|demo)(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/learning/reviews"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
+  const knownApplication = privatePath || /^\/(administration|community|demo)(\/|$)/.test(url.pathname) || ["/share", "/my-work", "/activity", "/work-reports", "/work-example", "/marketplace/sell", "/marketplace/seller-agreement", "/learning/reviews"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
   if (!page && !knownApplication && !unavailableApplicationDetail) {
     status = 404;
     page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: "<h1>Page Not Found</h1><p>This page is unavailable.</p>" };
@@ -226,7 +226,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store"); headers.delete("Content-Length"); headers.delete("ETag");
   if (!indexable) headers.set("X-Robots-Tag", "noindex, nofollow");
-  const canonical = CANONICAL_ORIGIN + (url.pathname === "/learning" && !url.search ? "/learning/courses" : page?.path || url.pathname);
+  const canonical = CANONICAL_ORIGIN + (url.pathname === "/learning" && !url.search ? "/learn" : page?.path || url.pathname);
   const tags = `<meta name="robots" content="${indexable ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" content="${escape(page.description)}"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}">${page.image ? `<meta property="og:image" content="${escape(page.image)}">` : ""}` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("title", { element: element => { if (page) { element.setInnerContent(brandedTitle(url.pathname === "/learning" ? foundryPageLabel(url.pathname, url.search) : page.title)); element.setAttribute("data-foundry-path", url.pathname); } } })

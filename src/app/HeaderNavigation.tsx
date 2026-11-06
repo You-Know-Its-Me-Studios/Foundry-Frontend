@@ -1,5 +1,4 @@
 import { Link, NavLink } from "react-router-dom";
-import { ArrowUpRight } from "@phosphor-icons/react";
 import { publicDestination } from "../domain/workspace-navigation";
 
 export function HeaderNavigation({
@@ -19,22 +18,20 @@ export function HeaderNavigation({
     <div id="app-navigation" className="site-navigation" data-open={open}>
       <nav className="primary-navigation" aria-label="Main Navigation">
         {[
-          ["/", "Home"],
-          ["/projects", "Projects"],
+          ["/explore", "Explore"],
+          ["/feedback", "Feedback"],
+          ["/learn", "Learn"],
           ["/people", "People"],
-          ["/marketplace", "Marketplace"],
-          ["/learning", "Learning"],
-          ["/news", "News"],
         ]
           .map(([path, title]) => (
             <Link
               key={path}
               to={path}
               className={
-                publicDestination(pathname) === path ? "active" : undefined
+                pathname === path || publicDestination(pathname) === path ? "active" : undefined
               }
               aria-current={
-                publicDestination(pathname) === path ? "page" : undefined
+                pathname === path || publicDestination(pathname) === path ? "page" : undefined
               }
             >
               {title}
@@ -42,14 +39,11 @@ export function HeaderNavigation({
           ))}
         <a
           href={alloy}
-          target="_blank"
-          rel="noopener noreferrer"
           className="alloy-entry"
-          aria-label={`Alloy, opens in a new tab${unreadError ? ", Unread Count Unavailable" : unread ? `, ${unread} unread messages` : ""}`}
-          title={unreadError || "Open Alloy in a New Tab"}
+          aria-label={`Alloy workspace${unreadError ? ", unread count unavailable" : unread ? `, ${unread} unread messages` : ""}`}
+          title={unreadError || "Discuss, review and revise in Alloy"}
         >
-          <span>Alloy</span>
-          <ArrowUpRight size={15} aria-hidden="true" />
+          <span>Alloy workspace</span>
           {unread > 0 && !unreadError && (
             <span className="alloy-entry-unread" aria-hidden="true">
               {unread > 99 ? "99+" : unread}
@@ -58,8 +52,8 @@ export function HeaderNavigation({
         </a>
       </nav>
       <nav className="secondary-navigation" aria-label="About Foundry">
-        <NavLink to="/pricing">Pricing</NavLink>
-        <NavLink to="/how-it-works">How It Works</NavLink>
+        <NavLink to="/share">Share work</NavLink>
+        <details className="site-more"><summary>More</summary><div><NavLink to="/opportunities">Opportunities</NavLink><NavLink to="/marketplace">Marketplace</NavLink><NavLink to="/news">News</NavLink><NavLink to="/pricing">Pricing</NavLink><NavLink to="/help">Help</NavLink></div></details>
       </nav>
     </div>
   );

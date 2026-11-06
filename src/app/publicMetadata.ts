@@ -11,7 +11,7 @@ function meta(attribute: "name" | "property", key: string, value: string) {
 const storeAlias = (from: string, to: unknown): to is string => /^\/stores\/[a-zA-Z0-9_-]+$/.test(from) && typeof to === "string" && /^\/stores\/[a-zA-Z0-9_-]+$/.test(to);
 /** Public metadata stays separate from the shell's authorized page-title/branding authority. */
 export function updatePublicMetadata(pathname: string, search: string) {
-  const canonicalPath = pathname === "/learning" && !search ? "/learning/courses" : pathname;
+  const canonicalPath = pathname === "/learning" && !search ? "/learn" : pathname;
   let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.append(canonical); }
   canonical.href = CANONICAL_ORIGIN + canonicalPath;
@@ -27,7 +27,7 @@ export function updatePublicMetadata(pathname: string, search: string) {
   document.head.querySelector('meta[property="og:image"]')?.remove();
   document.head.querySelector('link[rel="alternate"][type="text/markdown"]')?.remove();
   const info = informationMetadata[pathname];
-  const summary = info?.description || "A place to make games, build software, and find your people.";
+  const summary = info?.description || "Build with AI. Get better together. Share what you’re making, get useful feedback, and show how it improves.";
   const summaryNode = meta("name", "description", summary);
   summaryNode.removeAttribute("data-foundry-path"); summaryNode.removeAttribute("data-foundry-public");
   meta("property", "og:title", info?.title || "Foundry");

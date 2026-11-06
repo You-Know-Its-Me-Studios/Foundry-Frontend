@@ -9,7 +9,13 @@ export const brandedTitle = (label: string) => label === "Foundry" ? label : `${
 export function foundryPageLabel(path: string, search = ""): string {
   const parts = path.split("/").filter(Boolean), params = new URLSearchParams(search);
   if (!parts.length) return "Home";
-  if (path === "/learning") return RESOURCE_TYPES.some(({ value }) => value === params.get("kind")) ? "Resources" : "Courses";
+  if (path === "/learning") return RESOURCE_TYPES.some(({ value }) => value === params.get("kind")) ? "Resources" : "Learn by making";
+  if (parts[0] === "work") return "Work";
+  if (path === "/learn") return "Learn by making";
+  if (path === "/share") return "Share work";
+  if (path === "/activity") return "Work activity";
+  if (path === "/work-reports") return "Reports and decisions";
+  if (path === "/my-work") return "Your work";
   if (path === "/workspace/notifications/preferences") return "Notification Preferences";
   if (parts[0] === "workspace") {
     const page = workspace[parts[1]] || words(parts[1] || "Workspace");

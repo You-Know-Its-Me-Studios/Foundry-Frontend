@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   change: vi.fn(async () => ({})),
   refresh: vi.fn(async () => {}),
 }));
-vi.mock("../app/state", () => ({ useApp: () => mocks.app }));
+vi.mock("../app/state", async original => ({ ...await original<typeof import("../app/state")>(), useApp: () => mocks.app }));
 vi.mock("../alloy/state", () => ({
   useResource: () => ({
     data: mocks.page,
@@ -23,7 +23,7 @@ vi.mock("../uploads/UploadManager", () => ({
   UploadButton: () => null,
   fileSize: (size: number) => `${size} B`,
 }));
-vi.mock("../services/api", () => ({ applicationProfile: () => "me" }));
+vi.mock("../services/api", async original => ({ ...await original<typeof import("../services/api")>(), applicationProfile: () => "me" }));
 vi.mock("../components/ui", () => ({
   RequireSession: ({ children }: { children: ReactNode }) => children,
   Field: ({ children }: { children: ReactNode }) => children,
@@ -34,6 +34,7 @@ vi.mock("../components/ui", () => ({
 vi.mock("./api", () => ({
   fileApi: { change: mocks.change, content: () => "/authorized-file-content" },
 }));
+import { AppContext } from "../app/state";
 import { MyFiles } from "./MyFiles";
 
 let root: Root,
@@ -72,7 +73,7 @@ async function mount() {
   await act(() =>
     root.render(
       <MemoryRouter initialEntries={["/workspace/files?search=diagram&page=2"]}>
-        <MyFiles />
+        <AppContext.Provider value={mocks.app}><MyFiles /></AppContext.Provider>
         <Location />
       </MemoryRouter>,
     ),
@@ -85,7 +86,7 @@ beforeEach(() => {
   selections.clear();
   mocks.app = {
     application: "foundry",
-    data: {},
+    data: { media: [], session: { profileId: "me" } },
     services: {},
     resources: {
       epoch: 0,

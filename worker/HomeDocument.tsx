@@ -6,7 +6,7 @@ import { initialHeaderFitScript } from "../src/app/headerFit";
 // Public first paint uses the app's presentation, without reading account data or
 // importing browser-only services. Interactive controllers take over at startup.
 export function HomeDocument() {
-  const start = "/register?app=foundry&next=%2Fprojects%2Fnew";
+  const start = "/register?app=foundry&next=%2Fshare";
   return (
     <>
       <a className="skip-link" href="#main">
@@ -21,7 +21,7 @@ export function HomeDocument() {
             hero={<HomeHeroView start={start} />}
             showcase={
               <p className="foundry-home-load-state" role="status">
-                Loading Projects…
+                Loading work…
               </p>
             }
           />

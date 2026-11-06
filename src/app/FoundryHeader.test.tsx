@@ -16,7 +16,7 @@ vi.mock("./expansion", () => ({ useExpansion: (...args: unknown[]) => {
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 afterEach(() => { document.body.replaceChildren(); expansion.mockClear(); });
 
-const destinations = ["/", "/projects", "/people", "/marketplace", "/learning", "/news", "/alloy", "/pricing", "/how-it-works"];
+const destinations = ["/explore", "/feedback", "/learn", "/people", "/alloy", "/share", "/opportunities", "/marketplace", "/news", "/pricing", "/help"];
 
 it("delivers the same complete navigation inventory on Home and ordinary pages", () => {
   for (const pathname of destinations.filter(path => path !== "/alloy")) {
@@ -25,8 +25,8 @@ it("delivers the same complete navigation inventory on Home and ordinary pages",
     expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(destinations);
     expect(host.querySelector(".brand")?.getAttribute("href")).toBe("/");
     expect(host.querySelector(`nav a[href="${pathname}"]`)?.getAttribute("aria-current")).toBe("page");
-    expect(host.querySelector(".alloy-entry")?.getAttribute("target")).toBe("_blank");
-    expect(host.querySelector(".alloy-entry")?.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(host.querySelector(".alloy-entry")?.hasAttribute("target")).toBe(false);
+    expect(host.querySelector(".alloy-entry")?.getAttribute("aria-label")).toContain("Alloy workspace");
     expect(host.querySelector(".alloy-entry-unread")?.textContent).toBe("4");
     expect(host.querySelector(".header-account-loading")?.getAttribute("aria-busy")).toBe("true");
     expect(host.querySelector(".header-account-slot a,.header-account-slot button")).toBeNull();

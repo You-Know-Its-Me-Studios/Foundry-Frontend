@@ -1,3 +1,4 @@
+import { ProfileWork } from "../work/ProfileWork";
 import { projectListingImageIds } from "../domain/project-media";
 import { ListingImageCarousel } from "../components/ListingImages";
 import { PageFrame } from "../components/PageFrame";
@@ -128,6 +129,7 @@ export function ProjectDetail() {
           </div>
         )}
       </div>
+      {p.workPublishedAt && <div className="container info-box"><Link className="button" to={`/work/${p.id}`}>Open the work, versions and feedback</Link></div>}
       <div className="project-section-navigation">
         <div className="container">
           <nav className="anchor-nav" aria-label="Project Sections">{[["overview", "Overview"], ["evidence", "Work You Can Inspect"], ["roles", `Open Roles (${roles.filter(role => role.status === "open").length})`], ["updates", "Updates"], ["team", "Team"]].filter(([key]) => key !== "roles" || recruiting).map(([key, label]) => <Link key={key} to={sectionDestination(key)} aria-current={selectedSection === key ? "location" : undefined}>{label}</Link>)}
@@ -838,9 +840,7 @@ export function PersonDetail() {
             <Link
               className="button subtle"
               to={`/alloy/messages/new?to=${encodeURIComponent(profile.id)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Message ${profile.name} in Alloy (opens in a new tab)`}
+              aria-label={`Message ${profile.name} in Alloy`}
             >
               Message <ArrowUpRight size={17} />
             </Link>
@@ -852,6 +852,7 @@ export function PersonDetail() {
       <nav className="profile-tabs" aria-label="Profile Sections">{[["overview", "Overview"], ["work", "Work Samples"], ["experience", "Experience"]].map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => { const next = new URLSearchParams(params); value === "overview" ? next.delete("tab") : next.set("tab", value); setParams(next); }}>{label}</button>)}</nav>
       <div className="profile-body">
         <div>
+          {(tab === "overview" || tab === "work") && <ProfileWork key={profile.id} profileId={profile.id} />}
           {tab === "overview" && <section className="detail-section">
             <h2>About {profile.name.split(" ")[0]}</h2>
             <p className="body-large">

@@ -116,7 +116,7 @@ describe("explicit display labels", () => {
     expect(enumLabel("active development")).toBe("Active Development");
     expect(enumLabel("revenue share")).toBe("Revenue Share");
     expect(enumLabel("plugins-extensions")).toBe("Plugins & Extensions");
-    expect(PROJECT_CATEGORIES).toHaveLength(10);
+    expect(PROJECT_CATEGORIES.map(([value]) => value)).toEqual(expect.arrayContaining(["games", "developer-tools", "assets", "audio-video", "design", "interactive-experiences"]));
   });
   it("preserves technology names, acronyms and normal user text", () => {
     expect(uiLabel("AI tools and TypeScript on iOS")).toBe(
@@ -132,7 +132,10 @@ describe("explicit display labels", () => {
 });
 let api: MockFoundry;
 beforeEach(async () => {
-  api = new MockFoundry(new MemoryPersistence());
+  const persistence = new MemoryPersistence(), seed = makeSeed();
+  seed.projects.find(project => project.id === "orbit-salvage")!.workPublishedAt = "2026-10-31T00:00:00Z";
+  await persistence.write(seed);
+  api = new MockFoundry(persistence);
   await api.session.enter("avery");
 });
 describe("categories, professional records and openness through contracts", () => {

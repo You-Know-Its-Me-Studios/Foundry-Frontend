@@ -16,6 +16,10 @@ export const PROJECT_CATEGORIES = [
   ["ai-tools-agents", "AI Tools & Agents"],
   ["automation", "Automation"],
   ["libraries-frameworks", "Libraries & Frameworks"],
+  ["assets", "Assets"],
+  ["audio-video", "Audio & Video"],
+  ["design", "Design"],
+  ["interactive-experiences", "Interactive Experiences"],
 ] as const;
 export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number][0];
 export const OPENNESS_OPTIONS = [

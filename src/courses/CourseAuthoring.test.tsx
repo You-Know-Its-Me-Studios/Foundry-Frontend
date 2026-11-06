@@ -51,7 +51,7 @@ it("keeps lesson content and files while optional exercises are edited and remov
   expect(container.textContent).not.toContain("Worked Example"); expect(container.textContent).not.toContain("Illustrations");
   await click("Add Practical Exercise");
   expect(current.exercises[0].lessonId).toBe("lesson");
-  expect(container.querySelector<HTMLInputElement>('[data-course-path="exercises.0.title"] input')?.required).toBe(true);
+  expect(container.querySelector<HTMLInputElement>('[data-course-path="exercises.0.title"] input')?.getAttribute("aria-required")).toBe("true");
   const criteria = container.querySelector('[data-course-path="exercises.0.checkingCriteria"]')!;
   expect(criteria.querySelector("label")?.textContent).toContain("Optional");
   await enter('[data-course-path="exercises.0.checkingCriteria"] textarea', "Refresh and confirm the record remains.");

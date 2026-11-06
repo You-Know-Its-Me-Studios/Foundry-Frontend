@@ -2,7 +2,7 @@ import { request } from "../services/api";
 export const boardColumns = ["backlog", "in-progress", "in-review", "done"] as const;
 export type BoardColumn = typeof boardColumns[number];
 export const columnName: Record<BoardColumn, string> = { backlog: "Backlog", "in-progress": "In Progress", "in-review": "In Review", done: "Done" };
-export type TaskSource = { kind: "message" | "anchor" | "artifact"; id: string; title?: string; href?: string; conversationId?: string };
+export type TaskSource = { kind: "message" | "anchor" | "artifact" | "work-feedback"; id: string; title?: string; href?: string; conversationId?: string };
 export type TaskFields = { title: string; description: string; priority: "low" | "medium" | "high" | "urgent"; assigneeIds: string[]; dueDate: string | null; labels: string[]; checklist: { id: string; text: string; done: boolean }[]; projectId: string | null; sources: TaskSource[]; blocked: boolean; blockedReason: string };
 export type TaskSummary = Omit<TaskFields, "description" | "blockedReason" | "sources" | "projectId" | "checklist"> & { id: string; communityId: string; column: BoardColumn; rank: string; revision: number; orderRevision: number; createdBy: string; updatedAt: string; archivedAt?: string; checklist: { done: number; total: number } };
 export type BoardPerson = { id: string; name: string; handle?: string; avatarMediaId?: string };

@@ -37,7 +37,7 @@ function removeBodyFile(body: CourseDocument, id: string): CourseDocument {
 }
 function materialError(cause: unknown) { return cause instanceof Error ? cause : new Error("The file could not be attached. Your upload is kept; retry the attachment."); }
 function useMaterialUploads({ courseId, field, refresh, persist, role }: { courseId: string; field: string; refresh: () => Promise<void>; persist: PersistMaterials; role: MaterialRole }) {
-  const { application, data } = useApp(), scope = `${application}:${data.session.profileId}:${courseId}:${field}`;
+  const { application, data } = useApp(), dataAccount = data.session.profileId, scope = `${application}:${dataAccount}:${courseId}:${field}`;
   useUploads();
   const jobs = uploadManager.forDestination(application, data.session.profileId, `course:${courseId}:${field}`);
   const upload = useCourseUpload(courseId, refresh, field), picker = useUploadPicker();
@@ -55,7 +55,22 @@ function useMaterialUploads({ courseId, field, refresh, persist, role }: { cours
     queue.current = queue.current.catch(() => undefined).then(async () => {
       if (!alive.current || currentScope.current !== selectedScope) return;
       try {
-        await save.current(data => includeMaterial(data, record.id, role));
+        await save.current(data => {
+          const next = includeMaterial(data, record.id, role);
+          if (!job.destination.batchId) return next;
+          // Inspection may finish out of order. Reorder only this batch's already
+          // attached files, preserving unrelated materials and explicit removals.
+          const selected = uploadManager.forDestination(application, dataAccount, `course:${courseId}:${field}`)
+            .filter(item => item.destination.batchId === job.destination.batchId)
+            .sort((a, b) => (a.destination.selectionIndex || 0) - (b.destination.selectionIndex || 0))
+            .flatMap(item => item.result ? [(item.result as CourseFile).id] : []);
+          const reorder = (ids: string[]) => {
+            const ordered = selected.filter(id => ids.includes(id)), members = new Set(ordered);
+            let index = 0;
+            return ids.map(id => members.has(id) ? ordered[index++] : id);
+          };
+          return { ...next, materialIds: reorder(next.materialIds), downloadIds: reorder(next.downloadIds) };
+        });
         if (!alive.current || currentScope.current !== selectedScope) return;
         readySelections.current.set(job.id, { batchId: job.destination.batchId, index: job.destination.selectionIndex || 0, id: record.id });
         uploadManager.acknowledge(job.id);

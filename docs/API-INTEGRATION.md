@@ -8,7 +8,7 @@
 
 ## Account and Workflow Routes
 
-Public discovery and detail routes remain unchanged. Real account screens are `/sign-in`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, and `/workspace/account`. The intended relative destination survives sign-in. `/onboarding` and profile settings use the authenticated profile service. Preview/persona/reset controls are available only in explicit demo mode.
+Primary public routes are `/explore`, `/feedback`, `/learn`, `/people`, `/work/:id` and `/alloy`. Legacy project and learning links remain supported with their existing access rules. `/share` is independent of recruitment and commerce; `/opportunities` retains recruiting. Canonical work services use `/api/work` and the sibling-generated contract checked by `node scripts/check-work-contract.mjs`. Real account screens are `/sign-in`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, and `/workspace/account`. The intended relative destination survives sign-in. `/onboarding` and profile settings use the authenticated profile service. Preview/persona/reset controls are available only in explicit demo mode.
 
 Every existing project editor, recruitment, offer, conversation, saved item, follow, notification, report, and moderator interaction calls its API service. Uploaded files use the media contract; attachment links obtain a fresh authorized URL when opened. Private account email/provider settings are separate from public profiles.
 

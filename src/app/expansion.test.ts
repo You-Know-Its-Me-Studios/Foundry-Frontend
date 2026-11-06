@@ -4,13 +4,15 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ServiceError } from "../domain/models";
 import { captureReadOptions } from "../services/connection";
+import { PageResourceCache } from "./resources";
 const state = vi.hoisted(() => ({
   profileId: null as string | null,
+  resources: null as unknown as PageResourceCache,
 }));
 vi.mock("./state", () => ({
   useApp: () => ({
     data: { session: { profileId: state.profileId } },
-    account: null,
+    account: null, resources: state.resources, application: "foundry", appLoading: false,
   }),
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));
@@ -39,6 +41,7 @@ function Probe({
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   state.profileId = null;
+  state.resources = new PageResourceCache();
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -46,6 +49,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+  state.resources.clear();
   vi.restoreAllMocks();
 });
 function deferred() {
@@ -55,7 +59,7 @@ function deferred() {
   });
   return { promise, resolve };
 }
-it("cancels obsolete scopes and ignores their late results", async () => {
+it("retains inactive page reads without installing their late results in a different scope", async () => {
   const old = deferred();
   let signal: AbortSignal | undefined;
   const loader = () => {
@@ -68,7 +72,7 @@ it("cancels obsolete scopes and ignores their late results", async () => {
       createElement(Probe, { scope: "two", loader: async () => "Current" }),
     ),
   );
-  expect(signal?.aborted).toBe(true);
+  expect(signal?.aborted).toBe(false);
   await act(async () => old.resolve("Obsolete"));
   expect(view.data).toBe("Current");
 });
@@ -109,7 +113,7 @@ it("supersedes a pending read after a successful mutation", async () => {
     })
     .mockResolvedValue("After Mutation");
   await act(async () => root.render(createElement(Probe, { scope: "catalog:projects", loader })));
-  await act(async () => { window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "/projects/one" } })); });
+  await act(async () => { await state.resources.invalidate(key => key === "catalog:projects"); });
   expect(oldSignal?.aborted).toBe(true);
   await act(async () => stale.resolve("Before Mutation"));
   expect(view.data).toBe("After Mutation");

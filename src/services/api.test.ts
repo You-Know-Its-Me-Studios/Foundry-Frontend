@@ -1,4 +1,6 @@
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
+beforeEach(() => {
+  vi.stubGlobal("BroadcastChannel", undefined); vi.stubGlobal("window", { location: { hostname: "localhost", pathname: "/" }, addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() }); });
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -72,6 +74,7 @@ describe("HTTP Service Boundary", () => {
   });
   it("does not let a pre-login session replace the new account's CSRF token", async () => {
     vi.stubGlobal("window", {
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
       location: { hostname: "localhost" },
       dispatchEvent: vi.fn(),
     });
@@ -122,6 +125,7 @@ describe("HTTP Service Boundary", () => {
   it("preserves a real 401 and does not turn it into readiness polling", async () => {
     const dispatch = vi.fn();
     vi.stubGlobal("window", {
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
       location: { hostname: "localhost" },
       dispatchEvent: dispatch,
     });
@@ -276,12 +280,13 @@ describe("HTTP Service Boundary", () => {
   });
   it("keeps pending MFA login separate from an authenticated account", async () => {
     vi.stubGlobal("window", {
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
       location: { hostname: "localhost" },
       dispatchEvent: vi.fn(),
     });
     const challenge = {
       expiresAt: "2030-01-01T00:00:00Z",
-      next: "/alloy/messages",
+      next: "/workspace",
     };
     const json = (value: unknown) => new Response(JSON.stringify(value));
     const fetcher = vi

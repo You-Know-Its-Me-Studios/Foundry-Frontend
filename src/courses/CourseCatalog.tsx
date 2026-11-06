@@ -18,6 +18,7 @@ import { LearningNavigation } from "./LearningNavigation";
 import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
 import { Learning } from "../pages/Learning";
+import { LearnHome } from "../work/Learn";
 import { RESOURCE_TYPES } from "../domain/learning";
 import "./courses.css";
 import "./courseLearner.css";
@@ -32,7 +33,7 @@ export function LearningHome() {
     if (resourceEntry) navigate({ pathname: "/learning/resources", search: location.search, hash: location.hash }, { replace: true, state: location.state });
   }, [resourceEntry, location.search, location.hash, location.state, navigate]);
   // Explicit Resource type links stay in the Resource directory.
-  return resourceEntry ? <Learning /> : <CourseCatalog />;
+  return resourceEntry ? <Learning /> : <LearnHome />;
 }
 
 export function CourseCatalog({ mine = false }: { mine?: boolean }) {

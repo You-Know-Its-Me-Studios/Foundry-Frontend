@@ -30,15 +30,15 @@ Alloy retains the same account/profile IDs and owned content while authenticatin
 
 The owner subsequently authorized release through both established main branches. No local tests, builds, browser checks or screenshots were performed for this pass; configured pipeline checks remain intact, and provider deployment status is recorded separately. The earlier visual/QA evidence in this document does not establish the new authentication or session behavior. The root bridge/router mount was repaired in source; the blocked analytics script was not changed.
 
-## Approved interface vocabulary
+## Current interface vocabulary and work continuity
 
-The personal landing page is **Home Base**; the sidebar heading is **Your Alloy**. **Hubs** groups Team, Community and Study Group, with **Explore Hubs**, **Create a Hub** and **Hub Settings**. A Hub has a **Briefing**, a **Workbench**, and named **Rooms**. Direct/group conversations stay conversations; replies stay **Threads**. **On Your Radar** names the attention section.
+Foundry discovers and shares work; Alloy develops the same work with the same account. Public `/alloy` explains this relationship with an explicitly labeled interactive example. Signed-in navigation is Home, Messages, Workspaces and Search. Workspaces contain Overview, Workbench, Discussion and Tasks. Internal community/room IDs and existing deep links remain compatible.
 
-A **Contribution** is an item in Workbench, not an ordinary attachment. Use **Add to Workbench**, **Sharing Purpose**, **Take a Look**, **Help Shape This**, and **Ready for a Closer Look**. Contribution versions display as **Iteration 1**, **Iteration 2**, etc., with **Iterations**, **Add an Iteration** and **Compare Iterations**. Feedback attached to that exact iteration is an **Observation**, submitted with **Add an Observation**.
+Workbench artifacts have Versions, Compare Versions and exact-version Observations. Existing location annotations remain attached to their original version. Anchors retain durable Decisions, References and Handoffs with source links; pinning or anchoring is not approval. A personal workspace needs no other members and creates one discussion. Existing team/community/study templates and membership administration remain available.
 
-**Anchors** collects anchored messages and standalone Decision, Reference and Handoff notes. **Anchor Message**, **Anchored**, **Create an Anchor** and **Unanchor** change only their labels; removing an anchor still does not delete its message. Help/review actions are **Ask for Help**, **Request a Closer Look**, **Count Me In**, **Step Back**, **Close Request** and **Reopen Request**. The creation wizard's **Review** step is unchanged.
+Canonical work at `/work/:id` also opens at `/alloy/work/:id`, preserving version and request query context. A public observation can become a workspace task with its source backlink. The creator can link an addressing revision; only the original reviewer separately records a recheck. Publishing an owned Alloy artifact requires selecting and previewing one exact version/excerpt. Adjacent private files, discussion, tasks and members stay private. See [transformation acceptance](TRANSFORMATION-ACCEPTANCE.md) and the sibling Backend work/data recovery document for evidence and rollback constraints.
 
-Starter rooms come directly from the backend `TEMPLATES` response, in order: Team creates `open-floor`, `worktable`, `review-room`, `decisions-and-direction`; Community creates `welcome-mat`, `open-floor`, `show-and-tell`, `help`; Study Group creates `open-floor`, `study-room`, `resources`, `questions-and-answers`. Rendering adds `#` where appropriate. Existing room names and user content are untouched. Routes, query parameters, enums, persisted fields, permission keys and schema identifiers retain their existing names. Starter-room names apply only to newly created Hubs.
+The earlier implementation-pass notes in this document are historical evidence. Current verification is recorded in TRANSFORMATION-CHECKPOINT.md; earlier statements that no checks were run do not describe this transformation.
 
 ## Application structure
 

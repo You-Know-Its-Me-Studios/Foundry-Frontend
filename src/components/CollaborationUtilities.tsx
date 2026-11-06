@@ -1,3 +1,5 @@
+import { WorkReportList } from "../work/Reports";
+import { WorkMeasurement } from "../work/WorkOutcomes";
 import { PageNavigation } from "./PageNavigation";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -78,6 +80,8 @@ export function CommunityModeration() {
   if (isLocalMockMode) return null;
   return (
     <section className="community-moderation">
+      <WorkReportList queue />
+      <WorkMeasurement />
       <h2>Learning, Products & Community Reports</h2>
       <Link className="text-link" to="/moderation/courses">Course Reports</Link>
       <DataState

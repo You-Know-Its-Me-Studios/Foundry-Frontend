@@ -22,18 +22,18 @@ async function render(page = "how-it-works") {
 }
 it.each([
   { signedIn: false, challenge: false, path: "/register" },
-  { signedIn: true, challenge: false, path: "/projects/new" },
+  { signedIn: true, challenge: false, path: "/share" },
   { signedIn: false, challenge: true, path: "/sign-in/mfa" },
 ])("preserves the starting destination for account state $path", async ({ signedIn, challenge, path }) => {
   account.signedIn = signedIn; account.challenge = challenge; await render();
   const link = host.querySelector<HTMLAnchorElement>(".how-it-works-start")!;
   const destination = new URL(link.href);
   expect(destination.pathname).toBe(path);
-  if (path !== "/projects/new") {
+  if (path !== "/share") {
     expect(destination.searchParams.get("app")).toBe("foundry");
-    expect(destination.searchParams.get("next")).toBe("/projects/new");
+    expect(destination.searchParams.get("next")).toBe("/share");
   }
-  expect(link.textContent).toBe(challenge ? "Complete Sign-In" : "Get Started");
+  expect(link.textContent).toBe(challenge ? "Complete Sign-In" : "Share your work");
 });
 it("keeps the original section hashes and useful destinations within one ordered sequence", async () => {
   await render();
@@ -45,9 +45,9 @@ it("keeps the original section hashes and useful destinations within one ordered
     expect(host.querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
   }
   const paths = [...host.querySelectorAll("a")].map(link => new URL(link.href).pathname);
-  for (const path of ["/learning", "/marketplace", "/projects/new", "/people", "/workspace/settings", "/projects", "/workspace"]) expect(paths).toContain(path);
-  expect(host.textContent).toContain("Applying requires sign-in and verified email.");
-  expect(host.textContent).toContain("does not mean Foundry has collected or guaranteed payment");
+  for (const path of ["/learn", "/marketplace", "/share", "/people", "/opportunities", "/explore", "/alloy"]) expect(paths).toContain(path);
+  expect(host.textContent).toContain("A reviewer can leave an observation without joining a team.");
+  expect(host.textContent).toContain("Recruiting, selling and sharing are separate choices.");
 });
 it("leaves the other information page renderer in place", async () => {
   await render("about");

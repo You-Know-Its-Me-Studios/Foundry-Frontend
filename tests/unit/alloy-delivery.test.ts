@@ -1,11 +1,32 @@
 import { describe, expect, it, vi } from "vitest";
 import { alloyApi, type Message } from "../../src/alloy/api";
 import { MessagingSession, messageIdentity, mergeMessages } from "../../src/alloy/delivery";
-vi.mock("../../src/alloy/Flux", () => ({ fluxApi: {} }));
+import { fluxApi } from "../../src/alloy/fluxApi";
+vi.mock("../../src/alloy/fluxApi", () => ({ fluxApi: { quote: vi.fn(), submit: vi.fn() } }));
 vi.mock("../../src/alloy/api", () => ({ alloyApi: { send: vi.fn() } }));
 const message = (id: string, body = "Message"): Message => ({ id, conversationId: "room", senderId: "alice", body, mediaIds: [], createdAt: "2026-10-28T12:00:00Z" });
 
 describe("Alloy in-memory delivery recovery", () => {
+  it("refuses AI work without a user-reviewed maximum instead of silently quoting and charging", async () => {
+    const session = new MessagingSession("alice");
+    session.enqueue({ clientId: "unapproved", conversationId: "room", senderId: "alice", body: "/flux Suggest checks", mediaIds: [], mentionIds: [], createdAt: "2026-10-28T12:00:00Z", flux: true });
+    await Promise.resolve(); await Promise.resolve();
+    expect(session.snapshot()[0].delivery).toBe("rejected");
+    expect(fluxApi.quote).not.toHaveBeenCalled(); expect(fluxApi.submit).not.toHaveBeenCalled();
+    session.dispose();
+  });
+  it("keeps the confirmed AI maximum and client identity across an uncertain delivery retry", async () => {
+    const session = new MessagingSession("alice"), submit = vi.mocked(fluxApi.submit);
+    submit.mockRejectedValueOnce(new Error("Response lost"));
+    const payload = { clientId: "approved", conversationId: "room", senderId: "alice", body: "/flux Suggest checks", mediaIds: [], mentionIds: [], createdAt: "2026-10-28T12:00:00Z", flux: true, maxChargeUnits: 20000 };
+    session.enqueue(payload); await Promise.resolve(); await Promise.resolve();
+    payload.maxChargeUnits = 90000;
+    submit.mockResolvedValueOnce({ id: "request", conversationId: "room", state: "queued", chargingMode: "paid", accountingState: "pending", message: { ...message("invocation", "/flux Suggest checks"), clientId: "approved" } });
+    await session.retry(messageIdentity(session.snapshot()[0]));
+    expect(submit.mock.calls.map(call => call[0].maxChargeUnits)).toEqual([20000, 20000]);
+    expect(submit.mock.calls.map(call => call[0].clientId)).toEqual(["approved", "approved"]);
+    expect(fluxApi.quote).not.toHaveBeenCalled(); session.dispose();
+  });
   it("keeps identities scoped to the authenticated sender and destination", () => {
     const row = { ...message("pending"), clientId: "original-id" };
     expect(messageIdentity(row)).not.toBe(messageIdentity({ ...row, senderId: "bob" }));

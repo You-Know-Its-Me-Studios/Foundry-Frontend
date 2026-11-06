@@ -16,19 +16,18 @@ export const pages: Record<string, PageCopy> = {
     sections: [
       {
         id: "purpose",
-        title: "A Better Basis for Choosing Collaborators",
+        title: "Build with AI. Get better together.",
         body: (
           <>
             <p>
-              Finding someone interested in an idea is only a start. A useful
-              collaboration also needs evidence of ability, a manageable scope,
-              time to do the work, and terms both people understand.
+              Share what you are making, get useful feedback, and show how it improves.
+              Foundry welcomes honest experiments as well as usable releases. You do
+              not need an audience, a team, a paid plan or public source code to start.
             </p>
             <p>
-              Foundry brings those details together. Project pages show what
-              exists and what needs attention next. Profiles let people present
-              their contributions, tool experience, work history, and examples
-              someone else can inspect.
+              Foundry is where people discover and inspect work. Alloy is the workspace
+              for discussing, reviewing and revising it, using the same account.
+              Feedback stays attached to the version that was examined.
             </p>
             <p>
               Learning, collaboration, forming teams, hiring, finding paid work,
@@ -75,7 +74,7 @@ export const pages: Record<string, PageCopy> = {
               experience does not create an obligation to teach.
             </p>
             <p>
-              Hivecoding describes people developing a project together with AI.
+              Working together with AI still requires deliberate decisions.
               The useful part is the collaboration: deciding what to make,
               dividing responsibility, checking the results, and correcting what
               does not work.
@@ -153,108 +152,13 @@ export const pages: Record<string, PageCopy> = {
   "how-it-works": {
     title: "How It Works",
     intro:
-      "Show what you can do. Find the people or project you need. Agree on the contribution, then move the work forward together.",
+      "Discover something interesting. Inspect it, ask a useful question, make a revision, and keep the improvement connected to the work.",
     sections: [
-      {
-        id: "choose",
-        title: "Choose Where to Start",
-        body: <p>
-          Use the same account to collaborate, recruit, learn, buy or sell.
-          Explore <Link to="/learning">Learning</Link> for guides and work samples,
-          or <Link to="/marketplace">Marketplace</Link> for products with clear
-          delivery and license terms. Your workspace adds management areas as you use them.
-        </p>,
-      },
-      {
-        id: "prepare",
-        title: "Show Credible Work",
-        body: <>
-          <p className="how-it-works-step-lead">Give people evidence they can inspect.</p>
-          <p>
-            On your profile, show your disciplines, tools, experience, selected work
-            and actual contribution to team projects. Explain what you and AI
-            handled and how you checked the result. Set your hours, working
-            preferences and What I’m Open To; these can be acceptable alternatives.
-          </p>
-          <p>
-            Recruiting? Save a draft with a clear purpose, stage, next milestone
-            and meaningful evidence: a prototype, walkthrough, completed assets or
-            substantive design or technical work. A title and cover alone are not
-            enough. Explain what is complete, how AI is used and who reviews it.
-            Return to unfinished drafts before publishing.
-          </p>
-          <div className="how-it-works-links">
-            <Link to="/workspace/settings">Edit Your Profile</Link>
-            <Link to="/projects/new">Start a Project</Link>
-          </div>
-        </>,
-      },
-      {
-        id: "find",
-        title: "Find Your Collaboration",
-        body: <>
-          <p className="how-it-works-step-lead">Find a person or role that fits the work and commitment.</p>
-          <p>
-            Search people by skills, tools, availability, interests and arrangements.
-            Check work examples, working windows and commitment before inviting.
-            For projects, inspect the evidence, progress, role responsibilities and terms.
-            Apply with relevant work, an explanation and your availability.
-            Applying requires sign-in and verified email.
-          </p>
-          <p>
-            Track applications in Recruitment. Owners can shortlist, decline,
-            discuss or offer terms; invitations start a discussion, not membership.
-            Screening questions help compare relevant evidence. New proactive
-            introductions use the allowance shown before sending. Replies,
-            applications and existing collaboration conversations stay free.
-          </p>
-          <div className="how-it-works-links">
-            <Link to="/people">Find Collaborators</Link>
-            <Link to="/projects">Explore Projects</Link>
-          </div>
-        </>,
-      },
-      {
-        id: "agreement",
-        title: "Agree on the Contribution",
-        body: <>
-          <p className="how-it-works-step-lead">Set the scope, responsibilities and terms before work starts.</p>
-          <p>
-            Define disciplines, deliverables, hours or flexibility, duration,
-            working setup, the first milestone and any mentoring support. In the
-            project conversation, agree access, review, ownership, portfolio use,
-            credit and departure arrangements. Keep application or invitation
-            choices and recruitment status current.
-          </p>
-          <p>
-            Separate current compensation and its conditions from possible future
-            funding or employment. Check every part of hybrid compensation,
-            including conditional shares, equity or deferred cash. Accepting the
-            current offer revision records that revision and team membership;
-            a changed offer needs fresh review. Advertised cash does not mean
-            Foundry has collected or guaranteed payment.
-          </p>
-        </>,
-      },
-      {
-        id: "progress",
-        title: "Keep the Work Moving",
-        body: <>
-          <p className="how-it-works-step-lead">Share progress, confirm contributions and preserve the outcome.</p>
-          <p>
-            Owners publish updates and manage milestones. Members record contributions
-            and request collaborator confirmation. When work ships, pauses or ends,
-            keep outcomes, lessons and credit in a wrap-up.
-          </p>
-          <p>
-            Hivecoding means developing together with AI. People remain responsible
-            for decisions, review, permissions and commitments.
-          </p>
-          <div className="how-it-works-links">
-            <Link to="/workspace">Open Your Workspace</Link>
-          </div>
-        </>,
-      },
+      { id: "share-work", title: "Start with one honest piece of work", body: <><p>Browse <Link to="/explore">Explore</Link> without registering. Open the demo or artifact, read the creator's intent, and see the stage and limitations.</p><p><Link to="/share">Share your own work</Link> with a name, description, artifact or link, stage and concise AI disclosure. Keep a private draft or publish an experiment. Recruiting, selling and sharing are separate choices.</p></> },
+      { id: "feedback-loop", title: "Ask a question someone can answer", body: <><p>Request feedback on an exact version. Ask about one interaction, behavior, mechanic, asset or creative decision. The request opens the artifact and question together.</p><p>A reviewer can leave an observation without joining a team. Describe what you examined, what happened and what you did not check. You can pause or close requests when you have enough to work on.</p></> },
+      { id: "revision", title: "Show what changed", body: <><p>Save a new version with a revision note and the checks you actually performed. Link it to the feedback that helped. Earlier comments retain their original scope.</p><p>Addressing feedback is the creator's statement. A reviewer records a recheck separately. A checklist, payment, identity check or positive response does not certify overall quality.</p></> },
+      { id: "workspace", title: "Keep developing in Alloy", body: <><p><Link to="/alloy">Alloy</Link> provides personal and team workspaces, discussions, artifacts, version comparison and tasks. Turn feedback into a linked task and keep decisions findable. A personal workspace works without other members.</p><p>Private work stays private until explicitly published. Preview the selected version and notes before sharing; adjacent discussions, tasks and files are not automatically included.</p></> },
+
     ],
   },
   guidelines: {
@@ -271,6 +175,9 @@ export const pages: Record<string, PageCopy> = {
             discriminatory abuse, sexual harassment, or attempts to intimidate
             someone. Respect a person’s decision to decline, leave, or stop a
             conversation. Do not evade a block or recruit others to target them.
+            Critique work and claims, not someone’s choice to use or avoid AI.
+            Contextual discussion of rights, consent, reliability, attribution, labor,
+            bias and environmental impact is welcome; repetitive ideological attacks are not.
           </p>
         ),
       },
@@ -303,8 +210,11 @@ export const pages: Record<string, PageCopy> = {
             responsibilities you handled, and how you reviewed the output. Do
             not pass generated material off as someone else’s work, imply a
             human contribution you did not make, or conceal limitations that
-            matter to a collaborator. Check accuracy, safety, and usage rights
-            before sharing or shipping.
+            matter to someone inspecting it. An honest rough prototype belongs here.
+            State what you checked and what you have not checked; do not claim
+            production readiness without supporting evidence. AI suggestions are
+            not human reviews or proof that a test ran. AI detectors alone are
+            not conclusive evidence of authorship.
           </p>
         ),
       },

@@ -308,12 +308,13 @@ export const alloyApi = {
       "GET", undefined, { signal },
     ),
   fluxConversation: () => request<Conversation>("/alloy/flux/conversation", "POST", {}),
-  startDirectMessage: (input: { recipientId: string; body: string; clientId: string }) =>
+  startDirectMessage: (input: { recipientId: string; body: string; clientId: string; maximumIntroductionCharge?: number }) =>
     request<Conversation>("/alloy/direct-messages", "POST", input),
   createConversation: (input: {
     kind: "dm" | "group";
     subject: string;
     participantIds: string[];
+    maximumIntroductionCharge?: number;
     clientId: string;
   }) => request<Conversation>("/alloy/conversations", "POST", input),
   conversationAction: (

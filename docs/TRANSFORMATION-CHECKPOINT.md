@@ -1,52 +1,46 @@
 # Foundry + Alloy transformation checkpoint
 
-Status: INCOMPLETE. This is the first sharing foundation slice, not a completed product transformation.
+Status: LOCAL IMPLEMENTATION VERIFIED; RELEASE PENDING, 2026-11-06. This compact checkpoint replaces the chronological scratch log. No commits, pushes, deployments, production migrations, live billing changes, or real messages have been performed. Do not release a partial transformation.
 
-## Baseline and isolation
+## Authority and baseline
 
-Frontend baseline fa0c8def889fe22d09b56d7f9f4eec6894116123; backend baseline 2c871a8d97e9180cb2262eeeffeae9186b5e2772. Both isolated worktrees use branch feat/work-transformation under ../.worktrees/transformation-{frontend,backend}. Original Frontend and Backend working changes remain untouched. Dependency directories are junctions to the installed baseline dependencies; no environment or credentials were copied.
+Work directly in existing Frontend and Backend main branches. The required clean status/fetch/switch/pull/hash gate passed before editing. Baseline Frontend HEAD/origin/main: `55c9e26c76f9a284f56b9d55920d910b1412abb9`; Backend: `7074bbe4a255dc2ae1051303d4193fe3456a2c14`. Those remain the local commits; intended work is uncommitted. No branches, clones, worktrees or API publishing. Only the launch-root AGENTS.md governs. Tests/builds/visual QA and eventual CLI pushes to both main branches are authorized, but only after the entire brief is implemented and verified. Main triggers existing Cloudflare/Render hosting; no separate deployment command.
 
-Main is connected to Cloudflare frontend and Render backend deployment. Do not merge, deploy, migrate production, change billing, or send messages. No push is needed for the local review requested here.
+Never run normal Backend dev with hosted .env. Local real-app checks use Frontend/tests/transformation/server.ts: isolated MongoMemoryReplSet, TestMailer/TestStorage, backend3029/fixture3030/Vite5196. Provider stubs do not establish external provider operation. Required independent security reviewer `/root/work_security_review` last reported no outstanding concrete source finding; no runtime or release approval.
 
-## Implementation map and route decision
+## Implemented relationships and journeys
 
-Reuse Project as canonical work identity, preserving IDs, existing evidence and disclosure. Reuse Alloy artifact/iteration/observation relationships for future versioned feedback after tracing their authorization. Do not introduce a duplicate Work collection.
+- Project remains canonical work identity/ACL; IDs, recruitment and commerce retained. Additive work versions, scoped feedback requests/observations, separate creator response and reviewer recheck, follows, private drafts, learning output, publication audit and measurement. Per-work revision fences and idempotent keys; no blanket backfill or historical approval manufacture.
+- Atomic lightweight draft/public sharing needs no role, seller setup or paid action. Exact selected-version public projections exclude adjacent private legacy fields across direct/catalog/discovery/media/metadata/AI routes. Private comments retain original audience. Publication preview and revoke are explicit. Critical rollback boundary below.
+- Homepage/new navigation use the brief's promise, actual work and clearly labeled functional timer demonstration. Explore/Feedback/Learn/People primary; Opportunities/Marketplace secondary. New /work/:id retains old IDs/deep links. Dark/light/system preference; obsolete vortex/assets removed after consumer trace. Alloy loaded lazily.
+- Deterministic per-creator discovery turns, chronological browsing, unanswered requests and substantive revisions. No paid/follower/AI-vendor ranking. Open-request bound5 and stale14-day cue; opted-in reviewer availability1–5 expires7days; MFA staff curation/audit.
+- Public feedback retains exact work/version/question; creator-addressed differs from reviewer-rechecked. Tasks link back to canonical feedback/version without copying private text. Profiles display inspectable contributions/reviews and teammate scope. Reports, MFA moderation history, appeals; no volume-based automatic conviction.
+- Alloy personal workspace, same-account scoped SSO, contextual work bridge, exact owned artifact excerpt publication. Existing comparison/annotations and durable decisions retained. Production-browser coverage passes for comparison at360/390/768/1440, original-version annotations, selected publication/revocation and durable decision backlinks.
+- Five practical learning goals aggregate current available formats, private output/progress and optional publication. Challenge author review is explicit for an accessible published version; learning continues without waiting. Course entitlements and historical versions preserved.
+- Flux filters before bounded pages, current Courses/Challenges/Resources/Work; >200 fixtures; current access checked on stored answers/pins. Explicit1000 scan limit. Selected-version AI quote/action includes only approved text/scope/hash, estimate/max/balance and stable retry, private response; current source reauthorized. AI labels never claim execution. Temporary exact old saved-agent contract compatibility in src/flux/pre-transform-contract.ts; removal requires owner-controlled provider contract update and old-session drain, not performed.
+- Selected-version Markdown export scopes loaded feedback/checks/limits/credits/rechecks and labels snapshot coverage. Creative types expanded coherently across sibling-generated Work contract.
+- Proposed free peer contact entitlement flag defaults false; existing balances/contracts and current commercial boundary preserved. No live billing changes. In-app work feedback itself is free.
+- Minimal90-day first-party outcome events separate member/staff/demo/AI, exclude private contents. Meaningful improvement requires a substantive currently public revision linked to helpful feedback from another human; no trivial edit count.
+- Read-only upgrade assessment CLI requires loopback without URI options/credentials and isolated foundry_restore_* or foundry_test_* DB; directConnection prevents remote discovery. SHA256 sorted BSON/EJSON inventory includes financial, learning, work and AI money; consistency findings and no writes. Fixture tests passed; no restored-production run.
 
-Route map before navigation changes (navigation changes NOT implemented): /explore will browse creations; /feedback will browse contextual requests; /learn will aggregate available formats; /people stays the people directory. /projects/:id and /projects/:id/edit remain canonical existing work/detail routes in this slice; /work aliases require a later Worker/SEO/deep-link decision. /opportunities will separately expose recruitment, /marketplace remains commerce, /alloy remains workspace entry. Existing /learning routes and Alloy hub/room/message URLs must remain supported with existing access and query context.
+## Latest verification and fixes
 
-## Implemented
+- Backend full suite: **1,205/1,205 passed, zero failed/skipped**, 613.76s; typecheck and production build passed. Reports: artifacts/transformation/unit-results-current.json, unit-current.log and build-current.log. Original baseline was1,150total/1,047passed/77failed/26skipped; fixtures repaired for current onboarding, inspected course-owned galleries, scoped reads and cross-app SSO. No real-provider success inferred.
+- Frontend full suite before the final Worker fix: **601/601 passed, zero failed/skipped**; typecheck, sibling contract comparison and production build passed. Final rerun after extracting fluxApi.ts and removing the small form dynamic import passed601/601 in32.56s, with typecheck/contract comparison/build also passed.
+- Production-build browser suite: **8/8 passed in1.2m**, actual local React/Express/MongoDB. Includes central creation→version1 feedback→version2 addressing→reviewer recheck, personal workspace/linked task/comparison/decision, selected excerpt publication/revocation, private learning/self-check/author review, export and AI cost confirmation (provider stub), public keyboard/reflow and local performance. Final rerun after the frontend fix/build passed8/8 in1.2m. Report e2e-production-current.log. Production API build restored afterwards and Worker98cases passed again.
+- Local workerd **98/98 HTTP cases passed** after repairing an async initialization cycle. AI delivery imported its API from the Flux screen, pulling state back into itself; API/types/credit formatting now live in fluxApi.ts. WorkAssistance no longer imports heavy Alloy UI and its small form no longer introduces a dynamic module cycle through shared UI. Existing development adapter and Wrangler configuration restored unchanged. Independent source reviewer found no concrete regression in this extraction.
+- Genuine defects fixed during verification: CourseFiles upload-batch order now follows selected order despite asynchronous inspection, preserving unrelated files; saved CourseEditor clears stale errors. Backend upcoming sessions convert legacy timezone date strings before sort/pagination without rewriting history.
+- Production local lab: six cold homepage samples at390/1440, mobile4xCPU/80ms/10Mbps; report performance-lab.json. No heavy AlloyApp bundle on public home. Local timing is not field INP or p75. Final report records exact new samples.
+- Axe selected dark/light public/work screens: no reported violations. Keyboard focus18tabs across6public routes at390,320CSS-pixel reflow, reduced-motion preference and360/390/768/1440 captures passed. Screen reader/native browser zoom not certified.
+- npm production dependency audits:0vulnerabilities both. Semgrep1.183.0 repository rules: frontend319files/no findings/no errors; backend214files/no findings, existing auth.ts101–104 partial-parse warning (source inspected; typecheck passed). Gitleaks8.30.1 history and current runtime scans pass both. Docker engine unavailable, so scanner-image validation was not run; no device restart.
+- Security/source review found no outstanding concrete blocker. No live payment, identity, signing, storage/scanner or AI provider transaction has been exercised. No production database restore assessment supplied.
 
-- Separate sharingChecklist/publicationChecklist from recruitmentChecklist in both repositories. Honest unchecked work may be published with an inspectable artifact and disclosure without roles, compensation, or seller setup.
-- Project editor defaults new work to closed recruitment. Solo flow omits scope/team/role steps, makes stack/platform optional, and asks for checks and limitations.
-- Explicit publication writes server-owned workPublishedAt. Save preserves that marker rather than accepting client values. Existing records without it retain legacy recruitment visibility; no blanket backfill opens old closed listings.
-- Public database queries, domain reads, catalog projection, public documents, and invalidation observe the marker while retaining private/draft/hidden and blocked-account conditions.
-- Explicitly shared work remains discoverable when recruitment closes. Recruitment activation and role reopening retain recruitment validation. Opportunity catalog filters/counts, public role pages and sitemap still require active/interest recruitment. Closed work detail no longer advertises role links.
-- Existing commercial accounting and file validation remain untouched.
-- Added solo publication/private revocation integration case; updated lifecycle expectations for explicit new publication; retained legacy eligibility cases.
+## Next actions
 
-## Evidence and limitations
+1. Final local regression/build/browser/Worker checks passed. Preserve production API build; nolocalhost API build may be shipped.
+2. Exact results/capture manifest/performance/provider limits recorded in Frontend/docs/TRANSFORMATION-ACCEPTANCE.md; data/recovery in Backend/docs/WORK-DATA-AND-RECOVERY.md. Read-only hosting confirms original baseline commits still live before push. Use verify-transformation-release.mjs for anonymous route/asset/API checks after automatic deployment; no provider writes.
+3. Review both intended diffs/status. Only when complete and verified: stage intended files, commit BOTH existing main branches, CLI push BOTH (never force), verify origin hashes and automatically deployed frontend/backend revisions plus safe live routes. No real user writes or messages. Report failures honestly.
 
-Baseline and final frontend/backend typechecks passed. git diff --check passed. Baseline npm test in BOTH repositories failed before tests executed: child-process spawn EPERM. Production builds in BOTH repositories reached bundling and failed with spawn EPERM. This is an environment restriction, not an assertion failure; passing typechecks do not prove runtime behavior.
+## Critical recovery constraint
 
-No end-to-end, browser, screenshot, accessibility, Worker/delivery or provider/security execution evidence exists for this slice. No live integrations were exercised. Test/build logs are ignored local files baseline-tests.log and transformation-build.log in each worktree.
-
-Independent source review identified role-reopening validation and opportunity-discovery coupling; corrections were implemented. Catalog/detail corrections require final runtime validation. Do not merge this incomplete checkpoint as a finished transformation.
-
-## Migration and recovery
-
-No migration has run or is required for this additive marker. Existing IDs, histories, memberships, orders, balances, enrollments, agreements and private visibility remain. Historical listings opt into independent work visibility only through an explicit owner publish action. Before any future rollout, test representative legacy and new records locally. Revert these commits to restore old code; retain the additive marker and user records, understanding that old code hides solo work without open recruitment. Do not delete work or financial records during recovery. A final release plan must account for that rollback visibility change.
-
-## Remaining acceptance criteria and exact next actions
-
-1. Run both full test suites, builds and frontend Worker checks in an authorized environment that permits required child processes. Reconcile any remaining tests asserting old publication semantics. Exercise solo sharing, closed recruitment, direct/public/metadata/media reads, and private revocation against a local replica set. Add focused tests for reopening incomplete roles and closed opportunities.
-2. Finish lightweight editor UX, including switching recruitment on/off mid-draft, direct step links, preserved drafts, all validation labels and return destinations. Confirm save/publish API behavior rather than relying on the mock.
-3. Implement canonical versioned feedback, requests, reviewer rechecks, revision outcomes and task links end to end (acceptance 5-10, 17-18, 33).
-4. Implement public discovery/fair ranking/follows/activity and profile evidence (1-2, 11-12, 32-35); homepage, tokens, navigation, accessible responsive design and truthful examples (30-32). No marketing redesign has been done.
-5. Complete Alloy public demonstration, solo/team workspace workflows and explicit artifact publication preview/audit/revocation (13-18, 26).
-6. Connect goal-based learning and submissions/revisions, then fix Flux retrieval before limits and current learning types with stored-answer authorization/charging tests (19-25).
-7. Prepare entitlement migration proposal behind disabled rollout, moderation/reviewer operations, instrumentation, launch and rollback documentation (27-29 and all cross-cutting requirements).
-8. Validate all 35 user acceptance scenarios in the real local app; capture desktop/mobile at 360, 390, 768 and 1440 and keyboard/accessibility evidence. No scenario is currently certified end to end.
-
-## Owner launch checklist (not executed)
-
-Inventory authorized real work; label every example; identify actual initial reviewers and capacity; define a bounded review queue and availability; choose focused invitation targets without sending invitations; measure meaningful improvements and unanswered requests separately from AI activity. Confirm proposed entitlements and configured AI allowance before advertising them. No arbitrary prices, refund promises or response guarantees have been chosen.
+An old backend that ignores publicationMode:selected-version can expose adjacent retained private fields. Never roll back to that reader while selected-version work is public. Preserve projection/ACL gates in a forward repair, or require separately authorized revocation preparation before older-reader rollback. Do not drop work, original comments, licenses, balances, orders, enrollments, agreements or AI money records. This task does not authorize production migration or bulk revocation.

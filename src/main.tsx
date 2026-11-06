@@ -1,18 +1,21 @@
+import React from "react";
+import { WorkReportsPage } from "./work/Reports";
+import { ActivityPage } from "./work/Activity";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
 import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
-import { MyFiles } from "./files/MyFiles";
+const MyFiles = React.lazy(() => import("./files/MyFiles").then(module => ({ default: module.MyFiles })));
 import { News } from "./pages/News";
 import { Security, MfaChallenge } from "./pages/Security";
-import { PortfolioWizard } from "./pages/PortfolioWizard";
+const PortfolioWizard = React.lazy(() => import("./pages/PortfolioWizard").then(module => ({ default: module.PortfolioWizard })));
 import { ManageFollowing } from "./pages/Following";
 import { SavedSearchList } from "./components/SavedSearches";
 import { LearningStart } from "./pages/BeginLearning";
 import { NotificationPreferences } from "./pages/NotificationPreferences";
 import { StartSelling } from "./pages/StartSelling";
-import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
-import { AlloyApp, AlloyUnreadBridge } from "./alloy/AlloyApp";
+import { AlloyUnreadBridge } from "./alloy/state";
+const AlloyApp = React.lazy(() => import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp })));
 import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
 import { isFoundryHost } from "./domain/site-hosts";
 import ReactDOM from "react-dom/client";
@@ -44,22 +47,19 @@ import { Discovery } from "./pages/Discovery";
 import { ProjectDetail, RoleDetail, PersonDetail } from "./pages/Details";
 import { Information, Help } from "./pages/Information";
 import { SignIn as DemoSignIn, Onboarding, Preview } from "./pages/Account";
-import {
-  Dashboard,
-  WorkspaceProjects,
-  Saved,
-  Following,
-  Notifications,
-  Settings,
-} from "./pages/Workspace";
-import {
-  Recruitment,
-  ApplicationDetail,
-  InvitationDetail,
-  OfferDetail,
-} from "./pages/Recruitment";
+const Dashboard = React.lazy(() => import("./pages/Workspace").then(module => ({ default: module.Dashboard })));
+const WorkspaceProjects = React.lazy(() => import("./pages/Workspace").then(module => ({ default: module.WorkspaceProjects })));
+const Saved = React.lazy(() => import("./pages/Workspace").then(module => ({ default: module.Saved })));
+const Following = React.lazy(() => import("./pages/Workspace").then(module => ({ default: module.Following })));
+const Notifications = React.lazy(() => import("./pages/Workspace").then(module => ({ default: module.Notifications })));
+const Settings = React.lazy(() => import("./pages/Workspace").then(module => ({ default: module.Settings })));
+const Recruitment = React.lazy(() => import("./pages/Recruitment").then(module => ({ default: module.Recruitment })));
+const ApplicationDetail = React.lazy(() => import("./pages/Recruitment").then(module => ({ default: module.ApplicationDetail })));
+const InvitationDetail = React.lazy(() => import("./pages/Recruitment").then(module => ({ default: module.InvitationDetail })));
+const OfferDetail = React.lazy(() => import("./pages/Recruitment").then(module => ({ default: module.OfferDetail })));
 
-import { Manage, Moderation } from "./pages/Manage";
+const Manage = React.lazy(() => import("./pages/Manage").then(module => ({ default: module.Manage })));
+const Moderation = React.lazy(() => import("./pages/Manage").then(module => ({ default: module.Moderation })));
 import { Unavailable, RequireSession } from "./components/ui";
 import { Learning } from "./pages/Learning";
 import { CourseCatalog, CourseLibrary, LearningHome } from "./courses/CourseCatalog";
@@ -72,9 +72,13 @@ import { CourseReader } from "./courses/CourseReader";
 import { OnboardingGate } from "./onboarding/Gate";
 import { RequiredOnboarding } from "./onboarding/Onboarding";
 import { Pricing } from "./pages/Pricing";
-import { Billing } from "./pages/Billing";
+const Billing = React.lazy(() => import("./pages/Billing").then(module => ({ default: module.Billing })));
 import { WorkHub } from "./pages/WorkHub";
-import { CommunityEditor } from "./pages/CommunityEditor";
+import { ExploreWork, WorkPage } from "./work/Work";
+import { ShareWork } from "./work/ShareWork";
+import { MyWork } from "./work/MyWork";
+import { WorkExamplePage } from "./work/Example";
+const CommunityEditor = React.lazy(() => import("./pages/CommunityEditor").then(module => ({ default: module.CommunityEditor })));
 import { CommunityDetail } from "./pages/CommunityDetail";
 import { PublicPortfolio, Publishing } from "./pages/Portfolio";
 import { CustomPortfolio } from "./pages/CustomPortfolio";
@@ -107,6 +111,7 @@ import "./shell.css";
 import "./home.css";
 import "./collections.css";
 import "./components/notifications.css";
+import "./appearance.css";
 import { MarketplaceDemo } from "./pages/MarketplaceDemo";
 import { SellerAgreement } from "./pages/SellerAgreement";
 import "./mobile.css";
@@ -122,7 +127,7 @@ function AlloyRoute() {
         <a href={ALLOY_PRODUCTION_URL}>Open Alloy on Foundry</a>
       </div>
     );
-  return <AlloyApp />;
+  return <React.Suspense fallback={<div className="work-page" role="status">Opening Alloy workspace…</div>}><AlloyApp /></React.Suspense>;
 }
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
 function LegacyProduct() {
@@ -149,7 +154,7 @@ function ExistingEditorRoute() {
   ) : kind === "partners" ? (
     <Navigate replace to="/marketplace" />
   ) : (
-    <CommunityEditor />
+    <DeferredView><CommunityEditor /></DeferredView>
   );
 }
 // Independently entered working tools retain the shared shell and resource owner.
@@ -165,7 +170,7 @@ const MarketplaceLibrary = React.lazy(() => import("./pages/MarketplaceWorkspace
 const MarketplaceSupport = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceSupport })));
 const MarketplaceAdministration = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceAdministration })));
 function DeferredView({ children }: { children: React.ReactNode }) {
-  return <React.Suspense fallback={<div className="data-state data-state-section" role="status">Loading page controls�</div>}>{children}</React.Suspense>;
+  return <React.Suspense fallback={<div className="data-state data-state-section" role="status">Loading page controls…</div>}>{children}</React.Suspense>;
 }
 
 function RouteError() {
@@ -212,6 +217,16 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
       { index: true, element: <Home /> },
       { path: "news", element: <News /> },
       { path: "projects", element: <Discovery /> },
+      { path: "explore", element: <ExploreWork /> },
+      { path: "feedback", element: <ExploreWork feedback /> },
+      { path: "share", element: <ShareWork /> },
+      { path: "my-work", element: <MyWork /> },
+      { path: "activity", element: <ActivityPage /> },
+      { path: "work-reports", element: <WorkReportsPage /> },
+      { path: "work-example", element: <WorkExamplePage /> },
+      { path: "work/:workId", element: <WorkPage /> },
+      { path: "opportunities", element: <Discovery /> },
+      { path: "learn", element: <LearningHome /> },
       { path: "people", element: <Discovery people /> },
       { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
       { path: "projects/new", errorElement: <RouteError />, element: <DeferredView><ProjectEditor /></DeferredView> },
@@ -343,16 +358,16 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
         path: "workspace",
         element: <WorkspaceLayout />,
         children: [
-          { index: true, element: <Dashboard /> },
-          { path: "projects", element: <WorkspaceProjects /> },
-          { path: "recruitment", element: <Recruitment /> },
+          { index: true, element: <DeferredView><Dashboard /></DeferredView> },
+          { path: "projects", element: <DeferredView><WorkspaceProjects /></DeferredView> },
+          { path: "recruitment", element: <DeferredView><Recruitment /></DeferredView> },
           {
             path: "applications/:applicationId",
-            element: <ApplicationDetail />,
+            element: <DeferredView><ApplicationDetail /></DeferredView>,
           },
-          { path: "invitations/:invitationId", element: <InvitationDetail /> },
-          { path: "offers/:offerId", element: <OfferDetail /> },
-          { path: "saved", element: <Saved /> },
+          { path: "invitations/:invitationId", element: <DeferredView><InvitationDetail /></DeferredView> },
+          { path: "offers/:offerId", element: <DeferredView><OfferDetail /></DeferredView> },
+          { path: "saved", element: <DeferredView><Saved /></DeferredView> },
           { path: "following", element: <ManageFollowing /> },
           {
             path: "searches",
@@ -363,22 +378,22 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
               </div>
             ),
           },
-          { path: "updates", element: <Following /> },
-          { path: "notifications", element: <Notifications /> },
-          { path: "files", element: <MyFiles /> },
+          { path: "updates", element: <DeferredView><Following /></DeferredView> },
+          { path: "notifications", element: <DeferredView><Notifications /></DeferredView> },
+          { path: "files", element: <DeferredView><MyFiles /></DeferredView> },
           {
             element: <AccountLayout />,
             children: [
-              { path: "settings", element: <Settings /> },
+              { path: "settings", element: <DeferredView><Settings /></DeferredView> },
               { path: "account", element: <AccountSettings /> },
               { path: "security", element: <Security /> },
               {
                 path: "notifications/preferences",
                 element: <NotificationPreferences />,
               },
-              { path: "billing", element: <Billing /> },
+              { path: "billing", element: <DeferredView><Billing /></DeferredView> },
               { path: "publishing", element: <Publishing /> },
-              { path: "portfolio/:id", element: <PortfolioWizard /> },
+              { path: "portfolio/:id", element: <DeferredView><PortfolioWizard /></DeferredView> },
             ],
           },
           { path: "learning", element: <WorkHub /> },
@@ -401,8 +416,8 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
           { path: "analytics", element: <EngagementAnalytics /> },
         ],
       },
-      { path: "manage/:projectId/:tab?", element: <Manage /> },
-      { path: "moderation", element: <Moderation /> },
+      { path: "manage/:projectId/:tab?", element: <DeferredView><Manage /></DeferredView> },
+      { path: "moderation", element: <DeferredView><Moderation /></DeferredView> },
       { path: "moderation/courses", errorElement: <RouteError />, element: <RequireSession><DeferredView><CourseModeration /></DeferredView></RequireSession> },
       { path: "moderation/courses/:courseId", errorElement: <RouteError />, element: <RequireSession><DeferredView><CourseModeration /></DeferredView></RequireSession> },
       { path: "*", element: <Unavailable /> },

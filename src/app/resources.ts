@@ -16,7 +16,7 @@ export function resourceReferences(value: unknown, ids: Set<string>): boolean {
 export function resourceEntity(path: string) {
   const [pathname, search] = path.split("?");
   if (/^\/data\/(?:project|person)$/.test(pathname)) return new URLSearchParams(search).get("targetId") || undefined;
-  return pathname.match(/^\/(?:projects|profiles|courses|alloy\/(?:communities|conversations|artifacts|requests)|marketplace\/(?:products|stores)|community\/[^/]+)\/([^/]+)(?:\/|$)/)?.[1];
+  return pathname.match(/^\/(?:work|projects|profiles|courses|alloy\/(?:communities|conversations|artifacts|requests)|marketplace\/(?:products|stores)|community\/[^/]+)\/([^/]+)(?:\/|$)/)?.[1];
 }
 
 /** One retained server response, independent of the lifetime of its route. */

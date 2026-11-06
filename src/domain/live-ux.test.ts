@@ -63,19 +63,19 @@ describe("Live UX Defaults and Navigation", () => {
   });
   it("routes missing publication requirements to their actual steps", () => {
     expect(checklistDestination("A public evidence artifact with a link")).toBe(
-      2,
+      1,
     );
     expect(
       checklistDestination(
         "Role “Engineer”: valid compensation and complete collaboration terms",
       ),
-    ).toBe(6);
-    expect(checklistDestination("A defined next milestone")).toBe(3);
+    ).toBe(5);
+    expect(checklistDestination("A defined next milestone")).toBe(2);
     expect(
       checklistDestination(
         "AI tools, responsibilities and human review process",
       ),
-    ).toBe(4);
+    ).toBe(3);
   });
   it("preserves product spellings while correcting unit labels", () =>
     expect(

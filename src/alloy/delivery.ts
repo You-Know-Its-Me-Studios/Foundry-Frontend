@@ -1,5 +1,5 @@
 import { alloyApi, type Message } from "./api";
-import { fluxApi } from "./Flux";
+import { fluxApi } from "./fluxApi";
 import type { LiveEvent } from "./live";
 import { ServiceError } from "../domain/models";
 import { ConversationCache } from "./retained";
@@ -15,6 +15,7 @@ export type OutgoingMessage = Readonly<{
   mentionIds: string[];
   createdAt: string;
   flux: boolean;
+  maxChargeUnits?: number;
 }>;
 export type TimelineMessage = Message & {
   delivery?: "pending" | "failed" | "rejected";
@@ -51,7 +52,6 @@ export class MessagingSession {
     string,
     {
       payload: OutgoingMessage;
-      maximum?: number;
       running: boolean;
       generation: number;
     }
@@ -161,26 +161,14 @@ export class MessagingSession {
     try {
       let message: Message;
       if (payload.flux) {
-        if (item.maximum === undefined) {
-          const quote = await fluxApi.quote(
-            payload.conversationId,
-            payload.body,
-            new AbortController().signal,
-          );
-          if (!quote.enabled)
-            throw new ServiceError(
-              "PERMISSION",
-              quote.reason || "Flux is temporarily unavailable.",
-            );
-          item.maximum = quote.maximumUnits;
-        }
+        if (!Number.isSafeInteger(payload.maxChargeUnits) || payload.maxChargeUnits! < 0) throw new ServiceError("VALIDATION", "Review the AI scope and maximum charge before submitting this request.");
         if (!current()) return;
         const result = await fluxApi.submit({
           conversationId: payload.conversationId,
           clientId: payload.clientId,
           body: payload.body,
           threadId: payload.threadId,
-          maxChargeUnits: item.maximum,
+          maxChargeUnits: payload.maxChargeUnits!,
         });
         if (!result.message)
           throw new Error(

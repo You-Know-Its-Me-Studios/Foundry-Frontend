@@ -64,7 +64,7 @@ describe("Publication validation and accessible errors", () => {
       }),
     );
     expect(html).toContain('aria-invalid="true"');
-    expect(html).toMatch(/aria-describedby="[^" ]+-hint [^" ]+-error"/);
+    expect(html).toMatch(/aria-describedby="[^" ]+-hint [^" ]+-error [^" ]+-required"/);
     expect(html).toContain('data-field="headline"');
   });
   it("retains field identifiers and shows a repeated general error only once", () => {

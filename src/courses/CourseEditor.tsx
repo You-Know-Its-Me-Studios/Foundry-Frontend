@@ -83,7 +83,7 @@ function CourseEditorBody({id,profileId}:{id:string;profileId:string}){
  const blocker=useBlocker(({currentLocation,nextLocation})=>!allowLeave.current&&(editor.hasUnsaved()||uploading)&&currentLocation.pathname!==nextLocation.pathname);
  useEffect(()=>{if(!uploading)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[uploading]);
  async function run(action:()=>Promise<void>){if(lock.current)return;lock.current=true;setPending(true);setError(undefined);try{await action();}catch(value){if(alive.current&&!(value instanceof DOMException&&value.name==="AbortError")){const failure=courseFormError(value);setError(failure);if(failure instanceof ServiceError){const entries=Object.entries(failure.fields).map(([path,message])=>({path:courseErrorPath(path),message:courseFieldMessage(message)}));setIssues(entries);if(entries[0])jump(entries[0].path);}}}finally{lock.current=false;if(alive.current)setPending(false);}}
- async function saveDraft(){await editor.flush();}
+ async function saveDraft(){await editor.flush();if(alive.current)setIssues([]);}
  function createFirstLesson(){const lessonId=crypto.randomUUID();change(current=>addLesson(current,undefined,undefined,lessonId).data);select("lesson",lessonId);}
  async function preview(kind:"course"|"listing"|"lesson"|"assessment",contentId?:string){
   await editor.flush();if(editor.hasUnsaved())throw new Error("Save your latest changes before previewing.");

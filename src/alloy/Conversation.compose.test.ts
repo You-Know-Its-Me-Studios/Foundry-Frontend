@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   search: vi.fn(),
   personLookup: vi.fn(),
   flux: vi.fn(),
+  quote: vi.fn(),
   app: { data: { session: { profileId: "me" } }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false }, services: { media: { url: vi.fn() } }, resources: undefined as unknown as PageResourceCache, application: "alloy", appLoading: false },
   person: { id: "me", name: "Me" },
 }));
@@ -26,7 +27,7 @@ vi.mock("../app/state", () => ({
   usePerson: () => mocks.person,
 }));
 vi.mock("../services/api", async importOriginal => ({
-  ...(await importOriginal<object>()), request: vi.fn(), isDemoMode: false, isLocalMockMode: false,
+  ...(await importOriginal<object>()), request: mocks.quote, isDemoMode: false, isLocalMockMode: false,
 }));
 vi.mock("./api", () => ({
   alloyApi: { createConversation: mocks.create, startDirectMessage: mocks.direct, directory: mocks.search, person: mocks.personLookup, fluxConversation: mocks.flux },
@@ -90,6 +91,7 @@ beforeEach(() => {
   mocks.search.mockReset().mockResolvedValue({ people: [profile], bots: [] });
   mocks.personLookup.mockReset().mockResolvedValue(profile);
   mocks.flux.mockReset().mockResolvedValue({ id: "private-flux" });
+  mocks.quote.mockReset().mockResolvedValue({ cost: 1, remaining: 10, unlimited: false });
   mocks.alloy = {
     home: { profileId: "me", communities: [], requests: [], conversations: [] },
     loading: false,
@@ -131,6 +133,7 @@ it("waits for authorized navigation before resolving a recipient and opens the s
     participantIds: ["bob"],
     subject: "",
     clientId: expect.any(String),
+    maximumIntroductionCharge: 1,
   });
   expect(mocks.direct).not.toHaveBeenCalled();
   expect(pathname).toBe("/alloy/messages/created");
@@ -210,7 +213,7 @@ it("changes recipient selection without navigating or sending and deliberately o
   expect(mocks.create).not.toHaveBeenCalled();
   expect(mocks.direct).not.toHaveBeenCalled();
   await openConversation();
-  expect(mocks.create).toHaveBeenCalledWith({ kind: "group", participantIds: ["bob", "jane"], subject: "", clientId: expect.any(String) });
+  expect(mocks.create).toHaveBeenCalledWith({ kind: "group", participantIds: ["bob", "jane"], subject: "", clientId: expect.any(String), maximumIntroductionCharge: 2 });
 });
 
 it("preserves the Flux recipient deep link without sending a prompt", async () => {
