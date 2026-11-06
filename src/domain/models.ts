@@ -193,6 +193,8 @@ export interface Evidence {
   mediaId?: Id;
 }
 export interface Project extends DemoMetadata {
+  /** Set only by explicit publication; legacy visibility remains unchanged. */
+  workPublishedAt?: ISODate;
   editingRevision?: number;
   openRoleCount?: number;
   compensationKinds?: string[];
@@ -529,7 +531,7 @@ export interface OfferInput {
 }
 export type ProjectInput = Omit<
   Project,
-  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory" | "editingRevision" | "completed"
+  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory" | "editingRevision" | "completed" | "workPublishedAt"
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =

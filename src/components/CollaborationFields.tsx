@@ -227,7 +227,7 @@ export function RecruitmentFields({
 }) {
   return (
     <div className="recruitment-settings-fields">
-      <Field label="Recruitment Status" hint="Public discovery requires an open role and active recruitment or introductions. Closing recruitment keeps the project available to its owner and team.">
+      <Field label="Recruitment Status" hint="Recruitment is optional. Newly published work stays public when recruitment closes. Older listings retain their existing visibility until you republish them.">
         <select
           value={value.recruitment}
           onChange={(e) =>
