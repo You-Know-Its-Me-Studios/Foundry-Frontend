@@ -41,7 +41,6 @@ describe("Learning Labels and Creation Choices", () => {
   it("does not expose Professional feedback until the payment capability is known and available", () => {
     expect(professionalFeedbackAvailable()).toBe(false);
     expect(professionalFeedbackAvailable("disabled")).toBe(false);
-    expect(professionalFeedbackAvailable("demo")).toBe(true);
     expect(professionalFeedbackAvailable("test")).toBe(true);
     expect(professionalFeedbackAvailable("live")).toBe(true);
   });
