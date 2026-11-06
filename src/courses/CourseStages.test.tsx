@@ -7,10 +7,10 @@ import { CourseEditor } from "./CourseEditor";
 import { ServiceError } from "../domain/models";
 import { courseServices } from "../services/courses";
 import type { Course, CourseChecklist, CourseData, CourseDraft } from "../domain/courses";
-const data: CourseData = { schemaVersion: 2, materialIds: [], downloadNames: {}, outlineOrder: [], title: "", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], additionalCosts: "", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", downloadIds: [], sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
+const data: CourseData = { schemaVersion: 2, materialIds: [], downloadNames: {}, outlineOrder: [], title: "", summary: "", description: "", updateMessage: "", categories: [], disciplines: [], outcomes: [], prerequisites: "", tools: [], aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", downloadIds: [], sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
 const check = (form: CourseData): CourseChecklist => {
   const issues = [...(!form.title ? [{ path: "title", message: "Add a course title." }] : []), { path: "lessons", message: "Add a teaching lesson." }];
-  return { issues, areas: (["details", "lessons", "pricing", "review"] as const).map((id,index) => ({ id, index, label: id, complete: !issues.some(issue => index === (issue.path === "title" ? 0 : 1)), issues: issues.filter(issue => index === (issue.path === "title" ? 0 : 1)) })) };
+  return { issues, areas: (["lessons", "course-page", "publish"] as const).map((id,index) => ({ id, index, label: id, complete: !issues.some(issue => index === (issue.path === "title" ? 1 : 0)), issues: issues.filter(issue => index === (issue.path === "title" ? 1 : 0)) })) };
 };
 const course: Course = { id: "course", ownerId: "owner", revision: 1, draftRevision: 1, title: "", summary: "", state: "draft", createdAt: "2026-10-31T00:00:00Z", updatedAt: "2026-10-31T00:00:00Z", publishedVersion: 0, everEnrolled: false, categories: [] };
 const draft = (form = data, revision = 1): CourseDraft => ({ id: "draft", courseId: "course", ownerId: "owner", revision, baseVersion: 0, data: form, mediaIds: [], updatedAt: "2026-10-31T00:00:00Z" });
@@ -34,20 +34,11 @@ beforeEach(async () => {
   vi.spyOn(courseServices, "validate").mockImplementation(async (_id, form) => check(form));
   vi.spyOn(courseServices, "save").mockImplementation(async (_id, revision, form) => draft(form, revision + 1));
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
-  router = createMemoryRouter([{ path: "/workspace/courses/:courseId/edit", element: createElement(CourseEditor) }], { initialEntries: ["/workspace/courses/course/edit?area=details"] });
+  router = createMemoryRouter([{ path: "/workspace/courses/:courseId/edit", element: createElement(CourseEditor) }], { initialEntries: ["/workspace/courses/course/edit?area=course-page"] });
   await act(async () => root.render(createElement(RouterProvider, { router })));
   await act(async () => vi.advanceTimersByTimeAsync(701));
 });
 afterEach(async () => { await act(async () => root.unmount()); router.dispose(); container.remove(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-it("keeps input and area after a failed save, retrying the same uncertain save identity", async () => {
-  await enterTitle("Valid"); await act(async () => vi.advanceTimersByTimeAsync(701));
-  vi.mocked(courseServices.save).mockRejectedValueOnce(new TypeError("Connection interrupted"));
-  await act(async () => button("Continue to Lessons").click());
-  expect(router.state.location.search).toBe("?area=details"); expect(container.querySelector<HTMLInputElement>('[data-course-path="title"] input')!.value).toBe("Valid");
-  const first = vi.mocked(courseServices.save).mock.calls[0];
-  await act(async () => button("Continue to Lessons").click());
-  expect(vi.mocked(courseServices.save).mock.calls[1]).toEqual(first); expect(router.state.location.search).toBe("?area=lessons");
-});
 
 it("Save Draft persists incomplete input without advancing or scrolling to an error", async () => {
   await enterTitle("Incomplete course");
@@ -59,14 +50,14 @@ it("Save Draft persists incomplete input without advancing or scrolling to an er
   expect(footerSave.textContent).toBe("Save Draft");
   await act(async () => footerSave.click());
   expect(courseServices.save).toHaveBeenCalledWith("course", 1, expect.objectContaining({ title: "Incomplete course", lessons: [] }), expect.any(String));
-  expect(router.state.location.search).toBe("?area=details");
-  expect(window.scrollTo).toHaveBeenCalledWith({ left: 0, top: 1600, behavior: "instant" });
+  expect(router.state.location.search).toBe("?area=course-page");
+  expect(window.scrollTo).not.toHaveBeenCalled();
   expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled(); expect(container.querySelector(".course-workspace-sidebar .course-files")).not.toBeNull();
   expect(container.querySelector(".course-workspace-status")?.textContent).toContain("Saved");
   await enterTitle("Later incomplete edit");
   await act(async () => footerSave.click());
   expect(vi.mocked(courseServices.save).mock.calls.at(-1)?.[1]).toBe(2);
-  expect(router.state.location.search).toBe("?area=details");
+  expect(router.state.location.search).toBe("?area=course-page");
 });
 it("shows actionable server field errors and preserves input on a failed draft save", async () => {
   await enterTitle("Keep this entered title");

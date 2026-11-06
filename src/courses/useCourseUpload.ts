@@ -35,7 +35,7 @@ export function useCourseUpload(courseId: string, refresh: () => Promise<void>, 
       const parts: { number: number; etag: string }[] = [];
       const listingImage = ["imageIds", "thumbnailId"].includes(destinationField), details = listingImage || destinationField === "introVideoId";
       const destinationLabel = listingImage ? "Listing Images" : ["files", "materialIds", "downloadIds"].includes(destinationField) ? "Course Files" : "Lesson Media";
-      await uploadManager.enqueue(selected, app, expected, { key: `course:${courseId}:${destinationField}`, label: destinationLabel, href: `/workspace/courses/${encodeURIComponent(courseId)}/edit?area=${details ? "details" : "lessons"}`, replace: destinationField !== "files" && !batch, ...(batch ? { batchId: batch.id, selectionIndex: batch.index } : {}) }, async transfer => {
+      await uploadManager.enqueue(selected, app, expected, { key: `course:${courseId}:${destinationField}`, label: destinationLabel, href: `/workspace/courses/${encodeURIComponent(courseId)}/edit?area=${details ? "course-page" : "lessons"}`, replace: destinationField !== "files" && !batch, ...(batch ? { batchId: batch.id, selectionIndex: batch.index } : {}) }, async transfer => {
         const options = { application: app, signal: transfer.signal };
         const retain = (record: CourseFile) => { if (destinationField === "files") uploadManager.acknowledge(transfer.clientId); return record; };
         if (!prepared || prepared.state === "preparing" || prepared.state === "rejected") prepared = await courseServices.beginUpload(courseId, transfer.clientId, selected, options);

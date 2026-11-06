@@ -4,6 +4,8 @@ import { NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from 
 import { NodeSelection, TextSelection, type SelectionBookmark, type Transaction } from "@tiptap/pm/state";
 import { Fragment } from "@tiptap/pm/model";
 import { ArrowUp, ArrowDown, Copy, Trash, PencilSimple, Plus } from "@phosphor-icons/react";
+import { AppContext } from "../app/state";
+import { courseViewStorage } from "./courseEditorPosition";
 import { FoundryDocumentEditor } from "../components/FoundryRichTextEditor";
 import { ErrorBox, Field, Modal } from "../components/ui";
 import type { CourseDocument, CourseFile } from "../domain/courses";
@@ -12,6 +14,7 @@ import { courseMediaAttributes, readCourseMedia, type CourseMediaAttributes, typ
 
 export type CourseContentEditorProps = {
   courseId: string;
+  lessonId?: string;
   value: CourseDocument;
   onChange: (value: CourseDocument) => void;
   files: CourseFile[];
@@ -89,7 +92,7 @@ function BlockActions({ editor, position, edit }: { editor: Editor; position: nu
     <button type="button" title="Move Block Up" aria-label="Move Block Up" disabled={!canChangeBlock(editor, position, "up")} onMouseDown={event => event.preventDefault()} onClick={() => changeBlock(editor, position, "up")}><ArrowUp size={16} /></button>
     <button type="button" title="Move Block Down" aria-label="Move Block Down" disabled={!canChangeBlock(editor, position, "down")} onMouseDown={event => event.preventDefault()} onClick={() => changeBlock(editor, position, "down")}><ArrowDown size={16} /></button>
     <button type="button" title="Duplicate Block" aria-label="Duplicate Block" disabled={!canChangeBlock(editor, position, "duplicate")} onMouseDown={event => event.preventDefault()} onClick={() => changeBlock(editor, position, "duplicate")}><Copy size={16} /></button>
-    <button type="button" title="Remove Block" aria-label="Remove Block" disabled={!canChangeBlock(editor, position, "remove")} onMouseDown={event => event.preventDefault()} onClick={() => changeBlock(editor, position, "remove")}><Trash size={16} /></button>
+    <button type="button" title="Remove From Lesson" aria-label="Remove From Lesson" disabled={!canChangeBlock(editor, position, "remove")} onMouseDown={event => event.preventDefault()} onClick={() => changeBlock(editor, position, "remove")}><Trash size={16} /></button>
   </div>;
 }
 
@@ -155,6 +158,8 @@ function courseNode(name: "courseMedia" | "courseExercise" | "courseAssessment",
 }
 
 export function CourseContentEditor(props: CourseContentEditorProps) {
+  const profileId = useContext(AppContext)?.data.session.profileId;
+  const storage = useMemo(() => courseViewStorage(profileId, props.courseId), [profileId, props.courseId]);
   const [insertOpen, setInsertOpen] = useState(false), [pending, setPending] = useState(false), [error, setError] = useState<Error>();
   const [readyEditor, setReadyEditor] = useState<Editor | null>(null), [mediaIssue, setMediaIssue] = useState<MediaIssueFocus>();
   const issueSerial = useRef(0);
@@ -172,6 +177,17 @@ export function CourseContentEditor(props: CourseContentEditorProps) {
     detachEditor.current = () => { current.off("transaction", mapSelection); };
   }, []);
   useEffect(() => {
+    if (!readyEditor || !props.lessonId) return;
+    const key = `lesson:${props.lessonId}`, raw = storage.read(key);
+    if (raw && typeof raw === "object" && "from" in raw && "to" in raw && Number.isSafeInteger(raw.from) && Number.isSafeInteger(raw.to)) {
+      const end = readyEditor.state.doc.content.size;
+      readyEditor.commands.setTextSelection({ from: Math.max(0, Math.min(Number(raw.from), end)), to: Math.max(0, Math.min(Number(raw.to), end)) });
+    }
+    const retain = () => storage.write(key, { from: readyEditor.state.selection.from, to: readyEditor.state.selection.to });
+    readyEditor.on("selectionUpdate", retain); readyEditor.on("update", retain);
+    return () => { retain(); readyEditor.off("selectionUpdate", retain); readyEditor.off("update", retain); };
+  }, [readyEditor, props.lessonId, storage]);
+  useEffect(() => {
     if (!readyEditor || props.issuePath === undefined || props.disabled) return;
     if (focusedIssue.current?.editor === readyEditor && focusedIssue.current.path === props.issuePath && focusedIssue.current.request === props.issueRequest) return;
     focusedIssue.current = { editor: readyEditor, path: props.issuePath, request: props.issueRequest };
@@ -183,6 +199,7 @@ export function CourseContentEditor(props: CourseContentEditorProps) {
     else setMediaIssue(undefined);
   }, [readyEditor, props.issuePath, props.issueRequest, props.disabled]);
   function openInsert(current: Editor) { bookmark.current = current.state.selection.getBookmark(); setError(undefined); setInsertOpen(true); }
+  function insertNamed(type: string) { const current = editor.current; if (!current || props.disabled || pending) return; bookmark.current = current.state.selection.getBookmark(); void choose(type); }
   function insert(node: JSONContent | JSONContent[]) {
     const current = editor.current;
     if (!current || !alive.current || !current.isEditable) return;
@@ -205,13 +222,14 @@ export function CourseContentEditor(props: CourseContentEditorProps) {
     } catch (cause) { if (alive.current) setError(cause instanceof Error ? cause : new Error("This content could not be inserted. Try again.")); }
     finally { if (alive.current) setPending(false); }
   }
-  return <ContentContext.Provider value={{ ...props, mediaIssue }}><div className="course-content-editor">
-    <FoundryDocumentEditor value={props.value} onChange={value => props.onChange(value as CourseDocument)} label={props.label || "Lesson Content"} error={props.error} disabled={props.disabled} id={props.id} extensions={extensions} onEditor={editorReady} toolbar={current => {
+  return <ContentContext.Provider value={{ ...props, mediaIssue }}><div className="course-content-editor lesson-writing-editor" data-empty={props.value.content?.every(node => node.type === "paragraph" && !node.content?.length) || undefined}>
+    <div className="lesson-insert-bar" role="group" aria-label="Insert lesson content"><span>Insert</span>{[["image","Image"],["video","Video"],["audio","Audio"],["codeBlock","Code Block"],["download","Download"],["quiz","Quiz"],["exercise","Practical Exercise"]].map(([type,label]) => <button key={type} type="button" disabled={!readyEditor || props.disabled || pending} onMouseDown={event=>event.preventDefault()} onClick={()=>insertNamed(type)}>{label}</button>)}<button type="button" disabled={!readyEditor || props.disabled || pending} onMouseDown={event=>event.preventDefault()} onClick={()=>readyEditor&&openInsert(readyEditor)} aria-haspopup="dialog" aria-expanded={insertOpen}>More<Plus size={14}/></button></div>
+    <FoundryDocumentEditor compact value={props.value} onChange={value => props.onChange(value as CourseDocument)} label={props.label || "Lesson Content"} required error={props.error} disabled={props.disabled} id={props.id} extensions={extensions} onEditor={editorReady} toolbar={current => {
       const selection = current.state.selection, position = selection.$from.depth ? selection.$from.before(1) : selection.from;
-      return <><button type="button" className="course-insert-trigger" disabled={props.disabled || pending} onMouseDown={event => event.preventDefault()} onClick={() => openInsert(current)} aria-haspopup="dialog" aria-expanded={insertOpen}><Plus size={16} />Insert</button>{!props.disabled && !current.state.doc.nodeAt(position)?.isAtom && <BlockActions editor={current} position={position} />}</>;
+      return !props.disabled && !current.state.doc.nodeAt(position)?.isAtom ? <details className="lesson-current-block"><summary>Block Actions</summary><BlockActions editor={current} position={position}/></details> : null;
     }} />
     {pending && <p className="muted" role="status">Choose a file to insert.</p>}<ErrorBox error={error} />
-    {insertOpen && <Modal title="Insert Content" onClose={() => setInsertOpen(false)}><div className="course-insert-options">{[["paragraph", "Text"], ["heading", "Heading"], ["image", "Image"], ["video", "Video"], ["audio", "Audio"], ["download", "Download"], ["codeBlock", "Code Block"], ["exercise", "Practical Exercise (Optional)"], ["quiz", "Quiz (Optional)"], ["test", "Test (Optional)"], ["horizontalRule", "Divider"]].map(([type, label]) => <button type="button" className="button subtle" key={type} onClick={() => void choose(type)}>{label}</button>)}</div>
+    {insertOpen && <Modal title="Insert Content" onClose={() => setInsertOpen(false)}><div className="course-insert-options">{[["paragraph", "Text"], ["heading", "Heading"], ["test", "Test (Optional)"], ["horizontalRule", "Divider"]].map(([type, label]) => <button type="button" className="button subtle" key={type} onClick={() => void choose(type)}>{label}</button>)}</div>
       {(props.exercises.length > 0 || props.assessments.length > 0) && <Field label="Insert Existing Activity"><select value="" onChange={event => { const [type, id] = event.target.value.split(":"); if (id) { setInsertOpen(false); insert(type === "exercise" ? { type: "courseExercise", attrs: { exerciseId: id } } : { type: "courseAssessment", attrs: { assessmentId: id } }); } }}><option value="">Choose an activity</option>{props.exercises.map(item => <option key={item.id} value={`exercise:${item.id}`}>Exercise: {item.title || "Untitled"}</option>)}{props.assessments.map(item => <option key={item.id} value={`assessment:${item.id}`}>{item.kind === "test" ? "Test" : "Quiz"}: {item.title || "Untitled"}</option>)}</select></Field>}
     </Modal>}
   </div></ContentContext.Provider>;

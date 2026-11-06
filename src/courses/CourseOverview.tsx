@@ -77,7 +77,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
 
         {!!data.materials?.downloadIds?.length && <CourseDownloads courseId={courseId} ids={data.materials.downloadIds} version={data.version} preview={preview} title="Course Files" includeVideos names={data.materials.downloadNames} />}
 
-        <div className="learning-course-preparation">        <section><h2>Before You Start</h2><dl className="course-facts"><div><dt>Prerequisites</dt><dd>{data.details.prerequisites ? <CourseInstruction text={data.details.prerequisites} /> : "None specified."}</dd></div><div><dt>Software & Tools</dt><dd>{data.details.tools.length ? <ul>{data.details.tools.map((tool, index) => <li key={index}>{tool.name} {tool.version}</li>)}</ul> : "None specified."}</dd></div><div><dt>Additional Learner Costs</dt><dd>{data.details.additionalCosts ? <CourseInstruction text={data.details.additionalCosts} /> : "None specified."}</dd></div></dl></section>        <section><h2>Code & Asset Reuse</h2><h3>{data.license.title}</h3><p className="preserve-lines">{data.license.text}</p>{data.details.attribution && <><h3>Attribution</h3><CourseInstruction text={data.details.attribution} /></>}</section></div>
+        <div className="learning-course-preparation">        <section><h2>Before You Start</h2><dl className="course-facts"><div><dt>Prerequisites</dt><dd>{data.details.prerequisites ? <CourseInstruction text={data.details.prerequisites} /> : "None specified."}</dd></div><div><dt>Software & Tools</dt><dd>{data.details.tools.length ? <ul>{data.details.tools.map((tool, index) => <li key={index}>{tool.name} {tool.version}</li>)}</ul> : "None specified."}</dd></div></dl></section>        <section><h2>Code & Asset Reuse</h2><h3>{data.license.title}</h3><p className="preserve-lines">{data.license.text}</p>{data.details.attribution && <><h3>Attribution</h3><CourseInstruction text={data.details.attribution} /></>}</section></div>
 
         {data.details.buildOriented && <section><h2>Finished Result</h2><CourseInstruction text={data.details.finishedResult} /></section>}
 
@@ -113,7 +113,7 @@ export function CoursePreviewBar({ courseId, returnTo }: { courseId: string; ret
 
  const [narrow,setNarrow]=useState(false);
 
- return <div className={`course-learner-preview${narrow?" course-preview-narrow":""}`}><p><strong>Learner Preview</strong> <span className="muted">Working Draft · No learner progress is recorded</span></p><div className="actions"><button type="button" className="button subtle" aria-pressed={narrow} onClick={()=>setNarrow(value=>!value)}>{narrow?"Desktop Width":"Narrow Width"}</button><Link className="button subtle" to={safeCourseReturn(courseId,returnTo)||`/workspace/courses/${encodeURIComponent(courseId)}/edit?area=review`}>Back to Editor</Link></div></div>;
+ return <div className={`course-learner-preview${narrow?" course-preview-narrow":""}`}><p><strong>Learner Preview</strong> <span className="muted">Working Draft · No learner progress is recorded</span></p><div className="actions"><button type="button" className="button subtle" aria-pressed={narrow} onClick={()=>setNarrow(value=>!value)}>{narrow?"Desktop Width":"Narrow Width"}</button><Link className="button subtle" to={safeCourseReturn(courseId,returnTo)||`/workspace/courses/${encodeURIComponent(courseId)}/edit?area=lessons`}>Back to Editor</Link></div></div>;
 
 }
 

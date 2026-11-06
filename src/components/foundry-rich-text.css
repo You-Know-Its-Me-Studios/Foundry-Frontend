@@ -45,7 +45,6 @@
 .foundry-code-options input { width: 160px; min-height: 32px; padding: 4px 8px; }
 .course-content-editor .foundry-rich-text-input { min-height: 420px; max-height: none; }
 .course-content-editor .foundry-rich-text-toolbar { position: sticky; top: var(--course-editor-toolbar-top, 0px); z-index: 3; }
-.foundry-rich-text-toolbar .course-insert-trigger { display: inline-flex; flex-basis: auto; width: auto; gap: 6px; padding-inline: 10px; font-weight: 600; }
 .course-insert-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
 .course-insert-options .button { justify-content: flex-start; }
 .course-content-block { position: relative; margin-block: 16px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
