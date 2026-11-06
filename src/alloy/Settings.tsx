@@ -1,4 +1,3 @@
-import { AppearanceChoice } from "../components/AppearanceChoice";
 import { AlloyAccountEditor, ProfileVisibility } from "./Account";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -203,7 +202,6 @@ function SettingsView({ section }: { section: SettingsSection }) {
                   {saveState}
                 </header>
                 <div className="alloy-appearance-controls">
-                  <AppearanceChoice />
                   <div className="alloy-setting-row">
                     <span>Text Size</span>
                     <PreferenceChoices

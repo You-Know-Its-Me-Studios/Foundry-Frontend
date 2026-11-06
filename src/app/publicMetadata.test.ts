@@ -25,10 +25,10 @@ it("does not let late public metadata overwrite a subsequent private destination
   expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, nofollow");
   expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://joinfoundry.xyz/workspace/account");
 });
-it("uses the goal-based Learning destination and excludes filtered copies", async () => {
+it("uses the one canonical course directory and excludes filtered copies", async () => {
   vi.mocked(fetch).mockResolvedValue(new Response("{}", { status: 404 }));
   cleanup.push(updatePublicMetadata("/learning", ""));
-  expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://joinfoundry.xyz/learn");
+  expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://joinfoundry.xyz/learning/courses");
   cleanup.push(updatePublicMetadata("/projects", "?q=search"));
   expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://joinfoundry.xyz/projects");
   expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, nofollow");

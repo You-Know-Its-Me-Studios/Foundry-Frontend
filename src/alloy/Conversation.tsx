@@ -1,5 +1,4 @@
 import { useSessionSelection } from "../app/useSessionSelection";
-import { PeerContactCost, PeerInviteButton, usePeerContactCost } from "./PeerContact";
 import { EmojiPicker } from "./EmojiPicker";
 import { useUploadDestination, useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
 import { uploadManager } from "../uploads/manager";
@@ -83,7 +82,6 @@ import { submitMessageOnEnter } from "./messageKeyboard";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations, isDirectConversation } from "./conversations";
 import { FluxAnswer, FluxRequestActivity } from "./Flux";
-import { fluxApi, fluxCredits, type FluxQuote } from "./fluxApi";
 import { isIncompleteSlashCommand, parseSlashCommand, useSlashCommands, validateSlashCommand } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
 import { workbenchReturn } from "./workbenchNavigation";
@@ -132,7 +130,6 @@ export function NewConversationScreen() {
 function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const navigate = useNavigate(), actor = usePerson()!, { refresh } = useAlloy();
   const [query,setQuery] = useState(""), [search,setSearch] = useState(""), [selectedPeople,setSelectedPeople] = useState<Person[]>([]);
-  const contactCost = usePeerContactCost(selectedPeople.map(person => person.id));
   const results = useResource(signal => alloyApi.directory(search,undefined,signal),`alloy-recipient-directory:${search}`,{searchOnly:true});
   const recipient = useResource(signal => alloyApi.person(initialPerson!,signal),`alloy-person:${initialPerson || ""}`,{enabled:!!initialPerson && initialPerson !== "flux-ai"});
   const action = useAction(), clientId = useRef(crypto.randomUUID()), mounted = useTaskScope(`new-conversation:${initialPerson || ""}`);
@@ -146,9 +143,8 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
       {!!selectedPeople.length && <div className="alloy-selected-recipients">{selectedPeople.map(person => <button type="button" key={person.id} onClick={() => setSelectedPeople(previous => previous.filter(selected => selected.id !== person.id))} aria-label={`Remove ${person.name}`}>{person.name}<X size={16} /></button>)}</div>}
       <section className="alloy-recipient-list"><h2>People</h2>{results.loading && <Loading label="Loading People…" />}{people.map(person => <label className="alloy-recipient-row" key={person.id}><input type="checkbox" checked={selectedPeople.some(selected => selected.id === person.id)} onChange={event => setSelectedPeople(previous => event.target.checked ? [...previous.filter(selected => selected.id !== person.id),person] : previous.filter(selected => selected.id !== person.id))} /><Avatar person={person} /><span><strong>{person.name}</strong><small>{person.handle && `@${person.handle}`}</small></span></label>)}{results.loaded && !people.length && !results.error && <p className="alloy-muted">{search ? "No people match this search." : "No other people are discoverable right now."}</p>}{results.data?.next && <button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => results.loadMore(signal => alloyApi.directory(search,results.data!.next,signal),(previous,page) => ({...page,people:[...new Map([...(previous?.people || []),...page.people].map(person => [person.id,person])).values()]})))}>More People</button>}</section>
       {!!results.data?.bots.length && <section className="alloy-recipient-bots"><h2>System Assistants</h2>{results.data.bots.map(bot => <div className="alloy-recipient-row" key={bot.id}><Avatar person={bot} /><span><strong>{bot.name}<span className="alloy-status">AI assistant</span></strong><small>Private text conversation</small></span><button type="button" className="alloy-secondary" disabled={action.pending || bot.service !== "flux"} onClick={() => void openFlux()}>Open Chat</button></div>)}</section>}
-      {!!selectedPeople.length && <PeerContactCost quote={contactCost} />}
       <p className="alloy-recipient-count">{selectedPeople.length + 1} {selectedPeople.length ? "people in this conversation, including you" : "person selected: you"}</p>
-      <div className="alloy-actions"><button type="button" className="alloy-primary" disabled={!contactCost.ready || action.pending} onClick={() => void action.run(async () => {const conversation = await alloyApi.createConversation({kind:selectedPeople.length === 1 ? "dm" : "group",participantIds:selectedPeople.map(person => person.id),subject:"",clientId:clientId.current,maximumIntroductionCharge:contactCost.data!.maximum});if(mounted())navigate(`/alloy/messages/${conversation.id}`);await refresh();})}>{action.pending ? "Opening…" : "Open Conversation"}</button><Link to="/alloy/messages">Cancel</Link></div>
+      <div className="alloy-actions"><button type="button" className="alloy-primary" disabled={!selectedPeople.length || action.pending} onClick={() => void action.run(async () => {const conversation = await alloyApi.createConversation({kind:selectedPeople.length === 1 ? "dm" : "group",participantIds:selectedPeople.map(person => person.id),subject:"",clientId:clientId.current});if(mounted())navigate(`/alloy/messages/${conversation.id}`);await refresh();})}>{action.pending ? "Opening…" : "Open Conversation"}</button><Link to="/alloy/messages">Cancel</Link></div>
     </div>
   </div>;
 }
@@ -242,8 +238,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     }),
     upload = useAction();
   const openPicker = useUploadPicker();
-  const [pendingFlux, setPendingFlux] = useState<{ item: OutgoingMessage; quote: FluxQuote }>();
-  useEffect(() => { setPendingFlux(undefined); }, [id, thread, draft.draft.body, draft.draft.mediaIds]);
   const uploadDestination = `composer:${id}:${thread || "main"}`, [existingFiles, setExistingFiles] = useState(false);
   const attachMedia = (mediaId: string) => {
     if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only.");
@@ -426,19 +420,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     if (fluxInvocation && item.mediaIds.length) {
       setComposeError("Flux accepts text messages. Remove the attachment to send."); return;
     }
-    if (fluxInvocation) {
-      commandLock.current = true; setCommandPending(true); setPendingFlux(undefined);
-      try {
-        const quote = await fluxApi.quote(id, item.body, new AbortController().signal);
-        if (!quote.enabled) throw new Error(quote.reason || "AI assistance is currently unavailable.");
-        if (isCurrentTask() && draft.snapshot().body === item.body && !draft.snapshot().mediaIds.length) setPendingFlux({ item, quote });
-      } catch (error) { if (isCurrentTask()) setComposeError(errorText(error)); }
-      finally { commandLock.current = false; if (isCurrentTask()) setCommandPending(false); }
-      return;
-    }
-    enqueue(item);
-  }
-  function enqueue(item: OutgoingMessage) {
     scroll.requestBottom();
     setMatches(null);
     if (targetMessage) { const next = new URLSearchParams(params); next.delete("message"); setParams(next); }
@@ -469,8 +450,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       </div>
     );
   const returnTo = workbenchReturn(conversation, params.get("returnTo"));
-  const sourceWork = params.get("workId"), sourceVersion = params.get("workVersion");
-  const workReturn = conversation.service === "flux" && sourceWork && sourceVersion && /^[a-zA-Z0-9_-]{1,100}$/.test(sourceWork) && /^[a-zA-Z0-9_-]{1,100}$/.test(sourceVersion) ? `/alloy/work/${encodeURIComponent(sourceWork)}?version=${encodeURIComponent(sourceVersion)}` : undefined;
   const closeContribution = () => navigate(returnTo);
   const contributionQuery = new URLSearchParams(params); contributionQuery.delete("version");
   const backTo = selectedArtifact && params.has("version") ? `?${contributionQuery}` : selectedArtifact ? returnTo : conversation.kind === "room" && conversation.communityId ? `/alloy/communities/${encodeURIComponent(conversation.communityId)}` : "/alloy/messages";
@@ -532,7 +511,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           {support ? <p className="alloy-channel-description">Marketplace Support</p> : conversation.kind === "dm" && conversation.service !== "flux" ? <p className="alloy-channel-description">Direct Conversation</p> : conversation.kind === "group" ? <p className="alloy-channel-description">{memberCount} People</p> : null}
         </div>
         <div className="alloy-actions alloy-conversation-tools">
-          {workReturn && <Link className="alloy-text-action" to={workReturn}>Back to work version</Link>}
           {conversation.service === "flux" && <Link className="alloy-text-action" to="/alloy/flux">Usage &amp; Billing</Link>}
 
           {conversation.kind === "room" && <button type="button" className="alloy-secondary" aria-label="Anchors" data-tooltip="Anchors" onClick={() => setPanel("pins")}><Anchor size={18} /><span className="alloy-room-tool-label">Anchors</span></button>}
@@ -782,7 +760,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
               {commands.popup}
               {composeError && <p className="alloy-error-text" role="alert">{composeError}</p>}
               {commandPending && <small role="status">Working…</small>}
-              {pendingFlux && <section className="alloy-callout" aria-label="AI scope and cost"><h2>Review AI assistance</h2><p>Scope: {conversation.subject}. {pendingFlux.quote.audience === "room" ? "The answer will be visible to members who can read this discussion." : "This is your private AI conversation."} Retrieval is limited to sources allowed for this audience.</p><p>AI-generated suggestions can be wrong. This action does not run code or record a human review.</p><p>{pendingFlux.quote.chargingMode === "complimentary" ? "No charge for this request." : `Estimated ${fluxCredits(pendingFlux.quote.estimateUnits)} credits; maximum ${fluxCredits(pendingFlux.quote.maximumUnits)} credits. Balance: ${fluxCredits(pendingFlux.quote.balanceUnits)} credits.`}</p><p>Unused reserved credits are released after settlement. Cancellation stops further work where supported; processing already performed can still be charged.</p><div className="alloy-actions"><button type="button" className="alloy-primary" disabled={commandPending || pendingFlux.quote.chargingMode === "paid" && pendingFlux.quote.maximumUnits > pendingFlux.quote.balanceUnits} onClick={() => { const approved = pendingFlux; if (draft.snapshot().body !== approved.item.body || draft.snapshot().mediaIds.length) { setPendingFlux(undefined); return; } setPendingFlux(undefined); enqueue({ ...approved.item, maxChargeUnits: approved.quote.maximumUnits }); }}>Run AI assistance</button><button type="button" className="alloy-secondary" onClick={() => setPendingFlux(undefined)}>Keep editing</button></div>{pendingFlux.quote.chargingMode === "paid" && pendingFlux.quote.maximumUnits > pendingFlux.quote.balanceUnits && <p>The balance does not cover the maximum reservation. <Link to="/alloy/flux">Review AI usage and billing</Link>.</p>}</section>}
 
               {draft.draft.mediaIds.length > 0 && (
                 <div className="alloy-attachments">
@@ -1681,7 +1658,21 @@ function ConversationMembers({
                 .map((p) => (
                   <div className="alloy-list-row" key={p.id}>
                     <span>{p.name}</span>
-                    <PeerInviteButton personId={p.id} pending={action.pending} invite={maximum => void action.run(() => alloyApi.conversationAction(detail.conversation.id, "add-member", { profileId: p.id, maximumIntroductionCharge: maximum }))} />
+                    <button
+                      type="button"
+                      disabled={action.pending}
+                      onClick={() =>
+                        void action.run(() =>
+                          alloyApi.conversationAction(
+                            detail.conversation.id,
+                            "add-member",
+                            { profileId: p.id },
+                          ),
+                        )
+                      }
+                    >
+                      Add
+                    </button>
                   </div>
                 ))}
             </form>

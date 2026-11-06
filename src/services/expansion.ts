@@ -68,7 +68,7 @@ export class HttpExpansion implements ExpansionServices {
     seller: (action) => request("/commerce/seller", "POST", { action }),
     refund: (id, requestId, reason, amount) =>
       request(`/commerce/orders/${id}/refund`, "POST", { requestId, reason, amount }),
-    introduction: (id, purpose = "commercial") => request(`/commerce/introduction/${id}?purpose=${purpose}`),
+    introduction: (id) => request(`/commerce/introduction/${id}`),
   };
   administration: ExpansionServices["administration"] = {
     report: (section = "overview", page = 1, query = {}) => {

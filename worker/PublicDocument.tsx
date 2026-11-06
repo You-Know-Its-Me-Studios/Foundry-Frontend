@@ -18,8 +18,6 @@ import { Pricing } from "../src/pages/Pricing";
 import { services } from "../src/services";
 import { PublicApiBase } from "../src/app/publicPresentation";
 import { RouteDataContext } from "../src/app/data";
-import { ExploreWork, WorkPage } from "../src/work/Work";
-import { LearnHome } from "../src/work/Learn";
 
 const noAction = async (): Promise<never> => { throw new Error("Public documents do not perform account actions."); };
 
@@ -34,11 +32,6 @@ export function PublicDocument({ snapshot, apiBase }: { snapshot: PublicSnapshot
     act: noAction, toast: () => {} };
   const route = snapshot.data as typeof snapshot.data & { pages?: Record<string, { page: number; pageSize: number; total: number }>; counts?: Record<string, number> };
   return <PublicApiBase.Provider value={apiBase}><AppContext.Provider value={value}><RouteDataContext.Provider value={{ loading: false, refresh: noAction, pages: route.pages || {}, counts: route.counts }}><Routes>
-    <Route path="explore" element={<ExploreWork />} />
-    <Route path="feedback" element={<ExploreWork feedback />} />
-    <Route path="work/:workId" element={<WorkPage />} />
-    <Route path="learn" element={<LearnHome />} />
-    <Route path="opportunities" element={<Discovery />} />
     <Route path="projects" element={<Discovery />} />
     <Route path="people" element={<Discovery people />} />
     <Route path="projects/:projectId" element={<ProjectDetail />} />

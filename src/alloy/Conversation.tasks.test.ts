@@ -10,9 +10,7 @@ import {
   type NavigateFunction,
 } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { PageResourceCache } from "../app/resources";
 const mocks = vi.hoisted(() => ({
-  resources: null as unknown as PageResourceCache,
   api: {
     conversation: vi.fn(),
     conversationSection: vi.fn(),
@@ -31,20 +29,17 @@ const mocks = vi.hoisted(() => ({
   },
   services: { media: { url: vi.fn(), upload: vi.fn() } },
 }));
-vi.mock("../app/state", async original => ({ ...await original<typeof import("../app/state")>(),
+vi.mock("../app/state", () => ({
   usePerson: () => ({ id: "me", name: "Member", handle: "member" }),
-  useApp: () => ({ application: "alloy", resources: mocks.resources, appLoading: false, services: mocks.services, data: { session: { profileId: "me" }, media: [] }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false } }),
+  useApp: () => ({ services: mocks.services, data: { session: { profileId: "me" }, media: [] }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false } }),
 }));
-vi.mock("../services/api", async original => ({ ...await original<typeof import("../services/api")>(), request: vi.fn(), isDemoMode: false }));
+vi.mock("../services/api", () => ({ request: vi.fn(), isDemoMode: false }));
 vi.mock("./api", async (original) => ({ ...(await original<object>()), alloyApi: mocks.api }));
 vi.mock("./useComposer", () => ({ useComposer: () => ({ ...mocks.draft, snapshot: () => mocks.draft.draft }) }));
 vi.mock("./state", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useConversationDetail: (id: string) => useResource(signal => mocks.api.conversation(id, signal), `conversation:${id}`),
-  useConversationHistory: (id: string, key: string, load: (signal: AbortSignal) => Promise<unknown>) => useResource(load, `history:${id}:${key}`),
   useAlloy: () => ({ home: { profileId: "me", communities: [], requests: [], conversations: [] }, refresh: mocks.refresh, messaging, loadPage: vi.fn(async () => {}) }),
 }));
-import { useResource } from "./state";
 import { MessagingSession } from "./delivery";
 let messaging = new MessagingSession("me");
 import { ConversationScreen } from "./Conversation";
@@ -107,7 +102,6 @@ async function submit() {
 }
 beforeEach(() => {
   messaging = new MessagingSession("me");
-  mocks.resources = new PageResourceCache();
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   Element.prototype.scrollIntoView = vi.fn();
   localStorage.clear();
@@ -156,14 +150,13 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
-  mocks.resources.clear();
-  messaging.dispose();
   vi.restoreAllMocks();
 });
 it("does not redirect after shared-work creation finishes on an unmounted task", async () => {
   const pending = deferred<{ id: string }>();
   mocks.api.createArtifact.mockReturnValue(pending.promise);
-  await render("?uploadWork=text");
+  await render("");
+  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add to Workbench"]')!.click());
   await submit();
   expect(mocks.api.createArtifact).toHaveBeenCalledOnce();
   await act(async () => navigate("/alloy/settings"));
@@ -181,7 +174,8 @@ it("does not redirect when navigation changes during the post-create refresh", a
     .mockResolvedValueOnce(detail)
     .mockReturnValueOnce(pending.promise);
   mocks.api.createArtifact.mockResolvedValue({ id: "new-work" });
-  await render("?uploadWork=text");
+  await render("");
+  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add to Workbench"]')!.click());
   await submit();
   await act(async () => navigate("/alloy/settings"));
   await act(async () => {
@@ -207,8 +201,7 @@ it("does not close a newly reopened version task when an earlier version publish
   expect(location).toBe(
     "/alloy/messages/conversation?artifact=work&version=new",
   );
-  expect(container.querySelector("h1")?.textContent).toBe("Add a Version");
-  expect(container.textContent).toContain("A worktable");
+  expect(container.textContent).toContain("New Iteration of A worktable");
 });
 it("does not expose a version publish form through a URL to a reader who is not the artifact author", async () => {
   mocks.api.artifact.mockResolvedValue({
@@ -228,11 +221,11 @@ it("does not expose a version publish form through a URL to a reader who is not 
   });
   await render("?artifact=work&version=new");
   expect(container.textContent).toContain(
-    "You do not have permission to publish a new version here.",
+    "You do not have permission to publish a new iteration here.",
   );
   expect(
     [...container.querySelectorAll("button")].some(
-      (button) => button.textContent === "Add a Version",
+      (button) => button.textContent === "Add an iteration",
     ),
   ).toBe(false);
   expect(mocks.api.version).not.toHaveBeenCalled();

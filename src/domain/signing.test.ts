@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 let calls: { url: string; init: RequestInit }[];
 beforeEach(() => {
-  vi.stubGlobal("BroadcastChannel", undefined);
   vi.resetModules();
   calls = [];
   vi.stubGlobal("window", {
-      addEventListener: vi.fn(), removeEventListener: vi.fn(),
     location: { hostname: "joinfoundry.xyz" },
     dispatchEvent: vi.fn(),
   });
@@ -80,7 +78,6 @@ it("preserves the exact server consent and document revision without provider se
 });
 it("keeps demo requests within the demo API rather than live agreement routes", async () => {
   vi.stubGlobal("window", {
-      addEventListener: vi.fn(), removeEventListener: vi.fn(),
     location: { hostname: "demo.joinfoundry.xyz" },
     dispatchEvent: vi.fn(),
   });

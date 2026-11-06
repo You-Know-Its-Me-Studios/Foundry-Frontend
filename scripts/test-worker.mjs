@@ -22,11 +22,6 @@ const publicData = () => ({ schemaVersion: 6, revision: 1, profiles: [profile], 
 function representation(path, query) {
   const params = new URLSearchParams(query), resources = [];
   const add = (key, data) => resources.push({ key, data });
-  const workVersion = { id: "public-version", workId: project.id, number: 1, authorId: profile.id, createdAt: fixtureAt, title: "Inspectable version", url: "https://example.test/artifact", text: "Exact selected artifact", changes: "", aiUse: "AI helped draft this fixture", checks: "Not executed", limitations: "Example only", credits: "", license: "", visibility: "public", meaningful: false };
-  const workRequest = { id: "public-request", workId: project.id, versionId: workVersion.id, authorId: profile.id, createdAt: fixtureAt, focus: "Can you inspect the first interaction?", kind: "usability", state: "open", audience: "public" };
-  if (path === "/explore" || path === "/feedback") { const query = new URLSearchParams(params); if (path === "/feedback") query.set("view", "feedback"); add(`work:${query}`, { items: [{ ...project, creator: profile, version: workVersion, request: workRequest }], total: 1, page: 1, ordering: "One work per creator in each round." }); }
-  if (path.startsWith("/work/")) add(`work:${project.id}:${params}`, { work: project, versions: [workVersion], requests: [workRequest], feedback: [], people: [profile], selectedVersionId: workVersion.id, canEdit: false, following: false, muted: false, paging: { versionsPage: 1, requestsPage: 1, feedbackPage: 1, moreVersions: false, moreRequests: false, moreFeedback: false } });
-  if (path === "/learn" || path === "/learning") add("learning:goals:available", { failed: [], items: [{ id: "public", title: profile.name, summary: "Available practical resource", format: "Resource", href: "/learning/public" }] });
   if (path === "/projects" || path === "/people") add(`catalog:${path === "/people"}:${params}`, { items: path === "/people" ? [profile] : [project], total: 1, page: Number(params.get("page") || 1), pageSize: 6, related: publicData() });
   if (path === "/learning" || path === "/learning/courses") add(`courses:false:${params.get("page") || 1}`, { items: [], total: 0, page: Number(params.get("page") || 1), pageSize: 12 });
   if (path === "/learning/resources") add(`learning:resources:false:${params}`, { items: [], total: 0, page: 1, pageSize: 9 });
@@ -34,7 +29,7 @@ function representation(path, query) {
     const first = { id: "first", title: "Public Teaching Lesson", objective: "Learn the public example", format: "written" };
     const overview = { course: { id: "public", ownerId: "public", title: "Published Course", publishedVersion: 1, state: "published", pricingMode: "free" }, details: { title: "Published Course", summary: "Public course summary", description: publicBody + "\n\n## Working Example\n\nActual Markdown content.", outcomes: ["Build the example"], tools: [], prerequisites: "", additionalCosts: "", aiUses: [], buildOriented: false, sections: [], categories: [], disciplines: [], teachesAiWorkflow: false, rightsAttested: true, testedAttested: true, outcomeCompleteAttested: true, reuse: "code-commercial", attribution: "", finishedResult: "", pricing: { mode: "free", amount: 0 }, thumbnailId: "public-course-thumbnail" }, lessons: [first], assessments: [], exercises: [], license: { title: "Public use", text: "Retain credit" }, version: 1, preview: false, entitled: false, enrolled: false };
     add(`${path.includes("/lessons/") ? "course-read-overview" : "course-overview"}:public:undefined:false`, overview);
-    if (path.includes("/lessons/")) add("course-lesson:public:1:first:false:true", { lesson: { ...first, body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: publicBody }] }] } }, version: 1, exercises: [], quizzes: [], preview: false });
+    if (path.includes("/lessons/")) add("course-lesson:public:1:first:false:true", { lesson: { ...first, instruction: publicBody, transcript: "", referenceIds: [], takeaway: "" }, version: 1, exercises: [], quizzes: [], preview: false });
   }
   if (path.startsWith("/portfolio/")) add("portfolio:public:false", { profile, portfolio: { id: "site", title: "Portfolio", description: publicBody, summary: "Selected work", theme: "editorial", selectedWorkIds: [], contactUrl: "", publishingActive: true } });
   if (path.startsWith("/crews/")) add("record:crews:public:undefined:1", { id: "public", ownerId: "public", title: profile.name, summary: publicBody, kind: "crew", state: "published", visibility: "public", members: [], projectIds: [], website: "", related: publicData() });
@@ -241,16 +236,16 @@ try {
   checks++;
   assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));
   assert.equal(homeDocument.querySelector(".foundry-home-header"), null);
-  assert.ok(homeDocument.querySelector('.primary-navigation a[href="/explore"]'));
-  assert.ok(homeDocument.querySelector('.secondary-navigation a[href="/share"]'));
-  assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .work-home"));
+  assert.ok(homeDocument.querySelector('.primary-navigation a[href="/"]'));
+  assert.ok(homeDocument.querySelector('.secondary-navigation a[href="/how-it-works"]'));
+  assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);
-  assert.match(homeDocument.querySelector('h1').textContent, /Build with AI.*Get better together/);
-  assert.ok(homeDocument.querySelector('.work-home-hero a[href="/explore"]'));
-  assert.ok(homeDocument.querySelector('.work-home-hero a[href="/register?app=foundry&next=%2Fshare"]'));
-  assert.match(homeDocument.querySelector('.work-example figcaption').textContent, /Authored example, not member activity/);
-  assert.ok(homeDocument.querySelector('.work-example output[aria-label="Time remaining"]'));
-  assert.ok(homeDocument.querySelector('.work-example a[href="/work-example"]'));
+  assert.ok(homeDocument.querySelector('.foundry-home-hero[data-visual="still"] .foundry-vortex-still img[src="/media/foundry-vortex-900.webp"]'));
+  assert.ok(homeDocument.querySelector('.foundry-vortex-still source[media="(max-width: 759px)"][srcset="/media/foundry-vortex-mobile.webp"]'));
+  assert.equal(homeDocument.querySelectorAll(".foundry-stage-group").length, 4);
+  assert.equal(homeDocument.querySelectorAll(".foundry-stage-total").length, 4);
+  assert.ok(homeDocument.querySelector('.foundry-home-primary[href="/register?app=foundry&next=%2Fprojects%2Fnew"]'));
+  assert.ok(homeDocument.querySelector(".foundry-home-collaboration .foundry-collaboration-example"));
   assert.ok(homeDocument.querySelector('.foundry-footer a[href="/privacy"]'));
   assert.ok(homeDocument.querySelector('head link[rel="stylesheet"][href^="/assets/"]'));
   assert.equal(homeDocument.querySelector("main.prose-page"), null);
@@ -271,18 +266,7 @@ try {
     assert.doesNotMatch(response.body, /<script>bad/);
     assert.match(response.body, /&lt;Avery &amp; &quot;Studio&quot;&gt;/);
     assert.equal(response.headers["cache-control"], "no-store");
-    assert.equal(publicDocument.title, path === "/learning" ? "Learn by making | Foundry" : `${profile.name} | Foundry`, path); checks++;
-  }
-  for (const path of ["/explore", "/feedback", "/work/afterlight", "/learn"]) {
-    const response = await get(path), document = new JSDOM(response.body).window.document;
-    assert.equal(response.status, 200, path);
-    assert.equal(document.querySelectorAll("h1").length, 1, path);
-    assert.ok(document.querySelector("#foundry-public-snapshot"), path);
-    assert.equal(response.headers["cache-control"], "no-store");
-    assert.ok(document.querySelector('link[rel="canonical"]'), path);
-    if (path === "/work/afterlight") { assert.match(document.querySelector("main").textContent, /Exact selected artifact/); assert.match(document.querySelector("main").textContent, /Can you inspect the first interaction/); }
-    if (path === "/learn") assert.match(document.querySelector("main").textContent, /Available practical resource/);
-    checks++;
+    assert.equal(publicDocument.title, path === "/learning" ? "Courses | Foundry" : `${profile.name} | Foundry`, path); checks++;
   }
   const how = new JSDOM((await get("/how-it-works")).body).window.document;
   const roleResponse = await get("/projects/afterlight/roles/sound-designer");

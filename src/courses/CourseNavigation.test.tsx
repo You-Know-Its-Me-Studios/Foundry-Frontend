@@ -13,11 +13,11 @@ it("server-renders deterministic responsive outlines with supported current dest
   };
   const html = renderToStaticMarkup(createElement(MemoryRouter, {}, createElement(CourseLessonNavigation, { overview, lessonId: "first" })));
   const document = new DOMParser().parseFromString(html, "text/html");
-  expect(document.querySelector(".course-outline-desktop h2")?.textContent).toBe("Course Outline");
+  expect(document.querySelector(".course-outline-desktop details")?.hasAttribute("open")).toBe(true);
   expect(document.querySelector(".course-outline-mobile")?.hasAttribute("open")).toBe(false);
   for (const mode of ["desktop", "mobile"]) {
     const outline = document.querySelector(`.course-outline-${mode}`)!;
     expect(outline.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/learning/courses/public-course/lessons/first?version=1");
-    expect(outline.querySelector('a[href*="/tests/final"]')?.textContent).toBe("Final TestOptional Test");
+    expect(outline.querySelector('a[href*="/tests/final"]')?.textContent).toBe("Final Test");
   }
 });

@@ -1,4 +1,12 @@
 .page-frame {
+  --bg: #121416;
+  --panel: #1b1e21;
+  --panel2: #25292d;
+  --text: #eeede8;
+  --muted: #b4b6b6;
+  --line: #343739;
+  --accent: #ffbf00;
+  --ink: #121416;
   width: calc(100% - 88px);
   max-width: 1600px;
   margin: 20px auto 40px;

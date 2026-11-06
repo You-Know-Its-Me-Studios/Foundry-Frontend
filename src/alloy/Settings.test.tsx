@@ -198,7 +198,7 @@ it("separates protected Owner viewing, fresh role creation and selected-role upd
 });
 
 
-it("keeps the Workspace form and saved feedback mounted while retained data refreshes, then clears denied content", async () => {
+it("keeps the Hub form and saved feedback mounted while retained data refreshes, then clears denied content", async () => {
   localStorage.clear();
   const data = { community: { id: "hub", name: "Real hub", description: "Existing purpose", visibility: "private", ownerId: "me", roles: [] }, permissions: { owner: true }, joined: true, members: [], profiles: [], invites: [], rooms: [] };
   const entry = mocks.app.resources.get("community:hub:settings:appearance");
@@ -208,21 +208,21 @@ it("keeps the Workspace form and saved feedback mounted while retained data refr
   vi.spyOn(alloyApi, "saveCommunity").mockResolvedValue(data.community as any);
   const show = () => root.render(<MemoryRouter initialEntries={["/alloy/communities/hub/settings"]}><Routes><Route path="/alloy/communities/:communityId/settings" element={<CommunitySettings />} /></Routes></MemoryRouter>);
   await act(async () => show());
-  const form = container.querySelector<HTMLFormElement>('form[aria-label="Workspace Appearance"]')!;
+  const form = container.querySelector<HTMLFormElement>('form[aria-label="Hub Appearance"]')!;
   const input = form.querySelector<HTMLInputElement>("input")!;
-  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "Retained Workspace"); input.dispatchEvent(new Event("input", { bubbles: true })); });
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "Retained Hub"); input.dispatchEvent(new Event("input", { bubbles: true })); });
   const retained = { data, loaded: false, fetching: true };
   const snapshot = vi.spyOn(entry, "snapshot").mockReturnValue(retained);
   await act(async () => show());
-  expect(container.querySelector('form[aria-label="Workspace Appearance"]')).toBe(form);
-  expect(input.isConnected).toBe(true); expect(input.value).toBe("Retained Workspace");
+  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
+  expect(input.isConnected).toBe(true); expect(input.value).toBe("Retained Hub");
   await act(async () => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
-  expect(container.querySelector('form[aria-label="Workspace Appearance"]')).toBe(form);
-  expect(container.textContent).toContain("Workspace changes saved.");
+  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
+  expect(container.textContent).toContain("Hub changes saved.");
   await act(async () => { finishRead(data as any); await Promise.resolve(); });
-  expect(container.querySelector('form[aria-label="Workspace Appearance"]')).toBe(form);
+  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
   snapshot.mockReturnValue({ data: undefined, loaded: false, fetching: false, error: new Error("Access changed") } as any);
   await act(async () => show());
-  expect(container.querySelector('form[aria-label="Workspace Appearance"]')).toBeNull();
-  expect(container.textContent).not.toContain("Retained Workspace");
+  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBeNull();
+  expect(container.textContent).not.toContain("Retained Hub");
 });

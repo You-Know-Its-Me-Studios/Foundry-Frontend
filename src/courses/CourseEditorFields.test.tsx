@@ -31,7 +31,7 @@ afterEach(async () => { await act(async () => root.unmount()); container.remove(
 it("requires a named tool with an accessible inline error while allowing an omitted version", async () => {
   const name = container.querySelector<HTMLInputElement>('[data-course-path="tools.0.name"] input')!;
   const version = container.querySelector<HTMLInputElement>('[data-course-path="tools.0.version"] input')!;
-  expect(name.required).toBe(false); // Incomplete drafts remain saveable; publication validates required fields. expect(name.getAttribute("aria-required")).toBe("true");
+  expect(name.required).toBe(true); expect(name.getAttribute("aria-required")).toBe("true");
   expect(name.getAttribute("aria-invalid")).toBe("true");
   expect(container.querySelector('[data-course-path="tools.0.name"] .required')?.textContent).toContain("*");
   expect(name.getAttribute("aria-describedby")?.split(" ").map(id => document.getElementById(id)?.textContent)).toContain("Name this tool.");

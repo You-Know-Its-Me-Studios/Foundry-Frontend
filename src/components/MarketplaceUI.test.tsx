@@ -48,7 +48,7 @@ it("uses contained public product previews and preserves a real destination afte
   expect(host.textContent).not.toContain("Demo Product");
   await act(() => image.dispatchEvent(new Event("error")));
   expect(host.querySelector(".browse-media img")).toBeNull();
-  expect(host.querySelector('[data-media-state="failed"]')).not.toBeNull();
+  expect(host.querySelector(".browse-media-fallback")).not.toBeNull();
   expect(
     host.querySelector(
       '.browse-card-title a[href="/marketplace/products/product"]',

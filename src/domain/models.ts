@@ -164,7 +164,7 @@ export interface Profile extends DemoMetadata {
   blockedIds: Id[];
   onboardingComplete: boolean;
   intent: "explore" | "contribute" | "recruit" | "both";
-  intentions?: ("share" | "review" | "collaborate" | "recruit" | "learn" | "publish-learning" | "buy" | "sell")[];
+  intentions?: ("collaborate" | "recruit" | "learn" | "publish-learning" | "buy" | "sell")[];
   profileSetupVersion?: number;
   visibilityChosenAt?: ISODate;
   moderator?: boolean;
@@ -193,9 +193,6 @@ export interface Evidence {
   mediaId?: Id;
 }
 export interface Project extends DemoMetadata {
-  publicationMode?: "selected-version";
-  /** Set only by explicit publication; legacy visibility remains unchanged. */
-  workPublishedAt?: ISODate;
   editingRevision?: number;
   openRoleCount?: number;
   compensationKinds?: string[];
@@ -532,7 +529,7 @@ export interface OfferInput {
 }
 export type ProjectInput = Omit<
   Project,
-  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory" | "editingRevision" | "completed" | "workPublishedAt" | "publicationMode"
+  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory" | "editingRevision" | "completed"
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =

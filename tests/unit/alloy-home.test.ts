@@ -1,23 +1,15 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { MemoryRouter } from "react-router-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { PageResourceCache } from "../../src/app/resources";
 const mocked = vi.hoisted(() => ({
   home: vi.fn(),
-  resources: null as unknown as PageResourceCache,
   app: { data: { session: { profileId: "person" } }, appLoading: false },
 }));
-vi.mock("../../src/app/state", () => ({ useApp: () => ({ ...mocked.app, resources: mocked.resources }) }));
+vi.mock("../../src/app/state", () => ({ useApp: () => mocked.app }));
 vi.mock("../../src/services/api", () => ({ isDemoMode: false }));
 vi.mock("../../src/alloy/live", () => ({ connectAlloyLive: vi.fn(() => vi.fn()) }));
-vi.mock("../../src/alloy/api", () => ({ alloyApi: {
-  summary: async () => { const home = await mocked.home(); return { ...home, unread: home.conversations.reduce((total: number, row: { unread: number }) => total + row.unread, 0), directUnread: 0, alerts: home.conversations, cursor: 0 }; },
-  bootstrap: async () => ({ profileId: "person", preferences: { revision: 1 }, templates: [], capabilities: {}, iceServers: [], departedOverrideIds: [] }),
-  preferences: async () => ({ revision: 1 }),
-  navigation: async () => ({ conversations: [], communities: [] }),
-} }));
+vi.mock("../../src/alloy/api", () => ({ alloyApi: { home: mocked.home } }));
 import {
   AlloyUnreadBridge,
   useAlloy,
@@ -40,12 +32,12 @@ function Consumer() {
 }
 function render() {
   root.render(
-    createElement(MemoryRouter, { initialEntries: ["/alloy"] }, createElement(AlloyUnreadBridge, {
+    createElement(AlloyUnreadBridge, {
       children: [
         createElement(Consumer, { key: "one" }),
         createElement(Consumer, { key: "two" }),
       ],
-    })),
+    }),
   );
 }
 beforeEach(() => {
@@ -53,8 +45,6 @@ beforeEach(() => {
     globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
   vi.useFakeTimers();
-  window.history.replaceState({}, "", "/alloy");
-  mocked.resources = new PageResourceCache();
   localStorage.clear();
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
@@ -69,8 +59,6 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
-  mocked.resources.clear();
-  window.history.replaceState({}, "", "/");
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -88,20 +76,20 @@ it("shares one home request across consumers, refreshes mutations, and retains u
   expect(unread).toBe(4);
   expect(current!.home?.profileId).toBe("person");
 });
-it("does not poll or refetch a connected live session on visibility or online events", async () => {
+it("does not poll and recovers snapshots on visibility or online events", async () => {
   await act(async () => render());
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   await act(async () => vi.advanceTimersByTimeAsync(24000));
   expect(mocked.home).toHaveBeenCalledTimes(1);
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   await act(async () => document.dispatchEvent(new Event("visibilitychange")));
-  expect(mocked.home).toHaveBeenCalledTimes(1);
+  expect(mocked.home).toHaveBeenCalledTimes(2);
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   await act(async () => vi.advanceTimersByTimeAsync(24000));
-  expect(mocked.home).toHaveBeenCalledTimes(1);
+  expect(mocked.home).toHaveBeenCalledTimes(2);
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
   await act(async () => window.dispatchEvent(new Event("online")));
-  expect(mocked.home).toHaveBeenCalledTimes(1);
+  expect(mocked.home).toHaveBeenCalledTimes(3);
 });
 it("requires device opt-in for explicit hidden alert refreshes without periodic polling", async () => {
   await act(async () => render());

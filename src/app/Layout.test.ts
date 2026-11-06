@@ -110,13 +110,15 @@ it("provides one primary navigation and one responsive control for public destin
   expect(html).not.toContain('aria-label="Workspace"');
   expect(html).not.toContain('workspace-nav"');
 });
-it("opens the explained Alloy workspace in the same tab and keeps the retired inbox absent", () => {
+it("opens Alloy in a separate tab immediately after News and removes the retired workspace inbox", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   const html = render("/workspace/notifications");
-  const link = html.match(/<a[^>]*class="alloy-entry"[^>]*>/)?.[0];
-  expect(link).toContain('href="/alloy"');
-  expect(link).toContain('aria-label="Alloy workspace');
-  expect(link).not.toContain('target="_blank"');
+  expect(html).toMatch(
+    /<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/,
+  );
+  expect(html.indexOf('href="/news"')).toBeLessThan(
+    html.indexOf('href="/alloy"'),
+  );
   expect(html).not.toContain('href="/workspace/messages"');
 });
 it("uses a horizontal header without retaining the retired rail containers", () => {

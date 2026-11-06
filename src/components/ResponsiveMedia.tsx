@@ -4,12 +4,10 @@ import type { MediaAttachment } from "../domain/models";
 import { API_BASE, isDemoSite, isLocalMockMode } from "../services/api";
 import { currentApplication } from "../services/application";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
-import { usePublicApiBase } from "../app/publicPresentation";
 
 /** Sources are delivery endpoints, never evidence that a viewer is authorized. */
 export function useMediaSource(mediaId?: string, source?: string, width = 768, supplied?: MediaAttachment, attempt = 0) {
   const app = useContext(AppContext);
-  const publicApiBase = usePublicApiBase(), apiBase = publicApiBase || API_BASE;
   const media = supplied || app?.data.media.find(item => item.id === mediaId);
   const application = app?.application || currentApplication();
   const legacy = isLocalMockMode || isDemoSite;
@@ -25,12 +23,12 @@ export function useMediaSource(mediaId?: string, source?: string, width = 768, s
   }, [legacy, mediaId, app?.services, identity]);
   const path = (pixels: number) => publicImage
     ? `/presentation-images/${encodeURIComponent(mediaId!)}/${encodeURIComponent(image.version)}/${pixels}.webp`
-    : `${apiBase}/media/${encodeURIComponent(mediaId!)}/image/${pixels}?app=${application}`;
+    : `${API_BASE}/media/${encodeURIComponent(mediaId!)}/image/${pixels}?app=${application}`;
   const candidates = image?.variants.filter(item => item.width > 0).sort((a, b) => a.width - b.width);
   const selected = candidates?.find(item => item.width >= width) || candidates?.at(-1);
   return {
     identity,
-    src: !mediaId ? source : publicApiBase && !media ? undefined : legacy ? resolved?.identity === identity ? resolved.url : undefined : path(selected?.width || width),
+    src: !mediaId ? source : legacy ? resolved?.identity === identity ? resolved.url : undefined : path(selected?.width || width),
     srcSet: mediaId && !legacy && candidates?.length ? candidates.map(item => `${path(item.width)} ${item.width}w`).join(", ") : undefined,
     width: image?.width,
     height: image?.height,

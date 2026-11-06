@@ -862,14 +862,12 @@ export interface ExpansionServices {
     refund(orderId: string, requestId: string, reason: string, amount?: number): Promise<Order>;
     introduction(
       recipientId: string,
-      purpose?: "commercial" | "peer",
     ): Promise<{
       cost: number;
       remaining: number;
       resetAt: string;
       fullAccess?: boolean;
       unlimited?: boolean;
-      peerContactsFree?: boolean;
     }>;
   };
 }

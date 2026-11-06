@@ -5,7 +5,7 @@ export const informationMetadata: Record<
   { title: string; description: string }
 > = {
   "/": {
-    title: "Foundry · Build with AI. Get better together.",
+    title: "Foundry · From Idea to Finished Work",
     description: homeCopy.description,
   },
   "/commercial-access-agreement": {
@@ -21,7 +21,7 @@ export const informationMetadata: Record<
   "/how-it-works": {
     title: "How It Works",
     description:
-      "Discover work, share an experiment, give useful feedback and connect a revision to what improved.",
+      "Prepare a meaningful project, present your skills, find collaborators, apply to openings, and agree the work on Foundry.",
   },
   "/help": {
     title: "Help & FAQ",

@@ -166,9 +166,6 @@ export function matchesWeekly(c: WeeklyCommitment, values?: string[] | string) {
 }
 export const roleDisciplines = (r: Pick<Role, "discipline" | "disciplines">) =>
   r.disciplines?.length ? r.disciplines : r.discipline ? [r.discipline] : [];
-export function hasPublicWork(p: Pick<Project, "status" | "visibility" | "hidden" | "workPublishedAt">) {
-  return !!p.workPublishedAt && p.status === "published" && p.visibility === "public" && !p.hidden;
-}
 export const PUBLIC_RECRUITMENT_STATES = ["active", "interest"] as const;
 export function hasPublicRecruitment(project: Pick<Project, "status" | "visibility" | "hidden" | "recruitment">) {
   return project.status === "published" && project.visibility === "public" && !project.hidden &&

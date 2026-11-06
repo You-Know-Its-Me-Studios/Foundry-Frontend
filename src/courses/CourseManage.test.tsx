@@ -10,11 +10,9 @@ let course: Course;
 const refresh = vi.fn();
 vi.mock("../app/expansion", () => ({ useExpansion: () => ({ data: { course, draft: { data: { title: course.title } }, hasDraft: true, deletion: { canDelete: !course.everEnrolled, reason: course.everEnrolled ? "Learner history must be preserved." : undefined } }, loading: false, refresh }) }));
 let root: Root, container: HTMLDivElement;
-async function click(text: string) { await act(async () => Array.from(container.querySelectorAll<HTMLButtonElement>("button")).reverse().find(button => button.textContent === text)!.click()); }
+async function click(text: string) { await act(async () => Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent === text)!.click()); }
 beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-  HTMLDialogElement.prototype.close = function () { this.open = false; };
   course = { id: "course", ownerId: "owner", title: "Saved Course Title", summary: "", revision: 7, draftRevision: 4, state: "draft", publishedVersion: 0, everEnrolled: false, createdAt: "2026-11-05", updatedAt: "2026-11-05", categories: [] };
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   vi.spyOn(courseServices, "action").mockResolvedValue(undefined); refresh.mockClear();

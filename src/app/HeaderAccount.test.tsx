@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.mocked(authClient.logout).mockReset().mockResolvedValue(undefined);
   vi.mocked(authClient.logoutAll).mockReset().mockResolvedValue(undefined);
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
-  app = { application: "foundry", data: { profiles: [person], media: [], session: { profileId: person.id } } as unknown as ViewData, appLoading: false, account: null, act: async task => task() } as AppState;
+  app = { application: "foundry", data: { profiles: [person], session: { profileId: person.id } } as ViewData, appLoading: false, account: null, act: async task => task() } as AppState;
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
 

@@ -28,9 +28,6 @@ beforeEach(async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   Object.defineProperty(window, "matchMedia", { configurable: true, value: globalThis.matchMedia });
   HTMLElement.prototype.scrollIntoView = vi.fn();
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} unobserve() {} });
-  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-  HTMLDialogElement.prototype.close = function () { this.open = false; };
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   vi.spyOn(courseServices, "manage").mockResolvedValue({ course, draft: draft(), hasDraft: true, deletion: { canDelete: true }, checklist: check(data) });
   vi.spyOn(courseServices, "uploads").mockResolvedValue({ files: [], scannerAvailable: true, maximumBytes: 1000000 });
@@ -47,7 +44,7 @@ it("Save Draft persists incomplete input without advancing or scrolling to an er
   await enterTitle("Incomplete course");
   expect(container.querySelector('.course-workspace-sidebar .course-files')).not.toBeNull();
   expect(container.textContent).not.toContain('My Courses');
-  expect(container.querySelector('.course-publication-checklist')).toBeNull();
+  expect(container.querySelector('.course-publication-checklist')?.textContent).not.toContain('Confirm rights');
   Object.defineProperty(window, "scrollY", { configurable: true, value: 1600 });
   const footerSave = button("Save Draft");
   expect(footerSave.textContent).toBe("Save Draft");
@@ -72,7 +69,7 @@ it("shows actionable server field errors and preserves input on a failed draft s
   expect(container.textContent).not.toContain("data.title"); expect(container.textContent).not.toContain("expected string");
   expect(container.querySelector<HTMLInputElement>('[data-course-path="title"] input')?.value).toBe("Keep this entered title");
   expect(document.activeElement).toBe(container.querySelector('[data-course-path="title"] input'));
-  expect(container.querySelector(".course-workspace-status")?.textContent).toContain("Save Failed");
+  expect(container.querySelector(".course-workspace-status")?.textContent).toContain("Save failed");
   await enterTitle("Corrected title");
   await act(async () => button("Save Draft").click());
   await act(async () => vi.advanceTimersByTimeAsync(80));

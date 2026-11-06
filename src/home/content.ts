@@ -1,7 +1,7 @@
 export const homeCopy = {
-  headline: "Build with AI. Get better together.",
+  headline: "Give Your Idea Somewhere to Go.",
   introduction:
-    "Share what you’re making, get useful feedback, and show how it improves.",
+    "Find collaborators. Develop the work together. Share what you create.",
   description:
-    "An AI-first community for people making software, games, tools and creative work. Discover work on Foundry and discuss, review and revise it in Alloy. AI welcome. Care expected.",
+    "From idea to finished work. Find projects and collaborators on Foundry, develop your work together in Alloy, and share what you create.",
 };

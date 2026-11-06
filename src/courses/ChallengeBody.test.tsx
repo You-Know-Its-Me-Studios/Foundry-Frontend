@@ -14,7 +14,7 @@ it("offers one-time challenge checkout without Session registration, including z
 it("exposes files only after the server grants access", () => {
  const task = { pending: false, run: vi.fn() } as any;
  expect(renderToStaticMarkup(<ChallengeBody challenge={challenge} task={task} />)).toBe("");
- const html = renderToStaticMarkup(<MemoryRouter><ChallengeBody challenge={{ ...challenge, accessGranted: true }} task={task} /></MemoryRouter>);
+ const html = renderToStaticMarkup(<ChallengeBody challenge={{ ...challenge, accessGranted: true }} task={task} />);
  expect(html).toContain("Challenge Materials"); expect(html).toContain("Download"); expect(html).not.toContain("private-media");
 });
 it("shows acquired access without an extra purchase action", () => {

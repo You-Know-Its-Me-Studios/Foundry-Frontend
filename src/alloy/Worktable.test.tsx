@@ -18,13 +18,13 @@ const mocks = vi.hoisted(() => ({
     { id: "a2", artifactId: "work", versionId: "v2", authorId: "author", body: "Current iteration observation", anchor: { kind: "text", startLine: 2, endLine: 2 }, createdAt: "2026-11-03T10:10:00Z" },
   ],
 }));
-vi.mock("../app/state", async importOriginal => { const { PageResourceCache } = await import("../app/resources"); const resources = new PageResourceCache(); return ({ ...await importOriginal<typeof import("../app/state")>(), useApp: () => ({ resources, application: "alloy", data: { session: { profileId: "author" }, media: [] }, services: { media: { url: vi.fn() } } }), usePerson: () => mocks.person }); });
+vi.mock("../app/state", async importOriginal => ({ ...await importOriginal<typeof import("../app/state")>(), useApp: () => ({ application: "alloy", data: { session: { profileId: "author" }, media: [] }, services: { media: { url: vi.fn() } } }), usePerson: () => mocks.person }));
 vi.mock("../app/useSessionSelection", async () => { const { useState } = await import("react"); return { useSessionSelection: (_key: string, initial: unknown) => useState(initial) }; });
 vi.mock("../uploads/hooks", () => ({ useUploadDestination: () => vi.fn(), useUploadPicker: () => vi.fn(), selectUploadFiles: vi.fn() }));
 vi.mock("../files/MyFiles", () => ({ ExistingFilePicker: () => null }));
 vi.mock("./api", () => ({ alloyApi: { annotate: mocks.annotate, createArtifact: mocks.create, artifact: vi.fn() } }));
 vi.mock("./state", () => ({
-  useAlloy: () => ({ home: { communities: [{ id: "hub", name: "Fixture Workspace" }], conversations: [] } }),
+  useAlloy: () => ({ home: { communities: [{ id: "hub", name: "Fixture Hub" }], conversations: [] } }),
   useTaskScope: () => () => true,
   humanDate: (value: string) => value.slice(0, 10),
   errorText: (error: Error) => error.message,
@@ -59,8 +59,8 @@ it("clears stale line selection and input when changing the displayed iteration"
   await mount();
   await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Add an observation on line 2"]')!.click());
   await input(container.querySelector(".alloy-annotation-form textarea")!, "Unsubmitted current-iteration text");
-  await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Displayed Version"]')!.click());
-  await act(() => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(option => option.textContent === "Version 1")!.click());
+  await act(() => container.querySelector<HTMLButtonElement>('[aria-label="Displayed Iteration"]')!.click());
+  await act(() => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(option => option.textContent === "Iteration 1")!.click());
   expect(search).toContain("iteration=v1");
   expect(container.textContent).toContain("Earlier iteration observation");
   expect(container.textContent).not.toContain("Current iteration observation");
@@ -69,7 +69,7 @@ it("clears stale line selection and input when changing the displayed iteration"
 });
 it("keeps comparison choices in the URL and returns to the full-width contribution", async () => {
   await mount();
-  await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Compare Versions")!.click());
+  await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Compare Iterations")!.click());
   expect(search).toContain("compare=v1");
   expect(container.querySelectorAll(".alloy-text-comparison .alloy-text-preview")).toHaveLength(2);
   expect(container.textContent).toContain("Current iteration observation");
@@ -79,7 +79,7 @@ it("keeps comparison choices in the URL and returns to the full-width contributi
 });
 it("does not expose iteration creation or observation mutation without permission", async () => {
   await mount("/alloy/messages/room?artifact=work&version=new", false);
-  expect(container.textContent).toContain("You do not have permission to publish a new version here.");
+  expect(container.textContent).toContain("You do not have permission to publish a new iteration here.");
   expect(container.querySelector("form")).toBeNull();
   expect(mocks.annotate).not.toHaveBeenCalled();
 });

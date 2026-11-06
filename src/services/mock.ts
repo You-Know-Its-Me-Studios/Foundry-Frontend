@@ -5,7 +5,6 @@ import {
   roleDisciplines,
   syncRecruitmentSummary,
   hasPublicRecruitment,
-  hasPublicWork,
   isRecruitingRole,
   validateWeekly,
   weeklyOf,
@@ -36,7 +35,6 @@ import {
 import {
   assertText,
   recruitmentChecklist,
-  publicationChecklist,
   safeUrl,
   validateCompensation,
   validateTerms,
@@ -156,8 +154,8 @@ export class MockFoundry implements FoundryServices {
         d.memberships.some(
           (m) => m.projectId === p.id && m.profileId === actorId,
         )) ||
-      ((hasPublicWork(p) || (hasPublicRecruitment(p) &&
-        d.roles.some(r => r.projectId === p.id && isRecruitingRole(p, r, d.memberships.filter(m => m.roleId === r.id).length)))) &&
+      (hasPublicRecruitment(p) &&
+        d.roles.some(r => r.projectId === p.id && isRecruitingRole(p, r, d.memberships.filter(m => m.roleId === r.id).length)) &&
         !d.profiles
           .find((x) => x.id === actorId)
           ?.blockedIds.includes(p.ownerId))
@@ -445,11 +443,11 @@ export class MockFoundry implements FoundryServices {
       const search = filters.search?.toLowerCase() || "";
       let items = v.projects.filter(
         (p) =>
-          hasPublicWork(p) || (hasPublicRecruitment(p) && v.roles.some(role => role.projectId === p.id && isRecruitingRole(p, role, v.memberships.filter(member => member.roleId === role.id).length))),
+          hasPublicRecruitment(p) && v.roles.some(role => role.projectId === p.id && isRecruitingRole(p, role, v.memberships.filter(member => member.roleId === role.id).length)),
       );
       items = items.filter((p) => {
         const roles = v.roles.filter(
-          (r) => r.projectId === p.id && r.status === "open" && ["active", "interest"].includes(p.recruitment),
+          (r) => r.projectId === p.id && r.status === "open",
         );
         return (
           (!search ||
@@ -505,9 +503,9 @@ export class MockFoundry implements FoundryServices {
         filters.sort === "name"
           ? a.name.localeCompare(b.name)
           : filters.sort === "roles"
-            ? v.roles.filter((r) => r.projectId === b.id && r.status === "open" && ["active", "interest"].includes(b.recruitment))
+            ? v.roles.filter((r) => r.projectId === b.id && r.status === "open")
                 .length -
-              v.roles.filter((r) => r.projectId === a.id && r.status === "open" && ["active", "interest"].includes(a.recruitment))
+              v.roles.filter((r) => r.projectId === a.id && r.status === "open")
                 .length
             : b.updatedAt.localeCompare(a.updatedAt),
       );
@@ -729,7 +727,6 @@ export class MockFoundry implements FoundryServices {
           id: current?.id || id("project"),
           ownerId: actor.id,
           status: current?.status || "draft",
-          workPublishedAt: current?.workPublishedAt,
           hidden: current?.hidden || false,
           applicationAccess: input.applicationAccess || "open-applications",
           recruitmentType: input.recruitmentType || "fixed",
@@ -769,9 +766,9 @@ export class MockFoundry implements FoundryServices {
         syncRecruitmentSummary(p, nextRoles);
         if (
           current?.status === "published" &&
-          (hasPublicWork(p) || ["active", "interest"].includes(p.recruitment))
+          ["active", "interest"].includes(p.recruitment)
         ) {
-          const missing = publicationChecklist(p, nextRoles);
+          const missing = recruitmentChecklist(p, nextRoles);
           if (missing.length)
             throw new ServiceError(
               "VALIDATION",
@@ -841,14 +838,14 @@ export class MockFoundry implements FoundryServices {
             "CONFLICT",
             "Archived projects cannot be published.",
           );
-        const missing = publicationChecklist(
+        const missing = recruitmentChecklist(
           p,
           d.roles.filter((r) => r.projectId === p.id),
         );
         if (missing.length)
           throw new ServiceError(
             "VALIDATION",
-            "Complete the sharing requirements before publication.",
+            "Complete the recruitment checklist before publication.",
             Object.fromEntries(missing.map((m, i) => [`requirement-${i}`, m])),
           );
         if (p.visibility !== "public")
@@ -857,7 +854,6 @@ export class MockFoundry implements FoundryServices {
             "Choose public visibility before publishing.",
           );
         p.status = "published";
-        p.workPublishedAt = now();
         if (!p.recruitment) p.recruitment = "active";
         p.updatedAt = now();
         return p;
@@ -909,11 +905,6 @@ export class MockFoundry implements FoundryServices {
             "CONFLICT",
             "This role’s seats are filled. Increase its scope and seats before reopening.",
           );
-        if (state === "open" && p.status === "published") {
-          const roles = d.roles.filter(role => role.projectId === p.id).map(role => role.id === r.id ? { ...role, status: state } : role);
-          const missing = recruitmentChecklist(p, roles);
-          if (missing.length) throw new ServiceError("VALIDATION", missing.join("; "));
-        }
         r.status = state;
         if (state === "open" && ["filled", "closed"].includes(p.recruitment)) p.recruitment = "active";
         p.updatedAt = now();

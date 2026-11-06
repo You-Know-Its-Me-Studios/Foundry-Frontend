@@ -5,7 +5,7 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ account: null as null | { onboardingRequired?: boolean }, application: "foundry" as "foundry" | "alloy", appLoading: false }));
 vi.mock("../app/state", () => ({ useApp: () => ({ ...state, refresh: vi.fn() }) }));
-vi.mock("../services/api", async original => ({ ...await original<typeof import("../services/api")>(), isLocalMockMode: false, authClient: { logout: vi.fn(), logoutAll: vi.fn() } }));
+vi.mock("../services/api", () => ({ isLocalMockMode: false, authClient: { logout: vi.fn(), logoutAll: vi.fn() } }));
 import { OnboardingGate } from "./Gate";
 let element: HTMLDivElement, root: ReturnType<typeof createRoot>;
 beforeEach(() => { Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); state.account = null; state.application = "foundry"; state.appLoading = false; element = document.createElement("div"); document.body.append(element); root = createRoot(element); });
@@ -41,8 +41,9 @@ it("leaves anonymous browsing and pre-existing accounts outside the gate", async
   expect(router.state.location.pathname).toBe("/alloy");
   expect(element.textContent).toContain("Application Content");
 });
-it("keeps public orientation available while account resolution is pending", async () => {
+it("does not briefly render application content before initial account resolution", async () => {
   state.appLoading = true;
-  await render("/explore");
-  expect(element.textContent).toContain("Application Content");
+  await render("/alloy");
+  expect(element.textContent).not.toContain("Application Content");
+  expect(element.textContent).toContain("Loading Account");
 });

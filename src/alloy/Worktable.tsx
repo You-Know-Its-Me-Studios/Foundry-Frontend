@@ -1,4 +1,3 @@
-import { PublishArtifact } from "../work/PublishArtifact";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useUploadDestination, useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
@@ -75,14 +74,14 @@ export function HubWorkbenchCollection({ communityId, artifacts, rooms = [], peo
   const context = new URLSearchParams({ view: "work", ...(params.get("q") ? { q: params.get("q")! } : {}), ...(roomId ? { roomId } : {}) });
   const returnTo = `/alloy/communities/${communityId}?${context}`;
   return <section className="alloy-workbench-collection" aria-labelledby="hub-workbench-title">
-    <header className="alloy-workbench-heading"><div><h1 id="hub-workbench-title">Workbench</h1><p>Work shared across this Workspace.</p></div>{joined && canAdd && (onAdd ? <button type="button" className="alloy-primary" onClick={onAdd}><Plus size={20} />Add to Workbench</button> : <button type="button" className="alloy-primary" onClick={() => { const next = new URLSearchParams(params); next.set("addWork", "true"); setParams(next); }}><Plus size={20} />Add to Workbench</button>)}</header>
-    <form className="alloy-workbench-toolbar" onSubmit={event => { event.preventDefault(); filter("q", query.trim()); }}><label className="alloy-compound-search"><MagnifyingGlass size={22} /><span className="sr-only">Find a Contribution</span><input type="search" value={query} maxLength={200} placeholder="Find a contribution" onChange={event => setQuery(event.target.value)} /></label><label className="alloy-workbench-room-filter"><Hash size={20} /><span className="sr-only">Filter by Discussion</span><Select aria-label="Filter by Discussion" value={roomId} onChange={event => filter("roomId", event.target.value)}><option value="">All Discussions</option>{rooms.map(room => <option key={room.id} value={room.id}>{room.subject || "Discussion"}</option>)}</Select></label></form>
-    {artifacts.length ? <div className="alloy-contribution-table" role="table" aria-label="Workspace Contributions"><div role="row" className="alloy-contribution-columns"><span role="columnheader">Contribution</span><span role="columnheader">Sharing Purpose</span><span role="columnheader">Discussion</span><span role="columnheader">Latest Version</span><span role="columnheader">Updated</span></div>{artifacts.map(artifact => {
+    <header className="alloy-workbench-heading"><div><h1 id="hub-workbench-title">Workbench</h1><p>Work shared across this Hub.</p></div>{joined && canAdd && (onAdd ? <button type="button" className="alloy-primary" onClick={onAdd}><Plus size={20} />Add to Workbench</button> : <button type="button" className="alloy-primary" onClick={() => { const next = new URLSearchParams(params); next.set("addWork", "true"); setParams(next); }}><Plus size={20} />Add to Workbench</button>)}</header>
+    <form className="alloy-workbench-toolbar" onSubmit={event => { event.preventDefault(); filter("q", query.trim()); }}><label className="alloy-compound-search"><MagnifyingGlass size={22} /><span className="sr-only">Find a Contribution</span><input type="search" value={query} maxLength={200} placeholder="Find a contribution" onChange={event => setQuery(event.target.value)} /></label><label className="alloy-workbench-room-filter"><Hash size={20} /><span className="sr-only">Filter by Room</span><Select aria-label="Filter by Room" value={roomId} onChange={event => filter("roomId", event.target.value)}><option value="">All Rooms</option>{rooms.map(room => <option key={room.id} value={room.id}>{room.subject || "Room"}</option>)}</Select></label></form>
+    {artifacts.length ? <div className="alloy-contribution-table" role="table" aria-label="Hub Contributions"><div role="row" className="alloy-contribution-columns"><span role="columnheader">Contribution</span><span role="columnheader">Sharing Purpose</span><span role="columnheader">Room</span><span role="columnheader">Latest Iteration</span><span role="columnheader">Updated</span></div>{artifacts.map(artifact => {
       const owner = artifact.owner || people.find(person => person.id === artifact.ownerId), room = rooms.find(room => room.id === artifact.conversationId), date = artifact.updatedAt || artifact.createdAt;
-      return <div role="row" key={artifact.id} className="alloy-contribution-row"><div role="cell" className="alloy-contribution-identity"><ContributionThumbnail artifact={artifact} /><span><Link to={contributionPath(artifact.conversationId, artifact.id, returnTo)}>{artifact.title}</Link><small>{artifact.kind === "code" ? <Code size={18} /> : artifact.kind === "image" ? <ImageIcon size={18} /> : <FileText size={18} />}{artifact.kind === "text" ? "Text" : artifact.kind.charAt(0).toUpperCase() + artifact.kind.slice(1)}{artifact.observationCount !== undefined && <> · {artifact.observationCount} {artifact.observationCount === 1 ? "Observation" : "Observations"}</>}</small></span></div><div role="cell"><span className="alloy-sharing-purpose" data-purpose={artifact.intent || "just-sharing"}>{intentLabels[artifact.intent || "just-sharing"]}</span></div><div role="cell" className="alloy-contribution-room">{room ? <Link to={`/alloy/messages/${encodeURIComponent(room.id)}`}><Hash size={19} />{room.subject || "Discussion"}</Link> : <Link to={`/alloy/messages/${encodeURIComponent(artifact.conversationId)}`}>{artifact.roomName ? `#${artifact.roomName}` : "Open Discussion"}</Link>}</div><div role="cell"><span className="alloy-iteration-badge">Version {artifact.latestVersion}</span></div><div role="cell" className="alloy-contribution-updated">{owner && <span>{owner.name} · </span>}<time dateTime={date}>{humanDate(date)}</time></div></div>;
-    })}</div> : <Empty title={joined ? params.has("q") || roomId ? "No Matching Contributions" : "No Contributions Here Yet" : "Join to See This Workspace’s Workbench"}><p>{joined ? (params.has("q") || roomId ? "Try another title or Discussion." : "Contributions in rooms you can access will appear here.") : "Workbench is available to members with room access."}</p></Empty>}
+      return <div role="row" key={artifact.id} className="alloy-contribution-row"><div role="cell" className="alloy-contribution-identity"><ContributionThumbnail artifact={artifact} /><span><Link to={contributionPath(artifact.conversationId, artifact.id, returnTo)}>{artifact.title}</Link><small>{artifact.kind === "code" ? <Code size={18} /> : artifact.kind === "image" ? <ImageIcon size={18} /> : <FileText size={18} />}{artifact.kind === "text" ? "Text" : artifact.kind.charAt(0).toUpperCase() + artifact.kind.slice(1)}{artifact.observationCount !== undefined && <> · {artifact.observationCount} {artifact.observationCount === 1 ? "Observation" : "Observations"}</>}</small></span></div><div role="cell"><span className="alloy-sharing-purpose" data-purpose={artifact.intent || "just-sharing"}>{intentLabels[artifact.intent || "just-sharing"]}</span></div><div role="cell" className="alloy-contribution-room">{room ? <Link to={`/alloy/messages/${encodeURIComponent(room.id)}`}><Hash size={19} />{room.subject || "Room"}</Link> : <Link to={`/alloy/messages/${encodeURIComponent(artifact.conversationId)}`}>{artifact.roomName ? `#${artifact.roomName}` : "Open Room"}</Link>}</div><div role="cell"><span className="alloy-iteration-badge">Iteration {artifact.latestVersion}</span></div><div role="cell" className="alloy-contribution-updated">{owner && <span>{owner.name} · </span>}<time dateTime={date}>{humanDate(date)}</time></div></div>;
+    })}</div> : <Empty title={joined ? params.has("q") || roomId ? "No Matching Contributions" : "No Contributions Here Yet" : "Join to See This Hub’s Workbench"}><p>{joined ? (params.has("q") || roomId ? "Try another title or Room." : "Contributions in rooms you can access will appear here.") : "Workbench is available to members with room access."}</p></Empty>}
     {more && <div className="alloy-workbench-more">{more}</div>}
-    {params.has("addWork") && canAdd && <section className="alloy-workbench-room-choice"><h2>Choose a Discussion</h2><p>Your contribution will be shared in this Discussion.</p>{rooms.filter(room => room.permissions.send).map(room => <Link key={room.id} to={`/alloy/messages/${encodeURIComponent(room.id)}?uploadWork=text&returnTo=${encodeURIComponent(returnTo)}`}>#{room.subject}</Link>)}<button type="button" className="alloy-secondary" onClick={() => { const next = new URLSearchParams(params); next.delete("addWork"); setParams(next); }}>Cancel</button></section>}
+    {params.has("addWork") && canAdd && <section className="alloy-workbench-room-choice"><h2>Choose a Room</h2><p>Your contribution will be shared in this Room.</p>{rooms.filter(room => room.permissions.send).map(room => <Link key={room.id} to={`/alloy/messages/${encodeURIComponent(room.id)}?uploadWork=text&returnTo=${encodeURIComponent(returnTo)}`}>#{room.subject}</Link>)}<button type="button" className="alloy-secondary" onClick={() => { const next = new URLSearchParams(params); next.delete("addWork"); setParams(next); }}>Cancel</button></section>}
   </section>;
 }
 export function ArtifactCreator({
@@ -108,7 +107,7 @@ export function ArtifactCreator({
   const global = useAlloy();
   const conversation = global.home?.conversations.find(item => item.id === conversationId) || (global.routeContext?.conversation?.id === conversationId ? global.routeContext.conversation : undefined);
   const community = conversation?.communityId ? global.home?.communities.find(item => item.id === conversation.communityId) || (global.routeContext?.community?.id === conversation.communityId ? global.routeContext.community : undefined) : undefined;
-  useAlloyBreadcrumbs((open || anchor || initialKind) && conversation ? [...(conversation.communityId ? [{ label: "Workspaces", to: "/alloy/communities" }, ...(community ? [{ label: community.name, to: `/alloy/communities/${community.id}` }] : []), { label: "Workbench", to: `/alloy/communities/${conversation.communityId}?view=work` }] : [{ label: "Direct Messages", to: "/alloy/messages" }]), { label: "Add to Workbench" }] : undefined);
+  useAlloyBreadcrumbs((open || anchor || initialKind) && conversation ? [...(conversation.communityId ? [{ label: "Hubs", to: "/alloy/communities" }, ...(community ? [{ label: community.name, to: `/alloy/communities/${community.id}` }] : []), { label: "Workbench", to: `/alloy/communities/${conversation.communityId}?view=work` }] : [{ label: "Direct Messages", to: "/alloy/messages" }]), { label: "Add to Workbench" }] : undefined);
   const { services } = useApp();
   const [title, setTitle] = useState(""),
     [kind, setKind] = useState<Artifact["kind"]>(initialKind || "image"),
@@ -300,7 +299,7 @@ export function Worktable({
     artifact = state.data?.artifact,
     comparison = versions.find((v) => v.id === (params.get("compare") || compareId));
   const community = global.home?.communities.find(item => item.id === conversation.communityId) || global.routeContext?.community;
-  useAlloyBreadcrumbs(artifact ? [...(conversation.communityId ? [{ label: "Workspaces", to: "/alloy/communities" }, ...(community ? [{ label: community.name, to: `/alloy/communities/${conversation.communityId}` }] : []), { label: "Workbench", to: `/alloy/communities/${conversation.communityId}?view=work` }] : [{ label: "Direct Messages", to: "/alloy/messages" }]), { label: artifact.title, ...(addVersion ? { to: contributionPath(conversation.id, artifact.id, params.get("returnTo") || undefined) } : {}) }, ...(addVersion ? [{ label: "New Version" }] : [])] : undefined);
+  useAlloyBreadcrumbs(artifact ? [...(conversation.communityId ? [{ label: "Hubs", to: "/alloy/communities" }, ...(community ? [{ label: community.name, to: `/alloy/communities/${conversation.communityId}` }] : []), { label: "Workbench", to: `/alloy/communities/${conversation.communityId}?view=work` }] : [{ label: "Direct Messages", to: "/alloy/messages" }]), { label: artifact.title, ...(addVersion ? { to: contributionPath(conversation.id, artifact.id, params.get("returnTo") || undefined) } : {}) }, ...(addVersion ? [{ label: "New Iteration" }] : [])] : undefined);
   function chooseComparison(value: string) {
     setCompareId(value);
     setParams(current => { const next = new URLSearchParams(current); if (value) next.set("compare", value); else next.delete("compare"); return next; });
@@ -340,7 +339,7 @@ export function Worktable({
     return (
       <section className="alloy-worktable">
         <ErrorNotice
-          error={state.error || "This contribution has no available version."}
+          error={state.error || "This contribution has no available iteration."}
           retry={() => void state.refresh()}
         />
         <button onClick={close}>Close Contribution</button>
@@ -353,7 +352,7 @@ export function Worktable({
   if (addVersion && !canRevise)
     return (
       <section className="alloy-worktable">
-        <ErrorNotice error="You do not have permission to publish a new version here." />
+        <ErrorNotice error="You do not have permission to publish a new iteration here." />
         <button
           className="alloy-secondary"
           onClick={() => setAddVersion(false)}
@@ -397,7 +396,7 @@ export function Worktable({
       <header className="alloy-worktable-title">
         <div>
           <h1>{artifact.title}</h1>
-          {comparison && <p className="alloy-comparison-subtitle">Compare Versions</p>}
+          {comparison && <p className="alloy-comparison-subtitle">Compare Iterations</p>}
           <div className="alloy-artifact-byline">
             <Avatar person={author} small />
             <span>
@@ -410,15 +409,14 @@ export function Worktable({
         error={state.error || action.error || urlAction.error || mediaError || mediaSource.error}
         retry={() => { setMediaError(""); setPreviewAttempt(value => value + 1); void state.refresh(); void mediaSource.refresh(); if (comparison?.mediaId) void comparisonMedia.refresh(); }}
       />
-      {artifact.ownerId === person.id && version.authorId === person.id && <PublishArtifact key={version.id} artifact={artifact} version={version} />}
       <figure
         className="alloy-viewer"
-        aria-label={`Version ${version.version} of ${artifact.title}`}
+        aria-label={`Iteration ${version.version} of ${artifact.title}`}
         aria-describedby={`contribution-guidance-${id}`}
       >
         {!comparison && <div className="alloy-viewer-toolbar">
-          <div className="alloy-actions"><Select aria-label="Displayed Version" value={version.id} onChange={event => setVersionId(event.target.value)}>{versions.map(item => <option key={item.id} value={item.id}>Version {item.version}</option>)}</Select>
-          {["image", "text", "code"].includes(artifact.kind) && <button type="button" className="alloy-secondary" disabled={versions.length < 2} onClick={() => chooseComparison(versions.filter(item => item.id !== version.id).at(-1)?.id || "")}>Compare Versions</button>}
+          <div className="alloy-actions"><Select aria-label="Displayed Iteration" value={version.id} onChange={event => setVersionId(event.target.value)}>{versions.map(item => <option key={item.id} value={item.id}>Iteration {item.version}</option>)}</Select>
+          {["image", "text", "code"].includes(artifact.kind) && <button type="button" className="alloy-secondary" disabled={versions.length < 2} onClick={() => chooseComparison(versions.filter(item => item.id !== version.id).at(-1)?.id || "")}>Compare Iterations</button>}
           </div>
           <div className="alloy-actions">
             {version.mediaId && <button type="button" className="alloy-icon" aria-label="Download Contribution" disabled={urlAction.pending} onClick={() => void urlAction.run(download)}><DownloadSimple size={22} /></button>}
@@ -444,16 +442,16 @@ export function Worktable({
               </>
             )}
           {artifact.kind === "image" && <button type="button" className="alloy-icon" aria-label="View Image Fullscreen" onClick={event => { const viewer = event.currentTarget.closest("figure"); if (viewer?.requestFullscreen) void viewer.requestFullscreen().catch(error => setMediaError(errorText(error))); }}><ArrowsOut size={22} /></button>}
-          <button className="alloy-icon" aria-label="Version History" aria-expanded={history} onClick={() => setHistory(!history)}>
+          <button className="alloy-icon" aria-label="Iteration History" aria-expanded={history} onClick={() => setHistory(!history)}>
               <ClockCounterClockwise size={20} />
             </button>
           </div>
         </div>}
         {artifact.kind === "image" && url ? (
           <div className={comparison ? "alloy-image-comparison" : undefined}>
-          {comparison && <section className="alloy-image-comparison-pane"><IterationPicker version={comparison} versions={versions} choose={chooseComparison} context="Previous" /><ErrorNotice error={comparisonMedia.error} retry={() => void comparisonMedia.refresh()} />{comparisonUrl ? <img key={`${comparison.id}:${previewAttempt}`} className="alloy-comparison-image" src={comparisonUrl} srcSet={comparisonImage.srcSet} sizes="(max-width: 768px) 100vw, 40vw" width={comparisonImage.width} height={comparisonImage.height} crossOrigin={mediaCrossOrigin(comparisonUrl)} alt={`${artifact.title} · Version ${comparison.version}`} onError={() => setMediaError("The comparison image could not be displayed. Retry or choose another version.")} /> : !comparisonMedia.error && <Loading label="Loading Comparison Image…" />}</section>}
+          {comparison && <section className="alloy-image-comparison-pane"><IterationPicker version={comparison} versions={versions} choose={chooseComparison} context="Previous" /><ErrorNotice error={comparisonMedia.error} retry={() => void comparisonMedia.refresh()} />{comparisonUrl ? <img key={`${comparison.id}:${previewAttempt}`} className="alloy-comparison-image" src={comparisonUrl} srcSet={comparisonImage.srcSet} sizes="(max-width: 768px) 100vw, 40vw" width={comparisonImage.width} height={comparisonImage.height} crossOrigin={mediaCrossOrigin(comparisonUrl)} alt={`${artifact.title} · Iteration ${comparison.version}`} onError={() => setMediaError("The comparison image could not be displayed. Retry or choose another iteration.")} /> : !comparisonMedia.error && <Loading label="Loading Comparison Image…" />}</section>}
           <div className={comparison ? "alloy-image-comparison-pane" : undefined}>
-          {comparison && <IterationPicker version={version} versions={versions} choose={setVersionId} context="Selected Version" />}
+          {comparison && <IterationPicker version={version} versions={versions} choose={setVersionId} context="Selected Iteration" />}
           <div className="alloy-image-viewport">
             <div
               className="alloy-image-canvas"
@@ -546,7 +544,7 @@ export function Worktable({
               <TextPreview
                 version={comparison}
                 kind={artifact.kind}
-                label={`Version ${comparison.version}`}
+                label={`Iteration ${comparison.version}`}
                 versions={versions}
                 choose={chooseComparison}
                 context="Previous"
@@ -555,10 +553,10 @@ export function Worktable({
             <TextPreview
               version={version}
               kind={artifact.kind}
-              label={comparison ? `Version ${version.version}` : undefined}
+              label={comparison ? `Iteration ${version.version}` : undefined}
               versions={comparison ? versions : undefined}
               choose={comparison ? setVersionId : undefined}
-              context={comparison ? "Selected Version" : undefined}
+              context={comparison ? "Selected Iteration" : undefined}
               selected={anchor}
               select={canComment && !action.pending ? setAnchor : undefined}
             />
@@ -647,7 +645,7 @@ export function Worktable({
                 {version.metadata?.downloadName || artifact.title}
               </strong>
               <small>
-                {artifact.kind} · Version {version.version} ·{" "}
+                {artifact.kind} · Iteration {version.version} ·{" "}
                 {humanDate(version.createdAt)}
               </small>
             </span>
@@ -661,11 +659,11 @@ export function Worktable({
       </figure>
       {history && (
         <div className="alloy-version-history">
-          <h3>Versions</h3>
-          {canRevise && <button type="button" className="alloy-secondary" onClick={() => setAddVersion(true)}><Plus size={17} />Add a Version</button>}
-          {iterations.loading && <Loading label="Loading Versions..." />}
+          <h3>Iterations</h3>
+          {canRevise && <button type="button" className="alloy-secondary" onClick={() => setAddVersion(true)}><Plus size={17} />Add an Iteration</button>}
+          {iterations.loading && <Loading label="Loading Iterations..." />}
           <ErrorNotice error={iterations.error || paging.error} retry={() => void iterations.refresh()} />
-          {iterations.data?.nextVersion && <button disabled={paging.pending} onClick={() => void paging.run(moreIterations)}>Earlier Versions</button>}
+          {iterations.data?.nextVersion && <button disabled={paging.pending} onClick={() => void paging.run(moreIterations)}>Earlier Iterations</button>}
           {versions.map((v) => (
             <div className="alloy-list-row alloy-iteration-row" key={v.id}>
               <button
@@ -677,7 +675,7 @@ export function Worktable({
                   setAnchor(undefined);
                 }}
               >
-                <span>Version {v.version}</span>
+                <span>Iteration {v.version}</span>
                 <small>
                   {humanDate(v.createdAt)}
                   {v.notes ? ` · ${v.notes}` : ""}
@@ -691,7 +689,7 @@ export function Worktable({
                     aria-pressed={compareId === v.id}
                     onClick={() => chooseComparison(comparison?.id === v.id ? "" : v.id)}
                   >
-                    {compareId === v.id ? "Stop Comparing" : "Compare Versions"}
+                    {compareId === v.id ? "Stop Comparing" : "Compare Iterations"}
                   </button>
                 )}
             </div>
@@ -700,14 +698,14 @@ export function Worktable({
       )}
         <p id={`contribution-guidance-${id}`} className="sr-only">
           {!canComment
-            ? "Viewing this version. Observations require permission to send in this conversation."
+            ? "Viewing this iteration. Observations require permission to send in this conversation."
             : artifact.kind === "image"
               ? "Select a spot on the image to add an observation."
               : artifact.kind === "text" || artifact.kind === "code"
                 ? "Select a line for your observation."
-                : "Observations stay attached to this version."}
+                : "Observations stay attached to this iteration."}
         </p>
-      {version.notes && (comparison ? <p className="alloy-comparison-notes">{version.notes}</p> : <details className="alloy-version-notes"><summary><strong>Version Notes</strong><span>{version.notes}</span></summary><p>{version.notes}</p></details>)}
+      {version.notes && (comparison ? <p className="alloy-comparison-notes">{version.notes}</p> : <details className="alloy-version-notes"><summary><strong>Iteration Notes</strong><span>{version.notes}</span></summary><p>{version.notes}</p></details>)}
       {!comparison && related.some((item) => item.id !== artifact.id) && (
         <section className="alloy-related-work">
           <h3>Also in This Conversation</h3>
@@ -724,7 +722,7 @@ export function Worktable({
                   <span>
                     <strong>{item.title}</strong>
                     <small>
-                      {item.kind} · Version {item.latestVersion}
+                      {item.kind} · Iteration {item.latestVersion}
                     </small>
                   </span>
                 </Link>
@@ -734,7 +732,7 @@ export function Worktable({
       )}
       </div>
       <section className="alloy-annotations" aria-labelledby={`observations-${id}`}>
-        <h2 id={`observations-${id}`}>{comparison ? <button type="button" aria-expanded={observationsOpen} aria-controls={`observation-list-${id}`} onClick={() => setObservationsOpen(!observationsOpen)}>Observations · Version {version.version} · {comments.length}<span aria-hidden="true">⌄</span></button> : <>Observations · Version {version.version}<span className="sr-only"> · {comments.length} Loaded</span></>}</h2>
+        <h2 id={`observations-${id}`}>{comparison ? <button type="button" aria-expanded={observationsOpen} aria-controls={`observation-list-${id}`} onClick={() => setObservationsOpen(!observationsOpen)}>Observations · Iteration {version.version} · {comments.length}<span aria-hidden="true">⌄</span></button> : <>Observations · Iteration {version.version}<span className="sr-only"> · {comments.length} Loaded</span></>}</h2>
         <div id={`observation-list-${id}`} className="alloy-observation-list" hidden={!!comparison && !observationsOpen}>
         {comments.map((comment, index) => (
           <article
@@ -767,12 +765,12 @@ export function Worktable({
               >
                 {anchorLabel(comment.anchor, index + 1)}
               </button>
-              <p className="alloy-observation-date">Version {version.version} · <time dateTime={comment.createdAt}>{humanDate(comment.createdAt)}</time></p>
+              <p className="alloy-observation-date">Iteration {version.version} · <time dateTime={comment.createdAt}>{humanDate(comment.createdAt)}</time></p>
               <p>{comment.body}</p>
             </div>
           </article>
         ))}
-        {!comments.length && <p className="alloy-muted">No Observations on This Version</p>}
+        {!comments.length && <p className="alloy-muted">No Observations on This Iteration</p>}
         {state.data?.nextAnnotation && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(moreAnnotations)}>More Observations</button>}
         </div>
         {canComment && (!comparison || observationsOpen) && (
@@ -828,7 +826,7 @@ export function Worktable({
   );
 }
 function IterationPicker({ version, versions, choose, context }: { version: ArtifactVersion; versions: ArtifactVersion[]; choose: (id: string) => void; context: string }) {
-  return <header className="alloy-comparison-heading"><Select aria-label={`${context} to Compare`} value={version.id} onChange={event => choose(event.target.value)}>{versions.map(item => <option key={item.id} value={item.id}>Version {item.version}</option>)}</Select><time dateTime={version.createdAt}>{humanDate(version.createdAt)}</time><p>{context}</p></header>;
+  return <header className="alloy-comparison-heading"><Select aria-label={`${context} to Compare`} value={version.id} onChange={event => choose(event.target.value)}>{versions.map(item => <option key={item.id} value={item.id}>Iteration {item.version}</option>)}</Select><time dateTime={version.createdAt}>{humanDate(version.createdAt)}</time><p>{context}</p></header>;
 }
 function TextPreview({
   version,
@@ -851,7 +849,7 @@ function TextPreview({
 }) {
   return (
     <div className={`alloy-text-preview ${kind}`}>
-      {label && <header className="alloy-comparison-heading">{versions && choose ? <Select aria-label={context ? `${context} to Compare` : "Version to Compare"} value={version.id} onChange={event => choose(event.target.value)}>{versions.map(item => <option key={item.id} value={item.id}>Version {item.version}</option>)}</Select> : <h3>{label}</h3>}<time dateTime={version.createdAt}>{humanDate(version.createdAt)}</time>{context && <p>{context}</p>}</header>}
+      {label && <header className="alloy-comparison-heading">{versions && choose ? <Select aria-label={context ? `${context} to Compare` : "Iteration to Compare"} value={version.id} onChange={event => choose(event.target.value)}>{versions.map(item => <option key={item.id} value={item.id}>Iteration {item.version}</option>)}</Select> : <h3>{label}</h3>}<time dateTime={version.createdAt}>{humanDate(version.createdAt)}</time>{context && <p>{context}</p>}</header>}
       <pre>
         {(version.text || "").split("\n").map((line, index) => (
           <div
@@ -922,7 +920,7 @@ function VersionCreator({
   return (
     <section className="alloy-contribution-editor" aria-labelledby="new-iteration-heading">
       <button type="button" className="alloy-back-link" onClick={close}><ArrowLeft size={18} />Back to Contribution</button>
-      <header><h1 id="new-iteration-heading">Add a Version</h1><p className="alloy-iteration-contribution-name">{artifact.title}</p><p>Your Contribution · Latest: Version {latest.version}</p></header>
+      <header><h1 id="new-iteration-heading">Add an Iteration</h1><p className="alloy-iteration-contribution-name">{artifact.title}</p><p>Your Contribution · Latest: Iteration {latest.version}</p></header>
       <form
         className="alloy-stack"
         onSubmit={(e) => {
@@ -949,7 +947,7 @@ function VersionCreator({
           disabled={action.pending || upload.pending}
         >
           <ErrorNotice error={action.error || upload.error} />
-          {!action.pending && artifact.latestVersion !== baselineVersion && <p role="status" className="alloy-iteration-conflict">A newer version is available. Your edits are still here. Return to the contribution to review it before publishing.</p>}
+          {!action.pending && artifact.latestVersion !== baselineVersion && <p role="status" className="alloy-iteration-conflict">A newer iteration is available. Your edits are still here. Return to the contribution to review it before publishing.</p>}
           {artifact.kind === "code" || artifact.kind === "text" ? (
             <Field label="Updated Content">
               <textarea
@@ -963,8 +961,8 @@ function VersionCreator({
               />
             </Field>
           ) : (
-            <Field label="Updated File" hint="The first file attaches to this version; additional files are saved in My Files.">
-              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "Workbench Version", accept: artifact.kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", hint: `The first file attaches to this version; additional files are saved in My Files. ${artifact.kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`, choose: files => selectUploadFiles(upload.run, () => uploadFiles(files, (file, index) => services.media.upload(file, { destination: index === 0 ? { key: uploadDestination, label: "Workbench Version", href: `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`, replace: true } : { key: "my-files:root", label: "My Files", href: "/alloy/files" } }))) })}>Upload File(s)</button>
+            <Field label="Updated File" hint="The first file attaches to this iteration; additional files are saved in My Files.">
+              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "Workbench Iteration", accept: artifact.kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", hint: `The first file attaches to this iteration; additional files are saved in My Files. ${artifact.kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`, choose: files => selectUploadFiles(upload.run, () => uploadFiles(files, (file, index) => services.media.upload(file, { destination: index === 0 ? { key: uploadDestination, label: "Workbench Iteration", href: `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`, replace: true } : { key: "my-files:root", label: "My Files", href: "/alloy/files" } }))) })}>Upload File(s)</button>
             </Field>
           )}
           {name && <p>{name} uploaded</p>}
@@ -976,12 +974,12 @@ function VersionCreator({
               onChange={(e) => setNotes(e.target.value)}
             />
           </Field>
-          <p className="alloy-muted">Earlier versions and their observations remain available.</p>
+          <p className="alloy-muted">Earlier iterations and their observations remain available.</p>
           <div className="alloy-popover-actions"><button type="button" className="alloy-secondary" onClick={close}>Cancel</button><button
             className="alloy-primary"
             disabled={action.pending || upload.pending}
           >
-            Add a Version
+            Add an Iteration
           </button></div>
         </fieldset>
       </form>

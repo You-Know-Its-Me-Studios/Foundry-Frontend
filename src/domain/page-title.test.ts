@@ -12,7 +12,7 @@ it("distinguishes public, account, nested and operational tasks with Foundry bra
 });
 
 it("does not interpret generic Learning filters as a change of content family", () => {
-  for (const query of ["", "?q=guide", "?sort=title&page=2", "?categories=software&access=free"]) expect(foundryPageLabel("/learning", query)).toBe("Learn by making");
-  expect(foundryPageLabel("/learning", "?kind=starter-kit&q=code")).toBe("Resources");
+  for (const query of ["", "?q=guide", "?sort=title&page=2", "?categories=software&access=free"]) expect(foundryPageLabel("/learning", query)).toBe("Courses");
+  expect(foundryPageLabel("/learning", "?kind=practice&q=code")).toBe("Resources");
   expect(foundryPageLabel("/learning/resources")).toBe("Resources");
 });
