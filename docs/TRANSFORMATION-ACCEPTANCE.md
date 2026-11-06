@@ -1,6 +1,6 @@
 # Transformation acceptance and launch preparation
 
-Status: local implementation and verification complete; automatic release verification pending. See TRANSFORMATION-CHECKPOINT.md for active runs and exact commits. The local fixtures use actual frontend/Express/MongoDB with disposable accounts and test mail/storage. They are not real members. Provider stubs establish contracts and state transitions, not actual delivery or generation.
+Status: implemented, pushed and live-verified2026-11-06. See TRANSFORMATION-CHECKPOINT.md for active runs and exact commits. The local fixtures use actual frontend/Express/MongoDB with disposable accounts and test mail/storage. They are not real members. Provider stubs establish contracts and state transitions, not actual delivery or generation.
 
 ## Connected walkthrough
 
@@ -12,7 +12,7 @@ Status: local implementation and verification complete; automatic release verifi
 
 ## Acceptance coverage map
 
-This map names executable evidence rather than treating a screenshot as a functional pass. The final consolidated result must be recorded before release. BE paths are in the sibling Backend/tests directory; E2E is tests/transformation/work.spec.ts unless noted.
+This map names executable evidence rather than treating a screenshot as a functional pass. Consolidated results and live scope are recorded below. BE paths are in the sibling Backend/tests directory; E2E is tests/transformation/work.spec.ts unless noted.
 
 | # | Scenario | Evidence |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ This map names executable evidence rather than treating a screenshot as a functi
 | Gitleaks history/current runtime | Passed in both repositories; redacted reports |
 | Accessibility | Selected axe scans0violations; keyboard focus/reflow/reduced-motion checks pass. Not full WCAG certification or screen-reader testing |
 
-Raw local reports are under each repository's ignored `artifacts/transformation` directory. Tests include charging failure/cancellation/idempotency and authorized media delivery with provider doubles. The Docker scanner image could not run because the local Docker engine is unavailable. Actual provider generation, payment/identity/signing, storage inspection/delivery and a production-restored database rehearsal remain untested. No live integration success is inferred from mocks.
+Raw local reports are under each repository's ignored `artifacts/transformation` directory. Tests include charging failure/cancellation/idempotency and authorized media delivery with provider doubles. The Docker scanner image could not run locally because the local Docker engine is unavailable; the subsequent GitHub backend Security workflow passed its scanner-image advisory step. Actual provider generation, payment/identity/signing, storage inspection/delivery and a production-restored database rehearsal remain untested. No live integration success is inferred from mocks.
 
 Six cold local production-preview samples:390px mobile with4xCPU,80ms latency and10Mbps had LCP1,736–1,760ms, CLS0.0000484 and observed timer interactions24ms.1440px desktop had LCP136–164ms, CLS0–0.0000309 and observed interactions32ms. These samples meet the numerical targets locally; they are not field INP, field percentiles or hosting guarantees. The homepage did not request the heavy AlloyApp bundle.
 
@@ -121,4 +121,4 @@ Hypotheses to validate with actual members: specific questions produce more usef
 
 ## Release boundary
 
-Both repositories remain on their existing main branches. The owner authorizes CLI pushes only when the complete transformation and required verification are done; no separate deployment command, production migration, billing configuration change or real message. Backend compatibility must be serving before declaring frontend journeys live. After pushes, record both hashes, remote equality, hosting revision/status and safe actual live route evidence. GitHub success alone is not deployment evidence. No completed-release claim is made here.
+Both implementation commits were pushed on their existing main branches and automatically deployed. Render serves backend `c85b5b37cca99026316e624a03288dec2ed2a02d`; Cloudflare successfully built frontend `dd207c23fd194349634396cb7cc438c9842b0653`. Anonymous desktop/mobile routes, the interactive timer, new public API reads and50exact asset digests passed. See TRANSFORMATION-CHECKPOINT.md for hosting identifiers and final handoff for subsequent documentation commit hashes. No separate deployment command, production migration, live billing change, or real message was performed. Authenticated workflows were exercised against the real isolated local application; they were not replayed by creating live member content.

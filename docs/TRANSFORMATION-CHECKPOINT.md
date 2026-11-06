@@ -1,10 +1,10 @@
 # Foundry + Alloy transformation checkpoint
 
-Status: LOCAL IMPLEMENTATION VERIFIED; RELEASE PENDING, 2026-11-06. This compact checkpoint replaces the chronological scratch log. No commits, pushes, deployments, production migrations, live billing changes, or real messages have been performed. Do not release a partial transformation.
+Status: IMPLEMENTED, PUSHED AND LIVE-VERIFIED, 2026-11-06. Runtime implementation commits: Frontend `dd207c23fd194349634396cb7cc438c9842b0653`; Backend `c85b5b37cca99026316e624a03288dec2ed2a02d`. Both were pushed through Git to existing main, then automatically deployed. This subsequent documentation/evidence commit records that release. No separate deployment command, production data migration, live billing change or real message was performed.
 
 ## Authority and baseline
 
-Work directly in existing Frontend and Backend main branches. The required clean status/fetch/switch/pull/hash gate passed before editing. Baseline Frontend HEAD/origin/main: `55c9e26c76f9a284f56b9d55920d910b1412abb9`; Backend: `7074bbe4a255dc2ae1051303d4193fe3456a2c14`. Those remain the local commits; intended work is uncommitted. No branches, clones, worktrees or API publishing. Only the launch-root AGENTS.md governs. Tests/builds/visual QA and eventual CLI pushes to both main branches are authorized, but only after the entire brief is implemented and verified. Main triggers existing Cloudflare/Render hosting; no separate deployment command.
+Work directly in existing Frontend and Backend main branches. The required clean status/fetch/switch/pull/hash gate passed before editing. Baseline Frontend HEAD/origin/main: `55c9e26c76f9a284f56b9d55920d910b1412abb9`; Backend: `7074bbe4a255dc2ae1051303d4193fe3456a2c14`. The implementation commits above follow those clean baselines. Final documentation-only commit hashes are available from git and the final handoff. No branches, clones, worktrees or API publishing. Only the launch-root AGENTS.md governs. Tests/builds/visual QA and eventual CLI pushes to both main branches are authorized, but only after the entire brief is implemented and verified. Main triggers existing Cloudflare/Render hosting; no separate deployment command.
 
 Never run normal Backend dev with hosted .env. Local real-app checks use Frontend/tests/transformation/server.ts: isolated MongoMemoryReplSet, TestMailer/TestStorage, backend3029/fixture3030/Vite5196. Provider stubs do not establish external provider operation. Required independent security reviewer `/root/work_security_review` last reported no outstanding concrete source finding; no runtime or release approval.
 
@@ -35,11 +35,15 @@ Never run normal Backend dev with hosted .env. Local real-app checks use Fronten
 - npm production dependency audits:0vulnerabilities both. Semgrep1.183.0 repository rules: frontend319files/no findings/no errors; backend214files/no findings, existing auth.ts101–104 partial-parse warning (source inspected; typecheck passed). Gitleaks8.30.1 history and current runtime scans pass both. Docker engine unavailable, so scanner-image validation was not run; no device restart.
 - Security/source review found no outstanding concrete blocker. No live payment, identity, signing, storage/scanner or AI provider transaction has been exercised. No production database restore assessment supplied.
 
-## Next actions
+## Live release evidence and remaining operations
 
-1. Final local regression/build/browser/Worker checks passed. Preserve production API build; nolocalhost API build may be shipped.
-2. Exact results/capture manifest/performance/provider limits recorded in Frontend/docs/TRANSFORMATION-ACCEPTANCE.md; data/recovery in Backend/docs/WORK-DATA-AND-RECOVERY.md. Read-only hosting confirms original baseline commits still live before push. Use verify-transformation-release.mjs for anonymous route/asset/API checks after automatic deployment; no provider writes.
-3. Review both intended diffs/status. Only when complete and verified: stage intended files, commit BOTH existing main branches, CLI push BOTH (never force), verify origin hashes and automatically deployed frontend/backend revisions plus safe live routes. No real user writes or messages. Report failures honestly.
+- Render reports backend implementation commit `c85b5b3` live at2026-11-06T16:50:16Z. `/health`, `/api/ready`, new work discovery, feedback queue and review-availability endpoints returned200.
+- Cloudflare build `82182ac1-7066-49f1-8769-ac1c6d88ebf5` completed successfully for frontend implementation commit `dd207c2`; deployed version `54174973-050a-4094-ab02-310640cdff75` served100% traffic. All50 checked JS/CSS assets matched the local verified production build byte-for-byte.
+- Live anonymous Home/Explore/Feedback/Learn/Alloy/example checks at1440and390 passed with no browser runtime errors; timer start/pause/reset worked. Local authenticated creation/review/revision/recheck remains separate evidence; no live member accounts or comments were created for QA. `Frontend/scripts/verify-transformation-release.mjs` retains reproducible anonymous checks including available public work and legacy routes. Evidence/captures live under ignored `artifacts/transformation/live`.
+- Both GitHub Security workflows passed, including backend scanner-image advisories. Separate Verify Frontend/Backend workflows are already `disabled_manually`; no account setting was changed. Full local tests/builds above are the application-check evidence, not a security-scan substitute.
+- Final docs/evidence follow-up does not alter application runtime. Recheck its automatic hosting revision before final handoff; hosted asset hashes must still match. Report current branch/hash/status and any push failure exactly.
+- No core implementation blocker remains. Owner launch choices: curate authorized work, identify real reviewer capacity, select relevant voluntary invitees, and decide separately on disabled free-peer entitlement rollout/AI provider contract migration. No invitation was sent or pricing changed. Continue actual-user validation of the documented hypotheses.
+- Untested external boundaries: real AI generation/billing/cancellation, payment and identity providers, signing, uploaded-file scanner/storage/delivery, and production-restored financial reconciliation. Screen-reader/native zoom and field Web Vitals are not certified. Do not turn these limits into fabricated success.
 
 ## Critical recovery constraint
 

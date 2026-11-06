@@ -23,18 +23,22 @@ try {
   });
   const page = await context.newPage();
   page.on("pageerror", error => evidence.errors.push(error.message));
+  let publicWork = [];
   for (const path of ["/work?page=1", "/work?view=feedback", "/work/review-availability"]) {
     const response = await context.request.get(api + path);
     assert.equal(response.status(), 200, path);
     const body = await response.json();
+    if (path === "/work?page=1") publicWork = body.items.slice(0, 2).map(work => ({ id: work.id, name: work.name }));
     evidence.api.push({ path, status: response.status(), keys: Object.keys(body) });
   }
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const path of ["/", "/explore", "/feedback", "/learn", "/alloy", "/work-example"]) {
+    for (const path of ["/", "/explore", "/feedback", "/learn", "/alloy", "/work-example", ...publicWork.flatMap(work => [`/work/${encodeURIComponent(work.id)}`, `/projects/${encodeURIComponent(work.id)}`])]) {
       const response = await page.goto(origin + path, { waitUntil: "networkidle" });
       assert.equal(response.status(), 200, path);
       await expect(page.locator("h1").first()).toBeVisible();
+      const work = publicWork.find(work => path === `/work/${encodeURIComponent(work.id)}` || path === `/projects/${encodeURIComponent(work.id)}`);
+      if (work) await expect(page.locator("h1").first()).toHaveText(work.name);
       if (path === "/") await expect(page.locator("h1")).toHaveText(/Build with AI\.\s*Get better together\./);
       if (path === "/work-example") {
         await page.getByRole("button", { name: "Start 5-minute focus", exact: true }).click();
@@ -42,7 +46,7 @@ try {
         await page.getByRole("button", { name: "Reset timer", exact: true }).click();
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${path} ${width}px overflow`);
-      const screenshot = `${path === "/" ? "home" : path.slice(1)}-${width}.png`;
+      const screenshot = `${path === "/" ? "home" : path.slice(1).replaceAll("/", "-")}-${width}.png`;
       await page.screenshot({ path: `${output}/${screenshot}`, fullPage: true });
       evidence.routes.push({ path, width, status: response.status(), heading: await page.locator("h1").first().innerText(), screenshot });
     }
