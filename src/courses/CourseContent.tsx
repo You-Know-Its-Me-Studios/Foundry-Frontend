@@ -39,6 +39,10 @@ export function CourseContent({ document, renderExercise, renderAssessment, ...c
   renderExercise?: (id: string) => ReactNode;
   renderAssessment?: (id: string) => ReactNode;
 }) {
+  const pending = [document as import("@tiptap/core").JSONContent];
+  let hasContent = false;
+  while(pending.length && !hasContent) { const node=pending.pop()!; hasContent=!!node.text?.trim() || ["courseMedia","courseExercise","courseAssessment"].includes(node.type || ""); pending.push(...node.content || []); }
+  if(context.preview && !hasContent) return <p className="muted" role="status">No lesson content added yet.</p>;
   return <FoundryDocument document={document} className="course-content" renderCode={(code, language) => <LearningCodeBlock code={code} language={language} />} renderBlock={node => {
     if (node.type === "courseMedia") {
       const attrs = readCourseMedia(node.attrs);
