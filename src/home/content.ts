@@ -1,7 +1,5 @@
 export const homeCopy = {
-  headline: "Give Your Idea Somewhere to Go.",
-  introduction:
-    "Find collaborators. Develop the work together. Share what you create.",
-  description:
-    "From idea to finished work. Find projects and collaborators on Foundry, develop your work together in Alloy, and share what you create.",
+  headline: "Find the right people.",
+  introduction: "An AI-first place to find collaborators, join projects, and move the work forward together.",
+  description: "Find the right people. Build what’s next. Discover projects and collaborators on Foundry, then bring the work together in Alloy.",
 };

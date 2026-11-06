@@ -12,7 +12,6 @@ export function HomeHero({ start }: { start: string }) {
     engine = useRef<Vortex | undefined>(undefined);
   const controls = useRef<(HTMLButtonElement | null)[]>([]),
     selectedRef = useRef(selected);
-  const connectors = useRef<(HTMLSpanElement | null)[]>([]);
   const id = useId();
   const metrics = usePublicMetrics();
   selectedRef.current = selected;
@@ -32,7 +31,7 @@ export function HomeHero({ start }: { start: string }) {
             if (disposed) return;
             engine.current = createVortex(host, {
               surface: area,
-              connectors: connectors.current,
+              connectors: [],
               onStage: setSelected,
               ready() {
                 if (!disposed) setReady(true);
@@ -89,9 +88,6 @@ export function HomeHero({ start }: { start: string }) {
       mountRef={mount}
       controlRef={(index, element) => {
         controls.current[index] = element;
-      }}
-      connectorRef={(index, element) => {
-        connectors.current[index] = element;
       }}
       onChoose={choose}
       onKeyDown={keys}

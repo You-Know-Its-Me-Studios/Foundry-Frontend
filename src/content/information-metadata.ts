@@ -5,7 +5,7 @@ export const informationMetadata: Record<
   { title: string; description: string }
 > = {
   "/": {
-    title: "Foundry · From Idea to Finished Work",
+    title: "Foundry · Find the Right People. Build What’s Next.",
     description: homeCopy.description,
   },
   "/commercial-access-agreement": {

@@ -20,16 +20,9 @@ function ProjectSpotlight({ project }: { project: Project }) {
     <article
       className={`foundry-project-spotlight${image ? " has-image" : ""}`}
     >
-      {image && (
-        <Link
-          className="foundry-project-image"
-          to={`/projects/${project.id}`}
-          tabIndex={-1}
-          aria-hidden="true"
-        >
-          <ProjectMedia project={project} retryable={false} />
-        </Link>
-      )}
+      <Link className="foundry-project-image" to={`/projects/${project.id}`} tabIndex={-1} aria-hidden="true">
+        {image ? <ProjectMedia project={project} retryable={false} /> : <span>{project.name.slice(0, 2).toUpperCase()}</span>}
+      </Link>
       <div className="foundry-project-copy">
         <div className="foundry-spotlight-label">
           <p className="foundry-home-kicker">Project Spotlight</p>
@@ -40,7 +33,7 @@ function ProjectSpotlight({ project }: { project: Project }) {
         </h3>
         {project.tagline && <p>{project.tagline}</p>}
         <Link className="foundry-home-link" to={`/projects/${project.id}`}>
-          Explore Project <ArrowUpRight size={18} />
+          View project <ArrowUpRight size={18} />
         </Link>
       </div>
     </article>
