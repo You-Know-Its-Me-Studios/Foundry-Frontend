@@ -250,7 +250,7 @@ void main() {
   vec3 energy=texture(uScene,vUv).rgb+glow*.38;
   vec3 color=1.0-exp(-energy*.82);
   color=pow(clamp(color,0.0,1.0),vec3(1.0/2.2));
-  vec3 background=vec3(.027451,.152941,.258824);
+  vec3 background=vec3(.043137,.062745,.086275);
   outColor=vec4(background+color*(vec3(1.0)-background),1.0);
 }
 `;
