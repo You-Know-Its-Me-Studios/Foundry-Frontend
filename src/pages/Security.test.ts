@@ -27,7 +27,6 @@ vi.mock("qrcode", () => ({ default: { toDataURL: mocks.qr } }));
 vi.mock("../services/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../services/api")>()),
   isDemoMode: false,
-  isDemoSite: false,
   authClient: {
     session: mocks.session,
     reauthenticate: mocks.reauthenticate,

@@ -5,7 +5,7 @@ import "./foundry-information.css";
 import { PageHead } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { useExpansion } from "../app/expansion";
-import { isDemoSite } from "../services/api";
+
 import { HowItWorks } from "./HowItWorks";
 import { policyClient } from "../services/policies";
 import type { PolicySection } from "../domain/policies";
@@ -150,7 +150,7 @@ function HelpPage() {
   }, [location.hash]);
   return <PageFrame className="help-page">
     <PageHead title="Help & Support" body="Find answers about your account, projects, learning and purchases." variant="operational" />
-    {isDemoSite && <aside className="demo-note"><strong>Demo Environment</strong><p>Recruitment, messages, purchases and payouts are simulations. Do not enter private information. <Link to="/preview">Preview Controls</Link></p></aside>}
+
     <div className="help-layout">
       <nav aria-label="Help Topics">{faq.map(group => <button type="button" key={group.id} aria-pressed={selected.id === group.id} onClick={() => { const next = new URLSearchParams(params); next.set("topic", group.id); setParams(next); }}>{group.title}</button>)}</nav>
       <div className="help-answers" id={selected.id}>

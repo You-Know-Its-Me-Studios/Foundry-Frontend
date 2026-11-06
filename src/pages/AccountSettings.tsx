@@ -8,7 +8,7 @@ import { AccountAgreements } from "../components/AccountAgreements";
 import { AuthenticationPassword } from "../components/AuthenticationFrame";
 import { UploadLibrary } from "../components/UploadLibrary";
 import { ErrorBox, Pending } from "../components/ui";
-import { authClient, isDemoSite, type AuthSession } from "../services/api";
+import { authClient, type AuthSession } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import "./foundry-workspace.css";
 
@@ -29,7 +29,7 @@ export function AccountSettings() {
   }, [data.session.profileId, attempt]);
   const a = session?.account;
   return <AccountPage title="Account & Sign-In" body="Manage the account you use to sign in to Foundry and Alloy." className="foundry-account-settings">
-    {isDemoSite && <p className="demo-note">Demo Account · Passwords Are Not Stored · <Link to="/demo/inbox">Demo Inbox</Link></p>}
+
     {a ? <div className="account-settings-columns">
       <div className="account-settings-primary">
         <section className="account-form-section"><h2>Email</h2><p className="account-email">{a.email}<span className="account-verification"><CheckCircle size={17} />{a.emailVerified ? "Verified" : "Unverified"}</span></p><p className="muted">Used for sign-in, account recovery and required service notices.</p>{!a.emailVerified && <Link className="button subtle" to={authenticationPath("/verify-email", application, "/workspace/account")}>Verify Email</Link>}</section>
@@ -42,7 +42,7 @@ export function AccountSettings() {
         </section>
         <section className="account-form-section"><h2>{a.hasPassword ? "Change Password" : "Set a Password"}</h2>{a.hasPassword ? <form className="account-password-form" onSubmit={event => { event.preventDefault(); if (task.pending) return; void task.run(async () => { await authClient.password(current, password); await refresh(); navigate(authenticationPath("/sign-in", application)); }); }}><AuthenticationPassword label="New Password" value={password} onChange={setPassword} newPassword /><button className="button" disabled={task.pending}>{task.pending ? <Pending /> : "Update Password"}</button></form> : <Link className="button subtle" to={authenticationPath("/forgot-password", application, "/workspace/account")}>Set a Password by Email</Link>}</section>
         <details className="account-advanced"><summary>Account Agreements</summary><AccountAgreements /></details>
-        {!isDemoSite && <details className="account-advanced"><summary>Identity Verification</summary><AccountIdentity /></details>}
+        {<details className="account-advanced"><summary>Identity Verification</summary><AccountIdentity /></details>}
         <ErrorBox error={task.error} />
         <details className="account-upload-history"><summary>Uploaded Files</summary><UploadLibrary /></details>
       </div>

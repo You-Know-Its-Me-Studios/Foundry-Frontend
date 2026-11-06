@@ -79,8 +79,6 @@ New storefronts use visibility=private until their owner explicitly publishes af
 
 ## Workspace Contract
 
-All endpoints require the current account and normal CSRF on mutations; the connected demo uses its existing isolated /api/showcase/domain prefix. Components never read database fixtures or browser storage.
-
 - GET /workspace/summary: activated areas, permitted stores, owned projects, actual attention links and counts.
 - GET/PATCH /workspace/preferences: canonical notification types/channels. Updates existing profiles.notifications, accounts.emailNotifications/notificationEmail and marketPreferences together. Existing creator email opt-outs are preserved.
 - GET /workspace/saved-resources and POST /workspace/saved-resources/:id with {active}: access-checked resource metadata and persisted idempotent saves. Unavailable records keep a removable saved reference; service failures remain errors.
@@ -98,7 +96,7 @@ New public entry: /marketplace/sell. Beginner guides: /learning/start/join, /lea
 
 Legacy /workspace/updates redirects to Saved → Following. Previous Creator Studio products and portfolios lead to the same storefront/publishing flows. Project-related legacy tabs lead to project selection or the relevant project workspace. Legacy crew tabs lead to Crews & Studios. Matching alerts lead to Saved Searches; promotion/sponsorship history remains accessible. Existing editor URLs and safe relative returnTo links are preserved.
 
-The optional browser-local concept adapter is retained for baseline collaboration testing; its notification preferences remain in the browser persistence adapter. Hosted live/demo use the real workspace API and isolated MongoDB data, without network-error fallback to fixtures.
+The optional browser-local concept adapter is retained for baseline collaboration testing; its notification preferences remain in the browser persistence adapter. Hosted applications use the real workspace API and isolated MongoDB data, without network-error fallback to fixtures.
 
 ## Local Acceptance Record
 
@@ -148,7 +146,6 @@ Current release candidate preserves Preview Profile and its validation/recovery 
 
 The broad visual sweep was stopped at the owner's request to release the completed changes. Frontend/artifacts/visual/before contains 207 rendered route/state combinations at 1440, 768 and 375 pixels and true Chromium 200% zoom at 1280 pixels. This is baseline evidence, not a claim that the whole-site manual pass is complete. Public and account mobile captures were inspected; checkbox alignment, account heading gaps, action wrapping and seller-agreement section spacing were corrected.
 
-
 ## Navigation, Bookmarks and Portfolio Release (2026-10-26)
 
 The owner explicitly cancelled the new browser journey audit and requested implementation. No new browser coverage, screenshots or 200% zoom result is claimed for this release. Earlier browser evidence above describes earlier revisions only.
@@ -178,7 +175,6 @@ Legacy /workspace/editor/portfolios/:id redirects to the guided editor for exist
 
 New automated checks are Backend/tests/profile-identity.test.ts and Frontend/src/domain/workspace-navigation.test.ts. Backend: 221 tests across 19 files passed, plus the production build. Frontend: 110 tests across 17 files passed, plus the production build. Existing publication fixtures now use distinct display names. Builds retain the pre-existing frontend large-chunk warning. Manual UI verification is deliberately not claimed; no production test accounts, signatures, payments or identity submissions were made.
 
-
 ## Reference Redesign (2026-10-26)
 
 That release used the earlier reference composition and technical-only checks. Its main-site rail is superseded by the 2026-10-28 local horizontal redesign in [EDITORIAL.md](EDITORIAL.md); the older browser exclusion does not apply to the current recorded local checks.
@@ -205,7 +201,6 @@ Security is a persistent Profile & Account destination at `/workspace/security`.
 
 Technical checks are component/API tests and builds, not browser visual acceptance or a claim to have completed a human authenticator journey. The owner explicitly excluded visual reviews. No real account was enrolled, no real recovery codes were consumed, and no identity/signing/payment behavior was changed. The old duplicated safe-return function was consolidated into `domain/authentication.ts`; no prior MFA implementation was removed because this is a new capability.
 
-
 ### Homepage And MFA Setup Follow-Up (2026-10-27)
 
 At this earlier release, the homepage followed one main reading order: welcome/search, featured news with optional cleared media beside the text, two supporting stories, then community and practical learning. The supporting aside and reserved-column CSS were deleted. This composition is superseded by the current local layout in EDITORIAL.md. Empty/loading/error distinctions and the compact participation invitation remain. Backend image tracing found no fresh individually approved image to publish; no substitute image was generated. See Backend/docs/NEWS.md.
@@ -215,7 +210,6 @@ Security initially presents status and Set Up Authenticator App. The backend cho
 Technical checks use isolated React/API/Mongo tests. No browser visual audit, owner enrollment, real provider login, real confirmation email, or user-journey certification was performed. Exact commit/deployment receipts and HTTP checks are recorded in ignored artifacts/homepage-mfa-entry-release.json. That release left historical signed documents and Didit/Discord/payment behavior unchanged.
 
 Follow-up checks passed: 160 frontend tests across 24 files, TypeScript/Worker checks and production build, plus 16 local static-worker route/header checks. Independent security review cleared the final setup/confirmation UI. Deployment is verified separately; its exact receipt is recorded at release.
-
 
 ### MFA Spacing Correction (2026-10-27)
 
@@ -242,7 +236,6 @@ The Country control was inside `.form-grid`, whose field margins are intentional
 Source inspection covered67 TSX modules,47 field-to-action owners in22 modules, and corresponding shared/Marketplace/conditional styles. This includes seller country/onboarding, extra slots, seller setup/releases/support, account/demo controls, portfolio publishing, administrative financial decisions, recruitment/project forms, saved searches, identity/agreement and report dialogs. No multi-column form owner was overridden in the inspected matches. Existing Security/MFA stacks and conditional controls were reviewed against the same shared rules. Details: ignored `artifacts/field-action-inventory.json`.
 
 No screen-specific spacer, fixed height, individual-button margin, duplicate layout markup or payment/authentication logic was added. Frontend and Worker type checks and production build pass (`artifacts/seller-spacing-build.log`); the existing large-chunk advisory remains. No browser visual audit, screenshot, layout measurement or appearance approval was performed. Payment tests were not restarted for this CSS-only change. Local commit only under the current sandbox task; no push or deployment.
-
 
 ## Local Sequential Editor Repair
 

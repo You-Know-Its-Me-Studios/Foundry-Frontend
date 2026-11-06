@@ -12,13 +12,13 @@ Cloudflare Workers setup, static routing, portfolio metadata, and cutover limits
 
 Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Native communication: [Alloy backend contracts](../Backend/docs/ALLOY.md). Identity and agreement evidence: [Signing](../Backend/docs/DIDIT-SIGNING.md).
 
-Current live/demo deployment, evidence and verification: [Release](docs/RELEASE.md).
+Current live deployment, evidence and verification: [Release](docs/RELEASE.md).
 
 A React, TypeScript, and Vite frontend for finding collaborators on AI-led software and game projects. **Foundry** is the platform; **hivecoding** describes people developing together with AI.
 
-The default adapter connects to the authenticated API. **https://joinfoundry.xyz** uses real live data; eligible payment workflows are live; see [Product Status](docs/PRODUCT-STATUS.md) for current limits. **https://demo.joinfoundry.xyz** runs the same application with sample personas and working simulations in a separate MongoDB database. See [Expansion](docs/EXPANSION.md), [Contracts](docs/EXPANSION-CONTRACTS.md), [Data Isolation](docs/DEMO-DATA.md) and [Commercial Activation](docs/COMMERCIAL.md). The optional browser-local adapter described below is retained for baseline development tests.
-
 This directory is the independent frontend Git repository. The sibling `Backend/` directory has its own repository; there is no shared parent repository.
+
+The default adapter connects to the authenticated live API. See [Product Status](docs/PRODUCT-STATUS.md) for current availability.
 
 ## Run locally
 
@@ -29,7 +29,7 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Open **http://localhost:5173/**. Start the sibling backend separately at localhost:3000. The existing ignored frontend environment supplies `VITE_API_BASE_URL`, including `/api`. Direct routes, reload, and browser history use SPA fallback. `npm run dev:showcase` opens the connected demo at **http://localhost:5176/**. The older `npm run dev:demo` adapter runs at **http://127.0.0.1:4175/** for baseline tests.
+Open **http://localhost:5173/**. Start the sibling backend separately at localhost:3000. The existing ignored frontend environment supplies `VITE_API_BASE_URL`, including `/api`. Direct routes, reload, and browser history use SPA fallback. The older `npm run dev:demo` adapter runs at **http://127.0.0.1:4175/** for baseline tests.
 
 ```sh
 npm run typecheck
@@ -42,8 +42,6 @@ npm run preview
 Browser tests use the installed Chrome channel. Production output is `dist/`. Pushes to `main` run GitHub verification and the existing Cloudflare Workers Git build, using https://api.joinfoundry.xyz/api. `wrangler.jsonc` preserves SPA routing, live/demo host selection, security headers and portfolio metadata. Netlify is retired.
 
 ## Explore the browser-local demo
-
-The hosted/connected demo has the same sample persona controls and additional commercial, email and domain simulations. Its reset affects the shared demo database, with confirmation, while live Foundry remains untouched. `npm run dev:demo` retains the original isolated browser-local concept for baseline test coverage.
 
 | Persona     | Purpose                                                                                 |
 | ----------- | --------------------------------------------------------------------------------------- |

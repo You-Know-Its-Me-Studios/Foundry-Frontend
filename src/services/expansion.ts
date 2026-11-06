@@ -1,4 +1,4 @@
-import { request, API_ROOT, isDemoSite } from "./api";
+import { request, API_ROOT } from "./api";
 import { fetchJsonWithRecovery } from "./connection";
 import type { PortfolioResolution } from "./portfolioDestination";
 import type { Profile } from "../domain/models";
@@ -142,24 +142,6 @@ export class HttpExpansion implements ExpansionServices {
     get: (id: string) => request<Order>(`/commerce/orders/${id}`),
     reconcile: (id: string) =>
       request(`/commerce/orders/${id}/reconcile`, "POST"),
-  };
-  // Explicit demo-only endpoints never select a live provider or database.
-  demo: ExpansionServices["demo"] = {
-    checkout: (id: string) => request<Order>(`/demo-provider/checkout/${id}`),
-    pay: (id: string, fail = false) =>
-      request(`/demo-provider/checkout/${id}`, "POST", { fail }),
-    onboard: () => request("/demo-provider/onboarding", "POST"),
-    control: (action: string) =>
-      request("/demo-provider/control", "POST", { action }),
-    method: (last4: string) =>
-      request("/demo-provider/method", "POST", { last4 }),
-    readMethod: () => request<{ last4: string }>("/demo-provider/method"),
-    inbox: () =>
-      request<{ id: string; title: string; url: string; createdAt: string }[]>(
-        "/demo-provider/inbox",
-      ),
-    link: (provider: string) =>
-      request(`/auth/link/${provider}/confirm`, "POST"),
   };
   async customPortfolio(host: string, signal?: AbortSignal) {
     const { response: r, data } = await fetchJsonWithRecovery<{

@@ -7,7 +7,7 @@ describe("public edge security", () => {
   it("redirects plaintext requests before assets or public APIs and preserves task context", async () => {
     const fetch = vi.fn();
     const env: any = { ASSETS: { fetch } };
-    for (const host of ["joinfoundry.xyz", "www.joinfoundry.xyz", "demo.joinfoundry.xyz", "portfolio.example"]) {
+    for (const host of ["joinfoundry.xyz", "www.joinfoundry.xyz", "portfolio.example"]) {
       const result = await worker.fetch(new Request(`http://${host}/projects?category=audio&page=2`), env);
       expect(result.status).toBe(308);
       expect(result.headers.get("Location")).toBe(`https://${host === "www.joinfoundry.xyz" ? "joinfoundry.xyz" : host}/projects?category=audio&page=2`);

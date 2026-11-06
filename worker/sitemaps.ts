@@ -1,4 +1,3 @@
-import { isDemoHost } from "../src/domain/site-hosts";
 
 export interface SitemapEnv { SITEMAPS?: R2Bucket }
 interface FileDescriptor { path?: string; key: string; sha256: string; bytes: number }
@@ -47,7 +46,6 @@ async function serve(bucket: R2Bucket, key: string, request: Request, expected?:
 async function resource(request: Request, env: SitemapEnv): Promise<Response | undefined> {
   const url = new URL(request.url), path = url.pathname;
   if (path !== "/sitemap.xml" && path !== "/sitemaps" && !path.startsWith("/sitemaps/")) return;
-  if (isDemoHost(url.hostname)) return unavailable(404);
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   if (!env.SITEMAPS) return unavailable();
   try {

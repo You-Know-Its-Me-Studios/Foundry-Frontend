@@ -38,7 +38,6 @@ export default defineConfig({
       env: {
         VITE_API_BASE_URL: "http://localhost:3001/api",
         VITE_DATA_SOURCE: "api",
-        VITE_SHOWCASE: "false",
       },
     },
   ],

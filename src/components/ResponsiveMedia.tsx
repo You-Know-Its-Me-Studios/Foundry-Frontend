@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 import { AppContext } from "../app/state";
 import type { MediaAttachment } from "../domain/models";
-import { API_BASE, isDemoSite, isLocalMockMode } from "../services/api";
+import { API_BASE, isLocalMockMode } from "../services/api";
 import { currentApplication } from "../services/application";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 
@@ -10,7 +10,7 @@ export function useMediaSource(mediaId?: string, source?: string, width = 768, s
   const app = useContext(AppContext);
   const media = supplied || app?.data.media.find(item => item.id === mediaId);
   const application = app?.application || currentApplication();
-  const legacy = isLocalMockMode || isDemoSite;
+  const legacy = isLocalMockMode;
   const image = media?.image;
   const publicImage = !legacy && media?.publicPresentation && image;
   const identity = `${publicImage ? "public" : `${application}:${app?.data.session.profileId || "anonymous"}`}:${mediaId || source || ""}:${image?.version || ""}:${attempt}`;

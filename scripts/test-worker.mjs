@@ -61,7 +61,6 @@ const fixture = createServer((request, response) => {
   if (url.pathname === "/api/portfolio-host/external.example.test") return send({ destination: { mode: "external", url: "https://portfolio.example/work" }, profile: { name: "Avery & Co" } });
   if (url.pathname === "/api/portfolio-host/previous.example.test") return send({ destination: { mode: "foundry", url: "/portfolio/public" }, profile: { name: "Avery & Co" } });
   if (url.pathname.startsWith("/api/portfolio-host/")) return send({ profile: { name: "Avery & Co", bio: "Selected work", avatar: "/media/foundry-mark.webp" }, portfolio: { title: "Independent Practice", description: "Interfaces and research" } });
-  if (url.pathname.startsWith("/api/showcase/domain/portfolio-metadata/")) return send({ title: "Demo Portfolio", description: "Isolated showcase" });
   response.writeHead(404).end("{}");
 });
 fixture.listen(0, "127.0.0.1");
@@ -319,7 +318,7 @@ try {
   assert.match(newsDocument.querySelector(".news-license").textContent, /Original credit.*CC BY 4.0.*Excerpt Adapted.*Original notice/s);
   assert.match(new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent, /30 introductions per subscription month/);
   checks += 5;
-  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/administration", "/learning/courses/public/tests/test", "/demo/checkout/example", "/learning/reviews"]) {
+  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/administration", "/learning/courses/public/tests/test", "/learning/reviews"]) {
     const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root"><\/div>/); checks++;
   }
   const protectedLesson = await get("/learning/courses/public/lessons/paid-lesson");
@@ -404,7 +403,6 @@ try {
   for (const [path, host, target] of [["/portfolio/external", "joinfoundry.xyz", "https://portfolio.example/work#examples"], ["/portfolio/external.md", "joinfoundry.xyz", "https://portfolio.example/work#examples"], ["/portfolio/profile-fallback", "joinfoundry.xyz", "https://joinfoundry.xyz/people/public"], ["/", "external.example.test", "https://portfolio.example/work"], ["/", "previous.example.test", "https://joinfoundry.xyz/portfolio/public"]]) {
     for (const method of ["GET", "HEAD"]) { const response = await get(path, host, method); assert.equal(response.status, 302); const actual = new URL(response.headers.location), expected = new URL(target); assert.equal(actual.host, expected.host); assert.equal(actual.pathname + actual.search + actual.hash, expected.pathname + expected.search + expected.hash); if (actual.host !== host) assert.equal(actual.protocol, expected.protocol); assert.equal(response.body, ""); assert.match(response.headers["cache-control"], /private, no-store/); checks++; }
   }
-  const demo = await get("/portfolio/test", "demo.joinfoundry.xyz"); assert.match(demo.body, /Demo Portfolio/); assert.match(demo.headers["x-robots-tag"], /noindex/); assert.equal(calls.at(-1).path, "/api/showcase/domain/portfolio-metadata/test"); assert.match((await get("/robots.txt", "demo.joinfoundry.xyz")).body, /Disallow: \//); checks++;
   assert.ok(calls.every(call => !call.cookie && !call.authorization), "Visitor credentials leaked to the anonymous discovery API");
   if (process.env.HEADER_BROWSER_CHECK === "1") {
     const { checkHeaderBrowser } = await import("./test-header-browser.mjs");

@@ -11,7 +11,7 @@ import type { Project } from "../domain/models";
 import { HomeView } from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
 import { NextSteps } from "../onboarding/NextSteps";
-import { isDemoMode, isDemoSite } from "../services/api";
+import { isDemoMode } from "../services/api";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
 
 function ProjectSpotlight({ project }: { project: Project }) {
@@ -21,7 +21,7 @@ function ProjectSpotlight({ project }: { project: Project }) {
       className={`foundry-project-spotlight${image ? " has-image" : ""}`}
     >
       <Link className="foundry-project-image" to={`/projects/${project.id}`} tabIndex={-1} aria-hidden="true">
-        {image ? <ProjectMedia project={project} retryable={false} /> : <span>{project.name.slice(0, 2).toUpperCase()}</span>}
+        {image ? <ProjectMedia project={project} retryable= /> : <span>{project.name.slice(0, 2).toUpperCase()}</span>}
       </Link>
       <div className="foundry-project-copy">
         <div className="foundry-spotlight-label">
@@ -74,7 +74,7 @@ export function Home() {
       }}
       previewLinks={
         <>
-          {isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}
+
           {isDemoMode && <Link to="/preview">About This Preview</Link>}
         </>
       }

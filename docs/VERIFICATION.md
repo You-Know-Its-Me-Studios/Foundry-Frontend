@@ -14,8 +14,6 @@ This is a historical verification record. Current 2026-10-28 horizontal Foundry 
 
 Expansion service tests include concurrent checkout/debit idempotency, included-before-purchased spending, reversals, annual monthly grants, renewal failure/cancellation/downgrade, file access/refunds, fee/margin calculations, private engagement delivery/review, contribution confirmation/correction, practice publication, seller readiness, seats, promotion budgets/deduplication, canonical duplicate/stale events, Stripe signature checks using the real SDK with a local test secret, support totals/privacy, bundle consent/funding, full sample-profile saves, migration blocking and reset isolation. Refund tests reserve unused credits across a provider failure and restore suspended credits exactly once after won disputes.
 
-All database tests use ephemeral replica sets and unique test databases. Neither Foundry nor Foundry_Demo is reset by automated tests. Stripe adapter scenarios are deterministic local tests, not real Stripe sandbox charges. Resend outbound test mail is captured. The R2 browser test uses actual private object storage only under its unique cleanup prefix.
-
 ## Rendered Inspection
 
 Actual saved browser captures were opened for the home at desktop/mobile, Learning at desktop/mobile, live pricing, checkout pending/error, Plus billing, administration, screening plan, portfolio and the other-persona message thread. The dark/orange identity, loaded Anton font, heading separation, project artwork and responsive composition were inspected. No horizontal overflow was detected at representative widths. Legacy browser checks also verify all project assets load consistently.
@@ -23,8 +21,6 @@ Actual saved browser captures were opened for the home at desktop/mobile, Learni
 Selected evidence is in Frontend `screenshots/expansion/`. Temporary captures/traces remain under ignored `artifacts/expansion` and `test-results-api`. A capture existing on disk is not by itself a claim it was visually reviewed.
 
 ## Atlas Migration
-
-A dry run found no real references to the authorized batch. Applying the transaction moved the original 12 projects, 16 profiles and linked records into Foundry_Demo. Count verification confirmed no showcase profiles/projects/roles/orders remained in Foundry, and anonymous live sessions were preserved. The command only touched the exact tagged batch. No live account, credential or provider identity was copied.
 
 ## Deployment Verification
 

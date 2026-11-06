@@ -6,7 +6,6 @@ import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import { announceUsageLimit, parseUsageLimit } from "../usage/events";
 import { uploadManager } from "../uploads/manager";
 import type { MediaAttachment } from "../domain/models";
-import { isDemoHost } from "../domain/site-hosts";
 import type { FoundryServices } from "./contracts";
 import type { AccountIdentity } from "../domain/identity";
 import {
@@ -18,13 +17,8 @@ import {
 } from "./connection";
 export { API_ROOT } from "./connection";
 export const isLocalMockMode = import.meta.env.VITE_DATA_SOURCE === "mock";
-export const isDemoSite =
-  (typeof window !== "undefined" && isDemoHost(window.location.hostname)) ||
-  (import.meta.env.DEV &&
-    (import.meta.env.VITE_SHOWCASE === "true" ||
-      import.meta.env.MODE === "showcase"));
-export const API_BASE = API_ROOT + (isDemoSite ? "/showcase/domain" : "");
-export const isDemoMode = isLocalMockMode || isDemoSite;
+export const API_BASE = API_ROOT;
+export const isDemoMode = isLocalMockMode;
 export type RegistrationTermsInput = { policyId: string; digest: string; statement: string };
 export type RegistrationTerms = RegistrationTermsInput & { version: string; publicVersion?: string; url: string };
 export type Account = AccountIdentity & {
@@ -268,7 +262,7 @@ export async function request<T = void>(
     }
     if (
       method !== "GET" &&
-      /^\/auth\/(?:login|sso|register|logout|logout-all|reset-password|password|demo|demo-register|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
+      /^\/auth\/(?:login|sso|register|logout|logout-all|reset-password|password|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
         path,
       )
     )
@@ -516,24 +510,12 @@ export class HttpFoundry implements FoundryServices {
   }
   session: FoundryServices["session"] = {
     enter: async (profileId) => {
-      if (isDemoSite) {
-        await request("/auth/demo", "POST", { profileId });
-        await reinitialize();
-        return;
-      }
+
       throw new ServiceError("PERMISSION", "Sign in with your account.");
     },
     leave: () => authClient.logout(),
     register: async (input) => {
-      if (isDemoSite) {
-        const result = await request<Profile>(
-          "/auth/demo-register",
-          "POST",
-          input,
-        );
-        await reinitialize();
-        return result;
-      }
+
       throw new ServiceError(
         "PERMISSION",
         "Create an account with an email address.",
@@ -637,18 +619,11 @@ export class HttpFoundry implements FoundryServices {
   };
   preview: FoundryServices["preview"] = {
     configure: async (input) => {
-      if (isDemoSite) {
-        await request("/preview/configure", "POST", input);
-        return;
-      }
+
       throw new ServiceError("PERMISSION", "Preview controls are unavailable.");
     },
     reset: async () => {
-      if (isDemoSite) {
-        await request("/preview/reset", "POST", { confirm: true });
-        await reinitialize();
-        return;
-      }
+
       throw new ServiceError("PERMISSION", "Reset is unavailable.");
     },
   };

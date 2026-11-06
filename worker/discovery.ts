@@ -217,7 +217,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
       .transform(new Response(page.html)).text();
   }
   const privatePath = /^\/(alloy|workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password)(\/|$)/.test(url.pathname) || url.pathname === "/projects/new" || /\/edit\/?$/.test(url.pathname) || url.pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(url.pathname);
-  const knownApplication = privatePath || /^\/(administration|community|demo)(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/learning/reviews"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
+  const knownApplication = privatePath || /^\/(administration|community)(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/learning/reviews"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
   if (!page && !knownApplication && !unavailableApplicationDetail) {
     status = 404;
     page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: "<h1>Page Not Found</h1><p>This page is unavailable.</p>" };

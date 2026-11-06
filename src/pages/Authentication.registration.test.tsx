@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ServiceError } from "../domain/models";
 const mock = vi.hoisted(() => ({ shown: vi.fn(), register: vi.fn(), complete: vi.fn(), refresh: vi.fn(), registration: vi.fn(), names: vi.fn() }));
-vi.mock("../services/api", async importOriginal => ({ ...await importOriginal<typeof import("../services/api")>(), isDemoSite: false, isLocalMockMode: false, authClient: { registrationTerms: mock.shown, register: mock.register, completeRegistration: mock.complete, registration: mock.registration, names: mock.names } }));
+vi.mock("../services/api", async importOriginal => ({ ...await importOriginal<typeof import("../services/api")>(), isLocalMockMode: false, authClient: { registrationTerms: mock.shown, register: mock.register, completeRegistration: mock.complete, registration: mock.registration, names: mock.names } }));
 vi.mock("../app/state", async () => {
   const { useState } = await import("react");
   return {

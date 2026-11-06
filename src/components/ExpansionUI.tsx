@@ -442,9 +442,7 @@ export function PurchaseButton({
       {open && quote && (
         <Modal
           title={
-            config.data?.mode === "demo"
-              ? "Review Demo Purchase"
-              : "Review Purchase"
+            "Review Purchase"
           }
           onClose={() => setOpen(false)}
         >
@@ -478,9 +476,7 @@ export function PurchaseButton({
               <div>
                 <dt>Tax</dt>
                 <dd>
-                  {quote.total === 0 ? "No Charge" : config.data?.mode === "demo"
-                    ? "$0.00 · Demo"
-                    : quote.tax === "stripe"
+                  {quote.total === 0 ? "No Charge" : quote.tax === "stripe"
                       ? "Calculated at Checkout"
                       : "Pending Activation"}
                 </dd>
@@ -545,11 +541,7 @@ export function PurchaseButton({
                 Apply Code
               </button>
             </details>
-            {config.data?.mode === "demo" && (
-              <p className="demo-note">
-                Simulated purchase. No card, charge or payout.
-              </p>
-            )}
+
             <ErrorBox error={task.error} />
             {quote.total > 0 && config.data?.mode === "disabled" && <p className="info-box">Paid checkout is currently unavailable. No payment has been requested.</p>}
             {quote.total > 0 && <ErrorBox error={config.error} retry={() => void config.refresh()} />}
@@ -567,8 +559,6 @@ export function PurchaseButton({
                 <Pending />
               ) : quote.total === 0 ? (
                 "Confirm No-Charge Acquisition"
-              ) : config.data?.mode === "demo" ? (
-                "Continue to Demo Checkout"
               ) : (
                 "Continue to Checkout"
               )}

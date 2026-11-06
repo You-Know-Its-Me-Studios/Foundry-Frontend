@@ -1,7 +1,5 @@
 # Commercial Services and Activation
 
-The owner authorized the live Stripe launch after checks on October28,2026. Production availability follows the backend runtime and approved immutable pricing version; actual deployment/activation evidence is in Backend/docs/RELEASE.md and Backend/artifacts/stripe/launch/. The demo remains isolated in Foundry_Demo. Missing credentials never select simulated success. The $0 new-service budget is preserved.
-
 ## Implemented Channels
 
 | Channel | Member Interface | Server Authority |

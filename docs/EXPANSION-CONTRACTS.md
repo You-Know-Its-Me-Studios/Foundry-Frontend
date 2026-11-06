@@ -4,9 +4,7 @@ Shared API types are in Backend `src/expansion/models.ts` and Frontend `src/doma
 
 ## Service Boundaries
 
-Frontend construction: `src/services/index.ts`; credentialed request/CSRF handling and hostname selection: `src/services/api.ts`; expansion client: `src/services/expansion.ts`; async UI state: `src/app/expansion.ts`. Components import contracts/hooks, never fixtures or persistence. The optional old IndexedDB adapter remains only for baseline development tests. The deployed live and demo apps both use the API.
-
-Backend construction: `src/app.ts`, runtime `src/config.ts`, shared MongoDB pool in `src/server.ts`. `Store` receives an explicit database; `isShowcase` stores cannot point at Foundry. Production uses one pool with separate Foundry and Foundry_Demo stores. `/api/showcase/domain` mirrors the live `/api` routes through a separate session, storage and payment adapter.
+Frontend construction: `src/services/index.ts`; credentialed request/CSRF handling and hostname selection: `src/services/api.ts`; expansion client: `src/services/expansion.ts`; async UI state: `src/app/expansion.ts`. Components import contracts/hooks, never fixtures or persistence. The optional old IndexedDB adapter remains only for baseline development tests. The deployed live application uses the API.
 
 | Surface / Operation | Endpoint | Permissions and Persistence |
 | --- | --- | --- |
@@ -25,7 +23,6 @@ Backend construction: `src/app.ts`, runtime `src/config.ts`, shared MongoDB pool
 | Promotion and partners | `/placements`, `/placement-events`, `/partners/:id/click` | Approved/funded inventory, signed actor-bound events, budget transactions and separate conversion records |
 | Moderation | `/community-moderation`, `/:id` and existing report routes | Explicit moderator/admin, stored outcomes and listing visibility |
 | Business controls | `/administration/*` | Explicit administrator, versioned pricing, orders/refunds, audits, credit reasons, actual conversion records |
-| Demo provider/scenarios | Demo namespace `/demo-provider/*`, `/preview/*` | Separate database only; deterministic checkout/onboarding/cancellation/payout/inbox/failure/reset behavior |
 
 Community kinds: resources, contributions, reviews, submissions, references, crews, sessions, rolePlans, wrapUps, products, portfolios, partners, inventory, campaigns, sponsorships, support, engagements and alerts. Member sessions use the `memberSessions` collection; authentication uses `sessions`.
 

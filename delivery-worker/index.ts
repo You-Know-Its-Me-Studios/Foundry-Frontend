@@ -3,7 +3,6 @@ interface DeliveryEnv {
   DELIVERY_SECRET: string;
   API_URL: string;
   LIVE_ORIGIN: string;
-  DEMO_ORIGIN: string;
 }
 interface Grant {
   v: 1;
@@ -18,7 +17,6 @@ interface Grant {
   name: string;
   exp: number;
   origin: string;
-  demo?: boolean;
 }
 const encoder = new TextEncoder();
 function decode(value: string) {
@@ -76,7 +74,6 @@ async function backend(
   env: DeliveryEnv,
   payload: Record<string, unknown>,
   path: string,
-  demo: boolean,
 ) {
   const body = JSON.stringify({
     ...payload,
@@ -94,7 +91,7 @@ async function backend(
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
   const response = await fetch(
-    `${env.API_URL.replace(/\/$/, "")}/api/webhooks/marketplace${demo ? "-demo" : ""}/${path}`,
+    `${env.API_URL.replace(/\/$/, "")}/api/webhooks/marketplace/${path}`,
     {
       method: "POST",
       headers: {
@@ -114,9 +111,8 @@ async function acknowledge(
   env: DeliveryEnv,
   token: string,
   event: "started" | "response-complete" | "interrupted",
-  demo: boolean,
 ) {
-  await backend(env, { token, event }, "delivery", demo);
+  await backend(env, { token, event }, "delivery");
 }
 export default {
   async fetch(
@@ -150,7 +146,7 @@ export default {
         return new Response("Not Found", { status: 404, headers: baseHeaders });
       const [, placement, token, path] = match,
         grant = await verify(token, env.DELIVERY_SECRET);
-      if (![env.LIVE_ORIGIN, env.DEMO_ORIGIN].includes(grant.origin))
+      if (grant.origin !== env.LIVE_ORIGIN)
         throw Error("Invalid Foundry origin.");
       const play = placement === "play";
       if (play && (!grant.prefix || !["play", "demo"].includes(grant.kind)))
@@ -170,29 +166,8 @@ export default {
       )
         throw Error("Invalid product-file scope.");
       if (request.method === "HEAD")
-        await backend(env, { token }, "authorize", !!grant.demo);
-      const demoResponse = grant.demo
-        ? await backend(
-            env,
-            { token, path: play ? safePath(path) : grant.name },
-            "content",
-            true,
-          )
-        : null;
-      const object = demoResponse
-        ? {
-            body: demoResponse.body!,
-            size: Number(demoResponse.headers.get("Content-Length")),
-            httpEtag: '"demo"',
-            range: undefined,
-            writeHttpMetadata: (headers: Headers) =>
-              headers.set(
-                "Content-Type",
-                demoResponse.headers.get("Content-Type") ||
-                  "application/octet-stream",
-              ),
-          }
-        : await env.UPLOADS.get(objectKey, { range: request.headers });
+        await backend(env, { token }, "authorize");
+      const object = await env.UPLOADS.get(objectKey, { range: request.headers });
       if (!object)
         return new Response(
           "File Unavailable. Contact the Seller Through Foundry.",
@@ -214,7 +189,7 @@ export default {
       if (play) {
         headers.set(
           "Content-Security-Policy",
-          `default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors ${env.LIVE_ORIGIN} ${env.DEMO_ORIGIN}`,
+          `default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors ${env.LIVE_ORIGIN}`,
         );
       } else {
         headers.set("Content-Type", "application/octet-stream");
@@ -236,9 +211,9 @@ export default {
       const reader = object.body.getReader();
       const first = await reader.read();
       if (first.done) {
-        await acknowledge(env, token, "started", !!grant.demo);
+        await acknowledge(env, token, "started");
         context.waitUntil(
-          acknowledge(env, token, "response-complete", !!grant.demo).catch(
+          acknowledge(env, token, "response-complete").catch(
             () => {},
           ),
         );
@@ -247,7 +222,7 @@ export default {
           headers,
         });
       }
-      await acknowledge(env, token, "started", !!grant.demo);
+      await acknowledge(env, token, "started");
       const stream = new ReadableStream<Uint8Array>({
         start(controller) {
           controller.enqueue(first.value);
@@ -262,14 +237,13 @@ export default {
                   env,
                   token,
                   "response-complete",
-                  !!grant.demo,
                 ).catch(() => {}),
               );
             } else controller.enqueue(next.value);
           } catch (error) {
             controller.error(error);
             context.waitUntil(
-              acknowledge(env, token, "interrupted", !!grant.demo).catch(
+              acknowledge(env, token, "interrupted").catch(
                 () => {},
               ),
             );
@@ -278,7 +252,7 @@ export default {
         async cancel() {
           await reader.cancel();
           context.waitUntil(
-            acknowledge(env, token, "interrupted", !!grant.demo).catch(
+            acknowledge(env, token, "interrupted").catch(
               () => {},
             ),
           );

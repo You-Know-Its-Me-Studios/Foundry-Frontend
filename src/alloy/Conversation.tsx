@@ -38,7 +38,7 @@ import {
   ThumbsUp,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import { request, API_BASE, isLocalMockMode, isDemoSite } from "../services/api";
+import { request, API_BASE, isLocalMockMode } from "../services/api";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { ServiceError } from "../domain/models";
@@ -1149,14 +1149,14 @@ function attachmentSize(bytes: number) {
 function MessageAttachment({ mediaId, index, roomId, hubId }: { mediaId: string; index: number; roomId: string; hubId?: string }) {
   const { services, data } = useApp(),
     attachment = data.media.find(item => item.id === mediaId),
-    resource = useResource(() => services.media.url(mediaId), `media-url:${mediaId}`, { enabled: isLocalMockMode || isDemoSite, maxAge: 60_000, roomId, hubId }),
+    resource = useResource(() => services.media.url(mediaId), `media-url:${mediaId}`, { enabled: isLocalMockMode, maxAge: 60_000, roomId, hubId }),
     download = useAction(),
     [previewFailed, setPreviewFailed] = useState(false),
     [dimensions, setDimensions] = useState<{ width: number; height: number }>(),
     objectUrl = useRef(""), controller = useRef<AbortController | null>(null);
   useEffect(() => () => { controller.current?.abort(); if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); }, []);
   const imageSource = useMediaSource(mediaId, undefined, 768, attachment);
-  const original = isLocalMockMode || isDemoSite ? resource.data : `${API_BASE}/alloy/media/${encodeURIComponent(mediaId)}/content?app=alloy`;
+  const original = isLocalMockMode ? resource.data : `${API_BASE}/alloy/media/${encodeURIComponent(mediaId)}/content?app=alloy`;
   const name = attachment?.name || `Attachment ${index + 1}`;
   const canPreview = !previewFailed && (!attachment || ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(attachment.mime));
   const format = attachment?.mime === "image/jpeg" ? "JPG" : attachment?.mime.split("/").at(-1)?.toUpperCase() || (canPreview ? "Image" : "File");
@@ -1175,7 +1175,7 @@ function MessageAttachment({ mediaId, index, roomId, hubId }: { mediaId: string;
   }
   return <figure className={`alloy-attachment${canPreview ? " alloy-attachment-image" : " alloy-attachment-file"}`}>
     {resource.loading && <Loading label="Opening Attachment…" />}
-    <ErrorNotice error={resource.error || download.error || (previewFailed && attachment?.mime.startsWith("image/") ? "The image could not load. Retry or download the attachment." : undefined)} retry={() => { setPreviewFailed(false); if (isLocalMockMode || isDemoSite) void resource.refresh(); }} />
+    <ErrorNotice error={resource.error || download.error || (previewFailed && attachment?.mime.startsWith("image/") ? "The image could not load. Retry or download the attachment." : undefined)} retry={() => { setPreviewFailed(false); if (isLocalMockMode) void resource.refresh(); }} />
     {original && <>
       {canPreview && imageSource.src && <a className="alloy-attachment-preview" href={original} target="_blank" rel="noopener noreferrer" aria-label={`Open ${name} in a new tab`}>
         <img src={imageSource.src} srcSet={imageSource.srcSet} sizes="(max-width: 768px) 80vw, 420px" width={imageSource.width} height={imageSource.height} crossOrigin={mediaCrossOrigin(imageSource.src)} alt={name} decoding="async" loading="lazy" onLoad={event => setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} onError={() => setPreviewFailed(true)} />

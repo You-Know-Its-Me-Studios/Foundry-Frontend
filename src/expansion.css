@@ -62,9 +62,7 @@
 .admin-page .business-totals dd {
   font-variant-numeric: tabular-nums;
 }
-.demo-provider-page .panel .text-link {
-  margin: 12px 14px 0 0;
-}
+
 .learning-context {
   margin: 0 0 20px;
   color: var(--muted);

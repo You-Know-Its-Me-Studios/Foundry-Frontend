@@ -102,8 +102,6 @@ export interface MarketAdministration {
 export interface MarketplaceServices {
   sellerReadiness(): Promise<{ identityReady: boolean; agreementReady: boolean; paymentStatus: string; country: string; ready: boolean; available: boolean; storefrontId?: string }>;
   setupSeller(country?: string): Promise<{ url: string; status: string }>;
-  demoCheckout(id: string, fail?: boolean): Promise<MarketOrder>;
-  demoOnboard(id: string): Promise<unknown>;
   publishPolicy(input: {
     kind: "license" | "refund";
     templateId: string;
@@ -272,10 +270,6 @@ export interface MarketplaceServices {
 export class HttpMarketplace implements MarketplaceServices {
   sellerReadiness = () => request<Awaited<ReturnType<MarketplaceServices["sellerReadiness"]>>>("/marketplace/seller-readiness");
   setupSeller = (country?: string) => request<{ url: string; status: string }>("/marketplace/seller-setup/onboard", "POST", { ...(country ? { country } : {}) });
-  demoCheckout = (id: string, fail = false) =>
-    request<MarketOrder>(`/marketplace/demo/checkout/${id}`, "POST", { fail });
-  demoOnboard = (id: string) =>
-    request(`/marketplace/demo/onboard/${id}`, "POST");
   publishPolicy = (input: {
     kind: "license" | "refund";
     templateId: string;

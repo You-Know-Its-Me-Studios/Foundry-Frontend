@@ -24,7 +24,6 @@ vi.mock("../services/workspace", () => ({
 vi.mock("../services/api", () => ({
   authClient: { session: mocks.session, reconcileIdentity: mocks.reconcile },
   isDemoMode: false,
-  isDemoSite: false,
   isLocalMockMode: false,
 }));
 vi.mock("../services/connection", () => ({

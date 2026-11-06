@@ -1,9 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdir,readFile } from "node:fs/promises";
 const policies=JSON.parse(await readFile(new URL("../src/content/policies.json",import.meta.url),"utf8")) as {kind:string;publicVersion?:string}[];
-// Existing manually started isolated API harness on 3001; live/demo Vite on
-// 5174/5178. Never point this integration configuration at a hosted database.
-const demo = process.env.FOUNDRY_INFO_DEMO || "http://localhost:5178";
+// Uses the isolated API harness; never point it at a hosted database.
 async function capture(page: Page, name: string, width: number) {
   await mkdir("artifacts/didit/integration", { recursive: true });
   await page.setViewportSize({ width, height: 1000 });
@@ -18,7 +16,7 @@ async function capture(page: Page, name: string, width: number) {
     fullPage: true,
   });
 }
-test("public pages retain metadata, current policies, accessible FAQ and production/demo separation", async ({
+test("public pages retain metadata, current policies, accessible FAQ", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -73,9 +71,5 @@ test("public pages retain metadata, current policies, accessible FAQ and product
   await expect(page.getByText("Explore the Demo", { exact: true })).toHaveCount(
     0,
   );
-  await page.goto(demo + "/help");
-  await expect(
-    page.getByText("Demo Environment", { exact: true }),
-  ).toBeVisible();
   expect(errors).toEqual([]);
 });

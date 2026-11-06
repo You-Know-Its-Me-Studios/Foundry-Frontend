@@ -80,19 +80,17 @@ import { CommunityEditor } from "./pages/CommunityEditor";
 import { CommunityDetail } from "./pages/CommunityDetail";
 import { PublicPortfolio, Publishing } from "./pages/Portfolio";
 import { CustomPortfolio } from "./pages/CustomPortfolio";
-import { CommercialDemo } from "./pages/CommercialDemo";
 
 import {
   OpportunityComparison,
 } from "./pages/OpportunityComparison";
-import { DemoIdentity } from "./pages/DemoIdentity";
 import {
   Authentication,
   EmailVerification,
   PasswordRecovery,
   AccountSettings,
 } from "./pages/Authentication";
-import { isDemoMode, isDemoSite } from "./services/api";
+import { isDemoMode } from "./services/api";
 import {
   Marketplace,
   MarketplaceProduct,
@@ -108,7 +106,6 @@ import "./shell.css";
 import "./home.css";
 import "./collections.css";
 import "./components/notifications.css";
-import { MarketplaceDemo } from "./pages/MarketplaceDemo";
 import { SellerAgreement } from "./pages/SellerAgreement";
 import "./mobile.css";
 import "./operational.css";
@@ -288,44 +285,6 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
           </RequireSession>
         ),
       },
-      ...(isDemoSite
-        ? [
-            {
-              path: "demo/marketplace-checkout/:id",
-              element: (
-                <RequireSession>
-                  <MarketplaceDemo />
-                </RequireSession>
-              ),
-            },
-            {
-              path: "demo/checkout/:id",
-              element: <CommercialDemo page="checkout" />,
-            },
-            {
-              path: "demo/billing-portal",
-              element: <CommercialDemo page="portal" />,
-            },
-            {
-              path: "demo/seller-onboarding",
-              element: <CommercialDemo page="onboarding" />,
-            },
-            {
-              path: "demo/seller-dashboard",
-              element: <CommercialDemo page="seller" />,
-            },
-            {
-              path: "demo/controls",
-              element: <CommercialDemo page="controls" />,
-            },
-            {
-              path: "demo/session-room/:id",
-              element: <CommercialDemo page="meeting" />,
-            },
-            { path: "demo/identity/:provider", element: <DemoIdentity /> },
-            { path: "demo/inbox", element: <DemoIdentity inbox /> },
-          ]
-        : []),
       ...[
         "how-it-works",
         "about",

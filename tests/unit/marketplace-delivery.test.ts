@@ -29,7 +29,6 @@ const env: any = {
   DELIVERY_SECRET: secret,
   API_URL: "https://api.joinfoundry.xyz",
   LIVE_ORIGIN: origin,
-  DEMO_ORIGIN: "https://demo.joinfoundry.xyz",
   UPLOADS: {
     get: vi.fn(async () => ({
       body: new Response("private bytes").body,
@@ -139,32 +138,5 @@ describe("Isolated Marketplace Delivery", () => {
     );
     expect(denied.status).toBe(403);
   });
-  it("uses only the authenticated demo content namespace for demo grants", async () => {
-    const paths: string[] = [];
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (url: string) => {
-        paths.push(url);
-        return url.endsWith("/content")
-          ? new Response("demo bytes", {
-              headers: { "Content-Type": "text/plain", "Content-Length": "10" },
-            })
-          : Response.json({ accepted: true });
-      }),
-    );
-    const r = await worker.fetch(
-      new Request(
-        `https://delivery.test/download/${token({ demo: true, origin: env.DEMO_ORIGIN })}/asset.txt`,
-      ),
-      env,
-      context,
-    );
-    expect(await r.text()).toBe("demo bytes");
-    expect(paths[0]).toBe(
-      "https://api.joinfoundry.xyz/api/webhooks/marketplace-demo/content",
-    );
-    expect(paths[1]).toBe(
-      "https://api.joinfoundry.xyz/api/webhooks/marketplace-demo/delivery",
-    );
-  });
+
 });

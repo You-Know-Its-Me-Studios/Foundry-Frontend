@@ -76,14 +76,4 @@ it("preserves the exact server consent and document revision without provider se
   expect(body).not.toHaveProperty("approved");
   expect(body).not.toHaveProperty("apiKey");
 });
-it("keeps demo requests within the demo API rather than live agreement routes", async () => {
-  vi.stubGlobal("window", {
-    location: { hostname: "demo.joinfoundry.xyz" },
-    dispatchEvent: vi.fn(),
-  });
-  const { agreementClient } = await import("../services/agreements");
-  await agreementClient.account();
-  expect(calls.at(-1)!.url).toMatch(
-    /\/api\/showcase\/domain\/agreements\/account$/,
-  );
-});
+

@@ -13,23 +13,23 @@ it("keeps the normal homepage outside portfolio metadata fetches", async () => {
   await metadata(new Request("https://joinfoundry.xyz/"), context());
   expect(fetch).not.toHaveBeenCalled();
 });
-it("escapes portfolio metadata and selects only the demo namespace for the demo host", async () => {
+it("escapes public portfolio metadata", async () => {
   const fetch = vi
     .spyOn(globalThis, "fetch")
     .mockResolvedValue(
       Response.json({
         title: "Avery <script>bad</script>",
         description: 'A "quoted" contribution',
-        image: "https://demo.joinfoundry.xyz/media/avery.webp",
+        image: "https://joinfoundry.xyz/media/avery.webp",
       }),
     );
   const response = await metadata(
-      new Request("https://demo.joinfoundry.xyz/portfolio/avery"),
+      new Request("https://joinfoundry.xyz/portfolio/avery"),
       context(),
     ),
     body = await response.text();
   expect(fetch.mock.calls[0][0]).toBe(
-    "https://api.joinfoundry.xyz/api/showcase/domain/portfolio-metadata/avery",
+    "https://api.joinfoundry.xyz/api/portfolio-metadata/avery",
   );
   expect(body).toContain("Avery &lt;script&gt;");
   expect(body).not.toContain("<script>bad");

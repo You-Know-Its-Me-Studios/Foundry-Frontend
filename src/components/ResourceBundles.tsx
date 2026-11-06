@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { isDemoSite } from "../services/api";
+
 import { Badge, DateLabel, ErrorBox, Field, Pending } from "./ui";
 import { DataState, dollars, MoneyInput, label } from "./ExpansionUI";
 export function ResourceBundles({
@@ -98,9 +98,7 @@ export function ResourceBundles({
                       })
                     }
                   >
-                    {isDemoSite
-                      ? "Record Demo Funding"
-                      : "Record Existing Funding"}
+                    {"Record Existing Funding"}
                   </button>
                 </>
               )}

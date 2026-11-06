@@ -12,7 +12,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { usePerson, useTask } from "../app/state";
 import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
-import { isDemoSite } from "../services/api";
+
 import { Badge, DateLabel, ErrorBox, Modal, Pending } from "./ui";
 import {
   BrowseMedia,
@@ -365,9 +365,7 @@ export function MarketCheckout({
               ? money(0)
               : preorder
                 ? "Calculated at Release"
-                : isDemoSite
-                  ? "Calculated in Demo Checkout"
-                  : "Calculated in Stripe Before Confirmation"}
+                : "Calculated in Stripe Before Confirmation"}
           </dd>
         </div>
         <div>
@@ -486,15 +484,11 @@ export function MarketCheckout({
           ) : preorder ? (
             "Confirm Preorder"
           ) : subscription ? (
-            isDemoSite ? (
-              "Continue to Demo Checkout"
-            ) : (
+            (
               "Continue to Stripe"
             )
           ) : quote.total ? (
-            isDemoSite ? (
-              "Continue to Demo Checkout"
-            ) : (
+            (
               "Continue to Stripe"
             )
           ) : (

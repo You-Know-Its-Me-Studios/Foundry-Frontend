@@ -40,8 +40,6 @@ Read this document and UX-JOURNEYS.md before assessing unfinished work. Distingu
 
 No production sample activity was added or reset. User-created records, explicit visibility/availability, follows, consent and purchase rights are retained. Internal readiness belongs in these documents; product UI keeps actionable validation and accurate disabled actions without development-status banners or simulated success.
 
-Current live/demo infrastructure: Cloudflare frontend, Render API, live Foundry and separate Foundry_Demo MongoDB databases, private R2 storage and Resend. Netlify is retired. Deploy through separate private repositories on main; never create a parent repository or expose backend credentials to frontend builds.
-
 Historical account/profile corrections a3d6c0b / 71b2d5d were released successfully. The navigation, Bookmarks, unique-name and portfolio changes are documented in UX-JOURNEYS.md. Browser auditing was cancelled for that earlier follow-up. Its payment-disabled state predates the live payment status above. Release evidence: artifacts/navigation-release.json.
 
 ## Main-site theme review, 2026-10-28

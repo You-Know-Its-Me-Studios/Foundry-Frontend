@@ -32,7 +32,7 @@ export function Pricing() {
     <BrowseHeader title="Foundry + Alloy memberships" body="Participate for free. Add AI and insights with Plus, or recruiting, management and selling tools with Pro." />
     <DataState loading={state.loading} hasData={!!tiers} error={state.error || (!state.loading && state.data && !tiers ? new Error("Membership pricing is temporarily unavailable. Please retry.") : undefined)} retry={() => void state.refresh()}>
       {p && tiers && <>
-        {state.data?.mode === "demo" && <p className="demo-note">Demo pricing · Simulated purchases</p>}
+
         {fullAccess && <p className="info-box">Your account has complimentary full access. <Link to="/workspace/billing">Manage existing billing</Link>.</p>}
         {current && current.tier !== "free" && <p className="info-box">{current.tier === "legacy" ? "Your existing subscription keeps its agreed price and benefits." : `Your ${current.tier.toUpperCase()} membership includes both apps.`} <Link to="/workspace/billing">Manage your membership</Link>. Tier changes keep your current billing interval and begin at the next confirmed renewal.</p>}
         {requestedFeature && p.featureMatrix?.find(row => row.id === requestedFeature) && <p className="info-box">{p.featureMatrix.find(row => row.id === requestedFeature)?.description} <Link to={safeTaskReturn(params.get("returnTo"))}>Return to your task</Link></p>}

@@ -20,8 +20,6 @@ The same React/TypeScript/Vite app serves live Foundry and its demo subdomain. T
 
 Shared display labels remain explicit; no CSS capitalization rule is used. New forms preserve input after errors, protect unsaved edits and retain saved draft IDs when publication validation fails. Central UI dialogs provide keyboard focus and Escape behavior. Screens consume typed async services; no fixture/storage imports were added to presentation components.
 
-Live and demo persistence details are in [Data Isolation](DEMO-DATA.md). Domain/API ownership and transitions are in [Contracts](EXPANSION-CONTRACTS.md). Provider-dependent financial/domain activation and owner pricing choices are in [Commercial Activation](COMMERCIAL.md). The paid plan never represents verified professional competence.
-
 ## Verification
 
 Frontend type checks, unit tests and production build are run before deployment. The baseline 22 browser tests cover the original discovery, recruitment, compensation, profiles, categories/stages/hours, persistence, media and moderation journeys. API browser tests additionally use isolated MongoDB and a temporary private R2 prefix. Expansion browser tests cover live/demo isolation, responsive layouts, payment decline/retry, credit/Plus/product/refund/cancellation, recruitment editing, resource publication, portfolio publishing, domain simulation, error-preserved profile editing and cross-persona messages.
@@ -30,4 +28,3 @@ Representative widths: 375, 768, 1280 and 1440 pixels. Selected actual captures 
 
 ## Genuine Limits
 
-Live financial activation, real Stripe network tests and actual custom-domain attachment need provider setup. Confirmed partners, sellers, sponsor arrangements and promotional inventory must exist before their live offers are published. Human OAuth consent and human email receipt are not inferred from unit tests. The optional browser-local legacy adapter covers original frontend journeys; use the connected demo for the expansion.

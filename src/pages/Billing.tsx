@@ -180,9 +180,7 @@ export function Billing() {
       >
         {a && (
           <>
-            {a.mode === "demo" && (
-              <p className="demo-note">Demo Account · No Real Payments</p>
-            )}
+
             {params.get("cancelled") && (
               <p className="info-box">
                 Checkout was cancelled. No access is granted from a return link.
@@ -502,9 +500,7 @@ export function Billing() {
                               })
                             }
                           >
-                            {a.mode === "demo"
-                              ? "Resume Demo Checkout"
-                              : "Resume Checkout"}
+                            {"Resume Checkout"}
                           </button>
                         )}
                         {o.kind !== "course" &&
@@ -678,7 +674,7 @@ export function Billing() {
       )}
       {refund && (
         <Modal
-          title={a?.mode === "demo" ? "Demo Refund Request" : "Refund Request"}
+          title={"Refund Request"}
           onClose={() => setRefund(undefined)}
         >
           <form

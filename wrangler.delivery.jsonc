@@ -8,6 +8,5 @@
   "vars": {
     "API_URL": "https://api.joinfoundry.xyz",
     "LIVE_ORIGIN": "https://joinfoundry.xyz",
-    "DEMO_ORIGIN": "https://demo.joinfoundry.xyz",
   },
 }

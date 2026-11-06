@@ -26,9 +26,6 @@ test("published pages and isolated demo on the actual hostnames", async ({
       await expect(
         page.getByText("Effective October 25, 2026 · Version 2026-10-25"),
       ).toBeVisible();
-    expect(await page.locator('a[href*="demo.joinfoundry.xyz"]').count()).toBe(
-      0,
-    );
     for (const width of [1440, 375]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.evaluate(() => document.fonts.ready);
@@ -51,23 +48,9 @@ test("published pages and isolated demo on the actual hostnames", async ({
   await expect(page.getByText("Explore the Demo", { exact: true })).toHaveCount(
     0,
   );
-  expect(await page.locator('a[href*="demo.joinfoundry.xyz"]').count()).toBe(0);
   await page.screenshot({
     path: "artifacts/public/live-home-375.png",
     fullPage: true,
   });
-  await page.goto("https://demo.joinfoundry.xyz");
-  await expect(page.locator(".demo-ribbon")).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Afterlight", exact: true }),
-  ).toBeVisible();
-  await page.screenshot({
-    path: "artifacts/public/live-demo-home-375.png",
-    fullPage: true,
-  });
-  await page.goto("https://demo.joinfoundry.xyz/help");
-  await expect(
-    page.getByText("Demo Environment", { exact: true }),
-  ).toBeVisible();
   expect(errors).toEqual([]);
 });

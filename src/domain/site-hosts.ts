@@ -8,13 +8,8 @@ export function isFoundryHost(hostname: string): boolean {
       "[::1]",
       "joinfoundry.xyz",
       "www.joinfoundry.xyz",
-      "demo.joinfoundry.xyz",
     ].includes(host) ||
     host.endsWith(".netlify.app") ||
     host.endsWith(".workers.dev")
   );
-}
-
-export function isDemoHost(hostname: string): boolean {
-  return hostname.toLowerCase() === "demo.joinfoundry.xyz";
 }

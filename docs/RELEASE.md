@@ -55,26 +55,17 @@ Verified October 25, 2026. Feature commits: Backend `86d943718c16a9609089fbebb2d
 | Environment | Website | MongoDB | Financial Behavior |
 | --- | --- | --- | --- |
 | Live | https://joinfoundry.xyz | Foundry | Real persisted workflows; payments disabled |
-| Demo | https://demo.joinfoundry.xyz | Foundry_Demo | Same application; persistent simulated providers/personas |
-| API | https://api.joinfoundry.xyz | Explicit store per namespace | Live `/api`; demo `/api/showcase/domain` |
 
 The authorized original batch moved transactionally: 12 projects, 16 profiles and their linked recruitment/messages. No real accounts or credentials were copied. Live has no showcase members, projects, orders or credit transactions. Demo has 16 explicitly fictional accounts/profiles and 12 projects; 15 profiles are publicly discoverable because the moderator is excluded. Financial, session, upload and activity collections also remain separate. No production database was reset. Original artwork and category-badge placement were preserved.
-
-Connected scope includes Learning/screening, contributions and confirmations, breakdowns, reviews/practice, mentoring, references, crews, sessions/challenges, contribution plans, fit/feedback/comparison/freshness/wrap-ups, all ten commercial channels, author/seller administration, reporting, private delivery and explicit provider activation gates. See [Scope](EXPANSION-SCOPE.md) and [Contracts](EXPANSION-CONTRACTS.md).
 
 ## Verification
 
 - Backend: 35 tests, type checks and production build passed. Frontend: 72 unit tests, type checks and production build passed.
 - Browser: original 22 journeys passed; two connected-account/R2 journeys and four expansion journeys passed against isolated MongoDB and captured email. The two purchase/publication browser journeys passed again after final interface changes.
-- Actual deployed main/demo pages were opened in installed Chrome at 375, 768, 1280 and 1440 pixels. Checked home, discovery, Learning, pricing, Help, Threadline detail, demo product/resource, public portfolio and demo billing. Saved captures include populated, empty, pending and disabled states; isolated captures additionally show successful and failed checkout, refund/cancellation, preserved form input and cross-persona messages.
 - Main returned seven authored free resources and no demo records. Demo returned its sample projects, people and eight resources. Its sign-in selected Avery while the live session stayed signed out in the same browser context.
 - Both API cookies were host-only, Secure, HTTP-only and SameSite=Lax, with distinct names. Unrelated origins received 403. HTTPS, the www canonical redirect, direct SPA routes and server-rendered portfolio social metadata passed. No browser exceptions or failed image/font/script/style requests occurred in the deployed route check.
 - A tablet-header spacing issue found in the screenshots was corrected; keyboard Enter, Escape and focus return were checked at 768 pixels. No horizontal overflow was detected at representative widths.
 - The corrected frontend commit `82f1d31` and backend release `5f5101a` passed their subsequent checks and deployments. The full hosted route check passed again after that frontend deployment, including tablet menu keyboard operation.
-- Hosted demo checkout was exercised through the real interface: decline, retry, credit-pack payment, reload and Plus activation. Exactly two simulated orders and their tagged credit ledger records were created in Foundry_Demo. Atlas confirmed zero orders or credit ledger records in live Foundry afterward. No Stripe charge occurred. The Contributor persona now has demo Plus and 20 purchased demo credits for showcasing the account.
-- Actual isolated R2 QA uploads were cleaned. Hosted checks did not create live test users, publish fake live commercial inventory, reset the shared demo or initiate real financial transactions.
-
-Frontend `scripts/verify-release.mjs` repeats the non-destructive hosted checks and writes `artifacts/release/checks.json` plus captures. Curated, opened evidence is retained in Frontend `screenshots/expansion/production/`; broader local-flow evidence is in `screenshots/expansion/`.
 
 ## Activation and Limits
 

@@ -4,7 +4,7 @@ import { projectCoverMediaId } from "../domain/project-media";
 import { BrowseLink } from "./BrowseReturn";
 import { PROFILE_FIELD_LABELS } from "../domain/profile-publication";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
-import { isDemoMode, isDemoSite, isLocalMockMode } from "../services/api";
+import { isDemoMode, isLocalMockMode } from "../services/api";
 import { interfaceLabel } from "../domain/live-ux";
 import {
   weeklyLabel,
@@ -312,7 +312,7 @@ export function Avatar({
   size?: string;
 }) {
   const fallback = <span className={`avatar initials ${size}`} aria-hidden="true">{person?.name.split(" ").map(s => s[0]).slice(0, 2).join("") || "?"}</span>;
-  return person?.avatarMediaId || person?.avatar ? <ResponsiveMedia mediaId={person.avatarMediaId} src={person.avatar} imageWidth={128} sizes={size === "large" ? "96px" : "40px"} className={`avatar ${size}`} alt="" width={96} height={96} fallback={fallback} retryable={false} /> : fallback;
+  return person?.avatarMediaId || person?.avatar ? <ResponsiveMedia mediaId={person.avatarMediaId} src={person.avatar} imageWidth={128} sizes={size === "large" ? "96px" : "40px"} className={`avatar ${size}`} alt="" width={96} height={96} fallback={fallback} retryable= /> : fallback;
 }
 
 export function DateLabel({ value }: { value: string }) {
@@ -966,7 +966,7 @@ export function UploadField({ onStored, destinationKey, archive = false, imageOn
     return Math.max(0, (capacity.current ?? Infinity) - outstanding);
   };
   const types = imageOnly ? ["image/png", "image/jpeg", "image/webp"] : ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "text/plain", "text/markdown", ...(archive ? ["application/zip"] : [])];
-  const hint = `${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${isDemoSite ? 2 : 10} MB per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`;
+  const hint = `${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${10} MB per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`;
   const failed = !!media && inspectionFailed(media), blocked = !!media && inspectionBlocked(media), review = !!media && inspectionNeedsReview(media);
   return <div className="upload-field"><Field required={required} label={label} hint={hint} name={fieldName} error={error}><UploadAction pending={task.pending} open={() => openPicker({
     destination: label, accept: (imageOnly ? types : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]).join(","), hint,

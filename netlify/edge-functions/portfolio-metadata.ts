@@ -17,7 +17,6 @@ export default async function portfolioMetadata(
       [
         "joinfoundry.xyz",
         "www.joinfoundry.xyz",
-        "demo.joinfoundry.xyz",
       ].includes(host) || host.endsWith(".netlify.app"),
     match = url.pathname.match(/^\/portfolio\/([a-zA-Z0-9_-]+)\/?$/);
   if (request.method !== "GET" || (normal && !match)) return context.next();
@@ -26,7 +25,7 @@ export default async function portfolioMetadata(
     return response;
   try {
     const endpoint = normal
-      ? `https://api.joinfoundry.xyz/api${host === "demo.joinfoundry.xyz" ? "/showcase/domain" : ""}/portfolio-metadata/${match![1]}`
+      ? `https://api.joinfoundry.xyz/api/portfolio-metadata/${match![1]}`
       : `https://api.joinfoundry.xyz/api/portfolio-host/${encodeURIComponent(host)}`;
     const remote = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
     if (!remote.ok) return response;

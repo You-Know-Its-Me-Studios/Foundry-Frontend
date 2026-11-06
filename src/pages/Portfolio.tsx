@@ -23,7 +23,7 @@ import {
   Unavailable,
 } from "../components/ui";
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
-import { isDemoSite, isDemoMode } from "../services/api";
+import { isDemoMode } from "../services/api";
 export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   const navigate = useNavigate();
   const { personId } = useParams(),
@@ -210,11 +210,7 @@ function PortfolioPublishing() {
                 </div>
                 <h2>Custom Domain</h2>
                 {!site.isActiveDestination && <p className="small muted">Select this Foundry presentation as your active destination before starting or verifying a domain. Existing domain records remain available to inspect or disconnect.</p>}
-                {isDemoSite && (
-                  <p className="demo-note">
-                    Demo DNS · No DNS Changes Required
-                  </p>
-                )}
+
                 <Badge>{label(site.domainState)}</Badge>
                 {site.domain && <p>{site.domain}</p>}
                 <form
@@ -270,9 +266,7 @@ function PortfolioPublishing() {
                         })
                       }
                     >
-                      {isDemoSite
-                        ? "Simulate Domain Verification"
-                        : "Verify Domain"}
+                      {"Verify Domain"}
                     </button>
                   </div>
                 )}

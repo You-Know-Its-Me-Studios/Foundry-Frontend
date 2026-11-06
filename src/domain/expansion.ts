@@ -2,7 +2,7 @@ import type { ViewData } from "./models";
 // Shared API types, mirrored in the independent frontend repository.
 export type Money = { amount: number; currency: "usd" };
 export type RecordState = "draft" | "published" | "withdrawn" | "hidden";
-export type PaymentMode = "disabled" | "test" | "live" | "demo";
+export type PaymentMode = "disabled" | "test" | "live";
 export interface CommunityReadOptions { page?: number; pageSize?: number; collection?: string; purpose?: "edit" }
 export interface RecordBase {
   imageMediaIds?: string[];
@@ -810,18 +810,6 @@ export interface ExpansionServices {
     reconcile(id: string): Promise<void>;
     resume(id: string): Promise<{ order: Order; url: string }>;
     declineRefund(id: string, reason: string): Promise<void>;
-  };
-  demo: {
-    checkout(id: string): Promise<Order>;
-    pay(id: string, fail?: boolean): Promise<unknown>;
-    onboard(): Promise<unknown>;
-    control(action: string): Promise<unknown>;
-    method(last4: string): Promise<unknown>;
-    readMethod(): Promise<{ last4: string }>;
-    inbox(): Promise<
-      { id: string; title: string; url: string; createdAt: string }[]
-    >;
-    link(provider: string): Promise<void>;
   };
   community: {
     list<K extends CommunityKind>(

@@ -1,5 +1,5 @@
 import { sitemapResource } from "./sitemaps";
-import { isDemoHost, isFoundryHost } from "../src/domain/site-hosts";
+import { isFoundryHost } from "../src/domain/site-hosts";
 import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource } from "./discovery";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
@@ -123,10 +123,8 @@ export default {
     }
 
     const platform = isFoundryHost(url.hostname);
-    if (!isDemoHost(url.hostname)) {
-      const image = await presentationImage(request, env, context);
-      if (image) return withSecurityHeaders(image);
-    }
+    const image = await presentationImage(request, env, context);
+    if (image) return withSecurityHeaders(image);
     if (platform && ["GET", "HEAD"].includes(request.method)) {
       const legacyProduct = /^\/(?:products|community\/products)\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
       if (legacyProduct || url.pathname === "/learning/tools") {
@@ -164,7 +162,7 @@ export default {
         } })
         .transform(response);
     }
-    if (platform && !isDemoHost(url.hostname)) return withSecurityHeaders(await discoveryDocument(request, env, response));
+    if (platform) return withSecurityHeaders(await discoveryDocument(request, env, response));
     if (platform) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     const match = url.pathname.match(/^\/portfolio\/([a-zA-Z0-9_-]+)\/?$/);
     if (
@@ -179,7 +177,7 @@ export default {
       // Public endpoints only. Never forward a visitor's cookies or authorization.
       const base = env.API_BASE_URL.replace(/\/+$/, "");
       const endpoint = platform
-        ? `${base}${isDemoHost(url.hostname) ? "/showcase/domain" : ""}/portfolio-metadata/${match![1]}`
+        ? `${base}/portfolio-metadata/${match![1]}`
         : `${base}/portfolio-host/${encodeURIComponent(url.hostname)}`;
       const remote = await fetch(endpoint, {
         headers: await publicReadHeaders(new URL(endpoint), request, env.PAYMENT_JOB_SECRET),

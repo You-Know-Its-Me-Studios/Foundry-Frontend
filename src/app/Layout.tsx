@@ -32,7 +32,7 @@ import { useApp, usePerson } from "./state";
 import { RequireSession, ErrorBox, Pending } from "../components/ui";
 import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
-import { isDemoMode, isDemoSite } from "../services/api";
+import { isDemoMode } from "../services/api";
 import { updatePublicMetadata } from "./publicMetadata";
 import { isAccountDestination } from "./AccountLayout";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
@@ -176,21 +176,17 @@ function FoundryLayout() {
           {isAuthenticationPath(location.pathname) || account?.onboardingRequired ? <Outlet key={data.session.profileId || "public"} /> : initializing ? <PageFrame className="operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <Pending label="Opening Your Account…" />}</PageFrame> : isHome ? <Outlet /> : <DataState variant="page" loading={routeData.loading} hasData={routeData.hasData} error={routeData.error} retry={() => void routeData.refresh()}><Outlet key={data.session.profileId || "public"} />{!location.pathname.startsWith("/workspace") && <div className="container"><RoutePages /></div>}</DataState>}
         </main>
         {location.pathname !== "/" && (
-          <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode} previewLinks={<>{isDemoSite && <a href="https://joinfoundry.xyz">Live Foundry</a>}{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
+          <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode} previewLinks={<>{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
         )}
       </div>
       {isDemoMode && (
         <aside className="demo-ribbon" aria-label="Prototype Status">
           <span>
             <span className="status-dot" />
-            {isDemoSite
-              ? "Demo Site"
-              : "Concept Preview"}{" "}
+            {"Concept Preview"}{" "}
             <span className="ribbon-detail">
               ·{" "}
-              {isDemoSite
-                ? "Sample Data & Simulated Payments"
-                : "Fictional Sample Data"}
+              {"Fictional Sample Data"}
             </span>
           </span>
           <Link to="/preview">
