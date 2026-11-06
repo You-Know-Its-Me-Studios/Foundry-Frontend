@@ -16,7 +16,7 @@ vi.mock("./expansion", () => ({ useExpansion: (...args: unknown[]) => {
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 afterEach(() => { document.body.replaceChildren(); expansion.mockClear(); });
 
-const destinations = ["/", "/projects", "/people", "/marketplace", "/learning", "/news", "/alloy", "/pricing", "/how-it-works"];
+const destinations = ["/", "/projects", "/people", "/learning", "/alloy", "/how-it-works", "/marketplace", "/news", "/pricing"];
 
 it("delivers the same complete navigation inventory on Home and ordinary pages", () => {
   for (const pathname of destinations.filter(path => path !== "/alloy")) {

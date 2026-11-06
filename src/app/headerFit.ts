@@ -8,6 +8,7 @@ export function headerNeedsCollapse(header: HTMLElement) {
   const probe = navigation.cloneNode(true) as HTMLElement;
   probe.removeAttribute("id");
   probe.dataset.open = "false";
+  probe.querySelectorAll("details[open]").forEach(child => child.removeAttribute("open"));
   probe
     .querySelectorAll("[id]")
     .forEach((child) => child.removeAttribute("id"));
