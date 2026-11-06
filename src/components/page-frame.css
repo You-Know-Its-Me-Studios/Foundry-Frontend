@@ -1,18 +1,18 @@
 .page-frame {
-  --bg: #121416;
-  --panel: #1b1e21;
-  --panel2: #25292d;
-  --text: #eeede8;
-  --muted: #b4b6b6;
-  --line: #343739;
-  --accent: #ffbf00;
-  --ink: #121416;
+  --bg: var(--foundry-bg, #121416);
+  --panel: var(--foundry-panel, #1b1e21);
+  --panel2: var(--foundry-panel-raised, #25292d);
+  --text: var(--foundry-text, #eeede8);
+  --muted: var(--foundry-muted, #b4b6b6);
+  --line: var(--foundry-line, #343739);
+  --accent: var(--foundry-accent, #ffbf00);
+  --ink: var(--foundry-bg, #121416);
   width: calc(100% - 88px);
   max-width: 1600px;
   margin: 20px auto 40px;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--foundry-radius, 16px);
   background: var(--bg);
   color: var(--text);
 }
@@ -21,9 +21,9 @@
 .foundry-page .page-head h1 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -.035em; margin: 0; }
 .foundry-page .page-head .lede { margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
 .foundry-page .page-head { align-items: center; margin-bottom: 16px; }
-.foundry-page .button { border-radius: 8px; }
-.foundry-page :is(input,select,textarea) { border-radius: 8px; }
-.foundry-page .panel { border-radius: 12px; }
+.foundry-page .button { border-radius: var(--foundry-radius, 8px); }
+.foundry-page :is(input,select,textarea) { border-radius: var(--foundry-radius, 8px); }
+.foundry-page .panel { border-radius: var(--foundry-radius, 12px); }
 .foundry-page .section-navigation-strip { gap: 16px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
 .foundry-page .section-navigation-strip > :is(a,button) { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); min-height: 34px; padding: 7px 0; font-size: 14px; }
 .foundry-page .section-navigation-strip > [aria-current="page"],
@@ -46,7 +46,7 @@
   .page-frame {
     padding: 16px;
     margin-top: 16px;
-    border-radius: 18px;
+    border-radius: var(--foundry-radius, 18px);
   }
 }
 @media (max-width: 760px) {
@@ -54,7 +54,7 @@
     width: calc(100% - 20px);
     padding: 16px;
     margin-top: 16px;
-    border-radius: 18px;
+    border-radius: var(--foundry-radius, 18px);
   }
   .foundry-page .page-head h1 { font-size: 26px; }
   .foundry-page .page-head { align-items: flex-start; }
@@ -91,7 +91,7 @@
 
 .foundry-page .pagination { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .foundry-page .pagination-info { flex: 1; color: var(--muted); font-size: 14px; }
-.foundry-page .pagination > button { min-height: 34px; min-width: 36px; padding: 5px 10px; border-radius: 7px; font-size: 15px; }
+.foundry-page .pagination > button { min-height: 34px; min-width: 36px; padding: 5px 10px; border-radius: var(--foundry-radius, 7px); font-size: 15px; }
 @media(max-width:600px) { .foundry-page .pagination { gap: 6px; } .foundry-page .pagination-info { flex-basis: 100%; margin-bottom: 6px; } .foundry-page .pagination > button { min-width: 32px; padding-inline: 7px; } }
 
 .page-head-title { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }

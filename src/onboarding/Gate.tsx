@@ -28,7 +28,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
     catch (cause) { setError(cause instanceof Error ? cause : new Error("Sign out could not be completed. Try again.")); }
     finally { setPending(false); }
   };
-  return <div className="setup-shell">
+  return <div className={application === "foundry" ? "setup-shell foundry-setup-shell" : "setup-shell"}>
     <a className="skip-link" href="#main">Skip to Content</a>
     <header className="setup-shell-header"><span className="brand"><img src={application === "alloy" ? "/media/flux-ai.png?v=1" : "/media/foundry-mark.webp?v=amber"} alt="" /><span>{application === "alloy" ? "Alloy" : "foundry"}</span></span><div className="actions"><button className="button subtle" disabled={pending} onClick={() => void logout()}>{pending ? "Signing Out…" : "Sign Out"}</button><button className="text-link" disabled={pending} onClick={() => void logout(true)}>Sign Out of Both Apps</button></div></header>
     <main id="main"><ErrorBox error={error} />{location.pathname !== setupPath && <div className="container"><Link className="text-link" to={setupReturn}>Back to Account Setup</Link></div>}{children}</main>

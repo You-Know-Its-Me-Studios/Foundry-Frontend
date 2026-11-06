@@ -3,14 +3,14 @@
 .course-files-heading h2 { margin: 0; font-size: 14px; font-weight: 600; }
 .course-files-add { position: relative; }
 .course-files-add > .button { display: flex; align-items: center; gap: 8px; padding: 5px 8px; min-height: 32px; font-size: 12px; }
-.course-files-add-options { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: grid; gap: 2px; width: 215px; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); box-shadow: 0 10px 28px #0006; }
-.course-files-add-options > button { min-height: 36px; padding: 8px 10px; border: 0; border-radius: 4px; background: transparent; color: var(--text); font: 400 13px/1.4 var(--body); text-align: left; cursor: pointer; }
+.course-files-add-options { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: grid; gap: 2px; width: 215px; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 6px); background: var(--panel2); box-shadow: 0 10px 28px #0006; }
+.course-files-add-options > button { min-height: 36px; padding: 8px 10px; border: 0; border-radius: var(--foundry-radius, 4px); background: transparent; color: var(--text); font: 400 13px/1.4 var(--body); text-align: left; cursor: pointer; }
 .course-files-add-options > button:hover:not(:disabled) { background: var(--panel); }
 .course-material-library :is(.course-files-helper,.course-files-empty,.course-files-notice) { margin: 0; font-size: 12px; line-height: 1.5; }
 .course-files-helper { color: var(--muted); }
 .course-authoring-workspace .course-material-library .course-file-list { display: grid; gap: 0; list-style: none; margin: 0; padding: 0; }
 .course-authoring-workspace .course-material-library .course-file-list > li { display: grid; gap: 8px; min-width: 0; padding: 12px 0; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
-.course-authoring-workspace .course-material-library .course-file-list > li.is-invalid { padding: 12px 8px; border: 1px solid var(--error); border-radius: 4px; }
+.course-authoring-workspace .course-material-library .course-file-list > li.is-invalid { padding: 12px 8px; border: 1px solid var(--error); border-radius: var(--foundry-radius, 4px); }
 .course-file-heading { display: flex; align-items: start; justify-content: space-between; gap: 8px; min-width: 0; }
 .course-file-heading strong { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .course-file-state { flex: none; padding-top: 1px; color: var(--muted); font-size: 11px; line-height: 1.5; }
@@ -23,7 +23,7 @@
 .course-file-download { display: grid; gap: 4px; min-width: 0; }
 .course-file-download > label { display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 12px; line-height: 1.4; cursor: pointer; }
 .course-file-download input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
-.course-file-download.is-invalid { outline: 1px solid var(--error); outline-offset: 3px; border-radius: 2px; }
+.course-file-download.is-invalid { outline: 1px solid var(--error); outline-offset: 3px; border-radius: var(--foundry-radius, 2px); }
 .course-file-uses { display: grid; gap: 5px; min-width: 0; font-size: 12px; line-height: 1.5; }
 .course-file-uses-label { color: var(--muted); font-size: 11px; }
 .course-file-uses > div { display: grid; gap: 2px; min-width: 0; }
@@ -47,7 +47,7 @@
 .course-media-picker { display: grid; gap: 10px; min-width: 0; }
 .course-media-picker .field > .button { justify-self: start; }
 .course-media-preview { display: grid; gap: 8px; min-width: 0; max-width: 600px; }
-.course-media-preview :is(img,video) { display: block; width: 100%; max-height: 340px; aspect-ratio: 16 / 9; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: var(--nav); }
+.course-media-preview :is(img,video) { display: block; width: 100%; max-height: 340px; aspect-ratio: 16 / 9; object-fit: contain; border: 1px solid var(--line); border-radius: var(--foundry-radius, 6px); background: var(--nav); }
 .course-media-preview > p { margin: 0; overflow-wrap: anywhere; }
 .course-media-preview > .text-link { justify-self: start; }
 @media (max-width:640px),(pointer:coarse) {

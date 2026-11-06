@@ -190,7 +190,7 @@
   padding: 0;
   background: var(--popover-bg);
   border: 1px solid var(--popover-border);
-  border-radius: 12px;
+  border-radius: var(--foundry-radius, 12px);
   box-shadow: 0 16px 32px #0005;
   font: 400 14px/1.25 var(--body);
 }
@@ -210,7 +210,7 @@
   text-align: left;
   text-decoration: none;
   overflow-wrap: anywhere;
-  border-radius: 6px;
+  border-radius: var(--foundry-radius, 6px);
 }
 .header-account-menu :is(a, button):is(:hover, :focus-visible) {
   background: var(--panel2);
@@ -287,7 +287,7 @@
 .workspace-navigation svg { flex-shrink: 0; }
 .workspace-navigation-toggle { display: none; }
 .workspace-area-chooser { margin-left: auto; flex: 0 1 250px; }
-.workspace-area-chooser select { width: 100%; padding: 5px 28px 5px 12px; min-height: 30px; font-size: 14px; background-color: var(--panel); border-radius: 7px; }
+.workspace-area-chooser select { width: 100%; padding: 5px 28px 5px 12px; min-height: 30px; font-size: 14px; background-color: var(--panel); border-radius: var(--foundry-radius, 7px); }
 .workspace-mobile-areas { display: none; }
 .app-content {
   min-width: 0;
@@ -375,7 +375,7 @@
   }
   .workspace-navigation .workspace-area-chooser { display: none; }
   .workspace-navigation[data-open="true"] .workspace-mobile-areas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .workspace-mobile-areas a { padding: 10px; color: var(--text); border-radius: 8px; background: var(--panel); }
+  .workspace-mobile-areas a { padding: 10px; color: var(--text); border-radius: var(--foundry-radius, 8px); background: var(--panel); }
   .workspace-navigation[data-open="true"] nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

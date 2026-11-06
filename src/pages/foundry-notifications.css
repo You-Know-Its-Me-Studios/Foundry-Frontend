@@ -1,12 +1,12 @@
 .notification-center-groups { margin-top:16px; }
 .notification-center-groups > section + section { margin-top:20px; }
 .notification-center-groups h2 { font-size:20px; margin:0 0 12px; }
-.notification-center-item { display: flex; gap:16px; align-items: center; min-width: 0; min-height: 48px; padding:9px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom:10px; }
+.notification-center-item { display: flex; gap:16px; align-items: center; min-width: 0; min-height: 48px; padding:9px 16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 10px); background: var(--panel); margin-bottom:10px; }
 .notification-center-item.unread { background: #24272a; box-shadow: inset 3px 0 var(--accent); }
 .notification-center-destination { display: flex; align-items: center; gap:16px; flex: 1; min-width: 0; color: var(--text); }
-.notification-center-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--text); }
+.notification-center-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 10px); background: var(--panel2); color: var(--text); }
 .notification-center-action { flex: 0 0 210px; min-height: 38px; font-size:15px; }
-.notification-center-read { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 7px; background: none; color: var(--text); }
+.notification-center-read { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 7px); background: none; color: var(--text); }
 .notification-center-copy { display: flex; flex-direction: column; gap:3px; min-width: 0; }
 .notification-center-copy strong { font-size:14px; font-weight: 600; }
 .notification-center-copy > span { color: var(--muted); font-size:15px; line-height: 1.4; overflow-wrap: anywhere; }

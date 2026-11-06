@@ -25,7 +25,7 @@
 .project-detail-page .project-cover { margin:0; width: 100%; }
 .project-detail-page .project-cover > :is(img,.project-media,.project-evidence-preview) { width: 100%; height: 140px; object-fit: cover; }
 .project-detail-page .evidence-card { display: flex; padding:0 0 16px; border: 0; background: none; }
-.project-detail-page .sidebar-box { margin:0; padding:16px; background: var(--panel); border-radius: 12px; }
+.project-detail-page .sidebar-box { margin:0; padding:16px; background: var(--panel); border-radius: var(--foundry-radius, 12px); }
 .project-contribution-summary > p { font-size:14px; line-height: 1.4; color: var(--muted); }
 .project-role-preview { display: flex; align-items: center; gap:16px; padding:12px 0; border-bottom: 1px solid var(--line); color: var(--text); }
 .project-role-preview > svg { flex-shrink: 0; }
@@ -40,14 +40,14 @@
 .project-team-preview > a { display: flex; flex-direction: column; align-items: center; gap:6px; min-width: 0; color: var(--text); text-align: center; font-size:13px; overflow-wrap: anywhere; }
 .project-team-preview .avatar { width: 32px; height: 32px; }
 .project-ai-disclosure > summary { font-size:16px; font-weight: 600; cursor: pointer; }
-.project-detail-page .project-content > .project-ai-disclosure { padding:14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.project-detail-page .project-content > .project-ai-disclosure { padding:14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--foundry-radius, 10px); }
 .role-detail .two-column { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); gap:20px; align-items: start; }
 .role-detail h1 { font:650 28px/1.2 var(--body); margin:8px 0 0; }
 .role-detail .lede { font-size:16px; }
 .role-detail .detail-section { padding:16px 0; margin:0; border: 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; }
 .role-contribution-intro { display: grid; grid-template-columns: 40% minmax(0,1fr); gap:16px; margin-bottom:16px; }
-.role-contribution-intro > :is(img,.project-media,.project-evidence-preview) { width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px; }
-.role-detail .application-panel { padding:16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin-top:16px; }
+.role-contribution-intro > :is(img,.project-media,.project-evidence-preview) { width: 100%; max-height: 140px; object-fit: cover; border-radius: var(--foundry-radius, 12px); }
+.role-detail .application-panel { padding:16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); background: var(--panel); margin-top:16px; }
 .role-detail .application-panel h2 { font-size:20px; }
 .role-detail .application-panel .field { font-size:14px; }
 .role-detail .application-panel fieldset { border: 0; padding:0; margin:0; }
@@ -64,15 +64,15 @@
 .person-detail .profile-body { display: grid; grid-template-columns: minmax(0,1.85fr) minmax(0,1fr); gap:16px; }
 .person-detail .profile-action-help { font-size:12px; margin:10px 0; color: var(--muted); }
 .person-detail .profile-work-gallery { display: flex; flex-direction: column; gap:12px; }
-.person-detail .profile-work-gallery .professional-entry { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap:5px 16px; padding:12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.person-detail .profile-work-gallery .professional-entry { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap:5px 16px; padding:12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); }
 .person-detail .profile-work-gallery .professional-entry > :not(.work-sample-preview) { grid-column: 2; margin:0; }
-.person-detail .profile-work-gallery .work-sample-preview { grid-column: 1; grid-row: 1/span 7; width: 100%; min-height: 120px; display: grid; place-items: center; background: var(--panel2); border-radius: 9px; color: var(--muted); }
-.person-detail .profile-work-gallery .work-sample-preview .work-sample-image { width: 100%; height: 120px; object-fit: cover; border-radius: 9px; }
+.person-detail .profile-work-gallery .work-sample-preview { grid-column: 1; grid-row: 1/span 7; width: 100%; min-height: 120px; display: grid; place-items: center; background: var(--panel2); border-radius: var(--foundry-radius, 9px); color: var(--muted); }
+.person-detail .profile-work-gallery .work-sample-preview .work-sample-image { width: 100%; height: 120px; object-fit: cover; border-radius: var(--foundry-radius, 9px); }
 .person-detail .profile-work-gallery .professional-entry h3 { font-size:18px; }
 .person-detail .profile-work-gallery .professional-entry p { font-size:15px; }
 .person-detail .profile-work-gallery .professional-entry > .badge { width: fit-content; }
 .person-detail .professional-entry, .person-detail .technology-entry { padding:14px 0; border-bottom: 1px solid var(--line); }
-.person-detail .project-sidebar .sidebar-box { padding:16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.person-detail .project-sidebar .sidebar-box { padding:16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); background: var(--panel); }
 .person-detail .profile-availability dl { margin:14px 0 0; }
 .person-detail .profile-availability dt { font-size:14px; font-weight: 600; color: var(--text); border-top: 1px solid var(--line); padding-top: 8px; margin-top:8px; }
 .person-detail .profile-availability dd { font-size:14px; line-height: 1.4; margin:2px 0 0; }
@@ -100,9 +100,9 @@
   .person-detail .profile-tabs button { flex: 0 0 auto; font-size:14px; }
   .person-detail .profile-work-gallery .professional-entry { min-width: 0; overflow-wrap: anywhere; }
 }
-.person-detail .profile-additional-preferences { margin:16px 0; padding:12px 16px; border: 1px solid var(--line); border-radius: 9px; }
+.person-detail .profile-additional-preferences { margin:16px 0; padding:12px 16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 9px); }
 .person-detail .profile-additional-preferences li { font-size:15px; line-height: 1.5; }
-.person-detail .project-sidebar > .detail-section { padding:16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin:16px 0; }
+.person-detail .project-sidebar > .detail-section { padding:16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); background: var(--panel); margin:16px 0; }
 .person-detail .project-sidebar .project-grid { grid-template-columns: 1fr; }
 .person-detail .project-sidebar .browse-card-compact { grid-template-columns: 100px minmax(0,1fr); }
 .person-detail .project-sidebar .browse-card-title h2 { font-size:16px; }

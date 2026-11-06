@@ -1,36 +1,16 @@
-/* Homepage palette and composition. Other routes keep their existing colors. */
-/* Shared chrome adopts these colors only while the homepage is present. */
-body:has(.foundry-home-page) {
-  --bg: #0b1016;
-  --nav: #0b1016;
-  --panel: #111b24;
-  --panel2: #192936;
-  --surface: #111b24;
-  --text: #bff2e6;
-  --muted: #bff2e6d9;
-  --line: #0c587e;
-  --border: #0c587e;
-  --accent: #35c4bc;
-  --accent-hover: #bff2e6;
-  --accent-soft: #35c4bc1a;
-  --ink: #0b1016;
-  --focus-ring: #bff2e6;
-  background: #0b1016;
-}
-body:has(.foundry-home-page) .site-header .brand img,
-.foundry-home-page .foundry-footer img,
+/* Homepage composition layered on the shared Foundry design system. */
 .foundry-home-page .foundry-example-brand img { filter: hue-rotate(120deg) saturate(.7) brightness(.9); }
 
 .foundry-home-content { background: #0b1016; }
 .foundry-home-page {
-  --home-primary: #35c4bc;
-  --home-primary-hover: #bff2e6;
-  --home-accent: #bff2e6;
-  --home-ink: #0b1016;
-  --home-radius: 4px;
-  --home-muted: #bff2e6d9;
-  --home-line: #0c587e;
-  --home-surface: #111b24;
+  --home-primary: var(--foundry-accent, #35c4bc);
+  --home-primary-hover: var(--foundry-accent-hover, #bff2e6);
+  --home-accent: var(--foundry-text, #bff2e6);
+  --home-ink: var(--foundry-ink, #0b1016);
+  --home-radius: var(--foundry-radius, 4px);
+  --home-muted: var(--foundry-muted, #bff2e6d9);
+  --home-line: var(--foundry-line, #0c587e);
+  --home-surface: var(--foundry-panel, #111b24);
   --home-gutter: clamp(20px, 4vw, 64px);
   padding: 0 var(--home-gutter);
   background: #0b1016;

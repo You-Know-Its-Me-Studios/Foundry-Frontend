@@ -4,10 +4,10 @@
 .help-page > .page-head { margin-bottom:24px; }
 .help-layout { display: grid; grid-template-columns: 332px minmax(0,1fr); gap:20px; }
 .help-layout > nav { display: flex; flex-direction: column; border-right: 1px solid var(--line); padding-right: 28px; }
-.help-layout > nav button { border: 0; border-left: 3px solid transparent; border-radius: 0 9px 9px 0; background: none; text-align: left; padding:14px 16px; min-height: 36px; font-size:16px; }
-.help-layout > nav button[aria-pressed="true"] { color: var(--accent); background: #322a0c; border-left-color: var(--accent); }
+.help-layout > nav button { border: 0; border-left: 3px solid transparent; border-radius: 0 var(--foundry-radius, 9px) var(--foundry-radius, 9px) 0; background: none; text-align: left; padding:14px 16px; min-height: 36px; font-size:16px; }
+.help-layout > nav button[aria-pressed="true"] { color: var(--accent); background: var(--foundry-selected, #322a0c); border-left-color: var(--accent); }
 .help-answers { min-width: 0; }
-.help-answers > details { padding:0; border: 1px solid var(--line); border-radius: 13px; margin-bottom:16px; }
+.help-answers > details { padding:0; border: 1px solid var(--line); border-radius: var(--foundry-radius, 13px); margin-bottom:16px; }
 .help-answers > details[open] { background: var(--panel); }
 .help-answers > details > summary { display: flex; justify-content: space-between; align-items: center; gap:16px; list-style: none; cursor: pointer; padding:15px 16px; font-size:20px; line-height: 1.25; font-weight: 600; color: var(--text); }
 .help-answers > details > summary::-webkit-details-marker { display: none; }
@@ -16,7 +16,7 @@
 .help-answers > details[open] > summary::after { transform: rotate(225deg); }
 .help-answers > details > div { padding:4px 16px 16px; color: var(--muted); font-size:16px; }
 .help-answers > details p { margin:0 0 16px; line-height: 1.5; }
-.help-contact { display: grid; grid-template-columns: auto minmax(0,1fr); gap:24px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-top:24px; padding:16px 24px; }
+.help-contact { display: grid; grid-template-columns: auto minmax(0,1fr); gap:24px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); margin-top:24px; padding:16px 24px; }
 .help-contact h2 { font-size:20px; margin:0; }
 .help-contact > div { padding-left: 40px; border-left: 1px solid var(--line); }
 .help-contact p { margin:0; font-size:14px; }
@@ -24,4 +24,4 @@
 .help-policy-links { display: flex; flex-wrap: wrap; gap:12px 16px; border-top: 1px solid var(--line); padding-top: 22px; margin-top:24px; }
 .help-policy-links a { color: var(--muted); font-size:14px; }
 @media(max-width:1100px) { .help-layout { grid-template-columns: 250px minmax(0,1fr); gap:16px; } .help-contact { display: block; padding:16px; } .help-contact > div { border: 0; padding:16px 0 0; } .help-layout > nav button { font-size:14px; } }
-@media(max-width:760px) { .help-layout { display: block; } .help-layout > nav { flex-direction: row; flex-wrap: wrap; border: 0; gap:8px; margin-bottom:16px; padding:0; } .help-layout > nav button { border: 1px solid var(--line); border-radius: 8px; padding:9px 12px; min-height:44px; font-size:14px; } .help-answers > details > summary { font-size:16px; padding:14px 16px; } .help-answers > details > div { font-size:14px; padding:0 16px 16px; } }
+@media(max-width:760px) { .help-layout { display: block; } .help-layout > nav { flex-direction: row; flex-wrap: wrap; border: 0; gap:8px; margin-bottom:16px; padding:0; } .help-layout > nav button { border: 1px solid var(--line); border-radius: var(--foundry-radius, 8px); padding:9px 12px; min-height:44px; font-size:14px; } .help-answers > details > summary { font-size:16px; padding:14px 16px; } .help-answers > details > div { font-size:14px; padding:0 16px 16px; } }

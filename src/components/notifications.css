@@ -8,7 +8,7 @@
   height: 32px;
   min-height: 32px;
   padding: 6px;
-  border-radius: 6px;
+  border-radius: var(--foundry-radius, 6px);
 }
 .notification-link[aria-expanded="true"] {
   background: var(--panel2);
@@ -20,7 +20,7 @@
   min-width: 15px;
   padding: 1px 3px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--foundry-radius, 4px);
   background: var(--panel2);
   color: var(--text);
   font-size: 10px;
@@ -55,7 +55,7 @@
 .notification-tabs {
   display: flex;
   padding: 2px;
-  border-radius: 5px;
+  border-radius: var(--foundry-radius, 5px);
   background: var(--panel2);
 }
 .notification-tabs button {
@@ -63,7 +63,7 @@
   margin: 0;
   padding: 3px 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--foundry-radius, 4px);
   background: transparent;
   color: var(--text);
   font-size: 12px;
@@ -83,7 +83,7 @@
   margin: 0;
   padding: 4px 9px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--foundry-radius, 5px);
   background: transparent;
   color: var(--text);
   font-size: 12px;
@@ -112,7 +112,7 @@
   margin: 0;
   padding: 8px 10px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--foundry-radius, 5px);
   background: transparent;
   color: var(--text);
   text-align: left;

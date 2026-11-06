@@ -44,7 +44,7 @@
     flex: 0 0 min(80%, 300px);
     padding: 12px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--foundry-radius, 8px);
     scroll-snap-align: start;
   }
   .app-content .editor-layout {
@@ -142,7 +142,7 @@
     min-height: 48px;
     padding: 12px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--foundry-radius, 8px);
     background: var(--panel);
   }
   .site-header .secondary-navigation {
@@ -169,7 +169,7 @@
     min-height: 48px;
     padding: 12px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--foundry-radius, 8px);
   }
   /* Discovery uses its existing modal filter workflow and a search-first toolbar. */
   .app-content .browse-toolbar:has(.browse-search) {
@@ -211,7 +211,7 @@
     max-width: 100%;
     max-height: 94dvh;
     margin: auto 0 0;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--foundry-radius, 16px) var(--foundry-radius, 16px) 0 0;
   }
   .browse-filter-content .browse-filter-done {
     position: sticky;
@@ -296,7 +296,7 @@
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--foundry-radius, 8px);
   }
   .app-content .table-scroll :is(th, td) {
     min-width: 112px;

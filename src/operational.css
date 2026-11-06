@@ -19,7 +19,7 @@
   padding:16px;
   margin-block:0 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--foundry-radius, 12px);
   background: var(--panel);
 }
 .operational-section-heading {
@@ -36,30 +36,30 @@
 .record-group:has(> .operational-section-heading):not(:has(.record-editor)) > .operational-section-heading { margin-bottom:0; }
 .operational-section > h2,
 .operational-page > section > h2 { margin:0 0 16px; }
-.operational-page .dashboard-project { padding:16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.operational-page .dashboard-project { padding:16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 10px); background: var(--panel); }
 .operational-page .dashboard-project h3 { font:600 16px/1.4 var(--body); }
 .operational-page .dashboard-projects { gap:14px; }
 .operational-page .managed-records { display: grid; gap:16px; }
-.operational-page .managed-record { padding:16px; margin:0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.operational-page .managed-record { padding:16px; margin:0; border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); background: var(--panel); }
 .operational-page .managed-record h2 { font:600 18px/1.4 var(--body); }
 .management-page > .section-navigation { margin-block:16px; }
 .management-page .settings-form { max-width: 940px; }
 .management-page .roster-row .grow h3 { font:600 16px/1.4 var(--body); }
 .management-page .panel > .panel { background: var(--bg); }
-.operational-page :is(.market-support-layout > aside,.market-support-layout .market-form) { padding:16px; border-radius: 12px; }
-.management-page :is(.recruitment-settings,.recruitment-settings-fields fieldset) { border-radius: 10px; background: var(--panel); }
+.operational-page :is(.market-support-layout > aside,.market-support-layout .market-form) { padding:16px; border-radius: var(--foundry-radius, 12px); }
+.management-page :is(.recruitment-settings,.recruitment-settings-fields fieldset) { border-radius: var(--foundry-radius, 10px); background: var(--panel); }
 .project-membership-panel .record-row { flex-flow: row wrap; gap:14px; }
 .project-membership-panel .record-row > div { flex: 1 1 200px; min-width: 0; }
 .project-membership-panel .record-row > :is(.button,.text-link) { max-width: 100%; white-space: normal; }
 .operational-page .project-membership-panel h3 { font:600 16px/1.4 var(--body); }
 .section-navigation { margin-bottom:16px; }
-.section-navigation-strip { display: flex; flex-wrap: wrap; gap:4px; padding:4px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
-.section-navigation-strip > :is(a,button) { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding:8px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font:500 13px/1.4 var(--body); text-decoration: none; }
+.section-navigation-strip { display: flex; flex-wrap: wrap; gap:4px; padding:4px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 10px); background: var(--bg); }
+.section-navigation-strip > :is(a,button) { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding:8px 12px; border: 0; border-radius: var(--foundry-radius, 7px); background: transparent; color: var(--muted); font:500 13px/1.4 var(--body); text-decoration: none; }
 .section-navigation-strip > :is(a,button):hover { color: var(--text); background: var(--panel); }
 .section-navigation-strip > :is([aria-current="page"],[aria-pressed="true"]) { color: var(--text); background: var(--panel2); box-shadow: 0 0 0 1px var(--line); }
 .section-navigation-compact { display: none; }
 .hub-directory-list { display: grid; gap:14px; }
-.hub-directory-list .hub-directory-card { display: grid; grid-template-columns: minmax(0,1fr) 20px; align-items: start; gap:16px; padding:16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.hub-directory-list .hub-directory-card { display: grid; grid-template-columns: minmax(0,1fr) 20px; align-items: start; gap:16px; padding:16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); background: var(--panel); }
 .hub-directory-card h2 { font:600 18px/1.4 var(--body); margin:12px 0 8px; }
 .hub-directory-card h2 a { color: var(--text); }
 .hub-directory-card p { font:14px/1.6 var(--body); color: var(--muted); }

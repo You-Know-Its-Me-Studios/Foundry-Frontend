@@ -1,6 +1,6 @@
 .authentication-page{--auth-accent:var(--accent);min-height:100svh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:40px 28px;color:var(--text)}
 .authentication-alloy{--bg:#101010;--panel:#171717;--panel2:#212121;--text:#efefec;--muted:#a8a8a5;--line:#333;--accent:#f0f0ee;--accent-hover:#fff;--ink:#101010;--focus-ring:var(--accent);--auth-accent:var(--accent)}
-.authentication-card{display:grid;grid-template-columns:56% 44%;width:min(1100px,100%);min-height:740px;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.authentication-card{display:grid;grid-template-columns:56% 44%;width:min(1100px,100%);min-height:740px;background:var(--panel);border:1px solid var(--line);border-radius:var(--foundry-radius, 20px);overflow:hidden}
 .authentication-form-side{display:flex;flex-direction:column;padding:34px 44px 24px;min-width:0}
 .authentication-brand{display:inline-flex;align-items:center;gap:10px;width:fit-content;color:var(--text);font-size:23px;font-weight:600;letter-spacing:-.6px;text-decoration:none}
 .authentication-brand img{width:32px;height:36px;object-fit:contain}
@@ -10,8 +10,8 @@
 .authentication-form-content .form-stack{gap:18px}
 .authentication-form-content .field{margin:0}
 .authentication-form-content .field>label{font-size:13px;color:var(--text)}
-.authentication-form-content input{background:var(--panel);border:1px solid var(--line);border-radius:5px;min-height:46px;color:var(--text);font-size:14px}
-.authentication-form-content .button{border-radius:5px;min-height:45px;font-size:13px;font-weight:600}
+.authentication-form-content input{background:var(--panel);border:1px solid var(--line);border-radius:var(--foundry-radius, 5px);min-height:46px;color:var(--text);font-size:14px}
+.authentication-form-content .button{border-radius:var(--foundry-radius, 5px);min-height:45px;font-size:13px;font-weight:600}
 .authentication-form-content .button:not(.subtle):not(.danger){background:var(--auth-accent);color:var(--ink);border-color:var(--auth-accent)}
 .authentication-form-content .button.subtle{background:var(--panel2);border-color:var(--line);color:var(--text)}
 .authentication-form-content a:not(.button){color:var(--text);text-underline-offset:3px}
