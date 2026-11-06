@@ -121,8 +121,8 @@ export const displayLabels: Record<string, string> = {
   public: "Public",
   members: "Members",
   private: "Private",
-  "plus-monthly": "Plus Monthly",
-  "plus-annual": "Plus Annual",
+  "plus-monthly": "Membership Monthly",
+  "plus-annual": "Membership Annual",
   introductions: "Introduction Pack",
   resource: "Resource",
   engagement: "Engagement",
@@ -335,7 +335,7 @@ export function ResourceCard({
           {r.access === "free"
             ? "Free"
             : r.plusIncluded
-              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus`
+              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
               : dollars(r.price.amount)}
         </strong>
         <p className="browse-card-description">{r.summary}</p>
@@ -368,7 +368,7 @@ export function ResourceCard({
           {r.access === "free"
             ? "Free"
             : r.plusIncluded
-              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus`
+              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
               : dollars(r.price.amount)}
         </strong>
         <ArrowUpRight size={18} />

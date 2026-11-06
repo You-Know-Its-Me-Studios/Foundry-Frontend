@@ -459,7 +459,14 @@ export interface ListResult<T> {
   page: number;
   pageSize: number;
 }
+export interface MembershipBenefits {
+  id: "free" | "plus" | "pro"; name: string; monthly: number; annual: number;
+  introductions: number; fluxCredits: number; fluxActions: number | null;
+  storageBytes: number; paidProducts: number | null; productCommissionBps: number; premium: boolean;
+}
+export type MembershipTerms = { version: string; benefits: MembershipBenefits };
 export interface PricingConfig {
+  memberships?: Record<"free" | "plus" | "pro", MembershipBenefits>;
   id: string;
   version: number;
   approved: boolean;
@@ -505,7 +512,7 @@ export type OrderKind =
   | "support";
 export interface Quote {
   discountTerms?: { code: string; percent: number; redeemBy: string; recurringDuration?: { kind: "once" | "forever" } | { kind: "repeating"; months: number } };
-  membershipTerms?: { pricingVersion: number; introductionsPerMonth: number };
+  membershipTerms?: { pricingVersion: number; introductionsPerMonth: number; membership?: MembershipTerms };
   summary?: string;
   taxCode?: string;
   id: string;
@@ -581,7 +588,7 @@ export interface CreditEntry {
 }
 export interface Subscription {
   orderId?: string;
-  fundedTerms?: { pricingVersion: number; introductionsPerMonth: number; through: string; orderId: string; renewalPrice?: number };
+  fundedTerms?: { membership?: MembershipTerms; pricingVersion: number; introductionsPerMonth: number; through: string; orderId: string; renewalPrice?: number };
   pendingTerms?: { pricingVersion: number; introductionsPerMonth: number; notifiedAt: string; effectiveAfter: string; renewalPrice?: number; changeId?: string; renewalPreparedAt?: string; transitionState?: "notified" | "awaiting-acceptance" | "prepared" | "needs-review"; transitionReason?: string };
   profileId: string;
   providerId: string;
@@ -607,6 +614,7 @@ export interface Entitlements {
   matchingAlerts: boolean;
 }
 export interface CommerceAccount {
+  storage?: { usedBytes: number; limitBytes: number | null; tier: string };
   pagination?: { ordersTotal: number; creditsTotal: number; refundsTotal: number; page: number; pageSize: number };
   taxCodeOptions?: { id: string; label: string }[];
   administrator?: boolean;
@@ -838,6 +846,7 @@ export interface ExpansionServices {
   };
   commerce: {
     pricing(): Promise<{
+      membership?: { tier: "free" | "plus" | "pro" | "legacy"; premium: boolean } | null;
       pricing: PricingConfig;
       mode: PaymentMode;
       fullAccess?: boolean;

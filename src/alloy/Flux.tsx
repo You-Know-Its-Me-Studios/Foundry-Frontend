@@ -73,6 +73,14 @@ export const fluxApi = {
 export const fluxCredits = (units: number) =>
   (units / 10000).toLocaleString(undefined, { maximumFractionDigits: 4 });
 
+export function FluxMembershipNotice() {
+  const person = usePerson();
+  const access = useResource(signal => request<{ eligible: boolean; upgradeHref: string }>("/alloy/flux/access", "GET", undefined, { signal }), `flux-membership-access:${person?.id}`);
+  if (access.error) return <ErrorNotice error={access.error} retry={() => void access.refresh()} />;
+  if (!access.data || access.data.eligible) return null;
+  return <div className="alloy-callout" role="status"><strong>Flux requires Plus or Pro.</strong><p>Free has no included Flux actions or credits. Your existing messages and previously purchased access are preserved.</p><Link className="alloy-text-action" to={access.data.upgradeHref}>Compare Plus and Pro<ArrowUpRight size={16} /></Link></div>;
+}
+
 export function FluxRequestActivity({
   conversationId,
 }: {
@@ -149,6 +157,9 @@ export function FluxAnswer({ body }: { body: string }) {
 }
 
 type BillingView = {
+  eligible: boolean;
+  upgradeHref: string;
+  membership?: { tier: string; monthlyCredits: number; resetAt: string };
   maximumRequestCredits: number;
   enabled: boolean;
   purchaseAvailable: boolean;
@@ -302,6 +313,7 @@ export function FluxBillingScreen() {
       ) : (
         state.data && (
           <>
+            {!state.data.eligible && <section className="alloy-flux-section"><h2>Flux is included with Plus and Pro</h2><p>Free includes basic Alloy messaging and Hub participation, with no included Flux actions or credits. Previously purchased access keeps its original terms.</p><Link className="alloy-primary button" to={state.data.upgradeHref}>Compare Plus and Pro<ArrowUpRight size={17} /></Link></section>}
             {state.data.fullAccess && (
               <section className="alloy-flux-section">
                 <h2>Your Access</h2>
@@ -318,6 +330,8 @@ export function FluxBillingScreen() {
               <>
                 <section className="alloy-flux-section">
                   <h2>Your Access</h2>
+                  <p>Flux is included with Foundry + Alloy Plus and Pro. <Link to="/pricing">View memberships</Link>. Existing Flux subscriptions keep their agreed terms.</p>
+                  {state.data.membership && state.data.membership.tier !== "legacy" && <p>{state.data.membership.monthlyCredits.toLocaleString()} included Flux credits per month. Included monthly credits do not roll over.</p>}
                   <div className="alloy-flux-wallet">
                     <div>
                       <h3>Your Flux Wallet</h3>

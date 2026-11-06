@@ -10,8 +10,8 @@ import { StartSelling } from "./StartSelling";
 import { SellerIdentity, StorefrontForm } from "./SellerSetup";
 import { PersonSelect } from "../components/PersonSelect";
 import { mergeView } from "../app/data";
-import { BentoPricing, PricingCard } from "@/components/ui/bento-pricing";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { PricingCard } from "@/components/ui/bento-pricing";
+import { buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -783,11 +783,11 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
           </section>
           <section className="panel">
             <div className="section-heading">
-              <h2>Seller Plan</h2>
+              <h2>Marketplace membership</h2>
               <Badge>
                 {b.allowance.fullAccess
                   ? "Full access"
-                  : marketLabel(b.allowance.plan)}{" "}
+                  : b.allowance.membershipTier?.toUpperCase() || `Legacy ${marketLabel(b.allowance.plan)}`}{" "}
                 · {b.allowance.commissionBps / 100}% Commission
               </Badge>
             </div>
@@ -809,7 +809,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
             <dl className="market-metrics">
               <div>
                 <dt>
-                  {b.allowance.unlimitedReleases
+                  {b.allowance.membershipTier ? "Active Paid Product Limit" : b.allowance.unlimitedReleases
                     ? "Paid-Release Capacity"
                     : "Annual Allowance"}
                 </dt>
@@ -820,10 +820,10 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 <dd>{b.allowance.consumed}</dd>
               </div>
               <div>
-                <dt>Unused Purchased Slots</dt>
+                <dt>Unused Legacy Purchased Slots</dt>
                 <dd>{b.allowance.purchasedUnused}</dd>
               </div>
-              {!b.allowance.unlimitedReleases && (
+              {!b.allowance.membershipTier && !b.allowance.unlimitedReleases && (
                 <div>
                   <dt>Next Annual Reset</dt>
                   <dd>
@@ -836,74 +836,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 </div>
               )}
             </dl>
-            {!b.allowance.fullAccess && (
-              <BentoPricing
-                plans={(
-                  Object.entries(b.plans) as [
-                    MarketPlan,
-                    MarketBilling["plans"][MarketPlan],
-                  ][]
-                )
-                  .sort(
-                    ([a], [c]) =>
-                      Number(c === b.allowance.plan) -
-                      Number(a === b.allowance.plan),
-                  )
-                  .map(([id, plan]) => ({
-                    id,
-                    titleBadge: plan.name,
-                    priceLabel: money(plan.monthly),
-                    priceSuffix: plan.monthly > 0 ? "/month" : undefined,
-                    featured: id === b.allowance.plan,
-                    status:
-                      id === b.allowance.plan ? "Current Plan" : undefined,
-                    features: [
-                      plan.allowance === null
-                        ? "Unlimited New Paid Products"
-                        : `${plan.allowance} New Paid Products / Subscription Year`,
-                      `${plan.commissionBps / 100}% Commission on the Entire Paid Catalog`,
-                    ],
-                    action:
-                      id !== b.allowance.plan ? (
-                        <Button
-                          variant="outline"
-                          disabled={
-                            task.pending ||
-                            (id !== "standard" && !b.paidAvailable)
-                          }
-                          onClick={() =>
-                            void task.run(async () => {
-                              if (
-                                b.store.subscriptionStatus === "none" ||
-                                b.store.subscriptionStatus === "cancelled"
-                              ) {
-                                if (id !== "standard")
-                                  setQuote(
-                                    await market.quote({
-                                      storefrontId: store.id,
-                                      kind: "seller-plan",
-                                      plan: id,
-                                    }),
-                                  );
-                              } else
-                                setChange({
-                                  plan: id,
-                                  preview: await market.planPreview(
-                                    store.id,
-                                    id,
-                                  ),
-                                });
-                            })
-                          }
-                        >
-                          {id === "standard"
-                            ? "Cancel to Standard"
-                            : "Choose Plan"}
-                        </Button>
-                      ) : undefined,
-                  }))}
-              />
-            )}
+            <p>{b.allowance.membershipTier ? "Paid-product capacity and commission are included in your Foundry + Alloy membership." : "Your legacy seller subscription keeps its agreed terms."} <Link to="/pricing">View memberships</Link>.</p>
             {b.store.paidThrough && (
               <p>
                 {b.store.cancelAtPeriodEnd
@@ -964,9 +897,9 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 )}
             </div>
           </section>
-          {!b.allowance.fullAccess && (
+          {!b.allowance.fullAccess && !b.allowance.membershipTier && (
             <PricingCard
-              titleBadge="Extra Paid-Release Slots"
+              titleBadge="Legacy Extra Paid-Release Slots"
               priceLabel={money(b.extraSlotPrice)}
               priceSuffix="each"
               features={["One-time purchase", "Unused slots do not expire"]}

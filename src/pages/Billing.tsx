@@ -185,13 +185,14 @@ export function Billing() {
                 Checkout was cancelled. No access is granted from a return link.
               </p>
             )}
+            {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB across Foundry and Alloy`}. <Link to="/workspace/files">Manage files</Link></p>}
             <div className="billing-summary" hidden={tab !== "credits"}>
               <PricingCard
                 titleBadge={
                   a.entitlements.fullAccess
                     ? "Full Access"
                     : a.entitlements.plus
-                      ? "Foundry Plus"
+                      ? sub?.fundedTerms?.membership?.benefits.name || "Legacy Foundry Plus"
                       : "Free"
                 }
                 status={
@@ -204,7 +205,7 @@ export function Billing() {
               >
                 {a.entitlements.fullAccess && (
                   <p>
-                    Your Foundry features are included. No Plus purchase is
+                    Your Foundry features are included. No membership purchase is
                     needed.
                   </p>
                 )}
@@ -213,7 +214,7 @@ export function Billing() {
                     <p>
                       {a.entitlements.fullAccess && (
                         <>
-                          Existing Foundry Plus subscription ·{" "}
+                          Existing Foundry membership ·{" "}
                           {label(sub.status)} ·{" "}
                         </>
                       )}
@@ -236,6 +237,7 @@ export function Billing() {
                         .
                       </p>
                     )}
+                    {sub.fundedTerms?.membership && <p>{sub.fundedTerms.membership.benefits.fluxCredits.toLocaleString()} Flux credits per subscription month · {sub.fundedTerms.membership.benefits.storageBytes / 1e9} GB storage. Monthly allowances do not roll over.</p>}
                     {sub.pendingTerms && (
                       <div className="info-box">
                         <p>
@@ -303,7 +305,7 @@ export function Billing() {
                       conversations remain available on Free.
                     </p>
                     <Link className="text-link" to="/pricing">
-                      Compare Plus
+                      Compare memberships
                     </Link>
                   </>
                 ) : null}
@@ -657,11 +659,11 @@ export function Billing() {
       </footer>
       {cancel && (
         <Confirm
-          title="Cancel Plus Renewal?"
+          title="Cancel Membership Renewal?"
           body={
             a?.entitlements.fullAccess
-              ? "This cancels your existing paid Plus renewal. Your complimentary access, purchases and unused purchased credits are preserved."
-              : "Plus continues through the paid period. Your profile, projects, messages, purchases and unused purchased credits are preserved."
+              ? "This cancels your existing paid membership renewal. Your complimentary access, purchases and unused purchased credits are preserved."
+              : "Your membership continues through the paid period. Your profile, projects, messages, purchases and unused purchased credits are preserved."
           }
           confirmLabel="Cancel Renewal"
           onClose={() => setCancel(false)}

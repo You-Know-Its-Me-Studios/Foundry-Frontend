@@ -264,7 +264,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 <ErrorBox error={task.error} />
               </article>
               <aside className="resource-aside">
-                <LearningRecordAside kind={kind} valueKind={kind === "resources" && (r.access === "free" || r.plusIncluded) ? "text" : "amount"} titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : kind === "sessions" ? challenge ? "Challenge Access" : "Session Details" : label(kind)} priceLabel={challenge ? r.access === "free" ? "Free" : dollars(r.price.amount) : kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
+                <LearningRecordAside kind={kind} valueKind={kind === "resources" && (r.access === "free" || r.plusIncluded) ? "text" : "amount"} titleBadge={kind === "resources" ? resourceFormatLabel(r.format) : kind === "products" ? "Digital Product" : kind === "sessions" ? challenge ? "Challenge Access" : "Session Details" : label(kind)} priceLabel={challenge ? r.access === "free" ? "Free" : dollars(r.price.amount) : kind === "resources" ? (r.access === "free" ? "Free" : r.plusIncluded ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro` : dollars(r.price.amount)) : kind === "products" ? dollars(r.price.amount) : undefined}>
                   {challenge && <ChallengeAccess challenge={r} />}
                   {kind === "sessions" && !challenge && <CommunityBody kind={kind} sessionPart="booking" record={r} own={own} administrator={administrator} fullAccess={account.data?.entitlements.fullAccess === true} open={open} act={act} pending={task.pending} task={task} retry={() => void state.refresh()} />}
                   {kind === "sessions" && <button type="button" className="button subtle learning-save-session" aria-pressed={!!savedSessions.data?.items.some(item => item.id === id)} disabled={task.pending || !!person && savedSessions.loading} onClick={() => { if (!person) { navigate(`/sign-in?next=${encodeURIComponent(`/learning/sessions/${id}`)}`); return; } void task.run(async () => { await workspaceServices.saveSession(id, !savedSessions.data?.items.some(item => item.id === id)); await savedSessions.refresh(); }); }}>{savedSessions.data?.items.some(item => item.id === id) ? challenge ? "Remove Saved Challenge" : "Remove Saved Session" : challenge ? "Save Challenge" : "Save Session"}</button>}
@@ -279,7 +279,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
 
                       {r.plusIncluded && !account.loading && !account.error && !account.data?.entitlements.plus && (
                         <Link className="text-link" to="/pricing">
-                          Plus Plans
+                          Membership Plans
                           <ArrowRight size={15} />
                         </Link>
                       )}

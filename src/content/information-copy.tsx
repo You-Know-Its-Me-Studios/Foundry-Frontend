@@ -727,13 +727,9 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         </p>,
       ],
       [
-        "What Are the Seller Plans?",
+        "How Does Marketplace Membership Work?",
         <p>
-          Standard has no listing fee, unlimited paid releases and 10%
-          commission. Paid Marketplace plans reduce commission to 5% while
-          active. Their annual paid-release allowances and extra slots are
-          separate from monthly billing and Foundry Plus.{" "}
-          <Link to="/pricing#marketplace-plans">Compare Seller Plans</Link>.
+          Foundry and Alloy share one membership, including paid-product capacity and product commission. Free products do not count toward the paid-product limit. Existing seller subscriptions and published catalogs are preserved under their legacy terms. <Link to="/pricing#marketplace-plans">Compare memberships and fees</Link>.
         </p>,
       ],
       [

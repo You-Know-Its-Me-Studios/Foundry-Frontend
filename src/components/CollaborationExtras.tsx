@@ -59,7 +59,7 @@ export function IntroductionCost({
       {!state.data.unlimited && <span>{state.data.remaining} Remaining</span>}
       {!state.data.unlimited && state.data.cost > state.data.remaining && (
         <Link to="/workspace/billing">
-          Review Credits or Plus
+          Review Introductions or Memberships
           <ArrowRight size={15} />
         </Link>
       )}

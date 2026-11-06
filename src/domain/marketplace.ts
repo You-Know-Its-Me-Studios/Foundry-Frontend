@@ -380,6 +380,7 @@ export interface MarketPage<T> {
   pageSize: number;
 }
 export interface MarketAllowance {
+  membershipTier?: "free" | "plus" | "pro";
   fullAccess?: boolean;
   unlimitedReleases?: boolean;
   plan: MarketPlan;

@@ -229,7 +229,7 @@ body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy
 body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) :is(.detail-section, .resource-body, .profile-body) {
   border-color: var(--foundry-line);
 }
-body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) :is(.commerce-plan-price, .commerce-credit-pack strong) {
+body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) .commerce-plan-price {
   color: var(--foundry-text);
 }
 body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) .foundry-authentication-content {

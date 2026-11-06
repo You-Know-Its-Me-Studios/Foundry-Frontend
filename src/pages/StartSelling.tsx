@@ -40,7 +40,7 @@ export function StartSelling() {
           </Link>
         )}
         <Link className="text-link" to="/pricing#marketplace-plans">
-          Seller Plans & Fees
+          Memberships & Fees
         </Link>
       </div>
     </PageFrame>

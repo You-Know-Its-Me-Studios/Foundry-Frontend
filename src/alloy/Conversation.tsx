@@ -81,7 +81,7 @@ import { useComposer } from "./useComposer";
 import { submitMessageOnEnter } from "./messageKeyboard";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations, isDirectConversation } from "./conversations";
-import { FluxAnswer, FluxRequestActivity } from "./Flux";
+import { FluxAnswer, FluxRequestActivity, FluxMembershipNotice } from "./Flux";
 import { isIncompleteSlashCommand, parseSlashCommand, useSlashCommands, validateSlashCommand } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
 import { workbenchReturn } from "./workbenchNavigation";
@@ -736,6 +736,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             {detail.requests.length > 0 && <details className="alloy-room-requests"><summary>Work Requests · {detail.requests.length} Loaded</summary><div className="alloy-request-list">{detail.requests.map(item => <RequestCard key={item.id} item={item} refresh={refreshDetail} canManage={conversation.permissions?.owner || item.authorId === person.id} />)}</div></details>}
             </div>
           )}
+          {(conversation.service === "flux" || fluxInvocation) && <FluxMembershipNotice />}
           {(conversation.service === "flux" || conversation.kind === "room") && <FluxRequestActivity conversationId={id} />}
           {canSend ? (
             <form className="alloy-composer" onSubmit={submit} onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDrop={event => { if (event.dataTransfer.files.length) { event.preventDefault(); openPicker({ destination: "Message Attachments", accept: "image/png,image/jpeg,image/webp,image/gif,text/plain,text/markdown,.txt,.md", choose: attachFiles, initialFiles: Array.from(event.dataTransfer.files) }); } }}>
