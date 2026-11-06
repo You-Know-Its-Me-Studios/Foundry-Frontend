@@ -98,8 +98,8 @@ void main() {
   float limb=1.0+1.6*pow(sideways,3.0);
   float band=bandAt(p.y);
   float rise=smoothstep(.1,${TOP.toFixed(2)}*.85,p.y);
-  vec3 neutral=vec3(mix(.25,.9,rise));
-  vColor=mix(neutral,vec3(.66,.36,1.0),band);
+  vec3 neutral=vec3(.749,.949,.902)*mix(.25,.9,rise);
+  vColor=mix(neutral,vec3(.208,.769,.737),band);
   float contact=mix(.25,1.0,smoothstep(0.0,.045,p.y));
   vGain=.352*(.12+lightAt(c.w))*mix(.4,1.0,facing)*limb/blur*(1.0+band*1.6)*contact;
   center.xy+=normal*aSample.y*reach/uResolution*2.0*center.w;
@@ -129,7 +129,7 @@ void main() {
     float front=mix(.09,.9,pow(vFront,1.4));
     float flow=.62+.38*pow(.5+.5*sin(vFlow*34.0+uTime*1.5),4.0);
     float energy=(core+halo)*front*flow*vGroundFade;
-    outColor=vec4(vec3(.53,.75,1.0)*energy,energy);
+    outColor=vec4(vec3(.071,.561,.651)*energy,energy);
   } else {
     float core=exp(-pow(vDist/max(vCore,.55),2.0))*min(vCore/.55,1.0);
     float halo=exp(-pow(vDist/max(vHalo,.5),2.0))*.1;
@@ -160,7 +160,7 @@ void main() {
     p=vec3(cos(angle)*path.x,0.0,sin(angle)*path.x);
     float ground=(1.0-.94*smoothstep(.28,1.65,path.x))*smoothstep(.08,.23,path.x);
     vStrength=(.12+.65*pow(aDust.z,3.0))*ground*step(t,${FLOOR_FRACTION.toFixed(10)});
-    vColor=vec3(.53,.75,1.0);
+    vColor=vec3(.071,.561,.651);
     vec4 clip=projectPoint(p);
     gl_Position=clip;
     gl_PointSize=(1.1+aDust.w*1.7)*uPixelRatio*clamp(3.2/clip.w,.65,1.6);
@@ -185,7 +185,7 @@ void main() {
     float facing=clamp(.5+.5*p.z/max(length(p.xz),.001),0.0,1.0);
     float twinkle=.3+.7*pow(.5+.5*sin(uTime*(1.2+2.4*aDust.z)+aDust.w*71.0),3.0);
     float band=bandAt(sourceHeight);
-    vColor=mix(vec3(.8),vec3(.66,.36,1.0),band);
+    vColor=mix(vec3(.8),vec3(.208,.769,.737),band);
     vStrength=.55*twinkle*fade*mix(.4,1.0,facing)*(1.0+band*1.4);
     gl_Position=projectPoint(p);
     gl_PointSize=3.75*uPixelRatio*mix(.7,1.3,fract(aDust.w*7.3));
@@ -250,7 +250,7 @@ void main() {
   vec3 energy=texture(uScene,vUv).rgb+glow*.38;
   vec3 color=1.0-exp(-energy*.82);
   color=pow(clamp(color,0.0,1.0),vec3(1.0/2.2));
-  vec3 background=vec3(.043137,.027451,.070588);
+  vec3 background=vec3(.027451,.152941,.258824);
   outColor=vec4(background+color*(vec3(1.0)-background),1.0);
 }
 `;
