@@ -12,7 +12,7 @@
   align-items: center;
   gap: 24px;
   height: 100%;
-  padding-inline: max(24px, calc((100vw - 1446px) / 2));
+  padding-inline: var(--foundry-layout-gutter, 24px);
   min-width: 0;
 }
 .site-header .brand {
@@ -276,7 +276,7 @@
 }
  .workspace-navigation {
   display: flex; align-items: center; gap: 16px; min-width: 0; height: 42px;
-  padding: 0 max(24px, calc((100vw - 1446px) / 2)); background: var(--nav); border-bottom: 1px solid var(--line);
+  padding: 0 var(--foundry-layout-gutter, 24px); background: var(--nav); border-bottom: 1px solid var(--line);
 }
 .workspace-navigation-heading { display: none; flex: 0 0 auto; }
 .workspace-label { color: var(--text); font-size: 14px; font-weight: 600; }
@@ -325,7 +325,7 @@
 @media (max-width: 480px) {
   .header-account-slot { flex-basis: 96px; width: 96px; }
 }
-.foundry-footer { display: grid; grid-template-columns: 1.2fr repeat(3,1fr); gap: 36px; max-width: 1600px; margin: 0 auto; padding: 48px var(--page-gutter,40px) 24px; border-top: 1px solid var(--line); color: var(--muted); font: 12px/1.7 var(--body); }
+.foundry-footer { display: grid; grid-template-columns: 1.2fr repeat(3,1fr); gap: 36px; max-width: var(--foundry-layout-max-width, 1600px); margin: 0 auto; padding: 48px var(--page-gutter,40px) 24px; border-top: 1px solid var(--line); color: var(--muted); font: 12px/1.7 var(--body); }
 .foundry-footer-marketing { padding-block: 64px 24px; }
 .foundry-footer-wordmark { display: inline-flex; align-items: center; gap: 12px; color: var(--text); font: 600 28px/1.2 var(--body); letter-spacing: -.04em; }
 .foundry-footer-wordmark img { object-fit: contain; }

@@ -7,8 +7,8 @@
   --line: var(--foundry-line, #343739);
   --accent: var(--foundry-accent, #ffbf00);
   --ink: var(--foundry-bg, #121416);
-  width: calc(100% - 88px);
-  max-width: 1600px;
+  width: var(--foundry-layout-width, calc(100% - 88px));
+  max-width: var(--foundry-layout-max-width, 1600px);
   margin: 20px auto 40px;
   padding: 16px;
   border: 1px solid var(--line);
@@ -38,7 +38,7 @@
 .foundry-authentication-content .authentication-password input { padding-right: 46px; }
 @media (max-width: 1150px) {
   .page-frame {
-    width: calc(100% - 32px);
+    width: var(--foundry-layout-width, calc(100% - 32px));
     padding: 16px;
   }
 }
@@ -51,7 +51,7 @@
 }
 @media (max-width: 760px) {
   .page-frame {
-    width: calc(100% - 20px);
+    width: var(--foundry-layout-width, calc(100% - 20px));
     padding: 16px;
     margin-top: 16px;
     border-radius: var(--foundry-radius, 18px);

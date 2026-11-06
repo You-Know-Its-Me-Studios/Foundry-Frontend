@@ -238,7 +238,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
       const header = page.path === "/" ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(PublicHeader, { pathname: url.pathname })));
       const footer = page.path === "/" ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(FoundryFooter)));
       const snapshot = page.snapshot ? `<script id="${PUBLIC_SNAPSHOT_ID}" type="application/json">${JSON.stringify(page.snapshot).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029")}</script>` : "";
-      element.setInnerContent(page.path === "/" ? page.html : `<a class="skip-link" href="#main">Skip to content</a>${header}<div class="app-content"><main id="main">${page.html}</main>${footer}</div>${snapshot}`, { html: true });
+      element.setInnerContent(page.path === "/" ? page.html : `<a class="skip-link" href="#main">Skip to content</a>${header}<div class="app-content" data-application="foundry"><main id="main">${page.html}</main>${footer}</div>${snapshot}`, { html: true });
     } })
     .transform(new Response(response.body, { status, headers }));
   return request.method === "HEAD" ? new Response(null, rewritten) : rewritten;

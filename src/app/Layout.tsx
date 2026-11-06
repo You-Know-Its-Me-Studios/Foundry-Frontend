@@ -169,7 +169,7 @@ function FoundryLayout() {
           /^\/projects\/[^/]+\/edit/.test(location.pathname))) && (
           <WorkspaceNavigation pending={initializing} />
         )}
-      <div className={`app-content${isHome ? " foundry-home-content" : ""}`}>
+      <div className={`app-content${isHome ? " foundry-home-content" : ""}`} data-application={application}>
         <main id="main">
           <PolicyNotices />
           {account?.onboardingRequired && location.pathname !== "/onboarding" && <div className="container setup-return-navigation"><Link className="text-link" to={setupReturnDestination(location.state, application, data.session.profileId) || "/onboarding"}>Back to Account Setup</Link></div>}

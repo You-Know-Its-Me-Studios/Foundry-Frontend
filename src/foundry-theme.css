@@ -84,8 +84,8 @@ body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy
   --panel-padding: 24px;
   --layout-gap: 24px;
   --foundry-section-gap: 24px;
-  width: calc(100% - var(--foundry-gutter) * 2);
-  max-width: 1320px;
+  width: var(--foundry-layout-width, calc(100% - var(--foundry-gutter) * 2));
+  max-width: var(--foundry-layout-max-width, 1320px);
   margin: 32px auto 64px;
   padding: 0;
   border: 0;
@@ -104,8 +104,8 @@ body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy
   padding-inline: 0;
 }
 body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) > main > .container {
-  width: calc(100% - var(--foundry-gutter) * 2);
-  max-width: 1320px;
+  width: var(--foundry-layout-width, calc(100% - var(--foundry-gutter) * 2));
+  max-width: var(--foundry-layout-max-width, 1320px);
   padding-inline: 0;
 }
 body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) :is(.page-head, .browse-header, .course-page-heading) {
@@ -263,8 +263,8 @@ body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy
   outline-offset: 3px;
 }
 body:has(:is(.site-header, .foundry-setup-shell)):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content:not(.foundry-home-content), .foundry-setup-shell) .foundry-footer {
-  width: calc(100% - var(--foundry-gutter) * 2);
-  max-width: 1320px;
+  width: var(--foundry-layout-width, calc(100% - var(--foundry-gutter) * 2));
+  max-width: var(--foundry-layout-max-width, 1320px);
   margin-inline: auto;
   padding-inline: 0;
   border-color: var(--foundry-line);

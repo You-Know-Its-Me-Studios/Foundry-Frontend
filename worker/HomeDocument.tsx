@@ -13,7 +13,7 @@ export function HomeDocument() {
         Skip to content
       </a>
       <PublicHeader pathname="/" />
-      <div className="app-content foundry-home-content">
+      <div className="app-content foundry-home-content" data-application="foundry">
         <main id="main">
           <HomeView
             start={start}
