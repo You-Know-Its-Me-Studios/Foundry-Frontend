@@ -11,6 +11,28 @@ import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { MembershipBenefits } from "../domain/expansion";
 
+const pricingFeatureCopy: Record<string, string[]> = {
+  participation: [
+    "Profiles and work samples",
+    "People and project discovery",
+    "Applications, replies and ongoing recruitment conversations",
+    "Support conversations and active project collaboration access",
+    "Free learning resources and standard screening templates",
+    "Marketplace buying and selling",
+  ],
+  "saved-searches": ["Saved people and project searches"],
+  alloy: ["Full Alloy access"],
+  flux: ["Flux AI assistance"],
+  "matching-alerts": ["Matching alerts for saved people and project searches"],
+  "basic-analytics": ["Profile, project and storefront analytics"],
+  "portfolio-publishing": ["Portfolio publishing with custom domains"],
+  "premium-learning": ["Included premium learning resources"],
+  "recruiting-shortlists": ["Recruiting shortlists, candidate comparisons and private notes"],
+  "workspace-templates": ["Reusable templates for roles, screening questions, boards, tasks and checklists"],
+  "advanced-reporting": ["Date-filtered recruitment and storefront reports, trends, period comparisons and CSV exports"],
+  "storefront-promotions": ["Product bundles, discount codes and scheduled sales"],
+};
+
 export function Pricing() {
   const state = useExpansion("pricing", () => expansionServices.commerce.pricing());
   const [annual, setAnnual] = useState(false);
@@ -23,8 +45,8 @@ export function Pricing() {
   const tiers = p?.memberships;
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} new proactive introductions per ${plan.id === "free" ? "calendar" : "subscription"} month`,
-    plan.fluxCredits === 0 ? "Flux requires Plus or Pro" : `${plan.fluxCredits.toLocaleString()} Flux credits per subscription month`,
-    `${plan.storageBytes / 1e9} GB of stored uploads shared across Foundry, Alloy, courses and marketplace`,
+    ...(plan.fluxCredits > 0 ? [`${plan.fluxCredits.toLocaleString()} Flux credits per subscription month`] : []),
+    `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
     plan.paidProducts === null ? "Unlimited active paid marketplace products" : `${plan.paidProducts} active paid marketplace products`,
     `${plan.productCommissionBps / 100}% Foundry platform fee`,
   ];
@@ -47,14 +69,12 @@ export function Pricing() {
         <div className="commerce-pricing-grid membership-pricing-grid">
           {([tiers.free, tiers.plus, tiers.pro]).map(plan => {
             const included = p.featureMatrix?.filter(feature => feature.minimum === plan.id) || [];
-            const next = p.featureMatrix?.filter(feature => feature.minimum === (plan.id === "free" ? "plus" : "pro")) || [];
-            const features = [ ...(plan.id === "plus" ? ["Everything in Free"] : plan.id === "pro" ? ["Everything in Plus"] : []), ...included.map(feature => `${feature.title}: ${feature.description}`), ...allowance(plan) ];
+            const features = [ ...(plan.id === "plus" ? ["Everything in Free"] : plan.id === "pro" ? ["Everything in Plus"] : []), ...included.flatMap(feature => pricingFeatureCopy[feature.id] || [feature.title]), ...allowance(plan) ];
             return <section className={`commerce-plan${plan.id === "plus" ? " featured" : ""}`} key={plan.id}>
               <div className="commerce-plan-title"><h2>{plan.name}</h2></div>
               <div className="commerce-plan-price">{dollars(plan.id === "free" ? plan.monthly : annual ? plan.annual : plan.monthly)}<small>{plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}</small></div>
-              <h3>{plan.purpose}</h3><p>{plan.id === "free" ? "Scoped recruitment and support conversations; active project collaboration access." : "Full Alloy access included."}</p>
+              <h3>{plan.purpose}</h3>
               <ul>{features.map(feature => <li key={feature}><Check size={17} aria-hidden="true" /><span>{feature}</span></li>)}</ul>
-              {plan.id !== "pro" && <p className="small muted">{plan.id === "free" ? "Plus adds" : "Pro adds"}: {next.map(feature => feature.title).join(", ")}.</p>}
               {plan.id === "free" ? <Link className="button subtle" to={person ? "/workspace" : "/register"}>{person ? "Your workspace" : "Create a free account"}<ArrowRight size={17} /></Link>
                 : !fullAccess && current && ["plus", "pro"].includes(current.tier) && current.tier !== plan.id ? <MembershipChangeButton tier={plan.id as "plus" | "pro"} returnTo={safeTaskReturn(params.get("returnTo"))} />
                 : fullAccess || current && current.tier !== "free" ? <Link className="button subtle" to="/workspace/billing">Manage membership<ArrowRight size={17} /></Link>
