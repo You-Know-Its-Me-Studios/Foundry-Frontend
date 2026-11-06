@@ -2,6 +2,7 @@
 .foundry-home-content { background: #090909; }
 .foundry-home-page {
   --home-accent: #ffbf00;
+  --home-radius: 4px;
   --home-muted: #b8b7b0;
   --home-line: #333430;
   --home-surface: #121313;
@@ -21,7 +22,7 @@
 .foundry-home-page .foundry-home-kicker { color: var(--home-muted); font-size: 11px; font-weight: 600; letter-spacing: .09em; line-height: 1.6; text-transform: uppercase; }
 .foundry-home-page .foundry-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .foundry-home-page :is(.foundry-home-primary,.foundry-home-secondary,.foundry-home-link) { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: fit-content; font-size: 14px; font-weight: 600; line-height: 1.4; }
-.foundry-home-page :is(.foundry-home-primary,.foundry-home-secondary) { min-height: 48px; padding: 14px 24px; border: 1px solid; border-radius: 4px; }
+.foundry-home-page :is(.foundry-home-primary,.foundry-home-secondary) { min-height: 48px; padding: 14px 24px; border: 1px solid; border-radius: var(--home-radius); }
 .foundry-home-page .foundry-home-primary { background: var(--home-accent); color: #111; border-color: var(--home-accent); }
 .foundry-home-page .foundry-home-primary:hover { color: #111; background: #ffd04d; border-color: #ffd04d; }
 .foundry-home-page .foundry-home-secondary { background: #10111080; border-color: #777971; }
@@ -47,7 +48,7 @@
 .foundry-home-hero[data-visual="live"] .foundry-vortex-canvas { opacity: 1; }
 .foundry-home-hero[data-visual="live"] .foundry-vortex-still { opacity: 0; }
 
-.foundry-intent-strip { position: relative; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #57574f; background: #111212; border-radius: 4px; }
+.foundry-intent-strip { position: relative; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #57574f; background: #111212; border-radius: var(--home-radius); }
 .foundry-intent-strip > a { display: flex; align-items: center; gap: 28px; min-height: 112px; padding: 24px 36px; }
 .foundry-intent-strip > a + a { border-left: 1px solid var(--home-line); }
 .foundry-intent-strip > a > svg:first-child { color: var(--home-accent); }
@@ -60,7 +61,7 @@
 .foundry-home-section-heading h2 { margin-top: 8px; font-size: clamp(25px, 2.3vw, 34px); font-weight: 600; line-height: 1.2; letter-spacing: -.04em; }
 .foundry-process-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: stretch; }
 .foundry-stage-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.foundry-stage-group { min-width: 0; padding: 12px 16px; background: #121313; border: 1px solid var(--home-line); border-radius: 6px; }
+.foundry-stage-group { min-width: 0; padding: 12px 16px; background: #121313; border: 1px solid var(--home-line); border-radius: var(--home-radius); }
 .foundry-stage-group[data-selected="true"] { border-color: #a07f27; background: #19180f; }
 .foundry-stage { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #eeeade; font-size: 15px; font-weight: 600; text-align: left; }
 .foundry-stage:hover { color: var(--home-accent); }
@@ -81,12 +82,12 @@
 .foundry-title-rule { display: block; width: 48px; height: 3px; margin: 24px 0; background: var(--home-accent); }
 .foundry-section-copy > p:not(.foundry-home-kicker) { max-width: 390px; color: var(--home-muted); font-size: 15px; line-height: 1.65; }
 .foundry-section-copy > :is(a,.foundry-home-actions) { margin-top: 24px; }
-.foundry-discovery-window { min-width: 0; border: 1px solid #575347; border-radius: 12px; padding: 24px; background: #111313; }
+.foundry-discovery-window { min-width: 0; border: 1px solid #575347; border-radius: var(--home-radius); padding: 24px; background: #111313; }
 .foundry-window-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .foundry-window-heading h3 { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600; letter-spacing: -.035em; }
 .foundry-window-heading h3 svg { color: var(--home-accent); }
 .foundry-window-heading > a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 12px; color: #c7c6bc; }
-.foundry-home-search { display: flex; align-items: center; gap: 12px; padding: 0 0 0 14px; min-height: 48px; border: 1px solid #4b4c46; border-radius: 5px; background: #1b1c1a; }
+.foundry-home-search { display: flex; align-items: center; gap: 12px; padding: 0 0 0 14px; min-height: 48px; border: 1px solid #4b4c46; border-radius: var(--home-radius); background: #1b1c1a; }
 .foundry-home-search:focus-within { outline: 2px solid var(--home-accent); outline-offset: 3px; }
 .foundry-home-search > svg { flex-shrink: 0; color: #c9c7bd; }
 .foundry-home-search input { min-width: 0; width: 100%; height: 46px; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; color: inherit; font: inherit; font-size: 12px; }
@@ -94,11 +95,11 @@
 .foundry-home-search input:focus-visible { outline: 0; box-shadow: none; }
 .foundry-home-search button { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0; border: 0; background: transparent; color: var(--home-accent); }
 .foundry-discovery-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
-.foundry-discovery-topics a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; border: 1px solid #42433d; border-radius: 4px; padding: 6px 12px; font-size: 11px; color: #d6d3c9; }
+.foundry-discovery-topics a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; border: 1px solid #42433d; border-radius: var(--home-radius); padding: 6px 12px; font-size: 11px; color: #d6d3c9; }
 .foundry-discovery-topics a:hover { border-color: #aa8525; }
 .foundry-discovery-topics a:last-child { margin-left: auto; border-color: transparent; }
-.foundry-project-spotlight { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 20px; padding: 16px; border: 1px solid #34352f; border-radius: 6px; background: #171917; }
-.foundry-project-image { display: grid; place-items: center; align-self: stretch; min-height: 144px; overflow: hidden; border-radius: 4px; background: #292719; color: #e8bc55 !important; }
+.foundry-project-spotlight { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 20px; padding: 16px; border: 1px solid #34352f; border-radius: var(--home-radius); background: #171917; }
+.foundry-project-image { display: grid; place-items: center; align-self: stretch; min-height: 144px; overflow: hidden; border-radius: var(--home-radius); background: #292719; color: #e8bc55 !important; }
 .foundry-project-image img { width: 100%; height: 100%; object-fit: cover; }
 .foundry-project-image > span { font: 500 42px/1 var(--display); }
 .foundry-project-copy { min-width: 0; }
@@ -107,10 +108,10 @@
 .foundry-project-copy h3 { margin: 6px 0; font-size: 23px; font-weight: 600; line-height: 1.2; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .foundry-project-copy > p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: #c4c4b9; font-size: 12px; line-height: 1.55; }
 .foundry-project-copy .foundry-home-link { margin-top: 4px; font-size: 12px; }
-.foundry-home-load-state { display: grid; justify-items: start; gap: 12px; padding: 32px 20px; border: 1px dashed #41433b; border-radius: 6px; font-size: 14px; color: #c6c4bb; }
+.foundry-home-load-state { display: grid; justify-items: start; gap: 12px; padding: 32px 20px; border: 1px dashed #41433b; border-radius: var(--home-radius); font-size: 14px; color: #c6c4bb; }
 .foundry-home-load-state .error-box { width: 100%; }
 
-.foundry-collaboration-example { min-width: 0; overflow: hidden; border: 1px solid #70613b; border-radius: 12px; background: #111313; }
+.foundry-collaboration-example { min-width: 0; overflow: hidden; border: 1px solid #70613b; border-radius: var(--home-radius); background: #111313; }
 .foundry-example-toolbar { display: flex; align-items: center; gap: 20px; padding: 20px; border-bottom: 1px solid #34352e; }
 .foundry-example-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; }
 .foundry-example-project { padding-left: 20px; border-left: 1px solid #4a493f; color: #c1beb2; font-size: 11px; }
@@ -118,11 +119,11 @@
 .foundry-example-workspace { display: grid; grid-template-columns: 144px minmax(0, 1fr); min-height: 270px; }
 .foundry-example-sidebar { display: flex; flex-direction: column; gap: 8px; padding: 16px 12px; border-right: 1px solid #34352e; }
 .foundry-example-sidebar span { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px; color: #bdbdb1; font-size: 12px; }
-.foundry-example-sidebar .is-current { color: #f1e8ce; border-radius: 4px; background: #2b2515; }
+.foundry-example-sidebar .is-current { color: #f1e8ce; border-radius: var(--home-radius); background: #2b2515; }
 .foundry-example-sidebar .is-current svg { color: var(--home-accent); }
 .foundry-example-main { min-width: 0; padding: 20px; }
 .foundry-example-heading { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 12px; color: #c5c0ae; font-size: 11px; }
-.foundry-contribution { padding: 16px; border: 1px solid #484638; border-radius: 5px; background: #1a1b17; }
+.foundry-contribution { padding: 16px; border: 1px solid #484638; border-radius: var(--home-radius); background: #1a1b17; }
 .foundry-contribution h3 { font-size: 16px; font-weight: 600; }
 .foundry-contribution > p { margin-top: 4px; color: #b4b1a4; font-size: 11px; }
 .foundry-example-player { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
