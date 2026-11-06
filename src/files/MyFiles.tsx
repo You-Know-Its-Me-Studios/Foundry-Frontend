@@ -2,7 +2,7 @@ import { fileReady, inspectionPending, inspectionFailed, inspectionNeedsReview, 
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   Folder,
@@ -1690,10 +1690,16 @@ export function ExistingFilePicker({
   close,
   choose,
   accept,
+  source = "media",
+  busy = false,
+  feedback,
 }: {
   close: () => void;
   choose: (row: FileRow) => void;
   accept: readonly string[];
+  source?: "media" | "course" | "market" | "all";
+  busy?: boolean;
+  feedback?: ReactNode;
 }) {
   const [folder, setFolder] = useState<string>(),
     [search, setSearch] = useState(""),
@@ -1703,7 +1709,7 @@ export function ExistingFilePicker({
       fileApi.list(
         {
           view: "files",
-          source: "media",
+          ...(source === "all" ? {} : { source }),
           ...(folder ? { folder } : {}),
           search,
           page,
@@ -1711,15 +1717,16 @@ export function ExistingFilePicker({
         },
         signal,
       ),
-    `existing-files:${folder || ""}:${search}:${page}`,
+    `existing-files:${source}:${folder || ""}:${search}:${page}`,
   );
   return (
-    <Modal title="Choose From My Files" onClose={close}>
+    <Modal title="Choose From My Files" onClose={() => { if (!busy) close(); }} dismissible={!busy}>
       <div className="file-existing-picker">
         <label>
           Search Files
           <input
             type="search"
+            disabled={busy}
             value={search}
             maxLength={120}
             onChange={(event) => {
@@ -1731,6 +1738,7 @@ export function ExistingFilePicker({
         <button
           type="button"
           className="text-link"
+          disabled={busy}
           onClick={() => {
             const previous = state.data?.breadcrumbs.at(-2);
             setFolder(previous?.id);
@@ -1741,6 +1749,7 @@ export function ExistingFilePicker({
           {state.data?.folder?.name || "My Files"}
         </button>
         <ErrorBox error={state.error} />
+        {feedback}
         {state.loading && <p role="status">Loading Files…</p>}
         {state.data?.items.map((row) => (
           <button
@@ -1748,8 +1757,8 @@ export function ExistingFilePicker({
             key={row.key}
             className="file-existing-option"
             disabled={
-              row.kind === "file" &&
-              (!readyFile(row) || !accept.includes(row.mime || ""))
+              busy || row.kind === "file" &&
+              (!readyFile(row) || !accept.some(type => type === "*" || type === row.mime || type.endsWith("/*") && row.mime?.startsWith(type.slice(0,-1))))
             }
             onClick={() =>
               row.kind === "folder"
@@ -1775,6 +1784,7 @@ export function ExistingFilePicker({
           <button
             type="button"
             className="button subtle"
+            disabled={busy}
             onClick={() => setPage(page - 1)}
           >
             Previous Files
@@ -1784,13 +1794,14 @@ export function ExistingFilePicker({
           <button
             type="button"
             className="button subtle"
+            disabled={busy}
             onClick={() => setPage(page + 1)}
           >
             More Files
           </button>
         )}
         <div className="actions end">
-          <button type="button" className="button subtle" onClick={close}>
+          <button type="button" className="button subtle" disabled={busy} onClick={close}>
             Close
           </button>
         </div>

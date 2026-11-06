@@ -15,6 +15,22 @@ export function foundryTextLink(value: string): string | undefined {
   }
 }
 
+/** Pasted HTML contributes text formatting, never embeds, remote media or handlers. */
+export function sanitizeFoundryPaste(html: string): string {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const allowed = new Set(["P", "BR", "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "LI", "BLOCKQUOTE", "PRE", "CODE", "HR", "STRONG", "B", "EM", "I", "S", "DEL", "A"]);
+  for (const element of Array.from(template.content.querySelectorAll("*"))) {
+    if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "IMG", "VIDEO", "AUDIO", "SOURCE", "SVG", "MATH", "FORM", "INPUT", "BUTTON", "TEXTAREA", "SELECT"].includes(element.tagName)) { element.remove(); continue; }
+    if (!allowed.has(element.tagName)) { element.replaceWith(...Array.from(element.childNodes)); continue; }
+    for (const attr of Array.from(element.attributes)) {
+      const permitted = element.tagName === "A" && ["href", "title"].includes(attr.name) || element.tagName === "OL" && attr.name === "start" && /^\d{1,6}$/.test(attr.value) || element.tagName === "CODE" && attr.name === "class" && /^language-[a-z0-9_+-]{1,40}$/i.test(attr.value);
+      if (!permitted || attr.name === "href" && !foundryTextLink(attr.value)) element.removeAttribute(attr.name);
+    }
+  }
+  return template.innerHTML;
+}
+
 const textNodes = (text: string): JSONContent[] => text ? [{ type: "text", text }] : [];
 
 function inline(tokens: Token[] = [], depth = 0): JSONContent[] {

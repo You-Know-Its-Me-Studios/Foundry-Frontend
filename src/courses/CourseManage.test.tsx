@@ -8,7 +8,7 @@ import { courseServices } from "../services/courses";
 import type { Course } from "../domain/courses";
 let course: Course;
 const refresh = vi.fn();
-vi.mock("../app/expansion", () => ({ useExpansion: () => ({ data: { course, hasDraft: true }, loading: false, refresh }) }));
+vi.mock("../app/expansion", () => ({ useExpansion: () => ({ data: { course, draft: { data: { title: course.title } }, hasDraft: true, deletion: { canDelete: !course.everEnrolled, reason: course.everEnrolled ? "Learner history must be preserved." : undefined } }, loading: false, refresh }) }));
 let root: Root, container: HTMLDivElement;
 async function click(text: string) { await act(async () => Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent === text)!.click()); }
 beforeEach(async () => {
@@ -30,9 +30,9 @@ it("shows the saved owner title and keeps deletion out of Publication with confi
 it("keeps unpublishing distinct and preserves the existing action revision", async () => {
   course = { ...course, state: "published", publishedVersion: 2, everEnrolled: true };
   await act(async () => root.render(<MemoryRouter initialEntries={["/workspace/courses/course/manage"]}><Routes><Route path="/workspace/courses/:courseId/manage" element={<CourseManage />} /></Routes></MemoryRouter>));
-  expect(container.textContent).not.toContain("Delete Course");
+  expect(Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Delete Course")?.disabled).toBe(true);
   await click("Unpublish Course"); expect(courseServices.action).not.toHaveBeenCalled();
-  expect(container.textContent).toContain("Existing learners will retain access.");
+  expect(container.textContent).toContain("Existing learners retain access.");
   await click("Unpublish Course");
   expect(courseServices.action).toHaveBeenCalledWith("course", 7, "unpublish"); expect(refresh).toHaveBeenCalledOnce();
 });

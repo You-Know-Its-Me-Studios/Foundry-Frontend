@@ -1,16 +1,29 @@
 import { Link } from "react-router-dom";
-import { CheckCircle, Circle, LockSimple, Exam, CaretDown, BookOpen } from "@phosphor-icons/react";
+import { CheckCircle, Circle, LockSimple, Exam, BookOpen } from "@phosphor-icons/react";
 import type { CourseOverview, CourseProgress } from "../domain/courses";
 import { coursePath } from "./coursePaths";
 
-export function courseSections(data: CourseOverview) {
-  const groups = data.details.sections.map(section => ({ ...section, lessons: data.lessons.filter(lesson => lesson.sectionId === section.id) }));
-  const ungrouped = data.lessons.filter(lesson => !groups.some(group => group.id === lesson.sectionId));
-  return [...groups, ...(ungrouped.length ? [{ id: "unsectioned", title: groups.length ? "More Lessons" : "Lessons", lessons: ungrouped }] : [])];
+type OutlineItem = { id: string; kind: "section" | "lesson" | "assessment"; title: string; sectionId?: string };
+/** Keep the saved sequence intact; grouping must never change the public sample. */
+export function learnerOutline(data: CourseOverview): OutlineItem[] {
+  const entries: OutlineItem[] = [
+    ...data.details.sections.map(section => ({ ...section, kind: "section" as const })),
+    ...data.lessons.map(lesson => ({ ...lesson, kind: "lesson" as const })),
+    ...data.assessments.filter(item => !item.embeddedInLessonIds?.length).map(item => ({ id: item.id, title: item.title, sectionId: item.sectionId, kind: "assessment" as const })),
+  ];
+  const order = [...new Set([...(data.details.outlineOrder || []), ...data.lessons.map(item => item.id), ...entries.map(item => item.id)])];
+  const byId = new Map(entries.map(item => [item.id, item]));
+  return order.flatMap(id => { const item = byId.get(id); return item ? [item] : []; });
 }
-export function CourseStructure({ data, lessonId, testId, progress, fromStage, overview = false }: { data: CourseOverview; lessonId?: string; testId?: string; progress?: CourseProgress; fromStage?: string | null; overview?: boolean }) {
-  return <div className={overview ? "learning-course-outline" : "learning-reader-outline"}>{courseSections(data).map((section, index) => <details open={overview ? index === 0 : section.lessons.some(lesson => lesson.id === lessonId || progress?.lessonIds.includes(lesson.id))} key={section.id}><summary>{overview && <CaretDown size={17} aria-hidden="true" />}<span>{section.title || "Untitled Section"}</span>{overview ? <small>({section.lessons.length} {section.lessons.length === 1 ? "lesson" : "lessons"})</small> : <CaretDown size={14} aria-hidden="true" />}</summary><ol>{section.lessons.map(lesson => {
-    const locked = data.lessons[0]?.id !== lesson.id && !data.entitled, complete = progress?.lessonIds.includes(lesson.id), selected = lesson.id === lessonId;
-    return <li key={lesson.id}><Link to={coursePath(data.course.id, { lessonId: lesson.id, version: data.version, preview: data.preview, fromStage })} aria-current={selected ? "page" : undefined}>{complete ? <CheckCircle size={17} aria-label="Complete" /> : locked ? <LockSimple size={16} aria-label="Enrollment required" /> : overview ? <BookOpen size={22} aria-hidden="true" /> : <Circle size={15} aria-hidden="true" />}<span>{data.lessons.findIndex(item => item.id === lesson.id) + 1}. {lesson.title || "Untitled Lesson"}</span>{overview && data.lessons[0]?.id === lesson.id && !data.preview && <small>Free Lesson</small>}</Link></li>;
-  })}</ol>{data.assessments.filter(test => test.kind === "test" && test.sectionId === section.id).map(test => <Link className="learning-outline-test" key={test.id} to={coursePath(data.course.id, { testId: test.id, version: data.version, preview: data.preview, fromStage })} aria-current={test.id === testId ? "page" : undefined}><Exam size={17} /><span>{test.title || "Untitled Test"}</span>{progress?.passedTestIds.includes(test.id) && <CheckCircle size={15} aria-label="Passed" />}</Link>)}</details>)}{data.assessments.filter(test => test.kind === "test" && !data.details.sections.some(section => section.id === test.sectionId)).map(test => <Link className="learning-outline-test" key={test.id} to={coursePath(data.course.id, { testId: test.id, version: data.version, preview: data.preview, fromStage })} aria-current={test.id === testId ? "page" : undefined}><Exam size={17} /><span>{test.title || "Untitled Test"}</span>{progress?.passedTestIds.includes(test.id) && <CheckCircle size={15} aria-label="Passed" />}</Link>)}</div>;
+
+export function CourseStructure({ data, lessonId, testId, progress, returnTo, overview = false }: { data: CourseOverview; lessonId?: string; testId?: string; progress?: CourseProgress; returnTo?: string | null; overview?: boolean }) {
+  return <div className={overview ? "learning-course-outline" : "learning-reader-outline"}><ol className="learning-outline-items">{learnerOutline(data).map(item => {
+    if (item.kind === "section") return <li key={item.id} className="learning-outline-section"><h3>{item.title || "Untitled Section"}</h3></li>;
+    const lesson = item.kind === "lesson", assessment = !lesson ? data.assessments.find(value => value.id === item.id) : undefined;
+    const locked = !data.entitled && (!lesson || data.lessons[0]?.id !== item.id);
+    const complete = lesson ? progress?.lessonIds.includes(item.id) : progress?.passedTestIds.includes(item.id);
+    const selected = lesson ? lessonId === item.id : testId === item.id;
+    const href = coursePath(data.course.id, { ...(lesson ? { lessonId: item.id } : { testId: item.id }), version: data.version, preview: data.preview, returnTo });
+    return <li key={item.id} data-section={item.sectionId || undefined}><Link to={href} aria-current={selected ? "page" : undefined}>{complete ? <CheckCircle size={17} aria-label="Complete" /> : locked ? <LockSimple size={16} aria-label="Enrollment required" /> : !lesson ? <Exam size={17} aria-hidden="true" /> : overview ? <BookOpen size={20} aria-hidden="true" /> : <Circle size={15} aria-hidden="true" />}<span>{lesson ? `${data.lessons.findIndex(value => value.id === item.id) + 1}. ` : ""}{item.title || (lesson ? "Untitled Lesson" : assessment?.kind === "quiz" ? "Untitled Quiz" : "Untitled Test")}{!lesson && <small>{assessment?.kind === "quiz" ? "Practice Quiz" : assessment?.requiredForCompletion ? "Required Test" : "Optional Test"}</small>}</span>{overview && lesson && data.lessons[0]?.id === item.id && !data.preview && <small>Free Lesson</small>}</Link></li>;
+  })}</ol></div>;
 }

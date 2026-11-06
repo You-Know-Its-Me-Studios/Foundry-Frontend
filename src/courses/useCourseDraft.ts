@@ -1,81 +1,142 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useApp } from "../app/state";
+import { subscribeSessionControl } from "../services/application";
 import { courseServices } from "../services/courses";
 import type { Course, CourseData, CourseDraft, CourseChecklist } from "../domain/courses";
 
-type State = { course?: Course; draft?: CourseDraft; form?: CourseData; checklist?: CourseChecklist; hasDraft?: boolean; saved: string; loading: boolean; saving: boolean; error?: Error };
+type Sent = { requestId: string; revision: number; data: CourseData };
+type Recovery = { schema: 2; profileId: string; courseId: string; baseRevision: number; data: CourseData; sent?: Sent; updatedAt: string };
+type State = { course?: Course; draft?: CourseDraft; form?: CourseData; checklist?: CourseChecklist; hasDraft?: boolean; saved: string; loading: boolean; saving: boolean; error?: Error; conflict?: boolean; remoteDraft?: CourseDraft; recoveryNotice?: string; recoveryError?: string; lastSavedAt?: string };
+const prefix = "foundry:course-authoring:v2:";
+let recoveryEpoch = 0;
+const revoked = new Map<string, number>();
+subscribeSessionControl((applications, profileId) => {
+  if (!applications.includes("foundry")) return [];
+  if (profileId) revoked.set(profileId, (revoked.get(profileId) || 0) + 1); else recoveryEpoch++;
+  if (typeof localStorage !== "undefined") {
+    try { for (const key of Object.keys(localStorage)) if (key.startsWith(profileId ? `${prefix}${profileId}:` : prefix)) localStorage.removeItem(key); }
+    catch { /* Account isolation also invalidates every mounted writer below. */ }
+  }
+  return [];
+});
+const errorCode = (error: unknown) => error && typeof error === "object" && "code" in error ? String(error.code) : "";
+const encode = (data: CourseData) => JSON.stringify(data);
+function recoveredData(value: unknown): value is CourseData {
+ if(!value || typeof value!=="object")return false;
+ const item=value as Record<string,unknown>;
+ return item.schemaVersion===2 && ["title","summary","description","updateMessage","prerequisites","additionalCosts","validationInstruction","attribution","finishedResult"].every(key=>typeof item[key]==="string") && ["categories","disciplines","materialIds","downloadIds","outlineOrder","outcomes","tools","aiUses","sections","lessons","exercises","assessments"].every(key=>Array.isArray(item[key])) && !!item.pricing && typeof item.pricing==="object" && !!item.downloadNames && typeof item.downloadNames==="object" && (item.lessons as unknown[]).every(lesson=>!!lesson&&typeof lesson==="object"&&typeof (lesson as {id?:unknown}).id==="string"&&typeof (lesson as {title?:unknown}).title==="string"&&!!(lesson as {body?:{type?:string}}).body&&(lesson as {body:{type?:string}}).body.type==="doc");
+}
+
+
 export function useCourseDraft(id: string) {
+  const { data } = useApp(), profileId = data.session.profileId || "";
+  const session = useRef({ global: recoveryEpoch, profile: revoked.get(profileId) || 0 });
+  const key = `${prefix}${profileId}:${id}`;
   const [state, setState] = useState<State>({ saved: "", loading: true, saving: false });
-  const current = useRef(state), generation = useRef(0), flight = useRef<Promise<CourseDraft> | undefined>(undefined);
-  const uncertain = useRef<{ requestId: string; revision: number; data: CourseData } | undefined>(undefined);
-  const publish = useCallback((patch: Partial<State>) => { current.current = { ...current.current, ...patch }; setState(current.current); }, []);
-  const load = useCallback(async (rethrow = false) => {
+  const current = useRef(state), generation = useRef(0), alive = useRef(true), flight = useRef<Promise<CourseDraft> | undefined>(undefined), uncertain = useRef<Sent | undefined>(undefined);
+  const publish = useCallback((patch: Partial<State>) => { current.current = { ...current.current, ...patch }; if (alive.current) setState(current.current); }, []);
+  const retain = useCallback(() => {
+    const value = current.current;
+    if (!profileId || !value.form || !value.draft || value.course?.ownerId !== profileId || session.current.global !== recoveryEpoch || session.current.profile !== (revoked.get(profileId) || 0)) return;
+    try {
+      if (encode(value.form) === value.saved && !uncertain.current) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify({ schema: 2, profileId, courseId: id, baseRevision: value.draft.revision, data: value.form, ...(uncertain.current ? { sent: uncertain.current } : {}), updatedAt: new Date().toISOString() } satisfies Recovery));
+      if (value.recoveryError) publish({ recoveryError: undefined });
+    } catch { publish({ recoveryError: "Browser recovery is unavailable. Keep this page open until your changes are saved." }); }
+  }, [id, key, profileId, publish]);
+  const load = useCallback(async (discardRecovery = false) => {
     const run = ++generation.current;
     flight.current = undefined;
-    publish({ loading: !current.current.form, saving: false, error: undefined });
+    publish({ ...(current.current.course && current.current.course.ownerId !== profileId ? { form: undefined, course: undefined, draft: undefined, saved: "" } : {}), loading: !current.current.form || current.current.course?.ownerId !== profileId, saving: false, error: undefined });
     try {
       const managed = await courseServices.manage(id);
-      if (run === generation.current) {
-        uncertain.current = undefined;
-        publish({ ...managed, form: managed.draft.data, saved: JSON.stringify(managed.draft.data), loading: false, saving: false });
-      }
-    } catch (error) {
-      if (run === generation.current) publish({ error: error as Error, loading: false });
-      if (rethrow) throw error;
-    }
-  }, [id, publish]);
-  useEffect(() => { void load(); return () => { generation.current++; flight.current = undefined; }; }, [load]);
-  const update = (fn: (data: CourseData) => CourseData) => {
-    if (current.current.form) publish({ form: fn(current.current.form), ...(current.current.error && "code" in current.current.error && current.current.error.code === "VALIDATION" ? { error: undefined } : {}) });
-  };
+      if (run !== generation.current) return;
+      if (managed.course.ownerId !== profileId) throw new Error("This course is not available to this account.");
+      let form = managed.draft.data, record: Recovery | undefined, invalidRecovery = false;
+      try {
+        if (discardRecovery) localStorage.removeItem(key);
+        const raw = discardRecovery ? null : localStorage.getItem(key);
+        const saved = raw ? JSON.parse(raw) as Partial<Recovery> : undefined;
+        if (saved?.schema === 2 && saved.profileId === profileId && saved.courseId === id && Number.isSafeInteger(saved.baseRevision) && recoveredData(saved.data)) record = saved as Recovery;
+        else if(raw) { invalidRecovery = true; publish({ recoveryError: "A browser recovery copy could not be opened. The server-saved draft is available; the recovery copy has been kept on this device." }); }
+      } catch { publish({ recoveryError: "This browser could not read its recovery copy. The saved draft is still available." }); }
+      const dirtyRecovery = !!record && encode(record.data) !== encode(form);
+      const conflict = dirtyRecovery && !record!.sent && record!.baseRevision !== managed.draft.revision;
+      uncertain.current = dirtyRecovery ? record?.sent : undefined;
+      if (dirtyRecovery) form = record!.data;
+      publish({ ...managed, form, saved: encode(managed.draft.data), loading: false, saving: false, conflict, remoteDraft: conflict ? managed.draft : undefined, lastSavedAt: managed.draft.updatedAt, recoveryNotice: dirtyRecovery ? conflict ? "Recovered work differs from a newer saved draft. Review it before saving." : "Your unsaved work was recovered on this device." : undefined });
+      if(!invalidRecovery) retain();
+    } catch (error) { if (run === generation.current) publish({ error: error as Error, loading: false }); throw error; }
+  }, [id, key, profileId, publish, retain]);
+  useEffect(() => { alive.current = true; void load().catch(() => undefined); return () => { alive.current = false; generation.current++; flight.current = undefined; }; }, [load]);
+  const update = useCallback((fn: (data: CourseData) => CourseData) => {
+    const value = current.current;
+    if (!value.form) return;
+    publish({ form: fn(value.form), ...(errorCode(value.error) === "VALIDATION" ? { error: undefined } : {}) });
+    retain();
+  }, [publish, retain]);
   const save = useCallback(async (): Promise<CourseDraft> => {
     if (flight.current) return flight.current;
     const snapshot = current.current, run = generation.current;
     if (!snapshot.draft || !snapshot.form) throw new Error("Open the course draft before saving.");
+    if (snapshot.conflict) throw new Error("Review the newer saved draft before saving recovered work.");
     const pending = uncertain.current || { requestId: crypto.randomUUID(), revision: snapshot.draft.revision, data: structuredClone(snapshot.form) };
-    const body = pending.data, encoded = JSON.stringify(body);
-    if (encoded === snapshot.saved) return snapshot.draft;
-    publish({ saving: true, error: undefined });
+    const encoded = encode(pending.data);
+    if (!uncertain.current && encoded === snapshot.saved) return snapshot.draft;
     uncertain.current = pending;
-    const work = courseServices.save(id, pending.revision, body, pending.requestId).then(saved => {
-      // A save acknowledges its own snapshot, never replaces newer input.
-      if (run === generation.current) { uncertain.current = undefined; publish({ draft: saved, hasDraft: true, saved: encoded, saving: false }); }
-      return saved;
-    }).catch(error => {
+    publish({ saving: true, error: undefined }); retain();
+    const work = courseServices.save(id, pending.revision, pending.data, pending.requestId).then(saved => {
       if (run === generation.current) {
-        if (error && typeof error === "object" && "code" in error && ["VALIDATION", "CONFLICT", "PERMISSION", "NOT_FOUND"].includes(String(error.code))) uncertain.current = undefined;
-        publish({ error: error as Error, saving: false });
+        uncertain.current = undefined;
+        publish({ draft: saved, hasDraft: true, saved: encode(saved.data), form: current.current.form && encode(current.current.form) === encoded ? saved.data : current.current.form, saving: false, lastSavedAt: saved.updatedAt, course: current.current.course ? { ...current.current.course, title: saved.data.title, summary: saved.data.summary, thumbnailId: saved.data.thumbnailId, draftRevision: saved.revision } : undefined });
+        retain();
+      }
+      return saved;
+    }).catch(async error => {
+      if (run === generation.current) {
+        const code = errorCode(error);
+        if (["VALIDATION", "CONFLICT", "PERMISSION", "NOT_FOUND"].includes(code)) uncertain.current = undefined;
+        publish({ error: error as Error, saving: false, conflict: code === "CONFLICT" || current.current.conflict });
+        retain();
+        if (code === "CONFLICT") {
+          try { const managed = await courseServices.manage(id); if (run === generation.current) publish({ remoteDraft: managed.draft }); }
+          catch { /* Keep the conflict and local work visible when the remote copy cannot be loaded. */ }
+        }
       }
       throw error;
     }).finally(() => { if (flight.current === work) flight.current = undefined; });
     flight.current = work;
     return work;
-  }, [id, publish]);
-  const flush = async () => {
+  }, [id, publish, retain]);
+  const flush = useCallback(async () => {
     const run = generation.current;
-    let saved = await save();
-    if (JSON.stringify(current.current.form) !== current.current.saved) saved = await save();
-    if (run !== generation.current) throw new DOMException("The course changed.", "AbortError");
-    if (JSON.stringify(current.current.form) !== current.current.saved) throw new Error("New changes arrived while saving. Your work is still here; save again to include them.");
-    return saved;
+    let saved: CourseDraft | undefined;
+    for (let attempts = 0; attempts < 4; attempts++) {
+      saved = await save();
+      if (run !== generation.current) throw new DOMException("The course changed.", "AbortError");
+      if (current.current.form && encode(current.current.form) === current.current.saved) return saved;
+    }
+    throw new Error("Your latest edits are still waiting to save. Keep editing or choose Save Draft again.");
+  }, [save]);
+  const persist = useCallback(async (change: (data: CourseData) => CourseData) => { update(change); await flush(); }, [update, flush]);
+  const resolveRecovery = async (choice: "saved" | "local") => {
+    const remote = current.current.remoteDraft;
+    if (!remote) { await load(choice === "saved"); return; }
+    uncertain.current = undefined;
+    publish({ draft: remote, saved: encode(remote.data), form: choice === "saved" ? remote.data : current.current.form, conflict: false, remoteDraft: undefined, error: undefined, recoveryNotice: choice === "local" ? "Recovered work is ready to save over the reviewed revision." : "The saved draft is open." });
+    retain();
+    if (choice === "local") await flush();
   };
   useEffect(() => {
-    const autosave = setInterval(() => {
-      const value = current.current;
-      const blocked = value.error && "code" in value.error && ["CONFLICT", "PERMISSION", "NOT_FOUND", "AUTH", "UNAUTHENTICATED"].includes(String(value.error.code));
-      if (value.form && JSON.stringify(value.form) !== value.saved && !blocked) {
-        const run = generation.current;
-        const autosaveCurrent = async () => {
-          await save();
-          if (run === generation.current && current.current.form && JSON.stringify(current.current.form) !== current.current.saved) await save();
-        };
-        void autosaveCurrent().catch(error => { if (run === generation.current) publish({ error: error as Error }); });
-      }
-    }, 5 * 60000);
-    const warn = (event: BeforeUnloadEvent) => {
-      if (current.current.form && JSON.stringify(current.current.form) !== current.current.saved) { event.preventDefault(); event.returnValue = ""; }
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => { clearInterval(autosave); window.removeEventListener("beforeunload", warn); };
-  }, [save, publish]);
-  return { ...state, dirty: !!state.form && JSON.stringify(state.form) !== state.saved, hasUnsaved: () => !!current.current.form && JSON.stringify(current.current.form) !== current.current.saved, update, save, flush, reload: load };
+    if (!state.form || state.loading || state.saving || state.error || state.conflict || encode(state.form) === state.saved) return;
+    const timer = setTimeout(() => { void save().catch(() => undefined); }, 1500);
+    return () => clearTimeout(timer);
+  }, [state.form, state.saved, state.loading, state.saving, state.error, state.conflict, save]);
+  useEffect(() => {
+    const retry = () => { if (!current.current.conflict && current.current.form && encode(current.current.form) !== current.current.saved) void save().catch(() => undefined); };
+    const warn = (event: BeforeUnloadEvent) => { if (current.current.form && encode(current.current.form) !== current.current.saved) { retain(); event.preventDefault(); event.returnValue = ""; } };
+    window.addEventListener("online", retry); window.addEventListener("beforeunload", warn);
+    return () => { window.removeEventListener("online", retry); window.removeEventListener("beforeunload", warn); };
+  }, [save, retain]);
+  return { ...state, dirty: !!state.form && encode(state.form) !== state.saved, hasUnsaved: () => !!current.current.form && encode(current.current.form) !== current.current.saved, update, save, flush, persist, resolveRecovery, reload: load };
 }

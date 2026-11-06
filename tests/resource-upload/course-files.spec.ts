@@ -101,7 +101,7 @@ test("Course Files are explicit learning materials, persist independently of pre
   const lessonId = crypto.randomUUID();
   const complete = {
     ...saved.data, description: "Use the selected exercise material to produce a visible, repeatable browser result.", difficulty: "beginner", categories: ["developer-tools"], outcomes: ["Inspect a browser result"], prerequisites: "Basic browser use.", tools: [{ name: "Web browser" }], additionalCosts: "None.", rightsAttested: true, testedAttested: true, outcomeCompleteAttested: true,
-    lessons: [{ id: lessonId, title: "Inspect the supplied example", format: "written", objective: "Observe the supplied example.", instruction: "Download the course material and inspect its example file. Explain the observed greeting in your own words.", takeaway: "Compare an observable result with the stated goal.", transcript: "", captionsReviewed: false, referenceIds: [] }],
+    lessons: [{ id: lessonId, title: "Inspect the supplied example", body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Observe the supplied example. Download the course material and inspect its example file. Explain the observed greeting in your own words. Compare an observable result with the stated goal." }] }] } }],
     exercises: [{ id: crypto.randomUUID(), lessonId, title: "Explain the result", instructions: "Identify the greeting and explain how the example produces it.", solution: "", checkingCriteria: "The explanation identifies the greeting and the exported value." }],
   };
   const ready = await save(saved, complete);

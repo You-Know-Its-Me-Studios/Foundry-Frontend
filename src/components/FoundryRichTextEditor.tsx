@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Editor, Extensions, JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Heading from "@tiptap/extension-heading";
@@ -7,7 +8,7 @@ import LinkExtension from "@tiptap/extension-link";
 import { Markdown } from "@tiptap/markdown";
 import { ArrowCounterClockwise, ArrowClockwise, TextB, TextItalic, TextStrikethrough, ListBullets, ListNumbers, LinkSimple, Code, CodeBlock, Quotes, Minus } from "@phosphor-icons/react";
 import { ErrorBox, Field, Modal, useFieldControl } from "./ui";
-import { foundryTextLink, readFoundryText } from "./foundry-rich-text-format";
+import { foundryTextLink, readFoundryText, sanitizeFoundryPaste } from "./foundry-rich-text-format";
 import "./foundry-rich-text.css";
 
 // Keep Foundry's established in-page heading levels when old content is reopened.
@@ -48,12 +49,31 @@ export type FoundryRichTextEditorProps = {
   id?: string;
 };
 
-/** Visual authoring only. Existing string storage is retained for safe round trips. */
-export function FoundryRichTextEditor({ value, onChange, label = "Content", required, error, disabled = false, id }: FoundryRichTextEditorProps) {
-  const field = useFieldControl(), latest = useRef({ onChange }), lastValue = useRef(value);
+export type FoundryDocumentEditorProps = Omit<FoundryRichTextEditorProps, "value" | "onChange"> & {
+  value: JSONContent;
+  onChange: (value: JSONContent, editor: Editor) => void;
+  extensions?: Extensions;
+  toolbar?: (editor: Editor) => ReactNode;
+  onEditor?: (editor: Editor | null) => void;
+};
+const noExtensions: Extensions = [];
+
+/** Both storage formats use the same visual editor, selection and history. */
+export function FoundryRichTextEditor({ value, onChange, ...props }: FoundryRichTextEditorProps) {
+  const acknowledged = useRef<{ text: string; document: JSONContent } | null>(null);
+  const parsed = useMemo(() => acknowledged.current?.text === value ? { document: acknowledged.current.document } : readFoundryText(value), [value]);
+  return <>{parsed.notice && <p className="field-error" role="status">{parsed.notice}</p>}<FoundryDocumentEditor {...props} value={parsed.document} onChange={(document, editor) => {
+    const text = editor.isEmpty ? "" : editor.getMarkdown();
+    acknowledged.current = { text, document }; onChange(text);
+  }} /></>;
+}
+
+export function FoundryDocumentEditor({ value, onChange, label = "Content", required, error, disabled = false, id, extensions: extraExtensions = noExtensions, toolbar, onEditor }: FoundryDocumentEditorProps) {
+  const field = useFieldControl(), latest = useRef({ onChange }), lastValue = useRef(JSON.stringify(value));
   latest.current.onChange = onChange;
-  const [initial] = useState(() => readFoundryText(value));
-  const [notice, setNotice] = useState(initial.notice), [linkOpen, setLinkOpen] = useState(false), [link, setLink] = useState(""), [linkError, setLinkError] = useState<Error>();
+  const [initial] = useState(value);
+  const [linkOpen, setLinkOpen] = useState(false), [link, setLink] = useState(""), [linkError, setLinkError] = useState<Error>();
+  const [copyNotice, setCopyNotice] = useState("");
   const linkSelection = useRef({ from: 1, to: 1 });
   const extensions = useMemo(() => [
     StarterKit.configure({
@@ -66,25 +86,27 @@ export function FoundryRichTextEditor({ value, onChange, label = "Content", requ
     FoundryCodeBlock,
     FoundryLink,
     Markdown,
-  ], []);
+    ...extraExtensions,
+  ], [extraExtensions]);
   const editor = useEditor({
     extensions,
-    content: initial.document,
+    content: initial,
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     editable: !disabled,
+    editorProps: { transformPastedHTML: sanitizeFoundryPaste },
     onUpdate: ({ editor: current }) => {
-      const next = current.isEmpty ? "" : current.getMarkdown();
-      lastValue.current = next;
-      setNotice(undefined);
-      latest.current.onChange(next);
+      const next = current.getJSON();
+      lastValue.current = JSON.stringify(next);
+      latest.current.onChange(next, current);
     },
   });
+  useEffect(() => { onEditor?.(editor); return () => onEditor?.(null); }, [editor, onEditor]);
 
   useEffect(() => {
     if (!editor) return;
     editor.setEditable(!disabled, false);
-    editor.setOptions({ editorProps: { attributes: {
+    editor.setOptions({ editorProps: { ...editor.options.editorProps, attributes: {
       class: "foundry-rich-text foundry-rich-text-input",
       role: "textbox",
       tabindex: "0",
@@ -100,12 +122,10 @@ export function FoundryRichTextEditor({ value, onChange, label = "Content", requ
 
   useEffect(() => {
     // A save/parent render must never reset the document, caret or undo history.
-    if (!editor || value === lastValue.current) return;
-    lastValue.current = value;
+    if (!editor || JSON.stringify(value) === lastValue.current) return;
+    lastValue.current = JSON.stringify(value);
     const { from, to } = editor.state.selection;
-    const next = readFoundryText(value);
-    setNotice(next.notice);
-    editor.chain().setContent(next.document, { emitUpdate: false }).setMeta("addToHistory", false).run();
+    editor.chain().setContent(value, { emitUpdate: false }).setMeta("addToHistory", false).run();
     const end = editor.state.doc.content.size;
     editor.commands.setTextSelection({ from: Math.min(from, end), to: Math.min(to, end) });
   }, [editor, value]);
@@ -147,8 +167,14 @@ export function FoundryRichTextEditor({ value, onChange, label = "Content", requ
       <button type="button" title="Horizontal Rule" aria-label="Horizontal Rule" disabled={!editor || disabled} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus size={17} /></button>
       <button type="button" title="Undo" aria-label="Undo" disabled={!editor || disabled || !editor.can().undo()} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().undo().run()}><ArrowCounterClockwise size={17} /></button>
       <button type="button" title="Redo" aria-label="Redo" disabled={!editor || disabled || !editor.can().redo()} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().redo().run()}><ArrowClockwise size={17} /></button>
+      {editor && toolbar?.(editor)}
     </div>
-    {notice && <p className="field-error" role="status">{notice}</p>}
+    {editor?.isActive("codeBlock") && <div className="foundry-code-options"><label>Code Language <input value={String(editor.getAttributes("codeBlock").language || "")} maxLength={200} placeholder="Plain text" onChange={event => editor.commands.updateAttributes("codeBlock", { language: event.target.value.replace(/[`\r\n]/g, "") })} disabled={disabled} /></label><button type="button" className="text-link" onMouseDown={event => event.preventDefault()} onClick={async () => {
+      const selection = editor.state.selection;
+      const node = selection.$from.parent.type.name === "codeBlock" ? selection.$from.parent : editor.state.doc.nodeAt(selection.from);
+      try { await navigator.clipboard.writeText(node?.type.name === "codeBlock" ? node.textContent : ""); setCopyNotice("Code copied."); }
+      catch { setCopyNotice("Copy was unavailable. Select and copy the code in the editor."); }
+    }}>Copy Code</button>{copyNotice && <span role="status">{copyNotice}</span>}</div>}
     <EditorContent editor={editor} />
     {linkOpen && <Modal title="Insert or Edit Link" onClose={() => setLinkOpen(false)}><Field label="Link Address" required><input type="text" value={link} onChange={event => { setLink(event.target.value); setLinkError(undefined); }} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); saveLink(); } }} placeholder="https://" /></Field><ErrorBox error={linkError} /><div className="actions"><button type="button" className="button" onClick={() => saveLink()}>Apply Link</button><button type="button" className="button subtle" onClick={() => saveLink(true)}>Remove Link</button><button type="button" className="button subtle" onClick={() => setLinkOpen(false)}>Cancel</button></div></Modal>}
   </div>;

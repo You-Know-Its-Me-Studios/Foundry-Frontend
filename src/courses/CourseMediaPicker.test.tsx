@@ -7,7 +7,7 @@ import { CourseFiles, CourseMediaPicker } from "./CourseFiles";
 import { CourseImageGalleryEditor } from "./CourseImageGalleryEditor";
 import { courseServices } from "../services/courses";
 import { uploadManager } from "../uploads/manager";
-import type { CourseFile } from "../domain/courses";
+import type { CourseData, CourseFile } from "../domain/courses";
 
 const transport = vi.hoisted(() => ({ session: vi.fn(), status: vi.fn(), part: vi.fn() }));
 vi.mock("../app/state", async importOriginal => ({ ...await importOriginal<typeof import("../app/state")>(), useApp: () => ({ application: "foundry", data: { session: { profileId: "owner" } } }), useTask: () => ({ pending: false, error: undefined, run: async (work: () => Promise<unknown>) => work(), clearError: vi.fn() }) }));
@@ -27,11 +27,12 @@ function Harness() {
 }
 function GalleryHarness({ initialIds = [] }: { initialIds?: string[] }) {
   const [files, setFiles] = useState(records), [ids, setIds] = useState(initialIds);
-  return createElement(CourseImageGalleryEditor, { courseId: "course", ids, files, onChange: next => { changed(next); setIds(next); }, refresh: async () => setFiles(records), setBusy: busy });
+  return createElement(CourseImageGalleryEditor, { courseId: "course", ids, files, onChange: next => { changed(next); setIds(next); }, persist: async next => { setIds(next); }, refresh: async () => setFiles(records), setBusy: busy });
 }
 function FilesHarness() {
-  const [files, setFiles] = useState(records), [ids, setIds] = useState<string[]>([]);
-  return createElement(CourseFiles, { courseId: "course", ids, files, onChange: update => setIds(previous => { const next = update(previous); changed(next); return next; }), refresh: async () => setFiles(records), onBusy: busy });
+  const [files, setFiles] = useState(records), [data, setData] = useState<CourseData>({ schemaVersion: 2, materialIds: [], downloadIds: [], downloadNames: {}, outlineOrder: [], lessons: [], imageIds: [] } as unknown as CourseData);
+  const change = (update: (value: CourseData) => CourseData) => setData(previous => { const next = update(previous); changed(next.materialIds); return next; });
+  return createElement(CourseFiles, { courseId: "course", data, change, persist: async update => change(update), files, refresh: async () => setFiles(records), onBusy: busy });
 }
 async function choose(files = [new File(["bytes"], "New.png", { type: "image/png" })], singleton = true) {
   await act(async () => Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Upload File(s)")!.click());

@@ -7,6 +7,10 @@ import { DataState } from "../components/ExpansionUI";
 import { ErrorBox, Field, PageHead } from "../components/ui";
 import { courseOperations, moderationCourseFileUrl, type CourseModerationRecord, type ManagedCourse } from "./courseOperations";
 import { LearningInstruction as CourseInstruction } from "./LearningInstruction";
+import { CourseContent } from "./CourseContent";
+import { CourseExerciseContent } from "./CourseExerciseContent";
+import { documentReferences } from "./courseOutline";
+import type { LearnerAssessment } from "../domain/courses";
 import { CoursePagination } from "./CourseCatalog";
 import { useCourseAction } from "./useCourseAction";
 import "./courseLearner.css";
@@ -25,7 +29,26 @@ function CourseModerationDetail({ courseId }: { courseId: string }) {
 function ModerationContent({ courseId, latest }: { courseId: string; latest: number }) {
   const [open, setOpen] = useState(false), [version, setVersion] = useState(latest);
   const state = useExpansion(`course-moderation-content:${courseId}:${version}:${open}`, () => open ? courseOperations.moderationContent(courseId, version) : Promise.resolve(undefined));
-  return <section className="course-dashboard-section"><button className="button subtle" onClick={() => setOpen(value => !value)} aria-expanded={open}>{open ? "Close Published Content" : "Inspect Published Content"}</button>{open && <><Field label="Published Version"><input type="number" min={1} max={latest} step={1} value={version} onChange={event => { const value = Number(event.target.value); if (Number.isSafeInteger(value) && value >= 1 && value <= latest) setVersion(value); }} /></Field><DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()}>{state.data && <><h3>{state.data.data.title} · Version {state.data.version}</h3><CourseInstruction text={state.data.data.description} /><ModerationFiles courseId={courseId} version={version} ids={state.data.data.downloadIds} />{state.data.data.lessons.map(lesson => <details className="course-moderation-lesson" key={lesson.id}><summary>{lesson.title}</summary><CourseInstruction text={lesson.objective} />{lesson.videoId && <video className="course-moderation-video" src={moderationCourseFileUrl(courseId, lesson.videoId, version)} controls controlsList="nodownload" preload="metadata" aria-label={lesson.title} />}{lesson.transcript && <details><summary>Transcript</summary><CourseInstruction text={lesson.transcript} /></details>}<CourseInstruction text={lesson.instruction} /><h4>Takeaway</h4><CourseInstruction text={lesson.takeaway} /><ModerationFiles courseId={courseId} version={version} ids={lesson.referenceIds} />{state.data!.data.exercises.filter(exercise => exercise.lessonId === lesson.id).map(exercise => <section key={exercise.id}><h4>{exercise.title}</h4><CourseInstruction text={exercise.instructions} /><CourseInstruction text={exercise.checkingCriteria} /><CourseInstruction text={exercise.solution} /></section>)}</details>)}</>}</DataState></>}</section>;
+  const data = state.data?.data, embedded = new Set(data?.lessons.flatMap(lesson => documentReferences(lesson.body, "courseAssessment", "assessmentId")) || []);
+  return <section className="course-dashboard-section"><button className="button subtle" onClick={() => setOpen(value => !value)} aria-expanded={open}>{open ? "Close Published Content" : "Inspect Published Content"}</button>{open && <>
+    <Field label="Published Version"><input type="number" min={1} max={latest} step={1} value={version} onChange={event => { const value = Number(event.target.value); if (Number.isSafeInteger(value) && value >= 1 && value <= latest) setVersion(value); }} /></Field>
+    <DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()}>{data && <>
+      <h3>{data.title} · Version {state.data!.version}</h3><CourseInstruction text={data.description} /><ModerationFiles courseId={courseId} version={version} ids={data.downloadIds} />
+      {data.lessons.map(lesson => <details className="course-moderation-lesson" key={lesson.id}><summary>{lesson.title}</summary>
+        <CourseContent document={lesson.body} courseId={courseId} version={version} downloadNames={data.downloadNames} mediaDelivery={{ scope: "moderation", source: id => moderationCourseFileUrl(courseId, id, version), file: id => courseOperations.moderationFile(courseId, id, version) }} renderExercise={id => {
+          const exercise = data.exercises.find(item => item.id === id && item.lessonId === lesson.id);
+          return exercise ? <CourseExerciseContent exercise={exercise} /> : <p>This exercise is unavailable.</p>;
+        }} renderAssessment={id => {
+          const assessment = data.assessments.find(item => item.id === id);
+          return assessment ? <ModerationAssessment assessment={assessment} /> : <p>This assessment is unavailable.</p>;
+        }} />
+      </details>)}
+      {data.assessments.filter(item => !embedded.has(item.id)).map(item => <ModerationAssessment key={item.id} assessment={item} />)}
+    </>}</DataState>
+  </>}</section>;
+}
+function ModerationAssessment({ assessment }: { assessment: LearnerAssessment }) {
+  return <section className="course-moderation-assessment"><h3>{assessment.title || (assessment.kind === "quiz" ? "Quiz" : "Test")}</h3><p>{assessment.kind === "quiz" ? "Practice quiz" : assessment.requiredForCompletion ? "Required test" : "Optional test"}{assessment.passingScore === undefined ? "" : ` · Passing score ${assessment.passingScore}%`}</p><ol>{assessment.questions.map(question => <li key={question.id}><CourseInstruction text={question.prompt} /><ul>{question.choices.map(choice => <li key={choice.id}>{choice.text}</li>)}</ul></li>)}</ol></section>;
 }
 function ModerationFiles({ courseId, version, ids }: { courseId: string; version: number; ids: string[] }) {
   const state = useExpansion(`course-moderation-files:${courseId}:${version}:${ids.join(",")}`, () => Promise.all(ids.map(fileId => courseOperations.moderationFile(courseId, fileId, version))));
