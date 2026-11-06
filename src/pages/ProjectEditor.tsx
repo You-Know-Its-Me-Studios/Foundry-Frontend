@@ -54,7 +54,7 @@ import {
   defaultCompensation,
   defaultTerms,
   DISCIPLINES,
-  recruitmentChecklist,
+  publicationChecklist,
 } from "../domain/validation";
 import {
   Avatar,
@@ -96,7 +96,7 @@ const blank = (): ProjectInput => ({
   overview: "",
   category: "software",
   stage: "prototype",
-  recruitment: "active",
+  recruitment: "closed",
   applicationAccess: "open-applications",
   recruitmentType: "fixed",
   earlyAccess: false,
@@ -188,7 +188,8 @@ function Editor() {
   useEffect(() => {
     if (!params.has("step") || step !== rawStep) setParams(previous => { const next = new URLSearchParams(previous); next.set("step", String(step)); return next; }, { replace: true });
   }, [rawStep, step, params, setParams]);
-  const visibleSteps = steps.map((label, index) => ({ label, index }));
+  const recruiting = ["active", "interest"].includes(input.recruitment);
+  const visibleSteps = steps.map((label, index) => ({ label, index })).filter(({ index }) => recruiting || ![2, 4, 5].includes(index));
   const previousStep = useRef(step);
   useEffect(() => {
     if (!isDemoMode && previousStep.current !== step) {
@@ -260,7 +261,7 @@ function Editor() {
     id: `draft-role-${i}`,
     projectId: model.id,
   }));
-  const missing = recruitmentChecklist(model, modeledRoles);
+  const missing = publicationChecklist(model, modeledRoles);
   const showProblems = (fields: Record<string, string>) => {
     setFieldErrors(fields);
     requestAnimationFrame(() => {
@@ -272,7 +273,7 @@ function Editor() {
     });
   };
   const move = (requested: number) => {
-    const target = requested;
+    const target = visibleSteps.some(s => s.index === requested) ? requested : (requested > step ? visibleSteps.find(s => s.index > requested)?.index ?? 6 : [...visibleSteps].reverse().find(s => s.index < requested)?.index ?? 0);
     if (target <= step) { setFieldErrors({}); setStep(target); return; }
     const fields = prerequisiteIssues(workflow, target);
     if (Object.keys(fields).length) { showProblems(fields); return; }
@@ -286,7 +287,7 @@ function Editor() {
       (missing.length || input.visibility !== "public")
     ) {
       throw new Error(
-        "Complete the linked recruitment requirements before publishing.",
+        "Complete the sharing requirements before publishing.",
       );
     }
     const current = {
@@ -367,7 +368,7 @@ function Editor() {
       <PageFrame className="foundry-page project-editor-start">
         <PageHead
         variant="operational"
-          title="Start a Project"
+          title="Share Your Work"
           body="Give it a name to save a private draft. Prepare the evidence and opening when you are ready."
         />
         <form
@@ -413,7 +414,7 @@ function Editor() {
     <PageFrame className="foundry-page editor-page project-editor-operational">
       {reloadConfirmation && <Modal title="Reload the Saved Project?" onClose={() => setReloadConfirmation(false)}><p>This replaces your unsaved project and role edits with the current saved version. Your entered text stays here until the saved version loads successfully.</p><ErrorBox error={task.error} /><div className="actions"><button className="button subtle" type="button" disabled={task.pending} onClick={() => setReloadConfirmation(false)}>Keep My Edits</button><button className="button" type="button" disabled={task.pending} onClick={() => void reloadProject()}>{task.pending ? <Pending /> : "Reload Saved Project"}</button></div></Modal>}
       {task.error instanceof ServiceError && task.error.code === "CONFLICT" && <section className="info-box"><p>Your edits have been preserved. Reload the saved project to use its current project and role state.</p><button className="button subtle" type="button" disabled={task.pending} onClick={() => setReloadConfirmation(true)}>Review Reload</button></section>}
-      <PageHead variant="operational" title={savedId ? "Edit Project" : "Start a Project"} body={`${input.name || "Untitled Project"} · ${existing?.status === "published" ? "Published" : "Private Draft"}`}
+      <PageHead variant="operational" title={savedId ? "Edit Project" : "Share Your Work"} body={`${input.name || "Untitled Project"} · ${existing?.status === "published" ? "Published" : "Private Draft"}`}
         actions={
           <>
             <button className="button subtle" type="button" onClick={() => setPreview(true)}>Preview</button>
@@ -469,7 +470,7 @@ function Editor() {
               else
                 void task.run(
                   () => save(true),
-                  "Project published and recruiting.",
+                  "Your work is published.",
                 );
             }}
           >
@@ -532,7 +533,7 @@ function Editor() {
                 <Field
                   label="Overview" name="overview" error={fieldErrors.overview}
                   required
-                  hint="Describe the product, who it serves and the work a collaborator would take on."
+                  hint="Describe what the work does or explores and what someone can inspect."
                 >
                   <textarea
                     value={input.overview}
@@ -762,7 +763,7 @@ function Editor() {
                   label="Engine or Stack"
                   name="stack"
                   error={fieldErrors.stack}
-                  required
+                  required={recruiting}
                   searchable
                   allowCustom
                   options={toolOptions}
@@ -770,7 +771,7 @@ function Editor() {
                   onChange={(stack) => set({ stack })}
                 />
 
-                <Field label="Platforms" name="platforms" error={fieldErrors.platforms} required>
+                <Field label="Platforms" name="platforms" error={fieldErrors.platforms} required={recruiting}>
                   <input
                     value={input.platforms}
                     onChange={(e) => set({ platforms: e.target.value })}
@@ -798,7 +799,7 @@ function Editor() {
                     }
                   />
                 </Field>
-                <Field label="Human Review Process" name="humanReview" error={fieldErrors.humanReview} required>
+                <Field label="Checks and limitations" hint="Describe what you checked and what remains uncertain. It is fine to say a check has not been performed." name="humanReview" error={fieldErrors.humanReview} required>
                   <textarea
                     rows={4}
                     value={input.humanReview}
@@ -1100,7 +1101,7 @@ function Editor() {
                 </Field>
                 <RecruitmentFields value={input} onChange={set} />
                 <section className="publication-checklist">
-                  <h3>Recruitment Checklist</h3>
+                  <h3>Publication Checklist</h3>
                   {missing.length ? (
                     <>
                       <ul>

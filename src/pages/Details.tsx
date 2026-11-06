@@ -82,7 +82,8 @@ export function ProjectDetail() {
   const selectedSection = ["evidence", "roles", "updates", "team"].includes(sectionFromHash) ? sectionFromHash : ["evidence", "roles", "updates", "team"].includes(sectionFromQuery) ? sectionFromQuery : "overview";
   const sectionDestination = (section: string) => { const query = new URLSearchParams(location.search); section === "overview" ? query.delete("tab") : query.set("tab", section); query.delete("page"); query.delete("collection"); return { pathname: location.pathname, search: query.size ? `?${query}` : "", hash: "" }; };
   if (!p) return <Unavailable label="Project" />;
-  const roles = data.roles.filter((r) => r.projectId === p.id);
+  const recruiting = ["active", "interest"].includes(p.recruitment);
+  const roles = data.roles.filter((r) => r.projectId === p.id && recruiting);
   const owner = data.profiles.find((x) => x.id === p.ownerId);
   const team = data.memberships.filter((m) => m.projectId === p.id);
   const updates = data.updates.filter(
@@ -129,7 +130,7 @@ export function ProjectDetail() {
       </div>
       <div className="project-section-navigation">
         <div className="container">
-          <nav className="anchor-nav" aria-label="Project Sections">{[["overview", "Overview"], ["evidence", "Work You Can Inspect"], ["roles", `Open Roles (${roles.filter(role => role.status === "open").length})`], ["updates", "Updates"], ["team", "Team"]].map(([key, label]) => <Link key={key} to={sectionDestination(key)} aria-current={selectedSection === key ? "location" : undefined}>{label}</Link>)}
+          <nav className="anchor-nav" aria-label="Project Sections">{[["overview", "Overview"], ["evidence", "Work You Can Inspect"], ["roles", `Open Roles (${roles.filter(role => role.status === "open").length})`], ["updates", "Updates"], ["team", "Team"]].filter(([key]) => key !== "roles" || recruiting).map(([key, label]) => <Link key={key} to={sectionDestination(key)} aria-current={selectedSection === key ? "location" : undefined}>{label}</Link>)}
           </nav>
         </div>
       </div>
@@ -321,8 +322,8 @@ export function ProjectDetail() {
           {selectedSection === "overview" && <><Freshness projectId={p.id} /><ProjectExtras projectId={p.id} /></>}
         </div>
         <aside className="project-sidebar">
-          <section className="sidebar-box project-contribution-summary"><h2>Where You Could Contribute</h2><p>{recruitmentPolicy(p).reason}</p>{roles.filter(role => role.status === "open").slice(0, 3).map(role => <BrowseLink key={role.id} to={`/projects/${p.id}/roles/${role.id}`} className="project-role-preview"><FileText size={25} /><span><strong>{role.title}</strong><span>{role.description}</span><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><ArrowRight size={18} /></BrowseLink>)}<Link className="button full" to={sectionDestination("roles")}>View Open Roles</Link><div className="actions project-save-actions"><SaveButton kind="project" targetId={p.id} />
-            </div><InterestAction project={p} /></section>
+          {recruiting && <section className="sidebar-box project-contribution-summary"><h2>Where You Could Contribute</h2><p>{recruitmentPolicy(p).reason}</p>{roles.filter(role => role.status === "open").slice(0, 3).map(role => <BrowseLink key={role.id} to={`/projects/${p.id}/roles/${role.id}`} className="project-role-preview"><FileText size={25} /><span><strong>{role.title}</strong><span>{role.description}</span><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><ArrowRight size={18} /></BrowseLink>)}<Link className="button full" to={sectionDestination("roles")}>View Open Roles</Link><div className="actions project-save-actions"><SaveButton kind="project" targetId={p.id} />
+            </div><InterestAction project={p} /></section>}
           <section className="sidebar-box"><div className="section-heading"><h2>Team <span className="muted">({routeState.counts?.memberships ?? team.length})</span></h2><Link className="text-link" to={sectionDestination("team")}>View Team →</Link></div><div className="project-team-preview">{team.map(member => { const profile = data.profiles.find(profile => profile.id === member.profileId); return profile ? <Link key={member.id} to={`/people/${profile.id}`}><Avatar person={profile} size="medium" /><span>{profile.name}</span></Link> : <span key={member.id}>Private Profile</span>; })}</div></section>
           {updates.length > 0 && <section className="sidebar-box"><div className="section-heading"><h2>{Number(new URLSearchParams(location.search).get("page") || 1) === 1 ? "Latest Update" : "Project Update"}</h2><DateLabel value={updates[0].createdAt} /></div><h3>{updates[0].title}</h3><p>{updates[0].body}</p><Link className="text-link" to={sectionDestination("updates")}>Read Updates →</Link></section>}
           <details className="sidebar-box project-metadata"><summary>Project Details</summary>

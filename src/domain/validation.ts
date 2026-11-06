@@ -156,6 +156,22 @@ export function validateTerms(t: CollaborationTerms) {
       errors,
     );
 }
+/** Sharing describes work; recruitment retains its separate, stricter contract. */
+export function sharingChecklist(p: Project): string[] {
+  const missing: string[] = [];
+  if (p.name.trim().length < 3) missing.push("A project name of at least 3 characters");
+  if (p.tagline.trim().length < 15) missing.push("A clear pitch of at least 15 characters");
+  if (p.overview.trim().length < 30) missing.push("An overview of at least 30 characters");
+  if (!p.categories.length && !p.legacyCategory) missing.push("Select at least one project category");
+  if (!p.aiTools.trim() || !p.aiResponsibilities.trim() || !p.humanReview.trim())
+    missing.push("AI tools, responsibilities and human review process");
+  if (!p.evidence.some(e => e.kind !== "cover" && e.visibility === "public" && e.title.trim() && e.description.trim() && (e.url || e.mediaId)))
+    missing.push("A public evidence artifact with a description and a link or stored attachment");
+  return missing;
+}
+export function publicationChecklist(p: Project, roles: Role[]): string[] {
+  return ["active", "interest"].includes(p.recruitment) ? recruitmentChecklist(p, roles) : sharingChecklist(p);
+}
 export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
   const missing: string[] = [];
   if (!p.categories.length && !p.legacyCategory)
