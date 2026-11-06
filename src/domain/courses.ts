@@ -7,7 +7,7 @@ export type CourseLesson = { id: string; sectionId?: string; title: string; body
 export type CourseData = {
   schemaVersion: 2; title: string; summary: string; description: string; updateMessage: string; categories: string[]; disciplines: string[];
   difficulty?: "beginner" | "intermediate" | "advanced"; thumbnailId?: string; imageIds?: string[]; introVideoId?: string; materialIds: string[]; downloadIds: string[]; downloadNames: Record<string, string>;
-  outcomes: string[]; prerequisites: string; tools: { name: string; version?: string }[]; additionalCosts: string;
+  outcomes: string[]; prerequisites: string; tools: { name: string; version?: string }[];
   aiUses: ("writing" | "narration" | "images" | "code")[]; teachesAiWorkflow: boolean; validationInstruction: string;
   rightsAttested: boolean; testedAttested: boolean; outcomeCompleteAttested: boolean;
   reuse: "asset-personal" | "asset-commercial" | "code-commercial"; attribution: string;
@@ -16,7 +16,7 @@ export type CourseData = {
   pricing: { mode: "free" | "paid"; amount: number };
 };
 export type CourseIssue = { path: string; message: string };
-export type CourseArea = "details" | "lessons" | "pricing" | "review";
+export type CourseArea = "lessons" | "course-page" | "publish";
 export type CourseChecklist = { issues: CourseIssue[]; areas: { index: number; id: CourseArea; label: string; complete: boolean; issues: CourseIssue[] }[] };
 export type Course = { demo?: boolean; id: string; ownerId: string; revision: number; draftRevision: number; title: string; summary: string; state: "draft" | "published" | "unpublished"; createdAt: string; updatedAt: string; publishedVersion: number; firstPublishedAt?: string; everEnrolled: boolean; thumbnailId?: string; difficulty?: CourseData["difficulty"]; categories: string[]; price?: { amount: number; currency: "usd" }; pricingMode?: "free" | "paid"; taxCode?: string; sale?: { amount: number; startsAt: string; endsAt: string }; enrollmentsPaused?: boolean; purchaseAmount?: number };
 export type CourseDraft = { id: string; courseId: string; ownerId: string; revision: number; baseVersion: number; data: CourseData; mediaIds: string[]; updatedAt: string };

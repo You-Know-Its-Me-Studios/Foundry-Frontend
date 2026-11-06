@@ -20,9 +20,10 @@ export function CourseMediaContent({ attrs, courseId, version, preview = false, 
   const metadata = useExpansion(`course-inline-file:${courseId}:${attrs.mediaId}:${version}:${preview}:${mediaDelivery?.scope || "learner"}`, () => mediaDelivery ? mediaDelivery.file(attrs.mediaId) : courseServices.file(courseId, attrs.mediaId, version, preview), { enabled: attrs.kind === "download" && downloadsAvailable && !known });
   const file = known || metadata.data;
   const label = downloadNames?.[attrs.mediaId] || file?.name || "Download File";
+  const fileType = file?.name.match(/\.([a-z\d]{1,10})$/i)?.[1].toUpperCase() || file?.mime;
   return <figure className={`course-content-media course-content-media-${attrs.kind}`} data-align={attrs.alignment} style={{ width: `${attrs.width}%` }}>
     {attrs.kind === "image" ? <ResponsiveMedia src={source} alt={attrs.decorative ? "" : attrs.alt} loading="lazy" /> : attrs.kind === "download" && !downloadsAvailable ? <p className="course-inline-download">Enroll to access this download.</p> : attrs.kind === "download" ? <>
-      {file && <a href={source} className="course-inline-download" download>{label}<small>{new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(file.size / 1024)} KB</small></a>}
+      {file && <a href={source} className="course-inline-download" download>{label}<small>{fileType && `${fileType} · `}{new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(file.size / 1024)} KB</small></a>}
       {!file && !metadata.error && <span role="status">Loading File…</span>}
       {!known && <><ErrorBox error={metadata.error} />{metadata.error && <button type="button" className="text-link" onClick={() => void metadata.refresh()}>Retry File</button>}</>}
     </> : <>

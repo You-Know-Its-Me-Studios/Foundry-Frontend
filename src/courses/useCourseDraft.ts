@@ -3,6 +3,7 @@ import { useApp } from "../app/state";
 import { subscribeSessionControl } from "../services/application";
 import { courseServices } from "../services/courses";
 import type { Course, CourseData, CourseDraft, CourseChecklist } from "../domain/courses";
+import { courseFormError, hasCourseToolContent } from "./courseFormErrors";
 
 type Sent = { requestId: string; revision: number; data: CourseData };
 type Recovery = { schema: 2; profileId: string; courseId: string; baseRevision: number; data: CourseData; sent?: Sent; updatedAt: string };
@@ -20,11 +21,16 @@ subscribeSessionControl((applications, profileId) => {
   return [];
 });
 const errorCode = (error: unknown) => error && typeof error === "object" && "code" in error ? String(error.code) : "";
-const encode = (data: CourseData) => JSON.stringify(data);
+// Empty optional tool rows are editing affordances, not authored draft data.
+const encode = (data: CourseData) => JSON.stringify({ ...data, tools: data.tools.filter(hasCourseToolContent) });
+function confirmedForm(saved: CourseData, visible: CourseData): CourseData {
+  let index = 0;
+  return { ...saved, tools: visible.tools.map(tool => hasCourseToolContent(tool) ? saved.tools[index++] : tool).filter((tool): tool is CourseData["tools"][number] => !!tool) };
+}
 function recoveredData(value: unknown): value is CourseData {
  if(!value || typeof value!=="object")return false;
  const item=value as Record<string,unknown>;
- return item.schemaVersion===2 && ["title","summary","description","updateMessage","prerequisites","additionalCosts","validationInstruction","attribution","finishedResult"].every(key=>typeof item[key]==="string") && ["categories","disciplines","materialIds","downloadIds","outlineOrder","outcomes","tools","aiUses","sections","lessons","exercises","assessments"].every(key=>Array.isArray(item[key])) && !!item.pricing && typeof item.pricing==="object" && !!item.downloadNames && typeof item.downloadNames==="object" && (item.lessons as unknown[]).every(lesson=>!!lesson&&typeof lesson==="object"&&typeof (lesson as {id?:unknown}).id==="string"&&typeof (lesson as {title?:unknown}).title==="string"&&!!(lesson as {body?:{type?:string}}).body&&(lesson as {body:{type?:string}}).body.type==="doc");
+ return item.schemaVersion===2 && ["title","summary","description","updateMessage","prerequisites","validationInstruction","attribution","finishedResult"].every(key=>typeof item[key]==="string") && ["categories","disciplines","materialIds","downloadIds","outlineOrder","outcomes","tools","aiUses","sections","lessons","exercises","assessments"].every(key=>Array.isArray(item[key])) && !!item.pricing && typeof item.pricing==="object" && !!item.downloadNames && typeof item.downloadNames==="object" && (item.lessons as unknown[]).every(lesson=>!!lesson&&typeof lesson==="object"&&typeof (lesson as {id?:unknown}).id==="string"&&typeof (lesson as {title?:unknown}).title==="string"&&!!(lesson as {body?:{type?:string}}).body&&(lesson as {body:{type?:string}}).body.type==="doc");
 }
 
 
@@ -88,22 +94,24 @@ export function useCourseDraft(id: string) {
     const work = courseServices.save(id, pending.revision, pending.data, pending.requestId).then(saved => {
       if (run === generation.current) {
         uncertain.current = undefined;
-        publish({ draft: saved, hasDraft: true, saved: encode(saved.data), form: current.current.form && encode(current.current.form) === encoded ? saved.data : current.current.form, saving: false, lastSavedAt: saved.updatedAt, course: current.current.course ? { ...current.current.course, title: saved.data.title, summary: saved.data.summary, thumbnailId: saved.data.thumbnailId, draftRevision: saved.revision } : undefined });
+        const savedEncoding = encode(saved.data);
+        publish({ draft: saved, hasDraft: true, saved: savedEncoding, form: current.current.form && encode(current.current.form) === encoded ? confirmedForm(saved.data, current.current.form) : current.current.form, saving: false, lastSavedAt: saved.updatedAt, course: current.current.course ? { ...current.current.course, title: saved.data.title, summary: saved.data.summary, thumbnailId: saved.data.thumbnailId, draftRevision: saved.revision } : undefined });
         retain();
       }
       return saved;
     }).catch(async error => {
+      const failure = courseFormError(error, pending.data);
       if (run === generation.current) {
         const code = errorCode(error);
         if (["VALIDATION", "CONFLICT", "PERMISSION", "NOT_FOUND"].includes(code)) uncertain.current = undefined;
-        publish({ error: error as Error, saving: false, conflict: code === "CONFLICT" || current.current.conflict });
+        publish({ error: failure, saving: false, conflict: code === "CONFLICT" || current.current.conflict });
         retain();
         if (code === "CONFLICT") {
           try { const managed = await courseServices.manage(id); if (run === generation.current) publish({ remoteDraft: managed.draft }); }
           catch { /* Keep the conflict and local work visible when the remote copy cannot be loaded. */ }
         }
       }
-      throw error;
+      throw failure;
     }).finally(() => { if (flight.current === work) flight.current = undefined; });
     flight.current = work;
     return work;
@@ -138,5 +146,6 @@ export function useCourseDraft(id: string) {
     window.addEventListener("online", retry); window.addEventListener("beforeunload", warn);
     return () => { window.removeEventListener("online", retry); window.removeEventListener("beforeunload", warn); };
   }, [save, retain]);
-  return { ...state, dirty: !!state.form && encode(state.form) !== state.saved, hasUnsaved: () => !!current.current.form && encode(current.current.form) !== current.current.saved, update, save, flush, persist, resolveRecovery, reload: load };
+  const forgetRecovery = () => { generation.current++; uncertain.current = undefined; try { localStorage.removeItem(key); } catch { /* Deletion already completed; stale recovery cannot reopen a deleted course. */ } };
+  return { ...state, forgetRecovery, dirty: !!state.form && encode(state.form) !== state.saved, hasUnsaved: () => !!current.current.form && encode(current.current.form) !== current.current.saved, update, save, flush, persist, resolveRecovery, reload: load };
 }

@@ -45,7 +45,12 @@ export function moveOutline(data: CourseData, id: string, delta: number): Course
 }
 export function moveToSection(data: CourseData, id: string, sectionId?: string): CourseData {
   const current = { ...data, lessons: data.lessons.map(item => item.id === id ? { ...item, sectionId } : item), assessments: data.assessments.map(item => item.id === id || item.afterLessonId === id ? { ...item, sectionId } : item) };
-  return insertOutline(current, id, sectionId);
+  const moved = insertOutline(current, id, sectionId);
+  const linked = new Set(data.assessments.filter(item => item.afterLessonId === id).map(item => item.id));
+  if (!linked.size) return moved;
+  const order = outlineOrder(moved).filter(value => !linked.has(value)), following = outlineOrder(data).filter(value => linked.has(value));
+  order.splice(order.indexOf(id) + 1, 0, ...following);
+  return orderedCourse(moved, order);
 }
 function remapBody(node: JSONContent, exercises: Map<string, string>, assessments: Map<string, string>): JSONContent {
   const attrs = { ...node.attrs };
@@ -103,4 +108,39 @@ export function removeDocumentNode(body: CourseDocument, type: string, attribute
 export function addLesson(data: CourseData, sectionId?: string, afterId?: string, id = crypto.randomUUID()) {
   const lesson = { ...newCourseLesson(), id, sectionId };
   return { id: lesson.id, data: insertOutline({ ...data, lessons: [...data.lessons, lesson] }, lesson.id, sectionId, afterId) };
+}
+
+export function renameOutlineEntry(data: CourseData, id: string, title: string): CourseData {
+  return { ...data, sections: data.sections.map(item => item.id === id ? { ...item, title } : item), lessons: data.lessons.map(item => item.id === id ? { ...item, title } : item), assessments: data.assessments.map(item => item.id === id ? { ...item, title } : item) };
+}
+
+export function duplicateOutlineEntry(data: CourseData, item: OutlineEntry, id = crypto.randomUUID()) {
+  return item.kind === "section" ? duplicateSection(data, item.id, id) : item.kind === "lesson" ? duplicateLesson(data, item.id, item.sectionId, id) : duplicateAssessment(data, item.id, item.sectionId, undefined, id);
+}
+
+export function removeOutlineEntry(data: CourseData, item: OutlineEntry, deleteContents = false): CourseData {
+  if (item.kind === "lesson") return removeLesson(data, item.id);
+  if (item.kind === "assessment") return { ...data, assessments: data.assessments.filter(value => value.id !== item.id), lessons: data.lessons.map(value => ({ ...value, body: removeDocumentNode(value.body, "courseAssessment", "assessmentId", item.id) })), outlineOrder: outlineOrder(data).filter(id => id !== item.id) };
+  let next = data;
+  if (deleteContents) {
+    for (const lesson of data.lessons.filter(value => value.sectionId === item.id)) next = removeLesson(next, lesson.id);
+    for (const assessment of next.assessments.filter(value => value.sectionId === item.id)) next = removeOutlineEntry(next, { ...assessment, kind: "assessment" });
+  }
+  return { ...next, sections: next.sections.filter(value => value.id !== item.id), lessons: next.lessons.map(value => value.sectionId === item.id ? { ...value, sectionId: undefined } : value), assessments: next.assessments.map(value => value.sectionId === item.id ? { ...value, sectionId: undefined } : value), outlineOrder: outlineOrder(next).filter(id => id !== item.id) };
+}
+
+/** Selecting a section already includes its descendants; bulk actions must not apply twice. */
+export function selectedOutlineEntries(data: CourseData, ids: readonly string[]): OutlineEntry[] {
+  const selected = new Set(ids);
+  return outlineEntries(data).filter(item => selected.has(item.id) && (!item.sectionId || !selected.has(item.sectionId)));
+}
+
+export function moveSelectedOutline(data: CourseData, ids: readonly string[], direction: -1 | 1): CourseData {
+  const chosen = selectedOutlineEntries(data, ids), selected = new Set(chosen.map(item => item.id));
+  let next = data;
+  for (const item of direction < 0 ? chosen : [...chosen].reverse()) {
+    const siblings = outlineEntries(next).filter(value => value.sectionId === item.sectionId), index = siblings.findIndex(value => value.id === item.id), neighbour = siblings[index + direction];
+    if (neighbour && !selected.has(neighbour.id)) next = moveOutline(next, item.id, direction);
+  }
+  return next;
 }

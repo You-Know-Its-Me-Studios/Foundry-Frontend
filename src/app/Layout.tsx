@@ -340,9 +340,11 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   );
 }
 export function WorkspaceLayout() {
+  const { pathname } = useLocation();
+  const courseAuthoring = /^\/workspace\/courses\/[^/]+\/edit\/?$/.test(pathname);
   return (
     <RequireSession>
-      <PageFrame className="workspace-main workspace-frame operational-page">
+      <PageFrame className={`workspace-main workspace-frame operational-page${courseAuthoring ? " course-writing-frame" : ""}`}>
         <Outlet />
         <RoutePages />
       </PageFrame>

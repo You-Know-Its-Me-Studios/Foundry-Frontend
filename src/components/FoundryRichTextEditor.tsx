@@ -55,6 +55,7 @@ export type FoundryDocumentEditorProps = Omit<FoundryRichTextEditorProps, "value
   extensions?: Extensions;
   toolbar?: (editor: Editor) => ReactNode;
   onEditor?: (editor: Editor | null) => void;
+  compact?: boolean;
 };
 const noExtensions: Extensions = [];
 
@@ -68,7 +69,7 @@ export function FoundryRichTextEditor({ value, onChange, ...props }: FoundryRich
   }} /></>;
 }
 
-export function FoundryDocumentEditor({ value, onChange, label = "Content", required, error, disabled = false, id, extensions: extraExtensions = noExtensions, toolbar, onEditor }: FoundryDocumentEditorProps) {
+export function FoundryDocumentEditor({ value, onChange, label = "Content", required, error, disabled = false, id, extensions: extraExtensions = noExtensions, toolbar, onEditor, compact = false }: FoundryDocumentEditorProps) {
   const field = useFieldControl(), latest = useRef({ onChange }), lastValue = useRef(JSON.stringify(value));
   latest.current.onChange = onChange;
   const [initial] = useState(value);
@@ -162,9 +163,10 @@ export function FoundryDocumentEditor({ value, onChange, label = "Content", requ
         if (event.target.value === "paragraph") editor?.chain().focus().setParagraph().run();
         else editor?.chain().focus().setHeading({ level: Number(event.target.value.slice(1)) as 2 | 3 | 4 | 5 | 6 }).run();
       }}><option value="paragraph">Paragraph</option>{[2, 3, 4, 5, 6].map(level => <option key={level} value={`h${level}`}>Heading {level}</option>)}</select>
-      {controls.map(({ label, icon: Icon, active, run }) => <button key={label} type="button" title={label} aria-label={label} aria-pressed={!!active} disabled={!editor || disabled} onMouseDown={event => event.preventDefault()} onClick={run}><Icon size={17} /></button>)}
+      {controls.filter(control => !compact || ["Bold", "Italic", "Bulleted List", "Numbered List"].includes(control.label)).map(({ label, icon: Icon, active, run }) => <button key={label} type="button" title={label} aria-label={label} aria-pressed={!!active} disabled={!editor || disabled} onMouseDown={event => event.preventDefault()} onClick={run}><Icon size={17} /></button>)}
       <button type="button" title="Insert or Edit Link" aria-label="Insert or Edit Link" aria-pressed={!!editor?.isActive("link")} disabled={!editor || disabled} onMouseDown={event => event.preventDefault()} onClick={openLink}><LinkSimple size={17} /></button>
-      <button type="button" title="Horizontal Rule" aria-label="Horizontal Rule" disabled={!editor || disabled} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus size={17} /></button>
+      {!compact && <button type="button" title="Horizontal Rule" aria-label="Horizontal Rule" disabled={!editor || disabled} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus size={17} /></button>}
+      {compact && <details className="lesson-formatting-more" onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary>More Formatting</summary><div onClick={event => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.parentElement?.removeAttribute("open"); }}>{controls.filter(control => !["Bold", "Italic", "Bulleted List", "Numbered List"].includes(control.label)).map(({ label, icon: Icon, active, run }) => <button key={label} type="button" aria-pressed={!!active} disabled={!editor || disabled} onMouseDown={event => event.preventDefault()} onClick={run}><Icon size={16} />{label}</button>)}<button type="button" disabled={!editor || disabled} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus size={16} />Divider</button></div></details>}
       <button type="button" title="Undo" aria-label="Undo" disabled={!editor || disabled || !editor.can().undo()} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().undo().run()}><ArrowCounterClockwise size={17} /></button>
       <button type="button" title="Redo" aria-label="Redo" disabled={!editor || disabled || !editor.can().redo()} onMouseDown={event => event.preventDefault()} onClick={() => editor?.chain().focus().redo().run()}><ArrowClockwise size={17} /></button>
       {editor && toolbar?.(editor)}

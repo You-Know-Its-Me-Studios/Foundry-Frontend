@@ -7,6 +7,7 @@ import type { Course } from "../domain/courses";
 import { courseServices } from "../services/courses";
 import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
+import { CourseDeleteDialog } from "./CourseDeleteDialog";
 import "./courses.css";
 import "./courseLearner.css";
 export function CourseManage() {
@@ -19,9 +20,9 @@ function Manage({ courseId }: { courseId: string }) {
   const cancelAction = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (action) cancelAction.current?.focus(); }, [action]);
   const execute = async () => {
-    if (!action || !state.data || busy.current || action === "delete" && !state.data.deletion.canDelete) return;
+    if (action !== "unpublish" || !state.data || busy.current) return;
     busy.current = true; setPending(true); setError(undefined);
-    try { await courseServices.action(courseId, state.data.course.revision, action); if (action === "delete") navigate("/workspace/courses", { state: { deletedCourse: courseAuthoringTitle(state.data.draft.data.title) } }); else { setAction(undefined); await state.refresh(); } }
+    try { await courseServices.action(courseId, state.data.course.revision, "unpublish"); setAction(undefined); await state.refresh(); }
     catch (e) { setError(e instanceof Error ? e : new Error("The course could not be updated. Retry.")); }
     finally { busy.current = false; setPending(false); }
   };
@@ -35,11 +36,11 @@ function Manage({ courseId }: { courseId: string }) {
     {course.pricingMode === "paid" && <CourseSale course={course} refresh={() => void state.refresh()} />}
     {course.state === "published" && <section className="course-secondary-actions"><h2>Publication</h2><button type="button" className="button subtle" disabled={pending} onClick={() => openAction("unpublish")}>Unpublish Course</button></section>}
     <section className="course-secondary-actions"><h2>Delete Course</h2><p>{state.data?.deletion.canDelete ? "Delete this course and its drafts permanently." : state.data?.deletion.reason || "Course deletion is unavailable."}</p><button type="button" className="button subtle danger" disabled={pending || !state.data?.deletion.canDelete} onClick={() => openAction("delete")}>Delete Course</button></section>
-    {action && <Modal title={action === "delete" ? "Delete Course" : "Unpublish Course"} onClose={closeAction} dismissible={!pending}>
-      <p>{action === "delete" ? <>Permanently delete <strong>{title}</strong>, its drafts, published versions and files stored for this course? Original files copied from My Files are preserved. This cannot be undone.</> : <>Unpublish <strong>{title}</strong>? It will leave the public catalogue. Existing learners retain access.</>}</p>
-      {action === "delete" && <p className="small muted">Deletion remains unavailable when learner or purchase history must be preserved.</p>}
+    {action === "delete" && <CourseDeleteDialog courseId={courseId} title={title} onClose={closeAction} onDeleted={() => navigate("/workspace/courses", { replace: true, state: { deletedCourse: title } })} />}
+    {action === "unpublish" && <Modal title="Unpublish Course" onClose={closeAction} dismissible={!pending}>
+      <p>Unpublish <strong>{title}</strong>? It will leave the public catalogue. Existing learners retain access.</p>
       <ErrorBox error={error} />
-      <div className="actions end"><button ref={cancelAction} type="button" className="button subtle" autoFocus disabled={pending} onClick={closeAction}>Cancel</button><button type="button" className="button danger" disabled={pending} onClick={() => void execute()}>{pending ? action === "delete" ? "Deleting..." : "Unpublishing..." : action === "delete" ? "Permanently Delete Course" : "Unpublish Course"}</button></div>
+      <div className="actions end"><button ref={cancelAction} type="button" className="button subtle" autoFocus disabled={pending} onClick={closeAction}>Cancel</button><button type="button" className="button danger" disabled={pending} onClick={() => void execute()}>{pending ? "Unpublishing…" : "Unpublish Course"}</button></div>
     </Modal>}
   </>}</DataState></div>;
 }

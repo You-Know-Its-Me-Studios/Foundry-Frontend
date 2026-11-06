@@ -201,7 +201,6 @@
 .learning-course-commercial { margin-top:16px; border-top:1px solid var(--line); padding-top:18px; }
 .learning-course-commercial>summary { cursor:pointer; color:var(--muted); font-size:14px; }
 .foundry-page .course-operational :is(.course-question-editor,.course-moderation-corrections) { border-radius:9px; }
-.foundry-page .course-operational .course-editor-content :is(h2,h3,h4) { font-family:var(--body); }
 .foundry-page .course-dashboard-stats { gap:14px; }
 .foundry-page .course-dashboard-stats>div { padding:16px; border:1px solid var(--line); border-radius:9px; background:var(--panel); }
 .learning-course-moderation>.page-head { margin-bottom:16px; }

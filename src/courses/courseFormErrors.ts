@@ -1,10 +1,22 @@
 import { ServiceError } from "../domain/models";
+import type { CourseChecklist, CourseData, CourseFile, CourseIssue } from "../domain/courses";
+
+export const hasCourseToolContent = (tool: CourseData["tools"][number]) => !tool || typeof tool !== "object" || !!(String(tool.name || "").trim() || String(tool.version || "").trim());
+function courseToolPath(path: string, data?: CourseData): string {
+  if (!data) return path;
+  const indices = data.tools.flatMap((tool, index) => hasCourseToolContent(tool) ? [index] : []);
+  return path.replace(/^tools\.(\d+)(?=\.|$)/, (match, index: string) => indices[Number(index)] === undefined ? match : `tools.${indices[Number(index)]}`);
+}
+export function courseChecklistForForm(checklist: CourseChecklist, data: CourseData): CourseChecklist {
+  const map = (issue: CourseIssue) => ({ ...issue, path: courseToolPath(issue.path, data) });
+  return { ...checklist, issues: checklist.issues.map(map), areas: checklist.areas.map(area => ({ ...area, issues: area.issues.map(map) })) };
+}
 
 const labels: Record<string, string> = {
   title: "Course Title", summary: "Summary", description: "Course Overview", difficulty: "Difficulty",
   thumbnailId: "Course Thumbnail", imageIds: "Listing Images", categories: "Categories", disciplines: "Disciplines",
   outcomes: "Learning Outcomes", prerequisites: "Prerequisites", tools: "Required Software and Tools",
-  additionalCosts: "Additional Learner Costs", introVideoId: "Introductory Video", materialIds: "Course Files", downloadIds: "Course Downloads", downloadNames: "File Names", outlineOrder: "Course Outline", aiUses: "AI Involvement",
+  introVideoId: "Introductory Video", materialIds: "Course Files", downloadIds: "Course Downloads", downloadNames: "File Names", outlineOrder: "Course Outline", aiUses: "AI Involvement",
   validationInstruction: "Validation and Recovery", finishedResult: "Finished Result", sections: "Sections",
   lessons: "Lessons", exercises: "Practical Exercises", assessments: "Quizzes and Tests", pricing: "Pricing & Access",
   reuse: "Reuse Permission", attribution: "Attribution", rightsAttested: "Content Rights",
@@ -34,7 +46,24 @@ export function courseFieldLabel(path: string): string {
     }
     return result.join(": ");
   }
-  return `${labels[group] || "Course Details"}${fields[parts[1]] ? `: ${fields[parts[1]]}` : ""}`;
+  return `${labels[group] || "Course"}${fields[parts[1]] ? `: ${fields[parts[1]]}` : ""}`;
+}
+export function courseIssueText(issue: CourseIssue, data: CourseData, files: CourseFile[] = []): string {
+  const path = courseErrorPath(issue.path), parts = path.split(".");
+  let label = courseFieldLabel(path);
+  const group = parts[0], index = Number(parts[1]);
+  if (["lessons", "sections", "exercises", "assessments", "tools"].includes(group) && Number.isSafeInteger(index)) {
+    const rows = data[group as "lessons" | "sections" | "exercises" | "assessments" | "tools"];
+    const item = rows[index];
+    const name = item && ("title" in item ? item.title : item.name);
+    if (name?.trim()) label = label.replace(/^(Lesson|Section|Exercise|Assessment|Tool) \d+/, (_, kind: string) => `${kind} “${name.trim()}”`);
+  }
+  if (["materialIds", "downloadIds", "imageIds"].includes(group) && Number.isSafeInteger(index)) {
+    const fileId = data[group as "materialIds" | "downloadIds" | "imageIds"]?.[index];
+    const file = files.find(item => item.id === fileId);
+    if (file) label = `File “${data.downloadNames[file.id] || file.name}”`;
+  }
+  return `${label}: ${courseFieldMessage(issue.message)}`;
 }
 export function courseFieldMessage(message: string): string {
   const maximum = /<=\s*(\d+)/.exec(message), minimum = />=\s*(\d+)/.exec(message);
@@ -46,8 +75,8 @@ export function courseFieldMessage(message: string): string {
   if (/^(?:Invalid input|Invalid format|Unrecognized key)/i.test(message)) return "Check this value and try again.";
   return message;
 }
-export function courseFormError(error: unknown): Error {
+export function courseFormError(error: unknown, data?: CourseData): Error {
   if (!(error instanceof ServiceError)) return error instanceof Error ? error : new Error("This change could not be saved. Try again.");
-  const mapped = Object.fromEntries(Object.entries(error.fields).map(([path, message]) => [courseErrorPath(path), courseFieldMessage(message)]));
+  const mapped = Object.fromEntries(Object.entries(error.fields).map(([path, message]) => [courseToolPath(courseErrorPath(path), data), courseFieldMessage(message)]));
   return new ServiceError(error.code, Object.keys(mapped).length ? "Check the highlighted fields. Your changes are still here." : error.message, mapped, error.usageLimit);
 }

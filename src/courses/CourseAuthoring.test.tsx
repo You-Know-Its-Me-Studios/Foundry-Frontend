@@ -12,13 +12,13 @@ vi.mock("../components/FoundryRichTextEditor", () => ({ FoundryRichTextEditor: (
 vi.mock("./CourseContentEditor", () => ({ CourseContentEditor: ({onCreateExercise}:{onCreateExercise:()=>string}) => <button type="button" onClick={onCreateExercise}>Add Practical Exercise</button> }));
 vi.mock("./CourseFiles", () => ({ CourseMediaPicker: () => null, CourseFileChoice: () => null, CourseFileUploads: () => null, CourseFiles: () => null }));
 vi.mock("./CourseImageGalleryEditor", () => ({ CourseImageGalleryEditor: () => null }));
-const initial: CourseData = { schemaVersion: 2, materialIds: [], downloadNames: {}, outlineOrder: [], title: "Course", summary: "Summary", description: "Description", updateMessage: "", categories: [], disciplines: [], downloadIds: [], outcomes: [], prerequisites: "None", tools: [], additionalCosts: "None", aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
+const initial: CourseData = { schemaVersion: 2, materialIds: [], downloadNames: {}, outlineOrder: [], title: "Course", summary: "Summary", description: "Description", updateMessage: "", categories: [], disciplines: [], downloadIds: [], outcomes: [], prerequisites: "None", tools: [], aiUses: [], teachesAiWorkflow: false, validationInstruction: "", rightsAttested: false, testedAttested: false, outcomeCompleteAttested: false, reuse: "code-commercial", attribution: "", buildOriented: false, finishedResult: "", sections: [], lessons: [], exercises: [], assessments: [], pricing: { mode: "free", amount: 0 } };
 let root: Root, container: HTMLDivElement, current: CourseData;
 const options = { categories: [], disciplines: [], aiUses: [], reuse: [] };
 function Harness({ value, assessment = false }: { value: CourseData; assessment?: boolean }) {
   const [data, change] = useState(value), [selected,setSelected] = useState(value.lessons[0]?.id); current = data;
   const props = { data, change, options, files: [], error: (path: string) => path.endsWith("correctIds") && !data.assessments[0]?.questions[0]?.correctIds.length ? "Select a correct answer." : undefined };
-  return assessment ? <CourseAssessmentFields {...props} selectedId={data.assessments[0]?.id} onRemove={() => {}} /> : <><CourseOutlineEditor data={data} change={change} selected={selected} select={(_kind,id)=>setSelected(id)}/><CourseLessonsFields {...props} courseId="course" lessonId={selected} selectAssessment={()=>{}} previewLesson={()=>{}} requestMedia={async()=>undefined}/></>;
+  return assessment ? <CourseAssessmentFields {...props} selectedId={data.assessments[0]?.id} onRemove={() => {}} /> : <><CourseOutlineEditor data={data} change={change} selected={selected} select={(_kind,id)=>setSelected(id)}/><CourseLessonsFields {...props} courseId="course" lessonId={selected} selectLesson={setSelected} selectAssessment={()=>{}} requestMedia={async()=>undefined}/></>;
 }
 async function render(value: CourseData = structuredClone(initial), assessment = false) { await act(async () => root.render(<MemoryRouter><Harness value={value} assessment={assessment} /></MemoryRouter>)); }
 async function click(label: string) { const button = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).reverse().find(item => item.getAttribute("aria-label") === label || item.textContent === label); expect(button, label).toBeTruthy(); await act(async () => button!.click()); }
@@ -30,26 +30,24 @@ async function enter(selector: string, value: string) {
 beforeEach(() => { HTMLDialogElement.prototype.showModal = function () { this.open = true; }; HTMLDialogElement.prototype.close = function () { this.open = false; }; Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); container = document.createElement("div"); document.body.append(container); root = createRoot(container); });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
 
-it("offers one initial lesson action and assigns new lessons to the chosen section", async () => {
-  await render();
-  expect(container.textContent).toContain("Add lessons. Use sections to group them if needed.");
-  expect(container.textContent).toContain("No lessons added yet.");
-  expect(Array.from(container.querySelectorAll("button")).filter(button => button.textContent === "Add Lesson")).toHaveLength(1);
+it("renames sections inline and adds or moves lessons contextually", async () => {
+  const data = structuredClone(initial); data.lessons = [{ ...newCourseLesson(), id: "first", title: "First lesson" }];
+  await render(data);
   await click("Add Section");
-  await enter('.dialog input, dialog input', "Getting Started");
-  await click("Apply Name"); await click("Add Lesson");
-  expect(current.lessons[0].sectionId).toBe(current.sections[0].id);
-  const section = container.querySelector<HTMLSelectElement>('[data-course-path="lessons.0.sectionId"] select')!;
-  expect(section.closest("details")).toBeNull(); expect(section.value).toBe(current.sections[0].id);
-  await enter('[data-course-path="lessons.0.sectionId"] select', "");
-  expect(current.lessons[0].sectionId).toBeUndefined();
-  await click("Add Lesson");
+  await enter('.lesson-outline-name', "Getting Started");
+  await act(async () => container.querySelector<HTMLInputElement>('.lesson-outline-name')!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+  await act(async () => container.querySelector<HTMLButtonElement>('.lesson-outline-context-add')!.click());
+  expect(current.sections[0].title).toBe("Getting Started");
   expect(current.lessons[1].sectionId).toBe(current.sections[0].id);
+  expect(container.querySelector('[data-course-path="lessons.1.sectionId"]')).toBeNull();
+  await click("Move to Section");
+  await enter('dialog select', ""); await click("Move");
+  expect(current.lessons[1].sectionId).toBeUndefined();
 });
 it("keeps lesson content and files while optional exercises are edited and removed", async () => {
   const data = structuredClone(initial); data.lessons = [{ ...newCourseLesson(), id: "lesson", title: "Orientation", body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "An ordinary example in lesson content." }] }, { type: "courseMedia", attrs: { mediaId: "retained-file", kind: "download" } }] } }];
   await render(data);
-  expect(container.textContent).toContain("optional practical exercise");
+  expect(container.textContent).toContain("Lesson Actions");
   expect(container.textContent).not.toContain("Worked Example"); expect(container.textContent).not.toContain("Illustrations");
   await click("Add Practical Exercise");
   expect(current.exercises[0].lessonId).toBe("lesson");
