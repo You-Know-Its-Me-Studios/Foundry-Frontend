@@ -1,3 +1,4 @@
+import { safeTaskReturn } from "./MembershipTools";
 import { mergeView, useRelatedData } from "../app/data";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { BrowseLink } from "./BrowseReturn";
@@ -403,6 +404,10 @@ export function PurchaseButton({
     expansionServices.commerce.pricing(),
   );
   const load = async () => {
+    if (kind === "plus-monthly" || kind === "plus-annual") {
+      const params = new URLSearchParams(location.search);
+      sessionStorage.setItem(`membership-return:${person?.id}`, JSON.stringify({ path: safeTaskReturn(params.get("returnTo")), tier: targetId === "pro" ? "pro" : "plus" }));
+    }
     const q = await expansionServices.commerce.quote({
       kind,
       targetId,

@@ -1,8 +1,6 @@
 import { FoundryRichText } from "../components/FoundryRichText";
-import { PageNavigation } from "../components/PageNavigation";
 import { mergeView, useRelatedData } from "../app/data";
 import { Link, useSearchParams } from "react-router-dom";
-import { isDemoMode } from "../services/api";
 import { useApp, usePerson } from "../app/state";
 import {
   PageHead,
@@ -15,7 +13,6 @@ import {
 import { MultiSelect } from "../components/ProfileFeatures";
 import { weeklyLabel } from "../domain/collaboration";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { DataState, label } from "../components/ExpansionUI";
 export function OpportunityComparison() {
   const { data: base } = useApp(),
     person = usePerson()!,
@@ -139,96 +136,4 @@ function ComparisonPlan({
       )}
     </div>
   ) : null;
-}
-export function EngagementAnalytics() {
-  const { data } = useApp(),
-    person = usePerson()!,
-    [params, setParams] = useSearchParams(),
-    kind = params.get("kind") || "profile",
-    target = params.get("target") || person.id;
-  const page = Math.max(1, Number(params.get("daysPage")) || 1);
-  const state = useExpansion(`analytics:${kind}:${target}:${page}`, async () => {
-    let fullAccess = false;
-    if (!isDemoMode) {
-      const account = await expansionServices.commerce.account();
-      fullAccess = account.entitlements.fullAccess === true;
-    }
-    return {
-      ...(await expansionServices.analytics.read(kind, target, page)),
-      access: true,
-      fullAccess,
-    };
-  });
-  const options = [
-    { value: `profile:${person.id}`, label: "My Profile" },
-    ...data.projects
-      .filter((p) => p.ownerId === person.id)
-      .map((p) => ({ value: `project:${p.id}`, label: p.name })),
-  ];
-  return (
-    <>
-      <PageHead
-        variant="operational"
-        eyebrow={state.data?.fullAccess ? "Full access" : "Plus"}
-        title="Engagement Analytics"
-      />
-      <Field label="View">
-        <select
-          value={`${kind}:${target}`}
-          onChange={(e) => {
-            const [kind, target] = e.target.value.split(":");
-            setParams({ kind, target });
-          }}
-        >
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <DataState
-        loading={state.loading} hasData={state.data !== undefined}
-        error={state.error}
-        retry={() => void state.refresh()}
-      >
-        {state.data?.access === false ? (
-          <section className="panel">
-            <h2>Included with Foundry Plus</h2>
-            <p>
-              Profile and project engagement reports are included with Plus.
-            </p>
-            <Link className="text-link" to="/pricing">
-              View Plans & Availability
-            </Link>
-          </section>
-        ) : (
-          state.data && (
-            <>
-              <p className="small muted">
-                Recorded member views; your own visits and demo activity are
-                excluded from live reporting.
-              </p>
-              {state.data.days.length ? (
-                <div className="analytics-days">
-                  {state.data.days.map((d: any) => (
-                    <div className="ledger-row" key={d._id}>
-                      <span>{d._id}</span>
-                      <strong>{d.views} Views</strong>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <Empty title="No Recorded Views Yet" body="" />
-              )}
-            </>
-          )
-        )}
-        {state.data?.access && <PageNavigation page={state.data.page} pageSize={state.data.pageSize} total={state.data.totalDays} pending={state.loading} onPage={value => { const next = new URLSearchParams(params); value > 1 ? next.set("daysPage", String(value)) : next.delete("daysPage"); setParams(next); }} label="Analytics History" />}
-      </DataState>
-      <Link className="text-link" to="/pricing">
-        Plans & Entitlements
-      </Link>
-    </>
-  );
 }

@@ -237,6 +237,8 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
     ["/workspace/notifications", "Notifications", Bell],
     ["/workspace/saved", "Bookmarks", BookmarkSimple],
     ["/workspace/files", "My Files", Folder],
+    ["/workspace/analytics", "Analytics", Rss],
+    ["/workspace/templates", "Templates", Folder],
     ["/workspace/settings", "Profile & Account", Gear],
   ] as const;
   const activity = [
@@ -263,7 +265,7 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   ] as const;
   const context = workspaceContext(location.pathname);
   const activeActivity = activity.filter(
-    ([area, path]) => workspace?.areas.includes(area) || context === path,
+    ([area, path]) => area === "recruitment" || workspace?.areas.includes(area) || context === path,
   );
   const links = [
     ...core,

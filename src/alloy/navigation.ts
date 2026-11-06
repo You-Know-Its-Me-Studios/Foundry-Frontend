@@ -44,12 +44,9 @@ export async function openAlloyTab(destination: () => Promise<string>) {
 export function openAlloyConversation(
   start: () => Promise<{ id: string } | undefined>,
 ) {
-  return openAlloyTab(async () => {
+  return (async () => {
     const conversation = await start();
-    if (!conversation)
-      throw new Error(
-        "The conversation could not be opened. Please try again.",
-      );
-    return `/alloy/messages/${encodeURIComponent(conversation.id)}`;
-  });
+    if (!conversation) throw new Error("The conversation could not be opened. Please retry.");
+    window.location.assign(`/workspace/recruitment/conversations/${encodeURIComponent(conversation.id)}`);
+  })();
 }

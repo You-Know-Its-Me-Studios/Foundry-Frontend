@@ -7,7 +7,7 @@ export type TaskFields = { title: string; description: string; priority: "low" |
 export type TaskSummary = Omit<TaskFields, "description" | "blockedReason" | "sources" | "projectId" | "checklist"> & { id: string; communityId: string; column: BoardColumn; rank: string; revision: number; orderRevision: number; createdBy: string; updatedAt: string; archivedAt?: string; checklist: { done: number; total: number } };
 export type BoardPerson = { id: string; name: string; handle?: string; avatarMediaId?: string };
 export type TaskDetail = Omit<TaskSummary, "checklist"> & TaskFields & { createdAt: string; project?: { id: string; name: string } | null; people: BoardPerson[]; canWrite: boolean; canManage: boolean };
-export type BoardPage = { columns: Partial<Record<BoardColumn, { items: TaskSummary[]; total: number; next?: string }>>; people: BoardPerson[]; canWrite: boolean; canManage: boolean };
+export type BoardPage = { columnDefinitions?: { key: string; title: string }[]; columns: Partial<Record<BoardColumn, { items: TaskSummary[]; total: number; next?: string }>>; people: BoardPerson[]; canWrite: boolean; canManage: boolean };
 export type BoardOption = { id: string; name?: string; title?: string; kind?: TaskSource["kind"]; href?: string };
 export type BoardQuery = { q?: string; projectId?: string; assigneeId?: string; priority?: string; blocked?: string; archived?: string; column?: BoardColumn; after?: string };
 const path = (hub: string) => `/alloy/communities/${encodeURIComponent(hub)}/board`;

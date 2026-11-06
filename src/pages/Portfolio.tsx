@@ -1,3 +1,4 @@
+import { FeatureGate } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
@@ -131,7 +132,8 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
     </PageFrame>
   );
 }
-export function Publishing() {
+export function Publishing() { return <FeatureGate feature="portfolio-publishing"><PortfolioPublishing /></FeatureGate>; }
+function PortfolioPublishing() {
   const [sitePage, setSitePage] = useState(1);
   const person = usePerson()!,
     task = useTask(),

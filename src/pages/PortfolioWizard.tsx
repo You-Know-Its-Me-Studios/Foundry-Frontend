@@ -1,3 +1,4 @@
+import { FeatureGate } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
 import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
 import "./foundry-workspace.css";
@@ -43,7 +44,8 @@ const steps = [
   "Arrange Work",
   "Review & Publish",
 ];
-export function PortfolioWizard() {
+export function PortfolioWizard() { return <FeatureGate feature="portfolio-publishing"><PortfolioEditor /></FeatureGate>; }
+function PortfolioEditor() {
   const { id = "new" } = useParams(),
     person = usePerson()!,
     { services } = useApp(),

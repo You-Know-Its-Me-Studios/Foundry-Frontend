@@ -106,6 +106,7 @@ export function Recruitment() {
         title="Recruitment"
         body="Apply or invite, discuss the work, review an offer and accept its terms to join."
       />
+      <div className="actions"><Link className="button subtle small" to={`/workspace/shortlists${project ? `?project=${project}` : ""}`}>Shortlists · Pro</Link><Link to="/workspace/collaboration-history">Collaboration history</Link></div>
       <div className="tab-bar" role="group" aria-label="Recruitment Type">
         {["applications", "invitations", "offers", "interest"].map((t) => (
           <button

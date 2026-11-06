@@ -309,7 +309,7 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
                     {
                       {
                         sales: "Gross Sales Before Tax",
-                        commission: "Foundry Commission",
+                        commission: "Foundry platform fee",
                         processingFees: "Actual Processing Costs",
                         refunds: "Refunds Including Tax",
                         tax: "Separately Accounted Tax",
@@ -457,7 +457,7 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
                                 {
                                   {
                                     sales: "Sales Before Tax",
-                                    commission: "Commission",
+                                    commission: "Foundry platform fee",
                                     processingFees: "Processing Costs",
                                     refunds: "Refunds",
                                     net: "Net Earnings at Release",

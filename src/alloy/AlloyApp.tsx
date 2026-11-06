@@ -1,3 +1,5 @@
+import { AlloyMembershipBoundary } from "./MembershipAccess";
+import { Templates, MembershipAnalytics } from "../pages/MembershipWorkspace";
 import "./alloy.css";
 import "./alloy-shell.css";
 import "./home.css";
@@ -131,7 +133,7 @@ function AlloyContent() {
     );
   return (
     <AlloyPreferencesProvider key={person.id}>
-      <Shell />
+      <AlloyMembershipBoundary><Shell /></AlloyMembershipBoundary>
     </AlloyPreferencesProvider>
   );
 }
@@ -372,6 +374,7 @@ function Shell() {
             <ErrorNotice error={paging.error} />
           </section>
           <nav className="alloy-workspace-nav alloy-sidebar-tools" aria-label="Tools">
+            <Link to="/alloy/templates"><FileText size={20} /><span>Templates</span></Link><Link to="/alloy/analytics"><Stack size={20} /><span>Analytics</span></Link>
             <NavLink to="/alloy/files"><FolderOpen size={20} /><span>My Files</span></NavLink>
             <Link to="/alloy/messages/new?to=flux-ai" className={primaryDestination === "flux" || current?.service === "flux" ? "active" : undefined} aria-current={primaryDestination === "flux" || current?.service === "flux" ? "page" : undefined}><img src={FLUX_AVATAR} alt="" width={24} height={24} /><span>Flux AI</span></Link>
           </nav>
@@ -445,6 +448,8 @@ function Shell() {
             <Route path="invites/:inviteId" element={<InviteScreen />} />
             <Route path="live" element={<LiveScreen />} />
             <Route path="search" element={<SearchScreen />} />
+            <Route path="templates" element={<Templates />} />
+            <Route path="analytics" element={<MembershipAnalytics />} />
             <Route
               path="*"
               element={

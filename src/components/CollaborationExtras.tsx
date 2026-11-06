@@ -1,3 +1,4 @@
+import { UsageWarnings } from "./MembershipTools";
 import { PageNavigation } from "./PageNavigation";
 import { FoundryRichText } from "./FoundryRichText";
 import { mergeView } from "../app/data";
@@ -48,6 +49,7 @@ export function IntroductionCost({
   if (!state.data) return null;
   return (
     <div className="introduction-cost">
+      <UsageWarnings metric="introductions" />
       <ErrorBox error={state.error} />
       <strong>
         {state.data.fullAccess

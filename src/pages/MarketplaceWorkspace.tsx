@@ -1,3 +1,4 @@
+import { SupportConversation } from "./FoundryConversation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { ShoppingBag } from "@phosphor-icons/react";
 import { PageNavigation } from "../components/PageNavigation";
@@ -682,17 +683,7 @@ export function MarketplaceSupport() {
                   </Link>
                 </details>
               )}
-              <p>
-                <Link
-                  className="button subtle"
-                  to={`/alloy/messages/support-${encodeURIComponent(selected.id)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Open Support Conversation in Alloy (Opens in a New Tab)"
-                >
-                  Open Conversation in Alloy
-                </Link>
-              </p>
+              <SupportConversation key={selected.id} caseId={selected.id} />
               {selected.state !== "resolved" && (
                 <Field
                   label="Resolution Note"
@@ -976,7 +967,7 @@ export function MarketplaceSupport() {
         >
           <p>
             Choose product amounts. The server adds the corresponding tax
-            adjustment and returns Foundry commission proportionally. Processing
+            adjustment and returns the Foundry platform fee proportionally. Processing
             fees may not be returned.
           </p>
           {refund.order.lines.map((line) => (
@@ -1315,7 +1306,7 @@ export function MarketplaceAdministration() {
                       </summary>
                       <p>{o.lines.map((l) => l.title).join(", ")}</p>
                       <p>
-                        Recorded Commission: {money(o.commission)} · Refunded:{" "}
+                        Recorded Foundry platform fee: {money(o.commission)} · Refunded:{" "}
                         {money(o.amountRefunded)}
                       </p>
                       <Link
@@ -1332,7 +1323,7 @@ export function MarketplaceAdministration() {
                 {state.data.refunds.map((r) => (
                   <p key={r.id}>
                     Refund {r.id}: {marketLabel(r.state)} · {money(r.amount)} ·
-                    Commission {marketLabel(r.commissionState || "pending")}
+                    Foundry platform fee {marketLabel(r.commissionState || "pending")}
                   </p>
                 ))}
               </section>

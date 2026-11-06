@@ -1,3 +1,5 @@
+import { FeatureGate, UpgradeLink, UsageWarnings, useMembership, useUpgradeDraft } from "../components/MembershipTools";
+import { request } from "../services/api";
 import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { fileReady, inspectionFailed, inspectionNeedsReview, fileInspectionLabel } from "../domain/file-inspection";
@@ -285,7 +287,7 @@ export function MarketplaceStudio() {
                           team: "Team",
                           billing: "Payments & Plan",
                           payouts: "Payouts",
-                          discounts: "Discounts",
+                          discounts: "Discounts & Scheduled Sales",
                           transactions: "Orders & Transactions",
                         }[t]
                       }
@@ -788,7 +790,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 {b.allowance.fullAccess
                   ? "Full access"
                   : b.allowance.membershipTier?.toUpperCase() || `Legacy ${marketLabel(b.allowance.plan)}`}{" "}
-                · {b.allowance.commissionBps / 100}% Commission
+                · {b.allowance.commissionBps / 100}% Foundry platform fee
               </Badge>
             </div>
             {b.allowance.fullAccess && (
@@ -836,7 +838,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                 </div>
               )}
             </dl>
-            <p>{b.allowance.membershipTier ? "Paid-product capacity and commission are included in your Foundry + Alloy membership." : "Your legacy seller subscription keeps its agreed terms."} <Link to="/pricing">View memberships</Link>.</p>
+            <p>{b.allowance.membershipTier ? "Paid-product capacity and Foundry platform fees are included in your Foundry + Alloy membership." : "Your legacy seller subscription keeps its agreed terms."} <Link to="/pricing">View memberships</Link>.</p>
             {b.store.paidThrough && (
               <p>
                 {b.store.cancelAtPeriodEnd
@@ -1008,7 +1010,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
             >
               <p>
                 {change.plan === "standard"
-                  ? "Cancellation preserves your listings, acquisitions and unused extra slots. Future sales return to 10% commission after paid benefits end."
+                  ? "Cancellation preserves your listings, acquisitions and unused extra slots. Future sales return to 10% Foundry platform fee after paid benefits end."
                   : "The new monthly plan takes effect after the next successful renewal payment. Your original annual reset date and counted releases stay unchanged."}
               </p>
               {b.allowance.fullAccess && (
@@ -1070,6 +1072,14 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
   );
 }
 function StoreDiscounts({ store }: { store: PublicMarketStore }) {
+  const membership = useMembership();
+  return membership.data?.features["storefront-promotions"] ? <PremiumStoreDiscounts store={store} /> : <><FeatureGate feature="storefront-promotions"><PremiumStoreDiscounts store={store} /></FeatureGate><PromotionWithdrawal storeId={store.id} /></>;
+}
+function PromotionWithdrawal({ storeId }: { storeId: string }) {
+  const state = useExpansion(`promotion-status:${storeId}`, () => request<{ items: { id: string; kind: string; startsAt: string; endsAt: string }[] }>(`/marketplace/stores/${storeId}/promotion-status`)), task = useTask();
+  return <DataState loading={state.loading} hasData={!!state.data} error={state.error} retry={() => void state.refresh()}>{state.data?.items.map(row => <div className="setting-row" key={row.id}><span>Published {row.kind === "sale" ? "sale" : "discount"} · {row.startsAt.slice(0, 10)} to {row.endsAt.slice(0, 10)}</span><button className="button subtle small" disabled={task.pending} onClick={() => void task.run(async () => { await request(`/marketplace/stores/${storeId}/discounts/${row.id}/pause`, "POST", {}); await state.refresh(); }, "Promotion paused. Existing orders are preserved.")}>Pause promotion</button></div>)}<ErrorBox error={task.error} /></DataState>;
+}
+function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
   const [page, setPage] = useState(1),
     [productPage, setProductPage] = useState(1);
   const state = useExpansion(`market-discounts:${store.id}:${page}`, () =>
@@ -1317,7 +1327,7 @@ function StoreTransactions({ store }: { store: PublicMarketStore }) {
               {state.data!.financial && (
                 <dl className="compact-definition">
                   <div>
-                    <dt>Foundry Commission</dt>
+                    <dt>Foundry platform fee</dt>
                     <dd>
                       {money(o.commission)} ({o.commissionRate / 100}%)
                     </dd>
@@ -1430,6 +1440,7 @@ export function MarketplaceEditor() {
     [confirm, setConfirm] = useState<"publish" | "delist" | "abandon">(),
     [date, setDate] = useState(""),
     [reason, setReason] = useState("");
+  const promotionMembership = useMembership();
   const editRevision = useRef(0);
   const acknowledgedRevision = useRef<{ id: string; revision: number } | undefined>(undefined);
   const [saveNotice, setSaveNotice] = useState("");
@@ -1518,6 +1529,7 @@ export function MarketplaceEditor() {
       });
     }
   }, [state.data?.product.id, state.data?.product.revision, formReset]);
+  useUpgradeDraft(`market-product:${id}:${state.data?.product.revision || 0}`, form, value => { setForm(value); setDirty(true); }, id === "new" || !!state.data);
   useEffect(() => {
     const guard = (e: BeforeUnloadEvent) => {
       if (dirty) {
@@ -2233,6 +2245,8 @@ export function MarketplaceEditor() {
                   <>
                     <fieldset>
                       <legend>Same-Storefront Bundle</legend>
+                      <UsageWarnings metric="products" />
+                      {!promotionMembership.data?.features["storefront-promotions"] && <p>Create and edit product bundles with Pro. Published bundles and buyer rights are preserved. <UpgradeLink feature="storefront-promotions" /></p>}
                       {all.data?.items
                         .filter(
                           (p) =>
@@ -2247,6 +2261,7 @@ export function MarketplaceEditor() {
                           >
                             <input
                               type="checkbox"
+                              disabled={!promotionMembership.data?.features["storefront-promotions"]}
                               checked={form.bundleProductIds.includes(p.id)}
                               onChange={(e) =>
                                 change({

@@ -1,3 +1,4 @@
+import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
 import {
   ShieldCheck,
@@ -144,6 +145,8 @@ export function Billing() {
         </Link>
       }
     >
+      <MembershipReturn funded={fundedPeriodCurrent} tier={sub?.fundedTerms?.membership?.benefits.id} />
+      <UsageWarnings />
       {a?.entitlements.fullAccess && (
         <section className="commerce-access-banner">
           <ShieldCheck size={24} />
@@ -185,7 +188,7 @@ export function Billing() {
                 Checkout was cancelled. No access is granted from a return link.
               </p>
             )}
-            {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB across Foundry and Alloy`}. <Link to="/workspace/files">Manage files</Link></p>}
+            {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}. <Link to="/workspace/files">Manage files</Link></p>}
             <div className="billing-summary" hidden={tab !== "credits"}>
               <PricingCard
                 titleBadge={
@@ -855,4 +858,13 @@ function CreatorPayments({
       <ErrorBox error={task.error} />
     </section>
   );
+}
+
+function MembershipReturn({ funded, tier }: { funded: boolean; tier?: string }) {
+  const person = usePerson();
+  if (!funded || !person) return null;
+  let saved: { path: string; tier: string } | undefined;
+  try { saved = JSON.parse(sessionStorage.getItem(`membership-return:${person.id}`) || "null"); } catch { return null; }
+  if (!saved || saved.tier !== tier) return null;
+  return <p className="info-box">Your {tier?.toUpperCase()} membership payment is confirmed. <Link to={safeTaskReturn(saved.path)} onClick={() => sessionStorage.removeItem(`membership-return:${person.id}`)}>Continue your original task</Link></p>;
 }

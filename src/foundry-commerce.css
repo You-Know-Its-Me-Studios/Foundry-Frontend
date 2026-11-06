@@ -1042,9 +1042,15 @@
 }
 .commerce-pricing-period {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom:16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
 }
+.commerce-pricing-period > .billing-toggle { margin: 0; flex-shrink: 0; }
+.commerce-pricing-period > p { margin: 0; text-align: right; }
+@media (max-width: 600px) { .commerce-pricing-period > p { flex-basis: 100%; text-align: left; } }
 .commerce-plan {
   gap:6px;
   min-height: 260px;

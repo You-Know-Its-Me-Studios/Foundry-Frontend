@@ -1,3 +1,4 @@
+import { UsageWarnings } from "../components/MembershipTools";
 import { BentoPricing } from "@/components/ui/bento-pricing";
 import { useState } from "react";
 import { CourseInstruction } from "../courses/CourseInstruction";
@@ -290,6 +291,7 @@ export function FluxBillingScreen() {
         <img src={FLUX_AVATAR} alt="" width={52} height={52} />
         <div>
           <h1>Flux AI</h1>
+          <UsageWarnings metric="flux" />
           <p>
             Use Flux in a direct conversation or with /flux in an enabled Room.
           </p>

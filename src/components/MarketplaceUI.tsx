@@ -375,13 +375,14 @@ export function MarketCheckout({
           <dd>{preorder ? money(0) : money(quote.total)}</dd>
         </div>
       </dl>
+      {(quote.kind === "purchase" || quote.kind === "preorder") && quote.productAmount > 0 && <p>The {quote.commissionRate / 100}% Foundry platform fee is deducted from the seller’s paid product sale for platform operation and current hosting and delivery services. Payment-processing costs and applicable taxes are separate.</p>}
       {subscription && (
         <p>
           Renews monthly. Includes{" "}
           {SELLER_PLANS[quote.plan!].allowance === null
             ? "unlimited paid releases"
             : `${SELLER_PLANS[quote.plan!].allowance} paid releases per subscription year`}{" "}
-          and {SELLER_PLANS[quote.plan!].commissionBps / 100}% commission across
+          and {SELLER_PLANS[quote.plan!].commissionBps / 100}% Foundry platform fee across
           your paid catalog. Annual release allowances reset on your original
           subscription anniversary. Cancel before your next renewal; Standard
           rates apply after paid access ends.

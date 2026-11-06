@@ -1,3 +1,4 @@
+import { FeatureGate, TemplateControls, useUpgradeDraft } from "../components/MembershipTools";
 import { ListingImageManager, listingImageIds, uploadBatchPosition } from "../components/ListingImages";
 import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
 import { FoundryRichText } from "../components/FoundryRichText";
@@ -308,7 +309,8 @@ function ArrayEditor({
     </div>
   );
 }
-export function CommunityEditor() {
+export function CommunityEditor() { const { kind } = useParams(); return kind === "alerts" ? <FeatureGate feature="matching-alerts"><CommunityEditorContent /></FeatureGate> : <CommunityEditorContent />; }
+function CommunityEditorContent() {
   const { kind: rawKind, id = "new" } = useParams(),
     kind = rawKind as CommunityKind,
     person = usePerson()!,
@@ -343,6 +345,7 @@ export function CommunityEditor() {
   const dirty = useRef(false),
     [form, setForm] = useState<Record<string, any>>(),
     [notice, setNotice] = useState("");
+  useUpgradeDraft(`community:${kind}:${id}`, form, value => { if (value) { setForm(value); dirty.current = true; } }, !!form);
   const challenge = kind === "sessions" && (id === "new" ? entryType : form?.kind) === "challenge";
   const definitions = challenge ? challengeFields : communityFields[kind] || [];
   const materialEditor = kind === "resources" || challenge;
@@ -808,6 +811,7 @@ export function CommunityEditor() {
           <h3>{f.label}{publicationRequired(f.key) && <><span aria-hidden="true"> *</span><span className="sr-only"> (Required to publish)</span></>}</h3>
           {resourceHints[f.key] && <p className="small muted">{resourceHints[f.key]}</p>}
           {kind === "resources" && form?.format === "video" && f.key === "files" && <p className="hint">Provide at least one video source link or a downloadable file. Either option meets this requirement.</p>}
+          {f.type === "questions" && <TemplateControls content={{ kind: "screening", questions: (value || []).map((row: any) => ({ question: row.question || "", rationale: row.rationale || "", evidence: row.evidence || "", strongAnswer: row.strongAnswer || "", followUp: row.followUp || "", qualification: row.qualification || "required" })) }} apply={content => { if (content.kind === "screening") update(f.key, content.questions.map(question => ({ ...question, id: crypto.randomUUID() }))); }} />}
           <ArrayEditor
             type={f.type!}
             value={value || []}

@@ -729,7 +729,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Does Marketplace Membership Work?",
         <p>
-          Foundry and Alloy share one membership, including paid-product capacity and product commission. Free products do not count toward the paid-product limit. Existing seller subscriptions and published catalogs are preserved under their legacy terms. <Link to="/pricing#marketplace-plans">Compare memberships and fees</Link>.
+          Foundry and Alloy share one membership, including paid-product capacity and Foundry platform fee. Free products do not count toward the paid-product limit. Existing seller subscriptions and published catalogs are preserved under their legacy terms. <Link to="/pricing#marketplace-plans">Compare memberships and fees</Link>.
         </p>,
       ],
       [

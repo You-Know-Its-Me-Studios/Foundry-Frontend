@@ -1,3 +1,5 @@
+import { Shortlists, Templates, MembershipAnalytics } from "./pages/MembershipWorkspace";
+import { FoundryConversation, CollaborationHistory } from "./pages/FoundryConversation";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
 import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
@@ -82,7 +84,6 @@ import { CommercialDemo } from "./pages/CommercialDemo";
 
 import {
   OpportunityComparison,
-  EngagementAnalytics,
 } from "./pages/OpportunityComparison";
 import { DemoIdentity } from "./pages/DemoIdentity";
 import {
@@ -348,6 +349,10 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
           { index: true, element: <Dashboard /> },
           { path: "projects", element: <WorkspaceProjects /> },
           { path: "recruitment", element: <Recruitment /> },
+          { path: "shortlists", element: <Shortlists /> },
+          { path: "templates", element: <Templates /> },
+          { path: "recruitment/conversations/:id", element: <FoundryConversation /> },
+          { path: "collaboration-history", element: <CollaborationHistory /> },
           {
             path: "applications/:applicationId",
             element: <ApplicationDetail />,
@@ -400,7 +405,7 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
           { path: "marketplace-support", errorElement: <RouteError />, element: <DeferredView><MarketplaceSupport /></DeferredView> },
           { path: "editor/:kind/:id", element: <ExistingEditorRoute /> },
           { path: "compare", element: <OpportunityComparison /> },
-          { path: "analytics", element: <EngagementAnalytics /> },
+          { path: "analytics", element: <MembershipAnalytics /> },
         ],
       },
       { path: "manage/:projectId/:tab?", element: <Manage /> },

@@ -1,3 +1,4 @@
+import { UsageWarnings } from "../components/MembershipTools";
 import { fileReady, inspectionPending, inspectionFailed, inspectionNeedsReview, inspectionBlocked, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { useSessionSelection } from "../app/useSessionSelection";
@@ -200,6 +201,7 @@ function FilesContent() {
         className="my-files-main"
         inert={(alloy ? narrow : compactDetails) && !!detail ? true : undefined}
       >
+        <UsageWarnings metric="storage" />
         <header className="my-files-heading">
           <div>
             <h1>My Files</h1>

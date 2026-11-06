@@ -460,12 +460,14 @@ export interface ListResult<T> {
   pageSize: number;
 }
 export interface MembershipBenefits {
+  purpose?: string; features?: string[];
   id: "free" | "plus" | "pro"; name: string; monthly: number; annual: number;
   introductions: number; fluxCredits: number; fluxActions: number | null;
   storageBytes: number; paidProducts: number | null; productCommissionBps: number; premium: boolean;
 }
 export type MembershipTerms = { version: string; benefits: MembershipBenefits };
 export interface PricingConfig {
+  featureMatrix?: { id: string; minimum: "free" | "plus" | "pro"; title: string; description: string }[];
   memberships?: Record<"free" | "plus" | "pro", MembershipBenefits>;
   id: string;
   version: number;
@@ -589,7 +591,7 @@ export interface CreditEntry {
 export interface Subscription {
   orderId?: string;
   fundedTerms?: { membership?: MembershipTerms; pricingVersion: number; introductionsPerMonth: number; through: string; orderId: string; renewalPrice?: number };
-  pendingTerms?: { pricingVersion: number; introductionsPerMonth: number; notifiedAt: string; effectiveAfter: string; renewalPrice?: number; changeId?: string; renewalPreparedAt?: string; transitionState?: "notified" | "awaiting-acceptance" | "prepared" | "needs-review"; transitionReason?: string };
+  pendingTerms?: { membership?: MembershipTerms; pricingVersion: number; introductionsPerMonth: number; notifiedAt: string; effectiveAfter: string; renewalPrice?: number; changeId?: string; renewalPreparedAt?: string; transitionState?: "notified" | "awaiting-acceptance" | "prepared" | "needs-review"; transitionReason?: string };
   profileId: string;
   providerId: string;
   customerId: string;

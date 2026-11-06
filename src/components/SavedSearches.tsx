@@ -1,3 +1,4 @@
+import { useMembership, UpgradeLink } from "./MembershipTools";
 import { useState } from "react";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { DataState } from "./ExpansionUI";
@@ -65,10 +66,12 @@ export function SaveSearchButton({
 export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
   const { data, services } = useApp(),
     task = useTask();
+  const membership = useMembership();
   const alerts = useExpansion(
     `saved-search-alerts:${data.session.profileId}`,
     () =>
       expansionServices.community.list("alerts", { mine: true, pageSize: 100 }),
+    { enabled: !!membership.data?.features["matching-alerts"] },
   );
   const searches = data.savedSearches.filter((s) => !kind || s.kind === kind);
   if (
@@ -91,6 +94,7 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
   return (
     <div>
       <ErrorBox error={task.error} />
+      {!membership.data?.features["matching-alerts"] && <p>Saved searches are free. Plus delivers new matching people and projects. <UpgradeLink feature="matching-alerts" /></p>}
       {searches.map((s) => (
         <article className="activity-row" key={s.id}>
           <div className="grow">
@@ -101,9 +105,7 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
               {s.kind === "projects" ? "Projects" : "People"}
             </span>
           </div>
-          <Link className="text-link" to={alertPath(s, alerts.data?.items)}>
-            Matching Alert
-          </Link>
+          <>{membership.data?.features["matching-alerts"] ? <Link className="text-link" to={alertPath(s, alerts.data?.items)}>Matching Alert</Link> : <UpgradeLink feature="matching-alerts">Matching alerts · Plus</UpgradeLink>}</>
           <button
             className="button subtle small"
             disabled={task.pending}
