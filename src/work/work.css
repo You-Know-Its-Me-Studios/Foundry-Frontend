@@ -453,31 +453,6 @@
   min-height: 44px;
   padding-top: 12px;
 }
-.site-more {
-  position: relative;
-}
-.site-more summary {
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  padding: 8px;
-}
-.site-more > div {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 100;
-  display: grid;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 12px;
-  min-width: 190px;
-}
-.site-more a {
-  padding: 12px;
-  min-height: 44px;
-}
 .work-home .foundry-project-spotlight {
   margin-top: 24px;
 }
@@ -516,8 +491,5 @@
   }
   .work-example {
     padding: 20px;
-  }
-  .site-more > div {
-    position: static;
   }
 }

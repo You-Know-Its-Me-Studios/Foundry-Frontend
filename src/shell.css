@@ -76,6 +76,42 @@
 .secondary-navigation a {
   color: var(--muted);
 }
+.site-more {
+  position: relative;
+  border: 0;
+  padding: 0;
+}
+.site-more > summary,
+.site-more[open] > summary {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-height: 44px;
+  padding: 8px;
+  margin: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.site-more > summary::-webkit-details-marker { display: none; }
+.site-more > div {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 100;
+  display: grid;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 12px;
+  min-width: 190px;
+}
+.site-more a {
+  padding: 12px;
+  min-height: 44px;
+}
+.site-header[data-navigation="collapsed"] .site-more > div { position: static; }
+.site-header[data-navigation="collapsed"] .secondary-navigation { align-items: flex-start; }
 .primary-navigation .alloy-entry-unread {
   min-width: 19px;
   padding: 1px 5px;

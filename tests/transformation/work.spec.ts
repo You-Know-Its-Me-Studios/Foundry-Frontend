@@ -24,6 +24,68 @@ async function login(page: Page, who: "owner" | "reviewer", app = "foundry", nex
   await expect(page).toHaveURL(new RegExp(next.split("?")[0]));
 }
 
+test("More menu stays aligned and dismisses with outside input, Escape and navigation", async ({ page }) => {
+  await mkdir("artifacts/header-menu", { recursive: true });
+  for (const signedIn of [false, true]) {
+    if (signedIn) {
+      await login(page, "owner", "foundry", "/");
+      await expect(page.locator(".account-avatar-button")).toBeVisible();
+    }
+    await page.goto("/");
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await expect(page.locator(".site-header")).toHaveAttribute("data-navigation", "inline");
+    if (signedIn) await expect(page.locator(".account-avatar-button")).toBeVisible();
+    const menu = page.locator(".site-more"), trigger = menu.locator("summary");
+    const before = await trigger.boundingBox();
+    await trigger.click();
+    await expect(menu.getByRole("link", { name: "Opportunities", exact: true })).toBeVisible();
+    expect(await trigger.boundingBox()).toEqual(before);
+    expect(await menu.evaluate(element => getComputedStyle(element).borderBottomWidth)).toBe("0px");
+    await page.screenshot({ path: `artifacts/header-menu/open-${signedIn ? "member" : "visitor"}-1440.png` });
+    await page.locator("h1").click();
+    await expect(menu).not.toHaveAttribute("open", "");
+    await trigger.click();
+    await page.keyboard.press("Escape");
+    await expect(menu).not.toHaveAttribute("open", "");
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(menu.getByRole("link", { name: "Opportunities", exact: true })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).not.toHaveAttribute("open", "");
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await page.locator(".primary-navigation a").first().focus();
+    await expect(menu).not.toHaveAttribute("open", "");
+    await trigger.click();
+    await menu.getByRole("link", { name: "Help", exact: true }).click();
+    await expect(page).toHaveURL(/\/help$/);
+    await expect(menu).not.toHaveAttribute("open", "");
+    await page.goto("/");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Open Navigation", exact: true }).click();
+    const share = page.locator(".secondary-navigation > a");
+    const shareBefore = await share.boundingBox();
+    const mobileBefore = await trigger.boundingBox();
+    await trigger.click();
+    await expect(menu.getByRole("link", { name: "Help", exact: true })).toBeVisible();
+    expect(await share.boundingBox()).toEqual(shareBefore);
+    expect(await trigger.boundingBox()).toEqual(mobileBefore);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `artifacts/header-menu/open-${signedIn ? "member" : "visitor"}-390.png` });
+    await page.mouse.click(380, 830);
+    await expect(menu).not.toHaveAttribute("open", "");
+    await page.getByRole("button", { name: "Open Navigation", exact: true }).click();
+    await trigger.click();
+    await page.keyboard.press("Escape");
+    await expect(menu).not.toHaveAttribute("open", "");
+    await expect(page.locator("#app-navigation")).toHaveAttribute("data-open", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#app-navigation")).toHaveAttribute("data-open", "false");
+    await expect(page.getByRole("button", { name: "Open Navigation", exact: true })).toBeFocused();
+  }
+});
+
 test("public keyboard focus, reduced motion and narrow reflow remain usable", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const focusEvidence: unknown[] = [];

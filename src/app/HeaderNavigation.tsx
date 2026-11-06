@@ -1,5 +1,7 @@
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { publicDestination } from "../domain/workspace-navigation";
+import { shouldDismissOnEscape } from "./keyboardShortcuts";
 
 export function HeaderNavigation({
   pathname,
@@ -14,6 +16,16 @@ export function HeaderNavigation({
   unread?: number;
   unreadError?: string;
 }) {
+  const more = useRef<HTMLDetailsElement>(null);
+  const location = useLocation();
+  useEffect(() => { more.current?.removeAttribute("open"); }, [location.key, open]);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (!more.current?.contains(event.target as Node)) more.current?.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
   return (
     <div id="app-navigation" className="site-navigation" data-open={open}>
       <nav className="primary-navigation" aria-label="Main Navigation">
@@ -53,7 +65,22 @@ export function HeaderNavigation({
       </nav>
       <nav className="secondary-navigation" aria-label="About Foundry">
         <NavLink to="/share">Share work</NavLink>
-        <details className="site-more"><summary>More</summary><div><NavLink to="/opportunities">Opportunities</NavLink><NavLink to="/marketplace">Marketplace</NavLink><NavLink to="/news">News</NavLink><NavLink to="/pricing">Pricing</NavLink><NavLink to="/help">Help</NavLink></div></details>
+        <details
+          className="site-more"
+          ref={more}
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.removeAttribute("open");
+          }}
+          onKeyDown={event => {
+            if (!event.currentTarget.open || !shouldDismissOnEscape(event.nativeEvent, event.currentTarget)) return;
+            event.preventDefault();
+            event.currentTarget.removeAttribute("open");
+            event.currentTarget.querySelector("summary")?.focus({ preventScroll: true });
+          }}
+        >
+          <summary>More</summary>
+          <div><NavLink to="/opportunities">Opportunities</NavLink><NavLink to="/marketplace">Marketplace</NavLink><NavLink to="/news">News</NavLink><NavLink to="/pricing">Pricing</NavLink><NavLink to="/help">Help</NavLink></div>
+        </details>
       </nav>
     </div>
   );
