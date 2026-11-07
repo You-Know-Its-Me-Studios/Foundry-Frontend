@@ -1,5 +1,5 @@
 import { PUBLIC_CRAWLER_GROUP } from "./crawler-policy";
-import { names, states, validDate, type Check, type State, type Incident, type Snapshot } from "./status-model";
+import { names, states, validDate, type Check, type Component, type State, type Incident, type Snapshot } from "./status-model";
 import { historyRecord, recordHistory } from "./status-history";
 import { incidentHTML, overviewHTML, statusPage } from "./status-view";
 interface StatusEnv { SITEMAPS?: R2Bucket; API_BASE_URL: string; ASSETS: Fetcher; PAYMENT_JOB_SECRET?: string }
