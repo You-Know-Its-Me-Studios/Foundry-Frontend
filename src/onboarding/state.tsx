@@ -86,7 +86,10 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   const state = useExpansion<SetupState | undefined>(
     `onboarding:${application}:${person?.id || "public"}:${enabled}`,
     () => setupServices.state(application),
-    { enabled: !!person && enabled && !isLocalMockMode },
+    {
+      enabled: !!person && enabled && !isLocalMockMode,
+      automatic: application !== "foundry",
+    },
   );
   useEffect(() => {
     if (enabled && person && !isLocalMockMode)

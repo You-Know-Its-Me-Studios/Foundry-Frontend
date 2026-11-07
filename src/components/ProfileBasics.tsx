@@ -1,7 +1,7 @@
 import type { Profile } from "../domain/models";
 import { Field } from "./ui";
 import { DisciplineSelect } from "./CollaborationFields";
-export function focusProfileField(key?: string) {
+export function focusProfileField(key?: string, options?: FocusOptions) {
   requestAnimationFrame(() => {
     const fields = [...document.querySelectorAll<HTMLElement>("[data-field]")];
     const field =
@@ -9,7 +9,7 @@ export function focusProfileField(key?: string) {
       fields.find((el) => el.querySelector("[aria-invalid=true]"));
     field
       ?.querySelector<HTMLElement>("input,textarea,select,summary,button")
-      ?.focus();
+      ?.focus(options);
   });
 }
 export function ProfileBasics({

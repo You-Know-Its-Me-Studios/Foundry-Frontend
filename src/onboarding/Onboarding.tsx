@@ -272,6 +272,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   const [input, setInput] = useState(initialState.input),
     [selected, setSelected] = useState<SetupStep>(initialState.activeStep);
   const [saving, setSaving] = useState(false),
+    [submitting, setSubmitting] = useState(false),
     [error, setError] = useState<Error>(),
     [feedback, setFeedback] = useState("");
   const [blocked, setBlocked] = useState(false),
@@ -285,6 +286,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     lastIncomplete = useRef(initialState),
     retryOperation = useRef<(() => void) | undefined>(undefined);
   const revision = useRef(initialState.revision),
+    confirmed = useRef(initialState),
     current = useRef(input),
     alive = useRef(true),
     continuing = useRef(false),
@@ -299,7 +301,9 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     ),
   );
   current.current = input;
-  const authoritative = setup.data || initialState;
+  if (setup.data && setup.data.revision >= confirmed.current.revision)
+    confirmed.current = setup.data;
+  const authoritative = confirmed.current;
   if (!authoritative.complete) lastIncomplete.current = authoritative;
   const state = authoritative.complete ? lastIncomplete.current : authoritative,
     selectedStep = state.steps.find((step) => step.id === selected);
@@ -355,36 +359,33 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     if (!blocked) setError(undefined);
   }, [input]);
   const persist = useCallback(
-    async (
-      action: "draft" | "continue",
-      at: SetupStep,
-    ): Promise<SetupState> => {
-      if (!alive.current)
-        throw new DOMException("Setup was closed.", "AbortError");
-      if (flight.current) await flight.current;
-      if (!alive.current)
-        throw new DOMException("Setup was closed.", "AbortError");
-      if (blocked) throw new Error("Reload saved setup before continuing.");
-      if (
-        !pending.current &&
-        action === "draft" &&
-        JSON.stringify(fields(at, current.current)) === saved.current.get(at)
-      )
-        return setup.data || initialState;
-      const request = pending.current || {
-        revision: revision.current,
-        requestId: crypto.randomUUID(),
-        action,
-        step: at,
-        ...structuredClone(fields(at, current.current)),
-      };
-      pending.current = request;
-      setSaving(true);
-      setError(undefined);
-      const operation = setupServices
-        .save(request, application)
-        .then((result) => {
+    (action: "draft" | "continue", at: SetupStep): Promise<SetupState> => {
+      // Each caller queues behind the complete drain, including edits made in flight.
+      const previous = flight.current;
+      const operation: Promise<SetupState> = (async () => {
+        if (previous) await previous;
+        while (true) {
+          if (!alive.current)
+            throw new DOMException("Setup was closed.", "AbortError");
+          if (blocked) throw new Error("Reload saved setup before continuing.");
+          if (
+            !pending.current &&
+            action === "draft" &&
+            JSON.stringify(fields(at, current.current)) ===
+              saved.current.get(at)
+          )
+            return confirmed.current;
+          const request = pending.current || {
+            revision: revision.current,
+            requestId: crypto.randomUUID(),
+            action,
+            step: at,
+            ...structuredClone(fields(at, current.current)),
+          };
+          pending.current = request;
+          const result = await setupServices.save(request, application);
           revision.current = result.revision;
+          confirmed.current = result;
           pending.current = undefined;
           saved.current.set(
             request.step,
@@ -394,8 +395,24 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
             setup.update(result);
             setFeedback(request.action === "draft" ? "Progress saved." : "");
           }
-          return result;
-        })
+          // A retried request keeps its original ID/payload. Only acknowledge that
+          // snapshot; newer local changes are sent with the returned revision.
+          const {
+            revision: _revision,
+            requestId: _requestId,
+            action: savedAction,
+            step: savedStep,
+            ...snapshot
+          } = request;
+          if (
+            savedStep === at &&
+            savedAction === action &&
+            JSON.stringify(fields(at, current.current)) ===
+              JSON.stringify(snapshot)
+          )
+            return result;
+        }
+      })()
         .catch((cause) => {
           if (cause instanceof ServiceError && cause.code !== "STORAGE") {
             pending.current = undefined;
@@ -408,37 +425,60 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
                 ? cause
                 : new Error("Setup could not be saved. Try again."),
             );
+            if (action === "draft" && !continuing.current && !closing.current)
+              retryOperation.current = () => {
+                void persist("draft", at).catch(() => undefined);
+              };
             if (
+              action === "continue" &&
               cause instanceof ServiceError &&
               Object.keys(cause.fields).length
             )
-              focusProfileField(Object.keys(cause.fields)[0]);
+              focusProfileField(Object.keys(cause.fields)[0], {
+                preventScroll: true,
+              });
           }
           throw cause;
         })
         .finally(() => {
-          flight.current = undefined;
-          if (alive.current) setSaving(false);
+          if (flight.current === operation) {
+            flight.current = undefined;
+            if (alive.current) setSaving(false);
+          }
         });
       flight.current = operation;
-      const result = await operation;
-      if (
-        request.step !== at ||
-        request.action !== action ||
-        JSON.stringify(fields(at, current.current)) !== saved.current.get(at)
-      )
-        return persist(action, at);
-      return result;
+      setSaving(true);
+      setError(undefined);
+      return operation;
     },
-    [setup.update, initialState, blocked, application],
+    [setup.update, blocked, application],
   );
   useEffect(() => {
-    if (!dirty || blocked || autosavePaused || saving || error) return;
+    if (
+      !dirty ||
+      blocked ||
+      autosavePaused ||
+      saving ||
+      submitting ||
+      error ||
+      closing.current
+    )
+      return;
     const timer = setTimeout(() => {
       void persist("draft", step).catch(() => undefined);
     }, 800);
     return () => clearTimeout(timer);
-  }, [input, dirty, blocked, autosavePaused, saving, error, step, persist]);
+  }, [
+    input,
+    dirty,
+    blocked,
+    autosavePaused,
+    saving,
+    submitting,
+    error,
+    step,
+    persist,
+  ]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       if (
@@ -454,28 +494,39 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [step]);
   const changeStep = async (target: SetupStep) => {
+    retryOperation.current = () => void changeStep(target);
     const targetIndex = state.steps.findIndex((item) => item.id === target);
     if (
-      saving ||
+      continuing.current ||
+      closing.current ||
+      childBusy ||
       !state.steps.some((item) => item.id === target && item.available) ||
       (firstDirty >= 0 && targetIndex > firstDirty)
     )
       return;
+    continuing.current = true;
+    setSubmitting(true);
     try {
-      if (dirty) await persist("draft", step);
+      if (dirty || flight.current) await persist("draft", step);
       setSelected(target);
       setError(undefined);
       setFeedback("");
     } catch {
       /* The unchanged form and save error remain visible. */
+    } finally {
+      continuing.current = false;
+      if (alive.current) setSubmitting(false);
     }
   };
   const advance = async () => {
     retryOperation.current = () => void advance();
-    if (saving || photoUploading || blocked || continuing.current) return;
+    if (photoUploading || blocked || continuing.current || closing.current)
+      return;
     continuing.current = true;
+    setSubmitting(true);
     try {
-      if (!authoritative.complete && dirty) await persist("draft", step);
+      if (!authoritative.complete && (dirty || flight.current))
+        await persist("draft", step);
       let result = authoritative.complete
         ? authoritative
         : await persist(
@@ -515,7 +566,10 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
         );
     } finally {
       continuing.current = false;
-      if (alive.current) setCompleting(false);
+      if (alive.current) {
+        setCompleting(false);
+        setSubmitting(false);
+      }
     }
   };
   const close = async () => {
@@ -523,17 +577,21 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     if (closing.current || !alive.current || continuing.current || childBusy)
       return;
     closing.current = true;
+    setSubmitting(true);
     try {
       if (flight.current) await flight.current;
-      if (!authoritative.complete && dirty) await persist("draft", step);
+      if (!authoritative.complete && (dirty || flight.current))
+        await persist("draft", step);
       navigate("/", { replace: true });
       requestAnimationFrame(() =>
         document
           .querySelector<HTMLAnchorElement>('header a[href="/"]')
-          ?.focus(),
+          ?.focus({ preventScroll: true }),
       );
     } catch {
       closing.current = false;
+    } finally {
+      if (alive.current) setSubmitting(false);
     }
   };
   const reload = async () => {
@@ -577,6 +635,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
         );
       }
       revision.current = value.revision;
+      confirmed.current = value;
       pending.current = undefined;
       setBlocked(false);
       saved.current = new Map(
@@ -630,7 +689,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
         step={step}
         stepIndex={stepIndex}
         visibleSteps={visibleSteps}
-        saving={saving || childBusy || completing}
+        saving={submitting || childBusy || completing}
         blocked={blocked}
         errors={errors}
         error={error || setup.error}
@@ -990,7 +1049,9 @@ function FoundrySetupView({
         "Set Up Your Profile";
   useEffect(() => {
     body.current?.scrollTo({ top: 0 });
-    document.getElementById("setup-step-heading")?.focus();
+    document
+      .getElementById("setup-step-heading")
+      ?.focus({ preventScroll: true });
   }, [step]);
   const profile = input.profile;
   const changeProfile = (patch: Partial<SetupDraft>) =>
@@ -1061,7 +1122,9 @@ function FoundrySetupView({
                           setInput((previous) => ({
                             ...previous,
                             goals: checked
-                              ? [...previous.goals, goal.id]
+                              ? previous.goals.includes(goal.id)
+                                ? previous.goals
+                                : [...previous.goals, goal.id]
                               : previous.goals.filter((id) => id !== goal.id),
                             ...(goal.id === "sell" && !checked
                               ? { salesIntent: undefined }
