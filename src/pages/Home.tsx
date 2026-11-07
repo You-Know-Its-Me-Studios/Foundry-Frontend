@@ -59,7 +59,7 @@ export function Home() {
     ...data.blockedPeople.map((person) => person.id),
     ...(data.session.profileId ? [data.session.profileId] : []),
   ];
-  const [spotlight] = homeProjects(data.projects, data.roles, excludedPeople);
+  const [spotlight] = homeProjects(data.projects, data.roles, excludedPeople, route.counts);
   return (
     <HomeView
       start={start}

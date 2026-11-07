@@ -2,6 +2,7 @@ import { availableStep, prerequisiteIssues, projectWorkflowIssues } from "../dom
 import {
   matchesWeekly,
   recruitmentPolicy,
+  recruitmentAvailability,
   roleDisciplines,
   syncRecruitmentSummary,
   hasPublicRecruitment,
@@ -172,10 +173,12 @@ export class MockFoundry implements FoundryServices {
     const p = find(d.projects, r.projectId, "Project");
     if ((!authorizedRecruitment && !this.accessible(d, p, actorId)) || d.profiles.find(profile => profile.id === actorId)?.blockedIds.includes(p.ownerId))
       throw new ServiceError("NOT_FOUND", "This project is unavailable.");
-    if (!recruitmentPolicy(p, r)[action])
+    const policy = recruitmentPolicy(p, r, d.memberships.filter(m => m.roleId === r.id).length);
+    const admission = recruitmentAvailability(p, r, { viewerId: actorId, members: d.memberships.filter(m => m.roleId === r.id).length, member: d.memberships.some(member => member.projectId === p.id && member.profileId === actorId) });
+    if (action === "apply" ? admission.state !== "bid" : !policy[action])
       throw new ServiceError(
         "CONFLICT",
-        recruitmentPolicy(p, r).reason ||
+        (action === "apply" ? admission.reason : policy.reason) ||
           "This role is not open for this action.",
       );
     if (
@@ -494,7 +497,7 @@ export class MockFoundry implements FoundryServices {
           (!filters.earlyAccess ||
             String(!!p.earlyAccess) === filters.earlyAccess) &&
           (!filters.applicationAccess ||
-            p.applicationAccess === filters.applicationAccess) &&
+            p.applicationAccess === filters.applicationAccess && (filters.applicationAccess !== "open-applications" || p.recruitment === "active")) &&
           (!filters.recruitmentType ||
             p.recruitmentType === filters.recruitmentType)
         );
@@ -940,7 +943,7 @@ export class MockFoundry implements FoundryServices {
         if (!this.accessible(d, p, actorId) || !recruitmentPolicy(p).interest)
           throw new ServiceError(
             "CONFLICT",
-            "This project is not accepting project bids.",
+            "This project is not accepting interest messages.",
           );
         if (
           p.ownerId === actor.id ||
@@ -951,7 +954,7 @@ export class MockFoundry implements FoundryServices {
         )
           throw new ServiceError(
             "PERMISSION",
-            "You cannot send a project bid to this project.",
+            "You cannot send an interest message to this project.",
           );
         const old = d.expressionsOfInterest.find(
           (e) =>
@@ -960,7 +963,7 @@ export class MockFoundry implements FoundryServices {
             e.status !== "withdrawn",
         );
         if (old) return old;
-        assertText(input.message, 30, "Project Bid", 3000);
+        assertText(input.message, 30, "Interest Message", 3000);
         const e = {
           id: id("interest"),
           projectId: p.id,
@@ -981,7 +984,7 @@ export class MockFoundry implements FoundryServices {
       }),
     reviewInterest: (interestId, action) =>
       this.transact("recruitment.reviewInterest", (d, actorId) => {
-        const e = find(d.expressionsOfInterest, interestId, "Project Bid");
+        const e = find(d.expressionsOfInterest, interestId, "Interest");
         if (action === "withdrawn") {
           if (e.personId !== this.actor(d, actorId).id)
             throw new ServiceError(
@@ -992,7 +995,7 @@ export class MockFoundry implements FoundryServices {
         if (e.status === "withdrawn")
           throw new ServiceError(
             "CONFLICT",
-            "This project bid was withdrawn.",
+            "This interest message was withdrawn.",
           );
         if (e.status === action) return;
         e.status = action;
@@ -1001,8 +1004,8 @@ export class MockFoundry implements FoundryServices {
           d,
           action === "reviewed" ? e.personId : p.ownerId,
           action === "reviewed"
-            ? `${p.name} reviewed your project bid`
-            : "A project bid was withdrawn",
+            ? `${p.name} reviewed your interest`
+            : "An interest message was withdrawn",
           p.name,
           action === "reviewed"
             ? "/workspace/recruitment?tab=interest"
@@ -1012,6 +1015,8 @@ export class MockFoundry implements FoundryServices {
     apply: (input) =>
       this.transact("recruitment.apply", (d, actorId) => {
         const actor = this.actor(d, actorId);
+        const prior = d.applications.find(application => application.roleId === input.roleId && application.applicantId === actor.id && !["withdrawn", "declined"].includes(application.status));
+        if (prior) return prior;
         const { r, p } = this.roleAvailable(d, input.roleId, actorId, "apply");
         if (!this.connected(d, p.ownerId, actor.id))
           throw new ServiceError(

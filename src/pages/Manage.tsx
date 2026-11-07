@@ -149,9 +149,9 @@ function ProjectManagement() {
             </section>
             <div className="management-stats">
               <Link className="management-stat" to={`/manage/${p.id}/recruitment`}>
-                <span>Open Roles</span>
+                <span>Roles</span>
                 <strong>
-                  {counts?.openRoles ?? roles.filter((r) => r.status === "open").length}
+                  {roles.length}
                 </strong>
               </Link>
               <Link className="management-stat" to={`/manage/${p.id}/team`}>
@@ -212,7 +212,7 @@ function ProjectManagement() {
       ) : tab === "recruitment" ? (
         <>
           <div className="section-heading">
-            <h2>Open Roles & Applications</h2>
+            <h2>Roles & Project Bids</h2>
             {owner && (
               <Link
                 className="button subtle"
@@ -229,13 +229,13 @@ function ProjectManagement() {
           {owner && <RecruitmentSettings key={`${p.id}:${p.editingRevision ?? 0}`} project={p} />}
           {owner && (
             <section>
-              <h2>Project Bids</h2>
+              <h2>Interest Messages</h2>
               <InterestList projectId={p.id} />
             </section>
           )}
           <div className="manage-role-list">
             {roles.map((r) => (
-              <section className="panel" key={r.id}>
+              <section className="panel" key={r.id} id={`role-${r.id}`}>
                 <div className="section-heading">
                   <div>
                     <h3>{r.title}</h3>
@@ -253,7 +253,7 @@ function ProjectManagement() {
                         Recruitment Plan & Screening
                       </Link>
                     )}
-                    <Badge>{enumLabel(r.status)}</Badge>
+                    <Badge>{recruitmentPolicy(p, r, counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length).label}</Badge>
                     {owner && (
                       <button
                         className="button subtle small"

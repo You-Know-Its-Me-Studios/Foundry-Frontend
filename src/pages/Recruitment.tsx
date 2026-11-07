@@ -104,7 +104,7 @@ export function Recruitment() {
       <PageHead
         variant="operational"
         title="Recruitment"
-        body="Apply or invite, discuss the work, review an offer and accept its terms to join."
+        body="Submit a project bid or send interest, discuss the work, then review and accept an offer to join."
       />
       <div className="actions"><Link className="button subtle small" to={`/workspace/shortlists${project ? `?project=${project}` : ""}`}>Shortlists · Pro</Link><Link to="/workspace/collaboration-history">Collaboration history</Link></div>
       <div className="tab-bar" role="group" aria-label="Recruitment Type">
@@ -116,9 +116,7 @@ export function Recruitment() {
             onClick={() => set("tab", t)}
           >
             {t === "interest"
-              ? isDemoMode
-                ? "Project Bids"
-                : "Expressions of Interest"
+              ? "Interest Messages"
               : controlLabel(t)}
 
           </button>
@@ -329,6 +327,7 @@ export function OfferEditor({
   );
 }
 export function ApplicationDetail() {
+  const { counts } = useRouteData();
   const { applicationId } = useParams();
   const { data, services } = useApp();
   const person = usePerson()!;
@@ -481,7 +480,7 @@ export function ApplicationDetail() {
                       onClick={() => setCompose(true)}
                       disabled={
                         task.pending ||
-                        !(p && r && recruitmentPolicy(p, r).offer) ||
+                        !(p && r && recruitmentPolicy(p, r, counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length).offer) ||
                         r?.status !== "open"
                       }
                     >
@@ -603,6 +602,7 @@ export function ApplicationDetail() {
   );
 }
 export function InvitationDetail() {
+  const { counts } = useRouteData();
   const { invitationId } = useParams();
   const { data, services } = useApp();
   const person = usePerson()!;
@@ -719,7 +719,7 @@ export function InvitationDetail() {
                     className="button full"
                     onClick={() => setCompose(true)}
                     disabled={
-                      !(p && r && recruitmentPolicy(p, r).offer) ||
+                      !(p && r && recruitmentPolicy(p, r, counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length).offer) ||
                       r?.status !== "open"
                     }
                   >
@@ -743,6 +743,7 @@ export function InvitationDetail() {
   );
 }
 export function OfferDetail() {
+  const { counts } = useRouteData();
   const { offerId } = useParams();
   const { data, services } = useApp();
   const person = usePerson()!;
@@ -765,7 +766,7 @@ export function OfferDetail() {
   const p = data.projects.find((p) => p.id === o.projectId);
   const r = data.roles.find((r) => r.id === o.roleId);
   const recipient = o.recipientId === person.id;
-  const available = !!p && !!r && recruitmentPolicy(p, r).offer;
+  const available = !!p && !!r && recruitmentPolicy(p, r, counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length).offer;
   return (
     <div className="foundry-offer">
       <Link className="back-link" to="/workspace/recruitment?tab=offers">

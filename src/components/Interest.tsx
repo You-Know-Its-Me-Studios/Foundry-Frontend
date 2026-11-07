@@ -1,45 +1,32 @@
+import { useRecruitment } from "./useRecruitment";
 import { PageNavigation } from "./PageNavigation";
 import { ScopedData, useRouteData } from "../app/data";
 import { openAlloyConversation } from "../alloy/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isDemoMode } from "../services/api";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Project } from "../domain/models";
-import { recruitmentPolicy } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { Badge, Empty, ErrorBox, Field, Modal, Pending } from "./ui";
 
-export function InterestAction({ project }: { project: Project }) {
-  const { data, services } = useApp(),
+export function InterestAction({ project, autoOpen = true }: { project: Project; autoOpen?: boolean }) {
+  const { services } = useApp(),
     person = usePerson(),
     task = useTask();
   const [params] = useSearchParams();
-  const [open, setOpen] = useState(!!person && params.get("interest") === "1");
+  const [open, setOpen] = useState(autoOpen && !!person && params.get("interest") === "1");
   const [message, setMessage] = useState("");
-  if (!recruitmentPolicy(project).interest || person?.id === project.ownerId)
-    return null;
-  const sent = data.expressionsOfInterest.some(
-    (e) =>
-      e.projectId === project.id &&
-      e.personId === person?.id &&
-      e.status !== "withdrawn",
-  );
-  if (sent)
-    return (
-      <Link className="button subtle" to="/workspace/recruitment?tab=interest">
-        {isDemoMode ? "View Project Bid" : "View Interest"}
-      </Link>
-    );
-  if (!person)
-    return (
-      <Link
-        className="button"
-        to={`/sign-in?next=${encodeURIComponent(`/projects/${project.id}?interest=1`)}`}
-      >
-        Express Interest
-      </Link>
-    );
+  const location = useLocation(), availability = useRecruitment(project);
+  const wantsInterest = params.get("interest") === "1";
+  useEffect(() => { if (autoOpen && wantsInterest && person?.id) setOpen(true); }, [autoOpen, wantsInterest, person?.id]);
+  const returnQuery = new URLSearchParams(location.search);
+  returnQuery.set("interest", "1");
+  const returnTo = `${location.pathname}?${returnQuery}${location.hash}`;
+  if (availability.state === "interest-sent") return <Link className="button subtle" to={availability.href!}>View Your Interest</Link>;
+  if (availability.state === "verify") return <Link className="button subtle" to={`/verify-email?next=${encodeURIComponent(returnTo)}`}>Verify Email to Send Interest</Link>;
+  if (availability.state !== "interest") return null;
+  if (!person) return <Link className="button" to={`/sign-in?next=${encodeURIComponent(returnTo)}`}>Sign In to Express Interest</Link>;
   return (
     <>
       <button className="button" onClick={() => setOpen(true)}>
@@ -110,14 +97,8 @@ function InterestListBody({ projectId, direction = "all", onPage }: { projectId?
   if (!items.length)
     return (
       <Empty
-        title={
-          isDemoMode ? "No Project Bids Yet" : "No Expressions of Interest Yet"
-        }
-        body={
-          isDemoMode
-            ? "Project Bids to projects marked Open to Interest will appear here."
-            : ""
-        }
+        title="No Interest Messages Yet"
+        body="Free interest messages to interest-only projects will appear here."
         action={
           !isDemoMode ? (
             <Link className="button" to="/projects?recruitments=interest">
@@ -192,7 +173,7 @@ function InterestListBody({ projectId, direction = "all", onPage }: { projectId?
                     )
                   }
                 >
-                  {isDemoMode ? "Withdraw Project Bid" : "Withdraw Interest"}
+                  Withdraw Interest
                 </button>
               )}
             </div>

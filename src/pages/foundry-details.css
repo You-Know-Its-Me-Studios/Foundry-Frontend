@@ -132,3 +132,8 @@
 .person-detail .profile-portfolio-overview .detail-section { display: flex; flex-wrap: wrap; align-items: baseline; gap:8px 16px; margin:0 0 16px; padding:0; border: 0; background: none; }
 .person-detail .profile-portfolio-overview h2 { font-size:18px; margin:0; }
 .person-detail .profile-portfolio-overview .actions { margin:0; }
+
+/* Recruitment actions retain room for labels and explanations on narrow panels. */
+.project-detail-page .role-card, .project-role-preview { flex-wrap: wrap; }
+.project-role-preview > .button { flex-basis: 100%; white-space: normal; }
+.project-detail-page .role-card > .button { max-width: 100%; white-space: normal; }

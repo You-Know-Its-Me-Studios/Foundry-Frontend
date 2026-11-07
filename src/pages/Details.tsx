@@ -1,3 +1,4 @@
+import { useRecruitment } from "../components/useRecruitment";
 import { projectListingImageIds } from "../domain/project-media";
 import { ListingImageCarousel } from "../components/ListingImages";
 import { PageFrame } from "../components/PageFrame";
@@ -47,7 +48,7 @@ import {
   Users,
 } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
-import type { Profile, Role } from "../domain/models";
+import type { Profile, Project, Role } from "../domain/models";
 import { compensationLabel } from "../domain/validation";
 import {
   Avatar,
@@ -71,17 +72,20 @@ import {
 } from "../components/ui";
 export function ProjectDetail() {
   const { projectId } = useParams();
-  const location = useLocation();
   const { data } = useApp();
-  const routeState = useRouteData();
-  const person = usePerson();
-  const p = data.projects.find((p) => p.id === projectId);
-  useEngagementTracking("project", p?.id);
+  const project = data.projects.find(value => value.id === projectId);
+  useEngagementTracking("project", project?.id);
+  return project ? <ProjectDetailBody projectId={project.id} /> : <RecruitmentHistory projectId={projectId} />;
+}
+function ProjectDetailBody({ projectId }: { projectId: string }) {
+  const { data } = useApp(), location = useLocation(), routeState = useRouteData(), person = usePerson();
+  const p = data.projects.find(project => project.id === projectId)!;
+  const roles = data.roles.filter(role => role.projectId === p.id);
+  const recruitment = useRecruitment(p);
   const sectionFromHash = location.hash.slice(1), sectionFromQuery = new URLSearchParams(location.search).get("tab") || "overview";
   const selectedSection = ["evidence", "roles", "updates", "team"].includes(sectionFromHash) ? sectionFromHash : ["evidence", "roles", "updates", "team"].includes(sectionFromQuery) ? sectionFromQuery : "overview";
   const sectionDestination = (section: string) => { const query = new URLSearchParams(location.search); section === "overview" ? query.delete("tab") : query.set("tab", section); query.delete("page"); query.delete("collection"); return { pathname: location.pathname, search: query.size ? `?${query}` : "", hash: "" }; };
-  if (!p) return <Unavailable label="Project" />;
-  const roles = data.roles.filter((r) => r.projectId === p.id);
+
   const owner = data.profiles.find((x) => x.id === p.ownerId);
   const team = data.memberships.filter((m) => m.projectId === p.id);
   const updates = data.updates.filter(
@@ -101,13 +105,9 @@ export function ProjectDetail() {
               ))}
               <Badge>{enumLabel(p.stage)}</Badge>
               {p.earlyAccess && <Badge>Early Access</Badge>}
-              <Badge>
-                {enumLabel(p.applicationAccess || "open-applications")}
-              </Badge>
+              <Badge>{recruitment.label}</Badge>
               <Badge>{enumLabel(p.recruitmentType || "fixed")}</Badge>
-              <Badge tone={p.recruitment === "active" ? "active" : "neutral"}>
-                {p.status === "draft" ? "Draft" : enumLabel(p.recruitment)}
-              </Badge>
+              {p.status === "draft" && <Badge>Draft</Badge>}
             </div>
             <h1>{p.name}</h1>
             <p className="lede">{p.tagline}</p>
@@ -128,7 +128,7 @@ export function ProjectDetail() {
       </div>
       <div className="project-section-navigation">
         <div className="container">
-          <nav className="anchor-nav" aria-label="Project Sections">{[["overview", "Overview"], ["evidence", "Work You Can Inspect"], ["roles", `Open Roles (${roles.filter(role => role.status === "open").length})`], ["updates", "Updates"], ["team", "Team"]].map(([key, label]) => <Link key={key} to={sectionDestination(key)} aria-current={selectedSection === key ? "location" : undefined}>{label}</Link>)}
+          <nav className="anchor-nav" aria-label="Project Sections">{[["overview", "Overview"], ["evidence", "Work You Can Inspect"], ["roles", `${p.recruitment === "interest" ? "Planned Roles" : "Roles"} (${recruitment.roleCount})`], ["updates", "Updates"], ["team", "Team"]].map(([key, label]) => <Link key={key} to={sectionDestination(key)} aria-current={selectedSection === key ? "location" : undefined}>{label}</Link>)}
           </nav>
         </div>
       </div>
@@ -185,14 +185,10 @@ export function ProjectDetail() {
             <div className="section-heading">
               <h2>Where You Could Contribute</h2>
               <Badge>
-                {roles.filter((r) => r.status === "open").length} open
+                {p.recruitment === "interest" ? `${recruitment.roleCount} planned` : `${recruitment.openRoles.length} accepting bids`}
               </Badge>
             </div>
-            {!recruitmentPolicy(p).apply && (
-              <div className="info-box">
-                {recruitmentPolicy(p).reason}
-              </div>
-            )}
+            <p className="info-box">{recruitment.reason}</p>
             {roles.length ? (
               roles.map((r) => (
                 <article className="role-card" key={r.id}>
@@ -217,13 +213,7 @@ export function ProjectDetail() {
                       {weeklyLabel(r.terms)} · {r.terms.duration}
                     </span>
                   </div>
-                  <BrowseLink
-                    className="icon-button"
-                    aria-label={`View ${r.title} role`}
-                    to={`/projects/${p.id}/roles/${r.id}`}
-                  >
-                    <ArrowRight size={23} />
-                  </BrowseLink>
+                  <RoleRecruitmentAction project={p} role={r} />
                 </article>
               ))
             ) : (
@@ -320,8 +310,13 @@ export function ProjectDetail() {
           {selectedSection === "overview" && <><Freshness projectId={p.id} /><ProjectExtras projectId={p.id} /></>}
         </div>
         <aside className="project-sidebar">
-          <section className="sidebar-box project-contribution-summary"><h2>Where You Could Contribute</h2><p>{recruitmentPolicy(p).reason}</p>{roles.filter(role => role.status === "open").slice(0, 3).map(role => <BrowseLink key={role.id} to={`/projects/${p.id}/roles/${role.id}`} className="project-role-preview"><FileText size={25} /><span><strong>{role.title}</strong><span>{role.description}</span><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><ArrowRight size={18} /></BrowseLink>)}<Link className="button full" to={sectionDestination("roles")}>View Open Roles</Link><div className="actions project-save-actions"><SaveButton kind="project" targetId={p.id} />
-            </div><InterestAction project={p} /></section>
+          <section className="sidebar-box project-contribution-summary">
+            <h2>{p.recruitment === "interest" ? "Interest Before Recruitment" : "Recruitment"}</h2>
+            <p>{recruitment.reason}</p>
+            {recruitment.openRoles.slice(0, 3).map(role => <div className="project-role-preview" key={role.id}><FileText size={25} /><span><strong>{role.title}</strong><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><RoleRecruitmentAction project={p} role={role} /></div>)}
+            {recruitment.state === "interest" ? <InterestAction project={p} /> : recruitment.href && <Link className="button full" to={recruitment.href}>{recruitment.action}</Link>}
+            <div className="actions project-save-actions"><SaveButton kind="project" targetId={p.id} /></div>
+          </section>
           <section className="sidebar-box"><div className="section-heading"><h2>Team <span className="muted">({routeState.counts?.memberships ?? team.length})</span></h2><Link className="text-link" to={sectionDestination("team")}>View Team →</Link></div><div className="project-team-preview">{team.map(member => { const profile = data.profiles.find(profile => profile.id === member.profileId); return profile ? <Link key={member.id} to={`/people/${profile.id}`}><Avatar person={profile} size="medium" /><span>{profile.name}</span></Link> : <span key={member.id}>Private Profile</span>; })}</div></section>
           {updates.length > 0 && <section className="sidebar-box"><div className="section-heading"><h2>{Number(new URLSearchParams(location.search).get("page") || 1) === 1 ? "Latest Update" : "Project Update"}</h2><DateLabel value={updates[0].createdAt} /></div><h3>{updates[0].title}</h3><p>{updates[0].body}</p><Link className="text-link" to={sectionDestination("updates")}>Read Updates →</Link></section>}
           <details className="sidebar-box project-metadata"><summary>Project Details</summary>
@@ -385,22 +380,26 @@ export function ProjectDetail() {
 export function RoleDetail() {
   const { projectId, roleId } = useParams();
   const { data } = useApp();
-  const person = usePerson();
   const r = data.roles.find(
     (r) => r.id === roleId && r.projectId === projectId,
   );
   const p = data.projects.find((p) => p.id === projectId);
-  if (!r || !p) return <Unavailable label="Role" />;
-  const available = recruitmentPolicy(p, r).apply;
-  const application = data.applications.find(
-    (a) =>
-      a.roleId === r.id &&
-      a.applicantId === person?.id &&
-      !["withdrawn", "declined"].includes(a.status),
-  );
-  const member = data.memberships.some(
-    (m) => m.projectId === p.id && m.profileId === person?.id,
-  );
+  if (!r || !p) return <RecruitmentHistory projectId={projectId} roleId={roleId} />;
+  return <RoleDetailBody project={p} role={r} />;
+}
+function RecruitmentHistory({ projectId, roleId }: { projectId?: string; roleId?: string }) {
+  const { data } = useApp(), person = usePerson();
+  const application = data.applications.find(record => record.projectId === projectId && (!roleId || record.roleId === roleId) && record.applicantId === person?.id && !["withdrawn", "declined"].includes(record.status));
+  const offer = data.offers.find(record => record.projectId === projectId && (!roleId || record.roleId === roleId) && record.recipientId === person?.id && ["pending", "changes requested", "accepted"].includes(record.status));
+  const invitation = data.invitations.find(record => record.projectId === projectId && (!roleId || record.roleId === roleId) && record.recipientId === person?.id && ["pending", "conversation"].includes(record.status));
+  const action = application ? { label: "View Your Bid/Application", href: `/workspace/applications/${application.id}` } : offer ? { label: "View Your Offer", href: `/workspace/offers/${offer.id}` } : invitation ? { label: "View Your Invitation", href: `/workspace/invitations/${invitation.id}` } : undefined;
+  if (!action) return <Unavailable label={roleId ? "Role" : "Project"} />;
+  return <PageFrame><Empty title="Recruitment Unavailable" body="This project or role is no longer publicly recruiting. Your existing recruitment record remains available." action={<Link className="button" to={action.href}>{action.label}</Link>} /></PageFrame>;
+}
+function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role }) {
+  const person = usePerson();
+  const recruitment = useRecruitment(p, r);
+  const available = recruitment.apply;
   return (
     <PageFrame className="role-detail detail-page">
       <Link className="back-link" to={`/projects/${p.id}#roles`}>
@@ -415,11 +414,7 @@ export function RoleDetail() {
             ))}
             <Badge>{enumLabel(r.relationship)}</Badge>
             <Badge tone={available ? "active" : "neutral"}>
-              {available
-                ? "Accepting applications"
-                : r.status === "closed"
-                  ? "Role closed"
-                  : enumLabel(p.recruitment)}
+              {recruitment.label}
             </Badge>
           </div>
           <h1>{r.title}</h1>
@@ -443,7 +438,7 @@ export function RoleDetail() {
             />
           </section>
           <section className="detail-section">
-            <h2>After You Apply</h2>
+            <h2>The Recruitment Process</h2>
             <ol className="process-list">
               <li>
                 The owner reviews your relevant examples and working
@@ -460,65 +455,22 @@ export function RoleDetail() {
             </ol>
           </section>
         </div>
-        <aside className="application-panel">
-          <h2>Apply to This Role</h2>
-          {!available ? (
-            <Empty
-              icon="recruitment"
-              title={
-                r.status === "closed"
-                  ? "This Role Is Closed"
-                  : p.applicationAccess === "invite-only"
-                    ? "Invite Only"
-                    : enumLabel(p.recruitment)
-              }
-              body={
-                recruitmentPolicy(p, r).reason ||
-                "This role is not accepting applications."
-              }
-              action={
-                <Link className="button subtle" to={`/projects/${p.id}`}>
-                  View Project
-                </Link>
-              }
-            />
-          ) : !person ? (
-            <>
-              <p className="muted">Sign In to apply.</p>
-              <Link
-                className="button full"
-                to={`/sign-in?next=${encodeURIComponent(`/projects/${p.id}/roles/${r.id}`)}`}
-              >
-                {isDemoMode ? "Enter Demo & Apply" : "Sign In & Apply"}{" "}
-                <ArrowRight size={18} />
-              </Link>
-            </>
-          ) : member ? (
-            <>
-              <p>You’re already part of this project.</p>
-              <Link className="button subtle" to={`/manage/${p.id}/team`}>
-                View Your Team
-              </Link>
-            </>
-          ) : application ? (
-            <>
-              <Badge tone="active">
-                Application {enumLabel(application.status)}
-              </Badge>
-              <Link
-                className="button full"
-                to={`/workspace/applications/${application.id}`}
-              >
-                View Application <ArrowRight size={18} />
-              </Link>
-            </>
-          ) : (
-            <ApplicationForm role={r} />
-          )}
+        <aside className="application-panel" id="application">
+          <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
+          {p.demo && <p className="small muted">{isDemoMode ? "Local example: participation stays in this preview." : "Example project: participation follows the recruitment state and account permissions shown here."}</p>}
+          {recruitment.state === "bid" ? <ApplicationForm role={r} /> : <>
+            <p>{recruitment.reason}</p>
+            {recruitment.state === "interest" ? <InterestAction project={p} /> : recruitment.href && <Link className="button full" to={recruitment.href}>{recruitment.action}<ArrowRight size={18} /></Link>}
+          </>}
         </aside>
       </div>
     </PageFrame>
   );
+}
+function RoleRecruitmentAction({ project, role }: { project: Project; role: Role }) {
+  const recruitment = useRecruitment(project, role);
+  if (recruitment.state === "interest") return <InterestAction project={project} autoOpen={false} />;
+  return recruitment.href ? <Link className="button subtle" to={recruitment.href}>{recruitment.action}<ArrowRight size={17} /></Link> : <span className="small muted">{recruitment.reason}</span>;
 }
 function ApplicationForm({ role }: { role: Role }) {
   return <ScopedData scope="profile-edit" query={{ collection: "profile" }} wait><ApplicationFields role={role} /></ScopedData>;
@@ -547,7 +499,7 @@ function ApplicationFields({ role }: { role: Role }) {
       event.returnValue = "";
     }
   });
-  if (!person.portfolio.length) return <section id="application" className="form-stack">
+  if (!person.portfolio.length) return <section className="form-stack">
     <h3>Add a Work Sample Before Applying</h3>
     <p>Applications need an example of your work. Add a work sample to your profile, then return to this role to write your application.</p>
     <Link className="button" to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(location.pathname + location.search + (location.hash || "#application"))}`}>Add a Work Sample</Link>
@@ -559,7 +511,6 @@ function ApplicationFields({ role }: { role: Role }) {
       <div className="actions"><button className="button subtle" type="button" onClick={() => blocker.reset()}>Keep Writing</button><button className="button danger" type="button" onClick={() => blocker.proceed()}>Leave Without Submitting</button></div>
     </Modal>}
     <form
-      id="application"
       className="form-stack"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
@@ -572,7 +523,7 @@ function ApplicationFields({ role }: { role: Role }) {
           });
           submitted.current = true;
           navigate(`/workspace/applications/${a.id}`);
-        }, "Application submitted.");
+        }, "Project bid submitted.");
       }}
     >
       <Field
@@ -661,7 +612,7 @@ function InviteForm({ person, onClose, onPage }: { person: Profile; onClose: () 
           (p) =>
             p.id === r.projectId &&
             p.ownerId === actor?.id &&
-            recruitmentPolicy(p, r).invite,
+            recruitmentPolicy(p, r, state.counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length).invite,
         ) &&
         !data.memberships.some(
           (m) => m.projectId === r.projectId && m.profileId === person.id,

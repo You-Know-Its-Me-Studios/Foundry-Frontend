@@ -1,3 +1,4 @@
+import { isRecruitingRole } from "./collaboration";
 import type { Project, Role } from "./models";
 export function projectSearchPath(query: string) {
   const value = query.trim();
@@ -9,6 +10,7 @@ export function homeProjects(
   projects: Project[],
   roles: Role[],
   excludedPeople: readonly string[] = [],
+  counts: Record<string, number> = {},
 ) {
   return projects
     .filter(
@@ -22,9 +24,9 @@ export function homeProjects(
     .map((project) => ({
       project,
       role: roles.find(
-        (r) => r.projectId === project.id && r.status === "open",
+        (r) => r.projectId === project.id && isRecruitingRole(project, r, counts[`role:${r.id}`] || 0),
       ),
     }))
-    .filter(({ project, role }) => role || project.recruitment === "interest")
+    .filter(({ role }) => !!role)
     .slice(0, 1);
 }

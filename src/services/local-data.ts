@@ -1,3 +1,4 @@
+import { hasPublicRecruitment, isRecruitingRole } from "../domain/collaboration";
 import type { ViewData } from "../domain/models";
 import type { DataQuery, DataScope, ScopedView } from "./data";
 
@@ -17,13 +18,18 @@ export async function localData(scope: DataScope, query: DataQuery = {}, signal?
   const self = source.profiles.find(person => person.id === actor);
   if (self) add("profiles", [self]);
   const collection = String(query.collection || "");
-  const projects = (ids: string[]) => { const rows = source.projects.filter(project => ids.includes(project.id)); add("projects", rows); add("roles", source.roles.filter(role => ids.includes(role.projectId))); add("profiles", source.profiles.filter(person => rows.some(project => project.ownerId === person.id))); };
+  const projects = (ids: string[]) => { const rows = source.projects.filter(project => ids.includes(project.id)); add("projects", rows); const roles = source.roles.filter(role => ids.includes(role.projectId)); add("roles", roles);
+    view.counts = { ...view.counts, ...Object.fromEntries(roles.map(role => [`role:${role.id}`, source.memberships.filter(member => member.roleId === role.id).length])) };
+    for (const project of rows) project.openRoleCount = roles.filter(role => role.projectId === project.id && isRecruitingRole(project, role, view.counts?.[`role:${role.id}`] || 0)).length; add("profiles", source.profiles.filter(person => rows.some(project => project.ownerId === person.id))); };
   if (scope === "home") {
-    const rows = source.projects.filter(project => project.ownerId !== actor && !self?.blockedIds.includes(project.ownerId) && project.status === "published" && project.visibility === "public" && ["active", "interest"].includes(project.recruitment) && (project.recruitment === "interest" || source.roles.some(role => role.projectId === project.id && role.status === "open")));
+    const rows = source.projects.filter(project => project.ownerId !== actor && !self?.blockedIds.includes(project.ownerId) && hasPublicRecruitment(project) && source.roles.some(role => role.projectId === project.id && isRecruitingRole(project, role, source.memberships.filter(member => member.roleId === role.id).length)));
     projects(paginate("projects", rows).map(project => project.id));
   } else if (scope === "project") {
     const id = String(query.targetId || ""); projects([id]);
     for (const key of ["updates", "milestones", "memberships", "applications", "invitations", "offers", "expressionsOfInterest"] as const) add(key, paginate(key, source[key].filter(row => row.projectId === id)));
+    add("memberships", source.memberships.filter(member => member.projectId === id && member.profileId === actor));
+    add("applications", source.applications.filter(application => application.projectId === id && application.applicantId === actor && !["withdrawn", "declined"].includes(application.status)));
+    add("expressionsOfInterest", source.expressionsOfInterest.filter(interest => interest.projectId === id && interest.personId === actor && interest.status !== "withdrawn"));
     add("profiles", source.profiles.filter(person => view.memberships.some(member => member.profileId === person.id) || view.applications.some(application => application.applicantId === person.id)));
   } else if (scope === "person") {
     const id = String(query.targetId || ""); add("profiles", source.profiles.filter(person => person.id === id));

@@ -1,3 +1,4 @@
+import { useRecruitment } from "./useRecruitment";
 import { fileReady, inspectionPending, inspectionFailed, inspectionNeedsReview, inspectionBlocked, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
 import { PageFrame } from "./PageFrame";
 import { projectCoverMediaId } from "../domain/project-media";
@@ -614,7 +615,8 @@ export function ProjectCard({
   const roles = data.roles.filter(
     (r) => r.projectId === project.id && r.status === "open",
   );
-  const openRoleCount = project.openRoleCount ?? roles.length;
+  const recruitment = useRecruitment(project);
+  const openRoleCount = recruitment.roleCount;
   const compensationKinds = project.compensationKinds ?? [
     ...new Set(roles.flatMap((role) => role.compensation.kinds)),
   ];
@@ -645,14 +647,9 @@ export function ProjectCard({
       </p>
       <BrowseMetadata>
         <span>
-          {project.recruitment === "active"
-            ? `${openRoleCount} Open ${openRoleCount === 1 ? "Role" : "Roles"}`
-            : enumLabel(project.recruitment)}
+          {project.recruitment === "interest" ? "Interest only · bids not open" : project.recruitment === "active" && openRoleCount === 0 ? "No roles accepting bids" : recruitment.label}
         </span>
-        {project.recruitment === "active" &&
-          project.applicationAccess === "invite-only" && (
-            <span>Invite Only</span>
-          )}
+        {project.recruitment === "active" && openRoleCount > 0 && <span>{openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}</span>}
         {compensationKinds.map((kind) => (
           <span key={kind}>{enumLabel(kind)}</span>
         ))}

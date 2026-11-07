@@ -76,7 +76,7 @@ export const RECRUITMENT_OPTIONS = [
 ] as const;
 export type Recruitment = (typeof RECRUITMENT_OPTIONS)[number][0];
 export const APPLICATION_ACCESS = [
-  ["open-applications", "Open Applications"],
+  ["open-applications", "Open Project Bids"],
   ["invite-only", "Invite Only"],
 ] as const;
 export const RECRUITMENT_TYPES = [
@@ -174,41 +174,63 @@ export function hasPublicRecruitment(project: Pick<Project, "status" | "visibili
 export function isRecruitingRole(project: Pick<Project, "recruitmentType">, role: Pick<Role, "status" | "seats">, members = 0) {
   return role.status === "open" && (project.recruitmentType === "ongoing" || members < role.seats);
 }
-export function recruitmentPolicy(p: Project, r?: Role) {
-  const publicProject =
-    p.status === "published" && !p.hidden && p.visibility === "public";
-  const roleOpen = !r || r.status === "open";
-  return {
-    interest: publicProject && p.recruitment === "interest",
-    apply:
-      publicProject &&
-      roleOpen &&
-      p.recruitment === "active" &&
-      p.applicationAccess !== "invite-only",
-    invite:
-      publicProject &&
-      roleOpen &&
-      ["active", "interest"].includes(p.recruitment),
-    offer:
-      publicProject &&
-      roleOpen &&
-      ["active", "reviewing"].includes(p.recruitment),
-    reason: !publicProject
-      ? "This project is not open for recruitment."
-      : !roleOpen
-        ? "This role is closed."
-        : p.recruitment === "active" && p.applicationAccess === "invite-only"
-          ? "This project accepts invitations only."
-          : {
-              interest:
-                "The owner is accepting project bids before opening applications.",
-              reviewing: "The owner is reviewing existing applications.",
-              paused: "Recruitment is paused.",
-              filled: "The advertised positions are filled.",
-              closed: "Recruitment is closed.",
-              active: "Applications are open.",
-            }[p.recruitment],
-  };
+export function recruitmentPolicy(p: Project, r?: Role, members = 0) {
+  const publicProject = p.status === "published" && !p.hidden && p.visibility === "public";
+  const roleOpen = !r || isRecruitingRole(p, r, members);
+  const apply = publicProject && roleOpen && p.recruitment === "active" && p.applicationAccess !== "invite-only";
+  let label: string, reason: string;
+  if (!publicProject) {
+    label = "Recruitment unavailable"; reason = "This project is not open for recruitment.";
+  } else if (!roleOpen) {
+    label = r?.status === "closed" ? "Role closed" : "Role filled";
+    reason = r?.status === "closed" ? "This role is closed." : "This role has no remaining places.";
+  } else {
+    const state = {
+      interest: ["Interest only · bids not open", "Project bids are not open yet. You can send a free interest message to the owner."],
+      active: p.applicationAccess === "invite-only" ? ["Invite only", "The owner is recruiting by invitation. You cannot submit an unsolicited bid."] : ["Accepting project bids", "Submit a project bid for an available role."],
+      reviewing: ["Reviewing existing bids", "The owner is reviewing existing bids; new bids are not open."],
+      paused: ["Recruitment paused", "Recruitment is paused; new bids are not open."],
+      filled: ["Recruitment filled", "The advertised positions are filled."],
+      closed: ["Recruitment closed", "Recruitment is closed."],
+    }[p.recruitment];
+    [label, reason] = state;
+  }
+  return { apply, interest: publicProject && p.recruitment === "interest", invite: publicProject && roleOpen && ["active", "interest"].includes(p.recruitment), offer: publicProject && roleOpen && ["active", "reviewing"].includes(p.recruitment), label, reason };
+}
+export interface RecruitmentViewer {
+  viewerId?: string | null;
+  members?: number;
+  member?: boolean;
+  blocked?: boolean;
+  verified?: boolean;
+  participationRestriction?: string;
+  application?: { id: string; status: string };
+  interest?: { id: string; status: string };
+  invitation?: { id: string; status: string };
+  offer?: { id: string; status: string };
+}
+/** One availability decision for links, forms and server proposal admission.
+ * Demo provenance alone never grants or removes participation permissions. */
+export function recruitmentAvailability(p: Project, r?: Role, viewer: RecruitmentViewer = {}) {
+  const policy = recruitmentPolicy(p, r, viewer.members);
+  const rolePath = r ? `/projects/${p.id}/roles/${r.id}#application` : `/projects/${p.id}?tab=roles`;
+  const result = (state: string, action: string, reason: string, href?: string) => ({ ...policy, state, action, reason, href });
+  if (viewer.viewerId === p.ownerId) return result("owner", r ? "Manage Role" : "Manage Recruitment", "You own this project. Manage recruitment and review incoming bids.", `/manage/${p.id}/recruitment${r ? `#role-${r.id}` : ""}`);
+  if (viewer.member) return result("member", "Open Project Workspace", "You already belong to this project.", `/manage/${p.id}`);
+  if (viewer.application && !["withdrawn", "declined"].includes(viewer.application.status)) return result("application", "View Your Bid/Application", "Your existing bid is available in Recruitment.", `/workspace/applications/${viewer.application.id}`);
+  if (viewer.offer && ["pending", "changes requested", "accepted"].includes(viewer.offer.status)) return result("offer", "View Your Offer", "Review the current offer and its terms.", `/workspace/offers/${viewer.offer.id}`);
+  if (viewer.invitation && ["pending", "conversation"].includes(viewer.invitation.status)) return result("invitation", "View Your Invitation", "Respond to your existing invitation.", `/workspace/invitations/${viewer.invitation.id}`);
+  if (viewer.blocked) return result("unavailable", "Recruitment unavailable", "This project is unavailable for new bids or interest messages.");
+  if (viewer.participationRestriction) return result("restricted", "Participation unavailable", viewer.participationRestriction);
+  if (policy.interest && (!r || r.status === "open")) {
+    if (viewer.interest && viewer.interest.status !== "withdrawn") return result("interest-sent", "View Your Interest", "Your free interest message has been sent. Project bids are not open yet.", `/workspace/recruitment?tab=interest&project=${encodeURIComponent(p.id)}`);
+    if (viewer.viewerId && viewer.verified === false) return result("verify", "Verify Email to Send Interest", "Verify your email before sending a free interest message.", `/verify-email?next=${encodeURIComponent(rolePath)}`);
+    return result("interest", "Express Interest", policy.reason);
+  }
+  if (!policy.apply) return result("unavailable", policy.label, policy.reason);
+  if (!viewer.viewerId) return result("sign-in", "Sign In to Submit a Bid", "Sign in to submit a project bid for this role.", `/sign-in?next=${encodeURIComponent(rolePath)}`);
+  if (viewer.verified === false) return result("verify", "Verify Email to Submit a Bid", "Verify your email before submitting a project bid.", `/verify-email?next=${encodeURIComponent(rolePath)}`);
+  return result("bid", "Submit Project Bid", policy.reason, rolePath);
 }
 export function syncRecruitmentSummary(p: Project, roles: Role[]) {
   if (

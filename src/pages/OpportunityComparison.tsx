@@ -11,7 +11,7 @@ import {
   ProjectMedia,
 } from "../components/ui";
 import { MultiSelect } from "../components/ProfileFeatures";
-import { weeklyLabel } from "../domain/collaboration";
+import { weeklyLabel, recruitmentPolicy } from "../domain/collaboration";
 import { useExpansion, expansionServices } from "../app/expansion";
 export function OpportunityComparison() {
   const { data: base } = useApp(),
@@ -65,10 +65,10 @@ export function OpportunityComparison() {
                 <h2>
                   <Link to={`/projects/${id}`}>{p.name}</Link>
                 </h2>
-                <Badge>{p.recruitment}</Badge>
+                <Badge>{recruitmentPolicy(p, role, role ? selectedRecords.data?.counts?.[`role:${role.id}`] ?? data.memberships.filter(member => member.roleId === role.id).length : 0).label}</Badge>
                 {role ? (
                   <>
-                    <Field label={`Opening in ${p.name}`}>
+                    <Field label={`Role in ${p.name}`}>
                       <select
                         value={role.id}
                         onChange={(e) => {
@@ -97,13 +97,13 @@ export function OpportunityComparison() {
                     <ComparisonPlan projectId={p.id} roleId={role.id} />
                     <Link
                       className="button subtle"
-                      to={`/projects/${p.id}/roles/${role.id}`}
+                      to={`/projects/${p.id}/roles/${role.id}#application`}
                     >
-                      View Opening
+                      View Recruitment
                     </Link>
                   </>
                 ) : (
-                  <p>No openings are listed.</p>
+                  <p>No roles are listed.</p>
                 )}
               </section>
             );
