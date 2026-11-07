@@ -97,11 +97,6 @@ export function TimeZoneOptions({ value }: { value?: string }) {
       {sections.map((section) => (
         <Fragment key={section.id}>
           <hr className="timezone-divider" aria-hidden="true" />
-          {section.id === "all" && (
-            <option className="timezone-section" value="__all" disabled>
-              All Time Zones
-            </option>
-          )}
           {section.groups.map((group, index) => (
             <Fragment key={group.region}>
               <optgroup label={group.region}>
