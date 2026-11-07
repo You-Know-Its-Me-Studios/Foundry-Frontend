@@ -1,3 +1,4 @@
+import { DueFollowups } from "../member-tools/Organizer";
 import { CourseThumbnail } from "../courses/CourseMedia";
 import { useExpansion } from "../app/expansion";
 import { controlLabel } from "../components/ui";
@@ -93,6 +94,8 @@ export function Dashboard() {
   const continuing = learning.data?.items.find(item => item.status !== "unavailable" && item.status !== "completed");
   return <div className="foundry-dashboard">
     <PageHead variant="operational" title="Home" eyebrow={`Welcome, ${person.name.split(" ")[0]}`} actions={<Link className="button" to="/projects/new"><Plus size={17} />Start a Project</Link>} />
+    <Link className="button subtle" to="/projects/new?import=1">Import Existing Project</Link>
+    <DueFollowups />
     <div className="workspace-home-top"><section className="workspace-attention"><h2>Needs Your Attention</h2>{workspace?.attention.length ? <div className="workspace-attention-list">{workspace.attention.map(item => <Link className="workspace-attention-row" key={item.href} to={item.href}><span className="workspace-attention-icon"><CheckCircle size={23} /></span><strong>{item.label}</strong><Badge>{item.count}</Badge><ArrowRight size={18} /></Link>)}</div> : <p className="muted">You’re caught up. Your next invitations, applications and project activity will appear here.</p>}</section>
       <aside className="workspace-start"><h2>Start Something</h2><Link to="/projects/new">Start a Project<ArrowRight size={17} /></Link><Link to="/workspace/learning">Sessions, Challenges & Feedback<ArrowRight size={17} /></Link><Link to="/workspace/creator">Create a Resource<ArrowRight size={17} /></Link><Link to="/workspace/teams">Explore Your Hubs<ArrowRight size={17} /></Link>{!workspace?.areas.includes("storefront") && <Link to="/marketplace/sell">Start Selling<ArrowRight size={17} /></Link>}</aside>
     </div>

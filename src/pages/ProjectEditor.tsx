@@ -1,3 +1,4 @@
+import { ImportExistingProject } from "../member-tools/ImportProject";
 import { TemplateControls, useUpgradeDraft } from "../components/MembershipTools";
 import { projectListingImageIds } from "../domain/project-media";
 import { ListingImageManager } from "../components/ListingImages";
@@ -372,6 +373,14 @@ function Editor() {
           title="Start a Project"
           body="Give it a name to save a private draft. Prepare the evidence and opening when you are ready."
         />
+        <ImportExistingProject initiallyOpen={params.get("import") === "1"} create={async imported => {
+          const next: ProjectInput = { ...liveProjectDraft(blank()), name: imported.name.slice(0, 80), tagline: imported.tagline, overview: imported.overview, visibility: "private", status: "draft", evidence: [...(imported.source ? [{ title: "Imported Source Repository", url: imported.source }] : []), ...imported.links].slice(0, 25).map(link => ({ id: `evidence-${crypto.randomUUID()}`, title: link.title, description: "Imported source link; ownership and rights are not verified.", kind: "technical / design work" as const, visibility: "private" as const, url: link.url })) };
+          const project = await services.projects.save(next, [], undefined, 0);
+          setInput(next); setRoles([]); setSavedId(project.id); expectedRevision.current = project.editingRevision ?? 0; setBaseline(JSON.stringify({ input: next, roles: [] }));
+          allowLeave.current = true;
+          navigate(`/projects/${project.id}/edit?step=0`, { replace: true });
+          setTimeout(() => { allowLeave.current = false; }, 0);
+        }} />
         <form
           className="panel form-stack"
           onSubmit={(e) => {

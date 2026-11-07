@@ -1,3 +1,4 @@
+import { RecruitmentCardTools } from "../member-tools/RecruitmentTools";
 import { FoundryRichText } from "../components/FoundryRichText";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
@@ -226,6 +227,7 @@ function ProjectManagement() {
           {!recruitmentPolicy(p).apply && (
             <div className="info-box">{recruitmentPolicy(p).reason}</div>
           )}
+          {owner && <RecruitmentCardTools projectId={p.id} />}
           {owner && <RecruitmentSettings key={`${p.id}:${p.editingRevision ?? 0}`} project={p} />}
           {owner && (
             <section>

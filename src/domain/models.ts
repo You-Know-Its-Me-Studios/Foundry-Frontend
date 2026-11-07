@@ -276,6 +276,8 @@ export interface ExpressionOfInterest {
   createdAt: ISODate;
 }
 export interface Application {
+  firstOwnerResponseAt?: ISODate;
+  withdrawnAt?: ISODate;
   id: Id;
   projectId: Id;
   roleId: Id;

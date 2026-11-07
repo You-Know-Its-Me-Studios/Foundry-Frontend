@@ -1,0 +1,14 @@
+.member-tools { margin-block: 20px; min-width: 0; padding-block: 16px; border-block: 1px solid var(--line); }
+.member-tools summary { cursor: pointer; font-weight: 600; padding-block: 10px; }
+.member-tools h3 { margin-block: 12px 8px; }
+.member-tool-controls, .member-tools .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.member-tool-controls > .field { flex: 1 1 220px; }
+.member-tool-list { list-style: none; padding: 0; }
+.member-tool-list > li { border-bottom: 1px solid var(--line); padding-block: 18px; overflow-wrap: anywhere; }
+.member-tools textarea { width: 100%; }
+.recruitment-card-preview { display: block; max-width: 100%; height: auto; margin-block: 16px; }
+.member-tools .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+.professional-profile-fields { display: grid; gap: 12px; max-height: 50vh; overflow-y: auto; padding: 4px; }
+.professional-profile-fields label { display: flex; gap: 10px; align-items: start; }
+
+.import-preview { max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px solid var(--line); }

@@ -1,3 +1,6 @@
+import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
+import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
+import { SaveOpportunity } from "../member-tools/Organizer";
 import { useRecruitment } from "../components/useRecruitment";
 import { projectListingImageIds } from "../domain/project-media";
 import { ListingImageCarousel } from "../components/ListingImages";
@@ -315,6 +318,8 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             <p>{recruitment.reason}</p>
             {recruitment.openRoles.slice(0, 3).map(role => <div className="project-role-preview" key={role.id}><FileText size={25} /><span><strong>{role.title}</strong><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><RoleRecruitmentAction project={p} role={role} /></div>)}
             {recruitment.state === "interest" ? <InterestAction project={p} /> : recruitment.href && <Link className="button full" to={recruitment.href}>{recruitment.action}</Link>}
+            <SaveOpportunity key={p.id} projectId={p.id} />
+            <OwnerResponsiveness ownerId={p.ownerId} />
             <div className="actions project-save-actions"><SaveButton kind="project" targetId={p.id} /></div>
           </section>
           <section className="sidebar-box"><div className="section-heading"><h2>Team <span className="muted">({routeState.counts?.memberships ?? team.length})</span></h2><Link className="text-link" to={sectionDestination("team")}>View Team →</Link></div><div className="project-team-preview">{team.map(member => { const profile = data.profiles.find(profile => profile.id === member.profileId); return profile ? <Link key={member.id} to={`/people/${profile.id}`}><Avatar person={profile} size="medium" /><span>{profile.name}</span></Link> : <span key={member.id}>Private Profile</span>; })}</div></section>
@@ -456,6 +461,8 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
           </section>
         </div>
         <aside className="application-panel" id="application">
+          <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
+          <OwnerResponsiveness ownerId={p.ownerId} />
           <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
           {p.demo && <p className="small muted">{isDemoMode ? "Local example: participation stays in this preview." : "Example project: participation follows the recruitment state and account permissions shown here."}</p>}
           {recruitment.state === "bid" ? <ApplicationForm role={r} /> : <>
@@ -797,6 +804,8 @@ export function PersonDetail() {
           </>}
         </div>
       </div>
+      <ProfessionalProfile key={profile.id} profile={profile} />
+      <OwnerResponsiveness ownerId={profile.id} />
       <nav className="profile-tabs" aria-label="Profile Sections">{[["overview", "Overview"], ["work", "Work Samples"], ["experience", "Experience"]].map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => { const next = new URLSearchParams(params); value === "overview" ? next.delete("tab") : next.set("tab", value); setParams(next); }}>{label}</button>)}</nav>
       <div className="profile-body">
         <div>

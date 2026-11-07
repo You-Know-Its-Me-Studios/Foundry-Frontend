@@ -1,3 +1,4 @@
+import { SaveOpportunity } from "../member-tools/Organizer";
 import { FoundryRichText } from "../components/FoundryRichText";
 import { mergeView, useRelatedData } from "../app/data";
 import { Link, useSearchParams } from "react-router-dom";
@@ -95,6 +96,7 @@ export function OpportunityComparison() {
                       opportunities={role.opportunities}
                     />
                     <ComparisonPlan projectId={p.id} roleId={role.id} />
+                    <SaveOpportunity key={`${p.id}:${role.id}`} projectId={p.id} roleId={role.id} />
                     <Link
                       className="button subtle"
                       to={`/projects/${p.id}/roles/${role.id}#application`}

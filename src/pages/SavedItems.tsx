@@ -1,3 +1,4 @@
+import { OpportunityOrganizer } from "../member-tools/Organizer";
 import { LearningEmpty } from "../courses/LearningEmpty";
 import { useRouteData } from "../app/data";
 import { CourseBookmarkGallery } from "../courses/CourseCatalog";
@@ -63,6 +64,7 @@ export function SavedItems() {
       <nav className="tab-bar wrapped-tabs bookmarks-navigation" aria-label="Bookmarks">
         {[
           ["projects", "Projects"],
+          ["organizer", "Opportunity Organizer"],
           ["people", "People"],
           ["resources", "Resources"],
           ["courses", "Courses"],
@@ -79,8 +81,8 @@ export function SavedItems() {
         ))}
         <span className="bookmarks-related-links"><Link to="/workspace/searches">Saved Searches</Link><Link to="/workspace/following">Following</Link></span>
       </nav>
-      {tab !== "courses" && <h2 className="bookmarks-count">{tab === "projects" ? `${pages.projects?.total ?? projects.length} Saved Projects` : tab === "people" ? `${pages.people?.total ?? people.length} Saved People` : tab === "resources" ? resources.data ? `${resources.data.total} Saved Resources` : "Saved Resources" : tab === "products" ? products.data?.pages?.products ? `${products.data.pages.products.total} Products in Your Wishlist` : "Product Wishlist" : "Bookmarks"}</h2>}
-      {tab === "projects" ? (
+      {!["courses", "organizer"].includes(tab) && <h2 className="bookmarks-count">{tab === "projects" ? `${pages.projects?.total ?? projects.length} Saved Projects` : tab === "people" ? `${pages.people?.total ?? people.length} Saved People` : tab === "resources" ? resources.data ? `${resources.data.total} Saved Resources` : "Saved Resources" : tab === "products" ? products.data?.pages?.products ? `${products.data.pages.products.total} Products in Your Wishlist` : "Product Wishlist" : "Bookmarks"}</h2>}
+      {tab === "organizer" ? <OpportunityOrganizer /> : tab === "projects" ? (
         projects.length ? (
           <div className="browse-grid saved-gallery">
             {projects.map((p) => (
