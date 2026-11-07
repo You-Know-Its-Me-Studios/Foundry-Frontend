@@ -22,7 +22,7 @@ export function ProjectBidCost() {
   if (isLocalMockMode) return null;
   if (state.error) return <ErrorBox error={state.error} retry={() => void state.refresh()} />;
   if (!state.data) return <p role="status">Loading project bid balance…</p>;
-  return <div className="project-bid-cost"><UsageWarnings metric="project-bids" /><strong>{state.data.unlimited ? "Project bids included with your existing full access" : "1 project bid on successful submission"}</strong>{!state.data.unlimited && <span>{state.data.remaining} bids available</span>}<p>Failed submissions and retries are not charged. Editing, replies, negotiation and messages use no additional bids.</p>{!state.data.unlimited && state.data.remaining < 1 && <Link to="/workspace/billing">Review project bids and memberships</Link>}</div>;
+  return <div className="project-bid-cost"><UsageWarnings metric="project-bids" /><strong>{state.data.unlimited ? "Project bids included with your existing full access" : "1 project bid on successful submission"}</strong>{!state.data.unlimited && <span>{state.data.remaining} project bids available</span>}<p>Failed submissions and retries are not charged. Editing, replies, negotiation and messages use no additional project bids.</p>{!state.data.unlimited && state.data.remaining < 1 && <Link to="/workspace/billing">Review project bids and memberships</Link>}</div>;
 }
 export function RolePlanPanel({
   projectId,

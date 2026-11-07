@@ -329,7 +329,7 @@ export function Billing() {
               >
                 {a.entitlements.introductionsUnlimited && (
                   <p>
-                    Your existing full access includes project bids. Your purchased bid
+                    Your existing full access includes project bids. Your purchased project bid
                     balances are preserved.
                   </p>
                 )}
@@ -337,7 +337,7 @@ export function Billing() {
                   <div>
                     <dt>
                       {a.entitlements.introductionsUnlimited
-                        ? "Stored Included Bids"
+                        ? "Stored Included Project Bids"
                         : "Included"}
                     </dt>
                     <dd>{a.entitlements.included}</dd>
@@ -661,8 +661,8 @@ export function Billing() {
           title="Cancel Membership Renewal?"
           body={
             a?.entitlements.fullAccess
-              ? "This cancels your existing paid membership renewal. Your complimentary access, purchases and unused purchased bids are preserved."
-              : "Your membership continues through the paid period. Your profile, projects, messages, purchases and unused purchased bids are preserved."
+              ? "This cancels your existing paid membership renewal. Your complimentary access, purchases and unused purchased project bids are preserved."
+              : "Your membership continues through the paid period. Your profile, projects, messages, purchases and unused purchased project bids are preserved."
           }
           confirmLabel="Cancel Renewal"
           onClose={() => setCancel(false)}

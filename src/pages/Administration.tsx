@@ -200,7 +200,7 @@ export function Administration() {
                     : t === "orders"
                       ? "Orders & Refunds"
                       : t === "credits"
-                        ? "Credit Adjustments"
+                        ? "Project Bid Adjustments"
                         : t === "reports"
                           ? "Reports"
                           : t === "pricing"
@@ -623,11 +623,11 @@ export function Administration() {
                   });
                 }}
               >
-                <h2>Credit Adjustment</h2>
+                <h2>Project Bid Adjustment</h2>
                 <Field label="Member">
                   <PersonSelect value={profileId} onChange={setProfileId} required />
                 </Field>
-                <Field label="Credits to Add or Remove">
+                <Field label="Project Bids to Add or Remove">
                   <input
                     required
                     type="number"

@@ -85,7 +85,7 @@ export function Pricing() {
         {person && <SellerSavings annual={annual} />}
         <section className="commerce-commercial-copy" id="marketplace-plans">
           <h2>What the allowances cover</h2>
-          <p>Only a successful new project or role proposal consumes a bid. Editing, replies, negotiation and messaging consume no additional bids. Free allowances reset each calendar month in UTC; paid allowances follow your monthly subscription anniversary, including annual memberships. Unused included project bids and Flux credits do not roll over.</p>
+          <p>Only a successful new project or role proposal consumes one project bid. Editing, replies, negotiation and messaging consume no additional project bids. Free allowances reset each calendar month in UTC; paid allowances follow your monthly subscription anniversary, including annual memberships. Unused included project bids and Flux credits do not roll over.</p>
           <p>Storage is one quota for your Foundry, Alloy, course, and marketplace uploads, including retained versions and generated variants. Products you bought and platform-owned files do not count. Free products do not use paid-product capacity.</p>
           <p>After your paid entitlement ends, excess personal uploads have a 30-day grace period. My Files shows the deadline and removal schedule. Select files to keep, download or delete them, or restore capacity. Excess eligible uploads are then deleted oldest first; excess paid listings become inactive. Required buyer deliveries and historical records are preserved.</p>
         </section>

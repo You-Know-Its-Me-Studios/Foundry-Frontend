@@ -315,7 +315,7 @@ export function FluxBillingScreen() {
       ) : (
         state.data && (
           <>
-            {!state.data.eligible && <section className="alloy-flux-section"><h2>Flux is included with Plus and Pro</h2><p>Free includes basic Alloy messaging and Hub participation, with no included Flux actions or credits. Previously purchased access keeps its original terms.</p><Link className="alloy-primary button" to={state.data.upgradeHref}>Compare Plus and Pro<ArrowUpRight size={17} /></Link></section>}
+            {!state.data.eligible && <section className="alloy-flux-section"><h2>Flux is included with Plus and Pro</h2><p>Free includes recruitment and support conversations, plus access to active project collaborations after an offer is accepted and project membership is confirmed. Full Alloy access requires Plus or Pro. Free includes no Flux actions or credits. Previously purchased access keeps its original terms.</p><Link className="alloy-primary button" to={state.data.upgradeHref}>Compare Plus and Pro<ArrowUpRight size={17} /></Link></section>}
             {state.data.fullAccess && (
               <section className="alloy-flux-section">
                 <h2>Your Access</h2>

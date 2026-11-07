@@ -217,7 +217,7 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
   const result = (state: string, action: string, reason: string, href?: string) => ({ ...policy, state, action, reason, href });
   if (viewer.viewerId === p.ownerId) return result("owner", r ? "Manage Role" : "Manage Recruitment", "You own this project. Manage recruitment and review incoming bids.", `/manage/${p.id}/recruitment${r ? `#role-${r.id}` : ""}`);
   if (viewer.member) return result("member", "Open Project Workspace", "You already belong to this project.", `/manage/${p.id}`);
-  if (viewer.application && !["withdrawn", "declined"].includes(viewer.application.status)) return result("application", "View Your Bid/Application", "Your existing bid is available in Recruitment.", `/workspace/applications/${viewer.application.id}`);
+  if (viewer.application && !["withdrawn", "declined"].includes(viewer.application.status)) return result("application", "View Your Bid", "Your existing bid is available in Recruitment.", `/workspace/applications/${viewer.application.id}`);
   if (viewer.offer && ["pending", "changes requested", "accepted"].includes(viewer.offer.status)) return result("offer", "View Your Offer", "Review the current offer and its terms.", `/workspace/offers/${viewer.offer.id}`);
   if (viewer.invitation && ["pending", "conversation"].includes(viewer.invitation.status)) return result("invitation", "View Your Invitation", "Respond to your existing invitation.", `/workspace/invitations/${viewer.invitation.id}`);
   if (viewer.blocked) return result("unavailable", "Recruitment unavailable", "This project is unavailable for new bids or interest messages.");
