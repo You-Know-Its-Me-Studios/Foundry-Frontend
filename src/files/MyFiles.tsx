@@ -417,16 +417,7 @@ function FilesContent() {
                 </div>
               )}
             </div>
-            <ErrorBox error={error || state.error} />
-            {state.error && (
-              <button
-                type="button"
-                className="text-link"
-                onClick={() => void state.refresh()}
-              >
-                Retry Files
-              </button>
-            )}
+            <ErrorBox error={error || state.error} retry={state.error ? () => void state.refresh() : undefined} />
             {chosen.length > 0 && (
               <div
                 className="my-files-bulk"
@@ -910,7 +901,14 @@ function fileType(row: FileRow) {
   if (row.mime === "text/markdown") return "Markdown";
   if (row.mime?.startsWith("text/")) return "Text";
   if (row.mime === "application/pdf") return "PDF";
-  return row.mime || "File";
+  if (row.mime?.startsWith("audio/")) return "Audio";
+  if (row.mime?.startsWith("video/")) return "Video";
+  if (row.mime?.startsWith("model/")) return "3D Model";
+  if (row.mime?.startsWith("font/")) return "Font";
+  if (["application/zip", "application/x-zip-compressed", "application/x-7z-compressed", "application/gzip", "application/x-tar"].includes(row.mime || "")) return "Archive";
+  if (row.mime === "application/json") return "JSON Document";
+  if (row.mime === "application/wasm") return "WebAssembly File";
+  return "File";
 }
 function FileGlyph({ row, size }: { row: FileRow; size: number }) {
   const Icon =
