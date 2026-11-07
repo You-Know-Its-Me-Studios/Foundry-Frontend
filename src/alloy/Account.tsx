@@ -367,7 +367,7 @@ export function AlloyAccountEditor({ refreshWorkspace = true }: { refreshWorkspa
                       key={provider}
                       href={authClient.reauthenticationURL(
                         provider as "google" | "github",
-                        alloyPath("/alloy/settings/account"),
+                        "/alloy/settings/account",
                       )}
                     >
                       Confirm with {provider === "google" ? "Google" : "GitHub"}
