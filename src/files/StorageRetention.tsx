@@ -7,7 +7,7 @@ import { ErrorBox, Confirm } from "../components/ui";
 import { fileApi, type FileSource } from "./api";
 
 type Upload = { id: string; source: FileSource; key: string; name: string; bytes: number; createdAt: string; protected: boolean; pendingDelivery: boolean; eligible: boolean; keep: boolean; scheduled: boolean; quotaDeleteStartedAt?: string };
-type Retention = { usedBytes: number; protectedBytes: number; limitBytes: number | null; startsAt?: string; deadline?: string; overQuota: boolean; policyPending: boolean; policy: string; files: Upload[]; total: number; products: { id: string; title: string; state: string; keep: boolean }[]; productTotal: number; listingLimit: number | null; nextAllowanceAt?: string; nextStorageBytes?: number };
+type Retention = { designation?: string; tier?: string; usedBytes: number; protectedBytes: number; limitBytes: number | null; startsAt?: string; deadline?: string; overQuota: boolean; policyPending: boolean; policy: string; files: Upload[]; total: number; products: { id: string; title: string; state: string; keep: boolean }[]; productTotal: number; listingLimit: number | null; nextAllowanceAt?: string; nextStorageBytes?: number };
 const size = (bytes: number) => `${(bytes / 1e9).toLocaleString(undefined, { maximumFractionDigits: 3 })} GB`;
 export function StorageRetention() {
   const [page, setPage] = useState(1), [busy, setBusy] = useState(false), [error, setError] = useState<Error>(), [remove, setRemove] = useState<Upload>();
@@ -16,8 +16,7 @@ export function StorageRetention() {
   const choose = (source: FileSource | "listing", id: string, keep: boolean) => run(() => request("/files/retention/choices", "POST", { items: [{ source, id, keep }] }));
   const value = state.data;
   if (!value) return <aside className="info-box">{state.loading ? <p role="status">Loading storage and listing limits…</p> : <ErrorBox error={state.error} retry={() => void state.refresh()} />}</aside>;
-  return <details className="storage-retention panel" open={value.overQuota || undefined}>
-    <summary>Storage and listing limits · {size(value.usedBytes)}{value.limitBytes === null ? " · existing paid access" : ` of ${size(value.limitBytes)}`}</summary>
+  return <section className="storage-summary panel"><div className="section-heading"><h2>Storage: {(value.usedBytes / 1e9).toFixed(2)} GB used / {value.limitBytes === null ? "Unlimited" : `${Number((value.limitBytes / 1e9).toFixed(2))} GB included`}</h2><span>{value.designation || (value.tier ? value.tier[0].toUpperCase() + value.tier.slice(1) : "Membership")}</span></div>{value.limitBytes !== null && <progress aria-label="Storage used" max={value.limitBytes || 1} value={Math.min(value.usedBytes, value.limitBytes || 1)} />}<details className="storage-retention" open={value.overQuota || undefined}><summary>Storage and Listing Details</summary>
     <p>One personal allowance across Foundry, Alloy, courses and marketplace, including retained versions and generated variants. Protected delivery retention: {size(value.protectedBytes)}, separate from personal capacity and unavailable for new personal reuse.</p>
     {value.overQuota && <p role="status">Additional uploads are blocked. {value.deadline ? <>Choose files to keep before <time dateTime={value.deadline}>{new Date(value.deadline).toLocaleString()} ({value.deadline})</time>.</> : "Your prospective removal window begins after the updated Terms apply to your account; no removal deadline has been backdated."}</p>}
     {!value.overQuota && value.nextStorageBytes !== undefined && <p>Your next allowance is {size(value.nextStorageBytes)} when your current paid access ends {value.nextAllowanceAt && new Date(value.nextAllowanceAt).toLocaleString()}. Cancellation does not start a storage removal deadline.</p>}
@@ -37,5 +36,5 @@ export function StorageRetention() {
     <ul>{value.products.map(product => <li key={product.id}><label><input type="checkbox" checked={product.keep} disabled={busy} onChange={event => void choose("listing", product.id, event.currentTarget.checked)} /> Retain {product.title}</label> <span>{product.state === "published" ? "Active" : "Inactive; buyer delivery preserved"}</span></li>)}</ul>
     <div className="actions"><button type="button" disabled={busy || page === 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page}</span><button type="button" disabled={busy || page * 40 >= Math.max(value.total, value.productTotal)} onClick={() => setPage(page + 1)}>More files and listings</button></div>
     {remove && <Confirm title={`Permanently delete ${remove.name}?`} body="This removes the upload and its generated variants. Existing attachments and versions may become unavailable. This cannot be undone. Protected buyer and contract deliveries are excluded." confirmLabel="Delete permanently" onClose={() => setRemove(undefined)} onConfirm={async () => { await request("/files/retention/delete", "POST", { source: remove.source, id: remove.id }); setRemove(undefined); await state.refresh(); }} />}
-  </details>;
+  </details></section>;
 }

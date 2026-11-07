@@ -258,6 +258,7 @@ export function DataState({
   retainContent = true,
   hasData = !!children,
   variant = "section",
+  loadingLabel = "Loading Content…",
 }: {
   loading: boolean;
   error?: Error;
@@ -266,6 +267,7 @@ export function DataState({
   retainContent?: boolean;
   hasData?: boolean;
   variant?: "inline" | "section" | "page";
+  loadingLabel?: string;
 }) {
   if (
     error &&
@@ -298,7 +300,7 @@ export function DataState({
   if (loading && !hasData)
     return (
       <div className={`data-state data-state-${variant}`} role="status">
-        Loading…
+        <span className="sr-only">{loadingLabel}</span><div className="content-skeleton" aria-hidden="true"><i /><i /><i /></div>
       </div>
     );
   return <>{children}</>;

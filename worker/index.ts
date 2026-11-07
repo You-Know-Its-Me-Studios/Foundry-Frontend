@@ -1,3 +1,4 @@
+import { popoverScript } from "./status-view";
 import { monitorStatus, statusResponse } from "./status";
 import { isStatusHostname } from "../src/domain/origins";
 import { applicationHostRedirect, applicationShell } from "./application-hosts";
@@ -34,6 +35,7 @@ const securityHeaders = {
 };
 
 let headerScriptHash: Promise<string> | undefined;
+let statusScriptHash: Promise<string> | undefined;
 async function withSecurityHeaders(response: Response): Promise<Response> {
   const copy = new Response(response.body, response);
   for (const [name, value] of Object.entries(securityHeaders)) {
@@ -43,7 +45,8 @@ async function withSecurityHeaders(response: Response): Promise<Response> {
   // Hash the exact emitted script after bundling, so formatting changes cannot
   // invalidate the policy or add a round trip before the first header layout.
   headerScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(initialHeaderFitScript())).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
-  const scriptPolicy = `script-src 'self' 'sha256-${await headerScriptHash}'`;
+  statusScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(popoverScript)).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
+  const scriptPolicy = `script-src 'self' 'sha256-${await headerScriptHash}' 'sha256-${await statusScriptHash}'`;
   for (const header of ["Content-Security-Policy", "Content-Security-Policy-Report-Only"])
     copy.headers.set(header, copy.headers.get(header)!.replace("script-src 'self'", scriptPolicy));
   return copy;

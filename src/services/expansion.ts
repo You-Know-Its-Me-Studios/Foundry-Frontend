@@ -77,15 +77,10 @@ export class HttpExpansion implements ExpansionServices {
       for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== "") params.set(key, String(value));
       return request(`/administration?${params}`);
     },
-    pricing: (input: unknown) =>
-      request("/administration/pricing", "POST", input),
-    reconcile: () => request("/administration/reconcile", "POST"),
     credits: (input: unknown) =>
       request("/administration/credits", "POST", input),
     reverse: (spendId: string, reason: string) =>
       request("/administration/credits/reverse", "POST", { spendId, reason }),
-    conversion: (input: unknown) =>
-      request("/administration/partner-conversions", "POST", input),
     reportAction: (id: string, outcome: string, text: string) =>
       request(`/administration/reports/${id}`, "POST", { outcome, text }),
   };

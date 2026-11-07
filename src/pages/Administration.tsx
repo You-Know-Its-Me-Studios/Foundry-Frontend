@@ -8,7 +8,7 @@ import { useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import type { CommunityKind, PricingConfig, Order, AdministrationOrder } from "../domain/expansion";
+import type { CommunityKind, Order, AdministrationOrder } from "../domain/expansion";
 import {
   Badge,
   Avatar,
@@ -32,7 +32,7 @@ export function Administration() {
     tab = params.get("tab") || "overview",
     state = useExpansion(`administration:${tab}:${params.toString()}`, () =>
       expansionServices.administration.report(tab, Math.max(1, Number(params.get("page")) || 1), { q: params.get("q") || undefined, status: params.get("status") || undefined, days: params.has("days") ? Number(params.get("days")) : undefined, orderId: params.get("orderId") || undefined }),
-      { enabled: ["overview", "pricing", "orders", "credits", "reports"].includes(tab) },
+      { enabled: ["overview", "orders", "credits", "reports", "audit"].includes(tab) },
     ),
     task = useTask();
   const contentKind: CommunityKind =
@@ -55,19 +55,15 @@ export function Administration() {
     }),
     { enabled: ["resources", "inventory", "campaigns", "sponsorships"].includes(tab) },
   );
-  const [price, setPrice] = useState<Record<string, any>>(),
-    [reason, setReason] = useState(""),
+  const [reason, setReason] = useState(""),
     [profileId, setProfileId] = useState(""),
     [amount, setAmount] = useState(0),
-    [reference, setReference] = useState(""),
-    [offerId, setOfferId] = useState("");
+    [reference, setReference] = useState("");
   const [spendId, setSpendId] = useState("");
   const [search, setSearch] = useState(params.get("q") || "");
   useEffect(() => setSearch(params.get("q") || ""), [params.get("q")]);
   const [refundRequestId, setRefundRequestId] = useState("");
-  useEffect(() => {
-    if (state.data?.pricing && !price) setPrice(state.data.pricing);
-  }, [state.data]);
+
   const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
   const p = state.data;
   const selectedOrder = p?.selectedOrder || p?.orders.find(order => order.id === params.get("orderId"));
@@ -181,7 +177,6 @@ export function Administration() {
             <nav className="tab-bar wrapped-tabs" aria-label="Administration">
               {[
                 "overview",
-                "pricing",
                 "resources",
                 "orders",
                 "credits",
@@ -189,6 +184,7 @@ export function Administration() {
                 "campaigns",
                 "sponsorships",
                 "reports",
+                "audit",
               ].map((t) => (
                 <button
                   className={tab === t ? "active" : ""}
@@ -204,9 +200,7 @@ export function Administration() {
                         ? "Project Bid Adjustments"
                         : t === "reports"
                           ? "Reports"
-                          : t === "pricing"
-                            ? "Pricing & Policies"
-                            : label(t)}
+                          : label(t)}
                 </button>
               ))}
               <Link to="/administration/marketplace">Marketplace</Link>
@@ -224,6 +218,7 @@ export function Administration() {
               </p>
             )}
 
+            {tab === "audit" && <section className="panel"><h2>Audit History</h2>{p.audit.length ? p.audit.map((row: any) => <article className="activity-row" key={row.id}><strong>{String(row.action).replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())}</strong><span>{row.reason || "Recorded administrative action"}</span><DateLabel value={row.createdAt} /></article>) : <p>No administrative actions recorded.</p>}</section>}
             {tab === "overview" && p.totals && (
               <>
                 <dl className="business-totals">
@@ -263,311 +258,9 @@ export function Administration() {
                   are separate. These figures do not represent net business
                   profit.
                 </p>
-                <h2>Member Activity</h2>
-                {p.events.length ? (
-                  p.events.map((e: any) => (
-                    <div className="ledger-row" key={e._id}>
-                      <span>{e._id}</span>
-                      <strong>{e.count}</strong>
-                    </div>
-                  ))
-                ) : (
-                  <p>No measured activity yet.</p>
-                )}
-                <h2>Historical Referral Activity</h2>
-                {p.partners.length ? (
-                  p.partners.map((e: any) => (
-                    <div className="ledger-row" key={e._id}>
-                      <span>
-                        {e._id === "click"
-                          ? "Recorded Clicks"
-                          : "Confirmed Conversions"}
-                      </span>
-                      <strong>{e.count}</strong>
-                      {e._id === "conversion" && (
-                        <span>{dollars(e.confirmedCommission)}</span>
-                      )}
-                    </div>
-                  ))
-                ) : (
-                  <p>No partner activity.</p>
-                )}
-                <button
-                  className="button subtle"
-                  disabled={task.pending || p.mode === "disabled"}
-                  onClick={() =>
-                    void task.run(async () => {
-                      await expansionServices.administration.reconcile();
-                      await state.refresh();
-                    })
-                  }
-                >
-                  Reconcile Provider Activity
-                </button>
-                <h2>Small Transaction Margins</h2>
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Payment</th>
-                        <th>Work Margin Estimate</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {p.marginExamples.map((e: any) => (
-                        <tr key={e.amount}>
-                          <td>{dollars(e.amount)}</td>
-                          <td>
-                            {dollars(e.work.platformMarginEstimate)}
-                            {e.work.platformMarginEstimate < 0 && " · Loss"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <p className="small muted">
-                  Conservative estimates allocate one monthly active-account fee
-                  and one payout to each example. Actual provider costs are
-                  reported separately.
-                </p>
               </>
             )}
-            {tab === "pricing" && price && (
-              <form
-                className="panel form-stack"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void task.run(async () => {
-                    await expansionServices.administration.pricing({
-                      ...price,
-                      reason,
-                    });
-                    setReason("");
-                    await state.refresh();
-                  });
-                }}
-              >
-                <p>
-                  Version {p.pricing.version} ·{" "}
-                  {p.pricing.approved ? "Approved" : "Draft"}
-                </p>
-                <div className="form-grid">
-                  {Object.entries({
-                    freeIntroductions: "Free Monthly Project Bids",
-                    plusIntroductions: "Plus Monthly Project Bids",
-                    packCredits: "Project Bids Per Pack",
-                    packPrice: "Pack Price (Cents)",
-                    plusMonthly: "Plus Monthly Price (Cents)",
-                    plusAnnual: "Plus Annual Price (Cents)",
-                    marketplaceFeeBps: "Marketplace Fee (Basis Points)",
-                    processingBps: "Estimated Processing (Basis Points)",
-                    processingFixed: "Estimated Fixed Processing (Cents)",
-                    billingBps: "Estimated Billing (Basis Points)",
-                    connectMonthlyActive: "Monthly Active Seller Cost (Cents)",
-                    payoutBps: "Estimated Payout (Basis Points)",
-                    payoutFixed: "Estimated Fixed Payout (Cents)",
-                  }).map(([key, title]) => (
-                    <Field key={key} label={title}>
-                      <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={price[key] ?? 0}
-                        onChange={(e) =>
-                          setPrice({ ...price, [key]: Number(e.target.value) })
-                        }
-                      />
-                    </Field>
-                  ))}
-                </div>
-                <Field label="Tax Policy">
-                  <select
-                    value={price.tax}
-                    onChange={(e) =>
-                      setPrice({ ...price, tax: e.target.value })
-                    }
-                  >
-                    <option value="pending">Pending Owner Selection</option>
-                    <option value="stripe">Stripe Tax at Checkout</option>
-                  </select>
-                </Field>
-                <Field label="Refund Policy">
-                  <textarea
-                    rows={5}
-                    value={price.refundPolicy}
-                    onChange={(e) =>
-                      setPrice({ ...price, refundPolicy: e.target.value })
-                    }
-                  />
-                </Field>
-                <Field label="Dispute Policy">
-                  <textarea
-                    rows={5}
-                    value={price.disputePolicy}
-                    onChange={(e) =>
-                      setPrice({ ...price, disputePolicy: e.target.value })
-                    }
-                  />
-                </Field>
-                <details>
-                  <summary>Discounts</summary>
-                  {price.discounts.map((d: any, i: number) => (
-                    <fieldset className="editor-record" key={i}>
-                      <legend>{d.code || "Discount"}</legend>
-                      <Field label="Code">
-                        <input
-                          required
-                          value={d.code}
-                          onChange={(e) =>
-                            setPrice({
-                              ...price,
-                              discounts: price.discounts.map(
-                                (v: any, n: number) =>
-                                  n === i ? { ...v, code: e.target.value } : v,
-                              ),
-                            })
-                          }
-                        />
-                      </Field>
-                      <Field label="Percentage">
-                        <input
-                          required
-                          type="number"
-                          min={1}
-                          max={90}
-                          step={1}
-                          value={d.percent}
-                          onChange={(e) =>
-                            setPrice({
-                              ...price,
-                              discounts: price.discounts.map(
-                                (v: any, n: number) =>
-                                  n === i
-                                    ? { ...v, percent: Number(e.target.value) }
-                                    : v,
-                              ),
-                            })
-                          }
-                        />
-                      </Field>
-                      <Field label="Redemption Deadline (UTC)" hint="This is the last time the discount can be redeemed; it does not end an accepted recurring benefit.">
-                        <input
-                          required
-                          type="datetime-local"
-                          value={d.expiresAt.slice(0, 16)}
-                          onChange={(e) =>
-                            setPrice({
-                              ...price,
-                              discounts: price.discounts.map(
-                                (v: any, n: number) =>
-                                  n === i
-                                    ? {
-                                        ...v,
-                                        expiresAt: e.target.value
-                                          ? e.target.value + ":00.000Z"
-                                          : "",
-                                      }
-                                    : v,
-                              ),
-                            })
-                          }
-                        />
-                      </Field>
-                      <Field label="Applies To">
-                        <select
-                          value={d.kinds[0]}
-                          onChange={(e) =>
-                            setPrice({
-                              ...price,
-                              discounts: price.discounts.map(
-                                (v: any, n: number) =>
-                                  n === i
-                                    ? { ...v, kinds: [e.target.value] }
-                                    : v,
-                              ),
-                            })
-                          }
-                        >
-                          {[
-                            "introductions",
-                            "plus-monthly",
-                            "plus-annual",
-                            "resource",
-                          ].map((k) => (
-                            <option value={k} key={k}>
-                              {label(k)}
-                            </option>
-                          ))}
-                        </select>
-                      </Field>
-                      {d.kinds.some((kind: string) => kind.startsWith("plus-")) && <>
-                        <Field label="Recurring Benefit Duration" required hint="Choose and disclose the benefit duration before offering this discount. Accepted terms remain authoritative."><select required value={d.recurringDuration?.kind || ""} onChange={event => setPrice({ ...price, discounts: price.discounts.map((value: any, index: number) => index === i ? { ...value, recurringDuration: event.target.value ? { kind: event.target.value, ...(event.target.value === "repeating" ? { months: undefined } : {}) } : undefined } : value) })}><option value="" disabled>Choose a Duration</option><option value="once">First Payment Only</option><option value="repeating">A Specified Number of Months</option><option value="forever">For the Recurring Subscription</option></select></Field>
-                        {d.recurringDuration?.kind === "repeating" && <Field label="Benefit Duration (Months)" required><input type="number" required min={1} step={1} value={d.recurringDuration.months ?? ""} onChange={event => setPrice({ ...price, discounts: price.discounts.map((value: any, index: number) => index === i ? { ...value, recurringDuration: { kind: "repeating", months: event.target.value ? Number(event.target.value) : undefined } } : value) })} /></Field>}
-                      </>}
-                      <button
-                        type="button"
-                        className="text-link"
-                        onClick={() =>
-                          setPrice({
-                            ...price,
-                            discounts: price.discounts.filter(
-                              (_: any, n: number) => n !== i,
-                            ),
-                          })
-                        }
-                      >
-                        Remove Discount
-                      </button>
-                    </fieldset>
-                  ))}
-                  <button
-                    type="button"
-                    className="button subtle"
-                    onClick={() =>
-                      setPrice({
-                        ...price,
-                        discounts: [
-                          ...price.discounts,
-                          {
-                            code: "",
-                            percent: 10,
-                            expiresAt: new Date(
-                              Date.now() + 30 * 86400000,
-                            ).toISOString(),
-                            kinds: ["introductions"],
-                          },
-                        ],
-                      })
-                    }
-                  >
-                    Add Discount
-                  </button>
-                </details>
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    checked={price.approved}
-                    onChange={(e) =>
-                      setPrice({ ...price, approved: e.target.checked })
-                    }
-                  />
-                  Approve These Prices and Policies
-                </label>
-                <Field label="Revision Reason" required>
-                  <textarea
-                    required
-                    minLength={15}
-                    rows={3}
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                  />
-                </Field>
-                <button className="button" disabled={task.pending}>
-                  {task.pending ? <Pending /> : "Save New Pricing Version"}
-                </button>
-              </form>
-            )}
+            
             {tab === "orders" && (
               <>
                 <div className="administration-orders-grid"><section><form className="administration-order-filters" onSubmit={event => { event.preventDefault(); filterOrders("q", search); }}><Field label="Search Orders"><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Order, buyer or product" maxLength={120} /></Field><button className="button subtle" type="submit">Search</button><Field label="Order Status"><select value={params.get("status") || ""} onChange={event => filterOrders("status", event.target.value)}><option value="">All States</option>{["pending", "paid", "failed", "expired", "refund-pending", "partially-refunded", "refunded", "disputed"].map(status => <option key={status} value={status}>{label(status)}</option>)}</select></Field><Field label="Created"><select value={params.get("days") || ""} onChange={event => filterOrders("days", event.target.value)}><option value="">All Dates</option><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option><option value="90">Last 90 Days</option><option value="365">Last Year</option></select></Field></form>
@@ -739,7 +432,6 @@ export function Administration() {
             {[
               "resources",
               "products",
-              "partners",
               "inventory",
               "campaigns",
               "sponsorships",
@@ -789,60 +481,7 @@ export function Administration() {
                     ))}
                   {content.data && <PageNavigation {...content.data} pending={content.loading} onPage={selectPage} />}
                 </DataState>
-                {tab === "partners" && (
-                  <form
-                    className="panel form-stack"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void task.run(async () => {
-                        await expansionServices.administration.conversion({
-                          offerId,
-                          reference,
-                          commission: amount,
-                        });
-                        await state.refresh();
-                        setReference("");
-                      });
-                    }}
-                  >
-                    <h2>Record a Confirmed Conversion</h2>
-                    <Field label="Offer">
-                      <select
-                        required
-                        value={offerId}
-                        onChange={(e) => setOfferId(e.target.value)}
-                      >
-                        <option value="">Choose an Offer</option>
-                        {content.data?.items.map((r) => (
-                          <option value={r.id} key={r.id}>
-                            {r.title}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field label="Partner Confirmation Reference">
-                      <input
-                        required
-                        minLength={5}
-                        value={reference}
-                        onChange={(e) => setReference(e.target.value)}
-                      />
-                    </Field>
-                    <Field label="Confirmed Commission (Cents)">
-                      <input
-                        required
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={amount}
-                        onChange={(e) => setAmount(Number(e.target.value))}
-                      />
-                    </Field>
-                    <button className="button" disabled={task.pending}>
-                      Record Confirmed Conversion
-                    </button>
-                  </form>
-                )}
+                
               </>
             )}
 

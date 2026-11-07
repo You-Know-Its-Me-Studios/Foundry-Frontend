@@ -1,3 +1,4 @@
+import { openStripeWindow } from "../services/stripe-window";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
@@ -66,6 +67,7 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
     return () => window.removeEventListener("focus", onFocus);
   }, [storeId, repayment, scope]);
   const data = state.data;
+  if (data && data.hasHistory === false && !data.paymentReady) return <section className="panel"><h2>Payment Setup Incomplete</h2><p>Continue payment setup before receiving payouts.</p><Link className="button subtle" to={storeId ? `/workspace/storefront?store=${storeId}&tab=billing` : "/workspace/billing?tab=creator"}>Continue Setup</Link></section>;
   return (
     <DataState
       loading={state.loading} hasData={state.data !== undefined}
@@ -107,7 +109,7 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
                       {money(data.nextAmount, data.currency)}
                     </>
                   ) : (
-                    "Schedule Is Not Configured"
+                    "No Eligible Payout Scheduled"
                   )}
                 </p>
                 <p className="muted">
@@ -160,15 +162,13 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
                     disabled={task.pending}
                     onClick={() =>
                       void task.run(async () => {
-                        const requestedScope = scopeRef.current,
-                          result =
-                            await expansionServices.commerce.seller("onboard");
-                        if (result.url && requestedScope === scopeRef.current)
-                          window.location.assign(result.url);
+                        const requestedScope = scopeRef.current;
+                        await openStripeWindow(() => expansionServices.commerce.seller("onboard"), () => requestedScope === scopeRef.current);
+                        await state.refresh();
                       })
                     }
                   >
-                    Manage Stripe Account
+                    {task.pending ? "Opening Stripe…" : "Manage Stripe Account"}
                   </button>
                 )}
               </div>

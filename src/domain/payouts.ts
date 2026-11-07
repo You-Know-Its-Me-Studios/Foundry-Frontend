@@ -41,6 +41,8 @@ export interface SellerPayout {
   }[];
 }
 export interface SellerPayouts {
+  hasHistory?: boolean;
+  paymentReady?: boolean;
   reconciliationPending: boolean;
   currency: string;
   available: number;

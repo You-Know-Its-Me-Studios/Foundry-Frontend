@@ -9,6 +9,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import {
   Folder,
+  DotsThree,
   File as FileIcon,
   Star,
   Clock,
@@ -32,7 +33,7 @@ import { Modal, Field, ErrorBox, RequireSession } from "../components/ui";
 import { useResource } from "../alloy/state";
 import { fileApi, type FileRow, type FileReferences } from "./api";
 import { useUploadPicker, uploadFiles } from "../uploads/hooks";
-import { UploadButton, fileSize } from "../uploads/UploadManager";
+import { fileSize } from "../uploads/UploadManager";
 import "./files.css";
 import "./foundry-files.css";
 import { applicationProfile } from "../services/api";
@@ -69,7 +70,7 @@ function useNarrowFileLayout(maxWidth = 760) {
   return narrow;
 }
 function FilesContent() {
-  const { services, data, application } = useApp(),
+  const { services, data, application, resources } = useApp(),
     location = useLocation(),
     [params, setParams] = useSearchParams();
   const view = ["files", "recent", "starred", "bin"].includes(
@@ -179,6 +180,7 @@ function FilesContent() {
     if (row.kind === "folder") change({ folder: row.id, search: null });
     else {
       detailTrigger.current = document.activeElement as HTMLElement;
+      void fileApi.open(row).then(() => resources.invalidate(key => key.startsWith("my-files:") && key.includes("view=recent") || key.startsWith("my-files:") && key.includes('"view":"recent"'))).catch(cause => setError(cause));
       setDetailKey(row.key);
       setSelected(new Set([row.key]));
     }
@@ -211,7 +213,6 @@ function FilesContent() {
             <p>Your uploaded files and folders.</p>
           </div>
           <div className="my-files-actions">
-            {(!alloy || view === "bin") && <UploadButton />}
             {view !== "bin" && (
               <>
                 <button
@@ -234,7 +235,7 @@ function FilesContent() {
                   }
                 >
                   <CloudArrowUp size={17} />
-                  {alloy ? "Upload" : "Upload File(s)"}
+                  Upload Files
                 </button>
               </>
             )}
@@ -294,7 +295,7 @@ function FilesContent() {
                     >
                       <CaretRight size={12} />
                       <Folder size={16} />
-                      <span>{row.name}</span>
+                      <span title={row.name}>{row.name}</span>
                     </button>
                   ))}
             </aside>
@@ -485,9 +486,7 @@ function FilesContent() {
                 )}
               </div>
             )}
-            {state.loading && !state.data && (
-              <p role="status">Loading Files…</p>
-            )}
+            {state.loading && !state.data && <div className="content-skeleton" role="status"><span>Loading {view === "bin" ? "Bin" : "Files"}…</span><i /><i /><i /></div>}
             {state.data && !state.error && !state.loading && !rows.length && (
               <div className="my-files-empty">
                 <Folder size={30} />
@@ -498,7 +497,7 @@ function FilesContent() {
                       ? "Bin Is Empty"
                       : view === "starred"
                         ? "No Starred Files"
-                        : "No Files Here"}
+                        : view === "recent" ? "No Recently Opened Files" : "No Files Here"}
                 </h2>
                 {view === "files" && (
                   <p>
@@ -609,12 +608,12 @@ function FilesContent() {
                             : "Folder"}
                         </span>
                         <time
-                          dateTime={row.modifiedAt}
-                          title={new Date(row.modifiedAt).toLocaleString()}
+                          dateTime={view === "recent" ? row.lastOpenedAt : row.modifiedAt}
+                          title={new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleString()}
                         >
                           {alloy
-                            ? fileDate(row.modifiedAt)
-                            : new Date(row.modifiedAt).toLocaleDateString()}
+                            ? fileDate(view === "recent" ? row.lastOpenedAt! : row.modifiedAt)
+                            : new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
                         </time>
                         <button
                           type="button"
@@ -669,7 +668,7 @@ function FilesContent() {
                         { key: "name", label: "Name" },
                         ...(alloy || !grid ? [{ key: "type", label: "Type" }] : []),
                         { key: "size", label: "Size" },
-                        { key: "modified", label: "Modified" },
+                        { key: "modified", label: view === "recent" ? "Last Opened" : "Modified" },
                       ].map((column) => (
                         <th key={column.key}>
                           {column.key === "type" ? (
@@ -731,13 +730,7 @@ function FilesContent() {
                         <td>
                           <div className="my-files-name">
                             <button type="button" onClick={() => open(row)}>
-                              {alloy ? (
-                                <FileGlyph row={row} size={20} />
-                              ) : row.kind === "folder" ? (
-                                <Folder size={20} />
-                              ) : (
-                                <FileIcon size={20} />
-                              )}
+                              <FileGlyph row={row} size={grid ? 72 : 24} />
                               <span title={row.name}>
                                 {row.name}
                                 {!alloy && grid && (
@@ -774,12 +767,12 @@ function FilesContent() {
                         </td>
                         <td>
                           <time
-                            dateTime={row.modifiedAt}
-                            title={new Date(row.modifiedAt).toLocaleString()}
+                            dateTime={view === "recent" ? row.lastOpenedAt : row.modifiedAt}
+                            title={new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleString()}
                           >
                             {alloy
-                              ? fileDate(row.modifiedAt)
-                              : new Date(row.modifiedAt).toLocaleDateString()}
+                              ? fileDate(view === "recent" ? row.lastOpenedAt! : row.modifiedAt)
+                              : new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
                           </time>
                         </td>
                         <td>
@@ -928,7 +921,11 @@ function FileGlyph({ row, size }: { row: FileRow; size: number }) {
         : row.mime?.startsWith("text/")
           ? FileText
           : FileIcon;
-  return <Icon size={size} data-folder={row.kind === "folder" || undefined} />;
+  const [failed, setFailed] = useState(false);
+  const mediaId = row.source === "media" && row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/") ? row.id : undefined;
+  const preview = useMediaSource(mediaId, mediaId ? fileApi.content(row) : undefined, 256);
+  useEffect(() => setFailed(false), [row.key]);
+  return mediaId && preview.src && !failed ? <img className="file-thumbnail" src={preview.src} width={size} height={size} loading="lazy" alt="" onError={() => setFailed(true)} /> : <Icon size={size} data-folder={row.kind === "folder" || undefined} />;
 }
 function FileValidationRecovery({ row, after }: { row: FileRow; after?: () => Promise<void> }) {
   const task = useTask(), [notice, setNotice] = useState("");
@@ -1208,7 +1205,7 @@ function FileActions({
       data-shortcut-boundary
       onToggle={(event) => setExpanded(event.currentTarget.open)}
     >
-      <summary aria-label={`Actions for ${row.name}`}>•••</summary>
+      <summary aria-label="File Actions" title="File Actions"><DotsThree size={22} weight="bold" /></summary>
       <div>
         {row.kind === "file" && readyFile(row) && (
           <a
@@ -1776,7 +1773,7 @@ export function ExistingFilePicker({
             ) : (
               <FileIcon size={18} />
             )}
-            <span>{row.name}</span>
+            <span title={row.name}>{row.name}</span>
             {row.kind === "file" && (
               <small>
                 {fileSize(row.size || 0)} ·{" "}

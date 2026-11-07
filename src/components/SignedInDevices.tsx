@@ -11,16 +11,16 @@ export function SignedInDevices() {
   const { account, application, data, refresh } = useApp(), navigate = useNavigate(), task = useTask();
   const [page, setPage] = useState(1), [confirm, setConfirm] = useState(false);
   const state = useExpansion(`signed-in-devices:${data.session.profileId}:${page}`, () => authClient.devices(page), { enabled: !!account });
-  const date = (value?: string) => value ? new Date(value).toLocaleString() : "Unavailable";
+  const date = (value?: string) => value ? new Date(value).toLocaleString() : "Not recorded";
   const leave = async () => { await refresh(); navigate(authenticationPath("/sign-in", application), { replace: true }); };
   return <section className="account-form-section signed-in-devices" aria-labelledby="signed-in-devices-heading">
     <div className="section-heading"><h2 id="signed-in-devices-heading">Signed-In Devices</h2><button type="button" className="text-link" disabled={state.loading || task.pending} onClick={() => void state.refresh()}>Refresh</button></div>
-    <p>Active browser sessions for this account. Foundry and Alloy are grouped when they share the same browser sign-in. Activity updates about every five minutes; unavailable details were not recorded.</p>
+    <p>Your active browser sessions. Linked Foundry, Alloy, and Admin sessions appear together. Activity updates about every five minutes.</p>
     <ErrorBox error={state.error || task.error} retry={() => void state.refresh()} />
     {state.loading && !state.data && <Pending label="Loading signed-in devices…" />}
     {state.data && <>{state.data.items.length ? <ul className="device-list">{state.data.items.map(device => <li className="device-row" key={device.id}>
-      <div><h3>{device.browser || "Browser unavailable"} · {device.os || "Operating system unavailable"}</h3>{device.current && <strong className="device-current">This device</strong>}<p>{device.applications.map(app => app === "foundry" ? "Foundry / administration" : app === "alloy" ? "Alloy" : "Shared sign-in authorization").join(" · ")}</p>
-        <dl><div><dt>Last observed IP</dt><dd>{device.ip || "Unavailable"}</dd></div><div><dt>Signed in</dt><dd>{date(device.signedInAt)}</dd></div><div><dt>Last activity</dt><dd>{date(device.lastActivityAt)}</dd></div></dl>
+      <div><h3>{device.browser && device.os ? `${device.browser} on ${device.os}` : device.browser || device.os || "Unrecognized Session"}</h3>{device.current && <strong className="device-current">This Device</strong>}<p>{device.savedSignIn ? "Saved Sign-In" : device.applications.map(app => app === "foundry" ? "Foundry" : app === "alloy" ? "Alloy" : app === "admin" ? "Admin" : "").join(" · ")}</p>
+        <dl>{device.ip && <div><dt>Connection IP</dt><dd>{device.ip}</dd></div>}{device.signedInAt && <div><dt>Signed In</dt><dd>{date(device.signedInAt)}</dd></div>}{device.lastActivityAt && <div><dt>Last Activity</dt><dd>{date(device.lastActivityAt)}</dd></div>}</dl>
       </div><button type="button" className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { const result = await authClient.signOutDevice(device.id); if (result.current) await leave(); else await state.refresh(); }, device.current ? undefined : "Device signed out.")}>Sign Out{device.current && <span className="sr-only"> of this device</span>}</button>
     </li>)}</ul> : <p>No active browser sessions are available on this page.</p>}
       <div className="actions">{page > 1 && <button type="button" className="button subtle" disabled={task.pending} onClick={() => setPage(value => value - 1)}>Previous Devices</button>}{state.data.nextPage && <button type="button" className="button subtle" disabled={task.pending} onClick={() => setPage(state.data!.nextPage!)}>More Devices</button>}</div>

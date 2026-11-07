@@ -102,7 +102,17 @@ export class PageResource {
           this.invalidate(true, error);
           this.denied(this, error);
         } else this.publish({ ...this.value, fetching: false, error });
-      } finally { if (this.run === run) this.run = undefined; }
+      } finally {
+        if (this.run === run) {
+          this.run = undefined;
+          // An upstream cancellation without cache invalidation must settle the
+          // loading state too. Keep any authorized content and offer a retry.
+          if (!this.stopped && revision === this.revision && this.value.fetching) {
+            this.dirty = true;
+            this.publish({ ...this.value, fetching: false, error: this.value.error || new Error("The request was interrupted. Please retry.") });
+          }
+        }
+      }
     })();
     return run.promise;
   };

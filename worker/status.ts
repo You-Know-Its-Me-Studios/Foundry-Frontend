@@ -45,22 +45,33 @@ async function collectAndPersist(env: StatusEnv, scheduledTime: number) {
   const previous = retained?.value, slot = Math.floor(Date.now() / 300000);
   if (previous && previous.slot >= slot) return;
   const at = iso(), checks: Check[] = []; let remote: any, configured = false;
+  const source: { url: string; budgetMs: number; status?: number; result: string; readiness?: { url: string; budgetMs: number; status?: number; result: string } } = { url: "https://api.joinfoundry.xyz/api/status/probe", budgetMs: 18000, result: "not-configured" };
   try {
     const base = new URL(env.API_BASE_URL);
     if (base.origin !== "https://api.joinfoundry.xyz" || !env.PAYMENT_JOB_SECRET) throw new Error("Unexpected status source or missing monitoring authorization.");
     configured = true;
-    remote = await jsonResponse(await fetch(new URL("/api/status/probe", base), { redirect: "manual", signal: AbortSignal.timeout(18000), headers: { Accept: "application/json", "X-Foundry-Monitor-Key": env.PAYMENT_JOB_SECRET, "User-Agent": "Foundry-Service-Monitor/1.0" } }));
+    source.result = "request-failed";
+    const probe = await fetch(new URL("/api/status/probe", base), { redirect: "manual", signal: AbortSignal.timeout(18000), headers: { Accept: "application/json", "X-Foundry-Monitor-Key": env.PAYMENT_JOB_SECRET, "User-Agent": "Foundry-Service-Monitor/1.0" } });
+    source.status = probe.status;
+    source.result = probe.status >= 300 && probe.status < 400 ? "unexpected-redirect" : !probe.ok ? "http-error" : "invalid-response";
+    remote = await jsonResponse(probe);
     if (remote.protocol !== "foundry-status-v1" || !Array.isArray(remote.checks)) throw new Error("Unrecognized status response.");
     for (const id of monitored) {
       const value = remote.checks.find((row: any) => row.id === id);
       if (!value || !states.has(value.state) || !validDate(value.checkedAt) || Math.abs(Date.now() - Date.parse(value.checkedAt)) > 360000 || typeof value.coverage !== "string" || value.coverage.length > 500 || typeof value.detail !== "string" || value.detail.length > 500) throw new Error("Invalid status check.");
       checks.push({ id, state: value.state, checkedAt: value.checkedAt, detail: value.detail, coverage: value.coverage, sources: Array.isArray(value.sources) ? value.sources.slice(0, 8).filter((row: any) => row && typeof row.name === "string" && row.name.length <= 160 && states.has(row.state) && typeof row.detail === "string" && row.detail.length <= 500 && validDate(row.checkedAt)) : [] });
     }
-  } catch {
+    source.result = "succeeded";
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") source.result = "timed-out";
     remote = undefined;
     let ready = false;
-    if (configured) try { const result = await jsonResponse(await fetch("https://api.joinfoundry.xyz/api/ready", { redirect: "manual", signal: AbortSignal.timeout(3000) }), 4000); ready = result.status === "ready"; } catch { /* The failed readiness check establishes unavailable backend monitoring. */ }
-    checks.splice(0, checks.length, ...monitored.map(id => ({ id, state: !configured || ready ? "unknown" as const : "unavailable" as const, checkedAt: at, detail: !configured ? "The status source is not configured for the approved backend." : ready ? "The backend is ready, but component monitoring could not be established." : "The backend readiness check did not succeed.", coverage: "Backend read-only availability checks; authenticated workflows are not continuously tested." })));
+    if (configured) {
+      source.readiness = { url: "https://api.joinfoundry.xyz/api/ready", budgetMs: 3000, result: "request-failed" };
+      try { const response = await fetch(source.readiness.url, { redirect: "manual", signal: AbortSignal.timeout(3000) }); source.readiness.status = response.status; source.readiness.result = response.status >= 300 && response.status < 400 ? "unexpected-redirect" : response.ok ? "invalid-response" : "http-error"; const result = await jsonResponse(response, 4000); ready = result.status === "ready"; source.readiness.result = ready ? "ready" : "not-ready"; }
+      catch (error) { if (error instanceof Error && error.name === "TimeoutError") source.readiness.result = "timed-out"; }
+    }
+    checks.splice(0, checks.length, ...monitored.map(id => ({ id, state: "unknown" as const, checkedAt: at, detail: !configured ? "The approved monitoring source or authorization is not configured." : ready ? "The backend is ready, but component evidence could not be retrieved." : "The component source and readiness evidence could not be retrieved. This does not establish an external-provider outage.", coverage: "Monitoring-source failure; no service outage is inferred without component evidence." })));
   }
   try {
     const response = await env.ASSETS.fetch(new Request("https://joinfoundry.xyz/index.html"));
@@ -70,7 +81,6 @@ async function collectAndPersist(env: StatusEnv, scheduledTime: number) {
     if (!bundle.ok) throw new Error("Web assets unavailable.");
     checks.push({ id: "assets", state: "operational", checkedAt: at, detail: "The web shell and its main script are available.", coverage: "Static HTML and main JavaScript availability. This does not execute browser interactions." });
   } catch { checks.push({ id: "assets", state: "unavailable", checkedAt: at, detail: "The web shell or main script is unavailable.", coverage: "Static HTML and main JavaScript availability." }); }
-  await recordHistory(bucket, slot, at, checks);
   const incidents = [...(previous?.incidents || []).filter(row => row.source === "automated")];
   const archiveQueue: Incident[] = [];
   const components: Component[] = [];
@@ -90,6 +100,7 @@ async function collectAndPersist(env: StatusEnv, scheduledTime: number) {
       incidents.unshift(row);
     }
   }
+  await recordHistory(bucket, slot, at, checks, components.map<Check>(row => ({ ...row, state: row.streak >= 2 && row.candidate ? row.candidate : "unknown" })));
   for (const incident of incidents) if (previous?.archiveRevisions?.[incident.id] !== incident.revision) archiveQueue.push(incident);
   const manual = remote?.incidentDataAvailable === true && Array.isArray(remote.incidents) ? remote.incidents.filter(safeIncident).map((row: Incident) => ({ ...row, source: "administrator" })) : (previous?.incidents || []).filter(row => row.source === "administrator");
   // Archive a bounded number of changed manual incidents per check. Full update
@@ -119,8 +130,9 @@ async function collectAndPersist(env: StatusEnv, scheduledTime: number) {
     catch { console.warn("A public incident archive is awaiting its next refresh."); }
   }
   await bucket.put(currentKey, JSON.stringify(value), { onlyIf: { etagMatches: claimed.etag }, httpMetadata: { contentType: "application/json", cacheControl: "no-store" } });
+  return source;
 }
-type ExecutionReport = { slot: number; scheduledAt: string; startedAt: string; completedAt?: string; phase: string; error?: string; lastFailure?: { at: string; error: string } };
+type ExecutionReport = { source?: Awaited<ReturnType<typeof collectAndPersist>>; slot: number; scheduledAt: string; startedAt: string; completedAt?: string; phase: string; error?: string; lastFailure?: { at: string; error: string } };
 const executionKey = "service-status/v2/execution.json";
 async function execution(bucket: R2Bucket, report: ExecutionReport) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -136,8 +148,8 @@ export async function monitorStatus(env: StatusEnv, scheduledTime: number) {
   const report: ExecutionReport = { slot: Math.floor(Date.now() / 300000), scheduledAt: new Date(scheduledTime).toISOString(), startedAt: iso(), phase: "started" };
   try {
     await execution(env.SITEMAPS, report);
-    await collectAndPersist(env, scheduledTime);
-    await execution(env.SITEMAPS, { ...report, completedAt: iso(), phase: "succeeded" });
+    const source = await collectAndPersist(env, scheduledTime);
+    await execution(env.SITEMAPS, { ...report, source, completedAt: iso(), phase: "succeeded" });
     console.log("Status scheduled collection completed", { scheduledAt: report.scheduledAt, slot: report.slot });
   } catch (error) {
     const category = error instanceof Error && /^STATUS_[A-Z_]+$/.test(error.message) ? error.message : "STATUS_COLLECTION_FAILED";
@@ -168,7 +180,7 @@ export async function statusResponse(request: Request, env: StatusEnv): Promise<
   let value: Snapshot | undefined, history: Awaited<ReturnType<typeof historyRecord>>;
   try { [value, history] = await Promise.all([snapshot(env.SITEMAPS), historyRecord(env.SITEMAPS)]); } catch { /* The banner reports unavailable monitoring; no green state is inferred. */ }
   const stale = !value || Date.now() - Date.parse(value.checkedAt) > 15 * 60000;
-  if (url.pathname === "/api/status") return new Response(request.method === "HEAD" ? null : JSON.stringify({ protocol: "foundry-status-v1", checkedAt: value?.checkedAt, components: value?.components.map(row => ({ id: row.id, name: names[row.id], state: row.state, checkedAt: row.checkedAt })) || [], incidents: value?.incidents || [], overrides: value?.overrides || [], incidentDataAvailable: !!value?.incidentDataAvailable, stale, monitoringStartedAt: history?.startedAt, history }), { headers: { ...headers, "Content-Type": "application/json" } });
+  if (url.pathname === "/api/status") return new Response(request.method === "HEAD" ? null : JSON.stringify({ protocol: "foundry-status-v1", checkedAt: value?.checkedAt, components: value?.components.map(row => ({ id: row.id, name: names[row.id], state: stale ? "unknown" : row.state, ...(stale ? { lastKnownState: row.state } : {}), checkedAt: row.checkedAt })) || [], incidents: value?.incidents || [], overrides: value?.overrides || [], incidentDataAvailable: !!value?.incidentDataAvailable, stale, monitoringStartedAt: history?.startedAt, history }), { headers: { ...headers, "Content-Type": "application/json" } });
   if (url.pathname === "/history") { const target = new URL("/incidents", url); target.search = url.search; return new Response(null, { status: 308, headers: { ...headers, Location: target.href } }); }
   const detail = /^\/incidents\/((?:incident-[a-f0-9-]{36}|auto-[a-z]+-\d+))$/.exec(url.pathname);
   if (detail) {

@@ -1,3 +1,4 @@
+import { openStripeWindow } from "../services/stripe-window";
 import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
 import {
@@ -645,7 +646,7 @@ export function Billing() {
       {a && (
         <div hidden={tab !== "creator"}>
           <CreatorPayments seller={a.seller} refresh={state.refresh} />
-          {(a.seller.status !== "not-started" ||
+          {(a.seller.status === "ready" || a.seller.hasHistory ||
             a.orders.some((order) => order.sellerId === person?.id)) && (
             <StorePayouts />
           )}
@@ -780,7 +781,7 @@ function CreatorPayments({
   seller,
   refresh,
 }: {
-  seller: { status: string; chargesEnabled: boolean; payoutsEnabled: boolean };
+  seller: { status: string; chargesEnabled: boolean; payoutsEnabled: boolean; setupState?: string };
   refresh: () => Promise<unknown>;
 }) {
   const { application } = useApp(),
@@ -789,6 +790,12 @@ function CreatorPayments({
   const scope = `${application}:${person?.id}`,
     currentScope = useRef(scope);
   currentScope.current = scope;
+  const opening = useTask();
+  useEffect(() => {
+    const onReturn = () => { if (document.visibilityState !== "hidden" && seller.status !== "not-started") void task.run(async () => { await expansionServices.commerce.seller("refresh"); await refresh(); }); };
+    window.addEventListener("focus", onReturn);
+    return () => window.removeEventListener("focus", onReturn);
+  }, [scope, seller.status]);
   const ready =
     seller.status === "ready" && seller.chargesEnabled && seller.payoutsEnabled;
   return (
@@ -800,7 +807,7 @@ function CreatorPayments({
             ? "Ready"
             : seller.status === "not-started"
               ? "Not Set Up"
-              : "Setup Needs Attention"}
+              : seller.setupState === "pending-verification" ? "Pending Verification" : seller.setupState === "information-required" ? "Information Required" : "Setup Incomplete"}
         </Badge>
       </div>
       <p>
@@ -818,30 +825,26 @@ function CreatorPayments({
       <div className="actions">
         <button
           className="button"
-          disabled={task.pending}
+          disabled={task.pending || opening.pending}
           onClick={() =>
-            void task.run(async () => {
+            void opening.run(async () => {
               const requestedScope = currentScope.current;
-              const result = await expansionServices.commerce.seller(
-                ready ? "dashboard" : "onboard",
-              );
-              if (requestedScope !== currentScope.current) return;
-              if (result.url) window.location.assign(result.url);
-              else await refresh();
+              await openStripeWindow(() => expansionServices.commerce.seller(ready ? "dashboard" : "onboard"), () => requestedScope === currentScope.current);
+              void refresh();
             })
           }
         >
-          {task.pending ? (
-            <Pending />
+          {opening.pending ? (
+            <Pending label="Opening Stripe…" />
           ) : ready ? (
             "Manage Creator Payments"
           ) : (
-            "Set Up Creator Payments"
+            seller.status === "not-started" ? "Set Up Creator Payments" : "Continue Setup"
           )}
         </button>
         <button
           className="button subtle"
-          disabled={task.pending}
+          disabled={task.pending || opening.pending}
           onClick={() =>
             void task.run(async () => {
               await expansionServices.commerce.seller("refresh");
@@ -852,7 +855,7 @@ function CreatorPayments({
           Refresh Payment Status
         </button>
       </div>
-      <ErrorBox error={task.error} />
+      <ErrorBox error={task.error || opening.error} />
     </section>
   );
 }

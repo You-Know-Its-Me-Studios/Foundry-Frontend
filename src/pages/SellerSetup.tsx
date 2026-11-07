@@ -1,3 +1,4 @@
+import { openStripeWindow } from "../services/stripe-window";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
@@ -269,20 +270,21 @@ function SellerPaymentSetup({ readiness, beforeStart, application, profileId }: 
   const [country, setCountry] = useState("");
   const task = useTask(), scope = `${application}:${profileId}`, latestScope = useRef(scope);
   latestScope.current = scope;
+  useEffect(() => { const refresh = () => { if (document.visibilityState !== "hidden") void readiness.refresh(); }; window.addEventListener("focus", refresh); return () => window.removeEventListener("focus", refresh); }, [scope]);
   const value = readiness.data, selectedCountry = value?.country || country;
   return <section className="panel market-form">
     <div className="section-heading"><h2>Complete Seller Setup</h2>{value && <Badge>{value.ready ? "Ready to Create Your Storefront" : "Setup Required"}</Badge>}</div>
     <p>Identity verification, the current Marketplace Seller Agreement and payment readiness come before creating your storefront.</p>
     {readiness.loading && !value && <Pending label="Checking Seller Setup…" />}
     <ErrorBox error={readiness.error} retry={() => void readiness.refresh()} />
-    {value && <><ul><li>Identity: {value.identityReady ? "Verified" : "Verification Required"}</li><li>Seller agreement: {value.agreementReady ? "Current Agreement Signed" : "Acceptance Required"}</li><li>Payments: {value.paymentStatus === "ready" ? "Ready" : value.paymentStatus === "not-started" ? "Not Set Up" : "Needs Attention"}</li></ul>
+    {value && <><ul><li>Identity: {value.identityReady ? "Verified" : "Verification Required"}</li><li>Seller agreement: {value.agreementReady ? "Current Agreement Signed" : "Acceptance Required"}</li><li>Payments: {value.paymentStatus === "ready" ? "Ready" : value.paymentStatus === "not-started" ? "Not Set Up" : value.paymentState === "pending-verification" ? "Pending Verification" : value.paymentState === "information-required" || value.paymentStatus === "restricted" ? "Information Required" : "Setup Incomplete"}</li></ul>
       {!value.identityReady && <Link className="text-link" to="/workspace/security?returnTo=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue#identity">Verify Identity in Security</Link>}
       {!value.agreementReady && <p>Review and sign the current Marketplace Seller Agreement after verification.</p>}
       {!value.ready && <>
         {!value.available && <p className="info-box">Seller payment setup is currently unavailable. Your identity and agreement state are preserved; retry status later.</p>}
         {!value.country && <Field label="Seller Country" required hint="Choose the country for the seller payment account."><select value={country} onChange={event => setCountry(event.target.value)} disabled={task.pending || !value.identityReady || !value.agreementReady || !value.available}><option value="">Select Country</option>{countries.data?.map(code => <option key={code} value={code}>{new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code}</option>)}</select></Field>}
         <ErrorBox error={countries.error} retry={() => void countries.refresh()} />
-        <button className="button" disabled={task.pending || !!readiness.error || !value.identityReady || !value.agreementReady || !value.available || !selectedCountry} onClick={() => void task.run(async () => { await beforeStart?.(); const requestedScope = latestScope.current; const result = await market.setupSeller(selectedCountry); if (requestedScope !== latestScope.current) return; if (result.url) window.location.assign(result.url); else await readiness.refresh(); })}>{task.pending ? <Pending /> : "Complete Seller Payment Setup"}</button>
+        <button className="button" disabled={task.pending || !!readiness.error || !value.identityReady || !value.agreementReady || !value.available || !selectedCountry} onClick={() => void task.run(async () => { const requestedScope = latestScope.current; await openStripeWindow(async () => { await beforeStart?.(); return market.setupSeller(selectedCountry); }, () => requestedScope === latestScope.current); void readiness.refresh(); })}>{task.pending ? <Pending label="Opening Stripe…" /> : value.paymentStatus === "not-started" ? "Set Up Payments" : "Continue Setup"}</button>
       </>}
       <button className="button subtle" disabled={task.pending || readiness.loading} onClick={() => void readiness.refresh()}>Refresh Seller Setup Status</button>
     </>}

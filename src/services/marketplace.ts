@@ -83,10 +83,7 @@ export interface MarketAdministration {
   reviews: import("../domain/marketplace").MarketReview[];
   orders: MarketOrder[];
   refunds: any[];
-  jobs: any[];
-  limits: any[];
   audit: any[];
-  policies: any[];
   statistics: {
     currency: string;
     paidProductVolume: number;
@@ -100,16 +97,8 @@ export interface MarketAdministration {
   };
 }
 export interface MarketplaceServices {
-  sellerReadiness(): Promise<{ identityReady: boolean; agreementReady: boolean; paymentStatus: string; country: string; ready: boolean; available: boolean; storefrontId?: string }>;
+  sellerReadiness(): Promise<{ identityReady: boolean; agreementReady: boolean; paymentStatus: string; paymentState?: string; country: string; ready: boolean; available: boolean; storefrontId?: string }>;
   setupSeller(country?: string): Promise<{ url: string; status: string }>;
-  publishPolicy(input: {
-    kind: "license" | "refund";
-    templateId: string;
-    version: string;
-    title: string;
-    text: string;
-    reason: string;
-  }): Promise<MarketAdministration>;
   configuration(options?: MarketReadOptions): Promise<MarketConfiguration>;
   account(options?: MarketReadOptions): Promise<MarketAccount>;
   search(filters: MarketSearch): Promise<MarketPage<MarketProduct>>;
@@ -264,25 +253,10 @@ export interface MarketplaceServices {
     action: string,
     reason: string,
   ): Promise<void>;
-  limit(productId: string, bytes: number, reason: string): Promise<void>;
-  runJobs(): Promise<MarketAdministration>;
 }
 export class HttpMarketplace implements MarketplaceServices {
   sellerReadiness = () => request<Awaited<ReturnType<MarketplaceServices["sellerReadiness"]>>>("/marketplace/seller-readiness");
   setupSeller = (country?: string) => request<{ url: string; status: string }>("/marketplace/seller-setup/onboard", "POST", { ...(country ? { country } : {}) });
-  publishPolicy = (input: {
-    kind: "license" | "refund";
-    templateId: string;
-    version: string;
-    title: string;
-    text: string;
-    reason: string;
-  }) =>
-    request<MarketAdministration>(
-      "/marketplace/administration/policies",
-      "POST",
-      input,
-    );
   configuration = (options: MarketReadOptions = {}) =>
     request<MarketConfiguration>(`/marketplace/configuration?${readQuery(options)}`);
   account = (options: MarketReadOptions = {}) => request<MarketAccount>(`/marketplace/account?${readQuery(options)}`);
@@ -645,17 +619,6 @@ export class HttpMarketplace implements MarketplaceServices {
       action,
       reason,
     });
-  limit = (productId: string, bytes: number, reason: string) =>
-    request<void>("/marketplace/administration/limits", "POST", {
-      productId,
-      bytes,
-      reason,
-    });
-  runJobs = () =>
-    request<MarketAdministration>(
-      "/marketplace/administration/reconcile",
-      "POST",
-    );
 }
 // Live and demo use the same HTTP contract; API_BASE selects the server-isolated
 // namespace. There is no mock fallback after a network or authorization error.

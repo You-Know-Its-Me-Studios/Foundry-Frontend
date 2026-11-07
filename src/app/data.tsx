@@ -102,7 +102,7 @@ function routeQuery(path: string, params: URLSearchParams): { scope: DataScope; 
   if (["applications", "invitations", "offers"].includes(parts[1]) && parts[2]) return { scope: "recruitment", query: { ...query, targetId: parts[2], collection: parts[1] } };
   if (["saved", "updates", "searches", "compare", "analytics"].includes(parts[1])) {
     const collection = parts[1] === "saved" ? params.get("tab") || "projects" : parts[1] === "updates" ? "activity" : parts[1] === "searches" ? "searches" : parts[1];
-    if (!["resources", "products", "courses", "following"].includes(collection)) return { scope: "library", query: { ...query, collection } };
+    if (!["resources", "products", "courses", "following", "organizer"].includes(collection)) return { scope: "library", query: { ...query, collection } };
   }
   if (["settings", "publishing", "portfolio", "editor"].includes(parts[1])) return { scope: "profile-edit", query: { ...query, collection: parts[1] === "settings" && params.get("tab") === "privacy" ? "blockedPeople" : "profile" } };
 }

@@ -633,6 +633,8 @@ export interface CommerceAccount {
     status: "not-started" | "pending" | "ready" | "restricted";
     chargesEnabled: boolean;
     payoutsEnabled: boolean;
+    hasHistory?: boolean;
+    setupState?: string;
   };
 }
 export interface RefundRequest {
@@ -701,13 +703,6 @@ export interface AdministrationReport {
   pricing: PricingConfig;
   mode: PaymentMode;
   totals?: Record<string, number>;
-  events: { _id: string; count: number }[];
-  partners: { _id: string; count: number; confirmedCommission: number }[];
-  marginExamples: {
-    amount: number;
-    work: Pick<Quote, "platformMarginEstimate">;
-    support: Pick<Quote, "platformMarginEstimate">;
-  }[];
   orders: AdministrationOrder[];
   selectedOrder?: AdministrationOrder;
   refunds: RefundRequest[];
@@ -747,11 +742,8 @@ export interface ExpansionServices {
   };
   administration: {
     report(section?: string, page?: number, query?: AdministrationQuery): Promise<AdministrationReport>;
-    pricing(input: unknown): Promise<unknown>;
-    reconcile(): Promise<unknown>;
     credits(input: unknown): Promise<void>;
     reverse(spendId: string, reason: string): Promise<void>;
-    conversion(input: unknown): Promise<void>;
     reportAction(id: string, outcome: string, text: string): Promise<void>;
   };
   collaboration: {

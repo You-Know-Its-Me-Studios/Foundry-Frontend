@@ -539,6 +539,7 @@ export function MarketplaceSupport() {
   const productContext = useExpansion(`support-product:${productId}`, () =>
     productId ? market.product(productId) : Promise.resolve(null),
   );
+  
   const productChoices = new Map<string, string>([
     ...(library.data?.items.map(
       (item) => [item.product.id, item.product.title] as [string, string],
@@ -1089,39 +1090,13 @@ export function MarketplaceAdministration() {
     value > 1 ? next.set("page", String(value)) : next.delete("page");
     setParams(next);
   };
-  const [productPage, setProductPage] = useState(1);
-  const productChoices = useExpansion(
-    `market-administration-products:${productPage}`,
-    () =>
-      market.administration({
-        collection: "products",
-        page: productPage,
-        pageSize: 20,
-      }),
-    { enabled: collection === "limits" },
-  );
-  const state = useExpansion(
-      `market-administration:${collection}:${page}`,
-      () => market.administration({ collection, page, pageSize: 20 }),
-    ),
-    task = useTask(),
-    [moderation, setModeration] = useState<{
-      target: "product" | "store" | "review";
-      id: string;
-      action: "hide" | "restore";
-    }>(),
-    [reason, setReason] = useState(""),
-    [limitId, setLimitId] = useState(""),
-    [gb, setGb] = useState(10),
-    [limitReason, setLimitReason] = useState(""),
-    [policy, setPolicy] = useState({
-      kind: "license" as "license" | "refund",
-      templateId: "code-commercial",
-      version: "1.1",
-      title: "",
-      text: "",
-      reason: "",
-    });
+  
+  
+  const state = useExpansion(`market-administration:${collection}:${page}`, () => market.administration({ collection, page, pageSize: 20 })), task = useTask(), [moderation, setModeration] = useState<{
+    target: "product" | "store" | "review";
+    id: string;
+    action: "hide" | "restore";
+}>(), [reason, setReason] = useState("");
   return (
     <div className="container section market-page">
       <PageHead
@@ -1133,18 +1108,7 @@ export function MarketplaceAdministration() {
             <Link className="button subtle" to="/administration">
               Foundry Administration
             </Link>
-            <button
-              className="button subtle"
-              disabled={task.pending}
-              onClick={() =>
-                void task.run(async () => {
-                  await market.runJobs();
-                  await state.refresh();
-                })
-              }
-            >
-              Run Reconciliation
-            </button>
+            
           </>
         }
       />
@@ -1158,9 +1122,6 @@ export function MarketplaceAdministration() {
           "reports",
           "orders",
           "refunds",
-          "limits",
-          "jobs",
-          "policies",
           "reviews",
           "audit",
         ].map((key) => (
@@ -1329,215 +1290,9 @@ export function MarketplaceAdministration() {
                 ))}
               </section>
             )}
-            {collection === "limits" && (
-              <section className="panel market-form">
-                <h2>Download Limit Exception</h2>
-                <form
-                  className="form-stack"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void task.run(async () => {
-                      await market.limit(
-                        limitId,
-                        Math.round(gb * 1000 ** 3),
-                        limitReason,
-                      );
-                      await state.refresh();
-                    });
-                  }}
-                >
-                  <Field label="Product" required>
-                    <select
-                      value={limitId}
-                      required
-                      onChange={(e) => setLimitId(e.target.value)}
-                    >
-                      <option value="">Choose Product</option>
-                      {productChoices.data?.products.map((p) => (
-                        <option value={p.id} key={p.id}>
-                          {p.title}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <ErrorBox error={productChoices.error} />
-                  {productChoices.data?.pages?.products && (
-                    <PageNavigation
-                      {...productChoices.data.pages.products}
-                      pending={productChoices.loading}
-                      onPage={setProductPage}
-                      label="Product Choices"
-                    />
-                  )}
-                  <Field label="Total Release Limit (GB)">
-                    <input
-                      type="number"
-                      min={5}
-                      max={100}
-                      value={gb}
-                      onChange={(e) => setGb(Number(e.target.value))}
-                    />
-                  </Field>
-                  <Field label="Reason" required>
-                    <textarea
-                      value={limitReason}
-                      minLength={10}
-                      required
-                      onChange={(e) => setLimitReason(e.target.value)}
-                    />
-                  </Field>
-                  <button className="button subtle" disabled={task.pending}>
-                    Approve Limit Exception
-                  </button>
-                </form>
-              </section>
-            )}
-            {collection === "jobs" && (
-              <section className="panel">
-                <h2>Background Work</h2>
-                {state.data.jobs.length ? (
-                  state.data.jobs.map((job) => (
-                    <div className="market-job" key={job.id}>
-                      <strong>{job.kind}</strong>
-                      <Badge>{marketLabel(job.state)}</Badge>
-                      <p>{job.error || "Queued work"}</p>
-                    </div>
-                  ))
-                ) : (
-                  <p>No pending Marketplace work.</p>
-                )}
-              </section>
-            )}
-            {collection === "policies" && (
-              <section className="panel">
-                <h2>Published Policy Templates</h2>
-                <details>
-                  <summary>Publish a New Policy Version</summary>
-                  <form
-                    className="market-form"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void task.run(async () => {
-                        await market.publishPolicy(policy);
-                        await state.refresh();
-                      });
-                    }}
-                  >
-                    <Field label="Policy Type">
-                      <select
-                        value={policy.kind}
-                        onChange={(e) =>
-                          setPolicy({
-                            ...policy,
-                            kind: e.target.value as "license" | "refund",
-                            templateId:
-                              e.target.value === "license"
-                                ? "code-commercial"
-                                : "before-access",
-                          })
-                        }
-                      >
-                        <option value="license">License</option>
-                        <option value="refund">Refund</option>
-                      </select>
-                    </Field>
-                    <Field label="Template Family">
-                      <select
-                        value={policy.templateId}
-                        onChange={(e) =>
-                          setPolicy({ ...policy, templateId: e.target.value })
-                        }
-                      >
-                        {(policy.kind === "license"
-                          ? state.data.configuration.licenses.map((p) => ({
-                              id: p.id,
-                              title: p.title,
-                            }))
-                          : state.data.configuration.refunds.map((p) => ({
-                              id: p.id.split(":")[0],
-                              title: p.title,
-                            }))
-                        )
-                          .filter(
-                            (v, i, a) =>
-                              a.findIndex((t) => t.id === v.id) === i,
-                          )
-                          .map((p) => (
-                            <option value={p.id} key={p.id}>
-                              {p.title}
-                            </option>
-                          ))}
-                      </select>
-                    </Field>
-                    <Field label="New Version">
-                      <input
-                        required
-                        pattern="[0-9]+\.[0-9]+"
-                        value={policy.version}
-                        onChange={(e) =>
-                          setPolicy({ ...policy, version: e.target.value })
-                        }
-                      />
-                    </Field>
-                    <Field label="Title">
-                      <input
-                        required
-                        minLength={5}
-                        value={policy.title}
-                        onChange={(e) =>
-                          setPolicy({ ...policy, title: e.target.value })
-                        }
-                      />
-                    </Field>
-                    <Field label="Exact Policy Text">
-                      <textarea
-                        required
-                        minLength={200}
-                        rows={10}
-                        value={policy.text}
-                        onChange={(e) =>
-                          setPolicy({ ...policy, text: e.target.value })
-                        }
-                      />
-                    </Field>
-                    <Field label="Reason">
-                      <textarea
-                        required
-                        minLength={10}
-                        value={policy.reason}
-                        onChange={(e) =>
-                          setPolicy({ ...policy, reason: e.target.value })
-                        }
-                      />
-                    </Field>
-                    <p className="small">
-                      Published versions and existing purchase rights remain
-                      unchanged.
-                    </p>
-                    <button className="button subtle" disabled={task.pending}>
-                      Publish Policy Version
-                    </button>
-                  </form>
-                </details>
-                {state.data.policies.map((p) => (
-                  <details key={p.id}>
-                    <summary>
-                      {p.title} · Version {p.version}
-                    </summary>
-                    {p.text ? (
-                      <p>{p.text}</p>
-                    ) : (
-                      p.sections?.map((s: any) => (
-                        <section key={s.title}>
-                          <h3>{s.title}</h3>
-                          <p>{s.text}</p>
-                        </section>
-                      ))
-                    )}
-                  </details>
-                ))}
-              </section>
-            )}
+            
+            
+            
             {collection === "reviews" && (
               <section className="panel">
                 <h2>Product Reviews</h2>
@@ -1584,7 +1339,7 @@ export function MarketplaceAdministration() {
                 <h2>Audit Trail</h2>
                 {state.data.audit.map((a) => (
                   <p className="small" key={a.id}>
-                    {a.action} · {a.targetId} · <DateLabel value={a.at} />
+                    {a.action.replace(/[._-]/g, " ").replace(/\b\w/g, (letter: string) => letter.toUpperCase())} · {a.targetId} · <DateLabel value={a.at} />
                   </p>
                 ))}
               </section>

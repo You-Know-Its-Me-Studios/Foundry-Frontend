@@ -30,6 +30,7 @@ import "@fontsource/source-serif-4/latin-500.css";
 import "./fonts.css";
 import "./styles/tailwind.css";
 import "./styles.css";
+import "./account-refinements.css";
 import "./expansion.css";
 import "./live.css";
 import { AppProvider } from "./app/state";
@@ -155,7 +156,6 @@ const CourseEditor = React.lazy(() => import("./courses/CourseEditor").then(modu
 const CourseManage = React.lazy(() => import("./courses/CourseManage").then(module => ({ default: module.CourseManage })));
 const CourseDashboard = React.lazy(() => import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard })));
 const CourseModeration = React.lazy(() => import("./courses/CourseModeration").then(module => ({ default: module.CourseModeration })));
-const PolicyAdministration = React.lazy(() => import("./prelaunch/PolicyAdministration").then(module => ({ default: module.PolicyAdministration })));
 const StatusAdministration = React.lazy(() => import("./prelaunch/StatusAdministration").then(module => ({ default: module.StatusAdministration })));
 const Administration = React.lazy(() => import("./pages/Administration").then(module => ({ default: module.Administration })));
 const MarketplaceStudio = React.lazy(() => import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio })));
@@ -392,7 +392,6 @@ const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname) ? [{
     { path: "moderation", element: <Moderation /> },
     { path: "moderation/courses", element: <DeferredView><CourseModeration /></DeferredView> },
     { path: "moderation/courses/:courseId", element: <DeferredView><CourseModeration /></DeferredView> },
-    { path: "policies", element: <DeferredView><PolicyAdministration /></DeferredView> },
     { path: "status", element: <DeferredView><StatusAdministration /></DeferredView> },
     { path: "*", element: <Unavailable /> },
   ] },

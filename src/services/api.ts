@@ -366,7 +366,7 @@ export async function uploadBody<T>(path: string, file: File, clientId: string, 
     });
   } finally { scope.dispose(); }
 }
-export type DevicePage = { items: { id: string; current: boolean; applications: string[]; browser?: string; os?: string; ip?: string; signedInAt?: string; lastActivityAt?: string }[]; page: number; nextPage?: number; activityIntervalMinutes: number };
+export type DevicePage = { items: { id: string; current: boolean; savedSignIn?: boolean; applications: string[]; browser?: string; os?: string; ip?: string; signedInAt?: string; lastActivityAt?: string }[]; page: number; nextPage?: number; activityIntervalMinutes: number };
 export const authClient = {
   names: (name: string, handle: string) =>
     request<{ name: boolean; handle: boolean }>(

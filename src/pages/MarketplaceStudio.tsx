@@ -1,3 +1,4 @@
+import { openStripeWindow } from "../services/stripe-window";
 import { FeatureGate, UpgradeLink, UsageWarnings, useMembership, useUpgradeDraft } from "../components/MembershipTools";
 import { request } from "../services/api";
 import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
@@ -698,6 +699,8 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
       plan: MarketPlan;
       preview: Awaited<ReturnType<typeof market.planPreview>>;
     }>();
+  const stripeTask = useTask();
+  useEffect(() => { const onReturn = () => { if (document.visibilityState !== "hidden") void task.run(async () => { await market.paymentStatus(store.id); await state.refresh(); }); }; window.addEventListener("focus", onReturn); return () => window.removeEventListener("focus", onReturn); }, [store.id]);
   const b = state.data;
   return (
     <DataState
@@ -744,30 +747,21 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
               <button
                 className="button subtle"
                 disabled={
-                  task.pending ||
+                  task.pending || stripeTask.pending ||
                   !b.paidAvailable ||
                   (!country &&
                     !b.store.country &&
                     b.store.paymentStatus === "not-started")
                 }
                 onClick={() =>
-                  void task.run(async () =>
-                    window.location.assign(
-                      (
-                        await market.onboard(
-                          store.id,
-                          country || b.store.country || undefined,
-                        )
-                      ).url,
-                    ),
-                  )
+                  void stripeTask.run(() => openStripeWindow(() => market.onboard(store.id, country || b.store.country || undefined)))
                 }
               >
-                Continue Stripe Onboarding
+                {stripeTask.pending ? "Opening Stripe…" : "Continue Setup"}
               </button>
               <button
                 className="text-link"
-                disabled={task.pending || !b.paidAvailable}
+                disabled={task.pending || stripeTask.pending || !b.paidAvailable}
                 onClick={() =>
                   void task.run(async () => {
                     await market.paymentStatus(store.id);
@@ -864,11 +858,9 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
             <div className="actions">
               <button
                 className="text-link"
-                disabled={task.pending || b.store.subscriptionStatus === "none"}
+                disabled={task.pending || stripeTask.pending || b.store.subscriptionStatus === "none"}
                 onClick={() =>
-                  void task.run(async () =>
-                    window.location.assign((await market.portal(store.id)).url),
-                  )
+                  void stripeTask.run(() => openStripeWindow(() => market.portal(store.id)))
                 }
               >
                 Payment Method & Invoices
@@ -915,7 +907,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
               <button
                 className={buttonVariants({ variant: "outline" })}
                 disabled={
-                  task.pending ||
+                  task.pending || stripeTask.pending ||
                   !b.paidAvailable ||
                   !Number.isInteger(quantity) ||
                   quantity < 1
@@ -990,7 +982,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
               <p>No seller-plan or extra-slot purchases.</p>
             )}
           </section>
-          <ErrorBox error={task.error} />
+          <ErrorBox error={task.error || stripeTask.error} />
           {quote && (
             <MarketCheckout
               quote={quote}
@@ -1029,10 +1021,10 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
                   Cancellation to Standard remains available.
                 </p>
               )}
-              <ErrorBox error={task.error} />
+              <ErrorBox error={task.error || stripeTask.error} />
               <button
                 className="button"
-                disabled={task.pending || change.preview.slotsToBuy > 0}
+                disabled={task.pending || stripeTask.pending || change.preview.slotsToBuy > 0}
                 onClick={() =>
                   void task.run(async () => {
                     await market.changePlan(store.id, change.plan);
