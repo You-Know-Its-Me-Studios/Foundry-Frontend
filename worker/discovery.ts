@@ -134,11 +134,11 @@ async function content(env: Env, path: string, version?: string | null, query = 
     return page;
   }
   if (path === "/pricing") {
-    const value = await api(env, "/commerce/pricing"), pricing = isObject(value) && value.pricing;
+    const value = await api(env, "/discovery/pricing");
+    const pricing = isObject(value) && value.pricing;
     if (!isObject(pricing) || ["freeIntroductions", "plusIntroductions", "plusMonthly", "plusAnnual", "packCredits", "packPrice"].some(key => !Number.isSafeInteger(pricing[key]) || Number(pricing[key]) < 0)) throw new DiscoveryFailure(503);
     const page: PageContent = { path, title: "Plans & Pricing", description: "Applications, replies and existing collaborations stay free.", html: "" };
-    const marketplace = await api(env, "/marketplace/configuration");
-    page.snapshot = publicSnapshot(path, query, [{ key: "pricing", data: value }, { key: "public-market-pricing", data: marketplace }]);
+    page.snapshot = publicSnapshot(path, query, [{ key: "pricing", data: value }]);
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;
   }
@@ -204,7 +204,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
     status = error instanceof DiscoveryFailure ? error.status : 503;
     if (status === 503) console.error("Public page retrieval failed", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
     if (status === 404 && publicDynamicPath(url.pathname) && !DIRECTORY_PATHS.includes(url.pathname)) unavailableApplicationDetail = true;
-    else page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? "<h1>Page Not Found</h1><p>This page is unavailable or is not public.</p>" : "<h1>Temporarily Unavailable</h1><p>Please retry shortly.</p>" };
+    else page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly. You can also check our service status.</p><a class="button" href="https://status.joinfoundry.xyz">View Service Status</a><a class="text-link" href="/">Return Home</a></section>' };
   }
   if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
   if (page && page.path !== url.pathname) return new Response(null, { status: 301, headers: { Location: CANONICAL_ORIGIN + page.path + url.search, "Cache-Control": "no-store" } });
@@ -220,14 +220,14 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const knownApplication = privatePath || /^\/(administration|community)(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/learning/reviews"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
   if (!page && !knownApplication && !unavailableApplicationDetail) {
     status = 404;
-    page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: "<h1>Page Not Found</h1><p>This page is unavailable.</p>" };
+    page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };
   }
   const indexable = !!page && status === 200 && url.hostname === "joinfoundry.xyz" && !url.search && publicIndexCandidate(url.pathname) && !privatePath;
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store"); headers.delete("Content-Length"); headers.delete("ETag");
   if (!indexable) headers.set("X-Robots-Tag", "noindex, nofollow");
   const canonical = CANONICAL_ORIGIN + (url.pathname === "/learning" && !url.search ? "/learning/courses" : page?.path || url.pathname);
-  const tags = `<meta name="robots" content="${indexable ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" content="${escape(page.description)}"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}">${page.image ? `<meta property="og:image" content="${escape(page.image)}">` : ""}` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
+  const tags = `<meta name="robots" content="${indexable ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" content="${escape(page.description)}"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || CANONICAL_ORIGIN + "/media/foundry-social.png")}"><meta name="twitter:card" content="summary_large_image">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("title", { element: element => { if (page) { element.setInnerContent(brandedTitle(url.pathname === "/learning" ? foundryPageLabel(url.pathname, url.search) : page.title)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || url.pathname === "/how-it-works" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })

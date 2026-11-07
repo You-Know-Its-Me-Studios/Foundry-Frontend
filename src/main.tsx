@@ -1,3 +1,4 @@
+import { reportBrowserEvent, installErrorReporting } from "./app/launchTelemetry";
 import { Agreements } from "./pages/Agreements";
 import { isAlloyHostname, isAdminHostname, alloyPath } from "./domain/origins";
 import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
@@ -33,7 +34,7 @@ import "./styles.css";
 import "./account-refinements.css";
 import "./expansion.css";
 import "./live.css";
-import { AppProvider } from "./app/state";
+import { AppProvider, useApp } from "./app/state";
 import { readPublicSnapshot } from "./app/publicSnapshot";
 import { installInputModality } from "./app/inputModality";
 import { Layout, WorkspaceLayout } from "./app/Layout";
@@ -109,6 +110,7 @@ import "./operational.css";
 import "./foundry-theme.css";
 import "./alloy/theme.css";
 import "./foundry-layout.css";
+installErrorReporting();
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 function AlloyRoute() {
   React.useEffect(() => {
@@ -168,14 +170,13 @@ function DeferredView({ children }: { children: React.ReactNode }) {
 }
 
 function RouteError() {
-  const error = useRouteError();
+  useRouteError();
+  React.useEffect(() => reportBrowserEvent("page-error"), []);
   return (
     <div className="container narrow section content-stack">
       <h1>This View Couldn't Open</h1>
       <p role="alert">
-        {error instanceof Error
-          ? error.message
-          : "An unexpected error interrupted the page."}
+        Something interrupted this page. Changes already saved will remain available. Reload to try again, or return home.
       </p>
       <div className="actions">
         <button className="button" onClick={() => window.location.reload()}>
@@ -189,6 +190,11 @@ function RouteError() {
   );
 }
 let initialPublicSnapshot = readPublicSnapshot();
+function NavigationTelemetry() {
+  const location = useLocation(), { data, appLoading } = useApp();
+  React.useEffect(() => { if (!appLoading) reportBrowserEvent("view"); }, [location.pathname, data.session.profileId, appLoading]);
+  return null;
+}
 function ApplicationRoot() {
   const location = useLocation();
   const application = resolveApplication(location.pathname, location.search);
@@ -199,7 +205,7 @@ function ApplicationRoot() {
   const presentation = React.useRef(initialPublicSnapshot), initialApplication = React.useRef(application);
   if (application !== initialApplication.current) presentation.current = undefined;
   React.useEffect(() => { initialPublicSnapshot = undefined; }, []);
-  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><UploadSessionGuard /><EmailSignIn offer /><Outlet />{!alloyWorkspace && <><UsageLimitNotice /><UploadManagerHost /></>}</AlloyUnreadBridge></AppProvider>;
+  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><NavigationTelemetry /><UploadSessionGuard /><EmailSignIn offer /><Outlet />{!alloyWorkspace && <><UsageLimitNotice /><UploadManagerHost /></>}</AlloyUnreadBridge></AppProvider>;
 }
 const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
   { path: "alloy/onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },

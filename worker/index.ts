@@ -169,6 +169,7 @@ export default {
       response.headers.set("X-Robots-Tag", "noindex, follow");
       return request.method === "HEAD" ? new Response(null, response) : response;
     }
+    const assetTag = response.headers.get("ETag");
     if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
       const alloy = /^\/alloy(?:\/|$)/.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
       response.headers.delete("Content-Length");
@@ -181,7 +182,21 @@ export default {
         } })
         .transform(response);
     }
-    if (platform) return withSecurityHeaders(await discoveryDocument(request, env, response));
+    if (platform) {
+      // Only authored home HTML is shared. The asset ETag changes on release,
+      // preventing this short cache from serving a previous application's shell.
+      const tag = assetTag;
+      const homeKey = url.pathname === "/" && !url.search && request.method === "GET" && tag
+        ? new Request(`${url.origin}/__home-cache/${encodeURIComponent(tag)}`) : undefined;
+      if (homeKey) { const cached = await caches.default.match(homeKey); if (cached) return withSecurityHeaders(cached); }
+      const document = withSecurityHeaders(await discoveryDocument(request, env, response));
+      if (homeKey && document.status === 200 && !document.headers.has("Set-Cookie")) {
+        const shared = new Response(document.clone().body, document);
+        shared.headers.set("Cache-Control", "public, max-age=0, s-maxage=300");
+        context.waitUntil(caches.default.put(homeKey, shared));
+      }
+      return document;
+    }
     if (platform) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     const match = url.pathname.match(/^\/portfolio\/([a-zA-Z0-9_-]+)\/?$/);
     if (

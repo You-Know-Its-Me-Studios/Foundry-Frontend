@@ -1,0 +1,58 @@
+import { request, applicationProfile } from "../services/api";
+import { currentApplication } from "../services/application";
+export function pageArea(path = window.location.pathname) {
+  if (window.location.hostname.startsWith("admin.")) return "administration";
+  if (
+    window.location.hostname.startsWith("alloy.") ||
+    path.startsWith("/alloy")
+  )
+    return "alloy";
+  if (path === "/") return "home";
+  if (/^\/(?:register|onboarding)/.test(path)) return "registration";
+  if (/^\/(?:sign-in|forgot-password|reset-password)/.test(path))
+    return "sign-in";
+  if (/^\/projects\/(?:new|[^/]+\/edit)/.test(path)) return "project-editor";
+  if (/^\/projects\/[^/]+/.test(path)) return "project";
+  if (/^\/(?:projects|people|roles)(?:\/|$)/.test(path)) return "discovery";
+  if (path.startsWith("/marketplace")) return "marketplace";
+  if (path.startsWith("/learning")) return "learning";
+  if (/pricing|billing/.test(path)) return "billing";
+  if (path.startsWith("/workspace")) return "workspace";
+  return "other";
+}
+const sent = new Set<string>();
+export function reportBrowserEvent(
+  event: "view" | "page-error" | "script-error" | "unhandled-rejection",
+) {
+  if (
+    import.meta.env.DEV ||
+    navigator.webdriver ||
+    navigator.doNotTrack === "1" ||
+    (navigator as Navigator & { globalPrivacyControl?: boolean })
+      .globalPrivacyControl
+  )
+    return;
+  try {
+    const area = pageArea(),
+      key = `${new Date().toISOString().slice(0, 10)}:${applicationProfile(currentApplication()) || "visitor"}:${event}:${area}`;
+    if (sent.has(key)) return;
+    sent.add(key);
+    let browser = sessionStorage.getItem("foundry-launch-session");
+    if (!browser) {
+      browser = crypto.randomUUID();
+      sessionStorage.setItem("foundry-launch-session", browser);
+    }
+    // No location, search parameters, exception messages, stacks, or user content.
+    void request("/telemetry", "POST", { browser, area, event }).catch(() => {
+      sent.delete(key);
+    });
+  } catch {
+    /* Storage or analytics failure must never prevent using the application. */
+  }
+}
+export function installErrorReporting() {
+  window.addEventListener("error", () => reportBrowserEvent("script-error"));
+  window.addEventListener("unhandledrejection", () =>
+    reportBrowserEvent("unhandled-rejection"),
+  );
+}

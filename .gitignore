@@ -13,3 +13,6 @@ artifacts/
 
 # Regenerated from the approved public route inventory at build time.
 public/sitemaps/
+
+.local/
+*.backup.enc

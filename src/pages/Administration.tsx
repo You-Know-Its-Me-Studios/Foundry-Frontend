@@ -1,3 +1,4 @@
+import { LaunchHealth } from "../prelaunch/LaunchHealth";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
 import { PageNavigation } from "../components/PageNavigation";
@@ -219,6 +220,7 @@ export function Administration() {
             )}
 
             {tab === "audit" && <section className="panel"><h2>Audit History</h2>{p.audit.length ? p.audit.map((row: any) => <article className="activity-row" key={row.id}><strong>{String(row.action).replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())}</strong><span>{row.reason || "Recorded administrative action"}</span><DateLabel value={row.createdAt} /></article>) : <p>No administrative actions recorded.</p>}</section>}
+            {tab === "overview" && <LaunchHealth />}
             {tab === "overview" && p.totals && (
               <>
                 <dl className="business-totals">
