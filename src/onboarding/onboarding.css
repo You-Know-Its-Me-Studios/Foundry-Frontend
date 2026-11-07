@@ -23,9 +23,6 @@
 .setup-goal input { margin-top: 5px; }
 .setup-goal strong, .setup-goal small { display: block; }
 .setup-goal small { margin-top: 4px; color: var(--muted); }
-.setup-sales-intent { margin: 24px 0 0; padding: 0; border: 0; }
-.setup-sales-intent legend { margin-bottom: 12px; font-weight: 600; }
-.setup-sales-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .setup-feedback { min-height: 24px; margin: 16px 0; }
 .setup-page .actions { flex-wrap: wrap; }
 .setup-profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: start; }
@@ -55,7 +52,7 @@
 .setup-suggestions .is-complete .setup-suggestion-check { border-color: var(--amber, #ffbf00); color: var(--amber, #ffbf00); }
 .setup-suggestions li > a { font-size: .85rem; text-align: right; }
 @media (max-width: 1000px) { .setup-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 28px; } .setup-profile-layout { grid-template-columns: 1fr; } .setup-profile-preview { display: none; } }
-@media (max-width: 700px) { .setup-layout { grid-template-columns: 1fr; gap: 24px; } .setup-steps { display: flex; flex-wrap: wrap; gap: 4px; } .setup-mobile-progress { display: block; width: 100%; margin: 0 0 8px; color: var(--muted); font-size: .85rem; } .setup-step { padding: 5px; min-height: 0; gap: 0; } .setup-step > span:last-child { display: none; } .setup-step[aria-current="step"] .setup-step-number { border-color: transparent; } .setup-goals, .setup-sales-options { grid-template-columns: 1fr; } .setup-shell-header { padding: 16px 20px; } .setup-shell-header .brand span { display: none; } .setup-suggestions > header { display: block; } .setup-suggestions header > span { display: block; margin-top: 10px; } .setup-suggestions li { grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 16px; } .setup-suggestions li > a { grid-column: 2; justify-self: start; text-align: left; } }
+@media (max-width: 700px) { .setup-layout { grid-template-columns: 1fr; gap: 24px; } .setup-steps { display: flex; flex-wrap: wrap; gap: 4px; } .setup-mobile-progress { display: block; width: 100%; margin: 0 0 8px; color: var(--muted); font-size: .85rem; } .setup-step { padding: 5px; min-height: 0; gap: 0; } .setup-step > span:last-child { display: none; } .setup-step[aria-current="step"] .setup-step-number { border-color: transparent; } .setup-goals { grid-template-columns: 1fr; } .setup-shell-header { padding: 16px 20px; } .setup-shell-header .brand span { display: none; } .setup-suggestions > header { display: block; } .setup-suggestions header > span { display: block; margin-top: 10px; } .setup-suggestions li { grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 16px; } .setup-suggestions li > a { grid-column: 2; justify-self: start; text-align: left; } }
 
 /* Foundry's required setup is one native modal; Alloy retains its own page. */
 .app-dialog[data-application="foundry"].foundry-onboarding-modal { box-sizing:border-box; width:860px; max-width:calc(100vw - 32px); height:min(640px,calc(100dvh - 32px)); max-height:calc(100dvh - 32px); padding:32px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); overflow:hidden; margin:auto; font-family:var(--body); }
@@ -78,9 +75,6 @@
 .app-dialog.foundry-onboarding-modal .setup-modal-goal.is-selected { background:color-mix(in srgb,var(--accent) 10%,var(--panel)); }
 .setup-modal-goal input { width:18px; height:18px; min-height:0; margin:0; accent-color:var(--accent); }
 .setup-modal-goal span { overflow-wrap:anywhere; line-height:1.4; font-weight:500; }
-.setup-modal-sales { min-width:0; margin:24px 0 0; padding:0; border:0; }
-.setup-modal-sales legend { margin-bottom:12px; font-weight:600; }
-.setup-modal-sales .check-row { display:flex; align-items:center; gap:10px; padding:8px 0; }
 .setup-modal-profile { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; }
 .app-dialog.foundry-onboarding-modal .setup-modal-profile .field { min-width:0; margin:0; gap:8px; }
 .app-dialog.foundry-onboarding-modal .setup-modal-profile :is(input,select) { width:100%; height:44px; min-height:44px; box-sizing:border-box; }
@@ -93,3 +87,7 @@
 
 :root:has(.foundry-onboarding-modal[open]) { overflow:hidden; scrollbar-gutter:stable; }
 body:has(.foundry-onboarding-modal[open]) { overflow:hidden; }
+
+.app-dialog.foundry-onboarding-modal .onboarding-timezone-select .timezone-section { min-height:0; padding:6px 10px; color:var(--muted); font-size:12px; font-weight:650; cursor:default; }
+.app-dialog.foundry-onboarding-modal .onboarding-timezone-select optgroup { padding-block:4px; }
+.app-dialog.foundry-onboarding-modal .onboarding-timezone-select .timezone-divider { inline-size:calc(100% - 32px); block-size:0; margin:8px 16px; padding:0; border:0; border-block-start:1px solid var(--line); }

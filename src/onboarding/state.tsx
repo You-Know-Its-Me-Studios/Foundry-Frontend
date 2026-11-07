@@ -24,10 +24,8 @@ export type SetupStep =
   | "seller-agreement"
   | "storefront"
   | "finish";
-export type SalesIntent = "free" | "paid";
 export type SetupInput = {
   goals: Goal[];
-  salesIntent?: SalesIntent;
   profile: SetupDraft;
   legalName?: string;
   storefront?: { name: string; handle: string };
@@ -56,7 +54,6 @@ export type SetupSave = {
   action: "draft" | "continue";
   step: SetupStep;
   goals?: Goal[];
-  salesIntent?: SalesIntent;
   profile?: SetupDraft;
   legalName?: string;
   storefront?: { name: string; handle: string };

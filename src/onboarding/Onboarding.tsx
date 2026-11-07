@@ -9,10 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { Modal, Field } from "../components/ui";
 import { PolicyNotices } from "../components/PolicyNotices";
-import {
-  profileTimeZones,
-  profileTimeZoneLabel,
-} from "../domain/profile-timezone";
+import { TimeZoneOptions } from "./TimeZoneOptions";
 import "../pages/foundry-workspace.css";
 import {
   useCallback,
@@ -78,7 +75,7 @@ const descriptions: Record<SetupStep, string> = {
   email: "Confirm the address you use to sign in.",
   goals: "Choose what you want to do here.",
   profile: "Choose how people see you.",
-  identity: "Verify your identity to sell paid products.",
+  identity: "Verify your identity for marketplace distribution.",
   "seller-agreement": "Review and sign the current seller agreement.",
   storefront: "Set up the storefront for your products.",
   finish: "You are ready to get started.",
@@ -86,16 +83,10 @@ const descriptions: Record<SetupStep, string> = {
 const fields = (
   step: SetupStep,
   input: SetupInput,
-): Pick<
-  SetupSave,
-  "goals" | "salesIntent" | "profile" | "legalName" | "storefront"
-> =>
+): Pick<SetupSave, "goals" | "profile" | "legalName" | "storefront"> =>
   step === "goals"
     ? {
         goals: [...input.goals].sort(),
-        ...(input.goals.includes("sell") && input.salesIntent
-          ? { salesIntent: input.salesIntent }
-          : {}),
       }
     : step === "profile"
       ? { profile: input.profile }
@@ -666,8 +657,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   const stepComplete = state.steps.find((item) => item.id === step)?.complete;
   const canAdvance =
     step === "goals"
-      ? input.goals.length > 0 &&
-        (!input.goals.includes("sell") || !!input.salesIntent)
+      ? input.goals.length > 0
       : step === "profile" || step === "finish" || stepComplete;
   const errors =
     error instanceof ServiceError
@@ -792,9 +782,6 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
                           goals: checked
                             ? [...previous.goals, goal.id]
                             : previous.goals.filter((id) => id !== goal.id),
-                          ...(goal.id === "sell" && !checked
-                            ? { salesIntent: undefined }
-                            : {}),
                         }));
                       }}
                     />
@@ -1070,14 +1057,7 @@ function FoundrySetupView({
           ? "onboarding-profile-form"
           : undefined;
   const hasFieldError = Object.keys(errors).some((key) =>
-    [
-      "name",
-      "handle",
-      "timezone",
-      "visibility",
-      "goals",
-      "salesIntent",
-    ].includes(key),
+    ["name", "handle", "timezone", "visibility", "goals"].includes(key),
   );
   return (
     <FoundrySetupFrame title={heading} onClose={close}>
@@ -1126,9 +1106,6 @@ function FoundrySetupView({
                                 ? previous.goals
                                 : [...previous.goals, goal.id]
                               : previous.goals.filter((id) => id !== goal.id),
-                            ...(goal.id === "sell" && !checked
-                              ? { salesIntent: undefined }
-                              : {}),
                           }));
                         }}
                       />
@@ -1140,41 +1117,6 @@ function FoundrySetupView({
                 <p className="field-error" id="setup-goal-error">
                   {errors.goals}
                 </p>
-              )}
-              {input.goals.includes("sell") && (
-                <fieldset
-                  className="setup-modal-sales"
-                  disabled={saving}
-                  aria-describedby={
-                    errors.salesIntent ? "setup-sales-error" : undefined
-                  }
-                >
-                  <legend>How Would You Like to Distribute Your Work?</legend>
-                  {[
-                    ["free", "Free Distribution Only"],
-                    ["paid", "Sell Paid Products"],
-                  ].map(([value, label]) => (
-                    <label className="check-row" key={value}>
-                      <input
-                        type="radio"
-                        name="salesIntent"
-                        checked={input.salesIntent === value}
-                        onChange={() =>
-                          setInput((previous) => ({
-                            ...previous,
-                            salesIntent: value as "free" | "paid",
-                          }))
-                        }
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                  {errors.salesIntent && (
-                    <p className="field-error" id="setup-sales-error">
-                      {errors.salesIntent}
-                    </p>
-                  )}
-                </fieldset>
               )}
             </>
           )}
@@ -1232,6 +1174,7 @@ function FoundrySetupView({
                   error={errors.timezone}
                 >
                   <select
+                    className="onboarding-timezone-select"
                     autoComplete="off"
                     value={profile.timezone || ""}
                     disabled={saving}
@@ -1239,18 +1182,7 @@ function FoundrySetupView({
                       changeProfile({ timezone: event.target.value })
                     }
                   >
-                    <option value="">Not Set</option>
-                    {profile.timezone &&
-                      !profileTimeZones.includes(profile.timezone) && (
-                        <option value={profile.timezone}>
-                          {profile.timezone}
-                        </option>
-                      )}
-                    {profileTimeZones.map((zone) => (
-                      <option key={zone} value={zone}>
-                        {profileTimeZoneLabel(zone)}
-                      </option>
-                    ))}
+                    <TimeZoneOptions value={profile.timezone} />
                   </select>
                 </Field>
                 <Field
