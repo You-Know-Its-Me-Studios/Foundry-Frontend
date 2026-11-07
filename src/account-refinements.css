@@ -2,7 +2,7 @@
 :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]{appearance:none;display:inline-grid;place-content:center;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:2px 0;border:1px solid var(--muted);border-radius:3px;background:var(--panel);vertical-align:middle;cursor:pointer}
 :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]:checked{background:var(--accent);border-color:var(--accent)}
 :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]:checked::after{content:"";width:9px;height:5px;border:solid var(--ink,#071822);border-width:0 0 2px 2px;transform:rotate(-45deg);margin-top:-2px}
-:is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]:focus-visible{outline:2px solid var(--focus-ring,var(--accent));outline-offset:3px}
+html[data-input-mode="keyboard"] :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]:focus-visible{outline:2px solid var(--focus-ring,var(--accent));outline-offset:3px}
 :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]:disabled{opacity:.55;cursor:default}
 :is(.app-content[data-application="foundry"],.admin-application) :is(.choice-chip,.check-label,.check-row,.checkbox-label,label:has(>input[type="checkbox"])){display:inline-flex;align-items:flex-start;justify-content:flex-start;gap:9px;min-height:0;height:auto;width:auto;max-width:100%;padding:7px 9px;margin:0;line-height:1.5;white-space:normal;border-radius:4px;align-self:start}
 :is(.app-content[data-application="foundry"],.admin-application) .choice-chip{background:transparent;border:1px solid var(--line)}

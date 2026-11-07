@@ -1450,7 +1450,6 @@ fieldset > p {
   line-height: 1.5;
 }
 .choice-chip.selected {
-  border-color: var(--accent);
   background: var(--panel);
   color: var(--accent-hover);
 }
