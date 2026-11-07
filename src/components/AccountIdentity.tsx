@@ -39,7 +39,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
     [disclosure, setDisclosure] = useState(false);
   const [params] = useSearchParams(),
     rawReturn = params.get("returnTo") === "/workspace/account#agreements" ? "/workspace/agreements" : params.get("returnTo");
-  const returnTo = onboarding ? onboardingPath(application, safeAuthenticationDestination(params.get("next"), application)) : [
+  const returnTo = onboarding ? onboardingPath(application, params.get("next") ? safeAuthenticationDestination(params.get("next"), application) : undefined) : [
     "/workspace/storefront",
     "/workspace/storefront?create=true",
     "/workspace/agreements",
@@ -110,7 +110,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
           )}
           <p>{v.disclosure.text}</p>
           <p>
-            <Link className="text-link" to="/privacy" state={onboarding ? { setupReturn: { application, profileId: data.session.profileId, next: safeAuthenticationDestination(params.get("next"), application) } } : undefined}>
+            <Link className="text-link" to="/privacy" state={onboarding ? { setupReturn: { application, profileId: data.session.profileId, next: params.get("next") ? safeAuthenticationDestination(params.get("next"), application) : "" } } : undefined}>
               Privacy Policy
             </Link>
             {" · "}
@@ -154,6 +154,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
         </form>
       )}
       <ErrorBox
+        variant={onboarding ? "inline" : "section"}
         error={
           task.error ||
           state.error ||

@@ -417,7 +417,7 @@ export const authClient = {
   },
   async sso(next?: string) {
     const application = currentApplication();
-    const value = await request<LoginResult>("/auth/sso", "POST", { next: safeApplicationDestination(next, application) }, { application });
+    const value = await request<LoginResult>("/auth/sso", "POST", next || application === "alloy" ? { next: safeApplicationDestination(next, application) } : {}, { application });
     await reinitialize(application);
     return value;
   },
@@ -466,7 +466,7 @@ export const authClient = {
   link: (provider: "google" | "github") =>
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
-    `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), next: safeApplicationDestination(next, currentApplication()) })}`,
+    `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) })}`,
   reauthenticationURL: (provider: "google" | "github", next: "/workspace/security" | "/alloy/settings/account" | "/alloy/settings/security" = "/workspace/security") =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), reauth: "true", next: safeApplicationDestination(next, currentApplication()) })}`,
   mfa: {

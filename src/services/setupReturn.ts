@@ -6,7 +6,7 @@ export function validatedSetupReturn(value: unknown, application: Application): 
   if (typeof value !== "string" || value.length > 2048 || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(value)) return;
   const url = new URL(value, "https://application.invalid");
   if (url.pathname !== (application === "alloy" ? "/alloy/onboarding" : "/onboarding") || url.searchParams.has("app") && url.searchParams.get("app") !== application) return;
-  return onboardingPath(application, safeApplicationDestination(url.searchParams.get("next"), application)) + (url.hash === "#identity" ? url.hash : "");
+  return onboardingPath(application, url.searchParams.get("next") ? safeApplicationDestination(url.searchParams.get("next"), application) : undefined) + (url.hash === "#identity" ? url.hash : "");
 }
 export function rememberSetupReturn(value: unknown, application: Application, profileId: string | null | undefined) {
   const destination = validatedSetupReturn(value, application);

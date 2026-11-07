@@ -3,7 +3,6 @@ import { reportBrowserEvent, installErrorReporting } from "./app/launchTelemetry
 import { Agreements } from "./pages/Agreements";
 import { isAlloyHostname, isAdminHostname, alloyPath } from "./domain/origins";
 import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
-import { EmailSignIn } from "./components/EmailSignIn";
 import type { RouteObject } from "react-router-dom";
 import { Shortlists, Templates, MembershipAnalytics } from "./pages/MembershipWorkspace";
 import { FoundryConversation, CollaborationHistory } from "./pages/FoundryConversation";
@@ -206,7 +205,7 @@ function ApplicationRoot() {
   const presentation = React.useRef(initialPublicSnapshot), initialApplication = React.useRef(application);
   if (application !== initialApplication.current) presentation.current = undefined;
   React.useEffect(() => { initialPublicSnapshot = undefined; }, []);
-  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><NavigationTelemetry /><UploadSessionGuard /><EmailSignIn offer /><Outlet />{!alloyWorkspace && <><UsageLimitNotice /><UploadManagerHost /></>}</AlloyUnreadBridge></AppProvider>;
+  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><NavigationTelemetry /><UploadSessionGuard /><Outlet />{!alloyWorkspace && <><UsageLimitNotice /><UploadManagerHost /></>}</AlloyUnreadBridge></AppProvider>;
 }
 const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
   { path: "alloy/onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },
@@ -417,6 +416,7 @@ router.subscribe((state) => applyBranding(state.location.pathname, state.locatio
 
 installInputModality();
 installAutocompletePolicy();
+try { sessionStorage.removeItem("email-sign-in-offer:foundry"); sessionStorage.removeItem("email-sign-in-offer:alloy"); } catch { /* Optional browser storage is not required. */ }
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     {!isFoundryHost(window.location.hostname) ? (

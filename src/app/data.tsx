@@ -88,7 +88,7 @@ function routeQuery(path: string, params: URLSearchParams): { scope: DataScope; 
   const parts = path.split("/").filter(Boolean);
   if (isDemoMode && ["/sign-in", "/register"].includes(path)) return { scope: "options", query: { collection: "related", profileIds: "morgan,avery,jules" } };
   if (isDemoMode && path === "/preview") return { scope: "options", query: { ...query, collection: "personas" } };
-  if (path === "/onboarding" || path === "/alloy/onboarding") return { scope: "profile-edit", query: { collection: "profile" } };
+  if (path === "/alloy/onboarding") return { scope: "profile-edit", query: { collection: "profile" } };
   if (path === "/") return { scope: "home", query: { pageSize: 1 } };
   if (parts[0] === "projects" && parts[1] && parts[1] !== "new") return { scope: "project", query: { ...query, targetId: parts[1], collection: parts[2] === "edit" ? "edit" : params.get("collection") || undefined } };
   if (["people", "portfolio"].includes(parts[0]) && parts[1]) return { scope: "person", query: { ...query, targetId: parts[1], collection: params.get("collection") || undefined } };

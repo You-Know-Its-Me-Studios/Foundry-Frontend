@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useRecruitment } from "./useRecruitment";
 import { fileReady, inspectionPending, inspectionFailed, inspectionNeedsReview, inspectionBlocked, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
 import { PageFrame } from "./PageFrame";
@@ -334,47 +335,60 @@ export function Modal({
   onClose,
   wide = false,
   dismissible = true,
+  className = "",
+  header,
+  labelledBy,
+  backdropDismissible = true,
+  portal = false,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
   dismissible?: boolean;
+  className?: string;
+  header?: ReactNode;
+  labelledBy?: string;
+  backdropDismissible?: boolean;
+  portal?: boolean;
 }) {
   const application = useContext(AppContext)?.application || "foundry";
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useRef<HTMLDialogElement>(null), mounted = useRef(false);
   const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
   useEffect(() => {
+    mounted.current = true;
     const el = ref.current;
     if (!opener.current) opener.current = document.activeElement as HTMLElement;
     el?.showModal();
     return () => {
+      mounted.current = false;
       if (el?.open) el.close();
       queueMicrotask(() => {
         if (!el?.isConnected) opener.current?.focus();
       });
     };
   }, []);
-  return (
+  const dialog = (
     <dialog
       ref={ref}
-      aria-labelledby={titleId}
-      className={`app-dialog${wide ? " wide" : ""}`}
+      aria-labelledby={labelledBy || titleId}
+      className={`app-dialog${wide ? " wide" : ""} ${className}`}
       data-application={application}
       onCancel={event => {
+        if (!backdropDismissible) event.preventDefault();
         if (dismissible) onClose();
         else event.preventDefault();
       }}
       onClose={() => {
-        if (ref.current && !ref.current.open) onClose();
+        if (mounted.current && ref.current && !ref.current.open) onClose();
       }}
       onClick={(e) => {
-        if (dismissible && e.target === ref.current) onClose();
+        if (dismissible && backdropDismissible && e.target === ref.current) onClose();
       }}
     >
       <header className="dialog-head">
-        <h2 id={titleId}>{title}</h2>
+        {header || <h2 id={titleId}>{title}</h2>}
         <button
           className="icon-button"
           type="button"
@@ -388,6 +402,7 @@ export function Modal({
       {children}
     </dialog>
   );
+  return portal ? createPortal(dialog, document.body) : dialog;
 }
 export function Confirm({
   title,

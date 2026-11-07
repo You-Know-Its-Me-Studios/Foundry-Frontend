@@ -42,14 +42,14 @@ export function setupReturnDestination(state: unknown, application: Application,
   if (!profileId || !state || typeof state !== "object" || !("setupReturn" in state)) return;
   const value = state.setupReturn;
   if (!value || typeof value !== "object" || !("profileId" in value) || value.profileId !== profileId || !("application" in value) || value.application !== application || !("next" in value) || typeof value.next !== "string") return;
-  return onboardingPath(application, safeApplicationDestination(value.next, application));
+  return onboardingPath(application, value.next ? safeApplicationDestination(value.next, application) : undefined);
 }
 
 /** Canonicalize the server's authenticated redirect, including its onboarding gate. */
 export function authenticationResultDestination(value: string | undefined, application: Application, fallback?: string) {
   if (value && [application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding", ...(application === "alloy" ? ["/alloy/onboarding"] : [])].includes(value.split("?", 1)[0])) {
     const params = new URLSearchParams(value.split("?")[1]);
-    return onboardingPath(application, params.get("next") || fallback);
+    return onboardingPath(application, params.get("next") || (application === "foundry" ? undefined : fallback));
   }
   return safeApplicationDestination(value || fallback, application);
 }

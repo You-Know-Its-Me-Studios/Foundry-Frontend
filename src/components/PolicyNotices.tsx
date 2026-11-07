@@ -16,21 +16,35 @@ type Notice = {
   effectiveAt: string;
   delivered: boolean;
 };
-export function PolicyNotices() {
-  const { data } = useApp();
-  if (isDemoMode || !data.session.profileId) return null;
-  return <MemberNotices key={data.session.profileId} />;
+export function PolicyNotices({
+  onboarding = false,
+}: { onboarding?: boolean } = {}) {
+  const { data, account } = useApp();
+  if (
+    isDemoMode ||
+    !data.session.profileId ||
+    (account?.onboardingRequired && !onboarding)
+  )
+    return null;
+  return <MemberNotices key={data.session.profileId} onboarding={onboarding} />;
 }
-function MemberNotices() {
+function MemberNotices({ onboarding }: { onboarding: boolean }) {
   const task = useTask(),
     state = useExpansion("policy-notices", () =>
       request<Notice[]>("/auth/policy-notices"),
     );
+  const notices = state.data?.filter(
+    (notice) =>
+      !onboarding ||
+      (notice.policyKind === "terms" &&
+        notice.kind === "express" &&
+        Date.parse(notice.effectiveAt) <= Date.now()),
+  );
   const [consent, setConsent] = useState<string[]>([]);
   const [deliveryError, setDeliveryError] = useState<Error>();
   useEffect(() => {
     let active = true;
-    const unseen = state.data?.filter((n) => !n.delivered) || [];
+    const unseen = notices?.filter((n) => !n.delivered) || [];
     const deliver = () => {
       if (!unseen.length || document.visibilityState !== "visible") return;
       void Promise.all(
@@ -59,7 +73,7 @@ function MemberNotices() {
       active = false;
       document.removeEventListener("visibilitychange", deliver);
     };
-  }, [state.data]);
+  }, [state.data, onboarding]);
   if (state.error)
     return (
       <aside
@@ -72,20 +86,22 @@ function MemberNotices() {
         </button>
       </aside>
     );
-  if (!state.data?.length) return null;
+  if (!notices?.length) return null;
   return (
     <aside
       className="container policy-notices form-stack"
       aria-label="Policy Updates"
     >
-      {state.data.map((n) => (
+      {notices.map((n) => (
         <section className="info-box form-stack" key={n.id}>
           <strong>
-            {n.title} Updated · Version {n.version}
+            {n.title}
+            {onboarding ? "" : " Updated"} · Version {n.version}
           </strong>
           <p>
             Effective for your account from <DateLabel value={n.effectiveAt} />.
             {n.kind === "express" &&
+              Date.parse(n.effectiveAt) <= Date.now() &&
               " Separate agreement is required before the change applies to your access."}
           </p>
           {n.kind === "express" && n.policyKind === "commercial-access" && (
@@ -115,6 +131,7 @@ function MemberNotices() {
                     : "I have read and agree to this revision of the Terms of Service."}
                 </label>
                 <button
+                  type="button"
                   className="button"
                   disabled={task.pending || !consent.includes(n.id)}
                   onClick={() =>
@@ -151,6 +168,7 @@ function MemberNotices() {
             </a>
             {n.kind !== "express" && (
               <button
+                type="button"
                 className="text-link"
                 disabled={task.pending}
                 onClick={() =>

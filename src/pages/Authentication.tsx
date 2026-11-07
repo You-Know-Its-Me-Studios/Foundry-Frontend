@@ -20,7 +20,7 @@ const providerErrors: Record<string, string> = {
 export function Authentication({ register = false }: { register?: boolean }) {
   const [params] = useSearchParams(), navigate = useNavigate(), app = useApp(), task = useTask();
   const { application, refresh, mfaChallenge, providers, appLoading, loadError } = app;
-  const appName = application === "alloy" ? "Alloy" : "Foundry", next = safeApplicationDestination(params.get("next"), application);
+  const appName = application === "alloy" ? "Alloy" : "Foundry", next = safeApplicationDestination(params.get("next"), application), requestedNext = params.get("next") && safeApplicationDestination(params.get("next"), application) === params.get("next") ? next : undefined;
   const [providerError, setProviderError] = useState<Error>(), [ssoNotice, setSsoNotice] = useState("");
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [name, setName] = useState(""), [handle, setHandle] = useState("");
   const [terms, setTerms] = useState<RegistrationTerms>(), [termsError, setTermsError] = useState<Error>(), [termsRevision, setTermsRevision] = useState(0);
@@ -43,14 +43,14 @@ export function Authentication({ register = false }: { register?: boolean }) {
     await refresh();
     if (currentApplication() !== application) return;
     if (result.mfaRequired) { navigate(authenticationPath("/sign-in/mfa", application, next)); return; }
-    navigate(result.emailVerified ? authenticationResultDestination(result.next, application, next) : authenticationPath("/verify-email", application, next));
+    navigate(result.emailVerified || application === "foundry" && result.next?.startsWith("/onboarding") ? authenticationResultDestination(result.next, application, application === "foundry" ? requestedNext : next) : authenticationPath("/verify-email", application, next));
   }
   const ssoControl = <div className="authentication-sso"><button type="button" className="button subtle full" disabled={task.pending || appLoading} onClick={() => void task.run(async () => {
       setSsoNotice("");
-      try { await finish(await authClient.sso(next)); }
+      try { await finish(await authClient.sso(application === "foundry" ? requestedNext : next)); }
       catch (error) { if (error && typeof error === "object" && "code" in error && error.code === "NO_SSO_SESSION") setSsoNotice(providers.length ? "Enter your email and password, or use a sign-in provider below." : "Enter your email and password to continue."); else throw error; }
     })}>Continue with Your Signed-In Account</button><p role={ssoNotice ? "status" : undefined}>{ssoNotice || `Already signed in to ${application === "alloy" ? "Foundry" : "Alloy"}? Continue without entering your password.`}</p></div>;
-  const providerControls = !providerRegistration && providers.length > 0 ? application === "foundry" ? <><div className="authentication-providers">{providers.map(provider => <a key={provider} className="button subtle" href={authClient.providerURL(provider, next)}>{provider === "google" ? <GoogleLogo size={26} aria-hidden="true" /> : <GithubLogo size={26} aria-hidden="true" />}Continue with {provider === "google" ? "Google" : "GitHub"}</a>)}</div><div className="authentication-divider">or use email</div></> : <><div className="authentication-divider">Or Continue with</div><div className="authentication-providers">{providers.map(provider => <a key={provider} className="button subtle" href={authClient.providerURL(provider, next)}>{provider === "google" ? "Google" : "GitHub"}</a>)}</div></> : null;
+  const providerControls = !providerRegistration && providers.length > 0 ? application === "foundry" ? <><div className="authentication-providers">{providers.map(provider => <a key={provider} className="button subtle" href={authClient.providerURL(provider, application === "foundry" ? requestedNext || "" : next)}>{provider === "google" ? <GoogleLogo size={26} aria-hidden="true" /> : <GithubLogo size={26} aria-hidden="true" />}Continue with {provider === "google" ? "Google" : "GitHub"}</a>)}</div><div className="authentication-divider">or use email</div></> : <><div className="authentication-divider">Or Continue with</div><div className="authentication-providers">{providers.map(provider => <a key={provider} className="button subtle" href={authClient.providerURL(provider, application === "foundry" ? requestedNext || "" : next)}>{provider === "google" ? "Google" : "GitHub"}</a>)}</div></> : null;
   if (mfaChallenge) return <Navigate replace to={authenticationPath("/sign-in/mfa", application, next)} />;
   return <AuthenticationFrame>
     {application === "foundry" && params.has("next") && <p className="authentication-return-context"><BookmarkSimple size={19} aria-hidden="true" />Continue to your selected destination after signing in.</p>}
@@ -68,16 +68,15 @@ export function Authentication({ register = false }: { register?: boolean }) {
         const acceptedTerms = terms && { policyId: terms.policyId, digest: terms.digest, statement: terms.statement };
         if (providerRegistration) {
           const result = await authClient.completeRegistration(name, handle, acceptedTerms!);
-          try { sessionStorage.setItem(`email-sign-in-offer:${application}`, "pending"); } catch { /* Account Settings always offers email sign-in if optional storage is blocked. */ }
           await refresh();
           if (currentApplication() !== application) return;
-          navigate(authenticationResultDestination(result.next, application, next));
+          navigate(authenticationResultDestination(result.next, application, application === "foundry" ? requestedNext : next));
         } else if (register) {
-          const result = await authClient.register({ email, password, name, handle, intent: "explore", next, terms: acceptedTerms! });
+          const result = await authClient.register({ email, password, name, handle, intent: "explore", next: application === "foundry" ? requestedNext : next, terms: acceptedTerms! });
           await refresh();
           if (currentApplication() !== application) return;
-          navigate(authenticationPath("/verify-email", application, next, result.emailStatus === "failed" ? { delivery: "failed" } : {}));
-        } else await finish(await authClient.login(email, password, next));
+          navigate(application === "foundry" ? onboardingPath(application, requestedNext) : authenticationPath("/verify-email", application, next, result.emailStatus === "failed" ? { delivery: "failed" } : {}));
+        } else await finish(await authClient.login(email, password, application === "foundry" ? requestedNext : next));
         } catch (error) {
           if (register && error instanceof ServiceError && error.fields?.terms) reloadTerms();
           throw error;
@@ -92,7 +91,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     {application === "alloy" && providerControls}
     {appLoading && !loadError && <p role="status" className="small muted">Loading Sign-In Options…</p>}
     {loadError && <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry Sign-In Options</button></>}
-    <p className="authentication-alternative">{register ? "Already have an account?" : "New here?"} <Link to={authenticationPath(register ? "/sign-in" : "/register", application, next)}>{register ? "Sign In" : "Create an Account"}</Link></p>
+    <p className="authentication-alternative">{register ? "Already have an account?" : "New here?"} <Link to={authenticationPath(register ? "/sign-in" : "/register", application, application === "foundry" ? requestedNext : next)}>{register ? "Sign In" : "Create an Account"}</Link></p>
     {application === "foundry" && !register && <details className="authentication-sso-disclosure"><summary>Already Signed In to Alloy?</summary>{ssoControl}</details>}
     {register && <div className="authentication-consent">
       <p>Accounts are for adults aged 18 and older. {terms && terms.statement.split(/(Terms of Service|Community Guidelines)/).map((part, index) => part === "Terms of Service" ? <Link key={index} to={terms.url}>{part}</Link> : part === "Community Guidelines" ? <Link key={index} to="/guidelines">{part}</Link> : part)} See our <Link to="/privacy">Privacy Policy</Link>.</p>
@@ -103,8 +102,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
 }
 export function EmailVerification() {
   const [params] = useSearchParams(), [done, setDone] = useState(false), [continueTo, setContinueTo] = useState<string>(), task = useTask(), { application, refresh } = useApp();
-  const token = params.get("token"), next = safeApplicationDestination(params.get("next"), application);
-  return <AuthenticationFrame><h1>Verify Your Email</h1>{done ? <><p>Your email is verified.</p><Link className="button full" to={continueTo || authenticationPath("/sign-in", application, next)}>Continue</Link></> : <>
+  const token = params.get("token"), next = safeApplicationDestination(params.get("next"), application), requestedNext = params.get("next") && safeApplicationDestination(params.get("next"), application) === params.get("next") ? next : undefined;
+  return <AuthenticationFrame><h1>Verify Your Email</h1>{done ? <><p>Your email is verified.</p><Link className="button full" to={continueTo || authenticationPath("/sign-in", application, application === "foundry" ? requestedNext : next)}>Continue</Link></> : <>
     <p>{params.get("delivery") === "failed" ? "Your verification email could not be sent. Try again below." : token ? "Confirm the email address for your account." : "Check your inbox for a verification link."}</p>
     <button className="button full" disabled={task.pending} onClick={() => void task.run(async () => {
       if (token) {
@@ -112,11 +111,11 @@ export function EmailVerification() {
         const session = await authClient.session();
         await refresh();
         const final = safeApplicationDestination(result.next || next, application);
-        setContinueTo(!session.profileId ? authenticationPath("/sign-in", application, final) : session.account?.onboardingRequired ? onboardingPath(application, final) : final);
+        setContinueTo(!session.profileId ? authenticationPath("/sign-in", application, application === "foundry" ? result.next || requestedNext : final) : session.account?.onboardingRequired ? onboardingPath(application, application === "foundry" ? result.next || requestedNext : final) : final);
         setDone(true);
-      } else await authClient.resend(next);
+      } else await authClient.resend(application === "foundry" ? requestedNext : next);
     }, token ? undefined : "Verification email accepted for delivery.")}>{task.pending ? <Pending /> : token ? "Verify Email" : "Resend Verification Email"}</button>
-    <ErrorBox error={task.error} /><p className="authentication-alternative"><Link to={authenticationPath("/sign-in", application, next)}>Back to Sign In</Link></p>
+    <ErrorBox error={task.error} /><p className="authentication-alternative"><Link to={authenticationPath("/sign-in", application, application === "foundry" ? requestedNext : next)}>Back to Sign In</Link></p>
   </>}</AuthenticationFrame>;
 }
 export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
