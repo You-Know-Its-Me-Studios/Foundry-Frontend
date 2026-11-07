@@ -1,3 +1,4 @@
+:root { scrollbar-width:thin; scrollbar-color:var(--muted,#8da6af) var(--panel,#151b1f); }
 :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]{appearance:none;display:inline-grid;place-content:center;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:2px 0;border:1px solid var(--muted);border-radius:3px;background:var(--panel);vertical-align:middle;cursor:pointer}
 :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]:checked{background:var(--accent);border-color:var(--accent)}
 :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]:checked::after{content:"";width:9px;height:5px;border:solid var(--ink,#071822);border-width:0 0 2px 2px;transform:rotate(-45deg);margin-top:-2px}
