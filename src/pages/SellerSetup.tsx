@@ -375,7 +375,7 @@ export function SellerIdentity({
             />
             {account.consent}
           </label>
-          {!onboarding && <button type="button" className="button" disabled={task.pending || !eligible || !consent || !name.trim()} onClick={sign}>{task.pending ? <Pending /> : "Sign Seller Agreement"}</button>}
+          {!onboarding && <button type="button" className="button" disabled={task.pending || !eligible || !consent} onClick={sign}>{task.pending ? <Pending /> : "Sign Seller Agreement"}</button>}
         </>
       ) : (
         <p className="info-box">Marketplace Seller Agreement Signed</p>
