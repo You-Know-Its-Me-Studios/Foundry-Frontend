@@ -8,8 +8,9 @@ export function isFoundryHost(hostname: string): boolean {
       "[::1]",
       "joinfoundry.xyz",
       "www.joinfoundry.xyz",
-    ].includes(host) ||
-    host.endsWith(".netlify.app") ||
-    host.endsWith(".workers.dev")
+      "alloy.joinfoundry.xyz",
+      "admin.joinfoundry.xyz",
+      "status.joinfoundry.xyz",
+    ].includes(host)
   );
 }

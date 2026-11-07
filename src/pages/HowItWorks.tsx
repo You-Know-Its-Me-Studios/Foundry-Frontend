@@ -1,5 +1,5 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import type { Page, Project } from "../domain/models";
 import { BrowseMedia, BrowseCardTitle } from "../components/browse/BrowseCard";
@@ -22,7 +22,7 @@ const stepSummaries: Record<string, string> = {
   prepare: "Add work samples that show what you can do, describe the contribution you’re offering, and disclose any use of AI in the work.",
   find: "Browse projects and people, review their work and goals, and find collaborators who bring the skills, perspective and availability you need.",
   agreement: "Align on scope, availability, ownership and compensation so everyone has a clear understanding of the work and the outcome.",
-  progress: "Use your workspace to organise the work, keep everyone aligned and maintain a clear record of contributions and results.",
+  progress: "Use your workspace to organize the work, keep everyone aligned and maintain a clear record of contributions and results.",
 };
 
 export function HowItWorks() {

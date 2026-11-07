@@ -1,9 +1,10 @@
-import { AlloyAccountEditor, ProfileVisibility } from "./Account";
+import { alloyPath } from "../domain/origins";
+import { ProfileVisibility } from "./Account";
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { ArrowUpRight, CheckCircle, Stack } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import { authClient, request } from "../services/api";
+import { request } from "../services/api";
 import { readData } from "../services/data";
 import { useAlloyPreferences } from "./preferences";
 import {
@@ -18,20 +19,22 @@ import type { AlloyPreferences, PreferencePatch } from "./api";
 import "./settings.css";
 
 export type SettingsSection =
-  "appearance" | "notifications" | "communication" | "account";
-const sections: { id: SettingsSection; label: string; path: string }[] = [
-  { id: "appearance", label: "Appearance", path: "/alloy/settings" },
+  "appearance" | "notifications" | "communication";
+const sections: { id: SettingsSection | "account" | "security" | "agreements"; label: string; path: string }[] = [
+  { id: "appearance", label: "Appearance", path: alloyPath("/alloy/settings") },
   {
     id: "notifications",
     label: "Notifications",
-    path: "/alloy/settings/notifications",
+    path: alloyPath("/alloy/settings/notifications"),
   },
   {
     id: "communication",
     label: "Communication",
-    path: "/alloy/settings/communication",
+    path: alloyPath("/alloy/settings/communication"),
   },
-  { id: "account", label: "Account", path: "/alloy/settings/account" },
+  { id: "account", label: "Account & Sign-In", path: alloyPath("/alloy/settings/account") },
+  { id: "security", label: "Security", path: alloyPath("/alloy/settings/security") },
+  { id: "agreements", label: "Agreements", path: alloyPath("/alloy/settings/agreements") },
 ];
 function PreferenceChoices<T extends string>({
   label,
@@ -465,7 +468,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               </p>
               <Link
                 className="alloy-settings-request-link"
-                to="/alloy/messages?tab=requests"
+                to={alloyPath("/alloy/messages?tab=requests")}
               >
                 Review Message Requests <ArrowUpRight size={17} />
               </Link>
@@ -550,44 +553,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               {saveState}
             </section>
           )}
-          {section === "account" && (
-            <section
-              className="alloy-settings-section alloy-account-settings"
-              aria-labelledby="account-heading"
-            >
-              <h2 id="account-heading">Account</h2>
-              <p>Alloy uses your Foundry account.</p>
-              <AlloyAccountEditor key={person.id} />
-              <section className="alloy-account-security">
-                <div>
-                  <h3>Security</h3>
-                  <p>Managed through your Foundry account.</p>
-                </div>
-                <Link
-                  className="alloy-secondary"
-                  to="/workspace/security"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Foundry Account Security and Two-step Verification (Opens in a New Tab)"
-                >
-                  Account Security and Two-step Verification{" "}
-                  <ArrowUpRight size={17} />
-                </Link>
-              </section>
-              <button
-                className="alloy-secondary alloy-settings-signout"
-                disabled={disabled}
-                onClick={() =>
-                  void action.run(async () => {
-                    await authClient.logout();
-                    await refresh();
-                  })
-                }
-              >
-                {action.pending ? "Signing Out…" : "Sign Out"}
-              </button>
-            </section>
-          )}
+
         </>
       )}
     </div>

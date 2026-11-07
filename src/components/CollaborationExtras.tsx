@@ -3,7 +3,7 @@ import { PageNavigation } from "./PageNavigation";
 import { FoundryRichText } from "./FoundryRichText";
 import { mergeView } from "../app/data";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";

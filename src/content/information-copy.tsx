@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { COMMERCIAL_ACCESS_TITLE } from "../domain/policies";
 export const contact = (
   <a href="mailto:youknowitsmestudios@gmail.com">
@@ -51,7 +51,7 @@ export const pages: Record<string, PageCopy> = {
             </p>
             <p>
               Solo creators can find a first collaborator. Contributors can look
-              for a bounded role. Potential cofounders can discuss a longer
+              for a clearly defined role. Potential cofounders can discuss a longer
               commitment. Hubs can bring people together across
               projects without making organization membership a requirement.
             </p>
@@ -335,7 +335,7 @@ export const pages: Record<string, PageCopy> = {
           <>
             <p>
               Recruit from meaningful preparation, with an inspectable artifact
-              and a bounded need. Keep stage, open roles, availability, and
+              and a specific contribution they need. Keep stage, open roles, availability, and
               recruitment status current. Explain the first useful task,
               required tools and costs, expected review, and proposed
               commitment.
@@ -511,8 +511,10 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Do I Recover Access?",
         <p>
-          Use <Link to="/forgot-password">Reset Password</Link> for an email
-          account, or sign in with your connected Google or GitHub account. Link
+          Use <Link to="/forgot-password">Set or Reset Password</Link> to enable
+          email sign-in or replace a password. Google, GitHub, and enabled email
+          sign-in access the same account. You can also sign in with a connected
+          provider and choose Enable Email Sign-In in Account Settings. Link
           an additional provider from Account Settings while signed in. If a
           provider reports an existing account, sign in to that account before
           linking it.
@@ -562,8 +564,8 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "What Counts as Meaningful Groundwork?",
         <p>
-          Provide a concrete brief, inspectable evidence, a next milestone,
-          and substantive evidence: a prototype, walkthrough, implemented
+          Provide a concrete brief, a next milestone, and evidence someone
+          can inspect: a prototype, walkthrough, implemented
           interface, completed assets, or technical/design preparation. A cover
           image alone does not qualify. Research and planning projects still
           need preparation and a specific contributor need.
@@ -681,7 +683,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       ],
       [
         "What Happens to Uploads and Listings After a Downgrade?",
-        <p>A lower plan starts after your existing paid entitlement ends. Additional uploads are blocked while over quota. <Link to="/workspace/files?retention=1">My Files</Link> shows your usage, new limit, exact 30-day deadline and scheduled uploads. Choose eligible files to keep within the allowance, download or delete files, or restore capacity. After the deadline, unselected eligible files are removed oldest first until usage fits. Required completed-sale deliveries and contract records remain protected separately. Excess paid listings become inactive; select which to retain. Existing orders and buyer access remain available.</p>,
+        <p>A lower plan starts when your current paid access ends. Additional uploads are blocked while over quota. <Link to="/workspace/files?retention=1">My Files</Link> shows your usage, new limit, exact 30-day deadline and scheduled uploads. Choose eligible files to keep within the allowance, download or delete files, or restore capacity. After the deadline, unselected eligible files are removed oldest first until usage fits. Required completed-sale deliveries and contract records remain protected separately. Excess paid listings become inactive; select which to retain. Existing orders and buyer access remain available.</p>,
       ],
       [
         "What Should I Check Before Paying?",

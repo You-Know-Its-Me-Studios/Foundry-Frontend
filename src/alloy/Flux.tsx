@@ -1,8 +1,9 @@
+import { alloyPath } from "../domain/origins";
 import { UsageWarnings } from "../components/MembershipTools";
 import { BentoPricing } from "@/components/ui/bento-pricing";
 import { useState } from "react";
 import { CourseInstruction } from "../courses/CourseInstruction";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -200,8 +201,8 @@ export function FluxBillingScreen() {
     {
       label: "Flux AI",
       to: canonicalChat
-        ? `/alloy/messages/${canonicalChat.id}`
-        : "/alloy/messages/new?to=flux-ai",
+        ? alloyPath(`/alloy/messages/${canonicalChat.id}`)
+        : alloyPath("/alloy/messages/new?to=flux-ai"),
     },
     { label: "Usage & Billing" },
   ]);
@@ -216,7 +217,7 @@ export function FluxBillingScreen() {
   const openChat = () =>
     void action.run(async () => {
       const conversation = await alloyApi.fluxConversation();
-      navigate(`/alloy/messages/${conversation.id}`);
+      navigate(alloyPath(`/alloy/messages/${conversation.id}`));
     });
   const [checkoutIds] = useState<Record<string, string>>(() => {
     try {

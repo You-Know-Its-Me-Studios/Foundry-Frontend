@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { ArrowRight } from "@phosphor-icons/react";
 import { DateLabel } from "./ui";
 export interface ActivityEntry {

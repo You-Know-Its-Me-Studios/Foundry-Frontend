@@ -5,7 +5,8 @@ import { useMediaSource } from "../components/ResponsiveMedia";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import {
   Folder,
   File as FileIcon,

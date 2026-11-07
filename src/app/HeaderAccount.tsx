@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { Bell, BookmarkSimple, Books, Browsers, CreditCard, Folder, Gear, Question, SignOut, SquaresFour } from "@phosphor-icons/react";
 import { HeaderAccountPending } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
@@ -126,6 +127,7 @@ function AccountMenu({ person }: { person: Profile }) {
               {group.links.map(({ to, label, Icon }) => <Link key={to} to={to} onClick={() => close(true)}><Icon size={18} aria-hidden="true" /><span>{label}</span></Link>)}
             </div>
           ))}
+          {account?.administrator && <div className="header-account-group"><Link to="https://admin.joinfoundry.xyz" onClick={() => close(true)}>Administration</Link></div>}
           <div className="header-account-group header-account-sign-out" role="group" aria-label="Sign out" aria-busy={task.pending}>
             <button type="button" disabled={task.pending} onClick={() => signOut(false)}><SignOut size={18} aria-hidden="true" /><span>Sign Out</span></button>
             <button type="button" disabled={task.pending} onClick={() => signOut(true)}><Browsers size={18} aria-hidden="true" /><span>Sign Out of Both Apps</span></button>

@@ -1,6 +1,6 @@
 import { PageNavigation } from "./PageNavigation";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { isLocalMockMode } from "../services/api";

@@ -39,7 +39,7 @@ npm run build
 npm run preview
 ```
 
-Browser tests use the installed Chrome channel. Production output is `dist/`. Pushes to `main` run GitHub verification and the existing Cloudflare Workers Git build, using https://api.joinfoundry.xyz/api. `wrangler.jsonc` preserves SPA routing, live/demo host selection, security headers and portfolio metadata. Netlify is retired.
+Browser tests use the installed Chrome channel. Production output is `dist/`. Pushes to `main` run GitHub verification and the existing Cloudflare Workers Git build, using https://api.joinfoundry.xyz/api. `wrangler.jsonc` preserves SPA routing, live/demo host selection, security headers and portfolio metadata.
 
 ## Explore the browser-local demo
 

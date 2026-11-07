@@ -28,7 +28,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link, useNavigate } from "./ApplicationNavigation";
 import {
   ArrowRight,
   BookmarkSimple,
@@ -60,7 +61,7 @@ import type {
 import { compensationLabel } from "../domain/validation";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
 import { useUploadDestination, useUploadPicker, selectUploadFiles, uploadFiles, useUploads } from "../uploads/hooks";
-import { uploadManager } from "../uploads/manager";
+import { uploadStatusLabel, uploadManager } from "../uploads/manager";
 import { ExistingFilePicker } from "../files/MyFiles";
 import { ResponsiveMedia } from "./ResponsiveMedia";
 export const Arrow = ({ up = false }: { up?: boolean }) =>
@@ -983,7 +984,7 @@ export function UploadField({ onStored, destinationKey, archive = false, imageOn
       }));
     },
   })} /></Field>{media && (!multiple || initialMediaId || !fileReady(media)) && <div className="attachment-preview"><span>{media.name} · {fileReady(media) ? "Attached · Ready" : fileInspectionLabel(media)}</span></div>}
-  {jobs.filter(job => !job.consumed).map(job => <p key={job.id} className="hint" role="status">{job.name} · {job.status === "Processing" ? "Inspecting file…" : job.status}{job.error && ` · ${job.error}`}</p>)}
+  {jobs.filter(job => !job.consumed).map(job => <p key={job.id} className="hint" role="status">{job.name} · {job.status === "Processing" ? "Inspecting file…" : uploadStatusLabel(job.status)}{job.error && ` · ${job.error}`}</p>)}
   {(media || statusError) && <p className={blocked || statusError ? "inline-error" : "hint"} role={blocked || statusError ? "alert" : "status"}>{statusError || (media && fileInspectionMessage(media))}</p>}
   {review && <Link className="text-link" to="/help">Help &amp; Support</Link>}
   {(failed || statusError) && <button type="button" className="text-link" disabled={task.pending} onClick={() => void task.run(async () => { const id = media?.id || initialMediaId; if (!id) return; const result = await (failed ? services.media.retryValidation(id) : services.media.status(id)); if (latestScope.current !== scope) return; receive.current(result, upload?.index, upload?.batchId); setPollAttempt(value => value + 1); })}>{failed ? "Retry Inspection" : "Check Inspection Status"}</button>}

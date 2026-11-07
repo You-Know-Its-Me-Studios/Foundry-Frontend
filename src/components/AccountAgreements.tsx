@@ -21,7 +21,7 @@ function Agreements() {
       document.getElementById("agreements")?.scrollIntoView({ block: "start" });
   }, [!!value]);
   return <section id="agreements" className="detail-section form-stack">
-    <h2>Agreements</h2>
+    <h2>Platform Commercial Agreement</h2>
     <ErrorBox error={state.error || task.error} />
     {!value && !state.error && <p role="status">Loading agreements…</p>}
     {state.error && <button className="button secondary" onClick={() => void state.refresh()}>Retry Loading Agreements</button>}

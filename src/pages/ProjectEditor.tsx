@@ -28,14 +28,8 @@ import {
 } from "../components/ProfileFeatures";
 import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
-import {
-  Link,
-  useBeforeUnload,
-  useBlocker,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { useBeforeUnload, useBlocker, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ArrowRight,

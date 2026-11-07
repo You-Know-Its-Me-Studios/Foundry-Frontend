@@ -1,3 +1,4 @@
+import { alloyPath, legacyAlloyPath } from "../domain/origins";
 import { HubBoard } from "./Board";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { HubBriefing } from "./Briefing";
@@ -11,13 +12,8 @@ import {
   type SetStateAction,
   type ReactNode,
 } from "react";
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -177,7 +173,7 @@ function useHubsEntry() {
   const { preferences } = useAlloyPreferences();
   const initial = useRef({ profileId: person?.id, completed: preferences.hubsEntryCompleted === true });
   if (initial.current.profileId !== person?.id) initial.current = { profileId: person?.id, completed: preferences.hubsEntryCompleted === true };
-  const generic = /^\/alloy\/communities\/?$/.test(location.pathname) && !location.search && !location.hash;
+  const generic = /^\/alloy\/communities\/?$/.test(legacyAlloyPath(location.pathname)) && !location.search && !location.hash;
   const needed = generic && !initial.current.completed && !!person;
   const [attempt, setAttempt] = useState(0), [state, setState] = useState({ loading: needed, error: "" });
   const pending = useRef<{ profileId: string; attempt: number; promise: ReturnType<typeof alloyApi.enterHubs> } | null>(null);
@@ -196,7 +192,7 @@ function useHubsEntry() {
       if (!current || initial.current.profileId !== operation.profileId) return;
       setState({ loading: false, error: "" });
       if (result.redirectCommunityId) {
-        navigate(`/alloy/communities/${encodeURIComponent(result.redirectCommunityId)}`, { replace: true });
+        navigate(alloyPath(`/alloy/communities/${encodeURIComponent(result.redirectCommunityId)}`), { replace: true });
         void refresh();
       }
     }, error => {
@@ -230,7 +226,7 @@ export function Communities() {
   return (
     <div className="alloy-page alloy-hub-directory">
       <PageTitle title={scope === "joined" ? "Your Hubs" : "Explore Hubs"} description="Find the people and spaces you want to build with.">
-        <Link className="alloy-primary" to="/alloy/communities/new">
+        <Link className="alloy-primary" to={alloyPath("/alloy/communities/new")}>
           <Plus size={18} /> Create a Hub
         </Link>
       </PageTitle>
@@ -248,12 +244,12 @@ export function Communities() {
       {results.loading && !results.data ? <Loading label={query ? "Searching Hubs…" : "Loading Hubs…"} /> : hubs.length ? (
         <div className="alloy-hub-cards">
           {hubs.map(community => <article className="alloy-hub-card" key={community.id}>
-            <Link className="alloy-hub-card-main" to={`/alloy/communities/${community.id}`}>
+            <Link className="alloy-hub-card-main" to={alloyPath(`/alloy/communities/${community.id}`)}>
               <div className="alloy-hub-card-artwork">{community.artworkMediaId ? <CommunityArtwork mediaId={community.artworkMediaId} name={community.name} /> : <UsersThree size={42} weight="light" />}</div>
               <div><h2>{community.name}</h2><span className="alloy-hub-type">{spaceTypeLabel(community.template)}</span><p>{community.description || spacePurposeLabel(community, home?.templates) || "A place to share the conversation and the work."}</p></div>
             </Link>
             <footer><span data-joined={!!community.joined}>{community.joined ? <CheckCircle size={21} weight="fill" /> : community.visibility === "public" ? <UsersThree size={21} /> : <LockSimple size={21} />}{community.joined ? "Joined" : membershipLabels[community.visibility]}</span>
-              {community.joined || community.visibility === "private" ? <Link className="alloy-secondary" to={`/alloy/communities/${community.id}`}>Open Hub</Link> : <button className="alloy-primary" disabled={action.pending || community.requested} onClick={() => void action.run(async () => { await alloyApi.communityAction(community.id, "join"); await results.refresh(); })}>{community.requested ? "Requested" : community.visibility === "restricted" ? "Request to Join" : "Join Hub"}</button>}
+              {community.joined || community.visibility === "private" ? <Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}`)}>Open Hub</Link> : <button className="alloy-primary" disabled={action.pending || community.requested} onClick={() => void action.run(async () => { await alloyApi.communityAction(community.id, "join"); await results.refresh(); })}>{community.requested ? "Requested" : community.visibility === "restricted" ? "Request to Join" : "Join Hub"}</button>}
             </footer>
           </article>)}
         </div>
@@ -263,7 +259,7 @@ export function Communities() {
             Create a team, community, or study group. You can shape its rooms and
             roles as you go.
           </p>
-          <Link className="alloy-secondary" to="/alloy/communities/new">
+          <Link className="alloy-secondary" to={alloyPath("/alloy/communities/new")}>
             Create Your First Hub
           </Link>
         </Empty>
@@ -569,8 +565,8 @@ function SpaceCreation() {
       draft.clear(acknowledged);
       navigate(
         initialRoom
-          ? `/alloy/messages/${initialRoom.id}`
-          : `/alloy/communities/${result.id}`,
+          ? alloyPath(`/alloy/messages/${initialRoom.id}`)
+          : alloyPath(`/alloy/communities/${result.id}`),
         { replace: true },
       );
     });
@@ -1096,12 +1092,12 @@ function CommunityAppearanceForm({
           >
             {action.pending ? "Saving…" : "Save Changes"}
           </button>
-          <Link className="alloy-secondary" to={`/alloy/communities/${community.id}`}>
+          <Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}`)}>
             Back to Hub
           </Link>
         </div>
       </form>
-      <details className="alloy-hub-advanced"><summary><SlidersHorizontal size={22} />Advanced<CaretDown size={18} /></summary><div><Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/ownership`}>Transfer Ownership</Link><DeleteCommunity community={community} /></div></details>
+      <details className="alloy-hub-advanced"><summary><SlidersHorizontal size={22} />Advanced<CaretDown size={18} /></summary><div><Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}/settings/ownership`)}>Transfer Ownership</Link><DeleteCommunity community={community} /></div></details>
       </div>
 
     </div>
@@ -1148,7 +1144,7 @@ function CommunityWorkspace() {
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/communities">Explore Hubs</Link>
+        <Link to={alloyPath("/alloy/communities")}>Explore Hubs</Link>
       </div>
     );
   const { community, joined, requested, artifacts = [] } = state.data;
@@ -1158,7 +1154,7 @@ function CommunityWorkspace() {
     return (
       <div className="alloy-page">
         <Empty title="This Page Is Unavailable">
-          <Link to={`/alloy/communities/${communityId}`}>Back to Briefing</Link>
+          <Link to={alloyPath(`/alloy/communities/${communityId}`)}>Back to Briefing</Link>
         </Empty>
       </div>
     );
@@ -1192,7 +1188,7 @@ function CommunityWorkspace() {
           onClick={() =>
             void action.run(async () => {
               await alloyApi.communityAction(communityId, "leave");
-              navigate("/alloy/communities");
+              navigate(alloyPath("/alloy/communities"));
             })
           }
         >
@@ -1291,7 +1287,7 @@ export function CommunitySettings() {
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/communities">Explore Hubs</Link>
+        <Link to={alloyPath("/alloy/communities")}>Explore Hubs</Link>
       </div>
     );
   const { community, members, profiles, permissions, invites, rooms, joined } =
@@ -1313,7 +1309,7 @@ export function CommunitySettings() {
   return (
     <div className="alloy-hub-settings-screen" data-drawer={!!creating}>
     <div className="alloy-page alloy-hub-settings-page">
-      <Link className="alloy-back" to={`/alloy/communities/${communityId}${section === "ownership" ? "/settings" : ""}`}>
+      <Link className="alloy-back" to={alloyPath(`/alloy/communities/${communityId}${section === "ownership" ? "/settings" : ""}`)}>
         <ArrowLeft size={17} /> {section === "ownership" ? "Back to Hub Settings" : "Back to Hub"}
       </Link>
       <PageTitle
@@ -1333,7 +1329,7 @@ export function CommunitySettings() {
                 key={item.id}
                 className={item.id === section ? "active" : undefined}
                 aria-current={item.id === section ? "page" : undefined}
-                to={`/alloy/communities/${communityId}/settings${item.id === "appearance" ? "" : `/${item.id}`}`}
+                to={alloyPath(`/alloy/communities/${communityId}/settings${item.id === "appearance" ? "" : `/${item.id}`}`)}
               >
                 {item.label}
               </Link>
@@ -1385,7 +1381,7 @@ export function CommunitySettings() {
                   <section className="alloy-hub-rooms">
                     <div className="alloy-section-title"><h2>Rooms</h2><button type="button" className="alloy-primary" onClick={() => setCreation("room")}><Plus size={20} />Create a Room</button></div>
                     <div className="alloy-hub-room-list">
-                      {rooms.map(room => <div className="alloy-hub-room-row" key={room.id}><Hash size={22} /><strong>{room.subject}</strong><span>{room.roomPermissions?.read || room.roomPermissions?.send ? "Selected Roles" : "Hub Default"}</span><Link to={`/alloy/messages/${room.id}`}>Open Room<ArrowUpRight size={17} /></Link><RoomMenu room={room} /></div>)}
+                      {rooms.map(room => <div className="alloy-hub-room-row" key={room.id}><Hash size={22} /><strong>{room.subject}</strong><span>{room.roomPermissions?.read || room.roomPermissions?.send ? "Selected Roles" : "Hub Default"}</span><Link to={alloyPath(`/alloy/messages/${room.id}`)}>Open Room<ArrowUpRight size={17} /></Link><RoomMenu room={room} /></div>)}
                     </div>
                   </section>
                 </>
@@ -1426,12 +1422,12 @@ function HubDrawer({ title, close, children }: { title: string; close: () => voi
 
 function HubSettingsMenu({ communityId }: { communityId: string }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
-  return <><button type="button" className="alloy-icon" aria-label="Hub Actions" aria-haspopup="menu" aria-expanded={!!anchor} onClick={event => setAnchor(event.currentTarget)}><DotsThree size={22} weight="bold" /></button><ActionPopover anchor={anchor} title="Hub Actions" close={() => setAnchor(null)} menu topLayer><Link role="menuitem" tabIndex={-1} to={`/alloy/communities/${communityId}/settings/ownership`}>Transfer Ownership</Link><Link role="menuitem" tabIndex={-1} to={`/alloy/communities/${communityId}/settings/rooms`}>Manage Rooms</Link></ActionPopover></>;
+  return <><button type="button" className="alloy-icon" aria-label="Hub Actions" aria-haspopup="menu" aria-expanded={!!anchor} onClick={event => setAnchor(event.currentTarget)}><DotsThree size={22} weight="bold" /></button><ActionPopover anchor={anchor} title="Hub Actions" close={() => setAnchor(null)} menu topLayer><Link role="menuitem" tabIndex={-1} to={alloyPath(`/alloy/communities/${communityId}/settings/ownership`)}>Transfer Ownership</Link><Link role="menuitem" tabIndex={-1} to={alloyPath(`/alloy/communities/${communityId}/settings/rooms`)}>Manage Rooms</Link></ActionPopover></>;
 }
 
 function RoomMenu({ room }: { room: import("./api").Conversation }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
-  return <><button type="button" className="alloy-icon" aria-label={`Room Actions: ${room.subject}`} aria-expanded={!!anchor} aria-haspopup="menu" onClick={event => setAnchor(event.currentTarget)}><DotsThree size={22} weight="bold" /></button><ActionPopover anchor={anchor} close={() => setAnchor(null)} title="Room Actions" menu topLayer><Link role="menuitem" tabIndex={-1} to={`/alloy/messages/${room.id}`}>Open Room</Link>{room.permissions.manageRooms && <Link role="menuitem" tabIndex={-1} to={`/alloy/messages/${room.id}?panel=menu`}>Room Settings</Link>}</ActionPopover></>;
+  return <><button type="button" className="alloy-icon" aria-label={`Room Actions: ${room.subject}`} aria-expanded={!!anchor} aria-haspopup="menu" onClick={event => setAnchor(event.currentTarget)}><DotsThree size={22} weight="bold" /></button><ActionPopover anchor={anchor} close={() => setAnchor(null)} title="Room Actions" menu topLayer><Link role="menuitem" tabIndex={-1} to={alloyPath(`/alloy/messages/${room.id}`)}>Open Room</Link>{room.permissions.manageRooms && <Link role="menuitem" tabIndex={-1} to={alloyPath(`/alloy/messages/${room.id}?panel=menu`)}>Room Settings</Link>}</ActionPopover></>;
 }
 
 function DeleteCommunity({ community }: { community: Community }) {
@@ -1466,7 +1462,7 @@ function DeleteCommunity({ community }: { community: Community }) {
               void action.run(async () => {
                 await alloyApi.communityAction(community.id, "delete", community.permanentCommunity ? { confirmPermanentDeletion: true } : {});
                 if (active.current)
-                  navigate("/alloy/communities", { replace: true });
+                  navigate(alloyPath("/alloy/communities"), { replace: true });
                 await global.refresh();
               });
             }}
@@ -1543,7 +1539,7 @@ function RoomEditor({
           });
           draft.clear();
           if (active.current) {
-            navigate(`/alloy/messages/${result.id}`);
+            navigate(alloyPath(`/alloy/messages/${result.id}`));
             await done();
           }
         });
@@ -1788,14 +1784,14 @@ function TransferOwnership({ community, members, profiles, done }: {
     <ErrorNotice error={action.error} />
     {!eligible.length ? <>
       <p>Add another member to transfer ownership.</p>
-      <div className="alloy-actions"><Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/invitations`}>Invite Member</Link></div>
+      <div className="alloy-actions"><Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}/settings/invitations`)}>Invite Member</Link></div>
     </> : <form className="alloy-stack" onSubmit={event => {
       event.preventDefault();
       if (!recipient || action.pending) return;
       if (!review) { setReview(true); return; }
       void action.run(async () => {
         await alloyApi.communityAction(community.id, "transfer", { profileId: recipient.id });
-        if (active.current) navigate(`/alloy/communities/${community.id}/settings/members`, { replace: true });
+        if (active.current) navigate(alloyPath(`/alloy/communities/${community.id}/settings/members`), { replace: true });
         await done();
       });
     }}>
@@ -1811,7 +1807,7 @@ function TransferOwnership({ community, members, profiles, done }: {
       </div>}
       <div className="alloy-actions">
         <button className="alloy-primary" disabled={!recipient || action.pending}>{action.pending ? "Transferring…" : review ? "Transfer Ownership" : "Review Transfer"}</button>
-        <Link className="alloy-secondary" aria-disabled={action.pending || undefined} onClick={event => { if (action.pending) event.preventDefault(); }} to={`/alloy/communities/${community.id}/settings`}>Cancel</Link>
+        <Link className="alloy-secondary" aria-disabled={action.pending || undefined} onClick={event => { if (action.pending) event.preventDefault(); }} to={alloyPath(`/alloy/communities/${community.id}/settings`)}>Cancel</Link>
       </div>
     </form>}
   </section>;
@@ -1828,7 +1824,7 @@ function MembersPanel({ community, members, profiles, canManage, query, search, 
   const requests = matching.filter(member => member.state === "requested"), current = matching.filter(member => member.state === "active");
   function identity(member: Member) { const profile = profiles.find(profile => profile.id === member.profileId); return <div className="alloy-person"><Avatar person={profile} /><div><strong>{profile?.name || "Hub member"}</strong>{profile?.handle && <p>@{profile.handle}</p>}</div></div>; }
   return <section aria-label="Hub Members" className="alloy-hub-members">
-    <div className="alloy-section-title"><div><h2>Members</h2><p className="alloy-muted">Roles determine access within this Hub.</p></div>{community.permissions?.manageInvites && <Link className="alloy-primary" to={`/alloy/communities/${community.id}/settings/invitations?create=invitation`}>Invite Member</Link>}</div>
+    <div className="alloy-section-title"><div><h2>Members</h2><p className="alloy-muted">Roles determine access within this Hub.</p></div>{community.permissions?.manageInvites && <Link className="alloy-primary" to={alloyPath(`/alloy/communities/${community.id}/settings/invitations?create=invitation`)}>Invite Member</Link>}</div>
     <form className="alloy-hub-search" onSubmit={event => { event.preventDefault(); search(input.trim()); }}><MagnifyingGlass size={20} /><input type="search" aria-label="Search Members" placeholder="Search members…" maxLength={200} value={input} onChange={event => setInput(event.target.value)} />{input && <button type="button" className="alloy-icon" aria-label="Clear Member Search" onClick={() => { setInput(""); search(""); }}><X size={18} /></button>}</form>
     <ErrorNotice error={action.error} />
     {!!requests.length && <details open className="alloy-hub-member-requests"><summary><CaretDown size={20} />Membership Requests · {requests.length}</summary>{requests.map(member => <div className="alloy-hub-member-row" key={member.profileId}>{identity(member)}<span className="alloy-hub-type">Requested membership</span>{canManage && <div className="alloy-actions"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.communityAction(community.id, "approve-member", { profileId: member.profileId }))}>Approve</button><button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.communityAction(community.id, "remove-member", { profileId: member.profileId }))}>Decline</button></div>}</div>)}</details>}
@@ -1899,7 +1895,7 @@ function RolesPanel({
       {!creating && role && !assignableRole(role) ? (
         <section className="alloy-stack">
           <h3>Owner · Read-only</h3>
-          <Link to={`/alloy/communities/${community.id}/settings/ownership`}>Transfer Ownership</Link>
+          <Link to={alloyPath(`/alloy/communities/${community.id}/settings/ownership`)}>Transfer Ownership</Link>
           <fieldset disabled>
             <legend>Permissions (Read-Only)</legend>
             {Object.entries(permissionLabels).map(([id, label]) => (
@@ -2078,7 +2074,7 @@ export function InviteScreen() {
                 const result = await alloyApi.acceptInvite(inviteId);
                 await global.refresh();
                 navigate(
-                  `/alloy/communities/${result.communityId || state.data!.community.id}`,
+                  alloyPath(`/alloy/communities/${result.communityId || state.data!.community.id}`),
                 );
               })
             }
@@ -2089,7 +2085,7 @@ export function InviteScreen() {
                 ? "Joining…"
                 : "Join Hub"}
           </button>
-          <Link className="alloy-secondary" to="/alloy">Cancel</Link></div><p className="alloy-muted">You’ll gain access to this Hub’s Rooms after joining.</p></section>
+          <Link className="alloy-secondary" to={alloyPath("/alloy")}>Cancel</Link></div><p className="alloy-muted">You’ll gain access to this Hub’s Rooms after joining.</p></section>
         </div>
       )}
     </div>

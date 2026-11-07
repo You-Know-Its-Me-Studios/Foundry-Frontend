@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { Empty } from "../components/ui";
 
 /** Empty content follows a successful read; loading and failures stay in DataState. */

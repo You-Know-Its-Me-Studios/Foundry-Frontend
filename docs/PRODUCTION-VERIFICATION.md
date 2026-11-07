@@ -21,8 +21,6 @@ The backend suite additionally covers CSRF, unauthorized users, duplicate/concur
 
 The owner authorized sample data in MongoDB for the current showcase. The seed inserted 12 projects, 16 profiles, 16 roles and related records; the private sample moderator profile is excluded from public discovery. Every inserted entity carries `demo: true` and `demoBatch: foundry-showcase-v1`. There are zero sample login accounts. Repeated seeding is idempotent. Cleanup was inspected as a dry run only; the public sample data remains in place.
 
-The homepage again uses the original featured-project composition: Afterlight, Threadline and Relay previews, and Avery/Morgan profiles. The empty-database replacement hero was removed. Cards and detail pages mark sample content Demo, and a restrained site strip links to Help. The Software category badge retains its image-overlay placement. Netlify's injected branding badge is disabled.
-
 All 12 public project detail URLs were loaded in Chrome at 1440 pixels; every assigned cover loaded, project names agreed, no horizontal overflow occurred and no browser exceptions were recorded. Home was captured at 375, 768, 1280, 1440 and 1886 pixels. Discovery, profile, project and role routes were captured at 375 and 1440. The home captures at 375/1440/1886 and Threadline detail at 1440 were opened and visually inspected; the restored composition, heading separation, category placement and distinct product artwork were retained. Automated checks are not a claim of a new full-resolution artwork audit.
 
 ## Evidence
@@ -39,8 +37,6 @@ Selected captures are committed in [`screenshots/api-integration`](../screenshot
 - `api-professional-profile-1440.png`, `api-professional-profile-375.png`: saved professional profile.
 
 ## Deployment and Boundaries
-
-Both repositories are private and independent. Frontend pushes to `main` run checks and deploy prebuilt `dist` to the existing Netlify project using GitHub Actions. The build receives the public API URL; deployment credentials are scoped to the deploy step. Backend pushes deploy through the private Render integration. No environment file is tracked.
 
 The live frontend's credentialed session initialization, public view and catalog requests returned 200. The API set a host-only Secure/HTTP-only/SameSite=Lax cookie. Exact production CORS and rejection of an unrelated origin passed. API readiness confirmed MongoDB access. HTTPS, deep SPA links and the www-to-apex redirect passed.
 

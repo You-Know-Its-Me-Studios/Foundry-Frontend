@@ -15,7 +15,8 @@ import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { workspaceContext } from "../domain/workspace-navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
   Bell,

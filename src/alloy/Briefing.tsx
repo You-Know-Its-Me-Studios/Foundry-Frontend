@@ -1,6 +1,7 @@
+import { alloyPath } from "../domain/origins";
 import { useApp } from "../app/state";
 import { useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
 import { humanDate, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading, Status } from "./ui";
@@ -50,7 +51,7 @@ export function HubBriefing({ community, controls, purpose, visitId }: { communi
         const showAll = expanded.includes(key), visible = showAll ? entries : entries.slice(0, 3);
         return <section key={key} className={`alloy-briefing-section ${key}`} aria-labelledby={`briefing-${key}`}><h2 id={`briefing-${key}`}>{title}</h2>{key === "catchUp" && <p className="alloy-briefing-description">Updates since your last visit.</p>}{key === "discussions" && <p className="alloy-briefing-description">Ongoing conversations in this Hub.</p>}{key === "decisions" && <p className="alloy-briefing-description">Recent decisions that guide current work.</p>}{key === "catchUp" && <ErrorNotice error={catchUp.error} retry={() => void catchUp.refresh()} />}
           {key === "catchUp" && !catchUp.data ? <p className="alloy-muted" role="status">{catchUp.error ? "Catch Up Is Unavailable" : "Preparing Catch Up…"}</p> : entries.length ? <ul id={`briefing-${key}-items`}>{visible.map(item => render(item, key))}</ul> : <p className="alloy-muted">{key === "catchUp" && !catchUp.data?.visit?.since ? "No Previous Visit" : empty}</p>}
-          {!!entries.length && <footer className="alloy-briefing-section-links">{entries.length > 3 && <button type="button" aria-expanded={showAll} aria-controls={`briefing-${key}-items`} onClick={() => setExpanded(previous => showAll ? previous.filter(section => section !== key) : [...previous, key])}>{showAll ? "Show Less" : `View All ${title}`}</button>}{key === "work" && <Link to={`/alloy/communities/${community.id}?view=work`}>Open Workbench</Link>}{key === "problems" && <Link to={`/alloy/communities/${community.id}?view=board`}>Open Kanban Board</Link>}</footer>}
+          {!!entries.length && <footer className="alloy-briefing-section-links">{entries.length > 3 && <button type="button" aria-expanded={showAll} aria-controls={`briefing-${key}-items`} onClick={() => setExpanded(previous => showAll ? previous.filter(section => section !== key) : [...previous, key])}>{showAll ? "Show Less" : `View All ${title}`}</button>}{key === "work" && <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)}>Open Workbench</Link>}{key === "problems" && <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)}>Open Kanban Board</Link>}</footer>}
         </section>;
       })}</div>
       {(page > 0 || state.data.next) && <nav className="alloy-actions" aria-label="Briefing Pages"><button disabled={!page} onClick={() => changePage({ cursors, page: page - 1 })}>Previous Rooms</button>{state.data.next && <button onClick={() => { changePage({ cursors: [...cursors.slice(0, page + 1), state.data!.next!], page: page + 1 }); }}>More Rooms</button>}</nav>}

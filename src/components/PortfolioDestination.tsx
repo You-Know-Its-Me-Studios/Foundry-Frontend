@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useBeforeUnload, useBlocker } from "react-router-dom";
+import { useBeforeUnload, useBlocker } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import {
@@ -71,7 +72,7 @@ export function PortfolioDestination({
       </div>
       <p>
         Choose one active destination: a Foundry-created presentation or a link
-        to your existing portfolio. Retained drafts and historical presentations
+        to your existing portfolio. Saved drafts and previous presentations
         stay available to manage.
       </p>
       {value?.selectionRequired && (
@@ -221,7 +222,7 @@ export function PortfolioDestination({
       {reload && (
         <Confirm
           title="Reload the Saved Portfolio Destination?"
-          body="This replaces your unsaved destination choice and URL with the current saved values. Retained presentations and accepted history are preserved."
+          body="This replaces your unsaved destination choice and URL with the current saved values. Your saved presentations and accepted history are preserved."
           intent="neutral"
           confirmLabel="Reload Saved Destination"
           onClose={() => setReload(false)}

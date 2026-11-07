@@ -1,7 +1,8 @@
 import { PageFrame } from "../components/PageFrame";
 import "../pages/foundry-workspace.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { Avatar, ErrorBox, PageHead, Pending, RequireSession } from "../components/ui";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";

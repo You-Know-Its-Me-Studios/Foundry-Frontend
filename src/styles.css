@@ -4180,7 +4180,6 @@ dialog > .actions {
 }
 
 .setting-row{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:18px 0;flex-wrap: wrap}
-.upload-record{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:18px 0;border-bottom:1px solid var(--line);flex-wrap: wrap}.upload-record:last-child{border-bottom:0}.upload-record>div{min-width:0;flex: 1 1 12rem}.upload-record strong{overflow-wrap:anywhere}
 
 .demo-label{display:inline-flex;align-items:center;padding:3px 6px;border:1px solid var(--line);font:500 10px/1.2 Inter,Arial,sans-serif;letter-spacing:.04em;color:var(--muted);white-space:nowrap}.card-title .demo-label{margin-left:auto;margin-right:8px}
 

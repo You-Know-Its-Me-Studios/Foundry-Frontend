@@ -1,12 +1,12 @@
 import { fileInspectionLabel, type InspectedFile } from "../domain/file-inspection";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { CloudArrowUp, File as FileIcon, X, ArrowClockwise, Check, ArrowSquareOut } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { Modal, ErrorBox } from "../components/ui";
 import { safeApplicationDestination } from "../domain/application";
 import { useUploads, uploadFiles } from "./hooks";
-import { uploadManager } from "./manager";
+import { uploadStatusLabel, uploadManager } from "./manager";
 import "./uploads.css";
 export const fileSize = (size: number) => size < 1024 ? `${size} B` : size < 1024 ** 2 ? `${(size / 1024).toFixed(1)} KB` : size < 1024 ** 3 ? `${(size / 1024 ** 2).toFixed(1)} MB` : `${(size / 1024 ** 3).toFixed(2)} GB`;
 /** Keep identity clearing mounted even while the application's visual shell is gated. */
@@ -48,7 +48,7 @@ export function UploadManagerHost() {
       {jobs.length ? <section className="upload-queue" aria-label="Upload Queue">{jobs.map(job => <article className={`upload-queue-row upload-${job.status.toLowerCase().replaceAll(" ", "-")}`} key={job.id}>
         <FileIcon size={21} aria-hidden="true" /><div className="upload-queue-copy"><div className="upload-queue-name"><strong title={job.name}>{job.name}</strong><span>{fileSize(job.size)}</span></div>
           {["Uploading", "Processing", "Failed"].includes(job.status) && job.total > 0 && <progress value={job.loaded} max={job.total} aria-label={`${job.name} Transfer`} />}
-          <div className="upload-queue-status"><span>{job.status === "Uploaded" && <Check size={12} />}{job.status === "Uploaded" && job.result ? fileInspectionLabel(job.result as InspectedFile) : job.status}</span><Link to={safeApplicationDestination(job.destination.href, application)} onClick={uploadManager.close}>{job.destination.label}<ArrowSquareOut size={12} /></Link></div>
+          <div className="upload-queue-status"><span>{job.status === "Uploaded" && <Check size={12} />}{job.status === "Uploaded" && job.result ? fileInspectionLabel(job.result as InspectedFile) : uploadStatusLabel(job.status)}</span><Link to={safeApplicationDestination(job.destination.href, application)} onClick={uploadManager.close}>{job.destination.label}<ArrowSquareOut size={12} /></Link></div>
           {job.error && <p role={["Failed", "Inspection Failed", "Threat Detected"].includes(job.status) ? "alert" : "status"}>{job.error}</p>}
           {job.status === "Review Required" && <Link to="/help" onClick={uploadManager.close}>Help &amp; Support</Link>}
           {job.status === "Cancelled" && <small>The transfer stopped. A finalized file may remain in My Files.</small>}

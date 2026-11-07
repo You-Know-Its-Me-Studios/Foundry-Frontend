@@ -1,5 +1,5 @@
 import { PageFrame } from "../components/PageFrame";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { PageHead } from "../components/ui";
 

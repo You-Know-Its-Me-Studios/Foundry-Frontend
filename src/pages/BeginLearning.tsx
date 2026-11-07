@@ -1,5 +1,6 @@
 import { PageFrame } from "../components/PageFrame";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { PageHead, Unavailable } from "../components/ui";
 import { paths } from "../content/learning-start";
 export function LearningStart() {

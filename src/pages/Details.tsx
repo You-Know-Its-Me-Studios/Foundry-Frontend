@@ -39,7 +39,8 @@ import {
 } from "../components/ProfileFeatures";
 import { categoryLabels } from "../domain/labels";
 import { useRef, useState, type FormEvent } from "react";
-import { Link, useBeforeUnload, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useBeforeUnload, useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ArrowRight,

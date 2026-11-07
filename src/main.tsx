@@ -1,3 +1,8 @@
+import { Agreements } from "./pages/Agreements";
+import { isAlloyHostname, isAdminHostname, alloyPath } from "./domain/origins";
+import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
+import { EmailSignIn } from "./components/EmailSignIn";
+import type { RouteObject } from "react-router-dom";
 import { Shortlists, Templates, MembershipAnalytics } from "./pages/MembershipWorkspace";
 import { FoundryConversation, CollaborationHistory } from "./pages/FoundryConversation";
 import { resolveApplication } from "./domain/application";
@@ -18,17 +23,8 @@ import { AlloyApp, AlloyUnreadBridge } from "./alloy/AlloyApp";
 import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
 import { isFoundryHost } from "./domain/site-hosts";
 import ReactDOM from "react-dom/client";
-import {
-  createBrowserRouter,
-  RouterProvider,
-  useRouteError,
-  Link,
-  Navigate,
-  Outlet,
-  useParams,
-  useLocation,
-  useMatch,
-} from "react-router-dom";
+import { createBrowserRouter, RouterProvider, useRouteError, Outlet, useParams, useLocation, useMatch } from "react-router-dom";
+import { Link, Navigate } from "./components/ApplicationNavigation";
 import "@fontsource/source-serif-4/latin-400.css";
 import "@fontsource/source-serif-4/latin-500.css";
 import "./fonts.css";
@@ -159,6 +155,8 @@ const CourseEditor = React.lazy(() => import("./courses/CourseEditor").then(modu
 const CourseManage = React.lazy(() => import("./courses/CourseManage").then(module => ({ default: module.CourseManage })));
 const CourseDashboard = React.lazy(() => import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard })));
 const CourseModeration = React.lazy(() => import("./courses/CourseModeration").then(module => ({ default: module.CourseModeration })));
+const PolicyAdministration = React.lazy(() => import("./prelaunch/PolicyAdministration").then(module => ({ default: module.PolicyAdministration })));
+const StatusAdministration = React.lazy(() => import("./prelaunch/StatusAdministration").then(module => ({ default: module.StatusAdministration })));
 const Administration = React.lazy(() => import("./pages/Administration").then(module => ({ default: module.Administration })));
 const MarketplaceStudio = React.lazy(() => import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio })));
 const MarketplaceEditor = React.lazy(() => import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceEditor })));
@@ -166,7 +164,7 @@ const MarketplaceLibrary = React.lazy(() => import("./pages/MarketplaceWorkspace
 const MarketplaceSupport = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceSupport })));
 const MarketplaceAdministration = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceAdministration })));
 function DeferredView({ children }: { children: React.ReactNode }) {
-  return <React.Suspense fallback={<div className="data-state data-state-section" role="status">Loading page controls…</div>}>{children}</React.Suspense>;
+  return <React.Suspense fallback={<div className="data-state data-state-section" role="status">Loading page controlsï¿½</div>}>{children}</React.Suspense>;
 }
 
 function RouteError() {
@@ -197,13 +195,13 @@ function ApplicationRoot() {
   // Workspace overlays inherit Alloy appearance from its persistent shell.
   // Authentication and onboarding keep their application-level hosts.
   const alloyRoute = useMatch("/alloy/*"), alloyOnboarding = useMatch("/alloy/onboarding");
-  const alloyWorkspace = !!alloyRoute && !alloyOnboarding;
+  const alloyWorkspace = application === "alloy" && !alloyOnboarding && location.pathname !== "/onboarding" && !/^\/(?:sign-in|register|verify-email|forgot-password|reset-password)(?:\/|$)/.test(location.pathname);
   const presentation = React.useRef(initialPublicSnapshot), initialApplication = React.useRef(application);
   if (application !== initialApplication.current) presentation.current = undefined;
   React.useEffect(() => { initialPublicSnapshot = undefined; }, []);
-  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><UploadSessionGuard /><Outlet />{!alloyWorkspace && <><UsageLimitNotice /><UploadManagerHost /></>}</AlloyUnreadBridge></AppProvider>;
+  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><UploadSessionGuard /><EmailSignIn offer /><Outlet />{!alloyWorkspace && <><UsageLimitNotice /><UploadManagerHost /></>}</AlloyUnreadBridge></AppProvider>;
 }
-const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
+const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
   { path: "alloy/onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },
   { path: "alloy/*", element: <OnboardingGate><AlloyRoute /></OnboardingGate>, errorElement: <RouteError /> },
   {
@@ -338,6 +336,7 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
             children: [
               { path: "settings", element: <Settings /> },
               { path: "account", element: <AccountSettings /> },
+              { path: "agreements", element: <Agreements /> },
               { path: "security", element: <Security /> },
               {
                 path: "notifications/preferences",
@@ -375,7 +374,30 @@ const router = createBrowserRouter([{ element: <ApplicationRoot />, errorElement
       { path: "*", element: <Unavailable /> },
     ],
   },
-]}]);
+]}];
+const accountRoutes: RouteObject[] = [
+  { path: "sign-in", element: <SignIn /> }, { path: "sign-in/mfa", element: <MfaChallenge /> },
+  { path: "register", element: <SignIn register /> }, { path: "verify-email", element: <EmailVerification /> },
+  { path: "forgot-password", element: <PasswordRecovery /> }, { path: "reset-password", element: <PasswordRecovery reset /> },
+];
+const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname) ? [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
+  { element: <Layout />, children: accountRoutes },
+  { path: "onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },
+  { path: "*", element: <OnboardingGate><AlloyRoute /></OnboardingGate> },
+] }] : isAdminHostname(window.location.hostname) ? [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
+  { element: <AdminAuthShell />, children: accountRoutes },
+  { element: <AdminShell />, children: [
+    { index: true, element: <DeferredView><Administration /></DeferredView> },
+    { path: "marketplace", element: <DeferredView><MarketplaceAdministration /></DeferredView> },
+    { path: "moderation", element: <Moderation /> },
+    { path: "moderation/courses", element: <DeferredView><CourseModeration /></DeferredView> },
+    { path: "moderation/courses/:courseId", element: <DeferredView><CourseModeration /></DeferredView> },
+    { path: "policies", element: <DeferredView><PolicyAdministration /></DeferredView> },
+    { path: "status", element: <DeferredView><StatusAdministration /></DeferredView> },
+    { path: "*", element: <Unavailable /> },
+  ] },
+] }] : routes;
+const router = createBrowserRouter(hostRoutes);
 let brandedLocation: string | undefined;
 const applyBranding = (pathname: string, search: string) => {
   const identity = pathname + search;

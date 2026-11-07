@@ -1,3 +1,5 @@
+import { ContributionTarget } from "./ContributionTarget";
+import { alloyPath } from "../domain/origins";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { EmojiPicker } from "./EmojiPicker";
 import { useUploadDestination, useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
@@ -5,13 +7,8 @@ import { uploadManager } from "../uploads/manager";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -99,12 +96,12 @@ export function Conversations() {
   if (loading && !home) return <Loading />;
   if (!home) return <div className="alloy-page"><ErrorNotice error={error || "Direct messages could not load."} retry={() => void refresh()} /></div>;
   return <div className="alloy-page alloy-dm-inbox">
-    <PageTitle title="Direct Messages" description="Conversations with people and assistants."><Link className="alloy-primary" to="/alloy/messages/new"><Plus size={20} />New Conversation</Link></PageTitle>
-    <nav className="alloy-tabs" aria-label="Direct Messages Views"><Link to="/alloy/messages" aria-current={!requestTab ? "page" : undefined}>Conversations</Link><Link to="/alloy/messages?tab=requests" aria-current={requestTab ? "page" : undefined}>Requests{requestCount > 0 && <span className="alloy-sidebar-unread">{requestCount}</span>}</Link></nav>
+    <PageTitle title="Direct Messages" description="Conversations with people and assistants."><Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}><Plus size={20} />New Conversation</Link></PageTitle>
+    <nav className="alloy-tabs" aria-label="Direct Messages Views"><Link to={alloyPath("/alloy/messages")} aria-current={!requestTab ? "page" : undefined}>Conversations</Link><Link to={alloyPath("/alloy/messages?tab=requests")} aria-current={requestTab ? "page" : undefined}>Requests{requestCount > 0 && <span className="alloy-sidebar-unread">{requestCount}</span>}</Link></nav>
     <ErrorNotice error={error || paging.error || action.error} retry={() => void refresh()} />
-    {requestTab ? <section className="alloy-dm-requests"><p className="alloy-page-description">Accept a request to continue the conversation.</p>{requests.map(conversation => <article className="alloy-dm-request" key={conversation.id}><ConversationAvatar conversation={conversation} /><div><h2>{conversation.peer?.name || conversation.subject}{conversation.peer?.handle && <small>@{conversation.peer.handle}</small>}</h2><p>{conversation.lastMessage || "A new conversation request."}</p><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(conversation.id,"accept"))}>Accept</button><button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(conversation.id,"decline"))}>Decline</button><Link to={`/alloy/messages/${conversation.id}`}>Review Request</Link></div></div></article>)}{invitations.map(invitation => <article className="alloy-dm-request" key={invitation.id}><UsersThree size={48} /><div><h2>{invitation.subject}</h2><p>Invitation to a direct conversation.</p><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(invitation.id,"accept"))}>Accept</button><button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(invitation.id,"decline"))}>Decline</button></div></div></article>)}{!requestCount && <Empty title="No Message Requests"><p>New conversation requests will appear here.</p></Empty>}{home.pages?.invitations && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("invitations",undefined,home.pages?.invitations))}>More Requests</button>}</section> : <>
-    <form className="alloy-inbox-search alloy-search-field" role="search" aria-label="Search Direct Messages" onSubmit={event => { event.preventDefault(); if (query.trim()) navigate(`/alloy/search?scope=messages&q=${encodeURIComponent(query.trim())}`); }}><button type="submit" className="alloy-icon" aria-label="Search Direct Messages"><MagnifyingGlass size={20} /></button><input aria-label="Find a Direct Message" type="search" placeholder="Search Direct Messages" value={query} onChange={event => setQuery(event.target.value)} /></form>
-    {conversations.length ? <div className="alloy-conversation-list">{conversations.map(conversation => <ConversationRow conversation={conversation} key={conversation.id} />)}{home.pages?.direct && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("direct",undefined,home.pages?.direct))}>Load More Direct Messages</button>}</div> : <Empty title="No Direct Messages Yet"><p>Start a conversation with people or an assistant.</p><Link className="alloy-secondary" to="/alloy/messages/new">Start a Conversation</Link></Empty>}</>}
+    {requestTab ? <section className="alloy-dm-requests"><p className="alloy-page-description">Accept a request to continue the conversation.</p>{requests.map(conversation => <article className="alloy-dm-request" key={conversation.id}><ConversationAvatar conversation={conversation} /><div><h2>{conversation.peer?.name || conversation.subject}{conversation.peer?.handle && <small>@{conversation.peer.handle}</small>}</h2><p>{conversation.lastMessage || "A new conversation request."}</p><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(conversation.id,"accept"))}>Accept</button><button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(conversation.id,"decline"))}>Decline</button><Link to={alloyPath(`/alloy/messages/${conversation.id}`)}>Review Request</Link></div></div></article>)}{invitations.map(invitation => <article className="alloy-dm-request" key={invitation.id}><UsersThree size={48} /><div><h2>{invitation.subject}</h2><p>Invitation to a direct conversation.</p><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(invitation.id,"accept"))}>Accept</button><button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(invitation.id,"decline"))}>Decline</button></div></div></article>)}{!requestCount && <Empty title="No Message Requests"><p>New conversation requests will appear here.</p></Empty>}{home.pages?.invitations && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("invitations",undefined,home.pages?.invitations))}>More Requests</button>}</section> : <>
+    <form className="alloy-inbox-search alloy-search-field" role="search" aria-label="Search Direct Messages" onSubmit={event => { event.preventDefault(); if (query.trim()) navigate(alloyPath(`/alloy/search?scope=messages&q=${encodeURIComponent(query.trim())}`)); }}><button type="submit" className="alloy-icon" aria-label="Search Direct Messages"><MagnifyingGlass size={20} /></button><input aria-label="Find a Direct Message" type="search" placeholder="Search Direct Messages" value={query} onChange={event => setQuery(event.target.value)} /></form>
+    {conversations.length ? <div className="alloy-conversation-list">{conversations.map(conversation => <ConversationRow conversation={conversation} key={conversation.id} />)}{home.pages?.direct && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("direct",undefined,home.pages?.direct))}>Load More Direct Messages</button>}</div> : <Empty title="No Direct Messages Yet"><p>Start a conversation with people or an assistant.</p><Link className="alloy-secondary" to={alloyPath("/alloy/messages/new")}>Start a Conversation</Link></Empty>}</>}
   </div>;
 }
 export function NewConversationScreen() {
@@ -135,16 +132,16 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const action = useAction(), clientId = useRef(crypto.randomUUID()), mounted = useTaskScope(`new-conversation:${initialPerson || ""}`);
   const people = [...new Map([...selectedPeople,...(recipient.data ? [recipient.data] : []),...(results.data?.people || [])].map(person => [person.id,person])).values()].filter(person => person.id !== actor.id && !person.service && person.kind !== "bot");
   useEffect(() => { if(recipient.data) setSelectedPeople([recipient.data]); },[recipient.data?.id]);
-  const openFlux = () => action.run(async () => { const conversation = await alloyApi.fluxConversation(); if(mounted()) navigate(`/alloy/messages/${conversation.id}`,{replace:initialPerson === "flux-ai"}); await refresh(); });
+  const openFlux = () => action.run(async () => { const conversation = await alloyApi.fluxConversation(); if(mounted()) navigate(alloyPath(`/alloy/messages/${conversation.id}`),{replace:initialPerson === "flux-ai"}); await refresh(); });
   useEffect(() => { if(initialPerson === "flux-ai") void openFlux(); },[initialPerson]);
-  return <div className="alloy-page alloy-compose-page"><Link className="alloy-back-link" to="/alloy/messages"><ArrowLeft size={18} />Back to Direct Messages</Link><PageTitle title="New Conversation" />
+  return <div className="alloy-page alloy-compose-page"><Link className="alloy-back-link" to={alloyPath("/alloy/messages")}><ArrowLeft size={18} />Back to Direct Messages</Link><PageTitle title="New Conversation" />
     <div className="alloy-recipient-form"><ErrorNotice error={action.error || results.error || recipient.error} retry={() => void results.refresh()} />
       <form className="alloy-recipient-search" role="search" onSubmit={event => {event.preventDefault();setSearch(query.trim());}}><label htmlFor="alloy-recipient-search">To</label><div className="alloy-search-field"><button type="submit" className="alloy-icon" aria-label="Find People"><MagnifyingGlass size={20} /></button><input id="alloy-recipient-search" autoFocus type="search" placeholder="Search people or handles" value={query} onChange={event => setQuery(event.target.value)} /></div></form>
       {!!selectedPeople.length && <div className="alloy-selected-recipients">{selectedPeople.map(person => <button type="button" key={person.id} onClick={() => setSelectedPeople(previous => previous.filter(selected => selected.id !== person.id))} aria-label={`Remove ${person.name}`}>{person.name}<X size={16} /></button>)}</div>}
       <section className="alloy-recipient-list"><h2>People</h2>{results.loading && <Loading label="Loading People…" />}{people.map(person => <label className="alloy-recipient-row" key={person.id}><input type="checkbox" checked={selectedPeople.some(selected => selected.id === person.id)} onChange={event => setSelectedPeople(previous => event.target.checked ? [...previous.filter(selected => selected.id !== person.id),person] : previous.filter(selected => selected.id !== person.id))} /><Avatar person={person} /><span><strong>{person.name}</strong><small>{person.handle && `@${person.handle}`}</small></span></label>)}{results.loaded && !people.length && !results.error && <p className="alloy-muted">{search ? "No people match this search." : "No other people are discoverable right now."}</p>}{results.data?.next && <button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => results.loadMore(signal => alloyApi.directory(search,results.data!.next,signal),(previous,page) => ({...page,people:[...new Map([...(previous?.people || []),...page.people].map(person => [person.id,person])).values()]})))}>More People</button>}</section>
       {!!results.data?.bots.length && <section className="alloy-recipient-bots"><h2>System Assistants</h2>{results.data.bots.map(bot => <div className="alloy-recipient-row" key={bot.id}><Avatar person={bot} /><span><strong>{bot.name}<span className="alloy-status">AI assistant</span></strong><small>Private text conversation</small></span><button type="button" className="alloy-secondary" disabled={action.pending || bot.service !== "flux"} onClick={() => void openFlux()}>Open Chat</button></div>)}</section>}
       <p className="alloy-recipient-count">{selectedPeople.length + 1} {selectedPeople.length ? "people in this conversation, including you" : "person selected: you"}</p>
-      <div className="alloy-actions"><button type="button" className="alloy-primary" disabled={!selectedPeople.length || action.pending} onClick={() => void action.run(async () => {const conversation = await alloyApi.createConversation({kind:selectedPeople.length === 1 ? "dm" : "group",participantIds:selectedPeople.map(person => person.id),subject:"",clientId:clientId.current});if(mounted())navigate(`/alloy/messages/${conversation.id}`);await refresh();})}>{action.pending ? "Opening…" : "Open Conversation"}</button><Link to="/alloy/messages">Cancel</Link></div>
+      <div className="alloy-actions"><button type="button" className="alloy-primary" disabled={!selectedPeople.length || action.pending} onClick={() => void action.run(async () => {const conversation = await alloyApi.createConversation({kind:selectedPeople.length === 1 ? "dm" : "group",participantIds:selectedPeople.map(person => person.id),subject:"",clientId:clientId.current});if(mounted())navigate(alloyPath(`/alloy/messages/${conversation.id}`));await refresh();})}>{action.pending ? "Opening…" : "Open Conversation"}</button><Link to={alloyPath("/alloy/messages")}>Cancel</Link></div>
     </div>
   </div>;
 }
@@ -156,7 +153,7 @@ export function ConversationScreen() {
   const thread = params.get("thread"), showThread = !!thread && !params.has("artifact") && !params.has("panel");
   const conversations = directConversations(home?.conversations || []).filter(conversation => !query.trim() || `${conversation.subject} ${conversation.lastMessage || ""}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return <div className={`alloy-conversation-layout${current && isDirectConversation(current) && current.service !== "flux" ? " with-direct-switcher" : ""}`}>
-    {current && isDirectConversation(current) && current.service !== "flux" && <aside className="alloy-direct-switcher" aria-label="Direct Conversations"><header><h2>Direct Messages</h2><Link className="alloy-primary" to="/alloy/messages/new"><Plus size={16} />New Message</Link></header><label className="alloy-search-field"><MagnifyingGlass size={18} /><span className="sr-only">Find a Conversation</span><input type="search" placeholder="Find a conversation" value={query} onChange={event => setQuery(event.target.value)} /></label><nav>{conversations.map(conversation => <ConversationRow key={conversation.id} conversation={conversation} selected={conversation.id === conversationId} />)}</nav></aside>}
+    {current && isDirectConversation(current) && current.service !== "flux" && <aside className="alloy-direct-switcher" aria-label="Direct Conversations"><header><h2>Direct Messages</h2><Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}><Plus size={16} />New Message</Link></header><label className="alloy-search-field"><MagnifyingGlass size={18} /><span className="sr-only">Find a Conversation</span><input type="search" placeholder="Find a conversation" value={query} onChange={event => setQuery(event.target.value)} /></label><nav>{conversations.map(conversation => <ConversationRow key={conversation.id} conversation={conversation} selected={conversation.id === conversationId} />)}</nav></aside>}
     <div className={`alloy-conversation-workspace${showThread ? " with-thread" : ""}`}><ConversationContent key={conversationId} id={conversationId} />{showThread && <ConversationContent key={`${conversationId}:thread:${thread}`} id={conversationId} threadOnly />}</div>
   </div>;
 }
@@ -183,7 +180,8 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       return messages ? { ...previous, messages } : previous;
     });
   }
-  const [workShelfOpen, setWorkShelfOpen] = useState(false);
+  const [workShelfOpen, setWorkShelfOpen] = useState(() => params.get("workbench") === "1");
+  useEffect(() => { if (params.get("workbench") === "1") setWorkShelfOpen(true); }, [params]);
   const [composePopover, setComposePopover] = useState<{
     kind: "share" | "request";
     anchor: HTMLButtonElement;
@@ -247,7 +245,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     draft.change({ mediaIds: [...ids, mediaId] });
   };
   useUploadDestination<MediaAttachment>(uploadDestination, media => { attachMedia(media.id); upload.clearError(); });
-  const attachFiles = (files: File[]) => selectUploadFiles(upload.run, async () => { if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only."); const outstanding = uploadManager.forDestination("alloy", foundry.session.profileId, uploadDestination).filter(job => !job.consumed && !["Cancelled", "Threat Detected", "Review Required"].includes(job.status)).length; const remaining = Math.max(0, 10 - draft.snapshot().mediaIds.length - outstanding); if (files.length > remaining) throw new Error(`You can add ${remaining} more attachments to this message. Select fewer files or remove an attachment.`); if (files.some(file => !["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"].includes(file.type))) throw new Error("Choose images, plain text, or Markdown files."); await uploadFiles(files, file => services.media.upload(file, { destination: { key: uploadDestination, label: thread ? "Thread Attachments" : "Message Attachments", href: `/alloy/messages/${id}${thread ? `?thread=${encodeURIComponent(thread)}` : ""}` } })); });
+  const attachFiles = (files: File[]) => selectUploadFiles(upload.run, async () => { if (state.data?.conversation.kind === "support") throw new Error("Support conversations accept text only."); const outstanding = uploadManager.forDestination("alloy", foundry.session.profileId, uploadDestination).filter(job => !job.consumed && !["Cancelled", "Threat Detected", "Review Required"].includes(job.status)).length; const remaining = Math.max(0, 10 - draft.snapshot().mediaIds.length - outstanding); if (files.length > remaining) throw new Error(`You can add ${remaining} more attachments to this message. Select fewer files or remove an attachment.`); if (files.some(file => !["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"].includes(file.type))) throw new Error("Choose images, plain text, or Markdown files."); await uploadFiles(files, file => services.media.upload(file, { destination: { key: uploadDestination, label: thread ? "Thread Attachments" : "Message Attachments", href: alloyPath(`/alloy/messages/${id}${thread ? `?thread=${encodeURIComponent(thread)}` : ""}`) } })); });
   const requestedUploadWork = params.get("uploadWork"), uploadWork = requestedUploadWork && ["image", "code", "text", "file"].includes(requestedUploadWork) ? requestedUploadWork as Artifact["kind"] : undefined;
   useEffect(() => { const anchor = headerActions.current || composerAdd.current; if (uploadWork && ["image", "code", "text", "file"].includes(uploadWork) && anchor && state.data?.conversation.kind !== "support" && state.data?.conversation.permissions?.send !== false) setComposePopover({ kind: "share", anchor }); }, [uploadWork, state.data?.conversation.id]);
   const readMarker = useRef("");
@@ -446,14 +444,14 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     return (
       <div className="alloy-page">
         <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-        <Link to="/alloy/messages">Back to Direct Messages</Link>
+        <Link to={alloyPath("/alloy/messages")}>Back to Direct Messages</Link>
       </div>
     );
   const returnTo = workbenchReturn(conversation, params.get("returnTo"));
   const closeContribution = () => navigate(returnTo);
   const contributionQuery = new URLSearchParams(params); contributionQuery.delete("version");
-  const backTo = selectedArtifact && params.has("version") ? `?${contributionQuery}` : selectedArtifact ? returnTo : conversation.kind === "room" && conversation.communityId ? `/alloy/communities/${encodeURIComponent(conversation.communityId)}` : "/alloy/messages";
-  const backLabel = selectedArtifact && params.has("version") ? "Back to Contribution" : selectedArtifact ? (returnTo.includes("panel=request") ? "Back to Work Request" : returnTo.includes("?view=work") ? "Back to Workbench" : returnTo.startsWith("/alloy/communities/") ? "Back to Briefing" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation") : conversation.kind === "room" ? "Back to Briefing" : "All Direct Messages";
+  const backTo = selectedArtifact && params.has("version") ? `?${contributionQuery}` : selectedArtifact ? returnTo : conversation.kind === "room" && conversation.communityId ? alloyPath(`/alloy/communities/${encodeURIComponent(conversation.communityId)}`) : alloyPath("/alloy/messages");
+  const backLabel = selectedArtifact && params.has("version") ? "Back to Contribution" : selectedArtifact ? (returnTo.includes("panel=request") ? "Back to Work Request" : returnTo.includes("?view=work") ? "Back to Workbench" : returnTo.startsWith(alloyPath("/alloy/communities/")) ? "Back to Briefing" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation") : conversation.kind === "room" ? "Back to Briefing" : "All Direct Messages";
   const canSend = conversation.permissions?.send !== false;
   const support = conversation.kind === "support";
   if (selectedArtifact) return <Worktable id={selectedArtifact} conversation={conversation} members={detail.members} related={detail.artifacts} close={closeContribution} backLabel={backLabel} />;
@@ -511,7 +509,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           {support ? <p className="alloy-channel-description">Marketplace Support</p> : conversation.kind === "dm" && conversation.service !== "flux" ? <p className="alloy-channel-description">Direct Conversation</p> : conversation.kind === "group" ? <p className="alloy-channel-description">{memberCount} People</p> : null}
         </div>
         <div className="alloy-actions alloy-conversation-tools">
-          {conversation.service === "flux" && <Link className="alloy-text-action" to="/alloy/flux">Usage &amp; Billing</Link>}
+          {conversation.service === "flux" && <Link className="alloy-text-action" to={alloyPath("/alloy/flux")}>Usage &amp; Billing</Link>}
 
           {conversation.kind === "room" && <button type="button" className="alloy-secondary" aria-label="Anchors" data-tooltip="Anchors" onClick={() => setPanel("pins")}><Anchor size={18} /><span className="alloy-room-tool-label">Anchors</span></button>}
           {conversation.service !== "flux" && <button type="button" className="alloy-icon" aria-label="Search This Conversation" onClick={() => setSearchOpen(value => !value)}><MagnifyingGlass size={20} /></button>}
@@ -1384,7 +1382,7 @@ function ConversationMenu({
                 await global.refresh();
                 if (!isCurrentTask()) return;
                 close();
-                navigate("/alloy/messages");
+                navigate(alloyPath("/alloy/messages"));
               })
             }
           >
@@ -1410,7 +1408,7 @@ function ConversationMenu({
                   await global.refresh();
                   if (!isCurrentTask()) return;
                   close();
-                  navigate("/alloy/messages");
+                  navigate(alloyPath("/alloy/messages"));
                 })
               }
             >
@@ -1693,14 +1691,16 @@ function WorkRequestPage({ id, conversation, members, close }: { id: string; con
 }
 function RequestCard({ item,refresh,canManage,standalone=false,members=[] }: {item:WorkRequest;refresh:()=>Promise<void>;canManage:boolean;standalone?:boolean;members?:Person[]}) {
   const person=usePerson()!,action=useAction(refresh),volunteered=item.volunteerIds.includes(person.id);
-  const related=useResource(signal=>alloyApi.artifact(item.artifactId!,signal),`work-request-artifact:${item.id}:${item.artifactId || ""}`,{enabled:standalone&&!!item.artifactId,roomId:item.conversationId});
+  const [repairTarget, setRepairTarget] = useState("");
+  const related=useResource(signal=>alloyApi.artifact(item.artifactId!,signal,{versionId:item.versionId}),`work-request-artifact:${item.id}:${item.artifactId || ""}:${item.versionId || ""}`,{enabled:standalone&&!!item.artifactId,roomId:item.conversationId});
   const artifact=related.data?.artifact,author=members.find(member=>member.id===item.authorId);
   return <div className={standalone?"alloy-work-request-detail":"alloy-panel"}>
     <div className="alloy-work-request-status"><span className="alloy-status">{item.kind==="review"?"Closer Look Request":"Help Wanted"}</span><span className="alloy-status" data-status={item.state}>{item.state==="open"?"Open":"Closed"}</span></div>
-    {!standalone&&<h3><Link to={`/alloy/messages/${item.conversationId}?panel=request&request=${encodeURIComponent(item.id)}`}>{item.title}</Link></h3>}
+    {!standalone&&<h3><Link to={alloyPath(`/alloy/messages/${item.conversationId}?panel=request&request=${encodeURIComponent(item.id)}`)}>{item.title}</Link></h3>}
     {standalone&&<div className="alloy-work-request-author"><Avatar person={author} /><span>{author?.name || "Hub Member"}{item.createdAt&&<> · <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}</time></>}</span></div>}
     <p className="alloy-work-request-body">{item.body}</p>
-    {standalone&&item.artifactId&&<section className="alloy-request-contribution"><h2>Related Contribution</h2><ErrorNotice error={related.error} retry={()=>void related.refresh()} />{related.loading&&!artifact&&<Loading label="Loading Related Contribution…" />}{artifact&&<><div className="alloy-request-contribution-card"><File size={36} /><div><h3>{artifact.title}</h3><p>Iteration {artifact.latestVersion}</p></div><Link className="alloy-primary" to={`/alloy/messages/${encodeURIComponent(artifact.conversationId)}?artifact=${encodeURIComponent(artifact.id)}&returnTo=${encodeURIComponent(`/alloy/messages/${item.conversationId}?panel=request&request=${item.id}`)}`}>Open Contribution <ArrowUpRight size={18} /></Link></div><p className="alloy-muted">Open the contribution to review its iterations and add observations.</p></>}</section>}
+    {standalone&&item.artifactId&&<section className="alloy-request-contribution"><h2>Related Contribution</h2><ErrorNotice error={related.error} retry={()=>void related.refresh()} />{related.loading&&!artifact&&<Loading label="Loading Related Contribution…" />}{artifact&&<><div className="alloy-request-contribution-card"><File size={36} /><div><h3>{artifact.title}</h3><p>Iteration {related.data?.versions.find(version => version.id === item.versionId)?.version || artifact.latestVersion}</p></div><Link className="alloy-primary" to={alloyPath(`/alloy/messages/${encodeURIComponent(artifact.conversationId)}?artifact=${encodeURIComponent(artifact.id)}${item.versionId ? `&iteration=${encodeURIComponent(item.versionId)}` : ""}&returnTo=${encodeURIComponent(`/alloy/messages/${item.conversationId}?panel=request&request=${item.id}`)}`)}>Open Contribution <ArrowUpRight size={18} /></Link></div><p className="alloy-muted">Open the contribution to review its iterations and add observations.</p></>}</section>}
+    {standalone && item.kind === "review" && (!item.artifactId || related.error) && <section className="alloy-panel"><h2>Review Target Unavailable</h2><p>{item.artifactId ? "The linked contribution or iteration was removed, withdrawn, or is not available to your account. Private work remains protected." : "This older review request has no linked contribution."}</p><Link className="alloy-secondary" to={alloyPath(`/alloy/messages/${encodeURIComponent(item.conversationId)}?workbench=1`)}>Open This Room's Workbench</Link>{canManage ? <form className="alloy-stack" onSubmit={event => { event.preventDefault(); void action.run(() => alloyApi.linkRequestTarget(item.id, repairTarget)); }}><ContributionTarget conversationId={item.conversationId} value={repairTarget} choose={setRepairTarget} required /><button className="alloy-primary" disabled={action.pending || !repairTarget}>Link Review Target</button></form> : <p>Ask the request author to link an available contribution.</p>}</section>}
     {standalone&&<h2>People Helping</h2>}
     <ErrorNotice error={action.error} />
     <div className="alloy-actions alloy-request-volunteers">{standalone&&<div className="alloy-request-volunteer-avatars">{item.volunteerIds.slice(0,5).map(id=><Avatar key={id} person={members.find(member=>member.id===id)} small />)}</div>}<span>{item.volunteerIds.length} {item.volunteerIds.length===1?"person helping":"people helping"}</span>{item.state==="open"&&<button className="alloy-secondary" disabled={action.pending} onClick={()=>void action.run(()=>alloyApi.requestAction(item.id,volunteered?"withdraw":"volunteer"))}>{volunteered?"Step Back":"Count Me In"}</button>}{canManage&&<button className="alloy-text-action" disabled={action.pending} onClick={()=>void action.run(()=>alloyApi.requestAction(item.id,item.state==="resolved"?"reopen":"resolve"))}>{item.state==="resolved"?"Reopen Request":"Close Request"}</button>}</div>
@@ -1772,25 +1772,11 @@ function RequestCreator({
               onChange={(e) => setBody(e.target.value)}
             />
           </Field>
-          {artifacts.length > 0 && (
-            <Field label="Related Contribution">
-              <Select
-                value={artifactId}
-                onChange={(e) => setArtifactId(e.target.value)}
-              >
-                <option value="">No Attachment</option>
-                {artifacts.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.title}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          )}
+          <ContributionTarget conversationId={conversationId} value={artifactId} choose={setArtifactId} required={kind === "review"} />
         </fieldset>
         <div className="alloy-popover-actions">
           <button type="button" className="alloy-secondary" onClick={close}>Cancel</button>
-          <button className="alloy-primary" disabled={action.pending}>
+          <button className="alloy-primary" disabled={action.pending || kind === "review" && !artifactId}>
             {action.pending ? "Posting…" : "Post Request"}
           </button>
         </div>
@@ -1812,7 +1798,7 @@ function PinsPanel({detail,close,done}:{detail:Detail;close:()=>void;done:()=>Pr
 function useConversationPageBreadcrumbs(conversation:Conversation,label:string) {
   const {home,routeContext}=useAlloy();
   const hub=home?.communities.find(hub=>hub.id===conversation.communityId) || (routeContext?.community && routeContext.community.id===conversation.communityId?routeContext.community:undefined);
-  useAlloyBreadcrumbs(hub?[{label:"Hubs",to:"/alloy/communities"},{label:hub.name,to:`/alloy/communities/${hub.id}`},{label:`#${conversation.subject}`,to:`/alloy/messages/${conversation.id}`},{label}]:[{label:"Direct Messages",to:"/alloy/messages"},{label:conversation.subject,to:`/alloy/messages/${conversation.id}`},{label}]);
+  useAlloyBreadcrumbs(hub?[{label:"Hubs",to:alloyPath("/alloy/communities")},{label:hub.name,to:alloyPath(`/alloy/communities/${hub.id}`)},{label:`#${conversation.subject}`,to:alloyPath(`/alloy/messages/${conversation.id}`)},{label}]:[{label:"Direct Messages",to:alloyPath("/alloy/messages")},{label:conversation.subject,to:alloyPath(`/alloy/messages/${conversation.id}`)},{label}]);
 }
 function AnchorRow({pin,detail,pending,remove}:{pin:Detail["pins"][number];detail:Detail;pending:boolean;remove:()=>void}) {
   const person=usePerson()!,[menu,setMenu]=useState<HTMLButtonElement|null>(null),author=detail.members.find(member=>member.id===pin.authorId);
@@ -1824,6 +1810,6 @@ function AnchorRow({pin,detail,pending,remove}:{pin:Detail["pins"][number];detai
   return <article className="alloy-anchor-row" data-kind={pin.kind} id={`alloy-anchor-${pin.id}`} tabIndex={-1}>
     <span className="alloy-anchor-icon">{pin.kind==="decision"?<Check size={26}/>:pin.kind==="handoff"?<ArrowUpRight size={26}/>:<Anchor size={26}/>}</span><span className="alloy-anchor-kind-cell"><span className="alloy-anchor-kind">{label}</span></span>
     <div className="alloy-anchor-content"><h2>{pin.title}</h2><p className={pin.kind==="message"?"alloy-message-anchor-excerpt":undefined}>{pin.body}</p><div className="alloy-anchor-byline"><Avatar person={author} small /><span>{author?.name || "Hub Member"}</span><span>·</span><time dateTime={pin.createdAt}>{new Date(pin.createdAt).toLocaleDateString(undefined,{dateStyle:"medium"})}</time></div></div>
-    <div className="alloy-anchor-actions">{pin.messageId&&<Link className="alloy-text-action" to={`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`}>Go to Message <ArrowUpRight size={18}/></Link>}{source&&<Link className="alloy-text-action" to={source} target="_blank" rel="noopener noreferrer">Open Reference <ArrowUpRight size={18}/></Link>}{canRemove&&<><button type="button" className="alloy-icon" aria-label={`Actions for ${pin.title}`} aria-haspopup="menu" aria-expanded={!!menu} onClick={event=>setMenu(menu?null:event.currentTarget)}><DotsThree size={22}/></button><ActionPopover title="Anchor Actions" anchor={menu} close={()=>setMenu(null)} menu><button type="button" role="menuitem" disabled={pending} onClick={()=>{setMenu(null);remove();}}>Unanchor</button></ActionPopover></>}</div>
+    <div className="alloy-anchor-actions">{pin.messageId&&<Link className="alloy-text-action" to={alloyPath(`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`)}>Go to Message <ArrowUpRight size={18}/></Link>}{source&&<Link className="alloy-text-action" to={source} target="_blank" rel="noopener noreferrer">Open Reference <ArrowUpRight size={18}/></Link>}{canRemove&&<><button type="button" className="alloy-icon" aria-label={`Actions for ${pin.title}`} aria-haspopup="menu" aria-expanded={!!menu} onClick={event=>setMenu(menu?null:event.currentTarget)}><DotsThree size={22}/></button><ActionPopover title="Anchor Actions" anchor={menu} close={()=>setMenu(null)} menu><button type="button" role="menuitem" disabled={pending} onClick={()=>{setMenu(null);remove();}}>Unanchor</button></ActionPopover></>}</div>
   </article>;
 }

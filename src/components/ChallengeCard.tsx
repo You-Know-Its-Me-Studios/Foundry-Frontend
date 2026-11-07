@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { ArrowRight, BookOpen } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import type { LearningChallenge } from "../domain/expansion";

@@ -2,7 +2,7 @@ import { PageNavigation } from "../components/PageNavigation";
 import { useState } from "react";
 import { ScopedData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market } from "../services/marketplace";

@@ -3,7 +3,7 @@ import type { Application } from "../domain/application";
 import { currentApplication } from "./application";
 
 export const API_ROOT = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api"
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:3000/api" : "https://api.joinfoundry.xyz/api")
 ).replace(/\/+$/, "");
 const RECOVERY_LIMIT = 120_000;
 const REQUEST_LIMIT = 15_000;
@@ -26,7 +26,7 @@ export class ConnectionUnavailableError extends ServiceError {
 export const isRequestCancelled = (error: unknown) =>
   error instanceof Error && error.name === "AbortError";
 const cancelled = () =>
-  new DOMException("The request was cancelled.", "AbortError");
+  new DOMException("The request was canceled.", "AbortError");
 
 type Cycle = {
   deadline: number;

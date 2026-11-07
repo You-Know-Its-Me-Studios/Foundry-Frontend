@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { ErrorBox } from "../components/ui";

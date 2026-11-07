@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight, Check } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import { notificationServices } from "../services/data";

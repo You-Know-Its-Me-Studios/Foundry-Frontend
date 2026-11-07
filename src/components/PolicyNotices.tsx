@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { request, isDemoMode } from "../services/api";
@@ -90,7 +90,7 @@ function MemberNotices() {
           </p>
           {n.kind === "express" && n.policyKind === "commercial-access" && (
             <p>
-              <Link className="text-link" to="/workspace/account#agreements">
+              <Link className="text-link" to="/workspace/agreements">
                 Review Commercial Agreement
               </Link>
             </p>

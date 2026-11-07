@@ -22,7 +22,8 @@ import {
   type RefundIntent,
 } from "../services/refundIntent";
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useTask, usePerson, useApp } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
@@ -119,15 +120,15 @@ export function Billing() {
     Date.parse(a.entitlements.resetAt) > Date.now();
   const renewalExplanation = sub?.cancelAtPeriodEnd
     ? fundedPeriodCurrent
-      ? "Renewal is cancelled. Your current funded benefits continue until the recorded period ends."
-      : "Renewal is cancelled. No current funded period is established by this record."
+      ? "Renewal is canceled. Your current funded benefits continue until the recorded period ends."
+      : "Renewal is canceled. No current funded period is established by this record."
     : sub?.status === "past_due" ||
         sub?.status === "unpaid" ||
         sub?.status === "incomplete"
       ? `Payment or setup needs attention. Another paid period has not been confirmed.${fundedPeriodCurrent ? " Your current funded period is preserved." : ""}`
       : sub?.status === "cancelled"
         ? fundedPeriodCurrent
-          ? "This subscription is cancelled. Funded benefits continue until the recorded funded period ends."
+          ? "This subscription is canceled. Funded benefits continue until the recorded funded period ends."
           : "This subscription has ended. Recorded purchases and historical funded periods are preserved."
         : sub?.status === "active"
           ? fundedPeriodCurrent
@@ -183,7 +184,7 @@ export function Billing() {
 
             {params.get("cancelled") && (
               <p className="info-box">
-                Checkout was cancelled. No access is granted from a return link.
+                Checkout was canceled. No access is granted from a return link.
               </p>
             )}
             {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}. <Link to="/workspace/files">Review files and retention deadlines</Link></p>}

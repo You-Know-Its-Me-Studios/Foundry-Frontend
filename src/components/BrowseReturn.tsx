@@ -1,4 +1,5 @@
-import { Link, useLocation, type LinkProps } from "react-router-dom";
+import { useLocation, type LinkProps } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { browseLocation, browseReturn } from "../domain/browse-return";
 import { ArrowLeft } from "@phosphor-icons/react";
 

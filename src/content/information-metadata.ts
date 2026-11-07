@@ -21,7 +21,7 @@ export const informationMetadata: Record<
   "/how-it-works": {
     title: "How It Works",
     description:
-      "Prepare a meaningful project, present your skills, find collaborators, apply to openings, and agree the work on Foundry.",
+      "Prepare a meaningful project, present your skills, find collaborators, apply to openings, and agree on the work on Foundry.",
   },
   "/help": {
     title: "Help & FAQ",

@@ -7,7 +7,7 @@ import {
   SavedSearchAccess,
 } from "../components/SavedSearches";
 import { SponsoredSlot } from "../components/SponsoredSlot";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import {
   BrowseChoices as MultiSelect,
   BrowseDisciplines as DisciplineSelect,

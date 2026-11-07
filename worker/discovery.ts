@@ -13,11 +13,11 @@ import { newsQuery } from "../src/domain/news";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
 import { publicRedirect, publicRedirectResponse } from "./public-redirect";
 import { publicReadHeaders } from "./edge-identity";
+import { PUBLIC_CRAWLER_GROUP } from "./crawler-policy";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
 const disallowed = ["/alloy", "/workspace", "/manage", "/moderation", "/api/", "/sign-in", "/register", "/onboarding", "/forgot-password", "/reset-password", "/verify-email", "/marketplace/cart", "/projects/new", "/projects/*/edit", "/learning/courses/*/tests/", "/*?*"];
-const bots = ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "Claude-SearchBot", "ClaudeBot", "Claude-User", "Google-Extended", "PerplexityBot", "Perplexity-User", "Applebot", "Applebot-Extended", "CCBot"];
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
 export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot }
@@ -35,7 +35,7 @@ function href(value: string): string | undefined {
 export function robots(production = true): string {
   if (!production) return "User-agent: *\nDisallow: /\n";
   // A single group gives every declared crawler the same exclusions; no bot-specific override drops them.
-  return ["# Public content may be searched, retrieved by agents, and used for model training or fine-tuning.", ...bots.map(bot => `User-agent: ${bot}`), "Content-Signal: search=yes, ai-input=yes, ai-train=yes", "Allow: /", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
+  return ["# Public content may be searched, retrieved by agents, and used for model training or fine-tuning.", ...PUBLIC_CRAWLER_GROUP, "Allow: /", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
 }
 export function llms(): string {
   return `# Foundry\n\n> Foundry connects people making software, games, and digital work. Alloy is its communication application, with shared identity and separately authorized conversations.\n\nPublic information may be indexed for search, retrieved by AI agents, and crawled for model training and fine-tuning. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How It Works](${CANONICAL_ORIGIN}/how-it-works.md): Collaboration and clear expectations.\n- [Help](${CANONICAL_ORIGIN}/help.md): Accounts, products, and Alloy conversations.\n\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;

@@ -1,7 +1,8 @@
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-learning.css";
 import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
 import { ErrorBox, Field, PageHead } from "../components/ui";

@@ -25,6 +25,7 @@ export type Account = AccountIdentity & {
   email: string;
   emailVerified: boolean;
   hasPassword: boolean;
+  administrator?: boolean;
   providers: string[];
   emailNotifications: boolean;
   onboardingRequired?: boolean;
@@ -343,7 +344,7 @@ export async function uploadBody<T>(path: string, file: File, clientId: string, 
       xhr.setRequestHeader("X-Foundry-App", application); xhr.setRequestHeader("X-CSRF-Token", sessions[application].csrfToken!); xhr.setRequestHeader("X-Upload-Id", clientId);
       xhr.upload.onprogress = event => { if (event.lengthComputable) progress(event.loaded, event.total); };
       xhr.upload.onload = () => processing();
-      xhr.onabort = () => { finish(); reject(scope.signal.reason || new DOMException("Upload cancelled.", "AbortError")); };
+      xhr.onabort = () => { finish(); reject(scope.signal.reason || new DOMException("Upload canceled.", "AbortError")); };
       xhr.onerror = () => { finish(); reject(new Error("Connection lost. Retry the upload.")); };
       xhr.onload = () => {
         finish();
@@ -365,6 +366,7 @@ export async function uploadBody<T>(path: string, file: File, clientId: string, 
     });
   } finally { scope.dispose(); }
 }
+export type DevicePage = { items: { id: string; current: boolean; applications: string[]; browser?: string; os?: string; ip?: string; signedInAt?: string; lastActivityAt?: string }[]; page: number; nextPage?: number; activityIntervalMinutes: number };
 export const authClient = {
   names: (name: string, handle: string) =>
     request<{ name: boolean; handle: boolean }>(
@@ -429,6 +431,18 @@ export const authClient = {
     await request("/auth/logout-all", "POST", undefined, { application });
     broadcastLogout(["foundry", "alloy"]);
   },
+  devices: (page = 1) => request<DevicePage>(`/auth/devices?page=${page}`),
+  async signOutDevice(id: string) {
+    const result = await request<{ current: boolean }>(`/auth/devices/${encodeURIComponent(id)}/logout`, "POST");
+    if (result.current) broadcastLogout([currentApplication()]);
+    return result;
+  },
+  async signOutAllDevices() {
+    const profileId = sessions[currentApplication()].profileId;
+    const result = await request<{ current: boolean }>("/auth/devices/logout-all", "POST", { confirmed: true });
+    broadcastSecurityRevocation(profileId);
+    return result;
+  },
   verify: (token: string) => request<{ verified: true; next: string }>("/auth/verify", "POST", { token }),
   resend: (next?: string) => request("/auth/verification", "POST", { ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) }),
   forgot: (email: string, next?: string) =>
@@ -453,7 +467,7 @@ export const authClient = {
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), next: safeApplicationDestination(next, currentApplication()) })}`,
-  reauthenticationURL: (provider: "google" | "github", next: "/workspace/security" | "/alloy/settings/account" = "/workspace/security") =>
+  reauthenticationURL: (provider: "google" | "github", next: "/workspace/security" | "/alloy/settings/account" | "/alloy/settings/security" = "/workspace/security") =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), reauth: "true", next: safeApplicationDestination(next, currentApplication()) })}`,
   mfa: {
     status: () => request<MfaStatus>("/auth/mfa"),

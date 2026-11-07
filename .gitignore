@@ -8,7 +8,6 @@ playwright-report/
 !.env.example
 
 test-results-api/
-.netlify/
 .wrangler/
 artifacts/
 

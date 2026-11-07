@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { FileText, ArrowUpRight, ArrowRight, Sparkle, Stack, CaretDown } from "@phosphor-icons/react";
 import { PricingCard } from "../components/ui/bento-pricing";
 import { PurchaseButton, dollars } from "../components/ExpansionUI";

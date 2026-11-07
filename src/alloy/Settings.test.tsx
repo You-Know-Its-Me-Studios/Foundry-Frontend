@@ -120,7 +120,7 @@ it("saves only the selected appearance field and shows a real successful save", 
   );
   expect(container.querySelector('[aria-label="Camera"]')).toBeNull();
 });
-it("uses existing authenticated profile and block mutations, and preserves account sign-out", async () => {
+it("uses existing authenticated profile and block mutations", async () => {
   await render("communication");
   await act(async () =>
     container
@@ -135,15 +135,7 @@ it("uses existing authenticated profile and block mutations, and preserves accou
   expect(mocks.profileUpdate).toHaveBeenCalledWith({ visibility: "private" });
   await act(async () => button("Unblock").click());
   expect(mocks.block).toHaveBeenCalledWith("blocked", false);
-  await render("account");
-  const security = container.querySelector<HTMLAnchorElement>(
-    'a[href="/workspace/security"]',
-  )!;
-  expect(security.target).toBe("_blank");
-  expect(security.getAttribute("aria-label")).toContain("New Tab");
-  await act(async () => button("Sign Out").click());
-  expect(mocks.logout).toHaveBeenCalledOnce();
-  expect(mocks.app.refresh).toHaveBeenCalledTimes(2);
+
 });
 it("exposes mutation failures without a saved message", async () => {
   mocks.settings.update.mockRejectedValue(

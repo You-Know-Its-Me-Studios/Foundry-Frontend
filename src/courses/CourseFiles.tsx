@@ -1,13 +1,13 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { fileReady, inspectionPending, inspectionBlocked, inspectionFailed, inspectionThreat, inspectionNeedsReview, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
 import { useApp } from "../app/state";
 import { useEffect, useId, useRef, useState } from "react";
 import { courseFileUrl, courseServices } from "../services/courses";
 import { ErrorBox, Field, Modal } from "../components/ui";
 import type { CourseData, CourseDocument, CourseFile } from "../domain/courses";
-import { uploadManager, type UploadEntry } from "../uploads/manager";
+import { uploadStatusLabel, uploadManager, type UploadEntry } from "../uploads/manager";
 import { useUploadPicker, useUploads, uploadFiles } from "../uploads/hooks";
 import { useCourseUpload } from "./useCourseUpload";
 import { ExistingFilePicker } from "../files/MyFiles";
@@ -70,7 +70,7 @@ function useMaterialUploads({ courseId, field, refresh, persist, role }: { cours
   const statusJobs = jobs.filter(job => !job.consumed);
   const status = <>{statusJobs.length > 0 && <ul className="course-file-status">{statusJobs.map(job => {
     const attachment = attachments[job.id];
-    const label = attachment?.pending ? "Attaching" : attachment?.error ? "Attachment Failed" : job.status === "Processing" ? "Inspecting" : job.status === "Uploaded" ? "Attaching" : job.status;
+    const label = attachment?.pending ? "Attaching" : attachment?.error ? "Attachment Failed" : job.status === "Processing" ? "Inspecting" : job.status === "Uploaded" ? "Attaching" : uploadStatusLabel(job.status);
     return <li key={job.id}><strong>{job.name}</strong><span role="status">{label}{job.status === "Uploading" && job.total ? ` ${Math.round(job.loaded / job.total * 100)}%` : ""}</span>{attachment?.error ? <><span role="alert">{attachment.error.message}</span><button type="button" className="text-link" onClick={() => { attempted.current.delete(job.id); attach(job); }}>Retry Attachment</button></> : job.error && <span role="alert">{job.error}</span>}{["Failed", "Inspection Failed", "Cancelled"].includes(job.status) && <button type="button" className="text-link" onClick={() => uploadManager.retry(job.id)}>Retry {job.result ? "Inspection" : "Upload"}</button>}{job.status === "Review Required" && <Link to="/help">Help &amp; Support</Link>}</li>;
   })}</ul>}{upload.pending && <button type="button" className="text-link" onClick={() => void upload.cancel()}>Cancel Uploads</button>}<ErrorBox error={upload.error} /></>;
   return { open, pending, status, jobs, batch, readyIds, batchReady: !!batch?.submitted && readyIds.length === batch.count, clearBatch: () => setBatch(undefined), attachmentLabel: (id: string) => { const job = jobs.find(job => (job.result as CourseFile | undefined)?.id === id && !job.consumed), state = job && attachments[job.id]; return state?.error ? "Attachment Failed" : state?.pending || job?.status === "Uploaded" ? "Attaching" : undefined; } };

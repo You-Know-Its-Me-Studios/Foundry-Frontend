@@ -1,5 +1,5 @@
 import { forwardRef, type FocusEventHandler, type ReactNode, type Ref } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { List, X } from "@phosphor-icons/react";
 import { HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";

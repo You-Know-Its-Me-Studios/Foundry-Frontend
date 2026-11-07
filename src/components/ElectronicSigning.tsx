@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import type { AgreementAccountStatus, AgreementPolicy } from "../domain/signing";
 import { useApp } from "../app/state";
 import { agreementClient } from "../services/agreements";
@@ -16,7 +16,7 @@ export function ElectronicSigning({
   onAction: (action: () => Promise<unknown>) => void;
 }) {
   const identity = value.signing,
-    { account } = useApp();
+    { account, application } = useApp();
   const [name, setName] = useState(identity?.typedName || ""),
     [consent, setConsent] = useState(false);
   const nameError =
@@ -34,9 +34,9 @@ export function ElectronicSigning({
       <p>
         <Link
           className="text-link"
-          to="/workspace/account?returnTo=%2Fworkspace%2Faccount%23agreements#identity"
+          to={application === "alloy" ? "/alloy/settings/security?returnTo=%2Falloy%2Fsettings%2Fagreements#identity" : "/workspace/security?returnTo=%2Fworkspace%2Fagreements#identity"}
         >
-          Verify Identity in Account & Sign-In
+          Verify Identity in Security
         </Link>
       </p>
     );

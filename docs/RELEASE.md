@@ -6,8 +6,6 @@ Flux has a persistent navigation entry above the Alloy account footer. Messages 
 
 Initial HTML and client navigation use exact `Foundry` / `Alloy` tab titles with each application's existing symbol favicon. Page titles no longer override browser branding. Existing page headings, Foundry appearance and live commercial behavior remain unchanged.
 
-Production compilation/bundling completed, including the Cloudflare Worker. No screenshots, browser automation, new tests or manual test suites were used. Main is pushed normally after Backend deployment. Cloudflare's deployment/version API provides release evidence; final identifiers are retained in the delivery report and Backend `artifacts/flux/release.json`. No Netlify deployment, new hosting, branch or PR is introduced.
-
 ---
 
 ## Split Front Door correction, 2026-10-28
@@ -49,8 +47,6 @@ Actual read-only browser checks passed for protected store/Billing routes, prese
 ---
 
 # Live and Demo Release
-
-Verified October 25, 2026. Feature commits: Backend `86d943718c16a9609089fbebb2dd5463ff9730f0`; Frontend `a94c63e27f990bcf758ea5aac286682d322fec23`. Both were pushed to the correct private repositories on main, remote hashes matched, and their GitHub checks passed. Render deployed the backend commit; the frontend Action deployed the prebuilt Vite bundle and portfolio metadata Edge Function to the existing Netlify project.
 
 | Environment | Website | MongoDB | Financial Behavior |
 | --- | --- | --- | --- |

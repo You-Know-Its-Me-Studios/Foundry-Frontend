@@ -1,6 +1,6 @@
 import "./storage-retention.css";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useResource } from "../alloy/state";
 import { request } from "../services/api";
 import { ErrorBox, Confirm } from "../components/ui";
@@ -17,10 +17,10 @@ export function StorageRetention() {
   const value = state.data;
   if (!value) return <aside className="info-box">{state.loading ? <p role="status">Loading storage and listing limits…</p> : <ErrorBox error={state.error} retry={() => void state.refresh()} />}</aside>;
   return <details className="storage-retention panel" open={value.overQuota || undefined}>
-    <summary>Storage and listing limits · {size(value.usedBytes)}{value.limitBytes === null ? " · retained entitlement" : ` of ${size(value.limitBytes)}`}</summary>
+    <summary>Storage and listing limits · {size(value.usedBytes)}{value.limitBytes === null ? " · existing paid access" : ` of ${size(value.limitBytes)}`}</summary>
     <p>One personal allowance across Foundry, Alloy, courses and marketplace, including retained versions and generated variants. Protected delivery retention: {size(value.protectedBytes)}, separate from personal capacity and unavailable for new personal reuse.</p>
     {value.overQuota && <p role="status">Additional uploads are blocked. {value.deadline ? <>Choose files to keep before <time dateTime={value.deadline}>{new Date(value.deadline).toLocaleString()} ({value.deadline})</time>.</> : "Your prospective removal window begins after the updated Terms apply to your account; no removal deadline has been backdated."}</p>}
-    {!value.overQuota && value.nextStorageBytes !== undefined && <p>Your next allowance is {size(value.nextStorageBytes)} after the paid entitlement ends {value.nextAllowanceAt && new Date(value.nextAllowanceAt).toLocaleString()}. Cancellation does not start a storage removal deadline.</p>}
+    {!value.overQuota && value.nextStorageBytes !== undefined && <p>Your next allowance is {size(value.nextStorageBytes)} when your current paid access ends {value.nextAllowanceAt && new Date(value.nextAllowanceAt).toLocaleString()}. Cancellation does not start a storage removal deadline.</p>}
     <p>{value.policy}</p>
     <Link className="button subtle" to="/pricing">Review storage capacity</Link>
     <ErrorBox error={error || state.error} retry={() => void state.refresh()} />

@@ -4,7 +4,7 @@ import { PageFrame } from "../components/PageFrame";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
 import { expansionServices } from "../app/expansion";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { PricingCard } from "../components/ui/bento-pricing";
 import "./foundry-learning.css";
 

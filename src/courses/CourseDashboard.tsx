@@ -1,6 +1,7 @@
 import { LearningInstruction } from "./LearningInstruction";
 import { LearningEmpty } from "./LearningEmpty";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { Badge, PageHead } from "../components/ui";

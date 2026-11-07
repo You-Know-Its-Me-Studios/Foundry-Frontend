@@ -19,7 +19,8 @@ import { OPENNESS_OPTIONS } from "../domain/labels";
 import type { ProjectCategory, OpennessKind } from "../domain/labels";
 import { useState } from "react";
 import { isLocalMockMode } from "../services/api";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
   Check,

@@ -1,3 +1,6 @@
+import { monitorStatus, statusResponse } from "./status";
+import { isStatusHostname } from "../src/domain/origins";
+import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
 import { isFoundryHost } from "../src/domain/site-hosts";
 import { runPaymentJobs } from "./payment-jobs";
@@ -33,8 +36,10 @@ const securityHeaders = {
 let headerScriptHash: Promise<string> | undefined;
 async function withSecurityHeaders(response: Response): Promise<Response> {
   const copy = new Response(response.body, response);
-  for (const [name, value] of Object.entries(securityHeaders))
+  for (const [name, value] of Object.entries(securityHeaders)) {
+    if (name === "Referrer-Policy" && ["no-referrer", "strict-origin", "same-origin"].includes(copy.headers.get(name) || "")) continue;
     copy.headers.set(name, value);
+  }
   // Hash the exact emitted script after bundling, so formatting changes cannot
   // invalidate the policy or add a round trip before the first header layout.
   headerScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(initialHeaderFitScript())).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
@@ -101,7 +106,7 @@ function readMetadata(
 }
 
 export default {
-  async scheduled(controller: ScheduledController, env: Env) { await runPaymentJobs(controller, env); },
+  async scheduled(controller: ScheduledController, env: Env) { if (controller.cron === "*/5 * * * *") await monitorStatus(env, controller.scheduledTime); else await runPaymentJobs(controller, env); },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
@@ -122,6 +127,13 @@ export default {
       );
     }
 
+    if (isStatusHostname(url.hostname)) return withSecurityHeaders(await statusResponse(request, env));
+    const redirect = applicationHostRedirect(request);
+    if (redirect) return withSecurityHeaders(redirect);
+    if (/\.workers\.dev$/.test(url.hostname)) return withSecurityHeaders(new Response("This application is available on joinfoundry.xyz.\n", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } }));
+    if (/^\/(?:\.git|\.env|backups?|logs?)(?:[/.]|$)/i.test(url.pathname) || /\.(?:map|bak|sql|log|toml|env)$/i.test(url.pathname)) return withSecurityHeaders(new Response("Not Found\n", { status: 404 }));
+    const shell = await applicationShell(request, env.ASSETS);
+    if (shell) return withSecurityHeaders(shell);
     const platform = isFoundryHost(url.hostname);
     const image = await presentationImage(request, env, context);
     if (image) return withSecurityHeaders(image);

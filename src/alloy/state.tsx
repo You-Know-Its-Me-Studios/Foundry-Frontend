@@ -1,3 +1,5 @@
+import { legacyAlloyPath } from "../domain/origins";
+import { alloyPath } from "../domain/origins";
 import { reconcilePageResources } from "./pageResources";
 import { applyNavigationConversation, isDirectConversation } from "./conversations";
 import { accessFailure, type ResourceOptions } from "../app/resources";
@@ -191,7 +193,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const { data, appLoading, account, resources } = useApp(), location = useLocation();
   const application = currentApplication(), alloySession = application === "alloy";
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
-  const active = alloySession && (location.pathname === "/alloy" || location.pathname.startsWith("/alloy/"));
+  const active = alloySession && (location.pathname === alloyPath("/alloy") || location.pathname.startsWith(alloyPath("/alloy/")));
   // The public session identifies the account by profileId; logout/session
   // changes clear that identity and dispose its scoped messaging state.
   const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, alloySession]);
@@ -262,7 +264,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           const sounded = device.sounds && playNotificationSound();
           if (!show && !sounded) return;
           localStorage.setItem(key, stamp);
-          if (show) { const notice = new Notification(conversation.subject || "New Alloy message", { body: conversation.alert?.body || "There’s a new message in your conversation.", tag: `alloy:${conversation.id}` }); notice.onclick = () => { window.open(`/alloy/messages/${encodeURIComponent(conversation.id)}`, "_blank", "noopener,noreferrer"); notice.close(); }; }
+          if (show) { const notice = new Notification(conversation.subject || "New Alloy message", { body: conversation.alert?.body || "There’s a new message in your conversation.", tag: `alloy:${conversation.id}` }); notice.onclick = () => { window.open(alloyPath(`/alloy/messages/${encodeURIComponent(conversation.id)}`), "_blank", "noopener,noreferrer"); notice.close(); }; }
         });
       }
       initialized = true;
@@ -272,7 +274,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       reconcilePageResources(resources, communityId ? { ...event, communityId } : event);
       if (event.type === "conversation.authorized" && event.conversationId && revoked.current.delete(event.conversationId)) {
         selectedAttempt.current = "";
-        setRouteContext(previous => previous?.route === `/alloy/messages/${event.conversationId}` ? undefined : previous);
+        setRouteContext(previous => previous?.route === alloyPath(`/alloy/messages/${event.conversationId}`) ? undefined : previous);
         setState(previous => ({ ...previous }));
       }
       if (event.type === "community.revoked" && event.communityId) {
@@ -318,7 +320,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           for (const message of result.messages) if (current(message.conversationId) && !revoked.current.has(message.conversationId)) messaging.receive({ seq: event.seq, type: "message.reconciled", conversationId: message.conversationId, message });
           for (const id of result.missingMessageIds) { const message = messages.get(id); if (message && current(message.conversationId)) messaging.receive({ seq: event.seq, type: "message.removed", conversationId: message.conversationId, targetId: id }); }
           setState(previous => previous.home ? { ...previous, home: { ...previous.home,
-            conversations: acceptedConversations.reduce((rows, conversation) => applyNavigationConversation(rows, liveChanges.current.get(conversation.id) || conversation, /^\/alloy\/messages\/([^/]+)/.exec(routeRef.current)?.[1]), previous.home.conversations).filter(row => !revoked.current.has(row.id) && !revokedHubs.current.has(row.communityId || "")),
+            conversations: acceptedConversations.reduce((rows, conversation) => applyNavigationConversation(rows, liveChanges.current.get(conversation.id) || conversation, /^\/alloy\/messages\/([^/]+)/.exec(legacyAlloyPath(routeRef.current))?.[1]), previous.home.conversations).filter(row => !revoked.current.has(row.id) && !revokedHubs.current.has(row.communityId || "")),
             communities: previous.home.communities.filter(hub => !revokedHubs.current.has(hub.id)).map(hub => acceptedCommunities.find(current => current.id === hub.id) || hub),
           } } : previous);
         }
@@ -360,7 +362,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           let home = previous.home;
           if (event.type === "conversation.revoked") home = { ...home, conversations: home.conversations.filter(c => c.id !== event.conversationId) };
           else if (event.conversation && !revoked.current.has(event.conversation.id) && !revokedHubs.current.has(event.conversation.communityId || "")) {
-            home = { ...home, conversations: applyNavigationConversation(home.conversations, event.conversation, /^\/alloy\/messages\/([^/]+)/.exec(routeRef.current)?.[1]) };
+            home = { ...home, conversations: applyNavigationConversation(home.conversations, event.conversation, /^\/alloy\/messages\/([^/]+)/.exec(legacyAlloyPath(routeRef.current))?.[1]) };
           }
           return { ...previous, home: { ...home, cursor: batch.cursor } };
         });
@@ -424,7 +426,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       running = (async () => {
         let actorDenied = false;
         try {
-          const conversationId = /^\/alloy\/messages\/([^/]+)/.exec(route)?.[1];
+          const conversationId = /^\/alloy\/messages\/([^/]+)/.exec(legacyAlloyPath(route))?.[1];
           const retainedBase = homeRef.current?.profileId === profileId ? homeRef.current : undefined;
           // Preferences belong to the authenticated actor, not to completion of
           // unrelated navigation populations. Publish this existing read early.
@@ -447,7 +449,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
               throw error;
             }) : Promise.resolve(undefined);
           const contextRequest = selectedRequest.then(async selected => {
-            const hubId = /^\/alloy\/communities\/([^/]+)/.exec(route)?.[1] || selected?.communityId;
+            const hubId = /^\/alloy\/communities\/([^/]+)/.exec(legacyAlloyPath(route))?.[1] || selected?.communityId;
             const rooms = hubId && hubId !== "new" ? await alloyApi.navigation("rooms", { communityId: hubId }, controller.signal).catch(error => {
               if (cancelled || run !== generation.current) return undefined;
               if (error && typeof error === "object" && "code" in error && ["PERMISSION", "NOT_FOUND"].includes(String(error.code))) { messaging.receive({ seq: 0, type: "community.revoked", communityId: hubId }); return undefined; }
@@ -492,15 +494,15 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   }, [active, profileId, appLoading, abortPages, messaging]);
   useEffect(() => {
     if (!active || !state.home) return;
-    const conversationId = /^\/alloy\/messages\/([^/]+)/.exec(location.pathname)?.[1];
-    const hubId = /^\/alloy\/communities\/([^/]+)/.exec(location.pathname)?.[1];
+    const conversationId = /^\/alloy\/messages\/([^/]+)/.exec(legacyAlloyPath(location.pathname))?.[1];
+    const hubId = /^\/alloy\/communities\/([^/]+)/.exec(legacyAlloyPath(location.pathname))?.[1];
     const selectedKey = `${profileId}:${location.pathname}:${generation.current}`;
     if (conversationId && conversationId !== "new" && !state.home.conversations.some(c => c.id === conversationId) && selectedAttempt.current !== selectedKey) {
       selectedAttempt.current = selectedKey;
       const run = generation.current, controller = new AbortController(), key = `selected:${conversationId}`, started = new Map(liveChanges.current);
       const promise = alloyApi.conversationSummary(conversationId, controller.signal).then(async conversation => {
         if (controller.signal.aborted || run !== generation.current || revoked.current.has(conversation.id)) return;
-        setState(previous => previous.home && !revoked.current.has(conversation.id) ? { ...previous, home: { ...previous.home, conversations: applyNavigationConversation(previous.home.conversations, latestConversation(conversation, started, liveChanges.current), /^\/alloy\/messages\/([^/]+)/.exec(routeRef.current)?.[1]) } } : previous);
+        setState(previous => previous.home && !revoked.current.has(conversation.id) ? { ...previous, home: { ...previous.home, conversations: applyNavigationConversation(previous.home.conversations, latestConversation(conversation, started, liveChanges.current), /^\/alloy\/messages\/([^/]+)/.exec(legacyAlloyPath(routeRef.current))?.[1]) } } : previous);
         if (conversation.communityId) await loadPage("rooms", conversation.communityId);
       }).catch(error => {
         if (controller.signal.aborted || run !== generation.current) return;

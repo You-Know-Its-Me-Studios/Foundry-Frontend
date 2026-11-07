@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-information.css";
 import { PageHead } from "../components/ui";

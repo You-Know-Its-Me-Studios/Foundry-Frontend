@@ -30,4 +30,3 @@ jobs:
       - name: Verify Local Cloudflare Routing
         run: npm run test:worker
       # The existing Cloudflare Workers Git integration deploys main.
-      # Netlify has been retired; this workflow never deploys to it.

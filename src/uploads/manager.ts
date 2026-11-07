@@ -4,13 +4,14 @@ import type { UploadDestination } from "../domain/uploads";
 import { subscribeSessionControl } from "../services/application";
 
 export type UploadStatus = "Queued" | "Uploading" | "Processing" | "Uploaded" | "Failed" | "Cancelled" | "Inspection Failed" | "Review Required" | "Threat Detected";
+export const uploadStatusLabel = (status: UploadStatus) => status === "Cancelled" ? "Canceled" : status;
 export type UploadResult = InspectedFile & { id: string; name?: string; size?: number; processingAvailable?: boolean };
 export type UploadEntry = { id: string; application: Application; profileId: string; name: string; size: number; loaded: number; total: number; status: UploadStatus; destination: UploadDestination; result?: unknown; error?: string; sequence: number; consumed?: boolean };
 export type Transfer = { signal: AbortSignal; clientId: string; progress: (loaded: number, total: number) => void; processing: () => void };
 type Job = { entry: UploadEntry; file: File; controller: AbortController; perform: (transfer: Transfer) => Promise<unknown>; inspect?: (value: unknown, signal: AbortSignal, retry?: boolean) => Promise<UploadResult>; resolve: (value: unknown) => void; reject: (reason: unknown) => void; delivered: boolean; inspecting?: boolean; recheck?: boolean; inspectionRetry?: boolean; hidden?: boolean; generation: number; timer?: ReturnType<typeof setTimeout> };
 type Recipient = { application: Application; profileId: string; key: string; receive: (value: unknown, file: File, id: string, entry: UploadEntry) => void };
 export type UploadPicker = { owner: string; application: Application; profileId: string; destination: string; accept?: string; hint?: string; initialFiles?: File[]; choose: (files: File[]) => void | Promise<unknown> };
-const cancelled = () => new DOMException("Upload cancelled.", "AbortError");
+const cancelled = () => new DOMException("Upload canceled.", "AbortError");
 class UploadManager {
   private jobs = new Map<string, Job>();
   private listeners = new Set<() => void>();

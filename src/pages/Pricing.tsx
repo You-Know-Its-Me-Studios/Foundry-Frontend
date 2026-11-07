@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { SellerSavings } from "./MembershipWorkspace";
 import { UsageWarnings, safeTaskReturn, MembershipChangeButton } from "../components/MembershipTools";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, Check } from "@phosphor-icons/react";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { usePerson } from "../app/state";

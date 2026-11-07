@@ -18,7 +18,8 @@ import { LearningNavigation } from "../courses/LearningNavigation";
 import { SessionCard } from "../components/SessionCard";
 import { useEffect, useState } from "react";
 import { SponsoredSlot } from "../components/SponsoredSlot";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
   ArrowUpRight,

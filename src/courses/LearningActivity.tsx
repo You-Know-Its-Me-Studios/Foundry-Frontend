@@ -1,6 +1,7 @@
 import { LearningEmpty } from "./LearningEmpty";
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { CalendarBlank, BookmarkSimple, BookOpen } from "@phosphor-icons/react";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
@@ -27,7 +28,7 @@ export function LearningActivity() {
 function LearningEvents({ title, rows, filtered = false }: { title?: string; rows: any[]; filtered?: boolean }) {
   const person = usePerson()!;
   return <section className="learning-event-group">{title && <h2>{title}</h2>}{rows.length ? <div>{rows.map(row => {
-    const registration = row.viewerRegistration || row.registrations?.find((item: any) => item.personId === person.id), cancelled = !!row.cancelledAt, status = cancelled ? "Cancelled" : registration?.status === "cancelled" ? "Registration Cancelled" : row.ownerId === person.id ? "Hosting" : registration?.status === "registered" ? "Registered" : label(row.state);
+    const registration = row.viewerRegistration || row.registrations?.find((item: any) => item.personId === person.id), cancelled = !!row.cancelledAt, status = cancelled ? "Canceled" : registration?.status === "cancelled" ? "Registration Canceled" : row.ownerId === person.id ? "Hosting" : registration?.status === "registered" ? "Registered" : label(row.state);
     return <article className="learning-event-row" key={row.id}><div className="learning-event-art"><CalendarBlank size={31} weight="thin" aria-hidden="true" /></div><div className="learning-event-identity"><h3><Link to={recordPath("sessions", row.id)}>{row.title}</Link></h3><span><CalendarBlank size={15} aria-hidden="true" /><time dateTime={row.startsAt}>{new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(row.startsAt))}</time></span></div><span className="badge learning-event-status" data-status={status}>{status}</span><Link className="button" to={recordPath("sessions", row.id)}>View Session</Link></article>;
   })}</div> : <LearningEmpty filtered={filtered} matching="No matching sessions" title={title === "Upcoming Sessions" ? "No upcoming sessions" : "No events available yet."} />}</section>;
 }

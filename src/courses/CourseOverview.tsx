@@ -2,7 +2,8 @@ import { buttonVariants } from "@/components/ui/button";
 
 import { useRef, useState } from "react";
 
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 
 import { useExpansion } from "../app/expansion";
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { Badge } from "./ui";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { isLocalMockMode } from "../services/api";

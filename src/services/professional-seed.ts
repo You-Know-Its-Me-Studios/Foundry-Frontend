@@ -103,7 +103,7 @@ export function professionalSeed(p: Profile, index: number): Profile {
               endDate: "2022-03",
               current: false,
               responsibilities:
-                "A bounded contribution reviewed by the project lead, with source files and acceptance notes included in the handover.",
+                "A clearly defined contribution reviewed by the project lead, with source files and acceptance notes included in the handover.",
               accomplishments: contributorCopy[p.id].description,
               url: `/evidence/portfolio-${p.id}.md`,
             },

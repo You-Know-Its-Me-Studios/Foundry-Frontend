@@ -1,5 +1,7 @@
+import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ChatCircle, MagnifyingGlass, ArrowUpRight, X } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { alloyApi, type Person } from "./api";
@@ -22,7 +24,7 @@ export function PeopleDirectory() {
     void opening.run(async () => {
       const conversation = await alloyApi.fluxConversation();
       if (!currentTask()) return;
-      navigate(`/alloy/messages/${encodeURIComponent(conversation.id)}`);
+      navigate(alloyPath(`/alloy/messages/${encodeURIComponent(conversation.id)}`));
       await refresh();
     });
   }

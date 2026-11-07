@@ -6,9 +6,9 @@
   "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\",\"VITE_DATA_SOURCE\":\"http\"}" },
   "rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
   "workers_dev": false,
-  "preview_urls": true,
+  "preview_urls": false,
   "r2_buckets": [{ "binding": "SITEMAPS", "bucket_name": "foundry-public-sitemaps" }],
-  "triggers": { "crons": ["*/15 * * * *"] },
+  "triggers": { "crons": ["*/15 * * * *", "*/5 * * * *"] },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

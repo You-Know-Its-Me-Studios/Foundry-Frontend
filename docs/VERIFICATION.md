@@ -24,7 +24,7 @@ Selected evidence is in Frontend `screenshots/expansion/`. Temporary captures/tr
 
 ## Deployment Verification
 
-Release checks are performed after the feature commits reach the existing Render/Netlify projects: matching remote commit hashes, CI status, `/ready`, main/demo API namespaces and modes, production cookies/CORS, direct routes, HTTPS, and actual rendered hosts. Final release results are recorded in RELEASE.md.
+Release checks are performed after the feature commits reach the existing Render/Cloudflare applications: matching remote commit hashes, CI status, `/ready`, main/demo API namespaces and modes, production cookies/CORS, direct routes, HTTPS, and actual rendered hosts. Final release results are recorded in RELEASE.md.
 
 ## Unverified or Limited
 

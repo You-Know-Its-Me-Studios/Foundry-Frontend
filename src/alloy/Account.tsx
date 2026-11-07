@@ -1,3 +1,4 @@
+import { alloyPath } from "../domain/origins";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
@@ -79,7 +80,7 @@ export function ProfileVisibility({
   );
 }
 
-export function AlloyAccountEditor() {
+export function AlloyAccountEditor({ refreshWorkspace = true }: { refreshWorkspace?: boolean } = {}) {
   const person = usePerson()!,
     { account, refresh } = useApp(),
     global = useAlloy();
@@ -182,7 +183,7 @@ export function AlloyAccountEditor() {
             handle: updated.handle,
           }));
           await refresh();
-          await global.refresh();
+          if (refreshWorkspace) await global.refresh();
           setFeedback("Name and handle saved.");
         }
         if (emailChanged || pending) {
@@ -366,7 +367,7 @@ export function AlloyAccountEditor() {
                       key={provider}
                       href={authClient.reauthenticationURL(
                         provider as "google" | "github",
-                        "/alloy/settings/account",
+                        alloyPath("/alloy/settings/account"),
                       )}
                     >
                       Confirm with {provider === "google" ? "Google" : "GitHub"}

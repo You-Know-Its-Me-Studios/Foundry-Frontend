@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui";

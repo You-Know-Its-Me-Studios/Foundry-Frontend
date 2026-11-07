@@ -6,7 +6,7 @@ import { PageNavigation } from "./PageNavigation";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { useState } from "react";
 import { isDemoMode } from "../services/api";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "./ApplicationNavigation";
 import { ArrowRight, ArrowUpRight, CalendarBlank, Clock, Globe, Monitor, Tag } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { expansionServices, useExpansion } from "../app/expansion";
@@ -590,8 +590,8 @@ function SessionBody({
   </dl>;
   const booking = <>
       <div className="actions">
-        {r.viewerRegistration?.status === "cancelled" && <Badge>Previous Registration Cancelled</Badge>}
-        {r.cancelledAt ? <p>Bookings are closed because the host cancelled this event. Existing participation and payment history are preserved.</p> : (r.viewerRegistration && r.viewerRegistration.status !== "cancelled") ? (
+        {r.viewerRegistration?.status === "cancelled" && <Badge>Previous Registration Canceled</Badge>}
+        {r.cancelledAt ? <p>Bookings are closed because the host canceled this event. Existing participation and payment history are preserved.</p> : (r.viewerRegistration && r.viewerRegistration.status !== "cancelled") ? (
           <>
             <Badge>{r.viewerRegistration.status === "registered" ? "Registered" : "Registration Pending"}</Badge>
             {r.viewerRegistration.status === "registered" && r.meetingUrl && (
@@ -637,12 +637,12 @@ function SessionBody({
         <SessionTextSection title="Confirmed Prize / Credits" text={r.prize} />
       )}
       {r.cancellationPolicy && <section className="info-box"><h3>Cancellation &amp; Refunds</h3><p>{r.cancellationPolicy}</p></section>}
-      {r.cancelledAt && <p className="info-box">The host cancelled this Session. New bookings are closed.</p>}
+      {r.cancelledAt && <p className="info-box">The host canceled this Session. New bookings are closed.</p>}
       {r.cancellationRefund && r.cancellationRefund.status !== "not-applicable" && <p className="info-box" role="status">{{
-        "not-eligible": "Your registration is cancelled. This cancellation does not qualify for an automatic refund under the 24-hour rule. Other refund grounds and administrative remedies remain available.",
-        pending: "Your registration is cancelled. Your automatic full refund is pending confirmation.",
-        completed: "Your registration is cancelled and your full refund is confirmed.",
-        "needs-attention": "Your registration is cancelled, but the automatic refund needs attention. Check your order or contact support.",
+        "not-eligible": "Your registration is canceled. This cancellation does not qualify for an automatic refund under the 24-hour rule. Other refund grounds and administrative remedies remain available.",
+        pending: "Your registration is canceled. Your automatic full refund is pending confirmation.",
+        completed: "Your registration is canceled and your full refund is confirmed.",
+        "needs-attention": "Your registration is canceled, but the automatic refund needs attention. Check your order or contact support.",
       }[r.cancellationRefund.status as "not-eligible" | "pending" | "completed" | "needs-attention"]}</p>}
       {r.submissions.length > 0 && (
         <section>

@@ -12,7 +12,8 @@ import {
   type InputHTMLAttributes,
 } from "react";
 import { isDemoMode } from "../services/api";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { resourceTypeLabel } from "../domain/learning";
 import { ArrowRight, ArrowUpRight, Check, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -112,7 +113,7 @@ export const displayLabels: Record<string, string> = {
   "changes-requested": "Changes Requested",
   disputed: "Disputed",
   refunded: "Refunded",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
   running: "Running",
   paused: "Paused",
   complete: "Complete",

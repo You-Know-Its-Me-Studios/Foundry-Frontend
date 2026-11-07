@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
 import { authClient } from "../services/api";
 import { ErrorBox } from "../components/ui";
 import { safeAuthenticationDestination } from "../domain/authentication";
 import { authenticationPath, onboardingPath, setupReturnDestination } from "../domain/application";
 import { currentApplication } from "../services/application";
+import { alloyPath } from "../domain/origins";
 
 const permitted = new Set(["/onboarding", "/alloy/onboarding", "/sign-in", "/sign-in/mfa", "/register", "/verify-email", "/forgot-password", "/reset-password", "/terms", "/privacy", "/guidelines", "/marketplace/seller-agreement"]);
 
@@ -19,7 +21,7 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
 export function OnboardingShell({ children }: { children: ReactNode }) {
   const { refresh, data } = useApp(), navigate = useNavigate(), location = useLocation();
   const [pending, setPending] = useState(false), [error, setError] = useState<Error>();
-  const application = currentApplication(), setupPath = application === "alloy" ? "/alloy/onboarding" : "/onboarding";
+  const application = currentApplication(), setupPath = application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding";
   const setupReturn = setupReturnDestination(location.state, application, data.session.profileId) || setupPath;
   const logout = async (both = false) => {
     if (pending) return;

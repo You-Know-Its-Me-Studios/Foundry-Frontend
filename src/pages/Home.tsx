@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useRouteData } from "../app/data";
 import { useApp, usePerson } from "../app/state";

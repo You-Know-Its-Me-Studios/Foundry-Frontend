@@ -55,14 +55,8 @@ import {
 import { categoryLabels } from "../domain/labels";
 import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
-import {
-  Link,
-  Navigate,
-  useNavigate,
-  useBlocker,
-  useBeforeUnload,
-  useSearchParams,
-} from "react-router-dom";
+import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, CheckCircle, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";

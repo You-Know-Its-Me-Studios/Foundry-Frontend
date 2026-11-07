@@ -393,22 +393,6 @@
   min-width: 120px;
   min-height: var(--alloy-button-height);
 }
-.alloy-app .alloy-account-security {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  padding-top: 20px;
-  margin-top: 24px;
-  border-top: 1px solid var(--alloy-border);
-}
-.alloy-app .alloy-account-security > div {
-  flex: 0 1 328px;
-}
-.alloy-app .alloy-settings-signout {
-  min-width: 136px;
-  margin: 20px 0 0;
-}
 .alloy-app .alloy-flux-page {
   display: flex;
   flex-direction: column;
@@ -689,14 +673,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
-  .alloy-app .alloy-account-security {
-    gap: 20px;
-  }
-  .alloy-app .alloy-account-security > a {
-    white-space: normal;
-    text-align: left;
-  }
-  .alloy-app .alloy-flux-page {
+      .alloy-app .alloy-flux-page {
     padding: 24px 16px;
   }
   .alloy-app .alloy-flux-heading {

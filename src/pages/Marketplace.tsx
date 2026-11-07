@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { ShoppingCart } from "@phosphor-icons/react";
 import { useRelatedData } from "../app/data";
 import { useExpansion } from "../app/expansion";

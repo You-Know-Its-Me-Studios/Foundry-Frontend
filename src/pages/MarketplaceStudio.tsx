@@ -16,12 +16,8 @@ import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
 import { useEffect, useRef, useState } from "react";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useIdentitySync } from "../app/identity";
@@ -1015,7 +1011,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
               </p>
               {b.allowance.fullAccess && (
                 <p>
-                  Cancelling the subscription does not remove complimentary
+                  Canceling the subscription does not remove complimentary
                   seller features.
                 </p>
               )}
@@ -2488,7 +2484,7 @@ export function MarketplaceEditor() {
               ? shop?.allowance?.fullAccess
                 ? "Automated checks must pass. Your full access includes paid releases. A usable full build is required for finished and early-access products."
                 : "Automated checks must pass. Paid releases use the applicable annual allowance. A usable full build is required for finished and early-access products."
-              : "New acquisitions stop. Existing acquired rights remain; uncharged preorder commitments are cancelled."
+              : "New acquisitions stop. Existing acquired rights remain; uncharged preorder commitments are canceled."
           }
           confirmLabel={
             confirm === "publish"

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 export function LearningNavigation({ active }: { active: "courses" | "sessions" | "challenges" | "resources" | "reviews" }) {
   return <nav className="tab-bar course-learning-navigation" aria-label="Learning">
     {([ ["courses", "/learning", "Courses"], ["sessions", "/learning/sessions", "Sessions"], ["challenges", "/learning/challenges", "Challenges"] ] as const).map(([key, to, label]) => <Link key={key} to={to} className={active === key ? "active" : ""} aria-current={active === key ? "page" : undefined}>{label}</Link>)}

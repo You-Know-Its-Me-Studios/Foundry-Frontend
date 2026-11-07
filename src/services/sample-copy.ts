@@ -41,7 +41,7 @@ export const contributorCopy: Record<
     description:
       "A typed graph-editor case study focused on failed-node inspection and idempotent retry.",
     review:
-      "The design distinguishes a failed step from a cancelled downstream step. Retry reuses the step identifier and preserves the original input snapshot. A deterministic sample runner exercises interruption before and after persistence.",
+      "The design distinguishes a failed step from a canceled downstream step. Retry reuses the step identifier and preserves the original input snapshot. A deterministic sample runner exercises interruption before and after persistence.",
   },
   imani: {
     bio: "I record and design sounds for interactive environments. I work in Reaper and FMOD, with an interest in places that change gradually rather than announce every state with a cue. A clear asset list and an early in-engine listen are useful starting points for me.",
@@ -170,7 +170,7 @@ export const roleCopy: [string, string, string][] = [
   ],
   [
     "Exercise Orbit Salvage’s flight-planning beta before the navigation freeze. Four contracts and seeded maps are playable. The bounty covers an agreed test matrix and reproducible report rather than an open-ended bug hunt.",
-    "Test fuel planning, cancelled routes, controller focus and replayed seeds. Record expected versus actual results and verify fixes for the accepted blocker list.",
+    "Test fuel planning, canceled routes, controller focus and replayed seeds. Record expected versus actual results and verify fixes for the accepted blocker list.",
     "A completed flight-planning test matrix, reproducible findings and one blocker-verification pass.",
   ],
   [
@@ -190,7 +190,7 @@ export const roleCopy: [string, string, string][] = [
   ],
   [
     "Improve the material and diagnostic pass for Rust Country’s first three repair machines. Recruitment is paused while the economy is tested. The proposed arrangement exchanges a scoped interface contribution for profiling support.",
-    "Agree the exact settings-panel scope, deliver its accessible states and review the reciprocal profiling sessions before either side expands the work.",
+    "Agree on the exact settings-panel scope, deliver its accessible states and review the reciprocal profiling sessions before either side expands the work.",
     "One settings-panel contribution and the two agreed four-hour profiling sessions with written review notes.",
   ],
   [

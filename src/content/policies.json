@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-11-06-project-bids-storage-1",
-    "effectiveAt": "2026-12-08T00:00:00.000Z",
+    "version": "2026-11-prelaunch-editorial-1",
+    "effectiveAt": "2026-12-08T00:41:32.038Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -86,9 +86,10 @@
         "id": "alloy",
         "title": "Alloy and Community Communication",
         "paragraphs": [
-          "Alloy is Foundry’s communication application and uses your existing Foundry account. Community owners control their communities and rooms within Foundry’s rules. Invitations require acceptance. Private conversations and restricted rooms are available only to their authorized participants.",
+          "Alloy is Foundry’s communication application and uses your existing Foundry account. Hub owners manage their Hubs and Rooms within Foundry’s rules. Invitations require acceptance. Private conversations and restricted Rooms are available only to their authorized participants.",
+          "Full Alloy access requires Plus, Pro or an established explicit full-access entitlement. Free members can use recruitment and support conversations through Foundry, plus approved active project collaboration access after an offer is accepted and project membership is confirmed. That access is limited to the project's authorized conversations, Rooms, work and files; it does not unlock unrelated Hubs, direct messages, premium management tools or Flux.",
           "Discussion and discovery can take place in Alloy. Paid-service offers and requests shared in the community must link to the relevant Foundry listing. Formal applications, scope, deliverables, and any applicable purchase workflow belong in the corresponding Foundry controls. Casual messages, reactions, reviews, and decisions do not substitute for a contractual approval or contribution acceptance.",
-          "Account eligibility, membership, blocking, and moderation restrictions apply to communication. Leaving a community or signing again does not bypass a suspension or erase required agreement, moderation, or financial history. Genuine unpaid collaboration remains free."
+          "Account eligibility, membership, blocking, and moderation restrictions apply to communication. Leaving a Hub or signing in again does not bypass a suspension or erase required agreement, moderation, or financial history. Genuine unpaid collaboration remains free."
         ]
       },
       {
@@ -133,10 +134,10 @@
         "paragraphs": [
           "Marketplace products are acquired through a Foundry account and delivered through Foundry. Free claims do not require a payment card. Product listings identify the seller, release state, deliverables, compatibility, AI involvement, license, update entitlement and refund policy. A preorder is a commitment to a future charge after the promised usable product is available; a demo or placeholder does not fulfil that promise. Buyers may cancel before release charging, receive delay notices and retain the agreed terms. Payment recovery does not grant access before a successful payment.",
           "Identity-verified adults may operate one owned storefront after expressly signing the separate Marketplace Seller Agreement. Invited verified staff can manage products and support; only the storefront owner controls payment accounts, subscriptions, billing and refund decisions. One recipient receives proceeds and handles collaborator distributions. Sellers must hold distribution rights, preserve upstream licenses and notices, describe AI involvement honestly, and avoid malicious or misleading files and manipulated reviews. Plugins for major corporate ecosystems are outside the launch scope; standalone games made with commercial engines are permitted.",
-          "Standard has unlimited releases, no listing charge and a 10% Foundry commission. Launch is $5 monthly with five new paid products per subscription year; Growth is $10 monthly with twenty; Unlimited is $20 monthly with unlimited paid releases. An active paid tier applies 5% commission to the entire paid catalog. Extra slots cost $5 once and unused purchased slots do not expire. Monthly billing is separate from the original annual allowance anniversary. Updates and builds do not count as new products. Plan changes preserve history and disclose any extra-slot shortfall. Cancellation preserves listings and acquired rights; future sales return to Standard after paid benefits end. Marketplace plans are separate from Foundry Plus.",
+          "New memberships include Foundry and Alloy under the current access rules. Free includes 5 active paid products and a 10% Foundry platform fee. Plus includes 25 active paid products and an 8% Foundry platform fee. Pro includes unlimited active paid products and a 5% Foundry platform fee. The Foundry platform fee is deducted from each paid product sale to operate the platform and provide its current hosting and delivery services. Payment-processing costs and applicable taxes are separate. Free products do not count toward the paid-product allowance. Existing seller subscriptions, published catalogs, purchased allowances, orders and acquired buyer rights retain their established terms; the new memberships do not silently reprice or cancel them.",
           "Commission is calculated on the product amount after discounts and before separately collected tax. Processing and applicable account or payout costs are separate seller expenses; transaction records distinguish them from Foundry fees. Seller-specific checkouts preserve accepted prices and policies. Paid transactions require the displayed payment capability and applicable provider and tax requirements. No unavailable payment workflow or undisclosed retroactive fee is imposed.",
           "The selected versioned license and update policy remain attached to an acquisition. Ordinary delisting stops new acquisitions while preserving entitled access. Security, rights or legal removals can suspend affected files with a support path. Contact the seller first for ordinary product support; an unanswered request is eligible for Foundry escalation after seven calendar days. An automated acknowledgment is not a substantive response. Fraud, safety, security and rights reports can go directly to Foundry.",
-          "Foundry refund templates distinguish a 14-day change-of-mind window before full-product access from individually reviewed exceptions after access. The post-delivery window does not run while waiting for a preorder. Nondelivery, faults, misrepresentation, duplicate charges and mandatory consumer rights are separate. Any legally applicable loss of withdrawal rights requires explicit consent to immediate digital delivery and acknowledgment before delivery begins. Downloading alone is not a universal waiver. Foundry cannot measure offline playtime, stop copying or erase local files. Foundry returns its commission proportionally on completed product refunds; processing costs may not be recoverable. Pending or failed refunds do not constitute completed returns."
+          "Foundry refund templates distinguish a 14-day change-of-mind window before full-product access from individually reviewed exceptions after access. The post-delivery window does not run while waiting for a preorder. Nondelivery, faults, misrepresentation, duplicate charges and mandatory consumer rights are separate. Any legally applicable loss of withdrawal rights requires explicit consent to immediate digital delivery and acknowledgment before delivery begins. Downloading alone is not a universal waiver. Foundry cannot measure offline playtime, stop copying or erase local files. Foundry returns its Foundry platform fee proportionally on completed product refunds; processing costs may not be recoverable. Pending or failed refunds do not constitute completed returns."
         ]
       },
       {
@@ -144,7 +145,7 @@
         "title": "Project Bids",
         "paragraphs": [
           "Project bids are proposals submitted to join a project or project role. One bid is deducted only when a new proposal or application is successfully submitted. Invalid or failed submissions consume no bids, and retrying the same submission does not charge twice. Editing, replying, negotiating and messaging about a proposal consume no additional bids. An existing relationship with the project owner does not waive a new proposal bid.",
-          "Free includes 10 project bids per UTC calendar month. Plus includes 50 and Pro includes 150 per subscription month, including annual memberships. Included monthly bids do not roll over. Existing purchased introduction balances become project bids one-for-one; purchased pack quantities, prices, expiry terms and transaction history are preserved. Ordinary interest messages, contact, replies, edits and invitations do not consume bids."
+          "Free includes 10 project bids per UTC calendar month. Plus includes 50 and Pro includes 150 per subscription month, including annual memberships. Included monthly bids do not roll over. Previously purchased balances were mapped to project bids one-for-one; purchased pack quantities, prices, expiry terms and transaction history are preserved. Ordinary interest messages, contact, replies, edits and invitations do not consume bids."
         ]
       },
       {
@@ -167,17 +168,17 @@
         ]
       }
     ],
-    "publicVersion": "3.5",
+    "publicVersion": "3.6",
     "revision": {
-      "kind": "material",
-      "previousId": "terms:2026-10-28-alloy-native-1"
+      "kind": "routine",
+      "previousId": "terms:2026-11-06-project-bids-storage-1"
     }
   },
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-06-project-bids-storage-1",
-    "effectiveAt": "2026-12-08T00:00:00.000Z",
+    "version": "2026-11-prelaunch-editorial-1",
+    "effectiveAt": "2026-12-08T00:41:32.038Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -231,7 +232,7 @@
         "id": "providers",
         "title": "Service Providers and External Links",
         "paragraphs": [
-          "Foundry uses Netlify to host the website, Render to run the API, MongoDB Atlas to store application records and sessions, Cloudflare R2 for private uploaded objects, and Resend for transactional email. These providers process the information needed to deliver their service, including requests, stored content, recipient addresses, or operational logs as relevant.",
+          "Foundry uses Cloudflare Workers to host the website, Render to run the API, MongoDB Atlas to store application records and sessions, Cloudflare R2 for private uploaded objects, and Resend for transactional email. These providers process the information needed to deliver their service, including requests, stored content, recipient addresses, or operational logs as relevant.",
           "Google and GitHub process sign-in when you choose them. External portfolio, repository, store, meeting, and evidence links take you to services with their own practices. We do not control those services.",
           "Our operator is in the United States. Providers may process information in the United States and other locations according to their service arrangements. This policy does not claim a certification or a particular international-transfer mechanism that has not been established."
         ]
@@ -240,7 +241,7 @@
         "id": "alloy",
         "title": "Alloy Communication and Shared Work",
         "paragraphs": [
-          "Alloy uses the Foundry account, profile, and authentication session. We store community and room settings, memberships and roles, invitations and acceptance, message requests, messages, edits, attachments, replies, reactions, mentions, pins, and read markers so communication works across visits and devices.",
+          "Alloy uses the same account identity and profile as Foundry, with its own application session. We store Hub and Room settings, memberships and roles, invitations and acceptance, message requests, messages, edits, attachments, replies, reactions, mentions, pins, and read markers so communication works across visits and devices.",
           "We store shared-work versions and associated annotations, review requests, decisions, handoffs, notification preferences, drafts, and user-controlled presence. Work and message access follow the relevant conversation or community permissions. Community moderation does not grant access to private direct messages outside that community.",
           "For reports we store the description, relevant content references, voluntarily supplied evidence, case status, and moderation decisions. Authorized staff may review reported content. Blocking and room notification preferences affect communication but do not erase records needed for security, rights, moderation, or financial obligations."
         ]
@@ -259,7 +260,7 @@
         "id": "cookies",
         "title": "Cookies and Browser Storage",
         "paragraphs": [
-          "An HTTP-only session cookie keeps you signed in and supports request security. Live and demo sessions use separate cookie names. The live session has a rolling seven-day lifetime; signing out ends the current session. Blocking essential cookies prevents signed-in features from working.",
+          "Foundry and Alloy use separate HTTP-only application-session cookies and shared sign-in authorization on the API host. Sessions have a rolling seven-day lifetime. Signed-In Devices shows the browser and operating system reported by the client, its last observed IP address, sign-in time when recorded, and last activity. Activity metadata updates about every five minutes and is used for account security, not device identification by IP. Sign Out of Both Apps affects this browser; Sign Out of All Devices revokes this account across browsers. Blocking essential cookies prevents signed-in features from working.",
           "The normal website uses the backend for persistent records. Browser preferences and temporary interface state may be kept locally. The separate developer-only browser mock mode uses IndexedDB for its sample records and uploaded blobs; it is not the live account system. We do not currently use advertising cookies or a third-party behavioral analytics tracker."
         ]
       },
@@ -276,7 +277,7 @@
         "title": "Payments and Financial Information",
         "paragraphs": [
           "Stripe hosts payment, billing-management, and seller-onboarding forms. Foundry stores provider references, purchase and subscription states, accepted terms, entitlements, and accounting records rather than full card or bank credentials. Do not put payment credentials in messages or uploads.",
-          "Financial records include prices, discounts, separately accounted taxes, commissions, fees, refunds, disputes, transfers, payouts, seller balances, and repayments as applicable. Provider and masked payout-destination information supports billing and seller account management. Stripe processes the information you supply under its own privacy practices. Demo payment records are simulations and do not represent charges or earnings."
+          "Financial records include prices, discounts, separately accounted taxes, Foundry platform fees and other fees, refunds, disputes, transfers, payouts, seller balances, and repayments as applicable. Provider and masked payout-destination information supports billing and seller account management. Stripe processes the information you supply under its own privacy practices. Demo payment records are simulations and do not represent charges or earnings."
         ]
       },
       {
@@ -299,10 +300,9 @@
       },
       {
         "id": "demo",
-        "title": "The Separate Demo Environment",
+        "title": "First-Party Examples",
         "paragraphs": [
-          "The demo uses a separate database and sample sessions. Fictional profiles, projects, and commercial activity are marked as demo content. Production accounts, provider credentials, and financial transactions are not copied into the demo. Alloy uses the real Foundry site and account; fictional demo identities cannot access private production conversations.",
-          "Do not submit private or sensitive information to the demo. Other visitors can use the shared sample personas, and the demo can be reset. Browser cookies and information you voluntarily add to the demo are still processed to operate it, even though the seeded identities and purchases are fictional."
+          "First-party examples and fictional demonstration profiles are labeled as examples. They do not represent real members, purchases, testimonials or independently verified work. They must not be used to store confidential information. Your own account records and genuine member content are handled under the visibility, retention and access rules described in this policy."
         ]
       },
       {
@@ -332,10 +332,10 @@
         ]
       }
     ],
-    "publicVersion": "3.5",
+    "publicVersion": "3.6",
     "revision": {
-      "kind": "material",
-      "previousId": "privacy:2026-10-28-alloy-native-1"
+      "kind": "routine",
+      "previousId": "privacy:2026-11-06-project-bids-storage-1"
     }
   },
   {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";

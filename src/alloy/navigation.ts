@@ -1,11 +1,12 @@
-export const ALLOY_PRODUCTION_URL = "https://joinfoundry.xyz/alloy";
+import { ALLOY_ORIGIN, canonicalDestination, isAlloyHostname } from "../domain/origins";
+export const ALLOY_PRODUCTION_URL = ALLOY_ORIGIN;
 
 /** Validate a known destination without consuming the browser's link activation. */
 export function alloyDestination(href: string): string | null {
   try {
     const url = new URL(href, window.location.origin);
-    return url.origin === window.location.origin && !url.username && !url.password && /^\/alloy(?:\/|$)/.test(url.pathname)
-      ? url.href : null;
+    return !url.username && !url.password && (url.origin === ALLOY_ORIGIN || url.origin === window.location.origin && (isAlloyHostname(url.hostname) || /^\/alloy(?:\/|$)/.test(url.pathname)))
+      ? canonicalDestination(url.href) : null;
   } catch {
     return null;
   }
@@ -29,7 +30,7 @@ export async function openAlloyTab(destination: () => Promise<string>) {
       throw new Error("This Alloy destination is unavailable.");
     if (!tab.closed) {
       const link = tab.document.createElement("a");
-      link.href = href;
+      link.href = canonicalDestination(href);
       link.target = "_self";
       link.rel = "noopener noreferrer";
       link.referrerPolicy = "no-referrer";

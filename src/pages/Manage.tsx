@@ -18,7 +18,8 @@ import {
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ArrowRight,

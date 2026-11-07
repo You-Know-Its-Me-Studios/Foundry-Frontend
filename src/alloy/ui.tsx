@@ -1,3 +1,4 @@
+import { alloyPath } from "../domain/origins";
 import {
   Children,
   isValidElement,
@@ -18,7 +19,7 @@ import {
   ChatCircle,
   CaretDown,
 } from "@phosphor-icons/react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useState } from "react";
 import type { Community, Conversation, Home, Person } from "./api";
 import { humanDate } from "./state";
@@ -545,7 +546,7 @@ export function ConversationRow({
   return (
     <Link
       className="alloy-conversation-row"
-      to={`/alloy/messages/${conversation.id}`}
+      to={alloyPath(`/alloy/messages/${conversation.id}`)}
       aria-current={selected ? "page" : undefined}
       data-unread={conversation.unread > 0 ? "true" : undefined}
     >
@@ -582,7 +583,7 @@ export function ConversationCard({
   conversation: Conversation;
 }) {
   return (
-    <Link className="alloy-room-card" to={`/alloy/messages/${conversation.id}`}>
+    <Link className="alloy-room-card" to={alloyPath(`/alloy/messages/${conversation.id}`)}>
       <span className="alloy-room-icon">
         <ChatCircle size={25} weight="light" />
       </span>

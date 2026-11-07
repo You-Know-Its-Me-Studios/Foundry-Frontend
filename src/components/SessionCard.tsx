@@ -1,5 +1,5 @@
 import { listingImageIds } from "./ListingImages";
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { BrowseLink } from "./BrowseReturn";
 import { ArrowRight, CalendarBlank } from "@phosphor-icons/react";
 import type { MemberSession, LearningSession } from "../domain/expansion";

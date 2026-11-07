@@ -6,7 +6,8 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import { controlLabel } from "./ui";
 import { isDemoMode } from "../services/api";
 import { useEffect, useState, useId, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import {
   ArrowDown,
   ArrowUp,

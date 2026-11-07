@@ -1,7 +1,8 @@
 import { SaveOpportunity } from "../member-tools/Organizer";
 import { FoundryRichText } from "../components/FoundryRichText";
 import { mergeView, useRelatedData } from "../app/data";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import {
   PageHead,

@@ -2,7 +2,7 @@ import { useMembership, UpgradeLink } from "./MembershipTools";
 import { useState } from "react";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { DataState } from "./ExpansionUI";
-import { Link } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { Empty, ErrorBox, Field, Modal, Pending } from "./ui";
 

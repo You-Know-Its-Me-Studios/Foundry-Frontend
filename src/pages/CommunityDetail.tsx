@@ -11,7 +11,8 @@ import { useState, useEffect } from "react";
 import { isDemoMode } from "../services/api";
 import { editorReturn } from "../domain/live-ux";
 import { resourceTypeLabel, resourceFormatLabel } from "../domain/learning";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
@@ -440,7 +441,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 {kind === "sessions" && !challenge ? "This hides the listing and stops new bookings. It does not cancel the event or start refunds. Use the event cancellation action to cancel the Session." : "The listing stops accepting new purchases or participation. Existing purchased access is preserved."}
               </p>
             )}
-            {dialog === "cancel-registration" && <><p>Your registration will be cancelled.</p><p>{r?.cancellationPolicy}</p></>}
+            {dialog === "cancel-registration" && <><p>Your registration will be canceled.</p><p>{r?.cancellationPolicy}</p></>}
             {dialog === "cancel-session" && <p>This cancels the event and stops new bookings. Full refunds will be requested automatically for all paid attendees. Refund processing remains pending until confirmed.</p>}
             <ErrorBox error={task.error} />
             <button

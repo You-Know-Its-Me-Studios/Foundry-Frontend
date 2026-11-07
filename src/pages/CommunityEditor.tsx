@@ -23,13 +23,8 @@ import {
   professionalFeedbackAvailable,
 } from "../domain/learning";
 import { searchSummary } from "../components/LiveControls";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearchParams,
-  useBlocker,
-} from "react-router-dom";
+import { useParams, useSearchParams, useBlocker } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   Plus,
   Trash,
@@ -1115,7 +1110,7 @@ function CommunityEditorContent() {
           optionsState.data?.counts?.acceptedOffers === 0 &&
           optionsState.data?.counts?.professionalReviews === 0 ? (
           <Prerequisite
-            title="Agree the Work First"
+            title="Agree on the Work First"
             body="Paid engagements start from an accepted cash offer or a professional feedback request with an assigned reviewer."
             to="/workspace/recruitment?tab=offers&direction=all"
             action="Review Your Offers"

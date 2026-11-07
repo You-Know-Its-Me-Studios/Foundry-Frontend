@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { CheckCircle, Circle, LockSimple, Exam, BookOpen } from "@phosphor-icons/react";
 import type { CourseOverview, CourseProgress } from "../domain/courses";
 import { coursePath } from "./coursePaths";

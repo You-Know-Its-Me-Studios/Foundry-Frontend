@@ -572,7 +572,7 @@ export function makeSeed(): DomainData {
               ? `${name}: systems and vertical-slice notes`
               : `${name}: interface and architecture review`,
           kind: "technical / design work",
-          description: `A substantive sample design artifact covering ${completed.toLowerCase()} Includes the next scope, acceptance checks and human review responsibilities.`,
+          description: `A substantive sample design artifact covering this work: ${completed} It includes the next scope, acceptance checks, and human review responsibilities.`,
           visibility: "public",
           url: `/evidence/${id}.md`,
         },

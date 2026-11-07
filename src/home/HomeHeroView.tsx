@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, Stack, Users } from "@phosphor-icons/react";
 import { stages, type StageIndex } from "./stages";
 import { homeCopy } from "./content";

@@ -15,11 +15,11 @@ function descriptor(value: unknown, key: string): value is FileDescriptor {
   const file = value as FileDescriptor;
   return file.key === key && typeof file.sha256 === "string" && HASH.test(file.sha256) && Number.isSafeInteger(file.bytes) && file.bytes > 0 && file.bytes <= LIMIT;
 }
-async function manifest(bucket: R2Bucket, generation?: string): Promise<SitemapManifest> {
-  const object = await bucket.get(generation ? `${PREFIX}generations/${generation}/manifest.json` : PREFIX + "current.json");
+async function manifest(bucket: R2Bucket): Promise<SitemapManifest> {
+  const object = await bucket.get(PREFIX + "current.json");
   if (!object || object.size > 16 * 1024 * 1024) throw new Error("Sitemap manifest unavailable");
   const value = await object.json<SitemapManifest>();
-  if (value.version !== 1 || !Number.isSafeInteger(value.fence) || value.fence < 1 || !GENERATION.test(value.generation) || generation !== undefined && value.generation !== generation || typeof value.generatedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value.generatedAt) || !Number.isFinite(Date.parse(value.generatedAt)) || !Array.isArray(value.files) || !value.files.length || value.files.length > 50000 || !descriptor(value.index, `${PREFIX}generations/${value.generation}/index.xml`)) throw new Error("Invalid sitemap manifest");
+  if (value.version !== 1 || !Number.isSafeInteger(value.fence) || value.fence < 1 || !GENERATION.test(value.generation) || typeof value.generatedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value.generatedAt) || !Number.isFinite(Date.parse(value.generatedAt)) || !Array.isArray(value.files) || !value.files.length || value.files.length > 50000 || !descriptor(value.index, `${PREFIX}generations/${value.generation}/index.xml`)) throw new Error("Invalid sitemap manifest");
   const seen = new Set<string>();
   for (const file of value.files) {
     if (typeof file.path !== "string") throw new Error("Invalid sitemap path");
@@ -49,17 +49,18 @@ async function resource(request: Request, env: SitemapEnv): Promise<Response | u
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   if (!env.SITEMAPS) return unavailable();
   try {
+    const current = await manifest(env.SITEMAPS);
+    // Retained bytes remain available for recovery inside private storage,
+    // while withdrawn generations stop being a public enumeration endpoint.
+    if (Date.now() - Date.parse(current.generatedAt) > 45 * 60000 || Date.parse(current.generatedAt) > Date.now() + 60000) return unavailable();
     const parts = /^\/sitemaps\/([^/]+)\/([^/]+)$/.exec(path);
     if (parts) {
       if (!GENERATION.test(parts[1]) || !FILE.test(parts[2])) return unavailable(404);
-      // Previous complete generations stay readable when an index was fetched
-      // immediately before a newer generation was activated.
-      const complete = await manifest(env.SITEMAPS, parts[1]);
-      const file = complete.files.find(item => item.path === path);
+      if (parts[1] !== current.generation) return new Response("This sitemap generation has been retired. Reload /sitemap.xml.\n", { status: 410, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
+      const file = current.files.find(item => item.path === path);
       return file ? await serve(env.SITEMAPS, file.key, request, file) : unavailable(404);
     }
     if (path !== "/sitemap.xml" && !FILE.test(path.slice("/sitemaps/".length))) return unavailable(404);
-    const current = await manifest(env.SITEMAPS);
     const file = path === "/sitemap.xml" ? current.index : current.files.find(item => item.path === `/sitemaps/${current.generation}/${path.slice("/sitemaps/".length)}`);
     return file ? await serve(env.SITEMAPS, file.key, request, file) : unavailable(404);
   } catch (error) {

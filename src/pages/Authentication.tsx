@@ -2,7 +2,8 @@ import { BookmarkSimple, GithubLogo, GoogleLogo } from "@phosphor-icons/react";
 import { currentApplication } from "../services/application";
 import { ProfileNames } from "../components/ProfileNames";
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { authClient, type LoginResult, type RegistrationTerms } from "../services/api";
 import { ServiceError } from "../domain/models";
@@ -11,7 +12,7 @@ import { AuthenticationFrame, AuthenticationPassword } from "../components/Authe
 import { authenticationPath, authenticationResultDestination, onboardingPath, safeApplicationDestination } from "../domain/application";
 const providerErrors: Record<string, string> = {
   "oauth-state": "Your sign-in request expired. Please try again.",
-  "oauth-cancelled": "Sign-in was cancelled.",
+  "oauth-cancelled": "Sign-in was canceled.",
   "oauth-failed": "Provider sign-in could not be completed. Please try again.",
   "verified-email-required": "Your provider must share a verified email address.",
   "account-link-required": "Sign in to your existing account, then link this provider in Account Settings.",
@@ -67,6 +68,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
         const acceptedTerms = terms && { policyId: terms.policyId, digest: terms.digest, statement: terms.statement };
         if (providerRegistration) {
           const result = await authClient.completeRegistration(name, handle, acceptedTerms!);
+          try { sessionStorage.setItem(`email-sign-in-offer:${application}`, "pending"); } catch { /* Account Settings always offers email sign-in if optional storage is blocked. */ }
           await refresh();
           if (currentApplication() !== application) return;
           navigate(authenticationResultDestination(result.next, application, next));
@@ -83,7 +85,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
       });
     }}>
       {register && <ProfileNames name={name} handle={handle} errors={task.error?.fields} onChange={value => { if (value.name !== undefined) setName(value.name); if (value.handle !== undefined) setHandle(value.handle); task.clearError(); }} />}
-      {!providerRegistration && <><Field label="Email" required><input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} required /></Field><AuthenticationPassword value={password} onChange={setPassword} newPassword={register} />{!register && <div className="authentication-recovery"><Link to={authenticationPath("/forgot-password", application, next)}>Forgot Password?</Link></div>}</>}
+      {!providerRegistration && <><Field label="Email" required><input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} required /></Field><AuthenticationPassword value={password} onChange={setPassword} newPassword={register} />{!register && <div className="authentication-recovery"><Link to={authenticationPath("/forgot-password", application, next)}>Set or Reset Password</Link></div>}</>}
       <ErrorBox error={task.error} />
       <button className="button full" disabled={task.pending || appLoading || register && !terms}>{task.pending ? <Pending /> : register ? "Create Account" : "Sign In"}</button>
     </form>
@@ -118,16 +120,18 @@ export function EmailVerification() {
   </>}</AuthenticationFrame>;
 }
 export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
-  const [params] = useSearchParams(), [email, setEmail] = useState(""), [password, setPassword] = useState(""), [message, setMessage] = useState(""), [resetNext, setResetNext] = useState<string>(), task = useTask(), { application } = useApp();
+  const { application, account } = useApp();
+  const [params] = useSearchParams(), [email, setEmail] = useState(account?.email || ""), [password, setPassword] = useState(""), [message, setMessage] = useState(""), [resetNext, setResetNext] = useState<string>(), task = useTask();
+  useEffect(() => { if (account?.email) setEmail(account.email); }, [account?.email]);
   const next = safeApplicationDestination(params.get("next"), application);
-  return <AuthenticationFrame><h1>{reset ? "Choose Your Password" : "Reset Your Password"}</h1>{message ? <><p role="status">{message}</p><Link className="button full" to={resetNext || authenticationPath("/sign-in", application, next)}>Sign In</Link></> : <>
-    <p>{reset ? "Choose a password with at least 12 characters." : "Enter your account email to request a password reset link."}</p>
-    <form className="form-stack" onSubmit={event => { event.preventDefault(); void task.run(async () => {
+  return <AuthenticationFrame><h1>{reset ? "Choose Your Password" : "Set or Reset Your Password"}</h1>{message ? <><p role="status">{message}</p><Link className="button full" to={resetNext || authenticationPath("/sign-in", application, next)}>Sign In</Link></> : <>
+    <p>{reset ? "Choose a password with at least 12 characters." : "Use your existing account email to set your first password or reset it. Google, GitHub and email sign in to the same account when enabled."}</p>
+    <p>{account ? `Your account email: ${account.email}` : ""}</p><form className="form-stack" onSubmit={event => { event.preventDefault(); void task.run(async () => {
       if (reset) { const result = await authClient.reset(params.get("token") || "", password); if (result.next.startsWith("/sign-in?")) { const restored = new URLSearchParams(result.next.split("?")[1]); setResetNext(authenticationPath("/sign-in", application, restored.get("next") || next)); } setMessage("Your password has been updated. Sign in again."); }
       else setMessage((await authClient.forgot(email, next)).message);
     }); }}>
       {reset ? <AuthenticationPassword label="New Password" value={password} onChange={setPassword} newPassword /> : <Field label="Email" required><input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} /></Field>}
-      <ErrorBox error={task.error} /><button className="button full" disabled={task.pending}>{task.pending ? <Pending /> : reset ? "Update Password" : "Request Reset Link"}</button>
+      <ErrorBox error={task.error} /><button className="button full" disabled={task.pending}>{task.pending ? <Pending /> : reset ? "Update Password" : "Email a Password Link"}</button>
     </form><p className="authentication-alternative"><Link to={authenticationPath("/sign-in", application, next)}>Back to Sign In</Link></p>
   </>}</AuthenticationFrame>;
 }

@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { isFoundryHost } from "./site-hosts";
 
 describe("hosting identity", () => {
-  it("keeps Workers deployments and previews in the Foundry application", () => {
+  it("recognizes the canonical application hosts", () => {
     for (const host of [
       "joinfoundry.xyz",
       "www.joinfoundry.xyz",
-      "foundry-frontend.example.workers.dev",
-      "review-foundry-frontend.example.workers.dev",
-      "joinfoundry-xyz.netlify.app",
+      "alloy.joinfoundry.xyz",
+      "admin.joinfoundry.xyz",
+      "status.joinfoundry.xyz",
       "localhost",
     ])
       expect(isFoundryHost(host)).toBe(true);
@@ -17,6 +17,8 @@ describe("hosting identity", () => {
   it("preserves custom portfolio hosts without suffix lookalikes", () => {
     for (const host of [
       "portfolio.example.com",
+      "foundry-frontend.example.workers.dev",
+      "review-foundry-frontend.example.workers.dev",
       "fakeworkers.dev",
       "workers.dev.attacker.example",
     ])

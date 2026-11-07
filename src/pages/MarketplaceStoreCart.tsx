@@ -1,12 +1,7 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useState } from "react";
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, Storefront, Tag } from "@phosphor-icons/react";
 import { PageFrame } from "../components/PageFrame";
 import { PageNavigation } from "../components/PageNavigation";

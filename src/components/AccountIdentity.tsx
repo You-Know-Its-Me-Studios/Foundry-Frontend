@@ -1,5 +1,7 @@
+import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { useIdentitySync } from "../app/identity";
@@ -36,10 +38,13 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
   const [name, setName] = useState(initialName || ""),
     [disclosure, setDisclosure] = useState(false);
   const [params] = useSearchParams(),
-    rawReturn = params.get("returnTo");
+    rawReturn = params.get("returnTo") === "/workspace/account#agreements" ? "/workspace/agreements" : params.get("returnTo");
   const returnTo = onboarding ? onboardingPath(application, safeAuthenticationDestination(params.get("next"), application)) : [
     "/workspace/storefront",
-    "/workspace/account#agreements",
+    "/workspace/storefront?create=true",
+    "/workspace/agreements",
+    "/alloy/settings/agreements",
+    alloyPath("/alloy/settings/agreements"),
   ].includes(rawReturn || "")
     ? rawReturn
     : null;
@@ -56,7 +61,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
     <section
       className="panel form-stack"
       id="identity"
-      aria-label="Account Identity"
+      aria-label="Identity Verification"
     >
       {!onboarding && <h2>Identity Verification</h2>}
       <p role="status">

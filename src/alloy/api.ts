@@ -141,6 +141,7 @@ export type WorkRequest = {
   authorId: string;
   volunteerIds: string[];
   artifactId?: string;
+  versionId?: string;
   createdAt?: string;
 };
 export type ArtifactVersion = {
@@ -356,6 +357,7 @@ export const alloyApi = {
   startBriefingVisit: (id: string, visitId: string) => request(`/alloy/communities/${path(id)}/briefing/visits`, "POST", { visitId }),
   briefing: (id: string, visitId?: string, after?: string, signal?: AbortSignal, part: "content" | "catchup" | "all" = "all") => request<Briefing>(`/alloy/communities/${path(id)}/briefing?${new URLSearchParams({ ...(visitId ? { visitId } : {}), ...(after ? { after } : {}), part })}`, "GET", undefined, { signal }),
   markMessageWork: (id: string, input: Pick<WorkMarker, "kind" | "state"> & { expectedRevision: number; assignToMe?: boolean }) => request<WorkMarker>(`/alloy/messages/${path(id)}/work`, "POST", input),
+  linkRequestTarget: (id: string, artifactId: string) => request<WorkRequest>(`/alloy/requests/${path(id)}/target`, "POST", { artifactId }),
   workRequest: (id: string) => request<WorkRequest>(`/alloy/requests/${path(id)}`),
   community: (id: string, signal?: AbortSignal, summaryOnly = false, section = "members", after?: string, options: { q?: string; roomId?: string } = {}) =>
     request<{

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "./ApplicationNavigation";
 import { expansionServices } from "../services";
 import { useExpansion } from "../app/expansion";
 import { useTask, usePerson } from "../app/state";

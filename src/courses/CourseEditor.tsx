@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BookOpen, Browser, RocketLaunch, PencilSimple, Eye, Plus } from "@phosphor-icons/react";
-import { Link, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Badge, ErrorBox, Modal, Pending } from "../components/ui";

@@ -1,7 +1,7 @@
 import exampleWaveform from "./example-waveform.json";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { useEffect, useRef, useState, type ChangeEventHandler, type FormEventHandler, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight, BookOpen, ChatCircle, CheckCircle, Folder, MagnifyingGlass, Newspaper, Play, Pause, Stack } from "@phosphor-icons/react";
 
 /** Owned example audio and illustrative feedback, never a live member workspace. */

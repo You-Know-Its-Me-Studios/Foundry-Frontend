@@ -1,8 +1,9 @@
+import { alloyPath, ALLOY_ORIGIN, browserHostname, isAlloyHostname } from "../domain/origins";
 import type { Conversation } from "./api";
 
-const origin = "https://joinfoundry.xyz";
+const origin = typeof window === "undefined" ? "https://joinfoundry.xyz" : window.location.origin;
 export function conversationPath(conversationId: string) {
-  return `/alloy/messages/${encodeURIComponent(conversationId)}`;
+  return alloyPath(`/alloy/messages/${encodeURIComponent(conversationId)}`);
 }
 
 /** Return context is constrained by the already-authorized item's ownership. */
@@ -11,7 +12,8 @@ export function workbenchReturn(conversation: Conversation, candidate?: string |
   if (!candidate) return fallback;
   try {
     const url = new URL(candidate, origin);
-    if (url.origin !== origin || url.username || url.password) return fallback;
+    if (![origin, ALLOY_ORIGIN, "https://joinfoundry.xyz"].includes(url.origin) || url.username || url.password) return fallback;
+    url.pathname = alloyPath(url.pathname);
     if (url.pathname === fallback) {
       for (const key of [...url.searchParams.keys()]) if (!["message", "thread", "panel", "request"].includes(key)) url.searchParams.delete(key);
       if (url.searchParams.has("panel") && !["pins", "members", "request"].includes(url.searchParams.get("panel")!)) url.searchParams.delete("panel");
@@ -19,7 +21,7 @@ export function workbenchReturn(conversation: Conversation, candidate?: string |
       else if (!url.searchParams.get("request") || url.searchParams.get("request")!.length > 200) { url.searchParams.delete("panel"); url.searchParams.delete("request"); }
       return url.pathname + url.search + url.hash;
     }
-    if (conversation.kind === "room" && conversation.communityId && url.pathname === `/alloy/communities/${encodeURIComponent(conversation.communityId)}` && (!url.search || url.searchParams.get("view") === "work")) {
+    if (conversation.kind === "room" && conversation.communityId && url.pathname === alloyPath(`/alloy/communities/${encodeURIComponent(conversation.communityId)}`) && (!url.search || url.searchParams.get("view") === "work")) {
       for (const key of [...url.searchParams.keys()]) if (!["view", "q", "roomId"].includes(key)) url.searchParams.delete(key);
       if ((url.searchParams.get("q") || "").length > 200 || (url.searchParams.get("roomId") || "").length > 200) return fallback;
       return url.pathname + url.search;

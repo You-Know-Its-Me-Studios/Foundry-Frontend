@@ -14,7 +14,7 @@ Every existing project editor, recruitment, offer, conversation, saved item, fol
 
 `.github/workflows/deploy.yml` runs type checks, tests, the production build, and local Cloudflare routing checks. The existing Cloudflare Workers Git integration deploys `main`; the verification workflow does not deploy. `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api` is supplied to the production build step.
 
-`wrangler.jsonc` and the Worker implementation define the current assets and routing configuration. Netlify deployment is retired and its CLI is not a frontend dependency. Retained legacy portfolio metadata source has its own unit checks and does not require the Netlify CLI. There is no backend credential in the frontend environment. Both repositories remain private and independent.
+`wrangler.jsonc` and the Worker define current assets, application-host routing, security headers, and portfolio metadata. The frontend contains no backend deployment credentials.
 
 ## Verification Commands
 

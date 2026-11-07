@@ -1,3 +1,4 @@
+import { alloyPath, browserHostname, isAlloyHostname, isAdminHostname } from "./origins";
 export type Application = "foundry" | "alloy";
 export const isApplication = (value: unknown): value is Application => value === "foundry" || value === "alloy";
 function canonicalPath(pathname: string): string | undefined {
@@ -11,26 +12,30 @@ function canonicalPath(pathname: string): string | undefined {
 export const isAuthenticationPath = (path: string) => /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password)\/?$/.test(canonicalPath(path) || "");
 
 /** Product routes are authoritative; only shared account routes accept app=. */
-export function resolveApplication(pathname: string, search = ""): Application {
+export function resolveApplication(pathname: string, search = "", hostname = browserHostname()): Application {
   const path = canonicalPath(pathname);
+  if (isAlloyHostname(hostname)) return "alloy";
   if (path && /^\/alloy(?:\/|$)/.test(path)) return "alloy";
   const requested = new URLSearchParams(search).get("app");
   return (isAuthenticationPath(pathname) || path === "/onboarding") && isApplication(requested) ? requested : "foundry";
 }
 export function safeApplicationDestination(value: string | null | undefined, application: Application): string {
-  const fallback = application === "alloy" ? "/alloy" : "/workspace";
+  const fallback = application === "alloy" ? alloyPath("/alloy") : "/workspace";
   if (!value || value.length > 2048 || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(value)) return fallback;
-  const parsed = new URL(value, "https://application.invalid"), path = canonicalPath(parsed.pathname);
+  const parsed = new URL(value, "https://application.invalid");
+  if (application === "foundry" && isAdminHostname(browserHostname()) && (parsed.pathname === "/" || /^\/(?:marketplace|status|moderation|policies)(?:\/|$)/.test(parsed.pathname))) parsed.pathname = `/administration${parsed.pathname === "/" ? "" : parsed.pathname}`;
+  const path = canonicalPath(parsed.pathname);
   if (!path) return fallback;
   if (isAuthenticationPath(path) || path === "/onboarding" || path === "/alloy/onboarding") return fallback;
-  return (/^\/alloy(?:\/|$)/.test(path) ? "alloy" : "foundry") === application ? parsed.pathname + parsed.search + parsed.hash : fallback;
+  const alloy = /^\/alloy(?:\/|$)/.test(path) || isAlloyHostname(browserHostname()) && (path === "/" || /^\/(?:messages|people|communities|settings|invites|live|search|templates|analytics|flux|files|notifications)(?:\/|$)/.test(path));
+  return (alloy ? "alloy" : "foundry") === application ? application === "alloy" ? alloyPath(parsed.pathname + parsed.search + parsed.hash) : parsed.pathname + parsed.search + parsed.hash : fallback;
 }
 export function authenticationPath(path: string, application: Application, next?: string, extra: Record<string, string> = {}) {
   const params = new URLSearchParams({ ...extra, app: application });
   if (next) params.set("next", safeApplicationDestination(next, application));
   return `${path}?${params}`;
 }
-export const onboardingPath = (application: Application, next?: string) => authenticationPath(application === "alloy" ? "/alloy/onboarding" : "/onboarding", application, next);
+export const onboardingPath = (application: Application, next?: string) => authenticationPath(application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding", application, next);
 
 /** A same-tab policy detour may carry orientation, scoped to the current account/app. */
 export function setupReturnDestination(state: unknown, application: Application, profileId: string | null | undefined) {
@@ -42,7 +47,7 @@ export function setupReturnDestination(state: unknown, application: Application,
 
 /** Canonicalize the server's authenticated redirect, including its onboarding gate. */
 export function authenticationResultDestination(value: string | undefined, application: Application, fallback?: string) {
-  if (value?.split("?", 1)[0] === (application === "alloy" ? "/alloy/onboarding" : "/onboarding")) {
+  if (value && [application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding", ...(application === "alloy" ? ["/alloy/onboarding"] : [])].includes(value.split("?", 1)[0])) {
     const params = new URLSearchParams(value.split("?")[1]);
     return onboardingPath(application, params.get("next") || fallback);
   }

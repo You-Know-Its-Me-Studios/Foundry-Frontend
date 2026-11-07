@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { DataState, dollars, MoneyInput } from "../components/ExpansionUI";
 import { Badge, ErrorBox, Field, Modal, PageHead } from "../components/ui";

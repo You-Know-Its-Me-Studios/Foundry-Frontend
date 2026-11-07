@@ -4,7 +4,8 @@ import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
 import { WorkSampleMedia } from "../components/ProfileFeatures";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PortfolioDestination } from "../components/PortfolioDestination";
 import { PageNavigation } from "../components/PageNavigation";
 import { portfolioDestination } from "../services/portfolioDestination";
@@ -181,7 +182,7 @@ function PortfolioPublishing() {
                     ))}
                   </select>
                 </Field>
-                {!selected && <p className="small muted">Retained drafts and historical presentations remain available here. Selecting one to manage does not change your active portfolio destination.</p>}
+                {!selected && <p className="small muted">Saved drafts and previous presentations remain available here. Selecting one to manage does not change your active portfolio destination.</p>}
               </section>}
             {site && (
               <>
@@ -194,7 +195,7 @@ function PortfolioPublishing() {
                 {!site.selectedWorkIds.length && <p className="small muted">This saved presentation has no selected work.</p>}
               </section>
               <section className="panel">
-                {site.historical && <p className="info-box">This retained presentation is part of your history. It is not your active portfolio destination. Use the destination selector above to make an explicit choice.</p>}
+                {site.historical && <p className="info-box">This saved presentation is part of your history. It is not your active portfolio destination. Use the destination selector above to make an explicit choice.</p>}
                 {site.demo && <Badge>Demo</Badge>}
                 <div className="actions">
                   <Link
@@ -204,7 +205,7 @@ function PortfolioPublishing() {
                     Edit Presentation & Work
                   </Link>
                   <Link className="text-link" to={site.isActiveDestination ? `/portfolio/${person.id}` : `/community/portfolios/${site.id}`}>
-                    {site.isActiveDestination ? "Open Active Portfolio" : "Open Retained Presentation Record"}
+                    {site.isActiveDestination ? "Open Active Portfolio" : "Open Saved Presentation"}
                     <ArrowUpRight size={15} />
                   </Link>
                 </div>
@@ -254,7 +255,7 @@ function PortfolioPublishing() {
                         </code>
                       </dd>
                       <dt>CNAME Target</dt>
-                      <dd>{dns?.cname || "joinfoundry-xyz.netlify.app"}</dd>
+                      <dd>{dns?.cname || "Hosting target awaiting configuration"}</dd>
                     </dl>
                     <button
                       className="button"

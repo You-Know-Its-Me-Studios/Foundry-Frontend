@@ -1,5 +1,5 @@
 import { FileText } from "@phosphor-icons/react";
-import { Link } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { expansionServices } from "../app/expansion";
 import { usePerson, type useTask } from "../app/state";
 import type { LearningChallenge } from "../domain/expansion";

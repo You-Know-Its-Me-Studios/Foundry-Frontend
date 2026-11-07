@@ -55,7 +55,7 @@
 .account-email{display:flex;gap:16px;align-items:center;font-size:16px}
 .account-verification{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:14px}
 .account-provider-group{border:1px solid var(--line);border-radius:var(--foundry-radius, 7px);overflow:hidden;background:var(--panel)}.account-provider-row{display:flex;align-items:center;gap:14px;min-height: 36px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;background:none}
-.account-provider-row:last-child{border-bottom:0}.account-advanced{border-bottom:1px solid var(--line);padding:14px 0}.account-advanced>summary{cursor:pointer;font-size:14px;font-weight:500}.account-advanced[open]>summary{margin-bottom:16px}.account-provider-row>strong{flex:1;font-size:14px}
+.account-provider-row:last-child{border-bottom:0}.account-provider-row>strong{flex:1;font-size:14px}
 .account-provider-status{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
 .account-current-password{max-width:540px;margin-top:16px}.account-current-password>.field>label{font-size:16px;font-weight:600}.account-current-password>.small{margin:8px 0 0}
 .account-password-form{display:flex;gap:16px;align-items:flex-end}
@@ -65,7 +65,7 @@
 .account-settings-help h2{font-size:20px;color:var(--text);margin:12px 0}
 .account-settings-help h3{font-size:16px;color:var(--text);margin-top:16px}
 .account-settings-help p{line-height:1.6;margin-bottom:14px}
-.account-upload-history{padding:16px 0;border-top:1px solid var(--line)}
+
 .workspace-home-top{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(280px,1fr);gap:20px;padding-bottom:28px;border-bottom:1px solid var(--line)}
 .workspace-attention h2,.workspace-start h2{margin:0 0 16px}
 .workspace-attention-list{display:grid;gap:10px}

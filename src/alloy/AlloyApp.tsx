@@ -1,3 +1,7 @@
+import { AccountSettings } from "../pages/AccountSettings";
+import { Security } from "../pages/Security";
+import { Agreements } from "../pages/Agreements";
+import { alloyPath, legacyAlloyPath } from "../domain/origins";
 import { AlloyMembershipBoundary } from "./MembershipAccess";
 import { Templates, MembershipAnalytics } from "../pages/MembershipWorkspace";
 import "./alloy.css";
@@ -6,15 +10,8 @@ import "./home.css";
 import { usePageScroll } from "../app/usePageScroll";
 import { shouldDismissOnEscape, usePrimaryShortcut } from "../app/keyboardShortcuts";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import {
-  Link,
-  NavLink,
-  Route,
-  Routes,
-  useLocation,
-  useMatch,
-  useNavigate,
-} from "react-router-dom";
+import { Route, Routes, useLocation, useMatch } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -106,7 +103,7 @@ function AlloyContent() {
   if (!person || mfaChallenge)
     return (
       <div className="alloy-app alloy-gate">
-        <Link className="alloy-wordmark" to="/alloy">
+        <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
           <img src="/media/alloy-mark.svg?v=blue" alt="" width={32} height={32} />
           Alloy<span>by Foundry</span>
         </Link>
@@ -131,6 +128,8 @@ function AlloyContent() {
         </Empty>
       </div>
     );
+  const accountPage = location.pathname === alloyPath("/alloy/settings/account") ? <AccountSettings /> : location.pathname === alloyPath("/alloy/settings/security") ? <Security /> : location.pathname === alloyPath("/alloy/settings/agreements") ? <Agreements /> : undefined;
+  if (accountPage) return <div className="alloy-app"><header className="alloy-account-header alloy-page"><Link className="alloy-wordmark" to={alloyPath("/alloy")}>Alloy<span>by Foundry</span></Link></header><main className="alloy-page" id="alloy-main">{accountPage}</main></div>;
   return (
     <AlloyPreferencesProvider key={person.id}>
       <AlloyMembershipBoundary><Shell /></AlloyMembershipBoundary>
@@ -159,7 +158,7 @@ function HubSelector({ hubs, selected, next, loading, loadMore }: { hubs: Commun
   const choices = [...new Map([...hubs, ...(selected && selected.joined !== false ? [selected] : [])].map(hub => [hub.id, hub])).values()];
   return <div className="alloy-hub-selector">
     <button type="button" className="alloy-hub-trigger" aria-label={selected ? `Switch Hub: ${selected.name}` : "Switch Hub"} aria-haspopup="menu" aria-expanded={!!anchor} onClick={event => { const trigger = event.currentTarget; setAnchor(current => current ? null : trigger); }} onKeyDown={event => { if (event.key === "ArrowDown") { event.preventDefault(); setAnchor(event.currentTarget); } }}><Stack size={20} /><span>{selected?.name || "Your Hubs"}</span>{!!selected?.unread && <span className="alloy-hub-unread" aria-label={`${selected.unread} Unread`}>{selected.unread > 99 ? "99+" : selected.unread}</span>}<CaretDown size={16} /></button>
-    <ActionPopover anchor={anchor} title="Your Hubs" close={() => setAnchor(null)} menu placement="bottom" width={310} className="alloy-hub-menu" topLayer><h2>Your Hubs</h2><nav aria-label="Switch Hub">{choices.map(hub => <Link key={hub.id} role="menuitem" tabIndex={-1} to={`/alloy/communities/${hub.id}`} aria-current={hub.id === selected?.id ? "page" : undefined}><span><strong>{hub.name}</strong><small>{spaceTypeLabel(hub.template)}</small></span>{!!hub.unread && <span className="alloy-hub-unread" aria-label={`${hub.unread} Unread`}>{hub.unread > 99 ? "99+" : hub.unread}</span>}</Link>)}</nav>{!choices.length && <p>{loading ? "Loading Hubs…" : "No Joined Hubs"}</p>}{next && <button type="button" role="menuitem" tabIndex={-1} className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(loadMore)}>{action.pending ? "Loading…" : "More Hubs"}</button>}<ErrorNotice error={action.error} /><div className="alloy-hub-menu-actions"><Link role="menuitem" tabIndex={-1} to="/alloy/communities"><UsersThree size={16} />Explore Hubs</Link><Link role="menuitem" tabIndex={-1} to="/alloy/communities/new"><Plus size={16} />Create a Hub</Link></div></ActionPopover>
+    <ActionPopover anchor={anchor} title="Your Hubs" close={() => setAnchor(null)} menu placement="bottom" width={310} className="alloy-hub-menu" topLayer><h2>Your Hubs</h2><nav aria-label="Switch Hub">{choices.map(hub => <Link key={hub.id} role="menuitem" tabIndex={-1} to={alloyPath(`/alloy/communities/${hub.id}`)} aria-current={hub.id === selected?.id ? "page" : undefined}><span><strong>{hub.name}</strong><small>{spaceTypeLabel(hub.template)}</small></span>{!!hub.unread && <span className="alloy-hub-unread" aria-label={`${hub.unread} Unread`}>{hub.unread > 99 ? "99+" : hub.unread}</span>}</Link>)}</nav>{!choices.length && <p>{loading ? "Loading Hubs…" : "No Joined Hubs"}</p>}{next && <button type="button" role="menuitem" tabIndex={-1} className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(loadMore)}>{action.pending ? "Loading…" : "More Hubs"}</button>}<ErrorNotice error={action.error} /><div className="alloy-hub-menu-actions"><Link role="menuitem" tabIndex={-1} to={alloyPath("/alloy/communities")}><UsersThree size={16} />Explore Hubs</Link><Link role="menuitem" tabIndex={-1} to={alloyPath("/alloy/communities/new")}><Plus size={16} />Create a Hub</Link></div></ActionPopover>
   </div>;
 }
 function Shell() {
@@ -222,8 +221,8 @@ function Shell() {
   }, [location.key]);
   const toggle = useRef<HTMLButtonElement>(null),
     back = useRef<HTMLButtonElement>(null);
-  const conversationRoute = useMatch("/alloy/messages/:conversationId");
-  const spaceRoute = useMatch("/alloy/communities/:communityId/*");
+  const conversationRoute = useMatch(alloyPath("/alloy/messages/:conversationId"));
+  const spaceRoute = useMatch(alloyPath("/alloy/communities/:communityId/*"));
   const conversationId = conversationRoute?.params.conversationId;
   const current = home?.conversations.find((c) => c.id === conversationId) || routeContext?.conversation;
   const communityId =
@@ -232,17 +231,17 @@ function Shell() {
       ? spaceRoute?.params.communityId
       : undefined);
   const messagesRoute =
-    location.pathname === "/alloy/messages" ||
-    location.pathname.startsWith("/alloy/messages/") ||
-    location.pathname === "/alloy/search" && new URLSearchParams(location.search).get("scope") === "messages";
+    location.pathname === alloyPath("/alloy/messages") ||
+    location.pathname.startsWith(alloyPath("/alloy/messages/")) ||
+    location.pathname === alloyPath("/alloy/search") && new URLSearchParams(location.search).get("scope") === "messages";
   // Ownership must resolve before a channel can be classified as a personal conversation.
   const primaryDestination = communityId
     ? `space:${communityId}`
     : messagesRoute && (!conversationId || conversationId === "new" || (current && isDirectConversation(current)))
       ? "messages"
-      : location.pathname === "/alloy/flux"
+      : location.pathname === alloyPath("/alloy/flux")
         ? "flux"
-      : /^\/alloy\/?$/.test(location.pathname)
+      : /^\/alloy\/?$/.test(legacyAlloyPath(location.pathname))
         ? "home"
         : undefined;
   usePageScroll("#alloy-main");
@@ -257,23 +256,23 @@ function Shell() {
   const contextLabel = privateConversation ? "Opening Conversation…" : "Opening Hub…";
   const communities = home?.communities.filter((c) => c.joined !== false) || [];
   const params = new URLSearchParams(location.search);
-  const title = location.pathname.startsWith("/alloy/settings")
+  const title = location.pathname.startsWith(alloyPath("/alloy/settings"))
     ? "Settings"
-    : location.pathname.startsWith("/alloy/files")
+    : location.pathname.startsWith(alloyPath("/alloy/files"))
       ? "My Files"
-    : location.pathname === "/alloy/people"
+    : location.pathname === alloyPath("/alloy/people")
       ? "People"
-    : location.pathname === "/alloy/messages/new"
+    : location.pathname === alloyPath("/alloy/messages/new")
       ? "New Conversation"
-    : location.pathname === "/alloy/flux"
+    : location.pathname === alloyPath("/alloy/flux")
       ? "Flux AI"
-    : location.pathname.startsWith("/alloy/search")
+    : location.pathname.startsWith(alloyPath("/alloy/search"))
       ? params.get("scope") === "messages" ? "Search Direct Messages" : "Search"
       : community
         ? community.name
-        : location.pathname.startsWith("/alloy/messages")
+        : location.pathname.startsWith(alloyPath("/alloy/messages"))
           ? privateConversation && current && !isDirectConversation(current) ? "Conversation" : "Direct Messages"
-          : location.pathname.startsWith("/alloy/communities")
+          : location.pathname.startsWith(alloyPath("/alloy/communities"))
             ? "Hubs"
             : "Home Base";
   useEffect(() => {
@@ -312,7 +311,7 @@ function Shell() {
   const foundryLink = (
     <Link
       className="alloy-foundry-link"
-      to="/"
+      to="https://joinfoundry.xyz"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Open Foundry (Opens in a New Tab)"
@@ -320,7 +319,7 @@ function Shell() {
       Foundry <ArrowUpRight size={18} />
     </Link>
   );
-  const fallbackCrumbs:AlloyBreadcrumb[] = community ? [{label:"Hubs",to:"/alloy/communities"},{label:community.name,to:`/alloy/communities/${community.id}`},{label:current?.subject || (location.pathname.includes("/settings") ? "Settings" : params.get("view")==="board" ? "Kanban Board" : params.get("view")==="work" ? "Workbench" : "Briefing")},...(location.pathname.endsWith("/ownership")?[{label:"Transfer Ownership"}]:[])] : contextPending ? [{label:contextLabel}] : location.pathname.startsWith("/alloy/settings") ? [{label:"Settings",to:"/alloy/settings"},{label:location.pathname.endsWith("/notifications")?"Notifications":location.pathname.endsWith("/communication")?"Communication":location.pathname.endsWith("/account")?"Account":"Appearance"}] : privateConversation&&current ? [{label:"Direct Messages",to:"/alloy/messages"},{label:current.subject}] : location.pathname==="/alloy/messages/new" ? [{label:"Direct Messages",to:"/alloy/messages"},{label:"New Conversation"}] : location.pathname==="/alloy/communities" ? [{label:"Hubs",to:"/alloy/communities"},{label:"Explore"}] : location.pathname==="/alloy/communities/new" ? [{label:"Hubs",to:"/alloy/communities"},{label:"Create a Hub"}] : location.pathname.startsWith("/alloy/invites/") ? [{label:"Invitation"}] : [{label:title}];
+  const fallbackCrumbs:AlloyBreadcrumb[] = community ? [{label:"Hubs",to:alloyPath("/alloy/communities")},{label:community.name,to:alloyPath(`/alloy/communities/${community.id}`)},{label:current?.subject || (location.pathname.includes("/settings") ? "Settings" : params.get("view")==="board" ? "Kanban Board" : params.get("view")==="work" ? "Workbench" : "Briefing")},...(location.pathname.endsWith("/ownership")?[{label:"Transfer Ownership"}]:[])] : contextPending ? [{label:contextLabel}] : location.pathname.startsWith(alloyPath("/alloy/settings")) ? [{label:"Settings",to:alloyPath("/alloy/settings")},{label:location.pathname.endsWith("/notifications")?"Notifications":location.pathname.endsWith("/communication")?"Communication":location.pathname.endsWith("/account")?"Account":"Appearance"}] : privateConversation&&current ? [{label:"Direct Messages",to:alloyPath("/alloy/messages")},{label:current.subject}] : location.pathname===alloyPath("/alloy/messages/new") ? [{label:"Direct Messages",to:alloyPath("/alloy/messages")},{label:"New Conversation"}] : location.pathname===alloyPath("/alloy/communities") ? [{label:"Hubs",to:alloyPath("/alloy/communities")},{label:"Explore"}] : location.pathname===alloyPath("/alloy/communities/new") ? [{label:"Hubs",to:alloyPath("/alloy/communities")},{label:"Create a Hub"}] : location.pathname.startsWith(alloyPath("/alloy/invites/")) ? [{label:"Invitation"}] : [{label:title}];
   const crumbs=pageContext?.key===location.key?pageContext.crumbs:fallbackCrumbs;
   if (!settings.appearanceReady) return <main id="alloy-main" className="alloy-app alloy-gate alloy-appearance-pending" tabIndex={-1}>
     {settings.error ? <ErrorNotice error={settings.error} retry={() => void settings.refresh()} /> : <Loading label="Loading Your Alloy Settings…" />}
@@ -342,41 +341,41 @@ function Shell() {
       <a className="alloy-skip" href="#alloy-main">
         Skip to content
       </a>
-      <Link className="alloy-shell-brand" to="/alloy" aria-label="Alloy Home Base"><img src="/media/alloy-mark.svg?v=blue" alt="" width={32} height={32} /><span>alloy</span></Link>
+      <Link className="alloy-shell-brand" to={alloyPath("/alloy")} aria-label="Alloy Home Base"><img src="/media/alloy-mark.svg?v=blue" alt="" width={32} height={32} /><span>alloy</span></Link>
       <header className="alloy-toolbar alloy-context-toolbar" data-context-pending={contextPending || undefined} aria-busy={contextPending || undefined}>
         {mobileNavigation}
         <nav className="alloy-context-path" aria-label="Current Location">{crumbs.map((crumb,index)=><span className="alloy-breadcrumb" key={`${index}:${crumb.label}`}>{index>0&&<span aria-hidden="true">/</span>}{crumb.to&&index<crumbs.length-1?<Link to={crumb.to}>{crumb.label}</Link>:<strong>{crumb.label}</strong>}</span>)}</nav>
-        <div className="alloy-context-actions">{community && <div className="alloy-hub-context-actions"><div className="alloy-member-stack" aria-hidden="true">{community.memberProfiles?.slice(0,3).map(member => <Avatar key={member.id} person={member} small />)}</div><Link className="alloy-secondary" to={`/alloy/communities/${community.id}/settings/members`}><UsersThree size={18} /><span>Members</span></Link></div>}{foundryLink}</div>
+        <div className="alloy-context-actions">{community && <div className="alloy-hub-context-actions"><div className="alloy-member-stack" aria-hidden="true">{community.memberProfiles?.slice(0,3).map(member => <Avatar key={member.id} person={member} small />)}</div><Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}/settings/members`)}><UsersThree size={18} /><span>Members</span></Link></div>}{foundryLink}</div>
       </header>
       <aside className="alloy-sidebar" id="alloy-navigation" aria-label="Your Alloy" onClick={event => {
         if (navigationOpen && (event.target as Element).closest("a[href]")) { setNavigationOpen(false); requestAnimationFrame(() => document.getElementById("alloy-main")?.focus()); }
       }}>
         <button ref={back} className="alloy-navigation-back" onClick={returnToContent}><ArrowLeft size={18} />Back to Content</button>
-        <form className="alloy-toolbar-search alloy-sidebar-search" role="search" onSubmit={event => { event.preventDefault(); navigate(`/alloy/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`); }}><MagnifyingGlass size={18} /><input ref={searchField} type="search" aria-label="Search Alloy" aria-keyshortcuts={searchShortcut} placeholder="Search Alloy" value={query} onChange={event => setQuery(event.target.value)} /></form>
+        <form className="alloy-toolbar-search alloy-sidebar-search" role="search" onSubmit={event => { event.preventDefault(); navigate(alloyPath(`/alloy/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`)); }}><MagnifyingGlass size={18} /><input ref={searchField} type="search" aria-label="Search Alloy" aria-keyshortcuts={searchShortcut} placeholder="Search Alloy" value={query} onChange={event => setQuery(event.target.value)} /></form>
         <div className="alloy-sidebar-scroll">
           <nav className="alloy-workspace-nav" aria-label="Workspace">
-            <Link to="/alloy" className={primaryDestination === "home" ? "active" : undefined} aria-current={primaryDestination === "home" ? "page" : undefined}><House size={20} /><span>Home Base</span></Link>
-            <Link to="/alloy/messages" className={primaryDestination === "messages" && current?.service !== "flux" ? "active" : undefined} aria-current={primaryDestination === "messages" && current?.service !== "flux" ? "page" : undefined}><ChatCircle size={20} /><span>Direct Messages</span>{unread > 0 && <span className="alloy-sidebar-unread" aria-label={`${unread} Unread`}>{unread > 99 ? "99+" : unread}</span>}</Link>
-            <NavLink to="/alloy/people"><UsersThree size={20} /><span>People</span></NavLink>
+            <Link to={alloyPath("/alloy")} className={primaryDestination === "home" ? "active" : undefined} aria-current={primaryDestination === "home" ? "page" : undefined}><House size={20} /><span>Home Base</span></Link>
+            <Link to={alloyPath("/alloy/messages")} className={primaryDestination === "messages" && current?.service !== "flux" ? "active" : undefined} aria-current={primaryDestination === "messages" && current?.service !== "flux" ? "page" : undefined}><ChatCircle size={20} /><span>Direct Messages</span>{unread > 0 && <span className="alloy-sidebar-unread" aria-label={`${unread} Unread`}>{unread > 99 ? "99+" : unread}</span>}</Link>
+            <NavLink to={alloyPath("/alloy/people")}><UsersThree size={20} /><span>People</span></NavLink>
           </nav>
           <section className="alloy-sidebar-hubs" aria-label={community ? "Selected Hub" : "Your Hubs"}>
             {community && <h2 className="alloy-sidebar-section-label">Hub</h2>}
             <HubSelector hubs={communities} selected={community} next={home?.pages?.hubs} loading={loading} loadMore={() => loadPage("hubs", undefined, home?.pages?.hubs)} />
             {community && <nav className="alloy-sidebar-space" aria-label={`${community.name} navigation`}>
-              <Link to={`/alloy/communities/${community.id}`} className={!current && !params.get("view") && !location.pathname.includes("/settings") ? "active" : undefined} aria-current={!current && !params.get("view") && !location.pathname.includes("/settings") ? "page" : undefined}><FileText size={20} /><span>Briefing</span></Link>
-              <Link to={`/alloy/communities/${community.id}?view=work`} className={params.get("view") === "work" || params.has("artifact") ? "active" : undefined} aria-current={params.get("view") === "work" || params.has("artifact") ? "page" : undefined}><Cube size={20} /><span>Workbench</span></Link>
-              <Link to={`/alloy/communities/${community.id}?view=board`} className={params.get("view") === "board" ? "active" : undefined} aria-current={params.get("view") === "board" ? "page" : undefined}><Kanban size={20} /><span>Kanban Board</span></Link>
+              <Link to={alloyPath(`/alloy/communities/${community.id}`)} className={!current && !params.get("view") && !location.pathname.includes("/settings") ? "active" : undefined} aria-current={!current && !params.get("view") && !location.pathname.includes("/settings") ? "page" : undefined}><FileText size={20} /><span>Briefing</span></Link>
+              <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)} className={params.get("view") === "work" || params.has("artifact") ? "active" : undefined} aria-current={params.get("view") === "work" || params.has("artifact") ? "page" : undefined}><Cube size={20} /><span>Workbench</span></Link>
+              <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)} className={params.get("view") === "board" ? "active" : undefined} aria-current={params.get("view") === "board" ? "page" : undefined}><Kanban size={20} /><span>Kanban Board</span></Link>
               <button type="button" className="alloy-rooms-trigger" aria-expanded={roomsOpen} aria-controls="alloy-context-rooms" onClick={() => { setRoomsOpen(open => !open); if (!Object.hasOwn(home?.pages || {}, `rooms:${community.id}`)) void paging.run(() => loadPage("rooms", community.id)); }}><ChatCircle size={20} /><span>Rooms</span><CaretDown size={16} /></button>
-              {roomsOpen && <div id="alloy-context-rooms" className="alloy-context-rooms">{home?.conversations.filter(room => room.communityId === community.id).map(room => <NavLink key={room.id} to={`/alloy/messages/${room.id}`}><Hash size={18} /><span className="alloy-room-label"><span>{room.subject}</span>{room.fluxEnabled && <img src={FLUX_AVATAR} className="alloy-room-flux" width={16} height={16} alt="Flux Enabled" />}</span>{room.unread > 0 && <span className="alloy-sidebar-unread">{room.unread > 99 ? "99+" : room.unread}</span>}</NavLink>)}
-                {paging.pending && <p role="status">Loading Rooms…</p>}{home?.pages?.[`rooms:${community.id}`] && <button type="button" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("rooms", community.id, home.pages?.[`rooms:${community.id}`]))}>More Rooms</button>}{community.permissions?.manageRooms && <Link to={`/alloy/communities/${community.id}/settings/rooms`}><Plus size={18} />Manage Rooms</Link>}
+              {roomsOpen && <div id="alloy-context-rooms" className="alloy-context-rooms">{home?.conversations.filter(room => room.communityId === community.id).map(room => <NavLink key={room.id} to={alloyPath(`/alloy/messages/${room.id}`)}><Hash size={18} /><span className="alloy-room-label"><span>{room.subject}</span>{room.fluxEnabled && <img src={FLUX_AVATAR} className="alloy-room-flux" width={16} height={16} alt="Flux Enabled" />}</span>{room.unread > 0 && <span className="alloy-sidebar-unread">{room.unread > 99 ? "99+" : room.unread}</span>}</NavLink>)}
+                {paging.pending && <p role="status">Loading Rooms…</p>}{home?.pages?.[`rooms:${community.id}`] && <button type="button" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("rooms", community.id, home.pages?.[`rooms:${community.id}`]))}>More Rooms</button>}{community.permissions?.manageRooms && <Link to={alloyPath(`/alloy/communities/${community.id}/settings/rooms`)}><Plus size={18} />Manage Rooms</Link>}
               </div>}
             </nav>}
             <ErrorNotice error={paging.error} />
           </section>
           <nav className="alloy-workspace-nav alloy-sidebar-tools" aria-label="Tools">
-            <Link to="/alloy/templates"><FileText size={20} /><span>Templates</span></Link><Link to="/alloy/analytics"><Stack size={20} /><span>Analytics</span></Link>
-            <NavLink to="/alloy/files"><FolderOpen size={20} /><span>My Files</span></NavLink>
-            <Link to="/alloy/messages/new?to=flux-ai" className={primaryDestination === "flux" || current?.service === "flux" ? "active" : undefined} aria-current={primaryDestination === "flux" || current?.service === "flux" ? "page" : undefined}><img src={FLUX_AVATAR} alt="" width={24} height={24} /><span>Flux AI</span></Link>
+            <Link to={alloyPath("/alloy/templates")}><FileText size={20} /><span>Templates</span></Link><Link to={alloyPath("/alloy/analytics")}><Stack size={20} /><span>Analytics</span></Link>
+            <NavLink to={alloyPath("/alloy/files")}><FolderOpen size={20} /><span>My Files</span></NavLink>
+            <Link to={alloyPath("/alloy/messages/new?to=flux-ai")} className={primaryDestination === "flux" || current?.service === "flux" ? "active" : undefined} aria-current={primaryDestination === "flux" || current?.service === "flux" ? "page" : undefined}><img src={FLUX_AVATAR} alt="" width={24} height={24} /><span>Flux AI</span></Link>
           </nav>
         </div>
       </aside>
@@ -394,7 +393,7 @@ function Shell() {
           }
         }}
       >
-        <Link to="/alloy/settings" className="alloy-sidebar-profile">
+        <Link to={alloyPath("/alloy/settings")} className="alloy-sidebar-profile">
           <Avatar person={person} />
           <span>
             <strong>{person.name}</strong>
@@ -441,10 +440,6 @@ function Shell() {
               path="settings/communication"
               element={<AlloySettings section="communication" />}
             />
-            <Route
-              path="settings/account"
-              element={<AlloySettings section="account" />}
-            />
             <Route path="invites/:inviteId" element={<InviteScreen />} />
             <Route path="live" element={<LiveScreen />} />
             <Route path="search" element={<SearchScreen />} />
@@ -454,7 +449,7 @@ function Shell() {
               path="*"
               element={
                 <Empty title="This Page Is Unavailable">
-                  <Link to="/alloy">Back to Home Base</Link>
+                  <Link to={alloyPath("/alloy")}>Back to Home Base</Link>
                 </Empty>
               }
             />
@@ -480,7 +475,7 @@ function AlloyAccountMenu() {
     const close = (event: KeyboardEvent) => { if (menu.current?.open && shouldDismissOnEscape(event, menu.current)) { event.preventDefault(); menu.current.open = false; menu.current.querySelector("summary")?.focus(); } };
     document.addEventListener("keydown", close); return () => document.removeEventListener("keydown", close);
   }, []);
-  return <details ref={menu} className="alloy-account-menu" data-shortcut-boundary><summary className="alloy-icon" aria-label="Account Menu"><GearSix size={18} /></summary><div className="alloy-account-actions"><Link to="/alloy/settings" onClick={() => { if (menu.current) menu.current.open = false; }}>Settings</Link><button disabled={pending} onClick={() => void logout(false)}>{pending ? "Signing Out…" : "Sign Out"}</button><button disabled={pending} onClick={() => void logout(true)}>Sign Out of Both Apps</button>{error && <p role="alert">{error}</p>}</div></details>;
+  return <details ref={menu} className="alloy-account-menu" data-shortcut-boundary><summary className="alloy-icon" aria-label="Account Menu"><GearSix size={18} /></summary><div className="alloy-account-actions"><Link to={alloyPath("/alloy/settings")} onClick={() => { if (menu.current) menu.current.open = false; }}>Settings</Link><button disabled={pending} onClick={() => void logout(false)}>{pending ? "Signing Out…" : "Sign Out"}</button><button disabled={pending} onClick={() => void logout(true)}>Sign Out of Both Apps</button>{error && <p role="alert">{error}</p>}</div></details>;
 }
 function HomeScreen() {
   const location = useLocation();
@@ -530,28 +525,28 @@ function HomeScreen() {
   const alerts = conversations.filter(conversation => conversation.alert && conversation.requestState !== "pending");
   const radarCount = attentionCount + alerts.length;
   const radarRows:ReactNode[] = [
-    ...home.requests.map(item => <Link className="alloy-radar-row" key={item.id} to={`/alloy/messages/${item.conversationId}?panel=request&request=${encodeURIComponent(item.id)}`}><ChatCircle size={32} /><span className="alloy-radar-copy"><strong>{item.title}</strong><small>{item.kind === "review" ? "Closer Look Request" : "Help Wanted"}</small><span>{item.body}</span></span><Status value={item.state} /><ArrowUpRight size={18} /></Link>),
+    ...home.requests.map(item => <Link className="alloy-radar-row" key={item.id} to={alloyPath(`/alloy/messages/${item.conversationId}?panel=request&request=${encodeURIComponent(item.id)}`)}><ChatCircle size={32} /><span className="alloy-radar-copy"><strong>{item.title}</strong><small>{item.kind === "review" ? "Closer Look Request" : "Help Wanted"}</small><span>{item.body}</span></span><Status value={item.state} /><ArrowUpRight size={18} /></Link>),
     ...invitations.map(item => <div className="alloy-radar-row" id={`alloy-request-${item.id}`} tabIndex={-1} key={item.id}><UsersThree size={32} /><span className="alloy-radar-copy"><strong>{item.subject}</strong><small>Conversation Invitation</small></span><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(item.id, "accept"))}>Accept</button><button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => alloyApi.conversationAction(item.id, "decline"))}>Decline</button></div></div>),
-    ...(home.invites || []).map(invite => <Link key={invite.id} className="alloy-radar-row" to={`/alloy/invites/${invite.id}`}><Stack size={32} /><span className="alloy-radar-copy"><strong>{invite.communityName || "Hub Invitation"}</strong><small>Review Invitation</small></span><ArrowUpRight size={18} /></Link>),
-    ...pending.map(conversation => <Link key={`request:${conversation.id}`} className="alloy-radar-row" to={`/alloy/messages/${conversation.id}`}><ConversationAvatar conversation={conversation} /><span className="alloy-radar-copy"><strong>{conversation.subject}</strong><small>Direct Message Request</small><span>{conversation.lastMessage}</span></span><ArrowUpRight size={18} /></Link>),
-    ...alerts.map(conversation => <Link key={`alert:${conversation.id}`} className="alloy-radar-row" to={`/alloy/messages/${conversation.id}?message=${encodeURIComponent(conversation.alert!.id)}`}><span className="alloy-radar-dot" /><ConversationAvatar conversation={conversation} /><span className="alloy-radar-copy"><strong>{conversation.subject}</strong><small>{conversation.communityId ? communities.find(hub => hub.id === conversation.communityId)?.name || "Hub Room" : "Direct Message"}</small><span>{conversation.alert!.body}</span></span><ArrowUpRight size={18} /></Link>)
+    ...(home.invites || []).map(invite => <Link key={invite.id} className="alloy-radar-row" to={alloyPath(`/alloy/invites/${invite.id}`)}><Stack size={32} /><span className="alloy-radar-copy"><strong>{invite.communityName || "Hub Invitation"}</strong><small>Review Invitation</small></span><ArrowUpRight size={18} /></Link>),
+    ...pending.map(conversation => <Link key={`request:${conversation.id}`} className="alloy-radar-row" to={alloyPath(`/alloy/messages/${conversation.id}`)}><ConversationAvatar conversation={conversation} /><span className="alloy-radar-copy"><strong>{conversation.subject}</strong><small>Direct Message Request</small><span>{conversation.lastMessage}</span></span><ArrowUpRight size={18} /></Link>),
+    ...alerts.map(conversation => <Link key={`alert:${conversation.id}`} className="alloy-radar-row" to={alloyPath(`/alloy/messages/${conversation.id}?message=${encodeURIComponent(conversation.alert!.id)}`)}><span className="alloy-radar-dot" /><ConversationAvatar conversation={conversation} /><span className="alloy-radar-copy"><strong>{conversation.subject}</strong><small>{conversation.communityId ? communities.find(hub => hub.id === conversation.communityId)?.name || "Hub Room" : "Direct Message"}</small><span>{conversation.alert!.body}</span></span><ArrowUpRight size={18} /></Link>)
   ];
   return <div className="alloy-page alloy-home-page">
     <div className="alloy-home-layout">
       <div className="alloy-home-primary">
-        <header className="alloy-home-header"><h1>Home Base</h1><p>Conversations, contributions, and the people you build with.</p><div className="alloy-actions"><Link className="alloy-primary" to="/alloy/messages/new"><Plus size={18} />New Conversation</Link><Link className="alloy-text-action" to="/alloy/communities">Explore Hubs <ArrowUpRight size={18} /></Link><Link className="alloy-text-action" to="/workspace/saved?tab=organizer" target="_blank" rel="noopener noreferrer">Opportunity Organizer in Foundry <ArrowUpRight size={18} /><span className="sr-only"> (opens in a new tab)</span></Link></div></header>
+        <header className="alloy-home-header"><h1>Home Base</h1><p>Conversations, contributions, and the people you build with.</p><div className="alloy-actions"><Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}><Plus size={18} />New Conversation</Link><Link className="alloy-text-action" to={alloyPath("/alloy/communities")}>Explore Hubs <ArrowUpRight size={18} /></Link><Link className="alloy-text-action" to="/workspace/saved?tab=organizer" target="_blank" rel="noopener noreferrer">Opportunity Organizer in Foundry <ArrowUpRight size={18} /><span className="sr-only"> (opens in a new tab)</span></Link></div></header>
         <ErrorNotice error={action.error || activity.error || paging.error} retry={() => void activity.refresh()} />
         {activity.loading && !activity.data && <Loading label="Loading Activity…" />}
         <section className="alloy-section alloy-home-attention"><div className="alloy-section-title"><h2>On Your Radar</h2>{radarCount > 0 && <span className="sr-only">{radarCount} items</span>}{radarRows.length>3&&<button className="alloy-text-action" aria-expanded={allRadar} aria-controls="alloy-home-radar" onClick={()=>setAllRadar(value=>!value)}>{allRadar?"Show less":"View all"}</button>}</div><div className="alloy-radar-list" id="alloy-home-radar">
           {radarRows.slice(0,allRadar?undefined:3)}
           {!radarCount && !activity.loading && !activity.error && <p className="alloy-muted">You’re all caught up.</p>}
         </div>{activity.data?.next && <button className="alloy-secondary" disabled={paging.pending} onClick={() => void paging.run(loadMore)}>Load More Activity</button>}</section>
-        <section className="alloy-section alloy-home-recent" aria-labelledby="alloy-home-recent-title"><div className="alloy-section-title"><h2 id="alloy-home-recent-title">Recent Direct Messages</h2><Link to="/alloy/messages" aria-label="All Direct Messages">View all <ArrowUpRight size={20} /></Link></div><div className="alloy-home-conversation-list">{recentConversations.filter(conversation=>conversation.requestState!=="pending").slice(0,3).map(conversation => <ConversationRow key={conversation.id} conversation={conversation} showDestination />)}{!recentConversations.length && <p className="alloy-muted">Start a conversation when you’re ready.</p>}</div></section>
+        <section className="alloy-section alloy-home-recent" aria-labelledby="alloy-home-recent-title"><div className="alloy-section-title"><h2 id="alloy-home-recent-title">Recent Direct Messages</h2><Link to={alloyPath("/alloy/messages")} aria-label="All Direct Messages">View all <ArrowUpRight size={20} /></Link></div><div className="alloy-home-conversation-list">{recentConversations.filter(conversation=>conversation.requestState!=="pending").slice(0,3).map(conversation => <ConversationRow key={conversation.id} conversation={conversation} showDestination />)}{!recentConversations.length && <p className="alloy-muted">Start a conversation when you’re ready.</p>}</div></section>
         <NextSteps />
       </div>
       <aside className="alloy-home-supporting">
-        <section className="alloy-section"><div className="alloy-section-title"><h2>Your Hubs</h2></div><div className="alloy-home-community-grid">{communities.slice(0,3).map(community => <Link className="alloy-home-community" to={`/alloy/communities/${community.id}`} key={community.id}><div className="alloy-home-community-artwork">{community.artworkMediaId ? <CommunityArtwork mediaId={community.artworkMediaId} name={community.name} /> : <span className="alloy-community-initials" aria-hidden="true">{communityInitials(community.name)}</span>}</div><div className="alloy-home-community-copy"><h3>{community.name}</h3><p>{spaceTypeLabel(community.template)}</p></div>{!!community.unread && <span className="alloy-sidebar-unread" aria-label={`${community.unread} Unread`}>{community.unread > 99 ? "99+" : community.unread}</span>}<ArrowRight size={20} aria-hidden="true" /></Link>)}{!communities.length && <p className="alloy-muted">Your joined Hubs will appear here.</p>}</div><Link className="alloy-home-browse" to="/alloy/communities">Explore Hubs <ArrowUpRight size={18} /></Link></section>
-        <section className="alloy-section alloy-home-work"><div className="alloy-section-title"><h2>Workbench</h2></div><p className="alloy-muted">Recent contributions</p><div className="alloy-home-work-grid">{artifacts.slice(0,2).map(artifact => <Link className="alloy-home-work-card" to={`/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}`} key={artifact.id}><Cube size={28} /><div><h3>{artifact.title}</h3><p>{conversations.find(conversation => conversation.id === artifact.conversationId)?.subject} · Iteration {artifact.latestVersion}</p></div><ArrowUpRight size={18} /></Link>)}{!artifacts.length && <p className="alloy-muted">Contributions shared with you will appear here.</p>}</div></section>
+        <section className="alloy-section"><div className="alloy-section-title"><h2>Your Hubs</h2></div><div className="alloy-home-community-grid">{communities.slice(0,3).map(community => <Link className="alloy-home-community" to={alloyPath(`/alloy/communities/${community.id}`)} key={community.id}><div className="alloy-home-community-artwork">{community.artworkMediaId ? <CommunityArtwork mediaId={community.artworkMediaId} name={community.name} /> : <span className="alloy-community-initials" aria-hidden="true">{communityInitials(community.name)}</span>}</div><div className="alloy-home-community-copy"><h3>{community.name}</h3><p>{spaceTypeLabel(community.template)}</p></div>{!!community.unread && <span className="alloy-sidebar-unread" aria-label={`${community.unread} Unread`}>{community.unread > 99 ? "99+" : community.unread}</span>}<ArrowRight size={20} aria-hidden="true" /></Link>)}{!communities.length && <p className="alloy-muted">Your joined Hubs will appear here.</p>}</div><Link className="alloy-home-browse" to={alloyPath("/alloy/communities")}>Explore Hubs <ArrowUpRight size={18} /></Link></section>
+        <section className="alloy-section alloy-home-work"><div className="alloy-section-title"><h2>Workbench</h2></div><p className="alloy-muted">Recent contributions</p><div className="alloy-home-work-grid">{artifacts.slice(0,2).map(artifact => <Link className="alloy-home-work-card" to={alloyPath(`/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}`)} key={artifact.id}><Cube size={28} /><div><h3>{artifact.title}</h3><p>{conversations.find(conversation => conversation.id === artifact.conversationId)?.subject} · Iteration {artifact.latestVersion}</p></div><ArrowUpRight size={18} /></Link>)}{!artifacts.length && <p className="alloy-muted">Contributions shared with you will appear here.</p>}</div></section>
       </aside>
     </div>
   </div>;
@@ -575,7 +570,7 @@ function LiveScreen() {
         </div>
       ) : (
         <Empty title="Your Conversations Will Appear Here">
-          <Link to="/alloy/messages">Start a Conversation</Link>
+          <Link to={alloyPath("/alloy/messages")}>Start a Conversation</Link>
         </Empty>
       )}
     </div>

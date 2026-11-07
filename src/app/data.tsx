@@ -1,7 +1,8 @@
 import { PageNavigation } from "../components/PageNavigation";
 import { isLocalMockMode, isDemoMode } from "../services/api";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { useNavigate } from "../components/ApplicationNavigation";
 import type { ViewData } from "../domain/models";
 import { readData, type DataPage, type DataQuery, type DataScope } from "../services/data";
 import { workspaceServices } from "../services/workspace";

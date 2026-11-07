@@ -1,6 +1,7 @@
 import { TemplateControls, useUpgradeDraft } from "../components/MembershipTools";
 import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
-import { Link, useBeforeUnload, useBlocker, useLocation, useSearchParams } from "react-router-dom";
+import { useBeforeUnload, useBlocker, useLocation, useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { Plus, DotsThree, DotsSixVertical, CalendarBlank, CheckSquare, X, Archive, ArrowUp, ArrowDown, MagnifyingGlass, SlidersHorizontal, Circle, Flag, UsersThree, Stack, Cube, ChatCircle, LinkSimple, ArrowUpRight } from "@phosphor-icons/react";
 import { ServiceError } from "../domain/models";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";

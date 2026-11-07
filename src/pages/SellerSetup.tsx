@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SetStateAction } from "react";
-import { Link, useBeforeUnload, useBlocker } from "react-router-dom";
+import { useBeforeUnload, useBlocker } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market, type StoreInput } from "../services/marketplace";
@@ -275,7 +276,7 @@ function SellerPaymentSetup({ readiness, beforeStart, application, profileId }: 
     {readiness.loading && !value && <Pending label="Checking Seller Setup…" />}
     <ErrorBox error={readiness.error} retry={() => void readiness.refresh()} />
     {value && <><ul><li>Identity: {value.identityReady ? "Verified" : "Verification Required"}</li><li>Seller agreement: {value.agreementReady ? "Current Agreement Signed" : "Acceptance Required"}</li><li>Payments: {value.paymentStatus === "ready" ? "Ready" : value.paymentStatus === "not-started" ? "Not Set Up" : "Needs Attention"}</li></ul>
-      {!value.identityReady && <Link className="text-link" to="/workspace/account?returnTo=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue#identity">Verify Identity in Account & Sign-In</Link>}
+      {!value.identityReady && <Link className="text-link" to="/workspace/security?returnTo=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue#identity">Verify Identity in Security</Link>}
       {!value.agreementReady && <p>Review and sign the current Marketplace Seller Agreement after verification.</p>}
       {!value.ready && <>
         {!value.available && <p className="info-box">Seller payment setup is currently unavailable. Your identity and agreement state are preserved; retry status later.</p>}
@@ -330,9 +331,9 @@ export function SellerIdentity({
         <p>
           <Link
             className="text-link"
-            to="/workspace/account?returnTo=%2Fworkspace%2Fstorefront#identity"
+            to="/workspace/security?returnTo=%2Fworkspace%2Fstorefront#identity"
           >
-            Verify Identity in Account & Sign-In
+            Verify Identity in Security
           </Link>
         </p>
       )}
