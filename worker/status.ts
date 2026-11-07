@@ -1,20 +1,15 @@
 import { PUBLIC_CRAWLER_GROUP } from "./crawler-policy";
-interface StatusEnv { SITEMAPS?: R2Bucket; API_BASE_URL: string; ASSETS: Fetcher }
-type State = "operational" | "degraded" | "unavailable" | "unknown";
-type Check = { id: string; state: State; checkedAt: string; detail: string; coverage: string };
-type Component = Check & { establishedAt?: string; lastOutcome?: State; candidate?: State; streak: number };
-type Incident = { id: string; title: string; components: string[]; state: string; createdAt: string; updatedAt: string; resolvedAt?: string; source: string; revision: number; updates: { id: string; body: string; state: string; at: string }[] };
-type Override = { component: string; state: State; reason: string; updatedAt: string; expiresAt: string };
-type Snapshot = { protocol: "foundry-status-v1"; slot: number; checkedAt: string; components: Component[]; incidents: Incident[]; overrides: Override[]; incidentDataAvailable: boolean; archiveRevisions?: Record<string, number> };
+import { names, states, validDate, type Check, type State, type Incident, type Snapshot } from "./status-model";
+import { historyRecord, recordHistory } from "./status-history";
+import { incidentHTML, overviewHTML, statusPage } from "./status-view";
+interface StatusEnv { SITEMAPS?: R2Bucket; API_BASE_URL: string; ASSETS: Fetcher; PAYMENT_JOB_SECRET?: string }
 const prefix = "service-status/v1/", currentKey = prefix + "current.json";
-const names: Record<string, string> = { foundry: "Foundry discovery", alloy: "Alloy workspace data", accounts: "Account API", learning: "Learning catalog", marketplace: "Marketplace catalog", delivery: "File authorization data", assets: "Foundry and Alloy web assets", payments: "Payment processing", providers: "Google and GitHub sign-in", flux: "Flux providers" };
-const states = new Set<State>(["operational", "degraded", "unavailable", "unknown"]);
-const monitored = ["foundry", "alloy", "accounts", "learning", "marketplace", "delivery"];
+const monitored = ["foundry", "alloy", "accounts", "learning", "marketplace", "delivery", "payments", "providers", "flux"];
 const iso = () => new Date().toISOString();
-const validDate = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
 const safeIncident = (value: any): value is Incident => value && /^incident-[a-f0-9-]{36}$|^auto-[a-z]+-\d+$/.test(value.id) && typeof value.title === "string" && value.title.length <= 140 && Array.isArray(value.components) && value.components.length <= 10 && value.components.every((id: string) => id in names) && ["investigating", "identified", "monitoring", "resolved"].includes(value.state) && validDate(value.createdAt) && validDate(value.updatedAt) && Array.isArray(value.updates) && value.updates.length <= 100 && value.updates.every((update: any) => typeof update.body === "string" && update.body.length <= 1600 && validDate(update.at));
 async function jsonResponse(response: Response, limit = 256000): Promise<any> {
-  if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json") || !response.body) throw new Error("Status source is unavailable.");
+  if (response.status >= 300 && response.status < 400) { await response.body?.cancel(); throw new Error("STATUS_SOURCE_REDIRECT"); }
+  if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json") || !response.body) { await response.body?.cancel(); throw new Error("Status source is unavailable."); }
   const reader = response.body.getReader(), decoder = new TextDecoder(); let bytes = 0, text = "";
   try { while (true) { const part = await reader.read(); if (part.done) break; bytes += part.value.byteLength; if (bytes > limit) { await reader.cancel(); throw new Error("Status source exceeded its response limit."); } text += decoder.decode(part.value, { stream: true }); } return JSON.parse(text + decoder.decode()); } finally { reader.releaseLock(); }
 }
@@ -29,7 +24,7 @@ async function snapshot(bucket?: R2Bucket) { return (await snapshotRecord(bucket
 async function archive(bucket: R2Bucket, incident: Incident) {
   if (!safeIncident(incident)) throw new Error("Invalid public incident.");
   const chronology = incident.id.startsWith("auto-") ? new Date(Number(incident.id.split("-").at(-1)) * 300000).toISOString() : incident.createdAt;
-  for (const key of [`${prefix}incidents/${incident.id}.json`, `${prefix}history/${chronology}__${incident.id}.json`]) {
+  for (const key of [`${prefix}incidents/${incident.id}.json`, `${prefix}history/${chronology}__${incident.id}.json`, `${prefix}timeline/${String(9999999999999 - Date.parse(chronology)).padStart(13, "0")}__${incident.id}.json`]) {
     let saved = false;
     for (let attempt = 0; attempt < 2; attempt++) {
       const current = await bucket.head(key), revision = Number(current?.customMetadata?.revision || 0), updatedAt = current?.customMetadata?.updatedAt || "";
@@ -41,26 +36,30 @@ async function archive(bucket: R2Bucket, incident: Incident) {
   }
 }
 /** One bounded scheduled monitor; no user accounts, charges or AI calls. */
-export async function monitorStatus(env: StatusEnv, scheduledTime: number) {
+async function collectAndPersist(env: StatusEnv, scheduledTime: number) {
   if (!env.SITEMAPS) throw new Error("The status snapshot storage binding is unavailable.");
-  const bucket = env.SITEMAPS, retained = await snapshotRecord(bucket), previous = retained?.value, slot = Math.floor(scheduledTime / 300000);
+  const bucket = env.SITEMAPS;
+  let retained: Awaited<ReturnType<typeof snapshotRecord>>;
+  try { retained = await snapshotRecord(bucket); } catch { retained = undefined; }
+  const currentHead = retained ? undefined : await bucket.head(currentKey);
+  const previous = retained?.value, slot = Math.floor(Date.now() / 300000);
   if (previous && previous.slot >= slot) return;
   const at = iso(), checks: Check[] = []; let remote: any, configured = false;
   try {
     const base = new URL(env.API_BASE_URL);
-    if (base.origin !== "https://api.joinfoundry.xyz") throw new Error("Unexpected status source.");
+    if (base.origin !== "https://api.joinfoundry.xyz" || !env.PAYMENT_JOB_SECRET) throw new Error("Unexpected status source or missing monitoring authorization.");
     configured = true;
-    remote = await jsonResponse(await fetch(new URL("/api/status/probe", base), { redirect: "error", signal: AbortSignal.timeout(12000), headers: { Accept: "application/json" } }));
+    remote = await jsonResponse(await fetch(new URL("/api/status/probe", base), { redirect: "manual", signal: AbortSignal.timeout(18000), headers: { Accept: "application/json", "X-Foundry-Monitor-Key": env.PAYMENT_JOB_SECRET, "User-Agent": "Foundry-Service-Monitor/1.0" } }));
     if (remote.protocol !== "foundry-status-v1" || !Array.isArray(remote.checks)) throw new Error("Unrecognized status response.");
     for (const id of monitored) {
       const value = remote.checks.find((row: any) => row.id === id);
-      if (!value || !states.has(value.state) || !validDate(value.checkedAt) || Math.abs(Date.now() - Date.parse(value.checkedAt)) > 120000 || typeof value.coverage !== "string" || value.coverage.length > 500 || typeof value.detail !== "string" || value.detail.length > 500) throw new Error("Invalid status check.");
-      checks.push({ id, state: value.state, checkedAt: value.checkedAt, detail: value.detail, coverage: value.coverage });
+      if (!value || !states.has(value.state) || !validDate(value.checkedAt) || Math.abs(Date.now() - Date.parse(value.checkedAt)) > 360000 || typeof value.coverage !== "string" || value.coverage.length > 500 || typeof value.detail !== "string" || value.detail.length > 500) throw new Error("Invalid status check.");
+      checks.push({ id, state: value.state, checkedAt: value.checkedAt, detail: value.detail, coverage: value.coverage, sources: Array.isArray(value.sources) ? value.sources.slice(0, 8).filter((row: any) => row && typeof row.name === "string" && row.name.length <= 160 && states.has(row.state) && typeof row.detail === "string" && row.detail.length <= 500 && validDate(row.checkedAt)) : [] });
     }
   } catch {
     remote = undefined;
     let ready = false;
-    if (configured) try { const result = await jsonResponse(await fetch("https://api.joinfoundry.xyz/api/ready", { redirect: "error", signal: AbortSignal.timeout(3000) }), 4000); ready = result.status === "ready"; } catch { /* The failed readiness check establishes unavailable backend monitoring. */ }
+    if (configured) try { const result = await jsonResponse(await fetch("https://api.joinfoundry.xyz/api/ready", { redirect: "manual", signal: AbortSignal.timeout(3000) }), 4000); ready = result.status === "ready"; } catch { /* The failed readiness check establishes unavailable backend monitoring. */ }
     checks.splice(0, checks.length, ...monitored.map(id => ({ id, state: !configured || ready ? "unknown" as const : "unavailable" as const, checkedAt: at, detail: !configured ? "The status source is not configured for the approved backend." : ready ? "The backend is ready, but component monitoring could not be established." : "The backend readiness check did not succeed.", coverage: "Backend read-only availability checks; authenticated workflows are not continuously tested." })));
   }
   try {
@@ -71,13 +70,13 @@ export async function monitorStatus(env: StatusEnv, scheduledTime: number) {
     if (!bundle.ok) throw new Error("Web assets unavailable.");
     checks.push({ id: "assets", state: "operational", checkedAt: at, detail: "The web shell and its main script are available.", coverage: "Static HTML and main JavaScript availability. This does not execute browser interactions." });
   } catch { checks.push({ id: "assets", state: "unavailable", checkedAt: at, detail: "The web shell or main script is unavailable.", coverage: "Static HTML and main JavaScript availability." }); }
-  for (const id of ["payments", "providers", "flux"]) checks.push({ id, state: "unknown", checkedAt: at, detail: "Continuous end-to-end monitoring has not been established.", coverage: "No purchases, provider sign-ins or paid AI requests are performed by monitoring." });
+  await recordHistory(bucket, slot, at, checks);
   const incidents = [...(previous?.incidents || []).filter(row => row.source === "automated")];
   const archiveQueue: Incident[] = [];
   const components: Component[] = [];
   for (const check of checks) {
     const old = previous?.components.find(row => row.id === check.id);
-    const streak = old?.candidate === check.state ? Math.min(2, old.streak + 1) : 1;
+    const streak = previous?.slot === slot - 1 && old?.candidate === check.state ? Math.min(2, old.streak + 1) : 1;
     const stable: State = check.state === "unknown" ? "unknown" : streak >= 2 ? check.state : old?.state || "unknown";
     const establishedAt = stable === check.state && check.state !== "unknown" ? at : old?.establishedAt;
     components.push({ ...check, state: stable, lastOutcome: check.state, candidate: check.state, streak, establishedAt });
@@ -101,7 +100,7 @@ export async function monitorStatus(env: StatusEnv, scheduledTime: number) {
       if (copied >= 3) break;
       if (previous?.archiveRevisions?.[incident.id] === incident.revision) continue;
       try {
-        const detail = await jsonResponse(await fetch(new URL(`/api/status/incidents/${encodeURIComponent(incident.id)}`, env.API_BASE_URL), { redirect: "error", signal: AbortSignal.timeout(5000) }));
+        const detail = await jsonResponse(await fetch(new URL(`/api/status/incidents/${encodeURIComponent(incident.id)}`, env.API_BASE_URL), { redirect: "manual", signal: AbortSignal.timeout(5000) }));
         if (!safeIncident(detail)) throw new Error("Invalid incident history.");
         archiveQueue.push(detail); copied++;
       } catch { console.warn("A public incident archive is awaiting its next refresh."); copied++; }
@@ -111,7 +110,7 @@ export async function monitorStatus(env: StatusEnv, scheduledTime: number) {
   const value: Snapshot = { protocol: "foundry-status-v1", slot, checkedAt: at, components, incidents: [...incidents, ...manual].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 60), overrides, incidentDataAvailable: !!remote?.incidentDataAvailable };
   const archiveRevisions: Record<string, number> = Object.fromEntries(value.incidents.filter(row => previous?.archiveRevisions?.[row.id] !== undefined).map(row => [row.id, previous!.archiveRevisions![row.id]]));
   value.archiveRevisions = archiveRevisions;
-  const claimed = await bucket.put(currentKey, JSON.stringify(value), { onlyIf: retained ? { etagMatches: retained.etag } : { etagDoesNotMatch: "*" }, httpMetadata: { contentType: "application/json", cacheControl: "no-store" } });
+  const claimed = await bucket.put(currentKey, JSON.stringify(value), { onlyIf: retained || currentHead ? { etagMatches: retained?.etag || currentHead!.etag } : { etagDoesNotMatch: "*" }, httpMetadata: { contentType: "application/json", cacheControl: "no-store" } });
   if (!claimed) { console.log("A concurrent status check already published its result."); return; }
   // Archive only after winning the current-snapshot claim. Each archive also
   // refuses an older incident revision, including recovery/administrator updates.
@@ -121,36 +120,81 @@ export async function monitorStatus(env: StatusEnv, scheduledTime: number) {
   }
   await bucket.put(currentKey, JSON.stringify(value), { onlyIf: { etagMatches: claimed.etag }, httpMetadata: { contentType: "application/json", cacheControl: "no-store" } });
 }
-const escape = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
-const page = (body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foundry and Alloy Service Status</title><meta name="description" content="Current service checks, monitoring coverage and incident updates for Foundry and Alloy."><link rel="icon" href="/media/foundry-favicon.png?v=blue"><style>body{margin:0;background:#101416;color:#edf4f6;font:16px/1.55 Inter,system-ui,sans-serif}main,header,footer{max-width:1200px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:1px solid #35464d}a{color:#8ec9d6}a:focus-visible{outline:3px solid #8ec9d6;outline-offset:4px}h1{font-size:clamp(28px,5vw,44px);line-height:1.15}h2{font-size:23px}.components{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}article{padding:20px;border:1px solid #35464d;border-radius:4px;overflow-wrap:anywhere}small{color:#c1d2d9}time{white-space:normal}.incident{margin-block:20px}.notice{padding:16px;border-left:3px solid #8ec9d6}summary{cursor:pointer;padding-block:8px}nav{display:flex;gap:20px}p{max-width:80ch}@media(prefers-color-scheme:light){body{background:#f2f6f5;color:#17272d}a{color:#235b70}small{color:#3c535e}article,header{border-color:#a9bec5}}</style></head><body><header><strong>Foundry + Alloy · Service status</strong><nav><a href="https://joinfoundry.xyz">Foundry</a><a href="https://alloy.joinfoundry.xyz">Alloy</a><a href="/">Latest status</a></nav></header><main>${body}</main><footer><p>Scheduled checks normally run every five minutes. Two consecutive failures establish an incident; two successful checks confirm recovery. No historical uptime percentage is inferred. <a href="https://admin.joinfoundry.xyz/status">Administrator sign-in</a></p></footer></body></html>`;
-function incidentHtml(row: Incident, full = false) {
-  const updates = full ? row.updates : row.updates.slice(-1);
-  return `<article class="incident"><h2>${escape(row.title)}</h2><p>${escape(row.state)} · ${row.source === "automated" ? "Automated checks" : "Administrator update"} · ${row.components.map(id => escape(names[id])).join(", ")}</p><p>Opened <time>${escape(row.createdAt)}</time>${row.resolvedAt ? ` · Resolved <time>${escape(row.resolvedAt)}</time>` : ""}</p>${updates.map(update => `<p><time>${escape(update.at)}</time> · ${escape(update.state)}</p><p>${escape(update.body)}</p>`).join("")}${!full ? `<a href="/incidents/${encodeURIComponent(row.id)}">Read incident updates</a>` : ""}</article>`;
+type ExecutionReport = { slot: number; scheduledAt: string; startedAt: string; completedAt?: string; phase: string; error?: string; lastFailure?: { at: string; error: string } };
+const executionKey = "service-status/v2/execution.json";
+async function execution(bucket: R2Bucket, report: ExecutionReport) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const object = await bucket.get(executionKey), previous = object && await object.json<ExecutionReport>();
+    if (previous && (previous.slot > report.slot || previous.slot === report.slot && previous.startedAt > report.startedAt || previous.slot === report.slot && previous.completedAt && report.phase === "started")) return;
+    if (!report.lastFailure && previous?.lastFailure) report.lastFailure = previous.lastFailure;
+    if (await bucket.put(executionKey, JSON.stringify(report), { onlyIf: object ? { etagMatches: object.etag } : { etagDoesNotMatch: "*" }, httpMetadata: { contentType: "application/json", cacheControl: "no-store" } })) return;
+  }
+  throw new Error("STATUS_EXECUTION_CONFLICT");
+}
+export async function monitorStatus(env: StatusEnv, scheduledTime: number) {
+  if (!env.SITEMAPS) throw new Error("STATUS_BINDING_MISSING");
+  const report: ExecutionReport = { slot: Math.floor(Date.now() / 300000), scheduledAt: new Date(scheduledTime).toISOString(), startedAt: iso(), phase: "started" };
+  try {
+    await execution(env.SITEMAPS, report);
+    await collectAndPersist(env, scheduledTime);
+    await execution(env.SITEMAPS, { ...report, completedAt: iso(), phase: "succeeded" });
+    console.log("Status scheduled collection completed", { scheduledAt: report.scheduledAt, slot: report.slot });
+  } catch (error) {
+    const category = error instanceof Error && /^STATUS_[A-Z_]+$/.test(error.message) ? error.message : "STATUS_COLLECTION_FAILED";
+    try { await execution(env.SITEMAPS, { ...report, completedAt: iso(), phase: "failed", error: category, lastFailure: { at: iso(), error: category } }); } catch { console.error("Status execution report could not be persisted."); }
+    console.error("Status scheduled collection failed", { category });
+    throw new Error(category);
+  }
+}
+function authorized(request: Request, expected?: string) {
+  const actual = request.headers.get("X-Foundry-Monitor-Key")?.toLowerCase();
+  expected = expected?.toLowerCase();
+  if (!expected || !actual || !/^[a-f0-9]{64}$/.test(actual) || actual.length !== expected.length) return false;
+  let difference = 0; for (let index = 0; index < expected.length; index++) difference |= expected.charCodeAt(index) ^ actual.charCodeAt(index);
+  return difference === 0;
 }
 export async function statusResponse(request: Request, env: StatusEnv): Promise<Response> {
   const url = new URL(request.url), headers = { "Cache-Control": "no-store", "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer" };
+  const respond = (body: string, status = 200, tab: "status" | "incidents" = "status") => new Response(request.method === "HEAD" ? null : statusPage(body, tab), { status, headers });
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : [...PUBLIC_CRAWLER_GROUP, "Allow: /", ""].join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   if (/^\/(?:media|assets)\//.test(url.pathname)) return env.ASSETS.fetch(request);
-  let value: Snapshot | undefined;
-  try { value = await snapshot(env.SITEMAPS); } catch { /* The public page explicitly reports unavailable monitoring below. */ }
+  if (url.pathname === "/internal/monitor") {
+    if (!authorized(request, env.PAYMENT_JOB_SECRET)) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+    const object = await env.SITEMAPS?.get(executionKey), history = await historyRecord(env.SITEMAPS);
+    const current = await snapshot(env.SITEMAPS);
+    return new Response(request.method === "HEAD" ? null : JSON.stringify({ execution: object ? await object.json() : null, snapshot: current ? { checkedAt: current.checkedAt, components: current.components, incidentDataAvailable: current.incidentDataAvailable } : null, history: history ? { startedAt: history.startedAt, updatedAt: history.updatedAt, throughSlot: history.throughSlot, days: Object.keys(history.days).length } : null, configuration: { schedule: "*/5 * * * *", apiOriginValid: env.API_BASE_URL === "https://api.joinfoundry.xyz/api", r2Bound: !!env.SITEMAPS, keyConfigured: !!env.PAYMENT_JOB_SECRET } }), { headers: { ...headers, "Content-Type": "application/json", "X-Robots-Tag": "noindex" } });
+  }
+  let value: Snapshot | undefined, history: Awaited<ReturnType<typeof historyRecord>>;
+  try { [value, history] = await Promise.all([snapshot(env.SITEMAPS), historyRecord(env.SITEMAPS)]); } catch { /* The banner reports unavailable monitoring; no green state is inferred. */ }
   const stale = !value || Date.now() - Date.parse(value.checkedAt) > 15 * 60000;
-  if (url.pathname === "/api/status") return new Response(JSON.stringify({ protocol: "foundry-status-v1", checkedAt: value?.checkedAt, components: value?.components || [], incidents: value?.incidents || [], overrides: value?.overrides || [], incidentDataAvailable: !!value?.incidentDataAvailable, stale, coverage: names }), { headers: { ...headers, "Content-Type": "application/json" } });
+  if (url.pathname === "/api/status") return new Response(request.method === "HEAD" ? null : JSON.stringify({ protocol: "foundry-status-v1", checkedAt: value?.checkedAt, components: value?.components.map(row => ({ id: row.id, name: names[row.id], state: row.state, checkedAt: row.checkedAt })) || [], incidents: value?.incidents || [], overrides: value?.overrides || [], incidentDataAvailable: !!value?.incidentDataAvailable, stale, monitoringStartedAt: history?.startedAt, history }), { headers: { ...headers, "Content-Type": "application/json" } });
+  if (url.pathname === "/history") { const target = new URL("/incidents", url); target.search = url.search; return new Response(null, { status: 308, headers: { ...headers, Location: target.href } }); }
   const detail = /^\/incidents\/((?:incident-[a-f0-9-]{36}|auto-[a-z]+-\d+))$/.exec(url.pathname);
   if (detail) {
     let incident: Incident | undefined;
-    try { const object = await env.SITEMAPS?.get(`${prefix}incidents/${detail[1]}.json`); if (object && object.size <= 256000) { const row = await object.json(); if (safeIncident(row)) incident = row; } } catch { /* Retained snapshot fallback remains explicit. */ }
+    try { const object = await env.SITEMAPS?.get(`${prefix}incidents/${detail[1]}.json`); if (object && object.size <= 256000) { const row = await object.json(); if (safeIncident(row)) incident = row; } } catch { /* Use the most recent retained public update below. */ }
     const cached = value?.incidents.find(row => row.id === detail[1]);
-    if (incident && cached && cached.revision > incident.revision) { const updates = [...new Map([...incident.updates, ...cached.updates].map(row => [row.id, row])).values()].sort((a,b) => a.at.localeCompare(b.at)); incident = { ...cached, updates }; }
-    const body = incident ? `${cached && (await env.SITEMAPS?.head(`${prefix}incidents/${detail[1]}.json`))?.customMetadata?.revision !== String(cached.revision) ? "<p class=\"notice\">The latest retained update is shown; the complete history cache is awaiting a refresh.</p>" : ""}${incidentHtml(incident, true)}` : cached ? `<p class="notice">The complete update history is awaiting its next cache refresh. The latest retained update is shown below.</p>${incidentHtml(cached, true)}` : "<h1>Incident unavailable</h1><p>No cached public incident is available at this address. <a href=\"/\">Return to service status</a>.</p>";
-    return new Response(request.method === "HEAD" ? null : page(body), { status: incident || cached ? 200 : 404, headers });
+    if (cached && (!incident || cached.revision > incident.revision)) incident = { ...cached, updates: [...new Map([...(incident?.updates || []), ...cached.updates].map(row => [row.id, row])).values()].sort((a,b) => a.at.localeCompare(b.at)) };
+    return respond(incident ? incidentHTML(incident, true) : '<h1>Incident unavailable</h1><p>This incident has no retained public record. <a href="/incidents">View incidents</a>.</p>', incident ? 200 : 404, "incidents");
   }
-  let older: Incident[] = [], next: string | undefined;
-  if (url.pathname === "/history" && env.SITEMAPS) {
-    const cursor = url.searchParams.get("cursor") || undefined;
-    if (cursor && cursor.length > 2048) return new Response("Invalid history cursor.", { status: 400, headers });
-    try { const listed = await env.SITEMAPS.list({ prefix: prefix + "history/", cursor, limit: 20 }); next = listed.truncated ? listed.cursor : undefined; for (const item of listed.objects) { const object = await env.SITEMAPS.get(item.key); if (object && object.size <= 256000) { const incident = await object.json(); if (safeIncident(incident)) older.push(incident); } } } catch { return new Response(page("<h1>Incident history is temporarily unavailable</h1><p>The latest retained status is available from the status home page.</p>"), { headers, status: 503 }); }
-  } else if (url.pathname !== "/") return new Response(page("<h1>Page not found</h1><a href=\"/\">View service status</a>"), { headers, status: 404 });
-  const body = `<h1>${url.pathname === "/history" ? "Incident history" : "Current service status"}</h1>${stale ? `<p class="notice">${value ? "Monitoring is stale. The last known results below are not current availability claims." : "Monitoring has not established current service status. No operational state is assumed."}</p>` : ""}<p>Last scheduled check: ${value ? `<time>${escape(value.checkedAt)}</time>` : "Not yet established"}. <a href="/">Refresh status</a></p>${!value?.incidentDataAvailable ? "<p class=\"notice\">Administrative incident updates could not be refreshed. Previously retained updates remain available.</p>" : ""}${url.pathname !== "/history" ? `<div class="components">${Object.entries(names).map(([id, name]) => { const row = value?.components.find(item => item.id === id), override = value?.overrides.find(item => item.component === id && Date.parse(item.expiresAt) > Date.now()); const state = stale ? "Stale monitoring" : override ? override.state : row?.state || "unknown"; return `<article><h2>${escape(name)}</h2><p><strong>${escape(state)}</strong>${override ? " · Administrative override" : ""}</p><p>${escape(override?.reason || row?.detail || "Monitoring has not been established.")}</p>${override ? `<p>Override updated <time>${escape(override.updatedAt)}</time>; expires <time>${escape(override.expiresAt)}</time>. Monitored result: ${escape(row?.state || "unknown")}.</p>` : ""}<small>Last established: ${escape(row?.establishedAt || "Not established")}. Latest check: ${escape(row?.checkedAt || "Not established")}${row?.lastOutcome && row.lastOutcome !== row.state ? `. Latest outcome: ${escape(row.lastOutcome)}; awaiting confirmation.` : ""}</small><details><summary>Monitoring coverage</summary><p>${escape(row?.coverage || "No continuous check has been configured.")}</p></details></article>`; }).join("")}</div><h2>Recent incidents</h2>` : ""}${(url.pathname === "/history" ? older : value?.incidents || []).map(row => incidentHtml(row)).join("") || "<p>No incidents have been recorded in this retained history. This is not a historical uptime claim.</p>"}${next ? `<a href="/history?cursor=${encodeURIComponent(next)}">More incident history</a>` : ""}<p><a href="/history">Browse retained incident history</a></p>`;
-  return new Response(request.method === "HEAD" ? null : page(body), { headers });
+  if (url.pathname === "/incidents") {
+    let older: Incident[] = [], next: string | undefined;
+    const cursor = url.searchParams.get("cursor") || undefined, legacy = url.searchParams.get("legacy") === "1";
+    if (cursor && cursor.length > 2048) return respond("<h1>Invalid incident cursor</h1>", 400, "incidents");
+    try {
+      const listed = await env.SITEMAPS?.list({ prefix: prefix + (legacy ? "history/" : "timeline/"), cursor, limit: 20 });
+      if (listed) { next = listed.truncated ? listed.cursor : undefined; older = (await Promise.all(listed.objects.map(async item => { const object = await env.SITEMAPS!.get(item.key); if (object && object.size <= 256000) { const row = await object.json(); if (safeIncident(row)) return row; } return undefined; }))).filter((row): row is Incident => !!row); }
+    } catch { return respond('<h1>Incidents</h1><p class="notice">The incident archive is temporarily unavailable.</p>' + (value?.incidents || []).map(row => incidentHTML(row)).join(""), 503, "incidents"); }
+    const byId = new Map<string, Incident>();
+    for (const row of [...(cursor ? [] : value?.incidents || []), ...older]) {
+      const prior = byId.get(row.id);
+      if (!prior || row.revision > prior.revision || row.revision === prior.revision && row.updatedAt > prior.updatedAt) byId.set(row.id, row);
+    }
+    const rows = [...byId.values()].sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
+    const active = rows.filter(row => row.state !== "resolved"), resolved = rows.filter(row => row.state === "resolved").sort((a,b) => (b.resolvedAt || b.updatedAt).localeCompare(a.resolvedAt || a.updatedAt));
+    return respond('<h1>Incidents</h1>' + (active.length ? '<h2>Active incidents</h2>' + active.map(row => incidentHTML(row)).join("") : '<p class="empty">No active incidents recorded.</p>') + '<h2>Resolved incidents</h2>' + (resolved.map(row => incidentHTML(row)).join("") || '<p class="empty">No resolved incidents recorded yet.</p>') + `<nav class="pager">${next ? `<a href="/incidents?${legacy ? "legacy=1&" : ""}cursor=${encodeURIComponent(next)}">Older incidents</a>` : ""}${!legacy ? '<a href="/incidents?legacy=1">Earlier retained archive</a>' : '<a href="/incidents">Latest incidents</a>'}</nav>`, 200, "incidents");
+  }
+  if (url.pathname !== "/") return respond('<h1>Page not found</h1><a href="/">View service status</a>', 404);
+  return respond(overviewHTML(value, history, stale));
 }

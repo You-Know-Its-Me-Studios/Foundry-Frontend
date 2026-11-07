@@ -106,7 +106,11 @@ function readMetadata(
 }
 
 export default {
-  async scheduled(controller: ScheduledController, env: Env) { if (controller.cron === "*/5 * * * *") await monitorStatus(env, controller.scheduledTime); else await runPaymentJobs(controller, env); },
+  async scheduled(controller: ScheduledController, env: Env) {
+    if (controller.cron === "*/5 * * * *") await monitorStatus(env, controller.scheduledTime);
+    else if (controller.cron === "*/15 * * * *") await runPaymentJobs(controller, env);
+    else throw new Error("Unexpected scheduled operation.");
+  },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
