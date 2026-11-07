@@ -3,7 +3,7 @@ import { mkdir,readFile } from "node:fs/promises";
 const policies=JSON.parse(await readFile(new URL("../src/content/policies.json",import.meta.url),"utf8")) as {kind:string;publicVersion?:string}[];
 // Uses the isolated API harness; never point it at a hosted database.
 async function capture(page: Page, name: string, width: number) {
-  await mkdir("artifacts/didit/integration", { recursive: true });
+  await mkdir("artifacts/identity/integration", { recursive: true });
   await page.setViewportSize({ width, height: 1000 });
   await page.evaluate(() => document.fonts.ready);
   expect(
@@ -12,7 +12,7 @@ async function capture(page: Page, name: string, width: number) {
     ),
   ).toBe(true);
   await page.screenshot({
-    path: `artifacts/didit/integration/${name}-${width}.png`,
+    path: `artifacts/identity/integration/${name}-${width}.png`,
     fullPage: true,
   });
 }
@@ -65,7 +65,7 @@ test("public pages retain metadata, current policies, accessible FAQ", async ({
   await question.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("details[open]")).toContainText(
-    "enter your verified full legal name",
+    "Verification alone never signs an agreement",
   );
   await page.goto("/");
   await expect(page.getByText("Explore the Demo", { exact: true })).toHaveCount(

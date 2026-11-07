@@ -36,18 +36,14 @@ export interface SigningStatus {
   verification:
     | "not-started"
     | "pending"
-    | "approved"
+    | "verified"
     | "declined"
     | "in-review"
     | "expired"
-    | "abandoned"
-    | "name-mismatch"
+    | "cancelled"
     | "failed";
   providerStatus?: string;
   attemptId?: string;
-  typedName?: string;
-  verifiedName?: string;
-  matches: boolean;
   checkedAt?: string;
   canSign: boolean;
   consentText: string;

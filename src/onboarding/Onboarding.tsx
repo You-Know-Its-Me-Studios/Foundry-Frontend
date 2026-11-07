@@ -83,16 +83,14 @@ const descriptions: Record<SetupStep, string> = {
 const fields = (
   step: SetupStep,
   input: SetupInput,
-): Pick<SetupSave, "goals" | "profile" | "legalName" | "storefront"> =>
+): Pick<SetupSave, "goals" | "profile" | "storefront"> =>
   step === "goals"
     ? {
         goals: [...input.goals].sort(),
       }
     : step === "profile"
       ? { profile: input.profile }
-      : step === "identity"
-        ? { legalName: input.legalName || "" }
-        : step === "storefront"
+      : step === "storefront"
           ? { storefront: input.storefront || { name: "", handle: "" } }
           : {};
 function destinationFor(
@@ -857,10 +855,6 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           {step === "identity" && (
             <AccountIdentity
               onboarding
-              initialName={input.legalName}
-              onNameChange={(legalName) =>
-                setInput((previous) => ({ ...previous, legalName }))
-              }
               beforeStart={() =>
                 persist("draft", "identity").then(() => undefined)
               }
@@ -1286,10 +1280,6 @@ function FoundrySetupView({
           {step === "identity" && (
             <AccountIdentity
               onboarding
-              initialName={input.legalName}
-              onNameChange={(legalName) =>
-                setInput((previous) => ({ ...previous, legalName }))
-              }
               beforeStart={persistIdentity}
             />
           )}

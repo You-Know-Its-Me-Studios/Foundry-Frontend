@@ -775,9 +775,9 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
     id: "identity-agreements",
     title: "Identity and Agreements",
     items: [["How Do Identity Verification and Signing Work?", <p>
-      Open Account &amp; Sign-In to verify your identity with Didit. Review the
+      Open Security to verify your identity with Stile. Review the
       privacy disclosure before submitting your ID, liveness, and face match.
-      Review the commercial agreement, enter your verified full legal name,
+      Review the commercial agreement,
       and select the consent checkbox to sign. Verification alone never signs
       an agreement. Download the current document and your historical signed
       copies from Agreements in Account &amp; Sign-In.

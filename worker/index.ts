@@ -30,8 +30,9 @@ const securityHeaders = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
   "Strict-Transport-Security": "max-age=31536000",
-  "Content-Security-Policy": "script-src 'self' https://static.cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
-  "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com; media-src 'self' https: blob:; frame-src 'self' https://api.joinfoundry.xyz https://foundry-delivery.youknowitsmestudios.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'none'",
+  "Permissions-Policy": 'camera=(self "https://verify.stile.id"), microphone=(self "https://verify.stile.id")',
+  "Content-Security-Policy": "script-src 'self' https://static.cloudflareinsights.com https://js.stile.id; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://js.stile.id; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.stile.id https://cloudflareinsights.com https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com; media-src 'self' https: blob:; frame-src 'self' https://verify.stile.id https://api.joinfoundry.xyz https://foundry-delivery.youknowitsmestudios.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'none'",
 };
 
 let headerScriptHash: Promise<string> | undefined;

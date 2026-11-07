@@ -114,7 +114,7 @@ No lint script is configured. The production build retains its existing large-ch
 
 ## Browser Evidence
 
-Frontend/artifacts/ux/before contains the original fresh dashboard at 375, 768, 1280 and 1440 and original setup screens. Frontend/artifacts/ux/after contains the revised core, onboarding/profile, private drafts, saved resources, preferences, Learning, storefront, public information and guide screens. Important screens were opened and examined, not merely captured. Other populated evidence is in artifacts/live-ux/local, artifacts/learning/screenshots, artifacts/marketplace/screenshots and artifacts/didit/local.
+Frontend/artifacts/ux/before contains the original fresh dashboard at 375, 768, 1280 and 1440 and original setup screens. Frontend/artifacts/ux/after contains the revised core, onboarding/profile, private drafts, saved resources, preferences, Learning, storefront, public information and guide screens. Important screens were opened and examined, not merely captured. Other populated evidence is in artifacts/live-ux/local, artifacts/learning/screenshots and artifacts/marketplace/screenshots.
 
 Reviewed sizes: 375, 768, 1280, 1440. Checks include actual loaded fonts, wrapping/overflow, mobile menus/filter dialog, keyboard activation/Escape/focus return, card actions, policy navigation and form readability. A staff product-row overflow was found and corrected. Browser tests assert document width and collect page errors.
 
@@ -126,7 +126,7 @@ See PRODUCT-STATUS.md for scanner and Stripe/tax activation, human identity/sign
 
 ## Discord Account State Correction — 2026-10-26
 
-This historical follow-up separated current acceptance, historical receipts and unavailable documents from observed external roles. It did not change identity/signature requirements or infer assent. The retired integration is no longer supported; dated reset/recovery evidence remains in [Profile Publication](PROFILE-PUBLICATION.md), and current native agreement behavior is documented in Backend `docs/DIDIT-SIGNING.md`.
+This historical follow-up separated current acceptance, historical receipts and unavailable documents from observed external roles. It did not change identity/signature requirements or infer assent. The retired integration is no longer supported; dated reset/recovery evidence remains in [Profile Publication](PROFILE-PUBLICATION.md), and current native agreement behavior is documented in Backend `docs/IDENTITY-SIGNING.md`.
 
 ## Persistent Account Navigation — 2026-10-26
 
@@ -162,7 +162,7 @@ The owner explicitly cancelled the new browser journey audit and requested imple
 | Portfolios and case studies | External portfolio link, separate work samples/case studies, and /workspace/portfolio/:id guided editor using existing Portfolio Publishing records and Plus entitlement. Progress/selection/order persist; images use existing upload delivery. | Draft edits to published work remain private until Publish. Normal/custom-host APIs exclude drafts; publish checks current work and profile audience. Independent security review plus isolated persistence/privacy regression tests. |
 | Shared layouts | Home journey inset; compact directory headings; consistent project frames; full-width Marketplace titles/prices; project section navigation above cover; readable license choices and compact purchase grouping; resource body hierarchy/size. | Compiled; manual visual reinspection waived. No images regenerated. |
 | Cleanup | Removed combined Saved/follow/search UI, obsolete alert WorkHub branch, old generic portfolio editor controls/prerequisite modal, separate comma-string form state and obsolete image-frame override. | Consumer/import search, type checks and focused tests. Historical data/signatures remain. |
-| Service boundaries | No Discord, Didit, signing, payment, moderation or commercial rule activation/change. Separate game marketplace and launcher remain backlog. | Independent security review limited to changed account/migration/portfolio boundaries. |
+| Service boundaries | No Discord, identity, signing, payment, moderation or commercial rule activation/change. Separate game marketplace and launcher remain backlog. | Independent security review limited to changed account/migration/portfolio boundaries. |
 | Release | Separate private repositories and existing Cloudflare/Render main workflows. | Exact provider revisions are recorded in ignored artifacts/navigation-release.json after deployment. |
 
 ### Migration and Compatibility
@@ -207,7 +207,7 @@ At this earlier release, the homepage followed one main reading order: welcome/s
 
 Security initially presents status and Set Up Authenticator App. The backend chooses direct enrollment or confirmation. A server-bound setup intent plus qualifying recent proof resumes setup after confirmation; URL parameters alone never qualify. Passwordless members without fresh Google auth_time use the owner-approved account-bound provider check followed by a short-lived emailed code. This is first-party confirmation, not a claim that a provider chooser reauthenticated the user. Codes are entered only against the server-returned confirmation ID. Expiry, rejection and cancellation leave retry paths; account switching clears transient inputs. Existing-factor replacement, disabling and recovery-code regeneration keep their additional factor check.
 
-Technical checks use isolated React/API/Mongo tests. No browser visual audit, owner enrollment, real provider login, real confirmation email, or user-journey certification was performed. Exact commit/deployment receipts and HTTP checks are recorded in ignored artifacts/homepage-mfa-entry-release.json. That release left historical signed documents and Didit/Discord/payment behavior unchanged.
+Technical checks use isolated React/API/Mongo tests. No browser visual audit, owner enrollment, real provider login, real confirmation email, or user-journey certification was performed. Exact commit/deployment receipts and HTTP checks are recorded in ignored artifacts/homepage-mfa-entry-release.json. That release left historical signed documents and identity/Discord/payment behavior unchanged.
 
 Follow-up checks passed: 160 frontend tests across 24 files, TypeScript/Worker checks and production build, plus 16 local static-worker route/header checks. Independent security review cleared the final setup/confirmation UI. Deployment is verified separately; its exact receipt is recorded at release.
 

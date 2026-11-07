@@ -27,7 +27,6 @@ export type SetupStep =
 export type SetupInput = {
   goals: Goal[];
   profile: SetupDraft;
-  legalName?: string;
   storefront?: { name: string; handle: string };
 };
 export type SetupState = {
@@ -55,7 +54,6 @@ export type SetupSave = {
   step: SetupStep;
   goals?: Goal[];
   profile?: SetupDraft;
-  legalName?: string;
   storefront?: { name: string; handle: string };
 };
 export const setupServices = {

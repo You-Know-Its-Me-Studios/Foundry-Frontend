@@ -5,7 +5,7 @@ import type { AgreementAccountStatus, AgreementPolicy } from "../domain/signing"
 export const agreementClient = {
   account: () => request<AgreementAccountStatus>("/agreements/account"),
   consent: (policy: AgreementPolicy, signing: {
-    attemptId: string; legalName: string; consentText: string; authorization?: string;
+    attemptId: string; consentText: string; authorization?: string;
   }) => request<AgreementAccountStatus>("/agreements/sign", "POST", {
     policyId: policy.id, version: policy.version, digest: policy.digest,
     accepted: true, ...signing,

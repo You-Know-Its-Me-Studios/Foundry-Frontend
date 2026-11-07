@@ -3,7 +3,6 @@ import { Link } from "./ApplicationNavigation";
 import type { AgreementAccountStatus, AgreementPolicy } from "../domain/signing";
 import { useApp } from "../app/state";
 import { agreementClient } from "../services/agreements";
-import { Field } from "./ui";
 export function ElectronicSigning({
   value,
   policy,
@@ -17,18 +16,10 @@ export function ElectronicSigning({
 }) {
   const identity = value.signing,
     { account, application } = useApp();
-  const [name, setName] = useState(identity?.typedName || ""),
-    [consent, setConsent] = useState(false);
-  const nameError =
-    identity?.verification === "name-mismatch" && name === identity.typedName
-      ? "This name does not match your verified identity."
-      : undefined;
+  const [consent, setConsent] = useState(false);
   useEffect(() => {
     setConsent(false);
   }, [policy.digest, identity?.attemptId, identity?.authorization]);
-  useEffect(() => {
-    if (!name && identity?.typedName) setName(identity.typedName);
-  }, [identity?.typedName]);
   if (!account?.identityVerified)
     return (
       <p>
@@ -54,7 +45,6 @@ export function ElectronicSigning({
             policy,
             {
               attemptId: identity.attemptId!,
-              legalName: name,
               consentText: identity.consentText,
               authorization: identity.authorization,
             },
@@ -64,18 +54,6 @@ export function ElectronicSigning({
         });
       }}
     >
-      <Field label="Full Legal Name" required error={nameError}>
-        <input
-          autoComplete="name"
-          value={name}
-          maxLength={200}
-          required
-          onChange={(e) => {
-            setName(e.target.value);
-            setConsent(false);
-          }}
-        />
-      </Field>
       <label className="check-label">
         <input
           type="checkbox"
@@ -94,7 +72,7 @@ export function ElectronicSigning({
           >
             Foundry Commercial Access Agreement
           </a>
-          . I consent to sign it electronically using my full legal name.
+          . I consent to sign it electronically.
         </span>
       </label>
       <button
@@ -102,9 +80,7 @@ export function ElectronicSigning({
         disabled={
           pending ||
           !identity.canSign ||
-          !consent ||
-          !name.trim() ||
-          !!nameError
+          !consent
         }
       >
         Sign Agreement
@@ -114,14 +90,7 @@ export function ElectronicSigning({
           {identity.reason || "Signing could not be confirmed. Retry shortly."}
         </p>
       )}
-      {identity.verification === "name-mismatch" && (
-        <a
-          className="text-link"
-          href="mailto:youknowitsmestudios@gmail.com?subject=Foundry%20Identity%20Name%20Review"
-        >
-          Request a Name Review
-        </a>
-      )}
+
     </form>
   );
 }

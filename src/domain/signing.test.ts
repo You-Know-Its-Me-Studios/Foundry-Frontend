@@ -30,7 +30,6 @@ afterEach(() => vi.unstubAllGlobals());
 it("sends signing intent through credentialed CSRF-protected API requests with one /api prefix", async () => {
   const { request: apiRequest } = await import("../services/api");
   await apiRequest("/auth/identity/start", "POST", {
-    legalName: "Renée O’Connor",
     disclosureVersion: "disclosure-v1",
     disclosureAccepted: true,
   });
@@ -42,7 +41,6 @@ it("sends signing intent through credentialed CSRF-protected API requests with o
     "X-CSRF-Token": "isolated-csrf",
   });
   expect(JSON.parse(request.init.body as string)).toEqual({
-    legalName: "Renée O’Connor",
     disclosureVersion: "disclosure-v1",
     disclosureAccepted: true,
   });
@@ -60,7 +58,6 @@ it("preserves the exact server consent and document revision without provider se
   };
   await agreementClient.consent(p, {
     attemptId: "attempt",
-    legalName: "Sukarno",
     consentText: "Exact server consent",
   });
   const body = JSON.parse(calls.at(-1)!.init.body as string);
@@ -70,7 +67,6 @@ it("preserves the exact server consent and document revision without provider se
     digest: p.digest,
     accepted: true,
     attemptId: "attempt",
-    legalName: "Sukarno",
     consentText: "Exact server consent",
   });
   expect(body).not.toHaveProperty("approved");

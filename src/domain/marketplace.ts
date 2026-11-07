@@ -380,9 +380,6 @@ export interface MarketVerification {
   attemptId?: string;
   providerStatus?: string;
   reason?: string;
-  typedName?: string;
-  verifiedName?: string;
-  matches?: boolean;
   checkedAt?: string;
   disclosure?: {
     version: string;

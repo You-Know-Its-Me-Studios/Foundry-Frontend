@@ -309,8 +309,7 @@ export function SellerIdentity({
   onboarding?: boolean;
   onPendingChange?: (pending: boolean) => void;
 }) {
-  const [name, setName] = useState(account.verification.typedName || ""),
-    [consent, setConsent] = useState(false),
+  const [consent, setConsent] = useState(false),
     task = useTask(),
     { account: sharedAccount } = useApp(),
     v = account.verification,
@@ -319,27 +318,13 @@ export function SellerIdentity({
       : sharedAccount?.identityVerified === true,
     eligible = verified && account.sellerEligibility?.allowed !== false;
   useEffect(() => { onPendingChange?.(task.pending); return () => onPendingChange?.(false); }, [task.pending, onPendingChange]);
-  const sign = () => { if (task.pending || !eligible || !consent || !name.trim()) return; void task.run(async () => { await market.sign(name, account.agreement, account.consent); setConsent(false); await onSaved(); }); };
-  useEffect(() => {
-    if (!name && v.typedName) setName(v.typedName);
-  }, [v.typedName]);
+  const sign = () => { if (task.pending || !eligible || !consent) return; void task.run(async () => { await market.sign(account.agreement, account.consent); setConsent(false); await onSaved(); }); };
   useEffect(() => {
     setConsent(false);
   }, [account.agreement.digest, sharedAccount?.identityStatus]);
   return (
     <section className="panel market-form"><form id={onboarding ? "onboarding-seller-agreement" : undefined} onSubmit={event => { event.preventDefault(); sign(); }}>
       {!onboarding && <h2>Seller Identity & Agreement</h2>}
-      <Field label="Full Legal Name" required>
-        <input
-          autoComplete="name"
-          value={name}
-          maxLength={200}
-          onChange={(e) => {
-            setName(e.target.value);
-            setConsent(false);
-          }}
-        />
-      </Field>
       {!verified && !account.demo && (
         <p>
           <Link

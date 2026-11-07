@@ -119,7 +119,6 @@ export interface MarketplaceServices {
   ): Promise<MarketRelease>;
   publishRelease(id: string, scheduled: boolean, expectedRevision: number): Promise<MarketProductDetail>;
   sign(
-    name: string,
     agreement: MarketConfiguration["agreement"],
     consentText: string,
   ): Promise<{ id: string; signedAt: string }>;
@@ -295,7 +294,6 @@ export class HttpMarketplace implements MarketplaceServices {
       { scheduled, expectedRevision },
     );
   sign = (
-    name: string,
     agreement: MarketConfiguration["agreement"],
     consentText: string,
   ) =>
@@ -303,7 +301,6 @@ export class HttpMarketplace implements MarketplaceServices {
       "/marketplace/agreement/sign",
       "POST",
       {
-        legalName: name,
         accepted: true,
         consentText,
         digest: agreement.digest,

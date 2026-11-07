@@ -10,7 +10,7 @@ Structured Course authoring, immutable updates, learner assessments and enrollme
 
 Cloudflare Workers setup, static routing, portfolio metadata, and cutover limits: [Cloudflare](docs/CLOUDFLARE.md).
 
-Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Native communication: [Alloy backend contracts](../Backend/docs/ALLOY.md). Identity and agreement evidence: [Signing](../Backend/docs/DIDIT-SIGNING.md).
+Current public-page changes: [Public Pages](docs/PUBLIC-PAGES.md). Native communication: [Alloy backend contracts](../Backend/docs/ALLOY.md). Identity and agreement evidence: [Signing](../Backend/docs/IDENTITY-SIGNING.md).
 
 Current live deployment, evidence and verification: [Release](docs/RELEASE.md).
 
