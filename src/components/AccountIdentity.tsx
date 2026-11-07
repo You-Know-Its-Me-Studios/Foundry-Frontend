@@ -60,6 +60,7 @@ function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps)
   }, [params, !!state.data]);
   const v = state.data,
     verified = v?.verified ?? account?.identityVerified;
+  const modalVerification = onboarding && application === "foundry" && !!session && !verified;
   const error = task.error || state.error || (v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : undefined : sync.error ? new Error(sync.error) : undefined);
   const checkOnly = !!v && !v.canResume && ["processing", "under_review", "verified"].includes(v.providerStatus || "");
   const refreshIdentity = async (reconcile = true) => {
@@ -75,12 +76,13 @@ function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps)
   };
   return (
     <section
-      className="panel form-stack"
+      className={`panel form-stack${onboarding && application === "foundry" ? " setup-identity" : ""}`}
+      data-verification-active={modalVerification || undefined}
       id="identity"
       aria-label="Identity Verification"
     >
       {!onboarding && <h2>Identity Verification</h2>}
-      {!error && <p role="status">
+      {!error && !modalVerification && <p role="status">
         {
           identityLabels[
             (v?.identityStatus || account?.identityStatus || "not-started") as IdentityStatus
@@ -164,7 +166,7 @@ function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps)
           </button>
         </form>
       )}
-      {!verified && session && <StileVerification session={session} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
+      {!verified && session && <StileVerification session={session} fillAvailable={modalVerification} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
       {!verified && session && <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>}
       {(verified || !v || session) && <ErrorBox variant="inline" error={error} />}
       {!v && (state.error || sync.error) && (

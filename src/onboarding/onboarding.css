@@ -85,6 +85,21 @@
 
 .setup-modal-controls { min-width:0; padding:0; margin:0; border:0; }
 
+/* Give only Foundry's active identity frame the viewport's available body space. */
+.app-dialog[data-application="foundry"].foundry-onboarding-modal:has(.setup-identity[data-verification-active]) { height:calc(100dvh - 32px); padding:20px 24px; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .dialog-head { margin-bottom:8px; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-progress { margin-bottom:12px; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-body { display:flex; flex-direction:column; }
+.app-dialog.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-body > h1 { flex:none; font-size:22px; margin-bottom:8px; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-controls { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
+.foundry-onboarding-modal .setup-identity[data-verification-active] { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; gap:8px; }
+.foundry-onboarding-modal .setup-identity[data-verification-active] > :not(.setup-verification-frame) { flex:none; }
+.foundry-onboarding-modal .setup-identity[data-verification-active] > .text-link { align-self:flex-start; }
+.foundry-onboarding-modal .setup-verification-frame { flex:1 1 auto; min-height:0; min-width:0; }
+.foundry-onboarding-modal .setup-verification-frame stile-frame { display:block; width:calc(100% - 2px); min-width:0; line-height:16px; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-footer { margin-top:12px; padding-top:12px; }
+@media(max-width:639px) { .app-dialog[data-application="foundry"].foundry-onboarding-modal:has(.setup-identity[data-verification-active]) { padding:16px; } }
+
 :root:has(.foundry-onboarding-modal[open]) { overflow:hidden; scrollbar-gutter:stable; }
 body:has(.foundry-onboarding-modal[open]) { overflow:hidden; }
 
