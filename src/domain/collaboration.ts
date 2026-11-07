@@ -201,7 +201,7 @@ export function recruitmentPolicy(p: Project, r?: Role) {
           ? "This project accepts invitations only."
           : {
               interest:
-                "The owner is accepting introductions before opening applications.",
+                "The owner is accepting project bids before opening applications.",
               reviewing: "The owner is reviewing existing applications.",
               paused: "Recruitment is paused.",
               filled: "The advertised positions are filled.",

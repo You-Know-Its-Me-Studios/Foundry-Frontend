@@ -466,8 +466,8 @@ export function Preview() {
             >
               {[
                 ["recruitment.apply", "Submit application"],
-                ["recruitment.expressInterest", "Send Introduction"],
-                ["recruitment.reviewInterest", "Review Introduction"],
+                ["recruitment.expressInterest", "Send Project Bid"],
+                ["recruitment.reviewInterest", "Review Project Bid"],
                 ["library.saveSearch", "Save Search"],
                 ["recruitment.offer", "Send or revise offer"],
                 ["projects.save", "Save project draft"],

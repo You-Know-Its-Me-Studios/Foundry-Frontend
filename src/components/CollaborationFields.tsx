@@ -227,7 +227,7 @@ export function RecruitmentFields({
 }) {
   return (
     <div className="recruitment-settings-fields">
-      <Field label="Recruitment Status" hint="Public discovery requires an open role and active recruitment or introductions. Closing recruitment keeps the project available to its owner and team.">
+      <Field label="Recruitment Status" hint="Public discovery requires an open role and active recruitment or project bids. Closing recruitment keeps the project available to its owner and team.">
         <select
           value={value.recruitment}
           onChange={(e) =>
@@ -244,7 +244,7 @@ export function RecruitmentFields({
       {value.recruitment === "interest" && (
         <Field
           label="Collaboration Interests"
-          hint="Private notes about introductions for the open roles."
+          hint="Private notes about project bids for the open roles."
         >
           <textarea
             rows={3}

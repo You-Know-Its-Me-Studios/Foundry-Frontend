@@ -1,4 +1,4 @@
-export type UsageLimitId = "introductions" | "flux-credits" | "paid-releases" | "portfolio-publishing" | "matching-alerts" | "engagement-analytics" | "session-capacity" | "cart-capacity" | "test-attempts" | "exercise-feedback" | "promotion-capacity" | "campaign-budget" | "discount-uses";
+export type UsageLimitId = "project-bids" | "introductions" | "flux-credits" | "paid-releases" | "portfolio-publishing" | "matching-alerts" | "engagement-analytics" | "session-capacity" | "cart-capacity" | "test-attempts" | "exercise-feedback" | "promotion-capacity" | "campaign-budget" | "discount-uses";
 export type UsageMetric = { label: string; used?: number; limit?: number | null; balance?: number; required?: number; unit?: string };
 export type UsageLimit = {
   id: UsageLimitId; title: string; description: string; metrics: UsageMetric[];

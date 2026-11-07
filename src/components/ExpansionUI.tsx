@@ -48,7 +48,7 @@ export const displayLabels: Record<string, string> = {
   inventory: "Promotional Inventory",
   campaigns: "Promotions",
   sponsorships: "Sponsorships",
-  support: "Project Funding",
+  support: "Historical Project Payment",
   engagements: "Paid Engagements",
   alerts: "Matching Alerts",
   guide: "Guide",
@@ -124,7 +124,7 @@ export const displayLabels: Record<string, string> = {
   private: "Private",
   "plus-monthly": "Membership Monthly",
   "plus-annual": "Membership Annual",
-  introductions: "Introduction Pack",
+  introductions: "Project Bid Pack",
   resource: "Resource",
   engagement: "Engagement",
   session: "Session",
@@ -136,7 +136,7 @@ export const displayLabels: Record<string, string> = {
   "partially-refunded": "Partially Refunded",
   included: "Included Allowance",
   purchase: "Purchased Credits",
-  spend: "Introduction",
+  spend: "Project Bid",
   reversal: "Reversal",
   adjustment: "Adjustment",
   active: "Active",
@@ -398,7 +398,6 @@ export function PurchaseButton({
     requestId = useRef(crypto.randomUUID());
   const [quote, setQuote] = useState<Quote>(),
     [open, setOpen] = useState(false),
-    [anonymous, setAnonymous] = useState(true),
     [discount, setDiscount] = useState("");
   const config = useExpansion("purchase-pricing", () =>
     expansionServices.commerce.pricing(),
@@ -454,7 +453,7 @@ export function PurchaseButton({
                 const result = await expansionServices.commerce.checkout(
                   quote.id,
                   requestId.current,
-                  anonymous,
+                  false,
                 );
                 window.location.assign(result.url);
                 onComplete?.();
@@ -513,16 +512,6 @@ export function PurchaseButton({
                 Payment Terms and Refund Policy <ArrowUpRight size={14} />
               </Link>
             </p>
-            {kind === "support" && (
-              <label className="check-label">
-                <input
-                  type="checkbox"
-                  checked={anonymous}
-                  onChange={(e) => setAnonymous(e.target.checked)}
-                />
-                Keep My Name Private
-              </label>
-            )}
             <details className="purchase-discount">
               <summary>Discount Code</summary>
               <Field label="Code">

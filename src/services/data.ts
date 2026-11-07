@@ -77,6 +77,6 @@ export function resourceAffected(key: string, path: string) {
   if (/^(?:billing|.*-account|intro-cost|purchase-pricing|pricing)/.test(key)) return /^\/(?:commerce|marketplace|agreements|auth\/identity|administration)/.test(path);
   if (/^(?:administration|community-moderation)/.test(key)) return /^\/(?:administration|community|commerce|reports)/.test(path);
   if (/^(?:catalog|role-plan|fit|application-feedback|comparison-plan)/.test(key)) return /^\/(?:projects|roles|offers|profiles|recruitment|application-feedback|saved|community)/.test(path);
-  if (/^(?:learning|record|workhub|linked|editor-related|editor-resources|feedback-resource|profile-portfolio|portfolio|publishing|creator-bundles|bundle-resources|support-totals|saved-resource|saved-search-alerts)/.test(key)) return /^\/(?:community|creator-bundles|workspace\/saved-resources|saved-searches|commerce|profiles)/.test(path);
+  if (/^(?:learning|record|workhub|linked|editor-related|editor-resources|feedback-resource|profile-portfolio|portfolio|publishing|creator-bundles|bundle-resources|saved-resource|saved-search-alerts)/.test(key)) return /^\/(?:community|creator-bundles|workspace\/saved-resources|saved-searches|commerce|profiles)/.test(path);
   return false;
 }

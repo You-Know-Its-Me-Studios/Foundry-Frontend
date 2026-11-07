@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-10-28-alloy-native-1",
-    "effectiveAt": "2026-10-28T21:45:27.758Z",
+    "version": "2026-11-06-project-bids-storage-1",
+    "effectiveAt": "2026-12-08T00:00:00.000Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -40,7 +40,7 @@
         "title": "Acceptable Use",
         "paragraphs": [
           "Follow the Community Guidelines. Do not harass, discriminate, threaten, scam, spam, mislead, or solicit sensitive credentials. Do not upload unlawful material, malware, stolen work, or confidential information you lack permission to disclose.",
-          "Do not bypass access controls, interfere with the service, harvest private member information, manipulate introductions or engagement, or use automated access to evade limits. Do not use reports, reviews, or contribution confirmations to retaliate against another person."
+          "Do not bypass access controls, interfere with the service, harvest private member information, manipulate project bids or engagement, or use automated access to evade limits. Do not use reports, reviews, or contribution confirmations to retaliate against another person."
         ]
       },
       {
@@ -138,19 +138,46 @@
           "The selected versioned license and update policy remain attached to an acquisition. Ordinary delisting stops new acquisitions while preserving entitled access. Security, rights or legal removals can suspend affected files with a support path. Contact the seller first for ordinary product support; an unanswered request is eligible for Foundry escalation after seven calendar days. An automated acknowledgment is not a substantive response. Fraud, safety, security and rights reports can go directly to Foundry.",
           "Foundry refund templates distinguish a 14-day change-of-mind window before full-product access from individually reviewed exceptions after access. The post-delivery window does not run while waiting for a preorder. Nondelivery, faults, misrepresentation, duplicate charges and mandatory consumer rights are separate. Any legally applicable loss of withdrawal rights requires explicit consent to immediate digital delivery and acknowledgment before delivery begins. Downloading alone is not a universal waiver. Foundry cannot measure offline playtime, stop copying or erase local files. Foundry returns its commission proportionally on completed product refunds; processing costs may not be recoverable. Pending or failed refunds do not constitute completed returns."
         ]
+      },
+      {
+        "id": "project-bids",
+        "title": "Project Bids",
+        "paragraphs": [
+          "Project bids are proposals submitted to join a project or project role. One bid is deducted only when a new proposal or application is successfully submitted. Invalid or failed submissions consume no bids, and retrying the same submission does not charge twice. Editing, replying, negotiating and messaging about a proposal consume no additional bids. An existing relationship with the project owner does not waive a new proposal bid.",
+          "Free includes 10 project bids per UTC calendar month. Plus includes 50 and Pro includes 150 per subscription month, including annual memberships. Included monthly bids do not roll over. Existing purchased introduction balances become project bids one-for-one; purchased pack quantities, prices, expiry terms and transaction history are preserved. Ordinary interest messages, contact, replies, edits and invitations do not consume bids."
+        ]
+      },
+      {
+        "id": "storage-downgrades",
+        "title": "Storage and Plan Downgrades",
+        "paragraphs": [
+          "Storage is one allowance shared across Foundry, Alloy, courses and marketplace uploads, including retained file versions and generated variants. A lower plan takes effect after the existing paid entitlement ends, not when cancellation is requested. Additional uploads are blocked while personal storage exceeds the effective allowance.",
+          "If personal storage exceeds a lower allowance, a 30-day grace period begins when that lower entitlement takes effect. My Files shows current usage, the new allowance, the exact deadline and eligible uploads scheduled for removal. You can choose eligible files to keep within the allowance, download or delete files, or restore sufficient paid capacity. Pending cleanup stops if capacity is restored before deletion begins.",
+          "After the grace period, excess eligible uploads are permanently removed from storage. Unless you choose files to retain, unselected eligible uploads are removed oldest first, using creation date and then file key, until storage fits. Removing an upload may make its existing work previews, attachments or versions unavailable; messages and other underlying records are not erased by file cleanup. Deletion already begun or completed cannot be undone.",
+          "Purchase and contract records and delivery files required for completed sales or retained buyer rights are protected. Protected delivery retention is accounted for separately and cannot be reused as general personal storage. Existing buyers retain their acquired delivery access. Files with unresolved payment or processing obligations may be temporarily held and remain charged to personal storage until resolved.",
+          "Excess active paid listings become inactive under the effective lower listing allowance. Sellers can choose which listings remain active; otherwise selected listings are kept first and then the newest published listings, with listing ID breaking ties. Completed orders and buyer delivery access are preserved. These changes apply prospectively after the applicable policy notice; no deletion deadline is backdated.",
+          "Keep selections must fit the effective allowance. If an earlier selection exceeds a lower allowance, it is cleared with notice so you can choose again; the disclosed oldest-first policy applies after the grace period until a valid selection is saved."
+        ]
+      },
+      {
+        "id": "retired-project-funding",
+        "title": "Project Contributions",
+        "paragraphs": [
+          "New voluntary project-support or contribution purchases are no longer offered. Old contribution links and unpaid pending checkouts cannot be used to start a new contribution charge. Historical payment, receipt, refund and dispute records remain available under their original terms. Ordinary paid work and services and marketplace product sales continue with their applicable existing platform fees."
+        ]
       }
     ],
-    "publicVersion": "3.4",
+    "publicVersion": "3.5",
     "revision": {
-      "kind": "routine",
-      "previousId": "terms:2026-10-26-account-revisions-1"
+      "kind": "material",
+      "previousId": "terms:2026-10-28-alloy-native-1"
     }
   },
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-10-28-alloy-native-1",
-    "effectiveAt": "2026-10-28T21:45:27.758Z",
+    "version": "2026-11-06-project-bids-storage-1",
+    "effectiveAt": "2026-12-08T00:00:00.000Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -240,7 +267,7 @@
         "id": "activity",
         "title": "Activity, Security, and Analytics",
         "paragraphs": [
-          "The application records relevant account, recruitment, introduction, content, and commercial events to operate features and report activity. Signed-in views of public profiles, projects, and portfolios can be recorded with the viewer, target, and date and deduplicated for that day. Owner-facing engagement reports show aggregates rather than message contents.",
+          "The application records relevant account, recruitment, project-bid, content, and commercial events to operate features and report activity. Signed-in views of public profiles, projects, and portfolios can be recorded with the viewer, target, and date and deduplicated for that day. Owner-facing engagement reports show aggregates rather than message contents.",
           "We also keep moderation and administrative audit records and request-security records, including hashed rate-limit keys derived from request IP information. Hosting and infrastructure providers may maintain request and operational logs. We do not include message bodies in business analytics. Demo and internal activity are separated from real financial and conversion reporting."
         ]
       },
@@ -256,7 +283,7 @@
         "id": "retention",
         "title": "Retention and Removal",
         "paragraphs": [
-          "We retain account, project, collaboration, and content records while needed to provide the associated service and handle security, moderation, rights, and legal matters. There is no general automatic account-and-content deletion schedule at present. Expiring sessions, authentication tokens, and temporary upload records have their own cleanup behavior; expiration of those records does not delete your account.",
+          "We retain account, project, collaboration, and content records while needed to provide the associated service and handle security, moderation, rights, and legal matters. There is no general automatic account-and-content deletion schedule at present. Expiring sessions, authentication tokens, and temporary upload records have their own cleanup behavior; expiration of those records does not delete your account. Excess eligible uploads are removed after the prospective storage grace period described in the Terms of Service. Required delivery retention is separate from reusable personal storage; purchase, contract and historical financial records are preserved.",
           "You can edit your profile and visibility, withdraw eligible activity, remove supported content, and delete an unreferenced upload through the available controls. Account closure, access/export requests, and broader deletion requests are handled manually through the contact below. Some records may need to remain for another member’s collaboration history, contribution credit, a dispute, abuse prevention, or legal obligations. We review those needs when handling a request rather than promise that every copy will disappear immediately.",
           "Private uploads use authorized, short-lived retrieval links. A link can remain usable until it expires, and someone who has already downloaded a file may retain a copy. Removing public visibility is not a guarantee of removing search-engine caches, shared copies, or provider backups."
         ]
@@ -305,18 +332,18 @@
         ]
       }
     ],
-    "publicVersion": "3.4",
+    "publicVersion": "3.5",
     "revision": {
-      "kind": "routine",
-      "previousId": "privacy:2026-10-26-account-revisions-1"
+      "kind": "material",
+      "previousId": "privacy:2026-10-28-alloy-native-1"
     }
   },
   {
     "kind": "commercial-access",
     "title": "Foundry Commercial Access Agreement",
-    "version": "2026-10-28-alloy-native-1",
-    "publicVersion": "1.3",
-    "effectiveAt": "2026-10-28T21:45:27.758Z",
+    "version": "2026-11-06-project-bids-storage-1",
+    "publicVersion": "1.4",
+    "effectiveAt": "2026-12-08T00:00:00.000Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -403,11 +430,38 @@
           "By continuing to use the affected services after the revised terms take effect and the required notice has been provided, you agree to those changes, except where applicable law requires separate express agreement. If you do not agree, you must stop using the affected services.",
           "Changes apply prospectively. Where separate express agreement is required, we will request it before applying the relevant change to you."
         ]
+      },
+      {
+        "id": "project-bids",
+        "title": "Project Bids",
+        "paragraphs": [
+          "Project bids are proposals submitted to join a project or project role. One bid is deducted only when a new proposal or application is successfully submitted. Invalid or failed submissions consume no bids, and retrying the same submission does not charge twice. Editing, replying, negotiating and messaging about a proposal consume no additional bids. An existing relationship with the project owner does not waive a new proposal bid.",
+          "Free includes 10 project bids per UTC calendar month. Plus includes 50 and Pro includes 150 per subscription month, including annual memberships. Included monthly bids do not roll over. Existing purchased introduction balances become project bids one-for-one; purchased pack quantities, prices, expiry terms and transaction history are preserved. Ordinary interest messages, contact, replies, edits and invitations do not consume bids."
+        ]
+      },
+      {
+        "id": "storage-downgrades",
+        "title": "Storage and Plan Downgrades",
+        "paragraphs": [
+          "Storage is one allowance shared across Foundry, Alloy, courses and marketplace uploads, including retained file versions and generated variants. A lower plan takes effect after the existing paid entitlement ends, not when cancellation is requested. Additional uploads are blocked while personal storage exceeds the effective allowance.",
+          "If personal storage exceeds a lower allowance, a 30-day grace period begins when that lower entitlement takes effect. My Files shows current usage, the new allowance, the exact deadline and eligible uploads scheduled for removal. You can choose eligible files to keep within the allowance, download or delete files, or restore sufficient paid capacity. Pending cleanup stops if capacity is restored before deletion begins.",
+          "After the grace period, excess eligible uploads are permanently removed from storage. Unless you choose files to retain, unselected eligible uploads are removed oldest first, using creation date and then file key, until storage fits. Removing an upload may make its existing work previews, attachments or versions unavailable; messages and other underlying records are not erased by file cleanup. Deletion already begun or completed cannot be undone.",
+          "Purchase and contract records and delivery files required for completed sales or retained buyer rights are protected. Protected delivery retention is accounted for separately and cannot be reused as general personal storage. Existing buyers retain their acquired delivery access. Files with unresolved payment or processing obligations may be temporarily held and remain charged to personal storage until resolved.",
+          "Excess active paid listings become inactive under the effective lower listing allowance. Sellers can choose which listings remain active; otherwise selected listings are kept first and then the newest published listings, with listing ID breaking ties. Completed orders and buyer delivery access are preserved. These changes apply prospectively after the applicable policy notice; no deletion deadline is backdated.",
+          "Keep selections must fit the effective allowance. If an earlier selection exceeds a lower allowance, it is cleared with notice so you can choose again; the disclosed oldest-first policy applies after the grace period until a valid selection is saved."
+        ]
+      },
+      {
+        "id": "retired-project-funding",
+        "title": "Project Contributions",
+        "paragraphs": [
+          "New voluntary project-support or contribution purchases are no longer offered. Old contribution links and unpaid pending checkouts cannot be used to start a new contribution charge. Historical payment, receipt, refund and dispute records remain available under their original terms. Ordinary paid work and services and marketplace product sales continue with their applicable existing platform fees."
+        ]
       }
     ],
     "revision": {
-      "kind": "routine",
-      "previousId": "commercial-access:2026-10-26-account-revisions-1"
+      "kind": "material",
+      "previousId": "commercial-access:2026-10-28-alloy-native-1"
     }
   }
 ]

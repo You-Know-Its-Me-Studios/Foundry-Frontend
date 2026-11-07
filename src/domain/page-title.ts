@@ -2,7 +2,7 @@ import { informationMetadata } from "../content/information-metadata";
 import { RESOURCE_TYPES } from "./learning";
 
 const words = (value: string) => value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[-_]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
-const workspace: Record<string, string> = { settings: "Your Profile", account: "Account & Sign-In", security: "Security", notifications: "Notifications", billing: "Billing & Introductions", publishing: "Portfolio Publishing", portfolio: "Portfolio Editor", projects: "Your Projects", recruitment: "Recruitment", saved: "Bookmarks", following: "Following", files: "My Files", library: "Your Library", learning: "Learning Activity", creator: "Your Content", storefront: "Storefront", "marketplace-support": "Product Support", searches: "Saved Searches", teams: "Your Hubs", updates: "Activity", compare: "Compare Profiles", analytics: "Analytics" };
+const workspace: Record<string, string> = { settings: "Your Profile", account: "Account & Sign-In", security: "Security", notifications: "Notifications", billing: "Billing & Project Bids", publishing: "Portfolio Publishing", portfolio: "Portfolio Editor", projects: "Your Projects", recruitment: "Recruitment", saved: "Bookmarks", following: "Following", files: "My Files", library: "Your Library", learning: "Learning Activity", creator: "Your Content", storefront: "Storefront", "marketplace-support": "Product Support", searches: "Saved Searches", teams: "Your Hubs", updates: "Activity", compare: "Compare Profiles", analytics: "Analytics" };
 export const brandedTitle = (label: string) => label === "Foundry" ? label : `${label} | Foundry`;
 
 /** Route-only labels never expose a private entity before its current read is authorized. */

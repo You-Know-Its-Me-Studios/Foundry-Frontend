@@ -117,7 +117,7 @@ export function Recruitment() {
           >
             {t === "interest"
               ? isDemoMode
-                ? "Introductions"
+                ? "Project Bids"
                 : "Expressions of Interest"
               : controlLabel(t)}
 

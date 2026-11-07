@@ -17,7 +17,7 @@ export function safeTaskReturn(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(value) || /%2f|%5c|%00/i.test(value)) return "/workspace";
   try { const parsed = new URL(value, window.location.origin); return parsed.origin === window.location.origin && !/^\/(pricing|sign-in|register)(?:\/|$)/.test(parsed.pathname) ? parsed.pathname + parsed.search + parsed.hash : "/workspace"; } catch { return "/workspace"; }
 }
-export function UpgradeLink({ feature, children, preserve }: { feature: FeatureId | "storage" | "introductions" | "products"; children?: ReactNode; preserve?: () => void }) {
+export function UpgradeLink({ feature, children, preserve }: { feature: FeatureId | "storage" | "project-bids" | "introductions" | "products"; children?: ReactNode; preserve?: () => void }) {
   const location = useLocation(), [error, setError] = useState("");
   const tier = ["recruiting-shortlists", "workspace-templates", "advanced-reporting", "storefront-promotions"].includes(feature) ? "Pro" : "Plus";
   return <><Link className="button subtle small" to={`/pricing?${new URLSearchParams({ feature, returnTo: location.pathname + location.search + location.hash })}`} onClick={event => {
@@ -35,7 +35,7 @@ export function FeatureGate({ feature, children }: { feature: FeatureId; childre
 export function UsageWarnings({ metric }: { metric?: string }) {
   const person = usePerson();
   const state = useExpansion(`membership-usage:${person?.id}`, () => tool<{ metrics: { id: string; label: string; used: number; limit: number | null; nearLimit: boolean; percent: number | null }[] }>("/usage"), { enabled: !!person });
-  return <>{state.data?.metrics.filter(row => row.nearLimit && (!metric || metric === row.id)).map(row => <p className="info-box" role="status" key={row.id}>{row.label}: {Math.min(100, Math.round(row.percent || 0))}% of your included allowance used. <Link to="/workspace/billing">View usage</Link> · <UpgradeLink feature={row.id === "flux" ? "flux" : row.id === "products" ? "products" : row.id === "introductions" ? "introductions" : "storage"}>Compare memberships</UpgradeLink></p>)}</>;
+  return <>{state.data?.metrics.filter(row => row.nearLimit && (!metric || metric === row.id)).map(row => <p className="info-box" role="status" key={row.id}>{row.label}: {Math.min(100, Math.round(row.percent || 0))}% of your included allowance used. <Link to="/workspace/billing">View usage</Link> · <UpgradeLink feature={row.id === "flux" ? "flux" : row.id === "products" ? "products" : ["introductions", "project-bids"].includes(row.id) ? "project-bids" : "storage"}>Compare memberships</UpgradeLink></p>)}</>;
 }
 /** Store only this tab's draft on an explicit upgrade action, scoped to account and source revision. */
 export function useUpgradeDraft<T>(key: string, value: T, restore: (value: T) => void, ready = true) {

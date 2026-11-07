@@ -460,7 +460,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
             >
               <h2 id="communication-heading">Communication and Privacy</h2>
               <p>
-                New direct conversations follow Foundry’s introduction and
+                New direct conversations follow Foundry’s message-request and
                 acceptance rules.
               </p>
               <Link

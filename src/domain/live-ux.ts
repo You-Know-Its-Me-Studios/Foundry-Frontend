@@ -64,7 +64,7 @@ export const editorTitles: Record<CommunityKind, string> = {
   inventory: "Add Promotional Inventory",
   campaigns: "Promote a Listing",
   sponsorships: "Propose a Sponsorship",
-  support: "Add a Project Funding Purpose",
+  support: "Historical Project Payments",
   engagements: "Propose Paid Work",
   alerts: "Create a Matching Alert",
 };

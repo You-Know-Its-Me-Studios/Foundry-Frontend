@@ -20,7 +20,6 @@ const titles: Partial<Record<CommunityKind, string>> = {
   references: "Owner References",
   engagements: "Paid Engagements",
   rolePlans: "Recruitment Plans",
-  support: "Project Funding",
   wrapUps: "Project Wrap-Ups",
   sponsorships: "Sponsor Proposals",
   campaigns: "Promotions",
@@ -35,7 +34,6 @@ const actions: Partial<Record<CommunityKind, string>> = {
   references: "Write an Owner Reference",
   engagements: "Propose Paid Work",
   rolePlans: "Create Recruitment Plan",
-  support: "Add a Funding Purpose",
   wrapUps: "Write a Wrap-Up",
   sponsorships: "Propose a Sponsorship",
   campaigns: "Create a Promotion",
@@ -45,7 +43,6 @@ const projectKinds: CommunityKind[] = [
   "references",
   "engagements",
   "rolePlans",
-  "support",
   "wrapUps",
 ];
 type WorkHubProps = { creator?: boolean; section?: "teams" | "project" | "commercial"; projectId?: string };
@@ -146,7 +143,7 @@ function LegacyWorkHub({
     section !== "project" ||
     (kind === "references"
       ? !ownsProject
-      : !["rolePlans", "support", "wrapUps"].includes(kind) || ownsProject);
+      : !["rolePlans", "wrapUps"].includes(kind) || ownsProject);
   const create =
     kind === "reviews" ? "/alloy/messages" : kind === "submissions"
       ? "/learning/resources?kind=example"

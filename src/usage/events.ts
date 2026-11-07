@@ -2,7 +2,7 @@ import type { UsageLimit } from "../domain/usage-limits";
 import type { Application } from "../domain/application";
 
 export type LimitEvent = { application: Application; profileId: string; notice: UsageLimit };
-const ids = new Set(["introductions", "flux-credits", "paid-releases", "portfolio-publishing", "matching-alerts", "engagement-analytics", "session-capacity", "cart-capacity", "test-attempts", "exercise-feedback", "promotion-capacity", "campaign-budget", "discount-uses"]);
+const ids = new Set(["project-bids", "introductions", "flux-credits", "paid-releases", "portfolio-publishing", "matching-alerts", "engagement-analytics", "session-capacity", "cart-capacity", "test-attempts", "exercise-feedback", "promotion-capacity", "campaign-budget", "discount-uses"]);
 const text = (value: unknown, max: number) => typeof value === "string" && value.length <= max;
 const number = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0;
 export function parseUsageLimit(value: unknown): UsageLimit | undefined {

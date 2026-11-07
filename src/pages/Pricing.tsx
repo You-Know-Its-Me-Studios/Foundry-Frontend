@@ -44,7 +44,7 @@ export function Pricing() {
   const fullAccess = !!person && state.data?.fullAccess === true;
   const tiers = p?.memberships;
   const allowance = (plan: MembershipBenefits) => [
-    `${plan.introductions} new proactive introductions per ${plan.id === "free" ? "calendar" : "subscription"} month`,
+    `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
     ...(plan.fluxCredits > 0 ? [`${plan.fluxCredits.toLocaleString()} Flux credits per subscription month`] : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
     plan.paidProducts === null ? "Unlimited active paid marketplace products" : `${plan.paidProducts} active paid marketplace products`,
@@ -64,7 +64,7 @@ export function Pricing() {
             <button className={!annual ? "selected" : ""} aria-pressed={!annual} onClick={() => setAnnual(false)}>Monthly</button>
             <button className={annual ? "selected" : ""} aria-pressed={annual} onClick={() => setAnnual(true)}>Annual</button>
           </div>
-          <p className="muted">{annual ? "Pay once per year. Introductions and Flux credits are issued monthly." : "Pay monthly. Cancel before your next renewal."}</p>
+          <p className="muted">{annual ? "Pay once per year. Project Bids and Flux credits are issued monthly." : "Pay monthly. Cancel before your next renewal."}</p>
         </div>
         <div className="commerce-pricing-grid membership-pricing-grid">
           {([tiers.free, tiers.plus, tiers.pro]).map(plan => {
@@ -85,15 +85,15 @@ export function Pricing() {
         {person && <SellerSavings annual={annual} />}
         <section className="commerce-commercial-copy" id="marketplace-plans">
           <h2>What the allowances cover</h2>
-          <p>Introductions apply only when you make a new proactive contact. Applications, replies, and existing conversations stay free. Free allowances reset each calendar month in UTC; paid allowances follow your monthly subscription anniversary, including annual memberships. Unused included introductions and Flux credits do not roll over.</p>
+          <p>Only a successful new project or role proposal consumes a bid. Editing, replies, negotiation and messaging consume no additional bids. Free allowances reset each calendar month in UTC; paid allowances follow your monthly subscription anniversary, including annual memberships. Unused included project bids and Flux credits do not roll over.</p>
           <p>Storage is one quota for your Foundry, Alloy, course, and marketplace uploads, including retained versions and generated variants. Products you bought and platform-owned files do not count. Free products do not use paid-product capacity.</p>
-          <p>A downgrade never deletes files, unpublishes existing products, or removes buyers’ access. New uploads and new paid listings are blocked while you are over the relevant quota.</p>
+          <p>After your paid entitlement ends, excess personal uploads have a 30-day grace period. My Files shows the deadline and removal schedule. Select files to keep, download or delete them, or restore capacity. Excess eligible uploads are then deleted oldest first; excess paid listings become inactive. Required buyer deliveries and historical records are preserved.</p>
         </section>
         <section className="commerce-commercial-copy">
           <h2>Platform Fees and Separate Purchases</h2>
-          <p>The Foundry platform fee is deducted from each paid product sale for operating the platform and providing its current hosting and delivery services: {tiers.free.productCommissionBps / 100}% on Free, {tiers.plus.productCommissionBps / 100}% on Plus, and {tiers.pro.productCommissionBps / 100}% on Pro. The separate fee on eligible cash work and services remains {p.marketplaceFeeBps / 100}%; voluntary support remains {p.supportFeeBps / 100}%. Processing costs and applicable taxes are separate and shown at checkout.</p>
-          <p>Existing subscriptions keep their legacy terms. Purchased introduction and Flux packs keep their existing balances and nonexpiring terms. Creator products and paid learning are separate purchases unless explicitly included.</p>
-          <div className="actions"><Link className="text-link" to="/workspace/billing">Billing and introductions<ArrowRight size={16} /></Link><Link className="text-link" to="/alloy/flux">Flux balance<ArrowRight size={16} /></Link><Link className="text-link" to="/learning">Free learning<ArrowRight size={16} /></Link></div>
+          <p>The Foundry platform fee is deducted from each paid product sale for operating the platform and providing its current hosting and delivery services: {tiers.free.productCommissionBps / 100}% on Free, {tiers.plus.productCommissionBps / 100}% on Plus, and {tiers.pro.productCommissionBps / 100}% on Pro. The separate fee on eligible cash work and services remains {p.marketplaceFeeBps / 100}%. Processing costs and applicable taxes are separate and shown at checkout.</p>
+          <p>Existing subscriptions keep their legacy terms. Purchased project bid and Flux packs keep their existing balances and nonexpiring terms. Creator products and paid learning are separate purchases unless explicitly included.</p>
+          <div className="actions"><Link className="text-link" to="/workspace/billing">Billing and project bids<ArrowRight size={16} /></Link><Link className="text-link" to="/alloy/flux">Flux balance<ArrowRight size={16} /></Link><Link className="text-link" to="/learning">Free learning<ArrowRight size={16} /></Link></div>
         </section>
       </>}
     </DataState>

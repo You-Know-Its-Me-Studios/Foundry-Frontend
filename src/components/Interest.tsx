@@ -9,10 +9,6 @@ import type { Project } from "../domain/models";
 import { recruitmentPolicy } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { Badge, Empty, ErrorBox, Field, Modal, Pending } from "./ui";
-import {
-  useIntroductionCost,
-  IntroductionCost,
-} from "./CollaborationExtras";
 
 export function InterestAction({ project }: { project: Project }) {
   const { data, services } = useApp(),
@@ -21,7 +17,6 @@ export function InterestAction({ project }: { project: Project }) {
   const [params] = useSearchParams();
   const [open, setOpen] = useState(!!person && params.get("interest") === "1");
   const [message, setMessage] = useState("");
-  const allowance = useIntroductionCost(open ? project.ownerId : undefined);
   if (!recruitmentPolicy(project).interest || person?.id === project.ownerId)
     return null;
   const sent = data.expressionsOfInterest.some(
@@ -33,7 +28,7 @@ export function InterestAction({ project }: { project: Project }) {
   if (sent)
     return (
       <Link className="button subtle" to="/workspace/recruitment?tab=interest">
-        {isDemoMode ? "View Introduction" : "View Interest"}
+        {isDemoMode ? "View Project Bid" : "View Interest"}
       </Link>
     );
   if (!person)
@@ -51,7 +46,7 @@ export function InterestAction({ project }: { project: Project }) {
         Express Interest
       </button>
       {open && (
-        <Modal title="Introduce Yourself" onClose={() => setOpen(false)}>
+        <Modal title="Express Interest" onClose={() => setOpen(false)}>
           <form
             className="form-stack"
             onSubmit={(e) => {
@@ -62,11 +57,11 @@ export function InterestAction({ project }: { project: Project }) {
                   message,
                 });
                 setOpen(false);
-              }, "Introduction added.");
+              }, "Interest sent.");
             }}
           >
             <Field
-              label="Your Introduction"
+              label="Your Interest Message"
               required
               hint="Describe a contribution you could make. At least 30 characters."
             >
@@ -79,12 +74,12 @@ export function InterestAction({ project }: { project: Project }) {
               />
             </Field>
             <ErrorBox error={task.error} />
-            <IntroductionCost state={allowance} />
+            <p className="small muted">Interest messages are free. Project bids are not open in this recruitment state.</p>
             <button
               className="button"
               disabled={task.pending}
             >
-              {task.pending ? <Pending /> : "Send Introduction"}
+              {task.pending ? <Pending /> : "Express Interest"}
             </button>
           </form>
         </Modal>
@@ -116,11 +111,11 @@ function InterestListBody({ projectId, direction = "all", onPage }: { projectId?
     return (
       <Empty
         title={
-          isDemoMode ? "No Introductions Yet" : "No Expressions of Interest Yet"
+          isDemoMode ? "No Project Bids Yet" : "No Expressions of Interest Yet"
         }
         body={
           isDemoMode
-            ? "Introductions to projects marked Open to Interest will appear here."
+            ? "Project Bids to projects marked Open to Interest will appear here."
             : ""
         }
         action={
@@ -197,7 +192,7 @@ function InterestListBody({ projectId, direction = "all", onPage }: { projectId?
                     )
                   }
                 >
-                  {isDemoMode ? "Withdraw Introduction" : "Withdraw Interest"}
+                  {isDemoMode ? "Withdraw Project Bid" : "Withdraw Interest"}
                 </button>
               )}
             </div>

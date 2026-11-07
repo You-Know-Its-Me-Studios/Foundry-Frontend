@@ -856,33 +856,6 @@ function CommercialBody({
         <TextSection title="Fulfillment" text={r.fulfillment} />
       </>
     );
-  if (kind === "support")
-    return (
-      <>
-        <TextSection title="Support Purpose" text={r.purpose} />
-        <TextSection
-          title="What Supporters Receive"
-          text={r.supporterReceives}
-        />
-        <TextSection title="Refund Policy" text={r.refundsPolicy} />
-        <SupportTotals id={r.id} target={r.target} />
-        <Field label="Support Amount (USD)">
-          <input
-            type="number"
-            min="1"
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-        </Field>
-        <PurchaseButton
-          kind="support"
-          targetId={r.id}
-          amount={decimalCents(amount)}
-          title="Review Voluntary Support"
-        />
-      </>
-    );
   if (kind === "partners")
     return (
       <>
@@ -972,47 +945,4 @@ function CommercialBody({
       </>
     );
   return <p>{r.summary}</p>;
-}
-function SupportTotals({ id, target }: { id: string; target: number }) {
-  const [page, setPage] = useState(1);
-  const state = useExpansion(`support-totals:${id}:${page}`, () =>
-    expansionServices.collaboration.support(id, page),
-  );
-  return (
-    <DataState
-      loading={state.loading} hasData={state.data !== undefined}
-      error={state.error}
-      retry={() => void state.refresh()}
-    >
-      {state.data && (
-        <section className="support-totals panel">
-          <h2>
-            {dollars(state.data.total)} Supported
-            {target > 0 && (
-              <span className="small muted"> / {dollars(target)}</span>
-            )}
-          </h2>
-          {target > 0 && (
-            <progress
-              max={target}
-              value={Math.min(target, state.data.total)}
-              aria-label="Net Successful Support"
-            />
-          )}
-          {state.data.contributions.length ? (
-            state.data.contributions.map((c, i) => (
-              <div className="ledger-row" key={i}>
-                <span>{c.name}</span>
-                <strong>{dollars(c.amount)}</strong>
-                <DateLabel value={c.createdAt} />
-              </div>
-            ))
-          ) : (
-            <p>No completed support payments.</p>
-          )}
-          <PageNavigation page={state.data.page} pageSize={state.data.pageSize} total={state.data.contributionsTotal} pending={state.loading} onPage={setPage} />
-        </section>
-      )}
-    </DataState>
-  );
 }

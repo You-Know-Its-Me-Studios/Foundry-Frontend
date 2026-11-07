@@ -603,6 +603,8 @@ export interface Subscription {
   updatedAt: string;
 }
 export interface Entitlements {
+  projectBids?: number;
+  projectBidsUnlimited?: boolean;
   fullAccess?: boolean;
   introductionsUnlimited?: boolean;
   plus: boolean;
@@ -753,12 +755,6 @@ export interface ExpansionServices {
     reportAction(id: string, outcome: string, text: string): Promise<void>;
   };
   collaboration: {
-    support(id: string, page?: number): Promise<{
-      contributionsTotal: number; page: number; pageSize: number;
-      total: number;
-      contributions: { amount: number; name: string; createdAt: string }[];
-      refunds: number;
-    }>;
     fit(roleId: string, personId: string): Promise<FitExplanation>;
     reconfirm(): Promise<void>;
     reconfirmProject(id: string): Promise<void>;
@@ -859,6 +855,7 @@ export interface ExpansionServices {
       action: "onboard" | "dashboard" | "refresh",
     ): Promise<{ url?: string; status: string }>;
     refund(orderId: string, requestId: string, reason: string, amount?: number): Promise<Order>;
+    projectBids(): Promise<{ cost: number; remaining: number; unlimited: boolean; fullAccess: boolean; resetAt: string }>;
     introduction(
       recipientId: string,
     ): Promise<{

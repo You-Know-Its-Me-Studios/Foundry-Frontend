@@ -4,7 +4,7 @@
 
 | Channel | Member Interface | Server Authority |
 | --- | --- | --- |
-| Introductions | Invitation/interest/crew cost, Billing, packs | Transactional allowance ledger, relationship deduplication, debit only with successful creation, refunds/reservations/reversals |
+| Project bids | Project/role proposal cost, Billing, packs | Transactional allowance ledger, proposal idempotency, debit only with successful submission, refunds/reservations/reversals |
 | Membership | Pricing, monthly/annual Checkout, Billing/Portal, cancellation | Canonical subscriptions, monthly anniversary allowances even for annual billing, entitlements and downgrade |
 | Paid Work and Services | Accepted offer/review to scoped engagement, agreement, payment, delivery/review | Immutable accepted financials, party permissions, payment state, refunds/disputes, provider-managed payouts |
 | Premium Learning | Resource preview, contents, author, price/Plus, private downloads | Review/publication rules, purchases and active Plus eligibility; funded creator bundle requires explicit consent |
@@ -13,17 +13,16 @@
 | Tools and Deals | Learning-linked directory and disclosures | Actual confirmed offers only, eligibility/expiry, clicks distinct from confirmed conversions |
 | Promotions | Available inventory, creative/dates/targeting/budget, approval, reporting | Prepaid funding, atomic budget limits, signed actor-bound events, daily deduplication, invalid/self exclusion |
 | Sponsorships | Proposal, sponsor confirmation, invoice checkout and fulfillment | Controlled approval, confirmed sponsor, payment and fulfillment records; no invented inventory or sponsors |
-| Project Support | Purpose, amount, donor privacy, funding history | Successful payments less refunds/tax, cash-only fee, seller readiness, no investment claim |
 
-Free registration needs no card. Browsing, applications, replies and existing collaboration conversations remain free. A paid plan does not certify competence. Compensation preferences, role/offer terms and paid engagement financials remain separate.
+Free registration needs no card. Browsing, interest messages, replies and existing conversations remain free; new successful proposals use the monthly or purchased project-bid allowance. A paid plan does not certify competence. Compensation preferences, role/offer terms and paid engagement financials remain separate.
 
 ## Pricing and Money
 
-`src/expansion/pricing.ts` supplies the initial **unapproved development defaults**. Revisions are server-owned, immutable versions managed through Administration. Defaults: Free 10 introductions/month; pack 20/$4.99; Plus 50/month including Free, $9.99/month or $99/year; eligible seller transactions 10%; support 5%. The owner approved these existing fixed amounts for live use; the runtime still requires an approved pricing version rather than treating development defaults as activation. No invented paid catalog, discount, sponsor, partner or promotional inventory is automatically published in Foundry.
+`src/expansion/pricing.ts` supplies the initial **unapproved development defaults**. Revisions are server-owned, immutable versions managed through Administration. Defaults: Free 10 project bids/month; unchanged purchased packs; Plus 50/month, $19/month or $216/year; Pro 150/month, $39/month or $444/year; eligible seller transactions 10%; project contributions are retired. The owner approved these existing fixed amounts for live use; the runtime still requires an approved pricing version rather than treating development defaults as activation. No invented paid catalog, discount, sponsor, partner or promotional inventory is automatically published in Foundry.
 
 Money uses integer USD cents. Quotes expire after 15 minutes and snapshot the accepted price, fee, seller proceeds, policy, version and update access. Customer tax is disclosed before payment and, when configured, calculated at Checkout. For new third-party sales Foundry centrally collects payment, separately records tax and seller liabilities, deducts the approved commission and actual seller-attributed costs, and initiates eligible weekly distributions/bank payouts Monday09:00 America/New_York. Foundry bears its own offer costs. No new surcharge or reserve is introduced. Historical orders retain their original payment/accounting flow. Backend/docs/SELLER-PAYOUTS.md is authoritative.
 
-The indicative US cost defaults are 2.9% + 30 cents for card processing, 0.7% for Billing, and Connect platform-set pricing of $2/month per active seller plus 0.25% + 25 cents per payout. Administration shows conservative one-transaction/one-payout allocations. A $5 cash transaction at 10% yields a roughly **-$2.21** margin under that conservative allocation; a $1 support payment at 5% yields roughly **-$2.53**. These are historical cost illustrations, not a profitability claim or a purchase floor. The owner requires no Foundry minimum purchase price and selected seller-borne actual costs with weekly distribution. Actual account, country, card, tax-service and dispute fees may differ. Known provider costs and estimated margins are labeled separately; marketplace volume and platform fees are never labeled net profit.
+The indicative US cost defaults are 2.9% + 30 cents for card processing, 0.7% for Billing, and Connect platform-set pricing of $2/month per active seller plus 0.25% + 25 cents per payout. Administration shows conservative one-transaction/one-payout allocations. A $5 cash transaction at 10% yields a roughly **-$2.21** margin under that conservative allocation. These are historical cost illustrations, not a profitability claim or a purchase floor. The owner requires no Foundry minimum purchase price and selected seller-borne actual costs with weekly distribution. Actual account, country, card, tax-service and dispute fees may differ. Known provider costs and estimated margins are labeled separately; marketplace volume and platform fees are never labeled net profit.
 
 Primary references checked during implementation: [Connect pricing](https://stripe.com/connect/pricing), [Payments pricing](https://stripe.com/pricing), [Billing pricing](https://stripe.com/billing/pricing).
 
@@ -51,7 +50,7 @@ Google/GitHub human consent and provider-console access, human email receipt, ac
 
 ## Live Launch Limits
 
-Fixed offers resolve the existing live catalog Prices, with exclusive tax. Variable paid resources, sessions, engagements and project support require their actual item tax classification; Marketplace items retain their explicit classification. Terms consent, no-charge preorder setup and exact-amount debt repayment preserve the approved compatibility rules. Provider promotion codes remain disabled to prevent quote mismatch.
+Fixed offers resolve the existing live catalog Prices, with exclusive tax. Variable paid resources, sessions, engagements  require their actual item tax classification; Marketplace items retain their explicit classification. Terms consent, no-charge preorder setup and exact-amount debt repayment preserve the approved compatibility rules. Provider promotion codes remain disabled to prevent quote mismatch.
 
 New downloadable Marketplace files remain quarantined until genuine private scanning is available; no compatible automatic scanner was established within existing free compute. Independent payment paths are not blocked by that infrastructure limit. The owner completes any real identity/signature or provider-only financial acknowledgement; none is fabricated. No completed live charge or bank payout is claimed from configuration checks.
 
@@ -66,7 +65,7 @@ Refund eligibility/timing remains an owner policy decision; no automatic Course 
 
 The API layer announces only validated `USAGE_LIMIT` payloads for its captured app/account. The dialog clears with account/session changes and fences obsolete refreshes. It never stores composer drafts, submits the blocked action, automatically retries, or purchases anything. Billing/management links open real existing destinations in another tab, preserving the original page and its in-memory work with a validated internal return context. Returning focus, an actual reset boundary, or Check Availability refreshes only this limit. The user explicitly retries afterward.
 
-Connected workflows include introductions, Flux credit quote/reservation, Marketplace release slots/cart/discounts, Plus portfolio/domain tools and alerts/analytics, Sessions, test attempts, exercise feedback and promotion limits. Client-side allowance disabling was removed where it prevented the authoritative action from producing this notice. Permission checks and normal validation remain. Pricing components and purchase behavior are retained. No global quota load was added.
+Connected workflows include project bids on successful proposals, Flux credit quote/reservation, Marketplace release slots/cart/discounts, Plus portfolio/domain tools and alerts/analytics, Sessions, test attempts, exercise feedback and promotion limits. Client-side allowance disabling was removed where it prevented the authoritative action from producing this notice. Permission checks and normal validation remain. Pricing components and purchase behavior are retained. No global quota load was added.
 
 Source implementation/review only before the authorized main push. No local tests, builds, type checks, browser checks, screenshots, benchmarks or QA were run. Runtime, visual and device acceptance remain unverified; provider deployment status is recorded separately.
 

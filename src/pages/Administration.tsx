@@ -310,7 +310,6 @@ export function Administration() {
                       <tr>
                         <th>Payment</th>
                         <th>Work Margin Estimate</th>
-                        <th>Support Margin Estimate</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -320,10 +319,6 @@ export function Administration() {
                           <td>
                             {dollars(e.work.platformMarginEstimate)}
                             {e.work.platformMarginEstimate < 0 && " · Loss"}
-                          </td>
-                          <td>
-                            {dollars(e.support.platformMarginEstimate)}
-                            {e.support.platformMarginEstimate < 0 && " · Loss"}
                           </td>
                         </tr>
                       ))}
@@ -358,14 +353,13 @@ export function Administration() {
                 </p>
                 <div className="form-grid">
                   {Object.entries({
-                    freeIntroductions: "Free Monthly Introductions",
-                    plusIntroductions: "Plus Monthly Introductions",
-                    packCredits: "Credits Per Pack",
+                    freeIntroductions: "Free Monthly Project Bids",
+                    plusIntroductions: "Plus Monthly Project Bids",
+                    packCredits: "Project Bids Per Pack",
                     packPrice: "Pack Price (Cents)",
                     plusMonthly: "Plus Monthly Price (Cents)",
                     plusAnnual: "Plus Annual Price (Cents)",
                     marketplaceFeeBps: "Marketplace Fee (Basis Points)",
-                    supportFeeBps: "Support Fee (Basis Points)",
                     processingBps: "Estimated Processing (Basis Points)",
                     processingFixed: "Estimated Fixed Processing (Cents)",
                     billingBps: "Estimated Billing (Basis Points)",
@@ -655,7 +649,7 @@ export function Administration() {
                   Record Adjustment
                 </button>
                 <details>
-                  <summary>Reverse an Introduction Spend</summary>
+                  <summary>Reverse a Project Bid Spend</summary>
                   <Field label="Spend Ledger ID">
                     <input
                       value={spendId}

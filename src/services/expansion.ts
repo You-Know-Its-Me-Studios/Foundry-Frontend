@@ -68,6 +68,7 @@ export class HttpExpansion implements ExpansionServices {
     seller: (action) => request("/commerce/seller", "POST", { action }),
     refund: (id, requestId, reason, amount) =>
       request(`/commerce/orders/${id}/refund`, "POST", { requestId, reason, amount }),
+    projectBids: () => request("/commerce/project-bids"),
     introduction: (id) => request(`/commerce/introduction/${id}`),
   };
   administration: ExpansionServices["administration"] = {
@@ -90,8 +91,6 @@ export class HttpExpansion implements ExpansionServices {
   };
   collaboration: ExpansionServices["collaboration"] = {
     reconfirmProject: (id) => request(`/recruitment/${id}/reconfirm`, "POST"),
-    support: (id: string, page = 1) =>
-      request<{ total: number; refunds: number; contributions: { amount: number; name: string; createdAt: string }[]; contributionsTotal: number; page: number; pageSize: number }>(`/community/support/${id}/totals?page=${page}`),
     fit: (roleId: string, personId: string) =>
       request(`/fit/${roleId}/${personId}`),
     reconfirm: () => request("/availability/reconfirm", "POST"),

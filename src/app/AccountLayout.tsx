@@ -10,7 +10,7 @@ const destinations = [
   ["/workspace/account", "Account & Sign-In", SignIn],
   ["/workspace/security", "Security", ShieldCheck],
   ["/workspace/notifications/preferences", "Notification Preferences", Bell],
-  ["/workspace/billing", "Billing & Introductions", CreditCard],
+  ["/workspace/billing", "Billing & Project Bids", CreditCard],
   ["/workspace/publishing", "Portfolio Publishing", Globe],
 ] as const;
 

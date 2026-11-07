@@ -50,7 +50,7 @@ export function Billing() {
   const tabs = [
     ["orders", "Purchase History"],
     ["refunds", "Refund Requests"],
-    ["credits", "Introduction Ledger"],
+    ["credits", "Project Bid Ledger"],
     ["creator", "Creator Payments"],
   ] as const;
   const tab = tabs.some(([key]) => key === params.get("tab"))
@@ -137,8 +137,8 @@ export function Billing() {
   return (
     <AccountPage
       className="commerce-billing-page"
-      title="Billing & Introductions"
-      body="Your access, introductions and purchase history."
+      title="Billing & Project Bids"
+      body="Your access, project bids and purchase history."
       actions={
         <Link className="button subtle" to="/pricing">
           Plans & Pricing
@@ -151,7 +151,7 @@ export function Billing() {
         <section className="commerce-access-banner">
           <ShieldCheck size={24} />
           <strong>Full Access</strong>
-          <p>Your Foundry features and introductions are included.</p>
+          <p>Your Foundry features and project bids are included.</p>
           <Link className="text-link" to="/pricing">
             View Plans <ArrowUpRight size={16} />
           </Link>
@@ -186,7 +186,7 @@ export function Billing() {
                 Checkout was cancelled. No access is granted from a return link.
               </p>
             )}
-            {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}. <Link to="/workspace/files">Manage files</Link></p>}
+            {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}. <Link to="/workspace/files">Review files and retention deadlines</Link></p>}
             <div className="billing-summary" hidden={tab !== "credits"}>
               <PricingCard
                 titleBadge={
@@ -231,7 +231,7 @@ export function Billing() {
                     {sub.fundedTerms && (
                       <p>
                         {sub.fundedTerms.introductionsPerMonth} included
-                        introductions per subscription month{" "}
+                        project bids per subscription month{" "}
                         {fundedPeriodCurrent
                           ? "during this funded period"
                           : "in the recorded funded period"}
@@ -248,7 +248,7 @@ export function Billing() {
                               : "Upcoming Renewal Proposal"}
                           </strong>
                           : {sub.pendingTerms.introductionsPerMonth} included
-                          introductions per subscription month
+                          project bids per subscription month
                           {sub.pendingTerms.renewalPrice !== undefined && (
                             <>
                               , {dollars(sub.pendingTerms.renewalPrice)} before
@@ -312,7 +312,7 @@ export function Billing() {
                 ) : null}
               </PricingCard>
               <PricingCard
-                titleBadge="Introductions"
+                titleBadge="Project Bids"
                 valueKind={
                   a.entitlements.introductionsUnlimited ? "text" : "amount"
                 }
@@ -329,7 +329,7 @@ export function Billing() {
               >
                 {a.entitlements.introductionsUnlimited && (
                   <p>
-                    New introductions do not use credits. Your stored credit
+                    Your existing full access includes project bids. Your purchased bid
                     balances are preserved.
                   </p>
                 )}
@@ -337,7 +337,7 @@ export function Billing() {
                   <div>
                     <dt>
                       {a.entitlements.introductionsUnlimited
-                        ? "Stored Included Credits"
+                        ? "Stored Included Bids"
                         : "Included"}
                     </dt>
                     <dd>{a.entitlements.included}</dd>
@@ -378,12 +378,12 @@ export function Billing() {
                   )}
                 </dl>
                 <p className="small muted">
-                  Purchased introductions do not expire.
+                  Purchased project bids do not expire.
                 </p>
                 {!a.entitlements.fullAccess && (
                   <PurchaseButton
                     kind="introductions"
-                    title="Review Credit Pack"
+                    title="Review Project Bid Pack"
                     className={buttonVariants({ variant: "outline" })}
                   />
                 )}
@@ -589,9 +589,9 @@ export function Billing() {
               </section>
             )}
             <section className="billing-section" hidden={tab !== "credits"}>
-              <h2>Introduction Ledger</h2>
+              <h2>Project Bid Ledger</h2>
               {!a.credits.length ? (
-                <p>No introduction activity yet.</p>
+                <p>No project bid activity yet.</p>
               ) : (
                 <div className="ledger-list">
                   {a.credits.map((c) => (
@@ -661,8 +661,8 @@ export function Billing() {
           title="Cancel Membership Renewal?"
           body={
             a?.entitlements.fullAccess
-              ? "This cancels your existing paid membership renewal. Your complimentary access, purchases and unused purchased credits are preserved."
-              : "Your membership continues through the paid period. Your profile, projects, messages, purchases and unused purchased credits are preserved."
+              ? "This cancels your existing paid membership renewal. Your complimentary access, purchases and unused purchased bids are preserved."
+              : "Your membership continues through the paid period. Your profile, projects, messages, purchases and unused purchased bids are preserved."
           }
           confirmLabel="Cancel Renewal"
           onClose={() => setCancel(false)}

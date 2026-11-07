@@ -1358,7 +1358,7 @@ function CommunityEditorContent() {
               {["resources", "sessions", "engagements"].includes(kind) && Number(form.price?.amount) > 0 && (kind !== "resources" || form.access === "paid") && <section className="panel form-stack">
                 <h2>Creator Payment Setup</h2>
                 <p>Before publishing this paid offer or accepting the paid agreement, its seller must have current payment readiness. The server checks the actual seller and offer when you proceed.</p>
-                <Link className="text-link" to="/workspace/billing#creator-payments">Review Creator Payments in Billing & Introductions</Link>
+                <Link className="text-link" to="/workspace/billing#creator-payments">Review Creator Payments in Billing & Project Bids</Link>
               </section>}
               {["resources", "sessions", "products"].includes(kind) && <fieldset className={`panel editor-fieldset${fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds ? " editor-fieldset-invalid" : ""}`} data-field={kind === "resources" ? "thumbnailMediaId" : "imageMediaIds"}>
                 <legend>{kind === "resources" ? <>Resource Thumbnail &amp; Images <span aria-hidden="true">*</span><span className="sr-only"> (Required to publish)</span></> : "Listing Images"}</legend>

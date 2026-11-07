@@ -50,10 +50,6 @@ export const editorGuidance: Partial<
     body: "Propose confirmed sponsor deliverables for a session. Foundry reviews the proposal before any invoice or fulfillment.",
     action: "Send Proposal",
   },
-  support: {
-    body: "Describe what voluntary funding would support and what, if anything, supporters receive. Publishing a purpose does not enable payments or promise completion.",
-    action: "Publish Funding Purpose",
-  },
   engagements: {
     body: "Propose cash-paid work for the selected recipient. Review deliverables and the fee together; the engagement is not funded until payment succeeds.",
     action: "Send Work Proposal",

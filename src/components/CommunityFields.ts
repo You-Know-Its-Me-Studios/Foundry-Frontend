@@ -288,14 +288,6 @@ export const communityFields: Partial<
     field("prize", "Confirmed Prize / Credits", "area"),
     field("price", "Agreed Fee (USD)", "money"),
   ],
-  support: [
-    field("taxCode", "Tax Classification", "tax-classification"),
-    ...context,
-    field("purpose", "Support Purpose", "area"),
-    field("supporterReceives", "What Supporters Receive", "area"),
-    field("target", "Optional Target (Cents)", "number"),
-    field("refundsPolicy", "Refund Policy", "area"),
-  ],
   engagements: [
     field("projectId", "Project", "project"),
     field("offerId", "Accepted Offer"),

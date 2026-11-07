@@ -940,7 +940,7 @@ export class MockFoundry implements FoundryServices {
         if (!this.accessible(d, p, actorId) || !recruitmentPolicy(p).interest)
           throw new ServiceError(
             "CONFLICT",
-            "This project is not accepting introductions.",
+            "This project is not accepting project bids.",
           );
         if (
           p.ownerId === actor.id ||
@@ -951,7 +951,7 @@ export class MockFoundry implements FoundryServices {
         )
           throw new ServiceError(
             "PERMISSION",
-            "You cannot send an introduction to this project.",
+            "You cannot send a project bid to this project.",
           );
         const old = d.expressionsOfInterest.find(
           (e) =>
@@ -960,7 +960,7 @@ export class MockFoundry implements FoundryServices {
             e.status !== "withdrawn",
         );
         if (old) return old;
-        assertText(input.message, 30, "Introduction", 3000);
+        assertText(input.message, 30, "Project Bid", 3000);
         const e = {
           id: id("interest"),
           projectId: p.id,
@@ -981,7 +981,7 @@ export class MockFoundry implements FoundryServices {
       }),
     reviewInterest: (interestId, action) =>
       this.transact("recruitment.reviewInterest", (d, actorId) => {
-        const e = find(d.expressionsOfInterest, interestId, "Introduction");
+        const e = find(d.expressionsOfInterest, interestId, "Project Bid");
         if (action === "withdrawn") {
           if (e.personId !== this.actor(d, actorId).id)
             throw new ServiceError(
@@ -992,7 +992,7 @@ export class MockFoundry implements FoundryServices {
         if (e.status === "withdrawn")
           throw new ServiceError(
             "CONFLICT",
-            "This introduction was withdrawn.",
+            "This project bid was withdrawn.",
           );
         if (e.status === action) return;
         e.status = action;
@@ -1001,8 +1001,8 @@ export class MockFoundry implements FoundryServices {
           d,
           action === "reviewed" ? e.personId : p.ownerId,
           action === "reviewed"
-            ? `${p.name} reviewed your introduction`
-            : "An introduction was withdrawn",
+            ? `${p.name} reviewed your project bid`
+            : "A project bid was withdrawn",
           p.name,
           action === "reviewed"
             ? "/workspace/recruitment?tab=interest"

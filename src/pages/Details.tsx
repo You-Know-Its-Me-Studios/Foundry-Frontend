@@ -15,8 +15,7 @@ import {
   FitPanel,
   ProjectExtras,
   ProfileExtras,
-  useIntroductionCost,
-  IntroductionCost,
+  ProjectBidCost,
 } from "../components/CollaborationExtras";
 import {
   Freshness,
@@ -624,6 +623,7 @@ function ApplicationFields({ role }: { role: Role }) {
           required
         />
       </Field>
+      <ProjectBidCost />
       <ErrorBox error={task.error} />
       <button
         className="button full"
@@ -651,7 +651,6 @@ function InviteForm({ person, onClose, onPage }: { person: Profile; onClose: () 
   const state = useRouteData();
   const { data, services } = useApp();
   const actor = usePerson();
-  const allowance = useIntroductionCost(person.id);
   const navigate = useNavigate();
   const task = useTask();
   const roles = data.roles
@@ -763,7 +762,6 @@ function InviteForm({ person, onClose, onPage }: { person: Profile; onClose: () 
             />
           </Field>
           <ErrorBox error={task.error} />
-          <IntroductionCost state={allowance} />
           <button
             className="button"
             disabled={task.pending}

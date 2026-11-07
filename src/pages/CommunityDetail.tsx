@@ -35,10 +35,6 @@ import {
 } from "../components/ExpansionUI";
 import { MultiSelect } from "../components/ProfileFeatures";
 import { CommunityBody } from "../components/CommunityBodies";
-import {
-  useIntroductionCost,
-  IntroductionCost,
-} from "../components/CollaborationExtras";
 export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const [search, setSearch] = useSearchParams();
   const page = Math.max(1, Number(search.get("page")) || 1), collection = search.get("collection") || undefined;
@@ -71,9 +67,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const resources = useExpansion(`feedback-resources:${kind}:${resourcePage}`, () =>
     expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
     { enabled: dialog === "respond" && ["reviews", "submissions"].includes(kind) },
-  );
-  const introduction = useIntroductionCost(
-    dialog === "invite" ? personId : undefined,
   );
   const record = state.data as any;
   const joined = useRelatedData({ profileIds: [record?.ownerId, record?.memberId, record?.subjectId, record?.expertId, record?.buyerId, record?.sellerId, record?.mentorId, ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key => (Array.isArray(record?.[key]) ? record[key] : []).map((member: any) => typeof member === "string" ? member : member.profileId || member.personId))].filter(Boolean).join(","), projectIds: kind === "products" ? "" : [record?.projectId, ...(record?.projectIds || [])].filter(Boolean).join(",") }, !!record && !record.related);
@@ -385,7 +378,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 <PersonSelect value={personId} onChange={setPersonId} exclude={person?.id} required />
               </Field>
             )}
-            {dialog === "invite" && <IntroductionCost state={introduction} />}
             {(![
               "publish-portfolio",
               "complete",

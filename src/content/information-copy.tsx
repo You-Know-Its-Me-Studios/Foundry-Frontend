@@ -204,9 +204,9 @@ export const pages: Record<string, PageCopy> = {
           <p>
             Track applications in Recruitment. Owners can shortlist, decline,
             discuss or offer terms; invitations start a discussion, not membership.
-            Screening questions help compare relevant evidence. New proactive
-            introductions use the allowance shown before sending. Replies,
-            applications and existing collaboration conversations stay free.
+            Screening questions help compare relevant evidence. A successfully submitted
+            proposal uses one project bid. Interest messages, invitations, replies,
+            edits, negotiation and existing conversations use no bids.
           </p>
           <div className="how-it-works-links">
             <Link to="/people">Find Collaborators</Link>
@@ -584,7 +584,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           Check the role and recruitment status. Invite Only projects do not
           accept unsolicited applications. Reviewing Applications, Paused,
           Filled, and Closed recruitment stop new ordinary applications. Open to
-          Interest accepts introductions instead of role applications. Existing
+          Interest accepts free interest messages before role bids open. Existing
           membership, an active duplicate application, a block, or an unverified
           email can also prevent submission.
         </p>,
@@ -675,9 +675,13 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           Register without a card, browse projects and people, publish a
           prepared project, apply to openings, receive invitations, reply, and
           communicate within existing collaborations. Use free guides and work
-          samples to prepare. New proactive introductions use the allowance
-          shown before sending.
+          samples to prepare. Free includes 10 project bids per month; only successful
+          new proposals use bids. Interest messages, invitations, replies and edits are free.
         </p>,
+      ],
+      [
+        "What Happens to Uploads and Listings After a Downgrade?",
+        <p>A lower plan starts after your existing paid entitlement ends. Additional uploads are blocked while over quota. <Link to="/workspace/files?retention=1">My Files</Link> shows your usage, new limit, exact 30-day deadline and scheduled uploads. Choose eligible files to keep within the allowance, download or delete files, or restore capacity. After the deadline, unselected eligible files are removed oldest first until usage fits. Required completed-sale deliveries and contract records remain protected separately. Excess paid listings become inactive; select which to retain. Existing orders and buyer access remain available.</p>,
       ],
       [
         "What Should I Check Before Paying?",

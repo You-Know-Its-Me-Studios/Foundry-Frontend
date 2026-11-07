@@ -229,7 +229,7 @@ function ProjectManagement() {
           {owner && <RecruitmentSettings key={`${p.id}:${p.editingRevision ?? 0}`} project={p} />}
           {owner && (
             <section>
-              <h2>Introductions</h2>
+              <h2>Project Bids</h2>
               <InterestList projectId={p.id} />
             </section>
           )}

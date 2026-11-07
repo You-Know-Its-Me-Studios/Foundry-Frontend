@@ -13,60 +13,16 @@ import { enumLabel } from "../domain/labels";
 import { Badge, DateLabel, ErrorBox, Field, Pending } from "./ui";
 import { MultiSelect } from "./ProfileFeatures";
 import { LinkedRecords, label, recordPath } from "./ExpansionUI";
-export function useIntroductionCost(recipientId?: string) {
+export function useProjectBidBalance(enabled = true) {
   const person = usePerson();
-  return useExpansion(`intro-cost:${recipientId}:${person?.id}`, async () =>
-    person && recipientId && !isLocalMockMode
-      ? expansionServices.commerce.introduction(recipientId)
-      : undefined,
-  );
+  return useExpansion(`project-bid-balance:${person?.id}:${enabled}`, async () => person && enabled && !isLocalMockMode ? expansionServices.commerce.projectBids() : undefined);
 }
-export function IntroductionCost({
-  state,
-}: {
-  state: ReturnType<typeof useIntroductionCost>;
-}) {
+export function ProjectBidCost() {
+  const state = useProjectBidBalance();
   if (isLocalMockMode) return null;
-  if (state.error && !state.data)
-    return (
-      <div>
-        <ErrorBox error={state.error} />
-        <button
-          type="button"
-          className="text-link"
-          onClick={() => void state.refresh()}
-        >
-          Retry Allowance
-        </button>
-      </div>
-    );
-  if (state.loading)
-    return (
-      <p className="small muted" role="status">
-        Checking Introduction Allowance…
-      </p>
-    );
-  if (!state.data) return null;
-  return (
-    <div className="introduction-cost">
-      <UsageWarnings metric="introductions" />
-      <ErrorBox error={state.error} />
-      <strong>
-        {state.data.fullAccess
-          ? "Full access · Introductions included"
-          : state.data.cost
-            ? `${state.data.cost} Introduction Credit`
-            : "No Credits · Existing Relationship"}
-      </strong>
-      {!state.data.unlimited && <span>{state.data.remaining} Remaining</span>}
-      {!state.data.unlimited && state.data.cost > state.data.remaining && (
-        <Link to="/workspace/billing">
-          Review Introductions or Memberships
-          <ArrowRight size={15} />
-        </Link>
-      )}
-    </div>
-  );
+  if (state.error) return <ErrorBox error={state.error} retry={() => void state.refresh()} />;
+  if (!state.data) return <p role="status">Loading project bid balance…</p>;
+  return <div className="project-bid-cost"><UsageWarnings metric="project-bids" /><strong>{state.data.unlimited ? "Project bids included with your existing full access" : "1 project bid on successful submission"}</strong>{!state.data.unlimited && <span>{state.data.remaining} bids available</span>}<p>Failed submissions and retries are not charged. Editing, replies, negotiation and messages use no additional bids.</p>{!state.data.unlimited && state.data.remaining < 1 && <Link to="/workspace/billing">Review project bids and memberships</Link>}</div>;
 }
 export function RolePlanPanel({
   projectId,
@@ -271,7 +227,6 @@ export function ProjectExtras({ projectId }: { projectId: string }) {
       <LinkedRecords kind="wrapUps" projectId={projectId} />
       <LinkedRecords kind="products" projectId={projectId} />
       <LinkedRecords kind="sessions" projectId={projectId} />
-      <LinkedRecords kind="support" projectId={projectId} />
     </>
   );
 }
