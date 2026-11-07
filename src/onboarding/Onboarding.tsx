@@ -1023,6 +1023,7 @@ function FoundrySetupView({
     [emailError, setEmailError] = useState(false),
     [emailSent, setEmailSent] = useState(false);
   const body = useRef<HTMLDivElement>(null);
+  const [identityActions, setIdentityActions] = useState<HTMLSpanElement | null>(null);
   const heading =
     step === "goals"
       ? "What Would You Like to Do?"
@@ -1281,6 +1282,7 @@ function FoundrySetupView({
             <AccountIdentity
               onboarding
               beforeStart={persistIdentity}
+              onboardingActionTarget={identityActions}
             />
           )}
           {(step === "seller-agreement" || step === "storefront") && (
@@ -1328,6 +1330,7 @@ function FoundrySetupView({
         <span className="sr-only" role="status">
           {saving ? "Saving…" : feedback}
         </span>
+        {step === "identity" && <span className="setup-verification-actions" ref={setIdentityActions} />}
         <button
           className="button"
           type={form ? "submit" : "button"}

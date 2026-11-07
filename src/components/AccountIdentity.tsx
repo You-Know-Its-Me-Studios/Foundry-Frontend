@@ -1,5 +1,6 @@
 import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
@@ -28,12 +29,12 @@ interface Verification {
     providerPrivacyUrl: string;
   };
 }
-type IdentityProps = { onboarding?: boolean; beforeStart?: () => Promise<void> };
+type IdentityProps = { onboarding?: boolean; beforeStart?: () => Promise<void>; onboardingActionTarget?: HTMLElement | null };
 export function AccountIdentity(props: IdentityProps = {}) {
   const { data } = useApp();
   return <AccountIdentityForm key={data.session.profileId} {...props} />;
 }
-function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps) {
+function AccountIdentityForm({ onboarding = false, beforeStart, onboardingActionTarget }: IdentityProps) {
   const { account, application, data } = useApp(),
     sync = useIdentitySync(),
     task = useTask();
@@ -167,7 +168,9 @@ function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps)
         </form>
       )}
       {!verified && session && <StileVerification session={session} fillAvailable={modalVerification} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
-      {!verified && session && <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>}
+      {!verified && session && (modalVerification && onboardingActionTarget
+        ? createPortal(<button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>, onboardingActionTarget)
+        : <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>)}
       {(verified || !v || session) && <ErrorBox variant="inline" error={error} />}
       {!v && (state.error || sync.error) && (
         <button

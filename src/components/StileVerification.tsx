@@ -19,24 +19,26 @@ export function StileVerification({ session, onUpdate, onCancel, fillAvailable =
   const space = useRef<HTMLDivElement>(null);
   callbacks.current = { onUpdate, onCancel };
   const [ready, setReady] = useState(false), [error, setError] = useState<Error>(), [retry, setRetry] = useState(0);
-  const [height, setHeight] = useState<number>();
-  const frameReady = ready && (!fillAvailable || height !== undefined);
+  const [available, setAvailable] = useState({ width: 0, height: 0 });
+  const [presentation, setPresentation] = useState<{ width: number; height: number }>();
+  const [naturalHeight, setNaturalHeight] = useState(708);
+  const frameReady = ready && (!fillAvailable || !!presentation);
   useLayoutEffect(() => {
-    if (!fillAvailable || height !== undefined || !space.current) return;
+    if (!fillAvailable || !space.current) return;
     const element = space.current;
-    // The public launcher reads height when it mounts. Measure after the modal's
-    // flex layout, without rebuilding an active camera/session on later renders.
     const measure = () => {
-      if (element.clientHeight > 0) {
-        // Inline chrome: 16px branding line + 10px gap + two 1px frame borders.
-        setHeight(Math.max(1, Math.floor(element.clientHeight) - 28));
-      }
+      const width = element.clientWidth, height = element.clientHeight;
+      if (!width || !height) return;
+      setAvailable(previous => previous.width === width && previous.height === height ? previous : { width, height });
+      // Keep the provider's internal viewport fixed throughout camera capture.
+      // Resizing changes only the outer proportional scale, never its session.
+      setPresentation(previous => previous || { width: width < 540 ? Math.max(360, width) : Math.min(1280, Math.max(600, Math.round(width / Math.min(1, height / 708)))), height: 680 });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     measure();
     return () => observer.disconnect();
-  }, [fillAvailable, height]);
+  }, [fillAvailable]);
   useEffect(() => {
     let active = true; setError(undefined);
     void loadWidget().then(() => { if (active) setReady(true); }).catch(error => { if (active) setError(error); });
@@ -50,8 +52,22 @@ export function StileVerification({ session, onUpdate, onCancel, fillAvailable =
     element.addEventListener("stile:cancel", cancel);
     return () => { for (const name of ["stile:verified", "stile:review", "stile:error"]) element.removeEventListener(name, update); element.removeEventListener("stile:cancel", cancel); };
   }, [frameReady, session.session_id]);
-  const content = error ? <><ErrorBox error={error} variant="inline" /><button type="button" className="text-link" onClick={() => { if (fillAvailable) setHeight(undefined); setRetry(value => value + 1); }}>Retry</button></>
+  useLayoutEffect(() => {
+    if (!fillAvailable || !frameReady || !frame.current) return;
+    const element = frame.current;
+    const measure = () => { if (element.offsetHeight) setNaturalHeight(element.offsetHeight); };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, [fillAvailable, frameReady]);
+  const content = error ? <><ErrorBox error={error} variant="inline" /><button type="button" className="text-link" onClick={() => setRetry(value => value + 1)}>Retry</button></>
     : !frameReady ? <Pending label="Opening Verification…" />
-    : createElement("stile-frame", { ref: frame, mode: "inline", "session-id": session.session_id, "client-secret": session.client_secret, methods: session.methods.join(","), height: String(fillAvailable ? height : 520), ...(fillAvailable ? { "min-height": "1" } : {}), variant: "dark", "aria-label": "Identity Verification" });
-  return fillAvailable ? <div ref={space} className="setup-verification-frame">{content}</div> : content;
+    : createElement("stile-frame", { ref: frame, mode: "inline", "session-id": session.session_id, "client-secret": session.client_secret, methods: session.methods.join(","), height: String(fillAvailable ? presentation!.height : 520), variant: "dark", "aria-label": "Identity Verification" });
+  // Preserve usable controls on very small viewports; the modal body can scroll
+  // the complete presentation rather than making its text arbitrarily tiny.
+  const scale = presentation ? Math.min(1, Math.max(.65, Math.min(available.width / (presentation.width + 2), available.height / naturalHeight))) : 1;
+  return fillAvailable ? <div ref={space} className="setup-verification-frame">{frameReady && !error && presentation
+    ? <div className="setup-verification-fit" style={{ width: (presentation.width + 2) * scale, height: naturalHeight * scale }}><div className="setup-verification-presentation" style={{ width: presentation.width, transform: `scale(${scale})` }}>{content}</div></div>
+    : content}</div> : content;
 }

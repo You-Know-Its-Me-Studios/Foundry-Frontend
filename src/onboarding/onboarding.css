@@ -85,20 +85,27 @@
 
 .setup-modal-controls { min-width:0; padding:0; margin:0; border:0; }
 
-/* Give only Foundry's active identity frame the viewport's available body space. */
-.app-dialog[data-application="foundry"].foundry-onboarding-modal:has(.setup-identity[data-verification-active]) { height:calc(100dvh - 32px); padding:20px 24px; }
-.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .dialog-head { margin-bottom:8px; }
-.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-progress { margin-bottom:12px; }
-.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-body { display:flex; flex-direction:column; }
-.app-dialog.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-body > h1 { flex:none; font-size:22px; margin-bottom:8px; }
+/* Keep the normal modal size; fit the complete, isolated provider presentation. */
+.app-dialog[data-application="foundry"].foundry-onboarding-modal[open]:has(.setup-identity[data-verification-active]) { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr) auto; gap:8px 16px; padding:16px; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .dialog-head { display:contents; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-brand { grid-row:1; grid-column:1; align-self:center; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .dialog-head > .icon-button { grid-row:1; grid-column:3; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-progress { grid-row:1; grid-column:2; width:min(260px,100%); justify-self:center; align-self:center; margin:0; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-progress progress { margin-top:6px; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-body { grid-row:2; grid-column:1/-1; display:flex; flex-direction:column; overflow:auto; }
+.app-dialog.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-body > h1 { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-controls { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
 .foundry-onboarding-modal .setup-identity[data-verification-active] { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; gap:8px; }
 .foundry-onboarding-modal .setup-identity[data-verification-active] > :not(.setup-verification-frame) { flex:none; }
 .foundry-onboarding-modal .setup-identity[data-verification-active] > .text-link { align-self:flex-start; }
 .foundry-onboarding-modal .setup-verification-frame { flex:1 1 auto; min-height:0; min-width:0; }
-.foundry-onboarding-modal .setup-verification-frame stile-frame { display:block; width:calc(100% - 2px); min-width:0; line-height:16px; }
-.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-footer { margin-top:12px; padding-top:12px; }
-@media(max-width:639px) { .app-dialog[data-application="foundry"].foundry-onboarding-modal:has(.setup-identity[data-verification-active]) { padding:16px; } }
+.foundry-onboarding-modal .setup-verification-frame { display:grid; justify-items:center; align-items:start; }
+.foundry-onboarding-modal .setup-verification-fit { position:relative; }
+.foundry-onboarding-modal .setup-verification-presentation { position:absolute; top:0; left:0; transform-origin:top left; }
+.foundry-onboarding-modal .setup-verification-presentation stile-frame { display:block; width:100%; min-width:0; line-height:16px; }
+.foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-footer { grid-row:3; grid-column:1/-1; margin:0; padding-top:8px; gap:8px; }
+.setup-verification-actions { min-width:0; }
+.setup-verification-actions .text-link { white-space:normal; }
 
 :root:has(.foundry-onboarding-modal[open]) { overflow:hidden; scrollbar-gutter:stable; }
 body:has(.foundry-onboarding-modal[open]) { overflow:hidden; }
