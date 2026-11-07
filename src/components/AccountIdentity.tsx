@@ -36,7 +36,14 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
     request<Verification>("/auth/identity"),
   );
   const [name, setName] = useState(initialName || ""),
-    [disclosure, setDisclosure] = useState(false);
+    [disclosure, setDisclosure] = useState(false),
+    [opening, setOpening] = useState(false);
+  const pending = task.pending || opening;
+  useEffect(() => {
+    const resume = () => setOpening(false);
+    window.addEventListener("pageshow", resume);
+    return () => window.removeEventListener("pageshow", resume);
+  }, []);
   const [params] = useSearchParams(),
     rawReturn = params.get("returnTo") === "/workspace/account#agreements" ? "/workspace/agreements" : params.get("returnTo");
   const returnTo = onboarding ? onboardingPath(application, params.get("next") ? safeAuthenticationDestination(params.get("next"), application) : undefined) : [
@@ -76,6 +83,7 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
           className="form-stack"
           onSubmit={(e) => {
             e.preventDefault();
+            if (pending) return;
             void task.run(async () => {
               await beforeStart?.();
               const result = await request<{ url?: string; returnTo?: string }>(
@@ -89,7 +97,15 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
                 },
               );
               if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
-              if (result.url) window.location.assign(result.url);
+              if (result.url) {
+                setOpening(true);
+                try {
+                  window.location.assign(result.url);
+                } catch (error) {
+                  setOpening(false);
+                  throw error;
+                }
+              }
               else await sync.retry();
             });
           }}
@@ -135,11 +151,11 @@ function AccountIdentityForm({ onboarding = false, initialName, onNameChange, be
           <button
             className="button"
             disabled={
-              task.pending || !v.available || !disclosure || !name.trim()
+              pending || !v.available || !disclosure || !name.trim()
             }
           >
-            {task.pending ? (
-              <Pending />
+            {pending ? (
+              <Pending label="Opening Verification…" />
             ) : account?.identityPending ? (
               "Continue Verification"
             ) : (
