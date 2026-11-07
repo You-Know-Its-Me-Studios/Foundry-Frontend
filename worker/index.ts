@@ -188,12 +188,13 @@ export default {
       const tag = assetTag;
       const homeKey = url.pathname === "/" && !url.search && request.method === "GET" && tag
         ? new Request(`${url.origin}/__home-cache/${encodeURIComponent(tag)}`) : undefined;
-      if (homeKey) { const cached = await caches.default.match(homeKey); if (cached) return withSecurityHeaders(cached); }
-      const document = withSecurityHeaders(await discoveryDocument(request, env, response));
-      if (homeKey && document.status === 200 && !document.headers.has("Set-Cookie")) {
+      const homeCache = homeKey ? await caches.open("authored-home-v1") : undefined;
+      if (homeKey && homeCache) { const cached = await homeCache.match(homeKey); if (cached) return withSecurityHeaders(cached); }
+      const document = await withSecurityHeaders(await discoveryDocument(request, env, response));
+      if (homeKey && homeCache && document.status === 200 && !document.headers.has("Set-Cookie")) {
         const shared = new Response(document.clone().body, document);
         shared.headers.set("Cache-Control", "public, max-age=0, s-maxage=300");
-        context.waitUntil(caches.default.put(homeKey, shared));
+        context.waitUntil(homeCache.put(homeKey, shared));
       }
       return document;
     }
