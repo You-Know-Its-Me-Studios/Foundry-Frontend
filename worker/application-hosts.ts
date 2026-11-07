@@ -26,6 +26,6 @@ export async function applicationShell(request: Request, assets: Fetcher): Promi
   const asset = await assets.fetch(new Request(new URL("/index.html", url.origin), { headers: { Accept: "text/html" } }));
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("X-Robots-Tag", admin || url.pathname !== "/" ? "noindex, nofollow" : "index, follow"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
-  const result = new HTMLRewriter().on("title", { element: element => element.setInnerContent(alloy ? "Alloy" : "Foundry Administration") }).on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/png"); element.setAttribute("href", alloy ? "/media/alloy-favicon.png?v=blue" : "/media/foundry-favicon.png?v=blue"); } }).on('link[rel="canonical"]', { element: element => element.setAttribute("href", url.origin + url.pathname) }).transform(response);
+  const result = new HTMLRewriter().on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : "Foundry Administration"); } }).on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/png"); element.setAttribute("href", alloy ? "/media/alloy-favicon.png?v=blue" : "/media/foundry-favicon.png?v=blue"); } }).on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } }).transform(response);
   return request.method === "HEAD" ? new Response(null, result) : result;
 }
