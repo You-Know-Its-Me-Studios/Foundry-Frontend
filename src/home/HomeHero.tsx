@@ -6,7 +6,8 @@ import { MetricTotal, usePublicMetrics } from "./metrics";
 
 export function HomeHero({ start }: { start: string }) {
   const [selected, setSelected] = useState<StageIndex>(0),
-    [ready, setReady] = useState(false);
+    [ready, setReady] = useState(false),
+    [failedRelease, setFailedRelease] = useState<(() => void) | undefined>();
   const surface = useRef<HTMLElement>(null),
     mount = useRef<HTMLDivElement>(null),
     engine = useRef<Vortex | undefined>(undefined);
@@ -20,34 +21,47 @@ export function HomeHero({ start }: { start: string }) {
       area = surface.current;
     if (!host || !area) return;
     let disposed = false,
-      started = false;
+      started = false,
+      failed = false;
+    let instance: Vortex | undefined;
+    const release = () => {
+      instance?.dispose();
+      if (engine.current === instance) engine.current = undefined;
+    };
+    const unavailable = () => {
+      if (disposed || failed) return;
+      failed = true;
+      setReady(false);
+      // Release this instance after React has revealed its fallback.
+      setFailedRelease(() => release);
+    };
     const observer = new IntersectionObserver(
       (entries) => {
-        if (started || !entries.some((entry) => entry.isIntersecting)) return;
+        if (disposed || started || !entries.some((entry) => entry.isIntersecting)) return;
         started = true;
         observer.disconnect();
         void import("./vortex/renderer")
           .then(({ createVortex }) => {
             if (disposed) return;
-            engine.current = createVortex(host, {
+            instance = createVortex(host, {
               surface: area,
               connectors: [],
-              onStage: setSelected,
+              onStage(stage) {
+                if (!disposed && !failed) setSelected(stage);
+              },
               ready() {
-                if (!disposed) setReady(true);
+                if (!disposed && !failed) setReady(true);
               },
-              unavailable() {
-                if (!disposed) {
-                  setReady(false);
-                  queueMicrotask(() => engine.current?.dispose());
-                }
-              },
+              unavailable,
             });
-            engine.current.select(selectedRef.current);
+            if (disposed || failed) {
+              instance.dispose();
+              return;
+            }
+            engine.current = instance;
+            instance.select(selectedRef.current);
           })
-          .catch(() => {
-            if (!disposed) setReady(false);
-          });
+          .catch(unavailable);
       },
       { rootMargin: "200px" },
     );
@@ -55,10 +69,12 @@ export function HomeHero({ start }: { start: string }) {
     return () => {
       disposed = true;
       observer.disconnect();
-      engine.current?.dispose();
-      engine.current = undefined;
+      release();
     };
   }, []);
+  useEffect(() => {
+    failedRelease?.();
+  }, [failedRelease]);
   useEffect(() => {
     engine.current?.select(selected);
   }, [selected]);

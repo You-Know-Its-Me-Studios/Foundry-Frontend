@@ -1,3 +1,5 @@
+export const vortexMobileQuery = "(max-width: 760px)";
+
 // One projection contract for the live scene and its generated first-frame stills.
 export const vortexFraming = {
   position: [0, 0.64, 3.2] as const,

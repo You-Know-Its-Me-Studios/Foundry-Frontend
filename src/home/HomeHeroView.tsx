@@ -3,7 +3,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, Stack, Users } from "@phosphor-icons/react";
 import { stages, type StageIndex } from "./stages";
 import { homeCopy } from "./content";
-import { vortexStillCenter } from "./vortex/framing";
+import { vortexStillCenter, vortexMobileQuery } from "./vortex/framing";
 
 type Props = {
   start: string;
@@ -31,8 +31,8 @@ export function HomeHeroView({ start, id = "foundry-hero", selected = 0, ready =
       <div className="foundry-hero-visual" aria-hidden="true">
         <div ref={mountRef} className="foundry-vortex" style={{ "--vortex-still-center": vortexStillCenter } as CSSProperties}>
           <picture className="foundry-vortex-still">
-            <source media="(min-width: 629px) and (max-width: 759px)" srcSet="/media/foundry-vortex-mobile-440.webp" />
-            <source media="(max-width: 759px)" srcSet="/media/foundry-vortex-mobile.webp" />
+            <source media={`(min-width: 629px) and ${vortexMobileQuery}`} srcSet="/media/foundry-vortex-mobile-440.webp" />
+            <source media={vortexMobileQuery} srcSet="/media/foundry-vortex-mobile.webp" />
             <source media="(max-height: 910px)" srcSet="/media/foundry-vortex-800.webp" />
             <source media="(min-height: 1080px)" srcSet="/media/foundry-vortex-1020.webp" />
             <img src="/media/foundry-vortex-900.webp" alt="" width="2160" height="900" fetchPriority="high" />
