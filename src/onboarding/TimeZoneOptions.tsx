@@ -65,7 +65,6 @@ export function TimeZoneOptions({ value }: { value?: string }) {
     const choices = [
       {
         id: "common",
-        title: "Common Time Zones",
         options: common.map(({ zone, label }) => ({
           zone,
           label: `${label} — ${profileTimeZoneLabel(zone, at)}`,
@@ -74,7 +73,6 @@ export function TimeZoneOptions({ value }: { value?: string }) {
       // Canonical-first labels also make native type-ahead recognize IANA IDs.
       {
         id: "all",
-        title: "All Time Zones",
         options: all.map((zone) => ({
           zone,
           label: `${profileTimeZoneLabel(zone, at)}${friendly.has(zone) ? ` — ${friendly.get(zone)}` : ""}`,
@@ -99,13 +97,11 @@ export function TimeZoneOptions({ value }: { value?: string }) {
       {sections.map((section) => (
         <Fragment key={section.id}>
           <hr className="timezone-divider" aria-hidden="true" />
-          <option
-            className="timezone-section"
-            value={`__${section.id}`}
-            disabled
-          >
-            {section.title}
-          </option>
+          {section.id === "all" && (
+            <option className="timezone-section" value="__all" disabled>
+              All Time Zones
+            </option>
+          )}
           {section.groups.map((group, index) => (
             <Fragment key={group.region}>
               <optgroup label={group.region}>
