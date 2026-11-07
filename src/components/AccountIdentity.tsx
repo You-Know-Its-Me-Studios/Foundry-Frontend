@@ -14,6 +14,11 @@ import { ErrorBox, Pending } from "./ui";
 import { StileVerification, type VerificationSession } from "./StileVerification";
 interface Verification {
   available: boolean;
+  verified: boolean;
+  identityStatus?: IdentityStatus;
+  canResume: boolean;
+  providerStatus?: string;
+  error?: string;
   reason?: string;
   verification: string;
   disclosure: {
@@ -53,8 +58,21 @@ function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps)
     if (params.has("identity") || window.location.hash === "#identity")
       document.getElementById("identity")?.scrollIntoView();
   }, [params, !!state.data]);
-  const verified = account?.identityVerified,
-    v = state.data;
+  const v = state.data,
+    verified = v?.verified ?? account?.identityVerified;
+  const error = task.error || state.error || (v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : undefined : sync.error ? new Error(sync.error) : undefined);
+  const checkOnly = !!v && !v.canResume && ["processing", "under_review", "verified"].includes(v.providerStatus || "");
+  const refreshIdentity = async (reconcile = true) => {
+    await sync.retry(reconcile);
+    await state.refresh();
+  };
+  const cancel = () => {
+    void task.run(async () => {
+      await request("/auth/identity/cancel", "POST", {});
+      setSession(undefined);
+      await refreshIdentity();
+    });
+  };
   return (
     <section
       className="panel form-stack"
@@ -62,13 +80,13 @@ function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps)
       aria-label="Identity Verification"
     >
       {!onboarding && <h2>Identity Verification</h2>}
-      <p role="status">
+      {!error && <p role="status">
         {
           identityLabels[
-            (account?.identityStatus || "not-started") as IdentityStatus
+            (v?.identityStatus || account?.identityStatus || "not-started") as IdentityStatus
           ]
         }
-      </p>
+      </p>}
       {!verified && v && !session && (
         <form
           className="form-stack"
@@ -76,24 +94,28 @@ function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps)
             e.preventDefault();
             if (pending) return;
             void task.run(async () => {
-              await beforeStart?.();
-              const result = await request<Partial<VerificationSession> & { returnTo?: string }>(
-                "/auth/identity/start",
-                "POST",
-                {
-                  disclosureVersion: v.disclosure.version,
-                  disclosureAccepted: disclosure,
-                  ...(returnTo ? { returnTo } : {}),
-                },
-              );
-              if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
-              if (result.session_id && result.client_secret && result.methods) setSession({ session_id: result.session_id, client_secret: result.client_secret, methods: result.methods });
-              else await sync.retry();
+              if (checkOnly) { await refreshIdentity(); return; }
+              try {
+                await beforeStart?.();
+                const result = await request<Partial<VerificationSession> & { returnTo?: string }>(
+                  "/auth/identity/start",
+                  "POST",
+                  {
+                    disclosureVersion: v.disclosure.version,
+                    disclosureAccepted: disclosure,
+                    ...(returnTo ? { returnTo } : {}),
+                  },
+                );
+                if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
+                if (result.session_id && result.client_secret && result.methods) setSession({ session_id: result.session_id, client_secret: result.client_secret, methods: result.methods });
+              } finally {
+                await refreshIdentity(false);
+              }
             });
           }}
         >
-          {v.reason && (
-            <p className="info-box" role="status">
+          {!error && v.reason && (
+            <p role="status">
               {v.reason}
             </p>
           )}
@@ -117,47 +139,39 @@ function AccountIdentityForm({ onboarding = false, beforeStart }: IdentityProps)
               type="checkbox"
               checked={disclosure}
               onChange={(e) => setDisclosure(e.target.checked)}
-              required
+              required={!checkOnly}
             />
             I Have Reviewed the Identity Verification Privacy Disclosure
           </label>
+          <ErrorBox variant="inline" error={error} />
           <button
             className="button"
             disabled={
-              pending || !v.available || !disclosure
+              pending || !v.available || (!checkOnly && !disclosure)
             }
           >
             {pending ? (
-              <Pending label="Opening Verification…" />
-            ) : account?.identityPending ? (
+              <Pending label={checkOnly ? "Checking Verification…" : "Opening Verification…"} />
+            ) : checkOnly ? (
+              "Check Verification"
+            ) : v.canResume ? (
               "Continue Verification"
+            ) : error ? (
+              "Retry Verification"
             ) : (
               "Verify Identity"
             )}
           </button>
-          {!v.available && (
-            <p role="status">
-              Verification could not be opened. Try again shortly.
-            </p>
-          )}
         </form>
       )}
-      {!verified && session && <StileVerification session={session} onUpdate={() => { void sync.retry(); void state.refresh(); }} onCancel={() => { void task.run(async () => { await request("/auth/identity/cancel", "POST", {}); setSession(undefined); await sync.retry(); await state.refresh(); }); }} />}
-      {!verified && session && <button type="button" className="text-link" disabled={pending} onClick={() => { void task.run(async () => { await request("/auth/identity/cancel", "POST", {}); setSession(undefined); await sync.retry(); await state.refresh(); }); }}>Cancel Verification</button>}
-      <ErrorBox
-        variant={onboarding ? "inline" : "section"}
-        error={
-          task.error ||
-          state.error ||
-          (sync.error ? new Error(sync.error) : undefined)
-        }
-      />
-      {(state.error || sync.error) && (
+      {!verified && session && <StileVerification session={session} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
+      {!verified && session && <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>}
+      {(verified || !v || session) && <ErrorBox variant="inline" error={error} />}
+      {!v && (state.error || sync.error) && (
         <button
           className="text-link"
           onClick={() => {
-            void state.refresh();
-            void sync.retry();
+            void task.run(() => refreshIdentity());
           }}
         >
           Retry
