@@ -39,7 +39,7 @@ import {
   OpportunitySummary,
 } from "../components/ProfileFeatures";
 import { categoryLabels } from "../domain/labels";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useBeforeUnload, useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
