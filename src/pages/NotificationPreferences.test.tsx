@@ -211,9 +211,6 @@ it("keeps creator email opt-in and event choices when optional email is paused; 
   expect(toggle("Creator releases: in-app").getAttribute("aria-checked")).toBe(
     "true",
   );
-  expect(host.textContent).toContain(
-    "Account security, orders and required service notices are sent separately.",
-  );
 });
 it("distinguishes loading and failed reads and retries without exposing a form for a failed initial read", async () => {
   let fail!: (error: Error) => void;

@@ -65,9 +65,10 @@ export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
   const [params, setParams] = useSearchParams();
   useEffect(() => {
-    if (params.has("opennessMode")) {
+    if (params.has("opennessMode") || params.has("stack")) {
       const next = new URLSearchParams(params);
       next.delete("opennessMode");
+      next.delete("stack");
       setParams(next, { replace: true });
     }
   }, [params, setParams]);
@@ -394,13 +395,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     }}
                   />
                   <BrowseFilterSection label="Advanced Filters" open={false}>
-                    <Field label="Engine or Stack">
-                      <input
-                        value={params.get("stack") || ""}
-                        onChange={(e) => set("stack", e.target.value)}
-                        placeholder="e.g. Unreal Engine"
-                      />
-                    </Field>
+
                     <MultiSelect
                       label="Development Stage"
                       options={[
@@ -537,7 +532,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
               parameterLabels={{
                 search: "Search",
                 skill: "Skill",
-                stack: "Stack",
                 technology: "Technology",
               }}
             />

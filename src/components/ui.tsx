@@ -528,6 +528,8 @@ export function SaveButton({
   const saved = data.saved.some(
     (s) => s.targetId === targetId && s.kind === kind,
   );
+  const target = kind === "person" ? data.profiles.find(row => row.id === targetId) : undefined;
+  if (!saved && kind === "person" && (person?.id === targetId || person?.blockedIds.includes(targetId) || target?.blockedIds?.includes(person?.id || "") || target?.moderationHidden)) return null;
   return (
     <span className="save-control">
       <button
@@ -671,69 +673,14 @@ export function PersonCard({
 }) {
   compact = compact || variant === "compact";
   const actor = usePerson();
-  if (!compact) return <article className={`browse-card browse-person-card${variant === "gallery" ? " browse-card-gallery" : ""}`}>
-    <div className="browse-person-identity"><BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true"><Avatar person={person} size="large" /></BrowseLink><div><BrowseCardTitle to={`/people/${person.id}`} title={person.name} action={<SaveButton kind="person" targetId={person.id} compact />} /><p>{person.headline}</p><BrowseMetadata>{person.disciplines.slice(0, 2).map(discipline => <span key={discipline}>{enumLabel(discipline)}</span>)}</BrowseMetadata><span className="browse-person-availability" data-availability={person.availability}>{person.availability === "open" ? "Available for New Work" : person.availability === "limited" ? "Limited Availability" : person.availability === "unset" ? "Availability Not Set" : "Unavailable"}</span></div></div>
-    {person.demo && <span className="browse-person-demo">Demo</span>}
-    <div className="browse-card-actions"><Link className="text-link" to={`/people/${person.id}`}>View Profile <Arrow /></Link>{actor?.id !== person.id && !actor?.blockedIds.includes(person.id) && <Link className="text-link" to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`} target="_blank" rel="noopener noreferrer" aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}>Message <Arrow up /></Link>}</div>
+  const blocked = actor?.blockedIds.includes(person.id);
+  return <article className={`browse-card browse-person-card${compact ? " browse-card-compact" : ""}${variant === "gallery" ? " browse-card-gallery" : ""}`}>
+    <header className="browse-person-header"><BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true"><Avatar person={person} size="large" /></BrowseLink><h2><BrowseLink to={`/people/${person.id}`}>{person.name}</BrowseLink></h2><SaveButton kind="person" targetId={person.id} compact /></header>
+    {person.headline && <p className="browse-card-description">{person.headline}</p>}
+    {!!person.disciplines.length && <BrowseMetadata>{person.disciplines.slice(0, 3).map(discipline => <span key={discipline}>{enumLabel(discipline)}</span>)}</BrowseMetadata>}
+    <div className="browse-person-signals"><span className="browse-person-availability" data-availability={person.availability}>{person.availability === "open" ? "Open to Projects" : person.availability === "limited" ? "Limited Availability" : person.availability === "unset" ? "Availability Not Set" : "Unavailable"}</span>{person.demo && <span className="browse-person-demo">Demo</span>}</div>
+    <div className="browse-card-actions"><Link className="text-link" to={`/people/${person.id}`}>View Profile <Arrow /></Link>{actor?.id !== person.id && !blocked && <Link className="text-link" to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`} target="_blank" rel="noopener noreferrer" aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}>Message <Arrow up /></Link>}</div>
   </article>;
-  return (
-    <article className={`browse-card${compact ? " browse-card-compact" : variant === "gallery" ? " browse-card-gallery" : ""}`}>
-      <BrowseMedia
-        to={`/people/${person.id}`}
-        kind="person"
-        badge={person.demo ? "Demo" : undefined}
-      >
-        <Avatar person={person} size="large" />
-      </BrowseMedia>
-      <BrowseCardTitle
-        to={`/people/${person.id}`}
-        title={person.name}
-        action={<SaveButton kind="person" targetId={person.id} compact />}
-      />
-      <p className="browse-card-description">{person.headline}</p>
-      <p className="browse-card-secondary">
-        {person.availability === "open"
-          ? "Open to Projects"
-          : person.availability === "limited"
-            ? "Limited Availability"
-            : person.availability === "unset"
-              ? "Availability Not Set"
-              : "Unavailable"}
-        {(person.weeklyCommitment?.min !== undefined ||
-          person.weeklyCommitment?.max !== undefined ||
-          person.weeklyCommitment?.flexible ||
-          person.hours > 0) &&
-          ` · ${weeklyLabel(person)}`}
-      </p>
-      <BrowseMetadata>
-        {person.skills.slice(0, 3).map((skill) => (
-          <span key={skill}>{skill}</span>
-        ))}
-        {person.technologyExperience.slice(0, 2).map((item) => (
-          <span key={item.id}>
-            {item.name} · {enumLabel(item.proficiency)}
-          </span>
-        ))}
-      </BrowseMetadata>
-      <div className="browse-card-actions">
-        <Link className="text-link" to={`/people/${person.id}`}>
-          View Profile <Arrow />
-        </Link>
-        {actor?.id !== person.id &&
-          !actor?.blockedIds.includes(person.id) && (
-            <Link
-              className="text-link"
-              to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}
-            >
-              Message <Arrow up />
-            </Link>
-          )}
-      </div>
-    </article>
-  );
 }
 
 export function TermsSummary({

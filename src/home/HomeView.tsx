@@ -102,13 +102,10 @@ export function HomeView({ start, alloy, hero, nextSteps, showcase, previewLinks
           <div className="foundry-resource-heading"><BookOpen size={30} weight="light" /><div><h2>Learning</h2><p>Build the skills, workflows, and creative practice to do your best work with others.</p></div></div>
           <Link to="/learning/resources"><span>Discover practical resources</span><ArrowRight size={18} /></Link>
           <Link to="/learning/courses"><span>Find your next course</span><ArrowRight size={18} /></Link>
-          <Link to="/marketplace"><span>Explore tools and creative assets</span><ArrowRight size={18} /></Link>
         </div>
         <div className="foundry-resource-block">
-          <div className="foundry-resource-heading"><Newspaper size={30} weight="light" /><div><h2>News</h2><p>Product updates, platform news, and ideas for the way we build together.</p></div></div>
-          <Link to="/news"><span>The latest from Foundry</span><ArrowRight size={18} /></Link>
-          <a href={alloy} target="_blank" rel="noopener noreferrer"><span>Discover the Alloy workspace</span><ArrowUpRight size={18} /></a>
-          <Link to="/how-it-works"><span>Get to know Foundry</span><ArrowRight size={18} /></Link>
+          <div className="foundry-resource-heading"><Newspaper size={30} weight="light" /><div><h2>News</h2><p>Latest news from around the web.</p></div></div>
+          <Link to="/news"><span>Latest News</span><ArrowRight size={18} /></Link>
         </div>
       </section>
       <div className="foundry-home-next-steps">{nextSteps}</div>

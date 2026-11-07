@@ -49,7 +49,9 @@ async function withSecurityHeaders(response: Response): Promise<Response> {
   const scriptPolicy = `script-src 'self' 'sha256-${await headerScriptHash}' 'sha256-${await statusScriptHash}'`;
   for (const header of ["Content-Security-Policy", "Content-Security-Policy-Report-Only"])
     copy.headers.set(header, copy.headers.get(header)!.replace("script-src 'self'", scriptPolicy));
-  return copy;
+  return copy.headers.get("Content-Type")?.includes("text/html")
+    ? new HTMLRewriter().on("form,input,textarea,select", { element(element) { element.setAttribute("autocomplete", "off"); } }).transform(copy)
+    : copy;
 }
 
 function escapeHtml(value: string): string {

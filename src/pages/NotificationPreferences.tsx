@@ -277,11 +277,6 @@ export function PreferencesForm({
           </table>
         ))}
       </div>
-      <p className="notification-essential-note">
-        Account security, orders and required service notices are sent
-        separately. These choices affect future optional notifications.
-      </p>
-      {!value.emailEnabled && <p className="notification-channel-note">Optional email is paused; your event choices are kept.</p>}
       {error && (
         <div className="notification-save-error">
           <ErrorBox error={error} />

@@ -19,10 +19,6 @@
 .profile-intentions fieldset>legend{display:none}
 .profile-intentions :is(.intention-grid,.option-grid){display:grid;grid-template-columns:1fr;gap:10px}
 .profile-intentions :is(.choice-chip,.check-label,.check-row){width:100%;justify-content:flex-start;text-align:left;padding:12px;border:1px solid var(--line);border-radius:var(--foundry-radius, 7px);background:var(--panel)}
-.profile-selection h3{font-size:16px;line-height:24px;margin:0 0 8px}
-.profile-selection-values{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.profile-selection-chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;border:1px solid var(--line);border-radius:var(--foundry-radius, 6px);background:var(--panel);padding:4px 8px 4px 11px;font-size:14px}
-.profile-selection-chip>.icon-button{min-width:20px;width:20px;min-height: 20px;height: 20px;padding:0;background:none;border:0}
 .foundry-profile .profile-record-section{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0 16px;margin:0}
 .foundry-profile .profile-record-section:first-of-type{padding-top:5px}
 .record-count{font-size:.8em;font-weight:400;color:var(--muted)}

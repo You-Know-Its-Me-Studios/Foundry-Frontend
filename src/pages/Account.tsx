@@ -307,7 +307,7 @@ function OnboardingForm() {
             ) : draft.visibility === "private" ? (
               "Save Preferences"
             ) : (
-              "Preview Profile"
+              "Review and Publish Profile"
             )}
           </button>
           <button
@@ -423,11 +423,7 @@ export function Preview() {
             <Link className="text-link" to="/workspace">
               Open Workspace <ArrowRight size={17} />
             </Link>
-            {person?.moderator && (
-              <Link className="text-link" to="/moderation">
-                Review Reports <ArrowRight size={17} />
-              </Link>
-            )}
+
           </div>
         </section>
         <section className="panel">

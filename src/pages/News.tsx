@@ -37,7 +37,7 @@ export function News() {
   const result = state.data;
   return (
     <PageFrame className="news-directory">
-      <BrowseHeader title="AI Development News" body="Updates across games, software and the tools behind them." />
+      <BrowseHeader title="Latest News" body="Latest news from around the web." />
       <div className="news-topics" role="group" aria-label="News Topics">
         <button
           className="chip"

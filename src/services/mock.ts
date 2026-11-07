@@ -462,10 +462,7 @@ export class MockFoundry implements FoundryServices {
             filters.categories.some((c) => p.categories.includes(c))) &&
           (!filters.stage || p.stage === filters.stage) &&
           (!filters.recruitment || p.recruitment === filters.recruitment) &&
-          (!filters.stack ||
-            p.stack.some((s) =>
-              s.toLowerCase().includes(filters.stack!.toLowerCase()),
-            )) &&
+
           (!(
             filters.disciplines?.length ||
             filters.discipline ||

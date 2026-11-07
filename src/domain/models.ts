@@ -472,7 +472,6 @@ export interface ProjectFilters {
   discipline?: string;
   disciplines?: string[];
   commitments?: string[];
-  stack?: string;
   stage?: string;
   compensation?: string;
   hours?: string;

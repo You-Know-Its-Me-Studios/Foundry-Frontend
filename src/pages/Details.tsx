@@ -1,3 +1,4 @@
+import { profileTimeZoneLabel } from "../domain/profile-timezone";
 import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
 import { SaveOpportunity } from "../member-tools/Organizer";
@@ -743,7 +744,7 @@ export function PersonDetail() {
   const location = useLocation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab = ["overview", "work", "experience"].includes(params.get("tab") || "") ? params.get("tab")! : "overview";
+  useEffect(() => { if (["overview", "work", "experience"].includes(params.get("tab") || "")) { const next = new URLSearchParams(params); next.delete("tab"); setParams(next, { replace: true }); } }, [params, setParams]);
   const [invite, setInvite] = useState(
     new URLSearchParams(location.search).get("invite") === "1",
   );
@@ -802,15 +803,14 @@ export function PersonDetail() {
             </Link>
           )}
           <SaveButton kind="person" targetId={profile.id} compact />
+          <ProfessionalProfile key={profile.id} profile={profile} />
           </>}
         </div>
       </div>
-      <ProfessionalProfile key={profile.id} profile={profile} />
       <OwnerResponsiveness ownerId={profile.id} />
-      <nav className="profile-tabs" aria-label="Profile Sections">{[["overview", "Overview"], ["work", "Work Samples"], ["experience", "Experience"]].map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => { const next = new URLSearchParams(params); value === "overview" ? next.delete("tab") : next.set("tab", value); setParams(next); }}>{label}</button>)}</nav>
       <div className="profile-body">
         <div>
-          {tab === "overview" && <section className="detail-section">
+          {<section className="detail-section" id="overview">
             <h2>About {profile.name.split(" ")[0]}</h2>
             <p className="body-large">
               {profile.bio || "This contributor has not added a bio yet."}
@@ -819,7 +819,7 @@ export function PersonDetail() {
             <p className="small muted">{profile.disciplines.map(enumLabel).join(" / ")}</p>
           </section>
           }
-          <ProfessionalSections profile={profile} view={tab as "overview" | "work" | "experience"} />
+          <ProfessionalSections profile={profile} />
           <Freshness personId={profile.id} />
           <ProfileExtras personId={profile.id} />
 
@@ -854,10 +854,10 @@ export function PersonDetail() {
                   <dd>{profile.workingHours}</dd>
                 </>
               )}
-              {profile.showTimezone && (
+              {profile.showTimezone && profileTimeZoneLabel(profile.timezone) && (
                 <>
-                  <dt>Listed Timezone</dt>
-                  <dd>{profile.timezone}</dd>
+                  <dt>Time Zone</dt>
+                  <dd>{profileTimeZoneLabel(profile.timezone)}</dd>
                 </>
               )}
               {(isDemoMode ||
@@ -879,7 +879,6 @@ export function PersonDetail() {
               )}
             </dl>
           </div>
-          <details className="profile-action-help"><summary>Contacting This Person</summary><p>Send a message request in Alloy or invite this collaborator to a specific opening you manage.</p></details>
           <CourseCompletions profileId={profile.id} />
           {memberProjects.length > 0 && (
             <section className="detail-section">

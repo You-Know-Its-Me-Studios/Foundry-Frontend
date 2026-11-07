@@ -341,7 +341,7 @@ export function MarketCheckout({
           ))}
         </section>
       ))}
-      
+
       <dl className="compact-definition">
         <div>
           <dt>Product Amount</dt>
@@ -363,8 +363,8 @@ export function MarketCheckout({
         </div>
       </dl>
       {(quote.kind === "purchase" || quote.kind === "preorder") && quote.productAmount > 0 && <p>The {quote.commissionRate / 100}% Foundry platform fee is deducted from the seller’s paid product sale for platform operation and current hosting and delivery services. Payment-processing costs and applicable taxes are separate.</p>}
-      
-      
+
+
       {preorder && (
         <p>
           No charge today. Your saved payment method is charged when the release

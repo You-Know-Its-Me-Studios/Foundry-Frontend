@@ -333,8 +333,8 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
           </Link>
         ))}
       </nav>
-      <label className="workspace-area-chooser"><span className="sr-only">Choose Workspace Area</span><select value={activeActivity.some(([, path]) => path === context) ? context : ""} disabled={pending} onChange={event => { if (event.target.value) navigate(event.target.value); }}><option value="" disabled>Choose Workspace Area</option>{activeActivity.map(([, path, title]) => <option key={path} value={path}>{title}</option>)}{(workspace?.operations?.moderation || person?.moderator) && <option value="/moderation">Moderation</option>}{workspace?.operations?.administration && <option value="/administration">Administration</option>}</select></label>
-      {open && <div className="workspace-mobile-areas">{activeActivity.map(([, path, title]) => <Link key={path} to={path} aria-current={context === path ? "page" : undefined}>{title}</Link>)}{(workspace?.operations?.moderation || person?.moderator) && <Link to="/moderation">Moderation</Link>}{workspace?.operations?.administration && <Link to="/administration">Administration</Link>}</div>}
+      <label className="workspace-area-chooser"><span className="sr-only">Choose Workspace Area</span><select value={activeActivity.some(([, path]) => path === context) ? context : ""} disabled={pending} onChange={event => { if (event.target.value) navigate(event.target.value); }}><option value="" disabled>Choose Workspace Area</option>{activeActivity.map(([, path, title]) => <option key={path} value={path}>{title}</option>)}</select></label>
+      {open && <div className="workspace-mobile-areas">{activeActivity.map(([, path, title]) => <Link key={path} to={path} aria-current={context === path ? "page" : undefined}>{title}</Link>)}</div>}
     </section>
   );
 }

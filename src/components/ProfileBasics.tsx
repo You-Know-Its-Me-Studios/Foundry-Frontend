@@ -1,7 +1,6 @@
 import type { Profile } from "../domain/models";
 import { Field } from "./ui";
 import { DisciplineSelect } from "./CollaborationFields";
-import { ProfileSelection } from "./ProfileSelection";
 export function focusProfileField(key?: string) {
   requestAnimationFrame(() => {
     const fields = [...document.querySelectorAll<HTMLElement>("[data-field]")];
@@ -18,13 +17,11 @@ export function ProfileBasics({
   onChange,
   errors,
   publication,
-  compact = false,
 }: {
   value: Profile;
   onChange: (v: Partial<Profile>) => void;
   errors: Record<string, string>;
   publication: boolean;
-  compact?: boolean;
 }) {
   return (
     <>
@@ -57,9 +54,7 @@ export function ProfileBasics({
           onChange={(e) => onChange({ bio: e.target.value })}
         />
       </Field>
-      {compact ? <ProfileSelection label="Disciplines" values={value.disciplines.map(discipline => ({ value: discipline, label: discipline }))} onRemove={discipline => onChange({ disciplines: value.disciplines.filter(item => item !== discipline) })} error={errors.disciplines}>
-        <DisciplineSelect value={value.disciplines} onChange={disciplines => onChange({ disciplines })} required={publication && !value.portfolio.length} />
-      </ProfileSelection> : <DisciplineSelect
+      <DisciplineSelect
         name="disciplines"
         value={value.disciplines}
         onChange={(disciplines) => onChange({ disciplines })}
@@ -70,7 +65,7 @@ export function ProfileBasics({
             ? "Choose at least one discipline, or add a work sample in your profile."
             : undefined
         }
-      />}
+      />
     </>
   );
 }

@@ -12,3 +12,9 @@
 .professional-profile-fields label { display: flex; gap: 10px; align-items: start; }
 
 .import-preview { max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px solid var(--line); }
+
+.responsiveness-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; margin-block:12px 20px; border:1px solid currentColor; border-radius:var(--foundry-radius,5px); font-size:13px; }
+.responsiveness-badge::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+.responsiveness-green { color:#83d6a5; }
+.responsiveness-yellow { color:#e8c86d; }
+.responsiveness-red { color:#f19396; }

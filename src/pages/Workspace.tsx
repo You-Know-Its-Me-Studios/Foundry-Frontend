@@ -1,3 +1,4 @@
+import { profileTimeZones, profileTimeZoneLabel } from "../domain/profile-timezone";
 import { DueFollowups } from "../member-tools/Organizer";
 import { CourseThumbnail } from "../courses/CourseMedia";
 import { useExpansion } from "../app/expansion";
@@ -7,7 +8,6 @@ import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { NotificationEventIcon, notificationAge } from "../components/NotificationMenu";
 import { AccountPage } from "../app/AccountLayout";
-import { ProfileSelection } from "../components/ProfileSelection";
 import { courseServices } from "../services/courses";
 import { coursePath } from "../courses/coursePaths";
 import { DataState } from "../components/ExpansionUI";
@@ -329,9 +329,6 @@ export function Settings() {
     }
     return true;
   };
-  const openPreview = () => {
-    if (validate()) setPreviewProfile(true);
-  };
   const addPortfolio = () =>
     set({
       portfolio: [
@@ -382,7 +379,7 @@ export function Settings() {
     </div>
   </div> : undefined;
   return (
-    <AccountPage title="Your Profile" body="How you appear to other people on Foundry." className={`foundry-profile foundry-profile-${tab}`} actions={<button className="button subtle" type="button" onClick={openPreview}>Preview Profile</button>} footer={saveFooter}>
+    <AccountPage title="Your Profile" body="How you appear to other people on Foundry." className={`foundry-profile foundry-profile-${tab}`} footer={saveFooter}>
       {profileBlocker.state === "blocked" && (
         <Modal
           title="Leave Unsaved Profile Changes?"
@@ -444,9 +441,7 @@ export function Settings() {
               onChange={set}
               errors={errors}
               publication={publication}
-              compact
             />
-            <ProfileSelection label="Skills" values={draft.skills.map(value => ({ value, label: value }))} onRemove={value => set({ skills: draft.skills.filter(item => item !== value) })}>
             <MultiSelect
               label="Skills"
               searchable
@@ -455,8 +450,6 @@ export function Settings() {
               value={draft.skills}
               onChange={(skills) => set({ skills })}
             />
-            </ProfileSelection>
-            <ProfileSelection label="Tools" values={draft.tools.map(value => ({ value, label: value }))} onRemove={value => set({ tools: draft.tools.filter(item => item !== value) })}>
             <MultiSelect
               label="Tools"
               searchable
@@ -465,7 +458,6 @@ export function Settings() {
               value={draft.tools}
               onChange={(tools) => set({ tools })}
             />
-            </ProfileSelection>
             </div><aside className="profile-intentions"><h2>Your Intentions</h2><p className="muted">Choose what you would like to do on Foundry. You can update this later.</p>
             <Intentions
               value={draft.intentions || []}
@@ -580,14 +572,16 @@ export function Settings() {
                     />
                   </Field>
                 </div>
-                <Field label="Listed Timezone">
-                  <input
-                    value={draft.timezone}
-                    onChange={(e) => set({ timezone: e.target.value })}
-                  />
-                </Field>
+
               </>
             )}
+            <Field label="Time Zone" name="timezone" error={errors.timezone}>
+              <select value={draft.timezone} onChange={event => set({ timezone: event.target.value })}>
+                <option value="">Choose a time zone</option>
+                {draft.timezone && !profileTimeZones.includes(draft.timezone) && <option value={draft.timezone} disabled>{draft.timezone} · Select a time zone</option>}
+                {profileTimeZones.map(zone => <option key={zone} value={zone}>{profileTimeZoneLabel(zone)}</option>)}
+              </select>
+            </Field>
             <MultiSelect
               label="Project Interests"
               options={categoryOptions}
@@ -622,7 +616,7 @@ export function Settings() {
                 checked={draft.showTimezone}
                 onChange={(e) => set({ showTimezone: e.target.checked })}
               />
-              <span>Show Listed Timezone</span>
+              <span>Show Time Zone</span>
             </label>
             <Link
               className="text-link"

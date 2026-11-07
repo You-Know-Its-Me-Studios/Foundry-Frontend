@@ -1,3 +1,4 @@
+import { installAutocompletePolicy } from "./app/autocomplete";
 import { reportBrowserEvent, installErrorReporting } from "./app/launchTelemetry";
 import { Agreements } from "./pages/Agreements";
 import { isAlloyHostname, isAdminHostname, alloyPath } from "./domain/origins";
@@ -415,6 +416,7 @@ applyBranding(router.state.location.pathname, router.state.location.search);
 router.subscribe((state) => applyBranding(state.location.pathname, state.location.search));
 
 installInputModality();
+installAutocompletePolicy();
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     {!isFoundryHost(window.location.hostname) ? (

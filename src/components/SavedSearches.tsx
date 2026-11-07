@@ -1,3 +1,4 @@
+import { readData } from "../services/data";
 import { useMembership, UpgradeLink } from "./MembershipTools";
 import { useState } from "react";
 import { useExpansion, expansionServices } from "../app/expansion";
@@ -67,18 +68,40 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
   const { data, services } = useApp(),
     task = useTask();
   const membership = useMembership();
+  const [page, setPage] = useState(1),
+    [alertPage, setAlertPage] = useState(1);
+  const query = {
+    collection: "searches",
+    page,
+    pageSize: 20,
+    ...(kind ? { searchKind: kind } : {}),
+  };
+  const saved = useExpansion(`data:library:${JSON.stringify(query)}`, () =>
+    readData("library", query),
+  );
   const alerts = useExpansion(
-    `saved-search-alerts:${data.session.profileId}`,
+    `saved-search-alerts:${data.session.profileId}:${kind || "all"}:${alertPage}`,
     () =>
-      expansionServices.community.list("alerts", { mine: true, pageSize: 100 }),
+      expansionServices.community.list("alerts", {
+        mine: true,
+        page: alertPage,
+        pageSize: 20,
+        ...(kind ? { kind } : {}),
+      }),
     { enabled: !!membership.data?.features["matching-alerts"] },
   );
-  const searches = data.savedSearches.filter((s) => !kind || s.kind === kind);
+  const searches = (saved.data?.savedSearches || []).filter(
+    (s) => !kind || s.kind === kind,
+  );
   if (
+    page === 1 &&
+    alertPage === 1 &&
+    !!saved.data &&
+    !saved.error &&
     !alerts.loading &&
     !alerts.error &&
-    !searches.length &&
-    !alerts.data?.items.length
+    !saved.data?.pages?.searches?.total &&
+    !alerts.data?.total
   )
     return (
       <Empty
@@ -94,7 +117,25 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
   return (
     <div>
       <ErrorBox error={task.error} />
-      {!membership.data?.features["matching-alerts"] && <p>Saved searches are free. Plus delivers new matching people and projects. <UpgradeLink feature="matching-alerts" /></p>}
+      {(saved.error || alerts.error) && (
+        <div className="compact-load-error" role="alert">
+          <span>Couldn’t load saved searches</span>
+          <button
+            className="button subtle small"
+            onClick={() => {
+              void saved.refresh();
+              if (membership.data?.features["matching-alerts"])
+                void alerts.refresh();
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {saved.loading && !saved.data && (
+        <p role="status">Loading saved searches…</p>
+      )}
+
       {searches.map((s) => (
         <article className="activity-row" key={s.id}>
           <div className="grow">
@@ -105,7 +146,17 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
               {s.kind === "projects" ? "Projects" : "People"}
             </span>
           </div>
-          <>{membership.data?.features["matching-alerts"] ? <Link className="text-link" to={alertPath(s, alerts.data?.items)}>Matching Alert</Link> : <UpgradeLink feature="matching-alerts">Matching alerts · Plus</UpgradeLink>}</>
+          <>
+            {membership.data?.features["matching-alerts"] ? (
+              <Link className="text-link" to={alertPath(s, alerts.data?.items)}>
+                Matching Alert
+              </Link>
+            ) : (
+              <UpgradeLink feature="matching-alerts">
+                Matching alerts · Plus
+              </UpgradeLink>
+            )}
+          </>
           <button
             className="button subtle small"
             disabled={task.pending}
@@ -118,8 +169,9 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
         </article>
       ))}
       <DataState
-        loading={alerts.loading} hasData={alerts.data !== undefined}
-        error={alerts.error}
+        loading={alerts.loading}
+        hasData={alerts.data !== undefined}
+        error={undefined}
         retry={() => void alerts.refresh()}
       >
         {alerts.data?.items
@@ -147,6 +199,47 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
             </article>
           ))}
       </DataState>
+      {!!saved.data?.pages?.searches &&
+        (page > 1 || saved.data.pages.searches.total > 20) && (
+          <nav className="actions" aria-label="Saved Search Pages">
+            <button
+              className="button subtle small"
+              disabled={page === 1 || saved.loading}
+              onClick={() => setPage(page - 1)}
+            >
+              Previous Searches
+            </button>
+            <span>Page {page}</span>
+            <button
+              className="button subtle small"
+              disabled={
+                page * 20 >= saved.data.pages.searches.total || saved.loading
+              }
+              onClick={() => setPage(page + 1)}
+            >
+              More Searches
+            </button>
+          </nav>
+        )}
+      {!!alerts.data && (alertPage > 1 || alerts.data.total > 20) && (
+        <nav className="actions" aria-label="Matching Alert Pages">
+          <button
+            className="button subtle small"
+            disabled={alertPage === 1 || alerts.loading}
+            onClick={() => setAlertPage(alertPage - 1)}
+          >
+            Previous Alerts
+          </button>
+          <span>Page {alertPage}</span>
+          <button
+            className="button subtle small"
+            disabled={alertPage * 20 >= alerts.data.total || alerts.loading}
+            onClick={() => setAlertPage(alertPage + 1)}
+          >
+            More Alerts
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

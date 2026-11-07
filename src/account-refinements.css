@@ -6,9 +6,6 @@
 :is(.app-content[data-application="foundry"],.admin-application) :is(.choice-chip,.check-label,.check-row,.checkbox-label,label:has(>input[type="checkbox"])){display:inline-flex;align-items:flex-start;justify-content:flex-start;gap:9px;min-height:0;height:auto;width:auto;max-width:100%;padding:7px 9px;margin:0;line-height:1.5;white-space:normal;border-radius:4px;align-self:start}
 :is(.app-content[data-application="foundry"],.admin-application) .choice-chip{background:transparent;border:1px solid var(--line)}
 .app-content[data-application="foundry"] .profile-intentions :is(.choice-chip,.check-label,.check-row){width:auto;padding:7px 9px;min-height:0;background:transparent;align-items:flex-start}
-.app-content[data-application="foundry"] .profile-selection-options :is(.multi-select-options,.multi-select-group,.multi-select){max-height:none;overflow:visible}
-.app-content[data-application="foundry"] .profile-selection-options{margin-top:12px}
-.app-content[data-application="foundry"] .profile-selection-options .multi-select-options{display:flex;flex-wrap:wrap;gap:6px}
 .admin-application :is(.activity-row,.data-row){min-height:0;padding:10px 0;gap:10px;align-items:center}
 .admin-application fieldset:has(input[type="checkbox"]){display:flex;flex-wrap:wrap;gap:5px 12px}
 .admin-application :is(section,article)>:is(h2,h3){margin-top:0;margin-bottom:10px}
@@ -24,3 +21,22 @@
 .agreement-document{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.agreement-document h3,.agreement-document p{margin:0 0 4px}.error-box{align-items:flex-start;gap:12px;padding:14px}.error-box>svg{flex:none;margin-top:2px}.error-box .button{margin-top:10px}.error-box strong{overflow-wrap:anywhere}
 
 .data-state-inline .content-skeleton i:not(:first-child){display:none}.data-state-inline .content-skeleton i{height:18px}.data-state-section:has(.content-skeleton),.data-state-inline:has(.content-skeleton){min-height:0;padding:12px 0}.analytics-section table small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+
+:is(.app-content[data-application="foundry"],.alloy-app,.admin-application) { scrollbar-width:thin; scrollbar-color:var(--muted) var(--panel); }
+:is(.app-content[data-application="foundry"],.alloy-app,.admin-application) * { scrollbar-width:thin; scrollbar-color:var(--muted) var(--panel); }
+:is(.app-content[data-application="foundry"],.admin-application) .multi-select-options { display:grid; gap:18px; max-height:none; overflow:visible; }
+:is(.app-content[data-application="foundry"],.admin-application) .multi-select-group { min-width:0; max-height:none; overflow:visible; }
+:is(.app-content[data-application="foundry"],.admin-application) .multi-select .option-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:8px 12px; align-items:start; }
+:is(.app-content[data-application="foundry"],.admin-application) .multi-select .choice-chip { display:flex; width:100%; min-height:40px; height:auto; align-items:flex-start; gap:10px; padding:8px 10px; box-sizing:border-box; }
+.compact-load-error { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 0; }
+.your-agreements > h2 { margin:0 0 20px; }
+.your-agreements .agreement-document { padding:18px 0; gap:16px; }
+.your-agreements nav { margin-top:20px; }
+.folder-create-controls,.membership-report-filters { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px; }
+.folder-create-controls .field,.membership-report-filters .field { display:flex; flex-direction:column; gap:8px; margin:0; min-width:0; }
+.folder-create-controls :is(input,.button),.membership-report-filters :is(input,.button) { height:44px; min-height:44px; box-sizing:border-box; margin:0; }
+.folder-create-controls .field { flex:1 1 220px; }
+.membership-report-filters { margin-bottom:20px; }
+.pro-report-heading { margin:32px 0 16px; }
+.analytics-section h2 small { display:inline-block; font:400 13px var(--body); margin-left:8px; }
+@media(max-width:480px) { .membership-report-filters > .field { flex:1 1 140px; } .folder-create-controls .button { flex:1 1 100%; } }

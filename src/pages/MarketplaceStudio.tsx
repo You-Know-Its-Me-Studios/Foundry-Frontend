@@ -13,7 +13,6 @@ import { StartSelling } from "./StartSelling";
 import { SellerIdentity, StorefrontForm } from "./SellerSetup";
 import { PersonSelect } from "../components/PersonSelect";
 import { mergeView } from "../app/data";
-import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
 import { useEffect, useRef, useState } from "react";
@@ -30,7 +29,6 @@ import {
   MARKET_CATEGORIES,
   type MarketProductInput,
   type MarketProduct,
-  type MarketQuote,
   type MarketRelease,
   type MarketDiscount,
   type PublicMarketStore,

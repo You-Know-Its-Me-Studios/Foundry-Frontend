@@ -46,7 +46,7 @@ export async function localData(scope: DataScope, query: DataQuery = {}, signal?
     if (query.targetId) add("offers", source.offers.filter(offer => offer.applicationId === query.targetId || offer.invitationId === query.targetId));
   } else if (scope === "library") {
     if (![undefined, "", "projects", "people", "compare", "analytics", "searches", "activity"].includes(collection)) throw new Error("Choose a library list.");
-    if (collection === "searches") add("savedSearches", paginate("searches", source.savedSearches));
+    if (collection === "searches") add("savedSearches", paginate("searches", source.savedSearches.filter(search => !query.searchKind || search.kind === query.searchKind)));
     else if (collection === "activity") add("notifications", paginate("activity", source.notifications.filter(notice => notice.kind === "updates" && notice.id.startsWith("market:"))));
     else if (collection === "people") { const saved = source.saved.filter(item => item.kind === "person"); const rows = paginate("people", source.profiles.filter(person => saved.some(item => item.targetId === person.id))); add("profiles", rows); add("saved", saved.filter(item => rows.some(person => person.id === item.targetId))); }
     else { const rows = source.projects.filter(project => source.saved.some(item => item.kind === "project" && item.targetId === project.id)); projects(paginate(collection || "projects", rows).map(project => project.id)); }

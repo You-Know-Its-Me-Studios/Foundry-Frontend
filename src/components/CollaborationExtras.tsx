@@ -238,47 +238,8 @@ export function ProfileExtras({ personId }: { personId: string }) {
       <LinkedRecords kind="references" subjectId={personId} />
       <LinkedRecords kind="resources" ownerId={personId} />
       <LinkedRecords kind="products" ownerId={personId} />
-      {!isDemoMode ? (
-        <PublishedPortfolioLink personId={personId} />
-      ) : (
-        <p>
-          <Link className="text-link" to={`/portfolio/${personId}`}>
-            Selected Portfolio
-            <ArrowRight size={16} />
-          </Link>
-        </p>
-      )}
     </>
   );
-}
-function PublishedPortfolioLink({ personId }: { personId: string }) {
-  const person = usePerson();
-  const state = useExpansion(`profile-portfolio:${personId}`, () =>
-    expansionServices.community.list("portfolios", {
-      ownerId: personId,
-      pageSize: 10,
-    }),
-  );
-  const published = state.data?.items.find(
-    (site: any) =>
-      site.state === "published" && site.publishingActive !== false,
-  );
-  if (published)
-    return (
-      <p>
-        <Link className="text-link" to={`/portfolio/${personId}`}>
-          View Portfolio
-          <ArrowRight size={16} />
-        </Link>
-      </p>
-    );
-  return person?.id === personId ? (
-    <p>
-      <Link className="text-link" to="/workspace/settings?tab=portfolio">
-        Edit Work Samples
-      </Link>
-    </p>
-  ) : null;
 }
 export function ApplicationFeedback({
   applicationId,

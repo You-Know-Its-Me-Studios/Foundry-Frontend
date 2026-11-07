@@ -290,7 +290,7 @@ export function Learning({
             />
           ) : (
             <>
-              <div className={kind === "crews" ? "hub-directory-list" : publicBrowse ? "browse-grid" : "directory-list"}>
+              <div className={kind === "crews" ? "hub-directory-list" : publicBrowse ? "browse-grid learning-catalog-grid" : "directory-list"}>
                 {state.data.items.map((r: any) =>
                   kind === "crews" ? <FoundryHubCard key={r.id} hub={r} /> : kind === "resources" ? (
                     <ResourceCard

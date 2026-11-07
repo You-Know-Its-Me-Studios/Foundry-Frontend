@@ -176,13 +176,13 @@ function FilesContent() {
         initialFiles: Array.from(event.dataTransfer.files),
       });
   };
-  const open = (row: FileRow) => {
+  const open = (row: FileRow, imagePreview = false) => {
     if (row.kind === "folder") change({ folder: row.id, search: null });
     else {
       detailTrigger.current = document.activeElement as HTMLElement;
       void fileApi.open(row).then(() => resources.invalidate(key => key.startsWith("my-files:") && key.includes("view=recent") || key.startsWith("my-files:") && key.includes('"view":"recent"'))).catch(cause => setError(cause));
-      setDetailKey(row.key);
-      setSelected(new Set([row.key]));
+      if (imagePreview) setPreview(row);
+      else { setDetailKey(row.key); setSelected(new Set([row.key])); }
     }
   };
   return (
@@ -720,8 +720,8 @@ function FilesContent() {
                         </td>
                         <td>
                           <div className="my-files-name">
-                            <button type="button" onClick={() => open(row)}>
-                              <FileGlyph row={row} size={grid ? 72 : 24} />
+                            <button type="button" className="file-thumbnail-action" aria-label={row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/") ? `Preview ${row.name}` : `Open ${row.name}`} onClick={() => open(row, !!(row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/")))}><FileGlyph row={row} size={grid ? 144 : 72} /></button>
+                            <button type="button" className="file-name-action" onClick={() => open(row)}>
                               <span title={row.name}>
                                 {row.name}
                                 {!alloy && grid && (
@@ -921,9 +921,10 @@ function FileGlyph({ row, size }: { row: FileRow; size: number }) {
           : FileIcon;
   const [failed, setFailed] = useState(false);
   const mediaId = row.source === "media" && row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/") ? row.id : undefined;
-  const preview = useMediaSource(mediaId, mediaId ? fileApi.content(row) : undefined, 256);
+  const image = row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/");
+  const preview = useMediaSource(mediaId, image ? fileApi.content(row) : undefined, 256);
   useEffect(() => setFailed(false), [row.key]);
-  return mediaId && preview.src && !failed ? <img className="file-thumbnail" src={preview.src} width={size} height={size} loading="lazy" alt="" onError={() => setFailed(true)} /> : <Icon size={size} data-folder={row.kind === "folder" || undefined} />;
+  return image && preview.src && !failed ? <img className="file-thumbnail" src={preview.src} width={size} height={size} loading="lazy" alt="" onError={() => setFailed(true)} /> : <Icon size={size} data-folder={row.kind === "folder" || undefined} />;
 }
 function FileValidationRecovery({ row, after }: { row: FileRow; after?: () => Promise<void> }) {
   const task = useTask(), [notice, setNotice] = useState("");

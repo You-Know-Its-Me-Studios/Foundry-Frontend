@@ -23,51 +23,17 @@ export function Freshness({
   personId?: string;
   projectId?: string;
 }) {
-  const { data, refresh } = useApp(),
-    person = usePerson(),
-    task = useTask(),
-    record = personId
-      ? data.profiles.find((p) => p.id === personId)
-      : data.projects.find((p) => p.id === projectId);
+  const { data, refresh } = useApp(), person = usePerson(), task = useTask();
+  const record = personId ? data.profiles.find(p => p.id === personId) : data.projects.find(p => p.id === projectId);
   if (isLocalMockMode || !record) return null;
-  const confirmed = personId
-      ? (record as any).availabilityConfirmedAt
-      : (record as any).recruitmentConfirmedAt,
-    own = personId === person?.id || (record as any).ownerId === person?.id;
-  return (
-    <div className="freshness small">
-      {record.updatedAt && (
-        <span>
-          Last Activity <DateLabel value={record.updatedAt} />
-        </span>
-      )}
-      <span>
-        {personId ? "Availability" : "Recruitment"} Reconfirmed{" "}
-        {confirmed ? <DateLabel value={confirmed} /> : "Not Yet"}
-      </span>
-      {own && (
-        <button
-          type="button"
-          className="text-link"
-          disabled={task.pending}
-          onClick={() =>
-            void task.run(async () => {
-              if (personId) await expansionServices.collaboration.reconfirm();
-              else
-                await expansionServices.collaboration.reconfirmProject(
-                  projectId!,
-                );
-              await refresh();
-            })
-          }
-        >
-          Reconfirm {personId ? "Availability" : "Recruitment"}
-        </button>
-      )}
-      <ErrorBox error={task.error} />
-    </div>
-  );
+  const project = projectId ? data.projects.find(p => p.id === projectId) : undefined;
+  return <div className="freshness small">
+    {record.updatedAt && <span>Last Activity <DateLabel value={record.updatedAt} /></span>}
+    {project && <><span>Recruitment Reconfirmed {project.recruitmentConfirmedAt ? <DateLabel value={project.recruitmentConfirmedAt} /> : "Not Yet"}</span>{project.ownerId === person?.id && <button type="button" className="text-link" disabled={task.pending} onClick={() => void task.run(async () => { await expansionServices.collaboration.reconfirmProject(project.id); await refresh(); })}>Reconfirm Recruitment</button>}</>}
+    <ErrorBox error={task.error} />
+  </div>;
 }
+
 export function CommunityModeration() {
   const [page, setPage] = useState(1);
   const state = useExpansion(`community-moderation:${page}`, async () =>

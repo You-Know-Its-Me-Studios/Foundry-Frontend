@@ -59,14 +59,14 @@ export function BrowseChoices({
       .includes(query.toLowerCase()),
   );
   const visible =
-    expanded || query
+    options.length <= 12 || expanded || query
       ? matching
       : matching.filter(
           (option, index) => index < 6 || value.includes(option.value),
         );
   return (
     <BrowseFilterSection label={label} count={value.length}>
-      {(searchable || options.length > 7) && (
+      {(options.length > 12 && searchable) && (
         <input
           className="browse-option-search"
           type="search"
@@ -100,7 +100,7 @@ export function BrowseChoices({
         <p className="browse-filter-empty">No Matching Options</p>
       )}
       <div className="browse-filter-actions">
-        {!query && matching.length > 6 && (
+        {options.length > 12 && !query && matching.length > 6 && (
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
