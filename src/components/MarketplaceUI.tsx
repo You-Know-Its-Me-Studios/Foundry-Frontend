@@ -8,7 +8,6 @@ import {
   BookmarkSimple,
 } from "@phosphor-icons/react";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
-import { SELLER_PLANS } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { usePerson, useTask } from "../app/state";
 import { authenticationPath } from "../domain/application";
@@ -32,8 +31,6 @@ export const marketLabels: Record<string, string> = {
   free: "Free",
   fixed: "Fixed Price",
   purchase: "Product Purchase",
-  "seller-plan": "Seller Subscription",
-  "extra-slots": "Extra Release Slots",
   "pay-what-you-want": "Pay What You Want",
   finished: "Finished",
   "early-access": "Early Access",
@@ -296,7 +293,6 @@ export function MarketCheckout({
     [delivery, setDelivery] = useState(false),
     [future, setFuture] = useState(false);
   const preorder = quote.kind === "preorder",
-    subscription = quote.kind === "seller-plan",
     unavailable =
       quote.total > 0 && (paidAvailable !== true || !!availabilityError);
   return (
@@ -304,9 +300,7 @@ export function MarketCheckout({
       title={
         preorder
           ? "Review Preorder"
-          : subscription
-            ? "Review Seller Subscription"
-            : "Review Your Cart"
+          : "Review Your Cart"
       }
       onClose={onClose}
       wide
@@ -347,13 +341,7 @@ export function MarketCheckout({
           ))}
         </section>
       ))}
-      {!quote.lines.length && (
-        <p>
-          {subscription
-            ? `Foundry Marketplace ${marketLabel(quote.plan!)} · ${money(quote.total)} Per Month`
-            : `${quote.slotQuantity} Extra Paid-Release Slot${quote.slotQuantity === 1 ? "" : "s"} · One-Time Purchase`}
-        </p>
-      )}
+      
       <dl className="compact-definition">
         <div>
           <dt>Product Amount</dt>
@@ -375,24 +363,8 @@ export function MarketCheckout({
         </div>
       </dl>
       {(quote.kind === "purchase" || quote.kind === "preorder") && quote.productAmount > 0 && <p>The {quote.commissionRate / 100}% Foundry platform fee is deducted from the seller’s paid product sale for platform operation and current hosting and delivery services. Payment-processing costs and applicable taxes are separate.</p>}
-      {subscription && (
-        <p>
-          Renews monthly. Includes{" "}
-          {SELLER_PLANS[quote.plan!].allowance === null
-            ? "unlimited paid releases"
-            : `${SELLER_PLANS[quote.plan!].allowance} paid releases per subscription year`}{" "}
-          and {SELLER_PLANS[quote.plan!].commissionBps / 100}% Foundry platform fee across
-          your paid catalog. Annual release allowances reset on your original
-          subscription anniversary. Cancel before your next renewal; Standard
-          rates apply after paid access ends.
-        </p>
-      )}
-      {quote.kind === "extra-slots" && (
-        <p>
-          One-time purchase. Each slot covers one additional paid release and
-          remains available until used. Free releases do not use slots.
-        </p>
-      )}
+      
+      
       {preorder && (
         <p>
           No charge today. Your saved payment method is charged when the release
@@ -410,8 +382,6 @@ export function MarketCheckout({
         </label>
       )}
       {!preorder &&
-        !subscription &&
-        quote.kind !== "extra-slots" &&
         quote.total > 0 && (
           <label className="checkbox-label market-consent">
             <input
@@ -449,9 +419,7 @@ export function MarketCheckout({
             !accepted ||
             (preorder && !future) ||
             (!preorder &&
-              !subscription &&
-              quote.kind !== "extra-slots" &&
-              quote.total > 0 &&
+                          quote.total > 0 &&
               !delivery)
           }
           onClick={() =>
@@ -484,10 +452,6 @@ export function MarketCheckout({
             )
           ) : preorder ? (
             "Confirm Preorder"
-          ) : subscription ? (
-            (
-              "Continue to Stripe"
-            )
           ) : quote.total ? (
             (
               "Continue to Stripe"

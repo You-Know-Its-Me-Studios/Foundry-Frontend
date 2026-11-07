@@ -12,7 +12,6 @@ import type {
   MarketLibrary,
   MarketOrder,
   MarketPage,
-  MarketPlan,
   MarketProduct,
   MarketProductDetail,
   MarketProductInput,
@@ -39,32 +38,12 @@ export interface StoreInput {
   sellerDisclosure: string;
   revision: number;
 }
-export interface MarketBilling {
-  pages?: Record<string, MarketPageInfo>;
-  store: PublicMarketStore;
-  allowance: MarketAllowance;
-  orders: MarketOrder[];
-  invoices: {
-    id: string;
-    status: string;
-    total: number;
-    amountPaid: number;
-    currency: string;
-    createdAt: string;
-    url: string;
-  }[];
-  plans: MarketConfiguration["pricing"]["plans"];
-  extraSlotPrice: number;
-  paidAvailable: boolean;
-  reason: string;
-}
+export interface MarketBilling { store: PublicMarketStore; allowance: MarketAllowance; paidAvailable: boolean; reason: string; }
 export interface QuoteInput {
   storefrontId: string;
   kind: MarketOrder["kind"];
   lines?: MarketCartLine[];
   code?: string;
-  plan?: MarketPlan;
-  slotQuantity?: number;
 }
 export interface CheckoutInput {
   quoteId: string;
@@ -169,24 +148,11 @@ export interface MarketplaceServices {
   repaySellerBalance(id: string | undefined, requestId: string): Promise<{ id: string; url: string }>;
   retryPayout(id: string | undefined, payoutId: string): Promise<SellerPayouts>;
   billing(id: string, options?: MarketReadOptions): Promise<MarketBilling>;
-  planPreview(
-    id: string,
-    plan: MarketPlan,
-  ): Promise<{
-    target: MarketPlan;
-    shortfall: number;
-    unusedSlotsAvailable: number;
-    slotsToBuy: number;
-    cost: number;
-    resetAt: string | null;
-  }>;
-  changePlan(id: string, plan: MarketPlan): Promise<MarketBilling>;
   onboard(
     id: string,
     country?: string,
   ): Promise<{ url: string; status: string }>;
   paymentStatus(id: string): Promise<unknown>;
-  portal(id: string): Promise<{ url: string }>;
   countries(): Promise<string[]>;
   sellerOrders(
     id: string, options?: MarketReadOptions,
@@ -385,17 +351,6 @@ export class HttpMarketplace implements MarketplaceServices {
   retryPayout = (id: string | undefined, payoutId: string) => request<SellerPayouts>(`${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts/${payoutId}/retry`, "POST");
   billing = (id: string, options: MarketReadOptions = {}) =>
     request<MarketBilling>(`/marketplace/stores/${id}/billing?${readQuery(options)}`);
-  planPreview = (id: string, plan: MarketPlan) =>
-    request<{
-      target: MarketPlan;
-      shortfall: number;
-      unusedSlotsAvailable: number;
-      slotsToBuy: number;
-      cost: number;
-      resetAt: string | null;
-    }>(`/marketplace/stores/${id}/plan-preview`, "POST", { plan });
-  changePlan = (id: string, plan: MarketPlan) =>
-    request<MarketBilling>(`/marketplace/stores/${id}/plan`, "POST", { plan });
   onboard = (id: string, country?: string) =>
     request<{ url: string; status: string }>(
       `/marketplace/stores/${id}/onboard`,
@@ -404,8 +359,6 @@ export class HttpMarketplace implements MarketplaceServices {
     );
   paymentStatus = (id: string) =>
     request(`/marketplace/stores/${id}/payment-status`, "POST");
-  portal = (id: string) =>
-    request<{ url: string }>(`/marketplace/stores/${id}/portal`, "POST");
   countries = () => request<string[]>("/marketplace/countries");
   sellerOrders = (id: string, options: MarketReadOptions = {}) =>
     request<{ orders: MarketOrder[]; ledger: any[]; financial: boolean; pages?: Record<string, MarketPageInfo> }>(

@@ -42,7 +42,6 @@ import {
 } from "../components/ui";
 import {
   DataState,
-  PurchaseButton,
   dollars,
   label,
 } from "../components/ExpansionUI";
@@ -382,13 +381,7 @@ export function Billing() {
                 <p className="small muted">
                   Purchased project bids do not expire.
                 </p>
-                {!a.entitlements.fullAccess && (
-                  <PurchaseButton
-                    kind="introductions"
-                    title="Review Project Bid Pack"
-                    className={buttonVariants({ variant: "outline" })}
-                  />
-                )}
+
               </PricingCard>
             </div>
             <ErrorBox error={task.error} />

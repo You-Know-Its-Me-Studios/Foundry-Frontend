@@ -9,27 +9,9 @@ export const MARKET_CATEGORIES = [
   { value: "audio", label: "Audio" },
 ] as const;
 export type MarketCategory = (typeof MARKET_CATEGORIES)[number]["value"];
-export type MarketPlan = "standard" | "launch" | "growth" | "unlimited";
-export const SELLER_PLANS = {
-  standard: {
-    name: "Standard",
-    monthly: 0,
-    allowance: null,
-    commissionBps: 1000,
-  },
-  launch: { name: "Launch", monthly: 500, allowance: 5, commissionBps: 500 },
-  growth: { name: "Growth", monthly: 1000, allowance: 20, commissionBps: 500 },
-  unlimited: {
-    name: "Unlimited",
-    monthly: 2000,
-    allowance: null,
-    commissionBps: 500,
-  },
-} as const;
 export const MARKET_DEFAULTS = {
   version: 1,
   currency: "usd" as const,
-  extraSlotPrice: 500,
   downloadLimit: 5 * 1000 ** 3,
   browserLimit: 500 * 1000 ** 2,
   partSize: 16 * 1024 ** 2,
@@ -143,17 +125,7 @@ export interface MarketStore {
     invitedAt: string;
     acceptedAt?: string;
   }[];
-  plan: MarketPlan;
-  originalAnniversary: string | null;
-  paidThrough: string | null;
-  subscriptionStatus:
-    "none" | "active" | "past-due" | "cancelled" | "incomplete";
-  cancelAtPeriodEnd: boolean;
-  pendingPlan: MarketPlan | null;
-  planChangeStatus?: "pending" | "synced" | "failed";
   stripeAccountId?: string;
-  stripeCustomerId?: string;
-  stripeSubscriptionId?: string;
   paymentStatus:
     "not-started" | "pending" | "ready" | "restricted" | "disconnected";
   country?: string;
@@ -266,7 +238,7 @@ export interface MarketOrder {
   buyerId: string;
   storefrontId: string;
   sellerId: string;
-  kind: "purchase" | "preorder" | "seller-plan" | "extra-slots";
+  kind: "purchase" | "preorder";
   state:
     | "pending"
     | "awaiting-release"
@@ -301,7 +273,6 @@ export interface MarketOrder {
   providerSetupId?: string;
   providerCustomerId?: string;
   paymentMethodId?: string;
-  providerSubscriptionId?: string;
   checkoutUrl?: string;
   recoveryUntil?: string;
   receiptUrl?: string;
@@ -314,8 +285,6 @@ export interface MarketOrder {
     withdrawalAcknowledged: boolean;
     preorder: boolean;
   };
-  plan?: MarketPlan;
-  slotQuantity?: number;
   pricingVersion: number;
   createdAt: string;
   updatedAt: string;
@@ -380,20 +349,9 @@ export interface MarketPage<T> {
   pageSize: number;
 }
 export interface MarketAllowance {
-  membershipTier?: "free" | "plus" | "pro";
-  fullAccess?: boolean;
-  unlimitedReleases?: boolean;
-  plan: MarketPlan;
-  commissionBps: number;
-  allowance: number | null;
-  consumed: number;
-  purchased: number;
-  purchasedUnused: number;
-  extraCoverage: number;
-  remaining: number | null;
-  periodStart: string | null;
-  resetAt: string | null;
-  paidThrough: string | null;
+  membershipTier: "free" | "plus" | "pro";
+  fullAccess: boolean; unlimitedReleases: boolean; commissionBps: number;
+  allowance: number | null; consumed: number; remaining: number | null; paidThrough: string | null;
 }
 export interface MarketQuote {
   id: string;
@@ -411,8 +369,6 @@ export interface MarketQuote {
   currency: "usd";
   expiresAt: string;
   pricingVersion: number;
-  plan?: MarketPlan;
-  slotQuantity?: number;
   preorderConsent: string;
   acceptanceText: string;
   immediateConsent: string;
@@ -457,12 +413,6 @@ export interface PublicMarketStore {
   permission: "owner" | "manager" | "visitor";
   staffCount?: number;
   staff?: MarketStore["staff"];
-  plan?: MarketPlan;
-  subscriptionStatus?: string;
-  paidThrough?: string | null;
-  pendingPlan?: MarketPlan | null;
-  planChangeStatus?: "pending" | "synced" | "failed";
-  cancelAtPeriodEnd?: boolean;
   paymentStatus?: string;
   country?: string;
   allowance?: MarketAllowance;
@@ -472,7 +422,7 @@ export interface MarketConfiguration {
   policyPages?: Record<string, { page: number; pageSize: number; total: number }>;
   taxCodes: { id: string; label: string }[];
   categories: readonly { value: MarketCategory; label: string }[];
-  pricing: typeof MARKET_DEFAULTS & { plans: typeof SELLER_PLANS };
+  pricing: typeof MARKET_DEFAULTS;
   licenses: { id: string; version: string; title: string; text: string }[];
   refunds: { id: string; version: string; title: string; text: string }[];
   agreement: {

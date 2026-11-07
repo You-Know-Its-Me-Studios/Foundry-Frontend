@@ -294,9 +294,7 @@ export function MarketplaceLibrary() {
                     >
                       <summary>
                         {order.lines.map((l) => l.title).join(", ") ||
-                          (order.kind === "seller-plan"
-                            ? "Seller Subscription"
-                            : "Extra Release Slots")}{" "}
+                          "Marketplace Order"}{" "}
                         · {money(order.total)} · {marketLabel(order.state)}
                       </summary>
                       <p>
