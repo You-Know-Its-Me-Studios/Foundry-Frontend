@@ -102,7 +102,7 @@
 .foundry-onboarding-modal .setup-verification-frame { display:grid; justify-items:center; align-items:start; }
 .foundry-onboarding-modal .setup-verification-fit { position:relative; }
 .foundry-onboarding-modal .setup-verification-presentation { position:absolute; top:0; left:0; transform-origin:top left; }
-.foundry-onboarding-modal .setup-verification-presentation stile-frame { display:block; width:100%; min-width:0; line-height:16px; }
+.foundry-onboarding-modal .setup-verification-presentation .didit-verification-frame { display:block; width:100%; min-width:0; line-height:16px; }
 .foundry-onboarding-modal:has(.setup-identity[data-verification-active]) .setup-modal-footer { grid-row:3; grid-column:1/-1; margin:0; padding-top:8px; gap:8px; }
 .setup-verification-actions { min-width:0; }
 .setup-verification-actions .text-link { white-space:normal; }

@@ -12,7 +12,7 @@ import { safeAuthenticationDestination } from "../domain/authentication";
 import { onboardingPath } from "../domain/application";
 import { rememberSetupReturn } from "../services/setupReturn";
 import { ErrorBox, Pending } from "./ui";
-import { StileVerification, type VerificationSession } from "./StileVerification";
+import { DiditVerification, type VerificationSession } from "./DiditVerification";
 interface Verification {
   available: boolean;
   verified: boolean;
@@ -20,7 +20,6 @@ interface Verification {
   identityStatus?: IdentityStatus;
   canResume: boolean;
   providerStatus?: string;
-  confirmationPending?: boolean;
   error?: string;
   reason?: string;
   verification: string;
@@ -64,11 +63,11 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
   const v = state.data,
     verified = v && v.identityRevision >= (account?.identityRevision || 0) ? v.verified : account?.identityVerified;
   const modalVerification = onboarding && application === "foundry" && !!session && !verified;
-  const error = verified ? undefined : task.error || state.error || (sync.error ? new Error(sync.error) : v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : v.providerStatus === "verified" && !v.confirmationPending && v.reason ? new Error(v.reason) : undefined : undefined);
+  const error = verified ? undefined : task.error || state.error || (sync.error ? new Error(sync.error) : v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : v.providerStatus === "Approved" && v.reason ? new Error(v.reason) : undefined : undefined);
   useEffect(() => {
     if (account?.identityRevision !== undefined && account.identityRevision !== v?.identityRevision) void state.refresh({ background: true });
   }, [account?.identityRevision]);
-  const checkOnly = !!v && !v.canResume && ["processing", "under_review", "verified"].includes(v.providerStatus || "");
+  const checkOnly = !!v && !v.canResume && ["In Review", "Approved"].includes(v.providerStatus || "");
   const refreshIdentity = async (reconcile = true) => {
     await sync.retry(reconcile);
     await state.refresh();
@@ -84,10 +83,11 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
         ...(recoverSessionId ? { recoverSessionId } : {}),
       });
       if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
-      if (result.session_id && result.client_secret && result.methods) {
-        const nextSession: VerificationSession = { session_id: result.session_id, client_secret: result.client_secret, methods: result.methods, confirmation_url: result.confirmation_url };
-        setSession(previous => previous && previous.session_id === nextSession.session_id && previous.client_secret === nextSession.client_secret && previous.confirmation_url === nextSession.confirmation_url ? previous : nextSession);
-      } else setSession(undefined);
+      if (result.session_id && result.verification_url) {
+        const nextSession: VerificationSession = { session_id: result.session_id, verification_url: result.verification_url, confirmation_url: result.confirmation_url };
+        setSession(previous => previous && previous.session_id === nextSession.session_id && previous.verification_url === nextSession.verification_url && previous.confirmation_url === nextSession.confirmation_url ? previous : nextSession);
+        return true;
+      } else { setSession(undefined); return false; }
     } finally { await refreshIdentity(false); }
   };
   const cancel = () => {
@@ -141,7 +141,7 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
               target="_blank"
               rel="noopener noreferrer"
             >
-              Stile Privacy Notice
+              Didit Privacy Policy
             </a>
           </p>
           <label className="check-label">
@@ -174,11 +174,11 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
           </button>
         </form>
       )}
-      {!verified && session && <StileVerification key={session.session_id} session={session} fillAvailable={modalVerification} recovering={pending} onRecover={() => { void task.run(() => openVerification(session.session_id)); }} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
+      {!verified && session && <DiditVerification key={session.session_id} session={session} fillAvailable={modalVerification} recovering={pending} requestError={error} onRecover={() => task.run(() => openVerification(session.session_id))} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
       {!verified && session && (modalVerification && onboardingActionTarget
         ? createPortal(<button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>, onboardingActionTarget)
         : <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>)}
-      {(verified || !v || session) && <ErrorBox variant="inline" error={error} />}
+      {(verified || !v) && <ErrorBox variant="inline" error={error} />}
       {!v && (state.error || sync.error) && (
         <button
           className="text-link"

@@ -177,12 +177,12 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-07-stile-account-scheduled-3",
-    "publicVersion": "3.12",
+    "version": "2026-11-08-didit-account-1",
+    "publicVersion": "3.14",
     "effectiveAt": "2026-12-08T00:41:32.038Z",
     "revision": {
       "kind": "routine",
-      "previousId": "privacy:2026-11-07-stile-account-scheduled-2"
+      "previousId": "$latest"
     },
     "operator": {
       "name": "You Know Its Me Studios",
@@ -255,10 +255,10 @@
         "id": "identity-signing",
         "title": "Identity Verification and Electronic Signing",
         "paragraphs": [
-          "Agreement-gated commercial access requires identity verification and electronic signing where specified. Before verification, Foundry displays a privacy disclosure. Stile processes identity-document capture, selfie liveness and face matching. These checks may involve sensitive identity and biometric information. Foundry receives verification decisions and check references; review Stile’s privacy information before proceeding.",
+          "Agreement-gated commercial access requires identity verification and electronic signing where specified. Before verification, Foundry displays a privacy disclosure. Didit processes identity-document capture, selfie liveness and face matching. These checks may involve sensitive identity and biometric information. Foundry receives verification decisions and check references; review Didit’s privacy information before proceeding.",
           "Foundry receives authenticated verification results, check references and account-bound session receipts. Signing records include the accepted document, exact consent and server timestamp. Foundry does not copy ID photographs, selfies, raw document numbers, birth dates or full provider reports into its identity records. Browser events and verification alone do not accept an agreement.",
           "After explicit electronic signing, Foundry retains the exact agreement, document identity and version, content hash, authenticated account association, verification references and relevant check evidence, exact consent and disclosure version, acceptance identifier, and server timestamp. Private signing evidence is encrypted in MongoDB and backed up as encrypted objects in private Cloudflare R2 storage. Downloads are restricted to the signer and authorized administrators. Previously executed documents remain unchanged, and private signing evidence does not appear on public profiles or in community posts.",
-          "Verification status is rechecked to maintain access, including after relevant Stile events. Failed, incomplete, expired, invalidated, or otherwise unapproved verification cannot grant commercial access. Signing history remains when terms change, verification expires, or a community membership ends. Retention follows the agreement, security, moderation, rights, and legal needs described below; there is no promise that leaving a community deletes the record. Contact us to request access, correction, or deletion. Stile has its own privacy terms and retention settings; Foundry does not claim a verified deletion schedule for provider-held material."
+          "Verification status is rechecked to maintain access, including after relevant Didit events. Failed, incomplete, expired, invalidated, or otherwise unapproved verification cannot grant commercial access. Signing history remains when terms change, verification expires, or a community membership ends. Retention follows the agreement, security, moderation, rights, and legal needs described below; there is no promise that leaving a community deletes the record. Contact us to request access, correction, or deletion. Didit has its own privacy terms and retention settings; Foundry does not claim a verified deletion schedule for provider-held material."
         ]
       },
       {
@@ -322,7 +322,7 @@
         "title": "Marketplace Identity, Orders and Product Access",
         "paragraphs": [
           "For storefronts we store owner and staff relationships, branding, support details, catalog and release files, prices, selected licenses and policies, subscription and release-slot history, orders, preorder commitments and consent, refunds, support conversations, reviews, wishlists, follows and notification choices. Public storefronts show the seller disclosures supplied for the listing. Staff do not gain payment-account authority by invitation.",
-          "Stile hosts identity-document and selfie collection. Foundry retains private verification receipts and encrypted signing evidence. A Marketplace Seller Agreement records the accepted document, version, hash, authenticated account, verification association, explicit consent and signing time, with a private archive and a downloadable copy. A separate commercial-access agreement does not replace seller consent.",
+          "Didit hosts identity-document and selfie collection. Foundry retains private verification receipts and encrypted signing evidence. A Marketplace Seller Agreement records the accepted document, version, hash, authenticated account, verification association, explicit consent and signing time, with a private archive and a downloadable copy. A separate commercial-access agreement does not replace seller consent.",
           "Stripe is the selected payment and seller-onboarding provider. Stripe hosts payment and onboarding forms; Foundry stores provider references, capability status and accounting and entitlement records rather than full card or bank credentials. A preorder saves a provider payment-method reference and explicit future-charge consent, not a long-lived card authorization. Payment availability depends on account eligibility, product availability, and applicable provider and tax requirements.",
           "Private product files use Cloudflare R2. Server-authorized, short-lived access links and delivery events record when a link was issued and when a response began, completed or was interrupted. A completed server response does not prove a buyer saved, opened or played the file. Malware and archive validation inspect uploaded bytes without executing uploaded programs on the application server. Browser-playable products run on a separate isolated delivery origin and do not inherit Foundry account cookies or application storage. Creators may allow anonymous free play or demo play; that does not create an acquisition, library entitlement or review eligibility.",
           "Product access, support, financial audit and signing records may remain after delisting, cancellation, community membership changes or an account privacy request where needed to preserve acquired rights, administer refunds, investigate abuse or meet legal obligations. There is no promised automatic erasure schedule for those records. Send access, correction or deletion requests to youknowitsmestudios@gmail.com. Creator-follow emails are optional and have an unsubscribe control; important order and preorder notices are separate. Demo commerce remains in the isolated demo database, does not charge money or send real marketing messages, and is excluded from business revenue reporting."
@@ -341,15 +341,12 @@
   {
     "kind": "commercial-access",
     "title": "Foundry Commercial Access Agreement",
-    "version": "2026-11-07-stile-account-scheduled-3",
-    "publicVersion": "1.10",
+    "version": "2026-11-08-didit-account-1",
+    "publicVersion": "1.12",
     "effectiveAt": "2026-12-08T00:41:32.038Z",
     "revision": {
       "kind": "routine",
-      "previousId": "commercial-access:2026-11-07-stile-account-scheduled-2",
-      "compatibleRoutineIds": [
-        "commercial-access:2026-11-07-stile-account-3"
-      ]
+      "previousId": "$latest"
     },
     "operator": {
       "name": "You Know Its Me Studios",
@@ -421,7 +418,7 @@
         "id": "acceptance-and-versions",
         "title": "Acceptance, Versions, and Contact",
         "paragraphs": [
-          "Before signing, review the identity-verification privacy disclosure and complete Stile identity verification. Review the complete current agreement, select the electronic-signature consent box, and deliberately select Sign Agreement. Verification alone does not accept an agreement.",
+          "Before signing, review the identity-verification privacy disclosure and complete Didit identity verification. Review the complete current agreement, select the electronic-signature consent box, and deliberately select Sign Agreement. Verification alone does not accept an agreement.",
           "That signing action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and verified identity. Acceptance of general Terms, an older acceptance without the required identity and signature evidence, or a different document does not count. Your electronic signature is an evidence-backed acceptance; it is not notarized or a qualified signature and is not a cryptographic signature made by you.",
           "Foundry preserves the exact accepted agreement, document identity, versions, content hash, authenticated account association, verification receipt and relevant check evidence, exact consent, acceptance identifier and server signing timestamp. The encrypted record and private backup support a downloadable signed copy. Previously executed copies remain unchanged.",
           "Otherwise eligible ordinary communication remains available without verification or signing. Account eligibility, applicable verification, community membership, and moderation restrictions still apply. Leaving a community does not erase signing or moderation history; see the Privacy Policy for retention and requests.",
