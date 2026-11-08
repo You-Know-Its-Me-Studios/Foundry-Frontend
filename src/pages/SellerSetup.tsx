@@ -1,4 +1,5 @@
 import { openStripeWindow } from "../services/stripe-window";
+import { ServiceError } from "../domain/models";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
@@ -29,6 +30,8 @@ export function StorefrontForm({
   onDraftChange,
   beforeSave,
   onPendingChange,
+  fieldErrors = {},
+  setupError,
 }: {
   store?: PublicMarketStore;
   canCreate: boolean;
@@ -38,6 +41,8 @@ export function StorefrontForm({
   onDraftChange?: (value: { name: string; handle: string }) => void;
   beforeSave?: () => Promise<void>;
   onPendingChange?: (pending: boolean) => void;
+  fieldErrors?: Record<string, string>;
+  setupError?: Error;
 }) {
   const { data, application } = useApp();
   const readiness = useExpansion(`market-seller-readiness:${data.session.profileId}`, () => market.sellerReadiness(), { enabled: !store && canCreate });
@@ -45,9 +50,16 @@ export function StorefrontForm({
     [form, installForm] = useState<StoreInput>(storeBlank);
   useEffect(() => { onPendingChange?.(task.pending); return () => onPendingChange?.(false); }, [task.pending, onPendingChange]);
   const dirty = useRef(false),
-    loadedId = useRef(store?.id);
+    loadedId = useRef(store?.id), formElement = useRef<HTMLFormElement>(null), committed = useRef<PublicMarketStore | undefined>(store);
+  const errors = { ...fieldErrors, ...(task.error?.fields || {}) };
+  const inlineFieldError = !!task.error && Object.keys(task.error.fields).length > 0 && Object.keys(task.error.fields).every(key => ["name", "handle"].includes(key));
+  useEffect(() => {
+    const key = ["name", "handle"].find(key => task.error?.fields[key]);
+    if (key) formElement.current?.querySelector<HTMLElement>(`[data-field="${key}"] input, [data-field="${key}"] textarea`)?.focus();
+  }, [task.error]);
   const setForm = (value: SetStateAction<StoreInput>) => {
     dirty.current = true;
+    task.clearError();
     installForm(previous => {
       const next = typeof value === "function" ? value(previous) : value;
       return next;
@@ -68,6 +80,7 @@ export function StorefrontForm({
   });
   useEffect(() => {
     if (loadedId.current === store?.id && dirty.current) return;
+    committed.current = store;
     loadedId.current = store?.id;
     dirty.current = false;
     installForm(
@@ -91,8 +104,9 @@ export function StorefrontForm({
   if (!store && !canCreate) return null;
   return (
     <>
-      {!store && <SellerPaymentSetup readiness={readiness} beforeStart={beforeSave} application={application} profileId={data.session.profileId} onboarding={onboarding} />}
+      {!store && <SellerPaymentSetup readiness={readiness} beforeStart={beforeSave} application={application} profileId={data.session.profileId} onboarding={onboarding} setupError={setupError} />}
       <form
+        ref={formElement}
         id={onboarding ? "onboarding-storefront-form" : undefined}
         className="panel market-form"
         onSubmit={(e) => {
@@ -101,14 +115,19 @@ export function StorefrontForm({
             if (!store && !readiness.data?.ready) throw new Error("Complete identity, agreement and payment setup before creating your storefront.");
             await beforeSave?.();
             let s: PublicMarketStore;
-            try { s = await market.saveStore(form, store?.id); }
+            try { s = await market.saveStore({ ...form, revision: committed.current?.revision ?? form.revision }, committed.current?.id || store?.id); }
             catch (cause) {
               if (!onboarding || store) throw cause;
-              const current = await market.account();
+              // Validation/conflict responses are definite failures, not lost
+              // creation responses. Preserve their field errors immediately.
+              if (cause instanceof ServiceError && !["STORAGE", "UNAVAILABLE"].includes(cause.code)) throw cause;
+              let current: MarketAccount;
+              try { current = await market.account(); } catch { throw cause; }
               const committed = current.stores.find(candidate => candidate.permission === "owner" && candidate.handle === form.handle.trim() && candidate.name === form.name.trim());
               if (!committed) throw cause;
               s = committed;
             }
+            committed.current = s;
             dirty.current = false;
             await onSaved(s.id);
           });
@@ -118,7 +137,7 @@ export function StorefrontForm({
           {store ? "Storefront Details" : "Your Storefront Name and Address"}
         </h2>}
         <div className="form-grid">
-          <Field label="Storefront Name" required>
+          <Field label="Storefront Name" name="name" error={errors.name} required>
             <input
               value={form.name}
               required
@@ -127,7 +146,7 @@ export function StorefrontForm({
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
           </Field>
-          <Field label="Storefront Handle" required>
+          <Field label="Storefront Handle" name="handle" error={errors.handle} required>
             <input
               value={form.handle}
               required
@@ -237,7 +256,11 @@ export function StorefrontForm({
             </Field>
           </>
         )}
-        <ErrorBox variant={onboarding ? "inline" : "section"} error={task.error} />
+        <ErrorBox variant={onboarding ? "inline" : "section"} error={inlineFieldError || task.error?.message === setupError?.message ? undefined : task.error} />
+        {task.error && !Object.keys(task.error.fields).length && task.error.message !== setupError?.message && <button type="button" className="text-link" disabled={task.pending} onClick={() => {
+          if (task.error?.code === "CONFLICT") void task.run(async () => { const value = await market.account(); const current = value.stores.find(row => row.permission === "owner"); if (!current) throw new Error("Your storefront could not be loaded. Try again."); committed.current = current; installForm(previous => ({ ...previous, revision: current.revision })); });
+          else formElement.current?.requestSubmit();
+        }}>{task.error.code === "CONFLICT" ? "Reload Storefront" : "Retry"}</button>}
         {!onboarding && <>
         <button className="button" disabled={task.pending || !store && (!readiness.data?.ready || !!readiness.error || readiness.loading)}>
           {task.pending ? (
@@ -271,12 +294,12 @@ export function StorefrontForm({
   );
 }
 
-function SellerPaymentSetup({ readiness, beforeStart, application, profileId, onboarding = false }: { readiness: ReturnType<typeof useExpansion<Awaited<ReturnType<typeof market.sellerReadiness>>>>; beforeStart?: () => Promise<void>; application: string; profileId: string | null; onboarding?: boolean }) {
-  const countries = useExpansion("market-seller-countries", () => market.countries());
+function SellerPaymentSetup({ readiness, beforeStart, application, profileId, onboarding = false, setupError }: { readiness: ReturnType<typeof useExpansion<Awaited<ReturnType<typeof market.sellerReadiness>>>>; beforeStart?: () => Promise<void>; application: string; profileId: string | null; onboarding?: boolean; setupError?: Error }) {
+  const countries = useExpansion("market-seller-countries", () => market.countries(), { maxAge: 3600000 });
   const [country, setCountry] = useState("");
   const task = useTask(), scope = `${application}:${profileId}`, latestScope = useRef(scope);
   latestScope.current = scope;
-  useEffect(() => { const refresh = () => { if (document.visibilityState !== "hidden") void readiness.refresh(); }; window.addEventListener("focus", refresh); return () => window.removeEventListener("focus", refresh); }, [scope]);
+  useEffect(() => { latestScope.current = scope; const refresh = () => { if (document.visibilityState !== "hidden") void readiness.refresh({ background: true }); }; window.addEventListener("focus", refresh); document.addEventListener("visibilitychange", refresh); return () => { latestScope.current = ""; window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); }; }, [scope]);
   const value = readiness.data, selectedCountry = value?.country || country;
   if (onboarding && value?.ready) return null;
   return <section className="panel market-form">
@@ -289,13 +312,13 @@ function SellerPaymentSetup({ readiness, beforeStart, application, profileId, on
       {!value.agreementReady && <p>Review and sign the current Marketplace Seller Agreement after verification.</p>}
       {!value.ready && <>
         {!value.available && <p className="info-box">Seller payment setup is currently unavailable. Your identity and agreement state are preserved; retry status later.</p>}
-        {!value.country && <Field label="Seller Country" required hint="Choose the country for the seller payment account."><select value={country} onChange={event => setCountry(event.target.value)} disabled={task.pending || !value.identityReady || !value.agreementReady || !value.available}><option value="">Select Country</option>{countries.data?.map(code => <option key={code} value={code}>{new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code}</option>)}</select></Field>}
+        {!value.country && <Field label="Seller Country" required hint="Choose the country for the seller payment account."><select value={country} aria-busy={countries.loading} onChange={event => setCountry(event.target.value)} disabled={task.pending || countries.loading || !!countries.error || !countries.data?.length || !value.identityReady || !value.agreementReady || !value.available}><option value="">{countries.loading ? "Loading Countries…" : countries.error ? "Countries Unavailable" : "Select Country"}</option>{country && !countries.data?.includes(country) && <option value={country}>{new Intl.DisplayNames(["en"], { type: "region" }).of(country) || country}</option>}{countries.data?.map(code => <option key={code} value={code}>{new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code}</option>)}</select></Field>}
         <ErrorBox variant={onboarding ? "inline" : "section"} error={countries.error} retry={() => void countries.refresh()} />
-        <button className="button" disabled={task.pending || !!readiness.error || !value.identityReady || !value.agreementReady || !value.available || !selectedCountry} onClick={() => void task.run(async () => { const requestedScope = latestScope.current; await openStripeWindow(async () => { await beforeStart?.(); return market.setupSeller(selectedCountry); }, () => requestedScope === latestScope.current); void readiness.refresh(); })}>{task.pending ? <Pending label="Opening Stripe…" /> : value.paymentStatus === "not-started" ? "Set Up Payments" : "Continue Setup"}</button>
+        <button className="button" disabled={task.pending || !!readiness.error || !value.identityReady || !value.agreementReady || !value.available || (!value.country && (!!countries.error || !countries.data?.includes(selectedCountry))) || !selectedCountry} onClick={() => void task.run(async () => { const requestedScope = latestScope.current; await openStripeWindow(async () => { await beforeStart?.(); return market.setupSeller(selectedCountry); }, () => requestedScope === latestScope.current); void readiness.refresh({ background: true }); })}>{task.pending ? <Pending label="Opening Stripe…" /> : value.paymentStatus === "not-started" ? "Set Up Payments" : "Continue Setup"}</button>
       </>}
       <button className="button subtle" disabled={task.pending || readiness.loading} onClick={() => void readiness.refresh()}>Refresh Seller Setup Status</button>
     </>}
-    <ErrorBox variant={onboarding ? "inline" : "section"} error={task.error} />
+    <ErrorBox variant={onboarding ? "inline" : "section"} error={task.error?.message === setupError?.message ? undefined : task.error} />
   </section>;
 }
 export function SellerIdentity({

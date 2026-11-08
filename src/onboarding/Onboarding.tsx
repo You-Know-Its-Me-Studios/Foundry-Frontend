@@ -661,7 +661,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     error instanceof ServiceError
       ? Object.fromEntries(
           Object.entries(error.fields).map(([key, value]) => [
-            key.replace(/^profile\./, ""),
+            key.replace(/^(?:profile|storefront)\./, ""),
             value,
           ]),
         )
@@ -685,7 +685,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
         last={last}
         canAdvance={!!canAdvance}
         close={() => void close()}
-        advance={() => void advance()}
+        advance={advance}
         back={() => {
           const previous = visibleSteps
             .slice(0, stepIndex)
@@ -1009,7 +1009,7 @@ function FoundrySetupView({
   last: boolean;
   canAdvance: boolean;
   close: () => void;
-  advance: () => void;
+  advance: () => Promise<void>;
   back: () => void;
   retry: () => void;
   persistIdentity: () => Promise<void>;
@@ -1297,6 +1297,8 @@ function FoundrySetupView({
               refresh={refresh}
               onContinue={advance}
               onPendingChange={onChildBusy}
+              errors={errors}
+              error={error}
             />
           )}
         </fieldset>
@@ -1305,7 +1307,7 @@ function FoundrySetupView({
             <span>
               {blocked
                 ? "Your setup changed in another window. Reload your saved setup."
-                : "Couldn’t save your setup."}
+                : error.message}
             </span>
             <button
               type="button"
@@ -1313,7 +1315,7 @@ function FoundrySetupView({
               disabled={saving}
               onClick={retry}
             >
-              Retry
+              {blocked ? "Reload Saved Setup" : "Retry"}
             </button>
           </div>
         )}
@@ -1480,19 +1482,26 @@ function SellerSetup({
   refresh,
   onContinue,
   onPendingChange,
+  errors,
+  error,
 }: {
   step: "seller-agreement" | "storefront";
   draft?: { name: string; handle: string };
   onDraft: (value: { name: string; handle: string }) => void;
   beforeSave: () => Promise<void>;
   refresh: () => Promise<unknown>;
-  onContinue?: () => void;
+  onContinue?: () => void | Promise<void>;
   onPendingChange?: (pending: boolean) => void;
+  errors?: Record<string, string>;
+  error?: Error;
 }) {
   const person = usePerson()!,
     state = useExpansion(`onboarding-seller:${person.id}:${step}`, () =>
       marketplaceServices.account(),
     );
+  // This step is mounted only after the server permits storefront setup. Start
+  // the shared country resource alongside account loading, not after it.
+  useExpansion("market-seller-countries", () => marketplaceServices.countries(), { enabled: step === "storefront", maxAge: 3600000 });
   useEffect(() => {
     onPendingChange?.(!state.data && !state.error);
     return () => onPendingChange?.(false);
@@ -1537,11 +1546,13 @@ function SellerSetup({
       initialDraft={draft}
       onDraftChange={onDraft}
       beforeSave={beforeSave}
+      fieldErrors={errors}
+      setupError={error}
       onPendingChange={onPendingChange}
       onSaved={async () => {
         await state.refresh();
         await refresh();
-        onContinue?.();
+        await onContinue?.();
       }}
     />
   );
