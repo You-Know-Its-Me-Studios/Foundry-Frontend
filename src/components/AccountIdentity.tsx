@@ -80,7 +80,8 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
       });
       if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
       if (result.session_id && result.client_secret && result.methods) {
-        setSession(previous => previous?.session_id === result.session_id && previous.client_secret === result.client_secret ? previous : { session_id: result.session_id!, client_secret: result.client_secret!, methods: result.methods! });
+        const nextSession: VerificationSession = { session_id: result.session_id, client_secret: result.client_secret, methods: result.methods };
+        setSession(previous => previous && previous.session_id === nextSession.session_id && previous.client_secret === nextSession.client_secret ? previous : nextSession);
       } else setSession(undefined);
     } finally { await refreshIdentity(false); }
   };
