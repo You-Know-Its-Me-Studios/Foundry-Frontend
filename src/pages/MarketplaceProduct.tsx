@@ -431,12 +431,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
               </aside>
               <div className="commerce-product-main">
                 <div className="commerce-product-gallery">
-                  <div className="commerce-product-preview">
+                  <div className={`commerce-product-preview${!media || failedPreview ? " commerce-product-preview-message" : ""}`}>
                     {!media ? (
                       <Empty
                         icon="products"
                         title="No Preview Available"
-                        body="Product information and available actions are shown below."
+                        body="See the product details and purchase options for available information."
                       />
                     ) : media.kind === "image" ? (
                       failedPreview ? (

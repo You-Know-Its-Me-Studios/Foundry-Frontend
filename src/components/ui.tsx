@@ -1,3 +1,4 @@
+import { AlloyAppearanceContext } from "../alloy/appearance";
 import { createPortal } from "react-dom";
 import { useRecruitment } from "./useRecruitment";
 import { fileReady, inspectionPending, inspectionFailed, inspectionNeedsReview, inspectionBlocked, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
@@ -353,6 +354,7 @@ export function Modal({
   portal?: boolean;
 }) {
   const application = useContext(AppContext)?.application || "foundry";
+  const appearance = useContext(AlloyAppearanceContext);
   const ref = useRef<HTMLDialogElement>(null), mounted = useRef(false);
   const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -375,12 +377,17 @@ export function Modal({
       aria-labelledby={labelledBy || titleId}
       className={`app-dialog${wide ? " wide" : ""} ${className}`}
       data-application={application}
+      data-font-scale={application === "alloy" ? appearance?.textSize : undefined}
+      data-density={application === "alloy" ? appearance?.density : undefined}
+      data-reduced-motion={application === "alloy" ? String(appearance?.reducedMotion ?? false) : undefined}
       onCancel={event => {
+        event.stopPropagation();
         if (!backdropDismissible) event.preventDefault();
         if (dismissible) onClose();
         else event.preventDefault();
       }}
-      onClose={() => {
+      onClose={event => {
+        event.stopPropagation();
         if (mounted.current && ref.current && !ref.current.open) onClose();
       }}
       onClick={(e) => {
@@ -596,9 +603,11 @@ export function ProjectMedia({
   retryable?: boolean;
 }) {
   const mediaId = projectCoverMediaId(project);
+  const [failedCover, setFailedCover] = useState<string>();
   if (mediaId) return <MediaImage mediaId={mediaId} alt={project.coverAlt || `${project.name} cover`} className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`} retryable={retryable} />;
   if (
     project.cover &&
+    failedCover !== project.cover &&
     (project.preview === "image" || project.preview === "product")
   )
     return (
@@ -607,6 +616,7 @@ export function ProjectMedia({
         src={project.cover}
         alt={project.coverAlt || `${project.name} environment reference`}
         loading={large ? "eager" : "lazy"}
+        onError={() => setFailedCover(project.cover)}
       />
     );
   return (
@@ -634,7 +644,10 @@ export function ProjectCard({
     (r) => r.projectId === project.id && r.status === "open",
   );
   const recruitment = useRecruitment(project);
+  const policy = recruitmentPolicy(project);
   const openRoleCount = recruitment.roleCount;
+  const roleTitles = project.openRoleTitles ?? recruitment.openRoles.map(role => role.title);
+  const displayedRoles = roleTitles.slice(0, 2);
   const compensationKinds = project.compensationKinds ?? [
     ...new Set(roles.flatMap((role) => role.compensation.kinds)),
   ];
@@ -659,13 +672,14 @@ export function ProjectCard({
         action={<SaveButton kind="project" targetId={project.id} compact />}
       />
       <p className="browse-card-description">{project.tagline}</p>
+      {project.recruitment === "active" && openRoleCount > 0 && displayedRoles.length > 0 && <p className="browse-card-contributions"><strong>Seeking:</strong> {displayedRoles.join(" · ")}{openRoleCount > displayedRoles.length && ` · +${openRoleCount - displayedRoles.length} more`}</p>}
       <p className="browse-card-secondary">
         {enumLabel(project.stage)}
         {project.earlyAccess && " · Early Access"}
       </p>
       <BrowseMetadata>
         <span>
-          {project.recruitment === "interest" ? "Interest only · bids not open" : project.recruitment === "active" && openRoleCount === 0 ? "No roles accepting bids" : recruitment.label}
+          {policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label}
         </span>
         {project.recruitment === "active" && openRoleCount > 0 && <span>{openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}</span>}
         {compensationKinds.map((kind) => (
@@ -689,10 +703,13 @@ export function PersonCard({
   compact = compact || variant === "compact";
   const actor = usePerson();
   const blocked = actor?.blockedIds.includes(person.id);
+  const work = person.workSummary ?? person.portfolio ?? [];
   return <article className={`browse-card browse-person-card${compact ? " browse-card-compact" : ""}${variant === "gallery" ? " browse-card-gallery" : ""}`}>
     <header className="browse-person-header"><BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true"><Avatar person={person} size="portrait" /></BrowseLink><h2><BrowseLink to={`/people/${person.id}`}>{person.name}</BrowseLink></h2><SaveButton kind="person" targetId={person.id} compact /></header>
     {person.headline && <p className="browse-card-description">{person.headline}</p>}
     {!!person.disciplines.length && <BrowseMetadata>{person.disciplines.slice(0, 3).map(discipline => <span key={discipline}>{enumLabel(discipline)}</span>)}</BrowseMetadata>}
+    {person.skills?.length > 0 && <p className="browse-person-skills">{person.skills.slice(0,4).join(" · ")}{person.skills.length > 4 && ` · +${person.skills.length - 4}`}</p>}
+    {work.length > 0 && <div className="browse-person-work"><span className="small muted">Selected Work</span>{work.slice(0,2).map(work => <Link key={work.id} to={`/people/${person.id}#work-${encodeURIComponent(work.id)}`}>{work.title}</Link>)}</div>}
     <div className="browse-person-signals"><span className="browse-person-availability" data-availability={person.availability}>{person.availability === "open" ? "Open to Projects" : person.availability === "limited" ? "Limited Availability" : person.availability === "unset" ? "Availability Not Set" : "Unavailable"}</span>{person.demo && <span className="browse-person-demo">Demo</span>}</div>
     <div className="browse-card-actions"><Link className="text-link" to={`/people/${person.id}`}>View Profile <Arrow /></Link>{actor?.id !== person.id && !blocked && <Link className="text-link" to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`} target="_blank" rel="noopener noreferrer" aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}>Message <Arrow up /></Link>}</div>
   </article>;

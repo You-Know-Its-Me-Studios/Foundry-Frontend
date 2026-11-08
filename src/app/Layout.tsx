@@ -172,7 +172,7 @@ function FoundryLayout() {
           /^\/projects\/[^/]+\/edit/.test(location.pathname))) && (
           <WorkspaceNavigation pending={initializing} />
         )}
-      <div className={`app-content${isHome ? " foundry-home-content" : ""}${/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) ? " admin-surface" : ""}`} data-application={application} data-layout={layoutFamily(location.pathname)}>
+      <div className={`app-content${isHome ? " foundry-home-content" : ""}${/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) ? " admin-surface" : ""}`} data-application={application} data-layout={layoutFamily(location.pathname, location.search)}>
         {/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) && <AdministrationNavigation />}
         <main id="main">
           {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}

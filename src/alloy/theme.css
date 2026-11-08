@@ -13,7 +13,19 @@
   margin: 0;
   background: transparent;
 }
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"]) {
+  --control-default-height: var(--alloy-button-height);
+  --control-compact-height: var(--alloy-button-height);
+  --control-icon-size: var(--alloy-button-height);
+  --panel-padding: var(--alloy-panel-padding);
+  --foundry-label-size: var(--alloy-meta-size);
+  --foundry-help-size: var(--alloy-meta-size);
+  --type-meta-size: var(--alloy-meta-size);
+  --type-help-size: var(--alloy-meta-size);
+}
 .app-dialog[data-application="alloy"] {
+  padding: var(--alloy-panel-padding);
+  line-height: var(--alloy-body-line);
   font-size: var(--alloy-body-size, 15px);
   background: var(--panel);
   color: var(--text);
@@ -45,13 +57,55 @@
 .alloy-app :is(button, input, select, textarea) {
   border-radius: 6px;
 }
+/* Shared account, access and file surfaces use the same preferences as native Alloy. */
+:is(.alloy-app, .app-dialog[data-application="alloy"]) :is(.button, .text-link) {
+  font-size: var(--alloy-body-size);
+  min-height: var(--alloy-button-height);
+}
+:is(.alloy-app, .app-dialog[data-application="alloy"]) :is(small, .small:not(.button):not(.text-link), .field > label, .field small) {
+  font-size: var(--alloy-meta-size);
+}
+.app-dialog[data-application="alloy"] .dialog-head h2 {
+  font-size: calc(24px * var(--alloy-font-scale));
+}
+.app-dialog[data-application="alloy"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  font-size: var(--alloy-input-size);
+  min-height: var(--alloy-input-height);
+}
+.alloy-app .account-page :is(.account-settings-help, .account-email, .account-provider-row > strong, .account-section-navigation a, .account-section-chooser summary, .account-section-chooser a) {
+  font-size: var(--alloy-body-size);
+}
+.alloy-app .account-page :is(.account-verification, .account-provider-status) {
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .account-page :is(.security-status p, .security-action-list p, .security-help, .recovery-codes code) {
+  font-size: var(--alloy-body-size);
+}
+.alloy-app .account-page :is(h2, .security-status strong) {
+  font-size: calc(20px * var(--alloy-font-scale));
+}
+.alloy-app .account-page h3 {
+  font-size: calc(16px * var(--alloy-font-scale));
+}
+.alloy-app .account-page .account-form-section {
+  padding-bottom: var(--alloy-panel-padding);
+  margin-bottom: var(--alloy-section-gap);
+}
+.alloy-app .account-page :is(.account-provider-row, .account-section-navigation a) {
+  min-height: var(--alloy-row-height);
+}
+.alloy-app .account-page .security-action-list > section {
+  padding-block: var(--alloy-panel-padding);
+}
 @media (max-width: 899px), (pointer: coarse) {
-  .alloy-app {
+  :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"]) {
     --alloy-button-height: 44px;
     --alloy-input-height: 44px;
+    --alloy-row-height: 44px;
     --alloy-composer-height: 48px;
+    --alloy-input-size: max(16px, var(--alloy-body-size));
   }
-  .app-dialog[data-application="alloy"] :is(input, select, textarea) {
-    font-size: 16px;
+  .alloy-app .account-page :is(.text-link, .account-section-chooser a) {
+    min-height: 44px;
   }
 }

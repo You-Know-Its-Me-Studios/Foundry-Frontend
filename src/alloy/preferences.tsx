@@ -1,3 +1,4 @@
+import { AlloyAppearanceContext } from "./appearance";
 import {
   createContext,
   useContext,
@@ -212,22 +213,24 @@ export function AlloyPreferencesProvider({
     }
   }
   return (
-    <Context.Provider
-      value={{
-        preferences,
-        ready: !!serverPreferences,
-        appearanceReady: !!serverPreferences || !!cachedAppearance,
-        loading: !serverPreferences && bootstrapLoading,
-        saving,
-        error: error || bootstrapError,
-        update,
-        refresh,
-        device,
-        updateDevice,
-      }}
-    >
-      {children}
-    </Context.Provider>
+    <AlloyAppearanceContext.Provider value={preferences.appearance}>
+      <Context.Provider
+        value={{
+          preferences,
+          ready: !!serverPreferences,
+          appearanceReady: !!serverPreferences || !!cachedAppearance,
+          loading: !serverPreferences && bootstrapLoading,
+          saving,
+          error: error || bootstrapError,
+          update,
+          refresh,
+          device,
+          updateDevice,
+        }}
+      >
+        {children}
+      </Context.Provider>
+    </AlloyAppearanceContext.Provider>
   );
 }
 export function useAlloyPreferences() {

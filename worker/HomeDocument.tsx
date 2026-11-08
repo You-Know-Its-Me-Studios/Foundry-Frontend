@@ -13,12 +13,16 @@ export function HomeDocument() {
         Skip to content
       </a>
       <PublicHeader pathname="/" />
-      <div className="app-content foundry-home-content" data-application="foundry">
+      <div
+        className="app-content foundry-home-content"
+        data-application="foundry"
+      >
         <main id="main">
           <HomeView
             start={start}
             alloy="/alloy"
             hero={<HomeHeroView start={start} />}
+            peopleState={{ status: "loading" }}
             showcase={
               <p className="foundry-home-load-state" role="status">
                 Loading Projects…
@@ -32,5 +36,10 @@ export function HomeDocument() {
 }
 
 export function PublicHeader({ pathname }: { pathname: string }) {
-  return <><FoundryHeader pathname={pathname} /><script dangerouslySetInnerHTML={{ __html: initialHeaderFitScript() }} /></>;
+  return (
+    <>
+      <FoundryHeader pathname={pathname} />
+      <script dangerouslySetInnerHTML={{ __html: initialHeaderFitScript() }} />
+    </>
+  );
 }

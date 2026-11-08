@@ -16,7 +16,12 @@ export default defineConfig(({ mode }) => {
       : {},
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  server: { host: "127.0.0.1", port: 5173, proxy: imageProxy },
+  server: {
+    host: "127.0.0.1", port: 5173, proxy: imageProxy,
+    // Browser traces contain HTML. They are evidence, not application inputs;
+    // watching them reloads unrelated open journeys during verification.
+    watch: { ignored: ["**/artifacts/**", "**/test-results/**", "**/playwright-report/**", "**/.local/**"] },
+  },
   preview: { proxy: imageProxy },
   build: {
     target: "es2022",

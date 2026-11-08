@@ -810,24 +810,6 @@ export function PersonDetail() {
           </>}
         </div>
       </div>
-      <OwnerResponsiveness ownerId={profile.id} />
-      <div className="profile-body">
-        <div>
-          {<section className="detail-section" id="overview">
-            <h2>About {profile.name.split(" ")[0]}</h2>
-            <p className="body-large">
-              {profile.bio || "This contributor has not added a bio yet."}
-            </p>
-            <Tags items={profile.skills} />
-            <p className="small muted">{profile.disciplines.map(enumLabel).join(" / ")}</p>
-          </section>
-          }
-          <ProfessionalSections profile={profile} />
-          <Freshness personId={profile.id} />
-          <ProfileExtras personId={profile.id} />
-
-        </div>
-        <aside className="project-sidebar">
           <div className="sidebar-box profile-availability">
             <Badge
               tone={profile.availability === "open" ? "active" : "neutral"}
@@ -836,7 +818,7 @@ export function PersonDetail() {
                 ? "Open to projects"
                 : profile.availability === "limited"
                   ? "Limited availability"
-                  : "Unavailable"}
+                  : profile.availability === "unset" ? "Availability Not Set" : "Unavailable"}
             </Badge>
             <dl>
               <dt>Weekly Commitment</dt>
@@ -882,6 +864,25 @@ export function PersonDetail() {
               )}
             </dl>
           </div>
+      <OwnerResponsiveness ownerId={profile.id} />
+      <div className="profile-body">
+        <div>
+          <ProfessionalSections profile={profile} afterWork={<>
+            {(profile.skills.length > 0 || profile.disciplines.length > 0) && <section className="detail-section">
+              <h2>Skills & Disciplines</h2>
+              <Tags items={profile.skills} />
+              <p className="small muted">{profile.disciplines.map(enumLabel).join(" / ")}</p>
+            </section>}
+            <section className="detail-section" id="overview">
+              <h2>About {profile.name.split(" ")[0]}</h2>
+              <p className="body-large">{profile.bio || "This contributor has not added a bio yet."}</p>
+            </section>
+          </>} />
+          <Freshness personId={profile.id} />
+          <ProfileExtras personId={profile.id} />
+
+        </div>
+        <aside className="project-sidebar">
           <CourseCompletions profileId={profile.id} />
           {memberProjects.length > 0 && (
             <section className="detail-section">

@@ -224,6 +224,11 @@ try {
   // Refresh must paint the actual homepage, not the separate text-document layout.
   const home = await get("/");
   const homeDocument = new JSDOM(home.body).window.document;
+  const peopleRegion = homeDocument.querySelector('.foundry-home-people');
+  assert.ok(peopleRegion, "Homepage SSR includes the public people section");
+  assert.equal(peopleRegion.querySelector('[role="status"]')?.textContent, "Loading People…", "SSR and the initial client people request use the same deliberate loading state");
+  assert.equal(peopleRegion.querySelectorAll('.browse-person-card').length, 0, "SSR does not fabricate public profiles");
+  checks++;
   const styles = [...homeDocument.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute("href"));
   const css = (await Promise.all(styles.map(path => get(path)))).map(response => response.body).join("\n");
   const faces = [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(match => match[1]);

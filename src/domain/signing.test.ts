@@ -3,10 +3,14 @@ let calls: { url: string; init: RequestInit }[];
 beforeEach(() => {
   vi.resetModules();
   calls = [];
+  const events = new EventTarget();
   vi.stubGlobal("window", {
-    location: { hostname: "joinfoundry.xyz" },
-    dispatchEvent: vi.fn(),
+    location: new URL("https://joinfoundry.xyz/workspace/agreements"),
+    dispatchEvent: events.dispatchEvent.bind(events),
+    addEventListener: events.addEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events),
   });
+  vi.stubGlobal("BroadcastChannel", undefined);
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init: RequestInit = {}) => {

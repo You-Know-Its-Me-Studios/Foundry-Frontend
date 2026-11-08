@@ -1,5 +1,6 @@
 body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy-setup-shell)),
 .alloy-app:not(.alloy-modal-content),
+.alloy-modal,
 .authentication-alloy,
 .alloy-setup-shell,
 .app-dialog[data-application="alloy"] {
@@ -52,13 +53,13 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   --alloy-panel-radius: 8px;
   --alloy-popup-radius: 8px;
 }
-.alloy-app[data-font-scale="small"] {
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-font-scale="small"] {
   --alloy-font-scale: 0.93;
 }
-.alloy-app[data-font-scale="large"] {
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-font-scale="large"] {
   --alloy-font-scale: 1.12;
 }
-.alloy-app[data-density="comfortable"] {
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-density="comfortable"] {
   --alloy-panel-padding: 24px;
   --alloy-content-padding: 28px;
   --alloy-section-gap: 28px;
@@ -1178,7 +1179,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .alloy-app .alloy-skip:focus {
   transform: translateY(0);
 }
-.alloy-app .alloy-modal {
+.alloy-modal {
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-panel-radius);
   padding: 0;
@@ -1189,22 +1190,22 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   color: var(--alloy-text);
   box-shadow: 0 28px 90px #1f26231a;
 }
-.alloy-app .alloy-modal::backdrop {
+.alloy-modal::backdrop {
   background: #1f262366;
 }
-.alloy-app .alloy-modal-content {
+.alloy-modal > .alloy-modal-content {
   min-height: 0;
   padding: var(--alloy-panel-padding);
   background: var(--alloy-surface);
 }
-.alloy-app .alloy-modal-content > header {
+.alloy-modal-content > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 16px;
 }
-.alloy-app .alloy-modal-content > header h2 {
+.alloy-modal-content > header h2 {
   font-size: var(--alloy-section-size);
 }
 
@@ -1546,12 +1547,12 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   display: block;
   font-size: var(--alloy-meta-size);
 }
-.alloy-app .alloy-select {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select {
   position: relative;
   min-width: 0;
   width: 100%;
 }
-.alloy-app .alloy-select-trigger {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-trigger {
   width: 100%;
   min-height: var(--alloy-input-height);
   display: flex;
@@ -1566,17 +1567,17 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   color: var(--alloy-text);
   font-size: var(--alloy-input-size);
 }
-.alloy-app .alloy-select-trigger:hover,
-.alloy-app .alloy-select-trigger[aria-expanded="true"] {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-trigger:hover,
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-trigger[aria-expanded="true"] {
   border-color: var(--alloy-border-hover);
   color: var(--alloy-text);
 }
-.alloy-app .alloy-select-value {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.alloy-app .alloy-select-list {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-list {
   z-index: 100;
   max-height: min(320px, 55dvh);
   overflow-y: auto;
@@ -1587,8 +1588,10 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   color: var(--alloy-text);
   box-shadow: var(--alloy-shadow);
   scrollbar-width: thin;
+  font-size: var(--alloy-input-size);
+  line-height: var(--alloy-body-line);
 }
-.alloy-app .alloy-select-option {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-option {
   display: flex;
   align-items: center;
   padding: 6px 10px;
@@ -1598,14 +1601,14 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   min-height: var(--alloy-row-height);
   overflow-wrap: anywhere;
 }
-.alloy-app .alloy-select-option[data-active="true"] {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-option[data-active="true"] {
   background: var(--alloy-raised);
 }
-.alloy-app .alloy-select-option[aria-selected="true"] {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-option[aria-selected="true"] {
   color: var(--alloy-text);
   background: var(--alloy-selected);
 }
-.alloy-app .alloy-select-option[aria-disabled="true"] {
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .alloy-select-option[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -1744,9 +1747,11 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
     padding: 10px 12px;
   }
 }
-.alloy-app[data-reduced-motion="true"] *,
-.alloy-app[data-reduced-motion="true"] *::before,
-.alloy-app[data-reduced-motion="true"] *::after {
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"],
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"]::backdrop,
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"] *,
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"] *::before,
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"] *::after {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;

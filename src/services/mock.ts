@@ -516,6 +516,8 @@ export class MockFoundry implements FoundryServices {
       const v = await this.view();
       let items = v.profiles
         .filter((p) => !p.moderator)
+        .filter((p) => !filters.publicOnly || p.visibility === "public" && !v.blockedPeople.some(blocked => blocked.id === p.id))
+        .filter((p) => !filters.excludeSelf || p.id !== v.session.profileId)
         .filter((p) => {
           const query =
             `${p.name} ${p.headline} ${p.bio} ${p.disciplines.join(" ")} ${p.skills.join(" ")} ${p.tools.join(" ")} ${p.technologyExperience.map((t) => t.name + " " + t.purpose).join(" ")} ${p.professionalExperience.map((x) => x.role + " " + x.accomplishments).join(" ")} ${p.shippedWork.map((x) => x.title + " " + x.tools.join(" ")).join(" ")}`.toLowerCase();

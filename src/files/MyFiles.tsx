@@ -70,6 +70,7 @@ function useNarrowFileLayout(maxWidth = 760) {
   return narrow;
 }
 function FilesContent() {
+  const browseSearch = useRef<HTMLInputElement>(null);
   const { services, data, application, resources } = useApp(),
     location = useLocation(),
     [params, setParams] = useSearchParams();
@@ -141,12 +142,16 @@ function FilesContent() {
       detailTrigger.current?.focus({ preventScroll: true }),
     );
   };
+  const clearSelection = () => {
+    setSelected(new Set());
+    requestAnimationFrame(() => browseSearch.current?.focus({ preventScroll: true }));
+  };
   const run = async (work: () => Promise<unknown>) => {
     setBusy(true);
     setError(undefined);
     try {
       await work();
-      setSelected(new Set());
+      if (chosen.length) clearSelection();
       await state.refresh();
     } catch (cause) {
       setError(
@@ -355,7 +360,7 @@ function FilesContent() {
                 )}
               </div>
             )}
-            <div className="my-files-toolbar">
+            {chosen.length === 0 && <div className="my-files-toolbar">
               <nav aria-label="Folder Breadcrumbs">
                 <button
                   type="button"
@@ -387,6 +392,7 @@ function FilesContent() {
                 {alloy && <MagnifyingGlass size={22} />}
                 <span className="sr-only">Search Files</span>
                 <input
+                  ref={browseSearch}
                   type="search"
                   placeholder="Search Files"
                   value={search}
@@ -416,7 +422,7 @@ function FilesContent() {
                   </button>
                 </div>
               )}
-            </div>
+            </div>}
             <ErrorBox error={error || state.error} retry={state.error ? () => void state.refresh() : undefined} />
             {chosen.length > 0 && (
               <div
@@ -424,7 +430,11 @@ function FilesContent() {
                 role="toolbar"
                 aria-label="Selected File Actions"
               >
-                <strong>{chosen.length} Selected</strong>
+                <strong aria-live="polite">{chosen.length} Selected</strong>
+                <button type="button" disabled={busy} onClick={clearSelection}>Clear Selection</button>
+                <button type="button" disabled={busy || chosen.length === rows.length} onClick={() => setSelected(new Set(rows.map(row => row.key)))}>Select Page</button>
+                {(folder || view !== "files") && <span className="my-files-selection-context small muted">{state.data?.breadcrumbs.length ? state.data.breadcrumbs.map(item => item.name).join(" / ") : fileViews.find(item => item.id === view)?.label}</span>}
+                {search && <span className="my-files-selection-context small muted">Search: {search}</span>}
                 {view === "bin" ? (
                   <>
                     <button
@@ -501,7 +511,7 @@ function FilesContent() {
             )}
             {rows.length > 0 && narrow && (
               <>
-                <div className="my-files-mobile-list-controls">
+                {chosen.length === 0 && <div className="my-files-mobile-list-controls">
                   <label className="my-files-mobile-select">
                     <input
                       type="checkbox"
@@ -539,7 +549,7 @@ function FilesContent() {
                       </option>
                     </select>
                   </label>
-                </div>
+                </div>}
                 <ul
                   className="my-files-mobile-cards"
                   aria-label="Files and Folders"
@@ -878,7 +888,7 @@ function FilesContent() {
           close={() => setAction(undefined)}
           done={async () => {
             setAction(undefined);
-            setSelected(new Set());
+            clearSelection();
             await state.refresh();
           }}
         />

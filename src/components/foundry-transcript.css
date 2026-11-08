@@ -1,0 +1,91 @@
+.foundry-transcript {
+  list-style: none;
+  margin: 16px 0;
+  padding: 16px 24px;
+  border-block: 1px solid var(--line);
+  background: var(--panel);
+  overflow-anchor: none;
+  max-width: 80ch;
+  min-width: 0;
+}
+.foundry-transcript > li {
+  padding: 20px 0 0;
+}
+.foundry-transcript > li:first-child {
+  padding-top: 0;
+}
+.foundry-transcript > li.is-grouped {
+  padding-top: 8px;
+}
+.foundry-transcript article {
+  min-width: 0;
+}
+.foundry-transcript header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.foundry-transcript time {
+  font-size: 13px;
+  color: var(--muted);
+}
+.foundry-transcript p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+  line-height: 1.6;
+}
+.foundry-transcript .transcript-event {
+  padding-block: 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  border-block: 1px solid var(--line);
+  margin-top: 16px;
+}
+.transcript-event-label {
+  font-size: 0.875em;
+}
+.transcript-attachments {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.foundry-composer {
+  max-width: 80ch;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.foundry-composer textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.conversation-composer-fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.conversation-version {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.conversation-version pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .foundry-transcript {
+    padding: 16px;
+  }
+  .foundry-composer textarea {
+    font-size: 16px;
+  }
+  .foundry-composer button {
+    min-height: 44px;
+  }
+}

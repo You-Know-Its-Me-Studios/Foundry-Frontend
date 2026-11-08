@@ -1,4 +1,20 @@
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
+function browserWindow(path = "/") {
+  const events = new EventTarget();
+  const dispatch = vi.fn((event: Event) => events.dispatchEvent(event));
+  vi.stubGlobal("window", {
+    location: new URL(path, "http://localhost"),
+    dispatchEvent: dispatch,
+    addEventListener: events.addEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events),
+  });
+  return dispatch;
+}
+beforeEach(() => {
+  browserWindow();
+  // These single-tab request tests exercise the supported storage-event fallback.
+  vi.stubGlobal("BroadcastChannel", undefined);
+});
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -7,8 +23,7 @@ afterEach(() => {
 });
 describe("HTTP Service Boundary", () => {
   it("reports onboarding restrictions without broadcasting an account change or losing the session", async () => {
-    const dispatch = vi.fn();
-    vi.stubGlobal("window", { location: { hostname: "localhost", pathname: "/", search: "" }, dispatchEvent: dispatch, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    const dispatch = browserWindow();
     const fetcher = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ application: "foundry", providers: [], csrfToken: "isolated", profileId: "member", account: { emailVerified: true } })))
       .mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "ONBOARDING_REQUIRED", message: "Complete account setup." } }), { status: 403 }));
@@ -84,10 +99,7 @@ describe("HTTP Service Boundary", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
   it("does not let a pre-login session replace the new account's CSRF token", async () => {
-    vi.stubGlobal("window", {
-      location: { hostname: "localhost" },
-      dispatchEvent: vi.fn(),
-    });
+    browserWindow();
     let reads = 0,
       resolveStale!: (value: Response) => void;
     const fetcher = vi.fn(async (url: string, _init?: RequestInit) => {
@@ -133,11 +145,7 @@ describe("HTTP Service Boundary", () => {
     expect(reads).toBe(3);
   });
   it("preserves a real 401 and does not turn it into readiness polling", async () => {
-    const dispatch = vi.fn();
-    vi.stubGlobal("window", {
-      location: { hostname: "localhost" },
-      dispatchEvent: dispatch,
-    });
+    const dispatch = browserWindow();
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(
@@ -288,10 +296,7 @@ describe("HTTP Service Boundary", () => {
     ).toHaveLength(1);
   });
   it("keeps pending MFA login separate from an authenticated account", async () => {
-    vi.stubGlobal("window", {
-      location: { hostname: "localhost" },
-      dispatchEvent: vi.fn(),
-    });
+    browserWindow("/sign-in?app=alloy");
     const challenge = {
       expiresAt: "2030-01-01T00:00:00Z",
       next: "/alloy/messages",
@@ -300,12 +305,12 @@ describe("HTTP Service Boundary", () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(
-        json({ application: "foundry", providers: [], csrfToken: "initial", profileId: null, account: null }),
+        json({ application: "alloy", providers: [], csrfToken: "initial", profileId: null, account: null }),
       )
       .mockResolvedValueOnce(json({ mfaRequired: true, ...challenge }))
       .mockResolvedValueOnce(
         json({
-          application: "foundry", providers: [], csrfToken: "pending",
+          application: "alloy", providers: [], csrfToken: "pending",
           profileId: null,
           account: null,
           mfaChallenge: challenge,
@@ -326,6 +331,7 @@ describe("HTTP Service Boundary", () => {
       next: challenge.next,
     });
     expect(fetcher.mock.calls[2][0]).toMatch(/\/auth\/session$/);
+    expect(fetcher.mock.calls[1][1].headers["X-Foundry-App"]).toBe("alloy");
   });
   it("returns one-time recovery codes before any follow-up request can fail", async () => {
     const json = (value: unknown) => new Response(JSON.stringify(value));

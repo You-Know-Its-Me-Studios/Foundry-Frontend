@@ -77,11 +77,11 @@
 }
 .alloy-app .alloy-settings-status svg {
   flex-shrink: 0;
-  color: #2F6B45;
+  color: #2f6b45;
 }
 .alloy-app .alloy-appearance-layout {
   display: grid;
-  grid-template-columns: minmax(0,560px) minmax(0,1fr);
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
   gap: 24px;
 }
 .alloy-app .alloy-appearance-preview {
@@ -315,7 +315,7 @@
 }
 .alloy-app .alloy-account-edit-row {
   display: grid;
-  grid-template-columns: 128px minmax(0,1fr);
+  grid-template-columns: 128px minmax(0, 1fr);
   gap: 16px;
   align-items: baseline;
 }
@@ -400,30 +400,12 @@
   min-height: 100%;
   padding: 20px 28px 32px;
 }
-.alloy-app .alloy-flux-back {
-  align-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 24px;
-  padding: 0;
-  margin: 0 0 20px;
-  color: var(--alloy-secondary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .alloy-app .alloy-flux-heading {
   display: flex;
   align-items: center;
   gap: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--alloy-border);
-}
-.alloy-app .alloy-flux-heading > img {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
 }
 .alloy-app .alloy-flux-heading > div {
   flex: 1;
@@ -459,75 +441,6 @@
   line-height: 1.25;
   letter-spacing: normal;
 }
-.alloy-app .alloy-flux-wallet {
-  display: flex;
-  gap: 16px;
-  padding: var(--alloy-panel-padding);
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius, 12px);
-  background: var(--alloy-raised);
-}
-.alloy-app .alloy-flux-wallet > svg {
-  flex: none;
-  color: #2F6B45;
-}
-.alloy-app .alloy-flux-wallet h3 {
-  margin: 0 0 6px;
-  font-size: var(--alloy-section-size);
-  line-height: 1.25;
-}
-.alloy-app .alloy-flux-wallet p {
-  font-size: var(--alloy-body-size);
-}
-.alloy-app .alloy-flux-billing-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.alloy-app .alloy-flux-billing-heading h2 {
-  margin-bottom: 0;
-}
-.alloy-app .alloy-flux-billing-heading p {
-  font-size: var(--alloy-body-size);
-}
-.alloy-app .alloy-flux-details {
-  padding: 0;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius, 12px);
-  background: var(--alloy-raised);
-}
-.alloy-app .alloy-flux-details > summary {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 44px;
-  padding: 12px 16px;
-  cursor: pointer;
-  font-size: var(--alloy-body-size);
-  list-style: none;
-}
-.alloy-app .alloy-flux-details > summary::-webkit-details-marker {
-  display: none;
-}
-.alloy-app .alloy-flux-details > summary svg:last-child {
-  margin-left: auto;
-}
-.alloy-app .alloy-flux-details[open] > summary svg:last-child {
-  transform: rotate(180deg);
-}
-.alloy-app .alloy-flux-details-content {
-  padding: 0 16px 16px;
-  line-height: 1.6;
-}
-.alloy-app .alloy-flux-details ul {
-  margin: 8px 0 0;
-  padding-left: 22px;
-  display: grid;
-  gap: 8px;
-}
 .alloy-app .alloy-flux-legal {
   display: flex;
   flex-wrap: wrap;
@@ -540,30 +453,6 @@
   gap: 8px;
   align-items: center;
   color: var(--alloy-secondary);
-}
-.alloy-app .alloy-flux-pricing {
-  margin-top: 20px;
-  font-size: var(--alloy-body-size);
-}
-.alloy-app .alloy-flux-pricing .bento-pricing-card {
-  border-radius: var(--alloy-panel-radius);
-}
-.alloy-app .alloy-flux-pricing :is(button, a) {
-  min-height: var(--alloy-button-height);
-  height: auto;
-  padding: 5px 12px;
-  font-size: var(--alloy-body-size);
-  line-height: var(--alloy-body-line);
-  border-radius: var(--alloy-control-radius);
-}
-.alloy-app .alloy-flux-pricing [class~="tw:text-sm"] {
-  font-size: var(--alloy-body-size);
-}
-.alloy-app .alloy-flux-pricing .bento-price-value {
-  font-size: var(--alloy-title-size);
-}
-.alloy-app .alloy-flux-pricing .bento-price-text {
-  font-size: var(--alloy-section-size);
 }
 .alloy-app .alloy-flux-notice {
   margin: 16px 0;
@@ -673,7 +562,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
-      .alloy-app .alloy-flux-page {
+  .alloy-app .alloy-flux-page {
     padding: 24px 16px;
   }
   .alloy-app .alloy-flux-heading {
@@ -681,17 +570,68 @@
     flex-wrap: wrap;
     gap: 16px;
   }
-  .alloy-app .alloy-flux-heading > img {
-    width: 40px;
-    height: 40px;
-  }
-  .alloy-app .alloy-flux-heading > .alloy-primary {
-    margin-left: 56px;
-  }
-  .alloy-app .alloy-flux-wallet {
-    gap: 14px;
-    padding: 20px;
+  .alloy-app .alloy-flux-heading > div {
+    flex-basis: 100%;
   }
 }
 
-@media (max-width:899px), (pointer:coarse) { .alloy-app .alloy-preference-choices button, .alloy-app .alloy-settings-nav a { min-height:44px; } }
+@media (max-width: 899px), (pointer: coarse) {
+  .alloy-app .alloy-preference-choices button,
+  .alloy-app .alloy-settings-nav a {
+    min-height: 44px;
+  }
+}
+
+.flux-balance {
+  display: block;
+  font-size: calc(40px * var(--alloy-font-scale));
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.flux-balance-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--alloy-section-gap);
+  margin: 24px 0;
+}
+.flux-balance-breakdown dt {
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.flux-balance-breakdown dd {
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--alloy-section-size);
+  overflow-wrap: anywhere;
+}
+.flux-credit-activity {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.flux-credit-activity li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: calc(var(--alloy-section-gap) / 2) 0;
+  border-bottom: 1px solid var(--alloy-border);
+  overflow-wrap: anywhere;
+}
+.flux-credit-activity time,
+.flux-credit-activity small {
+  display: block;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.flux-credit-activity li > span {
+  font-variant-numeric: tabular-nums;
+}
+.alloy-flux-chat-link {
+  margin-top: var(--alloy-section-gap);
+}
+@media (max-width: 600px) {
+  .flux-balance-breakdown {
+    grid-template-columns: 1fr;
+  }
+}

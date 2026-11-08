@@ -251,12 +251,9 @@
   grid-row: 1;
 }
 .my-files[data-application="alloy"] .my-files-bulk {
-  position: sticky;
-  bottom: 12px;
-  z-index: 10;
-  order: 20;
+  position: static;
   gap: 8px;
-  margin-top: auto;
+  margin: 0 0 14px;
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -267,6 +264,7 @@
 }
 .my-files[data-application="alloy"] .my-files-bulk button {
   min-height: var(--alloy-button-height);
+  font-size: var(--alloy-body-size);
   padding: 5px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -670,3 +668,15 @@
 .my-files .my-files-table:not(.my-files-grid-table) tbody td { height:auto; padding-block:12px; }
 
 .file-preview-loading{margin:0;color:var(--muted);font-size:14px}.my-files-preview>img[aria-busy="true"]{min-height:180px;object-fit:contain}
+
+.my-files-selection-context { min-width:0; overflow-wrap:anywhere; }
+.my-files[data-application="alloy"] .my-files-mobile-open { font-size:var(--alloy-body-size); }
+.my-files[data-application="alloy"] :is(.my-files-mobile-open small, .my-files-mobile-meta) { font-size:var(--alloy-meta-size); }
+.my-files[data-application="alloy"] :is(.my-files-mobile-locations label, .my-files-mobile-list-controls > label) { font-size:var(--alloy-meta-size); }
+.my-files[data-application="alloy"] :is(.my-files-mobile-locations select, .my-files-mobile-list-controls select) { font-size:max(16px,var(--alloy-body-size)); }
+@media(max-width:899px), (pointer:coarse) {
+  .my-files .my-files-row-menu > summary,
+  .my-files[data-application="alloy"] .my-files-row-menu > summary { width:44px; height:44px; min-height:44px; padding:0; }
+  .my-files .my-files-bulk button { min-height:44px; }
+  .my-files-mobile-cards > li { grid-template-columns:44px minmax(0,1fr) 44px; }
+}

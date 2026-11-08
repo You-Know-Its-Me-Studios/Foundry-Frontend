@@ -1,8 +1,10 @@
+import { AlloyAppearanceContext } from "./appearance";
 import { alloyPath } from "../domain/origins";
 import {
   Children,
   isValidElement,
   useEffect,
+  useContext,
   useId,
   useRef,
   type ReactNode,
@@ -192,10 +194,10 @@ export function Select({
         .getElementById(`${listId}-${active}`)
         ?.scrollIntoView({ block: "nearest" });
   }, [active, open, listId]);
-  const host =
-    trigger.current?.closest(".alloy-action-popover") ||
-    trigger.current?.closest("dialog") ||
-    trigger.current?.closest(".alloy-app");
+  // Keep the popup in the nearest overlay's top layer and appearance scope.
+  const host = trigger.current?.closest(
+    ".alloy-action-popover, .alloy-modal-content, dialog, .alloy-app",
+  );
   const label =
     props["aria-label"] ||
     trigger.current?.closest("label")?.querySelector("span")?.textContent ||
@@ -256,7 +258,7 @@ export function Select({
           } else if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             open ? choose(active) : show();
-          } else if (event.key === "Escape") {
+          } else if (event.key === "Escape" && open) {
             event.preventDefault();
             event.stopPropagation();
             setOpen(false);
@@ -432,6 +434,7 @@ export function Modal({
   close: () => void;
   children: ReactNode;
 }) {
+  const appearance = useContext(AlloyAppearanceContext);
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -450,8 +453,12 @@ export function Modal({
     <dialog
       ref={dialog}
       className="alloy-modal"
+      data-font-scale={appearance?.textSize}
+      data-density={appearance?.density}
+      data-reduced-motion={String(appearance?.reducedMotion ?? false)}
       aria-labelledby={titleId}
       onKeyDown={(e) => {
+        if (e.target instanceof Element && e.target.closest("dialog") !== e.currentTarget) return;
         if (e.key !== "Tab" || e.defaultPrevented || e.nativeEvent.isComposing || hasCommandModifier(e)) return;
         const fields = [
           ...e.currentTarget.querySelectorAll<HTMLElement>(
@@ -470,6 +477,7 @@ export function Modal({
       }}
       onCancel={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         close();
       }}
       onClick={(e) => {

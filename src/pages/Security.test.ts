@@ -18,15 +18,13 @@ const mocks = vi.hoisted(() => ({
   session: vi.fn(),
   reauthenticate: vi.fn(),
   qr: vi.fn(),
-}));
-vi.mock("../app/state", () => ({
-  useApp: () => mocks.app,
-  usePerson: () => undefined,
+  request: vi.fn(),
 }));
 vi.mock("qrcode", () => ({ default: { toDataURL: mocks.qr } }));
 vi.mock("../services/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../services/api")>()),
   isDemoMode: false,
+  request: mocks.request,
   authClient: {
     session: mocks.session,
     reauthenticate: mocks.reauthenticate,
@@ -46,6 +44,8 @@ vi.mock("../services/api", async (importOriginal) => ({
   },
 }));
 import { MfaChallenge, Security } from "./Security";
+import { AppContext } from "../app/state";
+import { PageResourceCache } from "../app/resources";
 
 let container: HTMLDivElement, root: Root;
 const configured = {
@@ -80,7 +80,7 @@ async function render(
       createElement(
         MemoryRouter,
         { initialEntries: [route] },
-        component,
+        createElement(AppContext.Provider, { value: mocks.app }, component),
         createElement(Location),
       ),
     );
@@ -110,11 +110,17 @@ beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   mocks.app = {
     application: "foundry", providers: ["google", "github"],
-    data: { session: { profileId: "isolated-account" } },
+    data: { session: { profileId: "isolated-account" }, profiles: [] },
     account: { hasPassword: true, providers: ["google"] },
+    resources: new PageResourceCache(),
+    act: async (work: () => Promise<unknown>) => work(),
     refreshAccount: vi.fn().mockResolvedValue(undefined),
     refresh: vi.fn().mockResolvedValue(undefined),
   };
+  mocks.request.mockImplementation(async (path: string) => {
+    if (path !== "/auth/identity") throw new Error(`Unexpected Security fixture request: ${path}`);
+    return { available: true, verified: true, identityRevision: 1, identityStatus: "verified", canResume: false };
+  });
   mocks.status.mockResolvedValue({ ...configured });
   mocks.enrollment.mockResolvedValue(pending);
   mocks.cancelEnrollment.mockResolvedValue({ cancelled: true });

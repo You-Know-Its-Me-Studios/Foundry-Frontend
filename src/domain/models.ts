@@ -156,6 +156,8 @@ export interface Profile extends DemoMetadata {
   aiWorkflow: string[];
   portfolioUrl?: string;
   portfolio: PortfolioItem[];
+  /** Bounded, authorized catalog evidence, without full work content or media. */
+  workSummary?: { id: string; title: string; kind?: string }[];
   avatar?: string;
   avatarMediaId?: string;
   visibility: "public" | "members" | "private";
@@ -195,6 +197,8 @@ export interface Evidence {
 export interface Project extends DemoMetadata {
   editingRevision?: number;
   openRoleCount?: number;
+  /** Bounded actual role titles accompanying the capacity-aware openRoleCount. */
+  openRoleTitles?: string[];
   compensationKinds?: string[];
   editingStep?: number;
   id: Id;
@@ -486,6 +490,8 @@ export interface ProjectFilters {
   pageSize?: number;
 }
 export interface PeopleFilters {
+  publicOnly?: boolean;
+  excludeSelf?: boolean;
   search?: string;
   availability?: string;
   hours?: string;

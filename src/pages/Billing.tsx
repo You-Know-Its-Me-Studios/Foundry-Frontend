@@ -2,7 +2,6 @@ import { openStripeWindow } from "../services/stripe-window";
 import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
 import {
-  ShieldCheck,
   GraduationCap,
   FileText,
   CalendarBlank,
@@ -40,11 +39,7 @@ import {
   Pending,
   ErrorBox,
 } from "../components/ui";
-import {
-  DataState,
-  dollars,
-  label,
-} from "../components/ExpansionUI";
+import { DataState, dollars, label } from "../components/ExpansionUI";
 export function Billing() {
   const { application, toast } = useApp();
   const [params, setParams] = useSearchParams();
@@ -135,6 +130,14 @@ export function Billing() {
             ? "Renewal is scheduled. The next paid period depends on successful renewal."
             : "This subscription is recorded as active, but another funded period has not been confirmed."
           : "Subscription payment or setup is pending. Future renewal and benefit grants have not been confirmed.";
+  const planDetails = useRef<HTMLDetailsElement>(null);
+  const periodLabel = fundedThrough
+    ? fundedPeriodCurrent
+      ? sub?.cancelAtPeriodEnd || sub?.status === "cancelled"
+        ? "Funded Access Ends"
+        : "Current Funded Period Ends"
+      : "Last Funded Period Ended"
+    : "Recorded Subscription Period Ends";
   return (
     <AccountPage
       className="commerce-billing-page"
@@ -146,214 +149,65 @@ export function Billing() {
         </Link>
       }
     >
-      <MembershipReturn funded={fundedPeriodCurrent} tier={sub?.fundedTerms?.membership?.benefits.id} />
+      <MembershipReturn
+        funded={fundedPeriodCurrent}
+        tier={sub?.fundedTerms?.membership?.benefits.id}
+      />
       <UsageWarnings />
-      {a?.entitlements.fullAccess && (
-        <section className="commerce-access-banner">
-          <ShieldCheck size={24} />
-          <strong>Full Access</strong>
-          <p>Your Foundry features and project bids are included.</p>
-          <Link className="text-link" to="/pricing">
-            View Plans <ArrowUpRight size={16} />
-          </Link>
+      {a && (
+        <section
+          className="billing-account-summary"
+          aria-label="Current Account Summary"
+        >
+          <div>
+            <h2>
+              {a.entitlements.fullAccess
+                ? "Full Access"
+                : a.entitlements.plus
+                  ? sub?.fundedTerms?.membership?.benefits.name ||
+                    "Legacy Foundry Plus"
+                  : "Free"}
+            </h2>
+            <p>
+              {a.entitlements.fullAccess
+                ? "Complimentary"
+                : sub
+                  ? label(sub.status)
+                  : "Active"}
+              {sub?.cancelAtPeriodEnd && " · Renewal Canceled"}
+              {sub?.fundedTerms?.renewalPrice !== undefined &&
+                ` · ${dollars(sub.fundedTerms.renewalPrice)} / ${sub.plan === "annual" ? "year" : "month"} before tax`}
+            </p>
+            {sub && (
+              <p>
+                {periodLabel}:{" "}
+                <DateLabel value={fundedThrough || sub.paidThrough} />
+              </p>
+            )}
+          </div>
+          <div>
+            <span className="small muted">Project Bids</span>
+            <strong>
+              {a.entitlements.introductionsUnlimited
+                ? "Included"
+                : a.entitlements.introductions.toLocaleString()}
+            </strong>
+          </div>
+          <button
+            className="button subtle"
+            type="button"
+            aria-controls="billing-plan-details"
+            onClick={() => {
+              if (!planDetails.current) return;
+              planDetails.current.open = true;
+              planDetails.current.querySelector("summary")?.focus();
+            }}
+          >
+            Manage Membership
+          </button>
         </section>
       )}
-      {a && <div className="billing-summary">
-              <PricingCard
-                titleBadge={
-                  a.entitlements.fullAccess
-                    ? "Full Access"
-                    : a.entitlements.plus
-                      ? sub?.fundedTerms?.membership?.benefits.name || "Legacy Foundry Plus"
-                      : "Free"
-                }
-                status={
-                  a.entitlements.fullAccess
-                    ? "Complimentary"
-                    : sub
-                      ? label(sub.status)
-                      : "Active"
-                }
-              >
-                {a.entitlements.fullAccess && (
-                  <p>
-                    Your Foundry features are included. No membership purchase is
-                    needed.
-                  </p>
-                )}
-                {sub ? (
-                  <>
-                    <p>
-                      {a.entitlements.fullAccess && (
-                        <>
-                          Existing Foundry membership ·{" "}
-                          {label(sub.status)} ·{" "}
-                        </>
-                      )}
-                      {label(sub.plan)} ·{" "}
-                      {fundedThrough
-                        ? fundedPeriodCurrent
-                          ? "Current Funded Period Ends"
-                          : "Last Funded Period Ended"
-                        : "Recorded Subscription Period Ends"}{" "}
-                      <DateLabel value={fundedThrough || sub.paidThrough} />
-                    </p>
-                    <p>{renewalExplanation}</p>
-                    {sub.fundedTerms && (
-                      <p>
-                        {sub.fundedTerms.introductionsPerMonth} included
-                        project bids per subscription month{" "}
-                        {fundedPeriodCurrent
-                          ? "during this funded period"
-                          : "in the recorded funded period"}
-                        .
-                      </p>
-                    )}
-                    {sub.fundedTerms?.membership && <p>{sub.fundedTerms.membership.benefits.fluxCredits.toLocaleString()} Flux credits per subscription month · {sub.fundedTerms.membership.benefits.storageBytes / 1e9} GB storage. Monthly allowances do not roll over.</p>}
-                    {sub.pendingTerms && (
-                      <div className="info-box">
-                        <p>
-                          <strong>
-                            {sub.pendingTerms.transitionState === "prepared"
-                              ? "Next-Renewal Settings Prepared"
-                              : "Upcoming Renewal Proposal"}
-                          </strong>
-                          : {sub.pendingTerms.introductionsPerMonth} included
-                          project bids per subscription month
-                          {sub.pendingTerms.renewalPrice !== undefined && (
-                            <>
-                              , {dollars(sub.pendingTerms.renewalPrice)} before
-                              tax
-                            </>
-                          )}
-                          , for the applicable renewal after{" "}
-                          <DateLabel value={sub.pendingTerms.effectiveAfter} />.
-                          Your current funded period is preserved.
-                        </p>
-                        <p>
-                          {sub.pendingTerms.transitionState === "prepared"
-                            ? "The provider has accepted the renewal settings. Future payment, renewal and benefit grants still require confirmation."
-                            : sub.pendingTerms.transitionState ===
-                                "awaiting-acceptance"
-                              ? "The new terms still require your acceptance before they can apply."
-                              : sub.pendingTerms.transitionState ===
-                                  "needs-review"
-                                ? "These proposed terms need review before they can apply."
-                                : "These terms are proposed for a later renewal; another paid period has not been confirmed."}
-                          {sub.cancelAtPeriodEnd || sub.status === "cancelled"
-                            ? " Your current cancellation remains in effect."
-                            : ""}
-                        </p>
-                      </div>
-                    )}
-                    <div className="actions">
-                      <button
-                        className={buttonVariants({ variant: "outline" })}
-                        disabled={task.pending}
-                        onClick={() =>
-                          void task.run(async () => {
-                            const r = await expansionServices.commerce.portal();
-                            window.location.assign(r.url);
-                          })
-                        }
-                      >
-                        Manage Payment Method & Invoices
-                        <ArrowUpRight size={16} />
-                      </button>
-                      {!sub.cancelAtPeriodEnd && (
-                        <button
-                          className="text-link"
-                          onClick={() => setCancel(true)}
-                        >
-                          Cancel Membership
-                        </button>
-                      )}
-                    </div>
-                  </>
-                ) : !a.entitlements.fullAccess ? (
-                  <>
-                    <p>
-                      Your profile, projects, applications and existing
-                      conversations remain available on Free.
-                    </p>
-                    <Link className="text-link" to="/pricing">
-                      Compare memberships
-                    </Link>
-                  </>
-                ) : null}
-              </PricingCard>
-              <PricingCard
-                titleBadge="Project Bids"
-                valueKind={
-                  a.entitlements.introductionsUnlimited ? "text" : "amount"
-                }
-                priceLabel={
-                  a.entitlements.introductionsUnlimited
-                    ? "Included"
-                    : a.entitlements.introductions.toLocaleString()
-                }
-                priceSuffix={
-                  a.entitlements.introductionsUnlimited
-                    ? undefined
-                    : "available"
-                }
-              >
-                {a.entitlements.introductionsUnlimited && (
-                  <p>
-                    Your existing full access includes project bids. Your purchased project bid
-                    balances are preserved.
-                  </p>
-                )}
-                <dl className="compact-definition">
-                  <div>
-                    <dt>
-                      {a.entitlements.introductionsUnlimited
-                        ? "Stored Included Project Bids"
-                        : "Included"}
-                    </dt>
-                    <dd>{a.entitlements.included}</dd>
-                  </div>
-                  <div>
-                    <dt>Purchased / Adjusted</dt>
-                    <dd>{a.entitlements.purchased}</dd>
-                  </div>
-                  {!a.entitlements.introductionsUnlimited && (
-                    <div>
-                      <dt>
-                        {a.entitlements.plus
-                          ? anotherFundedAllowance
-                            ? "Next Allowance Within This Paid Period"
-                            : fundedThrough
-                              ? "Funded Period Ends"
-                              : "Next Paid Allowance"
-                          : "Next Free Allowance"}
-                      </dt>
-                      <dd>
-                        {a.entitlements.plus &&
-                        !anotherFundedAllowance &&
-                        !fundedThrough ? (
-                          "Not Established"
-                        ) : (
-                          <DateLabel
-                            value={
-                              a.entitlements.plus &&
-                              !anotherFundedAllowance &&
-                              fundedThrough
-                                ? fundedThrough
-                                : a.entitlements.resetAt
-                            }
-                          />
-                        )}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-                <p className="small muted">
-                  Purchased project bids do not expire.
-                </p>
-
-              </PricingCard>
-            </div>}<nav
+      <nav
         className="tab-bar commerce-billing-tabs"
         aria-label="Billing Sections"
       >
@@ -368,6 +222,213 @@ export function Billing() {
           </button>
         ))}
       </nav>
+      {a && (
+        <details
+          ref={planDetails}
+          className="billing-plan-details"
+          id="billing-plan-details"
+        >
+          <summary>Plan, Allowances & Management</summary>
+          <div className="billing-summary">
+            <PricingCard
+              titleBadge={
+                a.entitlements.fullAccess
+                  ? "Full Access"
+                  : a.entitlements.plus
+                    ? sub?.fundedTerms?.membership?.benefits.name ||
+                      "Legacy Foundry Plus"
+                    : "Free"
+              }
+              status={
+                a.entitlements.fullAccess
+                  ? "Complimentary"
+                  : sub
+                    ? label(sub.status)
+                    : "Active"
+              }
+            >
+              {a.entitlements.fullAccess && (
+                <p>
+                  Your Foundry features are included. No membership purchase is
+                  needed.
+                </p>
+              )}
+              {sub ? (
+                <>
+                  <p>
+                    {a.entitlements.fullAccess && (
+                      <>Existing Foundry membership · {label(sub.status)} · </>
+                    )}
+                    {label(sub.plan)} ·{" "}
+                    {fundedThrough
+                      ? fundedPeriodCurrent
+                        ? "Current Funded Period Ends"
+                        : "Last Funded Period Ended"
+                      : "Recorded Subscription Period Ends"}{" "}
+                    <DateLabel value={fundedThrough || sub.paidThrough} />
+                  </p>
+                  <p>{renewalExplanation}</p>
+                  {sub.fundedTerms && (
+                    <p>
+                      {sub.fundedTerms.introductionsPerMonth} included project
+                      bids per subscription month{" "}
+                      {fundedPeriodCurrent
+                        ? "during this funded period"
+                        : "in the recorded funded period"}
+                      .
+                    </p>
+                  )}
+                  {sub.fundedTerms?.membership && (
+                    <p>
+                      {sub.fundedTerms.membership.benefits.fluxCredits.toLocaleString()}{" "}
+                      Flux credits per subscription month ·{" "}
+                      {sub.fundedTerms.membership.benefits.storageBytes / 1e9}{" "}
+                      GB storage. Monthly allowances do not roll over.
+                    </p>
+                  )}
+                  {sub.pendingTerms && (
+                    <div className="info-box">
+                      <p>
+                        <strong>
+                          {sub.pendingTerms.transitionState === "prepared"
+                            ? "Next-Renewal Settings Prepared"
+                            : "Upcoming Renewal Proposal"}
+                        </strong>
+                        : {sub.pendingTerms.introductionsPerMonth} included
+                        project bids per subscription month
+                        {sub.pendingTerms.renewalPrice !== undefined && (
+                          <>
+                            , {dollars(sub.pendingTerms.renewalPrice)} before
+                            tax
+                          </>
+                        )}
+                        , for the applicable renewal after{" "}
+                        <DateLabel value={sub.pendingTerms.effectiveAfter} />.
+                        Your current funded period is preserved.
+                      </p>
+                      <p>
+                        {sub.pendingTerms.transitionState === "prepared"
+                          ? "The provider has accepted the renewal settings. Future payment, renewal and benefit grants still require confirmation."
+                          : sub.pendingTerms.transitionState ===
+                              "awaiting-acceptance"
+                            ? "The new terms still require your acceptance before they can apply."
+                            : sub.pendingTerms.transitionState ===
+                                "needs-review"
+                              ? "These proposed terms need review before they can apply."
+                              : "These terms are proposed for a later renewal; another paid period has not been confirmed."}
+                        {sub.cancelAtPeriodEnd || sub.status === "cancelled"
+                          ? " Your current cancellation remains in effect."
+                          : ""}
+                      </p>
+                    </div>
+                  )}
+                  <div className="actions">
+                    <button
+                      className={buttonVariants({ variant: "outline" })}
+                      disabled={task.pending}
+                      onClick={() =>
+                        void task.run(async () => {
+                          const r = await expansionServices.commerce.portal();
+                          window.location.assign(r.url);
+                        })
+                      }
+                    >
+                      Manage Payment Method & Invoices
+                      <ArrowUpRight size={16} />
+                    </button>
+                    {!sub.cancelAtPeriodEnd && (
+                      <button
+                        className="text-link"
+                        onClick={() => setCancel(true)}
+                      >
+                        Cancel Membership
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : !a.entitlements.fullAccess ? (
+                <>
+                  <p>
+                    Your profile, projects, applications and existing
+                    conversations remain available on Free.
+                  </p>
+                  <Link className="text-link" to="/pricing">
+                    Compare memberships
+                  </Link>
+                </>
+              ) : null}
+            </PricingCard>
+            <PricingCard
+              titleBadge="Project Bids"
+              valueKind={
+                a.entitlements.introductionsUnlimited ? "text" : "amount"
+              }
+              priceLabel={
+                a.entitlements.introductionsUnlimited
+                  ? "Included"
+                  : a.entitlements.introductions.toLocaleString()
+              }
+              priceSuffix={
+                a.entitlements.introductionsUnlimited ? undefined : "available"
+              }
+            >
+              {a.entitlements.introductionsUnlimited && (
+                <p>
+                  Your existing full access includes project bids. Your
+                  purchased project bid balances are preserved.
+                </p>
+              )}
+              <dl className="compact-definition">
+                <div>
+                  <dt>
+                    {a.entitlements.introductionsUnlimited
+                      ? "Stored Included Project Bids"
+                      : "Included"}
+                  </dt>
+                  <dd>{a.entitlements.included}</dd>
+                </div>
+                <div>
+                  <dt>Purchased / Adjusted</dt>
+                  <dd>{a.entitlements.purchased}</dd>
+                </div>
+                {!a.entitlements.introductionsUnlimited && (
+                  <div>
+                    <dt>
+                      {a.entitlements.plus
+                        ? anotherFundedAllowance
+                          ? "Next Allowance Within This Paid Period"
+                          : fundedThrough
+                            ? "Funded Period Ends"
+                            : "Next Paid Allowance"
+                        : "Next Free Allowance"}
+                    </dt>
+                    <dd>
+                      {a.entitlements.plus &&
+                      !anotherFundedAllowance &&
+                      !fundedThrough ? (
+                        "Not Established"
+                      ) : (
+                        <DateLabel
+                          value={
+                            a.entitlements.plus &&
+                            !anotherFundedAllowance &&
+                            fundedThrough
+                              ? fundedThrough
+                              : a.entitlements.resetAt
+                          }
+                        />
+                      )}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              <p className="small muted">
+                Purchased project bids do not expire.
+              </p>
+            </PricingCard>
+          </div>
+        </details>
+      )}
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}
@@ -376,13 +437,23 @@ export function Billing() {
       >
         {a && (
           <>
-
             {params.get("cancelled") && (
               <p className="info-box">
                 Checkout was canceled. No access is granted from a return link.
               </p>
             )}
-            {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}. <Link to="/workspace/files">Review files and retention deadlines</Link></p>}
+            {tab === "credits" && a.storage && (
+              <p className="info-box">
+                Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB{" "}
+                {a.storage.limitBytes === null
+                  ? "· Legacy or complimentary storage access"
+                  : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}
+                .{" "}
+                <Link to="/workspace/files">
+                  Review files and retention deadlines
+                </Link>
+              </p>
+            )}
 
             <ErrorBox error={task.error} />
             <section className="billing-section" hidden={tab !== "orders"}>
@@ -426,7 +497,19 @@ export function Billing() {
                       <span className="commerce-order-date">
                         <DateLabel value={o.createdAt} />
                       </span>
-                      <Badge tone={["paid", "partially-refunded"].includes(o.status) ? "commerce-confirmed" : ["refunded", "failed"].includes(o.status) ? "commerce-refunded" : ["refund-pending", "disputed"].includes(o.status) ? "commerce-attention" : "neutral"}>
+                      <Badge
+                        tone={
+                          ["paid", "partially-refunded"].includes(o.status)
+                            ? "commerce-confirmed"
+                            : ["refunded", "failed"].includes(o.status)
+                              ? "commerce-refunded"
+                              : ["refund-pending", "disputed"].includes(
+                                    o.status,
+                                  )
+                                ? "commerce-attention"
+                                : "neutral"
+                        }
+                      >
                         {o.zeroPriceConfirmed ||
                         (o.quote.total === 0 &&
                           ["paid", "partially-refunded", "refunded"].includes(
@@ -453,7 +536,9 @@ export function Billing() {
                         )}
                         {o.buyerId === person?.id &&
                           o.targetId &&
-                          ["resource", "session", "challenge"].includes(o.kind) && (
+                          ["resource", "session", "challenge"].includes(
+                            o.kind,
+                          ) && (
                             <Link
                               className="text-link"
                               to={
@@ -464,7 +549,9 @@ export function Billing() {
                             >
                               {o.kind === "resource"
                                 ? "View Resource"
-                                : o.kind === "challenge" ? "View Challenge" : "View Session"}
+                                : o.kind === "challenge"
+                                  ? "View Challenge"
+                                  : "View Session"}
                             </Link>
                           )}
                         {["pending", "refund-pending", "disputed"].includes(
@@ -639,7 +726,8 @@ export function Billing() {
       {a && (
         <div hidden={tab !== "creator"}>
           <CreatorPayments seller={a.seller} refresh={state.refresh} />
-          {(a.seller.status === "ready" || a.seller.hasHistory ||
+          {(a.seller.status === "ready" ||
+            a.seller.hasHistory ||
             a.orders.some((order) => order.sellerId === person?.id)) && (
             <StorePayouts />
           )}
@@ -668,10 +756,7 @@ export function Billing() {
         />
       )}
       {refund && (
-        <Modal
-          title={"Refund Request"}
-          onClose={() => setRefund(undefined)}
-        >
+        <Modal title={"Refund Request"} onClose={() => setRefund(undefined)}>
           <form
             className="form-stack"
             onSubmit={(e) => {
@@ -774,7 +859,12 @@ function CreatorPayments({
   seller,
   refresh,
 }: {
-  seller: { status: string; chargesEnabled: boolean; payoutsEnabled: boolean; setupState?: string };
+  seller: {
+    status: string;
+    chargesEnabled: boolean;
+    payoutsEnabled: boolean;
+    setupState?: string;
+  };
   refresh: () => Promise<unknown>;
 }) {
   const { application } = useApp(),
@@ -785,7 +875,16 @@ function CreatorPayments({
   currentScope.current = scope;
   const opening = useTask();
   useEffect(() => {
-    const onReturn = () => { if (document.visibilityState !== "hidden" && seller.status !== "not-started") void task.run(async () => { await expansionServices.commerce.seller("refresh"); await refresh(); }); };
+    const onReturn = () => {
+      if (
+        document.visibilityState !== "hidden" &&
+        seller.status !== "not-started"
+      )
+        void task.run(async () => {
+          await expansionServices.commerce.seller("refresh");
+          await refresh();
+        });
+    };
     window.addEventListener("focus", onReturn);
     return () => window.removeEventListener("focus", onReturn);
   }, [scope, seller.status]);
@@ -800,7 +899,11 @@ function CreatorPayments({
             ? "Ready"
             : seller.status === "not-started"
               ? "Not Set Up"
-              : seller.setupState === "pending-verification" ? "Pending Verification" : seller.setupState === "information-required" ? "Information Required" : "Setup Incomplete"}
+              : seller.setupState === "pending-verification"
+                ? "Pending Verification"
+                : seller.setupState === "information-required"
+                  ? "Information Required"
+                  : "Setup Incomplete"}
         </Badge>
       </div>
       <p>
@@ -822,7 +925,13 @@ function CreatorPayments({
           onClick={() =>
             void opening.run(async () => {
               const requestedScope = currentScope.current;
-              await openStripeWindow(() => expansionServices.commerce.seller(ready ? "dashboard" : "onboard"), () => requestedScope === currentScope.current);
+              await openStripeWindow(
+                () =>
+                  expansionServices.commerce.seller(
+                    ready ? "dashboard" : "onboard",
+                  ),
+                () => requestedScope === currentScope.current,
+              );
               void refresh();
             })
           }
@@ -831,8 +940,10 @@ function CreatorPayments({
             <Pending label="Opening Stripe…" />
           ) : ready ? (
             "Manage Creator Payments"
+          ) : seller.status === "not-started" ? (
+            "Set Up Creator Payments"
           ) : (
-            seller.status === "not-started" ? "Set Up Creator Payments" : "Continue Setup"
+            "Continue Setup"
           )}
         </button>
         <button
@@ -853,11 +964,35 @@ function CreatorPayments({
   );
 }
 
-function MembershipReturn({ funded, tier }: { funded: boolean; tier?: string }) {
+function MembershipReturn({
+  funded,
+  tier,
+}: {
+  funded: boolean;
+  tier?: string;
+}) {
   const person = usePerson();
   if (!funded || !person) return null;
   let saved: { path: string; tier: string } | undefined;
-  try { saved = JSON.parse(sessionStorage.getItem(`membership-return:${person.id}`) || "null"); } catch { return null; }
+  try {
+    saved = JSON.parse(
+      sessionStorage.getItem(`membership-return:${person.id}`) || "null",
+    );
+  } catch {
+    return null;
+  }
   if (!saved || saved.tier !== tier) return null;
-  return <p className="info-box">Your {tier?.toUpperCase()} membership payment is confirmed. <Link to={safeTaskReturn(saved.path)} onClick={() => sessionStorage.removeItem(`membership-return:${person.id}`)}>Continue your original task</Link></p>;
+  return (
+    <p className="info-box">
+      Your {tier?.toUpperCase()} membership payment is confirmed.{" "}
+      <Link
+        to={safeTaskReturn(saved.path)}
+        onClick={() =>
+          sessionStorage.removeItem(`membership-return:${person.id}`)
+        }
+      >
+        Continue your original task
+      </Link>
+    </p>
+  );
 }

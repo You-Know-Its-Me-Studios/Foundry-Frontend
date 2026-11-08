@@ -43,6 +43,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
   gap:16px;
 }
+.market-product-layout > .market-purchase { grid-column:2; grid-row:1; }
+.market-product-layout > .commerce-product-main { grid-column:1; grid-row:1; }
 .commerce-product-main {
   min-width: 0;
 }
@@ -66,6 +68,15 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.market-product-page .commerce-product-preview-message {
+  height: auto;
+  min-height: 180px;
+  aspect-ratio: auto;
+}
+.commerce-product-preview-message .empty {
+  min-width: 0;
+  max-width: 100%;
 }
 .commerce-product-preview .icon-button {
   position: absolute;
@@ -1442,7 +1453,8 @@
     grid-row: 1 / 3;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
+  .market-product-layout > .market-purchase, .market-product-layout > .commerce-product-main { grid-column:auto; grid-row:auto; width:100%; }
   .market-product-page .market-product-layout,
   .commerce-cart-layout {
     grid-template-columns: 1fr;
@@ -1913,6 +1925,9 @@
 .membership-pricing-grid .commerce-plan-price { font-size: clamp(30px, 3vw, 44px); }
 @media (max-width: 960px) { .membership-pricing-grid { grid-template-columns: minmax(0, 1fr); } }
 
-.market-product-layout>.market-purchase{grid-column:2;grid-row:1}.market-product-layout>div{grid-column:1;grid-row:1}@media(max-width:1000px){.market-product-layout{display:flex;flex-direction:column}.market-product-layout>.market-purchase{order:-1;width:100%}}
+
 
 .commerce-comparison{margin-block:48px}.commerce-comparison .table-scroll{overflow-x:auto}.commerce-comparison table{width:100%;border-collapse:collapse;background:var(--panel)}.commerce-comparison th,.commerce-comparison td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}.commerce-comparison th{font-weight:500}.commerce-comparison td{color:var(--success)}.commerce-feature-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-block:32px}.commerce-feature-details dt{font-weight:600}.commerce-feature-details dd{margin:8px 0 0;color:var(--muted);font-size:14px}@media(max-width:640px){.commerce-feature-details{grid-template-columns:1fr}.commerce-comparison th,.commerce-comparison td{padding:12px 8px;font-size:14px}}
+
+.billing-account-summary{display:flex;align-items:center;flex-wrap:wrap;gap:16px 32px;padding:16px 0;margin-bottom:16px;border-block:1px solid var(--line)}.billing-account-summary h2{font-size:22px;margin:0}.billing-account-summary p{font-size:14px;margin:4px 0}.billing-account-summary>div:nth-child(2){display:flex;flex-direction:column}.billing-account-summary>div:nth-child(2)>strong{font-size:24px;font-variant-numeric:tabular-nums}.billing-plan-details{margin:16px 0}.billing-plan-details>.billing-summary{margin-top:16px}.billing-plan-details>summary{padding:12px 0}
+@media(max-width:700px){.billing-account-summary{gap:16px}.billing-account-summary>div:first-child{flex-basis:100%}}

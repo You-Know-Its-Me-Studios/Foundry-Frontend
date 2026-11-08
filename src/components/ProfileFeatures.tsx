@@ -898,7 +898,7 @@ export function ProfessionalEditor({
     </>
   );
 }
-export function ProfessionalSections({ profile: p }: { profile: Profile }) {
+export function ProfessionalSections({ profile: p, afterWork }: { profile: Profile; afterWork?: ReactNode }) {
   return (
     <>
       <ProfilePortfolioLinks profile={p} />
@@ -991,6 +991,7 @@ export function ProfessionalSections({ profile: p }: { profile: Profile }) {
           ))}
         </section>
       )}
+      {afterWork}
       {p.aiWorkflow.length > 0 && <details className="profile-additional-preferences"><summary>AI Working Preferences</summary><ul>{p.aiWorkflow.map((preference, index) => <li key={index}>{preference}</li>)}</ul></details>}
       {p.professionalExperience.length > 0 && (
         <section className="detail-section profile-professional-history">

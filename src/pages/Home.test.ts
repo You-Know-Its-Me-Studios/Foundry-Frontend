@@ -1,17 +1,27 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { HomeDocument } from "../../worker/HomeDocument";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { homeCopy } from "../home/content";
 
-const mocks = vi.hoisted(() => ({ app: {} as any, route: {} as any }));
+const mocks = vi.hoisted(() => ({
+  app: {} as any,
+  route: {} as any,
+  people: {} as any,
+}));
 vi.mock("../app/state", () => ({
   useApp: () => mocks.app,
   usePerson: () => mocks.app.person,
   useTask: () => ({}),
 }));
-vi.mock("../app/data", () => ({ useRouteData: () => mocks.route }));
+vi.mock("../app/data", () => ({
+  useRouteData: () => mocks.route,
+  RelatedData: ({ children }: any) => children,
+}));
+vi.mock("../app/expansion", () => ({ useExpansion: () => mocks.people }));
 vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
 vi.mock("../home/HomeHero", () => ({
   HomeHero: ({ start }: { start: string }) =>
@@ -61,11 +71,12 @@ beforeEach(() => {
       session: { profileId: null },
       blockedPeople: [{ id: "blocked" }],
       projects: [],
-      roles: [],
+      roles: [{ id: "role", projectId: "public-project", title: "Environment Artist", status: "open", seats: 1 }],
       profiles: [],
     },
   };
   mocks.route = { loading: false, error: undefined, refresh: vi.fn() };
+  mocks.people = { data: undefined, error: undefined, refresh: vi.fn() };
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -150,7 +161,8 @@ it("removes failed project artwork while retaining its real destination", async 
       .querySelector(".foundry-project-spotlight img")!
       .dispatchEvent(new Event("error")),
   );
-  expect(container.querySelector(".foundry-project-image")).toBeNull();
+  expect(container.querySelector(".foundry-project-image img")).toBeNull();
+  expect(container.querySelector(".foundry-project-image")?.textContent).toContain("Public Project");
   expect(
     container.querySelector('a[href="/projects/public-project"]'),
   ).not.toBeNull();
@@ -176,4 +188,38 @@ it("keeps project search and its encoded query", async () => {
   expect(container.querySelector("[data-location]")?.textContent).toBe(
     "/projects?search=shader+%26+tools",
   );
+});
+
+it("does not confuse spotlight owner data with the homepage people request", async () => {
+  mocks.app.data.profiles = [
+    { id: "spotlight-owner", name: "Spotlight Owner", visibility: "public" },
+  ];
+  await render();
+  const section = () => container.querySelector(".foundry-home-people")!;
+  expect(section().textContent).toContain("Loading People");
+  expect(section().textContent).not.toContain("Spotlight Owner");
+  mocks.people.data = { items: [], total: 0 };
+  await render();
+  expect(section().textContent).toContain("No public profiles to display");
+  mocks.people.error = new Error("People request failed");
+  await render();
+  expect(section().querySelector('[role="alert"]')?.textContent).toContain(
+    "People could not be loaded",
+  );
+  await act(() =>
+    section().querySelector<HTMLButtonElement>("button")!.click(),
+  );
+  expect(mocks.people.refresh).toHaveBeenCalledOnce();
+  mocks.people.error = undefined;
+  mocks.people.data = { items: [], total: 0 };
+  await render();
+  expect(section().textContent).toContain("No public profiles");
+});
+
+it("keeps the actual server people markup identical to the initial client state", async () => {
+  const server = document.createElement("div");
+  server.innerHTML = renderToString(createElement(MemoryRouter, {}, createElement(HomeDocument)));
+  await render();
+  expect(container.querySelector(".foundry-home-people")?.innerHTML).toBe(server.querySelector(".foundry-home-people")?.innerHTML);
+  expect(container.querySelector(".foundry-home-people [role=status]")?.textContent).toBe("Loading People…");
 });

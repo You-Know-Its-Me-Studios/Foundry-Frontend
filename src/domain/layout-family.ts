@@ -6,7 +6,7 @@ export type LayoutFamily =
   | "operational"
   | "editor"
   | "conversation";
-export function layoutFamily(path: string): LayoutFamily {
+export function layoutFamily(path: string, search = ""): LayoutFamily {
   const route = path.replace(/^\/alloy(?=\/|$)/, "") || "/";
   if (/^\/stores\/[^/]+$/.test(route)) return "discovery";
   if (["/marketplace/cart", "/marketplace/sell"].includes(route))
@@ -26,7 +26,11 @@ export function layoutFamily(path: string): LayoutFamily {
     )
   )
     return "editor";
-  if (/\/(?:messages|conversations)\/[^/]+/.test(route)) return "conversation";
+  if (
+    /\/(?:messages|conversations)\/[^/]+/.test(route) ||
+    route === "/workspace/collaboration-history" ||
+    route === "/workspace/marketplace-support" && !!new URLSearchParams(search).get("case")
+  ) return "conversation";
   if (
     /^\/(?:workspace|administration|manage|moderation)(?:\/|$)|^\/(?:settings|analytics|templates|flux|files)(?:\/|$)/.test(
       route,

@@ -107,7 +107,11 @@
 .alloy-app .alloy-image-canvas img { width:100%; height:auto; display:block; border-radius:var(--alloy-control-radius, 10px); }
 .alloy-app .alloy-image-pin { position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; width: 32px; height: 32px; min-height:0; padding:0; border: 3px solid #B42318; border-radius:50%; background:var(--alloy-sidebar, #FFFFFF); color:var(--alloy-text, #1F2623); font-size: var(--alloy-body-size); font-weight:600; }
 .alloy-app .alloy-image-pin::after { content:""; position:absolute; top: 25px; left: 6px; border-inline: 7px solid transparent; border-top: 14px solid #B42318; }
-.alloy-app .alloy-image-pin.selected { background:#FDEAE7; color:var(--alloy-bg, #60665F); }
+.alloy-app .alloy-image-pin.selected { background:#FDEAE7; color:#B42318; }
+@media (max-width:899px), (pointer:coarse) {
+  .alloy-app .alloy-image-pin { width:44px; height:44px; }
+  .alloy-app .alloy-image-pin::after { top:37px; left:12px; }
+}
 .alloy-app .alloy-image-pin.is-active { box-shadow:0 0 0 3px var(--alloy-text, #F5F2EB); }
 .alloy-app .alloy-viewer-footer { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0; color:var(--alloy-secondary); font-size:var(--alloy-meta-size); }
 .alloy-app .alloy-viewer-footer > div { display:flex; align-items:center; gap:10px; min-width:0; }

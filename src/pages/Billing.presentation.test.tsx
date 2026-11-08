@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../app/expansion", () => ({
   useExpansion: (key: string) => ({
     loading: false,
-    data: key.startsWith("billing:") ? mocks.account : { mode: "disabled" },
+    data: key.startsWith("billing:") ? mocks.account : { mode: "disabled", metrics: [] },
     refresh: vi.fn(),
     error: undefined,
   }),
@@ -172,7 +172,32 @@ it("does not promise current funded benefits from a cancellation flag without a 
   });
   await render();
   expect(host.textContent).toContain(
-    "Renewal is cancelled. No current funded period is established",
+    "Renewal is canceled. No current funded period is established",
   );
   expect(host.textContent).not.toContain("current funded benefits continue");
+});
+
+it("keeps the account overview compact and opens management with keyboard focus", async () => {
+  await render();
+  const summary = host.querySelector('.billing-account-summary')!;
+  const details = host.querySelector<HTMLDetailsElement>('#billing-plan-details')!;
+  expect(summary.textContent).toContain('Legacy Foundry Plus');
+  expect(summary.textContent).toContain('Project Bids');
+  expect(summary.textContent).not.toContain('Monthly allowances');
+  expect(summary.querySelectorAll('.bento-pricing-card')).toHaveLength(0);
+  expect(details.open).toBe(false);
+  expect(summary.compareDocumentPosition(host.querySelector('[aria-label="Billing Sections"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  await act(() => summary.querySelector<HTMLButtonElement>('button')!.click());
+  expect(details.open).toBe(true);
+  expect(document.activeElement).toBe(details.querySelector('summary'));
+  expect(details.textContent).toContain('Manage Payment Method & Invoices');
+  expect(details.textContent).toContain('Cancel Membership');
+});
+
+it("does not label an unfunded cancellation date as the end of paid access", async () => {
+  Object.assign(mocks.account.subscription!, { status:'incomplete', cancelAtPeriodEnd:true, fundedTerms:undefined });
+  await render();
+  const summary=host.querySelector('.billing-account-summary')!;
+  expect(summary.textContent).toContain('Recorded Subscription Period Ends');
+  expect(summary.textContent).not.toContain('Access Ends');
 });
