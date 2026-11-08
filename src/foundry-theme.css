@@ -1,286 +1,130 @@
-/* Approved Foundry design: dark navy, teal actions, mint text and four-pixel boxes.
-   The scope is the Foundry shell. Shared declarations use original-value fallbacks
-   with application-owned tokens supplied separately by Alloy’s theme. */
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) {
-  --foundry-bg: #0b1016;
-  --foundry-nav: #0b1016;
-  --foundry-panel: #111b24;
-  --foundry-panel-raised: #192936;
-  --foundry-floating: #0b1016ed;
-  --foundry-text: #bff2e6;
-  --foundry-muted: #bff2e6d9;
-  --foundry-line: #0c587e;
-  --foundry-accent: #35c4bc;
-  --foundry-accent-hover: #bff2e6;
-  --foundry-accent-soft: #35c4bc1a;
-  --foundry-selected: #14323b;
-  --foundry-ink: #0b1016;
-  --foundry-radius: 4px;
-  --foundry-gutter: clamp(20px, 4vw, 64px);
-  --bg: var(--foundry-bg);
-  --nav: var(--foundry-nav);
-  --panel: var(--foundry-panel);
-  --panel2: var(--foundry-panel-raised);
-  --surface: var(--foundry-panel);
-  --text: var(--foundry-text);
-  --muted: var(--foundry-muted);
-  --line: var(--foundry-line);
-  --border: var(--foundry-line);
-  --accent: var(--foundry-accent);
-  --accent-hover: var(--foundry-accent-hover);
-  --accent-soft: var(--foundry-accent-soft);
-  --amber: var(--foundry-accent);
-  --ink: var(--foundry-ink);
-  --focus-ring: var(--foundry-text);
-  --control-radius: var(--foundry-radius);
-  --popover-radius: var(--foundry-radius);
-  --control-default-height: 40px;
-  --control-compact-height: 36px;
-  --control-large-height: 48px;
-  --control-icon-size: 40px;
-  --radius: var(--foundry-radius);
-  --background: var(--foundry-panel);
-  --foreground: var(--foundry-text);
-  --card: var(--foundry-panel);
-  --card-foreground: var(--foundry-text);
-  --primary: var(--foundry-accent);
-  --primary-foreground: var(--foundry-ink);
-  --secondary: var(--foundry-panel-raised);
-  --secondary-foreground: var(--foundry-text);
-  --muted-foreground: var(--foundry-muted);
-  --input: var(--foundry-line);
-  --ring: var(--foundry-text);
-  background: var(--foundry-bg);
-  color: var(--foundry-text);
-  color-scheme: dark;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.site-header, .workspace-navigation) {
-  background: var(--foundry-nav);
-  border-color: var(--foundry-line);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) {
-  --heading-1: clamp(30px, 3vw, 42px);
-  --heading-2: 24px;
-  --heading-3: 20px;
-  --foundry-control-height: 40px;
-  --foundry-control-font-size: 14px;
-  --control-default-height: 40px;
-  --control-compact-height: 36px;
-  --control-large-height: 48px;
-  --control-icon-size: 40px;
-  --panel-padding: 24px;
-  --layout-gap: 24px;
-  --foundry-section-gap: 24px;
-  --foundry-related-gap: 16px;
-  background: var(--foundry-bg);
-  font: 400 15px/1.6 var(--body);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .page-frame {
-  --foundry-control-height: 40px;
-  --control-default-height: 40px;
-  --control-compact-height: 36px;
-  --control-large-height: 48px;
-  --control-icon-size: 40px;
-  --panel-padding: 24px;
-  --layout-gap: 24px;
-  --foundry-section-gap: 24px;
-  width: var(--foundry-layout-width, calc(100% - var(--foundry-gutter) * 2));
-  max-width: var(--foundry-layout-max-width, 1320px);
-  margin: 32px auto 64px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-size: 15px;
-  line-height: 1.6;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .workspace-main > .page-frame {
-  width: 100%;
-  margin: 0;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .page-frame > .container {
-  width: 100%;
-  max-width: none;
-  padding-inline: 0;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) > main > .container {
-  width: var(--foundry-layout-width, calc(100% - var(--foundry-gutter) * 2));
-  max-width: var(--foundry-layout-max-width, 1320px);
-  padding-inline: 0;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.page-head, .browse-header, .course-page-heading) {
-  align-items: flex-start;
-  gap: 24px;
-  margin-bottom: 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--foundry-line);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.page-head h1, .browse-header h1, .detail-heading h1, .profile-header h1, .course-page-heading h1, .my-files-heading h1, .page-frame > h1) {
+body {
   font-family: var(--body);
-  font-size: clamp(30px, 3vw, 42px);
-  font-weight: 650;
-  letter-spacing: -.045em;
-  line-height: 1.12;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.page-head .lede, .browse-header > div > p, .course-page-heading > p, .authentication-intro) {
-  max-width: 64ch;
-  margin-top: 12px;
   font-size: 16px;
-  line-height: 1.65;
-  color: var(--foundry-muted);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(h2, .section-heading h2, .sidebar-box h2) {
-  font-family: var(--body);
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -.035em;
-  line-height: 1.25;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(h3, .panel h3) {
-  font-family: var(--body);
-  font-weight: 600;
-  letter-spacing: -.025em;
-  line-height: 1.35;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.eyebrow, .page-head small) {
-  color: var(--foundry-accent);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.detail-section p, .resource-body p, .prose-sections p) {
-  font-size: 15px;
-  line-height: 1.75;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.button, .control-default) {
-  min-height: 40px;
-  padding: 10px 16px;
-  border-radius: var(--foundry-radius);
-  font-size: 14px;
-  line-height: 1.4;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.button.small, .control-compact) {
-  min-height: 36px;
-  padding: 8px 12px;
-  font-size: 13px;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.page-head > .button, .page-head > .actions > .button, .button.large) {
-  min-height: 48px;
-  padding: 12px 20px;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select:not([multiple])) {
-  min-height: 40px;
-  height: 40px;
-  padding: 8px 12px;
-  border-radius: var(--foundry-radius);
-  background: var(--foundry-bg);
-  font-size: 14px;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) textarea {
-  padding: 12px;
-  border-radius: var(--foundry-radius);
-  background: var(--foundry-bg);
-  font-size: 14px;
   line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
 }
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.browse-search, .search-input, .input-prefix, .course-catalog-search, .my-files-search) {
-  min-height: 40px;
-  border-radius: var(--foundry-radius);
-  background: var(--foundry-bg);
+:where(code, pre, kbd, samp) {
+  font-family: "IBM Plex Mono", monospace;
 }
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.browse-search, .search-input, .input-prefix, .course-catalog-search, .my-files-search) > input {
-  height: 100%;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+:where(h1, h2, h3, h4) {
+  font-family: var(--body);
+  font-weight: 600;
+  letter-spacing: normal;
 }
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.panel, .sidebar-box, .operational-section, .managed-record, .dashboard-project, .commerce-plan) {
-  padding: 24px;
-  border-radius: var(--foundry-radius);
-  border-color: var(--foundry-line);
-  background: var(--foundry-panel);
-  box-shadow: none;
+:where(button, input, select, textarea) {
+  font: inherit;
 }
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.browse-card-gallery, .browse-person-card, .market-card, .news-story-directory, .news-headlines, .commerce-purchase-panel, .bento-pricing-card, .course-thumbnail, .course-enrollment) {
-  border-radius: var(--foundry-radius);
-  border-color: var(--foundry-line);
+:where(input, select, textarea) {
+  border-color: #82897e;
+  color-scheme: light;
 }
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.browse-card-gallery, .browse-person-card, .market-card, .news-headlines, .commerce-purchase-panel, .bento-pricing-card) {
-  background: var(--foundry-panel);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.browse-card-gallery, .browse-person-card, .market-card, .news-story-directory):hover {
-  border-color: #128fa6;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.browse-layout, .course-overview-grid, .market-product-layout, .account-page-columns, .profile-basics-layout) {
-  gap: 32px;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .browse-sidebar {
-  padding: 20px;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--foundry-radius);
-  background: var(--foundry-panel);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.tab-bar, .section-navigation-strip, .anchor-nav) {
-  border-color: var(--foundry-line);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.tab-bar, .section-navigation-strip, .anchor-nav) > :is(a, button) {
-  min-height: 40px;
-  padding-block: 10px;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.detail-section, .resource-body, .profile-body) {
-  border-color: var(--foundry-line);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .commerce-plan-price {
-  color: var(--foundry-text);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .foundry-authentication-content {
-  width: min(100%, 480px);
-  padding: 32px;
-  border: 1px solid var(--foundry-line);
-  border-radius: var(--foundry-radius);
-  background: var(--foundry-panel);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .foundry-authentication-content > h1 {
-  font-size: 32px;
-  letter-spacing: -.04em;
-  line-height: 1.15;
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-dialog[data-application="foundry"]:not(.foundry-onboarding-modal) {
-  --control-default-height: 40px;
-  --control-compact-height: 36px;
-  --control-large-height: 48px;
-  --control-icon-size: 40px;
-  padding: 24px;
-  border-radius: var(--foundry-radius);
-  background: var(--foundry-panel);
-  border-color: var(--foundry-line);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-dialog[data-application="foundry"] :is(.button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), select) {
-  min-height: 40px;
-  border-radius: var(--foundry-radius);
-}
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) :is(.app-content, .app-dialog[data-application="foundry"]) :focus-visible {
-  outline-color: var(--foundry-text);
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .foundry-footer {
-  width: var(--foundry-layout-width, calc(100% - var(--foundry-gutter) * 2));
-  max-width: var(--foundry-layout-max-width, 1320px);
-  margin-inline: auto;
-  padding-inline: 0;
-  border-color: var(--foundry-line);
+.button {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  border-radius: 6px;
+  min-height: 40px;
+  font-weight: 500;
 }
-@media (max-width: 760px), (pointer: coarse) {
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) .page-frame { margin-block: 24px 40px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.page-head, .browse-header, .course-page-heading) { gap: 16px; margin-bottom: 24px; padding-bottom: 20px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.page-head h1, .browse-header h1, .detail-heading h1, .profile-header h1, .course-page-heading h1, .my-files-heading h1, .page-frame > h1) { font-size: 30px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.button, .control-default, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select:not([multiple])) { min-height: 44px; font-size: 16px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.button.small, .control-compact, .icon-button) { min-height: 44px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.browse-search, .search-input, .input-prefix, .course-catalog-search, .my-files-search) { min-height: 44px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.browse-search, .search-input, .input-prefix, .course-catalog-search, .my-files-search) > input { min-height: 0; height: 100%; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) textarea { font-size: 16px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) :is(.panel, .sidebar-box, .operational-section, .managed-record, .dashboard-project, .commerce-plan, .foundry-authentication-content) { padding: 20px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-dialog[data-application="foundry"]:not(.foundry-onboarding-modal) { padding: 20px; }
-  body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-dialog[data-application="foundry"] :is(.button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), select) { min-height: 44px; font-size: 16px; }
+.button:hover:not(:disabled) {
+  background: #9d3a25;
+  color: white;
+}
+.button:active:not(:disabled) {
+  background: #85311f;
+}
+.button.subtle,
+.button.secondary {
+  background: var(--panel);
+  color: var(--text);
+  border-color: #82897e;
+}
+.button.subtle:hover {
+  background: #f0ede5;
+  color: var(--text);
+}
+.button.danger {
+  color: #b42318;
+  background: #fdeae7;
+  border-color: #b42318;
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.text-link {
+  color: var(--accent);
+}
+:where(dialog, [role="dialog"]) {
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px #1f262326;
+}
+:where(dialog)::backdrop {
+  background: #1f262366;
+}
+:where(.badge, .tag) {
+  background: #f0ede5;
+  color: #60665f;
+  border-color: transparent;
+  font-size: 13px;
+  border-radius: 4px;
+}
+.error-box {
+  color: #b42318;
+  background: #fdeae7;
+  border-color: #b42318;
+}
+.info-box {
+  color: #315f76;
+  background: #eaf1f5;
+}
+.panel {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 8px;
+}
+@media (max-width: 640px), (pointer: coarse) {
+  :where(
+    .button,
+    .icon-button,
+    select,
+    input:not([type="checkbox"], [type="radio"])
+  ) {
+    min-height: 44px;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
-body:has(.site-header):not(:has(.alloy-app:not(.alloy-modal-content))) .app-content:not(.foundry-home-content) > main { font-size: 15px; line-height: 1.6; }
+.collection-add {
+  margin-block: 16px;
+}
+.collection-add > summary {
+  width: fit-content;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.collection-add[open] > summary {
+  margin-bottom: 16px;
+}
+@media (pointer: coarse) {
+  .collection-add > summary {
+    min-height: 44px;
+  }
+}

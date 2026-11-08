@@ -170,7 +170,7 @@ export async function statusResponse(request: Request, env: StatusEnv): Promise<
   const respond = (body: string, status = 200, tab: "status" | "incidents" = "status") => new Response(request.method === "HEAD" ? null : statusPage(body, tab), { status, headers });
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : [...PUBLIC_CRAWLER_GROUP, "Allow: /", ""].join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
-  if (/^\/(?:media|assets)\//.test(url.pathname)) return env.ASSETS.fetch(request);
+  if (/^\/(?:media|assets|fonts)\//.test(url.pathname)) return env.ASSETS.fetch(request);
   if (url.pathname === "/internal/monitor") {
     if (!authorized(request, env.PAYMENT_JOB_SECRET)) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
     const object = await env.SITEMAPS?.get(executionKey), history = await historyRecord(env.SITEMAPS);

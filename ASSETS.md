@@ -36,7 +36,7 @@ Software projects now use individually generated interface mockups, documented b
 
 ## Foundry mark
 
-The authoritative mark is the owner's supplied `../External Logos/` asset set. Its existing shapes use Foundry amber `#FFBF00`, applied through deterministic pixel and SVG edits. No artwork was generated or redrawn. `public/media/foundry-mark.webp` is a lossless conversion of the supplied transparent `png/foundry-mark-128.png`, retaining its dimensions and alpha mask. The main Foundry navigation and favicon consume this stable WebP filename. Alloy uses its own emblem and palette. Project covers, portraits, news imagery and other media are unchanged.
+The authoritative mark geometry comes from the owner's supplied `../External Logos/` asset set. Foundry and Alloy retain their distinct existing SVG marks; the application navigation, host branding and favicons use these marks in copper `#B5472E`. No artwork was generated or redrawn. Older raster exports are retained as source assets and are not used for current application branding. Project covers, portraits, news imagery and other content media are unchanged.
 
 | Supplied source | Files | Preserved properties |
 | --- | ---: | --- |
@@ -45,9 +45,9 @@ The authoritative mark is the owner's supplied `../External Logos/` asset set. I
 | `web/apple-touch-icon.png`, `web/icon-192.png`, `web/icon-512.png` | 3 | Original opaque `#111111` background and alpha; amber foreground composited using each matching transparent source's unchanged coverage |
 | `web/favicon.ico` | 1 | All 16, 32 and 48px frames; original 32-bit DIB headers, alpha bytes and AND masks |
 
-The source folder contains 16 files and sits outside the frontend Git repository. Its SVG, ICO, web PNGs and other PNG sizes are supplied exports, not additional runtime files. The frontend currently consumes only the derived WebP. Recoloring uses the existing local Sharp package for lossless image encoding and direct ICO color-byte edits; no dependency or CSS filter was added. Earlier recoloring evidence under ignored `artifacts/redesign/brand-assets-*` is historical and does not document the current amber release. The current conversion changes foreground RGB values while retaining source alpha and ICO masks. No image inspection, screenshots or separate verification pass was performed for this correction.
+The source folder contains 16 files and sits outside the frontend Git repository. The table records the original supplied export geometry and raster provenance. The redesign changes the runtime SVG fill only; paths, viewBox and dimensions remain intact. Earlier raster recoloring evidence under ignored `artifacts/redesign/brand-assets-*` is historical.
 
-Bodoni Moda, Source Serif 4 and Inter are locally bundled from their Fontsource packages under the SIL Open Font License 1.1. Bodoni Moda 600/700 is scoped to the homepage's display typography; other pages retain their current fonts. Their license texts are bundled at `public/licenses/bodoni-moda-ofl.txt`, `public/licenses/source-serif-4-ofl.txt` and `public/licenses/inter-ofl.txt`. [Bodoni Moda's upstream license](https://github.com/google/fonts/blob/main/ofl/bodonimoda/OFL.txt) permits redistribution with its license notice. Phosphor Icons are provided by `@phosphor-icons/react` under its MIT license, included at `public/licenses/phosphor-mit.txt`. No runtime remote font service is used. News images, if individually approved, retain their publisher-hosted source and attribution.
+IBM Plex Sans and IBM Plex Mono are bundled locally from Fontsource under SIL Open Font License 1.1. Their license is included at `public/fonts/OFL.txt`. The status renderer uses the same self-hosted Plex Sans files. Inter remains solely for the existing profile PDF exporter, with its license at `public/licenses/inter-ofl.txt`. Phosphor Icons retain their MIT notice at `public/licenses/phosphor-mit.txt`. No remote font service is used. Existing news imagery retains its approved source and attribution.
 
 
 ## Generated Software Previews
@@ -81,4 +81,4 @@ The complete image audit is recorded in `qa/project-image-audit.md`.
 
 ## 2026 Reference Redesign
 
-The six owner-supplied design references are in `references/redesign/`. These are design input only, excluded from Vite's public output. Their illustrated people, news, products and logos were not copied into production records or runtime assets. The existing Foundry mark is retained. Source Serif 4 replaces Anton; see `public/licenses/source-serif-4-ofl.txt`. Existing Inter and Phosphor licenses remain.
+The six owner-supplied design references are in `references/redesign/`. These are design input only, excluded from Vite's public output. Their illustrated people, news, products and logos were not copied into production records or runtime assets. The existing Foundry mark is retained. The application uses the approved IBM Plex family and the existing Foundry and Alloy vector geometry in copper. Historical reference mockups do not define runtime fonts or colors.

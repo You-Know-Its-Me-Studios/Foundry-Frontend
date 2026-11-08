@@ -1,85 +1,57 @@
-/* Alloy shares Foundry's approved visual family while retaining its workspace,
-   conversations, review tools and saved density/font preferences. */
-body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy-setup-shell)),
-:is(.alloy-app, .authentication-alloy, .alloy-setup-shell, .app-dialog[data-application="alloy"]) {
-  --bg: var(--alloy-bg, #0b1016);
-  --nav: var(--alloy-sidebar, #0d1620);
-  --panel: var(--alloy-surface, #111b24);
-  --panel2: var(--alloy-raised, #192936);
-  --surface: var(--alloy-surface, #111b24);
-  --text: var(--alloy-text, #bff2e6);
-  --muted: var(--alloy-secondary, #bff2e6d9);
-  --line: var(--alloy-border, #0c587e);
-  --border: var(--alloy-border, #0c587e);
-  --accent: var(--alloy-accent, #35c4bc);
-  --accent-hover: var(--alloy-accent-hover, #bff2e6);
-  --ink: var(--alloy-primary-ink, #0b1016);
-  --amber: var(--alloy-accent, #35c4bc);
-  --focus-ring: var(--alloy-text, #bff2e6);
-  --control-radius: var(--alloy-control-radius, 4px);
-  --popover-radius: var(--alloy-popup-radius, 4px);
-  --control-default-height: var(--alloy-button-height, 40px);
-  --control-compact-height: var(--alloy-button-height, 40px);
-  --control-large-height: var(--alloy-composer-height, 44px);
-  --control-icon-size: var(--alloy-button-height, 40px);
-  --alloy-focus: var(--alloy-text, #bff2e6);
-  --accent-soft: var(--alloy-accent-soft, #35c4bc1a);
-  --foundry-bg: var(--alloy-bg, #0b1016);
-  --foundry-nav: var(--alloy-sidebar, #0d1620);
-  --foundry-panel: var(--alloy-surface, #111b24);
-  --foundry-panel-raised: var(--alloy-raised, #192936);
-  --foundry-floating: var(--alloy-sidebar, #0d1620);
-  --foundry-text: var(--alloy-text, #bff2e6);
-  --foundry-muted: var(--alloy-secondary, #bff2e6d9);
-  --foundry-line: var(--alloy-border, #0c587e);
-  --foundry-accent: var(--alloy-accent, #35c4bc);
-  --foundry-accent-hover: var(--alloy-accent-hover, #bff2e6);
-  --foundry-selected: var(--alloy-selected, #14323b);
-  --foundry-ink: var(--alloy-primary-ink, #0b1016);
-  --foundry-radius: var(--alloy-control-radius, 4px);
-  --foundry-accent-soft: var(--alloy-accent-soft, #35c4bc1a);
-  --bento-radius: var(--alloy-panel-radius, 4px);
+/* Geometry belongs to Alloy's shell and features; shared controls inherit the root family. */
+.alloy-app {
+  font-family: var(--body);
+  color: var(--alloy-text);
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
 }
-
-body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy-setup-shell)) { background: #0b1016; color: #bff2e6; color-scheme: dark; }
-.alloy-app { font-family: var(--body); }
-.alloy-app.alloy-layout { grid-template-columns: 240px minmax(0, 1fr); }
-.alloy-app :is(h1, .alloy-page-title) { letter-spacing: -.04em; line-height: 1.15; }
-.alloy-app h2 { letter-spacing: -.03em; line-height: 1.3; }
-.alloy-app :is(.alloy-primary, .alloy-send):hover:not(:disabled) { background: var(--alloy-primary-hover); color: var(--alloy-primary-ink); border-color: var(--alloy-primary-hover); }
-.alloy-app .alloy-secondary:hover:not(:disabled) { background: var(--alloy-hover); border-color: var(--alloy-border-hover); }
-.alloy-app :is(.alloy-panel, .alloy-settings-section, .alloy-callout, .alloy-radar-row) { border-radius: var(--alloy-panel-radius); border-color: var(--alloy-border); }
-.alloy-app :is(.alloy-card, .alloy-conversation-card, .alloy-home-community) { border-radius: var(--alloy-panel-radius); background: var(--alloy-surface); }
-.alloy-app .alloy-sidebar-section-label { color: var(--alloy-secondary); font-weight: 500; letter-spacing: .04em; }
-.alloy-app .alloy-page-description { max-width: 72ch; line-height: 1.65; }
-.alloy-app :is(.alloy-search-field, .alloy-toolbar-search, .alloy-sidebar-search, .alloy-select-trigger) { background: var(--alloy-input); border-color: var(--alloy-border); }
-.alloy-app :is(.alloy-icon, .alloy-navigation-toggle, .alloy-navigation-back) { border-radius: var(--alloy-control-radius); }
-.alloy-app .page-frame { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
-.alloy-app :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline-color: var(--alloy-text); outline-offset: 3px; }
-.alloy-app .alloy-empty { border-radius: var(--alloy-panel-radius); }
-.app-dialog[data-application="alloy"] { padding: var(--alloy-panel-padding, 20px); border-radius: 4px; border-color: var(--alloy-border); background: var(--alloy-surface); font-size: var(--alloy-body-size, 15px); }
-.app-dialog[data-application="alloy"] .dialog-head { margin-bottom: 24px; }
-.app-dialog[data-application="alloy"] .dialog-head h2 { font-size: var(--alloy-section-size, 22px); letter-spacing: -.03em; }
-.app-dialog[data-application="alloy"] :is(.button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), select) { min-height: var(--alloy-button-height, 40px); border-radius: 4px; padding: 8px 12px; font-size: var(--alloy-body-size, 15px); }
-.app-dialog[data-application="alloy"] textarea { border-radius: 4px; padding: 12px; font-size: var(--alloy-body-size, 15px); line-height: 1.6; }
-.authentication-alloy { --auth-accent: var(--alloy-accent); }
-.authentication-alloy .authentication-card { border-radius: 4px; border-color: var(--alloy-border); background: var(--alloy-surface); }
-.authentication-alloy .authentication-form-content h1 { font-size: clamp(28px, 3vw, 36px); letter-spacing: -.04em; }
-.authentication-alloy :is(input, select, textarea, .button) { border-radius: 4px; }
-.authentication-alloy .authentication-form-content :is(input, select, .button) { min-height: 44px; }
-.authentication-alloy .authentication-form-content .button:not(.subtle):not(.danger) { background: var(--alloy-accent); border-color: var(--alloy-accent); color: var(--alloy-primary-ink); }
-.authentication-alloy .authentication-support { background: var(--alloy-bg); border-color: var(--alloy-border); }
-.alloy-setup-shell { background: var(--alloy-bg); color: var(--alloy-text); }
-.alloy-setup-shell .setup-shell-header { background: var(--alloy-sidebar); border-color: var(--alloy-border); }
-.alloy-setup-shell :is(.button, input:not([type="checkbox"], [type="radio"]), select, textarea) { border-radius: 4px; }
-.alloy-setup-shell .page-frame { width: calc(100% - 48px); max-width: 1320px; padding: 0; margin: 32px auto; border: 0; background: transparent; }
+.alloy-app .page-frame {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: transparent;
+}
+.app-dialog[data-application="alloy"] {
+  font-size: var(--alloy-body-size, 15px);
+  background: var(--panel);
+  color: var(--text);
+}
+.alloy-app :is(.alloy-primary, .alloy-send) {
+  color: #fff;
+  background: var(--alloy-accent);
+}
+.alloy-app :is(.alloy-primary, .alloy-send):hover {
+  background: #9d3a25;
+}
+.alloy-app :is(h1, h2, h3) {
+  letter-spacing: normal;
+  font-weight: 600;
+}
+.alloy-app h1 {
+  font-size: calc(28px * var(--alloy-font-scale, 1));
+}
+.alloy-app h2 {
+  font-size: calc(20px * var(--alloy-font-scale, 1));
+}
+.alloy-message {
+  border: 0;
+  background: transparent;
+}
+.alloy-app :is(.alloy-card, .alloy-panel) {
+  border-radius: 8px;
+}
+.alloy-app :is(button, input, select, textarea) {
+  border-radius: 6px;
+}
 @media (max-width: 899px), (pointer: coarse) {
-  .alloy-app { --alloy-button-height: 44px; --alloy-input-height: 44px; --alloy-row-height: 44px; --alloy-header-height: 60px; --alloy-composer-height: 48px; }
-  .app-dialog[data-application="alloy"] { padding: 20px; }
-  .app-dialog[data-application="alloy"] :is(.button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), select) { min-height: 44px; font-size: 16px; }
-  .authentication-alloy .authentication-form-content :is(input, select, textarea) { font-size: 16px; }
-}
-
-@media (max-width: 899px) {
-  .alloy-app.alloy-layout { grid-template-columns: minmax(0, 1fr); }
+  .alloy-app {
+    --alloy-button-height: 44px;
+    --alloy-input-height: 44px;
+    --alloy-composer-height: 48px;
+  }
+  .app-dialog[data-application="alloy"] :is(input, select, textarea) {
+    font-size: 16px;
+  }
 }

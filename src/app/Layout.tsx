@@ -1,3 +1,4 @@
+import { AdministrationNavigation } from "../prelaunch/AdminShell";
 import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
@@ -15,6 +16,7 @@ import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { workspaceContext } from "../domain/workspace-navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { layoutFamily } from "../domain/layout-family";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link, NavLink, useNavigate } from "../components/ApplicationNavigation";
 import {
@@ -170,7 +172,8 @@ function FoundryLayout() {
           /^\/projects\/[^/]+\/edit/.test(location.pathname))) && (
           <WorkspaceNavigation pending={initializing} />
         )}
-      <div className={`app-content${isHome ? " foundry-home-content" : ""}`} data-application={application}>
+      <div className={`app-content${isHome ? " foundry-home-content" : ""}${/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) ? " admin-surface" : ""}`} data-application={application} data-layout={layoutFamily(location.pathname)}>
+        {/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) && <AdministrationNavigation />}
         <main id="main">
           {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
           {account?.onboardingRequired && application === "alloy" && location.pathname !== "/onboarding" && <div className="container setup-return-navigation"><Link className="text-link" to={setupReturnDestination(location.state, application, data.session.profileId) || "/onboarding"}>Back to Account Setup</Link></div>}

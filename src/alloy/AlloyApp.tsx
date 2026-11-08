@@ -104,7 +104,7 @@ function AlloyContent() {
     return (
       <div className="alloy-app alloy-gate">
         <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
-          <img src="/media/alloy-mark.svg?v=blue" alt="" width={32} height={32} />
+          <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
           Alloy<span>by Foundry</span>
         </Link>
         <Empty
@@ -129,12 +129,16 @@ function AlloyContent() {
       </div>
     );
   const accountPage = location.pathname === alloyPath("/alloy/settings/account") ? <AccountSettings /> : location.pathname === alloyPath("/alloy/settings/security") ? <Security /> : location.pathname === alloyPath("/alloy/settings/agreements") ? <Agreements /> : undefined;
-  if (accountPage) return <div className="alloy-app"><header className="alloy-account-header alloy-page"><Link className="alloy-wordmark" to={alloyPath("/alloy")}>Alloy<span>by Foundry</span></Link></header><main className="alloy-page" id="alloy-main">{accountPage}</main></div>;
+  if (accountPage) return <AlloyPreferencesProvider key={person.id}><AlloyAccountSurface>{accountPage}</AlloyAccountSurface></AlloyPreferencesProvider>;
   return (
     <AlloyPreferencesProvider key={person.id}>
       <AlloyMembershipBoundary><Shell /></AlloyMembershipBoundary>
     </AlloyPreferencesProvider>
   );
+}
+function AlloyAccountSurface({children}:{children:ReactNode}) {
+  const {preferences:{appearance}}=useAlloyPreferences();
+  return <div className="alloy-app" data-font-scale={appearance.textSize} data-density={appearance.density} data-reduced-motion={appearance.reducedMotion ? "true" : "false"}><header className="alloy-account-header alloy-page"><Link className="alloy-wordmark" to={alloyPath("/alloy")}><img src="/media/alloy-mark.svg?v=copper" width={28} height={28} alt=""/>Alloy<span>by Foundry</span></Link></header><main className="alloy-page" id="alloy-main">{children}</main></div>;
 }
 function focusConversationRequest(id: string) {
   const target = document.getElementById(`alloy-request-${id}`);
@@ -341,7 +345,7 @@ function Shell() {
       <a className="alloy-skip" href="#alloy-main">
         Skip to content
       </a>
-      <Link className="alloy-shell-brand" to={alloyPath("/alloy")} aria-label="Alloy Home Base"><img src="/media/alloy-mark.svg?v=blue" alt="" width={32} height={32} /><span>alloy</span></Link>
+      <Link className="alloy-shell-brand" to={alloyPath("/alloy")} aria-label="Alloy Home Base"><img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} /><span>alloy</span></Link>
       <header className="alloy-toolbar alloy-context-toolbar" data-context-pending={contextPending || undefined} aria-busy={contextPending || undefined}>
         {mobileNavigation}
         <nav className="alloy-context-path" aria-label="Current Location">{crumbs.map((crumb,index)=><span className="alloy-breadcrumb" key={`${index}:${crumb.label}`}>{index>0&&<span aria-hidden="true">/</span>}{crumb.to&&index<crumbs.length-1?<Link to={crumb.to}>{crumb.label}</Link>:<strong>{crumb.label}</strong>}</span>)}</nav>

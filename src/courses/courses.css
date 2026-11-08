@@ -10,7 +10,7 @@
 .course-checkbox input[type=checkbox] { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; accent-color: var(--accent); }
 .course-checkbox label > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .course-files { margin: 16px 0 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.course-file-status { list-style: none; padding: 0; display: grid; gap: 8px; font-size: 12px; }
+.course-file-status { list-style: none; padding: 0; display: grid; gap: 8px; font-size: 13px; }
 .course-file-status li { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .course-media-picker { min-width: 0; }
 .course-media-preview { display: grid; gap: 12px; justify-items: start; margin: 12px 0; }
@@ -28,7 +28,7 @@
 .course-instruction :is(ul,ol) { padding-inline-start: 1.5em; }
 .course-instruction li + li { margin-top: .5em; }
 .course-instruction pre { max-width: 100%; overflow-x: auto; padding: 16px; background: var(--panel2); border: 1px solid var(--line); }
-.course-instruction code { font-family: monospace; }
+.course-instruction code { font-family: "IBM Plex Mono",monospace; }
 @media(max-width:767px) { .course-page-heading { flex-wrap: wrap; gap: 16px; } .course-question-editor { padding: 16px; } .course-answer-editor { grid-template-columns: 20px minmax(0, 1fr); } .course-answer-editor > button { grid-column: 2; } }
 @media(max-width:767px), (pointer:coarse) { .course-editor .course-checkbox label { min-height: 44px; } }
 

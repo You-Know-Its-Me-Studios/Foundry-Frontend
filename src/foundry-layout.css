@@ -1,55 +1,62 @@
-/* Foundry owns its gutters once; nested page containers fill that space.
-   Alloy has a separate shell and never receives these layout tokens. */
-.app-content[data-application="foundry"],
-.site-header,
-.workspace-navigation {
-  --foundry-layout-gutter: clamp(24px, 2.2vw, 32px);
-}
-
 .app-content[data-application="foundry"] {
   --foundry-layout-width: 100%;
-  --foundry-layout-max-width: none;
-  --foundry-gutter: var(--foundry-layout-gutter);
-  --page-gutter: var(--foundry-layout-gutter);
-  width: 100%;
-  max-width: none;
+  --foundry-layout-max-width: 1200px;
+  --foundry-layout-gutter: clamp(16px, 3vw, 32px);
   min-width: 0;
-}
-
-.app-content[data-application="foundry"]:not(.foundry-home-content) {
   padding-inline: var(--foundry-layout-gutter);
 }
-
 .app-content[data-application="foundry"] > main {
-  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
   min-width: 0;
-}
-
-.app-content[data-application="foundry"] :is(.container, .my-files[data-application="foundry"]) {
   width: 100%;
-  max-width: none;
-  min-width: 0;
 }
-
-.app-content[data-application="foundry"] .my-files[data-application="foundry"] {
-  padding-inline: 0;
+.app-content[data-application="foundry"]:has(.workspace-frame) > main {
+  max-width: 1440px;
 }
-
-/* Reading measures and form limits belong to their content, not the page shell. */
-.app-content[data-application="foundry"] .container.narrow > form {
+.app-content .container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+.container.narrow {
   max-width: 760px;
 }
-
-.app-content[data-application="foundry"] :is(.browse-results, .account-page-content, .page-frame-content) {
+.browse-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+}
+.browse-grid,
+.project-grid:not(.two),
+.course-catalog-grid,
+.learning-grid,
+.storefront-gallery,
+.market-library-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 24px;
+}
+.browse-grid > * {
+  max-width: 400px;
+}
+.browse-results {
   min-width: 0;
 }
-
-.app-content[data-application="foundry"] :is(.browse-grid, .course-catalog-grid, .learning-grid, .project-grid:not(.two), .storefront-gallery, .market-library-grid) {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+@media (max-width: 800px) {
+  .browse-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-@media (min-width: 801px) {
-  .app-content[data-application="foundry"] .browse-layout {
-    grid-template-columns: 248px minmax(0, 1fr);
-  }
+:is(
+    .project-grid:not(.two),
+    .course-catalog-grid,
+    .learning-grid,
+    .storefront-gallery,
+    .market-library-grid
+  )
+  > * {
+  max-width: 400px;
+  width: 100%;
 }

@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight, Check } from "@phosphor-icons/react";
+import { ArrowRight, Check } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import { notificationServices } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
@@ -9,21 +9,6 @@ import { NotificationEventIcon, notificationAge } from "../components/Notificati
 import { Empty, ErrorBox, PageHead } from "../components/ui";
 import "./foundry-notifications.css";
 import { isDemoMode } from "../services/api";
-
-function destinationLabel(href: string, alloy: boolean) {
-  if (alloy) return "Open in Alloy";
-  const path = href.split(/[?#]/, 1)[0];
-  if (/^\/workspace\/offers\//.test(path)) return "Review Offer";
-  if (/^\/workspace\/applications\//.test(path)) return "Review Application";
-  if (path === "/workspace/recruitment") return "View Recruitment";
-  if (/^\/marketplace\/orders\//.test(path)) return "View Order";
-  if (path === "/workspace/billing") return "View Billing";
-  if (path === "/workspace/library") return "Your Library";
-  if (/^\/projects\/[^/]+/.test(path)) return "View Project";
-  if (/^\/marketplace\/products\//.test(path)) return "View Product";
-  if (/^\/learning\/courses\//.test(path)) return "View Course";
-  return "View Update";
-}
 
 export function Notifications() {
   const read = useNotificationRead();
@@ -77,11 +62,10 @@ export function Notifications() {
       {items.length ? (
         <div className="notification-center-groups">{groups.filter(group => group.items.length).map(group => <section key={group.title} aria-label={group.title}><h2>{group.title}</h2><div className="notification-list">{group.items.map(n => {
           const href = alloyDestination(n.href);
-          const action = destinationLabel(n.href, !!href);
+
           const content = <><span className="notification-center-icon"><NotificationEventIcon kind={n.kind} size={25} /></span><span className="notification-center-copy"><strong>{n.title}</strong><span>{n.body}</span></span></>;
           return <article key={n.id} className={`notification-center-item${n.read ? "" : " unread"}`}>
             {href ? <a className="notification-center-destination" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${n.title} (opens in a new tab)`} onClick={() => { void read.markRead(n.id); }} onAuxClick={event => { if (event.button === 1) void read.markRead(n.id); }}>{content}</a> : <Link className="notification-center-destination" to={n.href} onClick={() => { if (!n.read) void read.markRead(n.id); }}>{content}</Link>}
-            {href ? <a className="button subtle notification-center-action" href={href} target="_blank" rel="noopener noreferrer" onClick={() => { void read.markRead(n.id); }}>{action}<ArrowUpRight size={16} aria-hidden="true" /></a> : <Link className="button subtle notification-center-action" to={n.href} onClick={() => { if (!n.read) void read.markRead(n.id); }}>{action}</Link>}
             <div className="notification-center-status"><time dateTime={n.createdAt} title={new Date(n.createdAt).toLocaleString()}>{notificationAge(n.createdAt, Date.now())}</time>{!n.read && <button type="button" className="notification-center-read" aria-label="Mark Read" disabled={read.markingAll} onClick={() => void read.markRead(n.id)}><Check size={20} aria-hidden="true" /></button>}</div>
           </article>;
         })}</div></section>)}</div>

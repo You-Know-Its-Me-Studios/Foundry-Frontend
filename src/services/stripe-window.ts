@@ -5,14 +5,14 @@ export async function openStripeWindow(load: () => Promise<{ url?: string }>, ac
   tab.opener = null;
   const doc = tab.document;
   doc.title = "Opening Stripe — Foundry";
-  doc.documentElement.style.colorScheme = "dark";
-  doc.body.style.cssText = "margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1218;color:#b8e8e0;font:16px/1.6 system-ui,sans-serif";
+  doc.documentElement.style.colorScheme = "light";
+  doc.body.style.cssText = "margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F2EB;color:#1F2623;font:16px/1.6 system-ui,sans-serif";
   const panel = doc.createElement("main"); panel.style.cssText = "max-width:420px;padding:32px";
-  const brand = doc.createElement("img"); brand.src = new URL("/media/foundry-mark.svg?v=blue", window.location.origin).href; brand.alt = "Foundry"; brand.width = 44; brand.height = 44;
+  const brand = doc.createElement("img"); brand.src = new URL("/media/foundry-mark.svg?v=copper", window.location.origin).href; brand.alt = "Foundry"; brand.width = 44; brand.height = 44;
   const heading = doc.createElement("h1"); heading.style.cssText = "font-size:24px;margin:20px 0 8px"; heading.textContent = "Opening Stripe…";
   const message = doc.createElement("p"); message.textContent = "Preparing your secure Stripe setup.";
   const back = doc.createElement("button"); back.type = "button"; back.textContent = "Return to Foundry"; back.hidden = true;
-  back.style.cssText = "padding:10px 16px;border:0;border-radius:4px;background:#2dbdb7;color:#071318;font:inherit;cursor:pointer";
+  back.style.cssText = "padding:10px 16px;border:0;border-radius:6px;background:#B5472E;color:#FFFFFF;font:inherit;cursor:pointer";
   back.onclick = () => { window.focus(); tab.close(); };
   panel.append(brand, heading, message, back); doc.body.replaceChildren(panel);
   try {

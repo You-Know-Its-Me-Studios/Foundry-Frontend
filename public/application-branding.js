@@ -14,8 +14,8 @@
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
     icon.rel = "icon";
-    icon.type = "image/png";
-    icon.href = alloy ? "/media/alloy-favicon.png?v=blue" : "/media/foundry-favicon.png?v=blue";
+    icon.type = "image/svg+xml";
+    icon.href = alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-mark.svg?v=copper";
   }
   window.applyApplicationBranding = apply;
   const shared = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(location.pathname.toLowerCase());

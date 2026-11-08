@@ -10,6 +10,6 @@
 .saved-gallery .browse-media > img { width: 100%; height: 100%; object-fit: cover; }
 .saved-gallery .browse-media-product > img { object-fit: contain; }
 .saved-gallery .browse-media { border-radius: 0 0 var(--foundry-radius, 10px) var(--foundry-radius, 10px); }
-.saved-gallery .browse-card-title h2 { font-family: var(--body); font-size:20px; font-weight: 600; }
+.saved-gallery .browse-card-title h2 { font-family:var(--body); font-size:20px; font-weight: 600; }
 .saved-gallery .browse-card-description { line-height: 1.3; }
 @media(max-width:760px) { .bookmarks-related-links { width: 100%; margin:0 0 10px; } .bookmarks-count { font-size:18px; } .saved-gallery .browse-media { height: auto; aspect-ratio: 1.8; } }

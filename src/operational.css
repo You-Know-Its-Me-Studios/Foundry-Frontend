@@ -6,11 +6,11 @@
 .operational-page :is(.market-support-layout > aside > h2,.market-form > h2,.market-form > h3),
 .operational-section :is(h2,h3),
 .management-page :is(.section-heading h2,.section-heading h3,.manage-split > section > h2,.panel > h2,.detail-section > h2) {
-  font-family: var(--body);
+  font-family:var(--body);
   font-size:18px;
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -.02em;
+  letter-spacing: normal;
 }
 .operational-section,
 .operational-page > .panel,
@@ -54,7 +54,7 @@
 .operational-page .project-membership-panel h3 { font:600 16px/1.4 var(--body); }
 .section-navigation { margin-bottom:16px; }
 .section-navigation-strip { display: flex; flex-wrap: wrap; gap:4px; padding:4px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 10px); background: var(--bg); }
-.section-navigation-strip > :is(a,button) { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding:8px 12px; border: 0; border-radius: var(--foundry-radius, 7px); background: transparent; color: var(--muted); font:500 13px/1.4 var(--body); text-decoration: none; }
+.section-navigation-strip > :is(a,button) { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding:8px 12px; border: 0; border-radius: var(--foundry-radius, 7px); background: transparent; color: var(--muted); font:500 13px/1.4 var(--body); text-decoration: none; }
 .section-navigation-strip > :is(a,button):hover { color: var(--text); background: var(--panel); }
 .section-navigation-strip > :is([aria-current="page"],[aria-pressed="true"]) { color: var(--text); background: var(--panel2); box-shadow: 0 0 0 1px var(--line); }
 .section-navigation-compact { display: none; }
@@ -71,7 +71,7 @@
 @media (max-width: 760px) {
   .app-content .workspace-main > .operational-page { width: 100%; padding:0; margin:0; }
   .section-navigation-strip { display: none; }
-  .section-navigation-compact { display: grid; gap:7px; font:500 12px/1.4 var(--body); color: var(--muted); }
+  .section-navigation-compact { display: grid; gap:7px; font:500 13px/1.4 var(--body); color: var(--muted); }
   .section-navigation-compact select { width: 100%; color: var(--text); min-height: 44px; }
   .section-navigation { margin-bottom:16px; }
   .operational-section,.operational-page > .panel,.management-page :is(.panel,.manage-split > section) { padding:16px; margin-bottom:16px; }

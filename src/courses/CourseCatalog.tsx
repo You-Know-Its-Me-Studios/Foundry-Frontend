@@ -268,7 +268,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
   );
 }
 export function CoursePagination({ page, next, pending, onPage, total, pageSize = 12 }: { page: number; next?: number; pending: boolean; onPage: (page: number) => void; total?: number; pageSize?: number }) {
-  if (total === undefined && page === 1 && !next) return null;
+  if (page === 1 && !next && (total === undefined || total <= pageSize)) return null;
   return <nav className="pagination course-pagination" aria-label="Course Pages">{total !== undefined && <span className="course-page-count">{total ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)} of ${total} courses` : "0 courses"}</span>}<div className="actions"><button type="button" className="button subtle" aria-label="Previous Course Page" disabled={page <= 1 || pending} onClick={() => onPage(page - 1)}><ArrowLeft size={15} /><span className="sr-only">Previous</span></button><span aria-current="page" className="course-current-page">{page}</span><button type="button" className="button subtle" aria-label="Next Course Page" disabled={!next || pending} onClick={() => next && onPage(next)}><ArrowRight size={15} /><span className="sr-only">Next</span></button></div></nav>;
 }
 export function CourseBookmarkButton({ course, onChange }: { course: Pick<CourseCatalogueItem, "id" | "title" | "saved">; onChange: (active: boolean) => void }) {

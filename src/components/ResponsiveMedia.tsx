@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState, type ImgHTMLAttributes, type ReactNode } from "react";
+import { usePublicApiBase } from "../app/publicPresentation";
 import { AppContext } from "../app/state";
 import type { MediaAttachment } from "../domain/models";
 import { API_BASE, isLocalMockMode } from "../services/api";
@@ -8,6 +9,7 @@ import { mediaCrossOrigin } from "../services/mediaPresentation";
 /** Sources are delivery endpoints, never evidence that a viewer is authorized. */
 export function useMediaSource(mediaId?: string, source?: string, width = 768, supplied?: MediaAttachment, attempt = 0) {
   const app = useContext(AppContext);
+  const apiBase = usePublicApiBase() || API_BASE;
   const media = supplied || app?.data.media.find(item => item.id === mediaId);
   const application = app?.application || currentApplication();
   const legacy = isLocalMockMode;
@@ -23,7 +25,7 @@ export function useMediaSource(mediaId?: string, source?: string, width = 768, s
   }, [legacy, mediaId, app?.services, identity]);
   const path = (pixels: number) => publicImage
     ? `/presentation-images/${encodeURIComponent(mediaId!)}/${encodeURIComponent(image.version)}/${pixels}.webp`
-    : `${API_BASE}/media/${encodeURIComponent(mediaId!)}/image/${pixels}?app=${application}`;
+    : `${apiBase}/media/${encodeURIComponent(mediaId!)}/image/${pixels}?app=${application}`;
   const candidates = image?.variants.filter(item => item.width > 0).sort((a, b) => a.width - b.width);
   const selected = candidates?.find(item => item.width >= width) || candidates?.at(-1);
   return {

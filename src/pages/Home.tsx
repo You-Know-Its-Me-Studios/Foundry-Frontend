@@ -3,7 +3,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useRouteData } from "../app/data";
 import { useApp, usePerson } from "../app/state";
-import { Badge, ErrorBox, ProjectMedia } from "../components/ui";
+import { Badge, ErrorBox, ProjectMedia, PersonCard } from "../components/ui";
 import { authenticationPath } from "../domain/application";
 import { projectCoverMediaId } from "../domain/project-media";
 import { homeProjects, projectSearchPath } from "../domain/home";
@@ -14,7 +14,7 @@ import { NextSteps } from "../onboarding/NextSteps";
 import { isDemoMode } from "../services/api";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
 
-function ProjectSpotlight({ project }: { project: Project }) {
+function ProjectSpotlight({ project, needed = [] }: { project: Project; needed?: string[] }) {
   const image = projectCoverMediaId(project) || project.cover;
   return (
     <article
@@ -28,10 +28,10 @@ function ProjectSpotlight({ project }: { project: Project }) {
           <p className="foundry-home-kicker">Project Spotlight</p>
           {project.demo && <Badge>Demo</Badge>}
         </div>
-        <h3>
+        <h2>
           <Link to={`/projects/${project.id}`}>{project.name}</Link>
-        </h3>
-        {project.tagline && <p>{project.tagline}</p>}
+        </h2>
+        {project.tagline && <p>{project.tagline}</p>}{needed.length > 0 && <p className="foundry-spotlight-contribution">Open Roles: {needed.join(" · ")}</p>}
         <Link className="foundry-home-link" to={`/projects/${project.id}`}>
           View project <ArrowUpRight size={18} />
         </Link>
@@ -65,6 +65,7 @@ export function Home() {
       start={start}
       alloy={alloy}
       hero={<HomeHero start={start} />}
+      people={data.profiles.filter(profile => profile.visibility === "public" && !excludedPeople.includes(profile.id)).slice(0,3).map(profile => <PersonCard key={profile.id} person={profile}/>)}
       nextSteps={<NextSteps key={data.session.profileId || "public"} />}
       query={query}
       onQueryChange={(event) => setQuery(event.target.value)}
@@ -98,6 +99,7 @@ export function Home() {
           <ProjectSpotlight
             key={spotlight.project.id}
             project={spotlight.project}
+            needed={data.roles.filter(role => role.projectId === spotlight.project.id && role.status === "open").map(role => role.title).slice(0,3)}
           />
         ) : (
           <div className="foundry-home-load-state">

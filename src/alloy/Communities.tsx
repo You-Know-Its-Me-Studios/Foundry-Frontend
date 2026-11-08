@@ -537,7 +537,7 @@ function SpaceCreation() {
               joiningPolicy: submitted.joiningPolicy,
               listingVisibility: submitted.listingVisibility,
               template: submitted.template,
-              accent: "#FFBF00",
+              accent: "#B5472E",
             });
       } catch (error) {
         if (

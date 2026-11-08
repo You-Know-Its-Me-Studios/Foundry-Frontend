@@ -39,7 +39,7 @@ html[data-experience="live"] .live-active-filters button {
   border: 1px solid var(--line);
   padding: 7px 10px;
   background: var(--bg);
-  font-size: 12px;
+  font-size: 13px;
 }
 html[data-experience="live"] .checklist-link {
   color: inherit;

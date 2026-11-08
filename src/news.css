@@ -5,7 +5,7 @@
   display: flex;
   flex-wrap: wrap;
   gap:4px 14px;
-  font:12px/1.6 var(--body);
+  font:13px/1.6 var(--body);
   color: var(--muted);
   margin-bottom:8px;
 }
@@ -52,7 +52,7 @@
   gap:4px 7px;
   color: var(--muted);
   margin-top:12px;
-  font-size:12px;
+  font-size:13px;
   line-height: 1.6;
 }
 .news-license > span {
@@ -67,7 +67,7 @@
   height: auto;
 }
 .news-image figcaption {
-  font-size:12px;
+  font-size:13px;
   color: var(--muted);
   margin-top:7px;
 }
@@ -96,7 +96,7 @@
 .news-topics button[aria-pressed="true"] {
   border-bottom-color: var(--accent);
   background: transparent;
-  color: var(--accent);
+  color: var(--foundry-selected-text);
 }
 .news-count {
   color: var(--muted);

@@ -13,10 +13,10 @@ it("preserves authorized initial titles and supports meaningful client titles wi
   expect(document.title).toBe("Projects | Foundry");
   apply()("/people", document, "People | Foundry");
   expect(document.title).toBe("People | Foundry");
-  expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain("foundry-favicon.png");
+  expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain("foundry-mark.svg");
   apply()("/workspace/security", document, "Security | Foundry");
   expect(document.title).not.toContain("People");
   apply()("/alloy", document, "Ignored Foundry Title");
   expect(document.title).toBe("Alloy");
-  expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain("alloy-favicon.png");
+  expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain("alloy-mark.svg");
 });

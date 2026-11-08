@@ -181,18 +181,7 @@ export function ArtifactCreator({
               <option value="file">Plain Text File</option>
             </Select>
           </Field>
-          <Field label="Sharing Purpose">
-            <Select
-              value={intent}
-              onChange={(e) => setIntent(e.target.value)}
-            >
-              {Object.entries(intentLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </Field></div>
+</div>
           {kind === "text" || kind === "code" ? (
             <Field label={kind === "code" ? "Code" : "Text"}>
               <textarea
@@ -220,6 +209,18 @@ export function ArtifactCreator({
           {media && <p className="alloy-muted">{media.name} uploaded</p>}
           {!["text", "code"].includes(kind) && <button type="button" className="text-link" onClick={() => setExistingFiles(true)}>Choose From My Files</button>}
           {existingFiles && <ExistingFilePicker accept={kind === "image" ? ["image/png", "image/jpeg", "image/webp", "image/gif"] : ["text/plain", "text/markdown"]} close={() => setExistingFiles(false)} choose={row => { supersedeUpload(); setMedia({ id: row.id, name: row.name }); if (!title) setTitle(row.name.slice(0, 100)); setExistingFiles(false); }} />}
+          <Field label="Sharing Purpose">
+            <Select
+              value={intent}
+              onChange={(e) => setIntent(e.target.value)}
+            >
+              {Object.entries(intentLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <details className="alloy-contribution-context"><summary><CaretDown size={18} />Context (Optional)</summary><Field label="Context">
             <textarea
               rows={2}

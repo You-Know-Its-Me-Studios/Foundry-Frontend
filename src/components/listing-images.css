@@ -10,7 +10,7 @@
 .listing-image-list li { min-width:0; border:1px solid var(--line); border-radius:var(--foundry-radius, 9px); overflow:hidden; }
 .listing-image-list li > img { width:100%; height:auto; aspect-ratio:2.5; object-fit:cover; display:block; }
 .listing-image-actions { display:flex; align-items:center; gap:4px; padding:8px; }
-.listing-image-actions span { flex:1; font-size:12px; }
+.listing-image-actions span { flex:1; font-size:13px; }
 .listing-image-actions .icon-button { flex:none; }
 .listing-image-upload { border:0; padding:0; margin:0; min-width:0; }
 @media(max-width:600px) { .listing-image-list { grid-template-columns:repeat(2,minmax(0,1fr)); } .listing-image-actions { flex-wrap:wrap; } .listing-image-actions span { flex-basis:100%; } }

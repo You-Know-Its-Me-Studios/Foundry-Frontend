@@ -121,7 +121,27 @@ export function MarketplaceStore() {
                   )}
                 </div>
               </div>
-            </header>
+            <button
+                  className="button subtle"
+                  aria-pressed={s.following}
+                  disabled={task.pending}
+                  onClick={() =>
+                    person
+                      ? void task.run(async () => {
+                          await market.follow(s.id, !s.following);
+                          await state.refresh();
+                        })
+                      : navigate(
+                          authenticationPath(
+                            "/sign-in",
+                            "foundry",
+                            location.pathname + location.search + location.hash,
+                          ),
+                        )
+                  }
+                >
+                  {s.following ? "Unfollow Creator" : "Follow Creator"}
+                </button></header>
             {s.visibility === "private" && (
               <p className="info-box">
                 Draft Storefront · This preview is limited to authorized
@@ -279,27 +299,7 @@ export function MarketplaceStore() {
                     <p className="preserve-lines">{s.sellerDisclosure}</p>
                   )}
                 </section>
-                <button
-                  className="button subtle"
-                  aria-pressed={s.following}
-                  disabled={task.pending}
-                  onClick={() =>
-                    person
-                      ? void task.run(async () => {
-                          await market.follow(s.id, !s.following);
-                          await state.refresh();
-                        })
-                      : navigate(
-                          authenticationPath(
-                            "/sign-in",
-                            "foundry",
-                            location.pathname + location.search + location.hash,
-                          ),
-                        )
-                  }
-                >
-                  {s.following ? "Unfollow Creator" : "Follow Creator"}
-                </button>
+
               </section>
             )}
           </>

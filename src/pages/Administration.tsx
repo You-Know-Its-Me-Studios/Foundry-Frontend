@@ -175,37 +175,7 @@ export function Administration() {
           </Link>
         }
       />
-            <nav className="tab-bar wrapped-tabs" aria-label="Administration">
-              {[
-                "overview",
-                "resources",
-                "orders",
-                "credits",
-                "inventory",
-                "campaigns",
-                "sponsorships",
-                "reports",
-                "audit",
-              ].map((t) => (
-                <button
-                  className={tab === t ? "active" : ""}
-                  aria-pressed={tab === t}
-                  onClick={() => setParams({ tab: t })}
-                  key={t}
-                >
-                  {t === "overview"
-                    ? "Business Activity"
-                    : t === "orders"
-                      ? "Orders & Refunds"
-                      : t === "credits"
-                        ? "Project Bid Adjustments"
-                        : t === "reports"
-                          ? "Reports"
-                          : label(t)}
-                </button>
-              ))}
-              <Link to="/administration/marketplace">Marketplace</Link>
-            </nav>
+
       <DataState
         loading={state.loading} hasData={state.data !== undefined}
         error={state.error}

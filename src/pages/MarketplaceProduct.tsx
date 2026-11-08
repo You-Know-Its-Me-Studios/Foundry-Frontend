@@ -237,7 +237,198 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 </Link>
               </p>
             )}
-            <div className="market-product-layout">
+            <div className="market-product-layout"><aside className="market-purchase commerce-purchase-panel">
+                <h2>
+                  {p.pricing === "pay-what-you-want"
+                    ? "Pay What You Want"
+                    : p.pricing === "free"
+                      ? "Free"
+                      : money(option?.price || 0)}
+                </h2>
+                <Field label="License" labelHidden>
+                  <select
+                    value={licenseId}
+                    onChange={(event) => {
+                      setLicenseId(event.target.value);
+                      const chosen = p.licenses.find(
+                        (item) => item.id === event.target.value,
+                      );
+                      setAmount(String((chosen?.price || 0) / 100));
+                    }}
+                  >
+                    {p.licenses.map((item) => (
+                      <option value={item.id} key={item.id}>
+                        {d.licenses.find(
+                          (template) => template.id === item.kind,
+                        )?.title ||
+                          item.upstreamName ||
+                          "License"}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                {license?.text && (
+                  <p className="commerce-license-excerpt">{license.text}</p>
+                )}
+                {p.pricing === "pay-what-you-want" && (
+                  <Field
+                    label="Your Price (USD)"
+                    hint={
+                      option?.minimum
+                        ? `Creator's stated minimum: ${money(option.minimum)}.`
+                        : "Choose the amount you want to pay, including zero."
+                    }
+                    required
+                  >
+                    <input
+                      inputMode="decimal"
+                      type="number"
+                      min={(option?.minimum || 0) / 100}
+                      step="0.01"
+                      value={amount}
+                      onChange={(event) => setAmount(event.target.value)}
+                    />
+                  </Field>
+                )}
+                {p.pricing !== "free" &&
+                  !(
+                    p.pricing === "pay-what-you-want" && Number(amount) === 0
+                  ) && (
+                    <MarketCapability
+                      kind="payment"
+                      available={d.paidAvailable}
+                      reason={d.paymentReason}
+                    />
+                  )}
+                <div className="commerce-purchase-actions">
+                  <button
+                    className="button"
+                    disabled={unavailable}
+                    onClick={() =>
+                      signedAction(async () => {
+                        await market.addCart(selectedLine());
+                        navigate("/marketplace/cart");
+                      })
+                    }
+                  >
+                    {p.releaseState === "preorder"
+                      ? "Add Preorder to Cart"
+                      : "Add to Cart"}
+                  </button>
+                  <button
+                    className="button subtle"
+                    disabled={unavailable}
+                    onClick={() =>
+                      signedAction(async () =>
+                        setQuote(
+                          await market.quote({
+                            storefrontId: d.store.id,
+                            kind:
+                              p.releaseState === "preorder"
+                                ? "preorder"
+                                : "purchase",
+                            lines: [selectedLine()],
+                          }),
+                        ),
+                      )
+                    }
+                  >
+                    {p.releaseState === "preorder"
+                      ? "Review Preorder"
+                      : "Buy Now"}
+                  </button>
+                </div>
+                <div className="commerce-purchase-metadata">
+                  <p>
+                    <Cube size={20} />
+                    {marketLabel(p.releaseState)}
+                    {d.releases[0]?.version && <> · v{d.releases[0].version}</>}
+                  </p>
+                  <p>
+                    <FileText size={20} />
+                    Digital Product
+                  </p>
+                  <p>
+                    <DateLabel value={p.updatedAt} />
+                  </p>
+                </div>
+                <details className="commerce-license-terms">
+                  <summary>View License</summary>
+                  <p className="preserve-lines">{license?.text}</p>
+                  {option?.attribution && (
+                    <p>Required Attribution: {option.attribution}</p>
+                  )}
+                  <p>{marketLabel(p.updatePolicy.kind)}</p>
+                </details>
+                <details>
+                  <summary>
+                    {d.refunds.find((policy) => policy.id === p.refundPolicyId)
+                      ?.title || "Refund Policy"}
+                  </summary>
+                  <p>
+                    {
+                      d.refunds.find((policy) => policy.id === p.refundPolicyId)
+                        ?.text
+                    }
+                  </p>
+                </details>
+                {p.releaseState === "preorder" && (
+                  <p className="info-box">
+                    Not Charged Yet · Announced{" "}
+                    <DateLabel value={p.releaseDate!} />
+                    <br />
+                    Your payment is collected when the promised product is
+                    available.
+                  </p>
+                )}
+                {d.acquired && (
+                  <Link className="button subtle" to="/workspace/library">
+                    Open Your Library
+                  </Link>
+                )}
+                {d.playables?.map((file) => (
+                  <button
+                    className="button subtle"
+                    key={file.id}
+                    disabled={
+                      task.pending ||
+                      (file.acquisitionRequired && !d.acquired && !preview)
+                    }
+                    onClick={() =>
+                      file.signInRequired && !person ? signIn() : setPlay(file)
+                    }
+                  >
+                    {file.kind === "demo"
+                      ? "Play Demo"
+                      : file.acquisitionRequired && !d.acquired
+                        ? "Acquire to Play"
+                        : "Play Product"}
+                  </button>
+                ))}
+                <ErrorBox error={task.error} />
+                <div className="market-purchase-secondary">
+                  <Link
+                    className="text-link"
+                    to={`/workspace/marketplace-support?product=${id}`}
+                  >
+                    Product Support
+                  </Link>
+                  <Link
+                    className="text-link"
+                    to={`/workspace/marketplace-support?product=${id}&kind=rights`}
+                  >
+                    Report a Problem
+                  </Link>
+                  {person?.id === p.ownerId && (
+                    <Link
+                      className="text-link"
+                      to={`/workspace/marketplace/products/${id}`}
+                    >
+                      Manage Product
+                    </Link>
+                  )}
+                </div>
+              </aside>
               <div className="commerce-product-main">
                 <div className="commerce-product-gallery">
                   <div className="commerce-product-preview">
@@ -589,198 +780,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </section>
                 )}
               </div>
-              <aside className="market-purchase commerce-purchase-panel">
-                <h2>
-                  {p.pricing === "pay-what-you-want"
-                    ? "Pay What You Want"
-                    : p.pricing === "free"
-                      ? "Free"
-                      : money(option?.price || 0)}
-                </h2>
-                <Field label="License" labelHidden>
-                  <select
-                    value={licenseId}
-                    onChange={(event) => {
-                      setLicenseId(event.target.value);
-                      const chosen = p.licenses.find(
-                        (item) => item.id === event.target.value,
-                      );
-                      setAmount(String((chosen?.price || 0) / 100));
-                    }}
-                  >
-                    {p.licenses.map((item) => (
-                      <option value={item.id} key={item.id}>
-                        {d.licenses.find(
-                          (template) => template.id === item.kind,
-                        )?.title ||
-                          item.upstreamName ||
-                          "License"}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                {license?.text && (
-                  <p className="commerce-license-excerpt">{license.text}</p>
-                )}
-                {p.pricing === "pay-what-you-want" && (
-                  <Field
-                    label="Your Price (USD)"
-                    hint={
-                      option?.minimum
-                        ? `Creator's stated minimum: ${money(option.minimum)}.`
-                        : "Choose the amount you want to pay, including zero."
-                    }
-                    required
-                  >
-                    <input
-                      inputMode="decimal"
-                      type="number"
-                      min={(option?.minimum || 0) / 100}
-                      step="0.01"
-                      value={amount}
-                      onChange={(event) => setAmount(event.target.value)}
-                    />
-                  </Field>
-                )}
-                {p.pricing !== "free" &&
-                  !(
-                    p.pricing === "pay-what-you-want" && Number(amount) === 0
-                  ) && (
-                    <MarketCapability
-                      kind="payment"
-                      available={d.paidAvailable}
-                      reason={d.paymentReason}
-                    />
-                  )}
-                <div className="commerce-purchase-actions">
-                  <button
-                    className="button"
-                    disabled={unavailable}
-                    onClick={() =>
-                      signedAction(async () => {
-                        await market.addCart(selectedLine());
-                        navigate("/marketplace/cart");
-                      })
-                    }
-                  >
-                    {p.releaseState === "preorder"
-                      ? "Add Preorder to Cart"
-                      : "Add to Cart"}
-                  </button>
-                  <button
-                    className="button subtle"
-                    disabled={unavailable}
-                    onClick={() =>
-                      signedAction(async () =>
-                        setQuote(
-                          await market.quote({
-                            storefrontId: d.store.id,
-                            kind:
-                              p.releaseState === "preorder"
-                                ? "preorder"
-                                : "purchase",
-                            lines: [selectedLine()],
-                          }),
-                        ),
-                      )
-                    }
-                  >
-                    {p.releaseState === "preorder"
-                      ? "Review Preorder"
-                      : "Buy Now"}
-                  </button>
-                </div>
-                <div className="commerce-purchase-metadata">
-                  <p>
-                    <Cube size={20} />
-                    {marketLabel(p.releaseState)}
-                    {d.releases[0]?.version && <> · v{d.releases[0].version}</>}
-                  </p>
-                  <p>
-                    <FileText size={20} />
-                    Digital Product
-                  </p>
-                  <p>
-                    <DateLabel value={p.updatedAt} />
-                  </p>
-                </div>
-                <details className="commerce-license-terms">
-                  <summary>View License</summary>
-                  <p className="preserve-lines">{license?.text}</p>
-                  {option?.attribution && (
-                    <p>Required Attribution: {option.attribution}</p>
-                  )}
-                  <p>{marketLabel(p.updatePolicy.kind)}</p>
-                </details>
-                <details>
-                  <summary>
-                    {d.refunds.find((policy) => policy.id === p.refundPolicyId)
-                      ?.title || "Refund Policy"}
-                  </summary>
-                  <p>
-                    {
-                      d.refunds.find((policy) => policy.id === p.refundPolicyId)
-                        ?.text
-                    }
-                  </p>
-                </details>
-                {p.releaseState === "preorder" && (
-                  <p className="info-box">
-                    Not Charged Yet · Announced{" "}
-                    <DateLabel value={p.releaseDate!} />
-                    <br />
-                    Your payment is collected when the promised product is
-                    available.
-                  </p>
-                )}
-                {d.acquired && (
-                  <Link className="button subtle" to="/workspace/library">
-                    Open Your Library
-                  </Link>
-                )}
-                {d.playables?.map((file) => (
-                  <button
-                    className="button subtle"
-                    key={file.id}
-                    disabled={
-                      task.pending ||
-                      (file.acquisitionRequired && !d.acquired && !preview)
-                    }
-                    onClick={() =>
-                      file.signInRequired && !person ? signIn() : setPlay(file)
-                    }
-                  >
-                    {file.kind === "demo"
-                      ? "Play Demo"
-                      : file.acquisitionRequired && !d.acquired
-                        ? "Acquire to Play"
-                        : "Play Product"}
-                  </button>
-                ))}
-                <ErrorBox error={task.error} />
-                <div className="market-purchase-secondary">
-                  <Link
-                    className="text-link"
-                    to={`/workspace/marketplace-support?product=${id}`}
-                  >
-                    Product Support
-                  </Link>
-                  <Link
-                    className="text-link"
-                    to={`/workspace/marketplace-support?product=${id}&kind=rights`}
-                  >
-                    Report a Problem
-                  </Link>
-                  {person?.id === p.ownerId && (
-                    <Link
-                      className="text-link"
-                      to={`/workspace/marketplace/products/${id}`}
-                    >
-                      Manage Product
-                    </Link>
-                  )}
-                </div>
-              </aside>
+
             </div>
           </>
         )}

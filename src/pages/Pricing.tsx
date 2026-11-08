@@ -73,13 +73,11 @@ export function Pricing() {
         </div>
         <div className="commerce-pricing-grid membership-pricing-grid">
           {([tiers.free, tiers.plus, tiers.pro]).map(plan => {
-            const included = p.featureMatrix?.filter(feature => feature.minimum === plan.id) || [];
-            const features = [ ...(plan.id === "plus" ? ["Everything in Free"] : plan.id === "pro" ? ["Everything in Plus"] : []), ...included.flatMap(feature => pricingFeatureCopy[feature.id] || [feature.title]), ...allowance(plan) ];
             return <section className={`commerce-plan${plan.id === "plus" ? " featured" : ""}`} key={plan.id}>
               <div className="commerce-plan-title"><h2>{plan.name}</h2></div>
               <div className="commerce-plan-price">{dollars(plan.id === "free" ? plan.monthly : annual ? plan.annual : plan.monthly)}<small>{plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}</small></div>
               <h3>{plan.purpose}</h3>
-              <ul>{features.map(feature => <li key={feature}><Check size={17} aria-hidden="true" /><span>{feature}</span></li>)}</ul>
+              <ul>{allowance(plan).map(feature => <li key={feature}><Check size={17} aria-hidden="true" /><span>{feature}</span></li>)}</ul>
               {plan.id === "free" ? <Link className="button subtle" to={person ? "/workspace" : "/register"}>{person ? "Your workspace" : "Create a free account"}<ArrowRight size={17} /></Link>
                 : !fullAccess && current && ["plus", "pro"].includes(current.tier) && current.tier !== plan.id ? <MembershipChangeButton tier={plan.id as "plus" | "pro"} returnTo={safeTaskReturn(params.get("returnTo"))} />
                 : fullAccess || current && current.tier !== "free" ? <Link className="button subtle" to="/workspace/billing">Manage membership<ArrowRight size={17} /></Link>
@@ -87,6 +85,7 @@ export function Pricing() {
             </section>;
           })}
         </div>
+        {p.featureMatrix?.length ? <section className="commerce-comparison"><h2>Compare Memberships</h2><div className="table-scroll" tabIndex={0} role="region" aria-label="Membership comparison"><table><thead><tr><th scope="col">Included Features</th>{[tiers.free,tiers.plus,tiers.pro].map(plan=><th scope="col" key={plan.id}>{plan.name}</th>)}</tr></thead><tbody>{p.featureMatrix.map(feature=><tr key={feature.id}><th scope="row">{feature.title}</th>{[tiers.free,tiers.plus,tiers.pro].map(plan=><td key={plan.id}>{["free","plus","pro"].indexOf(plan.id)>=["free","plus","pro"].indexOf(feature.minimum) ? <><Check size={18} aria-hidden="true"/><span className="sr-only">Included</span></> : <span aria-label="Not included">—</span>}</td>)}</tr>)}</tbody></table></div><dl className="commerce-feature-details">{p.featureMatrix.map(feature=><div key={feature.id}><dt>{feature.title}</dt><dd>{(pricingFeatureCopy[feature.id] || [feature.description]).join(" · ")}</dd></div>)}</dl></section> : null}
         {person && <SellerSavings annual={annual} />}
         <section className="commerce-commercial-copy" id="marketplace-plans">
           <h2>What the allowances cover</h2>

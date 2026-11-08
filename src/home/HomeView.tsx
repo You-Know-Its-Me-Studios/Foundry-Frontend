@@ -19,7 +19,7 @@ function CollaborationExample() {
   };
   return <figure className="foundry-collaboration-example" aria-label="Illustrative Workbench for the Example Project Night Signal">
     <div className="foundry-example-toolbar">
-      <span className="foundry-example-brand"><img src="/media/alloy-mark.svg?v=blue" alt="" width="24" height="24" />Alloy</span>
+      <span className="foundry-example-brand"><img src="/media/alloy-mark.svg?v=copper" alt="" width="24" height="24" />Alloy</span>
       <span className="foundry-example-project">Night Signal / Workbench</span>
       <span className="foundry-example-label">Illustrative workspace</span>
     </div>
@@ -51,10 +51,11 @@ function CollaborationExample() {
   </figure>;
 }
 
-export function HomeView({ start, alloy, hero, nextSteps, showcase, previewLinks, query = "", onQueryChange, onSearch }: {
+export function HomeView({ start, alloy, hero, people, nextSteps, showcase, previewLinks, query = "", onQueryChange, onSearch }: {
   start: string;
   alloy: string;
   hero: ReactNode;
+  people?: ReactNode;
   nextSteps?: ReactNode;
   showcase: ReactNode;
   previewLinks?: ReactNode;
@@ -63,8 +64,8 @@ export function HomeView({ start, alloy, hero, nextSteps, showcase, previewLinks
   onSearch?: FormEventHandler<HTMLFormElement>;
 }) {
   return <div className="foundry-home-page">
-    {hero}
-    <div className="foundry-home-shell">
+    <div className="foundry-home-opening">{hero}<div className="foundry-home-featured">{showcase}</div></div>
+    <div className="foundry-home-shell"><section className="foundry-home-people" aria-labelledby="home-people"><div className="foundry-window-heading"><h2 id="home-people">People Behind the Work</h2><Link to="/people">Explore People <ArrowRight size={18}/></Link></div><div className="browse-grid">{people || <p role="status">Loading People…</p>}</div></section>
       <section className="foundry-home-discovery" aria-labelledby="foundry-discovery-title">
         <div className="foundry-section-copy">
           <p className="foundry-home-kicker">Built around the work</p>
@@ -82,7 +83,7 @@ export function HomeView({ start, alloy, hero, nextSteps, showcase, previewLinks
             <button type="submit" aria-label="Search Projects"><ArrowRight size={20} /></button>
           </form>
           <nav className="foundry-discovery-topics" aria-label="Explore project topics"><Link to="/projects?search=Development">Development</Link><Link to="/projects?search=Design">Design</Link><Link to="/projects?search=Games">Games</Link><Link to="/projects">All projects <ArrowRight size={14} /></Link></nav>
-          {showcase}
+
         </div>
       </section>
 
@@ -97,7 +98,7 @@ export function HomeView({ start, alloy, hero, nextSteps, showcase, previewLinks
         <CollaborationExample />
       </section>
 
-      <section className="foundry-home-resources" aria-label="Learning and news">
+      <section className="foundry-home-resources" aria-label="Learning, Marketplace and News"><article className="foundry-home-resource"><h2>Marketplace</h2><Link className="foundry-home-link" to="/marketplace">Find Products <ArrowRight size={18}/></Link></article>
         <div className="foundry-resource-block">
           <div className="foundry-resource-heading"><BookOpen size={30} weight="light" /><div><h2>Learning</h2><p>Build the skills, workflows, and creative practice to do your best work with others.</p></div></div>
           <Link to="/learning/resources"><span>Discover practical resources</span><ArrowRight size={18} /></Link>
@@ -113,7 +114,7 @@ export function HomeView({ start, alloy, hero, nextSteps, showcase, previewLinks
         <p className="foundry-home-kicker">Your next chapter starts with a connection</p>
         <h2 id="foundry-closing-heading">Ready to build with the right people?</h2>
         <p>Post a project, find collaborators, or discover your next opportunity on Foundry.</p>
-        <div className="foundry-home-actions"><Link className="foundry-home-primary" to={start}>Post a project <ArrowRight size={18} /></Link><Link className="foundry-home-secondary" to="/people">Find talent <ArrowRight size={18} /></Link></div>
+        <div className="foundry-home-actions"><Link className="button" to={start}>Post a project <ArrowRight size={18} /></Link><Link className="foundry-home-secondary" to="/people">Find talent <ArrowRight size={18} /></Link></div>
       </section>
     </div>
     <FoundryFooter marketing alloy={alloy} previewLinks={previewLinks} />

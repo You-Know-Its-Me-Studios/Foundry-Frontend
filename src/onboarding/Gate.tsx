@@ -96,7 +96,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
       </a>
       <header className="setup-shell-header">
         <span className="brand">
-          <img src="/media/alloy-mark.svg?v=blue" alt="" />
+          <img src="/media/alloy-mark.svg?v=copper" alt="" />
           <span>Alloy</span>
         </span>
         <div className="actions">

@@ -152,10 +152,11 @@ function HelpPage() {
   return <PageFrame className="help-page">
     <PageHead title="Help & Support" body="Find answers about your account, projects, learning and purchases." variant="operational" />
 
+    <label className="help-topic-select">Help Topic<select value={selected.id} onChange={event => { const next=new URLSearchParams(params); next.set("topic",event.target.value); setParams(next); }}>{faq.map(group=><option key={group.id} value={group.id}>{group.title}</option>)}</select></label>
     <div className="help-layout">
       <nav aria-label="Help Topics">{faq.map(group => <button type="button" key={group.id} aria-pressed={selected.id === group.id} onClick={() => { const next = new URLSearchParams(params); next.set("topic", group.id); setParams(next); }}>{group.title}</button>)}</nav>
       <div className="help-answers" id={selected.id}>
-        {selected.items.map(([question, answer], index) => <details key={question} open={index === 1 || undefined}><summary>{question}</summary><div>{answer}</div></details>)}
+        {selected.items.map(([question, answer]) => <details key={question}><summary>{question}</summary><div>{answer}</div></details>)}
         <aside className="help-contact"><h2>Still Need Help?</h2><div><p>Contact support at {contact}.</p><p>For a purchase, open Product Support from <Link to="/workspace/library">Your Library</Link>.</p></div></aside>
       </div>
     </div>

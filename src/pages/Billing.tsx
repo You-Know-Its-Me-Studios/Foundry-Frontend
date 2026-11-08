@@ -158,37 +158,7 @@ export function Billing() {
           </Link>
         </section>
       )}
-      <nav
-        className="tab-bar commerce-billing-tabs"
-        aria-label="Billing Sections"
-      >
-        {tabs.map(([key, title]) => (
-          <button
-            key={key}
-            className={tab === key ? "active" : ""}
-            aria-pressed={tab === key}
-            onClick={() => selectTab(key)}
-          >
-            {title}
-          </button>
-        ))}
-      </nav>
-      <DataState
-        loading={state.loading}
-        hasData={state.data !== undefined}
-        error={state.error}
-        retry={() => void state.refresh()}
-      >
-        {a && (
-          <>
-
-            {params.get("cancelled") && (
-              <p className="info-box">
-                Checkout was canceled. No access is granted from a return link.
-              </p>
-            )}
-            {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}. <Link to="/workspace/files">Review files and retention deadlines</Link></p>}
-            <div className="billing-summary" hidden={tab !== "credits"}>
+      {a && <div className="billing-summary">
               <PricingCard
                 titleBadge={
                   a.entitlements.fullAccess
@@ -383,7 +353,37 @@ export function Billing() {
                 </p>
 
               </PricingCard>
-            </div>
+            </div>}<nav
+        className="tab-bar commerce-billing-tabs"
+        aria-label="Billing Sections"
+      >
+        {tabs.map(([key, title]) => (
+          <button
+            key={key}
+            className={tab === key ? "active" : ""}
+            aria-pressed={tab === key}
+            onClick={() => selectTab(key)}
+          >
+            {title}
+          </button>
+        ))}
+      </nav>
+      <DataState
+        loading={state.loading}
+        hasData={state.data !== undefined}
+        error={state.error}
+        retry={() => void state.refresh()}
+      >
+        {a && (
+          <>
+
+            {params.get("cancelled") && (
+              <p className="info-box">
+                Checkout was canceled. No access is granted from a return link.
+              </p>
+            )}
+            {tab === "credits" && a.storage && <p className="info-box">Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB {a.storage.limitBytes === null ? "· Legacy or complimentary storage access" : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}. <Link to="/workspace/files">Review files and retention deadlines</Link></p>}
+
             <ErrorBox error={task.error} />
             <section className="billing-section" hidden={tab !== "orders"}>
               <h2 className="sr-only">Purchase History</h2>

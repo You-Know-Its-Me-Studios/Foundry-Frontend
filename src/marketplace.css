@@ -160,7 +160,7 @@
   border-bottom: 1px solid var(--line);
 }
 .market-thread-choice.active {
-  color: var(--accent);
+  color: var(--foundry-selected-text);
 }
 .market-support-layout form {
   margin-top: 1.5rem;

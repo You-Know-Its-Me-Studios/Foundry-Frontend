@@ -9,7 +9,7 @@
   --color-background: var(--bento-background, var(--panel));
   --color-foreground: var(--bento-foreground, var(--text));
   --color-primary: var(--bento-primary, var(--accent));
-  --color-primary-foreground: var(--bento-primary-foreground, var(--nav));
+  --color-primary-foreground: var(--bento-primary-foreground, var(--ink));
   --color-secondary: var(--bento-secondary, var(--panel2));
   --color-secondary-foreground: var(--bento-foreground, var(--text));
   --color-muted-foreground: var(--bento-muted, var(--muted));
@@ -24,8 +24,8 @@
   --bento-background: var(--alloy-surface);
   --bento-foreground: var(--alloy-text);
   --bento-muted: var(--alloy-secondary);
-  --bento-primary: var(--alloy-primary, #f0f0ee);
-  --bento-primary-foreground: var(--alloy-primary-ink, #101010);
+  --bento-primary: var(--alloy-primary, #F5F2EB);
+  --bento-primary-foreground: var(--alloy-primary-ink, #FFFFFF);
   --bento-secondary: var(--alloy-raised);
   --bento-border: var(--alloy-border);
   --bento-radius: var(--alloy-panel-radius, 6px);
@@ -35,6 +35,6 @@
 .bento-pricing-card :is(p, h2, h3, ul) { margin-block: 0; }
 .bento-price-value { overflow-wrap: anywhere; }
 .bento-pricing-content > * { margin-block: 0; min-width: 0; }
-.bento-pricing-pattern { pointer-events: none; position: absolute; inset: 0; opacity: .045; background-image: linear-gradient(to right, currentColor 1px, transparent 1px); background-size: 24px 24px; mask-image: linear-gradient(white, transparent); }
+
 
 .bento-pricing-inline { width: 100%; }

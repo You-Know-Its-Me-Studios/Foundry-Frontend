@@ -1,3 +1,4 @@
+import { PublicWorkMedia } from "../components/PublicWorkMedia";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
 import { useEffect, useState } from "react";
@@ -55,7 +56,7 @@ export function CustomPortfolio() {
   const target = data?.destination && !site ? publicRedirect(data.destination.url, window.location.href) : undefined;
   useEffect(() => { if (target) window.location.replace(target); }, [target]);
   return (
-    <main><PageFrame className={`foundry-public-portfolio ${site?.theme || "editorial"}`}>
+    <main className="custom-portfolio-root"><PageFrame className={`foundry-public-portfolio ${site?.theme || "editorial"}`}>
       {error ? (
         <>
           <h1>Portfolio Unavailable</h1>
@@ -82,7 +83,7 @@ export function CustomPortfolio() {
               .map((id) => person.portfolio.find((w) => w.id === id))
               .filter((w) => !!w)
               .map((w) => (
-                <article key={w.id} className="portfolio-work">
+                <article key={w.id} className="portfolio-work">{w.mediaId && <PublicWorkMedia mediaId={w.mediaId} title={w.title}/>}
                   <h3>{w.title}</h3>
                   <p>{w.description}</p>
                   {w.url && (

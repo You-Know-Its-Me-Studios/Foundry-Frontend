@@ -105,17 +105,16 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           <div>
             <div className="tags">
               {p.demo && <Badge>Demo</Badge>}
-              {categoryLabels(p.categories, p.legacyCategory).map((c) => (
+              {categoryLabels(p.categories, p.legacyCategory).slice(0,1).map((c) => (
                 <Badge key={c}>{c}</Badge>
               ))}
-              <Badge>{enumLabel(p.stage)}</Badge>
               {p.earlyAccess && <Badge>Early Access</Badge>}
               <Badge>{recruitment.label}</Badge>
-              <Badge>{enumLabel(p.recruitmentType || "fixed")}</Badge>
               {p.status === "draft" && <Badge>Draft</Badge>}
             </div>
             <h1>{p.name}</h1>
             <p className="lede">{p.tagline}</p>
+            <p className="small muted">By {owner ? <Link to={`/people/${owner.id}`}>{owner.name}</Link> : "Private profile"}</p>
           </div>
           {person?.id === p.ownerId && <div className="actions">
               <Link className="button" to={`/manage/${p.id}`}>
@@ -137,7 +136,72 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           </nav>
         </div>
       </div>
-      <div className="container project-detail-body">
+      <div className="container project-detail-body"><aside className="project-sidebar">
+          <section className="sidebar-box project-contribution-summary">
+            <h2>{p.recruitment === "interest" ? "Interest Before Recruitment" : "Recruitment"}</h2>
+            <p>{recruitment.reason}</p>
+            {recruitment.openRoles.slice(0, 3).map(role => <div className="project-role-preview" key={role.id}><FileText size={25} /><span><strong>{role.title}</strong><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><RoleRecruitmentAction project={p} role={role} /></div>)}
+            {recruitment.state === "interest" ? <InterestAction project={p} /> : recruitment.href && <Link className="button full" to={recruitment.href}>{recruitment.action}</Link>}
+            <SaveOpportunity key={p.id} projectId={p.id} />
+            <OwnerResponsiveness ownerId={p.ownerId} />
+            <div className="actions project-save-actions"><SaveButton kind="project" targetId={p.id} /></div>
+          </section>
+          <details className="sidebar-box project-metadata"><summary>Project Details</summary>
+            <dl>
+              <dt>Categories</dt><dd>{categoryLabels(p.categories,p.legacyCategory).join(" · ")}</dd>
+              <dt>Recruitment Model</dt><dd>{enumLabel(p.recruitmentType || "fixed")}</dd>
+              <dt>Development</dt>
+              <dd>{enumLabel(p.stage)}</dd>
+              <dt>Funding Source</dt>
+              <dd>{enumLabel(p.funding)}</dd>
+              <dt>Platform</dt>
+              <dd>{p.platforms}</dd>
+              <dt>Engine & Stack</dt>
+              <dd>
+                <Tags items={p.stack} />
+              </dd>
+            </dl>
+            <div className="sidebar-owner">
+              <Avatar person={owner} size="small" />
+              <div>
+                <span className="small muted">Project owner</span>
+                <br />
+                {owner ? (
+                  <Link to={`/people/${owner.id}`}>{owner.name}</Link>
+                ) : (
+                  "Private profile"
+                )}
+              </div>
+            </div>
+
+          </details>
+          <details className="sidebar-box project-metadata"><summary>Milestones</summary>
+            {milestones.length ? (
+              milestones.map((m) => (
+                <div className="milestone-mini" key={m.id}>
+                  <span>
+                    {m.status === "complete" ? (
+                      <CheckCircle size={18} />
+                    ) : (
+                      <Clock size={18} />
+                    )}
+                  </span>
+                  <div>
+                    {m.title}
+                    <small>
+                      {enumLabel(m.status)} · <DateLabel value={m.dueAt} />
+                    </small>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="small muted">
+                The owner has not added a milestone yet.
+              </p>
+            )}
+          </details>
+          <ReportButton kind="project" targetId={p.id} />
+        </aside>
         <div className="project-content">
           {selectedSection === "overview" && <section id="overview" className="detail-section">
             <p className="eyebrow">The Project</p>
@@ -314,72 +378,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           </section>}
           {selectedSection === "overview" && <><Freshness projectId={p.id} /><ProjectExtras projectId={p.id} /></>}
         </div>
-        <aside className="project-sidebar">
-          <section className="sidebar-box project-contribution-summary">
-            <h2>{p.recruitment === "interest" ? "Interest Before Recruitment" : "Recruitment"}</h2>
-            <p>{recruitment.reason}</p>
-            {recruitment.openRoles.slice(0, 3).map(role => <div className="project-role-preview" key={role.id}><FileText size={25} /><span><strong>{role.title}</strong><small>{weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}</small></span><RoleRecruitmentAction project={p} role={role} /></div>)}
-            {recruitment.state === "interest" ? <InterestAction project={p} /> : recruitment.href && <Link className="button full" to={recruitment.href}>{recruitment.action}</Link>}
-            <SaveOpportunity key={p.id} projectId={p.id} />
-            <OwnerResponsiveness ownerId={p.ownerId} />
-            <div className="actions project-save-actions"><SaveButton kind="project" targetId={p.id} /></div>
-          </section>
-          <section className="sidebar-box"><div className="section-heading"><h2>Team <span className="muted">({routeState.counts?.memberships ?? team.length})</span></h2><Link className="text-link" to={sectionDestination("team")}>View Team →</Link></div><div className="project-team-preview">{team.map(member => { const profile = data.profiles.find(profile => profile.id === member.profileId); return profile ? <Link key={member.id} to={`/people/${profile.id}`}><Avatar person={profile} size="medium" /><span>{profile.name}</span></Link> : <span key={member.id}>Private Profile</span>; })}</div></section>
-          {updates.length > 0 && <section className="sidebar-box"><div className="section-heading"><h2>{Number(new URLSearchParams(location.search).get("page") || 1) === 1 ? "Latest Update" : "Project Update"}</h2><DateLabel value={updates[0].createdAt} /></div><h3>{updates[0].title}</h3><p>{updates[0].body}</p><Link className="text-link" to={sectionDestination("updates")}>Read Updates →</Link></section>}
-          <details className="sidebar-box project-metadata"><summary>Project Details</summary>
-            <dl>
-              <dt>Development</dt>
-              <dd>{enumLabel(p.stage)}</dd>
-              <dt>Funding Source</dt>
-              <dd>{enumLabel(p.funding)}</dd>
-              <dt>Platform</dt>
-              <dd>{p.platforms}</dd>
-              <dt>Engine & Stack</dt>
-              <dd>
-                <Tags items={p.stack} />
-              </dd>
-            </dl>
-            <div className="sidebar-owner">
-              <Avatar person={owner} size="small" />
-              <div>
-                <span className="small muted">Project owner</span>
-                <br />
-                {owner ? (
-                  <Link to={`/people/${owner.id}`}>{owner.name}</Link>
-                ) : (
-                  "Private profile"
-                )}
-              </div>
-            </div>
 
-          </details>
-          <details className="sidebar-box project-metadata"><summary>Milestones</summary>
-            {milestones.length ? (
-              milestones.map((m) => (
-                <div className="milestone-mini" key={m.id}>
-                  <span>
-                    {m.status === "complete" ? (
-                      <CheckCircle size={18} />
-                    ) : (
-                      <Clock size={18} />
-                    )}
-                  </span>
-                  <div>
-                    {m.title}
-                    <small>
-                      {enumLabel(m.status)} · <DateLabel value={m.dueAt} />
-                    </small>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="small muted">
-                The owner has not added a milestone yet.
-              </p>
-            )}
-          </details>
-          <ReportButton kind="project" targetId={p.id} />
-        </aside>
       </div>
     </PageFrame>
   );
@@ -413,8 +412,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
         <ArrowLeft size={16} />
         {p.name} / Roles
       </Link>
-      <div className="two-column">
-        <div>
+      <header className="role-identity">
           <div className="tags">
             {displayedRoleDisciplines(r).map((d) => (
               <Badge key={d}>{enumLabel(d)}</Badge>
@@ -428,10 +426,23 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
           <p className="lede">
             {p.name} · {p.tagline}
           </p>
+          <p className="role-proposition">{r.description}</p>
+          <p className="role-decision-facts">{weeklyLabel(r.terms)} · {compensationLabel(r.compensation)}</p>
+      </header>
+      <div className="two-column">
+        <aside className="application-panel" id={recruitment.state === "bid" ? "application-summary" : "application"}>
+          <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
+          <OwnerResponsiveness ownerId={p.ownerId} />
+          <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
+          {p.demo && <p className="small muted">{isDemoMode ? "Local example: participation stays in this preview." : "Example project: participation follows the recruitment state and account permissions shown here."}</p>}
+          {recruitment.state === "bid" ? <a className="button full" href="#application">Apply for This Role<ArrowRight size={18} /></a> : <>
+            <p>{recruitment.reason}</p>
+            {recruitment.state === "interest" ? <InterestAction project={p} /> : recruitment.href && <Link className="button full" to={recruitment.href}>{recruitment.action}<ArrowRight size={18} /></Link>}
+          </>}
+        </aside>
+        <div className="role-brief">
           <section className="detail-section">
-            <div className="role-contribution-intro"><ProjectMedia project={p} /><div><h2>The Contribution</h2><p>{r.description}</p></div></div>
-            <h3>What You’d Be Responsible For</h3>
-            <p>{r.responsibilities}</p>
+            <div className="role-contribution-intro"><ProjectMedia project={p} /><div><h2>What You’d Be Responsible For</h2><p>{r.responsibilities}</p></div></div>
             <Tags items={r.skills} />
           </section>
           <RolePlanPanel projectId={p.id} roleId={r.id} />
@@ -461,17 +472,9 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
               </li>
             </ol>
           </section>
+          {recruitment.state === "bid" && <section id="application" className="detail-section role-application-section"><h2>Your Application</h2><ApplicationForm role={r} /></section>}
         </div>
-        <aside className="application-panel" id="application">
-          <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
-          <OwnerResponsiveness ownerId={p.ownerId} />
-          <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
-          {p.demo && <p className="small muted">{isDemoMode ? "Local example: participation stays in this preview." : "Example project: participation follows the recruitment state and account permissions shown here."}</p>}
-          {recruitment.state === "bid" ? <ApplicationForm role={r} /> : <>
-            <p>{recruitment.reason}</p>
-            {recruitment.state === "interest" ? <InterestAction project={p} /> : recruitment.href && <Link className="button full" to={recruitment.href}>{recruitment.action}<ArrowRight size={18} /></Link>}
-          </>}
-        </aside>
+
       </div>
     </PageFrame>
   );

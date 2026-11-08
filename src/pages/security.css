@@ -9,7 +9,7 @@
   height: auto;
 }
 .authenticator-secret {
-  font-family: ui-monospace, monospace;
+  font-family: "IBM Plex Mono",monospace;
 }
 .recovery-codes {
   display: grid;

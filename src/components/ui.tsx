@@ -315,7 +315,7 @@ export function Avatar({
   size?: string;
 }) {
   const fallback = <span className={`avatar initials ${size}`} aria-hidden="true">{person?.name.split(" ").map(s => s[0]).slice(0, 2).join("") || "?"}</span>;
-  return person?.avatarMediaId || person?.avatar ? <ResponsiveMedia mediaId={person.avatarMediaId} src={person.avatar} imageWidth={128} sizes={size === "large" ? "96px" : "40px"} className={`avatar ${size}`} alt="" width={96} height={96} fallback={fallback} retryable={false} /> : fallback;
+  return person?.avatarMediaId || person?.avatar ? <ResponsiveMedia mediaId={person.avatarMediaId} src={person.avatar} imageWidth={128} sizes={size === "portrait" ? "56px" : size === "large" || size === "hero" ? "96px" : "40px"} className={`avatar ${size}`} alt="" width={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40} height={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40} fallback={fallback} retryable={false} /> : fallback;
 }
 
 export function DateLabel({ value }: { value: string }) {
@@ -690,7 +690,7 @@ export function PersonCard({
   const actor = usePerson();
   const blocked = actor?.blockedIds.includes(person.id);
   return <article className={`browse-card browse-person-card${compact ? " browse-card-compact" : ""}${variant === "gallery" ? " browse-card-gallery" : ""}`}>
-    <header className="browse-person-header"><BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true"><Avatar person={person} size="large" /></BrowseLink><h2><BrowseLink to={`/people/${person.id}`}>{person.name}</BrowseLink></h2><SaveButton kind="person" targetId={person.id} compact /></header>
+    <header className="browse-person-header"><BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true"><Avatar person={person} size="portrait" /></BrowseLink><h2><BrowseLink to={`/people/${person.id}`}>{person.name}</BrowseLink></h2><SaveButton kind="person" targetId={person.id} compact /></header>
     {person.headline && <p className="browse-card-description">{person.headline}</p>}
     {!!person.disciplines.length && <BrowseMetadata>{person.disciplines.slice(0, 3).map(discipline => <span key={discipline}>{enumLabel(discipline)}</span>)}</BrowseMetadata>}
     <div className="browse-person-signals"><span className="browse-person-availability" data-availability={person.availability}>{person.availability === "open" ? "Open to Projects" : person.availability === "limited" ? "Limited Availability" : person.availability === "unset" ? "Availability Not Set" : "Unavailable"}</span>{person.demo && <span className="browse-person-demo">Demo</span>}</div>

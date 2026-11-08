@@ -66,9 +66,17 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
 
     <DataState loading={state.loading} hasData={state.data !== undefined} error={state.error} retry={() => void state.refresh()}>{data && <>
 
-      {listing ? <section className="course-listing-preview"><h1>Listing Preview</h1><p className="muted">This is how the current draft appears in the course directory.</p><CourseListingCard preview returnTo={returnTo} creator={data.creator} course={{...data.course,title:data.details.title,summary:data.details.summary,thumbnailId:data.details.thumbnailId,difficulty:data.details.difficulty,pricingMode:data.details.pricing.mode,price:{amount:data.details.pricing.amount,currency:"usd"}}}/></section> : <><div className="course-overview-grid"><div className="course-overview-main">
+      {listing ? <section className="course-listing-preview"><h1>Listing Preview</h1><p className="muted">This is how the current draft appears in the course directory.</p><CourseListingCard preview returnTo={returnTo} creator={data.creator} course={{...data.course,title:data.details.title,summary:data.details.summary,thumbnailId:data.details.thumbnailId,difficulty:data.details.difficulty,pricingMode:data.details.pricing.mode,price:{amount:data.details.pricing.amount,currency:"usd"}}}/></section> : <><header className="course-page-heading"><div><h1>{preview ? courseAuthoringTitle(data.details.title) : data.details.title}</h1>{data.course.demo && <Badge>Demo</Badge>}<p>{data.details.summary}</p>{data.creator && <p className="small">By <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>{data.creator.name}</Link></p>}</div>{!preview && person?.id === data.course.ownerId && <Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}`}>Manage Course</Link>}</header><div className="course-overview-grid"><div className="course-overview-preview">{data.details.imageIds?.length ? <ListingImageCarousel title={data.details.title} images={data.details.imageIds.map(id => ({ id, src: courseFileUrl(courseId, id, data.version, preview) }))} /> : <CourseThumbnail courseId={courseId} fileId={data.details.thumbnailId} difficulty={data.details.difficulty} version={data.version} preview={preview} />}
 
-      <header className="course-page-heading"><div><h1>{preview ? courseAuthoringTitle(data.details.title) : data.details.title}</h1>{data.course.demo && <Badge>Demo</Badge>}<p>{data.details.summary}</p>{data.creator && <p className="small">By <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>{data.creator.name}</Link></p>}</div>{!preview && person?.id === data.course.ownerId && <Link className="button subtle" to={`/workspace/courses/${encodeURIComponent(courseId)}`}>Manage Course</Link>}</header>
+        {data.details.introVideoId && <section><h2>Introduction</h2><CourseVideo courseId={courseId} fileId={data.details.introVideoId} version={data.version} preview={preview} label="Course Introduction" /></section>}
+
+        </div><aside className="course-overview-aside"><CourseEnrollment overview={data} refresh={() => void state.refresh()} returnTo={returnTo} />
+
+        {data.creator && <Link className="button subtle learning-view-creator" to={`/people/${encodeURIComponent(data.creator.id)}`}>View Creator</Link>}
+
+        {!preview && <div className="small"><Link to="/terms">Purchase & Refund Terms</Link></div>}
+
+      </aside></div><div className="course-overview-main">
 
         <section><h2>About This Course</h2><CourseInstruction text={data.details.description} /></section>
 
@@ -92,17 +100,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
 
         {!preview && <details className="learning-course-version-tools"><summary>Version {data.version} &amp; Update History</summary><CourseVersions courseId={courseId} selected={data.version} entitled={data.entitled} latest={data.course.publishedVersion} /></details>}
 
-      </div><aside className="course-overview-aside">{data.details.imageIds?.length ? <ListingImageCarousel title={data.details.title} images={data.details.imageIds.map(id => ({ id, src: courseFileUrl(courseId, id, data.version, preview) }))} /> : <CourseThumbnail courseId={courseId} fileId={data.details.thumbnailId} difficulty={data.details.difficulty} version={data.version} preview={preview} />}
-
-        {data.details.introVideoId && <section><h2>Introduction</h2><CourseVideo courseId={courseId} fileId={data.details.introVideoId} version={data.version} preview={preview} label="Course Introduction" /></section>}
-
-        <CourseEnrollment overview={data} refresh={() => void state.refresh()} returnTo={returnTo} />
-
-        {data.creator && <Link className="button subtle learning-view-creator" to={`/people/${encodeURIComponent(data.creator.id)}`}>View Creator</Link>}
-
-        {!preview && <div className="small"><Link to="/terms">Purchase & Refund Terms</Link></div>}
-
-      </aside></div></>}{!preview && <><CourseReviews courseId={courseId} ownerId={data.course.ownerId} /><div className="course-secondary-actions"><CourseReportForm courseId={courseId} /></div></>}
+      </div></>}{!preview && <><CourseReviews courseId={courseId} ownerId={data.course.ownerId} /><div className="course-secondary-actions"><CourseReportForm courseId={courseId} /></div></>}
 
     </>}</DataState>
 

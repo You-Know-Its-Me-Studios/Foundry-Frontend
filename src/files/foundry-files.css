@@ -1,20 +1,20 @@
 .my-files[data-application="foundry"] { padding:0; min-height: 520px; --files-control-size: 15px; }
 .my-files[data-application="foundry"].has-file-details { display: grid; grid-template-columns: minmax(0,1fr) 300px; grid-template-rows: auto minmax(0,1fr); gap:16px; }
 .my-files[data-application="foundry"] .my-files-main { min-width: 0; }
-.my-files[data-application="foundry"] .my-files-heading h1 { font:650 28px/1.2 var(--body); }
+.my-files[data-application="foundry"] .my-files-heading h1 { font:600 28px/1.2 var(--body); }
 .my-files[data-application="foundry"] .my-files-heading p { font-size:14px; }
-.my-files[data-application="foundry"] .my-files-actions button { min-height: 34px; font-size:15px; border-radius: var(--foundry-radius, 8px); }
+.my-files[data-application="foundry"] .my-files-actions button { min-height: 40px; font-size:15px; border-radius: var(--foundry-radius, 8px); }
 .my-files[data-application="foundry"] .my-files-layout { grid-template-columns: 180px minmax(0,1fr); gap:16px; }
 .my-files[data-application="foundry"] .my-files-sidebar { border-right: 1px solid var(--line); padding-right: 20px; }
 .my-files[data-application="foundry"] .my-files-sidebar > button { min-height: 36px; font-size:14px; border-radius: var(--foundry-radius, 8px); }
-.my-files[data-application="foundry"] .my-files-sidebar > button.selected { background: var(--foundry-selected, #302a16); color: var(--accent); }
+.my-files[data-application="foundry"] .my-files-sidebar > button.selected { background: var(--foundry-selected, #FFFFFF); color: var(--foundry-selected-text); }
 .my-files[data-application="foundry"] .my-files-table-wrap { position: relative; border-radius: var(--foundry-radius, 10px); overflow: visible; }
 .my-files[data-application="foundry"] .my-files-table { font-size:15px; min-width: 0; }
 .my-files[data-application="foundry"] .my-files-table th, .my-files[data-application="foundry"] .my-files-table td { padding:8px 12px; }
 .my-files[data-application="foundry"] .my-files-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap:12px; }
 .my-files[data-application="foundry"] .my-files-toolbar nav { grid-column: 1/-1; }
 .my-files[data-application="foundry"] .my-files-search { min-width: 0; }
-.my-files[data-application="foundry"] .my-files-search input { min-height: 34px; width: 100%; font-size:15px; }
+.my-files[data-application="foundry"] .my-files-search input { min-height: 40px; width: 100%; font-size:15px; }
 .my-files[data-application="foundry"] .my-files-table tbody td { height: 44px; }
 .my-files[data-application="foundry"] .my-files-table th:nth-child(2) { width: auto; }
 .my-files[data-application="foundry"] .my-files-table th:nth-child(3) { width: 90px; }
@@ -38,10 +38,10 @@
 .my-files[data-application="foundry"] .my-files-details dd { margin:0; overflow-wrap: anywhere; text-align: right; }
 .my-files[data-application="foundry"] .my-files-detail-actions { display: grid; gap:8px; margin-top:16px; }
 @media(min-width:1101px) { .my-files[data-application="foundry"].has-file-details .my-files-main { display: contents; } .my-files[data-application="foundry"].has-file-details .my-files-heading { grid-column: 1/-1; border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom:0; } .my-files[data-application="foundry"].has-file-details .my-files-layout { grid-column: 1; grid-row: 2; } .my-files[data-application="foundry"].has-file-details .my-files-details { grid-column: 2; grid-row: 2; } }
-@media(max-width:1100px) { .my-files[data-application="foundry"].has-file-details { display: block; } .my-files[data-application="foundry"] .my-files-details { position: fixed; z-index: 100; right: 12px; top: 80px; bottom: 12px; width: min(380px,calc(100vw - 24px)); overflow-y: auto; padding:16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); background: var(--panel); box-shadow: 0 0 0 100vmax #0008; } .my-files[data-application="foundry"] .my-files-layout { grid-template-columns: 180px minmax(0,1fr); } }
+@media(max-width:1100px) { .my-files[data-application="foundry"].has-file-details { display: block; } .my-files[data-application="foundry"] .my-files-details { position: fixed; z-index: 100; right: 12px; top: 80px; bottom: 12px; width: min(380px,calc(100vw - 24px)); overflow-y: auto; padding:16px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); background: var(--panel); box-shadow: 0 0 0 100vmax #1f26231a; } .my-files[data-application="foundry"] .my-files-layout { grid-template-columns: 180px minmax(0,1fr); } }
 @media(max-width:760px) { .my-files[data-application="foundry"] .my-files-layout { display: block; } .my-files[data-application="foundry"] .my-files-heading { align-items: flex-start; flex-wrap: wrap; } .my-files[data-application="foundry"] .my-files-heading h1 { font-size:28px; } .my-files[data-application="foundry"] .my-files-actions { flex-wrap: wrap; } .my-files[data-application="foundry"] .my-files-search input { width: 100%; } .my-files[data-application="foundry"] .my-files-toolbar { flex-wrap: wrap; } .my-files[data-application="foundry"] .my-files-search { flex: 1 0 100%; } }
 
-.my-files[data-application="foundry"] .my-files-search { min-height: 34px; }
+.my-files[data-application="foundry"] .my-files-search { min-height: 40px; }
 .my-files[data-application="foundry"] .my-files-search input { min-height: 0; height: 32px; padding-block: 0; border: 0; background: transparent; }
 @media(max-width:760px), (pointer:coarse) { .my-files[data-application="foundry"] .my-files-actions button, .my-files[data-application="foundry"] .my-files-sidebar > button { min-height: 44px; } .my-files[data-application="foundry"] .my-files-search { min-height: 44px; } .my-files[data-application="foundry"] .my-files-search input { height: 42px; min-height: 0; font-size: 16px; } }
 

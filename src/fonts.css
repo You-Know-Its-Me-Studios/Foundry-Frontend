@@ -1,62 +1,76 @@
-/* Embed the existing UI faces in the render-blocking stylesheet. Native font
-   blocking only covers decoding these bytes, with no later network font swap. */
 @font-face {
-  font-family: "Inter";
-  src: url("../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2?inline") format("woff2");
-  font-style: normal;
+  font-family: "IBM Plex Sans";
+  src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?inline")
+    format("woff2");
   font-weight: 400;
+  font-style: normal;
   font-display: block;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2?inline") format("woff2");
-  font-style: normal;
+  font-family: "IBM Plex Sans";
+  src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?inline")
+    format("woff2");
   font-weight: 500;
+  font-style: normal;
   font-display: block;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2?inline") format("woff2");
-  font-style: normal;
+  font-family: "IBM Plex Sans";
+  src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?inline")
+    format("woff2");
   font-weight: 600;
+  font-style: normal;
   font-display: block;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2?inline") format("woff2");
-  font-style: normal;
+  font-family: "IBM Plex Sans";
+  src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?inline")
+    format("woff2");
   font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?inline")
+    format("woff2");
+  font-weight: 400;
+  font-style: normal;
   font-display: block;
 }
 
-/* Retain metric-compatible fallbacks if a font cannot be decoded. */
 @font-face {
-  font-family: "Inter Fallback";
-  src: local("Arial");
-  font-style: normal;
-  font-weight: 400 500;
-  size-adjust: 104.665%;
-  ascent-override: 92.557%;
-  descent-override: 23.046%;
-  line-gap-override: 0%;
+  font-family: "IBM Plex Sans";
+  src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-italic.woff2?inline")
+    format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
 }
+
 @font-face {
-  font-family: "Inter Fallback";
-  src: local("Arial Bold");
-  font-style: normal;
-  font-weight: 600 700;
-  size-adjust: 101.3%;
-  ascent-override: 95.632%;
-  descent-override: 23.812%;
-  line-gap-override: 0%;
+  font-family: "IBM Plex Sans";
+  src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-italic.woff2?inline")
+    format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: block;
 }
+
 @font-face {
-  font-family: "Source Serif Fallback";
-  src: local("Georgia");
-  font-style: normal;
-  font-weight: 400 500;
-  size-adjust: 103.25%;
-  ascent-override: 100.339%;
-  descent-override: 32.446%;
-  line-gap-override: 0%;
+  font-family: "IBM Plex Sans";
+  src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-italic.woff2?inline")
+    format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-italic.woff2?inline")
+    format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: block;
 }

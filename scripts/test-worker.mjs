@@ -29,7 +29,7 @@ function representation(path, query) {
     const first = { id: "first", title: "Public Teaching Lesson", objective: "Learn the public example", format: "written" };
     const overview = { course: { id: "public", ownerId: "public", title: "Published Course", publishedVersion: 1, state: "published", pricingMode: "free" }, details: { title: "Published Course", summary: "Public course summary", description: publicBody + "\n\n## Working Example\n\nActual Markdown content.", outcomes: ["Build the example"], tools: [], prerequisites: "", additionalCosts: "", aiUses: [], buildOriented: false, sections: [], categories: [], disciplines: [], teachesAiWorkflow: false, rightsAttested: true, testedAttested: true, outcomeCompleteAttested: true, reuse: "code-commercial", attribution: "", finishedResult: "", pricing: { mode: "free", amount: 0 }, thumbnailId: "public-course-thumbnail" }, lessons: [first], assessments: [], exercises: [], license: { title: "Public use", text: "Retain credit" }, version: 1, preview: false, entitled: false, enrolled: false };
     add(`${path.includes("/lessons/") ? "course-read-overview" : "course-overview"}:public:undefined:false`, overview);
-    if (path.includes("/lessons/")) add("course-lesson:public:1:first:false:true", { lesson: { ...first, instruction: publicBody, transcript: "", referenceIds: [], takeaway: "" }, version: 1, exercises: [], quizzes: [], preview: false });
+    if (path.includes("/lessons/")) add("course-lesson:public:1:first:false:true", { lesson: { ...first, body: { type: "doc", content:[{type:"paragraph",content:[{type:"text",text:publicBody}]}] }, transcript: "", referenceIds: [], takeaway: "" }, version: 1, exercises: [], quizzes: [], preview: false });
   }
   if (path.startsWith("/portfolio/")) add("portfolio:public:false", { profile, portfolio: { id: "site", title: "Portfolio", description: publicBody, summary: "Selected work", theme: "editorial", selectedWorkIds: [], contactUrl: "", publishingActive: true } });
   if (path.startsWith("/crews/")) add("record:crews:public:undefined:1", { id: "public", ownerId: "public", title: profile.name, summary: publicBody, kind: "crew", state: "published", visibility: "public", members: [], projectIds: [], website: "", related: publicData() });
@@ -37,6 +37,8 @@ function representation(path, query) {
   if (path.startsWith("/marketplace/products/")) add("market-product:public:undefined:false:undefined:1", { product: { id: "public", title: profile.name, summary: "Public product", description: publicBody, category: "tools-utilities", pricing: "free", licenses: [], previews: [{ kind: "image", url: "https://public-assets.example/preview.webp", alt: "Public product preview" }], dependencies: [], platforms: [], deliverables: "Example", compatibility: "Web", state: "published", releaseState: "finished", ownerId: "public", storefrontId: "public", bundleProductIds: [], aiDisclosure: "", documentationUrl: "", updatePolicy: { kind: "all-updates" } }, store: { id: "public", name: "Public Store" }, releases: [], reviews: [], playables: [], policies: { licenses: [], refunds: [] }, licenses: [], refunds: [], pricing: { plans: {} }, pages: {}, rating: { count: 0 }, configuration: {}, purchased: false });
   return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, title: path.includes("/roles/") ? role.title : profile.name, description: "Actual public work & evidence", ...(path === "/portfolio/external" ? { redirect: "https://portfolio.example/work#examples" } : path === "/portfolio/profile-fallback" ? { redirect: "/people/public" } : {}), sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
 }
+// Synthetic public pricing contract for SSR checks; never imported by application code.
+const membershipFixture = Object.fromEntries(["free", "plus", "pro"].map((id,index)=>[id,{id,name:id.toUpperCase(),purpose:"Isolated public pricing fixture",monthly:index ? 999 : 0,annual:index ? 9900 : 0,introductions:index ? 30 : 5,fluxCredits:0,fluxActions:null,storageBytes:1e9,paidProducts:2,productCommissionBps:1000,premium:index>0}]));
 const fixture = createServer((request, response) => {
   calls.push({ path: request.url, cookie: request.headers.cookie, authorization: request.headers.authorization });
   response.setHeader("Content-Type", "application/json");
@@ -56,11 +58,13 @@ const fixture = createServer((request, response) => {
   }
   if (url.pathname.startsWith("/api/policies/")) return send({ title: "Published Policy", status: "published", effectiveAt: fixtureAt, version: "1", operator: { contact: "support@example.test" }, sections: [{ id: "published", title: "Actual Published Terms", paragraphs: ["Current public policy text from the policy service."] }] });
   if (url.pathname === "/api/news") return send({ items: [{ id: "story", sourceId: "fixture", title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", author: "Original Author", publishedAt: fixtureAt, topics: [], url: "https://publisher.example/story", license: { attribution: "Original credit", attributionUrl: "https://publisher.example/story", label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/", modified: true, notice: "Original notice" } }], total: 1, page: 1, pageSize: 20 });
-  if (url.pathname === "/api/commerce/pricing") return send({ pricing: { freeIntroductions: 5, plusIntroductions: 30, plusMonthly: 999, plusAnnual: 9900, packCredits: 10, packPrice: 499, marketplaceFeeBps: 1000, supportFeeBps: 500 } });
+  if (["/api/commerce/pricing", "/api/discovery/pricing"].includes(url.pathname)) return send({ pricing: { memberships: membershipFixture, freeIntroductions: 5, plusIntroductions: 30, plusMonthly: 999, plusAnnual: 9900, packCredits: 10, packPrice: 499, marketplaceFeeBps: 1000, supportFeeBps: 500 } });
   if (url.pathname === "/api/marketplace/configuration") return send({ pricing: { plans: { standard: { name: "Standard", monthly: 0, allowance: 2, commissionBps: 1000 } }, extraSlotPrice: 199 } });
   if (url.pathname === "/api/portfolio-host/external.example.test") return send({ destination: { mode: "external", url: "https://portfolio.example/work" }, profile: { name: "Avery & Co" } });
   if (url.pathname === "/api/portfolio-host/previous.example.test") return send({ destination: { mode: "foundry", url: "/portfolio/public" }, profile: { name: "Avery & Co" } });
-  if (url.pathname.startsWith("/api/portfolio-host/")) return send({ profile: { name: "Avery & Co", bio: "Selected work", avatar: "/media/foundry-mark.webp" }, portfolio: { title: "Independent Practice", description: "Interfaces and research" } });
+  if (url.pathname === "/api/media/public-file/url") return send({url:`http://127.0.0.1:${fixturePort}/api/media/public-file/content`});
+  if (url.pathname === "/api/media/public-file/content") { response.setHeader("Content-Type","text/html");return response.end("attachment fixture"); }
+  if (url.pathname.startsWith("/api/portfolio-host/")) return send({ profile: { name: "Avery & Co", bio: "Selected work", avatar: "/media/foundry-mark.webp", portfolio:[{id:"work",mediaId:"public-file"}] }, portfolio: { title: "Independent Practice", description: "Interfaces and research",selectedWorkIds:["work"] } });
   response.writeHead(404).end("{}");
 });
 fixture.listen(0, "127.0.0.1");
@@ -224,14 +228,14 @@ try {
   const css = (await Promise.all(styles.map(path => get(path)))).map(response => response.body).join("\n");
   const faces = [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(match => match[1]);
   for (const weight of [400, 500, 600, 700]) {
-    const matches = faces.filter(face => /font-family:\s*["']?Inter["']?\s*;/.test(face) && new RegExp(`font-weight:\\s*${weight}\\s*;`).test(face));
-    assert.equal(matches.length, 1, `One authoritative Inter ${weight} face is required`);
+    const matches = faces.filter(face => !/font-style:\s*italic/.test(face) && /font-family:\s*["']?IBM Plex Sans["']?\s*;/.test(face) && new RegExp(`font-weight:\\s*${weight}\\s*;`).test(face));
+    assert.equal(matches.length, 1, `One authoritative IBM Plex Sans ${weight} face is required`);
     const encoded = matches[0].match(/url\(["']?data:font\/woff2;base64,([A-Za-z0-9+/=]+)["']?\)/)?.[1];
-    assert.ok(encoded, `Inter ${weight} must not arrive in a later network request`);
-    assert.deepEqual(Buffer.from(encoded, "base64"), await readFile(`node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff2`), `Preserve the existing Inter ${weight} font`);
+    assert.ok(encoded, `IBM Plex Sans ${weight} must not arrive in a later network request`);
+    assert.deepEqual(Buffer.from(encoded, "base64"), await readFile(`node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff2`), `Use the approved IBM Plex Sans ${weight} font`);
     checks++;
   }
-  assert.ok(![...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')].some(link => /inter-latin-/.test(link.href)), "Remove obsolete network Inter preloads");
+  assert.ok(![...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')].some(link => /ibm-plex-sans-latin-/.test(link.href)), "Remove obsolete network IBM Plex Sans preloads");
   checks++;
   assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));
   assert.equal(homeDocument.querySelector(".foundry-home-header"), null);
@@ -239,11 +243,9 @@ try {
   assert.ok(homeDocument.querySelector('.secondary-navigation a[href="/how-it-works"]'));
   assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);
-  assert.ok(homeDocument.querySelector('.foundry-home-hero[data-visual="still"] .foundry-vortex-still img[src="/media/foundry-vortex-900.webp"]'));
-  assert.ok(homeDocument.querySelector('.foundry-vortex-still source[media="(max-width: 759px)"][srcset="/media/foundry-vortex-mobile.webp"]'));
-  assert.equal(homeDocument.querySelectorAll(".foundry-stage-group").length, 4);
-  assert.equal(homeDocument.querySelectorAll(".foundry-stage-total").length, 4);
-  assert.ok(homeDocument.querySelector('.foundry-home-primary[href="/register?app=foundry&next=%2Fprojects%2Fnew"]'));
+  assert.ok(homeDocument.querySelector('.foundry-home-opening .foundry-home-hero h1'));
+  assert.equal(homeDocument.querySelectorAll('.foundry-vortex,canvas').length,0);
+  assert.ok(homeDocument.querySelector('.foundry-home-actions a[href="/register?app=foundry&next=%2Fprojects%2Fnew"]'));
   assert.ok(homeDocument.querySelector(".foundry-home-collaboration .foundry-collaboration-example"));
   assert.ok(homeDocument.querySelector('.foundry-footer a[href="/privacy"]'));
   assert.ok(homeDocument.querySelector('head link[rel="stylesheet"][href^="/assets/"]'));
@@ -301,7 +303,7 @@ try {
   assert.equal(initialSnapshot.location, "/projects?search=Actual&page=2");
   assert.ok(initialSnapshot.resources.some(entry => entry.key === "catalog:false:search=Actual&page=2"));
   const courseDocument = new JSDOM((await get("/learning/courses/public")).body).window.document;
-  assert.ok(courseDocument.querySelector(".course-overview-grid .course-overview-main .course-instruction h3"));
+  assert.ok(courseDocument.querySelector(".course-overview-main .course-instruction h3"));
   assert.match(courseDocument.querySelector(".course-instruction").textContent, /Working Example/);
   assert.doesNotMatch(courseDocument.querySelector(".course-instruction").textContent, /## Working/);
   const publicThumbnail = new URL(courseDocument.querySelector(".course-thumbnail img").getAttribute("src"));
@@ -312,15 +314,21 @@ try {
   assert.ok(productMedia.querySelector('img[src="https://public-assets.example/preview.webp"]'));
   const mediaIdProfile = await get("/people/public"), mediaIdStore = await get("/stores/public");
   for (const response of [mediaIdProfile, mediaIdStore, await get("/learning/courses/public"), await get("/marketplace/products/public")]) assert.doesNotMatch(response.body, /http:\/\/localhost:3000\/api|https:\/\/api\.joinfoundry\.xyz\/api/, "Initial public media used a static API origin instead of the configured request environment");
-  assert.equal(new JSDOM(mediaIdProfile.body).window.document.querySelector(".profile-header img.avatar"), null, "A media ID must not fabricate an unsigned avatar source");
+  // Current media delivery is an authorization-enforcing API endpoint, not a signed storage URL.
+  const avatarSource = new URL(new JSDOM(mediaIdProfile.body).window.document.querySelector(".profile-header img.avatar").getAttribute("src"));
+  assert.equal(avatarSource.origin, `http://127.0.0.1:${fixturePort}`);
+  assert.equal(avatarSource.pathname, "/api/media/public-avatar/image/128");
+  assert.equal(avatarSource.searchParams.get("app"), "foundry");
   const newsDocument = new JSDOM((await get("/news")).body).window.document;
   assert.match(newsDocument.querySelector(".news-attribution").textContent, /Original Author/);
   assert.match(newsDocument.querySelector(".news-license").textContent, /Original credit.*CC BY 4.0.*Excerpt Adapted.*Original notice/s);
-  assert.match(new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent, /30 introductions per subscription month/);
+  assert.match(new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent, /30 project bids per subscription month/);
   checks += 5;
-  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/administration", "/learning/courses/public/tests/test", "/learning/reviews"]) {
+  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test", "/learning/reviews"]) {
     const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root"><\/div>/); checks++;
   }
+  const adminRedirect=await get("/administration");assert.equal(adminRedirect.status,308);assert.equal(adminRedirect.headers.location,"https://admin.joinfoundry.xyz/");
+  const adminShell=await get("/","admin.joinfoundry.xyz");assert.equal(adminShell.status,200);assert.match(adminShell.headers["x-robots-tag"],/noindex/);checks++;
   const protectedLesson = await get("/learning/courses/public/lessons/paid-lesson");
   assert.equal(protectedLesson.status, 404); assert.match(protectedLesson.body, /<div id="root"><\/div>/); assert.match(protectedLesson.headers["x-robots-tag"], /noindex/); checks++;
   const publicLesson = await get("/learning/courses/public/lessons/first");
@@ -331,7 +339,8 @@ try {
   const broken = await get("/people/broken"); assert.equal(broken.status, 503); assert.equal(broken.headers["cache-control"], "no-store"); checks++;
   const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
   for (const path of ["/alloy", "/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
-    const response = await get(path); assert.equal(response.status, 200); assert.equal(new JSDOM(response.body).window.document.title, "Alloy"); assert.match(response.body, /href="\/media\/alloy-favicon.png\?v=blue"/); assert.match(response.headers["x-robots-tag"], /noindex/); checks++;
+    const redirect=await get(path);assert.equal(redirect.status,308);const target=new URL(redirect.headers.location);assert.equal(target.hostname,"alloy.joinfoundry.xyz");
+    const response=await get(target.pathname+target.search,target.hostname);assert.equal(response.status,200);assert.equal(new JSDOM(response.body).window.document.title,"Alloy");assert.match(response.body,/href="\/media\/alloy-mark.svg\?v=copper"/);if(target.pathname!=="/")assert.match(response.headers["x-robots-tag"],/noindex/);checks++;
   }
   const dom = new JSDOM("");
   const xml = body => { const document = new dom.window.DOMParser().parseFromString(body, "application/xml"); assert.equal(document.querySelector("parsererror"), null); assert.equal(document.documentElement.namespaceURI, "http://www.sitemaps.org/schemas/sitemap/0.9"); return document; };
@@ -369,7 +378,7 @@ try {
   assert.equal(calls.length, sitemapCallBoundary, "Sitemap delivery called the application backend");
   await publishSnapshot(true);
   assert.equal((await get("/sitemaps/people-1.xml")).status, 404);
-  assert.equal((await get(`/sitemaps/${validManifest.generation}/people-1.xml`)).status, 200);
+  assert.equal((await get(`/sitemaps/${validManifest.generation}/people-1.xml`)).status, 410, "Retired generations must not remain a public enumeration endpoint");
   assert.equal(calls.length, sitemapCallBoundary, "Snapshot delivery called the application backend");
   assert.equal((await get("/people/public")).status, 404); withdrawn = false; checks++;
   const robots = await get("/robots.txt"); assert.match(robots.headers["content-type"], /text\/plain/); assert.match(robots.body, /Content-Signal: search=yes, ai-input=yes, ai-train=yes/); assert.doesNotMatch(robots.body, /ai-train=no|ai-input=no|search=no/);
@@ -395,10 +404,13 @@ try {
   const count = calls.length;
   for (const [path, type] of [[script, "javascript"], ["/media/foundry-mark.webp", "image/webp"]]) { const response = await get(path); assert.equal(response.status, 200); assert.ok(response.headers["content-type"].includes(type)); security(response); checks++; }
   assert.equal(calls.length, count);
-  for (const path of ["/sitemap.xml", "/robots.txt", "/people/public", "/about.md", "/alloy/messages/example"]) { const response = await get(path, "joinfoundry.xyz", "HEAD"); assert.equal(response.status, 200); assert.equal(response.body, ""); checks++; }
+  for (const path of ["/sitemap.xml", "/robots.txt", "/people/public", "/about.md"]) { const response = await get(path, "joinfoundry.xyz", "HEAD"); assert.equal(response.status, 200); assert.equal(response.body, ""); checks++; }
   for (const [path, target] of [["/products/public", "https://joinfoundry.xyz/marketplace/products/public"], ["/community/products/public", "https://joinfoundry.xyz/marketplace/products/public"], ["/learning/tools", "https://joinfoundry.xyz/marketplace?categories=tools-utilities"]]) { const response = await get(path); assert.equal(response.status, 301); assert.equal(new URL(response.headers.location).host, new URL(target).host); assert.equal(new URL(response.headers.location).pathname + new URL(response.headers.location).search, new URL(target).pathname + new URL(target).search); checks++; }
+  const alloyRedirect=await get("/alloy/messages/example");assert.equal(alloyRedirect.status,308);assert.equal(alloyRedirect.headers.location,"https://alloy.joinfoundry.xyz/messages/example");checks++;
   const canonical = await get("/projects?category=games", "www.joinfoundry.xyz"); assert.equal(canonical.status, 301); assert.equal(canonical.headers.location, "https://joinfoundry.xyz/projects?category=games"); checks++;
   const alias = await get("/stores/public_handle"); assert.equal(alias.status, 301); assert.equal(new URL(alias.headers.location).pathname, "/stores/public"); assert.equal(new URL(alias.headers.location).hostname, "joinfoundry.xyz"); checks++;
+  const attachment = await get("/portfolio-media/public-file/attachment", "avery.example.test");
+  assert.equal(attachment.status,200);assert.match(attachment.headers["content-security-policy"],/sandbox; default-src 'none'/);assert.equal(attachment.headers["content-disposition"],"attachment");assert.equal(attachment.headers["content-type"],"application/octet-stream");checks++;
   const custom = await get("/", "avery.example.test"); assert.match(custom.body, /Independent Practice/); assert.equal(calls.at(-1).path, "/api/portfolio-host/avery.example.test"); checks++;
   for (const [path, host, target] of [["/portfolio/external", "joinfoundry.xyz", "https://portfolio.example/work#examples"], ["/portfolio/external.md", "joinfoundry.xyz", "https://portfolio.example/work#examples"], ["/portfolio/profile-fallback", "joinfoundry.xyz", "https://joinfoundry.xyz/people/public"], ["/", "external.example.test", "https://portfolio.example/work"], ["/", "previous.example.test", "https://joinfoundry.xyz/portfolio/public"]]) {
     for (const method of ["GET", "HEAD"]) { const response = await get(path, host, method); assert.equal(response.status, 302); const actual = new URL(response.headers.location), expected = new URL(target); assert.equal(actual.host, expected.host); assert.equal(actual.pathname + actual.search + actual.hash, expected.pathname + expected.search + expected.hash); if (actual.host !== host) assert.equal(actual.protocol, expected.protocol); assert.equal(response.body, ""); assert.match(response.headers["cache-control"], /private, no-store/); checks++; }
@@ -423,8 +435,8 @@ try {
       const context = await browser.newContext({ ignoreHTTPSErrors: true });
       await context.route("**/*", async route => {
         const url = new URL(route.request().url());
-        if (url.origin !== "https://joinfoundry.xyz") return route.abort();
-        const response = await context.request.get(`https://127.0.0.1:${port}${url.pathname}${url.search}`, { headers: { Host: "joinfoundry.xyz" } });
+        if (!["https://joinfoundry.xyz", "https://alloy.joinfoundry.xyz"].includes(url.origin)) return route.abort();
+        const response = await context.request.get(`https://127.0.0.1:${port}${url.pathname}${url.search}`, { headers: { Host: url.hostname } });
         await route.fulfill({ response });
       });
       for (const width of [1280, 390]) {

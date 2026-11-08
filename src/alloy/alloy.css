@@ -3,32 +3,32 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .authentication-alloy,
 .alloy-setup-shell,
 .app-dialog[data-application="alloy"] {
-  --alloy-bg: #0b1016;
-  --alloy-sidebar: #0d1620;
-  --alloy-surface: #111b24;
-  --alloy-raised: #192936;
-  --alloy-hover: #173443;
-  --alloy-selected: #14323b;
-  --alloy-input: #0f1821;
-  --alloy-canvas: #0a1016;
-  --alloy-border: #0c587e;
-  --alloy-border-hover: #128fa6;
-  --alloy-text: #bff2e6;
-  --alloy-secondary: #bff2e6d9;
-  --alloy-muted: #bff2e6b8;
-  --alloy-accent: #35c4bc;
-  --alloy-accent-hover: #bff2e6;
-  --alloy-accent-ink: #0b1016;
+  --alloy-bg: #F5F2EB;
+  --alloy-sidebar: #ECE8DF;
+  --alloy-surface: #FFFFFF;
+  --alloy-raised: #F0EDE5;
+  --alloy-hover: #F0EDE5;
+  --alloy-selected: #F5E7E0;
+  --alloy-input: #FFFFFF;
+  --alloy-canvas: #ECE8DF;
+  --alloy-border: #D9DCD2;
+  --alloy-border-hover: #82897E;
+  --alloy-text: #1F2623;
+  --alloy-secondary: #60665F;
+  --alloy-muted: #60665F;
+  --alloy-accent: #B5472E;
+  --alloy-accent-hover: #9D3A25;
+  --alloy-accent-ink: #FFFFFF;
   --alloy-accent-soft: color-mix(in srgb, var(--alloy-accent) 12%, transparent);
-  --alloy-warning-bg: #302725;
-  --alloy-warning-border: #80594c;
-  --alloy-error-text: #f0b7a5;
-  --alloy-danger: #a93b3b;
+  --alloy-warning-bg: var(--warning-bg);
+  --alloy-warning-border: var(--warning);
+  --alloy-error-text: #B42318;
+  --alloy-danger: #B42318;
   --alloy-font-scale: 1;
   --alloy-panel-padding: 20px;
   --alloy-message-gap: 16px;
-  --alloy-shadow: 0 12px 36px #0005;
-  color-scheme: dark;
+  --alloy-shadow: 0 12px 36px #1f26231a;
+  color-scheme: light;
   --alloy-content-padding: 24px;
   --alloy-section-gap: 24px;
   --alloy-row-height: 40px;
@@ -42,15 +42,15 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   --alloy-body-line: calc(24px * var(--alloy-font-scale));
   --alloy-title-size: calc(30px * var(--alloy-font-scale));
   --alloy-section-size: calc(22px * var(--alloy-font-scale));
-  --alloy-meta-size: calc(12px * var(--alloy-font-scale));
+  --alloy-meta-size: calc(13px * var(--alloy-font-scale));
   --alloy-nav-size: calc(14px * var(--alloy-font-scale));
   --alloy-header-height: 56px;
-  --alloy-primary: #35c4bc;
-  --alloy-primary-hover: #bff2e6;
-  --alloy-primary-ink: #0b1016;
-  --alloy-control-radius: 4px;
-  --alloy-panel-radius: 4px;
-  --alloy-popup-radius: 4px;
+  --alloy-primary: #B5472E;
+  --alloy-primary-hover: #9D3A25;
+  --alloy-primary-ink: #FFFFFF;
+  --alloy-control-radius: 6px;
+  --alloy-panel-radius: 8px;
+  --alloy-popup-radius: 8px;
 }
 .alloy-app[data-font-scale="small"] {
   --alloy-font-scale: 0.93;
@@ -77,7 +77,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
     var(--alloy-body-size)/var(--alloy-body-line) var(--body);
   min-height: 100dvh;
   isolation: isolate;
-  --ink: var(--alloy-text);
+  --ink: var(--foundry-ink);
   --muted: var(--alloy-muted);
   --control-default-height: var(--alloy-button-height);
   --control-compact-height: max(30px, calc(var(--alloy-button-height) - 4px));
@@ -101,15 +101,15 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   color: var(--alloy-text);
   font-size: var(--alloy-title-size);
   line-height: 1.25;
-  font-weight: 650;
-  letter-spacing: -0.4px;
+  font-weight: 600;
+  letter-spacing: normal;
 }
 .alloy-app h2 {
   color: var(--alloy-text);
   font-size: var(--alloy-section-size);
   line-height: 1.333;
   font-weight: 600;
-  letter-spacing: -0.35px;
+  letter-spacing: normal;
 }
 .alloy-app h3 {
   color: var(--alloy-text);
@@ -171,7 +171,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .alloy-app select {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--alloy-border);
+  border: 1px solid var(--control-boundary, #82897E);
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-input);
   color: var(--alloy-text);
@@ -205,7 +205,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   font: inherit;
   color: var(--alloy-text);
   background: var(--alloy-raised);
-  border: 1px solid var(--alloy-border);
+  border: 1px solid var(--control-boundary, #82897E);
   border-radius: var(--alloy-control-radius);
   padding: 8px 12px;
   margin-inline-end: 12px;
@@ -252,7 +252,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .alloy-app .alloy-primary {
   background: var(--alloy-primary);
   color: var(--alloy-primary-ink);
-  border: 1px solid #d8d8d5;
+  border: 1px solid #D9DCD2;
 }
 .alloy-app .alloy-primary:hover {
   background: var(--alloy-primary-hover);
@@ -527,8 +527,8 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  border: 1px solid var(--alloy-warning-border);
-  background: var(--alloy-warning-bg);
+  border: 1px solid var(--error);
+  background: var(--error-bg);
   color: var(--alloy-error-text);
   padding: 12px 16px;
   border-radius: var(--alloy-panel-radius);
@@ -571,7 +571,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .alloy-app .alloy-field > span {
   font-size: var(--alloy-meta-size);
   color: var(--alloy-text);
-  font-weight: 550;
+  font-weight: 500;
   line-height: 16px;
 }
 .alloy-app .alloy-form-row {
@@ -1141,7 +1141,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   margin-bottom: 8px;
 }
 .alloy-app .alloy-code-input {
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: "IBM Plex Mono",monospace;
   font-size: var(--alloy-meta-size);
 }
 .alloy-app .alloy-loading {
@@ -1187,11 +1187,10 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   max-height: min(88dvh, 920px);
   background: var(--alloy-surface);
   color: var(--alloy-text);
-  box-shadow: 0 28px 90px #0008;
+  box-shadow: 0 28px 90px #1f26231a;
 }
 .alloy-app .alloy-modal::backdrop {
-  background: #000a;
-  backdrop-filter: blur(3px);
+  background: #1f262366;
 }
 .alloy-app .alloy-modal-content {
   min-height: 0;
@@ -1541,7 +1540,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   display: block;
   overflow-wrap: anywhere;
   font-size: var(--alloy-meta-size);
-  font-weight: 550;
+  font-weight: 500;
 }
 .alloy-app .alloy-related-item small {
   display: block;
@@ -1561,7 +1560,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   text-align: left;
   gap: 12px;
   padding: 5px 10px;
-  border: 1px solid var(--alloy-border);
+  border: 1px solid var(--control-boundary, #82897E);
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-input);
   color: var(--alloy-text);
@@ -1793,11 +1792,10 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   line-height: 1.5;
   white-space: normal;
 }
-.alloy-app .alloy-status[data-status="blocked"] {
-  border-color: var(--alloy-warning-border);
-  background: var(--alloy-warning-bg);
-  color: var(--alloy-error-text);
-}
+.alloy-app .alloy-status[data-status="blocked"]{border-color:var(--error);background:var(--error-bg);color:var(--error)}
+.alloy-app .alloy-status:is([data-status="resolved"],[data-status="done"],[data-status="approved"],[data-status="accepted"]){color:var(--success);background:var(--success-bg)}
+.alloy-app .alloy-status:is([data-status="pending"],[data-status="in-progress"],[data-status="working"]){color:var(--info);background:var(--info-bg)}
+.alloy-app .alloy-status:is([data-status="failed"],[data-status="declined"]){color:var(--error);background:var(--error-bg)}
 .alloy-app .alloy-work-marker { color: var(--alloy-accent); font-size: var(--alloy-meta-size); white-space: nowrap; }
 
 /* Shared conversation framing: DMs, Rooms, Threads, Flux and support. */

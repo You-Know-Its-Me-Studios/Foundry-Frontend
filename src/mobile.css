@@ -197,7 +197,7 @@
   .app-content .browse-toolbar:has(.browse-result-count) { display: flex; align-items: center; gap: 8px; }
   .app-content .browse-toolbar:has(.browse-result-count) .browse-result-count { width: auto; margin: 0 auto 0 0; }
   .app-content .browse-toolbar:has(.browse-result-count) .browse-actions { gap: 5px; }
-  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions .button { padding: 5px 8px; min-height: 32px; font-size: 12px; }
+  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions .button { padding: 5px 8px; min-height: 32px; font-size: 13px; }
   .app-content .browse-result-count {
     grid-column: 1 / -1;
     grid-row: 3;

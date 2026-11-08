@@ -20,6 +20,7 @@ import { LearningStart } from "./pages/BeginLearning";
 import { NotificationPreferences } from "./pages/NotificationPreferences";
 import { StartSelling } from "./pages/StartSelling";
 import React from "react";
+import { PageHead } from "./components/ui";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
 import { AlloyApp, AlloyUnreadBridge } from "./alloy/AlloyApp";
 import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
@@ -27,8 +28,6 @@ import { isFoundryHost } from "./domain/site-hosts";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider, useRouteError, Outlet, useParams, useLocation, useMatch } from "react-router-dom";
 import { Link, Navigate } from "./components/ApplicationNavigation";
-import "@fontsource/source-serif-4/latin-400.css";
-import "@fontsource/source-serif-4/latin-500.css";
 import "./fonts.css";
 import "./styles/tailwind.css";
 import "./styles.css";
@@ -167,7 +166,7 @@ const MarketplaceLibrary = React.lazy(() => import("./pages/MarketplaceWorkspace
 const MarketplaceSupport = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceSupport })));
 const MarketplaceAdministration = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceAdministration })));
 function DeferredView({ children }: { children: React.ReactNode }) {
-  return <React.Suspense fallback={<div className="data-state data-state-section" role="status">Loading page controls�</div>}>{children}</React.Suspense>;
+  return <React.Suspense fallback={<div className="data-state data-state-section" role="status">Loading page controls…</div>}>{children}</React.Suspense>;
 }
 
 function RouteError() {
@@ -330,7 +329,7 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
             path: "searches",
             element: (
               <div className="content-stack">
-                <h1>Saved Searches & Alerts</h1>
+                <PageHead variant="operational" title="Saved Searches & Alerts" />
                 <SavedSearchList />
               </div>
             ),

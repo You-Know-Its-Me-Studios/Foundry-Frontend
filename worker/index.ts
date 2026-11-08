@@ -11,6 +11,7 @@ import { publicRedirectResponse } from "./public-redirect";
 import { initialHeaderFitScript } from "../src/app/headerFit";
 import { publicReadHeaders } from "./edge-identity";
 import { presentationImage } from "./presentation-images";
+import { portfolioMedia } from "./portfolio-media";
 
 interface Env {
   ASSETS: Fetcher;
@@ -145,6 +146,16 @@ export default {
     const shell = await applicationShell(request, env.ASSETS);
     if (shell) return withSecurityHeaders(shell);
     const platform = isFoundryHost(url.hostname);
+    if (!platform) {
+      const preview = await portfolioMedia(request, env);
+      if (preview) {
+        const restrictivePolicy = preview.headers.get("Content-Security-Policy");
+        const secured = await withSecurityHeaders(preview);
+        // Attachment sandbox restrictions apply in addition to the application policy.
+        if (restrictivePolicy) secured.headers.append("Content-Security-Policy", restrictivePolicy);
+        return secured;
+      }
+    }
     const image = await presentationImage(request, env, context);
     if (image) return withSecurityHeaders(image);
     if (platform && ["GET", "HEAD"].includes(request.method)) {
@@ -180,8 +191,8 @@ export default {
       response = new HTMLRewriter()
         .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
         .on('link[rel="icon"]', { element: element => {
-          element.setAttribute("type", "image/png");
-          element.setAttribute("href", alloy ? "/media/alloy-favicon.png?v=blue" : "/media/foundry-favicon.png?v=blue");
+          element.setAttribute("type", "image/svg+xml");
+          element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-mark.svg?v=copper");
         } })
         .transform(response);
     }

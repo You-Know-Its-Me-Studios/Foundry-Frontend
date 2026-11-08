@@ -37,7 +37,7 @@ export function IdentityComplete() {
       : result.message || "Verification was not approved. Return to your original browser to continue."
     : "Waiting for secure verification confirmation.";
   return <main className="container section narrow"><section className="panel form-stack" aria-labelledby="identity-complete-title">
-    <span className="setup-modal-brand"><img src="/media/foundry-mark.svg?v=blue" alt="" /><span>foundry</span></span>
+    <span className="setup-modal-brand"><img src="/media/foundry-mark.svg?v=copper" alt="" /><span>foundry</span></span>
     <h1 id="identity-complete-title">Identity Verification</h1>
     {!result && !error ? <Pending label="Checking Verification…" /> : !error && <p role="status">{message}</p>}
     <ErrorBox error={error} variant="inline" />

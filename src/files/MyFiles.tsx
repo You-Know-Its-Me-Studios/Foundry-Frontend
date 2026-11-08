@@ -1607,6 +1607,7 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
   const src = fileApi.content(row),
     mime = row.mime || "";
   const [failed, setFailed] = useState<string>(),
+    [loadedPreview, setLoadedPreview] = useState<string>(),
     [attempt, setAttempt] = useState(0);
   const image = useMediaSource(readyFile(row) && row.source === "media" && mime.startsWith("image/") ? row.id : undefined, src, 1920);
   const previewKey = `${src}:${attempt}`,
@@ -1626,6 +1627,7 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
   return (
     <Modal title={row.name} onClose={close} wide>
       <div className="my-files-preview">
+        {!unavailable && mime.startsWith("image/") && loadedPreview !== previewKey && <p className="file-preview-loading" role="status">Loading Preview…</p>}
         {unavailable ? (
           <ErrorBox
             error="This preview could not load. Try again, or use Download if you still have access to the file."
@@ -1645,6 +1647,8 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
             height={image.height}
             decoding="async"
             alt={row.name}
+            aria-busy={loadedPreview !== previewKey}
+            onLoad={() => setLoadedPreview(previewKey)}
             {...mediaEvents}
           />
         ) : mime.startsWith("video/") ? (
