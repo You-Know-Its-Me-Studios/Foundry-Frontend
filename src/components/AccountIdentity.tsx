@@ -68,6 +68,22 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
     await sync.retry(reconcile);
     await state.refresh();
   };
+  const openVerification = async (recoverSessionId?: string) => {
+    if (!v) return;
+    try {
+      await beforeStart?.();
+      const result = await request<Partial<VerificationSession> & { returnTo?: string }>("/auth/identity/start", "POST", {
+        disclosureVersion: v.disclosure.version,
+        disclosureAccepted: disclosure,
+        ...(returnTo ? { returnTo } : {}),
+        ...(recoverSessionId ? { recoverSessionId } : {}),
+      });
+      if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
+      if (result.session_id && result.client_secret && result.methods) {
+        setSession(previous => previous?.session_id === result.session_id && previous.client_secret === result.client_secret ? previous : { session_id: result.session_id!, client_secret: result.client_secret!, methods: result.methods! });
+      } else setSession(undefined);
+    } finally { await refreshIdentity(false); }
+  };
   const cancel = () => {
     void task.run(async () => {
       await request("/auth/identity/cancel", "POST", {});
@@ -98,22 +114,7 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
             if (pending) return;
             void task.run(async () => {
               if (checkOnly) { await refreshIdentity(); return; }
-              try {
-                await beforeStart?.();
-                const result = await request<Partial<VerificationSession> & { returnTo?: string }>(
-                  "/auth/identity/start",
-                  "POST",
-                  {
-                    disclosureVersion: v.disclosure.version,
-                    disclosureAccepted: disclosure,
-                    ...(returnTo ? { returnTo } : {}),
-                  },
-                );
-                if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
-                if (result.session_id && result.client_secret && result.methods) setSession({ session_id: result.session_id, client_secret: result.client_secret, methods: result.methods });
-              } finally {
-                await refreshIdentity(false);
-              }
+              await openVerification();
             });
           }}
         >
@@ -167,7 +168,7 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
           </button>
         </form>
       )}
-      {!verified && session && <StileVerification session={session} fillAvailable={modalVerification} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
+      {!verified && session && <StileVerification key={session.session_id} session={session} fillAvailable={modalVerification} recovering={pending} onRecover={() => { void task.run(() => openVerification(session.session_id)); }} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
       {!verified && session && (modalVerification && onboardingActionTarget
         ? createPortal(<button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>, onboardingActionTarget)
         : <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>)}

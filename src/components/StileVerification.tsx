@@ -14,11 +14,12 @@ function loadWidget() {
   }).catch(error => { loading = undefined; throw error; });
   return loading;
 }
-export function StileVerification({ session, onUpdate, onCancel, fillAvailable = false }: { session: VerificationSession; onUpdate: () => void; onCancel: () => void; fillAvailable?: boolean }) {
+export function StileVerification({ session, onUpdate, onCancel, fillAvailable = false, onRecover, recovering = false }: { session: VerificationSession; onUpdate: () => void; onCancel: () => void; fillAvailable?: boolean; onRecover?: () => void; recovering?: boolean }) {
   const frame = useRef<HTMLElement>(null), callbacks = useRef({ onUpdate, onCancel });
   const space = useRef<HTMLDivElement>(null);
   callbacks.current = { onUpdate, onCancel };
   const [ready, setReady] = useState(false), [error, setError] = useState<Error>(), [retry, setRetry] = useState(0);
+  const [canRecover, setCanRecover] = useState(false);
   const [available, setAvailable] = useState({ width: 0, height: 0 });
   const [presentation, setPresentation] = useState<{ width: number; height: number }>();
   const [naturalHeight, setNaturalHeight] = useState(708);
@@ -46,11 +47,20 @@ export function StileVerification({ session, onUpdate, onCancel, fillAvailable =
   }, [retry]);
   useEffect(() => {
     const element = frame.current; if (!element || !frameReady) return;
-    const update = () => callbacks.current.onUpdate();
+    const update = () => { setCanRecover(false); callbacks.current.onUpdate(); };
+    const failed = (event: Event) => {
+      const detail = (event as CustomEvent<{ terminal?: boolean; code?: string }>).detail;
+      if (detail?.terminal === true) setCanRecover(false);
+      // Leave capture-specific retries inside Stile. Its startup failure emits a
+      // nonterminal error without a code; recovery is an explicit server action.
+      if (detail?.terminal === false && (!detail.code || ["session_expired", "session_not_found", "invalid_client_secret", "token_expired"].includes(detail.code))) setCanRecover(true);
+      callbacks.current.onUpdate();
+    };
     const cancel = () => callbacks.current.onCancel();
-    for (const name of ["stile:verified", "stile:review", "stile:error"]) element.addEventListener(name, update);
+    for (const name of ["stile:verified", "stile:review"]) element.addEventListener(name, update);
+    element.addEventListener("stile:error", failed);
     element.addEventListener("stile:cancel", cancel);
-    return () => { for (const name of ["stile:verified", "stile:review", "stile:error"]) element.removeEventListener(name, update); element.removeEventListener("stile:cancel", cancel); };
+    return () => { for (const name of ["stile:verified", "stile:review"]) element.removeEventListener(name, update); element.removeEventListener("stile:error", failed); element.removeEventListener("stile:cancel", cancel); };
   }, [frameReady, session.session_id]);
   useLayoutEffect(() => {
     if (!fillAvailable || !frameReady || !frame.current) return;
@@ -67,7 +77,8 @@ export function StileVerification({ session, onUpdate, onCancel, fillAvailable =
   // Preserve usable controls on very small viewports; the modal body can scroll
   // the complete presentation rather than making its text arbitrarily tiny.
   const scale = presentation ? Math.min(1, Math.max(.65, Math.min(available.width / (presentation.width + 2), available.height / naturalHeight))) : 1;
-  return fillAvailable ? <div ref={space} className="setup-verification-frame">{frameReady && !error && presentation
+  const view = fillAvailable ? <div ref={space} className="setup-verification-frame">{frameReady && !error && presentation
     ? <div className="setup-verification-fit" style={{ width: (presentation.width + 2) * scale, height: naturalHeight * scale }}><div className="setup-verification-presentation" style={{ width: presentation.width, transform: `scale(${scale})` }}>{content}</div></div>
     : content}</div> : content;
+  return <>{view}{canRecover && onRecover && <button type="button" className="text-link" disabled={recovering} onClick={onRecover}>{recovering ? <Pending label="Opening Verification…" /> : "Retry Verification"}</button>}</>;
 }
