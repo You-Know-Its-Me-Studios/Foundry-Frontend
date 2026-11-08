@@ -436,3 +436,19 @@ it("does not start optional notification reads during required setup and resumes
   expect(mocks.notificationSummary).toHaveBeenCalledOnce();
   expect(latest.notificationSummary?.profileId).toBe("member-a");
 });
+
+it("rechecks newly required onboarding in place without clearing the authenticated interface", async () => {
+  mocks.user = "member-a";
+  await mount();
+  const reads = mocks.view.mock.calls.length, next = deferred<AuthSession>();
+  mocks.session.mockReturnValueOnce(next.promise);
+  await act(async () => { window.dispatchEvent(new CustomEvent("foundry-onboarding-required", { detail: { application: "foundry" } })); });
+  expect(latest.appLoading).toBe(false);
+  expect(latest.data.session.profileId).toBe("member-a");
+  await act(async () => { const value = session("member-a"); next.resolve({ ...value, account: { ...value.account!, onboardingRequired: true } }); });
+  expect(latest.account?.onboardingRequired).toBe(true);
+  expect(mocks.view).toHaveBeenCalledTimes(reads);
+  const checks = mocks.session.mock.calls.length;
+  await act(async () => { window.dispatchEvent(new CustomEvent("foundry-onboarding-required", { detail: { application: "foundry" } })); });
+  expect(mocks.session).toHaveBeenCalledTimes(checks);
+});

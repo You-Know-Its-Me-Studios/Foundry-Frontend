@@ -6,6 +6,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe("HTTP Service Boundary", () => {
+  it("reports onboarding restrictions without broadcasting an account change or losing the session", async () => {
+    const dispatch = vi.fn();
+    vi.stubGlobal("window", { location: { hostname: "localhost", pathname: "/", search: "" }, dispatchEvent: dispatch, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ application: "foundry", providers: [], csrfToken: "isolated", profileId: "member", account: { emailVerified: true } })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "ONBOARDING_REQUIRED", message: "Complete account setup." } }), { status: 403 }));
+    vi.stubGlobal("fetch", fetcher);
+    const { request } = await import("./api");
+    await expect(request("/restricted")).rejects.toMatchObject({ code: "ONBOARDING_REQUIRED" });
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(dispatch.mock.calls[0][0].type).toBe("foundry-onboarding-required");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it.each([
     {},
     { error: "Proxy response" },

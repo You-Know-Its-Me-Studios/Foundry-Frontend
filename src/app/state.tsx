@@ -386,6 +386,16 @@ export function AppProvider({ children, application = currentApplication(), publ
     };
     window.addEventListener("foundry-session-expired", accountChanged);
     window.addEventListener("foundry-account-changed", accountChanged);
+    let checkingOnboarding = false;
+    const onboardingRequired = (event: Event) => {
+      if (!eventForApplication(event, application) || installed.current?.session.account?.onboardingRequired || checkingOnboarding) return;
+      checkingOnboarding = true;
+      const epoch = scope.current;
+      void refreshAccount().catch(error => {
+        if (epoch === scope.current && !isRequestCancelled(error)) reportError(error instanceof Error ? error.message : "Account setup could not be checked. Retry.");
+      }).finally(() => { checkingOnboarding = false; });
+    };
+    window.addEventListener("foundry-onboarding-required", onboardingRequired);
     resources.onDenied = (entry, error) => {
       if ("code" in error && ["AUTH", "UNAUTHENTICATED"].includes(String(error.code))) dispatchAccountEvent("foundry-session-expired", application);
       else {
@@ -432,6 +442,7 @@ export function AppProvider({ children, application = currentApplication(), publ
       document.removeEventListener("visibilitychange", focus);
       window.removeEventListener("foundry-session-expired", accountChanged);
       window.removeEventListener("foundry-account-changed", accountChanged);
+      window.removeEventListener("foundry-onboarding-required", onboardingRequired);
     };
   }, [application, resources, install, reportError, requestRefresh, refreshAccount, refreshNotificationSummary]);
   const toast = useCallback((message: string) => {

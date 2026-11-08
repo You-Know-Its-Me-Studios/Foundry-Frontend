@@ -1,6 +1,6 @@
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ErrorBox, Pending } from "./ui";
-export type VerificationSession = { session_id: string; client_secret: string; methods: string[] };
+export type VerificationSession = { session_id: string; client_secret: string; methods: string[]; confirmation_url?: string };
 let loading: Promise<void> | undefined;
 function loadWidget() {
   if (customElements.get("stile-frame")) return Promise.resolve();
@@ -57,10 +57,11 @@ export function StileVerification({ session, onUpdate, onCancel, fillAvailable =
       callbacks.current.onUpdate();
     };
     const cancel = () => callbacks.current.onCancel();
-    for (const name of ["stile:verified", "stile:review"]) element.addEventListener(name, update);
+    const updates = ["stile:verified", "stile:review", "stile:server-confirmed"];
+    for (const name of updates) element.addEventListener(name, update);
     element.addEventListener("stile:error", failed);
     element.addEventListener("stile:cancel", cancel);
-    return () => { for (const name of ["stile:verified", "stile:review"]) element.removeEventListener(name, update); element.removeEventListener("stile:error", failed); element.removeEventListener("stile:cancel", cancel); };
+    return () => { for (const name of updates) element.removeEventListener(name, update); element.removeEventListener("stile:error", failed); element.removeEventListener("stile:cancel", cancel); };
   }, [frameReady, session.session_id]);
   useLayoutEffect(() => {
     if (!fillAvailable || !frameReady || !frame.current) return;
@@ -73,7 +74,7 @@ export function StileVerification({ session, onUpdate, onCancel, fillAvailable =
   }, [fillAvailable, frameReady]);
   const content = error ? <><ErrorBox error={error} variant="inline" /><button type="button" className="text-link" onClick={() => setRetry(value => value + 1)}>Retry</button></>
     : !frameReady ? <Pending label="Opening Verification…" />
-    : createElement("stile-frame", { ref: frame, mode: "inline", "session-id": session.session_id, "client-secret": session.client_secret, methods: session.methods.join(","), height: String(fillAvailable ? presentation!.height : 520), variant: "dark", "aria-label": "Identity Verification" });
+    : createElement("stile-frame", { ref: frame, mode: "inline", "session-id": session.session_id, "client-secret": session.client_secret, "confirmation-url": session.confirmation_url, methods: session.methods.join(","), height: String(fillAvailable ? presentation!.height : 520), variant: "dark", "aria-label": "Identity Verification" });
   // Preserve usable controls on very small viewports; the modal body can scroll
   // the complete presentation rather than making its text arbitrarily tiny.
   const scale = presentation ? Math.min(1, Math.max(.65, Math.min(available.width / (presentation.width + 2), available.height / naturalHeight))) : 1;

@@ -21,7 +21,7 @@ export function applicationRequestScope(application: Application, signal?: Abort
   if (signal?.aborted || appSignal.aborted) cancel();
   return { signal: controller.signal, dispose() { appSignal.removeEventListener("abort", cancel); signal?.removeEventListener("abort", cancel); } };
 }
-export function dispatchAccountEvent(name: "foundry-account-changed" | "foundry-session-expired", application = currentApplication()) {
+export function dispatchAccountEvent(name: "foundry-account-changed" | "foundry-session-expired" | "foundry-onboarding-required", application = currentApplication()) {
   window.dispatchEvent(new CustomEvent(name, { detail: { application } }));
 }
 export function eventForApplication(event: Event, application: Application) {

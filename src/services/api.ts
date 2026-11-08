@@ -246,7 +246,7 @@ export async function request<T = void>(
         clearSession(application);
         dispatchAccountEvent("foundry-session-expired", application);
       }
-      if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-account-changed", application);
+      if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-onboarding-required", application);
       const uncertain =
         method !== "GET" && [408, 502, 503, 504].includes(response.status);
       const usageLimit = error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
@@ -355,7 +355,7 @@ export async function uploadBody<T>(path: string, file: File, clientId: string, 
         else {
           const error = data.error;
           if (xhr.status === 401) { clearSession(application); dispatchAccountEvent("foundry-session-expired", application); }
-          if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-account-changed", application);
+          if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-onboarding-required", application);
           const usageLimit = error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
           if (usageLimit) announceUsageLimit({ application, profileId, notice: usageLimit });
           reject(new ServiceError(error?.code || "STORAGE", error?.message || "This file could not be uploaded.", error?.fields, usageLimit));

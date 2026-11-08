@@ -16,9 +16,11 @@ import { StileVerification, type VerificationSession } from "./StileVerification
 interface Verification {
   available: boolean;
   verified: boolean;
+  identityRevision: number;
   identityStatus?: IdentityStatus;
   canResume: boolean;
   providerStatus?: string;
+  confirmationPending?: boolean;
   error?: string;
   reason?: string;
   verification: string;
@@ -60,9 +62,12 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
       document.getElementById("identity")?.scrollIntoView();
   }, [params, !!state.data]);
   const v = state.data,
-    verified = v?.verified ?? account?.identityVerified;
+    verified = v && v.identityRevision >= (account?.identityRevision || 0) ? v.verified : account?.identityVerified;
   const modalVerification = onboarding && application === "foundry" && !!session && !verified;
-  const error = task.error || state.error || (v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : undefined : sync.error ? new Error(sync.error) : undefined);
+  const error = verified ? undefined : task.error || state.error || (sync.error ? new Error(sync.error) : v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : v.providerStatus === "verified" && !v.confirmationPending && v.reason ? new Error(v.reason) : undefined : undefined);
+  useEffect(() => {
+    if (account?.identityRevision !== undefined && account.identityRevision !== v?.identityRevision) void state.refresh({ background: true });
+  }, [account?.identityRevision]);
   const checkOnly = !!v && !v.canResume && ["processing", "under_review", "verified"].includes(v.providerStatus || "");
   const refreshIdentity = async (reconcile = true) => {
     await sync.retry(reconcile);
@@ -80,8 +85,8 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
       });
       if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
       if (result.session_id && result.client_secret && result.methods) {
-        const nextSession: VerificationSession = { session_id: result.session_id, client_secret: result.client_secret, methods: result.methods };
-        setSession(previous => previous && previous.session_id === nextSession.session_id && previous.client_secret === nextSession.client_secret ? previous : nextSession);
+        const nextSession: VerificationSession = { session_id: result.session_id, client_secret: result.client_secret, methods: result.methods, confirmation_url: result.confirmation_url };
+        setSession(previous => previous && previous.session_id === nextSession.session_id && previous.client_secret === nextSession.client_secret && previous.confirmation_url === nextSession.confirmation_url ? previous : nextSession);
       } else setSession(undefined);
     } finally { await refreshIdentity(false); }
   };
@@ -103,7 +108,7 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
       {!error && !modalVerification && <p role="status">
         {
           identityLabels[
-            (v?.identityStatus || account?.identityStatus || "not-started") as IdentityStatus
+            (verified ? "verified" : v?.identityStatus || account?.identityStatus || "not-started") as IdentityStatus
           ]
         }
       </p>}

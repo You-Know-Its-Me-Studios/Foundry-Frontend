@@ -1,6 +1,7 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
 import { reportBrowserEvent, installErrorReporting } from "./app/launchTelemetry";
 import { Agreements } from "./pages/Agreements";
+import { IdentityComplete } from "./pages/IdentityComplete";
 import { isAlloyHostname, isAdminHostname, alloyPath } from "./domain/origins";
 import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
 import type { RouteObject } from "react-router-dom";
@@ -402,7 +403,7 @@ const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname) ? [{
     { path: "*", element: <Unavailable /> },
   ] },
 ] }] : routes;
-const router = createBrowserRouter(hostRoutes);
+const router = createBrowserRouter([{ path: "/identity/complete", element: <IdentityComplete />, errorElement: <RouteError /> }, ...hostRoutes]);
 let brandedLocation: string | undefined;
 const applyBranding = (pathname: string, search: string) => {
   const identity = pathname + search;
