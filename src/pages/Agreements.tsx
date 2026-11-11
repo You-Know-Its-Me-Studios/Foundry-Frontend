@@ -91,7 +91,7 @@ export function Agreements() {
       ].sort((a, b) => (b.at || "").localeCompare(a.at || ""))
     : [];
   return (
-    <AccountPage title="Agreements">
+    <AccountPage title="Agreements" body="Review your accepted and signed agreements." className="foundry-agreements">
       <section className="account-form-section your-agreements">
         <h2>Your Agreements</h2>
         <DataState

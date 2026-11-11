@@ -1069,25 +1069,6 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .alloy-app .alloy-request-list .alloy-actions {
   margin-top: 20px;
 }
-.alloy-app .alloy-work-strip {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 12px;
-  align-items: center;
-  padding: 8px 24px;
-  overflow-x: auto;
-}
-.alloy-app .alloy-work-strip > span {
-  font-size: var(--alloy-meta-size);
-  white-space: nowrap;
-  color: var(--alloy-muted);
-}
-.alloy-app .alloy-work-strip button {
-  white-space: nowrap;
-  padding: 7px 10px;
-  background: var(--alloy-raised);
-  font-size: var(--alloy-meta-size);
-}
 .alloy-app .alloy-media-preview {
   padding: var(--alloy-content-padding);
   display: flex;
@@ -1334,26 +1315,42 @@ html[data-theme="dark"] .alloy-modal {
   color: var(--alloy-secondary);
   font-size: var(--alloy-meta-size);
 }
+/* Balanced 12px gap from the room header above and the history below, aligned
+   with the history's horizontal padding. Fixed height so nothing shifts. */
 .alloy-app .alloy-channel-search {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
+  box-sizing: border-box;
   min-width: 0;
   width: auto;
+  height: 46px;
   gap: 8px;
-  margin: 0 12px 4px;
-  padding: 6px 8px;
+  margin: 12px 20px;
+  padding: 0 6px 0 12px;
   border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius, 8px);
   background: var(--alloy-chat-feed);
+}
+.alloy-app .alloy-channel-search[hidden] {
+  display: none;
+}
+.alloy-app .alloy-channel-search > svg {
+  flex: 0 0 auto;
+  display: block;
+  color: var(--alloy-secondary);
 }
 .alloy-app .alloy-channel-search input {
   flex: 1;
+  align-self: center;
+  height: 32px;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   min-width: 0;
   font-size: var(--alloy-input-size);
+  line-height: 32px;
   min-height: 0;
 }
 .alloy-app .alloy-channel-search input:focus,
@@ -1367,9 +1364,22 @@ html[data-theme="dark"] .alloy-modal {
   outline-offset: 2px;
 }
 .alloy-app .alloy-channel-search button {
-  padding: 0 8px;
-  min-width: 24px;
-  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  padding: 0 10px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  line-height: 1;
+}
+@media (max-width: 767px) {
+  .alloy-app .alloy-channel-search {
+    margin: 12px 18px;
+  }
 }
 
 .alloy-app .alloy-task-page {
@@ -1768,15 +1778,6 @@ html[data-theme="dark"] .alloy-modal {
   .alloy-app .alloy-search-form button {
     padding: 10px 12px;
   }
-}
-:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"],
-:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"]::backdrop,
-:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"] *,
-:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"] *::before,
-:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-reduced-motion="true"] *::after {
-  animation-duration: 0.01ms !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .alloy-app *,

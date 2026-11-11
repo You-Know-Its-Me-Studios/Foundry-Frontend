@@ -398,7 +398,6 @@ export function Modal({
       data-application={application}
       data-font-scale={application === "alloy" ? appearance?.textSize : undefined}
       data-density={application === "alloy" ? appearance?.density : undefined}
-      data-reduced-motion={application === "alloy" ? String(appearance?.reducedMotion ?? false) : undefined}
       onCancel={event => {
         event.stopPropagation();
         if (!backdropDismissible) event.preventDefault();

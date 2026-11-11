@@ -7,7 +7,11 @@ export type TaskFields = { title: string; description: string; priority: "low" |
 export type TaskSummary = Omit<TaskFields, "description" | "blockedReason" | "sources" | "projectId" | "checklist"> & { id: string; communityId: string; column: BoardColumn; rank: string; revision: number; orderRevision: number; createdBy: string; updatedAt: string; archivedAt?: string; checklist: { done: number; total: number } };
 export type BoardPerson = { id: string; name: string; handle?: string; avatarMediaId?: string };
 export type TaskDetail = Omit<TaskSummary, "checklist"> & TaskFields & { createdAt: string; project?: { id: string; name: string } | null; people: BoardPerson[]; canWrite: boolean; canManage: boolean };
-export type BoardPage = { columnDefinitions?: { key: string; title: string }[]; columns: Partial<Record<BoardColumn, { items: TaskSummary[]; total: number; next?: string }>>; people: BoardPerson[]; canWrite: boolean; canManage: boolean };
+export type BoardColumnDefinition = { key: string; title: string };
+export type BoardColumnTitles = Record<BoardColumn, string>;
+/** Display names come from the Hub's saved layout; keys and storage stay native. */
+export const columnTitles = (definitions?: BoardColumnDefinition[]): BoardColumnTitles => Object.fromEntries(boardColumns.map(column => [column, definitions?.find(item => item.key === column)?.title?.trim() || columnName[column]])) as BoardColumnTitles;
+export type BoardPage = { columnDefinitions?: BoardColumnDefinition[]; columns: Partial<Record<BoardColumn, { items: TaskSummary[]; total: number; next?: string }>>; people: BoardPerson[]; canWrite: boolean; canManage: boolean };
 export type BoardOption = { id: string; name?: string; title?: string; kind?: TaskSource["kind"]; href?: string };
 export type BoardQuery = { q?: string; projectId?: string; assigneeId?: string; priority?: string; blocked?: string; archived?: string; column?: BoardColumn; after?: string };
 const path = (hub: string) => `/alloy/communities/${encodeURIComponent(hub)}/board`;
@@ -19,6 +23,7 @@ export const boardApi = {
   save: (hub: string, id: string, revision: number, data: Partial<TaskFields>) => request<TaskDetail>(`${path(hub)}/tasks/${encodeURIComponent(id)}`, "PATCH", { revision, data: { ...data, ...(data.sources !== undefined ? { sources: data.sources.map(({ kind, id }) => ({ kind, id })) } : {}) } }),
   move: (hub: string, task: TaskSummary, column: BoardColumn, beforeId?: string, afterId?: string) => request<TaskDetail>(`${path(hub)}/tasks/${encodeURIComponent(task.id)}/move`, "POST", { column, orderRevision: task.orderRevision, beforeId, afterId }),
   lifecycle: (hub: string, task: TaskDetail, action: "archive" | "restore" | "delete") => request(`${path(hub)}/tasks/${encodeURIComponent(task.id)}/lifecycle`, "POST", { action, revision: task.revision, orderRevision: task.orderRevision }),
+  renameColumns: (hub: string, columns: { id: BoardColumn; title: string }[]) => request<{ columnDefinitions: BoardColumnDefinition[] }>(`${path(hub)}/columns`, "PATCH", { columns }),
   options: (hub: string, kind: "people" | "projects" | "rooms" | "message" | "anchor" | "artifact", q = "", after?: string, roomId?: string, signal?: AbortSignal) => request<{ items: BoardOption[]; next?: string }>(`${path(hub)}/options?${params({ kind, q, after, roomId })}`, "GET", undefined, { signal }),
 };
 export const newTask = (): TaskFields => ({ title: "", description: "", priority: "medium", assigneeIds: [], dueDate: null, labels: [], checklist: [], projectId: null, sources: [], blocked: false, blockedReason: "" });

@@ -565,13 +565,12 @@ function SecuritySettings() {
   }, [status, enrollment, recoveryCodes, busy, error]);
   if (isDemoMode)
     return (
-      <>
-        <PageHead variant="operational" title="Security" />
+      <AccountPage title="Security" body="Manage two-step verification and account recovery." className="foundry-security">
         <p>Manage account security on Foundry.</p>
         <a className="button" href="https://joinfoundry.xyz/workspace/security">
           Open Account Security
         </a>
-      </>
+      </AccountPage>
     );
   return (
     <AccountPage title="Security" body="Manage two-step verification and account recovery." className="foundry-security">

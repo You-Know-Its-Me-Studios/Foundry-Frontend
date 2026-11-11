@@ -24,7 +24,6 @@ export const DEFAULT_PREFERENCES: AlloyPreferences = {
   appearance: {
     textSize: "standard",
     density: "comfortable",
-    reducedMotion: false,
   },
   notifications: { messages: true, mentions: true, communities: {} },
 };
@@ -36,6 +35,9 @@ type State = {
   saving: boolean;
   error: string;
   update: (patch: PreferencePatch) => Promise<void>;
+  /** Applies an appearance choice at once and saves it to the account in the background. */
+  updateAppearance: (patch: Partial<AlloyPreferences["appearance"]>) => void;
+  appearanceError: string;
   refresh: () => Promise<void>;
   device: DevicePreferences;
   updateDevice: (patch: Partial<DevicePreferences>) => void;
@@ -50,13 +52,11 @@ function readAppearance(profileId: string): Appearance | undefined {
     const fields = value as Record<string, unknown>;
     if (
       typeof fields.textSize !== "string" || !["small", "standard", "large"].includes(fields.textSize) ||
-      typeof fields.density !== "string" || !["comfortable", "compact"].includes(fields.density) ||
-      typeof fields.reducedMotion !== "boolean"
+      typeof fields.density !== "string" || !["comfortable", "compact"].includes(fields.density)
     ) return;
     return {
       textSize: fields.textSize as Appearance["textSize"],
       density: fields.density as Appearance["density"],
-      reducedMotion: fields.reducedMotion,
     };
   } catch {
     // A missing, invalid or unavailable cache uses the account's server settings.
@@ -68,7 +68,6 @@ function cacheAppearance(profileId: string, appearance: Appearance) {
     localStorage.setItem(appearanceKey(profileId), JSON.stringify({
       textSize: appearance.textSize,
       density: appearance.density,
-      reducedMotion: appearance.reducedMotion,
     }));
   } catch {
     // Account persistence remains authoritative when this browser cannot cache it.
@@ -87,6 +86,7 @@ function applyPatch(preferences: AlloyPreferences, patch: PreferencePatch): Allo
     notifications: { ...preferences.notifications, ...patch.notifications, communities },
   };
 }
+type AppearanceSync = { profileId: string; desired: Partial<Appearance>; sequence: number; saving: boolean };
 export function AlloyPreferencesProvider({
   children,
 }: {
@@ -109,6 +109,11 @@ export function AlloyPreferencesProvider({
     requestToken = useRef(0),
     currentProfile = useRef(profileId);
   currentProfile.current = profileId;
+  // Appearance choices apply immediately. Saves run one at a time and always send
+  // the latest choice, so an older response never replaces a newer selection.
+  const [appearanceDraft, setAppearanceDraft] = useState<{ profileId: string; appearance: Partial<Appearance> }>();
+  const [appearanceError, setAppearanceError] = useState("");
+  const appearanceSync = useRef<AppearanceSync | undefined>(undefined);
   const [device, setDevice] = useState<DevicePreferences>({
     browserNotifications: false,
     sounds: false,
@@ -117,6 +122,9 @@ export function AlloyPreferencesProvider({
     setSaved(undefined);
     setPending(undefined);
     setError("");
+    setAppearanceDraft(undefined);
+    setAppearanceError("");
+    appearanceSync.current = undefined;
     const read = () =>
       setDevice(
         profileId
@@ -152,23 +160,32 @@ export function AlloyPreferencesProvider({
       window.removeEventListener("keydown", enable);
     };
   }, [device.sounds, profileId]);
+  // Once this account's settings are known they stay available while Alloy
+  // reconciles its navigation, so the settings screen never empties or remounts.
   const serverPreferences = bootstrap ? (
     saved?.profileId === profileId &&
     saved.preferences.revision >= (bootstrap?.preferences?.revision ?? -1)
       ? saved.preferences
       : bootstrap.preferences
-  ) : undefined;
+  ) : saved?.profileId === profileId ? saved.preferences : undefined;
   const persisted = serverPreferences || {
     ...DEFAULT_PREFERENCES,
     appearance: cachedAppearance || DEFAULT_PREFERENCES.appearance,
   };
-  useEffect(() => {
-    if (profileId && serverPreferences) cacheAppearance(profileId, serverPreferences.appearance);
-  }, [profileId, serverPreferences]);
   const saving = !!pending && pending.profileId === profileId;
-  const preferences = pending && pending.profileId === profileId
+  const confirmed = pending && pending.profileId === profileId
     ? applyPatch(persisted, pending.patch)
     : persisted;
+  const draft = appearanceDraft?.profileId === profileId ? appearanceDraft.appearance : undefined;
+  const preferences = draft
+    ? { ...confirmed, appearance: { ...confirmed.appearance, ...draft } }
+    : confirmed;
+  const { textSize, density } = preferences.appearance;
+  const known = !!serverPreferences;
+  useEffect(() => {
+    if (profileId && known) cacheAppearance(profileId, { textSize, density });
+  }, [profileId, known, textSize, density]);
+  const appearance = useMemo(() => ({ textSize, density }), [textSize, density]);
   async function update(patch: PreferencePatch) {
     if (!profileId || currentProfile.current !== profileId || !serverPreferences || busy.current?.profileId === profileId)
       throw new Error("Wait for your settings to finish saving.");
@@ -199,21 +216,61 @@ export function AlloyPreferencesProvider({
       }
     }
   }
+  function updateAppearance(patch: Partial<Appearance>) {
+    if (!profileId) return;
+    const sync = appearanceSync.current?.profileId === profileId
+      ? appearanceSync.current
+      : (appearanceSync.current = { profileId, desired: {}, sequence: 0, saving: false });
+    sync.desired = { ...sync.desired, ...patch };
+    sync.sequence++;
+    setAppearanceDraft({ profileId, appearance: sync.desired });
+    setAppearanceError("");
+    if (!sync.saving) void persistAppearance(sync);
+  }
+  async function persistAppearance(sync: AppearanceSync) {
+    const current = () => appearanceSync.current === sync && currentProfile.current === sync.profileId;
+    sync.saving = true;
+    try {
+      while (current()) {
+        const sequence = sync.sequence;
+        try {
+          const next = await alloyApi.savePreferences({ appearance: sync.desired });
+          if (!current()) return;
+          setSaved((previous) =>
+            previous?.profileId === sync.profileId && previous.preferences.revision > next.revision
+              ? previous
+              : { profileId: sync.profileId, preferences: next },
+          );
+          if (sync.sequence === sequence) {
+            sync.desired = {};
+            setAppearanceDraft(undefined);
+            return;
+          }
+        } catch (e) {
+          if (!current()) return;
+          // A newer choice is sent next; only the latest choice reports a failure.
+          if (sync.sequence === sequence) {
+            setAppearanceError(errorText(e));
+            return;
+          }
+        }
+      }
+    } finally {
+      sync.saving = false;
+    }
+  }
   function updateDevice(patch: Partial<DevicePreferences>) {
     if (!profileId) throw new Error("Sign in to change device settings.");
     try {
       writeDevicePreferences(profileId, patch);
-      setError("");
     } catch {
-      const e = new Error(
+      throw new Error(
         "This browser could not save device settings. Allow site storage and retry.",
       );
-      setError(e.message);
-      throw e;
     }
   }
   return (
-    <AlloyAppearanceContext.Provider value={preferences.appearance}>
+    <AlloyAppearanceContext.Provider value={appearance}>
       <Context.Provider
         value={{
           preferences,
@@ -223,6 +280,8 @@ export function AlloyPreferencesProvider({
           saving,
           error: error || bootstrapError,
           update,
+          updateAppearance,
+          appearanceError,
           refresh,
           device,
           updateDevice,

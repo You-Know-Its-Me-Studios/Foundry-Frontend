@@ -7,7 +7,6 @@ export type AlloyPreferences = {
   appearance: {
     textSize: "small" | "standard" | "large";
     density: "comfortable" | "compact";
-    reducedMotion: boolean;
   };
   notifications: {
     messages: boolean;

@@ -1,39 +1,49 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { services } from "../services";
-import { Avatar, ErrorBox } from "./ui";
+import { Avatar } from "./ui";
 import type { Profile } from "../domain/models";
 import type { MediaAttachment } from "../domain/models";
 import { useLocation } from "react-router-dom";
-import { useUploadDestination, useUploadPicker, uploadFiles } from "../uploads/hooks";
-import { MY_FILES_DESTINATION } from "../domain/uploads";
+import { useUploadDestination, useUploads } from "../uploads/hooks";
+import { uploadManager } from "../uploads/manager";
 import { isLocalMockMode } from "../services/api";
 import { useApp } from "../app/state";
+import { ProfilePhotoEditor } from "./ProfilePhotoEditor";
 
-export function ProfilePhotoField({ profile, onChange, disabled = false, onUploading, error, actionLabel = "Upload File(s)", removeLabel = "Remove Uploaded Photo" }: { profile: Profile; onChange: (id: string | null) => void; disabled?: boolean; onUploading?: (uploading: boolean) => void; error?: string; actionLabel?: string; removeLabel?: string }) {
-  const [uploading, setUploading] = useState(false), [failure, setFailure] = useState<Error>();
-  const { application } = useApp(), fieldId = useId(), hintId = `${fieldId}-hint`, errorId = `${fieldId}-error`;
-  const openPicker = useUploadPicker(), location = useLocation(), destination = `profile-photo:${profile.id}`;
+const PENDING = ["Queued", "Uploading", "Processing"], FAILED = ["Failed", "Inspection Failed", "Review Required", "Threat Detected"];
+
+export function ProfilePhotoField({ profile, onChange, disabled = false, onUploading, error, actionLabel = "Upload Photo", removeLabel = "Remove Photo" }: { profile: Profile; onChange: (id: string | null) => void; disabled?: boolean; onUploading?: (uploading: boolean) => void; error?: string; actionLabel?: string; removeLabel?: string }) {
+  const [editing, setEditing] = useState(false), [saving, setSaving] = useState(false);
+  const { application, data } = useApp(), profileId = data.session.profileId, fieldId = useId(), errorId = `${fieldId}-error`;
+  const location = useLocation(), destination = `profile-photo:${profile.id}`;
   const supersedeUpload = useUploadDestination<MediaAttachment>(destination, media => { onChange(media.id); });
+  useUploads();
+  // The cropped photo uploads silently; report the latest one here instead of in the upload queue.
+  const latest = profileId ? uploadManager.forDestination(application, profileId, destination).at(-1) : undefined;
+  const processing = !!latest && !latest.consumed && PENDING.includes(latest.status);
+  const failure = latest && !latest.consumed && (FAILED.includes(latest.status) || latest.status === "Uploaded" && latest.error) ? latest.error || "Your photo could not be saved. Try again." : undefined;
+  const busy = saving || processing;
   const alive = useRef(true), scope = useRef(`${application}:${profile.id}`); scope.current = `${application}:${profile.id}`;
   useEffect(() => { alive.current = true; return () => { alive.current = false; onUploading?.(false); }; }, []);
-  useEffect(() => { setUploading(false); setFailure(undefined); onUploading?.(false); }, [application, profile.id]);
-  const upload = async (files: File[]) => {
-    if (!files.length || uploading) return;
+  useEffect(() => { setSaving(false); setEditing(false); }, [application, profile.id]);
+  useEffect(() => { onUploading?.(busy); }, [busy]);
+  const save = async (file: File) => {
     const selectedScope = scope.current, current = () => alive.current && scope.current === selectedScope;
-    setUploading(true); onUploading?.(true); setFailure(undefined);
+    setSaving(true);
     try {
-      await uploadFiles(files, async (file, index) => {
-        const media = await services.media.upload(file, { destination: index === 0 ? { key: destination, label: "Profile Photo", href: location.pathname + location.search, replace: true } : MY_FILES_DESTINATION });
-        if (isLocalMockMode && index === 0 && current()) onChange(media.id);
-      });
+      const media = await services.media.upload(file, { destination: { key: destination, label: "Profile Photo", href: location.pathname + location.search, replace: true, silent: true } });
+      if (isLocalMockMode && current()) onChange(media.id);
+      if (current()) setEditing(false);
     }
-    catch (cause) { if (current()) setFailure(cause instanceof Error ? cause : new Error("Your photo could not be uploaded. Try again.")); throw cause; }
-    finally { if (current()) { setUploading(false); onUploading?.(false); } }
+    finally { if (current()) setSaving(false); }
   };
   return <div data-field="avatarMediaId" data-application={application} className="profile-photo-field">
     <Avatar person={profile} />
-    <div className="profile-photo-copy"><span className="profile-photo-label">Profile Photo <span className="muted">(Optional)</span></span><button type="button" className="button subtle" disabled={disabled || uploading} aria-label="Upload Profile Photo" aria-describedby={[hintId, error && errorId].filter(Boolean).join(" ")} aria-invalid={!!error} onClick={() => openPicker({ destination: "Profile Photo", accept: "image/png,image/jpeg,image/webp,image/gif", hint: "The first file becomes your profile photo; additional files are saved in My Files. PNG, JPEG, WebP, or GIF. Up to 10 MB each.", choose: upload })}>{actionLabel}</button><small id={hintId}>The first file becomes your profile photo; additional files are saved in My Files. PNG, JPEG, WebP, or GIF. Up to 10 MB each.</small></div>
-    {profile.avatarMediaId && <button type="button" className="text-link" disabled={disabled || uploading} onClick={() => { supersedeUpload(); onChange(null); }}>{removeLabel}</button>}
-    {uploading && <p role="status">Uploading files…</p>}<ErrorBox error={failure} />{error && <p id={errorId} className="field-error">{error}</p>}
+    <div className="profile-photo-copy"><span className="profile-photo-label">Profile Photo <span className="muted">(Optional)</span></span><button type="button" className="button subtle" disabled={disabled || busy} aria-haspopup="dialog" aria-describedby={error ? errorId : undefined} aria-invalid={!!error} onClick={() => setEditing(true)}>{actionLabel}</button></div>
+    {profile.avatarMediaId && <button type="button" className="text-link" disabled={disabled || busy} onClick={() => { supersedeUpload(); onChange(null); }}>{removeLabel}</button>}
+    {processing && !editing && <p role="status">Saving photo…</p>}
+    {failure && <p className="field-error" role="alert">{failure}</p>}
+    {error && <p id={errorId} className="field-error">{error}</p>}
+    {editing && <ProfilePhotoEditor onClose={() => { if (!saving) setEditing(false); }} onSave={save} />}
   </div>;
 }

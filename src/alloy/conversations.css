@@ -75,6 +75,28 @@
 .with-direct-switcher .alloy-room-tool-label, .alloy-flux-conversation .alloy-room-tool-label { display:none; }
 .alloy-app .alloy-conversation-body { flex:1; min-width:0; min-height:0; display:flex; overflow:hidden; gap:0; }
 .alloy-app .alloy-chat-panel { display:flex; flex:1; min-width:0; min-height:0; flex-direction:column; gap:0; overflow:hidden; }
+/* The Room Workbench replaces the chat area in place. History and composer stay
+   mounted but hidden so the draft and loaded messages survive. */
+.alloy-app .alloy-chat-panel[hidden] { display:none; }
+.alloy-app .alloy-room-work { display:flex; flex:1; flex-direction:column; min-width:0; min-height:0; width:100%; overflow:hidden; }
+.alloy-app .alloy-room-work-bar { display:flex; align-items:center; flex-shrink:0; padding:12px 20px; border-bottom:1px solid var(--alloy-border); }
+.alloy-app .alloy-room-work-back { gap:8px; font-weight:600; }
+.alloy-app .alloy-room-work-scroll { flex:1; min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:20px 20px 24px; }
+.alloy-app .alloy-room-work-scroll > * + * { margin-top:16px; }
+.alloy-app .alloy-room-work-scroll > h2 { font-size:var(--alloy-section-size); font-weight:600; line-height:1.3; }
+.alloy-app .alloy-room-work-scroll > h2:focus { outline:none; }
+.alloy-app .alloy-room-work-list { display:grid; gap:8px; margin:16px 0 0; padding:0; list-style:none; }
+.alloy-app .alloy-room-work-list button { display:flex; align-items:center; gap:10px; width:100%; min-height:var(--alloy-row-height); padding:8px 12px; border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 8px); background:var(--alloy-raised); color:var(--alloy-text); font-size:var(--alloy-body-size); text-align:left; }
+.alloy-app .alloy-room-work-list button:hover { background:var(--alloy-hover); border-color:var(--alloy-border-hover); }
+.alloy-app .alloy-room-work-list button > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.alloy-app .alloy-room-work-list button > svg { flex-shrink:0; color:var(--alloy-secondary); }
+.alloy-app .alloy-room-work .alloy-room-requests > summary { cursor:pointer; font-weight:600; }
+@media(max-width:767px) { .alloy-app .alloy-room-work-bar { padding:12px 18px; } .alloy-app .alloy-room-work-scroll { padding:18px; } .alloy-app .alloy-room-work .alloy-request-list { grid-template-columns:minmax(0, 1fr); } }
+/* Room Settings: a prominent, clearly clickable way back to the Room. */
+.alloy-app .alloy-task-page.alloy-room-settings-page > .alloy-back-link { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:8px 16px 8px 12px; margin-bottom:16px; border:1px solid var(--alloy-border-hover); border-radius:var(--alloy-control-radius, 8px); background:var(--alloy-raised); color:var(--alloy-text); font-weight:600; cursor:pointer; }
+.alloy-app .alloy-task-page.alloy-room-settings-page > .alloy-back-link:hover { background:var(--alloy-hover); border-color:var(--alloy-accent); }
+.alloy-app .alloy-task-page.alloy-room-settings-page > .alloy-back-link:focus-visible { outline:var(--focus-ring-width, 2px) solid var(--focus-ring); outline-offset:2px; }
+.alloy-app .alloy-task-page.alloy-room-settings-page > .alloy-back-link > svg { flex-shrink:0; }
 .alloy-app .alloy-history { flex:1; min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; padding: 16px 20px; border:0; background:transparent; }
 .alloy-app .alloy-history-content { min-height:100%; display:flex; flex-direction:column; }
 .alloy-history-content > * { flex-shrink:0; }
@@ -193,5 +215,5 @@ html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop { background:var
 .alloy-app .alloy-anchor-row.compact .alloy-anchor-actions { width:100%; flex-wrap:wrap; justify-content:space-between; gap:8px; }
 .alloy-app .alloy-anchor-content h3 { font-size:var(--alloy-body-size); font-weight:600; line-height:var(--alloy-body-line); overflow-wrap:anywhere; }
 .alloy-app .alloy-room-anchors-toggle[aria-pressed="true"], .alloy-app .alloy-room-members-toggle[aria-pressed="true"] { border-color:var(--alloy-accent); background:var(--alloy-selected); color:var(--alloy-text); }
-@media (prefers-reduced-motion: no-preference) { .alloy-app:not([data-reduced-motion="true"]) .alloy-room-sidebar[data-presentation="drawer"] { animation:alloy-drawer-in .16s ease-out; } }
+@media (prefers-reduced-motion: no-preference) { .alloy-app .alloy-room-sidebar[data-presentation="drawer"] { animation:alloy-drawer-in .16s ease-out; } }
 @keyframes alloy-drawer-in { from { transform:translateX(16px); opacity:.6; } to { transform:none; opacity:1; } }

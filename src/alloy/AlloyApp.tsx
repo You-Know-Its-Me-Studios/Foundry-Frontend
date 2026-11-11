@@ -337,7 +337,6 @@ function Shell() {
       className="alloy-app alloy-layout"
       data-font-scale={appearance.textSize}
       data-density={appearance.density}
-      data-reduced-motion={appearance.reducedMotion ? "true" : "false"}
       data-navigation={navigationOpen ? "navigation" : "content"}
       data-input-mode={inputMode}
       onPointerDownCapture={() => setInputMode("pointer")}

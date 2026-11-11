@@ -483,7 +483,6 @@ export function Modal({
       className="alloy-modal"
       data-font-scale={appearance?.textSize}
       data-density={appearance?.density}
-      data-reduced-motion={String(appearance?.reducedMotion ?? false)}
       aria-labelledby={titleId}
       onKeyDown={(e) => {
         if (e.target instanceof Element && e.target.closest("dialog") !== e.currentTarget) return;

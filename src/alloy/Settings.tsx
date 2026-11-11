@@ -1,7 +1,7 @@
 import { alloyPath } from "../domain/origins";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight, CheckCircle, Stack } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, Stack } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
@@ -10,6 +10,7 @@ import { readData } from "../services/data";
 import { useAlloyPreferences } from "./preferences";
 import {
   enableNotificationSound,
+  errorText,
   playNotificationSound,
   useAction,
   useAlloy,
@@ -207,6 +208,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
     checked: boolean,
     change: (checked: boolean) => void,
     description?: ReactNode,
+    controlDisabled = disabled,
   ) => (
     <label className="alloy-setting-row alloy-toggle">
       <span>
@@ -217,29 +219,90 @@ function SettingsView({ section }: { section: SettingsSection }) {
         type="checkbox"
         role="switch"
         checked={checked}
-        disabled={disabled}
+        disabled={controlDisabled}
         onChange={(event) => change(event.target.checked)}
       />
     </label>
   );
-  async function browserNotifications(enabled: boolean) {
-    if (enabled) {
-      if (typeof Notification === "undefined" || !navigator.locks)
-        throw new Error(
-          "Browser notifications are unavailable in this browser.",
-        );
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted")
-        throw new Error(
-          "Allow notifications in your browser’s site settings, then try again.",
-        );
+  // Browser notifications follow the browser's own permission. This device
+  // setting only records whether Alloy uses that permission.
+  const browserAlertsSupported =
+    typeof Notification !== "undefined" && !!navigator.locks;
+  const [permission, setPermission] = useState<NotificationPermission | undefined>(
+    () => (typeof Notification !== "undefined" ? Notification.permission : undefined),
+  );
+  const [requestingPermission, setRequestingPermission] = useState(false),
+    permissionRequest = useRef(false),
+    [deviceError, setDeviceError] = useState("");
+  useEffect(() => {
+    if (typeof Notification === "undefined") return;
+    let cancelled = false,
+      status: PermissionStatus | undefined;
+    const sync = () => {
+      if (!cancelled) setPermission(Notification.permission);
+    };
+    try {
+      void navigator.permissions
+        ?.query({ name: "notifications" })
+        .then((result) => {
+          if (cancelled) return;
+          status = result;
+          status.addEventListener("change", sync);
+        }, () => undefined);
+    } catch {
+      // Without permission change events, the state is read again on focus.
     }
-    settings.updateDevice({ browserNotifications: enabled });
-    setStatus(
-      enabled
-        ? "Browser notifications enabled on this device."
-        : "Browser notifications disabled on this device.",
-    );
+    window.addEventListener("focus", sync);
+    return () => {
+      cancelled = true;
+      status?.removeEventListener("change", sync);
+      window.removeEventListener("focus", sync);
+    };
+  }, []);
+  function storeBrowserNotifications(enabled: boolean) {
+    try {
+      settings.updateDevice({ browserNotifications: enabled });
+    } catch (cause) {
+      setDeviceError(errorText(cause));
+    }
+  }
+  function browserNotifications(enabled: boolean) {
+    if (permissionRequest.current || typeof Notification === "undefined") return;
+    setDeviceError("");
+    if (!enabled) {
+      storeBrowserNotifications(false);
+      return;
+    }
+    const current = Notification.permission;
+    setPermission(current);
+    if (current === "granted") {
+      storeBrowserNotifications(true);
+      return;
+    }
+    // A decision the person already made in the browser is respected.
+    if (current === "denied") return;
+    permissionRequest.current = true;
+    setRequestingPermission(true);
+    let decision: Promise<NotificationPermission>;
+    try {
+      // Requested directly from the click so the browser can ask.
+      decision = Promise.resolve(Notification.requestPermission());
+    } catch {
+      decision = Promise.resolve(Notification.permission);
+    }
+    void decision
+      .then(
+        (result) => result || Notification.permission,
+        () => Notification.permission,
+      )
+      .then((result) => {
+        setPermission(result);
+        if (result === "granted") storeBrowserNotifications(true);
+      })
+      .finally(() => {
+        permissionRequest.current = false;
+        setRequestingPermission(false);
+      });
   }
   return (
     <div className={`alloy-settings alloy-settings-${section}`}>
@@ -277,7 +340,6 @@ function SettingsView({ section }: { section: SettingsSection }) {
                     <h2 id="appearance-heading">Appearance</h2>
                     <p>Saved to your account across devices.</p>
                   </div>
-                  {saveState}
                 </header>
                 <div className="alloy-appearance-controls">
                   <div className="alloy-setting-row">
@@ -290,8 +352,8 @@ function SettingsView({ section }: { section: SettingsSection }) {
                         { value: "standard", label: "Standard" },
                         { value: "large", label: "Large" },
                       ]}
-                      disabled={disabled}
-                      change={(textSize) => save({ appearance: { textSize } })}
+                      disabled={!settings.ready}
+                      change={(textSize) => settings.updateAppearance({ textSize })}
                     />
                   </div>
                   <div className="alloy-setting-row">
@@ -303,17 +365,16 @@ function SettingsView({ section }: { section: SettingsSection }) {
                         { value: "comfortable", label: "Comfortable" },
                         { value: "compact", label: "Compact" },
                       ]}
-                      disabled={disabled}
-                      change={(density) => save({ appearance: { density } })}
+                      disabled={!settings.ready}
+                      change={(density) => settings.updateAppearance({ density })}
                     />
                   </div>
-                  {toggle(
-                    "Reduce Motion",
-                    settings.preferences.appearance.reducedMotion,
-                    (reducedMotion) => save({ appearance: { reducedMotion } }),
-                    "Use simpler transitions and animations.",
-                  )}
                 </div>
+                {settings.appearanceError && (
+                  <p className="alloy-settings-inline-error" role="alert">
+                    {settings.appearanceError}
+                  </p>
+                )}
               </section>
               <aside
                 className="alloy-appearance-preview"
@@ -359,14 +420,6 @@ function SettingsView({ section }: { section: SettingsSection }) {
                     Message alerts are turned off in your shared Foundry
                     preferences.
                   </p>
-                  <Link
-                    className="alloy-secondary"
-                    to="/workspace/notifications/preferences"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Manage Shared Preferences <ArrowUpRight size={16} />
-                  </Link>
                 </div>
               )}
               <div className="alloy-settings-group">
@@ -384,10 +437,6 @@ function SettingsView({ section }: { section: SettingsSection }) {
               </div>
               <div className="alloy-settings-group">
                 <h3>Hubs</h3>
-                <p>
-                  Hub alerts default to mentions. Muted conversations stay
-                  muted.
-                </p>
                 {!home && navigationLoading && (
                   <Loading label="Loading Your Hubs…" />
                 )}
@@ -475,19 +524,22 @@ function SettingsView({ section }: { section: SettingsSection }) {
               </div>
               <div className="alloy-settings-group">
                 <h3>This Browser</h3>
-                {typeof Notification !== "undefined" && !!navigator.locks ? (
+                {browserAlertsSupported ? (
                   toggle(
                     "Browser Notifications",
                     settings.device.browserNotifications &&
-                      Notification.permission === "granted",
-                    (enabled) => {
-                      setStatus("");
-                      void action.run(() => browserNotifications(enabled));
-                    },
+                      permission === "granted",
+                    browserNotifications,
                     "Applies on this device",
+                    requestingPermission,
                   )
                 ) : (
                   <p>Browser notifications are unavailable in this browser.</p>
+                )}
+                {deviceError && (
+                  <p className="alloy-settings-inline-error" role="alert">
+                    {deviceError}
+                  </p>
                 )}
                 {typeof AudioContext !== "undefined" && !!navigator.locks ? (
                   <div className="alloy-sound-setting">
@@ -525,21 +577,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
                 ) : (
                   <p>Notification sounds are unavailable in this browser.</p>
                 )}
-                <p className="alloy-settings-footnote">
-                  Alerts apply in background tabs; sounds need an interaction
-                  after opening Alloy.
-                </p>
               </div>
-              <p className="alloy-settings-footnote">
-                Shared Foundry message preferences also apply.{" "}
-                <Link
-                  to="/workspace/notifications/preferences"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Manage Shared Preferences <ArrowUpRight size={16} />
-                </Link>
-              </p>
             </section>
           )}
           {section === "communication" && (
@@ -548,20 +586,6 @@ function SettingsView({ section }: { section: SettingsSection }) {
               aria-labelledby="communication-heading"
             >
               <h2 id="communication-heading">Communication</h2>
-              <p>
-                Someone you haven’t talked with sends a request first. You
-                choose whether to accept it.
-              </p>
-              <Link
-                className="alloy-settings-request-link"
-                to={alloyPath("/alloy/messages?tab=requests")}
-              >
-                Review Message Requests <ArrowRight size={17} />
-              </Link>
-              <p className="alloy-settings-footnote">
-                Who can find and view your profile is set in Foundry.{" "}
-                <Link to="/workspace/settings">Profile &amp; Privacy <ArrowRight size={16} /></Link>
-              </p>
               <div className="alloy-settings-group">
                 <h3>Blocked People</h3>
                 <p>

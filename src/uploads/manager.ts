@@ -39,7 +39,8 @@ class UploadManager {
       if (destination.replace) this.latestDestination.set(`${application}:${profileId}:${destination.key}`, entry.sequence);
       this.jobs.set(id, { entry, file, controller: new AbortController(), perform, inspect: inspect ? (value, signal, retry) => inspect(value as T, signal, retry) : undefined, resolve: value => resolve(value as T), reject, delivered: false, generation: 0 });
     });
-    this.dialog = true; this.publish(); this.pump(); return promise;
+    if (!destination.silent) this.dialog = true;
+    this.publish(); this.pump(); return promise;
   }
   private pump() {
     while (this.active + [...this.jobs.values()].filter(job => job.inspecting).length < 2) {

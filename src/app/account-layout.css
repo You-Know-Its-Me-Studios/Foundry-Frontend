@@ -1,12 +1,20 @@
-.account-workspace { min-width: 0; }
+/* Every account destination shares one frame, whatever layout family its route
+   reports (Profile and Portfolio resolve to "editor", the rest to "operational"),
+   so moving between sections never widens or narrows the shell. */
+.page-frame.workspace-frame:has(.account-workspace) { max-width: 1440px; }
+.account-workspace { min-width: 0; width: 100%; }
 .account-page { display: block; min-width: 0; width: 100%; max-width: none; padding:0; }
-.account-page > .page-head { margin-bottom:16px; }
+/* One header for every account page: same title placement, subtitle spacing and header-to-content gap. */
+.account-page > .page-head.page-head-operational { margin: 0 0 16px; }
+.account-page > .page-head h1 { margin: 0; }
+.account-page > .page-head .lede { margin: 8px 0 0; }
 .account-page-columns { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap:20px; align-items: start; }
 .account-section-navigation { display: flex; flex-direction: column; gap:4px; padding-right: 16px; border-right: 1px solid var(--line); }
 .account-section-navigation a { display: flex; align-items: center; gap:12px; min-height: 36px; padding:11px 14px; border-radius: var(--foundry-radius, 8px); color: var(--text); font-size:14px; text-decoration: none; }
 .account-section-navigation a:hover { background: var(--panel2); }
 .account-section-navigation a.active { color: var(--foundry-selected-text); background: var(--foundry-selected, #FFFFFF); box-shadow: inset 3px 0 var(--accent); }
 .account-page-content { min-width: 0; }
+.account-page-content > :first-child { margin-top: 0; }
 .account-page-footer { display: flex; justify-content: space-between; align-items: center; gap:16px; margin-top:16px; padding-top: 20px; border-top: 1px solid var(--line); }
 .account-section-chooser { display: none; }
 @media (max-width: 1000px) {
