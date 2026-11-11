@@ -236,11 +236,10 @@ it("carries live Alloy appearance into a stable portaled dialog", async () => {
   const render = (
     textSize: "small" | "large",
     density: "compact" | "comfortable",
-    motion: boolean,
   ) =>
     h(
       AlloyAppearanceContext.Provider,
-      { value: { textSize, density, reducedMotion: motion } },
+      { value: { textSize, density } },
       h(Modal, {
         title: "Rename",
         onClose: () => {},
@@ -256,7 +255,7 @@ it("carries live Alloy appearance into a stable portaled dialog", async () => {
       h(
         AppContext.Provider,
         { value: context },
-        render("small", "compact", false),
+        render("small", "compact"),
       ),
     ),
   );
@@ -267,7 +266,7 @@ it("carries live Alloy appearance into a stable portaled dialog", async () => {
       h(
         AppContext.Provider,
         { value: context },
-        render("large", "comfortable", true),
+        render("large", "comfortable"),
       ),
     ),
   );
@@ -275,7 +274,6 @@ it("carries live Alloy appearance into a stable portaled dialog", async () => {
   expect(dialog.dataset).toMatchObject({
     fontScale: "large",
     density: "comfortable",
-    reducedMotion: "true",
   });
 });
 it("groups chronological messages without disclosing removed attachments or generic panels", async () => {

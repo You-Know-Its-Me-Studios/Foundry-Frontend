@@ -77,7 +77,6 @@ beforeEach(() => {
       appearance: {
         textSize: "standard",
         density: "comfortable",
-        reducedMotion: false,
       },
       notifications: { messages: true, mentions: true, communities: {} },
     },

@@ -36,7 +36,7 @@ import { AlloyApp } from "./AlloyApp";
 
 let root: Root, container: HTMLDivElement;
 const home = { profileId: "me", conversations: [], communities: [], requests: [], pages: {} };
-const appearance = { textSize: "standard", density: "comfortable", reducedMotion: false };
+const appearance = { textSize: "standard", density: "comfortable" };
 const render = (path: string) => act(async () => root.render(<MemoryRouter initialEntries={[path]}><Routes><Route path="alloy/*" element={<AlloyApp />} /></Routes></MemoryRouter>));
 const rerender = () => act(async () => root.render(<MemoryRouter><Routes><Route path="alloy/*" element={<AlloyApp />} /></Routes></MemoryRouter>));
 const sidebar = () => container.querySelector("#alloy-navigation");

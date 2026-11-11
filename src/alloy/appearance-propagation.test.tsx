@@ -37,8 +37,8 @@ it("publishes optimistic appearance identically to inline and portaled consumers
   mocks.save.mockReturnValue(new Promise((_resolve, fail) => { reject = fail; }));
   await act(async () => render());
   let pending!: Promise<void>;
-  await act(async () => { pending = current.update({ appearance: { textSize: "large", density: "comfortable", reducedMotion: true } }); });
-  expect(value()).toEqual({ textSize: "large", density: "comfortable", reducedMotion: true });
+  await act(async () => { pending = current.update({ appearance: { textSize: "large", density: "comfortable" } }); });
+  expect(value()).toEqual({ textSize: "large", density: "comfortable" });
   expect(container.querySelector("output")!.textContent).toBe(portal.querySelector("output")!.textContent);
   await act(async () => { reject(new Error("Rejected save")); await expect(pending).rejects.toThrow("Rejected save"); });
   expect(value()).toEqual(DEFAULT_PREFERENCES.appearance);
@@ -47,7 +47,7 @@ it("publishes optimistic appearance identically to inline and portaled consumers
 });
 
 it("uses only the current account cache before bootstrap and reconciles to authoritative server preferences", async () => {
-  localStorage.setItem("foundry:alloy:appearance:alice", JSON.stringify({ textSize: "large", density: "comfortable", reducedMotion: true }));
+  localStorage.setItem("foundry:alloy:appearance:alice", JSON.stringify({ textSize: "large", density: "comfortable" }));
   mocks.state.bootstrap = undefined;
   mocks.state.bootstrapLoading = true;
   await act(async () => render());
@@ -58,7 +58,7 @@ it("uses only the current account cache before bootstrap and reconciles to autho
   await act(async () => render());
   expect(value()).toEqual(DEFAULT_PREFERENCES.appearance);
   expect(current.appearanceReady).toBe(false);
-  mocks.state.bootstrap = { profileId: "bob", preferences: { ...DEFAULT_PREFERENCES, revision: 2, appearance: { textSize: "small", density: "comfortable", reducedMotion: true } } };
+  mocks.state.bootstrap = { profileId: "bob", preferences: { ...DEFAULT_PREFERENCES, revision: 2, appearance: { textSize: "small", density: "comfortable" } } };
   await act(async () => render());
   expect(value().textSize).toBe("small");
   expect(current.ready).toBe(true);
