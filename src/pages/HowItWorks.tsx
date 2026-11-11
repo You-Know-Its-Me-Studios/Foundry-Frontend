@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
+import { ArrowRight } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import type { Page, Project } from "../domain/models";
 import { BrowseMedia, BrowseCardTitle } from "../components/browse/BrowseCard";
@@ -51,7 +52,7 @@ export function HowItWorks() {
             {mfaChallenge ? "Complete Sign-In" : "Get Started"}
           </Link>
           <p className="how-it-works-account-note">One account to collaborate, recruit, learn, buy or sell.</p>
-          <div className="how-it-works-options"><Link to="/learning">Explore Learning ↗</Link><Link to="/marketplace">Visit Marketplace ↗</Link></div>
+          <div className="how-it-works-options"><Link to="/learning">Explore Learning <ArrowRight size={16} aria-hidden="true" /></Link><Link to="/marketplace">Visit Marketplace <ArrowRight size={16} aria-hidden="true" /></Link></div>
           <div className="how-it-works-projects">{projects.data?.items.slice(0, 2).map(project => <article key={project.id} className="browse-card"><BrowseMedia to={`/projects/${project.id}`} src={project.cover} mediaId={projectCoverMediaId(project)} badge={project.demo ? "Demo" : undefined} /><BrowseCardTitle to={`/projects/${project.id}`} title={project.name} /><p>{project.tagline}</p><small>{enumLabel(project.stage)} · {enumLabel(project.recruitment)}</small></article>)}</div>
         </header>
         <ol className="how-it-works-steps" aria-label="How Foundry works">

@@ -372,12 +372,6 @@ test("settings correction, portfolio prerequisite and destination-specific retur
     .getByRole("link", { name: "Continue to Portfolio Editor", exact: true })
     .click();
   await expect(page).toHaveURL(/editor\/portfolios\/new/);
-  await page.goto("/learning/reviews");
-  await expect(
-    page.getByRole("heading", { name: "Get Feedback", exact: true }),
-  ).toBeVisible();
-  await expect(page.locator(".learning-filters")).toHaveCount(0);
-  await capture(page, "feedback");
 });
 test("database recreation while running recovers registration and publication", async ({
   page,

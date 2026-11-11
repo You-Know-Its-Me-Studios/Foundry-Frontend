@@ -18,11 +18,10 @@ import { workspaceContext } from "../domain/workspace-navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { layoutFamily } from "../domain/layout-family";
 import { Outlet, useLocation } from "react-router-dom";
-import { Link, NavLink, useNavigate } from "../components/ApplicationNavigation";
+import { Link, NavLink } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
   Bell,
-  SquaresFour,
   Folder,
   Users,
   BookmarkSimple,
@@ -42,6 +41,8 @@ import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
 import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
+import { MaintenanceNotice } from "../platform/MaintenanceNotice";
+import { FeedbackButton } from "../platform/FeedbackButton";
 export function Layout() {
   return <RouteDataProvider><OnboardingProvider><FoundryLayout /></OnboardingProvider></RouteDataProvider>;
 }
@@ -176,6 +177,7 @@ function FoundryLayout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <MaintenanceNotice />
       <FoundryHeader
         ref={header}
         pathname={location.pathname}
@@ -215,7 +217,7 @@ function FoundryLayout() {
           </Suspense>
         </main>
         {location.pathname !== "/" && (
-          <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode} previewLinks={<>{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
+          <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode} previewLinks={<>{account && !isDemoMode && <FeedbackButton />}{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
         )}
       </div>
       {isDemoMode && (
@@ -243,7 +245,7 @@ function FoundryLayout() {
 function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   const person = usePerson(),
     { workspace } = useApp(),
-    location = useLocation(), navigate = useNavigate();
+    location = useLocation();
   const [open, setOpen] = useState(false),
     toggle = useRef<HTMLButtonElement>(null),
     root = useRef<HTMLElement>(null);
@@ -268,7 +270,6 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
     };
   }, [open]);
   const core = [
-    ["/workspace", "Home", SquaresFour],
     ["/workspace/notifications", "Notifications", Bell],
     ["/workspace/saved", "Bookmarks", BookmarkSimple],
     ["/workspace/files", "My Files", Folder],
@@ -300,7 +301,7 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   ] as const;
   const context = workspaceContext(location.pathname);
   const activeActivity = activity.filter(
-    ([area, path]) => area === "recruitment" || workspace?.areas.includes(area) || context === path,
+    ([area, path]) => area === "recruitment" || path === "/workspace/courses" || workspace?.areas.includes(area) || context === path,
   );
   const links = [
     ...core,
@@ -312,7 +313,7 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
     ? "/workspace/settings"
     : context ||
       links.find(
-        ([path]) => path !== "/workspace" && location.pathname.startsWith(path),
+        ([path]) => location.pathname.startsWith(path),
       )?.[0] ||
       "/workspace";
   const selectedLabel =
@@ -357,7 +358,7 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
         </button>
       </div>
       <nav id="workspace-navigation-links" aria-label="Workspace">
-        {core.map(([path, title]) => (
+        {links.map(([path, title]) => (
           <Link
             key={path}
             to={path}
@@ -371,8 +372,6 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
           </Link>
         ))}
       </nav>
-      <label className="workspace-area-chooser"><span className="sr-only">Choose Workspace Area</span><select value={activeActivity.some(([, path]) => path === context) ? context : ""} disabled={pending} onChange={event => { if (event.target.value) navigate(event.target.value); }}><option value="" disabled>Choose Workspace Area</option>{activeActivity.map(([, path, title]) => <option key={path} value={path}>{title}</option>)}</select></label>
-      {open && <div className="workspace-mobile-areas">{activeActivity.map(([, path, title]) => <Link key={path} to={path} aria-current={context === path ? "page" : undefined}>{title}</Link>)}</div>}
     </section>
   );
 }

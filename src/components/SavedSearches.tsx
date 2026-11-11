@@ -64,7 +64,8 @@ export function SaveSearchButton({
     </>
   );
 }
-export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
+/** onSelect lets a containing dialog close when a saved search is opened. */
+export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "people"; onSelect?: () => void }) {
   const { data, services } = useApp(),
     task = useTask();
   const membership = useMembership();
@@ -140,7 +141,7 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
         <article className="activity-row" key={s.id}>
           <div className="grow">
             <h3>
-              <Link to={`/${s.kind}?${s.query}`}>{s.name}</Link>
+              <Link className="saved-search-link" to={`/${s.kind}?${s.query}`} onClick={onSelect}>{s.name}</Link>
             </h3>
             <span className="small muted">
               {s.kind === "projects" ? "Projects" : "People"}
@@ -187,7 +188,7 @@ export function SavedSearchList({ kind }: { kind?: "projects" | "people" }) {
           .map((a) => (
             <article className="activity-row" key={a.id}>
               <div className="grow">
-                <Link to={`/${a.kind}?${a.query}`}>{a.title}</Link>
+                <Link className="saved-search-link" to={`/${a.kind}?${a.query}`} onClick={onSelect}>{a.title}</Link>
                 <p>Matching Alert · {a.enabled ? "Enabled" : "Paused"}</p>
               </div>
               <Link
@@ -270,7 +271,7 @@ export function SavedSearchAccess({ kind }: { kind: "projects" | "people" }) {
       </button>
       {open && (
         <Modal title="Saved Searches & Alerts" onClose={() => setOpen(false)}>
-          <SavedSearchList kind={kind} />
+          <SavedSearchList kind={kind} onSelect={() => setOpen(false)} />
         </Modal>
       )}
     </>

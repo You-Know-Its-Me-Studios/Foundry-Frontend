@@ -286,9 +286,6 @@
 .workspace-navigation nav a:hover { color: var(--text); }
 .workspace-navigation svg { flex-shrink: 0; }
 .workspace-navigation-toggle { display: none; }
-.workspace-area-chooser { margin-left: auto; flex: 0 1 250px; }
-.workspace-area-chooser select { width: 100%; padding: 5px 28px 5px 12px; min-height: 30px; font-size: 14px; background-color: var(--panel); border-radius: var(--foundry-radius, 7px); }
-.workspace-mobile-areas { display: none; }
 .app-content {
   min-width: 0;
 }
@@ -335,8 +332,8 @@
 .foundry-footer nav a { color: var(--muted); overflow-wrap: anywhere; }
 .foundry-footer nav a:hover { color: var(--text); }
 .foundry-footer nav a svg { display: inline; vertical-align: middle; }
-.foundry-footer-bottom { grid-column: 1/-1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; margin-top: 20px; border-top: 1px solid var(--line); }
-.foundry-footer-bottom small { font-size: inherit; }
+.foundry-footer-bottom { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; margin-top: 20px; border-top: 1px solid var(--line); }
+.foundry-footer-bottom > * { font-size: inherit; line-height: 1.5; margin: 0; }
 @media(max-width:760px) { .foundry-footer { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 32px 20px 24px; gap: 28px; } .foundry-footer-intro { grid-column: 1/-1; } .foundry-footer-marketing { padding-top: 40px; } }
 @media (max-width: 900px) {
   .workspace-navigation {
@@ -373,9 +370,6 @@
     overflow: visible;
     margin-top: 16px;
   }
-  .workspace-navigation .workspace-area-chooser { display: none; }
-  .workspace-navigation[data-open="true"] .workspace-mobile-areas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .workspace-mobile-areas a { padding: 10px; color: var(--text); border-radius: var(--foundry-radius, 8px); background: var(--panel); }
   .workspace-navigation[data-open="true"] nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

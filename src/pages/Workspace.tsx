@@ -1,19 +1,10 @@
 import { profileTimeZones, profileTimeZoneLabel } from "../domain/profile-timezone";
-import { DueFollowups } from "../member-tools/Organizer";
-import { CourseThumbnail } from "../courses/CourseMedia";
-import { useExpansion } from "../app/expansion";
 import { controlLabel } from "../components/ui";
-import { notificationServices } from "../services/data";
-import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "../components/useNotificationRead";
-import { NotificationEventIcon, notificationAge } from "../components/NotificationMenu";
 import { AccountPage } from "../app/AccountLayout";
-import { courseServices } from "../services/courses";
-import { coursePath } from "../courses/coursePaths";
-import { DataState } from "../components/ExpansionUI";
 import "./foundry-workspace.css";
 import { SectionNavigation } from "../components/SectionNavigation";
-import { OwnershipTransfers, ProjectMembershipHistory } from "../components/ProjectMembership";
+import { ProjectMembershipHistory } from "../components/ProjectMembership";
 import { ProfileNames } from "../components/ProfileNames";
 import {
   skillOptions,
@@ -28,77 +19,44 @@ import {
 } from "../domain/profile-publication";
 import { safeReturnPath } from "../domain/live-ux";
 import {
-  Intentions,
   ProfilePreview,
   ProfileVisibility,
 } from "../components/JourneyControls";
 import { isDemoMode } from "../services/api";
 import {
   WorkingWindowFields,
-  profileWorkingWindow,
 } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
 import { Freshness } from "../components/CollaborationUtilities";
-import { FollowingActivity } from "./Following";
 import {
-  DisciplineSelect,
   WeeklyEditor,
 } from "../components/CollaborationFields";
 import { weeklyOf } from "../domain/collaboration";
-import { uiLabel, enumLabel } from "../domain/labels";
+import { enumLabel } from "../domain/labels";
 import {
   categoryOptions,
   MultiSelect,
   OpennessEditor,
   ProfessionalEditor,
 } from "../components/ProfileFeatures";
-import { categoryLabels } from "../domain/labels";
 import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight, CheckCircle, Plus } from "@phosphor-icons/react";
+import { ArrowRight, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
-import { COMPENSATION_KINDS, DISCIPLINES } from "../domain/validation";
 import {
   Avatar,
   Badge,
-  DateLabel,
   Empty,
   ErrorBox,
   Field,
   Modal,
   PageHead,
   Pending,
-  PersonCard,
-  ProjectCard,
-  ProjectMedia,
-  MediaImage,
   Unavailable,
 } from "../components/ui";
-export function Dashboard() {
-  const { data, workspace } = useApp();
-  const person = usePerson()!;
-  const navigate = useNavigate();
-  const read = useNotificationRead();
-  const learning = useExpansion("course-library:1", () => courseServices.library(1));
-  const notifications = useExpansion(`notifications:dashboard:${person.id}`, () => notificationServices.list({ page: 1, pageSize: 4 }));
-  const projects = data.projects.filter(project => project.ownerId === person.id || data.memberships.some(member => member.profileId === person.id && member.projectId === project.id));
-  const continuing = learning.data?.items.find(item => item.status !== "unavailable" && item.status !== "completed");
-  return <div className="foundry-dashboard">
-    <PageHead variant="operational" title="Home" eyebrow={`Welcome, ${person.name.split(" ")[0]}`} actions={<Link className="button" to="/projects/new"><Plus size={17} />Start a Project</Link>} />
-    <div className="workspace-home-top"><section className="workspace-attention"><h2>Needs Your Attention</h2>{workspace?.attention.length ? <div className="workspace-attention-list">{workspace.attention.map(item => <Link className="workspace-attention-row" key={item.href} to={item.href}><span className="workspace-attention-icon"><CheckCircle size={23} /></span><strong>{item.label}</strong><Badge>{item.count}</Badge><ArrowRight size={18} /></Link>)}</div> : <p className="muted">You’re caught up. Your next invitations, applications and project activity will appear here.</p>}</section>
-
-    </div>
-    <DueFollowups />
-    <section className="workspace-home-projects"><div className="section-heading"><h2>Your Projects</h2><Link className="text-link" to="/workspace/projects">View All<ArrowRight size={16} /></Link></div>{projects.length ? <div className="workspace-home-project-grid">{projects.slice(0, 3).map(project => <article key={project.id} className="workspace-home-project"><ProjectMedia project={project} /><div><h3>{project.name}</h3><p className="small muted">{project.status === "draft" ? "Private Draft" : enumLabel(project.stage)}</p><Link className="button subtle small" to={project.ownerId === person.id && project.status === "draft" ? `/projects/${project.id}/edit` : `/manage/${project.id}`}>{project.status === "draft" ? "Continue Draft" : "Open Workspace"}<ArrowRight size={15} /></Link></div></article>)}</div> : <Empty icon="project" title="Your Projects Start Here" body="Start a project or explore an open role to collaborate." action={<Link className="button subtle" to="/projects">Explore Projects</Link>} />}</section>
-    <section className="workspace-home-learning"><div className="section-heading"><h2>Continue Learning</h2><Link className="text-link" to="/workspace/courses">Your Courses<ArrowRight size={16} /></Link></div><DataState loading={learning.loading} hasData={learning.data !== undefined} error={learning.error} retry={() => void learning.refresh()}>{continuing && continuing.status !== "unavailable" ? <article className="workspace-course-row"><CourseThumbnail courseId={continuing.course.id} fileId={continuing.course.thumbnailId} version={continuing.version} /><div><h3>{continuing.course.title}</h3><p className="muted small">{continuing.progress.lessonIds.length} {continuing.progress.lessonIds.length === 1 ? "lesson" : "lessons"} completed · Version {continuing.version}</p></div><Link className="button" to={coursePath(continuing.course.id, { lessonId: continuing.continueLessonId, version: continuing.version })}>Continue<ArrowRight size={17} /></Link></article> : <p className="muted">Choose a course to keep learning at your own pace. <Link className="text-link" to="/learning">Browse Courses</Link></p>}</DataState></section>
-    <section className="workspace-home-notifications"><div className="section-heading"><h2>Recent Notifications</h2><Link className="text-link" to="/workspace/notifications">View All<ArrowRight size={16} /></Link></div><DataState loading={notifications.loading} hasData={notifications.data !== undefined} error={notifications.error} retry={() => void notifications.refresh()}>{notifications.data?.items.length ? <ul>{notifications.data.items.map(notification => { const external = alloyDestination(notification.href); const content = <><NotificationEventIcon kind={notification.kind} /><strong>{notification.title}</strong><span className="muted small">{notificationAge(notification.createdAt, Date.now())}</span></>; return <li key={notification.id}>{external ? <a href={external} target="_blank" rel="noreferrer" onClick={() => void read.markRead(notification.id)}>{content}</a> : <button type="button" onClick={() => { void read.markRead(notification.id); navigate(notification.href); }}>{content}</button>}</li>; })}</ul> : <p className="muted">No notifications yet.</p>}</DataState><ErrorBox error={read.error} />{read.error && <button type="button" className="text-link" onClick={() => void read.retry()}>Retry Read Update</button>}</section>
-    <OwnershipTransfers /><FollowingActivity />
-    {person.visibility === "private" && <section className="panel mt"><h2>Your Profile Is Private</h2><p>Choose whether to appear in People when you are ready to introduce your work.</p><Link className="text-link" to="/workspace/settings?tab=privacy">Change Profile Visibility</Link></section>}
-  <aside className="workspace-start"><h2>Start Something</h2><Link to="/projects/new">Start a Project<ArrowRight size={17} /></Link><Link to="/workspace/learning">Sessions, Challenges & Feedback<ArrowRight size={17} /></Link><Link to="/workspace/creator">Create a Resource<ArrowRight size={17} /></Link><Link to="/workspace/teams">Explore Your Hubs<ArrowRight size={17} /></Link>{!workspace?.areas.includes("storefront") && <Link to="/marketplace/sell">Start Selling<ArrowRight size={17} /></Link>}</aside></div>;
-}
 export function WorkspaceProjects() {
   const { data } = useApp();
   const person = usePerson()!;
@@ -252,7 +210,7 @@ function TagsSummary({ stack }: { stack: string[] }) {
 }
 export { SavedItems as Saved } from "./SavedItems";
 export function Following() {
-  return <Navigate replace to="/workspace/following" />;
+  return <Navigate replace to="/workspace/saved?tab=following" />;
 }
 export { Notifications } from "./Notifications";
 export function Settings() {
@@ -426,7 +384,7 @@ export function Settings() {
       >
         {tab === "profile" ? (
           <>
-            <div className="profile-basics-layout"><div className="profile-basics-fields">
+            <div className="profile-basics-fields">
             <ProfilePhotoField profile={draft} disabled={task.pending} onUploading={setPhotoUploading} onChange={id => set({ avatarMediaId: id || "" })} actionLabel="Upload Photo" removeLabel="Remove" error={errors.avatarMediaId} />
             <ProfileNames
               name={draft.name}
@@ -457,12 +415,7 @@ export function Settings() {
               value={draft.tools}
               onChange={(tools) => set({ tools })}
             />
-            </div><aside className="profile-intentions"><h2>Your Intentions</h2><p className="muted">Choose what you would like to do on Foundry. You can update this later.</p>
-            <Intentions
-              value={draft.intentions || []}
-              onChange={(intentions) => set({ intentions })}
-            />
-            </aside></div>
+            </div>
           </>
         ) : tab === "portfolio" || tab === "experience" ? (
           <ProfessionalEditor value={draft} onChange={set} section={tab} />

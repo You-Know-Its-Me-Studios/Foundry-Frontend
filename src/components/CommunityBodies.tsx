@@ -192,48 +192,6 @@ export function CommunityBody({
         )}
       </>
     );
-  if (kind === "reviews")
-    return (
-      <>
-        <TextSection title="Question" text={r.question} />
-        {r.evidenceUrl && (
-          <a
-            className="text-link"
-            href={r.evidenceUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Review the Evidence
-            <ArrowUpRight size={16} />
-          </a>
-        )}
-        {r.reviewMode === "professional" && (
-          <div className="panel">
-            <p>Requested Reviewer: {memberName(r.expertId)}</p>
-            <p>Review Fee: {dollars(r.price.amount)}</p>
-            {own && (
-              <Link
-                className="button subtle"
-                to={`/workspace/editor/engagements/new?reviewId=${r.id}&buyerId=${r.ownerId}&sellerId=${r.expertId}`}
-              >
-                Propose Review Scope
-              </Link>
-            )}
-          </div>
-        )}
-        <h2>Responses</h2>
-        {!r.responses.length && <p>No responses yet.</p>}
-        {r.responses.map((f: any) => (
-          <Feedback key={f.id} feedback={f} memberName={memberName} />
-        ))}
-        {person &&
-          r.ownerId !== person.id &&
-          r.status !== "resolved" &&
-          button("respond", "Give Feedback")}
-        {own && r.status !== "resolved" && button("resolve", "Resolve Request")}
-        <TextSection title="Resolution" text={r.resolution} />
-      </>
-    );
   if (kind === "submissions")
     return (
       <>

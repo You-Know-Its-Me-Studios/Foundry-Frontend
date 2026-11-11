@@ -110,20 +110,6 @@ export interface Feedback {
   resourceIds: string[];
   at: string;
 }
-export interface ReviewRequest extends RecordBase {
-  projectId?: string;
-  targetKind:
-    "portfolio" | "prototype" | "technical-approach" | "scope" | "recruitment";
-  question: string;
-  evidenceUrl: string;
-  mediaIds: string[];
-  reviewMode: "community" | "professional";
-  expertId?: string;
-  price: Money;
-  status: "open" | "in-progress" | "resolved" | "closed";
-  responses: Feedback[];
-  resolution: string;
-}
 export interface PracticeSubmission extends RecordBase {
   resourceId: string;
   evidenceUrl: string;
@@ -354,7 +340,6 @@ export interface Engagement extends RecordBase {
   projectId?: string;
   offerId?: string;
   offerRevision?: number;
-  reviewId?: string;
   buyerId: string;
   sellerId: string;
   deliverables: string;
@@ -390,7 +375,6 @@ export interface MatchingAlert extends RecordBase {
 export interface CommunityMap {
   resources: LearningResource;
   contributions: Contribution;
-  reviews: ReviewRequest;
   submissions: PracticeSubmission;
   references: OwnerReference;
   crews: Crew;
@@ -414,7 +398,6 @@ export type CommunityInput<K extends CommunityKind> = Partial<
     | keyof RecordBase
     | "confirmations"
     | "corrections"
-    | "responses"
     | "members"
     | "registrations"
     | "submissions"
@@ -433,7 +416,6 @@ export type CommunityInput<K extends CommunityKind> = Partial<
 > &
   Pick<RecordBase, "title" | "summary" | "visibility">;
 export interface CommunityFilters {
-  eligibility?: "engagement";
   sessionGroup?: "sessions" | "challenges";
   scope?: "directory" | "management";
   placement?: "home";

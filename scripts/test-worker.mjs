@@ -329,7 +329,7 @@ try {
   assert.match(newsDocument.querySelector(".news-license").textContent, /Original credit.*CC BY 4.0.*Excerpt Adapted.*Original notice/s);
   assert.match(new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent, /30 project bids per subscription month/);
   checks += 5;
-  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test", "/learning/reviews"]) {
+  for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test"]) {
     const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root"><\/div>/); checks++;
   }
   const adminRedirect=await get("/administration");assert.equal(adminRedirect.status,308);assert.equal(adminRedirect.headers.location,"https://admin.joinfoundry.xyz/");

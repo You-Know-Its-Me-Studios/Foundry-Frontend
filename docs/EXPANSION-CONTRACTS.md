@@ -24,15 +24,15 @@ Frontend construction: `src/services/index.ts`; credentialed request/CSRF handli
 | Moderation | `/community-moderation`, `/:id` and existing report routes | Explicit moderator/admin, stored outcomes and listing visibility |
 | Business controls | `/administration/*` | Explicit administrator, versioned pricing, orders/refunds, audits, credit reasons, actual conversion records |
 
-Community kinds: resources, contributions, reviews, submissions, references, crews, sessions, rolePlans, wrapUps, products, portfolios, partners, inventory, campaigns, sponsorships, support, engagements and alerts. Member sessions use the `memberSessions` collection; authentication uses `sessions`.
+Community kinds: resources, contributions, submissions, references, crews, sessions, rolePlans, wrapUps, products, portfolios, partners, inventory, campaigns, sponsorships, support, engagements and alerts. Member sessions use the `memberSessions` collection; authentication uses `sessions`.
 
 ## Important Relationships and Rules
 
 - Contributions link member + actual project membership + deliverable/milestone. Another collaborator confirms the stated contribution. Corrections preserve prior confirmations and require reconfirmation. Pausing/archiving does not erase legitimate credit.
-- Review requests, practice submissions and owner references retain their visibility and contextual permissions. Publishing practice work to a portfolio and reusing a wrap-up in Learning are explicit actions.
+- Practice submissions and owner references retain their visibility and contextual permissions. Publishing practice work to a portfolio and reusing a wrap-up in Learning are explicit actions.
 - A role plan links the existing role/milestone, first deliverable, screening questions/rubric, working requirements and optional confirmed mentor. New accepted membership copies its onboarding context.
 - Crews have consented owner/manager/member permissions across projects. Joining a crew is distinct from a project offer or membership.
-- Accepted cash offers/professional reviews can become scoped engagements. Both parties agree before checkout. Mentoring and future opportunities do not become cash compensation.
+- Accepted cash offers can become scoped engagements. Both parties agree before checkout. Mentoring and future opportunities do not become cash compensation.
 - Existing relationships, applications and replies are free. New proactive outreach debits included allowance first, then purchased credits, in the transaction creating the request. Invalid, blocked, unavailable or live-to-demo destinations cannot consume credits.
 - Products preserve purchased file versions and accepted update access. Premium attachments are not automatically made public. Uploads are validated and never executed on the server.
 - Sponsored delivery remains separate from organic relevance. Billable events require eligible verified members, omit self/internal traffic, deduplicate actor/day/type, and cannot exceed funded budget. Partner clicks do not establish commissions.

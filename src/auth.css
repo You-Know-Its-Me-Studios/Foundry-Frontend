@@ -16,7 +16,7 @@
 .authentication-form-content a:not(.button){color:var(--text);text-underline-offset:3px}
 .authentication-password{position:relative;display:flex;align-items:center}
 .authentication-password input{padding-right:48px;width:100%}
-.authentication-password .icon-button{position:absolute;right:5px;top:5px;width:36px;height:36px;color:var(--muted);background:none;border:none}
+.authentication-password .icon-button{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;padding:0;line-height:0;color:var(--muted);background:none;border:none}
 .authentication-recovery{display:flex;justify-content:flex-end;font-size:13px;margin-top:-8px}
 .authentication-divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px;margin:24px 0}
 .authentication-divider:before,.authentication-divider:after{content:"";height:1px;flex:1;background:var(--line)}

@@ -1,18 +1,20 @@
-import { OpportunityOrganizer } from "../member-tools/Organizer";
-import { LearningEmpty } from "../courses/LearningEmpty";
-import { useRouteData } from "../app/data";
-import { CourseBookmarkGallery } from "../courses/CourseCatalog";
-import { PageNavigation } from "../components/PageNavigation";
 import { useSearchParams } from "react-router-dom";
-import { Link, Navigate } from "../components/ApplicationNavigation";
-import { useApp, usePerson, useTask } from "../app/state";
+import { useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
-import { workspaceServices } from "../services/workspace";
-import { marketplaceServices as market } from "../services/marketplace";
-import { MarketCard } from "../components/MarketplaceUI";
+import { useApp, usePerson, useTask } from "../app/state";
+import { Link } from "../components/ApplicationNavigation";
 import { DataState } from "../components/ExpansionUI";
+import { MarketCard } from "../components/MarketplaceUI";
+import { PageNavigation } from "../components/PageNavigation";
+import { SavedSearchList } from "../components/SavedSearches";
+import { Empty, PageHead, PersonCard, ProjectCard } from "../components/ui";
+import { CourseBookmarkGallery } from "../courses/CourseCatalog";
+import { LearningEmpty } from "../courses/LearningEmpty";
+import { OpportunityOrganizer } from "../member-tools/Organizer";
+import { marketplaceServices as market } from "../services/marketplace";
+import { workspaceServices } from "../services/workspace";
+import { FollowingCreators } from "./Following";
 import "./foundry-bookmarks.css";
-import { PageHead, Empty, PersonCard, ProjectCard } from "../components/ui";
 export function SavedItems() {
   const { data } = useApp(),
     person = usePerson()!,
@@ -21,21 +23,27 @@ export function SavedItems() {
     tab = params.get("tab") || "projects";
   const { pages } = useRouteData();
   const page = Math.max(1, Number(params.get("page")) || 1);
-  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
-  const resources = useExpansion(`saved-resources:${person.id}:${page}`, () =>
-      workspaceServices.resources(page),
+  const selectPage = (value: number) => {
+    const next = new URLSearchParams(params);
+    value > 1 ? next.set("page", String(value)) : next.delete("page");
+    setParams(next);
+  };
+  const resources = useExpansion(
+      `saved-resources:${person.id}:${page}`,
+      () => workspaceServices.resources(page),
       { enabled: tab === "resources" },
     ),
-    products = useExpansion(`market-saved:${person.id}:${page}`, () => market.saved({ collection: "products", page, pageSize: 20 }), { enabled: tab === "products" });
+    products = useExpansion(
+      `market-saved:${person.id}:${page}`,
+      () => market.saved({ collection: "products", page, pageSize: 20 }),
+      { enabled: tab === "products" },
+    );
   const projects = data.projects.filter((p) =>
       data.saved.some((s) => s.kind === "project" && s.targetId === p.id),
     ),
     people = data.profiles.filter((p) =>
       data.saved.some((s) => s.kind === "person" && s.targetId === p.id),
     );
-  if (tab === "searches") return <Navigate replace to="/workspace/searches" />;
-  if (tab === "following")
-    return <Navigate replace to="/workspace/following" />;
   const empty = (title: string, to: string, action: string) => (
     <Empty
       title={title}
@@ -61,8 +69,10 @@ export function SavedItems() {
           )
         }
       />
-      <p className="bookmarks-availability">Bookmarks keep links to items; availability can change.</p>
-      <nav className="tab-bar wrapped-tabs bookmarks-navigation" aria-label="Bookmarks">
+      <nav
+        className="tab-bar wrapped-tabs bookmarks-navigation"
+        aria-label="Bookmarks"
+      >
         {[
           ["projects", "Projects"],
           ["organizer", "Opportunity Organizer"],
@@ -70,6 +80,8 @@ export function SavedItems() {
           ["resources", "Resources"],
           ["courses", "Courses"],
           ["products", "Product Wishlist"],
+          ["searches", "Saved Searches"],
+          ["following", "Following"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -80,10 +92,31 @@ export function SavedItems() {
             {label}
           </button>
         ))}
-        <span className="bookmarks-related-links"><Link to="/workspace/searches">Saved Searches</Link><Link to="/workspace/following">Following</Link></span>
       </nav>
-      {!["courses", "organizer"].includes(tab) && <h2 className="bookmarks-count">{tab === "projects" ? `${pages.projects?.total ?? projects.length} Saved Projects` : tab === "people" ? `${pages.people?.total ?? people.length} Saved People` : tab === "resources" ? resources.data ? `${resources.data.total} Saved Resources` : "Saved Resources" : tab === "products" ? products.data?.pages?.products ? `${products.data.pages.products.total} Products in Your Wishlist` : "Product Wishlist" : "Bookmarks"}</h2>}
-      {tab === "organizer" ? <OpportunityOrganizer /> : tab === "projects" ? (
+      {!["courses", "organizer", "searches", "following"].includes(tab) && (
+        <h2 className="bookmarks-count">
+          {tab === "projects"
+            ? `${pages.projects?.total ?? projects.length} Saved Projects`
+            : tab === "people"
+              ? `${pages.people?.total ?? people.length} Saved People`
+              : tab === "resources"
+                ? resources.data
+                  ? `${resources.data.total} Saved Resources`
+                  : "Saved Resources"
+                : tab === "products"
+                  ? products.data?.pages?.products
+                    ? `${products.data.pages.products.total} Products in Your Wishlist`
+                    : "Product Wishlist"
+                  : "Bookmarks"}
+        </h2>
+      )}
+      {tab === "organizer" ? (
+        <OpportunityOrganizer />
+      ) : tab === "searches" ? (
+        <SavedSearchList />
+      ) : tab === "following" ? (
+        <FollowingCreators />
+      ) : tab === "projects" ? (
         projects.length ? (
           <div className="browse-grid saved-gallery">
             {projects.map((p) => (
@@ -115,9 +148,12 @@ export function SavedItems() {
             "Find Collaborators",
           )
         )
-      ) : tab === "courses" ? <CourseBookmarkGallery /> : tab === "resources" ? (
+      ) : tab === "courses" ? (
+        <CourseBookmarkGallery />
+      ) : tab === "resources" ? (
         <DataState
-          loading={resources.loading} hasData={resources.data !== undefined}
+          loading={resources.loading}
+          hasData={resources.data !== undefined}
           error={resources.error}
           retry={() => void resources.refresh()}
         >
@@ -151,11 +187,18 @@ export function SavedItems() {
           ) : (
             <LearningEmpty title="No bookmarked resources yet." />
           )}
-          {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={selectPage} />}
+          {resources.data && (
+            <PageNavigation
+              {...resources.data}
+              pending={resources.loading}
+              onPage={selectPage}
+            />
+          )}
         </DataState>
       ) : tab === "products" ? (
         <DataState
-          loading={products.loading} hasData={products.data !== undefined}
+          loading={products.loading}
+          hasData={products.data !== undefined}
           error={products.error}
           retry={() => void products.refresh()}
         >
@@ -168,7 +211,13 @@ export function SavedItems() {
           ) : (
             empty("Your Wishlist Is Empty", "/marketplace", "Browse Products")
           )}
-          {products.data?.pages?.products && <PageNavigation {...products.data.pages.products} pending={products.loading} onPage={selectPage} />}
+          {products.data?.pages?.products && (
+            <PageNavigation
+              {...products.data.pages.products}
+              pending={products.loading}
+              onPage={selectPage}
+            />
+          )}
         </DataState>
       ) : null}
     </>

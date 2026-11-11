@@ -13,13 +13,11 @@ import { MyFiles } from "./files/MyFiles";
 import { News } from "./pages/News";
 import { Security, MfaChallenge } from "./pages/Security";
 import { PortfolioWizard } from "./pages/PortfolioWizard";
-import { ManageFollowing } from "./pages/Following";
-import { SavedSearchList } from "./components/SavedSearches";
 import { LearningStart } from "./pages/BeginLearning";
 import { NotificationPreferences } from "./pages/NotificationPreferences";
 import { StartSelling } from "./pages/StartSelling";
+import { CreatorInvitation } from "./pages/CreatorInvitation";
 import React from "react";
-import { PageHead } from "./components/ui";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
 import { AlloyApp, AlloyUnreadBridge } from "./alloy/AlloyApp";
 import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
@@ -44,7 +42,6 @@ import { ProjectDetail, RoleDetail, PersonDetail } from "./pages/Details";
 import { Information, Help } from "./pages/Information";
 import { SignIn as DemoSignIn, Onboarding, Preview } from "./pages/Account";
 import {
-  Dashboard,
   WorkspaceProjects,
   Saved,
   Following,
@@ -150,7 +147,6 @@ function ExistingCommunityRoute() {
 }
 function ExistingEditorRoute() {
   const { kind, id } = useParams();
-  if (kind === "reviews" && id === "new") return <Navigate replace to="/alloy/messages" />;
   if (kind === "portfolios")
     return <Navigate replace to={`/workspace/portfolio/${id}`} />;
   return kind === "products" ? (
@@ -242,7 +238,6 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
         path: "learning/sessions/:id",
         element: <CommunityDetail kind="sessions" />,
       },
-      { path: "learning/reviews", element: <Learning kind="reviews" /> },
       {
         path: "learning/tools",
         element: (
@@ -251,6 +246,7 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
       },
       { path: "marketplace", element: <Marketplace /> },
       { path: "marketplace/sell", element: <StartSelling /> },
+      { path: "creators/invitation", element: <CreatorInvitation /> },
       { path: "marketplace/products/:id", errorElement: <RouteError />, element: <MarketplaceProduct /> },
       { path: "stores/:id", element: <MarketplaceStore /> },
       {
@@ -316,7 +312,7 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
         path: "workspace",
         element: <WorkspaceLayout />,
         children: [
-          { index: true, element: <Dashboard /> },
+          { index: true, element: <Navigate replace to="/workspace/notifications" /> },
           { path: "projects", element: <WorkspaceProjects /> },
           { path: "recruitment", element: <Recruitment /> },
           { path: "shortlists", element: <Shortlists /> },
@@ -330,16 +326,8 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
           { path: "invitations/:invitationId", element: <InvitationDetail /> },
           { path: "offers/:offerId", element: <OfferDetail /> },
           { path: "saved", element: <Saved /> },
-          { path: "following", element: <ManageFollowing /> },
-          {
-            path: "searches",
-            element: (
-              <div className="content-stack">
-                <PageHead variant="operational" title="Saved Searches & Alerts" />
-                <SavedSearchList />
-              </div>
-            ),
-          },
+          { path: "following", element: <Navigate replace to="/workspace/saved?tab=following" /> },
+          { path: "searches", element: <Navigate replace to="/workspace/saved?tab=searches" /> },
           { path: "updates", element: <Following /> },
           { path: "notifications", element: <Notifications /> },
           { path: "files", element: <MyFiles /> },

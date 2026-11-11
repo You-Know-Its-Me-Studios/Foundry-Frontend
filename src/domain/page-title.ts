@@ -33,7 +33,7 @@ export function foundryPageLabel(path: string, search = ""): string {
   if (parts[0] === "crews") return parts[1] ? "Hub" : "Hubs";
   if (parts[0] === "learning") {
     if (parts[1] === "courses") return parts[4] ? (parts[3] === "tests" ? "Course Assessment" : "Course Lesson") : parts[2] ? "Course Overview" : "Courses";
-    if (["resources", "sessions", "challenges", "reviews"].includes(parts[1])) return parts[2] ? (parts[1] === "sessions" ? "Session or Challenge" : "Resource") : words(parts[1]);
+    if (["resources", "sessions", "challenges"].includes(parts[1])) return parts[2] ? (parts[1] === "sessions" ? "Session or Challenge" : "Resource") : words(parts[1]);
     return "Learning Resource";
   }
   const auth: Record<string, string> = { "sign-in": parts[1] === "mfa" ? "Verify Sign-In" : "Sign In", register: "Create an Account", "verify-email": "Verify Email", "forgot-password": "Password Recovery", "reset-password": "Reset Password", onboarding: "Account Setup" };

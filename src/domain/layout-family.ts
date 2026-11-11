@@ -47,7 +47,6 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
       "/learning/resources",
       "/learning/sessions",
       "/learning/challenges",
-      "/learning/reviews",
       "/crews",
       "/news",
       "/communities",

@@ -25,10 +25,10 @@ export function workspaceContext(path: string): string | undefined {
     return "/workspace/storefront";
   if (path.startsWith("/workspace/portfolio/")) return "/workspace/settings";
   if (path === "/workspace/following" || path === "/workspace/searches")
-    return "/workspace";
+    return "/workspace/saved";
   const kind = path.match(/^\/workspace\/editor\/([^/]+)\//)?.[1];
   if (!kind) return;
-  if (["sessions", "reviews", "submissions"].includes(kind))
+  if (["sessions", "submissions"].includes(kind))
     return "/workspace/learning";
   if (["resources", "campaigns", "sponsorships"].includes(kind))
     return "/workspace/creator";
@@ -55,7 +55,7 @@ export function publicDestination(path: string) {
     return "/marketplace";
   if (
     /^\/learning(\/|$)/.test(path) ||
-    /^\/community\/(resources|sessions|reviews|submissions)\//.test(path)
+    /^\/community\/(resources|sessions|submissions)\//.test(path)
   )
     return "/learning";
   if (path === "/news") return "/news";

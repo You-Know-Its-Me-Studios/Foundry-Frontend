@@ -420,7 +420,7 @@ export const pages: Record<string, PageCopy> = {
         title: "Keep Feedback and Learning Useful",
         body: (
           <p>
-            Give feedback about the requested question and available evidence.
+            Give feedback about the work and the evidence available.
             Disclose relevant conflicts of interest. Publish only resources you
             can substantiate and keep unfinished work in draft. Do not promise
             jobs, earnings, credentials, or results a resource or review cannot

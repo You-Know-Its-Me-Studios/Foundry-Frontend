@@ -20,7 +20,6 @@ import {
   RESOURCE_TYPES,
   resourceFormats,
   sessionTypeFromEntry,
-  professionalFeedbackAvailable,
 } from "../domain/learning";
 import { searchSummary } from "../components/LiveControls";
 import { useParams, useSearchParams, useBlocker } from "react-router-dom";
@@ -352,12 +351,9 @@ function CommunityEditorContent() {
     if (form?.id !== id) thumbnailUpload.current.key = `resource-thumbnail:${crypto.randomUUID()}`;
     thumbnailUpload.current.record = editorIdentity;
   }
-  const [engagementSource, setEngagementSource] = useState(
-    params.get("reviewId") ? "review" : "offer",
-  );
   const [optionsPage, setOptionsPage] = useState(1);
-  const optionsState = useExpansion(`data:options:community:${kind}:${challenge}:${engagementSource}:${form?.projectId || params.get("projectId") || ""}:${optionsPage}`, () => readData("options", { collection: kind === "engagements" && engagementSource === "offer" ? "accepted-offers" : "community", projectId: form?.projectId || params.get("projectId") || undefined, page: optionsPage, pageSize: 20 }), { enabled: !challenge });
-  const selectedPeople = useRelatedData({ profileIds: [form?.buyerId, form?.sellerId, form?.subjectId, form?.mentorId, form?.expertId].filter(Boolean).join(",") });
+  const optionsState = useExpansion(`data:options:community:${kind}:${challenge}:${form?.projectId || params.get("projectId") || ""}:${optionsPage}`, () => readData("options", { collection: kind === "engagements" ? "accepted-offers" : "community", projectId: form?.projectId || params.get("projectId") || undefined, page: optionsPage, pageSize: 20 }), { enabled: !challenge });
+  const selectedPeople = useRelatedData({ profileIds: [form?.buyerId, form?.sellerId, form?.subjectId, form?.mentorId].filter(Boolean).join(",") });
   const app = mergeView(mergeView(base, optionsState.data), selectedPeople.data);
   const back = editorReturn(kind);
   const backPath = safeReturnPath(params.get("returnTo"), back.to);
@@ -383,9 +379,7 @@ function CommunityEditorContent() {
           ? ["contributions"]
           : kind === "sponsorships"
               ? ["sessions"]
-              : kind === "engagements"
-                ? ["reviews"]
-                : [];
+              : [];
     const values = await Promise.all(
       kinds.map((k) =>
         expansionServices.community.list(k, {
@@ -394,7 +388,6 @@ function CommunityEditorContent() {
           pageSize: 20,
           ...(k === "contributions" ? { projectId: form?.projectId } : {}),
           ...(kind === "sponsorships" && k === "sessions" ? { sessionGroup: "sessions" as const } : {}),
-          ...(kind === "engagements" && k === "reviews" ? { eligibility: "engagement" as const, mine: false } : {}),
         }),
       ),
     );
@@ -418,7 +411,6 @@ function CommunityEditorContent() {
         "roleId",
         "milestoneId",
         "offerId",
-        "reviewId",
         "resourceId",
         "sessionId",
         "sellerId",
@@ -510,10 +502,8 @@ function CommunityEditorContent() {
             "milestoneId",
             "resourceId",
             "mentorId",
-            "expertId",
             "portfolioId",
             "offerId",
-            "reviewId",
             "sessionId",
             "taxCode",
           ].includes(key))
@@ -552,17 +542,6 @@ function CommunityEditorContent() {
             next.deliverables = revision?.terms.deliverables || "";
             next.reviewProcess = revision?.terms.review || "";
           }
-          delete next.reviewId;
-        }
-      }
-      if (key === "reviewId" && kind === "engagements") {
-        const review = related.data?.records.reviews?.find((r) => r.id === value);
-        if (review) {
-          next.buyerId = review.ownerId;
-          next.sellerId = review.expertId;
-          next.price = review.price;
-          delete next.offerId;
-          delete next.offerRevision;
         }
       }
       return next;
@@ -675,26 +654,10 @@ function CommunityEditorContent() {
     }[] =
       kind === "resources" && f.key === "format"
         ? resourceFormats(form?.format)
-        : (f.options || [])
-            .filter(
-              (option) =>
-                !(
-                  kind === "reviews" &&
-                  f.key === "reviewMode" &&
-                  option === "professional" &&
-                  !professionalFeedbackAvailable(account.data?.mode) &&
-                  form?.reviewMode !== "professional"
-                ),
-            )
-            .map((option) => ({
-              value: option,
-              label: label(option),
-              disabled:
-                kind === "reviews" &&
-                f.key === "reviewMode" &&
-                option === "professional" &&
-                !professionalFeedbackAvailable(account.data?.mode),
-            }));
+        : (f.options || []).map((option) => ({
+            value: option,
+            label: label(option),
+          }));
     let options: { value: string; label: string }[] = [];
     if (f.type === "tax-classification") {
       options = (account.data?.taxCodeOptions || []).filter(option => kind === "support" || option.id !== "txcd_90000001").map(option => ({ value: option.id, label: option.label }));
@@ -842,9 +805,6 @@ function CommunityEditorContent() {
           label:
             app.roles.find((r) => r.id === o.roleId)?.title || "Accepted Offer",
         }));
-    if (f.key === "reviewId")
-      options = (related.data?.records.reviews || [])
-        .map((r) => ({ value: r.id, label: r.title }));
     if (f.key === "sessionId")
       options = (related.data?.records.sessions || []).map((r) => ({
         value: r.id,
@@ -872,18 +832,14 @@ function CommunityEditorContent() {
         hint={
           kind === "resources" && f.key === "format" && form?.format === "video"
             ? "Add the video URL under Source Links. Videos open on the linked site; files are available as downloads."
-            : kind === "reviews" &&
-                f.key === "reviewMode" &&
-                account.data?.mode === "disabled"
-              ? undefined
-              : !isDemoMode && options.length === 0 && f.key === "offerId"
-                ? "Choose an accepted cash offer, or a professional review assigned to a reviewer."
-                : !isDemoMode &&
-                    related.data &&
-                    options.length === 0 &&
-                    f.key === "inventoryId"
-                  ? "No promotion placements are available."
-                  : challenge && f.key === "access" ? "Free access or a one-time purchase." : resourceHints[f.key]
+            : !isDemoMode && options.length === 0 && f.key === "offerId"
+              ? "Choose an accepted cash offer."
+              : !isDemoMode &&
+                  related.data &&
+                  options.length === 0 &&
+                  f.key === "inventoryId"
+                ? "No promotion placements are available."
+                : challenge && f.key === "access" ? "Free access or a one-time purchase." : resourceHints[f.key]
         }
         label={
           !isDemoMode
@@ -911,7 +867,6 @@ function CommunityEditorContent() {
           "inventoryId",
           "targetId",
           "offerId",
-          "reviewId",
           "sessionId",
         ].includes(f.key) ? (
           <select
@@ -1028,10 +983,7 @@ function CommunityEditorContent() {
       if (kind === "references" && f.key === "subjectId") return false;
       if (kind === "engagements") {
         if (f.key === "offerRevision" || f.key === "buyerId") return false;
-        if (["projectId", "sellerId"].includes(f.key))
-          return engagementSource === "direct";
-        if (f.key === "offerId") return engagementSource === "offer";
-        if (f.key === "reviewId") return engagementSource === "review";
+        if (["projectId", "sellerId"].includes(f.key)) return false;
       }
 
     }
@@ -1046,8 +998,6 @@ function CommunityEditorContent() {
           (!!account.data?.administrator || !!form?.plusIncluded)
         );
     }
-    if (kind === "reviews" && ["expertId", "price"].includes(f.key))
-      return form?.reviewMode === "professional";
     if (
       kind === "rolePlans" &&
       f.group === "Mentoring" &&
@@ -1078,7 +1028,7 @@ function CommunityEditorContent() {
         eyebrow={id === "new" ? "New Draft" : "Edit"}
         title={
           isDemoMode &&
-          !["resources", "sessions", "reviews", "partners"].includes(kind)
+          !["resources", "sessions", "partners"].includes(kind)
             ? label(kind)
             : id === "new"
               ? kind === "sessions" && form?.kind === "challenge"
@@ -1110,11 +1060,10 @@ function CommunityEditorContent() {
         ) : !isDemoMode &&
           id === "new" &&
           kind === "engagements" &&
-          optionsState.data?.counts?.acceptedOffers === 0 &&
-          optionsState.data?.counts?.professionalReviews === 0 ? (
+          optionsState.data?.counts?.acceptedOffers === 0 ? (
           <Prerequisite
             title="Agree on the Work First"
-            body="Paid engagements start from an accepted cash offer or a professional feedback request with an assigned reviewer."
+            body="Paid engagements start from an accepted cash offer."
             to="/workspace/recruitment?tab=offers&direction=all"
             action="Review Your Offers"
           />
@@ -1310,47 +1259,28 @@ function CommunityEditorContent() {
                     )}
                 </section>
               )}
-              {!isDemoMode && kind === "engagements" && (
+              {!isDemoMode && kind === "engagements" && form.offerId && (
                 <section className="panel">
-                  <Field label="Agreement Source">
-                    <select
-                      value={engagementSource}
-                      onChange={(e) => {
-                        setEngagementSource(e.target.value);
-                        update("offerId", undefined);
-                        update("offerRevision", undefined);
-                        update("reviewId", undefined);
-                        update("buyerId", person.id);
-                      }}
-                    >
-                      <option value="offer">Accepted Project Offer</option>
-                      <option value="review">
-                        Professional Review Request
-                      </option>
-                    </select>
-                  </Field>
-                  {(form.offerId || form.reviewId) && (
-                    <dl className="compact-definition">
-                      <div>
-                        <dt>Buyer</dt>
-                        <dd>
-                          {
-                            app.profiles.find((p) => p.id === form.buyerId)
-                              ?.name
-                          }
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Contributor / Expert</dt>
-                        <dd>
-                          {
-                            app.profiles.find((p) => p.id === form.sellerId)
-                              ?.name
-                          }
-                        </dd>
-                      </div>
-                    </dl>
-                  )}
+                  <dl className="compact-definition">
+                    <div>
+                      <dt>Buyer</dt>
+                      <dd>
+                        {
+                          app.profiles.find((p) => p.id === form.buyerId)
+                            ?.name
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Contributor / Expert</dt>
+                      <dd>
+                        {
+                          app.profiles.find((p) => p.id === form.sellerId)
+                            ?.name
+                        }
+                      </dd>
+                    </div>
+                  </dl>
                 </section>
               )}
               {["resources", "sessions", "engagements"].includes(kind) && Number(form.price?.amount) > 0 && (kind !== "resources" || form.access === "paid") && <section className="panel form-stack">

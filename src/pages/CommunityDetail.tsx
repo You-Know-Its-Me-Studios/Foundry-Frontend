@@ -67,10 +67,10 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const [resourcePage, setResourcePage] = useState(1);
   const resources = useExpansion(`feedback-resources:${kind}:${resourcePage}`, () =>
     expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
-    { enabled: dialog === "respond" && ["reviews", "submissions"].includes(kind) },
+    { enabled: dialog === "respond" && kind === "submissions" },
   );
   const record = state.data as any;
-  const joined = useRelatedData({ profileIds: [record?.ownerId, record?.memberId, record?.subjectId, record?.expertId, record?.buyerId, record?.sellerId, record?.mentorId, ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key => (Array.isArray(record?.[key]) ? record[key] : []).map((member: any) => typeof member === "string" ? member : member.profileId || member.personId))].filter(Boolean).join(","), projectIds: kind === "products" ? "" : [record?.projectId, ...(record?.projectIds || [])].filter(Boolean).join(",") }, !!record && !record.related);
+  const joined = useRelatedData({ profileIds: [record?.ownerId, record?.memberId, record?.subjectId, record?.buyerId, record?.sellerId, record?.mentorId, ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key => (Array.isArray(record?.[key]) ? record[key] : []).map((member: any) => typeof member === "string" ? member : member.profileId || member.personId))].filter(Boolean).join(","), projectIds: kind === "products" ? "" : [record?.projectId, ...(record?.projectIds || [])].filter(Boolean).join(",") }, !!record && !record.related);
   const app = mergeView(base, record?.related || joined.data);
   const challenge = kind === "sessions" && record?.kind === "challenge";
   const r = record,
@@ -115,33 +115,29 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
             ? "/learning/resources"
             : kind === "sessions"
               ? r?.kind === "challenge" ? "/learning/challenges" : "/learning/sessions"
-              : kind === "reviews"
-                ? "/learning/reviews"
-                : kind === "partners"
-                  ? "/learning/tools"
-                  : !isDemoMode
-                    ? r?.projectId &&
-                      [
-                        "contributions",
-                        "references",
-                        "rolePlans",
-                        "wrapUps",
-                        "support",
-                        "engagements",
-                      ].includes(kind)
-                      ? `/manage/${r.projectId}/work?tab=${kind}`
-                      : editorReturn(kind).to
-                    : "/workspace/learning"
+              : kind === "partners"
+                ? "/learning/tools"
+                : !isDemoMode
+                  ? r?.projectId &&
+                    [
+                      "contributions",
+                      "references",
+                      "rolePlans",
+                      "wrapUps",
+                      "support",
+                      "engagements",
+                    ].includes(kind)
+                    ? `/manage/${r.projectId}/work?tab=${kind}`
+                    : editorReturn(kind).to
+                  : "/workspace/learning"
         }
         label={`Back to ${kind === "resources"
           ? "Resources"
           : kind === "sessions"
             ? r?.kind === "challenge" ? "Challenges" : "Sessions"
-            : kind === "reviews"
-              ? "Get Feedback"
-              : kind === "partners"
-                ? "Tools"
-                : "Workspace"}`}
+            : kind === "partners"
+              ? "Tools"
+              : "Workspace"}`}
       />
       <DataState
         loading={state.loading} hasData={state.data !== undefined}
@@ -347,7 +343,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               confirm: "Confirm Contribution",
               correct: "Suggest a Correction",
               respond: "Write a Response",
-              resolve: "Resolve Request",
               invite: "Invite a Hub Member",
               transfer: "Transfer Hub Ownership",
               deliver: "Submit Delivery",
@@ -419,7 +414,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               </Field>
             )}
             {dialog === "respond" &&
-              ["reviews", "submissions"].includes(kind) && (
+              kind === "submissions" && (
                 <MultiSelect
                   label="Suggested Resources"
                   options={(resources.data?.items || [])
@@ -430,7 +425,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   searchable
                 />
               )}
-            {dialog === "respond" && ["reviews", "submissions"].includes(kind) && <><ErrorBox error={resources.error} />{resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Suggested Resource Choices" />}</>}
+            {dialog === "respond" && kind === "submissions" && <><ErrorBox error={resources.error} />{resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Suggested Resource Choices" />}</>}
             {dialog === "publish-portfolio" && (
               <p>
                 This adds the selected work to your public profile portfolio.

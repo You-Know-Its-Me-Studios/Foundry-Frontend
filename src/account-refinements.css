@@ -6,7 +6,6 @@ html[data-input-mode="keyboard"] :is(.app-content[data-application="foundry"],.a
 :is(.app-content[data-application="foundry"],.admin-application) input[type="checkbox"]:disabled{opacity:.55;cursor:default}
 :is(.app-content[data-application="foundry"],.admin-application) :is(.choice-chip,.check-label,.check-row,.checkbox-label,label:has(>input[type="checkbox"])){display:inline-flex;align-items:flex-start;justify-content:flex-start;gap:9px;min-height:0;height:auto;width:auto;max-width:100%;padding:7px 9px;margin:0;line-height:1.5;white-space:normal;border-radius:4px;align-self:start}
 :is(.app-content[data-application="foundry"],.admin-application) .choice-chip{background:transparent;border:1px solid var(--line)}
-.app-content[data-application="foundry"] .profile-intentions :is(.choice-chip,.check-label,.check-row){width:auto;padding:7px 9px;min-height:0;background:transparent;align-items:flex-start}
 .admin-application :is(.activity-row,.data-row){min-height:0;padding:10px 0;gap:10px;align-items:center}
 .admin-application fieldset:has(input[type="checkbox"]){display:flex;flex-wrap:wrap;gap:5px 12px}
 .admin-application :is(section,article)>:is(h2,h3){margin-top:0;margin-bottom:10px}

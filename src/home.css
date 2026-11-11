@@ -82,6 +82,11 @@
   gap: 16px;
   margin-bottom: 16px;
 }
+.foundry-window-heading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .foundry-home-search {
   display: flex;
   align-items: center;
@@ -90,6 +95,12 @@
   border: 1px solid var(--control-boundary);
   border-radius: 6px;
   padding: 8px 12px;
+}
+.foundry-home-search button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
 }
 .foundry-home-search input {
   border: 0;

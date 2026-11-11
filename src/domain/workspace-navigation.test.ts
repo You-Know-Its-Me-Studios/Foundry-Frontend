@@ -15,7 +15,7 @@ describe("workspace context", () => {
     expect(publicDestination("/marketplace-impostor")).toBeUndefined();
   });
   it("locates first-time creation and direct hubs without persisted activity", () => {
-    for (const kind of ["sessions", "reviews", "submissions"])
+    for (const kind of ["sessions", "submissions"])
       expect(workspaceContext(`/workspace/editor/${kind}/new`)).toBe(
         "/workspace/learning",
       );

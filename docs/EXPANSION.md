@@ -6,7 +6,7 @@ The same React/TypeScript/Vite app serves live Foundry and its demo subdomain. T
 | --- | --- |
 | `/`, `/projects`, `/projects/:id`, `/projects/:id/roles/:roleId`, `/people`, `/people/:id` | Existing discovery, evidence, profiles, applications and invitations; fit, freshness and linked learning/work/products |
 | `/learning`, `/learning/:id` | Search/filter/pagination, Resource authoring, worked content, premium previews and downloads |
-| `/learning/reviews`, `/learning/sessions`, `/learning/sessions/:id`, `/learning/tools`, `/crews`, `/crews/:id` | Reviews, workshops/challenges, registration/submission/feedback, actual partner disclosures, persistent crew permissions |
+| `/learning/sessions`, `/learning/sessions/:id`, `/learning/tools`, `/crews`, `/crews/:id` | Workshops/challenges, registration/submission/feedback, actual partner disclosures, persistent crew permissions |
 | `/community/:kind/:id` | Credits/confirmations/corrections, practice work, references, contribution plans, wrap-ups, engagements, campaigns, sponsorship and support |
 | `/products/:id` | Direct public product preview, license, price, versioned delivery and purchase flow |
 | `/pricing`, `/workspace/billing` | Server-owned plans/prices, included and purchased credits, checkout/receipts, subscription management/cancellation and refunds |

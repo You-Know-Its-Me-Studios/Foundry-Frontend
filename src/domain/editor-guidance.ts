@@ -6,10 +6,6 @@ export const editorGuidance: Partial<
     body: "Publish a starter kit, template, guide, example or reference. Visibility controls who can find it; access controls who can read the full contents and files.",
     action: "Publish Resource",
   },
-  reviews: {
-    body: "Ask other members a focused question about your work. Share the evidence they need; you can resolve the request after receiving feedback.",
-    action: "Request Feedback",
-  },
   submissions: {
     body: "Submit your response to the selected practice brief. The work follows your visibility choice; publishing it here does not automatically add it to your profile.",
     action: "Submit Work",

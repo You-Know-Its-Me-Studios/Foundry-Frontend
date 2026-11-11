@@ -7,7 +7,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market } from "../services/marketplace";
 import { DataState } from "../components/ExpansionUI";
-import { ErrorBox, PageHead } from "../components/ui";
+import { ErrorBox } from "../components/ui";
 
 export function FollowingActivity() {
   return <ScopedData scope="library" query={{ collection: "activity", pageSize: 5 }}><FollowingActivityBody /></ScopedData>;
@@ -22,7 +22,7 @@ function FollowingActivityBody() {
     <section className="mt operational-section">
       <div className="section-heading">
         <h2>Creator Releases</h2>
-        <Link className="text-link" to="/workspace/following">
+        <Link className="text-link" to="/workspace/saved?tab=following">
           Manage Following
         </Link>
       </div>
@@ -47,24 +47,15 @@ function FollowingActivityBody() {
   );
 }
 
-export function ManageFollowing() {
+export function FollowingCreators() {
   const person = usePerson()!,
     task = useTask();
   const [creatorPage, setCreatorPage] = useState(1);
   const creators = useExpansion(`following:${person.id}:${creatorPage}`, () => market.saved({ collection: "stores", page: creatorPage, pageSize: 20 }));
   return (
     <>
-      <PageHead
-        variant="operational"
-        title="Following Creators"
-        actions={
-          <Link className="text-link" to="/workspace">
-            Back to Home
-          </Link>
-        }
-      />
       <ErrorBox error={task.error} />
-      <section className="mt operational-section">
+      <section className="operational-section">
         <h2>Creators</h2>
         <DataState
           loading={creators.loading} hasData={creators.data !== undefined}

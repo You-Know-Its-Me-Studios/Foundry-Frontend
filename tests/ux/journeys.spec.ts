@@ -441,7 +441,6 @@ test("resource authoring, saved resources, beginner paths and legacy destination
   for (const [name, path] of [
     ["learning", "/learning"],
     ["sessions", "/learning/sessions"],
-    ["feedback", "/learning/reviews"],
     ["marketplace", "/marketplace"],
     ["saved", "/workspace/saved?tab=resources"],
     ["project-start", "/projects/new"],

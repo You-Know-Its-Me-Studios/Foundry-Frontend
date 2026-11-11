@@ -1,46 +1,45 @@
-import { openStripeWindow } from "../services/stripe-window";
-import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
-import { AccountPage } from "../app/AccountLayout";
-import {
-  GraduationCap,
-  FileText,
-  CalendarBlank,
-  ShoppingBag,
-} from "@phosphor-icons/react";
-import "../foundry-commerce.css";
-import { PageNavigation } from "../components/PageNavigation";
-import { Tabs, TabPanel } from "../components/Tabs";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
-import { StorePayouts } from "../components/StorePayouts";
-import { CourseRefund } from "../courses/CourseRefund";
-import { isDemoMode } from "../services/api";
 import {
-  readRefundIntent,
-  saveRefundIntent,
-  clearRefundIntent,
-  definitiveRefundFailure,
-  type RefundIntent,
-} from "../services/refundIntent";
+  ArrowUpRight,
+  CalendarBlank,
+  FileText,
+  GraduationCap,
+  ShoppingBag,
+} from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { AccountPage } from "../app/AccountLayout";
+import { expansionServices, useExpansion } from "../app/expansion";
+import { useApp, usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowUpRight } from "@phosphor-icons/react";
-import { useTask, usePerson, useApp } from "../app/state";
-import { useExpansion, expansionServices } from "../app/expansion";
-import type { Order } from "../domain/expansion";
+import { DataState, dollars, label } from "../components/ExpansionUI";
+import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
+import { PageNavigation } from "../components/PageNavigation";
+import { StorePayouts } from "../components/StorePayouts";
+import { TabPanel, Tabs } from "../components/Tabs";
 import {
-  PageHead,
   Badge,
+  Confirm,
   DateLabel,
   Empty,
-  Confirm,
-  Modal,
-  Field,
-  Pending,
   ErrorBox,
+  Field,
+  Modal,
+  Pending,
 } from "../components/ui";
-import { DataState, dollars, label } from "../components/ExpansionUI";
+import { CourseRefund } from "../courses/CourseRefund";
+import type { Order } from "../domain/expansion";
+import "../foundry-commerce.css";
+import { isDemoMode } from "../services/api";
+import {
+  clearRefundIntent,
+  definitiveRefundFailure,
+  readRefundIntent,
+  saveRefundIntent,
+  type RefundIntent,
+} from "../services/refundIntent";
+import { openStripeWindow } from "../services/stripe-window";
 export function Billing() {
   const { application, toast } = useApp();
   const [params, setParams] = useSearchParams();
@@ -53,8 +52,9 @@ export function Billing() {
   ] as const;
   type BillingTab = (typeof tabs)[number]["value"];
   // A checkout return shows the order it concerns; every other visit opens Your Plan.
-  const tab: BillingTab = tabs.find((item) => item.value === params.get("tab"))?.value
-    || (params.has("checkout") || params.has("cancelled") ? "orders" : "plan");
+  const tab: BillingTab =
+    tabs.find((item) => item.value === params.get("tab"))?.value ||
+    (params.has("checkout") || params.has("cancelled") ? "orders" : "plan");
   const selectTab = (value: BillingTab) => {
     const next = new URLSearchParams(params);
     next.set("tab", value);
@@ -378,10 +378,6 @@ export function Billing() {
             {tab === "credits" && a.storage && (
               <p className="info-box">
                 Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB{" "}
-                {a.storage.limitBytes === null
-                  ? "· Legacy or complimentary storage access"
-                  : `of ${a.storage.limitBytes / 1e9} GB shared across Foundry, Alloy, courses and marketplace`}
-                .{" "}
                 <Link to="/workspace/files">
                   Review files and retention deadlines
                 </Link>
@@ -389,7 +385,13 @@ export function Billing() {
             )}
 
             <ErrorBox error={task.error} />
-            <TabPanel id="billing" value="orders" active={tab === "orders"} keepMounted className="billing-section">
+            <TabPanel
+              id="billing"
+              value="orders"
+              active={tab === "orders"}
+              keepMounted
+              className="billing-section"
+            >
               <h2 className="sr-only">Purchase History</h2>
               {!a.orders.length ? (
                 <Empty
@@ -547,7 +549,13 @@ export function Billing() {
                 </div>
               )}
             </TabPanel>
-            <TabPanel id="billing" value="refunds" active={tab === "refunds"} keepMounted className="billing-section">
+            <TabPanel
+              id="billing"
+              value="refunds"
+              active={tab === "refunds"}
+              keepMounted
+              className="billing-section"
+            >
               <h2 className="sr-only">Refund Requests</h2>
               {!a.refunds.length ? (
                 <Empty
@@ -602,7 +610,13 @@ export function Billing() {
                 })
               )}
             </TabPanel>
-            <TabPanel id="billing" value="credits" active={tab === "credits"} keepMounted className="billing-section">
+            <TabPanel
+              id="billing"
+              value="credits"
+              active={tab === "credits"}
+              keepMounted
+              className="billing-section"
+            >
               <h2>Project Bid Ledger</h2>
               {!a.credits.length ? (
                 <p>No project bid activity yet.</p>
@@ -656,7 +670,12 @@ export function Billing() {
         />
       )}
       {a && (
-        <TabPanel id="billing" value="creator" active={tab === "creator"} keepMounted>
+        <TabPanel
+          id="billing"
+          value="creator"
+          active={tab === "creator"}
+          keepMounted
+        >
           <CreatorPayments seller={a.seller} refresh={state.refresh} />
           {(a.seller.status === "ready" ||
             a.seller.hasHistory ||

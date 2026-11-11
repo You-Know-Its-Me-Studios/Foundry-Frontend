@@ -15,7 +15,6 @@ import { LearningActivity } from "../courses/LearningActivity";
 const titles: Partial<Record<CommunityKind, string>> = {
   resources: "Your Resources",
   sessions: "Sessions & Challenges",
-  reviews: "Feedback Activity",
   submissions: "Practice Work",
   crews: "Hubs",
   contributions: "Project Credits",
@@ -29,7 +28,6 @@ const titles: Partial<Record<CommunityKind, string>> = {
 const actions: Partial<Record<CommunityKind, string>> = {
   resources: "Create Resource",
   sessions: "Host a Session",
-  reviews: "Request Feedback in Alloy",
   submissions: "Find a Practice Brief",
   crews: "Create a Hub",
   contributions: "Record a Contribution",
@@ -50,7 +48,7 @@ const projectKinds: CommunityKind[] = [
 type WorkHubProps = { creator?: boolean; section?: "teams" | "project" | "commercial"; projectId?: string };
 export function WorkHub(props: WorkHubProps) {
   const [params] = useSearchParams(), tab = params.get("tab");
-  return !props.creator && !props.section && (!tab || ["courses", "sessions", "reviews", "submissions"].includes(tab)) ? <LearningActivity /> : <LegacyWorkHub {...props} />;
+  return !props.creator && !props.section && (!tab || ["courses", "sessions", "submissions"].includes(tab)) ? <LearningActivity /> : <LegacyWorkHub {...props} />;
 }
 function LegacyWorkHub({
   creator = false,
@@ -77,7 +75,7 @@ function LegacyWorkHub({
           ? projectKinds
           : creator
             ? ["resources"]
-            : ["sessions", "reviews", "submissions"];
+            : ["sessions", "submissions"];
   const kind = tabs.includes(legacy) ? legacy : tabs[0];
   const page = Math.max(1, Number(params.get("page")) || 1);
   const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
@@ -109,7 +107,7 @@ function LegacyWorkHub({
     if (legacy === "portfolios")
       return <Navigate replace to="/workspace/publishing" />;
     if (legacy === "alerts")
-      return <Navigate replace to="/workspace/searches" />;
+      return <Navigate replace to="/workspace/saved?tab=searches" />;
     if (projectKinds.includes(legacy))
       return (
         <Navigate
@@ -136,7 +134,7 @@ function LegacyWorkHub({
   if (!creator && !section && ["campaigns", "sponsorships"].includes(legacy))
     return <WorkHub section="commercial" />;
   if (!creator && !section && legacy === "alerts")
-    return <Navigate replace to="/workspace/searches" />;
+    return <Navigate replace to="/workspace/saved?tab=searches" />;
   if (!creator && !section && legacy === "crews")
     return <Navigate replace to="/workspace/teams" />;
   const contextProject = context.projects.find((p) => p.id === projectId),
@@ -147,7 +145,7 @@ function LegacyWorkHub({
       ? !ownsProject
       : !["rolePlans", "wrapUps"].includes(kind) || ownsProject);
   const create =
-    kind === "reviews" ? "/alloy/messages" : kind === "submissions"
+    kind === "submissions"
       ? "/learning/resources?kind=example"
       : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "teams" ? "/workspace/teams" : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
@@ -169,7 +167,7 @@ function LegacyWorkHub({
         actions={
           canCreate ? (
             <div className="actions">
-              <Link className={`button${section === "teams" ? "" : " subtle"}`} to={create} target={kind === "reviews" ? "_blank" : undefined} rel={kind === "reviews" ? "noopener noreferrer" : undefined}>
+              <Link className={`button${section === "teams" ? "" : " subtle"}`} to={create}>
                 {actions[kind]}
               </Link>
               {kind === "sessions" && (
@@ -184,7 +182,6 @@ function LegacyWorkHub({
           ) : undefined
         }
       />
-      {kind === "reviews" && <p className="small muted">Opens Alloy Direct Messages in a new tab. Sign in to Alloy if needed; this Foundry page stays open. No feedback request is sent automatically.</p>}
       {creator &&
       !section &&
       (workspace?.counts.promotions || workspace?.counts.sponsorships) ? (
@@ -243,8 +240,8 @@ function LegacyWorkHub({
       >
         {state.data &&
           (!state.data.items.length ? (
-            ["resources", "sessions", "reviews", "submissions"].includes(kind) ? <LearningEmpty
-              title={kind === "resources" ? "No resources created yet." : kind === "sessions" ? "No session or challenge activity yet." : kind === "reviews" ? "No feedback activity yet." : "No practice work yet."}
+            ["resources", "sessions", "submissions"].includes(kind) ? <LearningEmpty
+              title={kind === "resources" ? "No resources created yet." : kind === "sessions" ? "No session or challenge activity yet." : "No practice work yet."}
               filtered={!!params.get("q")?.trim()}
               pageEmpty={state.data.total > 0}
             /> : <Empty

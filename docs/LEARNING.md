@@ -4,7 +4,7 @@
 
 Courses (`/learning` and `/learning/courses`), Sessions (`/learning/sessions`) and Challenges (`/learning/challenges`) are separate primary destinations. Courses are structured self-paced instruction. Sessions are scheduled demonstrations, workshops or troubleshooting events. Challenges are evergreen learning materials with a description, optional listing images and inspected file versions. They have free access or a one-time material purchase, without event dates, places, registration, submissions, prizes or sponsorship. Challenges retain the existing `/learning/sessions/:id` detail URLs and community service namespace, with a distinct record contract and editor.
 
-Historical resources remain at `/learning/resources` and `/learning/:id`. Old resource-filter URLs on `/learning` retain their original results. Existing Course-format resource records are not converted or deleted. New SDK Courses have stable IDs and immutable versions. The retired Tools route follows the existing redirect; this implementation does not restore that directory. General Get Feedback enters existing Alloy conversations. Historical review requests remain readable through their existing routes. No universal Hub or automatic Course Room is created.
+Historical resources remain at `/learning/resources` and `/learning/:id`. Old resource-filter URLs on `/learning` retain their original results. Existing Course-format resource records are not converted or deleted. New SDK Courses have stable IDs and immutable versions. The retired Tools route follows the existing redirect; this implementation does not restore that directory. No universal Hub or automatic Course Room is created.
 
 ## Creator Journey
 

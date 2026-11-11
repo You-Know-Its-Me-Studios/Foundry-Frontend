@@ -2,7 +2,7 @@ Current UX, explicit private storefront creation, contextual support and staff c
 
 # Marketplace
 
-Marketplace extends the existing React/TypeScript frontend and typed API services. It replaces the public Tools directory; Learning retains Resources, Sessions & Challenges, and Get Feedback. Historical tool records are retained privately, rather than converted into invented products. No existing Learning resource or identity-backed agreement is replaced.
+Marketplace extends the existing React/TypeScript frontend and typed API services. It replaces the public Tools directory; Learning retains Resources and Sessions & Challenges. Historical tool records are retained privately, rather than converted into invented products. No existing Learning resource or identity-backed agreement is replaced.
 
 ## Route Checklist
 
@@ -24,7 +24,7 @@ Backend `docs/MARKETPLACE.md` contains the requirement matrix, accounting defaul
 
 Use Node 22.23.4 and `npm ci --legacy-peer-deps`. Start the API normally for development, or use `npm run test:marketplace` for an ephemeral MongoDB replica set, the real Express API, Vite, and a local workerd delivery Worker. Its simulated identity, payments and scanner are isolated test adapters; they never authorize production access.
 
-The four browser journeys cover catalog filters and empty results, a free claim/download/review/support request, persistent seller drafts and validation, owner/admin views, paid demo checkout, subscriptions, extra slots, partial refunds, and a full upload/validation/release/publication. Screenshots are saved under `artifacts/marketplace/screenshots/` at 375, 768, 1280 and 1440 pixels. The separate six-test Learning browser suite verifies the preserved publishing/feedback/session flows and retired Tools redirect. Unit tests include delivery-grant authentication, path scoping, demo isolation, backend acknowledgment failures and currency/storage labels.
+The four browser journeys cover catalog filters and empty results, a free claim/download/review/support request, persistent seller drafts and validation, owner/admin views, paid demo checkout, subscriptions, extra slots, partial refunds, and a full upload/validation/release/publication. Screenshots are saved under `artifacts/marketplace/screenshots/` at 375, 768, 1280 and 1440 pixels. The separate five-test Learning browser suite verifies the preserved publishing/session flows and retired Tools redirect. Unit tests include delivery-grant authentication, path scoping, demo isolation, backend acknowledgment failures and currency/storage labels.
 
 `npm run typecheck`, `npm test`, `npm run build`, `npm run test:worker`, `npm run test:learning`, and `npm run test:marketplace` are the relevant commands. No repository lint command exists. Build output reports a large application chunk; this is not a failed build.
 

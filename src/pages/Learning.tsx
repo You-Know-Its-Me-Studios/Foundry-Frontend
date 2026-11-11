@@ -116,24 +116,19 @@ export function Learning({
       ? challenges
         ? "Challenges"
         : "Sessions"
-      : kind === "reviews"
-        ? "Previous Feedback Requests"
-        : directory?.title || "Hubs";
+      : directory?.title || "Hubs";
   const canCreate = kind !== "partners" || !!account.data?.administrator;
   const createLabel =
     kind === "resources"
       ? "Create Resource"
-      : kind === "reviews"
-        ? "Request Feedback in Alloy"
-        : kind === "crews"
-          ? "Create a Hub"
-          : kind === "partners"
-            ? "Add Tool"
-            : challenges
-              ? "Create a Challenge"
-              : "Host a Session";
+      : kind === "crews"
+        ? "Create a Hub"
+        : kind === "partners"
+          ? "Add Tool"
+          : challenges
+            ? "Create a Challenge"
+            : "Host a Session";
   const entry = (challenge = false) => {
-    if (kind === "reviews") return "/alloy/messages";
     const path = `/workspace/editor/${kind}/new?returnTo=${encodeURIComponent(location.pathname + location.search)}${kind === "sessions" ? `&sessionType=${challenge ? "challenge" : "demonstration"}` : ""}`;
     return person ? path : `/sign-in?next=${encodeURIComponent(path)}`;
   };
@@ -229,12 +224,6 @@ export function Learning({
   );
   const results = (
     <section aria-live="polite">
-      {kind === "reviews" && (
-        <p className="learning-context">
-          Other members can respond to community requests. You can mark your
-          request resolved. Request Feedback in Alloy opens Alloy Direct Messages in a new tab. Sign in to Alloy if needed; this Foundry page stays open. No request is sent automatically.
-        </p>
-      )}
       <div className={publicBrowse ? "browse-toolbar" : "results-toolbar"}>
         <p className={publicBrowse ? "browse-result-count" : undefined}>
           {state.data?.total ?? (state.loading ? "Loading…" : "")}{" "}
@@ -283,7 +272,7 @@ export function Learning({
           (!state.data.items.length ? (
             <LearningEmpty
               title={kind === "sessions" ? challenges ? "No challenges available yet." : "No upcoming sessions" : directory?.empty || "No Hubs available yet."}
-              matching={kind === "sessions" ? challenges ? "No matching challenges" : "No matching sessions" : kind === "resources" ? "No matching resources" : kind === "reviews" ? "No matching feedback requests" : "No matching results"}
+              matching={kind === "sessions" ? challenges ? "No matching challenges" : "No matching sessions" : kind === "resources" ? "No matching resources" : "No matching results"}
               filtered={filtered}
               pageEmpty={state.data.total > 0}
               startSessionTo={kind === "sessions" && !challenges && canHost && !state.loading && !state.error && state.data.total === 0 && f.page === 1 ? entry() : undefined}
@@ -308,12 +297,6 @@ export function Learning({
                           <span>
                             {label(r.kind || r.status || "published")}
                           </span>
-                          {kind === "reviews" && (
-                            <>
-                              <span>{label(r.targetKind)}</span>
-                              <span>{label(r.reviewMode)}</span>
-                            </>
-                          )}
                           {r.price && (
                             <span>
                               {r.price.amount
@@ -395,14 +378,12 @@ export function Learning({
               ? challenges
                 ? "Learning materials for practicing at your own pace."
                 : "Hosted, participatory learning."
-              : kind === "reviews"
-                ? undefined
-                : directory?.intro
+              : directory?.intro
           }
           actions={
             canCreate ? (
               <>
-                <Link className="button subtle" to={entry(challenges)} target={kind === "reviews" ? "_blank" : undefined} rel={kind === "reviews" ? "noopener noreferrer" : undefined}>
+                <Link className="button subtle" to={entry(challenges)}>
                   {createLabel}
                   <Plus size={17} />
                 </Link>
@@ -416,9 +397,7 @@ export function Learning({
           disciplines={params.get("disciplines")?.split(",") || []}
         />}
         {!publicBrowse && (
-          <LearningNavigation
-            active={kind === "reviews" ? "reviews" : "resources"}
-          />
+          <LearningNavigation active="resources" />
         )}
 
         {publicBrowse ? (
@@ -486,19 +465,15 @@ export function Learning({
                 </div>
               </Field>
             </div>
-            <div
-              className={`learning-layout ${kind === "reviews" ? "without-filters" : ""}`}
-            >
-              {kind !== "reviews" && (
-                <details
-                  className="learning-filters"
-                  open={filtersOpen}
-                  onToggle={(event) => setFiltersOpen(event.currentTarget.open)}
-                >
-                  <summary>Filters</summary>
-                  {filters}
-                </details>
-              )}
+            <div className="learning-layout">
+              <details
+                className="learning-filters"
+                open={filtersOpen}
+                onToggle={(event) => setFiltersOpen(event.currentTarget.open)}
+              >
+                <summary>Filters</summary>
+                {filters}
+              </details>
               {results}
             </div>
           </>

@@ -1,3 +1,4 @@
+import { Check } from "@phosphor-icons/react";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
@@ -21,7 +22,7 @@ export function NextSteps() {
     {!state.data && !state.error && <p role="status">Loading Your Suggested Next Steps…</p>}
     {state.data?.total === 0 && <p>No suggested next steps right now.</p>}
     {!!state.data?.total && <><progress aria-label="Suggested next steps completed" value={state.data.completed} max={state.data.total} /><ul>{state.data.items.map(item => <li key={item.id} className={item.complete ? "is-complete" : undefined}>
-      <span className="setup-suggestion-check" role="img" aria-label={item.complete ? "Complete" : "Not completed"}>{item.complete ? "✓" : ""}</span>
+      <span className="setup-suggestion-check" role="img" aria-label={item.complete ? "Complete" : "Not completed"}>{item.complete && <Check size={14} weight="bold" aria-hidden="true" />}</span>
       <div><h3>{item.title}</h3><p>{item.description}</p></div><Link className="text-link" to={item.href}>{item.action}<span aria-hidden="true"> →</span></Link>
     </li>)}</ul></>}
   </section>;

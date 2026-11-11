@@ -34,7 +34,7 @@ vi.mock("../components/ui", () => ({
     error ? <p role="alert">{error.message}</p> : null,
 }));
 vi.mock("./api", () => ({
-  fileApi: { change: mocks.change, open: vi.fn(async () => {}), content: () => "/authorized-file-content" },
+  fileApi: { change: mocks.change, keep: mocks.change, open: vi.fn(async () => {}), content: () => "/authorized-file-content" },
 }));
 import { MyFiles } from "./MyFiles";
 
@@ -55,7 +55,7 @@ const file = {
   modifiedAt: "2026-11-01T12:00:00Z",
   createdAt: "2026-10-30T12:00:00Z",
   folderId: null,
-  starred: false,
+  keep: false,
   revision: 4,
 };
 const folder = {
@@ -160,11 +160,11 @@ it("uses compact authorized file cards and keeps folder, sort and view navigatio
     ".my-files-mobile-locations select",
   )!;
   await act(() => {
-    view.value = "starred";
+    view.value = "kept";
     view.dispatchEvent(new Event("change", { bubbles: true }));
   });
   expect(container.querySelector("output")?.textContent).toContain(
-    "view=starred",
+    "view=kept",
   );
   expect(container.querySelector("output")?.textContent).not.toContain(
     "folder=",
@@ -205,13 +205,12 @@ it("uses the same revision-bound bulk action and preserves errors instead of cla
   mocks.change.mockRejectedValueOnce(
     new Error("The files changed. Refresh and retry."),
   );
-  const star = [
+  const keep = [
     ...container.querySelectorAll<HTMLButtonElement>(".my-files-bulk button"),
-  ].find((button) => button.textContent === "Star")!;
-  await act(() => star.click());
-  expect(mocks.change).toHaveBeenCalledWith([file, folder], "star", {
-    starred: true,
-  });
+  ].find((button) => button.textContent === "Keep")!;
+  await act(() => keep.click());
+  // Folders have no storage of their own, so only files are kept.
+  expect(mocks.change).toHaveBeenCalledWith([file], true);
   expect(container.querySelector('[role="alert"]')?.textContent).toContain(
     "The files changed.",
   );

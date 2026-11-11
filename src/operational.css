@@ -12,10 +12,7 @@
   line-height: 1.35;
   letter-spacing: normal;
 }
-.operational-section,
-.operational-page > .panel,
-.operational-page > .workspace-start,
-.management-page :is(.panel,.manage-split > section) {
+.operational-section,.operational-page > .panel,.management-page :is(.panel,.manage-split > section){
   padding:16px;
   margin-block:0 16px;
   border: 1px solid var(--line);

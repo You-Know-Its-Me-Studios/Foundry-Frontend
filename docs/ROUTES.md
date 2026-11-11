@@ -32,11 +32,10 @@ All Foundry-host routes below use Layout. Custom portfolio hosts deliberately by
 | `/people/:personId` | PersonDetail: portfolio/experience, invitation/report dialogs | Changed wrapping profile actions and galleries; removed manual alignment offsets. |
 | `/learning` | Learning resources: types/formats, filters, cards, empty/error | Changed adaptive grids and shared headings/toolbar. |
 | `/learning/sessions`, `/learning/sessions/:id` | Sessions/challenges directory/detail, registration/submission/host states | Changed event-board tracks and detail stacks; dates and controls preserved. |
-| `/learning/reviews` | Feedback directory | Changed shared directory/record spacing. |
 | `/learning/start/:path` | LearningStart: join/project/work paths | Changed adaptive journey grids; guide content/next actions retained. |
 | `/learning/:id` | CommunityDetail resource: free/paid/Plus/locked, contents/files and practice work | Changed one header stack for tags/title/intro/actions/byline. Save Resource separated from the divider. Removed the 38px byline margin plus 32px first-heading margin. Body/section stacks and side controls aligned. |
 | `/crews`, `/crews/:id` | Crew directory/detail/member actions | Changed shared directory/detail/record layouts. |
-| `/community/:kind/:id` | CommunityDetail and compatibility redirects | Changed shared bodies/modals. Inspected contributions, references, feedback, submissions, sessions, crews, engagements, recruitment plans, funding, wrap-ups, sponsorships, promotions and historical portfolio/alert variants. Product/partner redirects preserved. |
+| `/community/:kind/:id` | CommunityDetail and compatibility redirects | Changed shared bodies/modals. Inspected contributions, references, submissions, sessions, crews, engagements, recruitment plans, funding, wrap-ups, sponsorships, promotions and historical portfolio/alert variants. Product/partner redirects preserved. |
 | `/portfolio/:personId`, custom portfolio hosts | PublicPortfolio/CustomPortfolio: editorial/compact/gallery, work/contact, loading/error/permissions | Changed adaptive galleries and wrapping headers; standalone responsive layout retained. |
 | `/marketplace` | Product directory/search/filters/cards | Changed adaptive tracks, metadata and actions. |
 | `/marketplace/sell` | StartSelling: eligibility/explicit creation | Changed shared panels and creation fields. |
@@ -78,7 +77,7 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/workspace/notifications/preferences` | Optional/essential event/channel rows | Changed form spacing and bounded grid tracks; preferences unchanged. |
 | `/workspace/billing` | Balance/orders/plans/purchase/refund/credit modals | Changed summaries/rows/forms. |
 | `/workspace/publishing`, `/workspace/portfolio/:id` | Domains, publishing, resumable wizard: choose/add work, presentation, arrange, preview | Changed fields/actions/gallery/domain form; state/entitlements preserved. |
-| `/workspace/learning` | WorkHub sessions/feedback/practice | Changed shared tabs, rows/forms/actions. |
+| `/workspace/learning` | WorkHub sessions/practice | Changed shared tabs, rows/forms/actions. |
 | `/workspace/creator` | Resources/bundles and retained commercial contexts | Changed bundle/proposal stacks and shared records. |
 | `/workspace/teams` | Crews & Studios | Changed shared panels/records/editor layout. |
 | `/workspace/storefront` | Setup/details/catalog/staff/plans/transactions/support | Changed grids, staff form and management rows; ownership/permissions unchanged. |

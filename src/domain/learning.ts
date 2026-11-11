@@ -1,4 +1,4 @@
-import type { LearningResource, MemberSession, PaymentMode } from "./expansion";
+import type { LearningResource, MemberSession } from "./expansion";
 
 export const LEARNING_TABS = {
   resources: {
@@ -14,13 +14,6 @@ export const LEARNING_TABS = {
       "Join workshops and demonstrations, or practice your skills through challenges.",
     search: "Search Sessions & Challenges",
     empty: "No upcoming sessions",
-  },
-  reviews: {
-    title: "Get Feedback",
-    intro:
-      "Request feedback on your portfolio, prototype, technical approach, or project brief.",
-    search: "Search Feedback Requests",
-    empty: "No feedback requests available yet.",
   },
   partners: {
     title: "Tools",
@@ -102,15 +95,11 @@ export function sessionTypeFromEntry(
     "demonstration"
   );
 }
-export function professionalFeedbackAvailable(mode?: PaymentMode): boolean {
-  return !!mode && mode !== "disabled";
-}
 
 export function directoryCountLabel(kind: string, count: number): string {
   const labels: Record<string, [string, string]> = {
     resources: ["Resource", "Resources"],
     sessions: ["Session or Challenge", "Sessions & Challenges"],
-    reviews: ["Feedback Request", "Feedback Requests"],
     partners: ["Tool", "Tools"],
     crews: ["Hub", "Hubs"],
   };

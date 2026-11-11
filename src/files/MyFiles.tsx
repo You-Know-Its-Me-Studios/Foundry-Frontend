@@ -4,14 +4,14 @@ import { fileReady, inspectionPending, inspectionFailed, inspectionNeedsReview, 
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import {
   Folder,
   DotsThree,
   File as FileIcon,
-  Star,
+  ShieldCheck,
   Clock,
   Trash,
   CloudArrowUp,
@@ -48,7 +48,7 @@ type Action = { kind: "rename" | "move" | "bin" | "delete"; rows: FileRow[] };
 const fileViews = [
   { id: "files", label: "My Files", icon: Folder },
   { id: "recent", label: "Recent", icon: Clock },
-  { id: "starred", label: "Starred", icon: Star },
+  { id: "kept", label: "Kept", icon: ShieldCheck },
   { id: "bin", label: "Bin", icon: Trash },
 ];
 function useNarrowFileLayout(maxWidth = 760) {
@@ -72,7 +72,7 @@ function FilesContent() {
   const { services, data, resources } = useApp(),
     location = useLocation(),
     [params, setParams] = useSearchParams();
-  const view = ["files", "recent", "starred", "bin"].includes(
+  const view = ["files", "recent", "kept", "bin"].includes(
       params.get("view") || "",
     )
       ? params.get("view")!
@@ -338,8 +338,8 @@ function FilesContent() {
                     ? "Bin"
                     : view === "recent"
                       ? "Recent"
-                      : view === "starred"
-                        ? "Starred"
+                      : view === "kept"
+                        ? "Kept"
                         : "My Files"}
                 </button>
                 {state.data?.breadcrumbs.map((item) => (
@@ -430,17 +430,15 @@ function FilesContent() {
                     >
                       Move
                     </button>
-                    <button
+                    {chosen.some(row => row.kind === "file") && <button
                       type="button"
                       disabled={busy}
                       onClick={() =>
-                        void run(() =>
-                          fileApi.change(chosen, "star", { starred: true }),
-                        )
+                        setKept(chosen, true, setError)
                       }
                     >
-                      Star
-                    </button>
+                      Keep
+                    </button>}
                     <button
                       type="button"
                       disabled={busy}
@@ -461,8 +459,8 @@ function FilesContent() {
                     ? "No Matching Files"
                     : view === "bin"
                       ? "Bin Is Empty"
-                      : view === "starred"
-                        ? "No Starred Files"
+                      : view === "kept"
+                        ? "No Kept Files"
                         : view === "recent" ? "No Recently Opened Files" : "No Files Here"}
                 </h2>
                 {view === "files" && (
@@ -577,25 +575,7 @@ function FilesContent() {
                         >
                           {new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
                         </time>
-                        <button
-                          type="button"
-                          className="my-files-star"
-                          aria-label={`${row.starred ? "Unstar" : "Star"} ${row.name}`}
-                          aria-pressed={row.starred}
-                          disabled={busy}
-                          onClick={() =>
-                            void run(() =>
-                              fileApi.change([row], "star", {
-                                starred: !row.starred,
-                              }),
-                            )
-                          }
-                        >
-                          <Star
-                            size={18}
-                            weight={row.starred ? "fill" : "regular"}
-                          />
-                        </button>
+                        <KeepToggle row={row} onError={setError} />
                       </div>
                     </li>
                   ))}
@@ -696,25 +676,7 @@ function FilesContent() {
                                 )}
                               </span>
                             </button>
-                            <button
-                              type="button"
-                              className="my-files-star"
-                              aria-label={`${row.starred ? "Unstar" : "Star"} ${row.name}`}
-                              aria-pressed={row.starred}
-                              disabled={busy}
-                              onClick={() =>
-                                void run(() =>
-                                  fileApi.change([row], "star", {
-                                    starred: !row.starred,
-                                  }),
-                                )
-                              }
-                            >
-                              <Star
-                                size={17}
-                                weight={row.starred ? "fill" : "regular"}
-                              />
-                            </button>
+                            <KeepToggle row={row} onError={setError} />
                           </div>
                         </td>
                         {!grid && <td className="my-files-type" title={row.mime || fileType(row)}>{fileType(row)}</td>}
@@ -794,6 +756,7 @@ function FilesContent() {
           run={run}
           onAction={setAction}
           preview={() => setPreview(detail)}
+          onKeepError={setError}
         />
       )}
       {newFolder && (
@@ -850,6 +813,48 @@ function FilesContent() {
     </div>
   );
 }
+/** Keep choices show immediately and save in the background. Saves for one file
+ * run in order so the last choice wins; a failed save reverts that file. */
+const keepChoices = new Map<string, boolean>(), keepListeners = new Set<() => void>(), keepSaves = new Map<string, Promise<unknown>>();
+const notifyKeep = () => keepListeners.forEach(listener => listener());
+const subscribeKeep = (listener: () => void) => { keepListeners.add(listener); return () => { keepListeners.delete(listener); }; };
+function useKept(row: FileRow) {
+  const choice = useSyncExternalStore(subscribeKeep, () => keepChoices.get(row.key));
+  return choice ?? !!row.keep;
+}
+function setKept(rows: FileRow[], keep: boolean, onError: (error: Error) => void) {
+  const files = rows.filter(row => row.kind === "file" && row.source !== "folder");
+  if (!files.length) return;
+  const previous = new Map(files.map(row => [row.key, keepChoices.get(row.key) ?? !!row.keep]));
+  files.forEach(row => keepChoices.set(row.key, keep));
+  notifyKeep();
+  const keys = files.map(row => row.key);
+  const save = Promise.all(keys.map(key => keepSaves.get(key))).catch(() => undefined).then(() => fileApi.keep(files, keep));
+  keys.forEach(key => keepSaves.set(key, save));
+  save.catch(cause => {
+    // Revert only files whose latest choice is still this one.
+    let reverted = false;
+    for (const key of keys) if (keepChoices.get(key) === keep) { keepChoices.set(key, previous.get(key)!); reverted = true; }
+    if (reverted) notifyKeep();
+    onError(cause instanceof Error ? cause : new Error("Your Keep choice couldn’t be saved. Try again."));
+  }).finally(() => keys.forEach(key => { if (keepSaves.get(key) === save) keepSaves.delete(key); }));
+}
+/** Kept files are retained first if storage goes over the allowance. Folders have no storage of their own. */
+function KeepToggle({ row, onError }: { row: FileRow; onError: (error: Error) => void }) {
+  const kept = useKept(row);
+  if (row.kind !== "file" || row.source === "folder") return null;
+  return <button
+    type="button"
+    className="my-files-keep"
+    aria-pressed={kept}
+    aria-label={`Keep ${row.name}`}
+    title={kept ? "Kept: this file won’t be removed if you go over your storage." : "Keep this file if you go over your storage."}
+    onClick={() => setKept([row], !kept, onError)}
+  >
+    <ShieldCheck size={16} weight={kept ? "fill" : "regular"} aria-hidden="true" />
+    <span>{kept ? "Kept" : "Keep"}</span>
+  </button>;
+}
 function fileType(row: FileRow) {
   if (row.kind === "folder") return "Folder";
   if (row.deletionPending) return "Deletion Pending";
@@ -898,8 +903,10 @@ function FileDetails({
   run,
   onAction,
   preview,
+  onKeepError,
 }: {
   row: FileRow;
+  onKeepError: (error: Error) => void;
   view: string;
   busy: boolean;
   narrow: boolean;
@@ -1090,20 +1097,7 @@ function FileDetails({
             <PencilSimple size={20} />
             Rename
           </button>
-          <button
-            type="button"
-            className="button subtle"
-            aria-label={`${row.starred ? "Unstar" : "Star"} ${row.name}`}
-            aria-pressed={row.starred}
-            disabled={busy}
-            onClick={() =>
-              void run(() =>
-                fileApi.change([row], "star", { starred: !row.starred }),
-              )
-            }
-          >
-            <Star size={22} weight={row.starred ? "fill" : "regular"} />
-          </button>
+          <KeepToggle row={row} onError={onKeepError} />
         </div>
       )}
     </aside>

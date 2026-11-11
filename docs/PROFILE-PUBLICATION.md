@@ -14,7 +14,7 @@ The previous journey acceptance record covered successful publication and a fail
 - Fields explain requirements before submission, expose associated hints/errors, show an invalid border and focus the first correction. Preview is gated by validation. Settings switches to the relevant section before focusing it.
 - Profile preview shows pending progress, blocks duplicate submits and displays server, validation, network and conflict failures within the open dialog. Edit Highlighted Fields returns to the retained input. Success waits for shared-state refresh before onboarding navigation. Publication from profile settings also completes onboarding.
 - Error summaries retain field identifiers and do not repeat an identical general and field message. Minimum and maximum text errors are distinct.
-- Get Feedback has no empty filter panel. Portfolio creation explains the work-sample prerequisite before offering Add Work Sample, with Continue to Portfolio Editor on return. Account destinations are in a compact disclosure; profile sections use Privacy & Visibility.
+- Portfolio creation explains the work-sample prerequisite before offering Add Work Sample, with Continue to Portfolio Editor on return. Account destinations are in a compact disclosure; profile sections use Privacy & Visibility.
 - Readiness and API requests check domain initialization. Missing initialization rebuilds indexes/migrations idempotently and preserves records. Existing revision counters are never reset. Metadata receives a database generation; snapshots are tied to that generation, preventing pre-recovery snapshots from committing even if revision numbers coincide. Account creation checks the metadata increment within its transaction, so missing state cannot leave a successful orphan registration.
 - A missing/malformed initialization state returns recoverable 503, an exhausted concurrent-revision retry returns 409 with retry guidance, and duplicate-key conflicts have a separate response (including a handle field when applicable). Diagnostics log only initialization event/reason, never request content or credentials.
 
@@ -38,7 +38,7 @@ If metadata alone is unexpectedly missing, the next readiness/API check performs
 | Duplicate handle | Complete | Actual backend 409 with a second account; dialog field error, return/focus, corrected save and reload |
 | Database recreation while running | Complete | Isolated MongoDB only; unchanged running API recovers registration, publication and readiness. Separate metadata-loss, stale snapshot, concurrency and malformed-revision tests |
 | Portfolio prerequisite and return | Complete | Explanation before navigation, saved case study, destination-specific return to editor |
-| Get Feedback and account navigation | Complete | Real desktop/mobile pages, no empty filters, compact account menu, clear privacy controls, Escape/focus recovery |
+| Account navigation | Complete | Real desktop/mobile pages, compact account menu, clear privacy controls, Escape/focus recovery |
 | Production release | Confirmed Live | Confirmed live: Backend `7835f051c6de3999c35da06d21dc5e7e2a795b50` (Render `dep-dbfrvgks728c739onqq0`); Frontend `59d051e62a4d748d263adc9126dd9dc46ac02e21` (Cloudflare build `5d0f2c56-38c6-4dbe-ae60-f23ac88dfe00`). Live public Chrome checks passed at 1440 and 375; readiness and recovered metadata verified while the existing account/profile counts remained one each. Authenticated negative/recovery journeys use isolated records. |
 
 ## Checks and Evidence

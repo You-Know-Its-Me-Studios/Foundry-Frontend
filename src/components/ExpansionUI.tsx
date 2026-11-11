@@ -38,7 +38,6 @@ import {
 export const displayLabels: Record<string, string> = {
   resources: "Resources",
   contributions: "Project Credits",
-  reviews: "Get Feedback",
   submissions: "Practice Submissions",
   references: "Owner References",
   crews: "Hubs",
@@ -80,7 +79,6 @@ export const displayLabels: Record<string, string> = {
   professional: "Professional",
   portfolio: "Portfolio",
   prototype: "Prototype",
-  "technical-approach": "Technical Approach",
   scope: "Scope",
   recruitment: "Recruitment",
   "in-progress": "In Progress",

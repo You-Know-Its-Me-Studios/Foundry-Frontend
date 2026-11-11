@@ -6,7 +6,7 @@ export const STATIC_PATHS = ["/", ...INFORMATION_PATHS, ...Object.keys(POLICY_PA
 export const ADDITIONAL_PUBLIC_PATHS = ["/news", "/pricing"];
 export function publicDynamicPath(path: string) {
   return DIRECTORY_PATHS.includes(path) || /^\/(people|projects|portfolio|stores|crews)\/[a-zA-Z0-9_-]+$/.test(path) && path !== "/projects/new"
-    || /^\/learning\/(?!start\/|courses\/|sessions\/)[a-zA-Z0-9_-]+$/.test(path) && !["/learning/reviews", "/learning/tools"].includes(path)
+    || /^\/learning\/(?!start\/|courses\/|sessions\/)[a-zA-Z0-9_-]+$/.test(path) && path !== "/learning/tools"
     || /^\/learning\/(courses|sessions)\/[a-zA-Z0-9_-]+$/.test(path)
     || /^\/learning\/courses\/[a-zA-Z0-9_-]+\/lessons\/[a-zA-Z0-9_-]+$/.test(path)
     || /^\/projects\/[a-zA-Z0-9_-]{1,100}\/roles\/[a-zA-Z0-9_-]{1,100}$/.test(path)

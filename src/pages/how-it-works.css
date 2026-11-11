@@ -6,6 +6,7 @@
 .how-it-works-start:hover { background: var(--accent-hover); color: var(--ink); }
 .how-it-works-account-note { margin:8px 0 0; font-size:14px; line-height: 1.5; }
 .how-it-works-options { display: flex; flex-wrap: wrap; gap:16px 16px; margin-top:20px; font-size:14px; }
+.how-it-works-options a { display: inline-flex; align-items: center; gap: 6px; }
 .how-it-works-options a + a { border-left: 1px solid var(--line); padding-left: 16px; }
 .how-it-works-projects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:16px; margin-top:24px; }
 .how-it-works-projects .browse-media { aspect-ratio: 2.05; }

@@ -2,12 +2,6 @@
 .foundry-page :is(.course-page-heading h1,.course-editor h1,.learning-assessment-heading h1) { font-family:var(--body); font-size:28px; font-weight:600; letter-spacing:normal; line-height:1.2; }
 .foundry-page :is(.course-overview-main h2,.course-overview-aside h2,.course-reader-content h2,.course-dashboard-section h2) { font-family:var(--body); font-size:20px; font-weight:600; letter-spacing:normal; }
 .foundry-page :is(.course-overview-main h3,.course-reader-content h3) { font-family:var(--body); font-size:16px; font-weight:600; }
-.foundry-course-catalog .browse-toolbar { display:flex; gap:16px; margin-bottom:16px; }
-.foundry-course-catalog .course-catalog-search { display:flex; flex:1; align-items:center; gap:10px; min-width:0; height:34px; padding:0 10px; border:1px solid var(--line); border-radius:var(--foundry-radius, 7px); background:var(--panel); color:var(--muted); }
-.foundry-course-catalog .course-catalog-search:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
-.foundry-course-catalog .course-catalog-search input { border:0; background:transparent; box-shadow:none; outline:0; padding:0; min-width:0; height:100%; width:100%; font-size:14px; }
-.foundry-course-catalog .course-catalog-level { width:238px; max-width:32%; }
-.foundry-course-catalog .course-catalog-level select { width:100%; height:36px; min-height:36px; font-size:14px; padding-block:0; border-radius:var(--foundry-radius, 7px); }
 .foundry-course-catalog .browse-grid,.foundry-course-bookmarks .browse-grid { gap:20px 16px; }
 .foundry-course-catalog .browse-media,.foundry-course-bookmarks .browse-media { aspect-ratio:2.35; border-radius:var(--foundry-radius, 10px); }
 .foundry-course-catalog .browse-card-title { align-items:flex-start; gap:10px; margin:0; }
@@ -340,9 +334,6 @@
  .learning-dashboard-layout { grid-template-columns:minmax(0,1fr); }
  .learning-dashboard-summary { grid-row:auto; }
  .learning-dashboard-tabs { gap:16px; }
- .foundry-course-catalog .browse-toolbar { flex-wrap:wrap; gap:10px; }
- .foundry-course-catalog .course-catalog-search { flex-basis:calc(100% - 155px); }
- .foundry-course-catalog .course-catalog-level { width:140px; max-width:none; }
  .learning-course-overview { padding:16px!important; }
  .learning-course-overview .course-overview-grid { grid-template-columns:minmax(0,1fr); }
  .learning-course-overview .course-overview-aside { grid-row:auto; max-width:none; }
@@ -384,8 +375,6 @@
  .learning-assessment-page .course-test form>.course-test-save,.learning-assessment-page .course-test form>.actions,.learning-assessment-page .course-test form>.error-box,.learning-assessment-page .course-test-conflict { margin-left:24px; margin-right:24px; }
 }
 @media(max-width:480px) {
- .foundry-course-catalog .course-catalog-search { flex-basis:100%; }
- .foundry-course-catalog .course-catalog-level { flex:1; }
  .learning-course-overview { padding:16px!important; }
  .learning-reader-heading { position:relative; padding:10px 15px; gap:8px 10px; grid-template-columns:minmax(0,1fr) 28px; }
  .learning-reader-heading .learning-report-problem { position:absolute; top:0; right:5px; }

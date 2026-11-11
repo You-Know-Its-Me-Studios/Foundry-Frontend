@@ -56,12 +56,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.learning-context {
-  margin: 0 0 20px;
-  color: var(--muted);
-  max-width: 62ch;
-  line-height: 1.6;
-}
 .learning-page > .page-head .lede {
   max-width: 860px;
 }

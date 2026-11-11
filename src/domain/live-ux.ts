@@ -51,7 +51,6 @@ export function liveProjectDraft(input: ProjectInput): ProjectInput {
 export const editorTitles: Record<CommunityKind, string> = {
   resources: "Create Resource",
   contributions: "Record a Contribution",
-  reviews: "Request Feedback",
   submissions: "Submit Practice Work",
   references: "Write an Owner Reference",
   crews: "Create a Hub",
@@ -102,7 +101,7 @@ export function editorReturn(kind: CommunityKind): {
   if (kind === "crews")
     return { to: "/workspace/teams", label: "Hubs" };
   if (kind === "alerts")
-    return { to: "/workspace/searches", label: "Saved Searches" };
+    return { to: "/workspace/saved?tab=searches", label: "Saved Searches" };
   const creator = creatorKinds.includes(kind);
   return {
     to: `/workspace/${creator ? "creator" : "learning"}?tab=${kind}`,

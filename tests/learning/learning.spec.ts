@@ -5,7 +5,7 @@ async function fixtures(page: Page) {
 }
 async function login(
   page: Page,
-  role: "member" | "admin" | "reviewer",
+  role: "member" | "admin",
   next: string,
 ) {
   const data = await fixtures(page);
@@ -30,7 +30,7 @@ async function screen(page: Page, name: string, width: number) {
   });
 }
 
-test("all three Learning directories explain their purpose and render populated and empty states", async ({
+test("Learning directories explain their purpose and render populated and empty states", async ({
   page,
 }) => {
   const tabs = [
@@ -49,14 +49,6 @@ test("all three Learning directories explain their purpose and render populated 
         "Join workshops and demonstrations, or practice your skills through challenges.",
       search: "Search Sessions & Challenges",
       slug: "sessions",
-    },
-    {
-      path: "/learning/reviews",
-      title: "Get Feedback",
-      intro:
-        "Request feedback on your portfolio, prototype, technical approach, or project brief.",
-      search: "Search Feedback Requests",
-      slug: "feedback",
     },
   ];
   for (const tab of tabs) {
@@ -213,93 +205,6 @@ test("resource creation starts with types, preserves drafts and publishes throug
   ).toBeVisible();
 });
 
-test("community feedback stays available while Professional creation is unavailable", async ({
-  page,
-  browser,
-}) => {
-  const data = await fixtures(page);
-  await login(page, "member", "/learning/reviews");
-  await page
-    .getByRole("link", { name: "Request Feedback", exact: true })
-    .first()
-    .click();
-  await expect(page.getByLabel("Review Type", { exact: true })).toHaveValue(
-    "community",
-  );
-  await expect(
-    page.getByRole("option", { name: "Professional", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("option", { name: "Professional", exact: true }),
-  ).toHaveCount(0);
-  await screen(page, "feedback-editor", 375);
-  await page
-    .getByLabel("Title", { exact: true })
-    .fill("QA: Browser Feedback Request");
-  await page
-    .getByLabel("Summary", { exact: true })
-    .fill(
-      "A focused question about an implemented recovery path before another milestone.",
-    );
-  await page
-    .getByLabel("Your Question", { exact: true })
-    .fill(
-      "Which step of the recovery path needs a clearer human review boundary?",
-    );
-  await page
-    .getByLabel("Evidence Link", { exact: true })
-    .fill("https://example.test/browser-review");
-  await page
-    .getByRole("button", { name: "Request Feedback", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", {
-      name: "QA: Browser Feedback Request",
-      exact: true,
-    }),
-  ).toBeVisible();
-  const reviewPath = new URL(page.url()).pathname;
-  const context = await browser.newContext();
-  const responder = await context.newPage();
-  await login(responder, "reviewer", reviewPath);
-  await responder
-    .getByRole("button", { name: "Give Feedback", exact: true })
-    .click();
-  await responder
-    .getByRole("dialog")
-    .getByLabel("Note", { exact: true })
-    .fill(
-      "Add a check for interrupted writes before expanding the recovery scope.",
-    );
-  await responder
-    .getByRole("dialog")
-    .getByRole("button", { name: "Confirm", exact: true })
-    .click();
-  await expect(
-    responder.getByText(
-      "Add a check for interrupted writes before expanding the recovery scope.",
-      { exact: true },
-    ),
-  ).toBeVisible();
-  await page.reload();
-  await page
-    .getByRole("button", { name: "Resolve Request", exact: true })
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByLabel("Note", { exact: true })
-    .fill(
-      "The next milestone includes interrupted-write checks and a smaller recovery path.",
-    );
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Confirm", exact: true })
-    .click();
-  await expect(page.getByText("Resolved", { exact: true })).toBeVisible();
-  await context.close();
-  expect(data.member.id).not.toBe(data.reviewer.id);
-});
-
 test("retired tool entry points redirect to Marketplace", async ({ page }) => {
   await page.goto("/learning/tools");
   await expect(page).toHaveURL(/marketplace\?categories=tools-utilities/);
@@ -327,7 +232,7 @@ test("unfiltered empty Learning directories use accurate labels", async ({
   const session = await (
     await page.request.get("http://localhost:3011/api/auth/session")
   ).json();
-  for (const kind of ["resources", "sessions", "reviews"]) {
+  for (const kind of ["resources", "sessions"]) {
     const listed = await page.request.post(
       `http://localhost:3011/api/community/${kind}/search`,
       {
@@ -356,7 +261,6 @@ test("unfiltered empty Learning directories use accurate labels", async ({
       "No Sessions or Challenges Published Yet",
       "sessions",
     ],
-    ["/learning/reviews", "No Feedback Requests Published Yet", "feedback"],
   ]) {
     await page.goto(path);
     await expect(

@@ -48,7 +48,8 @@
 .setup-suggestions li + li { border-top: 1px solid var(--line); }
 .setup-suggestions h3 { margin: 0 0 4px; font-size: .95rem; }
 .setup-suggestions li p { margin: 0; color: var(--muted); font-size: .85rem; }
-.setup-suggestion-check { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--muted); border-radius: var(--foundry-radius, 4px); font-size: .85rem; }
+.setup-suggestion-check { box-sizing: border-box; display: flex; align-items: center; justify-content: center; align-self: center; justify-self: center; width: 20px; height: 20px; flex: none; line-height: 0; border: 1px solid var(--muted); border-radius: var(--foundry-radius, 4px); }
+.setup-suggestion-check svg { display: block; }
 .setup-suggestions .is-complete .setup-suggestion-check { border-color: var(--amber, #B42318); color: var(--amber, #B42318); }
 .setup-suggestions li > a { font-size: .85rem; text-align: right; }
 @media (max-width: 1000px) { .setup-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 28px; } .setup-profile-layout { grid-template-columns: 1fr; } .setup-profile-preview { display: none; } }
