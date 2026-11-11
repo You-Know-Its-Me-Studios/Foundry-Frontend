@@ -1,0 +1,80 @@
+/* Dark presentation for Foundry, Alloy and Administration.
+ * html[data-theme] is set before first paint by public/application-branding.js and kept
+ * current by src/app/theme.ts. The palette keeps the light theme's character: warm
+ * green-charcoal neutrals in place of cream, and the same terracotta accent, lightened
+ * so text and controls keep WCAG AA contrast. Accent fills carry dark ink in this mode. */
+
+:root[data-theme="dark"] {
+  --foundry-bg:#161A18; --foundry-nav:#1C201E; --foundry-panel:#202522; --foundry-panel-raised:#282E2A; --foundry-floating:#262B28;
+  --foundry-text:#ECE8DF; --foundry-muted:#A9AFA6; --foundry-line:#363D38; --foundry-accent:#E07B5F; --foundry-accent-hover:#EA8F75; --foundry-accent-pressed:#F2A38C; --foundry-accent-soft:#3A2620; --foundry-selected:#3A2620; --foundry-selected-text:#F4BBA8; --foundry-ink:#1A1210;
+  --control-boundary:#7A827B; --strong-line:#525A54; --success-bg:#1B2E22; --warning-bg:#33290F; --error-bg:#3A1D19; --info:#8EC1DB; --info-bg:#1A2A33;
+  --success:#7CC496;
+  --error:#F28B7D;
+  --error-border:#F28B7D;
+  --warning:#E3B341;
+  --warning-border:#E3B341;
+  /* Shared overlay and elevation tones used by both applications. */
+  --theme-shadow:#00000066;
+  --theme-backdrop:#0B0D0CB3;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --theme-shadow:#1F262326;
+  --theme-backdrop:#1F262366;
+}
+
+html[data-theme="dark"] :is(
+  body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy-setup-shell)),
+  .alloy-app:not(.alloy-modal-content),
+  .alloy-modal,
+  .authentication-alloy,
+  .alloy-setup-shell,
+  .app-dialog[data-application="alloy"]
+) {
+  --alloy-bg: #161A18;
+  --alloy-sidebar: #1C201E;
+  --alloy-surface: #202522;
+  --alloy-raised: #282E2A;
+  --alloy-hover: #2A302C;
+  --alloy-selected: #3A2620;
+  --alloy-input: #1A1E1C;
+  --alloy-canvas: #1C201E;
+  --alloy-border: #363D38;
+  --alloy-border-hover: #7A827B;
+  --alloy-text: #ECE8DF;
+  --alloy-secondary: #A9AFA6;
+  --alloy-muted: #A9AFA6;
+  --alloy-accent: #E07B5F;
+  --alloy-accent-hover: #EA8F75;
+  --alloy-accent-ink: #1A1210;
+  --alloy-error-text: #F28B7D;
+  --alloy-danger: #F28B7D;
+  --alloy-shadow: 0 12px 36px #00000066;
+  --alloy-primary: #E07B5F;
+  --alloy-primary-hover: #EA8F75;
+  --alloy-primary-ink: #1A1210;
+  color-scheme: dark;
+}
+
+/* Theme switch: top right of the Foundry header and the Alloy toolbar. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+.theme-toggle svg { flex: none; }
+.alloy-app .theme-toggle {
+  color: var(--alloy-secondary);
+  border: 1px solid transparent;
+}
+.alloy-app .theme-toggle:hover {
+  color: var(--alloy-text);
+  background: var(--alloy-hover);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme] body { transition: background-color 160ms ease, color 160ms ease; }
+}

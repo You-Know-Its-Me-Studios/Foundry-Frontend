@@ -57,7 +57,7 @@
 /* Foundry's required setup is one native modal; Alloy retains its own page. */
 .app-dialog[data-application="foundry"].foundry-onboarding-modal { box-sizing:border-box; width:860px; max-width:calc(100vw - 32px); height:min(640px,calc(100dvh - 32px)); max-height:calc(100dvh - 32px); padding:32px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); overflow:hidden; margin:auto; font-family:var(--body); }
 .app-dialog.foundry-onboarding-modal[open] { display:flex; flex-direction:column; }
-.app-dialog.foundry-onboarding-modal::backdrop { background:#1f262366; }
+.app-dialog.foundry-onboarding-modal::backdrop { background:var(--theme-backdrop, #1f262366); }
 .app-dialog.foundry-onboarding-modal .dialog-head { flex:none; margin:0 0 20px; padding:0; gap:16px; border:0; }
 .setup-modal-brand { display:flex; align-items:center; gap:9px; font-size:17px; font-weight:600; }
 .setup-modal-brand img { width:24px; height:24px; object-fit:contain; }

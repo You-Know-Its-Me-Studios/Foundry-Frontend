@@ -110,7 +110,8 @@
 .notification-preferences .notification-group-action{font-size:14px;border:1px solid var(--line);padding:5px 12px;border-radius:var(--foundry-radius, 5px);background:var(--panel);color:var(--text)}
 .notification-preferences .notification-switch{display:inline-flex;position:relative;align-items:center;vertical-align:middle;width:42px;min-width:42px;height:34px;min-height:40px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
 .notification-preferences .notification-switch::before{content:"";position:absolute;inset:6px 0 auto;width:40px;height:22px;border:1px solid var(--muted);border-radius:999px;background:var(--panel2)}
-.notification-preferences .notification-switch>span{position:absolute;width:16px;height:16px;top:9px;left:3px;border-radius:50%;background:#F5F2EB;transition:transform 120ms ease}
+.notification-preferences .notification-switch>span{position:absolute;width:16px;height:16px;top:9px;left:3px;border-radius:50%;background:var(--bg);transition:transform 120ms ease}
+html[data-theme="dark"] .notification-preferences .notification-switch>span{background:var(--text)}
 .notification-preferences .notification-switch[aria-checked=true]::before{background:var(--accent);border-color:var(--accent)}
 .notification-preferences .notification-switch[aria-checked=true]>span{transform:translateX(18px)}
 .notification-preferences .notification-switch:disabled,.notification-preferences .notification-group-action:disabled{opacity:.4;cursor:default}
@@ -144,7 +145,8 @@
 .portfolio-stepper>button{display:flex;align-items:center;gap:10px;flex:1;position:relative;min-height: 40px;background:none;border:0;color:var(--muted);font-size:15px;text-align:left}
 .portfolio-stepper>button>span{display:grid;place-items:center;width:28px;height: 28px;flex:0 0 28px;border:1px solid var(--line);border-radius:50%;background:var(--panel)}
 .portfolio-stepper>button.active{color:var(--text)}
-.portfolio-stepper>button.active>span{color:#60665F;background:var(--accent);border-color:var(--accent)}
+.portfolio-stepper>button.active>span{color:var(--muted);background:var(--accent);border-color:var(--accent)}
+html[data-theme="dark"] .portfolio-stepper>button.active>span{color:var(--ink)}
 .portfolio-editor .portfolio-step{padding:0;border:0;min-width:0}
 .portfolio-arrangement{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px}
 .portfolio-arrangement>aside{border-left:1px solid var(--line);padding-left:28px;min-width:0}
@@ -180,7 +182,8 @@
 .project-editor-operational .editor-steps>button{display:flex;align-items:center;gap:12px;padding:12px 15px;min-height: 36px;margin:0 0 8px;border:1px solid transparent;border-radius:var(--foundry-radius, 8px);font-size:14px;text-align:left;background:none;color:var(--text)}
 .project-editor-operational .editor-steps>button.active{background:var(--panel);border-color:var(--line);color:var(--text)}
 .project-editor-operational .editor-steps>button>span{width:27px;height: 27px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--panel);font-size:14px;flex:0 0 27px}
-.project-editor-operational .editor-steps>button.active>span{background:var(--accent);border-color:var(--accent);color:#60665F}
+.project-editor-operational .editor-steps>button.active>span{background:var(--accent);border-color:var(--accent);color:var(--muted)}
+html[data-theme="dark"] .project-editor-operational .editor-steps>button.active>span{color:var(--ink)}
 .project-editor-operational .editor-content{padding:16px 20px;min-width:0;max-width:none}
 .project-editor-operational .project-step-fields{display:block;border:0;padding:0;min-width:0}
 .project-editor-operational .project-step-fields>.eyebrow{display:none}

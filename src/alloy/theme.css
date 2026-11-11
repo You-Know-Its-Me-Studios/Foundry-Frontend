@@ -31,11 +31,11 @@
   color: var(--text);
 }
 .alloy-app :is(.alloy-primary, .alloy-send) {
-  color: #fff;
+  color: var(--alloy-primary-ink);
   background: var(--alloy-accent);
 }
 .alloy-app :is(.alloy-primary, .alloy-send):hover {
-  background: #9d3a25;
+  background: var(--alloy-primary-hover);
 }
 .alloy-app :is(h1, h2, h3) {
   letter-spacing: normal;

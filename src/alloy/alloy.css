@@ -258,7 +258,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .alloy-app .alloy-primary {
   background: var(--alloy-primary);
   color: var(--alloy-primary-ink);
-  border: 1px solid #D9DCD2;
+  border: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-primary:hover {
   background: var(--alloy-primary-hover);
@@ -275,7 +275,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 }
 .alloy-app .alloy-danger {
   background: var(--alloy-danger);
-  color: white;
+  color: var(--alloy-primary-ink);
   border: 1px solid var(--alloy-warning-border);
 }
 .alloy-app .alloy-danger-text {
@@ -1195,8 +1195,11 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   color: var(--alloy-text);
   box-shadow: 0 28px 90px #1f26231a;
 }
+html[data-theme="dark"] .alloy-modal {
+  box-shadow: 0 28px 90px var(--theme-shadow);
+}
 .alloy-modal::backdrop {
-  background: #1f262366;
+  background: var(--theme-backdrop, #1f262366);
 }
 .alloy-modal > .alloy-modal-content {
   min-height: 0;

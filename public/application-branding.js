@@ -1,4 +1,13 @@
 (function () {
+  // Light or dark, shared across Foundry and Alloy (see src/app/theme.ts). Applied before first paint.
+  let theme = "light";
+  try {
+    const cookie = document.cookie.match(/(?:^|;\s*)foundry_theme=(light|dark)(?:;|$)/);
+    theme = cookie ? cookie[1] : localStorage.getItem("foundry-theme") === "dark" ? "dark" : "light";
+  } catch {}
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.style.colorScheme = theme;
+  if (theme === "dark") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#161A18");
   const alloyHost = location.hostname === "alloy.joinfoundry.xyz";
   const adminHost = location.hostname === "admin.joinfoundry.xyz";
   if (alloyHost || /^\/alloy(?:\/|$)/.test(location.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(location.pathname) && new URLSearchParams(location.search).get("app") === "alloy")) {

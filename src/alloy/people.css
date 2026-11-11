@@ -19,7 +19,7 @@
 .alloy-directory-actions .alloy-primary { min-width:88px; }
 .alloy-app .alloy-directory-bot { min-height:64px; padding:var(--alloy-panel-padding); background:var(--alloy-raised); border:1px solid var(--alloy-border); border-radius:var(--alloy-control-radius, 12px); }
 .alloy-app .alloy-directory-bot .alloy-directory-identity { flex:1; }
-.alloy-directory-bot .alloy-directory-identity > div { border-left:1px solid #D9DCD2; padding-left:12px; }
+.alloy-directory-bot .alloy-directory-identity > div { border-left:1px solid var(--alloy-border); padding-left:12px; }
 .alloy-app .alloy-directory-bot .alloy-avatar { width:36px; min-width:36px; height:36px; object-fit:contain; border-radius:0; background:transparent; }
 .alloy-app .alloy-directory-more { display:flex; justify-content:center; margin-top:20px; }
 @media(max-width:1199px) { .alloy-app .alloy-directory-row { flex-wrap:wrap; gap:12px 16px; } .alloy-app .alloy-directory-description { flex-basis:40%; } }

@@ -360,7 +360,7 @@
 }
 .browse-session-date strong {
   font:300 28px/1 var(--body);
-  color: #1F2623;
+  color: var(--text);
 }
 .browse-session-date span {
   font-size:13px;
@@ -371,7 +371,7 @@
   left: 12px;
   padding:4px 8px;
   border-radius: var(--foundry-radius, 8px);
-  background: #FFFFFFed;
+  background: color-mix(in srgb, var(--panel) 93%, transparent);
   color: var(--foundry-text, #1F2623);
   font-size:13px;
 }
@@ -448,7 +448,7 @@
   padding-top: 5px;
 }
 .browse-card-actions .text-link {
-  color: #1F2623;
+  color: var(--text);
   font-size:13px;
 }
 .browse-page .live-active-filters {
@@ -461,16 +461,16 @@
 }
 .browse-page .live-active-filters button {
   padding:5px 8px;
-  border: 1px solid #D9DCD2;
-  background: #FFFFFF;
+  border: 1px solid var(--line);
+  background: var(--panel);
   border-radius: var(--foundry-radius, 4px);
-  color: #855900;
+  color: var(--warning);
   font-size:13px;
 }
 .browse-page .pagination {
   margin-top:20px;
   padding-top: 20px;
-  border-top: 1px solid #D9DCD2;
+  border-top: 1px solid var(--line);
   font-size:14px;
 }
 .browse-page .course-learning-navigation {
@@ -489,12 +489,12 @@
   border: 0;
   border-radius: var(--foundry-radius, 8px);
   font-size:14px;
-  color: #1F2623;
+  color: var(--text);
 }
 .browse-sidebar .course-learning-navigation a.active,
 .browse-filter-content .course-learning-navigation a.active {
-  background: #FFFFFF;
-  color: #1F2623;
+  background: var(--panel);
+  color: var(--text);
 }
 .browse-sidebar-links {
   display: flex;

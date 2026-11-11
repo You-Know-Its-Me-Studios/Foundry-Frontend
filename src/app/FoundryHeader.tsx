@@ -3,6 +3,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { List, X } from "@phosphor-icons/react";
 import { HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 /** Shared public and interactive presentation. Account identity and browser
  * behavior are supplied by the persistent application layout after startup. */
@@ -27,8 +28,8 @@ export const FoundryHeader = forwardRef<HTMLElement, {
       <Link className="brand" to="/" aria-label="Foundry Home"><img src="/media/foundry-mark.svg?v=copper" alt="" /><span>foundry</span></Link>
       <HeaderNavigation pathname={pathname} open={open} alloy={alloy} unread={unread} unreadError={unreadError} />
       <div className="header-actions" onFocusCapture={onAccountFocus}>
+        <ThemeToggle className="icon-button" />
         <HeaderAccountSlot>{account}</HeaderAccountSlot>
-
       </div>
     </div>
   </header>;

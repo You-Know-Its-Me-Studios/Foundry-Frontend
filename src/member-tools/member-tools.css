@@ -52,6 +52,6 @@
 
 .responsiveness-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; margin-block:12px 20px; border:1px solid currentColor; border-radius:var(--foundry-radius,5px); font-size:13px; }
 .responsiveness-badge::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
-.responsiveness-green { color:#2F6B45; }
-.responsiveness-yellow { color:#855900; }
-.responsiveness-red { color:#B42318; }
+.responsiveness-green { color:var(--success); }
+.responsiveness-yellow { color:var(--warning); }
+.responsiveness-red { color:var(--error); }

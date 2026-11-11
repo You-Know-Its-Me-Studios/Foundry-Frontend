@@ -70,7 +70,7 @@
 .course-workspace-menu > summary::-webkit-details-marker { display: none; }
 .course-workspace-menu[open] > summary,.course-workspace-menu > summary:hover { background: var(--panel2); }
 .course-workspace-menu.is-compact > summary { height: 100%; border-left: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
-.course-workspace-menu > div { position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; display: grid; gap: 2px; width: 230px; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 6px); background: var(--panel2); box-shadow: 0 12px 32px #1f26231a; }
+.course-workspace-menu > div { position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; display: grid; gap: 2px; width: 230px; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid var(--line); border-radius: var(--foundry-radius, 6px); background: var(--panel2); box-shadow: 0 12px 32px color-mix(in srgb, var(--theme-shadow) 68%, transparent); }
 .course-workspace-menu > div > :is(button,a) { display: block; min-height: 36px; padding: 8px 10px; border: 0; border-radius: var(--foundry-radius, 4px); background: transparent; color: var(--text); font: 400 13px/1.4 var(--body); text-align: left; text-decoration: none; cursor: pointer; }
 .course-workspace-menu > div > :is(button,a):hover { background: var(--panel); }
 .course-workspace-menu > div > :disabled { opacity: .55; cursor: default; }

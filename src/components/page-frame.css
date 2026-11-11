@@ -123,7 +123,7 @@
 .field input,
 .field select,
 .field textarea {
-  border-color: #82897e;
+  border-color: var(--control-boundary);
   border-radius: 6px;
 }
 .error-box-inline {
@@ -190,7 +190,7 @@
   width: 100%;
   aspect-ratio: 4/3;
   object-fit: contain;
-  background: #ece8df;
+  background: var(--nav);
   border-radius: 8px;
 }
 .portfolio-work h3 {
@@ -207,7 +207,7 @@
   flex-wrap: wrap;
   gap: 24px;
   padding: 24px;
-  background: white;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
   margin-bottom: 24px;

@@ -39,7 +39,7 @@
   border-radius: var(--popover-radius, 8px);
   background: var(--popover-bg, var(--panel));
   color: var(--text);
-  box-shadow: 0 10px 28px #1f26231a;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
   z-index: 100;
   font-family:var(--body);
   font-size: 13px;

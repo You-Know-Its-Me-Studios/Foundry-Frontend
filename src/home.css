@@ -86,8 +86,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: white;
-  border: 1px solid #82897e;
+  background: var(--panel);
+  border: 1px solid var(--control-boundary);
   border-radius: 6px;
   padding: 8px 12px;
 }
@@ -105,7 +105,7 @@
 }
 .foundry-collaboration-example {
   margin: 0;
-  background: white;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
@@ -126,7 +126,7 @@
 }
 .foundry-example-sidebar {
   padding: 16px;
-  background: #ece8df;
+  background: var(--nav);
   display: grid;
   align-content: start;
   gap: 16px;

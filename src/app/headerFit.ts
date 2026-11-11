@@ -3,7 +3,7 @@ export function headerNeedsCollapse(header: HTMLElement) {
   const inner = header.querySelector<HTMLElement>(".site-header-inner");
   const navigation = header.querySelector<HTMLElement>("#app-navigation");
   const brand = header.querySelector<HTMLElement>(".brand");
-  const account = header.querySelector<HTMLElement>(".header-account-slot");
+  const account = header.querySelector<HTMLElement>(".header-actions") || header.querySelector<HTMLElement>(".header-account-slot");
   if (!inner || !navigation || !brand) return false;
   const probe = navigation.cloneNode(true) as HTMLElement;
   probe.removeAttribute("id");

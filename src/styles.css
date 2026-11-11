@@ -172,7 +172,6 @@ select {
 
 /* Foundry's native selects share one theme, including controls in dialogs. */
 :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select {
-  color-scheme: light;
   background-color: var(--panel);
   color: var(--text);
   border: 1px solid var(--control-boundary, #82897E);
@@ -222,7 +221,6 @@ select {
     appearance: base-select;
     background: var(--popover-bg);
     color: var(--text);
-    color-scheme: light;
     font: inherit;
     border: 1px solid var(--popover-border);
     border-radius: var(--popover-radius);
@@ -231,7 +229,7 @@ select {
     max-inline-size: calc(100vw - 24px);
     max-block-size: min(360px, 60dvh);
     overflow: auto;
-    box-shadow: 0 8px 24px #1f26231a;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
   }
   :where(.app-content, .site-header, .workspace-area-chooser, [data-application="foundry"]) select::picker-icon {
     flex: none;
@@ -646,7 +644,7 @@ hr {
   border: 1px solid var(--muted);
   border-radius: var(--foundry-radius, 3px);
   font-size: 13px;
-  box-shadow: 0 5px 30px #1f26231a;
+  box-shadow: 0 5px 30px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
   z-index: 100;
   opacity: 0;
   pointer-events: none;
@@ -1517,13 +1515,13 @@ dialog {
   padding: var(--panel-padding);
   max-height: 90dvh;
   overflow-y: auto;
-  box-shadow: 0 15px 100px #1f26231a;
+  box-shadow: 0 15px 100px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
 }
 dialog.wide {
   max-width: 750px;
 }
 dialog::backdrop {
-  background: #1f262366;
+  background: var(--theme-backdrop);
 }
 .dialog-head {
   display: flex;
@@ -4414,6 +4412,7 @@ dialog > .actions {
 .data-state-page[aria-busy="true"] .content-skeleton i:first-child { height: 40px; width: min(420px, 60%); margin-bottom: 8px; }
 .refresh-indicator { float: right; position: relative; z-index: 3; width: 0; height: 0; margin: 0; overflow: visible; }
 .refresh-indicator > span { position: absolute; top: 4px; right: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 13px; line-height: 1.4; white-space: nowrap; box-shadow: 0 1px 4px rgb(0 0 0 / 8%); pointer-events: none; }
+html[data-theme="dark"] .refresh-indicator > span { box-shadow: 0 1px 4px var(--theme-shadow); }
 .data-state h2 { font: 600 20px/1.4 var(--body); }
 .panel > .error-box:first-child, .panel > .data-state:first-child { margin-top: 0; }
 .alloy-app { --focus-ring: var(--alloy-primary, #F5F2EB); --control-radius: var(--alloy-control-radius, 5px); --type-meta-size: var(--alloy-meta-size, 12px); --type-help-size: var(--alloy-body-size, 13px); }

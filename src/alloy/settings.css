@@ -77,7 +77,7 @@
 }
 .alloy-app .alloy-settings-status svg {
   flex-shrink: 0;
-  color: #2f6b45;
+  color: var(--success);
 }
 .alloy-app .alloy-appearance-layout {
   display: grid;

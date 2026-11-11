@@ -1166,9 +1166,9 @@
   background: var(--panel2);
 }
 .commerce-library-status > .badge.active {
-  background: #E8F1E8;
-  border-color: #2F6B45;
-  color: #B5472E;
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--accent);
 }
 .commerce-library-content .market-file {
   display: grid;
@@ -1275,9 +1275,9 @@
   justify-self: start;
 }
 .commerce-studio-product > .commerce-published {
-  background: #FFFFFF;
-  color: #2F6B45;
-  border-color: #D9DCD2;
+  background: var(--panel);
+  color: var(--success);
+  border-color: var(--line);
 }
 .commerce-studio-product details > summary {
   border: 1px solid var(--line);
@@ -1409,10 +1409,10 @@
 .commerce-studio-page .bento-price-value,.commerce-billing-page .bento-price-value{font:600 24px/1.2 var(--body)}
 .commerce-studio-page .bento-price-text,.commerce-billing-page .bento-price-text{font-size:24px}
 .commerce-studio-page .bento-pricing-label,.commerce-billing-page .bento-pricing-label{font:600 16px/1.25 var(--body);padding:0;border:0;background:none;white-space:normal}
-.commerce-billing-page .badge.commerce-confirmed{background:#E8F1E8;border-color:#2F6B45;color:#1F2623}
-.commerce-billing-page .badge.commerce-refunded{background:#FFFFFF;border-color:#B42318;color:#1F2623}
-.commerce-billing-page .badge.commerce-attention{background:#FFFFFF;border-color:#D9DCD2;color:#B5472E}
-.commerce-library-status .status-dot{background:#E8F1E8}
+.commerce-billing-page .badge.commerce-confirmed{background:var(--success-bg);border-color:var(--success);color:var(--text)}
+.commerce-billing-page .badge.commerce-refunded{background:var(--panel);border-color:var(--error);color:var(--text)}
+.commerce-billing-page .badge.commerce-attention{background:var(--panel);border-color:var(--line);color:var(--accent)}
+.commerce-library-status .status-dot{background:var(--success-bg)}
 @media (min-width: 1650px) {
   .commerce-editor-layout {
     grid-template-columns: 210px minmax(0, 1fr);

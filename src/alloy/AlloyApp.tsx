@@ -70,6 +70,7 @@ import { authenticationPath } from "../domain/application";
 import { NextSteps } from "../onboarding/NextSteps";
 import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 
@@ -351,7 +352,7 @@ function Shell() {
       <header className="alloy-toolbar alloy-context-toolbar" data-context-pending={contextPending || undefined} aria-busy={contextPending || undefined}>
         {mobileNavigation}
         <nav className="alloy-context-path" aria-label="Current Location">{crumbs.map((crumb,index)=><span className="alloy-breadcrumb" key={`${index}:${crumb.label}`}>{index>0&&<span aria-hidden="true">/</span>}{crumb.to&&index<crumbs.length-1?<Link to={crumb.to}>{crumb.label}</Link>:<strong>{crumb.label}</strong>}</span>)}</nav>
-        <div className="alloy-context-actions">{foundryLink}</div>
+        <div className="alloy-context-actions">{foundryLink}<ThemeToggle className="alloy-icon" /></div>
       </header>
       <aside className="alloy-sidebar" id="alloy-navigation" aria-label="Your Alloy" onClick={event => {
         if (navigationOpen && (event.target as Element).closest("a[href]")) { setNavigationOpen(false); requestAnimationFrame(() => document.getElementById("alloy-main")?.focus()); }

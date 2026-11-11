@@ -36,7 +36,7 @@
 .lesson-formatting-more>summary,.lesson-current-block>summary { display:flex; align-items:center; min-height:30px; padding:5px 8px; color:var(--muted); font:400 13px/1.4 var(--body); cursor:pointer; list-style:none; border-radius:var(--foundry-radius, 4px); }
 .lesson-formatting-more>summary::-webkit-details-marker,.lesson-current-block>summary::-webkit-details-marker { display:none; }
 .lesson-formatting-more[open]>summary,.lesson-current-block[open]>summary { background:var(--panel2); color:var(--text); }
-.lesson-formatting-more>div,.lesson-current-block>.course-block-actions { position:absolute; top:calc(100% + 4px); right:0; z-index:20; min-width:170px; display:grid; gap:4px; padding:6px; border:1px solid var(--line); border-radius:var(--foundry-radius, 6px); background:var(--panel2); box-shadow:0 12px 28px #1f26231a; }
+.lesson-formatting-more>div,.lesson-current-block>.course-block-actions { position:absolute; top:calc(100% + 4px); right:0; z-index:20; min-width:170px; display:grid; gap:4px; padding:6px; border:1px solid var(--line); border-radius:var(--foundry-radius, 6px); background:var(--panel2); box-shadow:0 12px 28px color-mix(in srgb, var(--theme-shadow) 68%, transparent); }
 .course-lesson-canvas .lesson-formatting-more>div>button { display:flex; justify-content:flex-start; gap:8px; width:100%; height:auto; min-height:32px; padding:6px 8px; font:400 13px/1.4 var(--body); }
 .lesson-current-block { margin-left:auto; }
 .lesson-current-block>.course-block-actions { display:flex; }
@@ -66,7 +66,7 @@
 .lesson-outline-menu>summary::-webkit-details-marker { display:none; }
 .lesson-outline-menu-labelled>summary { padding:6px 8px; font-size:13px; white-space:nowrap; }
 .lesson-outline-menu>summary:hover,.lesson-outline-menu[open]>summary { border-color:var(--line); background:var(--panel); color:var(--text); }
-.lesson-outline-menu>div { position:fixed; z-index:100; width:210px; max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; display:grid; gap:3px; padding:6px; border:1px solid var(--line); border-radius:var(--foundry-radius, 6px); background:var(--panel2); box-shadow:0 12px 28px #1f26231a; }
+.lesson-outline-menu>div { position:fixed; z-index:100; width:210px; max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; display:grid; gap:3px; padding:6px; border:1px solid var(--line); border-radius:var(--foundry-radius, 6px); background:var(--panel2); box-shadow:0 12px 28px color-mix(in srgb, var(--theme-shadow) 68%, transparent); }
 .lesson-outline-menu>div>button { min-height:40px; padding:7px 9px; border:0; border-radius:var(--foundry-radius, 3px); background:transparent; color:var(--text); font:400 13px/1.4 var(--body); text-align:left; cursor:pointer; }
 .lesson-outline-menu>div>button:hover:not(:disabled) { background:var(--panel); }
 .lesson-outline-menu>div>button:disabled { opacity:.45; cursor:default; }

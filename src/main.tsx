@@ -110,6 +110,7 @@ import "./operational.css";
 import "./foundry-theme.css";
 import "./alloy/theme.css";
 import "./foundry-layout.css";
+import "./theme-dark.css";
 installErrorReporting();
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 function AlloyRoute() {
