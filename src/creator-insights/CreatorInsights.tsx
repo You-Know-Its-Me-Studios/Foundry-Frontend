@@ -1,0 +1,322 @@
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { useExpansion } from "../app/expansion";
+import { DataState, dollars } from "../components/ExpansionUI";
+import { ErrorBox } from "../components/ui";
+import { tool, UpgradeLink, useMembership } from "../components/MembershipTools";
+import { MARKET_CATEGORIES } from "../domain/marketplace";
+import { useTask } from "../app/state";
+import { AnalyticsChart } from "./InsightsChart";
+import "./creator-insights.css";
+
+type Interval = "day" | "week" | "month";
+type Measure = { status: "recorded" | "partial" | "unavailable"; since: string | null; definition: string };
+type AudienceRow = { bucket: string; profileViews: number | null; projectViews: number | null; storefrontViews: number | null; courseViews: number | null; productViews: number | null; uniqueVisitors: number | null; productUniqueVisitors: number | null };
+type AudienceTotals = Omit<AudienceRow, "bucket">;
+type ContentItem = { kind: "product" | "project" | "course" | "resource"; category?: string; id: string; title: string; state: string; views: number | null; downloads: number | null; enrollments: number | null; purchases: number | null; grossCents: number | null; refundCents: number | null; platformFeesCents?: number | null; proceedsCents: number | null };
+type Funnel = { id: string; label: string; steps: { key: string; label: string; count: number | null }[]; note?: string };
+type MarketRow = { bucket: string; orders: number; grossCents: number | null; refundCents: number | null; platformFeesCents: number | null; proceedsCents: number | null; freeDownloads: number | null; paidDownloads: number | null; unclassifiedDownloads: number };
+type MarketTotals = Omit<MarketRow, "bucket">;
+type Visual = {
+  period: { from: string; to: string; previousFrom: string; previousTo: string };
+  interval: Interval;
+  coverage: { eventRetentionDays: number; detailLimit: number; truncated: boolean; notes: string[]; measures: Record<string, Measure> };
+  audience: { trend: AudienceRow[]; previousTrend?: AudienceRow[]; current: AudienceTotals; previous: AudienceTotals };
+  content: { items: ContentItem[]; truncated: boolean };
+  funnels: Funnel[];
+  trafficSources: { source: string; count: number }[];
+  marketplace: { trend: MarketRow[]; previousTrend?: MarketRow[]; current: MarketTotals; previous: MarketTotals };
+  advanced?: {
+    retention: { cohorts: { week: string; visitors: number; returningByWeek: number[] }[]; available: boolean; paidCustomers?: number; repeatCustomers?: number; note: string };
+    learning: { courses: { id: string; title: string; enrollments: number; completions: number; version: number | null; lessons: { id: string; title: string; started: number | null; completed: number }[]; tests: { id: string; title?: string | null; attempts: number; passed: number }[] }[]; returningLearners?: number | null; versionComparisons?: { courseId: string; title: string; version: number; enrollments: number; completions: number }[]; note: string };
+    recruitment: { projects: { id: string; title: string; views: number | null; bids: number; offers: number; acceptances: number; medianResponseHours: number | null }[]; note: string };
+    comparisons: { items: ContentItem[]; note: string };
+    segment: { productViews: { productId: string; audience: "signed-in" | "anonymous"; views: number }[]; available: boolean; note: string };
+  };
+};
+type PlusReport = { visual: Visual; profileViews: number; projectViews: number; note?: string };
+type ProReport = { visual: Visual; note?: string; rows?: unknown[] };
+type Tab = "overview" | "audience" | "content" | "marketplace" | "recruitment" | "learning" | "advanced";
+const tabs: { id: Tab; title: string; pro?: boolean }[] = [
+  { id: "overview", title: "Overview" }, { id: "audience", title: "Audience" },
+  { id: "content", title: "Content" }, { id: "marketplace", title: "Marketplace" },
+  { id: "recruitment", title: "Recruitment", pro: true }, { id: "learning", title: "Learning", pro: true },
+  { id: "advanced", title: "Advanced Insights", pro: true },
+];
+const dateText = (date: Date) => date.toISOString().slice(0, 10);
+const today = () => dateText(new Date());
+const defaultFrom = () => dateText(new Date(Date.now() - 29 * 86400000));
+const number = (value: number | null | undefined) => value === null || value === undefined ? "Unavailable" : value.toLocaleString();
+const money = (value: number | null | undefined) => value === null || value === undefined ? "Unavailable" : dollars(value);
+const hasRecorded = (values: (number | null | undefined)[]) => values.some(value => typeof value === "number" && value > 0);
+const tooltipText = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+const axis = { axisLabel: { color: "#5c6b66" }, axisLine: { lineStyle: { color: "#c9d5d0" } }, splitLine: { lineStyle: { color: "#e8eeeb" } } };
+const palette = ["#b5472e", "#2b746a", "#7462a1", "#ad812e", "#4779aa", "#6b8a55"];
+const tooltip = { trigger: "axis" as const, valueFormatter: (value: unknown) => value === null || value === undefined ? "Unavailable" : Number(value).toLocaleString() };
+const audienceMeasures = [
+  { key: "profileViews", label: "Profile views" }, { key: "projectViews", label: "Project views" },
+  { key: "storefrontViews", label: "Storefront views" }, { key: "productViews", label: "Product views" },
+  { key: "courseViews", label: "Course views" },
+] as const;
+const lineOption = (labels: string[], series: { name: string; values: (number | null)[]; area?: boolean }[], currency = false) => ({
+  color: palette, tooltip: { trigger: "axis", valueFormatter: (value: unknown) => value === null || value === undefined ? "Unavailable" : currency ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value)) : number(Number(value)) },
+  legend: { bottom: 0, type: "scroll" }, grid: { top: 20, right: 20, bottom: 55, left: currency ? 75 : 55 },
+  xAxis: { type: "category", data: labels, ...axis }, yAxis: { type: "value", min: 0, name: currency ? "USD" : "Recorded", ...axis },
+  series: series.map(row => ({ name: row.name, type: "line", data: row.values, smooth: false, showSymbol: labels.length < 15, areaStyle: row.area ? { opacity: .12 } : undefined, connectNulls: false })),
+});
+const barOption = (labels: string[], series: { name: string; values: (number | null)[] }[], horizontal = false, stacked = false) => ({
+  color: palette, tooltip, legend: { bottom: 0, type: "scroll" }, grid: { top: 22, right: horizontal ? 45 : 20, bottom: horizontal ? 55 : 85, left: horizontal ? 125 : 55, containLabel: true },
+  xAxis: horizontal ? { type: "value", min: 0, ...axis } : { type: "category", data: labels, ...axis, axisLabel: { rotate: labels.length > 5 ? 30 : 0, color: "#5c6b66" } },
+  yAxis: horizontal ? { type: "category", data: labels, ...axis } : { type: "value", min: 0, ...axis },
+  series: series.map(row => ({ name: row.name, type: "bar", stack: stacked ? "total" : undefined, data: row.values, barMaxWidth: 42 })),
+});
+const sectionEmpty = (message: string) => <p className="creator-analytics-empty">{message}</p>;
+const contentKind = (item: ContentItem) => item.kind === "product" ? MARKET_CATEGORIES.find(row => row.value === item.category)?.label || "Marketplace Product" : item.kind === "course" ? "Course" : item.kind === "resource" ? "Learning Material" : "Project";
+
+function Coverage({ visual, measure }: { visual: Visual; measure?: string }) {
+  const item = measure ? visual.coverage.measures?.[measure] : undefined;
+  return <div className="creator-analytics-coverage">
+    {item && <p><strong>{item.status === "unavailable" ? "Unavailable" : item.status === "partial" ? "Partial history" : "Recorded"}:</strong> {item.definition}{item.since && ` Since ${item.since.slice(0, 10)}.`}</p>}
+    {!measure && visual.coverage.notes.map(note => <p key={note}>{note}</p>)}
+  </div>;
+}
+function Metric({ label, current, previous, currency = false, note }: { label: string; current: number | null | undefined; previous?: number | null; currency?: boolean; note?: string }) {
+  const show = currency ? money : number;
+  const delta = current !== null && current !== undefined && previous !== null && previous !== undefined ? current - previous : null;
+  return <div className="creator-metric"><span>{label}</span><strong>{show(current)}</strong>{previous !== undefined && <small>{delta === null ? "Comparison unavailable" : `${delta > 0 ? "+" : ""}${show(delta)} vs previous period`}</small>}{note && <small>{note}</small>}</div>;
+}
+function ChartCard({ children }: { children: ReactNode }) { return <div className="creator-analytics-card">{children}</div>; }
+
+export function CreatorAnalytics() {
+  const [params, setParams] = useSearchParams();
+  const membership = useMembership();
+  const isPro = !!membership.data?.features["advanced-reporting"];
+  const tabValue = params.get("tab");
+  const activeTab = tabs.find(tab => tab.id === tabValue)?.id || "overview";
+  const from = params.get("from") || defaultFrom(), to = params.get("to") || today();
+  const interval = (["day", "week", "month"] as string[]).includes(params.get("interval") || "") ? params.get("interval") as Interval : "day";
+  const [draftFrom, setDraftFrom] = useState(from), [draftTo, setDraftTo] = useState(to), [validation, setValidation] = useState("");
+  useEffect(() => { setDraftFrom(from); setDraftTo(to); }, [from, to]);
+  const query = new URLSearchParams({ from, to, interval }).toString();
+  const visualQuery = `${query}&view=visual`;
+  const plus = useExpansion(`creator-analytics-plus:${query}`, () => tool<PlusReport>(`/basic-analytics?${visualQuery}`));
+  const needsPro = tabs.find(tab => tab.id === activeTab)?.pro === true;
+  const pro = useExpansion(`creator-analytics-pro:${query}`, () => tool<ProReport>(`/reports?${visualQuery}`), { enabled: isPro && needsPro });
+  const task = useTask();
+  const setTab = (tab: Tab) => { const next = new URLSearchParams(params); next.set("tab", tab); setParams(next); };
+  const applyRange = (event: FormEvent) => {
+    event.preventDefault();
+    const first = new Date(`${draftFrom}T00:00:00Z`), last = new Date(`${draftTo}T00:00:00Z`);
+    if (!Number.isFinite(first.getTime()) || !Number.isFinite(last.getTime()) || dateText(first) !== draftFrom || dateText(last) !== draftTo || first > last || last > new Date() || last.getTime() - first.getTime() > 365 * 86400000) {
+      setValidation("Choose an ordered UTC range of up to 366 days ending today or earlier."); return;
+    }
+    setValidation(""); const next = new URLSearchParams(params); next.set("from", draftFrom); next.set("to", draftTo); setParams(next);
+  };
+  const exportCsv = () => void task.run(async () => {
+    const result = await tool<{ csv: string }>(`/report-export?${query}`);
+    const url = URL.createObjectURL(new Blob([result.csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "foundry-report.csv"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  const visual = needsPro ? pro.data?.visual : plus.data?.visual;
+  const state = needsPro ? pro : plus;
+  return <section className="creator-analytics">
+    <div className="creator-analytics-top"><div><p className="creator-analytics-eyebrow">CREATOR PERFORMANCE</p><h2>Understand what people do next</h2><p>Recorded activity from your own profile, content, storefront, and projects. Dates are UTC.</p></div><div className="creator-analytics-actions"><button type="button" className="button subtle small" disabled={state.refreshing} onClick={() => void state.refresh()}>Refresh</button>{isPro && <button type="button" className="button subtle small" disabled={task.pending} onClick={exportCsv}>Export CSV</button>}</div></div>
+    <form className="creator-analytics-filters" onSubmit={applyRange}>
+      <label>From <input type="date" value={draftFrom} max={draftTo} onChange={event => setDraftFrom(event.target.value)} required /></label>
+      <label>Through <input type="date" value={draftTo} min={draftFrom} max={today()} onChange={event => setDraftTo(event.target.value)} required /></label>
+      <label>Group by <select value={interval} onChange={event => { const next = new URLSearchParams(params); next.set("interval", event.target.value); setParams(next); }}><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label>
+      <button className="button" type="submit">Apply dates</button>
+    </form>
+    {validation && <p role="alert" className="creator-analytics-error">{validation}</p>}
+    <ErrorBox error={task.error} />
+    <nav className="creator-analytics-tabs" aria-label="Analytics sections">{tabs.filter(tab => tab.id === activeTab || !["recruitment", "learning"].includes(tab.id) || !plus.data || plus.data.visual.content.items.some(item => tab.id === "recruitment" ? item.kind === "project" : item.kind === "course")).map(tab => <button type="button" key={tab.id} className={activeTab === tab.id ? "active" : ""} aria-current={activeTab === tab.id ? "page" : undefined} onClick={() => setTab(tab.id)}>{tab.title}{tab.pro && !isPro ? <small>Pro</small> : null}</button>)}</nav>
+    {needsPro && !isPro ? <section className="creator-analytics-lock"><h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Pro</h3><p>Plus analytics remains available in the other sections. Pro adds cohorts, learning and recruitment detail, and comparisons.</p><UpgradeLink feature="advanced-reporting" /></section> :
+    <DataState loading={state.loading} hasData={!!state.data} error={state.error} retry={() => void state.refresh()} loadingLabel="Loading creator analytics…">
+      {visual && <AnalyticsContent tab={activeTab} visual={visual} isPro={isPro} onTab={setTab} />}
+    </DataState>}
+  </section>;
+}
+
+function AnalyticsContent({ tab, visual, isPro, onTab }: { tab: Tab; visual: Visual; isPro: boolean; onTab: (tab: Tab) => void }) {
+  const audience = visual.audience;
+  const hasMarketplace = visual.marketplace.current.orders > 0 || visual.content.items.some(item => item.kind === "product");
+  const hasRecruitment = (visual.advanced?.recruitment.projects.length || 0) > 0;
+  const hasLearning = (visual.advanced?.learning.courses.length || 0) > 0;
+  return <div className="creator-analytics-body">
+    <div className="creator-analytics-period">{visual.period.from.slice(0, 10)} to {new Date(Date.parse(visual.period.to) - 1).toISOString().slice(0, 10)} · Compared with the preceding equal period</div>
+    {tab === "overview" && <>
+      <div className="creator-analytics-metrics"><Metric label="Profile views" current={audience.current.profileViews} previous={audience.previous.profileViews} note="Signed-in, non-owner visits" /><Metric label="Project views" current={audience.current.projectViews} previous={audience.previous.projectViews} note="Signed-in, non-owner visits" /><Metric label="Product views" current={audience.current.productViews} previous={audience.previous.productViews} /><Metric label="Paid orders" current={visual.marketplace.current.orders} previous={visual.marketplace.previous.orders} /><Metric label="Gross product sales" current={visual.marketplace.current.grossCents} previous={visual.marketplace.previous.grossCents} currency /></div>
+      <AudienceTrend visual={visual} />
+      <div className="creator-analytics-quicklinks"><button type="button" onClick={() => onTab("audience")}>Explore audience →</button><button type="button" onClick={() => onTab("content")}>Compare content →</button>{hasMarketplace && <button type="button" onClick={() => onTab("marketplace")}>Review sales →</button>}{isPro && hasRecruitment && <button type="button" onClick={() => onTab("recruitment")}>Recruitment →</button>}{isPro && hasLearning && <button type="button" onClick={() => onTab("learning")}>Learning →</button>}</div>
+      <Coverage visual={visual} />
+    </>}
+    {tab === "audience" && <AudienceSection visual={visual} />}
+    {tab === "content" && <ContentSection visual={visual} />}
+    {tab === "marketplace" && <MarketplaceSection visual={visual} />}
+    {tab === "recruitment" && visual.advanced && <RecruitmentSection visual={visual} />}
+    {tab === "learning" && visual.advanced && <LearningSection visual={visual} />}
+    {tab === "advanced" && visual.advanced && <AdvancedSection visual={visual} />}
+  </div>;
+}
+
+function AudienceTrend({ visual }: { visual: Visual }) {
+  const rows = visual.audience.trend;
+  const series = [
+    { name: "Profile views", values: rows.map(row => row.profileViews), area: true },
+    { name: "Project views", values: rows.map(row => row.projectViews), area: true },
+    { name: "Storefront views", values: rows.map(row => row.storefrontViews), area: true },
+    { name: "Product views", values: rows.map(row => row.productViews), area: true },
+    { name: "Course views", values: rows.map(row => row.courseViews), area: true },
+  ].filter(row => row.values.some(value => value !== null));
+  const unavailable = !series.length || !rows.length || series.every(row => row.values.every(value => value === null));
+  return <ChartCard>{rows.length && series.length && hasRecorded(series.flatMap(row => row.values)) ?
+    <AnalyticsChart title="Where attention is growing" description={`Recorded views by ${visual.interval}. Hover to inspect each period.`} option={lineOption(rows.map(row => row.bucket), series)} /> :
+    <><h3>Where attention is growing</h3>{sectionEmpty(unavailable ? "View history is unavailable for this range." : "No views were recorded for this range.")}</>}
+  </ChartCard>;
+}
+function AudienceSection({ visual }: { visual: Visual }) {
+  const sources = visual.trafficSources.filter(source => source.count > 0);
+  const visitor = visual.audience.current.productUniqueVisitors ?? visual.audience.current.uniqueVisitors;
+  return <>
+    <div className="creator-analytics-metrics"><Metric label="Profile views" current={visual.audience.current.profileViews} previous={visual.audience.previous.profileViews} /><Metric label="Project views" current={visual.audience.current.projectViews} previous={visual.audience.previous.projectViews} /><Metric label="Product unique visitors" current={visitor} previous={visual.audience.previous.productUniqueVisitors ?? visual.audience.previous.uniqueVisitors} note="Available for tracked product activity only" /><Metric label="Storefront views" current={visual.audience.current.storefrontViews} previous={visual.audience.previous.storefrontViews} /></div>
+    <AudienceTrend visual={visual} />
+    <AudienceComparison visual={visual} />
+    <ChartCard><h3>How people found your work</h3>{sources.length ? <div className="creator-analytics-split"><AnalyticsChart title="Traffic sources" description="Recorded source categories for tracked visits." height={275} option={{ color: palette, tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" }, legend: { orient: "vertical", right: 0, top: "middle" }, series: [{ type: "pie", radius: ["48%", "72%"], center: ["37%", "50%"], data: sources.map(row => ({ name: row.source, value: row.count })) }] }} /><ul className="creator-analytics-list">{sources.map(row => <li key={row.source}><span>{row.source}</span><strong>{number(row.count)}</strong></li>)}</ul></div> : sectionEmpty(visual.coverage.measures.trafficSources?.status === "unavailable" ? "Traffic source attribution is not available from the recorded content views." : "No attributable traffic sources were recorded for this range.")}</ChartCard>
+    <Coverage visual={visual} measure="uniqueVisitors" />
+  </>;
+}
+function AudienceComparison({ visual }: { visual: Visual }) {
+  const [measure, setMeasure] = useState<(typeof audienceMeasures)[number]["key"]>("profileViews");
+  const selected = audienceMeasures.find(row => row.key === measure)!;
+  const current = visual.audience.trend;
+  const previous = visual.audience.previousTrend;
+  const dailyPair = visual.interval === "day" && previous && previous.length === current.length && current.length > 0;
+  const currentTotal = visual.audience.current[measure], previousTotal = visual.audience.previous[measure];
+  const data = dailyPair ? [
+    { name: "Current", values: current.map(row => row[measure]) },
+    { name: "Previous", values: previous.map(row => row[measure]) },
+  ] : [];
+  const option: Record<string, unknown> = dailyPair ? lineOption(current.map(row => row.bucket), data) : barOption(["Current period", "Previous period"], [{ name: selected.label, values: [currentTotal, previousTotal] }]);
+  if (dailyPair) option.tooltip = {
+    trigger: "axis",
+    formatter: (points: { dataIndex: number; seriesName: string; value: number | null }[]) => {
+      const index = points[0]?.dataIndex ?? 0;
+      return `${current[index]?.bucket} vs ${previous[index]?.bucket}<br/>${points.map(point => `${point.seriesName}: ${number(point.value)}`).join("<br/>")}`;
+    },
+  };
+  return <ChartCard><div className="creator-analytics-heading"><div><h3>How does this period compare?</h3><p>{dailyPair ? "Each daily point is aligned with the same day of the preceding period." : "Current and preceding period totals use the same UTC date span."}</p></div><label>Measure <select value={measure} onChange={event => setMeasure(event.target.value as typeof measure)}>{audienceMeasures.map(row => <option key={row.key} value={row.key}>{row.label}</option>)}</select></label></div>
+    {currentTotal !== null && previousTotal !== null && hasRecorded([currentTotal, previousTotal]) ? <AnalyticsChart title={`${selected.label}: current versus previous`} description={dailyPair ? "Hover for both dates and recorded values." : "Recorded period totals; hover for exact counts."} option={option} /> : sectionEmpty("Comparable history is unavailable or no activity was recorded for this measure.")}
+  </ChartCard>;
+}
+function contentPath(item: ContentItem) {
+  if (item.kind === "project") return `/projects/${item.id}`;
+  if (item.kind === "course") return `/learning/courses/${item.id}`;
+  if (item.kind === "resource") return `/learning/${item.id}`;
+  return `/marketplace/products/${item.id}`;
+}
+function ContentSection({ visual }: { visual: Visual }) {
+  const navigate = useNavigate();
+  const [metric, setMetric] = useState<"views" | "downloads" | "enrollments" | "purchases">("views");
+  const items = visual.content.items;
+  const ranked = items.filter(item => item[metric] !== null).sort((a, b) => (b[metric] || 0) - (a[metric] || 0)).slice(0, 10);
+  return <>
+    <div className="creator-analytics-heading"><div><h3>Which work earns attention?</h3><p>Compare recorded outcomes for your own content. Select a bar or title to open that item.</p></div></div>
+    {items.length ? <>
+      <ChartCard><div className="creator-analytics-heading"><div><h3>Content ranking</h3><p>Recorded outcomes by item and category.</p></div><label>Rank by <select value={metric} onChange={event => setMetric(event.target.value as typeof metric)}><option value="views">Views</option><option value="downloads">Downloads</option><option value="enrollments">Enrollments</option><option value="purchases">Purchases</option></select></label></div>{ranked.length && hasRecorded(ranked.map(item => item[metric])) ? <AnalyticsChart title={`Most ${metric} by content`} description="Recorded counts; views are not unique people. Select a bar to open the item." height={Math.max(280, ranked.length * 42)} option={barOption(ranked.map(item => `${item.title} · ${contentKind(item)}`), [{ name: metric, values: ranked.map(item => item[metric]) }], true)} onSelect={(name, index) => { const item = index !== undefined ? ranked[index] : ranked.find(row => `${row.title} · ${contentKind(row)}` === name); if (item) navigate(contentPath(item)); }} /> : sectionEmpty(`No ${metric} were recorded for your content in this range.`)}</ChartCard>
+      <ChartCard><h3>Activity by content</h3>{items.length ? <div className="creator-analytics-content-list">{items.map(item => <Link key={`${item.kind}:${item.id}`} to={contentPath(item)}><strong>{item.title}</strong><small>{contentKind(item)} · {item.state}</small><span>{number(item.views)} views</span><span>{number(item.downloads)} downloads</span><span>{number(item.enrollments)} enrollments</span><span>{number(item.purchases)} purchases</span></Link>)}</div> : sectionEmpty("You have no owned content to compare yet.")}</ChartCard>
+    </> : sectionEmpty("No published or draft content is available to compare yet.")}
+    <FunnelSection visual={visual} />
+    {visual.content.truncated && <p className="small muted">The comparison includes the first group of owned items. Narrow the date range or open a specific item for more detail.</p>}
+    <Coverage visual={visual} measure="productViews" />
+    {items.some(item => item.kind === "resource") && <><Coverage visual={visual} measure="resourceViews" /><Coverage visual={visual} measure="resourceDownloads" /></>}
+  </>;
+}
+function FunnelSection({ visual }: { visual: Visual }) {
+  const [chosen, setChosen] = useState(visual.funnels[0]?.id || "");
+  const funnel = visual.funnels.find(row => row.id === chosen) || visual.funnels[0];
+  if (!funnel) return <ChartCard><h3>Conversion paths</h3>{sectionEmpty("No conversion paths are measurable for this range.")}</ChartCard>;
+  const steps = funnel.steps.filter(step => step.count !== null);
+  const allKnown = steps.length === funnel.steps.length;
+  return <ChartCard><div className="creator-analytics-heading"><div><h3>Where do people continue?</h3><p>These are recorded step totals, not a matched-person conversion rate unless the measure definition says so.</p></div><label>Path <select value={funnel.id} onChange={event => setChosen(event.target.value)}>{visual.funnels.map(row => <option value={row.id} key={row.id}>{row.label}</option>)}</select></label></div>
+    {steps.length > 1 && hasRecorded(steps.map(step => step.count)) ? <AnalyticsChart title={funnel.label} description="Recorded step totals. Steps may represent different groups of people; this is not a matched-person conversion rate." height={Math.max(270, steps.length * 72)} option={{ color: palette, tooltip: { trigger: "item", formatter: "{b}: {c}" }, series: [{ type: "funnel", left: "10%", top: 20, bottom: 20, width: "80%", minSize: "15%", maxSize: "100%", sort: "none", gap: 3, label: { show: true, position: "inside", formatter: "{b}: {c}" }, data: steps.map(step => ({ name: step.label, value: step.count })) }] }} /> : sectionEmpty("Insufficient recorded steps for this path.")}
+    <ol className="creator-analytics-steps">{funnel.steps.map(step => <li key={step.key}><span>{step.label}</span><strong>{number(step.count)}</strong></li>)}</ol>
+    {!allKnown && <p className="small muted">Some steps have incomplete tracking; unavailable values are excluded from the chart.</p>}{funnel.note && <p className="small muted">{funnel.note}</p>}
+  </ChartCard>;
+}
+function MarketplaceSection({ visual }: { visual: Visual }) {
+  const rows = visual.marketplace.trend;
+  const totals = visual.marketplace.current;
+  const prior = visual.marketplace.previous;
+  const canClassify = totals.freeDownloads !== null && totals.paidDownloads !== null;
+  const downloadTotal = (totals.freeDownloads || 0) + (totals.paidDownloads || 0);
+  return <>
+    <div className="creator-analytics-metrics"><Metric label="Paid orders" current={totals.orders} previous={prior.orders} /><Metric label="Gross product sales" current={totals.grossCents} previous={prior.grossCents} currency /><Metric label="Refunds on orders" current={totals.refundCents} previous={prior.refundCents} currency /><Metric label="Net platform fees" current={totals.platformFeesCents} previous={prior.platformFeesCents} currency /><Metric label="Creator proceeds" current={totals.proceedsCents} previous={prior.proceedsCents} currency /><Metric label="Free downloads" current={totals.freeDownloads} previous={prior.freeDownloads} /><Metric label="Paid downloads" current={totals.paidDownloads} previous={prior.paidDownloads} /></div>
+    <ChartCard>{rows.length && hasRecorded(rows.map(row => row.grossCents)) ? <AnalyticsChart title="Sales and proceeds over time" description={`Paid product orders grouped by order date and ${visual.interval}. Refund values are current amounts refunded on those orders, not refunds processed on that date. USD.`} option={lineOption(rows.map(row => row.bucket), [{ name: "Gross sales", values: rows.map(row => row.grossCents === null ? null : row.grossCents / 100) }, { name: "Refunds on orders", values: rows.map(row => row.refundCents === null ? null : row.refundCents / 100) }, { name: "Net platform fees", values: rows.map(row => row.platformFeesCents === null ? null : row.platformFeesCents / 100) }, { name: "Creator proceeds", values: rows.map(row => row.proceedsCents === null ? null : row.proceedsCents / 100) }], true)} /> : <><h3>Sales and proceeds over time</h3>{sectionEmpty("No paid product sales were recorded in this range.")}</>}</ChartCard>
+    <ChartCard>{rows.length && hasRecorded(rows.map(row => row.orders)) ? <AnalyticsChart title="Paid orders" description={`Orders grouped by ${visual.interval}.`} option={barOption(rows.map(row => row.bucket), [{ name: "Paid orders", values: rows.map(row => row.orders) }])} /> : <><h3>Paid orders</h3>{sectionEmpty("No paid orders were recorded in this range.")}</>}</ChartCard>
+    <ChartCard><h3>Free and paid downloads</h3>{canClassify && downloadTotal > 0 ? <div className="creator-analytics-split"><AnalyticsChart title="Download mix" description="Completed, non-preview product downloads classified by acquisition records." height={280} option={{ color: palette, tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" }, legend: { bottom: 0 }, series: [{ type: "pie", radius: ["48%", "72%"], center: ["50%", "44%"], data: [{ name: "Free", value: totals.freeDownloads }, { name: "Paid", value: totals.paidDownloads }] }] }} /><AnalyticsChart title="Downloads over time" description={`Free and paid deliveries grouped by ${visual.interval}.`} height={280} option={barOption(rows.map(row => row.bucket), [{ name: "Free", values: rows.map(row => row.freeDownloads) }, { name: "Paid", values: rows.map(row => row.paidDownloads) }], false, true)} /></div> : sectionEmpty(canClassify ? "No completed product downloads were recorded in this range." : "Free and paid download totals are unavailable because acquisition history is incomplete.")}</ChartCard>
+    <FunnelSection visual={visual} />
+    <Coverage visual={visual} measure="marketplaceFinance" /><Coverage visual={visual} measure="classifiedDownloads" />
+  </>;
+}
+
+function RecruitmentSection({ visual }: { visual: Visual }) {
+  const navigate = useNavigate();
+  const data = visual.advanced!.recruitment;
+  const projects = data.projects;
+  return <>
+    <div className="creator-analytics-heading"><div><h3>From project view to accepted offer</h3><p>Compare your own projects and inspect the steps that have recorded timestamps.</p></div></div>
+    {projects.length ? <>
+      <ChartCard><AnalyticsChart title="Recruitment outcomes by project" description="Views, bids, offers, and acceptances. Select a project bar to manage it." height={Math.max(290, projects.length * 44)} option={barOption(projects.map(row => row.title), [{ name: "Views", values: projects.map(row => row.views) }, { name: "Bids", values: projects.map(row => row.bids) }, { name: "Offers", values: projects.map(row => row.offers) }, { name: "Acceptances", values: projects.map(row => row.acceptances) }], true)} onSelect={(name, index) => { const row = index !== undefined ? projects[index] : projects.find(project => project.title === name); if (row) navigate(`/manage/${row.id}`); }} /></ChartCard>
+      <div className="creator-analytics-detail-grid">{projects.map(row => <ChartCard key={row.id}><div className="creator-analytics-heading"><h4><Link to={`/manage/${row.id}`}>{row.title}</Link></h4></div><div className="creator-analytics-flow"><span>{number(row.views)} views</span><span>{number(row.bids)} bids</span><span>{number(row.offers)} offers</span><span>{number(row.acceptances)} accepted</span></div><p className="small muted">Median response time: {row.medianResponseHours === null ? "Unavailable from current records" : `${row.medianResponseHours.toFixed(1)} hours`}</p></ChartCard>)}</div>
+    </> : sectionEmpty("No recruiting projects have recorded activity in this period.")}
+    <p className="small muted">{data.note}</p><Coverage visual={visual} measure="recruitment" />
+  </>;
+}
+function LearningSection({ visual }: { visual: Visual }) {
+  const data = visual.advanced!.learning;
+  const courses = data.courses;
+  const [selected, setSelected] = useState(courses[0]?.id || "");
+  const course = courses.find(row => row.id === selected) || courses[0];
+  const versions = (data.versionComparisons || []).filter(row => row.courseId === course?.id).sort((a, b) => a.version - b.version);
+  return <>
+    <div className="creator-analytics-heading"><div><h3>How learners progress</h3><p>Enrollment and completion records for courses you own.</p></div></div>
+    {data.returningLearners !== undefined && <div className="creator-analytics-metrics"><Metric label="Returning learners" current={data.returningLearners} note="Distinct learners with progress during this range after enrolling earlier" /></div>}
+    {courses.length ? <>
+      <ChartCard><AnalyticsChart title="Course outcomes" description="Enrollment and completion counts by course." option={barOption(courses.map(row => row.title), [{ name: "Enrollments", values: courses.map(row => row.enrollments) }, { name: "Completions", values: courses.map(row => row.completions) }])} /><div className="creator-analytics-linkrow">{courses.map(row => <Link key={row.id} to={`/learning/courses/${row.id}`}>{row.title}</Link>)}</div></ChartCard>
+      <ChartCard><div className="creator-analytics-heading"><div><h3>Course detail</h3><p>Lesson starts are shown only when recorded. Test results reflect available attempts.</p></div><label>Course <select value={course.id} onChange={event => setSelected(event.target.value)}>{courses.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}</select></label></div>
+        <div className="creator-analytics-metrics"><Metric label="Enrollments" current={course.enrollments} /><Metric label="Completions" current={course.completions} /><Metric label="Current version" current={course.version} /></div>
+        {course.lessons.length ? <AnalyticsChart title="Lesson progression" description="Recorded lesson completions, in course order." height={Math.max(270, course.lessons.length * 38)} option={barOption(course.lessons.map(row => row.title), [{ name: "Completed", values: course.lessons.map(row => row.completed) }, { name: "Started", values: course.lessons.map(row => row.started) }], true)} /> : sectionEmpty("No lesson progress is recorded for this course.")}
+        {course.tests.length && hasRecorded(course.tests.map(test => test.attempts)) ? <AnalyticsChart title="Test outcomes" description="Submitted attempts and pass counts by assessment." height={Math.max(270, course.tests.length * 42)} option={barOption(course.tests.map((test, index) => test.title || `Assessment ${index + 1}`), [{ name: "Passed", values: course.tests.map(test => test.passed) }, { name: "Did not pass", values: course.tests.map(test => Math.max(0, test.attempts - test.passed)) }], true, true)} /> : <p className="small muted">No test attempts recorded.</p>}
+        {versions.length > 1 && hasRecorded(versions.flatMap(row => [row.enrollments, row.completions])) ? <AnalyticsChart title="Course versions" description="Enrollments and completions dated in this range, grouped by the version on each record. These are not one linked learner cohort." option={barOption(versions.map(row => `Version ${row.version}`), [{ name: "Enrollments", values: versions.map(row => row.enrollments) }, { name: "Completions", values: versions.map(row => row.completions) }])} /> : <p className="small muted">{versions.length > 1 ? "No version activity was recorded in this range." : "Publish another course version to compare version activity."}</p>}
+      </ChartCard>
+    </> : sectionEmpty("No course learning records are available in this range.")}
+    <p className="small muted">{data.note}</p><Coverage visual={visual} measure="learning" />
+  </>;
+}
+function AdvancedSection({ visual }: { visual: Visual }) {
+  const navigate = useNavigate();
+  const advanced = visual.advanced!;
+  const [metric, setMetric] = useState<"views" | "downloads" | "enrollments" | "purchases">("views");
+  const items = advanced.comparisons.items.filter(item => item[metric] !== null).slice(0, 12);
+  const cohorts = advanced.retention.cohorts;
+  const weeks = Math.max(0, ...cohorts.map(row => row.returningByWeek.length));
+  const values = cohorts.flatMap((row, y) => row.returningByWeek.map((value, x) => [x, y, value]));
+  const max = Math.max(1, ...values.map(row => row[2]));
+  const segment = advanced.segment.productViews;
+  const segmentItems = visual.content.items.filter(item => segment.some(row => row.productId === item.id));
+  const revenuePairs = advanced.comparisons.items.filter(item => item.kind === "product" && item.views !== null && item.grossCents !== null);
+  const paidCustomers = advanced.retention.paidCustomers;
+  const repeatCustomers = advanced.retention.repeatCustomers;
+  return <>
+    <div className="creator-analytics-heading"><div><h3>Compare and investigate</h3><p>Use your recorded data to find patterns; changes in one metric do not prove the cause of another.</p></div></div>
+    {paidCustomers !== undefined && repeatCustomers !== undefined && <div className="creator-analytics-metrics"><Metric label="Paid customers" current={paidCustomers} note="Distinct product buyers in this period" /><Metric label="Repeat customers" current={repeatCustomers} note="Bought at least twice in this period" /></div>}
+    <ChartCard><div className="creator-analytics-heading"><div><h3>Compare content</h3><p>Up to 12 owned items with a recorded value for the selected outcome.</p></div><label>Outcome <select value={metric} onChange={event => setMetric(event.target.value as typeof metric)}><option value="views">Views</option><option value="downloads">Downloads</option><option value="enrollments">Enrollments</option><option value="purchases">Purchases</option></select></label></div>{items.length && hasRecorded(items.map(item => item[metric])) ? <AnalyticsChart title={`${metric[0].toUpperCase()}${metric.slice(1)} by item`} description="Select a bar to open the item." height={Math.max(290, items.length * 40)} option={barOption(items.map(item => item.title), [{ name: metric, values: items.map(item => item[metric]) }], true)} onSelect={(name, index) => { const item = index !== undefined ? items[index] : items.find(row => row.title === name); if (item) navigate(contentPath(item)); }} /> : sectionEmpty("No recorded values are available for this outcome in the selected range.")}<p className="small muted">{advanced.comparisons.note}</p></ChartCard>
+    <ChartCard><h3>Views and product sales</h3>{revenuePairs.length > 1 && revenuePairs.some(item => (item.views || 0) > 0 || (item.grossCents || 0) > 0) ? <AnalyticsChart title="Product engagement versus gross sales" description="Each point is an owned product. This comparison does not establish why sales changed. Select a point to open the product." option={{ color: palette, tooltip: { trigger: "item", formatter: (params: { name: string; value: number[] }) => `${tooltipText(params.name)}<br/>${number(params.value[0])} views · ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(params.value[1])} gross sales` }, grid: { top: 20, right: 25, bottom: 55, left: 75 }, xAxis: { type: "value", name: "Recorded views", min: 0, ...axis }, yAxis: { type: "value", name: "Gross sales (USD)", min: 0, ...axis }, series: [{ type: "scatter", symbolSize: 14, data: revenuePairs.map(item => ({ name: item.title, value: [item.views, (item.grossCents || 0) / 100] })) }] }} onSelect={(name, index) => { const item = index !== undefined ? revenuePairs[index] : revenuePairs.find(row => row.title === name); if (item) navigate(contentPath(item)); }} /> : sectionEmpty("At least two products with recorded views and sales are needed for this comparison.")}</ChartCard>
+    {paidCustomers !== undefined && repeatCustomers !== undefined && <ChartCard><h3>Customer mix</h3>{paidCustomers > 0 ? <AnalyticsChart title="One-time and repeat paid buyers" description="Distinct paid product buyers within the selected period. Repeat means two or more paid orders in that same period." height={275} option={{ color: palette, tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" }, legend: { bottom: 0 }, series: [{ type: "pie", radius: ["48%", "72%"], center: ["50%", "44%"], data: [{ name: "One-time", value: Math.max(0, paidCustomers - repeatCustomers) }, { name: "Repeat", value: repeatCustomers }] }] }} /> : sectionEmpty("No paid product buyers were recorded in this period.")}</ChartCard>}
+    <ChartCard><h3>Weekly returning visitors</h3>{advanced.retention.available && cohorts.length && weeks ? <AnalyticsChart title="Visitor retention cohorts" description="Rows are first-observed weeks; week 0 is the starting cohort, and later cells show returning visitors." height={Math.max(290, cohorts.length * 34 + 120)} option={{ tooltip: { position: "top", formatter: (params: { value: number[] }) => `${cohorts[params.value[1]]?.week}, week ${params.value[0]}: ${number(params.value[2])} ${params.value[0] === 0 ? "first observed" : "returning"}` }, grid: { top: 20, right: 40, bottom: 70, left: 95 }, xAxis: { type: "category", data: Array.from({ length: weeks }, (_, index) => `Week ${index}`), ...axis }, yAxis: { type: "category", data: cohorts.map(row => row.week), ...axis }, visualMap: { min: 0, max, calculable: true, orient: "horizontal", left: "center", bottom: 0, inRange: { color: ["#e8f2ef", "#27877b", "#154c49"] } }, series: [{ type: "heatmap", data: values, label: { show: true, formatter: (params: { value: number[] }) => String(params.value[2]) } }] }} /> : sectionEmpty("A matched visitor history is not available yet for retention cohorts.")}<p className="small muted">{advanced.retention.note}</p></ChartCard>
+    <ChartCard><h3>Who viewed your products?</h3>{advanced.segment.available && segmentItems.length ? <AnalyticsChart title="Product views by visitor type" description="Recorded signed-in and anonymous pageviews. Select a bar to open a product." height={Math.max(290, segmentItems.length * 44)} option={barOption(segmentItems.map(item => item.title), [{ name: "Signed in", values: segmentItems.map(item => segment.find(row => row.productId === item.id && row.audience === "signed-in")?.views ?? 0) }, { name: "Anonymous", values: segmentItems.map(item => segment.find(row => row.productId === item.id && row.audience === "anonymous")?.views ?? 0) }], true, true)} onSelect={(name, index) => { const item = index !== undefined ? segmentItems[index] : segmentItems.find(row => row.title === name); if (item) navigate(contentPath(item)); }} /> : sectionEmpty("Visitor type segmentation is unavailable for this range.")}<p className="small muted">{advanced.segment.note}</p></ChartCard>
+    <Coverage visual={visual} />
+  </>;
+}
