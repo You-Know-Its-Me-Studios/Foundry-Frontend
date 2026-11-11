@@ -25,6 +25,7 @@ import type { CourseMediaKind } from "./course-content";
 import "./courses.css";
 import "./foundry-learning.css";
 import "./course-authoring.css";
+import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
 
 const areas = [{ id: "lessons", label: "Lessons", icon: BookOpen }, { id: "course-page", label: "Course Page", icon: Browser }, { id: "publish", label: "Publish", icon: RocketLaunch }] as const;
 const areaFor = (path: string): CourseArea => /^(lessons|sections|exercises|assessments|outlineOrder|materialIds|downloadIds|downloadNames)\b/.test(path) ? "lessons" : /^(pricing|reuse|attribution|rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(path) ? "publish" : "course-page";
@@ -93,7 +94,9 @@ function CourseEditorBody({id,profileId}:{id:string;profileId:string}){
   const url=coursePath(id,{preview:true,lessonId:kind==="lesson"?contentId:undefined,testId:kind==="assessment"?contentId:undefined,returnTo});
   navigate(kind==="listing"?`${url}${url.includes("?")?"&":"?"}listing=true`:url);
  }
- async function publishCourse(){setPublishing(true);try{if(uploading)throw new Error("Wait for the current files to finish uploading and attaching.");const saved=await editor.flush();const result=await validateForm(saved.data,latest.current||saved.data);setChecklist(result);setIssues(result.issues);if(result.issues.length){jump(result.issues[0].path);return;}await courseServices.publish(id,saved.revision,saved.data.updateMessage);await editor.reload(true);setNotice("Course published. Learners now see this version.");}finally{setPublishing(false);}}
+ // A paid course opens Selling Requirements instead of a generic error; the draft stays saved.
+ const [sellingOpen,setSellingOpen]=useState(false);
+ async function publishCourse(){setPublishing(true);try{if(uploading)throw new Error("Wait for the current files to finish uploading and attaching.");const saved=await editor.flush();const result=await validateForm(saved.data,latest.current||saved.data);setChecklist(result);setIssues(result.issues);if(result.issues.length){jump(result.issues[0].path);return;}try{await courseServices.publish(id,saved.revision,saved.data.updateMessage);}catch(cause){if(sellingRequirementsOf(cause)){setSellingOpen(true);return;}throw cause;}await editor.reload(true);setNotice("Course published. Learners now see this version.");}finally{setPublishing(false);}}
  function requestMedia(kind:CourseMediaKind){return new Promise<string|string[]|undefined>(resolve=>{pickerRef.current?.resolve(undefined);setPicker({kind,resolve});});}
  function closePicker(fileId?:string|string[]){picker?.resolve(fileId);setPicker(undefined);}
  if(editor.loading||options.loading)return <div className="course-editor-opening"><Pending label="Opening Course Workspace…"/></div>;
@@ -143,6 +146,7 @@ function CourseEditorBody({id,profileId}:{id:string;profileId:string}){
    </main>
   </div>
   {deleteOpen&&<CourseDeleteDialog courseId={id} title={courseAuthoringTitle(data.title)} onClose={()=>setDeleteOpen(false)} onDeleted={()=>{allowLeave.current=true;editor.forgetRecovery();navigate("/workspace/courses",{replace:true,state:{deletedCourse:courseAuthoringTitle(data.title)}});}}/>}
+  {sellingOpen&&<SellingRequirements scope="learning" close={()=>setSellingOpen(false)} resume={publishCourse}/>}
   {picker&&<CourseMaterialPicker courseId={id} files={files} kind={picker.kind} refresh={refresh} persist={editor.persist} onChoose={fileId=>closePicker(fileId)} onClose={()=>closePicker()} onBusy={onPickerBusy} data={data}/>}
   {removeAssessment&&<Modal title="Delete Assessment" onClose={()=>setRemoveAssessment(undefined)}><p>Remove this assessment and its placements from the working draft? Published versions and previous learner records remain unchanged until publication.</p><div className="actions"><button className="button subtle" autoFocus onClick={()=>setRemoveAssessment(undefined)}>Cancel</button><button className="button danger" onClick={()=>{change(current=>({...current,assessments:current.assessments.filter(item=>item.id!==removeAssessment),outlineOrder:current.outlineOrder.filter(value=>value!==removeAssessment),lessons:current.lessons.map(item=>({...item,body:removeDocumentNode(item.body,"courseAssessment","assessmentId",removeAssessment)}))}));setRemoveAssessment(undefined);const next=new URLSearchParams(query);next.delete("assessment");setQuery(next,{replace:true,preventScrollReset:true});}}>Delete Assessment</button></div></Modal>}
   {discard&&<Modal title="Discard Unpublished Changes" onClose={()=>setDiscard(false)} dismissible={!pending}><p>Replace the working draft with the currently published course? Published lessons and learner records will remain available.</p><ErrorBox error={failure} hideFields/><div className="actions"><button className="button subtle" autoFocus disabled={pending} onClick={()=>setDiscard(false)}>Cancel</button><button className="button danger" disabled={pending} onClick={()=>void run(async()=>{if(uploading)throw new Error("Wait for files to finish attaching before discarding changes.");setReplacing(true);try{const saved=await editor.flush();await courseServices.discard(id,saved.revision);await editor.reload(true);setDiscard(false);}finally{setReplacing(false);}})}>Discard Changes</button></div></Modal>}

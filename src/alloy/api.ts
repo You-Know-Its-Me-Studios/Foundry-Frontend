@@ -237,6 +237,8 @@ export type Pin = {
   title: string;
   body: string;
   messageId?: string;
+  /** A Workbench contribution in the same conversation. */
+  artifactId?: string;
   createdAt: string;
 };
 export type Detail = {
@@ -269,15 +271,10 @@ export type SearchResult = {
   people: Person[];
 };
 const path = (id: string) => encodeURIComponent(id);
-export type EmailChange = { id: string; email: string; expiresAt: string };
 export const alloyApi = {
-  updateProfile: (patch: { name?: string; handle?: string; visibility?: "public" | "members" | "private"; avatarMediaId?: string }) =>
+  /** Display name and photo only. Every other profile and account field is edited in Foundry. */
+  updateProfile: (patch: { name?: string; avatarMediaId?: string }) =>
     request<Profile>("/alloy/profile", "PATCH", patch),
-  emailChange: () => request<{ pending: EmailChange | null }>("/auth/alloy/email"),
-  startEmailChange: (email: string) => request<EmailChange>("/auth/alloy/email", "POST", { email }),
-  cancelEmailChange: () => request("/auth/alloy/email", "DELETE"),
-  confirmEmailChange: (id: string, code: string, factorCode?: string) =>
-    request<{ email: string }>("/auth/alloy/email/confirm", "POST", { id, emailCode: code, factorCode }),
   preferences: (signal?: AbortSignal) => request<AlloyPreferences>("/alloy/preferences", "GET", undefined, { signal }),
   savePreferences: (patch: PreferencePatch) =>
     request<AlloyPreferences>("/alloy/preferences", "PATCH", patch),

@@ -11,6 +11,7 @@ export function homeProjects(
   roles: Role[],
   excludedPeople: readonly string[] = [],
   counts: Record<string, number> = {},
+  limit = 8,
 ) {
   return projects
     .filter(
@@ -28,5 +29,5 @@ export function homeProjects(
       ),
     }))
     .filter(({ role }) => !!role)
-    .slice(0, 1);
+    .slice(0, limit);
 }

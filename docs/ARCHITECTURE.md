@@ -37,6 +37,12 @@ Successful mutations invalidate matching active and inactive resources. Active r
 
 Editors retain their own unsaved-input behavior. Shared retention stores their server responses, not draft inputs; automatic ordinary refresh is disabled for editor resources, and identity/access boundaries still apply. Existing course draft behavior and public marketing/SEO reads remain separate from page navigation state.
 
+### Loading presentation
+
+Route-scoped data waits inside the content area (`RouteContent` in `Layout.tsx`). The header, workspace navigation and, for workspace routes, the `WorkspaceLayout` frame stay mounted; a page-sized placeholder appears only when the route has no retained response. While another tab, filter or page of the same route loads, `main` keeps the previous content height. `DataState` keeps one stable shape: retained content stays mounted beside an inline error and Retry, and a consumer that passes `refreshing` shows a small "Updating…" status over the section start (it must sit in block flow). Route data passes it automatically. Different route data is never merged into a new route while it loads.
+
+`Layout` and `AdminShell` own the only Suspense boundaries for lazily loaded tools. React Router updates run in transitions, so moving into such a tool keeps the current page visible until its code arrives; direct entry shows the placeholder. `usePageScroll` skips restoration for navigations made with `preventScrollReset`, which tab, filter and search setters use; pagination and ordinary navigation still restore or return to the top. Alloy renders its shell grid before the session, access decision, first-visit appearance or conversation/Hub context is known and shows those states, including failures with Retry, inside `#alloy-main`. The application, route-data and Alloy context values are memoized.
+
 Implementation verification for this change is source inspection and independent lifecycle/access review only. No tests, builds, typechecks or browser QA were run, at the owner's request.
 
 ## Public Browsing Presentation

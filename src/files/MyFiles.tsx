@@ -21,7 +21,6 @@ import {
   DownloadSimple,
   ArrowLeft,
   CaretRight,
-  MagnifyingGlass,
   X,
   PencilSimple,
   CalendarBlank,
@@ -37,7 +36,6 @@ import { fileSize } from "../uploads/UploadManager";
 import "./files.css";
 import "./foundry-files.css";
 import { applicationProfile } from "../services/api";
-import { useAlloyBreadcrumbs } from "../alloy/PageContext";
 
 export function MyFiles() {
   return (
@@ -71,7 +69,7 @@ function useNarrowFileLayout(maxWidth = 760) {
 }
 function FilesContent() {
   const browseSearch = useRef<HTMLInputElement>(null);
-  const { services, data, application, resources } = useApp(),
+  const { services, data, resources } = useApp(),
     location = useLocation(),
     [params, setParams] = useSearchParams();
   const view = ["files", "recent", "starred", "bin"].includes(
@@ -123,16 +121,7 @@ function FilesContent() {
   };
   const rows = state.data?.items || [],
     chosen = rows.filter((row) => selected.has(row.key));
-  const alloy = application === "alloy",
-    detail = rows.find((row) => row.key === detailKey);
-  useAlloyBreadcrumbs(
-    alloy
-      ? [
-          { label: "My Files", to: "/alloy/files" },
-          ...(state.data?.folder ? [{ label: state.data.folder.name }] : []),
-        ]
-      : undefined,
-  );
+  const detail = rows.find((row) => row.key === detailKey);
   useEffect(() => {
     setDetailKey(undefined);
   }, [key]);
@@ -192,7 +181,7 @@ function FilesContent() {
   };
   return (
     <div
-      data-application={application}
+      data-application="foundry"
       className={`my-files${dragging ? " is-dragging" : ""}${detail ? " has-file-details" : ""}`}
       onDragOver={(event) => {
         if (view !== "bin" && event.dataTransfer.types.includes("Files")) {
@@ -208,7 +197,7 @@ function FilesContent() {
     >
       <div
         className="my-files-main"
-        inert={(alloy ? narrow : compactDetails) && !!detail ? true : undefined}
+        inert={compactDetails && !!detail ? true : undefined}
       >
         <UsageWarnings metric="storage" />
         <StorageRetention />
@@ -246,29 +235,8 @@ function FilesContent() {
             )}
           </div>
         </header>
-        {alloy && !narrow && (
-          <nav className="my-files-tabs" aria-label="File Views">
-            {fileViews.map((item) => (
-              <button
-                type="button"
-                aria-pressed={view === item.id}
-                key={item.id}
-                onClick={() =>
-                  change({
-                    view: item.id === "files" ? null : item.id,
-                    folder: null,
-                    search: null,
-                  })
-                }
-              >
-                <item.icon size={22} />
-                {item.id === "files" ? "Files" : item.label}
-              </button>
-            ))}
-          </nav>
-        )}
         <div className="my-files-layout">
-          {!alloy && !narrow && (
+          {!narrow && (
             <aside className="my-files-sidebar" aria-label="File Views">
               {fileViews.map((item) => (
                 <button
@@ -372,9 +340,7 @@ function FilesContent() {
                       ? "Recent"
                       : view === "starred"
                         ? "Starred"
-                        : alloy
-                          ? "All Files"
-                          : "My Files"}
+                        : "My Files"}
                 </button>
                 {state.data?.breadcrumbs.map((item) => (
                   <span key={item.id}>
@@ -389,7 +355,6 @@ function FilesContent() {
                 ))}
               </nav>
               <label className="my-files-search">
-                {alloy && <MagnifyingGlass size={22} />}
                 <span className="sr-only">Search Files</span>
                 <input
                   ref={browseSearch}
@@ -581,9 +546,7 @@ function FilesContent() {
                         className="my-files-mobile-open"
                         onClick={() => open(row)}
                       >
-                        {alloy ? (
-                          <FileGlyph row={row} size={24} />
-                        ) : row.kind === "folder" ? (
+                        {row.kind === "folder" ? (
                           <Folder size={24} />
                         ) : (
                           <FileIcon size={24} />
@@ -612,9 +575,7 @@ function FilesContent() {
                           dateTime={view === "recent" ? row.lastOpenedAt : row.modifiedAt}
                           title={new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleString()}
                         >
-                          {alloy
-                            ? fileDate(view === "recent" ? row.lastOpenedAt! : row.modifiedAt)
-                            : new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
+                          {new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
                         </time>
                         <button
                           type="button"
@@ -667,7 +628,7 @@ function FilesContent() {
                       </th>
                       {[
                         { key: "name", label: "Name" },
-                        ...(alloy || !grid ? [{ key: "type", label: "Type" }] : []),
+                        ...(!grid ? [{ key: "type", label: "Type" }] : []),
                         { key: "size", label: "Size" },
                         { key: "modified", label: view === "recent" ? "Last Opened" : "Modified" },
                       ].map((column) => (
@@ -697,13 +658,7 @@ function FilesContent() {
                           )}
                         </th>
                       ))}
-                      <th>
-                        {alloy ? (
-                          <span className="sr-only">Actions</span>
-                        ) : (
-                          "Actions"
-                        )}
-                      </th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -734,7 +689,7 @@ function FilesContent() {
                             <button type="button" className="file-name-action" onClick={() => open(row)}>
                               <span title={row.name}>
                                 {row.name}
-                                {!alloy && grid && (
+                                {grid && (
                                   <small>
                                     {fileType(row)}
                                   </small>
@@ -762,7 +717,7 @@ function FilesContent() {
                             </button>
                           </div>
                         </td>
-                        {(alloy || !grid) && <td className={alloy ? undefined : "my-files-type"} title={alloy ? undefined : row.mime || fileType(row)}>{fileType(row)}</td>}
+                        {!grid && <td className="my-files-type" title={row.mime || fileType(row)}>{fileType(row)}</td>}
                         <td>
                           {row.kind === "file" ? fileSize(row.size || 0) : "—"}
                         </td>
@@ -771,9 +726,7 @@ function FilesContent() {
                             dateTime={view === "recent" ? row.lastOpenedAt : row.modifiedAt}
                             title={new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleString()}
                           >
-                            {alloy
-                              ? fileDate(view === "recent" ? row.lastOpenedAt! : row.modifiedAt)
-                              : new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
+                            {new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
                           </time>
                         </td>
                         <td>
@@ -836,7 +789,7 @@ function FilesContent() {
           row={detail}
           view={view}
           busy={busy}
-          narrow={alloy ? narrow : compactDetails}
+          narrow={compactDetails}
           close={closeDetails}
           run={run}
           onAction={setAction}
@@ -897,12 +850,6 @@ function FilesContent() {
     </div>
   );
 }
-const fileDate = (value: string) =>
-  new Date(value).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 function fileType(row: FileRow) {
   if (row.kind === "folder") return "Folder";
   if (row.deletionPending) return "Deletion Pending";

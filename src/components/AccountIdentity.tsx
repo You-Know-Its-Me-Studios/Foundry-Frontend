@@ -1,16 +1,11 @@
-import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { useSearchParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { useIdentitySync } from "../app/identity";
 import { request } from "../services/api";
 import { identityLabels, type IdentityStatus } from "../domain/identity";
-import { safeAuthenticationDestination } from "../domain/authentication";
-import { onboardingPath } from "../domain/application";
-import { rememberSetupReturn } from "../services/setupReturn";
 import { ErrorBox, Pending } from "./ui";
 import { DiditVerification, type VerificationSession } from "./DiditVerification";
 interface Verification {
@@ -30,13 +25,15 @@ interface Verification {
     providerPrivacyUrl: string;
   };
 }
-type IdentityProps = { onboarding?: boolean; beforeStart?: () => Promise<void>; onboardingActionTarget?: HTMLElement | null };
+/** Government-ID verification, shown only inside the task that requires it (paid selling,
+ * an agreement signature or a creator partnership). `onVerified` lets that task continue. */
+type IdentityProps = { onVerified?: () => void };
 export function AccountIdentity(props: IdentityProps = {}) {
   const { data } = useApp();
   return <AccountIdentityForm key={data.session.profileId} {...props} />;
 }
-function AccountIdentityForm({ onboarding = false, beforeStart, onboardingActionTarget }: IdentityProps) {
-  const { account, application, data } = useApp(),
+function AccountIdentityForm({ onVerified }: IdentityProps) {
+  const { account } = useApp(),
     sync = useIdentitySync(),
     task = useTask();
   const state = useExpansion("account-identity", () =>
@@ -45,24 +42,11 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
   const [disclosure, setDisclosure] = useState(false),
     [session, setSession] = useState<VerificationSession>();
   const pending = task.pending;
-  const [params] = useSearchParams(),
-    rawReturn = params.get("returnTo") === "/workspace/account#agreements" ? "/workspace/agreements" : params.get("returnTo");
-  const returnTo = onboarding ? onboardingPath(application, params.get("next") ? safeAuthenticationDestination(params.get("next"), application) : undefined) : [
-    "/workspace/storefront",
-    "/workspace/storefront?create=true",
-    "/workspace/agreements",
-    "/alloy/settings/agreements",
-    alloyPath("/alloy/settings/agreements"),
-  ].includes(rawReturn || "")
-    ? rawReturn
-    : null;
-  useEffect(() => {
-    if (params.has("identity") || window.location.hash === "#identity")
-      document.getElementById("identity")?.scrollIntoView();
-  }, [params, !!state.data]);
+  // The server accepts only Foundry task pages as the orientation for a phone handoff.
+  const location = useLocation(), returnTo = location.pathname + location.search;
   const v = state.data,
     verified = v && v.identityRevision >= (account?.identityRevision || 0) ? v.verified : account?.identityVerified;
-  const modalVerification = onboarding && application === "foundry" && !!session && !verified;
+  useEffect(() => { if (verified) onVerified?.(); }, [verified]);
   const error = verified ? undefined : task.error || state.error || (sync.error ? new Error(sync.error) : v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : v.providerStatus === "Approved" && v.reason ? new Error(v.reason) : undefined : undefined);
   useEffect(() => {
     if (account?.identityRevision !== undefined && account.identityRevision !== v?.identityRevision) void state.refresh({ background: true });
@@ -75,14 +59,12 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
   const openVerification = async (recoverSessionId?: string) => {
     if (!v) return;
     try {
-      await beforeStart?.();
       const result = await request<Partial<VerificationSession> & { returnTo?: string }>("/auth/identity/start", "POST", {
         disclosureVersion: v.disclosure.version,
         disclosureAccepted: disclosure,
-        ...(returnTo ? { returnTo } : {}),
+        returnTo,
         ...(recoverSessionId ? { recoverSessionId } : {}),
       });
-      if (onboarding) rememberSetupReturn(result.returnTo, application, data.session.profileId);
       if (result.session_id && result.verification_url) {
         const nextSession: VerificationSession = { session_id: result.session_id, verification_url: result.verification_url, confirmation_url: result.confirmation_url };
         setSession(previous => previous && previous.session_id === nextSession.session_id && previous.verification_url === nextSession.verification_url && previous.confirmation_url === nextSession.confirmation_url ? previous : nextSession);
@@ -98,14 +80,9 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
     });
   };
   return (
-    <section
-      className={`panel form-stack${onboarding && application === "foundry" ? " setup-identity" : ""}`}
-      data-verification-active={modalVerification || undefined}
-      id="identity"
-      aria-label="Identity Verification"
-    >
-      {!onboarding && <h2>Identity Verification</h2>}
-      {!error && !modalVerification && <p role="status">
+    <section className="panel form-stack" id="identity" aria-label="Identity Verification">
+      <h2>Identity Verification</h2>
+      {!error && <p role="status">
         {
           identityLabels[
             (verified ? "verified" : v?.identityStatus || account?.identityStatus || "not-started") as IdentityStatus
@@ -131,7 +108,7 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
           )}
           <p>{v.disclosure.text}</p>
           <p>
-            <Link className="text-link" to="/privacy" state={onboarding ? { setupReturn: { application, profileId: data.session.profileId, next: params.get("next") ? safeAuthenticationDestination(params.get("next"), application) : "" } } : undefined}>
+            <Link className="text-link" to="/privacy" target="_blank" rel="noopener noreferrer">
               Privacy Policy
             </Link>
             {" · "}
@@ -174,10 +151,8 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
           </button>
         </form>
       )}
-      {!verified && session && <DiditVerification key={session.session_id} session={session} fillAvailable={modalVerification} recovering={pending} requestError={error} onRecover={() => task.run(() => openVerification(session.session_id))} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
-      {!verified && session && (modalVerification && onboardingActionTarget
-        ? createPortal(<button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>, onboardingActionTarget)
-        : <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>)}
+      {!verified && session && <DiditVerification key={session.session_id} session={session} fillAvailable={false} recovering={pending} requestError={error} onRecover={() => task.run(() => openVerification(session.session_id))} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
+      {!verified && session && <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>}
       {(verified || !v) && <ErrorBox variant="inline" error={error} />}
       {!v && (state.error || sync.error) && (
         <button
@@ -188,13 +163,6 @@ function AccountIdentityForm({ onboarding = false, beforeStart, onboardingAction
         >
           Retry
         </button>
-      )}
-      {returnTo && !onboarding && (
-        <Link className="text-link" to={returnTo}>
-          {returnTo.includes("storefront")
-            ? "Return to Seller Setup"
-            : "Return to Agreements"}
-        </Link>
       )}
     </section>
   );

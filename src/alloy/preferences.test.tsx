@@ -129,10 +129,10 @@ it("retains the saved value and exposes a failed mutation instead of claiming su
   mocks.save.mockRejectedValue(new Error("Saving is temporarily unavailable"));
   await act(async () => {
     await expect(
-      current.update({ appearance: { density: "comfortable" } }),
+      current.update({ appearance: { density: "compact" } }),
     ).rejects.toThrow("temporarily unavailable");
   });
-  expect(current.preferences.appearance.density).toBe("compact");
+  expect(current.preferences.appearance.density).toBe("comfortable");
   expect(current.error).toContain("temporarily unavailable");
   expect(current.saving).toBe(false);
 });

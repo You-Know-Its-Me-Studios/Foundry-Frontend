@@ -5,6 +5,7 @@ import type { Profile } from "../domain/models";
 import type { MediaAttachment } from "../domain/models";
 import { useLocation } from "react-router-dom";
 import { useUploadDestination, useUploadPicker, uploadFiles } from "../uploads/hooks";
+import { MY_FILES_DESTINATION } from "../domain/uploads";
 import { isLocalMockMode } from "../services/api";
 import { useApp } from "../app/state";
 
@@ -22,7 +23,7 @@ export function ProfilePhotoField({ profile, onChange, disabled = false, onUploa
     setUploading(true); onUploading?.(true); setFailure(undefined);
     try {
       await uploadFiles(files, async (file, index) => {
-        const media = await services.media.upload(file, { destination: index === 0 ? { key: destination, label: "Profile Photo", href: location.pathname + location.search, replace: true } : { key: "my-files:root", label: "My Files", href: application === "alloy" ? "/alloy/files" : "/workspace/files" } });
+        const media = await services.media.upload(file, { destination: index === 0 ? { key: destination, label: "Profile Photo", href: location.pathname + location.search, replace: true } : MY_FILES_DESTINATION });
         if (isLocalMockMode && index === 0 && current()) onChange(media.id);
       });
     }

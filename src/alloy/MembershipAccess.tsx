@@ -1,5 +1,7 @@
 import { alloyPath } from "../domain/origins";
 import { useAlloyPreferences } from "./preferences";
+import { useAlloyAccess } from "./access";
+import { ShellPending } from "./ui";
 import { useState, type ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
@@ -12,8 +14,10 @@ import { FluxBillingScreen } from "./Flux";
 import { useParams } from "react-router-dom";
 export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
   const {preferences:{appearance}} = useAlloyPreferences();
-  const state = useExpansion("alloy-membership-access", () => tool<{ full: boolean; active: boolean; fluxConversationId?: string }>("/alloy-access"));
+  const state = useAlloyAccess();
   if (state.data?.full) return <>{children}</>;
+  // Neither the full shell nor the limited layout is shown until the server decides.
+  if (state.loading && !state.data) return <ShellPending label="Opening Alloy…" />;
   return <div className="alloy-app" data-font-scale={appearance.textSize} data-density={appearance.density} data-reduced-motion={appearance.reducedMotion ? "true" : "false"}><main className="alloy-page content-stack"><div className="actions"><Link to={alloyPath("/alloy")}>Alloy · Project collaborations</Link><Link to="/workspace/recruitment">Foundry recruitment</Link><Link to="/workspace/marketplace-support">Buyer / seller support</Link><Link to="/workspace/collaboration-history">Collaboration history</Link></div><DataState loading={state.loading} error={state.error} hasData={!!state.data} retry={() => void state.refresh()}>{state.data && <><section className="panel"><h1>{state.data.active ? "Your active project collaborations" : "Alloy is included with Plus and Pro"}</h1><p>Free members receive access to authorized conversations, rooms, work and files for an accepted offer with its resulting active project membership. Recruitment replies and support remain available through Foundry.</p>{state.data.fluxConversationId && <Link to={alloyPath(`/alloy/messages/${state.data.fluxConversationId}`)}>Your existing Flux conversation</Link>}<UpgradeLink feature="alloy">Explore Plus and Pro</UpgradeLink></section><Routes><Route path="messages/:conversationId" element={<ConversationScreen />} /><Route path="communities/:communityId" element={state.data.active ? <ScopedBoard /> : <ScopedList active={false} />} /><Route path="flux" element={<FluxBillingScreen />} /><Route path="*" element={<ScopedList active={state.data.active} />} /></Routes></>}</DataState></main></div>;
 }
 function ScopedBoard() { const { communityId } = useParams(); return <HubBoard communityId={communityId!} />; }

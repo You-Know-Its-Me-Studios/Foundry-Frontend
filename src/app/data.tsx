@@ -1,6 +1,6 @@
 import { PageNavigation } from "../components/PageNavigation";
 import { isLocalMockMode, isDemoMode } from "../services/api";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useNavigate } from "../components/ApplicationNavigation";
 import type { ViewData } from "../domain/models";
@@ -49,7 +49,7 @@ export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData
   return next;
 }
 
-interface DataState { loading: boolean; hasData?: boolean; error?: Error; refresh: () => Promise<void>; pages: Record<string, DataPage>; counts?: Record<string, number> }
+interface DataState { loading: boolean; refreshing?: boolean; hasData?: boolean; error?: Error; refresh: () => Promise<void>; pages: Record<string, DataPage>; counts?: Record<string, number> }
 const DataContext = createContext<DataState>({ loading: false, refresh: async () => {}, pages: {} });
 export { DataContext as RouteDataContext };
 export const useRouteData = () => useContext(DataContext);
@@ -61,18 +61,23 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
   const state = useExpansion(key, () => { if (!scope) throw new Error("No route data is requested."); return readData(scope, query); }, { enabled: active });
   const scoped = active ? state.data : undefined;
   const data = useMemo(() => mergeView(app.data, scoped), [app.data, scoped]);
-  const refresh = async () => {
-    if (!active) { await app.refresh(); return; }
-    if (refreshBootstrap || app.appLoading || app.loadError) await app.refresh();
-    await state.refresh({ background: true, reportError: true });
-  };
-  const act = async <T,>(task: () => Promise<T>, message?: string) => {
+  const { refresh: refreshApplication, appLoading, loadError, application, toast } = app, refreshScoped = state.refresh;
+  const refresh = useCallback(async () => {
+    if (!active) { await refreshApplication(); return; }
+    if (refreshBootstrap || appLoading || loadError) await refreshApplication();
+    await refreshScoped({ background: true, reportError: true });
+  }, [active, refreshBootstrap, appLoading, loadError, refreshApplication, refreshScoped]);
+  const act = useCallback(async <T,>(task: () => Promise<T>, message?: string) => {
     const result = await task();
-    if (isLocalMockMode) { await app.refresh(); if (active) await state.refresh({ background: true, reportError: true }); window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application: app.application, path: "*" } })); }
-    if (message) app.toast(message);
+    if (isLocalMockMode) { await refreshApplication(); if (active) await refreshScoped({ background: true, reportError: true }); window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application, path: "*" } })); }
+    if (message) toast(message);
     return result;
-  };
-  return <AppContext.Provider value={{ ...app, data, refresh, act }}><DataContext.Provider value={{ loading: active && !scoped && (app.appLoading || state.loading), hasData: scoped !== undefined, error: active ? state.error : undefined, refresh, pages: scoped?.pages || {}, counts: scoped?.counts }}>
+  }, [active, application, refreshApplication, refreshScoped, toast]);
+  const value = useMemo(() => ({ ...app, data, refresh, act }), [app, data, refresh, act]);
+  const loading = active && !scoped && (appLoading || state.loading), refreshing = active && scoped !== undefined && state.refreshing;
+  const error = active ? state.error : undefined, pages = scoped?.pages, counts = scoped?.counts;
+  const route = useMemo(() => ({ loading, refreshing, hasData: scoped !== undefined, error, refresh, pages: pages || {}, counts }), [loading, refreshing, scoped, error, refresh, pages, counts]);
+  return <AppContext.Provider value={value}><DataContext.Provider value={route}>
     {wait && active && !scoped ? <div className="container section" aria-busy={state.loading}><p role={state.error ? "alert" : "status"}>{state.error?.message || "Loading…"}</p>{state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}</div> : children}
   </DataContext.Provider></AppContext.Provider>;
 }
@@ -80,7 +85,8 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
 /** List responses already contain only the current page's related display records. */
 export function RelatedData({ related, children }: { related?: Partial<ViewData>; children: ReactNode }) {
   const app = useApp(), data = useMemo(() => mergeView(app.data, related), [app.data, related]);
-  return <AppContext.Provider value={{ ...app, data }}>{children}</AppContext.Provider>;
+  const value = useMemo(() => ({ ...app, data }), [app, data]);
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
 function routeQuery(path: string, params: URLSearchParams): { scope: DataScope; query: DataQuery } | undefined {
@@ -112,7 +118,7 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
   const params = new URLSearchParams(search), route = routeQuery(pathname, params);
   const workspaceRoute = pathname === "/marketplace" || pathname === "/marketplace/sell" || /^\/(?:workspace|manage)(?:\/|$)/.test(pathname) || pathname === "/projects/new" || /^\/projects\/[^/]+\/edit$/.test(pathname);
   const workspace = useExpansion("workspace-navigation", () => workspaceServices.summary(), { enabled: workspaceRoute && !!app.data.session.profileId && !app.account?.onboardingRequired && !app.appLoading });
-  const value = { ...app, workspace: workspace.data };
+  const value = useMemo(() => ({ ...app, workspace: workspace.data }), [app, workspace.data]);
   // Keep the same provider ancestry across route families. Changing whether
   // ScopedData exists would remount the global header and every routed editor.
   return <AppContext.Provider value={value}><ScopedData scope={route?.scope} query={route?.query} refreshBootstrap={pathname === "/onboarding" || pathname === "/alloy/onboarding"} enabled={!!route && (!["workspace-projects", "recruitment", "library", "notifications", "profile-edit", "moderation"].includes(route.scope) || !!app.data.session.profileId)} >{children}</ScopedData></AppContext.Provider>;

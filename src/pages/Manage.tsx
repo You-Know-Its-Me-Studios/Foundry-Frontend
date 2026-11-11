@@ -844,7 +844,7 @@ function ModerationQueue() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [params, setParams] = useSearchParams();
   const filter = params.get("filter") || "open";
-  const setFilter = (value: string) => { const next = new URLSearchParams(params); value === "open" ? next.delete("filter") : next.set("filter", value); next.delete("page"); setParams(next); };
+  const setFilter = (value: string) => { const next = new URLSearchParams(params); value === "open" ? next.delete("filter") : next.set("filter", value); next.delete("page"); setParams(next, { preventScrollReset: true }); };
   const reports = data.reports.filter(
     (r) => filter === "all" || r.status === filter,
   );

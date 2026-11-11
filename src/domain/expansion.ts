@@ -345,6 +345,7 @@ export interface Engagement extends RecordBase {
     | "currency"
     | "pricingVersion"
     | "platformFee"
+    | "platformFeeBps"
     | "sellerProceeds"
     | "processingEstimate"
     | "connectEstimate"
@@ -526,6 +527,8 @@ export interface Quote {
   discount: number;
   total: number;
   platformFee: number;
+  /** Seller fee rate applied at quote time; absent on historical and Foundry-owned quotes. */
+  platformFeeBps?: number;
   sellerProceeds: number;
   processingEstimate: number;
   connectEstimate: number;
@@ -824,7 +827,8 @@ export interface ExpansionServices {
   };
   commerce: {
     pricing(): Promise<{
-      membership?: { tier: "free" | "plus" | "pro" | "legacy"; premium: boolean } | null;
+      /** platformFeeBps is the signed-in member's current fee on their own paid sales. */
+      membership?: { tier: "free" | "plus" | "pro" | "legacy"; premium: boolean; platformFeeBps: number } | null;
       pricing: PricingConfig;
       mode: PaymentMode;
       fullAccess?: boolean;

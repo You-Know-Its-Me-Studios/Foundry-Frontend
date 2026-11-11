@@ -23,7 +23,7 @@ export const DEFAULT_PREFERENCES: AlloyPreferences = {
   revision: 0,
   appearance: {
     textSize: "standard",
-    density: "compact",
+    density: "comfortable",
     reducedMotion: false,
   },
   notifications: { messages: true, mentions: true, communities: {} },

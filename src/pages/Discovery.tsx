@@ -114,10 +114,10 @@ export function Discovery({ people = false }: { people?: boolean }) {
       next.set("workingEnd", window.end);
       next.set("workingTimezone", window.timeZone);
     }
-    setParams(next);
+    setParams(next, { preventScrollReset: true });
   };
   const resetFilters = () => {
-    setParams({});
+    setParams({}, { preventScrollReset: true });
     setFilterReset((n) => n + 1);
   };
   const key = params.toString();
@@ -172,7 +172,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
         if (name !== "page") next.delete("page");
         return new URLSearchParams(next);
       },
-      { flushSync: true },
+      { flushSync: true, preventScrollReset: name !== "page" },
     );
   };
   const select = (
@@ -467,6 +467,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     </p>
                   </BrowseFilterSection>
                 </>
+              )}
+              {!people && (
+                <div className="browse-sidebar-links">
+                  <Link to="/learning/start/join">Prepare to Join a Project</Link>
+                </div>
               )}
             </>
           }

@@ -44,8 +44,6 @@ export function StorefrontForm({
   fieldErrors?: Record<string, string>;
   setupError?: Error;
 }) {
-  const { data, application } = useApp();
-  const readiness = useExpansion(`market-seller-readiness:${data.session.profileId}`, () => market.sellerReadiness(), { enabled: !store && canCreate });
   const task = useTask(),
     [form, installForm] = useState<StoreInput>(storeBlank);
   useEffect(() => { onPendingChange?.(task.pending); return () => onPendingChange?.(false); }, [task.pending, onPendingChange]);
@@ -104,7 +102,6 @@ export function StorefrontForm({
   if (!store && !canCreate) return null;
   return (
     <>
-      {!store && <SellerPaymentSetup readiness={readiness} beforeStart={beforeSave} application={application} profileId={data.session.profileId} onboarding={onboarding} setupError={setupError} />}
       <form
         ref={formElement}
         id={onboarding ? "onboarding-storefront-form" : undefined}
@@ -112,7 +109,6 @@ export function StorefrontForm({
         onSubmit={(e) => {
           e.preventDefault();
           void task.run(async () => {
-            if (!store && !readiness.data?.ready) throw new Error("Complete identity, agreement and payment setup before creating your storefront.");
             await beforeSave?.();
             let s: PublicMarketStore;
             try { s = await market.saveStore({ ...form, revision: committed.current?.revision ?? form.revision }, committed.current?.id || store?.id); }
@@ -262,7 +258,7 @@ export function StorefrontForm({
           else formElement.current?.requestSubmit();
         }}>{task.error.code === "CONFLICT" ? "Reload Storefront" : "Retry"}</button>}
         {!onboarding && <>
-        <button className="button" disabled={task.pending || !store && (!readiness.data?.ready || !!readiness.error || readiness.loading)}>
+        <button className="button" disabled={task.pending}>
           {task.pending ? (
             <Pending />
           ) : store ? (
@@ -294,7 +290,7 @@ export function StorefrontForm({
   );
 }
 
-function SellerPaymentSetup({ readiness, beforeStart, application, profileId, onboarding = false, setupError }: { readiness: ReturnType<typeof useExpansion<Awaited<ReturnType<typeof market.sellerReadiness>>>>; beforeStart?: () => Promise<void>; application: string; profileId: string | null; onboarding?: boolean; setupError?: Error }) {
+export function SellerPaymentSetup({ readiness, beforeStart, application, profileId, onboarding = false, setupError }: { readiness: ReturnType<typeof useExpansion<Awaited<ReturnType<typeof market.sellerReadiness>>>>; beforeStart?: () => Promise<void>; application: string; profileId: string | null; onboarding?: boolean; setupError?: Error }) {
   const countries = useExpansion("market-seller-countries", () => market.countries(), { maxAge: 3600000 });
   const [country, setCountry] = useState("");
   const task = useTask(), scope = `${application}:${profileId}`, latestScope = useRef(scope);
@@ -303,12 +299,11 @@ function SellerPaymentSetup({ readiness, beforeStart, application, profileId, on
   const value = readiness.data, selectedCountry = value?.country || country;
   if (onboarding && value?.ready) return null;
   return <section className="panel market-form">
-    {!onboarding && <><div className="section-heading"><h2>Complete Seller Setup</h2>{value && <Badge>{value.ready ? "Ready to Create Your Storefront" : "Setup Required"}</Badge>}</div>
-    <p>Identity verification, the current Marketplace Seller Agreement and payment readiness come before creating your storefront.</p></>}
+    {!onboarding && <><div className="section-heading"><h2>Payment Setup</h2>{value && <Badge>{value.paymentStatus === "ready" ? "Ready for Paid Products" : "Setup Required"}</Badge>}</div>
+    <p>Needed before you publish paid products. Free products don’t need payment setup.</p></>}
     {readiness.loading && !value && <Pending label="Checking Seller Setup…" />}
     <ErrorBox variant={onboarding ? "inline" : "section"} error={readiness.error} retry={() => void readiness.refresh()} />
     {value && <><ul><li>Identity: {value.identityReady ? "Verified" : "Verification Required"}</li><li>Seller agreement: {value.agreementReady ? "Current Agreement Signed" : "Acceptance Required"}</li><li>Payments: {value.paymentStatus === "ready" ? "Ready" : value.paymentStatus === "not-started" ? "Not Set Up" : value.paymentState === "pending-verification" ? "Pending Verification" : value.paymentState === "information-required" || value.paymentStatus === "restricted" ? "Information Required" : "Setup Incomplete"}</li></ul>
-      {!value.identityReady && <Link className="text-link" to="/workspace/security?returnTo=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue#identity">Verify Identity in Security</Link>}
       {!value.agreementReady && <p>Review and sign the current Marketplace Seller Agreement after verification.</p>}
       {!value.ready && <>
         {!value.available && <p className="info-box">Seller payment setup is currently unavailable. Your identity and agreement state are preserved; retry status later.</p>}
@@ -348,16 +343,6 @@ export function SellerIdentity({
   return (
     <section className="panel market-form"><form id={onboarding ? "onboarding-seller-agreement" : undefined} onSubmit={event => { event.preventDefault(); sign(); }}>
       {!onboarding && <h2>Seller Identity & Agreement</h2>}
-      {!verified && !account.demo && (
-        <p>
-          <Link
-            className="text-link"
-            to="/workspace/security?returnTo=%2Fworkspace%2Fstorefront#identity"
-          >
-            Verify Identity in Security
-          </Link>
-        </p>
-      )}
       <h3>{account.agreement.title}</h3>
       <a className="text-link" href={market.agreementUrl()} download>
         Download Seller Agreement

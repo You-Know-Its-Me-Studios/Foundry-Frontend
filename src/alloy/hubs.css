@@ -41,9 +41,11 @@
 .alloy-app .alloy-creation-step-label { display: flex; align-items: center; gap: 8px; min-height: var(--alloy-button-height); padding: 0 8px; border: 1px solid transparent; border-radius: var(--alloy-control-radius, 9px); font-size: var(--alloy-body-size); font-weight: 500; }
 .alloy-app .alloy-creation-progress li[aria-current="step"] { color: var(--alloy-text); }
 .alloy-app .alloy-creation-progress li[aria-current="step"] .alloy-creation-step-label { border-color: var(--alloy-accent); }
-.alloy-app .alloy-creation-step-mark { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--alloy-border-hover, #FFFFFF); font-size: var(--alloy-meta-size); }
-.alloy-app .alloy-creation-progress li[data-complete="true"] .alloy-creation-step-mark { background: #E8F1E8; color: #60665F; }
-.alloy-app .alloy-creation-progress li[aria-current="step"] .alloy-creation-step-mark { background: var(--alloy-accent); color: var(--alloy-bg, #60665F); }
+/* Fixed square marks keep numbers, the current step and checkmarks optically centered. */
+.alloy-app .alloy-creation-step-mark { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 24px; width: 24px; height: 24px; padding: 0; border-radius: 50%; background: var(--alloy-raised); color: var(--alloy-text); font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; }
+.alloy-app .alloy-creation-step-mark > svg { display: block; width: 14px; height: 14px; }
+.alloy-app .alloy-creation-progress li[data-complete="true"] .alloy-creation-step-mark { background: #E8F1E8; color: #2F5A3A; }
+.alloy-app .alloy-creation-progress li[aria-current="step"] .alloy-creation-step-mark { background: var(--alloy-accent); color: var(--alloy-accent-ink); }
 .alloy-app .alloy-space-create .alloy-creation-step { max-width: 880px; gap: 14px; }
 .alloy-app .alloy-space-create .alloy-creation-step > h2 { font-size: var(--alloy-section-size); margin: 0; line-height: 1.2; }
 .alloy-app .alloy-space-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

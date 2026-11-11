@@ -36,7 +36,6 @@ import {
 } from "../components/ui";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import { focusProfileField } from "../components/ProfileBasics";
-import { AccountIdentity } from "../components/AccountIdentity";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
 import { currentApplication } from "../services/application";
@@ -48,7 +47,7 @@ import {
   rememberSetupReturn,
 } from "../services/setupReturn";
 import { useExpansion } from "../app/expansion";
-import { SellerIdentity, StorefrontForm } from "../pages/SellerSetup";
+import { StorefrontForm } from "../pages/SellerSetup";
 import {
   setupServices,
   useOnboarding,
@@ -61,13 +60,14 @@ import {
 import "./onboarding.css";
 
 const editable = (step: SetupStep) =>
-  ["goals", "profile", "identity", "storefront"].includes(step);
+  ["goals", "profile", "storefront"].includes(step);
+/** Longer forms keep draft saving. Goals are a short checklist held locally and
+ * saved once by Continue. */
+const savesDrafts = (step: SetupStep) => editable(step) && step !== "goals";
 const stepIds: SetupStep[] = [
   "goals",
   "email",
   "profile",
-  "identity",
-  "seller-agreement",
   "storefront",
   "finish",
 ];
@@ -75,9 +75,7 @@ const descriptions: Record<SetupStep, string> = {
   email: "Confirm the address you use to sign in.",
   goals: "Choose what you want to do here.",
   profile: "Choose how people see you.",
-  identity: "Verify your identity for marketplace distribution.",
-  "seller-agreement": "Review and sign the current seller agreement.",
-  storefront: "Set up the storefront for your products.",
+  storefront: "Name the storefront you’ll share products from.",
   finish: "You are ready to get started.",
 };
 const fields = (
@@ -445,6 +443,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   useEffect(() => {
     if (
       !dirty ||
+      !savesDrafts(step) ||
       blocked ||
       autosavePaused ||
       saving ||
@@ -471,7 +470,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       if (
-        editable(step) &&
+        savesDrafts(step) &&
         JSON.stringify(fields(step, current.current)) !==
           saved.current.get(step)
       ) {
@@ -496,7 +495,8 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     continuing.current = true;
     setSubmitting(true);
     try {
-      if (dirty || flight.current) await persist("draft", step);
+      if (savesDrafts(step) && (dirty || flight.current))
+        await persist("draft", step);
       setSelected(target);
       setError(undefined);
       setFeedback("");
@@ -514,7 +514,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     continuing.current = true;
     setSubmitting(true);
     try {
-      if (!authoritative.complete && (dirty || flight.current))
+      if (!authoritative.complete && savesDrafts(step) && (dirty || flight.current))
         await persist("draft", step);
       let result = authoritative.complete
         ? authoritative
@@ -569,7 +569,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     setSubmitting(true);
     try {
       if (flight.current) await flight.current;
-      if (!authoritative.complete && (dirty || flight.current))
+      if (!authoritative.complete && savesDrafts(step) && (dirty || flight.current))
         await persist("draft", step);
       navigate("/", { replace: true });
       requestAnimationFrame(() =>
@@ -702,9 +702,6 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           else if (retryOperation.current) retryOperation.current();
           else void advance();
         }}
-        persistIdentity={() =>
-          persist("draft", "identity").then(() => undefined)
-        }
         beforeStoreSave={() =>
           persist("draft", "storefront").then(() => undefined)
         }
@@ -852,18 +849,8 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
               onUploading={setPhotoUploading}
             />
           )}
-          {step === "identity" && (
-            <AccountIdentity
-              onboarding
-              beforeStart={() =>
-                persist("draft", "identity").then(() => undefined)
-              }
-            />
-          )}
-          {(step === "seller-agreement" || step === "storefront") && (
+          {step === "storefront" && (
             <SellerSetup
-              key={step}
-              step={step}
               draft={input.storefront}
               onDraft={(storefront) =>
                 setInput((previous) => ({ ...previous, storefront }))
@@ -887,7 +874,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       </div>
       <footer className="setup-save-footer">
         <div className="setup-feedback small muted" role="status">
-          {saving ? "Saving…" : feedback}
+          {savesDrafts(step) && saving ? "Saving…" : feedback}
         </div>
         <div className="actions">
           {state.steps.findIndex((item) => item.id === step) > 0 && (
@@ -913,12 +900,19 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
             <button
               className="button"
               disabled={saving || photoUploading || !canAdvance}
+              aria-busy={submitting || undefined}
               onClick={() => void advance()}
             >
-              {step === "finish" ? "Finish Setup" : "Continue"}
+              {submitting ? (
+                <Pending />
+              ) : step === "finish" ? (
+                "Finish Setup"
+              ) : (
+                "Continue"
+              )}
             </button>
           )}
-          {dirty && !blocked && (
+          {dirty && !blocked && savesDrafts(step) && (
             <button
               className="button subtle"
               disabled={saving || photoUploading}
@@ -988,7 +982,6 @@ function FoundrySetupView({
   advance,
   back,
   retry,
-  persistIdentity,
   beforeStoreSave,
   refresh,
   onChildBusy,
@@ -1012,7 +1005,6 @@ function FoundrySetupView({
   advance: () => Promise<void>;
   back: () => void;
   retry: () => void;
-  persistIdentity: () => Promise<void>;
   beforeStoreSave: () => Promise<void>;
   refresh: () => Promise<unknown>;
   onChildBusy: (pending: boolean) => void;
@@ -1023,7 +1015,6 @@ function FoundrySetupView({
     [emailError, setEmailError] = useState(false),
     [emailSent, setEmailSent] = useState(false);
   const body = useRef<HTMLDivElement>(null);
-  const [identityActions, setIdentityActions] = useState<HTMLSpanElement | null>(null);
   const heading =
     step === "goals"
       ? "What Would You Like to Do?"
@@ -1045,12 +1036,9 @@ function FoundrySetupView({
     ? undefined
     : step === "storefront"
       ? "onboarding-storefront-form"
-      : step === "seller-agreement" &&
-          !state.steps.find((item) => item.id === step)?.complete
-        ? "onboarding-seller-agreement"
-        : step === "profile"
-          ? "onboarding-profile-form"
-          : undefined;
+      : step === "profile"
+        ? "onboarding-profile-form"
+        : undefined;
   const hasFieldError = Object.keys(errors).some((key) =>
     ["name", "handle", "timezone", "visibility", "goals"].includes(key),
   );
@@ -1278,17 +1266,9 @@ function FoundrySetupView({
               )}
             </>
           )}
-          {step === "identity" && (
-            <AccountIdentity
-              onboarding
-              beforeStart={persistIdentity}
-              onboardingActionTarget={identityActions}
-            />
-          )}
-          {(step === "seller-agreement" || step === "storefront") && (
+          {step === "storefront" && (
             <SellerSetup
-              key={`${step}:${reloadGeneration}`}
-              step={step}
+              key={reloadGeneration}
               draft={input.storefront}
               onDraft={(storefront) =>
                 setInput((previous) => ({ ...previous, storefront }))
@@ -1332,7 +1312,6 @@ function FoundrySetupView({
         <span className="sr-only" role="status">
           {saving ? "Saving…" : feedback}
         </span>
-        {step === "identity" && <span className="setup-verification-actions" ref={setIdentityActions} />}
         <button
           className="button"
           type={form ? "submit" : "button"}
@@ -1474,8 +1453,8 @@ function SetupProfile({
     </div>
   );
 }
+/** The storefront step: a storefront for free products. Paid selling is set up later, on demand. */
 function SellerSetup({
-  step,
   draft,
   onDraft,
   beforeSave,
@@ -1485,7 +1464,6 @@ function SellerSetup({
   errors,
   error,
 }: {
-  step: "seller-agreement" | "storefront";
   draft?: { name: string; handle: string };
   onDraft: (value: { name: string; handle: string }) => void;
   beforeSave: () => Promise<void>;
@@ -1496,12 +1474,9 @@ function SellerSetup({
   error?: Error;
 }) {
   const person = usePerson()!,
-    state = useExpansion(`onboarding-seller:${person.id}:${step}`, () =>
+    state = useExpansion(`onboarding-seller:${person.id}:storefront`, () =>
       marketplaceServices.account(),
     );
-  // This step is mounted only after the server permits storefront setup. Start
-  // the shared country resource alongside account loading, not after it.
-  useExpansion("market-seller-countries", () => marketplaceServices.countries(), { enabled: step === "storefront", maxAge: 3600000 });
   useEffect(() => {
     onPendingChange?.(!state.data && !state.error);
     return () => onPendingChange?.(false);
@@ -1525,18 +1500,7 @@ function SellerSetup({
         )}
       </>
     );
-  return step === "seller-agreement" ? (
-    <SellerIdentity
-      onboarding
-      account={state.data}
-      onPendingChange={onPendingChange}
-      onSaved={async () => {
-        await state.refresh();
-        await refresh();
-        onContinue?.();
-      }}
-    />
-  ) : (
+  return (
     <StorefrontForm
       onboarding
       store={state.data.stores.find((store) => store.permission === "owner")}

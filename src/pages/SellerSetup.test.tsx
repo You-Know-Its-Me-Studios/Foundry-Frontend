@@ -17,10 +17,15 @@ beforeEach(()=>{Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});host=d
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();});
 const input={name:"Saved Store",handle:"saved-store"};
 const render=async(props:Partial<Parameters<typeof StorefrontForm>[0]>={})=>{await act(async()=>root.render(<StorefrontForm onboarding canCreate onSaved={async()=>{}} initialDraft={input} {...props}/>));};
-it("keeps the country selector disabled while loading and preserves its selection after a refresh failure",async()=>{
- await render();let select=host.querySelector("select")!;expect(select.disabled).toBe(true);expect(select.textContent).toContain("Loading Countries");
- fixture.countries=["US","GB"];await render();select=host.querySelector("select")!;await act(async()=>{select.value="GB";select.dispatchEvent(new Event("change",{bubbles:true}));});
- fixture.countryError=new Error("Countries could not load. Retry.");await render();expect(host.querySelector("select")!.value).toBe("GB");expect(host.querySelector("select")!.disabled).toBe(true);expect(host.textContent).toContain("Retry");
+it("creates a storefront for free products without identity, agreement or payment setup",async()=>{
+ fixture.save.mockResolvedValueOnce({id:"new-store",...input,revision:1});const saved:string[]=[];
+ await render({onboarding:false,onSaved:async(id)=>{saved.push(id);}});
+ expect(host.querySelector("select")).toBeNull();
+ expect(host.textContent).not.toMatch(/Verify Identity|Seller Agreement|Payment Setup/);
+ const create=[...host.querySelectorAll<HTMLButtonElement>("button")].find(button=>button.textContent==="Create Storefront")!;
+ expect(create.disabled).toBe(false);
+ await act(async()=>{host.querySelector("form")!.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));});
+ expect(fixture.save).toHaveBeenCalledTimes(1);expect(saved).toEqual(["new-store"]);
 });
 it("focuses the invalid storefront field, preserves values, and waits for completion on retry",async()=>{
  fixture.ready=true;const order:string[]=[];

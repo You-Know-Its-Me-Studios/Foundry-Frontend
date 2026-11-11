@@ -410,6 +410,34 @@ export function Loading({ label = "Opening Alloy…" }: { label?: string }) {
     </div>
   );
 }
+/** A content-area placeholder sized like a page, used while the screen's own
+ * context is not yet known. Navigation around it stays usable. */
+export function PagePending({ label }: { label: string }) {
+  return (
+    <div className="alloy-page alloy-page-pending" role="status" aria-busy="true">
+      <span className="alloy-sr">{label}</span>
+      <div className="alloy-skeleton" aria-hidden="true"><i /><i /><i /><i /></div>
+    </div>
+  );
+}
+/** The shell's own grid before the account is known, so the arriving shell
+ * replaces placeholders in place rather than a blank or centered gate.
+ * `children` (a failure and its retry) replaces the placeholder content. */
+export function ShellPending({ label, children }: { label: string; children?: ReactNode }) {
+  return (
+    <div className="alloy-app alloy-layout alloy-layout-pending">
+      <span className="alloy-shell-brand"><img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} /><span>alloy</span></span>
+      <div className="alloy-toolbar alloy-context-toolbar" aria-hidden="true" />
+      <div className="alloy-sidebar" aria-hidden="true" />
+      <div className="alloy-sidebar-account" aria-hidden="true" />
+      <div className="alloy-content">
+        <main id="alloy-main" className="alloy-main" tabIndex={-1}>
+          {children || <PagePending label={label} />}
+        </main>
+      </div>
+    </div>
+  );
+}
 export function Empty({
   title,
   children,

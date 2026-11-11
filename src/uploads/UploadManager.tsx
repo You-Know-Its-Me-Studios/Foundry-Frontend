@@ -1,10 +1,11 @@
 import { fileInspectionLabel, type InspectedFile } from "../domain/file-inspection";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { CloudArrowUp, File as FileIcon, X, ArrowClockwise, Check, ArrowSquareOut } from "@phosphor-icons/react";
+import { CloudArrowUp, File as FileIcon, X, ArrowClockwise, Check, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { Modal, ErrorBox } from "../components/ui";
-import { safeApplicationDestination } from "../domain/application";
+import { safeApplicationDestination, type Application } from "../domain/application";
+import { MY_FILES_DESTINATION, type UploadDestination } from "../domain/uploads";
 import { useUploads, uploadFiles } from "./hooks";
 import { uploadStatusLabel, uploadManager } from "./manager";
 import "./uploads.css";
@@ -36,7 +37,7 @@ export function UploadManagerHost() {
     const allowed = accept.split(",").map(value => value.trim().toLowerCase());
     if (files.some(file => !allowed.some(type => type.startsWith(".") ? file.name.toLowerCase().endsWith(type) : type.endsWith("/*") ? file.type.toLowerCase().startsWith(type.slice(0, -1)) : file.type.toLowerCase() === type))) { setError(new Error("Choose a supported file type for this destination.")); return; }
     const current = ++selection.current; selectionBusy.current = true; setSelecting(true);
-    void Promise.resolve().then(() => picker ? picker.choose(files) : uploadFiles(files, file => services.media.upload(file, { folderId: null, destination: { key: "my-files:root", label: "My Files", href: application === "alloy" ? "/alloy/files" : "/workspace/files" } }))).catch(cause => { if (selection.current === current) setError(cause instanceof Error ? cause : new Error("The upload failed. Retry it in the queue.")); }).finally(() => { if (selection.current === current) { selectionBusy.current = false; setSelecting(false); } });
+    void Promise.resolve().then(() => picker ? picker.choose(files) : uploadFiles(files, file => services.media.upload(file, { folderId: null, destination: MY_FILES_DESTINATION }))).catch(cause => { if (selection.current === current) setError(cause instanceof Error ? cause : new Error("The upload failed. Retry it in the queue.")); }).finally(() => { if (selection.current === current) { selectionBusy.current = false; setSelecting(false); } });
   };
   useEffect(() => { selection.current++; selectionBusy.current = false; setError(undefined); setSelecting(false); }, [picker, application, profileId]);
   useEffect(() => { if (picker) { const files = uploadManager.takeInitialFiles(picker); if (files.length) addFiles(files); } }, [picker]);
@@ -48,7 +49,7 @@ export function UploadManagerHost() {
       {jobs.length ? <section className="upload-queue" aria-label="Upload Queue">{jobs.map(job => <article className={`upload-queue-row upload-${job.status.toLowerCase().replaceAll(" ", "-")}`} key={job.id}>
         <FileIcon size={21} aria-hidden="true" /><div className="upload-queue-copy"><div className="upload-queue-name"><strong title={job.name}>{job.name}</strong><span>{fileSize(job.size)}</span></div>
           {["Uploading", "Processing", "Failed"].includes(job.status) && job.total > 0 && <progress value={job.loaded} max={job.total} aria-label={`${job.name} Transfer`} />}
-          <div className="upload-queue-status"><span>{job.status === "Uploaded" && <Check size={12} />}{job.status === "Uploaded" && job.result ? fileInspectionLabel(job.result as InspectedFile) : uploadStatusLabel(job.status)}</span><Link to={safeApplicationDestination(job.destination.href, application)} onClick={uploadManager.close}>{job.destination.label}<ArrowSquareOut size={12} /></Link></div>
+          <div className="upload-queue-status"><span>{job.status === "Uploaded" && <Check size={12} />}{job.status === "Uploaded" && job.result ? fileInspectionLabel(job.result as InspectedFile) : uploadStatusLabel(job.status)}</span><DestinationLink destination={job.destination} application={application} /></div>
           {job.error && <p role={["Failed", "Inspection Failed", "Threat Detected"].includes(job.status) ? "alert" : "status"}>{job.error}</p>}
           {job.status === "Review Required" && <Link to="/help" onClick={uploadManager.close}>Help &amp; Support</Link>}
           {job.status === "Cancelled" && <small>The transfer stopped. A finalized file may remain in My Files.</small>}
@@ -58,4 +59,12 @@ export function UploadManagerHost() {
       <footer className="upload-manager-footer"><span>{fileSize(loaded)} of {fileSize(total)} Transferred</span><button type="button" className="button subtle" disabled={!jobs.some(job => ["Queued", "Uploading", "Processing"].includes(job.status))} onClick={() => uploadManager.cancelAll(application, profileId)}>Cancel All</button><button type="button" className="button subtle" disabled={!completed} onClick={() => uploadManager.clearCompleted(application, profileId)}>Clear Completed</button></footer>
     </div>
   </Modal>;
+}
+
+/** Destinations in the current application open in place. Alloy uploads that land in
+ * Foundry's My Files open Foundry in a new tab, keeping the Alloy session in place. */
+function DestinationLink({ destination, application }: { destination: UploadDestination; application: Application }) {
+  if (application === "alloy" && /^\/workspace(?:\/|$)/.test(destination.href))
+    return <Link to={safeApplicationDestination(destination.href, "foundry")} target="_blank" rel="noopener noreferrer" onClick={uploadManager.close}>{destination.label}<ArrowUpRight size={12} /><span className="sr-only"> in a New Tab</span></Link>;
+  return <Link to={safeApplicationDestination(destination.href, application)} onClick={uploadManager.close}>{destination.label}<ArrowRight size={12} /></Link>;
 }

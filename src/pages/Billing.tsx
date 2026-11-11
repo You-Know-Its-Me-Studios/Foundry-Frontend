@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import "../foundry-commerce.css";
 import { PageNavigation } from "../components/PageNavigation";
+import { Tabs, TabPanel } from "../components/Tabs";
 import { PricingCard } from "@/components/ui/bento-pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
@@ -44,15 +45,17 @@ export function Billing() {
   const { application, toast } = useApp();
   const [params, setParams] = useSearchParams();
   const tabs = [
-    ["orders", "Purchase History"],
-    ["refunds", "Refund Requests"],
-    ["credits", "Project Bid Ledger"],
-    ["creator", "Creator Payments"],
+    { value: "plan", label: "Your Plan" },
+    { value: "orders", label: "Purchase History" },
+    { value: "refunds", label: "Refund Requests" },
+    { value: "credits", label: "Project Bid Ledger" },
+    { value: "creator", label: "Creator Payments" },
   ] as const;
-  const tab = tabs.some(([key]) => key === params.get("tab"))
-    ? params.get("tab")!
-    : "orders";
-  const selectTab = (value: string) => {
+  type BillingTab = (typeof tabs)[number]["value"];
+  // A checkout return shows the order it concerns; every other visit opens Your Plan.
+  const tab: BillingTab = tabs.find((item) => item.value === params.get("tab"))?.value
+    || (params.has("checkout") || params.has("cancelled") ? "orders" : "plan");
+  const selectTab = (value: BillingTab) => {
     const next = new URLSearchParams(params);
     next.set("tab", value);
     next.delete("page");
@@ -130,7 +133,6 @@ export function Billing() {
             ? "Renewal is scheduled. The next paid period depends on successful renewal."
             : "This subscription is recorded as active, but another funded period has not been confirmed."
           : "Subscription payment or setup is pending. Future renewal and benefit grants have not been confirmed.";
-  const planDetails = useRef<HTMLDetailsElement>(null);
   const periodLabel = fundedThrough
     ? fundedPeriodCurrent
       ? sub?.cancelAtPeriodEnd || sub?.status === "cancelled"
@@ -154,81 +156,16 @@ export function Billing() {
         tier={sub?.fundedTerms?.membership?.benefits.id}
       />
       <UsageWarnings />
-      {a && (
-        <section
-          className="billing-account-summary"
-          aria-label="Current Account Summary"
-        >
-          <div>
-            <h2>
-              {a.entitlements.fullAccess
-                ? "Full Access"
-                : a.entitlements.plus
-                  ? sub?.fundedTerms?.membership?.benefits.name ||
-                    "Legacy Foundry Plus"
-                  : "Free"}
-            </h2>
-            <p>
-              {a.entitlements.fullAccess
-                ? "Complimentary"
-                : sub
-                  ? label(sub.status)
-                  : "Active"}
-              {sub?.cancelAtPeriodEnd && " · Renewal Canceled"}
-              {sub?.fundedTerms?.renewalPrice !== undefined &&
-                ` · ${dollars(sub.fundedTerms.renewalPrice)} / ${sub.plan === "annual" ? "year" : "month"} before tax`}
-            </p>
-            {sub && (
-              <p>
-                {periodLabel}:{" "}
-                <DateLabel value={fundedThrough || sub.paidThrough} />
-              </p>
-            )}
-          </div>
-          <div>
-            <span className="small muted">Project Bids</span>
-            <strong>
-              {a.entitlements.introductionsUnlimited
-                ? "Included"
-                : a.entitlements.introductions.toLocaleString()}
-            </strong>
-          </div>
-          <button
-            className="button subtle"
-            type="button"
-            aria-controls="billing-plan-details"
-            onClick={() => {
-              if (!planDetails.current) return;
-              planDetails.current.open = true;
-              planDetails.current.querySelector("summary")?.focus();
-            }}
-          >
-            Manage Membership
-          </button>
-        </section>
-      )}
-      <nav
+      <Tabs
+        id="billing"
+        label="Billing Sections"
         className="tab-bar commerce-billing-tabs"
-        aria-label="Billing Sections"
-      >
-        {tabs.map(([key, title]) => (
-          <button
-            key={key}
-            className={tab === key ? "active" : ""}
-            aria-pressed={tab === key}
-            onClick={() => selectTab(key)}
-          >
-            {title}
-          </button>
-        ))}
-      </nav>
+        items={tabs}
+        value={tab}
+        onChange={selectTab}
+      />
       {a && (
-        <details
-          ref={planDetails}
-          className="billing-plan-details"
-          id="billing-plan-details"
-        >
-          <summary>Plan, Allowances & Management</summary>
+        <TabPanel id="billing" value="plan" active={tab === "plan"}>
           <div className="billing-summary">
             <PricingCard
               titleBadge={
@@ -259,12 +196,11 @@ export function Billing() {
                     {a.entitlements.fullAccess && (
                       <>Existing Foundry membership · {label(sub.status)} · </>
                     )}
-                    {label(sub.plan)} ·{" "}
-                    {fundedThrough
-                      ? fundedPeriodCurrent
-                        ? "Current Funded Period Ends"
-                        : "Last Funded Period Ended"
-                      : "Recorded Subscription Period Ends"}{" "}
+                    {label(sub.plan)}
+                    {sub.fundedTerms?.renewalPrice !== undefined &&
+                      ` · ${dollars(sub.fundedTerms.renewalPrice)} / ${sub.plan === "annual" ? "year" : "month"} before tax`}
+                    {" · "}
+                    {periodLabel}{" "}
                     <DateLabel value={fundedThrough || sub.paidThrough} />
                   </p>
                   <p>{renewalExplanation}</p>
@@ -344,18 +280,15 @@ export function Billing() {
                         Cancel Membership
                       </button>
                     )}
+                    <Link className="text-link" to="/pricing">
+                      Compare Memberships
+                    </Link>
                   </div>
                 </>
               ) : !a.entitlements.fullAccess ? (
-                <>
-                  <p>
-                    Your profile, projects, applications and existing
-                    conversations remain available on Free.
-                  </p>
-                  <Link className="text-link" to="/pricing">
-                    Compare memberships
-                  </Link>
-                </>
+                <Link className="text-link" to="/pricing">
+                  Compare Memberships
+                </Link>
               ) : null}
             </PricingCard>
             <PricingCard
@@ -427,7 +360,7 @@ export function Billing() {
               </p>
             </PricingCard>
           </div>
-        </details>
+        </TabPanel>
       )}
       <DataState
         loading={state.loading}
@@ -456,7 +389,7 @@ export function Billing() {
             )}
 
             <ErrorBox error={task.error} />
-            <section className="billing-section" hidden={tab !== "orders"}>
+            <TabPanel id="billing" value="orders" active={tab === "orders"} keepMounted className="billing-section">
               <h2 className="sr-only">Purchase History</h2>
               {!a.orders.length ? (
                 <Empty
@@ -613,18 +546,17 @@ export function Billing() {
                   ))}
                 </div>
               )}
-            </section>
-            {!a.refunds.length && tab === "refunds" && (
-              <Empty
-                icon="products"
-                title="No Refund Requests"
-                body="Your refund requests and their current outcomes appear here."
-              />
-            )}
-            {a.refunds.length > 0 && (
-              <section className="billing-section" hidden={tab !== "refunds"}>
-                <h2 className="sr-only">Refund Requests</h2>
-                {a.refunds.map((r) => {
+            </TabPanel>
+            <TabPanel id="billing" value="refunds" active={tab === "refunds"} keepMounted className="billing-section">
+              <h2 className="sr-only">Refund Requests</h2>
+              {!a.refunds.length ? (
+                <Empty
+                  icon="products"
+                  title="No Refund Requests"
+                  body="Your refund requests and their current outcomes appear here."
+                />
+              ) : (
+                a.refunds.map((r) => {
                   const order =
                     r.order || a.orders.find((o) => o.id === r.orderId);
                   return (
@@ -667,10 +599,10 @@ export function Billing() {
                         )}
                     </article>
                   );
-                })}
-              </section>
-            )}
-            <section className="billing-section" hidden={tab !== "credits"}>
+                })
+              )}
+            </TabPanel>
+            <TabPanel id="billing" value="credits" active={tab === "credits"} keepMounted className="billing-section">
               <h2>Project Bid Ledger</h2>
               {!a.credits.length ? (
                 <p>No project bid activity yet.</p>
@@ -701,11 +633,11 @@ export function Billing() {
                   ))}
                 </div>
               )}
-            </section>
+            </TabPanel>
           </>
         )}
       </DataState>
-      {a?.pagination && (
+      {a?.pagination && tab !== "plan" && tab !== "creator" && (
         <PageNavigation
           page={a.pagination.page}
           pageSize={a.pagination.pageSize}
@@ -724,14 +656,14 @@ export function Billing() {
         />
       )}
       {a && (
-        <div hidden={tab !== "creator"}>
+        <TabPanel id="billing" value="creator" active={tab === "creator"} keepMounted>
           <CreatorPayments seller={a.seller} refresh={state.refresh} />
           {(a.seller.status === "ready" ||
             a.seller.hasHistory ||
             a.orders.some((order) => order.sellerId === person?.id)) && (
             <StorePayouts />
           )}
-        </div>
+        </TabPanel>
       )}
       <footer className="commerce-billing-help">
         <p>Access and refunds follow each order's current status.</p>

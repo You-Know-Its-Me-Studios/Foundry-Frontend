@@ -75,7 +75,7 @@ export function SavedItems() {
             key={id}
             className={tab === id ? "active" : ""}
             aria-pressed={tab === id}
-            onClick={() => setParams({ tab: id })}
+            onClick={() => setParams({ tab: id }, { preventScrollReset: true })}
           >
             {label}
           </button>

@@ -33,6 +33,8 @@ export type CourseOverview = {
   exercises: Pick<CourseExercise, "id" | "title" | "lessonId" | "feedback">[];
   materials?: { validationInstruction: string; downloadIds: string[]; downloadNames?: Record<string, string> };
   entitled: boolean; enrolled: boolean; preview: boolean; creator?: { id: string; name: string; handle: string };
+  /** The viewer's Plus/Pro membership includes this paid course through a creator partnership. */
+  subscriptionIncluded?: boolean;
 };
 export const newCourseLesson = (): CourseLesson => ({ id: crypto.randomUUID(), title: "", body: { type: "doc", content: [{ type: "paragraph" }] } });
 export const newCourseQuestion = (): CourseQuestion => ({ id: crypto.randomUUID(), kind: "single", prompt: "", choices: [{ id: crypto.randomUUID(), text: "" }, { id: crypto.randomUUID(), text: "" }], correctIds: [], explanation: "", lessonIds: [] });

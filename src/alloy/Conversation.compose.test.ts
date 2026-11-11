@@ -213,11 +213,12 @@ it("changes recipient selection without navigating or sending and deliberately o
   expect(mocks.create).toHaveBeenCalledWith({ kind: "group", participantIds: ["bob", "jane"], subject: "", clientId: expect.any(String) });
 });
 
-it("preserves the Flux recipient deep link without sending a prompt", async () => {
+it("sends an older Flux recipient link to the Flux page without showing the composer or creating anything", async () => {
   await act(async () => render("/alloy/messages/new?to=flux-ai"));
-  expect(mocks.flux).toHaveBeenCalledOnce();
+  expect(pathname).toBe("/alloy/flux");
+  expect(container.textContent).not.toContain("New Conversation");
+  expect(mocks.flux).not.toHaveBeenCalled();
   expect(mocks.personLookup).not.toHaveBeenCalled();
   expect(mocks.create).not.toHaveBeenCalled();
   expect(mocks.direct).not.toHaveBeenCalled();
-  expect(pathname).toBe("/alloy/messages/private-flux");
 });

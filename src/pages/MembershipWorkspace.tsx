@@ -385,8 +385,9 @@ const blankContent = (kind: TemplateContent["kind"]): TemplateContent =>
       : kind === "board"
         ? {
             kind,
-            columns: ["backlog", "in-progress", "in-review", "done"].map(
-              (key) => ({ key, title: key.replaceAll("-", " ") }),
+            // Blank titles show the standard names as placeholders and save as those names.
+            columns: (["backlog", "in-progress", "in-review", "done"] as const).map(
+              (key) => ({ key, title: "" }),
             ),
             tasks: [],
           }

@@ -153,7 +153,7 @@ export function WorkspaceProjects() {
                 next.set("tab", t);
                 next.delete("page");
                 return next;
-              })
+              }, { preventScrollReset: true })
             }
           >
             {t === "all" ? "All Projects" : controlLabel(t)}
@@ -315,7 +315,7 @@ export function Settings() {
       const next = new URLSearchParams(p);
       next.set("tab", destination);
       return next;
-    });
+    }, { preventScrollReset: true });
     setFocusTarget({ key, tab: destination });
   };
   const validate = () => {
@@ -409,7 +409,7 @@ export function Settings() {
       )}
       <SectionNavigation label="Profile Sections" value={tab}
         items={["profile", "portfolio", "experience", "availability", "privacy", ...(isDemoMode ? ["account"] : [])].map(value => ({ value, label: value === "portfolio" ? "Work Samples" : value === "privacy" ? "Privacy & Visibility" : value.charAt(0).toUpperCase() + value.slice(1) }))}
-        onChange={value => setParams(previous => { const next = new URLSearchParams(previous); next.set("tab", value); next.delete("page"); return next; })}
+        onChange={value => setParams(previous => { const next = new URLSearchParams(previous); next.set("tab", value); next.delete("page"); return next; }, { preventScrollReset: true })}
       />
       <form
         id="foundry-profile-form"

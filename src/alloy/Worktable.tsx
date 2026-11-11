@@ -2,6 +2,7 @@ import { alloyPath } from "../domain/origins";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useUploadDestination, useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
+import { MY_FILES_DESTINATION } from "../domain/uploads";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import { useSearchParams } from "react-router-dom";
@@ -22,7 +23,9 @@ import {
   MagnifyingGlassPlus,
   Plus,
   X,
+  Anchor as AnchorIcon,
 } from "@phosphor-icons/react";
+import { ActionPopover } from "./ActionPopover";
 import { ResponsiveMedia, useMediaSource } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { useApp, usePerson } from "../app/state";
@@ -71,7 +74,7 @@ export function HubWorkbenchCollection({ communityId, artifacts, rooms = [], peo
   const [query, setQuery] = useState(params.get("q") || "");
   const roomId = params.get("roomId") || "";
   useEffect(() => setQuery(params.get("q") || ""), [params]);
-  const filter = (name: string, value: string) => setParams(current => { const next = new URLSearchParams(current); value ? next.set(name, value) : next.delete(name); next.delete("after"); return next; });
+  const filter = (name: string, value: string) => setParams(current => { const next = new URLSearchParams(current); value ? next.set(name, value) : next.delete(name); next.delete("after"); return next; }, { preventScrollReset: true });
   const canAdd = rooms.some(room => room.permissions.send);
   const context = new URLSearchParams({ view: "work", ...(params.get("q") ? { q: params.get("q")! } : {}), ...(roomId ? { roomId } : {}) });
   const returnTo = alloyPath(`/alloy/communities/${communityId}?${context}`);
@@ -203,7 +206,7 @@ export function ArtifactCreator({
                   : "The first file attaches to this contribution; additional files are saved in My Files. UTF-8 plain text or Markdown files."
               }
             >
-              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "New Workbench Contribution", accept: kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", hint: `The first file attaches to this contribution; additional files are saved in My Files. ${kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`, choose: files => selectUploadFiles(upload.run, () => uploadFiles(files, (file, index) => services.media.upload(file, { destination: index === 0 ? { key: uploadDestination, label: "New Workbench Contribution", href: alloyPath(`/alloy/messages/${conversationId}?uploadWork=${kind}`), replace: true } : { key: "my-files:root", label: "My Files", href: alloyPath("/alloy/files") } }))) })}>Upload File(s)</button>
+              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "New Workbench Contribution", accept: kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", hint: `The first file attaches to this contribution; additional files are saved in My Files. ${kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`, choose: files => selectUploadFiles(upload.run, () => uploadFiles(files, (file, index) => services.media.upload(file, { destination: index === 0 ? { key: uploadDestination, label: "New Workbench Contribution", href: alloyPath(`/alloy/messages/${conversationId}?uploadWork=${kind}`), replace: true } : MY_FILES_DESTINATION }))) })}>Upload File(s)</button>
             </Field>
           )}
           {media && <p className="alloy-muted">{media.name} uploaded</p>}
@@ -422,6 +425,7 @@ export function Worktable({
           {["image", "text", "code"].includes(artifact.kind) && <button type="button" className="alloy-secondary" disabled={versions.length < 2} onClick={() => chooseComparison(versions.filter(item => item.id !== version.id).at(-1)?.id || "")}>Compare Iterations</button>}
           </div>
           <div className="alloy-actions">
+            {conversation.permissions.pinMessages && <AnchorContribution conversationId={conversation.id} artifactId={artifact.id} title={artifact.title} />}
             {version.mediaId && <button type="button" className="alloy-icon" aria-label="Download Contribution" disabled={urlAction.pending} onClick={() => void urlAction.run(download)}><DownloadSimple size={22} /></button>}
             {artifact.kind === "image" && (
               <>
@@ -965,7 +969,7 @@ function VersionCreator({
             </Field>
           ) : (
             <Field label="Updated File" hint="The first file attaches to this iteration; additional files are saved in My Files.">
-              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "Workbench Iteration", accept: artifact.kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", hint: `The first file attaches to this iteration; additional files are saved in My Files. ${artifact.kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`, choose: files => selectUploadFiles(upload.run, () => uploadFiles(files, (file, index) => services.media.upload(file, { destination: index === 0 ? { key: uploadDestination, label: "Workbench Iteration", href: alloyPath(`/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`), replace: true } : { key: "my-files:root", label: "My Files", href: alloyPath("/alloy/files") } }))) })}>Upload File(s)</button>
+              <button type="button" className="alloy-secondary" disabled={upload.pending} onClick={() => openPicker({ destination: "Workbench Iteration", accept: artifact.kind === "image" ? "image/png,image/jpeg,image/webp,image/gif" : "text/plain,text/markdown,.txt,.md", hint: `The first file attaches to this iteration; additional files are saved in My Files. ${artifact.kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`, choose: files => selectUploadFiles(upload.run, () => uploadFiles(files, (file, index) => services.media.upload(file, { destination: index === 0 ? { key: uploadDestination, label: "Workbench Iteration", href: alloyPath(`/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`), replace: true } : MY_FILES_DESTINATION }))) })}>Upload File(s)</button>
             </Field>
           )}
           {name && <p>{name} uploaded</p>}
@@ -988,4 +992,27 @@ function VersionCreator({
       </form>
     </section>
   );
+}
+
+/** Saves this contribution to the conversation's Anchors under the chosen category. */
+function AnchorContribution({ conversationId, artifactId, title }: { conversationId: string; artifactId: string; title: string }) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null), [saved, setSaved] = useState("");
+  const action = useAction();
+  const choose = (kind: "reference" | "decision" | "handoff", label: string) => {
+    setAnchor(null); setSaved("");
+    void action.run(async () => {
+      await alloyApi.pin(conversationId, { kind, title: title.trim().slice(0, 100) || "Contribution", body: "", artifactId });
+      setSaved(`Anchored as ${label}.`);
+    });
+  };
+  return <>
+    <button type="button" className="alloy-secondary" aria-haspopup="menu" aria-expanded={!!anchor} disabled={action.pending} onClick={event => { const trigger = event.currentTarget; setAnchor(current => current ? null : trigger); }}><AnchorIcon size={18} />{action.pending ? "Anchoring…" : "Anchor"}</button>
+    <ActionPopover title="Anchor Contribution" anchor={anchor} close={() => setAnchor(null)} menu align="end">
+      <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose("reference", "Reference")}>Anchor as Reference</button>
+      <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose("decision", "Decision")}>Anchor as Decision</button>
+      <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose("handoff", "Handoff")}>Anchor as Handoff</button>
+    </ActionPopover>
+    {saved && <span className="sr-only" role="status">{saved}</span>}
+    <ErrorNotice error={action.error} />
+  </>;
 }

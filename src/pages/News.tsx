@@ -27,7 +27,7 @@ export function News() {
         ? selected.filter((t) => t !== topic)
         : [...selected, topic]
       ).forEach((t) => next.append("topic", t));
-    setParams(next);
+    setParams(next, { preventScrollReset: true });
   };
   const go = (value: number) => {
     const next = new URLSearchParams(params);

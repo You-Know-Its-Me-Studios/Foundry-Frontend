@@ -8,12 +8,13 @@ import { shouldDismissOnEscape } from "./keyboardShortcuts";
 export function HeaderNavigation({
   pathname,
   open = false,
-  alloy = "/alloy",
+  alloy,
   unread = 0,
   unreadError,
 }: {
   pathname: string;
   open?: boolean;
+  /** Supplied only once the signed-in account is confirmed to have Alloy access. */
   alloy?: string;
   unread?: number;
   unreadError?: string;
@@ -51,22 +52,24 @@ export function HeaderNavigation({
               {title}
             </Link>
           ))}
-        <a
-          href={alloy}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="alloy-entry"
-          aria-label={`Alloy, opens in a new tab${unreadError ? ", Unread Count Unavailable" : unread ? `, ${unread} unread messages` : ""}`}
-          title={unreadError || "Open Alloy in a New Tab"}
-        >
-          <span>Alloy</span>
-          <ArrowUpRight size={15} aria-hidden="true" />
-          {unread > 0 && !unreadError && (
-            <span className="alloy-entry-unread" aria-hidden="true">
-              {unread > 99 ? "99+" : unread}
-            </span>
-          )}
-        </a>
+        {alloy && (
+          <a
+            href={alloy}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="alloy-entry"
+            aria-label={`Alloy, opens in a new tab${unreadError ? ", Unread Count Unavailable" : unread ? `, ${unread} unread messages` : ""}`}
+            title={unreadError || "Open Alloy in a New Tab"}
+          >
+            <span>Alloy</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
+            {unread > 0 && !unreadError && (
+              <span className="alloy-entry-unread" aria-hidden="true">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </a>
+        )}
       </nav>
       <nav className="secondary-navigation" aria-label="About Foundry">
         <NavLink to="/how-it-works">How It Works</NavLink>

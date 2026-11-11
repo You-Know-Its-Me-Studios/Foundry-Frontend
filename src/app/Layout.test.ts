@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   appLoading: false,
   loadError: undefined as string | undefined,
   mfaChallenge: undefined as { expiresAt: string; next: string } | undefined,
+  alloyAccess: undefined as { full: boolean; active: boolean; fluxConversationId?: string } | undefined,
 }));
 vi.mock("./state", async () => ({
   AppContext: (await import("react")).createContext(null),
@@ -39,6 +40,7 @@ vi.mock("./data", () => ({
 }));
 vi.mock("./expansion", () => ({ useExpansion: () => ({ data: undefined, loading: false, refresh: async () => {} }) }));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
+vi.mock("../alloy/access", async importOriginal => ({ ...await importOriginal<typeof import("../alloy/access")>(), useAlloyAccess: () => ({ data: state.alloyAccess, enabled: !!state.person, refresh: async () => {} }) }));
 import { Layout } from "./Layout";
 const render = (route: string, content = "Route Content") =>
   renderToStaticMarkup(
@@ -65,6 +67,7 @@ beforeEach(() => {
   state.appLoading = false;
   state.loadError = undefined;
   state.mfaChallenge = undefined;
+  state.alloyAccess = undefined;
 });
 it("keeps navigation available without presenting an unresolved account as signed out", () => {
   state.appLoading = true;
@@ -110,16 +113,26 @@ it("provides one primary navigation and one responsive control for public destin
   expect(html).not.toContain('aria-label="Workspace"');
   expect(html).not.toContain('workspace-nav"');
 });
-it("opens Alloy in a separate tab immediately after News and removes the retired workspace inbox", () => {
+const alloyLink = /<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/;
+it("opens Alloy in a separate tab for qualifying access and removes the retired workspace inbox", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
-  const html = render("/workspace/notifications");
-  expect(html).toMatch(
-    /<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/,
-  );
-  expect(html.indexOf('href="/news"')).toBeLessThan(
-    html.indexOf('href="/alloy"'),
-  );
-  expect(html).not.toContain('href="/workspace/messages"');
+  for (const access of [{ full: true, active: false }, { full: false, active: true }]) {
+    state.alloyAccess = access;
+    const html = render("/workspace/notifications");
+    expect(html).toMatch(alloyLink);
+    expect(html.indexOf('href="/learning"')).toBeLessThan(html.indexOf('href="/alloy"'));
+    expect(html).not.toContain('href="/workspace/messages"');
+  }
+});
+it("hides Alloy from visitors, from Free members without a grant, and while access is still loading", () => {
+  expect(render("/projects")).not.toContain('href="/alloy"');
+  state.person = { id: "member", name: "Member", avatar: "", moderator: false };
+  for (const access of [undefined, { full: false, active: false }, { full: false, active: false, fluxConversationId: "retained" }]) {
+    state.alloyAccess = access;
+    const html = render("/projects");
+    expect(html).not.toMatch(alloyLink);
+    expect(html).not.toContain("alloy-entry");
+  }
 });
 it("uses a horizontal header without retaining the retired rail containers", () => {
   const html = render("/projects");

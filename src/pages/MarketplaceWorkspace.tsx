@@ -1127,7 +1127,7 @@ export function MarketplaceAdministration() {
             key={key}
             className={collection === key ? "active" : ""}
             aria-pressed={collection === key}
-            onClick={() => setParams({ collection: key })}
+            onClick={() => setParams({ collection: key }, { preventScrollReset: true })}
           >
             {marketLabel(key)}
           </button>

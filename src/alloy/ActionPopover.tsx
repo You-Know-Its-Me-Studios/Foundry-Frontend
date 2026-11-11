@@ -11,6 +11,7 @@ export function ActionPopover({
   children,
   menu = false,
   placement = "auto",
+  align = "start",
   width: preferredWidth,
   className = "",
   topLayer = false,
@@ -21,6 +22,8 @@ export function ActionPopover({
   children: ReactNode;
   menu?: boolean;
   placement?: "auto" | "bottom";
+  /** Which edge of the trigger the surface lines up with. */
+  align?: "start" | "end";
   width?: number;
   className?: string;
   topLayer?: boolean;
@@ -50,7 +53,7 @@ export function ActionPopover({
       const minY = (viewport?.offsetTop || 0) + 16;
       const maxX = minX + (viewport?.width || window.innerWidth) - 32;
       const maxY = minY + (viewport?.height || window.innerHeight) - 32;
-      const width = Math.max(0, Math.min(preferredWidth ?? (menu ? 176 : 360), maxX - minX));
+      const width = Math.max(0, Math.min(preferredWidth ?? (menu ? 248 : 360), maxX - minX));
       node!.style.width = `${width}px`;
       const box = anchor!.getBoundingClientRect();
       const above = Math.max(0, box.top - 8 - minY);
@@ -61,7 +64,7 @@ export function ActionPopover({
       const available = Math.min(maxY - minY, useAbove ? above : below);
       const height = Math.min(fullHeight, Math.max(0, available));
       const top = useAbove ? box.top - 8 - height : box.bottom + 8;
-      node!.style.left = `${Math.max(minX, Math.min(box.left, maxX - width))}px`;
+      node!.style.left = `${Math.max(minX, Math.min(align === "end" ? box.right - width : box.left, maxX - width))}px`;
       node!.style.top = `${Math.max(minY, Math.min(top, maxY - height))}px`;
       scroll!.style.maxHeight = `${Math.max(0, available - 2)}px`;
     }
@@ -121,7 +124,7 @@ export function ActionPopover({
       if (restoreFocus && focusInside && anchor.isConnected)
         anchor.focus({ preventScroll: true });
     };
-  }, [anchor, host, menu, placement, preferredWidth, topLayer]);
+  }, [anchor, host, menu, placement, align, preferredWidth, topLayer]);
 
   if (!anchor || !host) return null;
   return createPortal(

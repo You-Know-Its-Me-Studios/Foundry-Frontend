@@ -1,7 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { SignedInDevices } from "../components/SignedInDevices";
-import { alloyPath } from "../domain/origins";
-import { AlloyAccountEditor } from "../alloy/Account";
+import { AccountEmailChange } from "../components/AccountEmailChange";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { CheckCircle, WarningCircle, GithubLogo, GoogleLogo, ShieldCheck } from "@phosphor-icons/react";
@@ -20,15 +19,14 @@ export function AccountSettings() {
   const task = useTask();
   const { refresh, application, providers, account: a } = useApp();
   const navigate = useNavigate(), location = useLocation();
-  const accountPath = application === "alloy" ? alloyPath("/alloy/settings/account") : "/workspace/account";
-  const securityPath = application === "alloy" ? alloyPath("/alloy/settings/security") : "/workspace/security";
+  const accountPath = "/workspace/account", securityPath = "/workspace/security";
   if (location.hash === "#identity" || new URLSearchParams(location.search).has("identity")) return <Navigate replace to={`${securityPath}${location.search}#identity`} />;
-  if (location.hash === "#agreements") return <Navigate replace to={application === "alloy" ? alloyPath("/alloy/settings/agreements") : "/workspace/agreements"} />;
+  if (location.hash === "#agreements") return <Navigate replace to="/workspace/agreements" />;
   return <AccountPage title="Account & Sign-In" body="Manage the account you use to sign in to Foundry and Alloy." className="foundry-account-settings">
 
     {a ? <div className="account-settings-columns">
       <div className="account-settings-primary">
-        {application === "alloy" && <AlloyAccountEditor refreshWorkspace={false} />}<section className="account-form-section"><h2>Email</h2><p className="account-email">{a.email}<span className="account-verification" data-verified={a.emailVerified}>{a.emailVerified ? <CheckCircle size={17} /> : <WarningCircle size={17} />}{a.emailVerified ? "Verified" : "Unverified"}</span></p><p className="muted">Used for sign-in, account recovery and required service notices.</p>{!a.emailVerified && <Link className="button subtle" to={authenticationPath("/verify-email", application, accountPath)}>Verify Email</Link>}</section>
+        <section className="account-form-section"><h2>Email</h2><p className="account-email">{a.email}<span className="account-verification" data-verified={a.emailVerified}>{a.emailVerified ? <CheckCircle size={17} /> : <WarningCircle size={17} />}{a.emailVerified ? "Verified" : "Unverified"}</span></p><p className="muted">Used for sign-in, account recovery and required service notices.</p>{!a.emailVerified && <Link className="button subtle" to={authenticationPath("/verify-email", application, accountPath)}>Verify Email</Link>}{a.emailVerified && <AccountEmailChange />}</section>
         <section className="account-form-section"><h2>Connected Accounts</h2><p className="muted">Use a connected provider to sign in to the same account.</p>
           <div className="account-provider-group">{(["google", "github"] as const).filter(provider => providers.includes(provider) || a.providers.includes(provider)).map(provider => <div className="account-provider-row" key={provider}>
             {provider === "google" ? <GoogleLogo size={22} /> : <GithubLogo size={22} />}<strong>{provider === "google" ? "Google" : "GitHub"}</strong>

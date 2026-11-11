@@ -3,6 +3,7 @@ import { FoundryHubCard } from "../components/FoundryHubCard";
 import { mergeView, useRelatedData } from "../app/data";
 import { PageNavigation } from "../components/PageNavigation";
 import { ResourceBundles } from "../components/ResourceBundles";
+import { CreatorPartnership } from "../partnerships/CreatorPartnership";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
@@ -191,6 +192,7 @@ function LegacyWorkHub({
           Promotions & Sponsorships
         </Link>
       ) : null}
+      {creator && !section && <CreatorPartnership />}
       {creator && kind === "resources" && <ResourceBundles />}
       {section === "teams" && (
         <p>

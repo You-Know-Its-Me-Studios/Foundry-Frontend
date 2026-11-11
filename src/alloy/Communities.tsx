@@ -210,12 +210,13 @@ export function Communities() {
   const query = params.get("q") || "", scope = params.get("view") === "joined" ? "joined" : "explore";
   const [input, setInput] = useState(query), [filtersOpen, setFiltersOpen] = useState(false);
   const action = useAction(refresh);
-  const filters = { q: query.trim() || undefined, template: params.get("type") || undefined, visibility: Object.hasOwn(membershipLabels, params.get("joining") || "") ? params.get("joining") as Community["visibility"] : undefined };
+  const joining = scope === "explore" && Object.hasOwn(discoveryJoiningLabels, params.get("joining") || "") ? params.get("joining") as keyof typeof discoveryJoiningLabels : undefined;
+  const filters = { q: query.trim() || undefined, template: params.get("type") || undefined, visibility: joining };
   const collection = scope === "joined" ? "hubs" : "discover";
   const results = useResource(signal => alloyApi.navigation(collection, filters, signal), `alloy-search:hubs:${scope}:${query}:${filters.template || ""}:${filters.visibility || ""}`, { searchOnly: true, enabled: !entry.loading });
   useEffect(() => setInput(query), [query]);
   function updateFilter(key: string, value: string) {
-    const next = new URLSearchParams(params); value ? next.set(key, value) : next.delete(key); setParams(next);
+    const next = new URLSearchParams(params); value ? next.set(key, value) : next.delete(key); setParams(next, { preventScrollReset: true });
   }
   async function moreSearch() {
     if (!results.data?.next) return;
@@ -236,10 +237,10 @@ export function Communities() {
           <MagnifyingGlass size={21} /><input aria-label="Search Hubs" placeholder="Search Hubs" maxLength={200} value={input} onChange={event => setInput(event.target.value)} />
           {input && <button type="button" className="alloy-icon" aria-label="Clear Hub Search" onClick={() => { setInput(""); updateFilter("q", ""); }}><X size={18} /></button>}
         </form>
-        <div className="alloy-hub-directory-scope" aria-label="Hub Collection">{([['explore', 'Explore'], ['joined', 'Your Hubs']] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={scope === value} onClick={() => updateFilter("view", value === "joined" ? value : "")}>{label}</button>)}</div>
+        <div className="alloy-hub-directory-scope" aria-label="Hub Collection">{([['explore', 'Explore'], ['joined', 'Your Hubs']] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={scope === value} onClick={() => { const next = new URLSearchParams(params); if (value === "joined") { next.set("view", value); next.delete("joining"); } else next.delete("view"); setParams(next, { preventScrollReset: true }); }}>{label}</button>)}</div>
         <button type="button" className="alloy-secondary" aria-expanded={filtersOpen} aria-controls="alloy-hub-filters" onClick={() => setFiltersOpen(value => !value)}><SlidersHorizontal size={20} />Filters</button>
       </div>
-      {filtersOpen && <div id="alloy-hub-filters" className="alloy-hub-directory-filters"><Field label="Hub Type"><Select value={params.get("type") || ""} onChange={event => updateFilter("type", event.target.value)}><option value="">All Types</option>{(home?.templates || []).map(template => <option key={template.id} value={template.id}>{template.name}</option>)}</Select></Field><Field label="Joining"><Select value={params.get("joining") || ""} onChange={event => updateFilter("joining", event.target.value)}><option value="">All Joining Options</option>{Object.entries(membershipLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></Field></div>}
+      {filtersOpen && <div id="alloy-hub-filters" className="alloy-hub-directory-filters"><Field label="Hub Type"><Select value={params.get("type") || ""} onChange={event => updateFilter("type", event.target.value)}><option value="">All Types</option>{(home?.templates || []).map(template => <option key={template.id} value={template.id}>{template.name}</option>)}</Select></Field>{scope === "explore" && <Field label="Joining"><Select value={joining || ""} onChange={event => updateFilter("joining", event.target.value)}><option value="">All Joining Options</option>{Object.entries(discoveryJoiningLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></Field>}</div>}
       <ErrorNotice error={paging.error || results.error || action.error} retry={() => void results.refresh()} />
       {results.loading && !results.data ? <Loading label={query ? "Searching Hubs…" : "Loading Hubs…"} /> : hubs.length ? (
         <div className="alloy-hub-cards">
@@ -254,7 +255,7 @@ export function Communities() {
           </article>)}
         </div>
       ) : !results.error && (
-        <Empty title={query || params.has("type") || params.has("joining") ? "No Hubs Match These Filters" : scope === "joined" ? "You Haven’t Joined a Hub Yet" : "Your Next Hub Starts Here"}>
+        <Empty title={query || params.has("type") || joining ? "No Hubs Match These Filters" : scope === "joined" ? "You Haven’t Joined a Hub Yet" : "Your Next Hub Starts Here"}>
           <p>
             Create a team, community, or study group. You can shape its rooms and
             roles as you go.
@@ -281,6 +282,8 @@ const permissionLabels: Record<string, string> = {
   manageMessages: "Moderate Messages",
 };
 const creationSteps = ["type", "details", "joining", "visibility", "review"] as const;
+/** Joining policies a non-member can act on from Explore. Invite-only Hubs are never listed. */
+const discoveryJoiningLabels = { public: "Open Joining", restricted: "Request to Join" } as const;
 type CreationStep = (typeof creationSteps)[number];
 const stepLabels: Record<CreationStep, string> = {
   type: "Type",
@@ -434,9 +437,12 @@ function SpaceCreation() {
   const selectedJoining = availableJoiningOptions.find(
     (option) => option.value === joiningPolicy,
   );
+  const inviteOnly = joiningPolicy === "invite-only";
+  const effectiveListing = inviteOnly ? "unlisted" : listingVisibility;
   const selectedListing = listingOptions.find(
-    (option) => option.value === listingVisibility,
+    (option) => option.value === effectiveListing,
   );
+  const activeSteps = creationSteps.filter(item => !(inviteOnly && item === "visibility"));
   const rawStep = query.get("step") || "type";
   const requestedStep: CreationStep = creationSteps.includes(
     rawStep as CreationStep,
@@ -462,9 +468,11 @@ function SpaceCreation() {
           ? "details"
           : ["visibility", "review"].includes(requestedStep) && !selectedJoining
             ? "joining"
-            : requestedStep === "review" && !selectedListing
-              ? "visibility"
-              : requestedStep;
+            : requestedStep === "visibility" && inviteOnly
+              ? "review"
+              : requestedStep === "review" && !selectedListing
+                ? "visibility"
+                : requestedStep;
   function go(next: CreationStep, replace = false) {
     setQuery(next === "type" ? {} : { step: next }, { replace });
   }
@@ -490,7 +498,7 @@ function SpaceCreation() {
       setJoiningError("Choose how people can join your hub.");
       return;
     }
-    go("visibility");
+    go(inviteOnly ? "review" : "visibility");
   }
   function continueVisibility(event: FormEvent) {
     event.preventDefault();
@@ -535,7 +543,7 @@ function SpaceCreation() {
               name: submitted.name.trim(),
               purpose: submitted.purpose,
               joiningPolicy: submitted.joiningPolicy,
-              listingVisibility: submitted.listingVisibility,
+              listingVisibility: submitted.joiningPolicy === "invite-only" ? "unlisted" : submitted.listingVisibility,
               template: submitted.template,
               accent: "#B5472E",
             });
@@ -596,11 +604,11 @@ function SpaceCreation() {
               : "Loading hub types…"}
       </p>}
       <ol className="alloy-creation-progress" aria-label="Creation Progress">
-        {creationSteps.map((item, index) => (
+        {activeSteps.map((item, index) => (
           <li
             key={item}
             data-current={step === item}
-            data-complete={index < creationSteps.indexOf(step)}
+            data-complete={index < activeSteps.indexOf(step)}
             aria-current={step === item ? "step" : undefined}
           >
             {index > 0 && (
@@ -608,7 +616,7 @@ function SpaceCreation() {
                 →
               </span>
             )}
-            <span className="alloy-creation-step-label"><span className="alloy-creation-step-mark" aria-hidden="true">{index < creationSteps.indexOf(step) ? <Check size={14} weight="bold" /> : index === creationSteps.indexOf(step) ? null : index + 1}</span>{stepLabels[item]}</span>
+            <span className="alloy-creation-step-label"><span className="alloy-creation-step-mark" aria-hidden="true">{index < activeSteps.indexOf(step) ? <Check size={14} weight="bold" /> : index + 1}</span>{stepLabels[item]}</span>
           </li>
         ))}
       </ol>
@@ -930,9 +938,9 @@ function SpaceCreation() {
             <section className="alloy-space-review-section">
               <header>
                 <h2>Visibility</h2>
-                {edit("visibility", "Edit visibility")}
+                {!inviteOnly && edit("visibility", "Edit visibility")}
               </header>
-              <div><strong>{selectedListing?.label || "Not set at creation."}</strong><p>{selectedListing?.description}</p></div>
+              <div><strong>{selectedListing?.label || "Not set at creation."}</strong><p>{inviteOnly ? "Invite-only Hubs are unlisted. People reach this Hub through an invitation." : selectedListing?.description}</p></div>
             </section>
             <section className="alloy-space-review-section">
               <header>

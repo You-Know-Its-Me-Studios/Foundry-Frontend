@@ -100,7 +100,7 @@ afterEach(async () => {
   host.remove();
   vi.useRealTimers();
 });
-async function render() {
+async function render(path = "/workspace/billing") {
   const data = emptyPublicView();
   data.session.profileId = "buyer";
   data.profiles = [{ id: "buyer", name: "Buyer" } as never];
@@ -115,7 +115,7 @@ async function render() {
       createElement(
         AppContext.Provider,
         { value: app as never },
-        createElement(MemoryRouter, {}, createElement(Billing)),
+        createElement(MemoryRouter, { initialEntries: [path] }, createElement(Billing)),
       ),
     ),
   );
@@ -177,27 +177,72 @@ it("does not promise current funded benefits from a cancellation flag without a 
   expect(host.textContent).not.toContain("current funded benefits continue");
 });
 
-it("keeps the account overview compact and opens management with keyboard focus", async () => {
+const tabs = () => Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tablist"][aria-label="Billing Sections"] [role="tab"]'));
+const selected = () => tabs().find(tab => tab.getAttribute("aria-selected") === "true")?.textContent;
+const panel = (value: string) => host.querySelector<HTMLElement>(`#billing-panel-${value}`)!;
+
+it("opens Your Plan first and keeps the whole plan summary in that one tab", async () => {
   await render();
-  const summary = host.querySelector('.billing-account-summary')!;
-  const details = host.querySelector<HTMLDetailsElement>('#billing-plan-details')!;
-  expect(summary.textContent).toContain('Legacy Foundry Plus');
-  expect(summary.textContent).toContain('Project Bids');
-  expect(summary.textContent).not.toContain('Monthly allowances');
-  expect(summary.querySelectorAll('.bento-pricing-card')).toHaveLength(0);
-  expect(details.open).toBe(false);
-  expect(summary.compareDocumentPosition(host.querySelector('[aria-label="Billing Sections"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  await act(() => summary.querySelector<HTMLButtonElement>('button')!.click());
-  expect(details.open).toBe(true);
-  expect(document.activeElement).toBe(details.querySelector('summary'));
-  expect(details.textContent).toContain('Manage Payment Method & Invoices');
-  expect(details.textContent).toContain('Cancel Membership');
+  expect(tabs().map(tab => tab.textContent)).toEqual(["Your Plan", "Purchase History", "Refund Requests", "Project Bid Ledger", "Creator Payments"]);
+  expect(selected()).toBe("Your Plan");
+  const plan = panel("plan");
+  expect(plan.hidden).toBe(false);
+  expect(plan.getAttribute("role")).toBe("tabpanel");
+  expect(plan.getAttribute("aria-labelledby")).toBe(tabs()[0].id);
+  for (const text of ["Legacy Foundry Plus", "Active", "Manage Payment Method & Invoices", "Cancel Membership", "Compare Memberships", "Project Bids", "Included", "Purchased / Adjusted", "Next Allowance Within This Paid Period", "Purchased project bids do not expire."])
+    expect(plan.textContent, text).toContain(text);
+  // The retired overview and expandable section are gone, so nothing repeats the plan elsewhere.
+  expect(host.querySelector(".billing-account-summary")).toBeNull();
+  expect(host.querySelector("details.billing-plan-details, #billing-plan-details")).toBeNull();
+  expect(host.textContent).not.toContain("Plan, Allowances & Management");
+  expect(host.textContent!.split("Legacy Foundry Plus")).toHaveLength(2);
+  expect(host.textContent).not.toContain("Manage Membership");
+});
+
+it("switches tabs by pointer and keyboard without repeating the plan in other tabs", async () => {
+  await render();
+  await act(async () => tabs()[1].click());
+  expect(selected()).toBe("Purchase History");
+  expect(panel("plan").hidden).toBe(true);
+  expect(panel("plan").textContent).toBe("");
+  expect(panel("orders").hidden).toBe(false);
+  expect(host.textContent).not.toContain("Legacy Foundry Plus");
+  expect(tabs().map(tab => tab.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
+  await act(async () => { tabs()[1].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); });
+  expect(selected()).toBe("Refund Requests");
+  expect(document.activeElement).toBe(tabs()[2]);
+  await act(async () => { tabs()[2].dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })); });
+  expect(selected()).toBe("Your Plan");
+  await act(async () => { tabs()[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })); });
+  expect(selected()).toBe("Creator Payments");
+});
+
+it("opens Your Plan directly from a Manage Membership link and the order history from a checkout return", async () => {
+  await render("/workspace/billing?tab=plan");
+  expect(selected()).toBe("Your Plan");
+  expect(panel("plan").textContent).toContain("Cancel Membership");
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await render("/workspace/billing?checkout=order-1");
+  expect(selected()).toBe("Purchase History");
+});
+
+it("shows a Free plan without the retired explanatory sentence", async () => {
+  mocks.account.subscription = null;
+  Object.assign(mocks.account.entitlements, { plus: false, resetAt: "2026-12-01T12:00:00Z" });
+  await render();
+  const plan = panel("plan");
+  expect(plan.textContent).toContain("Free");
+  expect(plan.textContent).toContain("Compare Memberships");
+  expect(plan.textContent).toContain("Next Free Allowance");
+  expect(host.textContent).not.toContain("remain available on Free");
+  expect(plan.querySelector('a[href="/pricing"]')?.textContent).toBe("Compare Memberships");
 });
 
 it("does not label an unfunded cancellation date as the end of paid access", async () => {
   Object.assign(mocks.account.subscription!, { status:'incomplete', cancelAtPeriodEnd:true, fundedTerms:undefined });
   await render();
-  const summary=host.querySelector('.billing-account-summary')!;
-  expect(summary.textContent).toContain('Recorded Subscription Period Ends');
-  expect(summary.textContent).not.toContain('Access Ends');
+  const plan = panel("plan");
+  expect(plan.textContent).toContain('Recorded Subscription Period Ends');
+  expect(plan.textContent).not.toContain('Access Ends');
 });

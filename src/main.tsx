@@ -153,6 +153,7 @@ function ExistingEditorRoute() {
   );
 }
 // Independently entered working tools retain the shared shell and resource owner.
+// Layout and AdminShell own the persistent Suspense boundary for these.
 const ProjectEditor = React.lazy(() => import("./pages/ProjectEditor").then(module => ({ default: module.ProjectEditor })));
 const CourseEditor = React.lazy(() => import("./courses/CourseEditor").then(module => ({ default: module.CourseEditor })));
 const CourseManage = React.lazy(() => import("./courses/CourseManage").then(module => ({ default: module.CourseManage })));
@@ -165,10 +166,6 @@ const MarketplaceEditor = React.lazy(() => import("./pages/MarketplaceStudio").t
 const MarketplaceLibrary = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceLibrary })));
 const MarketplaceSupport = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceSupport })));
 const MarketplaceAdministration = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceAdministration })));
-function DeferredView({ children }: { children: React.ReactNode }) {
-  return <React.Suspense fallback={<div className="data-state data-state-section" role="status">Loading page controls…</div>}>{children}</React.Suspense>;
-}
-
 function RouteError() {
   useRouteError();
   React.useEffect(() => reportBrowserEvent("page-error"), []);
@@ -219,8 +216,8 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
       { path: "projects", element: <Discovery /> },
       { path: "people", element: <Discovery people /> },
       { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
-      { path: "projects/new", errorElement: <RouteError />, element: <DeferredView><ProjectEditor /></DeferredView> },
-      { path: "projects/:projectId/edit", errorElement: <RouteError />, element: <DeferredView><ProjectEditor /></DeferredView> },
+      { path: "projects/new", errorElement: <RouteError />, element: <ProjectEditor /> },
+      { path: "projects/:projectId/edit", errorElement: <RouteError />, element: <ProjectEditor /> },
       { path: "projects/:projectId", element: <ProjectDetail /> },
       { path: "projects/:projectId/roles/:roleId", element: <RoleDetail /> },
       { path: "people/:personId", element: <PersonDetail /> },
@@ -276,7 +273,7 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
         errorElement: <RouteError />,
         element: (
           <RequireSession>
-            <DeferredView><Administration /></DeferredView>
+            <Administration />
           </RequireSession>
         ),
       },
@@ -285,7 +282,7 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
         errorElement: <RouteError />,
         element: (
           <RequireSession>
-            <DeferredView><MarketplaceAdministration /></DeferredView>
+            <MarketplaceAdministration />
           </RequireSession>
         ),
       },
@@ -356,18 +353,18 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
           { path: "learning", element: <WorkHub /> },
           { path: "learning/courses", element: <CourseLibrary /> },
           { path: "courses", element: <CourseCatalog mine /> },
-          { path: "courses/:courseId", errorElement: <RouteError />, element: <DeferredView><CourseManage /></DeferredView> },
-          { path: "courses/:courseId/dashboard", errorElement: <RouteError />, element: <DeferredView><CourseDashboard /></DeferredView> },
-          { path: "courses/:courseId/edit", errorElement: <RouteError />, element: <DeferredView><CourseEditor /></DeferredView> },
+          { path: "courses/:courseId", errorElement: <RouteError />, element: <CourseManage /> },
+          { path: "courses/:courseId/dashboard", errorElement: <RouteError />, element: <CourseDashboard /> },
+          { path: "courses/:courseId/edit", errorElement: <RouteError />, element: <CourseEditor /> },
           { path: "courses/:courseId/preview", element: <CourseOverview preview /> },
           { path: "courses/:courseId/preview/lessons/:lessonId", element: <CourseReader preview /> },
           { path: "courses/:courseId/preview/tests/:testId", element: <CourseReader preview test /> },
           { path: "creator", element: <WorkHub creator /> },
           { path: "teams", element: <WorkHub section="teams" /> },
-          { path: "storefront", errorElement: <RouteError />, element: <DeferredView><MarketplaceStudio /></DeferredView> },
-          { path: "marketplace/products/:id", errorElement: <RouteError />, element: <DeferredView><MarketplaceEditor /></DeferredView> },
-          { path: "library", errorElement: <RouteError />, element: <DeferredView><MarketplaceLibrary /></DeferredView> },
-          { path: "marketplace-support", errorElement: <RouteError />, element: <DeferredView><MarketplaceSupport /></DeferredView> },
+          { path: "storefront", errorElement: <RouteError />, element: <MarketplaceStudio /> },
+          { path: "marketplace/products/:id", errorElement: <RouteError />, element: <MarketplaceEditor /> },
+          { path: "library", errorElement: <RouteError />, element: <MarketplaceLibrary /> },
+          { path: "marketplace-support", errorElement: <RouteError />, element: <MarketplaceSupport /> },
           { path: "editor/:kind/:id", element: <ExistingEditorRoute /> },
           { path: "compare", element: <OpportunityComparison /> },
           { path: "analytics", element: <MembershipAnalytics /> },
@@ -375,8 +372,8 @@ const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <Ro
       },
       { path: "manage/:projectId/:tab?", element: <Manage /> },
       { path: "moderation", element: <Moderation /> },
-      { path: "moderation/courses", errorElement: <RouteError />, element: <RequireSession><DeferredView><CourseModeration /></DeferredView></RequireSession> },
-      { path: "moderation/courses/:courseId", errorElement: <RouteError />, element: <RequireSession><DeferredView><CourseModeration /></DeferredView></RequireSession> },
+      { path: "moderation/courses", errorElement: <RouteError />, element: <RequireSession><CourseModeration /></RequireSession> },
+      { path: "moderation/courses/:courseId", errorElement: <RouteError />, element: <RequireSession><CourseModeration /></RequireSession> },
       { path: "*", element: <Unavailable /> },
     ],
   },
@@ -393,12 +390,12 @@ const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname) ? [{
 ] }] : isAdminHostname(window.location.hostname) ? [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
   { element: <AdminAuthShell />, children: accountRoutes },
   { element: <AdminShell />, children: [
-    { index: true, element: <DeferredView><Administration /></DeferredView> },
-    { path: "marketplace", element: <DeferredView><MarketplaceAdministration /></DeferredView> },
+    { index: true, element: <Administration /> },
+    { path: "marketplace", element: <MarketplaceAdministration /> },
     { path: "moderation", element: <Moderation /> },
-    { path: "moderation/courses", element: <DeferredView><CourseModeration /></DeferredView> },
-    { path: "moderation/courses/:courseId", element: <DeferredView><CourseModeration /></DeferredView> },
-    { path: "status", element: <DeferredView><StatusAdministration /></DeferredView> },
+    { path: "moderation/courses", element: <CourseModeration /> },
+    { path: "moderation/courses/:courseId", element: <CourseModeration /> },
+    { path: "status", element: <StatusAdministration /> },
     { path: "*", element: <Unavailable /> },
   ] },
 ] }] : routes;

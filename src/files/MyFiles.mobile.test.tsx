@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   change: vi.fn(async () => ({})),
   refresh: vi.fn(async () => {}),
 }));
-vi.mock("../app/state", () => ({ useApp: () => mocks.app }));
+vi.mock("../app/state", async () => ({ useApp: () => mocks.app, useTask: () => ({ pending: false, run: async (task: () => Promise<unknown>) => task() }), AppContext: (await import("react")).createContext(null) }));
 vi.mock("../alloy/state", () => ({
   useResource: () => ({
     data: mocks.page,
@@ -23,7 +23,9 @@ vi.mock("../uploads/UploadManager", () => ({
   UploadButton: () => null,
   fileSize: (size: number) => `${size} B`,
 }));
-vi.mock("../services/api", () => ({ applicationProfile: () => "me" }));
+vi.mock("../services/api", async (importOriginal) => ({ ...(await importOriginal<object>()), applicationProfile: () => "me" }));
+vi.mock("../components/MembershipTools", () => ({ UsageWarnings: () => null }));
+vi.mock("./StorageRetention", () => ({ StorageRetention: () => null }));
 vi.mock("../components/ui", () => ({
   RequireSession: ({ children }: { children: ReactNode }) => children,
   Field: ({ children }: { children: ReactNode }) => children,
@@ -32,7 +34,7 @@ vi.mock("../components/ui", () => ({
     error ? <p role="alert">{error.message}</p> : null,
 }));
 vi.mock("./api", () => ({
-  fileApi: { change: mocks.change, content: () => "/authorized-file-content" },
+  fileApi: { change: mocks.change, open: vi.fn(async () => {}), content: () => "/authorized-file-content" },
 }));
 import { MyFiles } from "./MyFiles";
 
@@ -92,6 +94,7 @@ beforeEach(() => {
       selection: (key: string, initial: unknown) =>
         selections.has(key) ? selections.get(key) : initial,
       select: (key: string, value: unknown) => selections.set(key, value),
+      invalidate: () => {},
     },
   };
   mocks.page = {
@@ -234,12 +237,10 @@ it("dismisses file actions with Escape and returns focus to the same file's summ
   expect(document.activeElement).toBe(menu.querySelector("summary"));
 });
 
-it("uses the Alloy file-view tabs and opens one contextual details pane that releases its column when closed", async () => {
-  mocks.app.application = "alloy";
+it("opens one contextual details pane beside the file list that releases its column when closed", async () => {
   narrow = false;
   await mount();
-  expect(container.querySelector(".my-files-sidebar")).toBeNull();
-  expect(container.querySelectorAll(".my-files-tabs button")).toHaveLength(4);
+  expect(container.querySelector(".my-files-sidebar")).not.toBeNull();
   expect(container.querySelector(".my-files-details")).toBeNull();
   const open = [
     ...container.querySelectorAll<HTMLButtonElement>(".my-files-name > button"),
@@ -275,8 +276,7 @@ it("uses the Alloy file-view tabs and opens one contextual details pane that rel
   ).toBe(false);
 });
 
-it("makes narrow Alloy details a labelled dialog and clears the underlying inert state on dismissal", async () => {
-  mocks.app.application = "alloy";
+it("makes narrow details a labelled dialog and clears the underlying inert state on dismissal", async () => {
   await mount();
   const open = [
     ...container.querySelectorAll<HTMLButtonElement>(".my-files-mobile-open"),
@@ -307,7 +307,6 @@ it("makes narrow Alloy details a labelled dialog and clears the underlying inert
 });
 
 it("shows a bounded contextual image-preview retry without removing the authorized Download action", async () => {
-  mocks.app.application = "alloy";
   narrow = false;
   await mount();
   const open = [

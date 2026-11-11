@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "./ApplicationNavigation";
+import { AccountIdentity } from "./AccountIdentity";
 import type { AgreementAccountStatus, AgreementPolicy } from "../domain/signing";
 import { useApp } from "../app/state";
 import { agreementClient } from "../services/agreements";
@@ -15,22 +15,13 @@ export function ElectronicSigning({
   onAction: (action: () => Promise<unknown>) => void;
 }) {
   const identity = value.signing,
-    { account, application } = useApp();
+    { account } = useApp();
   const [consent, setConsent] = useState(false);
   useEffect(() => {
     setConsent(false);
   }, [policy.digest, identity?.attemptId, identity?.authorization]);
-  if (!account?.identityVerified)
-    return (
-      <p>
-        <Link
-          className="text-link"
-          to={application === "alloy" ? "/alloy/settings/security?returnTo=%2Falloy%2Fsettings%2Fagreements#identity" : "/workspace/security?returnTo=%2Fworkspace%2Fagreements#identity"}
-        >
-          Verify Identity in Security
-        </Link>
-      </p>
-    );
+  // Signing is bound to a verified identity, so verification happens here, in this task.
+  if (!account?.identityVerified) return <AccountIdentity />;
   if (!identity?.available)
     return <p role="status">Signing could not be opened. Try again shortly.</p>;
   return (

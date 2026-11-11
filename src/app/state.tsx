@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -462,29 +463,30 @@ export function AppProvider({ children, application = currentApplication(), publ
     },
     [application, refresh, toast],
   );
+  const publicPresentation = initialPresentation.current && presentation?.location === window.location.pathname + window.location.search;
+  // Every routed consumer reads this context; recreate it only when application state changes.
+  const value = useMemo<AppState>(() => ({
+    application,
+    resources,
+    providers: bootstrap?.session.providers || [],
+    data: bootstrap?.data || (publicPresentation ? presentation!.data : unloadedView),
+    appLoading: !bootstrap,
+    publicPresentation,
+    loadError: error,
+    mfaChallenge: bootstrap?.session.mfaChallenge,
+    account: bootstrap?.session.account || null,
+    refreshAccount,
+    services,
+    refresh,
+    refreshNotifications,
+    notificationSummary,
+    notificationSummaryError,
+    refreshNotificationSummary,
+    act,
+    toast,
+  }), [application, resources, bootstrap, publicPresentation, presentation, error, refreshAccount, refresh, refreshNotifications, notificationSummary, notificationSummaryError, refreshNotificationSummary, act, toast]);
   return (
-    <AppContext.Provider
-      value={{
-        application,
-        resources,
-        providers: bootstrap?.session.providers || [],
-        data: bootstrap?.data || (initialPresentation.current && presentation?.location === window.location.pathname + window.location.search ? presentation.data : unloadedView),
-        appLoading: !bootstrap,
-        publicPresentation: initialPresentation.current && presentation?.location === window.location.pathname + window.location.search,
-        loadError: error,
-        mfaChallenge: bootstrap?.session.mfaChallenge,
-        account: bootstrap?.session.account || null,
-        refreshAccount,
-        services,
-        refresh,
-        refreshNotifications,
-        notificationSummary,
-        notificationSummaryError,
-        refreshNotificationSummary,
-        act,
-        toast,
-      }}
-    >
+    <AppContext.Provider value={value}>
       {children}
       <div className={`toast ${notice ? "visible" : ""}`} role="status">
         {notice}

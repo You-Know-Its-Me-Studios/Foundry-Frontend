@@ -117,14 +117,13 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
               <LearningNavigation active="courses" />
               <div className="browse-sidebar-links">
                 <Link to="/workspace/learning/courses">My Learning</Link>
-                <Link to="/learning/start/join">Prepare to Join a Project</Link>
               </div>
             </>
           }
         >
           <BrowseToolbar>
-            <form className="course-catalog-search" role="search" onSubmit={event => { event.preventDefault(); const next = new URLSearchParams(params); search.trim() ? next.set("q", search.trim()) : next.delete("q"); next.delete("page"); setParams(next); }}><MagnifyingGlass size={18} aria-hidden="true" /><input aria-label="Search Courses" placeholder="Search courses…" value={search} onChange={event => setSearch(event.target.value)} /><button type="submit" className="sr-only">Search Courses</button></form>
-            <label className="course-catalog-level"><span className="sr-only">Course Level</span><select value={difficulty || ""} onChange={event => { const next = new URLSearchParams(params); event.target.value ? next.set("difficulty", event.target.value) : next.delete("difficulty"); next.delete("page"); setParams(next); }}><option value="">All Levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+            <form className="course-catalog-search" role="search" onSubmit={event => { event.preventDefault(); const next = new URLSearchParams(params); search.trim() ? next.set("q", search.trim()) : next.delete("q"); next.delete("page"); setParams(next, { preventScrollReset: true }); }}><MagnifyingGlass size={18} aria-hidden="true" /><input aria-label="Search Courses" placeholder="Search courses…" value={search} onChange={event => setSearch(event.target.value)} /><button type="submit" className="sr-only">Search Courses</button></form>
+            <label className="course-catalog-level"><span className="sr-only">Course Level</span><select value={difficulty || ""} onChange={event => { const next = new URLSearchParams(params); event.target.value ? next.set("difficulty", event.target.value) : next.delete("difficulty"); next.delete("page"); setParams(next, { preventScrollReset: true }); }}><option value="">All Levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
             <BrowseFilterToggle
               label="Explore Learning"
               open={navigationOpen}

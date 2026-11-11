@@ -1,10 +1,13 @@
-import { useLayoutEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useContext, useLayoutEffect } from "react";
+import { UNSAFE_DataRouterStateContext, useLocation } from "react-router-dom";
 import { useApp } from "./state";
 
 /** Restore only page scrolling; conversations own their message/anchor restoration. */
 export function usePageScroll(selector?: string) {
   const { resources, data } = useApp(), location = useLocation();
+  // A navigation made with `preventScrollReset` (a tab, filter or search change
+  // within the page) keeps the reader where they are instead of restoring.
+  const keepPosition = !!useContext(UNSAFE_DataRouterStateContext)?.preventScrollReset;
   const authoring = !selector && /^\/workspace\/courses\/[^/]+\/edit\/?$/.test(location.pathname);
   const key = `${selector || "document"}:${location.pathname}${authoring ? "" : location.search}`;
   useLayoutEffect(() => {
@@ -12,7 +15,7 @@ export function usePageScroll(selector?: string) {
     if (selector && !element || location.hash || /^\/alloy\/messages\/[^/]+/.test(location.pathname)) return;
     const target = resources.position(key) || { x: 0, y: 0 };
     const surface = element || window;
-    let restoring = true;
+    let restoring = !keepPosition;
     const position = () => ({ x: element ? element.scrollLeft : window.scrollX, y: element ? element.scrollTop : window.scrollY });
     const restore = () => {
       if (!restoring) return;
@@ -20,7 +23,7 @@ export function usePageScroll(selector?: string) {
       if (Math.abs(position().y - target.y) < 2) { restoring = false; observer.disconnect(); }
     };
     const observer = new ResizeObserver(restore);
-    observer.observe(element?.firstElementChild || document.getElementById("main") || document.body);
+    if (restoring) observer.observe(element?.firstElementChild || document.getElementById("main") || document.body);
     const stop = () => { restoring = false; observer.disconnect(); };
     const save = () => { if (!restoring) resources.position(key, position()); };
     surface.addEventListener("scroll", save, { passive: true });
@@ -34,5 +37,5 @@ export function usePageScroll(selector?: string) {
       surface.removeEventListener("scroll", save); surface.removeEventListener("wheel", stop);
       surface.removeEventListener("touchstart", stop); surface.removeEventListener("keydown", stop);
     };
-  }, [resources, resources.epoch, data.session.profileId, key, selector, location.hash, location.pathname]);
+  }, [resources, resources.epoch, data.session.profileId, key, selector, location.hash, location.pathname, keepPosition]);
 }

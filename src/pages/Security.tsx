@@ -1,4 +1,3 @@
-import { AccountIdentity } from "../components/AccountIdentity";
 import { AccountPage } from "../app/AccountLayout";
 import { ShieldCheck } from "@phosphor-icons/react";
 import "./foundry-workspace.css";
@@ -412,7 +411,7 @@ export function Security() {
 }
 
 function SecuritySettings() {
-  const { account, refreshAccount, providers, application } = useApp();
+  const { account, refreshAccount, providers } = useApp();
   const [params] = useSearchParams();
   const [status, setStatus] = useState<MfaStatus>();
   const [error, setError] = useState<Error>();
@@ -575,8 +574,8 @@ function SecuritySettings() {
       </>
     );
   return (
-    <AccountPage title="Security" body="Manage identity verification, two-step verification, and account recovery." className="foundry-security">
-    <div className="security-settings security-columns"><div className="security-primary"><AccountIdentity /><p className="small muted">Identity verification confirms your identity for commercial requirements. Email verification confirms access to your account email.</p>
+    <AccountPage title="Security" body="Manage two-step verification and account recovery." className="foundry-security">
+    <div className="security-settings security-columns"><div className="security-primary">
       {params.get("reauth") === "failed" &&
         !status?.recentPrimaryAuthentication && (
           <ErrorBox error="We could not confirm your sign-in. Try again with an account already connected to Foundry." />
@@ -761,7 +760,7 @@ function SecuritySettings() {
                                   className="button subtle"
                                   key={provider}
                                   href={authClient.reauthenticationURL(
-                                    provider, application === "alloy" ? "/alloy/settings/security" : "/workspace/security",
+                                    provider, "/workspace/security",
                                   )}
                                 >
                                   Confirm with{" "}
@@ -976,7 +975,7 @@ function SecuritySettings() {
           </p>
         </>
       )}
-    </div><aside className="security-help"><h2>Keep Recovery Codes Safe</h2><p>Recovery codes let you sign in if you cannot use your authenticator. Each code works once.</p><p>Keep them somewhere secure and separate from your authenticator. Generating new codes invalidates the previous set.</p><p>Never share a code with another person.</p><Link className="text-link" to="/help">Account Help</Link><hr /><h3>Sign-In Methods</h3><p>Manage your email, password and connected providers in Account & Sign-In.</p><Link className="text-link" to={application === "alloy" ? "/alloy/settings/account" : "/workspace/account"}>Account & Sign-In</Link></aside></div>
+    </div><aside className="security-help"><h2>Keep Recovery Codes Safe</h2><p>Recovery codes let you sign in if you cannot use your authenticator. Each code works once.</p><p>Keep them somewhere secure and separate from your authenticator. Generating new codes invalidates the previous set.</p><p>Never share a code with another person.</p><Link className="text-link" to="/help">Account Help</Link><hr /><h3>Sign-In Methods</h3><p>Manage your email, password and connected providers in Account & Sign-In.</p><Link className="text-link" to="/workspace/account">Account & Sign-In</Link></aside></div>
     </AccountPage>
   );
 }

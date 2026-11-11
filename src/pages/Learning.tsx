@@ -78,7 +78,7 @@ export function Learning({
     if (v) next.set(key, v);
     else next.delete(key);
     next.delete("page");
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, preventScrollReset: true });
   };
   const f: CommunityFilters = {
     scope: "directory",
@@ -222,7 +222,7 @@ export function Learning({
           </select>
         </Field>
       )}
-      <button className="text-link" onClick={() => setParams({})}>
+      <button className="text-link" onClick={() => setParams({}, { preventScrollReset: true })}>
         Reset Filters
       </button>
     </>

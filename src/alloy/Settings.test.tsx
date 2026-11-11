@@ -120,22 +120,48 @@ it("saves only the selected appearance field and shows a real successful save", 
   );
   expect(container.querySelector('[aria-label="Camera"]')).toBeNull();
 });
-it("uses existing authenticated profile and block mutations", async () => {
+it("keeps message requests and blocking in Communication and sends profile visibility to Foundry", async () => {
   await render("communication");
-  await act(async () =>
-    container
-      .querySelector<HTMLButtonElement>('[aria-label="Profile Visibility"]')!
-      .click(),
-  );
-  await act(async () =>
-    [...container.querySelectorAll<HTMLElement>('[role="option"]')]
-      .find((node) => node.textContent === "Private")!
-      .click(),
-  );
-  expect(mocks.profileUpdate).toHaveBeenCalledWith({ visibility: "private" });
+  expect(container.querySelector('[aria-label="Profile Visibility"]')).toBeNull();
+  expect(container.querySelector('a[href="/workspace/settings"]')?.textContent).toContain("Profile & Privacy");
+  expect(container.querySelector('a[href="/alloy/messages?tab=requests"]')).not.toBeNull();
   await act(async () => button("Unblock").click());
   expect(mocks.block).toHaveBeenCalledWith("blocked", false);
-
+  expect(mocks.profileUpdate).not.toHaveBeenCalled();
+});
+it("lists only Alloy's own settings sections", async () => {
+  await render();
+  const links = [...container.querySelectorAll('[aria-label="Settings Sections"] a')].map(link => link.textContent);
+  expect(links).toEqual(["Appearance", "Notifications", "Communication", "Profile"]);
+  expect(container.textContent).not.toMatch(/Account & Sign-In|Security|Agreements/);
+});
+it("edits only the shared display name and photo inline, through the shared profile endpoint", async () => {
+  mocks.profileUpdate.mockResolvedValue({ ...mocks.person, name: "Renamed Person" });
+  await render("profile");
+  const field = container.querySelector<HTMLInputElement>("#alloy-profile-name")!;
+  expect(field.value).toBe("Test Person");
+  expect(container.querySelector('input[autocomplete="username"], input[type="email"], input[type="password"]')).toBeNull();
+  expect(button("Save Display Name").disabled).toBe(true);
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  await act(async () => { setter.call(field, "  Renamed Person "); field.dispatchEvent(new Event("input", { bubbles: true })); });
+  await act(async () => button("Save Display Name").click());
+  expect(mocks.profileUpdate).toHaveBeenCalledWith({ name: "Renamed Person" });
+  expect(mocks.app.refresh).toHaveBeenCalled();
+  expect(container.textContent).toContain("Display name saved.");
+  expect(container.querySelector('a[href="/workspace/account"]')).not.toBeNull();
+});
+it("shows the server's field error and keeps the typed name when saving fails", async () => {
+  const { ServiceError } = await import("../domain/models");
+  mocks.profileUpdate.mockRejectedValue(new ServiceError("VALIDATION", "Check the highlighted fields.", { name: "Use at least 2 characters." }));
+  await render("profile");
+  const field = container.querySelector<HTMLInputElement>("#alloy-profile-name")!;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  await act(async () => { setter.call(field, "New Name"); field.dispatchEvent(new Event("input", { bubbles: true })); });
+  await act(async () => button("Save Display Name").click());
+  expect(container.querySelector("#alloy-profile-name-error")?.textContent).toBe("Use at least 2 characters.");
+  expect(field.getAttribute("aria-invalid")).toBe("true");
+  expect(field.value).toBe("New Name");
+  expect(container.textContent).not.toContain("Display name saved.");
 });
 it("exposes mutation failures without a saved message", async () => {
   mocks.settings.update.mockRejectedValue(

@@ -24,11 +24,15 @@ export type LiveBatch = {
   events: LiveEvent[];
 };
 
-/** One cookie-authenticated stream per app session. The cursor is not a credential. */
+/** One cookie-authenticated stream per app session. The cursor is not a credential.
+ * `expired` means the session can no longer authenticate (HTTP 401). `denied`
+ * means the signed-in member is not authorized for live delivery (HTTP 403).
+ * Either ends this connection for good; neither is retried here. */
 export function connectAlloyLive(
   after: number,
   receive: (batch: LiveBatch) => void | Promise<void>,
   expired: () => void,
+  denied: () => void,
 ) {
   const scope = applicationRequestScope("alloy"),
     headers = applicationHeaders("alloy");
@@ -101,9 +105,10 @@ export function connectAlloyLive(
         cache: "no-store",
       });
       if (!currentConnection()) return;
-      if ([401, 403].includes(response.status)) {
+      if (response.status === 401 || response.status === 403) {
         stopped = true;
-        expired();
+        if (response.status === 401) expired();
+        else denied();
         return;
       }
       if (
@@ -172,9 +177,10 @@ export function connectAlloyLive(
             if (!currentConnection()) return;
             continue;
           }
-          if (name === "expired") {
+          if (name === "expired" || name === "forbidden") {
             stopped = true;
-            expired();
+            if (name === "expired") expired();
+            else denied();
             return;
           }
           if (name === "reconnect")

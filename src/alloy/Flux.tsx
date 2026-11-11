@@ -2,11 +2,12 @@ import { alloyPath } from "../domain/origins";
 import { UsageWarnings } from "../components/MembershipTools";
 import { CourseInstruction } from "../courses/CourseInstruction";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
-import { useAction, useAlloy, useResource } from "./state";
-import { ErrorNotice, Loading } from "./ui";
+import { useAction, useResource } from "./state";
+import { ErrorNotice, FLUX_AVATAR, Loading } from "./ui";
+import { useAlloyAccess } from "./access";
 import { alloyApi } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
@@ -233,19 +234,81 @@ const creditActivityLabels = {
   release: "Reservation Released",
   "payment-adjustment": "Payment Adjustment",
 };
-export function FluxBillingScreen() {
-  const navigate = useNavigate(),
-    { home } = useAlloy();
-  const canonicalChat = home?.conversations.find(
-    (conversation) => conversation.service === "flux",
+/** What Flux does today. Each entry maps to a capability the service actually has. */
+const FLUX_USES = [
+  { title: "Recall What Was Decided", body: "Ask about earlier discussions and get an answer linked to the messages and contributions it came from. Flux reads only conversations you can open." },
+  { title: "Find People, Projects and Listings", body: "Describe who or what you need. Flux searches eligible Foundry profiles, projects and listings and applies the filters you give it." },
+  { title: "Prepare a Coding-Agent Handoff", body: "Turn a discussion into a brief you can paste into Codex or Claude Code. Flux writes the brief; it does not run code or change a repository." },
+  { title: "Work Through a Development Problem", body: "Get an explanation that separates what was observed from what is still a guess." },
+] as const;
+
+/** Opens the member's one Flux conversation, creating it on first use. */
+function useFluxConversation() {
+  const navigate = useNavigate(), action = useAction(), access = useAlloyAccess();
+  const existing = access.data?.fluxConversationId;
+  const open = () => {
+    if (existing) { navigate(alloyPath(`/alloy/messages/${existing}`)); return; }
+    void action.run(async () => {
+      const conversation = await alloyApi.fluxConversation();
+      navigate(alloyPath(`/alloy/messages/${conversation.id}`));
+    });
+  };
+  return { existing, open, pending: action.pending, error: action.error };
+}
+
+export function FluxScreen() {
+  const flux = useFluxConversation();
+  useAlloyBreadcrumbs([{ label: "Flux AI" }]);
+  return (
+    <div className="alloy-flux-page alloy-flux-intro">
+      <header className="alloy-flux-heading">
+        <div>
+          <h1><img src={FLUX_AVATAR} alt="" width={36} height={36} />Flux AI</h1>
+          <p>Alloy’s assistant for your conversations and for finding work and people on Foundry.</p>
+        </div>
+      </header>
+      <FluxMembershipNotice />
+      <div className="alloy-actions alloy-flux-intro-actions">
+        <button type="button" className="alloy-primary" disabled={flux.pending} aria-busy={flux.pending || undefined} onClick={flux.open}>
+          {flux.pending ? "Opening…" : "Talk to Flux"}
+        </button>
+        {flux.existing && (
+          <Link className="alloy-secondary" to={alloyPath(`/alloy/messages/${flux.existing}`)}>
+            Continue Existing Conversation <ArrowRight size={16} />
+          </Link>
+        )}
+        <Link className="alloy-text-action" to={alloyPath("/alloy/flux/billing")}>
+          Usage &amp; Billing <ArrowRight size={16} />
+        </Link>
+      </div>
+      <ErrorNotice error={flux.error} />
+      <section className="alloy-flux-section" aria-labelledby="flux-uses-heading">
+        <h2 id="flux-uses-heading">What You Can Ask</h2>
+        <ul className="alloy-flux-uses">
+          {FLUX_USES.map((use) => (
+            <li key={use.title}>
+              <h3>{use.title}</h3>
+              <p>{use.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="alloy-flux-section" aria-labelledby="flux-rooms-heading">
+        <h2 id="flux-rooms-heading">Flux in Hub Rooms</h2>
+        <p>A Hub owner can turn Flux on for a Room. Start a message with <code>/flux</code> to ask there. The reply is shared with the Room and uses the asker’s credits.</p>
+      </section>
+      <section className="alloy-flux-section" aria-labelledby="flux-limits-heading">
+        <h2 id="flux-limits-heading">What Flux Does Not Do</h2>
+        <p>Flux does not browse the web, run code, generate images or edit files and repositories.</p>
+      </section>
+    </div>
   );
+}
+
+export function FluxBillingScreen() {
+  const flux = useFluxConversation();
   useAlloyBreadcrumbs([
-    {
-      label: "Flux AI",
-      to: canonicalChat
-        ? alloyPath(`/alloy/messages/${canonicalChat.id}`)
-        : alloyPath("/alloy/messages/new?to=flux-ai"),
-    },
+    { label: "Flux AI", to: alloyPath("/alloy/flux") },
     { label: "Usage & Billing" },
   ]);
   const state = useResource(
@@ -254,12 +317,6 @@ export function FluxBillingScreen() {
     "flux-billing",
     { maxAge: 15_000 },
   );
-  const action = useAction();
-  const openChat = () =>
-    void action.run(async () => {
-      const conversation = await alloyApi.fluxConversation();
-      navigate(alloyPath(`/alloy/messages/${conversation.id}`));
-    });
   const billing = state.data;
   return (
     <div className="alloy-flux-page">
@@ -268,7 +325,7 @@ export function FluxBillingScreen() {
           <h1>Usage & Billing</h1>
           <p>Flux credits, usage and membership.</p>
         </div>
-        <Link className="alloy-primary" to="/workspace/billing">
+        <Link className="alloy-primary" to="/workspace/billing?tab=plan">
           Manage Membership <ArrowUpRight size={16} />
         </Link>
       </header>
@@ -422,15 +479,15 @@ export function FluxBillingScreen() {
         !state.error && <p role="status">Flux billing is unavailable.</p>
       )}
       <div className="alloy-flux-chat-link">
-        <ErrorNotice error={action.error} />
+        <ErrorNotice error={flux.error} />
         <button
           className="alloy-text-action"
           type="button"
-          disabled={action.pending}
-          onClick={openChat}
+          disabled={flux.pending}
+          onClick={flux.open}
         >
-          {action.pending ? "Opening Flux…" : "Open Flux Chat"}{" "}
-          <ArrowUpRight size={16} />
+          {flux.pending ? "Opening…" : "Talk to Flux"}{" "}
+          <ArrowRight size={16} />
         </button>
       </div>
       <div className="alloy-flux-legal">

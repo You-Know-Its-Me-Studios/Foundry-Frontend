@@ -62,6 +62,7 @@ import type {
 } from "../domain/models";
 import { compensationLabel } from "../domain/validation";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
+import { MY_FILES_DESTINATION } from "../domain/uploads";
 import { useUploadDestination, useUploadPicker, selectUploadFiles, uploadFiles, useUploads } from "../uploads/hooks";
 import { uploadStatusLabel, uploadManager } from "../uploads/manager";
 import { ExistingFilePicker } from "../files/MyFiles";
@@ -217,6 +218,24 @@ export function Pending({ label = "Saving…" }: { label?: string }) {
       <CircleNotch className="spin" size={18} />
       {label}
     </span>
+  );
+}
+/** Background read of content that stays visible. A zero-size float, so it
+ * appears over the start of its section without moving the content. */
+export function RefreshIndicator({ label = "Updating…" }: { label?: string }) {
+  return (
+    <span className="refresh-indicator" role="status">
+      <span><CircleNotch className="spin" size={14} aria-hidden="true" />{label}</span>
+    </span>
+  );
+}
+/** Stands in for content that has not loaded yet, at roughly its size. */
+export function ContentSkeleton({ label, variant = "section" }: { label: string; variant?: "inline" | "section" | "page" }) {
+  return (
+    <div className={`data-state data-state-${variant}`} role="status" aria-busy="true">
+      <span className="sr-only">{label}</span>
+      <div className="content-skeleton" aria-hidden="true">{variant === "page" ? <><i /><i /><i /><i /><i /></> : <><i /><i /><i /></>}</div>
+    </div>
   );
 }
 export function Empty({
@@ -636,9 +655,12 @@ export function ProjectCard({
   loading?: "eager" | "lazy";
   compact?: boolean;
   browse?: boolean;
-  variant?: "gallery" | "compact";
+  /** "spotlight" is the larger homepage presentation with recruitment details. */
+  variant?: "gallery" | "compact" | "spotlight";
 }) {
-  compact = compact || variant === "compact";
+  return variant === "spotlight" ? <ProjectSpotlightCard project={project} /> : <ProjectBrowseCard project={project} compact={compact || variant === "compact"} gallery={variant === "gallery"} loading={loading} />;
+}
+function ProjectBrowseCard({ project, compact, gallery, loading }: { project: Project; compact: boolean; gallery: boolean; loading: "eager" | "lazy" }) {
   const { data } = useApp();
   const roles = data.roles.filter(
     (r) => r.projectId === project.id && r.status === "open",
@@ -652,7 +674,7 @@ export function ProjectCard({
     ...new Set(roles.flatMap((role) => role.compensation.kinds)),
   ];
   return (
-    <article className={`browse-card${compact ? " browse-card-compact" : variant === "gallery" ? " browse-card-gallery" : ""}`}>
+    <article className={`browse-card${compact ? " browse-card-compact" : gallery ? " browse-card-gallery" : ""}`}>
       <BrowseMedia
         to={`/projects/${project.id}`}
         mediaId={projectCoverMediaId(project)}
@@ -686,6 +708,42 @@ export function ProjectCard({
           <span key={kind}>{enumLabel(kind)}</span>
         ))}
       </BrowseMetadata>
+    </article>
+  );
+}
+
+/** Only facts the project's own records supply. Missing details are omitted, never filled in. */
+function ProjectSpotlightCard({ project }: { project: Project }) {
+  const recruitment = useRecruitment(project);
+  const recruiting = project.recruitment === "active" || project.recruitment === "interest";
+  const roles = recruitment.openRoles;
+  const roleTitles = project.openRoleTitles ?? roles.map(role => role.title);
+  const skills = [...new Set(roles.flatMap(role => role.skills || []))].slice(0, 5);
+  const commitments = [...new Set(roles.filter(role => role.terms && (role.terms.weeklyCommitment?.max !== undefined || role.terms.hours > 0)).map(role => weeklyLabel(role.terms)))].slice(0, 2);
+  const openings = recruiting ? recruitment.roleCount : 0;
+  return (
+    <article className="browse-card project-spotlight-card">
+      <BrowseMedia
+        to={`/projects/${project.id}`}
+        mediaId={projectCoverMediaId(project)}
+        src={project.preview === "image" || project.preview === "product" ? project.cover : undefined}
+        alt={project.coverAlt || ""}
+        kind={project.preview === "product" ? "product" : "image"}
+        badge={project.demo ? "Demo" : undefined}
+        fallback={<span className="project-spotlight-initials">{project.name.slice(0, 2).toUpperCase()}</span>}
+      />
+      <div className="project-spotlight-body">
+        <BrowseCardTitle to={`/projects/${project.id}`} title={project.name} />
+        {project.tagline && <p className="browse-card-description">{project.tagline}</p>}
+        <dl className="project-spotlight-facts">
+          {project.stage && <div><dt>Stage</dt><dd>{enumLabel(project.stage)}{project.earlyAccess && " · Early Access"}</dd></div>}
+          {openings > 0 && <div><dt>Openings</dt><dd>{openings} {openings === 1 ? "Open Role" : "Open Roles"}</dd></div>}
+          {roleTitles.length > 0 && <div><dt>Roles</dt><dd>{roleTitles.slice(0, 3).join(" · ")}{roleTitles.length > 3 && ` · +${roleTitles.length - 3}`}</dd></div>}
+          {skills.length > 0 && <div><dt>Skills</dt><dd>{skills.join(" · ")}</dd></div>}
+          {commitments.length > 0 && <div><dt>Commitment</dt><dd>{commitments.join(" or ")}</dd></div>}
+        </dl>
+        <Link className="button subtle project-spotlight-action" to={`/projects/${project.id}`}>View Project Details<ArrowRight size={17} aria-hidden="true" /></Link>
+      </div>
     </article>
   );
 }
@@ -956,7 +1014,7 @@ export function UploadField({ onStored, destinationKey, archive = false, imageOn
         const attach = multiple || index === 0;
         const item = await services.media.upload(file, { destination: attach
           ? { key: destinationKey, label, href: location.pathname + location.search, replace: !multiple, batchId, selectionIndex: index }
-          : { key: "my-files:root", label: "My Files", href: application === "alloy" ? "/alloy/files" : "/workspace/files" } });
+          : MY_FILES_DESTINATION });
         // The manager delivers inspected uploads, including background completion and retries.
         // Local adapters do not use that queue, so deliver their ready result here.
         if (attach && isLocalMockMode && latestScope.current === scope && (multiple || selectionRevision.current === selection)) receive.current(item, index, batchId);

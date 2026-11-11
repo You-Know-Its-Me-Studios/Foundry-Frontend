@@ -1,9 +1,10 @@
 import { alloyPath } from "../domain/origins";
-import { ProfileVisibility } from "./Account";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowUpRight, CheckCircle, Stack } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, CheckCircle, Stack } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
+import { ServiceError } from "../domain/models";
+import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import { request } from "../services/api";
 import { readData } from "../services/data";
 import { useAlloyPreferences } from "./preferences";
@@ -15,12 +16,12 @@ import {
   useResource,
 } from "./state";
 import { Avatar, ErrorNotice, Loading, PageTitle, Select } from "./ui";
-import type { AlloyPreferences, PreferencePatch } from "./api";
+import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
 import "./settings.css";
 
 export type SettingsSection =
-  "appearance" | "notifications" | "communication";
-const sections: { id: SettingsSection | "account" | "security" | "agreements"; label: string; path: string }[] = [
+  "appearance" | "notifications" | "communication" | "profile";
+const sections: { id: SettingsSection; label: string; path: string }[] = [
   { id: "appearance", label: "Appearance", path: alloyPath("/alloy/settings") },
   {
     id: "notifications",
@@ -32,10 +33,89 @@ const sections: { id: SettingsSection | "account" | "security" | "agreements"; l
     label: "Communication",
     path: alloyPath("/alloy/settings/communication"),
   },
-  { id: "account", label: "Account & Sign-In", path: alloyPath("/alloy/settings/account") },
-  { id: "security", label: "Security", path: alloyPath("/alloy/settings/security") },
-  { id: "agreements", label: "Agreements", path: alloyPath("/alloy/settings/agreements") },
+  { id: "profile", label: "Profile", path: alloyPath("/alloy/settings/profile") },
 ];
+/** The two profile details people see in conversation. They belong to the one
+ * profile shared with Foundry, which keeps every other account setting. */
+function ProfileSettings() {
+  const person = usePerson()!, { refresh } = useApp(), { refresh: refreshWorkspace } = useAlloy();
+  const [name, setName] = useState(person.name), [nameError, setNameError] = useState(""), [saved, setSaved] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const save = useAction(), photo = useAction();
+  useEffect(() => { setName(person.name); setNameError(""); setSaved(""); }, [person.id]);
+  const next = name.trim(), busy = save.pending || photo.pending || uploading;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (busy || next === person.name) return;
+    setNameError(""); setSaved("");
+    void save.run(async () => {
+      try {
+        const updated = await alloyApi.updateProfile({ name: next });
+        setName(updated.name);
+        await refresh();
+        await refreshWorkspace();
+        setSaved("Display name saved.");
+      } catch (cause) {
+        if (cause instanceof ServiceError && cause.fields.name) setNameError(cause.fields.name);
+        throw cause;
+      }
+    });
+  };
+  return (
+    <section className="alloy-settings-section alloy-profile-settings" aria-labelledby="profile-heading">
+      <header className="alloy-settings-section-heading">
+        <div>
+          <h2 id="profile-heading">Profile</h2>
+          <p>Your name and photo in Alloy and on Foundry.</p>
+        </div>
+        <p className="alloy-settings-status" role="status">
+          {busy ? "Saving…" : saved && <><CheckCircle size={19} weight="fill" />{saved}</>}
+        </p>
+      </header>
+      <ProfilePhotoField
+        profile={person}
+        actionLabel="Change Photo"
+        removeLabel="Remove"
+        disabled={save.pending || photo.pending}
+        onUploading={setUploading}
+        onChange={(id) => {
+          setSaved("");
+          void photo.run(async () => {
+            await alloyApi.updateProfile({ avatarMediaId: id || "" });
+            await refresh();
+            setSaved(id ? "Profile photo saved." : "Profile photo removed.");
+          });
+        }}
+      />
+      <ErrorNotice error={photo.error} />
+      <form className="alloy-profile-name" onSubmit={submit} noValidate>
+        <label htmlFor="alloy-profile-name">Display Name</label>
+        <input
+          id="alloy-profile-name"
+          value={name}
+          required
+          minLength={2}
+          maxLength={80}
+          autoComplete="name"
+          disabled={save.pending}
+          aria-invalid={!!nameError}
+          aria-describedby={nameError ? "alloy-profile-name-error" : undefined}
+          onChange={(event) => { setName(event.target.value); setNameError(""); setSaved(""); }}
+        />
+        <button className="alloy-primary" disabled={busy || next.length < 2 || next === person.name} aria-busy={save.pending || undefined}>
+          {save.pending ? "Saving…" : "Save Display Name"}
+        </button>
+        {nameError && <p id="alloy-profile-name-error" className="alloy-field-error" role="alert">{nameError}</p>}
+      </form>
+      {!nameError && <ErrorNotice error={save.error} />}
+      <p className="alloy-settings-footnote">
+        Your handle, email, sign-in, security and privacy are managed in Foundry.{" "}
+        <Link to="/workspace/settings">Profile &amp; Privacy <ArrowRight size={16} /></Link>{" "}
+        <Link to="/workspace/account">Account &amp; Sign-In <ArrowRight size={16} /></Link>
+      </p>
+    </section>
+  );
+}
 function PreferenceChoices<T extends string>({
   label,
   value,
@@ -83,7 +163,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
       refresh: refreshNavigation,
     } = useAlloy(),
     person = usePerson()!;
-  const { act, refresh } = useApp();
+  const { act } = useApp();
   const [blockedPage, setBlockedPage] = useState(1);
   const privacy = useResource(
     (signal) =>
@@ -98,18 +178,13 @@ function SettingsView({ section }: { section: SettingsSection }) {
   const blocked = privacy.data?.blockedPeople || [],
     blockedPaging = privacy.data?.pages?.blockedPeople;
   const action = useAction(),
-    [status, setStatus] = useState(""),
-    [profileState, setProfileState] = useState<"saving" | "saved" | "failed">(
-      "saved",
-    );
+    [status, setStatus] = useState("");
   const disabled = !settings.ready || settings.saving || action.pending,
     error = settings.error || action.error || privacy.error;
   const saveState = (
     <p className="alloy-settings-status" role="status">
-      {settings.saving || action.pending || profileState === "saving" ? (
+      {settings.saving || action.pending ? (
         "Saving…"
-      ) : profileState === "failed" ? (
-        "Changes could not be saved."
       ) : !error && settings.ready ? (
         <>
           <CheckCircle size={19} weight="fill" />
@@ -220,9 +295,9 @@ function SettingsView({ section }: { section: SettingsSection }) {
                     />
                   </div>
                   <div className="alloy-setting-row">
-                    <span>Spacing</span>
+                    <span>Layout Density</span>
                     <PreferenceChoices
-                      label="Spacing"
+                      label="Layout Density"
                       value={settings.preferences.appearance.density}
                       choices={[
                         { value: "comfortable", label: "Comfortable" },
@@ -239,20 +314,31 @@ function SettingsView({ section }: { section: SettingsSection }) {
                     "Use simpler transitions and animations.",
                   )}
                 </div>
-                <p className="alloy-settings-footnote">
-                  Applies throughout Alloy.
-                </p>
               </section>
               <aside
                 className="alloy-appearance-preview"
                 aria-labelledby="appearance-preview-heading"
               >
                 <h3 id="appearance-preview-heading">Preview</h3>
-                <div className="alloy-preview-message">
-                  <Avatar person={person} />
-                  <div>
-                    <strong>{person.name}</strong>
-                    <p>This is how messages will appear in Alloy.</p>
+                {/* Built from the same size and spacing tokens as a real conversation. */}
+                <div className="alloy-preview-conversation">
+                  <div className="alloy-preview-message">
+                    <Avatar person={person} />
+                    <div>
+                      <strong>{person.name}</strong>
+                      <p>Here’s the latest build. The menu now keeps its place when it opens.</p>
+                    </div>
+                  </div>
+                  <div className="alloy-preview-message">
+                    <Avatar person={person} />
+                    <div>
+                      <strong>{person.name}</strong>
+                      <p>Thanks. I’ll review it this afternoon.</p>
+                    </div>
+                  </div>
+                  <div className="alloy-preview-controls" aria-hidden="true">
+                    <span className="alloy-preview-input">Message</span>
+                    <span className="alloy-preview-button">Send</span>
                   </div>
                 </div>
               </aside>
@@ -461,18 +547,21 @@ function SettingsView({ section }: { section: SettingsSection }) {
               className="alloy-settings-section alloy-communication-settings"
               aria-labelledby="communication-heading"
             >
-              <h2 id="communication-heading">Communication and Privacy</h2>
+              <h2 id="communication-heading">Communication</h2>
               <p>
-                New direct conversations follow Foundry’s message-request and
-                acceptance rules.
+                Someone you haven’t talked with sends a request first. You
+                choose whether to accept it.
               </p>
               <Link
                 className="alloy-settings-request-link"
                 to={alloyPath("/alloy/messages?tab=requests")}
               >
-                Review Message Requests <ArrowUpRight size={17} />
+                Review Message Requests <ArrowRight size={17} />
               </Link>
-              <ProfileVisibility onStateChange={setProfileState} />
+              <p className="alloy-settings-footnote">
+                Who can find and view your profile is set in Foundry.{" "}
+                <Link to="/workspace/settings">Profile &amp; Privacy <ArrowRight size={16} /></Link>
+              </p>
               <div className="alloy-settings-group">
                 <h3>Blocked People</h3>
                 <p>
@@ -553,7 +642,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               {saveState}
             </section>
           )}
-
+          {section === "profile" && <ProfileSettings />}
         </>
       )}
     </div>

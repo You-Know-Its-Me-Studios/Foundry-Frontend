@@ -20,8 +20,6 @@ export type SetupStep =
   | "goals"
   | "email"
   | "profile"
-  | "identity"
-  | "seller-agreement"
   | "storefront"
   | "finish";
 export type SetupInput = {

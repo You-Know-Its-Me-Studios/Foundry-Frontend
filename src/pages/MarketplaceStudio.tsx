@@ -10,7 +10,8 @@ import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
 import { PageNavigation } from "../components/PageNavigation";
 import { StartSelling } from "./StartSelling";
-import { SellerIdentity, StorefrontForm } from "./SellerSetup";
+import { StorefrontForm } from "./SellerSetup";
+import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
 import { PersonSelect } from "../components/PersonSelect";
 import { mergeView } from "../app/data";
 import { buttonVariants } from "@/components/ui/button";
@@ -291,13 +292,6 @@ export function MarketplaceStudio() {
             )}
             {(!selected || tab === "setup") && (
               <>
-                {!selected && (
-                  <SellerIdentity
-                    key={person.id}
-                    account={state.data}
-                    onSaved={() => state.refresh()}
-                  />
-                )}
                 {(!selected || selected.permission === "owner") && (
                   <StorefrontForm
                     store={
@@ -315,13 +309,7 @@ export function MarketplaceStudio() {
                     }}
                   />
                 )}
-                {selected?.permission === "owner" && (
-                  <SellerIdentity
-                    key={person.id}
-                    account={state.data}
-                    onSaved={() => state.refresh()}
-                  />
-                )}
+                {selected?.permission === "owner" && <PaidSelling />}
               </>
             )}
             {selected?.permission === "manager" &&
@@ -1060,6 +1048,7 @@ export function MarketplaceEditor() {
     [form, setForm] = useState<MarketProductInput>(blankProduct),
     [dirty, setDirty] = useState(false),
     [confirm, setConfirm] = useState<"publish" | "delist" | "abandon">(),
+    [sellingOpen, setSellingOpen] = useState(false),
     [date, setDate] = useState(""),
     [reason, setReason] = useState("");
   const promotionMembership = useMembership();
@@ -2121,11 +2110,17 @@ export function MarketplaceEditor() {
           }
           onClose={() => setConfirm(undefined)}
           onConfirm={async () => {
-            await market.productAction(id, confirm);
+            try { await market.productAction(id, confirm); }
+            catch (cause) {
+              // Paid products open Selling Requirements; the product stays as saved.
+              if (confirm === "publish" && sellingRequirementsOf(cause)) { setConfirm(undefined); setSellingOpen(true); return; }
+              throw cause;
+            }
             await state.refresh();
           }}
         />
       )}
+      {sellingOpen && <SellingRequirements scope="marketplace" close={() => setSellingOpen(false)} resume={async () => { await market.productAction(id, "publish"); await state.refresh(); }} />}
     </div>
   );
 }
@@ -2682,4 +2677,15 @@ function ReleaseManager({
       </aside>
     </section>
   );
+}
+
+/** Free products need nothing more. This opens the same workflow a paid publish would. */
+function PaidSelling() {
+  const [open, setOpen] = useState(false);
+  return <section className="panel market-form">
+    <h2>Paid Selling</h2>
+    <p>Before your first paid product: verify your identity, sign the Marketplace Seller Agreement and set up payments.</p>
+    <button type="button" className="button subtle" onClick={() => setOpen(true)}>Review Selling Requirements</button>
+    {open && <SellingRequirements scope="marketplace" close={() => setOpen(false)} resume={async () => undefined} />}
+  </section>;
 }

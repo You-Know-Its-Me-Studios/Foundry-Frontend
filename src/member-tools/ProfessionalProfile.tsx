@@ -1,40 +1,98 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Profile } from "../domain/models";
-import { useTask } from "../app/state";
-import { expansionServices } from "../app/expansion";
-import { recordPath } from "../components/ExpansionUI";
+import { useApp, usePerson, useTask } from "../app/state";
+import { useExpansion } from "../app/expansion";
+import { portfolioDestination } from "../services/portfolioDestination";
+import { Link } from "../components/ApplicationNavigation";
 import { ErrorBox, Modal, Pending } from "../components/ui";
-import type { ProfileSection } from "./profile-pdf";
+import { buildResume, emptyResumeChoices, isChosen, resumeOptions, setChoice, type ResumeChoices, type ResumeFormat, type ResumeOption } from "./resume/model";
+import { ResumePreview } from "./resume/ResumePreview";
 import "./member-tools.css";
+
+/**
+ * Converts the signed-in member's own profile into a resume. Other people's
+ * profiles never render the converter, and the resume is built from the
+ * session's own profile record and account rather than the viewed profile.
+ */
 export function ProfessionalProfile({ profile }: { profile: Profile }) {
-  const [open, setOpen] = useState(false), [sections, setSections] = useState<ProfileSection[]>([]), [selected, setSelected] = useState<string[]>([]), task = useTask();
-  const prepare = async () => {
-    const items: ProfileSection[] = [
-      { id: "summary", title: "Profile", text: [profile.headline, profile.bio].filter(Boolean).join("\n\n") },
-      { id: "details", title: "Professional Details · Self-described", text: [profile.disciplines?.length && `Disciplines: ${profile.disciplines.join(" · ")}`, profile.availability && `Availability: ${profile.availability}`, profile.showTimezone && profile.timezone && `Time Zone: ${profile.timezone}`, profile.compensationPreferences?.length && `Compensation preferences: ${profile.compensationPreferences.join(" · ")}`].filter(Boolean).join("\n") },
-      { id: "skills", title: "Skills and Tools · Self-described", text: [...(profile.skills || []), ...(profile.tools || [])].join(" · ") },
-      ...(profile.professionalExperience || []).map(row => ({ id: `experience:${row.id}`, title: `${row.role} · ${row.organization}`, text: `${row.startDate} – ${row.current ? "Present" : row.endDate || ""}\n${row.responsibilities}\n${row.accomplishments}`, url: row.url })),
-      ...(profile.education || []).map(row => ({ id: `education:${row.id}`, title: `${row.kind === "certification" ? "Listed Certification" : "Education / Learning"} · Self-described`, text: `${row.title} · ${row.provider}\n${row.startDate}${row.endDate ? ` – ${row.endDate}` : ""}`, url: row.url })),
-      ...(profile.portfolio || []).map(row => ({ id: `sample:${row.id}`, title: `Work Sample · ${row.title}`, text: [row.description, row.humanContribution && `Human contribution: ${row.humanContribution}`, row.aiContribution && `AI contribution: ${row.aiContribution}`, row.review && `Creator-described checks: ${row.review}`].filter(Boolean).join("\n"), url: row.url || (row.mediaId ? `${window.location.origin}/people/${profile.id}#portfolio` : undefined) })),
-      ...(profile.shippedWork || []).map(row => ({ id: `work:${row.id}`, title: `Released Work · ${row.title}`, text: `${row.role} · ${row.collaboration}\n${row.contribution}\n${row.platforms} · ${row.releasedAt}`, url: row.url })),
-    ].filter(row => row.text.trim());
-    // Use only references already exposed by the normal authorized community reader.
-    let page = 1;
-    do { const result = await expansionServices.community.list("references", { subjectId: profile.id, page, pageSize: 30 });
-      for (const row of result.items) if (row.state === "published" && !row.reported) items.push({ id: `reference:${row.id}`, title: `Owner Reference · ${row.title}`, text: [`Supplied by: ${result.related?.profiles?.find(person => person.id === row.ownerId)?.name || "Project owner (see linked reference)"}`, row.scope && `Scope: ${row.scope}`, row.communication, row.clarity, row.feedback, row.response && `Member response: ${row.response}`, "This is a scoped member reference, not independent verification of every skill."].filter(Boolean).join("\n"), url: `${window.location.origin}${recordPath("references", row.id)}` });
-      if (page * 30 >= result.total) break; page++;
-      if (page > 10) throw new Error("Choose a profile with fewer than 300 references for one export, or download selected references from their pages.");
-    } while (true);
-    setSections(items); setSelected(items.map(row => row.id)); setOpen(true);
+  const { account } = useApp();
+  const person = usePerson();
+  const owner = person?.id === profile.id ? person : undefined;
+  const [open, setOpen] = useState(false);
+  const [choices, setChoices] = useState<ResumeChoices>(emptyResumeChoices);
+  const [format, setFormat] = useState<ResumeFormat>("pdf");
+  const task = useTask();
+  const previewId = useId();
+  const destination = useExpansion(`portfolio:destination:${profile.id}:public`, () => portfolioDestination.resolve(profile.id), { enabled: !!owner && open });
+  if (!owner) return null;
+  const button = <button className="button subtle" type="button" onClick={() => { task.clearError(); setOpen(true); }}>Convert Profile to Resume</button>;
+  if (!open) return button;
+
+  const context = {
+    origin: window.location.origin,
+    email: account?.email,
+    portfolioUrl: destination.data && destination.data.mode !== "profile" ? destination.data.url : undefined,
   };
-  const downloadSelected = async () => {
-    if (typeof window === "undefined") throw new Error("Profile PDF downloads are available in the browser.");
-    // Vite resolves this browser-only module. The shared profile view also
-    // renders in Wrangler, which must not bundle the PDF library or font URLs.
-    const load = import.meta.glob<typeof import("./profile-pdf")>("./profile-pdf.ts")["./profile-pdf.ts"];
-    if (!load) throw new Error("The profile PDF module is unavailable. Reload the page and retry.");
-    const { downloadProfile } = await load();
-    await downloadProfile(profile.name, sections.filter(section => selected.includes(section.id)), `${window.location.origin}/people/${profile.id}`);
+  const options = resumeOptions(owner, context), resume = buildResume(owner, choices, context);
+  const toggle = (option: ResumeOption, chosen: boolean) => setChoices(current => setChoice(current, option, chosen));
+  const choice = (option: ResumeOption, disabled = false) => (
+    <label className="check-row" key={option.key}>
+      <input type="checkbox" checked={isChosen(choices, option)} disabled={disabled} onChange={event => toggle(option, event.target.checked)} />
+      <span>{option.label}{option.detail && <small>{option.detail}</small>}</span>
+    </label>
+  );
+  const download = (kind: ResumeFormat) => {
+    setFormat(kind);
+    void task.run(async () => {
+      // Vite resolves this browser-only module. The shared profile view also
+      // renders in Wrangler, which must not bundle the PDF library or font URLs.
+      const load = import.meta.glob<typeof import("./resume/download")>("./resume/download.ts")["./resume/download.ts"];
+      if (!load) throw new Error("The resume download could not start. Reload the page and try again.");
+      const { downloadResume } = await load();
+      await downloadResume(resume, kind);
+    }, kind === "pdf" ? "Resume PDF downloaded." : "Resume Word document downloaded.");
   };
-  return <><button className="button subtle" type="button" disabled={task.pending} onClick={() => void task.run(prepare)}>Download Professional Profile</button><ErrorBox error={task.error} />{open && <Modal title="Download Professional Profile" onClose={() => setOpen(false)}><p>Select the details to include. Your name and profile source link are included. Review private or restricted work before sharing the file. No recruitment messages or private recruiting notes are included. The PDF is generated on this device and is not uploaded.</p><div className="professional-profile-fields">{sections.map(section => <label key={section.id}><input type="checkbox" checked={selected.includes(section.id)} onChange={event => setSelected(current => event.target.checked ? [...current, section.id] : current.filter(id => id !== section.id))} /><span>{section.title}</span></label>)}</div><p>Self-described skills, creator checks and scoped references retain their distinctions. This export does not certify professional qualifications.</p><button className="button" disabled={task.pending || !selected.length} type="button" onClick={() => void task.run(downloadSelected, "Professional profile downloaded.")}>{task.pending ? <Pending /> : "Download PDF"}</button><ErrorBox error={task.error} /></Modal>}</>;
+  const empty = !resume.sections.length;
+  return <>
+    {button}
+    <Modal title="Convert Profile to Resume" wide className="resume-dialog" onClose={() => setOpen(false)}>
+      <p>Choose what to include. The preview shows what your files will contain. Files are created on this device and are not uploaded.</p>
+      <div className="resume-converter">
+        <div className="resume-options">
+          <fieldset className="resume-choice-group">
+            <legend>Contact Details</legend>
+            {options.contact.map(option => choice(option))}
+            {!options.contact.length && !destination.loading && <p className="small muted">No shareable contact details are available.</p>}
+            {destination.loading && <p className="small muted" role="status">Checking your portfolio link…</p>}
+            {destination.error && <ErrorBox variant="inline" error="Your portfolio link could not load." retry={() => void destination.refresh()} />}
+          </fieldset>
+          {options.sections.map(section => {
+            const included = isChosen(choices, section);
+            return (
+              <fieldset className="resume-choice-group" key={section.id}>
+                <legend>{choice(section)}</legend>
+                {section.items.length > 1 && <div className="resume-choice-items">{section.items.map(item => choice(item, !included))}</div>}
+              </fieldset>
+            );
+          })}
+          {options.missing.length > 0 && (
+            <section className="resume-missing" aria-labelledby={`${previewId}-missing`}>
+              <h3 id={`${previewId}-missing`}>Missing From Your Profile</h3>
+              <ul>{options.missing.map(item => <li key={item.id}>{item.message} <Link className="text-link" to={item.href}>{item.action}</Link></li>)}</ul>
+            </section>
+          )}
+        </div>
+        <div className="resume-preview-pane">
+          <h3 id={previewId}>Resume Preview</h3>
+          {empty && <p className="small muted">Only your name{resume.contact.length ? " and contact details are" : " is"} included. Select sections or add details to your profile.</p>}
+          <ResumePreview document={resume} labelledBy={previewId} />
+        </div>
+      </div>
+      <div className="actions">
+        <button className="button" type="button" disabled={task.pending} onClick={() => download("pdf")}>{task.pending && format === "pdf" ? <Pending label="Creating PDF…" /> : "Download PDF"}</button>
+        <button className="button subtle" type="button" disabled={task.pending} onClick={() => download("docx")}>{task.pending && format === "docx" ? <Pending label="Creating Word Document…" /> : "Download Word Document"}</button>
+      </div>
+      <ErrorBox error={task.error} />
+    </Modal>
+  </>;
 }

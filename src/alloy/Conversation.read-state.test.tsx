@@ -59,7 +59,6 @@ async function render(query: string) {
 it.each([
   ["?artifact=contribution", "Contribution view"],
   ["?uploadWork=text", "Contribution creator"],
-  ["?panel=pins", "No Anchors Yet"],
   ["?panel=request&request=request", "Review the Contribution"],
 ])("does not mark hidden Room messages read in %s", async (query, title) => {
   await render(query);

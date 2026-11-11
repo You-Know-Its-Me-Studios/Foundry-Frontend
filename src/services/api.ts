@@ -467,7 +467,7 @@ export const authClient = {
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) })}`,
-  reauthenticationURL: (provider: "google" | "github", next: "/workspace/security" | "/alloy/settings/account" | "/alloy/settings/security" = "/workspace/security") =>
+  reauthenticationURL: (provider: "google" | "github", next: "/workspace/security" | "/workspace/account" = "/workspace/security") =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), reauth: "true", next: safeApplicationDestination(next, currentApplication()) })}`,
   mfa: {
     status: () => request<MfaStatus>("/auth/mfa"),

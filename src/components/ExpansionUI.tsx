@@ -26,11 +26,13 @@ import type {
 } from "../domain/expansion";
 import {
   Badge,
+  ContentSkeleton,
   DateLabel,
   ErrorBox,
   Modal,
   Pending,
   Field,
+  RefreshIndicator,
   useFieldControl,
 } from "./ui";
 export const displayLabels: Record<string, string> = {
@@ -252,6 +254,7 @@ export const recordPath = (kind: CommunityKind, id: string) =>
           : `/community/${kind}/${id}`;
 export function DataState({
   loading,
+  refreshing = false,
   error,
   retry,
   children,
@@ -261,6 +264,9 @@ export function DataState({
   loadingLabel = "Loading Content…",
 }: {
   loading: boolean;
+  /** A background read of data that is already shown. Place this DataState in
+   * block flow so its indicator can float over the content start. */
+  refreshing?: boolean;
   error?: Error;
   retry: () => void;
   children?: ReactNode;
@@ -288,22 +294,18 @@ export function DataState({
         </Link>
       </section>
     );
-  if (error)
-    return (
-      <>
-        <ErrorBox error={error} variant={variant} retry={retry} />
-        {hasData && (retainContent || ("code" in error && error.code === "STORAGE"))
-          ? children
-          : null}
-      </>
-    );
-  if (loading && !hasData)
-    return (
-      <div className={`data-state data-state-${variant}`} role="status">
-        <span className="sr-only">{loadingLabel}</span><div className="content-skeleton" aria-hidden="true"><i /><i /><i /></div>
-      </div>
-    );
-  return <>{children}</>;
+  if (!error && loading && !hasData)
+    return <ContentSkeleton variant={variant} label={loadingLabel} />;
+  // One stable shape: an error or refresh appearing beside retained content
+  // must not remount it and discard its local state.
+  const visible = !error || hasData && (retainContent || ("code" in error && error.code === "STORAGE"));
+  return (
+    <>
+      {error && <ErrorBox error={error} variant={variant} retry={retry} />}
+      {!error && hasData && (loading || refreshing) && <RefreshIndicator />}
+      {visible ? children : null}
+    </>
+  );
 }
 export function ResourceCard({
   resource: r,
@@ -495,7 +497,7 @@ export function PurchaseButton({
               {quote.sellerId && (
                 <>
                   <div>
-                    <dt>Platform Fee</dt>
+                    <dt>{quote.platformFeeBps === undefined ? "Platform Fee" : `Platform Fee (${quote.platformFeeBps / 100}%)`}</dt>
                     <dd>{dollars(quote.platformFee)}</dd>
                   </div>
                   <div>

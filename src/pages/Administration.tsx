@@ -5,6 +5,7 @@ import { PageNavigation } from "../components/PageNavigation";
 import { PersonSelect } from "../components/PersonSelect";
 import { useEffect, useState } from "react";
 import { ResourceBundles } from "../components/ResourceBundles";
+import { PartnershipAdministration } from "../partnerships/PartnershipAdministration";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
@@ -170,11 +171,17 @@ export function Administration() {
         eyebrow="Owner Controls"
         title="Administration"
         actions={
-          <Link className="button subtle" to="/workspace">
-            Workspace
-          </Link>
+          <>
+            <Link className="button subtle" to="/administration?tab=partnerships" aria-current={tab === "partnerships" ? "page" : undefined}>
+              Creator Partnerships
+            </Link>
+            <Link className="button subtle" to="/workspace">
+              Workspace
+            </Link>
+          </>
         }
       />
+      {tab === "partnerships" && <PartnershipAdministration />}
 
       <DataState
         loading={state.loading} hasData={state.data !== undefined}

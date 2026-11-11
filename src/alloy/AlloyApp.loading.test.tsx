@@ -1,0 +1,121 @@
+// @vitest-environment jsdom
+import { act, createContext } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  app: { appLoading: false, loadError: undefined as string | undefined, refresh: async () => {}, mfaChallenge: undefined, data: { session: { profileId: "me" } } },
+  alloy: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+}));
+vi.mock("../app/state", () => ({ AppContext: createContext(null), useApp: () => mocks.app, usePerson: () => mocks.app.appLoading ? undefined : { id: "me", name: "Morgan Lee", avatar: "" } }));
+vi.mock("../app/usePageScroll", () => ({ usePageScroll: () => {} }));
+vi.mock("./state", () => ({
+  useAlloy: () => mocks.alloy,
+  useAlloyUnread: () => 0,
+  useResource: () => ({ data: undefined, loading: false, error: "", refresh: async () => {}, loadMore: async () => {} }),
+  useAction: () => ({ run: async (action: () => Promise<unknown>) => action(), pending: false, error: "", clearError: () => {} }),
+  AlloyUnreadBridge: ({ children }: { children: unknown }) => children,
+  humanDate: () => "",
+}));
+vi.mock("./preferences", () => ({ AlloyPreferencesProvider: ({ children }: { children: unknown }) => children, useAlloyPreferences: () => mocks.settings }));
+vi.mock("./MembershipAccess", () => ({ AlloyMembershipBoundary: ({ children }: { children: unknown }) => children }));
+vi.mock("./Tooltips", () => ({ AlloyTooltips: () => null }));
+vi.mock("./api", () => ({ alloyApi: {} }));
+vi.mock("./Conversation", () => ({ Conversations: () => <h1>Direct Messages</h1>, NewConversationScreen: () => null, ConversationScreen: () => <h1>Conversation Screen</h1> }));
+vi.mock("./Communities", () => ({ Communities: () => null, CommunitySetup: () => null, CommunityScreen: () => <h1>Hub Screen</h1>, CommunitySettings: () => null, InviteScreen: () => null }));
+vi.mock("./Flux", () => ({ FluxScreen: () => null, FluxBillingScreen: () => null }));
+vi.mock("./Settings", () => ({ AlloySettings: () => <h1>Alloy Settings</h1> }));
+vi.mock("./People", () => ({ PeopleDirectory: () => null }));
+vi.mock("./Search", () => ({ SearchScreen: () => null }));
+vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
+vi.mock("../uploads/UploadManager", () => ({ UploadManagerHost: () => null }));
+vi.mock("../usage/UsageLimitNotice", () => ({ UsageLimitNotice: () => null }));
+import { AlloyApp } from "./AlloyApp";
+
+let root: Root, container: HTMLDivElement;
+const home = { profileId: "me", conversations: [], communities: [], requests: [], pages: {} };
+const appearance = { textSize: "standard", density: "comfortable", reducedMotion: false };
+const render = (path: string) => act(async () => root.render(<MemoryRouter initialEntries={[path]}><Routes><Route path="alloy/*" element={<AlloyApp />} /></Routes></MemoryRouter>));
+const rerender = () => act(async () => root.render(<MemoryRouter><Routes><Route path="alloy/*" element={<AlloyApp />} /></Routes></MemoryRouter>));
+const sidebar = () => container.querySelector("#alloy-navigation");
+const main = () => container.querySelector<HTMLElement>("#alloy-main")!;
+
+beforeEach(() => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  mocks.app.appLoading = false; mocks.app.loadError = undefined;
+  mocks.alloy = { home, loading: false, error: "", routeContext: undefined, refresh: vi.fn(async () => {}), loadPage: vi.fn(async () => {}) };
+  mocks.settings = { preferences: { appearance }, appearanceReady: true, error: "", refresh: vi.fn(async () => {}) };
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+it("keeps the shell mounted and loads inside the content area while a conversation's context resolves", async () => {
+  await render("/alloy/messages/launch");
+  const navigation = sidebar(), toolbar = container.querySelector(".alloy-context-toolbar");
+  expect(navigation?.querySelector('a[href="/alloy/messages"]')).not.toBeNull();
+  expect(toolbar?.getAttribute("aria-busy")).toBe("true");
+  expect(main().getAttribute("aria-busy")).toBe("true");
+  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Conversation…");
+  expect(container.textContent).not.toContain("Conversation Screen");
+  mocks.alloy = { ...mocks.alloy, routeContext: { profileId: "me", route: "/alloy/messages/launch", resolved: true, error: "", conversation: { id: "launch", kind: "dm", subject: "Launch plan", unread: 0 } } };
+  await rerender();
+  expect(sidebar()).toBe(navigation);
+  expect(main().hasAttribute("aria-busy")).toBe(false);
+  expect(main().querySelector("h1")?.textContent).toBe("Conversation Screen");
+});
+
+it("keeps the shell mounted while a Hub's context resolves", async () => {
+  await render("/alloy/communities/orbit");
+  const navigation = sidebar();
+  expect(navigation).not.toBeNull();
+  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Hub…");
+  expect(container.textContent).not.toContain("Hub Screen");
+  mocks.alloy = { ...mocks.alloy, home: { ...home, communities: [{ id: "orbit", name: "Orbit Crew", joined: true, template: "project", permissions: {} }] } };
+  await rerender();
+  expect(sidebar()).toBe(navigation);
+  expect(sidebar()?.querySelector('nav[aria-label="Orbit Crew navigation"]')).not.toBeNull();
+  expect(main().querySelector("h1")?.textContent).toBe("Hub Screen");
+});
+
+it("renders the shell before a first-visit appearance arrives and reports its failure inline with retry", async () => {
+  mocks.settings = { ...mocks.settings, appearanceReady: false };
+  await render("/alloy/settings");
+  const navigation = sidebar();
+  expect(navigation).not.toBeNull();
+  expect(main().querySelector('[role="status"]')?.textContent).toBe("Loading Your Alloy Settings…");
+  expect(main().querySelector("h1")).toBeNull();
+  const refresh = vi.fn(async () => {});
+  mocks.settings = { ...mocks.settings, error: "Your Alloy settings could not load.", refresh };
+  await rerender();
+  expect(sidebar()).toBe(navigation);
+  expect(main().hasAttribute("aria-busy")).toBe(false);
+  const alert = main().querySelector('[role="alert"]');
+  expect(alert?.textContent).toContain("Your Alloy settings could not load.");
+  await act(async () => alert!.querySelector("button")!.click());
+  expect(refresh).toHaveBeenCalledOnce();
+  mocks.settings = { ...mocks.settings, appearanceReady: true, error: "" };
+  await rerender();
+  expect(sidebar()).toBe(navigation);
+  expect(main().querySelector("h1")?.textContent).toBe("Alloy Settings");
+});
+
+it("lays out the shell's own grid while the session first loads instead of a centered gate", async () => {
+  mocks.app.appLoading = true;
+  await render("/alloy");
+  expect(container.querySelector(".alloy-layout .alloy-sidebar")).not.toBeNull();
+  expect(container.querySelector(".alloy-gate")).toBeNull();
+  expect(main().querySelector('[role="status"]')?.textContent).toBe("Opening Alloy…");
+  mocks.app.loadError = "Alloy could not load. Please retry.";
+  await rerender();
+  expect(main().querySelector('[role="status"][aria-busy="true"]')).toBeNull();
+  expect(main().querySelector('[role="alert"]')?.textContent).toContain("Alloy could not load.");
+});

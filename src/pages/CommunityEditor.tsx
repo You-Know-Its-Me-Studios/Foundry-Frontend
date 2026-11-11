@@ -62,6 +62,7 @@ import {
   Unavailable,
   Empty,
 } from "../components/ui";
+import { SellingRequirementsPrompt, sellingRequirementsOf } from "../components/SellingRequirements";
 function stateKindFromEntry(params: URLSearchParams) { const kind = params.get("sessionType") || params.get("kind"); return kind === "challenge" ? kind : sessionTypeFromEntry(kind); }
 function ArrayEditor({
   type,
@@ -643,6 +644,8 @@ function CommunityEditorContent() {
     }
     return saved;
     } catch (error) {
+      // Missing paid-selling requirements are a workflow, not field errors.
+      if (sellingRequirementsOf(error)) throw error;
       if (materialEditor && error instanceof ServiceError && Object.keys(error.fields).length) {
         const errors = resourceServerErrors(error.fields); setFieldErrors(errors); setFocusPath(Object.keys(errors)[0]);
       } else if (materialEditor) setFocusPath("form");
@@ -1353,7 +1356,7 @@ function CommunityEditorContent() {
               {["resources", "sessions", "engagements"].includes(kind) && Number(form.price?.amount) > 0 && (kind !== "resources" || form.access === "paid") && <section className="panel form-stack">
                 <h2>Creator Payment Setup</h2>
                 <p>Before publishing this paid offer or accepting the paid agreement, its seller must have current payment readiness. The server checks the actual seller and offer when you proceed.</p>
-                <Link className="text-link" to="/workspace/billing#creator-payments">Review Creator Payments in Billing & Project Bids</Link>
+                <Link className="text-link" to="/workspace/billing?tab=creator">Review Creator Payments in Billing & Project Bids</Link>
               </section>}
               {["resources", "sessions", "products"].includes(kind) && <fieldset className={`panel editor-fieldset${fieldErrors.thumbnailMediaId || fieldErrors.imageMediaIds ? " editor-fieldset-invalid" : ""}`} data-field={kind === "resources" ? "thumbnailMediaId" : "imageMediaIds"}>
                 <legend>{kind === "resources" ? <>Resource Thumbnail &amp; Images <span aria-hidden="true">*</span><span className="sr-only"> (Required to publish)</span></> : "Listing Images"}</legend>
@@ -1398,6 +1401,7 @@ function CommunityEditorContent() {
                 const title = key === "thumbnailMediaId" ? "Resource Thumbnail" : key === "files" && index !== undefined ? `File Versions · File ${Number(index) + 1}${child ? ` · ${{ mediaId: "File", version: "Version", notes: "Release Notes", createdAt: "Upload Details" }[child] || "Details"}` : ""}` : `${definition?.group || (key === "title" || key === "summary" ? challenge ? "Challenge Details" : "Resource Details" : "Requirements")} · ${definition?.label || ({title:"Title",summary:"Summary"} as Record<string,string>)[key] || label(key)}`;
                 return <li key={path}><button type="button" className="text-link" onClick={() => setFocusPath(path)}>{title}</button>: {message}</li>;
               })}</ul></div> : <ErrorBox error={task.error} />}
+              <SellingRequirementsPrompt error={task.error} retry={() => save(true)} />
               {notice && <p role="status">{notice}</p>}
               <div className="editor-save-bar">
                 <button

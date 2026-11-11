@@ -15,7 +15,7 @@ import { OnboardingShell } from "../onboarding/Gate";
 import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { workspaceContext } from "../domain/workspace-navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { layoutFamily } from "../domain/layout-family";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link, NavLink, useNavigate } from "../components/ApplicationNavigation";
@@ -32,7 +32,7 @@ import {
   CaretDown,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
-import { RequireSession, ErrorBox, Pending } from "../components/ui";
+import { RequireSession, ErrorBox, Pending, ContentSkeleton } from "../components/ui";
 import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
 import { isDemoMode } from "../services/api";
@@ -40,6 +40,7 @@ import { updatePublicMetadata } from "./publicMetadata";
 import { isAccountDestination } from "./AccountLayout";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
+import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
 export function Layout() {
   return <RouteDataProvider><OnboardingProvider><FoundryLayout /></OnboardingProvider></RouteDataProvider>;
@@ -58,11 +59,38 @@ function pendingTitle(path: string) {
   if (path.startsWith("/administration")) return "Administration";
   return ({ files: "My Files", notifications: "Notifications", storefront: "Storefront", recruitment: "Recruitment", saved: "Bookmarks", following: "Following", library: "Library", learning: "Learning Activity" } as Record<string, string>)[path.split("/")[2]] || "Your Workspace";
 }
+/** Route-scoped data gate. The shell, navigation and any enclosing frame stay
+ * mounted; only the routed content waits, fails inline or shows its refresh. */
+function RouteContent({ children }: { children: ReactNode }) {
+  const route = useRouteData(), location = useLocation();
+  return <DataState variant="page" loadingLabel={`Loading ${foundryPageLabel(location.pathname, location.search)}…`} loading={route.loading} refreshing={route.refreshing} hasData={route.hasData} error={route.error} retry={() => void route.refresh()}>{children}</DataState>;
+}
+/** While a tab, filter or page of the same route loads, keep the previous
+ * content height so the page, its footer and the reader's scroll stay put. */
+function useRetainedHeight(element: RefObject<HTMLElement | null>, pending: boolean, identity: string) {
+  const last = useRef<{ identity: string; height: number }>(undefined);
+  useLayoutEffect(() => {
+    const node = element.current;
+    if (!node) return;
+    if (pending) {
+      node.style.minHeight = last.current?.identity === identity ? `${last.current.height}px` : "";
+      return;
+    }
+    node.style.minHeight = "";
+    const measure = () => { last.current = { identity, height: node.offsetHeight }; };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [element, pending, identity]);
+}
 function FoundryLayout() {
   usePageScroll();
   const routeData = useRouteData();
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
+  // Undefined until the server confirms access, so the link never appears and then disappears.
+  const alloyEntry = hasAlloyWorkspace(useAlloyAccess().data) ? "/alloy" : undefined;
   const person = usePerson();
   const { data, mfaChallenge, account, application, appLoading, loadError, refresh, publicPresentation } = useApp();
   const [menu, setMenu] = useState(false);
@@ -84,7 +112,7 @@ function FoundryLayout() {
     observer.observe(inner);
     void document.fonts.ready.then(measure);
     return () => { active = false; observer.disconnect(); };
-  }, [person?.id, appLoading, !!mfaChallenge, alloyUnread, alloyUnreadError, location.pathname]);
+  }, [person?.id, appLoading, !!mfaChallenge, alloyEntry, alloyUnread, alloyUnreadError, location.pathname]);
   useEffect(() => { if (!collapsedNavigation) setMenu(false); }, [collapsedNavigation]);
   useEffect(() => {
     if (!menu) return;
@@ -111,6 +139,10 @@ function FoundryLayout() {
   const publicSample = publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
   const pageLabel = foundryPageLabel(location.pathname, location.search);
+  // WorkspaceLayout applies the route-data gate inside its own frame.
+  const workspaceRoute = /^\/workspace(?:\/|$)/.test(location.pathname);
+  const main = useRef<HTMLElement>(null);
+  useRetainedHeight(main, routeData.loading && !routeData.hasData && !routeData.error, location.pathname);
   useLayoutEffect(() => {
     const main = document.getElementById("main");
     const updateTitle = () => {
@@ -149,7 +181,7 @@ function FoundryLayout() {
         pathname={location.pathname}
         collapsed={collapsedNavigation}
         open={menu}
-        alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"}
+        alloy={alloyEntry}
         unread={alloyUnread}
         unreadError={alloyUnreadError}
         account={<HeaderAccount />}
@@ -174,10 +206,13 @@ function FoundryLayout() {
         )}
       <div className={`app-content${isHome ? " foundry-home-content" : ""}${/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) ? " admin-surface" : ""}`} data-application={application} data-layout={layoutFamily(location.pathname, location.search)}>
         {/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) && <AdministrationNavigation />}
-        <main id="main">
+        <main id="main" ref={main}>
           {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
           {account?.onboardingRequired && application === "alloy" && location.pathname !== "/onboarding" && <div className="container setup-return-navigation"><Link className="text-link" to={setupReturnDestination(location.state, application, data.session.profileId) || "/onboarding"}>Back to Account Setup</Link></div>}
-          {isHome ? <Outlet /> : isAuthenticationPath(location.pathname) || location.pathname === "/onboarding" || account?.onboardingRequired ? <Outlet key={data.session.profileId || "public"} /> : initializing ? <PageFrame className="operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <div role="status"><span className="sr-only">Loading {pendingTitle(location.pathname)}</span><div className="content-skeleton" aria-hidden="true"><i /><i /><i /></div></div>}</PageFrame> : <DataState variant="page" loadingLabel={`Loading ${pageLabel}…`} loading={routeData.loading} hasData={routeData.hasData} error={routeData.error} retry={() => void routeData.refresh()}><Outlet key={data.session.profileId || "public"} />{!location.pathname.startsWith("/workspace") && <div className="container"><RoutePages /></div>}</DataState>}
+          {/* One persistent boundary: a router transition into a lazily loaded tool keeps the current page visible until it is ready. */}
+          <Suspense fallback={<ContentSkeleton variant="page" label={`Loading ${pageLabel}…`} />}>
+            {isHome ? <Outlet /> : isAuthenticationPath(location.pathname) || location.pathname === "/onboarding" || account?.onboardingRequired ? <Outlet key={data.session.profileId || "public"} /> : initializing ? <PageFrame className="operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <div role="status"><span className="sr-only">Loading {pendingTitle(location.pathname)}</span><div className="content-skeleton" aria-hidden="true"><i /><i /><i /></div></div>}</PageFrame> : workspaceRoute ? <Outlet key={data.session.profileId || "public"} /> : <RouteContent><Outlet key={data.session.profileId || "public"} /><div className="container"><RoutePages /></div></RouteContent>}
+          </Suspense>
         </main>
         {location.pathname !== "/" && (
           <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode} previewLinks={<>{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />
@@ -347,8 +382,10 @@ export function WorkspaceLayout() {
   return (
     <RequireSession>
       <PageFrame className={`workspace-main workspace-frame operational-page${courseAuthoring ? " course-writing-frame" : ""}`}>
-        <Outlet />
-        <RoutePages />
+        <RouteContent>
+          <Outlet />
+          <RoutePages />
+        </RouteContent>
       </PageFrame>
     </RequireSession>
   );

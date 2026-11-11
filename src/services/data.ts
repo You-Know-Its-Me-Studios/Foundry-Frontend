@@ -35,6 +35,8 @@ export function subscribeMutations(listener: (mutation: DataMutation) => void) {
 
 /** Keep automatic refreshes within the feature whose persisted records changed. */
 export function resourceAffected(key: string, path: string) {
+  // Membership purchases, accepted offers, project membership and a first Flux conversation each change the grant.
+  if (key === "alloy-membership-access") return /^\/(?:commerce|offers|projects|project-ownership-transfers|alloy\/flux)(?:\/|$)/.test(path);
   if (/^project-(?:ownership-transfers|membership-history):/.test(key)) return /^\/(?:projects|project-ownership-transfers)(?:\/|$)/.test(path);
   if (/^(?:my-files:|file-folder-picker:|existing-files:)/.test(key)) return /^\/(?:files|media)(?:\/|$)/.test(path);
   if (/^alloy-(?:directory|people|person):/.test(key)) return /^\/(?:profiles|alloy\/(?:conversations|communities|account|people)|auth)(?:\/|$)/.test(path);

@@ -21,6 +21,7 @@ import { currentApplication, dispatchAccountEvent } from "../services/applicatio
 import { useLocation } from "react-router-dom";
 import { alloyApi, type Bootstrap, type Community, type Conversation, type Home } from "./api";
 import { connectAlloyLive, type LiveBatch } from "./live";
+import { ALLOY_ACCESS_KEY, hasAlloyLive, hasAlloyWorkspace, useAlloyAccess, type AlloyAccess } from "./access";
 import { MessagingSession } from "./delivery";
 import { redactConversationPreview, type RetainedData, type RetainedResource, type HistoryData, type HistoryKey } from "./retained";
 
@@ -194,6 +195,11 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const application = currentApplication(), alloySession = application === "alloy";
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
   const active = alloySession && (location.pathname === alloyPath("/alloy") || location.pathname.startsWith(alloyPath("/alloy/")));
+  // Nothing below contacts Alloy until the server confirms this account's grant.
+  // Alloy itself needs live delivery; Foundry only reads an unread count for its link.
+  const access = useAlloyAccess(), accessRefresh = useRef(access.refresh); accessRefresh.current = access.refresh;
+  const granted = access.data ? (alloySession ? hasAlloyLive(access.data) : hasAlloyWorkspace(access.data)) : undefined;
+  const accessSettled = !access.enabled || !!access.data || !!access.error;
   // The public session identifies the account by profileId; logout/session
   // changes clear that identity and dispose its scoped messaging state.
   const messaging = useMemo(() => new MessagingSession(alloySession ? profileId || "" : ""), [profileId, alloySession]);
@@ -245,6 +251,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     setBootstrapState(undefined);
     setRouteContext(undefined);
     if (isDemoMode || !profileId || appLoading) { unreadError = ""; publishAlloyUnread(0); return; }
+    if (!granted) { unreadError = ""; publishAlloyUnread(0); setState({ profileId, loading: !accessSettled, error: "" }); return; }
     if (alloySession) messaging.resume();
     let cancelled = false, disconnect: (() => void) | undefined, pending: Promise<void> | undefined, again = false, initialized = false;
     const controller = new AbortController(), latest = new Map<string, string>();
@@ -393,7 +400,13 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           setState(previous => ({ ...previous, error: "", loading: activeRef.current ? previous.loading : false, home: previous.home ? { ...previous.home, directUnread: summary.directUnread, messageNotificationsEnabled: summary.messageNotificationsEnabled } : undefined }));
           await notices(summary, run);
           if (run !== generation.current) { again = true; return; }
-          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive, () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setBootstrapState(undefined); setState({ profileId: profileId || undefined, loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); });
+          if (!disconnect) disconnect = connectAlloyLive(summary.cursor, receive,
+            () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); messaging.dispose(); publishAlloyUnread(0); setBootstrapState(undefined); setState({ profileId: profileId || undefined, loading: false, error: "Sign in to reconnect." }); dispatchAccountEvent("foundry-session-expired", application); },
+            // The member is still signed in. Re-read the grant; the session and this page stay as they are.
+            // The stopped connection stays assigned, so focus and retries cannot repeat a rejected request.
+            () => { if (cancelled) return; void accessRefresh.current({ background: true }).then(() => {
+              if (!cancelled && hasAlloyLive(resources.get(ALLOY_ACCESS_KEY).snapshot().data as AlloyAccess | undefined)) setState(previous => ({ ...previous, error: "Live updates stopped because your Alloy access changed. Reload Alloy to reconnect." }));
+            }); });
         } catch (error) {
           if (!cancelled && run === generation.current) {
             const denied = accessFailure(error);
@@ -413,9 +426,9 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     const focus = () => { if (!pending && (!alloySession || !disconnect)) void load(); };
     focus(); window.addEventListener("focus", focus); window.addEventListener("online", focus); document.addEventListener("visibilitychange", focus);
     return () => { cancelled = true; generation.current++; abortPages(); controller.abort(); disconnect?.(); removeRevoked(); messaging.dispose(); summaryReload.current = async () => {}; window.removeEventListener("focus", focus); window.removeEventListener("online", focus); document.removeEventListener("visibilitychange", focus); publishAlloyUnread(0); unreadError = ""; };
-  }, [profileId, appLoading, messaging, abortPages, application, alloySession, resources]);
+  }, [profileId, appLoading, messaging, abortPages, application, alloySession, resources, granted, accessSettled]);
   useEffect(() => {
-    if (!active || !profileId || appLoading || isDemoMode) { navigationReload.current = async () => {}; return; }
+    if (!active || !profileId || appLoading || isDemoMode || !granted) { navigationReload.current = async () => {}; return; }
     setState(previous => ({ ...previous, loading: !previous.home }));
     let cancelled = false, running: Promise<void> | undefined, again = false;
     const controller = new AbortController();
@@ -491,7 +504,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     };
     navigationReload.current = load; void load();
     return () => { cancelled = true; abortPages(); controller.abort(); navigationReload.current = async () => {}; };
-  }, [active, profileId, appLoading, abortPages, messaging]);
+  }, [active, profileId, appLoading, abortPages, messaging, granted]);
   useEffect(() => {
     if (!active || !state.home) return;
     const conversationId = /^\/alloy\/messages\/([^/]+)/.exec(legacyAlloyPath(location.pathname))?.[1];
@@ -520,7 +533,12 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   const currentActor = state.profileId === (profileId || undefined);
   const bootstrap = bootstrapState?.profileId === profileId ? bootstrapState.data : undefined;
   const bootstrapError = bootstrapState?.profileId === profileId ? bootstrapState.error : "";
-  return <Context.Provider value={{ home: currentActor && state.home?.profileId === profileId ? state.home : undefined, loading: !!profileId && (!currentActor || state.loading), error: currentActor ? state.error : "", routeContext: routeContext?.profileId === profileId && routeContext.route === location.pathname ? routeContext : undefined, bootstrap, bootstrapLoading: !!profileId && !bootstrap && !bootstrapError, bootstrapError, messaging, refresh, loadPage }}>{children}</Context.Provider>;
+  const home = currentActor && state.home?.profileId === profileId ? state.home : undefined, loading = !!profileId && (!currentActor || state.loading), error = currentActor ? state.error : "";
+  const currentRoute = routeContext?.profileId === profileId && routeContext.route === location.pathname ? routeContext : undefined;
+  const bootstrapLoading = !!profileId && !bootstrap && !bootstrapError && (granted === true || !accessSettled);
+  // Shared by every Alloy screen and the Foundry unread link; rerender them only on actual changes.
+  const value = useMemo(() => ({ home, loading, error, routeContext: currentRoute, bootstrap, bootstrapLoading, bootstrapError, messaging, refresh, loadPage }), [home, loading, error, currentRoute, bootstrap, bootstrapLoading, bootstrapError, messaging, refresh, loadPage]);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 type RouteContext = { profileId: string; route: string; conversation?: Conversation; community?: Community; resolved: boolean; error: string };
 const Context = createContext<{ messaging: MessagingSession; home?: Home; loading: boolean; error: string; routeContext?: RouteContext; bootstrap?: Bootstrap; bootstrapLoading: boolean; bootstrapError: string; refresh: () => Promise<void>; loadPage: (scope: "direct" | "hubs" | "rooms" | "discover" | "invitations", communityId?: string, after?: string) => Promise<void> } | null>(null);

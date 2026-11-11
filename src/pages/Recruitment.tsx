@@ -63,7 +63,7 @@ export function Recruitment() {
       value ? q.set(key, value) : q.delete(key);
       q.delete("page");
       return q;
-    });
+    }, { preventScrollReset: true });
   const owned = data.projects.filter((p) => p.ownerId === person.id);
   const applications = data.applications.filter(
     (a) =>

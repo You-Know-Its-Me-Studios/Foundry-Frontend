@@ -1,65 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
-import { Badge, ErrorBox, ProjectMedia, PersonCard } from "../components/ui";
+import { ErrorBox, PersonCard, ProjectCard } from "../components/ui";
+import { Carousel } from "../components/Carousel";
 import { authenticationPath } from "../domain/application";
-import { projectCoverMediaId } from "../domain/project-media";
 import { homeProjects, projectSearchPath } from "../domain/home";
-import type { Project } from "../domain/models";
 import { HomeView, type HomePeopleState } from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
 import { NextSteps } from "../onboarding/NextSteps";
 import { isDemoMode } from "../services/api";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
-
-function ProjectSpotlight({
-  project,
-  needed = [],
-}: {
-  project: Project;
-  needed?: string[];
-}) {
-  const image = projectCoverMediaId(project) || project.cover;
-  return (
-    <article
-      className={`foundry-project-spotlight${image ? " has-image" : ""}`}
-    >
-      <Link
-        className="foundry-project-image"
-        to={`/projects/${project.id}`}
-        tabIndex={-1}
-        aria-hidden="true"
-      >
-        {image ? (
-          <ProjectMedia project={project} retryable={false} />
-        ) : (
-          <span>{project.name.slice(0, 2).toUpperCase()}</span>
-        )}
-      </Link>
-      <div className="foundry-project-copy">
-        <div className="foundry-spotlight-label">
-          <p className="foundry-home-kicker">Project Spotlight</p>
-          {project.demo && <Badge>Demo</Badge>}
-        </div>
-        <h2>
-          <Link to={`/projects/${project.id}`}>{project.name}</Link>
-        </h2>
-        {project.tagline && <p>{project.tagline}</p>}
-        {needed.length > 0 && (
-          <p className="foundry-spotlight-contribution">
-            Open Roles: {needed.join(" · ")}
-          </p>
-        )}
-        <Link className="foundry-home-link" to={`/projects/${project.id}`}>
-          View project <ArrowUpRight size={18} />
-        </Link>
-      </div>
-    </article>
-  );
-}
 
 export function Home() {
   const { data, services, mfaChallenge } = useApp(),
@@ -107,12 +60,12 @@ export function Home() {
             ),
           }
         : { status: "empty" };
-  const [spotlight] = homeProjects(
+  const featured = homeProjects(
     data.projects,
     data.roles,
     excludedPeople,
     route.counts,
-  );
+  ).map(({ project }) => project);
   return (
     <HomeView
       start={start}
@@ -141,22 +94,18 @@ export function Home() {
               Retry Projects <ArrowRight size={16} />
             </button>
           </div>
-        ) : route.loading && !spotlight ? (
+        ) : route.loading && !featured.length ? (
           <p className="foundry-home-load-state" role="status">
             Loading Projects…
           </p>
-        ) : spotlight ? (
-          <ProjectSpotlight
-            key={spotlight.project.id}
-            project={spotlight.project}
-            needed={data.roles
-              .filter(
-                (role) =>
-                  role.projectId === spotlight.project.id &&
-                  role.status === "open",
-              )
-              .map((role) => role.title)
-              .slice(0, 3)}
+        ) : featured.length ? (
+          <Carousel
+            className="foundry-project-carousel"
+            label="Projects Recruiting Now"
+            itemLabel="Project"
+            items={featured}
+            getKey={(project) => project.id}
+            render={(project) => <ProjectCard project={project} variant="spotlight" />}
           />
         ) : (
           <div className="foundry-home-load-state">

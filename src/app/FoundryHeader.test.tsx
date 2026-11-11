@@ -18,10 +18,20 @@ afterEach(() => { document.body.replaceChildren(); expansion.mockClear(); });
 
 const destinations = ["/", "/projects", "/people", "/learning", "/alloy", "/how-it-works", "/marketplace", "/news", "/pricing"];
 
+it("omits Alloy until access is confirmed, including for signed-out and prerendered pages", () => {
+  for (const collapsed of [false, true]) {
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(<MemoryRouter><FoundryHeader pathname="/" collapsed={collapsed} open={collapsed} unread={4} /></MemoryRouter>);
+    expect(host.querySelector(".alloy-entry")).toBeNull();
+    expect(host.textContent).not.toContain("Alloy");
+    expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(destinations.filter(path => path !== "/alloy"));
+  }
+});
+
 it("delivers the same complete navigation inventory on Home and ordinary pages", () => {
   for (const pathname of destinations.filter(path => path !== "/alloy")) {
     const host = document.createElement("div");
-    host.innerHTML = renderToStaticMarkup(<MemoryRouter initialEntries={[pathname]}><FoundryHeader pathname={pathname} unread={4} /></MemoryRouter>);
+    host.innerHTML = renderToStaticMarkup(<MemoryRouter initialEntries={[pathname]}><FoundryHeader pathname={pathname} alloy="/alloy" unread={4} /></MemoryRouter>);
     expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(destinations);
     expect(host.querySelector(".brand")?.getAttribute("href")).toBe("/");
     expect(host.querySelector(`nav a[href="${pathname}"]`)?.getAttribute("aria-current")).toBe("page");
@@ -43,7 +53,7 @@ it("preserves the actual header node across scoped, unscoped and query route cha
     const resource = useRouteData();
     const { data } = useApp();
     navigate = useNavigate();
-    return <><FoundryHeader pathname={pathname} onToggle={() => {}} /><main data-loading={resource.loading}>{pathname}</main><output>{data.profiles.map(person => person.id).join(",")}</output></>;
+    return <><FoundryHeader pathname={pathname} alloy="/alloy" onToggle={() => {}} /><main data-loading={resource.loading}>{pathname}</main><output>{data.profiles.map(person => person.id).join(",")}</output></>;
   }
   const host = document.createElement("div");
   document.body.append(host);

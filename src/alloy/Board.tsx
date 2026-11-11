@@ -28,7 +28,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
     if (event.type === "reset" || /^(access|membership|community)\./.test(event.type) || event.type === "conversation.revoked") { generation.current++; }
     else if (event.communityId === communityId && event.type.startsWith("task.")) { generation.current++; }
   }), [messaging, communityId, state.refresh, state.invalidate]);
-  const change = (name: string, value?: string) => { const next = new URLSearchParams(params); value ? next.set(name, value) : next.delete(name); setParams(next, { replace: name === "q" }); setGrabbed(undefined); };
+  const change = (name: string, value?: string) => { const next = new URLSearchParams(params); value ? next.set(name, value) : next.delete(name); setParams(next, { replace: name === "q", preventScrollReset: true }); setGrabbed(undefined); };
   const openTask = (id: string, column?: BoardColumn) => { setRequestedTask(undefined); setDrawerDirty(false); const next = new URLSearchParams(params); next.set("task", id); column ? next.set("column", column) : next.delete("column"); setParams(next); setGrabbed(undefined); };
   const open = (id: string, column?: BoardColumn) => { if (drawerDirty && params.get("task") && params.get("task") !== id) setRequestedTask({ id, column }); else openTask(id, column); };
   const close = () => { const next = new URLSearchParams(params); next.delete("task"); next.delete("column"); setParams(next); };

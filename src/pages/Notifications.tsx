@@ -43,14 +43,14 @@ export function Notifications() {
         <button
           className={!unreadOnly ? "active" : ""}
           aria-pressed={!unreadOnly}
-          onClick={() => setParams({})}
+          onClick={() => setParams({}, { preventScrollReset: true })}
         >
           All
         </button>
         <button
           className={unreadOnly ? "active" : ""}
           aria-pressed={unreadOnly}
-          onClick={() => setParams({ filter: "unread" })}
+          onClick={() => setParams({ filter: "unread" }, { preventScrollReset: true })}
         >
           Unread <span>{state.data?.unread || 0}</span>
         </button>

@@ -182,10 +182,10 @@ it("guards browser Back and route changes until dirty edits are explicitly disca
   expect(container.textContent).toContain("Discard your unsaved task edits and leave this view?");
   await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Keep Editing")!.click());
   expect(title.value).toBe("Keep my task edits");
-  await act(() => router.navigate("/alloy/files"));
+  await act(() => router.navigate("/alloy/communities"));
   expect(router.state.location.pathname).toBe("/");
   await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Discard and Leave")!.click());
-  expect(router.state.location.pathname).toBe("/alloy/files");
+  expect(router.state.location.pathname).toBe("/alloy/communities");
   expect(container.querySelector(".alloy-task-drawer")).toBeNull();
 });
 
@@ -201,7 +201,7 @@ it("does not permit leaving during a pending save and rearms the guard after sav
   let resolve!: (value: unknown) => void;
   mocks.save.mockReturnValueOnce(new Promise(done => { resolve = done; }));
   await act(() => container.querySelector(".alloy-task-detail form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
-  await act(() => router.navigate("/alloy/files"));
+  await act(() => router.navigate("/alloy/communities"));
   expect(container.textContent).toContain("Your task is saving. Wait for it to finish before leaving.");
   expect([...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Discard and Leave")!.disabled).toBe(true);
   expect(router.state.location.pathname).toBe("/");
@@ -209,7 +209,7 @@ it("does not permit leaving during a pending save and rearms the guard after sav
   expect(router.state.location.pathname).toBe("/");
   expect(container.textContent).not.toContain("Discard your unsaved task edits and leave this view?");
   await change("A later unsaved edit");
-  await act(() => router.navigate("/alloy/files"));
+  await act(() => router.navigate("/alloy/communities"));
   expect(container.textContent).toContain("Discard your unsaved task edits and leave this view?");
   expect(router.state.location.pathname).toBe("/");
 });

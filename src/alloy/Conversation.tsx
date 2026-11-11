@@ -7,11 +7,12 @@ import { uploadManager } from "../uploads/manager";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { useLocation, useParams, useSearchParams } from "react-router-dom";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ArrowUpRight,
+  ArrowRight,
   BellSlash,
   ChatCircle,
   Copy,
@@ -81,6 +82,7 @@ import { directConversations, isDirectConversation } from "./conversations";
 import { FluxAnswer, FluxRequestActivity, FluxMembershipNotice } from "./Flux";
 import { isIncompleteSlashCommand, parseSlashCommand, useSlashCommands, validateSlashCommand } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
+import { AnchorList, RoomSidebar, RoomSidebarProvider, useRoomSidebar } from "./RoomSidebar";
 import { workbenchReturn } from "./workbenchNavigation";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import "./conversations.css";
@@ -107,6 +109,8 @@ export function Conversations() {
 export function NewConversationScreen() {
   const [params] = useSearchParams();
   const { home, loading, error, refresh } = useAlloy();
+  // Flux has its own entry page; an older link never shows this composer on the way there.
+  if (params.get("to") === "flux-ai") return <Navigate replace to={alloyPath("/alloy/flux")} />;
   if (loading && !home) return <Loading />;
   if (!home)
     return (
@@ -128,12 +132,11 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
   const navigate = useNavigate(), actor = usePerson()!, { refresh } = useAlloy();
   const [query,setQuery] = useState(""), [search,setSearch] = useState(""), [selectedPeople,setSelectedPeople] = useState<Person[]>([]);
   const results = useResource(signal => alloyApi.directory(search,undefined,signal),`alloy-recipient-directory:${search}`,{searchOnly:true});
-  const recipient = useResource(signal => alloyApi.person(initialPerson!,signal),`alloy-person:${initialPerson || ""}`,{enabled:!!initialPerson && initialPerson !== "flux-ai"});
+  const recipient = useResource(signal => alloyApi.person(initialPerson!,signal),`alloy-person:${initialPerson || ""}`,{enabled:!!initialPerson});
   const action = useAction(), clientId = useRef(crypto.randomUUID()), mounted = useTaskScope(`new-conversation:${initialPerson || ""}`);
   const people = [...new Map([...selectedPeople,...(recipient.data ? [recipient.data] : []),...(results.data?.people || [])].map(person => [person.id,person])).values()].filter(person => person.id !== actor.id && !person.service && person.kind !== "bot");
   useEffect(() => { if(recipient.data) setSelectedPeople([recipient.data]); },[recipient.data?.id]);
-  const openFlux = () => action.run(async () => { const conversation = await alloyApi.fluxConversation(); if(mounted()) navigate(alloyPath(`/alloy/messages/${conversation.id}`),{replace:initialPerson === "flux-ai"}); await refresh(); });
-  useEffect(() => { if(initialPerson === "flux-ai") void openFlux(); },[initialPerson]);
+  const openFlux = () => action.run(async () => { const conversation = await alloyApi.fluxConversation(); if(mounted()) navigate(alloyPath(`/alloy/messages/${conversation.id}`)); await refresh(); });
   return <div className="alloy-page alloy-compose-page"><Link className="alloy-back-link" to={alloyPath("/alloy/messages")}><ArrowLeft size={18} />Back to Direct Messages</Link><PageTitle title="New Conversation" />
     <div className="alloy-recipient-form"><ErrorNotice error={action.error || results.error || recipient.error} retry={() => void results.refresh()} />
       <form className="alloy-recipient-search" role="search" onSubmit={event => {event.preventDefault();setSearch(query.trim());}}><label htmlFor="alloy-recipient-search">To</label><div className="alloy-search-field"><button type="submit" className="alloy-icon" aria-label="Find People"><MagnifyingGlass size={20} /></button><input id="alloy-recipient-search" autoFocus type="search" placeholder="Search people or handles" value={query} onChange={event => setQuery(event.target.value)} /></div></form>
@@ -150,12 +153,26 @@ export function ConversationScreen() {
   const current = home?.conversations.find(conversation => conversation.id === conversationId) || routeContext?.conversation;
   const [query,setQuery] = useState("");
   const [params] = useSearchParams();
-  const thread = params.get("thread"), showThread = !!thread && !params.has("artifact") && !params.has("panel");
+  const panelParam = params.get("panel");
+  // Room Members and Anchors open beside the conversation, so they never hide its thread.
+  const showThread = !!params.get("thread") && !params.has("artifact") && !(panelParam && !(current?.kind === "room" && ["pins", "members"].includes(panelParam)));
+  const thread = params.get("thread");
   const conversations = directConversations(home?.conversations || []).filter(conversation => !query.trim() || `${conversation.subject} ${conversation.lastMessage || ""}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return <div className={`alloy-conversation-layout${current && isDirectConversation(current) && current.service !== "flux" ? " with-direct-switcher" : ""}`}>
     {current && isDirectConversation(current) && current.service !== "flux" && <aside className="alloy-direct-switcher" aria-label="Direct Conversations"><header><h2>Direct Messages</h2><Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}><Plus size={16} />New Message</Link></header><label className="alloy-search-field"><MagnifyingGlass size={18} /><span className="sr-only">Find a Conversation</span><input type="search" placeholder="Find a conversation" value={query} onChange={event => setQuery(event.target.value)} /></label><nav>{conversations.map(conversation => <ConversationRow key={conversation.id} conversation={conversation} selected={conversation.id === conversationId} />)}</nav></aside>}
-    <div className={`alloy-conversation-workspace${showThread ? " with-thread" : ""}`}><ConversationContent key={conversationId} id={conversationId} />{showThread && <ConversationContent key={`${conversationId}:thread:${thread}`} id={conversationId} threadOnly />}</div>
+    {current?.kind === "room"
+      ? <RoomSidebarProvider conversationId={conversationId} threadOpen={showThread}>
+          <div className={`alloy-conversation-workspace${showThread ? " with-thread" : ""}`}><ConversationContent key={conversationId} id={conversationId} />{showThread && <ConversationContent key={`${conversationId}:thread:${thread}`} id={conversationId} threadOnly />}</div>
+          <RoomSidebarHost id={conversationId} />
+        </RoomSidebarProvider>
+      : <div className={`alloy-conversation-workspace${showThread ? " with-thread" : ""}`}><ConversationContent key={conversationId} id={conversationId} />{showThread && <ConversationContent key={`${conversationId}:thread:${thread}`} id={conversationId} threadOnly />}</div>}
   </div>;
+}
+/** Reads the same retained conversation detail as the timeline; no second request. */
+function RoomSidebarHost({ id }: { id: string }) {
+  const state = useConversationDetail(id);
+  if (!state.data || state.data.conversation.kind !== "room") return null;
+  return <RoomSidebar conversation={state.data.conversation} members={state.data.members} />;
 }
 function ConversationContent({ id, threadOnly = false }: { id: string; threadOnly?: boolean }) {
   const isCurrentTask = useTaskScope(id);
@@ -205,7 +222,10 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     if (!value) requestAnimationFrame(() => document.querySelector<HTMLElement>(`#alloy-message-${params.get("thread")}`)?.focus({preventScroll:true}));
   }
   type Panel = "members" | "pins" | "menu" | "request" | null;
-  const panel = (threadOnly ? null : params.get("panel")) as Panel;
+  const sidebar = useRoomSidebar();
+  const requestedPanel = (threadOnly ? null : params.get("panel")) as Panel;
+  // Rooms show Members and Anchors in the sidebar; only other conversations use full pages.
+  const panel = sidebar && (requestedPanel === "pins" || requestedPanel === "members") ? null : requestedPanel;
   function setPanel(value: Panel) {
     if (!isCurrentTask()) return;
     const next = new URLSearchParams(params);
@@ -252,9 +272,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   const accessGeneration = useRef(0);
   const needsWork = workShelfOpen || params.has("artifact") || !!composePopover || panel === "pins";
   const work = useResource<import("./api").ConversationSection>(signal => alloyApi.conversationSection(id, "work", undefined, signal), `room-section:${id}:work`, { enabled: !!state.data && needsWork, roomId: id, hubId: state.data?.conversation.communityId });
-  const anchorHash = useLocation().hash;
-  const anchorTarget = anchorHash.startsWith("#alloy-anchor-") ? anchorHash.slice("#alloy-anchor-".length) : undefined;
-  const extras = useResource<import("./api").ConversationSection>(signal => state.data && (panel === "members" || panel === "pins") ? alloyApi.conversationSection(id, panel, undefined, signal, panel === "pins" ? anchorTarget : undefined) : Promise.resolve({}), `room-section:${id}:${panel || "chat"}:${anchorTarget || ""}`, { enabled: !!state.data && (panel === "members" || panel === "pins"), roomId: id, hubId: state.data?.conversation.communityId });
+  const extras = useResource<import("./api").ConversationSection>(signal => state.data && panel === "members" ? alloyApi.conversationSection(id, panel, undefined, signal) : Promise.resolve({}), `room-section:${id}:${panel || "chat"}`, { enabled: !!state.data && panel === "members", roomId: id, hubId: state.data?.conversation.communityId });
   const more = useAction();
   async function moreSection(section: "members" | "pins" | "work") {
     const resource = section === "work" ? work : extras, next = resource.data?.next;
@@ -457,7 +475,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   if (selectedArtifact) return <Worktable id={selectedArtifact} conversation={conversation} members={detail.members} related={detail.artifacts} close={closeContribution} backLabel={backLabel} />;
   if ((composePopover?.kind === "share" || uploadWork) && canSend && !support) return <ArtifactCreator conversationId={id} backLabel={returnTo.includes("?view=work") ? "Back to Workbench" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation"} open roomName={conversation.kind === "room" ? conversation.subject : undefined} initialKind={uploadWork as Artifact["kind"] | undefined} anchor={composePopover?.anchor || null} close={() => { setComposePopover(null); if(returnTo.includes("?view=work")){navigate(returnTo);return;} const next=new URLSearchParams(params);next.delete("uploadWork");setParams(next,{replace:true}); }} done={artifact => { setComposePopover(null);const next=new URLSearchParams(params);next.delete("uploadWork");next.set("artifact",artifact.id);setParams(next);void global.refresh(); }} />;
   if (panel === "request") return <WorkRequestPage conversation={conversation} members={detail.members} id={params.get("request") || ""} close={() => setPanel(null)} />;
-  if ((panel === "pins" || panel === "members") && extras.loading) return <Loading />;
+  if (panel === "members" && extras.loading) return <Loading />;
   if (panel && ["pins", "members", "menu"].includes(panel))
     return (
       <div
@@ -469,7 +487,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           <PinsPanel
             detail={detail}
             close={() => setPanel(null)}
-            done={refreshDetail}
           />
         )}
         {panel === "members" && (
@@ -479,7 +496,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             done={refreshDetail}
           />
         )}
-        {(panel === "pins" || panel === "members") && <><ErrorNotice error={extras.error || more.error} retry={() => void extras.refresh()} />{extras.data?.next && <button className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => moreSection(panel))}>Load More</button>}</>}
+        {panel === "members" && <><ErrorNotice error={extras.error || more.error} retry={() => void extras.refresh()} />{extras.data?.next && <button className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => moreSection(panel))}>Load More</button>}</>}
         {panel === "menu" && (
           <ConversationMenu
             conversation={conversation}
@@ -509,11 +526,12 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           {support ? <p className="alloy-channel-description">Marketplace Support</p> : conversation.kind === "dm" && conversation.service !== "flux" ? <p className="alloy-channel-description">Direct Conversation</p> : conversation.kind === "group" ? <p className="alloy-channel-description">{memberCount} People</p> : null}
         </div>
         <div className="alloy-actions alloy-conversation-tools">
-          {conversation.service === "flux" && <Link className="alloy-text-action" to={alloyPath("/alloy/flux")}>Usage &amp; Billing</Link>}
+          {conversation.service === "flux" && <Link className="alloy-text-action" to={alloyPath("/alloy/flux/billing")}>Usage &amp; Billing</Link>}
 
-          {conversation.kind === "room" && <button type="button" className="alloy-secondary" aria-label="Anchors" data-tooltip="Anchors" onClick={() => setPanel("pins")}><Anchor size={18} /><span className="alloy-room-tool-label">Anchors</span></button>}
+          {sidebar && <button type="button" className="alloy-secondary alloy-room-anchors-toggle" aria-pressed={sidebar.open && sidebar.view === "anchors"} data-tooltip="Anchors" onClick={sidebar.toggleAnchors}><Anchor size={18} /><span className="alloy-room-tool-label">Anchors</span></button>}
+          {sidebar && !sidebar.persistent && <button type="button" className="alloy-secondary alloy-room-members-toggle" aria-pressed={sidebar.open && sidebar.view === "members"} data-tooltip="Members" onClick={sidebar.toggleMembers}><UsersThree size={18} /><span className="alloy-room-tool-label">Members</span></button>}
           {conversation.service !== "flux" && <button type="button" className="alloy-icon" aria-label="Search This Conversation" onClick={() => setSearchOpen(value => !value)}><MagnifyingGlass size={20} /></button>}
-          {conversation.service !== "flux" && <button type="button" className={conversation.kind === "room" ? "alloy-secondary alloy-chat-members-button" : "alloy-icon alloy-chat-members-button"} aria-label={memberCount === undefined ? "Conversation Members" : `Conversation Members: ${memberCount}`} data-tooltip="Members" onClick={() => setPanel("members")}><UsersThree size={18} /><span className="alloy-room-tool-label">Members</span>{memberCount !== undefined && <span className="sr-only">{memberCount}</span>}</button>}
+          {!sidebar && conversation.service !== "flux" && <button type="button" className="alloy-icon alloy-chat-members-button" aria-label={memberCount === undefined ? "Conversation Members" : `Conversation Members: ${memberCount}`} data-tooltip="Members" onClick={() => setPanel("members")}><UsersThree size={18} /><span className="alloy-room-tool-label">Members</span>{memberCount !== undefined && <span className="sr-only">{memberCount}</span>}</button>}
           <button ref={headerActions} type="button" className="alloy-icon alloy-chat-more" aria-label="Conversation Tools" data-tooltip="Conversation Tools" aria-haspopup="menu" aria-expanded={!!headerMenu} onClick={event => { const anchor = event.currentTarget; setComposePopover(null); setComposerMenu(null); setEmojiAnchor(null); setHeaderMenu(current => current ? null : anchor); }}><DotsThree size={19} /></button>
         </div>
       </>}</header>
@@ -822,11 +840,11 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         </section>
       </div>
       <ActionPopover title="Conversation Tools" anchor={headerMenu} close={() => setHeaderMenu(null)} menu>
-        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setPanel("pins"); }}><Anchor size={18} />Anchors</button>
-        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setPanel("members"); }}><UsersThree size={18} />Members</button>
+        <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); if (sidebar) sidebar.toggleAnchors(); else setPanel("pins"); }}><Anchor size={18} />Anchors</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setSearchOpen(value => !value); }}><MagnifyingGlass size={18} />Search Messages</button>
         {!support && !selectedArtifact && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setWorkShelfOpen(value => !value); }}><FolderOpen size={18} />{workShelfOpen ? "Close Workbench" : "Open Workbench"}</button>}
         {!support && <button type="button" role="menuitem" tabIndex={-1} disabled={!canSend} onClick={() => { setHeaderMenu(null); if (headerActions.current) toggleCompose("share", headerActions.current); }}><Plus size={18} />Add to Workbench</button>}
+        <div role="separator" />
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); setPanel("menu"); }}><DotsThree size={18} />{conversation.kind === "room" ? "Room Settings" : "Conversation Settings"}</button>
         <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setHeaderMenu(null); navigate(backTo); }}><ArrowLeft size={18} />{backLabel}</button>
       </ActionPopover>
@@ -939,7 +957,13 @@ function MessageRow({
   const canDelete = !support && canManage;
   const canMark = detail.conversation.kind === "room" && detail.conversation.permissions.send !== false;
   const canUpdateMark = canMark && (!message.work || message.work.createdBy === person.id || message.senderId === person.id || !!detail.conversation.permissions.manageMessages);
-  const hasMoreActions = canEdit || canDelete || canMark;
+  const canAnchor = !!detail.conversation.permissions.pinMessages && !message.deletedAt;
+  const hasMoreActions = canEdit || canDelete || canMark || canAnchor;
+  function anchorAs(kind: "decision" | "reference" | "handoff") {
+    setMore(null);
+    const title = message.body.replace(/\s+/g, " ").trim().slice(0, 100) || "Anchored Message";
+    void action.run(() => alloyApi.pin(detail.conversation.id, { kind, title, body: "", messageId: message.id }));
+  }
   function mark(kind: "task" | "blocker", state: "open" | "in-progress" | "resolved" = "open", assignToMe = false) {
     setMore(null);
     void action.run(() => alloyApi.markMessageWork(message.id, { kind, state, expectedRevision: message.work?.revision || 0, assignToMe }));
@@ -1054,8 +1078,8 @@ function MessageRow({
                 <ThumbsUp size={20} weight="bold" />
               </button>
               {detail.conversation.permissions.pinMessages && <button
-                aria-label={pinned ? "Unpin Message" : "Pin Message"}
-                data-tooltip={pinned ? "Unpin Message" : "Pin Message"}
+                aria-label={pinned ? "Unanchor Message" : "Anchor Message"}
+                data-tooltip={pinned ? "Unanchor Message" : "Anchor Message"}
                 aria-pressed={pinned}
                 disabled={action.pending}
                 onClick={() =>
@@ -1077,6 +1101,12 @@ function MessageRow({
                 {canUpdateMark && !message.work && <button type="button" role="menuitem" tabIndex={-1} onClick={() => mark("blocker")}>Mark as Blocker</button>}
                 {canUpdateMark && message.work && message.work.state !== "resolved" && <button type="button" role="menuitem" tabIndex={-1} onClick={() => mark(message.work!.kind, "in-progress", true)}>Take Ownership</button>}
                 {canUpdateMark && message.work && <button type="button" role="menuitem" tabIndex={-1} onClick={() => mark(message.work!.kind, message.work!.state === "resolved" ? "open" : "resolved")}>{message.work.state === "resolved" ? "Reopen Work" : "Resolve Work"}</button>}
+                {canAnchor && <>
+                  <button type="button" role="menuitem" tabIndex={-1} disabled={action.pending} onClick={() => anchorAs("decision")}><Check size={20} weight="bold" /> Anchor as Decision</button>
+                  <button type="button" role="menuitem" tabIndex={-1} disabled={action.pending} onClick={() => anchorAs("reference")}><Anchor size={20} weight="bold" /> Anchor as Reference</button>
+                  <button type="button" role="menuitem" tabIndex={-1} disabled={action.pending} onClick={() => anchorAs("handoff")}><ArrowRight size={20} weight="bold" /> Anchor as Handoff</button>
+                  <div role="separator" />
+                </>}
                 {canEdit && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setBody(message.body); setEditing(true); }}><PencilSimple size={20} weight="bold" /> Edit</button>}
                 {canDelete && <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setDeleting(true); }}><Trash size={20} weight="bold" /> Delete</button>}
                 <button type="button" role="menuitem" tabIndex={-1} onClick={() => { setMore(null); setReport(true); }}><Flag size={20} weight="bold" /> Report</button>
@@ -1784,32 +1814,14 @@ function RequestCreator({
     </ActionPopover>
   );
 }
-function PinsPanel({detail,close,done}:{detail:Detail;close:()=>void;done:()=>Promise<void>}) {
-  const person=usePerson()!,[creating,setCreating]=useState(false),[kind,setKind]=useState("decision"),[title,setTitle]=useState(""),[body,setBody]=useState(""),action=useAction(done);
+function PinsPanel({detail,close}:{detail:Detail;close:()=>void}) {
   useConversationPageBreadcrumbs(detail.conversation,"Anchors");
-  const {hash}=useLocation();
-  useEffect(()=>{if(!hash.startsWith("#alloy-anchor-"))return;const target=document.getElementById(decodeURIComponent(hash.slice(1)));target?.scrollIntoView({block:"nearest"});target?.focus({preventScroll:true});},[hash,detail.pins]);
-  return <TaskPage title={`${detail.conversation.kind==="room"?`#${detail.conversation.subject} `:""}Anchors`} close={close} fullWidth className="alloy-anchors-page" backLabel={detail.conversation.kind==="room"?"Back to Room":"Back to Conversation"} description="Saved messages, decisions, references and handoffs for this conversation." actions={detail.conversation.permissions.send&&<button type="button" className="alloy-primary" onClick={()=>setCreating(true)}><Plus size={18} />Add Anchor</button>}>
-    <ErrorNotice error={action.error} />
-    <div className="alloy-anchor-list">{detail.pins.map(pin=><AnchorRow key={pin.id} pin={pin} detail={detail} pending={action.pending} remove={()=>void action.run(()=>alloyApi.deletePin(pin.id))} />)}{!detail.pins.length&&<Empty title="No Anchors Yet"><p>Save a message or add a decision, reference or handoff.</p></Empty>}</div>
-    {creating&&<Modal title="Add Anchor" close={()=>{if(!action.pending)setCreating(false);}}><form className="alloy-stack" onSubmit={event=>{event.preventDefault();void action.run(async()=>{await alloyApi.pin(detail.conversation.id,{kind,title,body});setTitle("");setBody("");setCreating(false);});}}><ErrorNotice error={action.error} /><Field label="Anchor Type"><Select disabled={action.pending} value={kind} onChange={event=>setKind(event.target.value)}><option value="decision">Decision</option><option value="reference">Reference</option><option value="handoff">Handoff</option></Select></Field><Field label="Title"><input autoFocus disabled={action.pending} required value={title} maxLength={100} onChange={event=>setTitle(event.target.value)} /></Field><Field label="Context"><textarea disabled={action.pending} required rows={3} value={body} maxLength={5000} onChange={event=>setBody(event.target.value)} /></Field><div className="alloy-actions"><button className="alloy-primary" disabled={action.pending}>{action.pending?"Saving…":"Create an Anchor"}</button><button type="button" className="alloy-secondary" disabled={action.pending} onClick={()=>setCreating(false)}>Cancel</button></div></form></Modal>}
+  return <TaskPage title="Anchors" close={close} fullWidth className="alloy-anchors-page" backLabel="Back to Conversation">
+    <AnchorList conversation={detail.conversation} members={detail.members} />
   </TaskPage>;
 }
 function useConversationPageBreadcrumbs(conversation:Conversation,label:string) {
   const {home,routeContext}=useAlloy();
   const hub=home?.communities.find(hub=>hub.id===conversation.communityId) || (routeContext?.community && routeContext.community.id===conversation.communityId?routeContext.community:undefined);
   useAlloyBreadcrumbs(hub?[{label:"Hubs",to:alloyPath("/alloy/communities")},{label:hub.name,to:alloyPath(`/alloy/communities/${hub.id}`)},{label:`#${conversation.subject}`,to:alloyPath(`/alloy/messages/${conversation.id}`)},{label}]:[{label:"Direct Messages",to:alloyPath("/alloy/messages")},{label:conversation.subject,to:alloyPath(`/alloy/messages/${conversation.id}`)},{label}]);
-}
-function AnchorRow({pin,detail,pending,remove}:{pin:Detail["pins"][number];detail:Detail;pending:boolean;remove:()=>void}) {
-  const person=usePerson()!,[menu,setMenu]=useState<HTMLButtonElement|null>(null),author=detail.members.find(member=>member.id===pin.authorId);
-  const canRemove = detail.conversation.kind === "room" && (pin.messagePin || pin.kind === "message" || pin.messageId)
-    ? !!detail.conversation.permissions.pinMessages
-    : pin.authorId === person.id || !!detail.conversation.permissions.manageMessages;
-  const label={message:"Anchored Message",decision:"Decision",reference:"Reference",handoff:"Handoff"}[pin.kind];
-  const source=pin.reference ? `${{project:"/projects",person:"/people",resource:"/community/resources"}[pin.reference.kind]}/${encodeURIComponent(pin.reference.id)}` : undefined;
-  return <article className="alloy-anchor-row" data-kind={pin.kind} id={`alloy-anchor-${pin.id}`} tabIndex={-1}>
-    <span className="alloy-anchor-icon">{pin.kind==="decision"?<Check size={26}/>:pin.kind==="handoff"?<ArrowUpRight size={26}/>:<Anchor size={26}/>}</span><span className="alloy-anchor-kind-cell"><span className="alloy-anchor-kind">{label}</span></span>
-    <div className="alloy-anchor-content"><h2>{pin.title}</h2><p className={pin.kind==="message"?"alloy-message-anchor-excerpt":undefined}>{pin.body}</p><div className="alloy-anchor-byline"><Avatar person={author} small /><span>{author?.name || "Hub Member"}</span><span>·</span><time dateTime={pin.createdAt}>{new Date(pin.createdAt).toLocaleDateString(undefined,{dateStyle:"medium"})}</time></div></div>
-    <div className="alloy-anchor-actions">{pin.messageId&&<Link className="alloy-text-action" to={alloyPath(`/alloy/messages/${detail.conversation.id}?message=${pin.messageId}`)}>Go to Message <ArrowUpRight size={18}/></Link>}{source&&<Link className="alloy-text-action" to={source} target="_blank" rel="noopener noreferrer">Open Reference <ArrowUpRight size={18}/></Link>}{canRemove&&<><button type="button" className="alloy-icon" aria-label={`Actions for ${pin.title}`} aria-haspopup="menu" aria-expanded={!!menu} onClick={event=>setMenu(menu?null:event.currentTarget)}><DotsThree size={22}/></button><ActionPopover title="Anchor Actions" anchor={menu} close={()=>setMenu(null)} menu><button type="button" role="menuitem" disabled={pending} onClick={()=>{setMenu(null);remove();}}>Unanchor</button></ActionPopover></>}</div>
-  </article>;
 }

@@ -48,7 +48,7 @@ export function Marketplace() {
     if (text) next.set(key, text);
     else next.delete(key);
     next.delete("page");
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, preventScrollReset: true });
   };
   const filters: MarketSearch = {
     q: params.get("q") || undefined,
@@ -182,7 +182,7 @@ export function Marketplace() {
             </BrowseFilterSection>
             <button
               className="text-link browse-reset"
-              onClick={() => setParams({})}
+              onClick={() => setParams({}, { preventScrollReset: true })}
             >
               Reset Filters
             </button>
@@ -256,7 +256,7 @@ export function Marketplace() {
                   params.size ? (
                     <button
                       className="button subtle"
-                      onClick={() => setParams({})}
+                      onClick={() => setParams({}, { preventScrollReset: true })}
                     >
                       Reset Filters
                     </button>
