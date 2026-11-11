@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "../app/siteActivity";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { ShoppingCart } from "@phosphor-icons/react";
@@ -71,6 +72,14 @@ export function Marketplace() {
     () => market.search(filters),
     { searchOnly: true },
   );
+  const observedSearch = useRef("");
+  useEffect(() => {
+    if (!params.size) return;
+    const key = params.toString();
+    if (observedSearch.current === key) return;
+    const timer = setTimeout(() => { observedSearch.current = key; trackEvent("marketplace.searched"); }, 700);
+    return () => clearTimeout(timer);
+  }, [params]);
   const creators = useRelatedData({
     profileIds: [
       ...new Set(state.data?.items.map((product) => product.ownerId) || []),

@@ -1,0 +1,113 @@
+import { request } from "../services/api";
+import { routePattern } from "./activityRoute";
+
+export type WorkflowId = "registration" | "marketplace-publish" | "course-publish" | "project-publish";
+export type Outcome = "enter" | "step" | "complete" | "error" | "cancel" | "draft" | "abandon";
+export type EventName = "page.viewed" | "workflow.progress" | "upload.started" | "upload.failed" | "upload.retried" | "upload.completed" | "api.failed" | "client.error" | "draft.saved" | "marketplace.searched";
+export type Event = {
+  id: string; name: EventName; visitorId: string; sessionId: string; ts: string; route: string;
+  device: "desktop" | "mobile" | "tablet" | "unknown";
+  browser: "chrome" | "safari" | "firefox" | "edge" | "opera" | "samsung" | "other";
+  newVisitor?: boolean; referrerDomain?: string;
+  utm?: Partial<Record<"source" | "medium" | "campaign" | "term" | "content", string>>;
+  workflow?: { id: WorkflowId; step?: string; outcome: Outcome };
+  props?: Record<string, string | number | boolean>;
+};
+
+const VISITOR_KEY = "foundry:analytics:visitor";
+const SESSION_KEY = "foundry:analytics:session";
+const SESSION_IDLE_MS = 30 * 60000;
+let queue: Event[] = [];
+let timer: ReturnType<typeof setTimeout> | undefined;
+let sending = false;
+let inMemoryVisitor: string = crypto.randomUUID();
+let inMemorySession: string = crypto.randomUUID();
+let lastSeen = 0;
+let newlyCreated = false;
+
+const enabled = () => !import.meta.env.DEV && !navigator.webdriver && navigator.doNotTrack !== "1" && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl && !window.location.hostname.startsWith("admin.");
+const token = (value: string | null) => value && /^[a-z0-9._+-]{1,64}$/i.test(value) ? value : undefined;
+
+function identity() {
+  let visitorId = inMemoryVisitor;
+  let sessionId = inMemorySession;
+  const now = Date.now();
+  try {
+    const savedVisitor = localStorage.getItem(VISITOR_KEY);
+    if (savedVisitor && /^[0-9a-f-]{36}$/i.test(savedVisitor)) visitorId = savedVisitor;
+    else { visitorId = crypto.randomUUID(); localStorage.setItem(VISITOR_KEY, visitorId); newlyCreated = true; }
+    const savedSession = sessionStorage.getItem(SESSION_KEY);
+    if (savedSession) {
+      const parsed = JSON.parse(savedSession) as { id?: string; at?: number };
+      if (parsed.id && /^[0-9a-f-]{36}$/i.test(parsed.id) && parsed.at && now - parsed.at < SESSION_IDLE_MS) sessionId = parsed.id;
+      else sessionId = crypto.randomUUID();
+    } else sessionId = crypto.randomUUID();
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: sessionId, at: now }));
+  } catch {
+    if (now - lastSeen >= SESSION_IDLE_MS) inMemorySession = crypto.randomUUID();
+    visitorId = inMemoryVisitor;
+    sessionId = inMemorySession;
+  }
+  lastSeen = now;
+  return { visitorId, sessionId };
+}
+
+function device(): Event["device"] {
+  const width = window.innerWidth;
+  if (!Number.isFinite(width)) return "unknown";
+  return width < 640 ? "mobile" : width < 1024 ? "tablet" : "desktop";
+}
+function browser(): Event["browser"] {
+  const ua = navigator.userAgent;
+  if (/Edg\//.test(ua)) return "edge";
+  if (/SamsungBrowser\//.test(ua)) return "samsung";
+  if (/OPR\//.test(ua)) return "opera";
+  if (/Firefox\//.test(ua)) return "firefox";
+  if (/Chrome\//.test(ua)) return "chrome";
+  if (/Safari\//.test(ua)) return "safari";
+  return "other";
+}
+
+function schedule() {
+  if (timer) return;
+  timer = setTimeout(() => { timer = undefined; void flushEvents(); }, 1200);
+}
+
+export function trackEvent(name: EventName, detail: Pick<Event, "workflow" | "props"> = {}) {
+  if (!enabled()) return;
+  const { visitorId, sessionId } = identity();
+  const event: Event = { id: crypto.randomUUID(), name, visitorId, sessionId, ts: new Date().toISOString(), route: routePattern(location.pathname), device: device(), browser: browser(), ...detail };
+  if (name === "page.viewed") {
+    if (newlyCreated) { event.newVisitor = true; newlyCreated = false; }
+    try {
+      const referrer = document.referrer ? new URL(document.referrer) : undefined;
+      if (referrer && referrer.hostname !== location.hostname && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(referrer.hostname)) event.referrerDomain = referrer.hostname;
+    } catch { /* Referrer may be an invalid URL; omit it. */ }
+    const params = new URLSearchParams(location.search), utm: NonNullable<Event["utm"]> = {};
+    for (const key of ["source", "medium", "campaign", "term", "content"] as const) {
+      const value = token(params.get(`utm_${key}`));
+      if (value) utm[key] = value;
+    }
+    if (Object.keys(utm).length) event.utm = utm;
+  }
+  queue.push(event);
+  if (queue.length > 100) queue = queue.slice(-100);
+  schedule();
+}
+
+export function trackPageView() { trackEvent("page.viewed"); }
+export function trackClientError(kind: "page" | "script" | "rejection") { trackEvent("client.error", { props: { kind } }); }
+export function trackWorkflow(id: WorkflowId, step: string, outcome: Outcome = "step") {
+  trackEvent("workflow.progress", { workflow: { id, step, outcome } });
+}
+
+export async function flushEvents(): Promise<void> {
+  if (sending || !queue.length || !enabled()) return;
+  sending = true;
+  const batch = queue.splice(0, 50);
+  try { await request("/analytics/events", "POST", { events: batch }); }
+  catch { queue = [...batch, ...queue].slice(-100); }
+  finally { sending = false; if (queue.length) { timer = setTimeout(() => { timer = undefined; void flushEvents(); }, 10000); } }
+}
+
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") void flushEvents(); });

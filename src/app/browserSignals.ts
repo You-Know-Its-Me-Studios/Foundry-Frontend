@@ -1,5 +1,6 @@
 import { request, applicationProfile } from "../services/api";
 import { currentApplication } from "../services/application";
+import { trackClientError, trackPageView } from "./siteActivity";
 export function pageArea(path = window.location.pathname) {
   if (window.location.hostname.startsWith("admin.")) return "administration";
   if (
@@ -24,6 +25,8 @@ const sent = new Set<string>();
 export function reportBrowserEvent(
   event: "view" | "page-error" | "script-error" | "unhandled-rejection",
 ) {
+  if (event === "view") trackPageView();
+  else trackClientError(event === "page-error" ? "page" : event === "script-error" ? "script" : "rejection");
   if (
     import.meta.env.DEV ||
     navigator.webdriver ||

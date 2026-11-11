@@ -8,6 +8,7 @@ import { fileApi } from "../files/api";
 import { DotsThree, Storefront, Package } from "@phosphor-icons/react";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useUploadPicker, selectUploadFiles, uploadFiles } from "../uploads/hooks";
+import { trackWorkflow } from "../app/siteActivity";
 import { PageNavigation } from "../components/PageNavigation";
 import { StartSelling } from "./StartSelling";
 import { StorefrontForm } from "./SellerSetup";
@@ -1162,6 +1163,12 @@ export function MarketplaceEditor() {
   const editorStage = productStages.some(([key]) => key === params.get("stage"))
     ? params.get("stage")!
     : "details";
+  const observedEditorStage = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (observedEditorStage.current === editorStage) return;
+    trackWorkflow("marketplace-publish", editorStage, observedEditorStage.current === undefined ? "enter" : "step");
+    observedEditorStage.current = editorStage;
+  }, [editorStage]);
   const selectStage = (stage: string) => {
     const next = new URLSearchParams(params);
     next.set("stage", stage);

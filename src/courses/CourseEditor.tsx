@@ -26,6 +26,7 @@ import "./courses.css";
 import "./foundry-learning.css";
 import "./course-authoring.css";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
+import { trackWorkflow } from "../app/siteActivity";
 
 const areas = [{ id: "lessons", label: "Lessons", icon: BookOpen }, { id: "course-page", label: "Course Page", icon: Browser }, { id: "publish", label: "Publish", icon: RocketLaunch }] as const;
 const areaFor = (path: string): CourseArea => /^(lessons|sections|exercises|assessments|outlineOrder|materialIds|downloadIds|downloadNames)\b/.test(path) ? "lessons" : /^(pricing|reuse|attribution|rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(path) ? "publish" : "course-page";
@@ -37,6 +38,8 @@ function CourseEditorBody({id,profileId}:{id:string;profileId:string}){
  const oldArea: Record<string, CourseArea> = { details: "course-page", pricing: "publish", review: "publish" };
  const oldStage: CourseArea[] = ["course-page", "lessons", "lessons", "publish", "publish"];
  const area: CourseArea = areas.some(item => item.id === requestedArea) ? requestedArea as CourseArea : oldArea[requestedArea || ""] || (query.has("stage") ? oldStage[Number(query.get("stage"))] : undefined) || "lessons";
+ const observedArea=useRef<CourseArea | undefined>(undefined);
+ useEffect(()=>{if(observedArea.current===area)return;trackWorkflow("course-publish",area,observedArea.current===undefined?"enter":"step");observedArea.current=area;},[area]);
  const [files,setFiles]=useState<CourseFile[]>([]),[uploads,setUploads]=useState<Set<string>>(()=>new Set());
  const [checklist,setChecklist]=useState<CourseChecklist>(),[issues,setIssues]=useState<CourseIssue[]>([]),[error,setError]=useState<Error>(),[checkError,setCheckError]=useState<Error>(),[checking,setChecking]=useState(false),[pending,setPending]=useState(false),[publishing,setPublishing]=useState(false),[replacing,setReplacing]=useState(false),[notice,setNotice]=useState("");
  const [focus,setFocus]=useState<{path:string;request:number}>(),[removeAssessment,setRemoveAssessment]=useState<string>(),[discard,setDiscard]=useState(false),[recoveryOpen,setRecoveryOpen]=useState(false),[deleteOpen,setDeleteOpen]=useState(false);

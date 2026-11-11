@@ -1,5 +1,4 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
-import { reportBrowserEvent, installErrorReporting } from "./app/launchTelemetry";
 import { Agreements } from "./pages/Agreements";
 import { IdentityComplete } from "./pages/IdentityComplete";
 import { isAlloyHostname, isAdminHostname, alloyPath } from "./domain/origins";
@@ -111,7 +110,16 @@ import "./foundry-theme.css";
 import "./alloy/theme.css";
 import "./foundry-layout.css";
 import "./theme-dark.css";
-installErrorReporting();
+// Browser diagnostics are optional. A blocked collector must not block React's module graph.
+const browserSignals = import("./app/browserSignals").catch(() => null);
+function reportBrowserEvent(event: "view" | "page-error" | "script-error" | "unhandled-rejection") {
+  void browserSignals.then(module => {
+    try { module?.reportBrowserEvent(event); } catch { /* Optional diagnostics cannot interrupt a page. */ }
+  });
+}
+void browserSignals.then(module => {
+  try { module?.installErrorReporting(); } catch { /* Optional diagnostics cannot interrupt startup. */ }
+});
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 function AlloyRoute() {
   React.useEffect(() => {

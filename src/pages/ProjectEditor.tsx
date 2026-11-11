@@ -69,6 +69,7 @@ import {
 } from "../components/ui";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 import { isDemoMode } from "../services/api";
+import { trackWorkflow } from "../app/siteActivity";
 import {
   blankRole,
   blankTerms,
@@ -182,6 +183,13 @@ function Editor() {
   const rawStep = Math.max(0, Math.min(6, Number(params.get("step") ?? maxStep) || 0));
   const allowedStep = Math.min(rawStep, maxStep);
   const step = allowedStep;
+  const observedStep = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const value = String(step);
+    if (observedStep.current === value) return;
+    trackWorkflow("project-publish", value, observedStep.current === undefined ? "enter" : "step");
+    observedStep.current = value;
+  }, [step]);
   useEffect(() => {
     if (!params.has("step") || step !== rawStep) setParams(previous => { const next = new URLSearchParams(previous); next.set("step", String(step)); return next; }, { replace: true });
   }, [rawStep, step, params, setParams]);
