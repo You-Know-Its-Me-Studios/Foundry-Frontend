@@ -1,0 +1,187 @@
+import { useEffect, useId, useState } from "react";
+import { X } from "@phosphor-icons/react";
+import { isDemoMode } from "../services/api";
+import { enumLabel, uiLabel } from "../domain/labels";
+import { Field } from "./ui";
+export function MultiSelect({
+  label,
+  options,
+  value,
+  onChange,
+  searchable = false,
+  allowCustom = false,
+  resetKey,
+  name,
+  error,
+  hint,
+  required
+}: {
+  label: string;
+  searchable?: boolean;
+  allowCustom?: boolean;
+  resetKey?: number;
+  name?: string;
+  error?: string;
+  hint?: string;
+  required?: boolean;
+  options: readonly { value: string; label: string; group?: string }[];
+  value: readonly string[];
+  onChange: (value: string[]) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const searchId = useId();
+  useEffect(() => setQuery(""), [resetKey]);
+  const visible = options.filter(
+    o => !query || `${o.label} ${o.group || ""}`.toLowerCase().includes(query.toLowerCase())
+  );
+  const groups = new Map<string, typeof visible>();
+  for (const option of visible) {
+    const group = option.group || "";
+    const items = groups.get(group);
+    if (items) items.push(option);
+    else groups.set(group, [option]);
+  }
+  const [selected, setSelected] = useState<readonly string[]>(value);
+  const selectionKey = value.join("|");
+  useEffect(() => {
+    setSelected(value);
+  }, [selectionKey]);
+  const choose = (next: string[]) => {
+    setSelected(next);
+    onChange(next);
+  };
+  const choice = (option: (typeof visible)[number]) => (
+    <label
+      key={option.value}
+      className={`choice-chip ${selected.includes(option.value) ? "selected" : ""}`}
+    >
+      <input
+        type="checkbox"
+        checked={selected.includes(option.value)}
+        onChange={event => {
+          choose(
+            event.target.checked
+              ? [...selected, option.value]
+              : selected.filter(value => value !== option.value)
+          );
+          if (event.target.checked) setQuery("");
+        }}
+      />
+      <span>{option.label}</span>
+    </label>
+  );
+  const choices = (
+    <>
+      {searchable && (options.length > 12 || allowCustom) && (
+        <Field label={`Search ${label}`} labelHidden={!isDemoMode}>
+          <input
+            type="search"
+            placeholder={!isDemoMode ? "Search Options" : undefined}
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            aria-controls={searchId}
+            onKeyDown={e => {
+              if (
+                e.key === "Enter" &&
+                !e.defaultPrevented &&
+                !e.nativeEvent.isComposing &&
+                e.keyCode !== 229 &&
+                !e.altKey &&
+                !e.ctrlKey &&
+                !e.metaKey
+              ) {
+                e.preventDefault();
+                if (
+                  allowCustom &&
+                  query.trim() &&
+                  !selected.some(v => v.toLowerCase() === query.trim().toLowerCase())
+                ) {
+                  choose([...selected, query.trim()]);
+                  setQuery("");
+                }
+              }
+            }}
+          />
+        </Field>
+      )}
+      {allowCustom &&
+        query.trim() &&
+        !selected.some(v => v.toLowerCase() === query.trim().toLowerCase()) && (
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => {
+              choose([...selected, query.trim()]);
+              setQuery("");
+            }}
+          >
+            Add “{query.trim()}”
+          </button>
+        )}
+      {searchable && !visible.length && !allowCustom && (
+        <p className="small muted">No matching options.</p>
+      )}
+      <div className="multi-select-options" id={searchId}>
+        {Array.from(groups, ([group, items]) =>
+          group ? (
+            <fieldset className="multi-select-group" key={group}>
+              <legend>{group}</legend>
+              <div className="option-grid">{items.map(choice)}</div>
+            </fieldset>
+          ) : (
+            <div className="option-grid" key="ungrouped">
+              {items.map(choice)}
+            </div>
+          )
+        )}
+      </div>
+    </>
+  );
+  return (
+    <fieldset
+      className={`multi-select ${searchable ? "searchable" : ""} ${error ? "field-invalid" : ""}`}
+      data-field={name}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? searchId + "-error" : undefined}
+    >
+      <legend>
+        {uiLabel(label)}
+        {required && (
+          <span className="required" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
+      </legend>
+      {hint && (
+        <p className="small muted" id={searchId + "-hint"}>
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p className="field-error" id={searchId + "-error"}>
+          {error}
+        </p>
+      )}
+      {selected.length > 0 && (
+        <div className="selected-values">
+          {selected.map(v => (
+            <span key={v}>
+              {options.find(o => o.value === v)?.label || enumLabel(v)}
+              <button
+                type="button"
+                aria-label={`Remove ${options.find(o => o.value === v)?.label || v}`}
+                onClick={() => {
+                  choose(selected.filter(x => x !== v));
+                }}
+              >
+                <X size={13} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      {choices}
+    </fieldset>
+  );
+}
