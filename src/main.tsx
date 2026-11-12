@@ -7,7 +7,6 @@ import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
 import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
-import { News } from "./pages/News";
 import { Security, MfaChallenge } from "./pages/Security";
 import { LearningStart } from "./pages/BeginLearning";
 import { NotificationPreferences } from "./pages/NotificationPreferences";
@@ -41,18 +40,14 @@ import { installInputModality } from "./app/inputModality";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
 import { Home } from "./pages/Home";
-import { Discovery } from "./pages/Discovery";
-import { ProjectDetail, RoleDetail, PersonDetail } from "./pages/Details";
 import { Information, Help } from "./pages/Information";
 import { SignIn as DemoSignIn, Onboarding, Preview } from "./pages/Account";
 import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
 
 import { OnboardingGate } from "./onboarding/Gate";
 import { RequiredOnboarding } from "./onboarding/Onboarding";
-import { Pricing } from "./pages/Pricing";
 import { CustomPortfolio } from "./pages/CustomPortfolio";
 
-import { OpportunityComparison } from "./pages/OpportunityComparison";
 import {
   Authentication,
   EmailVerification,
@@ -113,6 +108,27 @@ function AlloyRoute() {
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
 const AlloyApp = React.lazy(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
+);
+const News = React.lazy(() =>
+  import("./pages/News").then(module => ({ default: module.News }))
+);
+const Discovery = React.lazy(() =>
+  import("./pages/Discovery").then(module => ({ default: module.Discovery }))
+);
+const ProjectDetail = React.lazy(() =>
+  import("./pages/Details").then(module => ({ default: module.ProjectDetail }))
+);
+const RoleDetail = React.lazy(() =>
+  import("./pages/Details").then(module => ({ default: module.RoleDetail }))
+);
+const PersonDetail = React.lazy(() =>
+  import("./pages/Details").then(module => ({ default: module.PersonDetail }))
+);
+const Pricing = React.lazy(() =>
+  import("./pages/Pricing").then(module => ({ default: module.Pricing }))
+);
+const OpportunityComparison = React.lazy(() =>
+  import("./pages/OpportunityComparison").then(module => ({ default: module.OpportunityComparison }))
 );
 function LegacyProduct() {
   const { id } = useParams();
