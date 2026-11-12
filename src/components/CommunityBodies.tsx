@@ -54,8 +54,6 @@ export function CommunityBody({
   retry,
   sessionPart
 }: {
-  kind: CommunityKind;
-  record: any;
   own: boolean;
   administrator: boolean;
   fullAccess?: boolean;
@@ -65,12 +63,13 @@ export function CommunityBody({
   task: ReturnType<typeof useTask>;
   retry?: () => void;
   sessionPart?: "content" | "booking";
-}) {
+} & { [K in CommunityKind]: { kind: K; record: CommunityMap[K] } }[CommunityKind]) {
   const person = usePerson(),
     { data: app } = useApp(),
     navigate = useNavigate(),
     [amount, setAmount] = useState("5.00");
-  const project = kind === "products" ? undefined : app.projects.find(p => p.id === r.projectId),
+  const projectId = "projectId" in r && typeof r.projectId === "string" ? r.projectId : undefined;
+  const project = kind === "products" ? undefined : app.projects.find(p => p.id === projectId),
     memberName = (id: string) => app.profiles.find(p => p.id === id)?.name || "Member";
   const button = (action: string, title: string) => (
     <button className="button subtle" disabled={pending} onClick={() => open(action)}>
@@ -144,10 +143,10 @@ export function CommunityBody({
             <DateLabel value={c.at} />
           </section>
         ))}
-        {r.confirmationHistory?.length > 0 && (
+        {(r.confirmationHistory?.length ?? 0) > 0 && (
           <details>
             <summary>Previous Confirmations</summary>
-            {r.confirmationHistory.map(
+            {r.confirmationHistory?.map(
               (c: NonNullable<Contribution["confirmationHistory"]>[number], i: number) => (
                 <section className="confirmation-note" key={i}>
                   <strong>{memberName(c.personId)}</strong>
@@ -212,12 +211,12 @@ export function CommunityBody({
           Collaboration With {memberName(r.subjectId)}
           {project && ` · ${project.name}`}
         </p>
-        {Object.entries({
-          communication: "Communication",
-          clarity: "Clarity",
-          feedback: "Feedback",
-          scope: "Scope Management"
-        }).map(([key, title]) => (
+        {([
+          ["communication", "Communication"],
+          ["clarity", "Clarity"],
+          ["feedback", "Feedback"],
+          ["scope", "Scope Management"]
+        ] as const).map(([key, title]) => (
           <TextSection key={key} title={title} text={r[key]} />
         ))}
         <TextSection title="Owner Response" text={r.response} />
