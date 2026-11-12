@@ -821,7 +821,7 @@ export function CandidateNote({
   );
 }
 const CreatorInsights = lazy(() => import("../creator-insights/CreatorInsights").then(module => ({ default: module.CreatorAnalytics })));
-export function MembershipAnalytics() { return <><PageHead variant="operational" title="Analytics" body="Explore your recorded audience, content, sales, and creator workflows." /><FeatureGate feature="basic-analytics"><Suspense fallback={<p role="status">Loading creator insights…</p>}><CreatorInsights /></Suspense></FeatureGate></>; }
+export function MembershipAnalytics() { return <><PageHead variant="operational" title="Analytics" /><FeatureGate feature="basic-analytics"><Suspense fallback={<p role="status">Loading creator insights…</p>}><CreatorInsights /></Suspense></FeatureGate></>; }
 export function SellerSavings({ annual }: { annual: boolean }) {
   const state = useExpansion(`seller-savings:${annual}`, () => tool<any>(`/savings?annual=${annual}`));
   if (!state.data || !state.data.productSales) return null;

@@ -82,7 +82,7 @@ export function AnalyticsChart({ title, description, option, onSelect, height = 
     return () => { try { chart.off("click", select); } catch { /* A failed chart must not interrupt navigation. */ } };
   }, [ready, option, onSelect]);
   return <figure className="creator-chart" aria-label={title}>
-    <figcaption><strong>{title}</strong><span>{description}</span></figcaption>
+    <figcaption><strong>{title}</strong><span className="sr-only">{description}</span></figcaption>
     {failure ? <div className="creator-analytics-chart-failure" role="alert"><p>{failure}</p><button type="button" className="button subtle small" onClick={() => { setReady(false); setFailure(""); setAttempt(value => value + 1); }}>Retry chart</button></div> :
       <><div ref={host} style={{ height }} role="img" aria-label={`${title}. ${description}`} />{!ready && <p className="creator-analytics-chart-loading" role="status">Loading chart…</p>}</>}
   </figure>;
