@@ -1,12 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "./ApplicationNavigation";
-import {
-  ArrowRight,
-  ShoppingCart,
-  DownloadSimple,
-  BookmarkSimple,
-} from "@phosphor-icons/react";
+import { ArrowRight, ShoppingCart, DownloadSimple, BookmarkSimple } from "@phosphor-icons/react";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { usePerson, useTask } from "../app/state";
@@ -14,11 +9,7 @@ import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
 
 import { DateLabel, ErrorBox, Modal, Pending } from "./ui";
-import {
-  BrowseMedia,
-  BrowseCardTitle,
-  BrowseMetadata,
-} from "./browse/BrowseCard";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 export const marketLabels: Record<string, string> = {
   "small-games": "Small Games",
   "tools-utilities": "Tools & Utilities",
@@ -95,25 +86,19 @@ export const marketLabels: Record<string, string> = {
   "purchased-release": "Purchased Release",
   "one-year": "One Year of Updates",
   "all-updates": "All Future Updates",
-  "major-version": "Selected Major Version",
+  "major-version": "Selected Major Version"
 };
 export const marketLabel = (value: string) => marketLabels[value] || value;
 export const money = (amount: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    amount / 100,
-  );
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount / 100);
 export function marketFileSize(bytes: number) {
-  const unit =
-      bytes >= 1e9 ? "GB" : bytes >= 1e6 ? "MB" : bytes >= 1e3 ? "KB" : "B",
-    divisor =
-      unit === "GB" ? 1e9 : unit === "MB" ? 1e6 : unit === "KB" ? 1e3 : 1;
+  const unit = bytes >= 1e9 ? "GB" : bytes >= 1e6 ? "MB" : bytes >= 1e3 ? "KB" : "B",
+    divisor = unit === "GB" ? 1e9 : unit === "MB" ? 1e6 : unit === "KB" ? 1e3 : 1;
   return `${(bytes / divisor).toLocaleString("en-US", { maximumFractionDigits: unit === "B" ? 0 : 2 })} ${unit}`;
 }
 export function productPrice(product: MarketProduct) {
   const min = Math.min(
-    ...product.licenses.map((l) =>
-      product.pricing === "pay-what-you-want" ? l.minimum : l.price,
-    ),
+    ...product.licenses.map(l => (product.pricing === "pay-what-you-want" ? l.minimum : l.price))
   );
   return product.pricing === "free"
     ? "Free"
@@ -127,14 +112,14 @@ export function MarketCard({
   product,
   variant = "gallery",
   creator,
-  action,
+  action
 }: {
   product: MarketProduct;
   variant?: "gallery" | "compact";
   creator?: { id: string; name: string };
   action?: ReactNode;
 }) {
-  const preview = product.previews.find((p) => p.kind === "image");
+  const preview = product.previews.find(p => p.kind === "image");
   return (
     <article
       className={`browse-card browse-card-${variant} market-card`}
@@ -166,7 +151,7 @@ export function MarketCard({
       <p className="browse-card-description">{product.summary}</p>
       <BrowseMetadata>
         <span>{marketLabel(product.releaseState)}</span>
-        {product.platforms.slice(0, 3).map((platform) => (
+        {product.platforms.slice(0, 3).map(platform => (
           <span key={platform}>{platform}</span>
         ))}
       </BrowseMetadata>
@@ -177,7 +162,7 @@ export function MarketCard({
 export function MarketWishlistButton({
   product,
   saved,
-  onSaved,
+  onSaved
 }: {
   product: MarketProduct;
   saved: boolean;
@@ -201,8 +186,8 @@ export function MarketWishlistButton({
               authenticationPath(
                 "/sign-in",
                 "foundry",
-                location.pathname + location.search + location.hash,
-              ),
+                location.pathname + location.search + location.hash
+              )
             );
             return;
           }
@@ -225,7 +210,7 @@ export function MarketCapability({
   available,
   error,
   retry,
-  reason,
+  reason
 }: {
   kind: "payment" | "delivery";
   available?: boolean;
@@ -234,14 +219,11 @@ export function MarketCapability({
   reason?: string;
 }) {
   if (available === true && !error) return null;
-  const subject =
-    kind === "payment" ? "Payment availability" : "File delivery availability";
+  const subject = kind === "payment" ? "Payment availability" : "File delivery availability";
   if (error)
     return (
       <div className="info-box" role="alert">
-        <p>
-          {subject} could not be checked. Retry the check before continuing.
-        </p>
+        <p>{subject} could not be checked. Retry the check before continuing.</p>
         {retry && (
           <button className="button subtle" type="button" onClick={retry}>
             Retry Availability Check
@@ -251,10 +233,7 @@ export function MarketCapability({
     );
   if (available === undefined)
     return (
-      <p role="status">
-        Checking {kind === "payment" ? "payment" : "file delivery"}{" "}
-        availability…
-      </p>
+      <p role="status">Checking {kind === "payment" ? "payment" : "file delivery"} availability…</p>
     );
   const paymentReason =
     reason === "Paid Marketplace checkout is not available yet."
@@ -276,7 +255,7 @@ export function MarketCheckout({
   retryAvailability,
   paymentReason,
   onClose,
-  onComplete,
+  onComplete
 }: {
   quote: MarketQuote;
   paidAvailable?: boolean;
@@ -293,19 +272,10 @@ export function MarketCheckout({
     [delivery, setDelivery] = useState(false),
     [future, setFuture] = useState(false);
   const preorder = quote.kind === "preorder",
-    unavailable =
-      quote.total > 0 && (paidAvailable !== true || !!availabilityError);
+    unavailable = quote.total > 0 && (paidAvailable !== true || !!availabilityError);
   return (
-    <Modal
-      title={
-        preorder
-          ? "Review Preorder"
-          : "Review Your Cart"
-      }
-      onClose={onClose}
-      wide
-    >
-      {quote.lines.map((line) => (
+    <Modal title={preorder ? "Review Preorder" : "Review Your Cart"} onClose={onClose} wide>
+      {quote.lines.map(line => (
         <section className="market-quote-line" key={line.id}>
           <div className="section-heading">
             <h3>{line.title}</h3>
@@ -314,16 +284,14 @@ export function MarketCheckout({
           <p>{line.deliverables}</p>
           <p>
             {line.license.title} · {marketLabel(line.updatePolicy.kind)}
-            {preorder && (
+            {preorder && line.releaseDate && (
               <>
                 {" "}
-                · Announced <DateLabel value={line.releaseDate!} />
+                · Announced <DateLabel value={line.releaseDate} />
               </>
             )}
           </p>
-          {line.discount > 0 && (
-            <p className="small">Discount: {money(line.discount)}</p>
-          )}
+          {line.discount > 0 && <p className="small">Discount: {money(line.discount)}</p>}
           <details>
             <summary>License Terms</summary>
             <p>{line.license.text}</p>
@@ -332,7 +300,7 @@ export function MarketCheckout({
             <summary>{line.refundPolicy.title}</summary>
             <p>{line.refundPolicy.text}</p>
           </details>
-          {(line as any).bundleSnapshots?.map((part: any) => (
+          {line.bundleSnapshots?.map(part => (
             <details key={part.productId}>
               <summary>{part.title} · Included License</summary>
               <p>{part.license.text}</p>
@@ -362,42 +330,34 @@ export function MarketCheckout({
           <dd>{preorder ? money(0) : money(quote.total)}</dd>
         </div>
       </dl>
-      {(quote.kind === "purchase" || quote.kind === "preorder") && quote.productAmount > 0 && <p>The {quote.commissionRate / 100}% Foundry platform fee is deducted from the seller’s paid product sale for platform operation and current hosting and delivery services. Payment-processing costs and applicable taxes are separate.</p>}
-
+      {(quote.kind === "purchase" || quote.kind === "preorder") && quote.productAmount > 0 && (
+        <p>
+          The {quote.commissionRate / 100}% Foundry platform fee is deducted from the seller’s paid
+          product sale for platform operation and current hosting and delivery services.
+          Payment-processing costs and applicable taxes are separate.
+        </p>
+      )}
 
       {preorder && (
         <p>
-          No charge today. Your saved payment method is charged when the release
-          becomes available. You can cancel before release.
+          No charge today. Your saved payment method is charged when the release becomes available.
+          You can cancel before release.
         </p>
       )}
       {preorder && (
         <label className="checkbox-label market-consent">
-          <input
-            type="checkbox"
-            checked={future}
-            onChange={(e) => setFuture(e.target.checked)}
-          />
+          <input type="checkbox" checked={future} onChange={e => setFuture(e.target.checked)} />
           {quote.preorderConsent}
         </label>
       )}
-      {!preorder &&
-        quote.total > 0 && (
-          <label className="checkbox-label market-consent">
-            <input
-              type="checkbox"
-              checked={delivery}
-              onChange={(e) => setDelivery(e.target.checked)}
-            />
-            {quote.immediateConsent}
-          </label>
-        )}
+      {!preorder && quote.total > 0 && (
+        <label className="checkbox-label market-consent">
+          <input type="checkbox" checked={delivery} onChange={e => setDelivery(e.target.checked)} />
+          {quote.immediateConsent}
+        </label>
+      )}
       <label className="checkbox-label market-consent">
-        <input
-          type="checkbox"
-          checked={accepted}
-          onChange={(e) => setAccepted(e.target.checked)}
-        />
+        <input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />
         {quote.acceptanceText}
       </label>
       <ErrorBox error={task.error} />
@@ -418,9 +378,7 @@ export function MarketCheckout({
             unavailable ||
             !accepted ||
             (preorder && !future) ||
-            (!preorder &&
-                          quote.total > 0 &&
-              !delivery)
+            (!preorder && quote.total > 0 && !delivery)
           }
           onClick={() =>
             void task.run(async () => {
@@ -430,11 +388,10 @@ export function MarketCheckout({
                 accepted: true,
                 immediateDelivery: delivery,
                 withdrawalAcknowledged: delivery,
-                preorderConsent: future ? quote.preorderConsent : "",
+                preorderConsent: future ? quote.preorderConsent : ""
               });
               await onComplete?.();
-              if (result.checkoutUrl)
-                window.location.assign(result.checkoutUrl);
+              if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
               else {
                 onClose();
                 navigate(`/workspace/library?order=${result.id}`);
@@ -453,9 +410,7 @@ export function MarketCheckout({
           ) : preorder ? (
             "Confirm Preorder"
           ) : quote.total ? (
-            (
-              "Continue to Stripe"
-            )
+            "Continue to Stripe"
           ) : (
             "Add to Library"
           )}
@@ -473,7 +428,7 @@ export function MarketAccess({
   paid,
   kind,
   onClose,
-  preview = false,
+  preview = false
 }: {
   file: { id: string; name: string; purpose: string };
   paid: boolean;
@@ -491,28 +446,17 @@ export function MarketAccess({
     task = useTask();
   return (
     <Modal
-      title={
-        kind === "play"
-          ? "Play Product"
-          : kind === "demo"
-            ? "Open Demo"
-            : "Access Product"
-      }
+      title={kind === "play" ? "Play Product" : kind === "demo" ? "Open Demo" : "Access Product"}
       onClose={onClose}
       wide={kind === "play"}
     >
       <h3>{file.name}</h3>
       {paid && !link && (
         <label className="checkbox-label market-consent">
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-          />
-          I request immediate digital delivery. Where applicable law permits, I
-          acknowledge that beginning delivery after my consent ends the
-          change-of-mind withdrawal right. This does not affect mandatory rights
-          for faults, nondelivery or misrepresentation.
+          <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />I
+          request immediate digital delivery. Where applicable law permits, I acknowledge that
+          beginning delivery after my consent ends the change-of-mind withdrawal right. This does
+          not affect mandatory rights for faults, nondelivery or misrepresentation.
         </label>
       )}
       <ErrorBox error={task.error} />
@@ -522,27 +466,14 @@ export function MarketAccess({
           disabled={task.pending || (paid && !consent)}
           onClick={() =>
             void task.run(async () => {
-              const result = await market.access(
-                file.id,
-                kind,
-                consent,
-                preview,
-              );
+              const result = await market.access(file.id, kind, consent, preview);
               if (new URL(result.url).origin === window.location.origin)
-                throw new Error(
-                  "Product delivery must use an isolated origin.",
-                );
+                throw new Error("Product delivery must use an isolated origin.");
               setLink(result);
             })
           }
         >
-          {task.pending ? (
-            <Pending />
-          ) : kind === "play" ? (
-            "Start Play Session"
-          ) : (
-            "Get Access Link"
-          )}
+          {task.pending ? <Pending /> : kind === "play" ? "Start Play Session" : "Get Access Link"}
         </button>
       ) : (
         <>

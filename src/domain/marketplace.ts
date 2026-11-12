@@ -6,7 +6,7 @@ export const MARKET_CATEGORIES = [
   { value: "templates-starters", label: "Templates & Starter Projects" },
   { value: "code-components", label: "Code Components" },
   { value: "ai-workflows", label: "AI Workflows & Automations" },
-  { value: "audio", label: "Audio" },
+  { value: "audio", label: "Audio" }
 ] as const;
 export type MarketCategory = (typeof MARKET_CATEGORIES)[number]["value"];
 export const MARKET_DEFAULTS = {
@@ -20,7 +20,7 @@ export const MARKET_DEFAULTS = {
   supportDays: 7,
   recoveryDays: 14,
   downloadSeconds: 300,
-  discountStacking: "best-single" as const,
+  discountStacking: "best-single" as const
 };
 export type MarketState = "draft" | "published" | "delisted" | "hidden";
 export type ReleaseState = "finished" | "early-access" | "preorder";
@@ -68,7 +68,13 @@ export interface MarketProduct {
   deliverables: string;
   compatibility: string;
   platforms: string[];
-  previews: { kind: "image" | "video"; url: string; alt: string; mediaId?: string; media?: import("./models").MediaAttachment }[];
+  previews: {
+    kind: "image" | "video";
+    url: string;
+    alt: string;
+    mediaId?: string;
+    media?: import("./models").MediaAttachment;
+  }[];
   documentationUrl: string;
   dependencies: { name: string; url: string; license: string }[];
   aiDisclosure: string;
@@ -126,8 +132,7 @@ export interface MarketStore {
     acceptedAt?: string;
   }[];
   stripeAccountId?: string;
-  paymentStatus:
-    "not-started" | "pending" | "ready" | "restricted" | "disconnected";
+  paymentStatus: "not-started" | "pending" | "ready" | "restricted" | "disconnected";
   country?: string;
   sellerDisclosure: string;
   taxStatus?: string;
@@ -168,7 +173,17 @@ export interface MarketFile {
   uploadId?: string;
   partCount: number;
   state:
-    "uploading" | "quarantined" | "scanning" | "clean" | "rejected" | "deleted" | "inspecting" | "inspection_passed" | "threat_detected" | "review_required" | "inspection_failed";
+    | "uploading"
+    | "quarantined"
+    | "scanning"
+    | "clean"
+    | "rejected"
+    | "deleted"
+    | "inspecting"
+    | "inspection_passed"
+    | "threat_detected"
+    | "review_required"
+    | "inspection_failed";
   inspectionState?: import("./file-inspection").InspectionState;
   validationError?: string;
   scan: {
@@ -216,6 +231,12 @@ export interface MarketOrderLine {
   refundedTax: number;
   returnedCommission: number;
   license: { id: string; version: string; title: string; text: string };
+  bundleSnapshots?: {
+    productId: string;
+    title: string;
+    license: MarketOrderLine["license"];
+    updatePolicy: UpdatePolicy;
+  }[];
   updatePolicy: UpdatePolicy;
   refundPolicy: { id: string; version: string; title: string; text: string };
   releaseState: ReleaseState;
@@ -350,8 +371,13 @@ export interface MarketPage<T> {
 }
 export interface MarketAllowance {
   membershipTier: "free" | "plus" | "pro";
-  fullAccess: boolean; unlimitedReleases: boolean; commissionBps: number;
-  allowance: number | null; consumed: number; remaining: number | null; paidThrough: string | null;
+  fullAccess: boolean;
+  unlimitedReleases: boolean;
+  commissionBps: number;
+  allowance: number | null;
+  consumed: number;
+  remaining: number | null;
+  paidThrough: string | null;
 }
 export interface MarketQuote {
   id: string;
