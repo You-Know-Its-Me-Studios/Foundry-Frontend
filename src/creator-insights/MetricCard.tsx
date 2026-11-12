@@ -47,15 +47,15 @@ export function MetricCard({ id, label, current, previous, currency = false, tre
   const rawCategories = chartData.categories[id]?.categories || [];
   const candidates = rawCategories.filter(row => Number.isFinite(row.value) && row.value >= 0 && !!row.label);
   const categoryTotal = candidates.reduce((sum, row) => sum + row.value, 0);
-  const completeCategories = amount !== null && candidates.length === rawCategories.length && candidates.length > 1 &&
-    candidates.filter(row => row.value > 0).length > 1 && Math.abs(categoryTotal - amount) < 0.000001;
+  const completeCategories = amount !== null && candidates.length === rawCategories.length && candidates.length > 0 &&
+    candidates.some(row => row.value > 0) && Math.abs(categoryTotal - amount) < 0.000001;
   const repeatDistribution = id === "advanced:repeat-customers" && amount !== null && !!progress && progress.denominator > 0 &&
     progress.numerator === amount && amount >= 0 && amount <= progress.denominator;
   const categories = completeCategories ? candidates : repeatDistribution ? [
     { label: "Repeat customers", value: amount! },
     { label: "Other paid customers", value: progress!.denominator - amount! },
   ] : [];
-  const canDonut = categories.filter(row => row.value > 0).length > 1;
+  const canDonut = categories.some(row => row.value > 0);
   const bucketLabels = id.startsWith("marketplace:") || id === "overview:paid-orders" || id === "overview:gross-sales"
     ? chartData.marketBuckets : chartData.audienceBuckets;
   const firstObserved = chartData.since[id] ? Date.parse(chartData.since[id]!) : null;
@@ -70,30 +70,24 @@ export function MetricCard({ id, label, current, previous, currency = false, tre
   const recordedActivity = finitePoints.some(row => row.value !== 0);
   const canLine = finitePoints.length >= 2 && recordedActivity;
   const canBar = completeCategories || recordedActivity;
-  const requested = preferences[id] || "number";
-  const style: MetricCardStyle = requested === "donut" && !canDonut || requested === "line" && !canLine || requested === "bar" && !canBar ? "number" : requested;
+  const style: MetricCardStyle = preferences[id] || "number";
   const delta = amount !== null && typeof previous === "number" && Number.isFinite(previous) ? amount - previous : null;
-  const reasons: Record<MetricCardStyle, string> = {
-    number: "",
-    donut: "A complete distribution of this same metric is not recorded for these dates.",
-    line: "At least two recorded time buckets are required for a line chart.",
-    bar: "Recorded time buckets or a complete category breakdown are required for a bar chart.",
-  };
-  const allowed = (option: MetricCardStyle) => option === "number" || option === "donut" && canDonut || option === "line" && canLine || option === "bar" && canBar;
-  const chartCategories = style === "bar" && completeCategories ? categories : timeSeries;
+  const chartCategories = style === "bar" && completeCategories ? categories : style === "line" && canLine || style === "bar" && canBar ? timeSeries : [];
+  const emptyChart = style === "donut" ? !canDonut : style === "line" ? !canLine : style === "bar" && !canBar;
   const chartOption = style === "donut" ? {
     color: colors,
     tooltip: { trigger: "item", formatter: (item: { name: string; value: number }) => `${escapeHtml(item.name)}: ${escapeHtml(show(item.value))}` },
-    series: [{ type: "pie", radius: ["62%", "88%"], center: ["50%", "50%"], label: { show: false }, emphasis: { scaleSize: 2 }, data: categories.map(row => ({ name: row.label, value: row.value })) }],
+    graphic: !canDonut ? [{ type: "circle", left: "center", top: "middle", shape: { cx: 0, cy: 0, r: 27 }, style: { fill: "transparent", stroke: "#7a8379", lineWidth: 8, opacity: .38 }, silent: true }] : undefined,
+    series: [{ type: "pie", radius: ["62%", "88%"], center: ["50%", "50%"], label: { show: false }, emphasis: { scaleSize: 2 }, data: canDonut ? categories.map(row => ({ name: row.label, value: row.value })) : [] }],
   } : {
     color: colors,
-    grid: { left: 6, right: 5, top: 8, bottom: 18, containLabel: false },
+    grid: { left: 29, right: 5, top: 7, bottom: 16, containLabel: false },
     tooltip: { trigger: "axis", formatter: (points: { axisValueLabel?: string; value?: number | null }[]) => {
       const point = points[0];
       return `${escapeHtml(point?.axisValueLabel || "")}: ${escapeHtml(show(point?.value))}`;
     } },
     xAxis: { type: "category", data: chartCategories.map(row => row.label), axisLabel: { color: "#8d9790", fontSize: 8, hideOverlap: true, interval: "auto" }, axisTick: { show: false }, axisLine: { lineStyle: { color: "#58635b" } } },
-    yAxis: { type: "value", show: false },
+    yAxis: { type: "value", axisLabel: { color: "#8d9790", fontSize: 8, formatter: (value: number) => currency ? dollars(value) : value.toLocaleString() }, axisTick: { show: false }, axisLine: { show: false }, splitLine: { lineStyle: { color: "#52605b", opacity: .2 } } },
     series: [{ name: label, type: style === "line" ? "line" : "bar", data: chartCategories.map(row => row.value), showSymbol: false, connectNulls: false, barMaxWidth: 14, lineStyle: { width: 2 } }],
   };
 
@@ -104,20 +98,20 @@ export function MetricCard({ id, label, current, previous, currency = false, tre
         if (event.key === "Escape") { setOpen(false); menu.current?.querySelector<HTMLButtonElement>(".creator-metric-more")?.focus(); return; }
         if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
         event.preventDefault();
-        const choices = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+        const choices = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
         if (!choices.length) return;
         const index = choices.indexOf(document.activeElement as HTMLButtonElement);
         const next = event.key === "Home" ? 0 : event.key === "End" ? choices.length - 1 : event.key === "ArrowDown" ? (index + 1) % choices.length : (index - 1 + choices.length) % choices.length;
         choices[next]?.focus();
       }}>
-        {styles.map(({ id: option, label: optionLabel, Icon }) => <button type="button" role="menuitemradio" aria-checked={style === option} key={option} disabled={!allowed(option)} title={allowed(option) ? optionLabel : reasons[option]} onClick={() => { setOpen(false); setStyle(id, option); }}><Icon size={17} aria-hidden="true" />{optionLabel}</button>)}
+        {styles.map(({ id: option, label: optionLabel, Icon }) => <button type="button" role="menuitemradio" aria-checked={style === option} key={option} onClick={() => { setOpen(false); setStyle(id, option); }}><Icon size={17} aria-hidden="true" />{optionLabel}</button>)}
         <button type="button" role="menuitem" onClick={() => { setOpen(false); setStyle(id, "default"); }}><span className="creator-metric-reset-icon" aria-hidden="true">↺</span>Reset to Default</button>
       </div>}
     </div></div>
     {style === "number" ? <><strong className="creator-metric-value" title={show(current)}>{show(current)}</strong>{previous !== undefined && <small>{delta === null ? "Comparison unavailable" : `${delta > 0 ? "+" : ""}${show(delta)} vs previous period`}</small>}</> :
       <div className={`creator-metric-visual creator-metric-visual--${style}`}>
-        {style === "donut" ? <><AnalyticsChart title={`${label} distribution`} description={`${show(current)} total. ${categories.map(row => `${row.label}: ${show(row.value)}`).join("; ")}`} option={chartOption} height={75} /><strong title={show(current)}>{show(current)}</strong></> :
-          <><strong title={show(current)}>{show(current)}</strong><AnalyticsChart title={`${label} ${style === "line" ? "trend" : "breakdown"}`} description={`${show(current)} total. Values by ${style === "bar" && completeCategories ? "category" : "time"}.`} option={chartOption} height={54} /></>}
+        {style === "donut" ? <><AnalyticsChart title={`${label} distribution`} description={canDonut ? `${show(current)} total. ${categories.map(row => `${row.label}: ${show(row.value)}`).join("; ")}` : `${show(current)} total; no complete category breakdown recorded.`} option={chartOption} height={75} /><strong title={amount === null ? "No recorded total" : show(current)}>{amount === null ? "No Data" : show(current)}</strong></> :
+          <><strong title={show(current)}>{show(current)}</strong><AnalyticsChart title={`${label} ${style === "line" ? "trend" : "breakdown"}`} description={emptyChart ? "No time-series or category values recorded for this view." : `${show(current)} total. Values by ${style === "bar" && completeCategories ? "category" : "time"}.`} option={chartOption} height={54} />{emptyChart && <span className="creator-metric-empty" role="status">{finitePoints.length ? "Not enough history yet" : amount ? "No chart history yet" : "No data recorded yet"}</span>}</>}
       </div>}
   </div>;
 }

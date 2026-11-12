@@ -29,7 +29,6 @@
 .creator-metric-options { position: absolute; top: calc(100% + 5px); right: 0; z-index: 50; width: 205px; max-width: calc(100vw - 32px); display: grid; gap: 2px; padding: 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); box-shadow: 0 14px 34px color-mix(in srgb, var(--theme-shadow) 45%, transparent); }
 .creator-metric-options button { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 6px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--text); font-size: .77rem; text-align: left; cursor: pointer; }
 .creator-metric-options button:hover, .creator-metric-options button[aria-checked="true"] { background: color-mix(in srgb, var(--accent) 11%, var(--panel)); }
-.creator-metric-options button:disabled { opacity: .45; cursor: not-allowed; }
 .creator-metric-options svg { width: 17px; height: 17px; color: var(--accent); }
 .creator-metric-reset-icon { width: 17px; text-align: center; color: var(--accent); font-size: 1.2rem; }
 .creator-metric-options button:last-child { border-top: 1px solid var(--line); border-radius: 0 0 4px 4px; margin-top: 2px; }
@@ -39,11 +38,12 @@
 .creator-metric-visual .creator-chart figcaption { display: none; }
 .creator-metric-visual--donut { display: grid; place-items: center; }
 .creator-metric-visual--donut .creator-chart { position: absolute; inset: 0; }
-.creator-metric-visual--donut > strong { position: relative; z-index: 1; max-width: 69%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: .9rem; font-variant-numeric: tabular-nums; line-height: 1; pointer-events: none; }
-.creator-metric--long .creator-metric-visual--donut > strong { font-size: .72rem; }
+.creator-metric-visual--donut > strong { position: relative; z-index: 1; max-width: 69%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: .72rem; font-variant-numeric: tabular-nums; line-height: 1; pointer-events: none; }
+.creator-metric--long .creator-metric-visual--donut > strong { font-size: .62rem; }
 .creator-metric-visual--line, .creator-metric-visual--bar { display: grid; grid-template-rows: 23px minmax(0, 1fr); }
 .creator-metric-visual--line > strong, .creator-metric-visual--bar > strong { align-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: 1rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .creator-metric-visual--line .creator-chart, .creator-metric-visual--bar .creator-chart { min-height: 0; }
+.creator-metric-empty { position: absolute; right: 5px; bottom: 17px; left: 30px; z-index: 1; color: var(--muted); font-size: .62rem; line-height: 1; text-align: center; pointer-events: none; }
 .creator-metric-visual .creator-analytics-chart-failure { min-height: 0; height: 100%; overflow: hidden; padding: 2px; font-size: .65rem; }
 .creator-metric-visual .creator-analytics-chart-failure button { font-size: .65rem; padding: 2px 4px; }
 .creator-analytics-card { min-width: 0; border: 1px solid var(--line); border-radius: var(--foundry-radius); background: var(--panel); padding: clamp(18px, 2vw, 26px); box-shadow: 0 4px 14px color-mix(in srgb, var(--theme-shadow) 8%, transparent); }
