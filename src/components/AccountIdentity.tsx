@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
@@ -33,6 +33,8 @@ export function AccountIdentity(props: IdentityProps = {}) {
   return <AccountIdentityForm key={data.session.profileId} {...props} />;
 }
 function AccountIdentityForm({ onVerified }: IdentityProps) {
+  const onVerifiedRef = useRef(onVerified);
+  onVerifiedRef.current = onVerified;
   const { account } = useApp(),
     sync = useIdentitySync(),
     task = useTask();
@@ -46,11 +48,15 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
   const location = useLocation(), returnTo = location.pathname + location.search;
   const v = state.data,
     verified = v && v.identityRevision >= (account?.identityRevision || 0) ? v.verified : account?.identityVerified;
-  useEffect(() => { if (verified) onVerified?.(); }, [verified]);
+  useEffect(() => { if (verified) onVerifiedRef.current?.(); }, [verified]);
   const error = verified ? undefined : task.error || state.error || (sync.error ? new Error(sync.error) : v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : v.providerStatus === "Approved" && v.reason ? new Error(v.reason) : undefined : undefined);
+  const accountRevision = account?.identityRevision,
+    verificationRevision = v?.identityRevision,
+    refresh = state.refresh;
   useEffect(() => {
-    if (account?.identityRevision !== undefined && account.identityRevision !== v?.identityRevision) void state.refresh({ background: true });
-  }, [account?.identityRevision]);
+    if (accountRevision !== undefined && accountRevision !== verificationRevision)
+      void refresh({ background: true });
+  }, [accountRevision, verificationRevision, refresh]);
   const checkOnly = !!v && !v.canResume && ["In Review", "Approved"].includes(v.providerStatus || "");
   const refreshIdentity = async (reconcile = true) => {
     await sync.retry(reconcile);
