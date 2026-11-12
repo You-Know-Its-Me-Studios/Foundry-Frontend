@@ -766,21 +766,29 @@ export function Worktable({
     setPreviewAttempt(0);
     setObservationsOpen(false);
   }, [id, version?.id]);
+  const mediaId = version?.mediaId;
   const mediaSource = useResource(
-    () => services.media.url(version!.mediaId!),
-    `media-url:${version?.mediaId || ""}`,
+    () => {
+      if (!mediaId) throw new Error("This contribution has no media file.");
+      return services.media.url(mediaId);
+    },
+    `media-url:${mediaId || ""}`,
     {
-      enabled: !!version?.mediaId && artifact?.kind !== "image",
+      enabled: !!mediaId && artifact?.kind !== "image",
       maxAge: 60_000,
       roomId: conversation.id,
       hubId: conversation.communityId
     }
   );
+  const comparisonMediaId = comparison?.mediaId;
   const comparisonMedia = useResource(
-    () => services.media.url(comparison!.mediaId!),
-    `media-url:${comparison?.mediaId || ""}`,
+    () => {
+      if (!comparisonMediaId) throw new Error("This comparison has no media file.");
+      return services.media.url(comparisonMediaId);
+    },
+    `media-url:${comparisonMediaId || ""}`,
     {
-      enabled: !!comparison?.mediaId && artifact?.kind !== "image",
+      enabled: !!comparisonMediaId && artifact?.kind !== "image",
       maxAge: 60_000,
       roomId: conversation.id,
       hubId: conversation.communityId

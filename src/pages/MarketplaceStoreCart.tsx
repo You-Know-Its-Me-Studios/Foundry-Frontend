@@ -327,14 +327,17 @@ export function MarketplaceCart() {
   >();
   for (const item of state.data?.items || []) {
     const key = `${item.store?.id || "unavailable"}:${item.product?.releaseState === "preorder"}`;
-    if (!groups.has(key))
-      groups.set(key, {
+    let group = groups.get(key);
+    if (!group) {
+      group = {
         storeId: item.store?.id || "",
         name: item.store?.name || "Unavailable Products",
         preorder: item.product?.releaseState === "preorder",
         items: [],
-      });
-    groups.get(key)!.items.push(item);
+      };
+      groups.set(key, group);
+    }
+    group.items.push(item);
   }
   return (
     <PageFrame className="market-page commerce-cart-page">
