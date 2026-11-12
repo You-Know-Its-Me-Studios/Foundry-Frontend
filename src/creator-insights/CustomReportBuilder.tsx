@@ -284,7 +284,8 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [previewRevision, setPreviewRevision] = useState(0);
-  const sequence = useRef(0);
+  const inheritedRangeRef = useRef(inheritedRange);
+  inheritedRangeRef.current = inheritedRange;
 
   useEffect(() => {
     let active = true;
@@ -297,7 +298,7 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
         setConfig(
           existing =>
             existing ||
-            (value.datasets[0] ? firstConfig(value.datasets[0], inheritedRange, value) : null)
+            (value.datasets[0] ? firstConfig(value.datasets[0], inheritedRangeRef.current, value) : null)
         );
       })
       .catch(cause => {
@@ -313,7 +314,6 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
 
   const dataset = catalog?.datasets.find(row => row.id === config?.dataset);
   const issue = config && dataset && catalog ? validConfig(config, dataset, catalog) : "";
-  const serialized = config ? JSON.stringify(config) : "";
   useEffect(() => {
     if (!config || !dataset || !catalog || issue) {
       setPreview(null);
@@ -321,33 +321,33 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
       setPreviewLoading(false);
       return;
     }
-    const requestId = ++sequence.current;
+    let active = true;
     setPreview(null);
     setPreviewError("");
     setPreviewLoading(true);
     const timer = window.setTimeout(() => {
       void tool<PreviewResult>("/custom-reports/preview", "POST", { config })
         .then(value => {
-          if (requestId === sequence.current) {
+          if (active) {
             setPreview(value);
             setPreviewError("");
           }
         })
         .catch(cause => {
-          if (requestId === sequence.current) {
+          if (active) {
             setPreview(null);
             setPreviewError(shortError(cause, "Preview could not load."));
           }
         })
         .finally(() => {
-          if (requestId === sequence.current) setPreviewLoading(false);
+          if (active) setPreviewLoading(false);
         });
     }, 250);
     return () => {
-      ++sequence.current;
+      active = false;
       window.clearTimeout(timer);
     };
-  }, [serialized, catalog, dataset?.id, issue, previewRevision]);
+  }, [config, catalog, dataset, issue, previewRevision]);
 
   const availableVisuals = useMemo(
     () =>
@@ -356,7 +356,7 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
             compatibleVisualization(row.id, config, dataset, catalog)
           )
         : [],
-    [serialized, dataset, catalog]
+    [config, dataset, catalog]
   );
   const selectedMetric = config?.metrics.map(row =>
     dataset?.metrics.find(field => field.id === row.id)
