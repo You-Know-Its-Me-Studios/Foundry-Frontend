@@ -12,38 +12,6 @@ import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { MembershipBenefits } from "../domain/expansion";
 import { partnershipApi } from "../partnerships/api";
 
-const pricingFeatureCopy: Record<string, string[]> = {
-  participation: [
-    "Profiles and work samples",
-    "People and project discovery",
-    "Applications, replies and ongoing recruitment conversations",
-    "Project chat after an accepted offer and confirmed membership",
-    "Opportunity folders, notes and follow-up dates",
-    "Convert Profile to Resume (PDF and Word)",
-    "Project import from GitHub or Markdown",
-    "Shareable live recruitment cards",
-    "Recruitment response indicators",
-    "Free learning resources and standard screening templates",
-    "Marketplace buying and selling",
-  ],
-  "saved-searches": ["Saved people and project searches"],
-  alloy: ["Full Alloy access"],
-  flux: ["Flux AI assistance"],
-  "matching-alerts": ["Matching alerts for saved people and project searches"],
-  "basic-analytics": ["Profile, project and storefront analytics"],
-  "portfolio-publishing": ["Portfolio publishing with custom domains"],
-  "premium-learning": ["Partner courses and resources individually included for paid Plus and Pro members"],
-  "recruiting-shortlists": ["Recruiting shortlists, candidate comparisons and private notes"],
-  "workspace-templates": ["Reusable templates for roles, screening questions, boards, tasks and checklists"],
-  "advanced-reporting": ["Date-filtered recruitment and storefront reports, trends, period comparisons and CSV exports"],
-  "storefront-promotions": ["Product bundles, discount codes and scheduled sales"],
-};
-/** Partner learning is described from the current catalog, so it is never advertised as
- * an active benefit while nothing is included, and becomes accurate as content is added. */
-const partnerLearningCopy = (catalog?: { courses: number; resources: number; available: boolean }) => !catalog ? pricingFeatureCopy["premium-learning"]
-  : catalog.available ? [`${catalog.courses} partner ${catalog.courses === 1 ? "course" : "courses"} and ${catalog.resources} ${catalog.resources === 1 ? "resource" : "resources"} currently included for paid Plus and Pro members`, "Free courses stay free; other paid courses and resources remain separate purchases"]
-  : ["No partner content is included yet. Approved partner courses and resources are added for paid Plus and Pro members as they become available", "Free courses stay free; paid courses and resources remain separate purchases"];
-
 export function Pricing() {
   const state = useExpansion("pricing", () => expansionServices.commerce.pricing());
   const partnerLearning = useExpansion("pricing:partner-learning", () => partnershipApi.catalog());
@@ -92,18 +60,17 @@ export function Pricing() {
             </section>;
           })}
         </div>
-        {p.featureMatrix?.length ? <section className="commerce-comparison"><h2>Compare Memberships</h2><div className="table-scroll" tabIndex={0} role="region" aria-label="Membership comparison"><table><thead><tr><th scope="col">Included Features</th>{[tiers.free,tiers.plus,tiers.pro].map(plan=><th scope="col" key={plan.id}>{plan.name}</th>)}</tr></thead><tbody>{p.featureMatrix.map(feature=><tr key={feature.id}><th scope="row">{feature.title}</th>{[tiers.free,tiers.plus,tiers.pro].map(plan=><td key={plan.id}>{feature.id === "premium-learning" && plan.id !== "free" && partnerLearning.data && !partnerLearning.data.available ? <span>Not yet available</span> : ["free","plus","pro"].indexOf(plan.id)>=["free","plus","pro"].indexOf(feature.minimum) ? <><Check size={18} aria-hidden="true"/><span className="sr-only">Included</span></> : <span aria-label="Not included">—</span>}</td>)}</tr>)}</tbody></table></div><dl className="commerce-feature-details">{p.featureMatrix.map(feature=><div key={feature.id}><dt>{feature.title}</dt><dd>{(feature.id === "premium-learning" ? partnerLearningCopy(partnerLearning.data) : pricingFeatureCopy[feature.id] || [feature.description]).join(" · ")}</dd></div>)}</dl></section> : null}
+        {p.featureMatrix?.length ? <section className="commerce-comparison"><h2>Compare Memberships</h2><div className="table-scroll" tabIndex={0} role="region" aria-label="Membership comparison"><table><thead><tr><th scope="col">Included Features</th>{[tiers.free,tiers.plus,tiers.pro].map(plan=><th scope="col" key={plan.id}>{plan.name}</th>)}</tr></thead><tbody>{p.featureMatrix.map(feature=><tr key={feature.id}><th scope="row">{feature.title}</th>{[tiers.free,tiers.plus,tiers.pro].map(plan=><td key={plan.id}>{feature.id === "premium-learning" && plan.id !== "free" && partnerLearning.data && !partnerLearning.data.available ? <span>Not yet available</span> : ["free","plus","pro"].indexOf(plan.id)>=["free","plus","pro"].indexOf(feature.minimum) ? <><Check size={18} aria-hidden="true"/><span className="sr-only">Included</span></> : <span aria-label="Not included">—</span>}</td>)}</tr>)}</tbody></table></div></section> : null}
         {person && <SellerSavings annual={annual} />}
         <section className="commerce-commercial-copy" id="marketplace-plans">
-          <h2>What the allowances cover</h2>
-          <p>Only a successful new project or role proposal consumes one project bid. Editing, replies, negotiation and messaging consume no additional project bids. Free allowances reset each calendar month in UTC; paid allowances follow your monthly subscription anniversary, including annual memberships. Unused included project bids and Flux credits do not roll over.</p>
-          <p>Storage is one quota for your Foundry, Alloy, course, and marketplace uploads, including retained versions and generated variants. Products you bought and platform-owned files do not count. Free products do not use paid-product capacity.</p>
-          <p>After your paid entitlement ends, excess personal uploads have a 30-day grace period. My Files shows the deadline and removal schedule. Select files to keep, download or delete them, or restore capacity. Excess eligible uploads are then deleted oldest first; excess paid listings become inactive. Required buyer deliveries and historical records are preserved.</p>
-        </section>
-        <section className="commerce-commercial-copy">
-          <h2>Platform Fees and Separate Purchases</h2>
-          <p>The Foundry platform fee is deducted from each paid product sale for operating the platform and providing its current hosting and delivery services: {tiers.free.productCommissionBps / 100}% on Free, {tiers.plus.productCommissionBps / 100}% on Plus, and {tiers.pro.productCommissionBps / 100}% on Pro. The separate fee on eligible cash work and services remains {p.marketplaceFeeBps / 100}%. Processing costs and applicable taxes are separate and shown at checkout.</p>
-          <p>Existing subscriptions keep their legacy terms. Purchased project bid and Flux packs keep their existing balances and nonexpiring terms. Creator products and paid learning are separate purchases unless explicitly included.</p>
+          <h2>Good to know</h2>
+          <ul className="commerce-fine-print">
+            <li>A project bid is only used when a new project or role proposal goes through.</li>
+            <li>Project bids and Flux credits refresh monthly and don’t roll over. Purchased packs never expire.</li>
+            <li>Storage is shared across Foundry, Alloy, courses and the marketplace.</li>
+            <li>If you downgrade, you get 30 days to bring your files under the new limit.</li>
+            <li>Platform fee on paid sales: {tiers.free.productCommissionBps / 100}% Free, {tiers.plus.productCommissionBps / 100}% Plus, {tiers.pro.productCommissionBps / 100}% Pro ({p.marketplaceFeeBps / 100}% on cash work and services). Taxes and processing are shown at checkout.</li>
+          </ul>
           <div className="actions"><Link className="text-link" to="/workspace/billing">Billing and project bids<ArrowRight size={16} /></Link><Link className="text-link" to="/alloy/flux/billing">Flux balance<ArrowRight size={16} /></Link><Link className="text-link" to="/learning">Free learning<ArrowRight size={16} /></Link></div>
         </section>
       </>}
