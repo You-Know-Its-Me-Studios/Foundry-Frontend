@@ -23,10 +23,11 @@ export function ProfilePhotoField({ profile, onChange, disabled = false, onUploa
   const processing = !!latest && !latest.consumed && PENDING.includes(latest.status);
   const failure = latest && !latest.consumed && (FAILED.includes(latest.status) || latest.status === "Uploaded" && latest.error) ? latest.error || "Your photo could not be saved. Try again." : undefined;
   const busy = saving || processing;
-  const alive = useRef(true), scope = useRef(`${application}:${profile.id}`); scope.current = `${application}:${profile.id}`;
-  useEffect(() => { alive.current = true; return () => { alive.current = false; onUploading?.(false); }; }, []);
+  const alive = useRef(true), scope = useRef(`${application}:${profile.id}`), onUploadingRef = useRef(onUploading); scope.current = `${application}:${profile.id}`;
+  onUploadingRef.current = onUploading;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; onUploadingRef.current?.(false); }; }, []);
   useEffect(() => { setSaving(false); setEditing(false); }, [application, profile.id]);
-  useEffect(() => { onUploading?.(busy); }, [busy]);
+  useEffect(() => { onUploadingRef.current?.(busy); }, [busy]);
   const save = async (file: File) => {
     const selectedScope = scope.current, current = () => alive.current && scope.current === selectedScope;
     setSaving(true);

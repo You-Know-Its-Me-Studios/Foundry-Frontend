@@ -44,7 +44,7 @@ function ProfileSettings() {
   const [name, setName] = useState(person.name), [nameError, setNameError] = useState(""), [saved, setSaved] = useState("");
   const [uploading, setUploading] = useState(false);
   const save = useAction(), photo = useAction();
-  useEffect(() => { setName(person.name); setNameError(""); setSaved(""); }, [person.id]);
+  useEffect(() => { setName(person.name); setNameError(""); setSaved(""); }, [person.id, person.name]);
   const next = name.trim(), busy = save.pending || photo.pending || uploading;
   const submit = (event: FormEvent) => {
     event.preventDefault();
