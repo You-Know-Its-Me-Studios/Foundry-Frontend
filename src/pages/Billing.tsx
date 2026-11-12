@@ -5,7 +5,7 @@ import {
   CalendarBlank,
   FileText,
   GraduationCap,
-  ShoppingBag,
+  ShoppingBag
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -26,7 +26,7 @@ import {
   ErrorBox,
   Field,
   Modal,
-  Pending,
+  Pending
 } from "../components/ui";
 import { CourseRefund } from "../courses/CourseRefund";
 import type { Order } from "../domain/expansion";
@@ -37,7 +37,7 @@ import {
   definitiveRefundFailure,
   readRefundIntent,
   saveRefundIntent,
-  type RefundIntent,
+  type RefundIntent
 } from "../services/refundIntent";
 import { openStripeWindow } from "../services/stripe-window";
 export function Billing() {
@@ -48,12 +48,12 @@ export function Billing() {
     { value: "orders", label: "Purchase History" },
     { value: "refunds", label: "Refund Requests" },
     { value: "credits", label: "Project Bid Ledger" },
-    { value: "creator", label: "Creator Payments" },
+    { value: "creator", label: "Creator Payments" }
   ] as const;
   type BillingTab = (typeof tabs)[number]["value"];
   // A checkout return shows the order it concerns; every other visit opens Your Plan.
   const tab: BillingTab =
-    tabs.find((item) => item.value === params.get("tab"))?.value ||
+    tabs.find(item => item.value === params.get("tab"))?.value ||
     (params.has("checkout") || params.has("cancelled") ? "orders" : "plan");
   const selectTab = (value: BillingTab) => {
     const next = new URLSearchParams(params);
@@ -68,7 +68,7 @@ export function Billing() {
     setParams(next);
   };
   const state = useExpansion(`billing:${page}`, () =>
-      expansionServices.commerce.account(page, true),
+      expansionServices.commerce.account(page, true)
     ),
     task = useTask(),
     person = usePerson(),
@@ -84,20 +84,15 @@ export function Billing() {
     profileId: person!.id,
     system: "core" as const,
     orderId,
-    showcase: isDemoMode,
+    showcase: isDemoMode
   });
-  const openRefund = (
-    order: Order,
-    accepted?: { requestId: string; reason: string },
-  ) => {
+  const openRefund = (order: Order, accepted?: { requestId: string; reason: string }) => {
     const existing = readRefundIntent(refundScope(order.id));
     setRefund(order);
     setRefundIntent(existing || accepted);
     setIntentDurable(true);
     setDecline(false);
-    setRefundRequestId(
-      existing?.requestId || accepted?.requestId || crypto.randomUUID(),
-    );
+    setRefundRequestId(existing?.requestId || accepted?.requestId || crypto.randomUUID());
     setReason(existing?.reason || accepted?.reason || "");
   };
   useEffect(() => {
@@ -107,10 +102,8 @@ export function Billing() {
   }, [application, person?.id]);
   const a = state.data,
     sub = a?.subscription;
-  const fundedThrough =
-    sub?.status === "active" ? sub.paidThrough : sub?.fundedTerms?.through;
-  const fundedPeriodCurrent =
-    !!fundedThrough && Date.parse(fundedThrough) > Date.now();
+  const fundedThrough = sub?.status === "active" ? sub.paidThrough : sub?.fundedTerms?.through;
+  const fundedPeriodCurrent = !!fundedThrough && Date.parse(fundedThrough) > Date.now();
   const anotherFundedAllowance =
     !!fundedThrough &&
     !!a?.entitlements.plus &&
@@ -120,9 +113,7 @@ export function Billing() {
     ? fundedPeriodCurrent
       ? "Renewal is canceled. Your current funded benefits continue until the recorded period ends."
       : "Renewal is canceled. No current funded period is established by this record."
-    : sub?.status === "past_due" ||
-        sub?.status === "unpaid" ||
-        sub?.status === "incomplete"
+    : sub?.status === "past_due" || sub?.status === "unpaid" || sub?.status === "incomplete"
       ? `Payment or setup needs attention. Another paid period has not been confirmed.${fundedPeriodCurrent ? " Your current funded period is preserved." : ""}`
       : sub?.status === "cancelled"
         ? fundedPeriodCurrent
@@ -172,23 +163,15 @@ export function Billing() {
                 a.entitlements.fullAccess
                   ? "Full Access"
                   : a.entitlements.plus
-                    ? sub?.fundedTerms?.membership?.benefits.name ||
-                      "Legacy Foundry Plus"
+                    ? sub?.fundedTerms?.membership?.benefits.name || "Legacy Foundry Plus"
                     : "Free"
               }
               status={
-                a.entitlements.fullAccess
-                  ? "Complimentary"
-                  : sub
-                    ? label(sub.status)
-                    : "Active"
+                a.entitlements.fullAccess ? "Complimentary" : sub ? label(sub.status) : "Active"
               }
             >
               {a.entitlements.fullAccess && (
-                <p>
-                  Your Foundry features are included. No membership purchase is
-                  needed.
-                </p>
+                <p>Your Foundry features are included. No membership purchase is needed.</p>
               )}
               {sub ? (
                 <>
@@ -200,14 +183,13 @@ export function Billing() {
                     {sub.fundedTerms?.renewalPrice !== undefined &&
                       ` · ${dollars(sub.fundedTerms.renewalPrice)} / ${sub.plan === "annual" ? "year" : "month"} before tax`}
                     {" · "}
-                    {periodLabel}{" "}
-                    <DateLabel value={fundedThrough || sub.paidThrough} />
+                    {periodLabel} <DateLabel value={fundedThrough || sub.paidThrough} />
                   </p>
                   <p>{renewalExplanation}</p>
                   {sub.fundedTerms && (
                     <p>
-                      {sub.fundedTerms.introductionsPerMonth} included project
-                      bids per subscription month{" "}
+                      {sub.fundedTerms.introductionsPerMonth} included project bids per subscription
+                      month{" "}
                       {fundedPeriodCurrent
                         ? "during this funded period"
                         : "in the recorded funded period"}
@@ -216,10 +198,10 @@ export function Billing() {
                   )}
                   {sub.fundedTerms?.membership && (
                     <p>
-                      {sub.fundedTerms.membership.benefits.fluxCredits.toLocaleString()}{" "}
-                      Flux credits per subscription month ·{" "}
-                      {sub.fundedTerms.membership.benefits.storageBytes / 1e9}{" "}
-                      GB storage. Monthly allowances do not roll over.
+                      {sub.fundedTerms.membership.benefits.fluxCredits.toLocaleString()} Flux
+                      credits per subscription month ·{" "}
+                      {sub.fundedTerms.membership.benefits.storageBytes / 1e9} GB storage. Monthly
+                      allowances do not roll over.
                     </p>
                   )}
                   {sub.pendingTerms && (
@@ -230,26 +212,21 @@ export function Billing() {
                             ? "Next-Renewal Settings Prepared"
                             : "Upcoming Renewal Proposal"}
                         </strong>
-                        : {sub.pendingTerms.introductionsPerMonth} included
-                        project bids per subscription month
+                        : {sub.pendingTerms.introductionsPerMonth} included project bids per
+                        subscription month
                         {sub.pendingTerms.renewalPrice !== undefined && (
-                          <>
-                            , {dollars(sub.pendingTerms.renewalPrice)} before
-                            tax
-                          </>
+                          <>, {dollars(sub.pendingTerms.renewalPrice)} before tax</>
                         )}
                         , for the applicable renewal after{" "}
-                        <DateLabel value={sub.pendingTerms.effectiveAfter} />.
-                        Your current funded period is preserved.
+                        <DateLabel value={sub.pendingTerms.effectiveAfter} />. Your current funded
+                        period is preserved.
                       </p>
                       <p>
                         {sub.pendingTerms.transitionState === "prepared"
                           ? "The provider has accepted the renewal settings. Future payment, renewal and benefit grants still require confirmation."
-                          : sub.pendingTerms.transitionState ===
-                              "awaiting-acceptance"
+                          : sub.pendingTerms.transitionState === "awaiting-acceptance"
                             ? "The new terms still require your acceptance before they can apply."
-                            : sub.pendingTerms.transitionState ===
-                                "needs-review"
+                            : sub.pendingTerms.transitionState === "needs-review"
                               ? "These proposed terms need review before they can apply."
                               : "These terms are proposed for a later renewal; another paid period has not been confirmed."}
                         {sub.cancelAtPeriodEnd || sub.status === "cancelled"
@@ -273,10 +250,7 @@ export function Billing() {
                       <ArrowUpRight size={16} />
                     </button>
                     {!sub.cancelAtPeriodEnd && (
-                      <button
-                        className="text-link"
-                        onClick={() => setCancel(true)}
-                      >
+                      <button className="text-link" onClick={() => setCancel(true)}>
                         Cancel Membership
                       </button>
                     )}
@@ -293,22 +267,18 @@ export function Billing() {
             </PricingCard>
             <PricingCard
               titleBadge="Project Bids"
-              valueKind={
-                a.entitlements.introductionsUnlimited ? "text" : "amount"
-              }
+              valueKind={a.entitlements.introductionsUnlimited ? "text" : "amount"}
               priceLabel={
                 a.entitlements.introductionsUnlimited
                   ? "Included"
                   : a.entitlements.introductions.toLocaleString()
               }
-              priceSuffix={
-                a.entitlements.introductionsUnlimited ? undefined : "available"
-              }
+              priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}
             >
               {a.entitlements.introductionsUnlimited && (
                 <p>
-                  Your existing full access includes project bids. Your
-                  purchased project bid balances are preserved.
+                  Your existing full access includes project bids. Your purchased project bid
+                  balances are preserved.
                 </p>
               )}
               <dl className="compact-definition">
@@ -336,16 +306,12 @@ export function Billing() {
                         : "Next Free Allowance"}
                     </dt>
                     <dd>
-                      {a.entitlements.plus &&
-                      !anotherFundedAllowance &&
-                      !fundedThrough ? (
+                      {a.entitlements.plus && !anotherFundedAllowance && !fundedThrough ? (
                         "Not Established"
                       ) : (
                         <DateLabel
                           value={
-                            a.entitlements.plus &&
-                            !anotherFundedAllowance &&
-                            fundedThrough
+                            a.entitlements.plus && !anotherFundedAllowance && fundedThrough
                               ? fundedThrough
                               : a.entitlements.resetAt
                           }
@@ -355,9 +321,7 @@ export function Billing() {
                   </div>
                 )}
               </dl>
-              <p className="small muted">
-                Purchased project bids do not expire.
-              </p>
+              <p className="small muted">Purchased project bids do not expire.</p>
             </PricingCard>
           </div>
         </TabPanel>
@@ -378,9 +342,7 @@ export function Billing() {
             {tab === "credits" && a.storage && (
               <p className="info-box">
                 Stored uploads: {(a.storage.usedBytes / 1e9).toFixed(2)} GB{" "}
-                <Link to="/workspace/files">
-                  Review files and retention deadlines
-                </Link>
+                <Link to="/workspace/files">Review files and retention deadlines</Link>
               </p>
             )}
 
@@ -394,10 +356,7 @@ export function Billing() {
             >
               <h2 className="sr-only">Purchase History</h2>
               {!a.orders.length ? (
-                <Empty
-                  title="No Purchases"
-                  body="Completed and pending orders will appear here."
-                />
+                <Empty title="No Purchases" body="Completed and pending orders will appear here." />
               ) : (
                 <div className="order-list">
                   <div className="commerce-order-labels" aria-hidden="true">
@@ -407,13 +366,10 @@ export function Billing() {
                     <span>Status</span>
                     <span>Continue</span>
                   </div>
-                  {a.orders.map((o) => (
+                  {a.orders.map(o => (
                     <article className="order-row" key={o.id}>
                       <div className="commerce-order-item">
-                        <span
-                          className="commerce-order-icon"
-                          aria-hidden="true"
-                        >
+                        <span className="commerce-order-icon" aria-hidden="true">
                           {o.kind === "course" ? (
                             <GraduationCap size={25} />
                           ) : ["resource", "challenge"].includes(o.kind) ? (
@@ -438,25 +394,21 @@ export function Billing() {
                             ? "commerce-confirmed"
                             : ["refunded", "failed"].includes(o.status)
                               ? "commerce-refunded"
-                              : ["refund-pending", "disputed"].includes(
-                                    o.status,
-                                  )
+                              : ["refund-pending", "disputed"].includes(o.status)
                                 ? "commerce-attention"
                                 : "neutral"
                         }
                       >
                         {o.zeroPriceConfirmed ||
                         (o.quote.total === 0 &&
-                          ["paid", "partially-refunded", "refunded"].includes(
-                            o.status,
-                          ))
+                          ["paid", "partially-refunded", "refunded"].includes(o.status))
                           ? "No Charge"
                           : label(o.status)}
                       </Badge>
                       {o.membershipFulfillmentHeld && (
                         <p className="info-box">
-                          Membership fulfillment needs review. Your current
-                          membership remains unchanged.
+                          Membership fulfillment needs review. Your current membership remains
+                          unchanged.
                         </p>
                       )}
                       <strong>{dollars(o.totalPaid || o.quote.total)}</strong>
@@ -471,9 +423,7 @@ export function Billing() {
                         )}
                         {o.buyerId === person?.id &&
                           o.targetId &&
-                          ["resource", "session", "challenge"].includes(
-                            o.kind,
-                          ) && (
+                          ["resource", "session", "challenge"].includes(o.kind) && (
                             <Link
                               className="text-link"
                               to={
@@ -489,9 +439,7 @@ export function Billing() {
                                   : "View Session"}
                             </Link>
                           )}
-                        {["pending", "refund-pending", "disputed"].includes(
-                          o.status,
-                        ) && (
+                        {["pending", "refund-pending", "disputed"].includes(o.status) && (
                           <button
                             className="button subtle small"
                             disabled={task.pending}
@@ -511,8 +459,7 @@ export function Billing() {
                             disabled={task.pending}
                             onClick={() =>
                               void task.run(async () => {
-                                const result =
-                                  await expansionServices.orders.resume(o.id);
+                                const result = await expansionServices.orders.resume(o.id);
                                 window.location.assign(result.url);
                               })
                             }
@@ -536,10 +483,7 @@ export function Billing() {
                         <details className="course-order-details">
                           <summary>Purchase & Refund Details</summary>
                           {o.courseFulfillmentHeld && (
-                            <p>
-                              Payment confirmed. Course access is awaiting
-                              review.
-                            </p>
+                            <p>Payment confirmed. Course access is awaiting review.</p>
                           )}
                           <CourseRefund orderId={o.id} />
                         </details>
@@ -564,9 +508,8 @@ export function Billing() {
                   body="Your refund requests and their current outcomes appear here."
                 />
               ) : (
-                a.refunds.map((r) => {
-                  const order =
-                    r.order || a.orders.find((o) => o.id === r.orderId);
+                a.refunds.map(r => {
+                  const order = r.order || a.orders.find(o => o.id === r.orderId);
                   return (
                     <article className="panel" key={r.key}>
                       <strong>
@@ -577,16 +520,15 @@ export function Billing() {
                       {r.decision && <p>{r.decision}</p>}
                       {r.status === "needs-review" &&
                         order &&
-                        ((order.kind !== "course" &&
-                          order.sellerId === person?.id) ||
-                          (a as any).administrator) && (
+                        ((order.kind !== "course" && order.sellerId === person?.id) ||
+                          a?.administrator) && (
                           <div className="actions">
                             <button
                               className="button subtle"
                               onClick={() => {
                                 openRefund(order, {
                                   requestId: r.requestId || r.key,
-                                  reason: r.reason,
+                                  reason: r.reason
                                 });
                               }}
                             >
@@ -622,7 +564,7 @@ export function Billing() {
                 <p>No project bid activity yet.</p>
               ) : (
                 <div className="ledger-list">
-                  {a.credits.map((c) => (
+                  {a.credits.map(c => (
                     <article className="ledger-row" key={c.id}>
                       <div>
                         <strong>{label(c.kind)}</strong>
@@ -670,18 +612,11 @@ export function Billing() {
         />
       )}
       {a && (
-        <TabPanel
-          id="billing"
-          value="creator"
-          active={tab === "creator"}
-          keepMounted
-        >
+        <TabPanel id="billing" value="creator" active={tab === "creator"} keepMounted>
           <CreatorPayments seller={a.seller} refresh={state.refresh} />
           {(a.seller.status === "ready" ||
             a.seller.hasHistory ||
-            a.orders.some((order) => order.sellerId === person?.id)) && (
-            <StorePayouts />
-          )}
+            a.orders.some(order => order.sellerId === person?.id)) && <StorePayouts />}
         </TabPanel>
       )}
       <footer className="commerce-billing-help">
@@ -710,23 +645,19 @@ export function Billing() {
         <Modal title={"Refund Request"} onClose={() => setRefund(undefined)}>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={e => {
               e.preventDefault();
               void task.run(async () => {
-                if (decline)
-                  await expansionServices.orders.declineRefund(
-                    refund.id,
-                    reason,
-                  );
+                if (decline) await expansionServices.orders.declineRefund(refund.id, reason);
                 else {
                   const input = refundIntent || {
                     requestId: refundRequestId,
-                    reason,
+                    reason
                   };
                   if (!saveRefundIntent(refundScope(refund.id), input)) {
                     setIntentDurable(false);
                     throw new Error(
-                      "The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry.",
+                      "The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry."
                     );
                   }
                   setRefundIntent(input);
@@ -736,7 +667,7 @@ export function Billing() {
                       refund.id,
                       input.requestId,
                       input.reason,
-                      input.amount,
+                      input.amount
                     );
                   } catch (error) {
                     if (definitiveRefundFailure(error)) {
@@ -747,9 +678,7 @@ export function Billing() {
                   }
                   clearRefundIntent(refundScope(refund.id));
                   setRefundIntent(undefined);
-                  toast(
-                    "Refund request recorded. Check its current status in Refund Requests.",
-                  );
+                  toast("Refund request recorded. Check its current status in Refund Requests.");
                 }
                 setRefund(undefined);
                 await state.refresh();
@@ -757,8 +686,7 @@ export function Billing() {
             }}
           >
             <p>
-              {refund.quote.title} ·{" "}
-              {dollars(refund.totalPaid - refund.refunded)} Remaining
+              {refund.quote.title} · {dollars(refund.totalPaid - refund.refunded)} Remaining
             </p>
             <Field label="Reason" required>
               <textarea
@@ -766,25 +694,23 @@ export function Billing() {
                 minLength={15}
                 value={reason}
                 readOnly={!decline && !!refundIntent}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={e => setReason(e.target.value)}
                 rows={5}
               />
             </Field>
             <p className="small muted">
-              Buyers submit a request. Sellers and administrators can approve
-              eligible refunds.
+              Buyers submit a request. Sellers and administrators can approve eligible refunds.
             </p>
             {!decline && refundIntent && (
               <p role="status">
-                This request's identity and reason are preserved. Continuing
-                resumes the same request rather than creating another refund.
+                This request's identity and reason are preserved. Continuing resumes the same
+                request rather than creating another refund.
               </p>
             )}
             {!intentDurable && (
               <p role="alert">
-                Browser session storage is unavailable. The refund has not been
-                submitted because its retry identity could not be preserved.
-                Your edits are still here.
+                Browser session storage is unavailable. The refund has not been submitted because
+                its retry identity could not be preserved. Your edits are still here.
               </p>
             )}
             <ErrorBox error={task.error} />
@@ -808,7 +734,7 @@ export function Billing() {
 
 function CreatorPayments({
   seller,
-  refresh,
+  refresh
 }: {
   seller: {
     status: string;
@@ -827,10 +753,7 @@ function CreatorPayments({
   const opening = useTask();
   useEffect(() => {
     const onReturn = () => {
-      if (
-        document.visibilityState !== "hidden" &&
-        seller.status !== "not-started"
-      )
+      if (document.visibilityState !== "hidden" && seller.status !== "not-started")
         void task.run(async () => {
           await expansionServices.commerce.seller("refresh");
           await refresh();
@@ -839,8 +762,7 @@ function CreatorPayments({
     window.addEventListener("focus", onReturn);
     return () => window.removeEventListener("focus", onReturn);
   }, [scope, seller.status]);
-  const ready =
-    seller.status === "ready" && seller.chargesEnabled && seller.payoutsEnabled;
+  const ready = seller.status === "ready" && seller.chargesEnabled && seller.payoutsEnabled;
   return (
     <section id="creator-payments" className="billing-section panel form-stack">
       <div className="section-heading">
@@ -858,15 +780,13 @@ function CreatorPayments({
         </Badge>
       </div>
       <p>
-        Set up payments before publishing a seller-backed paid Resource or
-        Session, or agreeing to paid work through Foundry. Marketplace store
-        payments are managed separately.
+        Set up payments before publishing a seller-backed paid Resource or Session, or agreeing to
+        paid work through Foundry. Marketplace store payments are managed separately.
       </p>
       {!ready && (
         <p className="small muted">
-          The current provider status must permit charges and payouts before
-          paid offers can proceed. Free and valid no-charge access remain
-          available under their normal requirements.
+          The current provider status must permit charges and payouts before paid offers can
+          proceed. Free and valid no-charge access remain available under their normal requirements.
         </p>
       )}
       <div className="actions">
@@ -877,11 +797,8 @@ function CreatorPayments({
             void opening.run(async () => {
               const requestedScope = currentScope.current;
               await openStripeWindow(
-                () =>
-                  expansionServices.commerce.seller(
-                    ready ? "dashboard" : "onboard",
-                  ),
-                () => requestedScope === currentScope.current,
+                () => expansionServices.commerce.seller(ready ? "dashboard" : "onboard"),
+                () => requestedScope === currentScope.current
               );
               void refresh();
             })
@@ -915,20 +832,12 @@ function CreatorPayments({
   );
 }
 
-function MembershipReturn({
-  funded,
-  tier,
-}: {
-  funded: boolean;
-  tier?: string;
-}) {
+function MembershipReturn({ funded, tier }: { funded: boolean; tier?: string }) {
   const person = usePerson();
   if (!funded || !person) return null;
   let saved: { path: string; tier: string } | undefined;
   try {
-    saved = JSON.parse(
-      sessionStorage.getItem(`membership-return:${person.id}`) || "null",
-    );
+    saved = JSON.parse(sessionStorage.getItem(`membership-return:${person.id}`) || "null");
   } catch {
     return null;
   }
@@ -938,9 +847,7 @@ function MembershipReturn({
       Your {tier?.toUpperCase()} membership payment is confirmed.{" "}
       <Link
         to={safeTaskReturn(saved.path)}
-        onClick={() =>
-          sessionStorage.removeItem(`membership-return:${person.id}`)
-        }
+        onClick={() => sessionStorage.removeItem(`membership-return:${person.id}`)}
       >
         Continue your original task
       </Link>

@@ -106,7 +106,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const app = mergeView(base, record?.related || joined.data);
   const challenge = kind === "sessions" && record?.kind === "challenge";
   const r = record,
-    administrator = (account.data as any)?.administrator,
+    administrator = account.data?.administrator === true,
     own = !!person && (r?.ownerId === person.id || administrator),
     author = app.profiles.find(p => p.id === r?.ownerId),
     project =
