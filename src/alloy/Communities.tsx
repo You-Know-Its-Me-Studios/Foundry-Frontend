@@ -165,18 +165,19 @@ function useHubsEntry() {
     navigate = useNavigate(),
     person = usePerson(),
     { refresh } = useAlloy();
+  const personId = person?.id;
   const { preferences } = useAlloyPreferences();
   const initial = useRef({
-    profileId: person?.id,
+    profileId: personId,
     completed: preferences.hubsEntryCompleted === true
   });
-  if (initial.current.profileId !== person?.id)
-    initial.current = { profileId: person?.id, completed: preferences.hubsEntryCompleted === true };
+  if (initial.current.profileId !== personId)
+    initial.current = { profileId: personId, completed: preferences.hubsEntryCompleted === true };
   const generic =
     /^\/alloy\/communities\/?$/.test(legacyAlloyPath(location.pathname)) &&
     !location.search &&
     !location.hash;
-  const needed = generic && !initial.current.completed && !!person;
+  const needed = generic && !initial.current.completed && !!personId;
   const [attempt, setAttempt] = useState(0),
     [state, setState] = useState({ loading: needed, error: "" });
   const pending = useRef<{
@@ -185,17 +186,17 @@ function useHubsEntry() {
     promise: ReturnType<typeof alloyApi.enterHubs>;
   } | null>(null);
   useEffect(() => {
-    if (!needed || !person) return;
+    if (!needed || !personId) return;
     let current = true;
     setState({ loading: true, error: "" });
     // Reuse only this mounted visit's request through Strict Mode effect replay.
     // Server-side membership and the account marker remain authoritative.
     if (
       !pending.current ||
-      pending.current.profileId !== person.id ||
+      pending.current.profileId !== personId ||
       pending.current.attempt !== attempt
     )
-      pending.current = { profileId: person.id, attempt, promise: alloyApi.enterHubs() };
+      pending.current = { profileId: personId, attempt, promise: alloyApi.enterHubs() };
     const operation = pending.current;
     void operation.promise.then(
       result => {
@@ -219,7 +220,7 @@ function useHubsEntry() {
     return () => {
       current = false;
     };
-  }, [needed, person?.id, attempt, navigate, refresh]);
+  }, [needed, personId, attempt, navigate, refresh]);
   return {
     loading: needed && state.loading,
     error: generic ? state.error : "",
@@ -687,8 +688,9 @@ function SpaceCreation() {
     setQuery(next === "type" ? {} : { step: next }, { replace });
   }
   useEffect(() => {
-    if (templatesReady && step !== rawStep) go(step, true);
-  }, [templatesReady, step, rawStep]);
+    if (templatesReady && step !== rawStep)
+      setQuery(step === "type" ? {} : { step }, { replace: true });
+  }, [templatesReady, step, rawStep, setQuery]);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
   }, [step]);
