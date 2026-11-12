@@ -222,11 +222,11 @@ function FoundryLayout() {
     location.pathname
   );
   useLayoutEffect(() => {
-    const main = document.getElementById("main");
+    const mainElement = main.current;
     const updateTitle = () => {
       // The visible heading has already passed this route's data/access gates.
       // Never retain a private entity label after its content is cleared.
-      const heading = !initializing && main?.querySelector("h1")?.textContent?.trim();
+      const heading = !initializing && mainElement?.querySelector("h1")?.textContent?.trim();
       const context = pageLabel.includes(" · ")
         ? pageLabel.slice(0, pageLabel.lastIndexOf(" · "))
         : "";
@@ -242,9 +242,9 @@ function FoundryLayout() {
       );
     };
     updateTitle();
-    if (!main) return;
+    if (!mainElement) return;
     const observer = new MutationObserver(updateTitle);
-    observer.observe(main, { childList: true, subtree: true, characterData: true });
+    observer.observe(mainElement, { childList: true, subtree: true, characterData: true });
     return () => observer.disconnect();
   }, [location.pathname, pageLabel, initializing, application]);
   useEffect(() => {

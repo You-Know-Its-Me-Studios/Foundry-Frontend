@@ -851,13 +851,14 @@ function FoundrySetupView({
     [emailError, setEmailError] = useState(false),
     [emailSent, setEmailSent] = useState(false);
   const body = useRef<HTMLDivElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
   const heading =
     step === "goals"
       ? "What Would You Like to Do?"
       : state.steps.find(item => item.id === step)?.label || "Set Up Your Profile";
   useEffect(() => {
     body.current?.scrollTo({ top: 0 });
-    document.getElementById("setup-step-heading")?.focus({ preventScroll: true });
+    stepHeading.current?.focus({ preventScroll: true });
   }, [step]);
   const profile = input.profile;
   const changeProfile = (patch: Partial<SetupDraft>) =>
@@ -888,7 +889,7 @@ function FoundrySetupView({
         />
       </div>
       <div className="setup-modal-body" ref={body}>
-        <h1 id="setup-step-heading" tabIndex={-1}>
+        <h1 id="setup-step-heading" tabIndex={-1} ref={stepHeading}>
           {heading}
         </h1>
         <fieldset className="setup-modal-controls" disabled={complete}>
