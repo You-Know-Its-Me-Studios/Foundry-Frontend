@@ -92,9 +92,9 @@ export function CourseMediaPicker({
   }, [scopeKey]);
   const previousUrl = useRef<string | undefined>(undefined),
     applied = useRef<string | undefined>(undefined);
+  const completed = upload.completed;
   const candidate =
-    upload.completed &&
-    (files.find(file => file.id === upload.completed!.record.id) || upload.completed.record);
+    completed && (files.find(file => file.id === completed.record.id) || completed.record);
   const validating = !!candidate && inspectionPending(candidate),
     busy = batchUploading || upload.progress !== undefined || validating;
   useEffect(() => {
@@ -108,7 +108,7 @@ export function CourseMediaPicker({
     []
   );
   useEffect(() => {
-    if (!candidate || applied.current === candidate.id) return;
+    if (!candidate || !completed || applied.current === candidate.id) return;
     if (inspectionBlocked(candidate)) {
       setValidationError(new Error(fileInspectionMessage(candidate)));
       return;
@@ -127,13 +127,13 @@ export function CourseMediaPicker({
     }
     applied.current = candidate.id;
     if (previousUrl.current) URL.revokeObjectURL(previousUrl.current);
-    const url = URL.createObjectURL(upload.completed!.file);
+    const url = URL.createObjectURL(completed.file);
     previousUrl.current = url;
     setLocal({ id: candidate.id, url });
     setValidationError(undefined);
     change(candidate.id);
     upload.finish();
-  }, [candidate, change, kind, upload.completed]);
+  }, [candidate, change, kind, completed]);
   const selected = files.find(file => file.id === value),
     source = value
       ? local?.id === value
@@ -226,9 +226,9 @@ export function CourseMediaPicker({
       {batchUploading && upload.progress === undefined && (
         <p role="status">Uploading additional files to Course Uploads…</p>
       )}
-      {validating && (
+      {candidate && validating && (
         <div className="actions">
-          <span role="status">Inspecting {candidate!.name}…</span>
+          <span role="status">Inspecting {candidate.name}…</span>
           <button type="button" className="text-link" onClick={() => void upload.cancel()}>
             Cancel Upload
           </button>

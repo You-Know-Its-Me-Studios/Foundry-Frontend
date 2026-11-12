@@ -13,7 +13,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowLeft, ArrowRight, CheckCircle, FileText } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
-import type { Application, Invitation, Offer, OfferInput } from "../domain/models";
+import type { Application, Invitation, Offer, OfferInput, Role } from "../domain/models";
 import {
   Avatar,
   Badge,
@@ -249,23 +249,41 @@ export function Recruitment() {
     </div>
   );
 }
-export function OfferEditor({
-  application,
-  invitation,
-  offer,
-  onClose
-}: {
+type OfferEditorProps = {
   application?: Application;
   invitation?: Invitation;
   offer?: Offer;
   onClose: () => void;
-}) {
+};
+export function OfferEditor(props: OfferEditorProps) {
+  const { data } = useApp();
+  const { application, invitation, offer, onClose } = props;
+  const role = data.roles.find(
+    item => item.id === (application?.roleId || invitation?.roleId || offer?.roleId)
+  );
+  const recipientId = application?.applicantId || invitation?.recipientId || offer?.recipientId;
+  if (!role || !recipientId)
+    return (
+      <Modal title="Offer unavailable" onClose={onClose}>
+        <p role="alert">The role or recipient for this offer is no longer available.</p>
+        <button type="button" className="button subtle" onClick={onClose}>
+          Close
+        </button>
+      </Modal>
+    );
+  return <OfferEditorForm {...props} role={role} recipientId={recipientId} />;
+}
+function OfferEditorForm({
+  application,
+  invitation,
+  offer,
+  onClose,
+  role,
+  recipientId
+}: OfferEditorProps & { role: Role; recipientId: string }) {
   const { data, services } = useApp();
   const navigate = useNavigate();
   const task = useTask();
-  const role = data.roles.find(
-    r => r.id === (application?.roleId || invitation?.roleId || offer?.roleId)
-  )!;
   const latest = offer?.revisions.at(-1);
   const [compensation, setCompensation] = useState(latest?.compensation || role.compensation);
   const [terms, setTerms] = useState(latest?.terms || role.terms);
@@ -274,7 +292,6 @@ export function OfferEditor({
     latest?.note ||
       `Proposed scope for ${role.title}. Please review each part of the terms and flag anything that needs discussion.`
   );
-  const recipientId = application?.applicantId || invitation?.recipientId || offer!.recipientId;
   return (
     <Modal
       title={offer ? `Revise offer · revision ${offer.revisions.length + 1}` : "Propose an Offer"}
