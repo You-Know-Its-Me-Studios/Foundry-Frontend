@@ -183,8 +183,8 @@ export function Select({
     };
   }, [open, options.length]);
   useEffect(() => {
-    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
-  }, [active, open, listId]);
+    if (open) list.current?.children.item(active)?.scrollIntoView({ block: "nearest" });
+  }, [active, open]);
   // Keep the popup in the nearest overlay's top layer and appearance scope.
   const host = trigger.current?.closest(
     ".alloy-action-popover, .alloy-modal-content, dialog, .alloy-app"

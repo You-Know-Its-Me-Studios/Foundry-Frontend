@@ -55,6 +55,7 @@ function PortfolioEditor() {
     [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const alive = useRef(true),
     currentId = useRef(id);
+  const stepFields = useRef<HTMLFieldSetElement>(null);
   currentId.current = id;
   useEffect(() => {
     alive.current = true;
@@ -130,7 +131,7 @@ function PortfolioEditor() {
     setFieldErrors(fields);
     requestAnimationFrame(() => {
       const key = Object.keys(fields)[0];
-      const region = document.querySelector<HTMLElement>(
+      const region = stepFields.current?.querySelector<HTMLElement>(
         `[data-workflow-field="${key}"], .field[data-field="${key}"]`
       );
       (region?.querySelector<HTMLElement>("input, textarea, select, button") || region)?.focus();
@@ -300,7 +301,7 @@ function PortfolioEditor() {
                 </button>
               ))}
             </nav>
-            <fieldset className="portfolio-step" disabled={task.pending}>
+            <fieldset className="portfolio-step" ref={stepFields} disabled={task.pending}>
               <legend className="sr-only">{steps[step]}</legend>
               {step === 0 && (
                 <section>
