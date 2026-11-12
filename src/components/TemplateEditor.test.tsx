@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-vi.mock("./ProfileFeatures", () => ({ MultiSelect: () => null }));
+vi.mock("./ProfileMultiSelect", () => ({ MultiSelect: () => null }));
 import { TemplateEditor } from "./TemplateEditor";
 import { TemplatePreview, type TemplateContent } from "./MembershipTools";
 

@@ -1,5 +1,5 @@
 import { Field } from "./ui";
-import { MultiSelect } from "./ProfileFeatures";
+import { MultiSelect } from "./ProfileMultiSelect";
 import { skillOptions } from "../domain/profile-options";
 import { BOARD_COLUMN_TITLES, type TemplateContent } from "./MembershipTools";
 import { useRef } from "react";

@@ -8,11 +8,11 @@ import {
   PageHead,
   Empty,
   Field,
-  TermsSummary,
   Badge,
   ProjectMedia,
 } from "../components/ui";
-import { MultiSelect } from "../components/ProfileFeatures";
+import { TermsSummary } from "../components/ui/TermsSummary";
+import { MultiSelect } from "../components/ProfileMultiSelect";
 import { weeklyLabel, recruitmentPolicy } from "../domain/collaboration";
 import { useExpansion, expansionServices } from "../app/expansion";
 export function OpportunityComparison() {

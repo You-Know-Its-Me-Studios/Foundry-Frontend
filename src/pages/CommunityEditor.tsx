@@ -31,7 +31,8 @@ import {
   type FieldDefinition
 } from "../components/CommunityFields";
 import { label, recordPath, DataState, MoneyInput } from "../components/ExpansionUI";
-import { MultiSelect, categoryOptions } from "../components/ProfileFeatures";
+import { categoryOptions } from "../components/ProfileFeatures";
+import { MultiSelect } from "../components/ProfileMultiSelect";
 import { DisciplineSelect } from "../components/CollaborationFields";
 import {
   PageHead,

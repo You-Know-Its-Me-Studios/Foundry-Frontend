@@ -3,7 +3,7 @@ import { AccountPage } from "../app/AccountLayout";
 import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
 import "./foundry-workspace.css";
 import { availableStep, portfolioWorkflowIssues, prerequisiteIssues } from "../domain/editor-workflow";
-import { WorkSampleMedia } from "../components/ProfileFeatures";
+import { WorkSampleMedia } from "../components/ProfileWorkSamples";
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -16,7 +16,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import { expansionServices, useExpansion } from "../app/expansion";
 import type { PortfolioItem } from "../domain/models";
 import type { PortfolioSite } from "../domain/expansion";
-import { WorkSampleFields } from "../components/ProfileFeatures";
+import { WorkSampleFields } from "../components/ProfileWorkSamples";
 import { DataState } from "../components/ExpansionUI";
 import {
   Badge,

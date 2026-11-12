@@ -20,7 +20,8 @@ import { roleDisciplines } from "../domain/collaboration";
 import { enumLabel, uiLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { ServiceError } from "../domain/models";
-import { categoryOptions, MultiSelect, OpportunityEditor } from "../components/ProfileFeatures";
+import { categoryOptions, OpportunityEditor } from "../components/ProfileFeatures";
+import { MultiSelect } from "../components/ProfileMultiSelect";
 import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useParams, useSearchParams } from "react-router-dom";
@@ -46,10 +47,10 @@ import {
   Pending,
   ProjectMedia,
   RequireSession,
-  TermsSummary,
   Unavailable,
   UploadField
 } from "../components/ui";
+import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 import { isDemoMode } from "../services/api";
 import { trackWorkflow } from "../app/siteActivity";

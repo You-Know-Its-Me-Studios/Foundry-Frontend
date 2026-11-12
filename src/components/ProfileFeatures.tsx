@@ -1,7 +1,4 @@
 import { ProfilePortfolioLinks, WorkSampleLink, WorkSampleMedia } from "./ProfileWorkSamples";
-export { WorkSampleFields, WorkSampleMedia } from "./ProfileWorkSamples";
-export { MultiSelect } from "./ProfileMultiSelect";
-export { ProfessionalEditor } from "./ProfileProfessionalEditor";
 import type { ReactNode } from "react";
 import { Link } from "./ApplicationNavigation";
 import { ArrowUpRight, FileText, Plus } from "@phosphor-icons/react";

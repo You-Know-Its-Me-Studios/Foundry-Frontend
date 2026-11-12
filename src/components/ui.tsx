@@ -565,7 +565,6 @@ export function Unavailable({ label = "Page" }: { label?: string }) {
     </Frame>
   );
 }
-export { TermsSummary } from "./ui/TermsSummary";
 
 export { MediaLink } from "./ui/media";
 

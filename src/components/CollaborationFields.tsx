@@ -9,7 +9,7 @@ import {
   STAGE_OPTIONS,
 } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
-import { MultiSelect } from "./ProfileFeatures";
+import { MultiSelect } from "./ProfileMultiSelect";
 import { Field } from "./ui";
 
 export function DisciplineSelect({

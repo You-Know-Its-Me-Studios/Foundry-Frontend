@@ -34,10 +34,10 @@ import { weeklyOf } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import {
   categoryOptions,
-  MultiSelect,
   OpennessEditor,
-  ProfessionalEditor,
 } from "../components/ProfileFeatures";
+import { MultiSelect } from "../components/ProfileMultiSelect";
+import { ProfessionalEditor } from "../components/ProfileProfessionalEditor";
 import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";

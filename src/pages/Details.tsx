@@ -67,9 +67,9 @@ import {
   ReportButton,
   SaveButton,
   Tags,
-  TermsSummary,
   Unavailable
 } from "../components/ui";
+import { TermsSummary } from "../components/ui/TermsSummary";
 import { SectionLoader } from "../components/loading/Loaders";
 export function ProjectDetail() {
   const { projectId } = useParams();

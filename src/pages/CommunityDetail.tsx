@@ -25,7 +25,7 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind } from "../domain/expansion";
 import { DateLabel, ErrorBox, Field, Modal, PageHead, Pending, Avatar } from "../components/ui";
 import { DataState, PurchaseButton, dollars, label, recordPath } from "../components/ExpansionUI";
-import { MultiSelect } from "../components/ProfileFeatures";
+import { MultiSelect } from "../components/ProfileMultiSelect";
 import { CommunityBody } from "../components/CommunityBodies";
 export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const [search, setSearch] = useSearchParams();

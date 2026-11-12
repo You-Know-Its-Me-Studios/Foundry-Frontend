@@ -2,7 +2,7 @@ import { FeatureGate } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
-import { WorkSampleMedia } from "../components/ProfileFeatures";
+import { WorkSampleMedia } from "../components/ProfileWorkSamples";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";

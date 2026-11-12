@@ -1,5 +1,5 @@
 import { Field } from "../components/ui";
-import { MultiSelect } from "../components/ProfileFeatures";
+import { MultiSelect } from "../components/ProfileMultiSelect";
 import { newCourseQuestion, type CourseAssessment, type CourseQuestion } from "../domain/courses";
 import { CheckField, TextField, type EditorFields } from "./CourseEditorFields";
 

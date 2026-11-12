@@ -27,9 +27,9 @@ import {
   Modal,
   PageHead,
   Pending,
-  TermsSummary,
   Unavailable
 } from "../components/ui";
+import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 export function Recruitment() {
   const route = useRouteData();

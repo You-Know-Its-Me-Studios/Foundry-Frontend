@@ -11,7 +11,7 @@ import { isLocalMockMode } from "../services/api";
 import { weeklyLabel } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { DateLabel, ErrorBox, Field, Pending } from "./ui";
-import { MultiSelect } from "./ProfileFeatures";
+import { MultiSelect } from "./ProfileMultiSelect";
 import { LinkedRecords, label, recordPath } from "./ExpansionUI";
 import { InlineLoader } from "./loading/Loaders";
 export function useProjectBidBalance(enabled = true) {

@@ -1,7 +1,7 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
 import { Field, Modal } from "../components/ui";
-import { MultiSelect } from "../components/ProfileFeatures";
+import { MultiSelect } from "../components/ProfileMultiSelect";
 import type { CourseData, CourseFile } from "../domain/courses";
 import { CourseImageGalleryEditor } from "./CourseImageGalleryEditor";
 import { CourseMediaPicker, type CourseUploadContext } from "./CourseFiles";
