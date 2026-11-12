@@ -27,14 +27,14 @@ export function newestIdentity<T extends AccountIdentity>(
   current: T | null | undefined,
   next: T,
 ): T {
-  if ((current?.identityRevision || 0) <= (next.identityRevision || 0))
+  if (!current || (current.identityRevision || 0) <= (next.identityRevision || 0))
     return next;
   return {
     ...next,
-    identityVerified: current!.identityVerified,
-    identityStatus: current!.identityStatus,
-    identityRevision: current!.identityRevision,
-    identityUpdatedAt: current!.identityUpdatedAt,
-    identityPending: current!.identityPending,
+    identityVerified: current.identityVerified,
+    identityStatus: current.identityStatus,
+    identityRevision: current.identityRevision,
+    identityUpdatedAt: current.identityUpdatedAt,
+    identityPending: current.identityPending,
   };
 }

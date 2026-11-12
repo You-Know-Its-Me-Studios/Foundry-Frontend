@@ -272,14 +272,15 @@ export class RetainedResource<T extends RetainedData> {
             ...next,
             messages: ordered([...previous.messages, message]),
           };
-        if (event.author && previous.members)
+        const author = event.author;
+        if (author && previous.members)
           next = {
             ...next,
             members: [
               ...previous.members.filter(
-                (person) => person.id !== event.author!.id,
+                (person) => person.id !== author.id,
               ),
-              event.author,
+              author,
             ],
           };
       }

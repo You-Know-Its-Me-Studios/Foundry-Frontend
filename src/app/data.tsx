@@ -54,10 +54,10 @@ export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData
         !summaryIds[collection].has(row.id) &&
         (collection !== "profiles" || !shellIds.has(row.id)) &&
         Array.isArray(previous[collection === "profiles" ? "portfolio" : "evidence"]);
-      if (fullExisting && isShell)
-        for (const field of related.shellProjection!.omittedFields) delete value[field];
-      if (fullExisting && isSummary)
-        for (const field of incomingSummary!.omittedFields) delete value[field];
+      if (fullExisting && isShell && related.shellProjection)
+        for (const field of related.shellProjection.omittedFields) delete value[field];
+      if (fullExisting && isSummary && incomingSummary)
+        for (const field of incomingSummary.omittedFields) delete value[field];
       records.set(row.id, { ...previous, ...value });
       if (collection) {
         const fullIncoming =

@@ -75,7 +75,8 @@ export function useSlashCommands(
     enabled &&
     focused &&
     matching &&
-    caret <= token!.length &&
+    !!token &&
+    caret <= token.length &&
     !dismissed &&
     !composing;
   useEffect(() => {
@@ -152,7 +153,7 @@ export function useSlashCommands(
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (composing || event.nativeEvent.isComposing || event.keyCode === 229)
       return true;
-    if (event.defaultPrevented || !open || (input.current?.selectionStart || 0) > token!.length ||
+    if (event.defaultPrevented || !open || !token || (input.current?.selectionStart || 0) > token.length ||
         hasCommandModifier(event) || event.shiftKey) return false;
     if (
       ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(event.key)
