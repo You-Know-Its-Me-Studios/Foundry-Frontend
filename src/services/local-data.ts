@@ -33,9 +33,9 @@ export async function localData(
     ...Object.fromEntries(keys.map(key => [key, []])),
     pages: {}
   } as ScopedView;
-  const add = (key: (typeof keys)[number], rows: any[]) => {
+  const add = <K extends (typeof keys)[number]>(key: K, rows: ScopedView[K][number][]) => {
     const found = new Map([...view[key], ...rows].map(row => [row.id, row]));
-    (view[key] as any[]) = [...found.values()];
+    view[key] = [...found.values()] as ScopedView[K];
   };
   const paginate = <T>(key: string, rows: T[]) => {
     const page =
@@ -194,24 +194,33 @@ export async function localData(
         ? collection
         : "applications"
     ) as "applications" | "invitations" | "offers" | "expressionsOfInterest";
-    const rows = (source[key] as any[]).filter(
+    const participants = (row: (typeof source)[typeof key][number]) => ({
+      actorId:
+        "applicantId" in row
+          ? row.applicantId
+          : "personId" in row
+            ? row.personId
+            : "senderId" in row
+              ? row.senderId
+              : undefined,
+      recipientId: "recipientId" in row ? row.recipientId : undefined
+    });
+    const rows = source[key].filter(
       row =>
         (!query.targetId || row.id === query.targetId) &&
         (!query.projectId || row.projectId === query.projectId) &&
         (!query.direction ||
           query.direction === "all" ||
           (query.direction === "outgoing"
-            ? (row.applicantId || row.personId || row.senderId) === actor
-            : (row.applicantId || row.personId || row.senderId) !== actor))
+            ? participants(row).actorId === actor
+            : participants(row).actorId !== actor))
     );
     add(key, paginate(key, rows));
     projects(rows.map(row => row.projectId));
     add(
       "profiles",
       source.profiles.filter(person =>
-        rows.some(row =>
-          [row.applicantId, row.personId, row.senderId, row.recipientId].includes(person.id)
-        )
+        rows.some(row => Object.values(participants(row)).includes(person.id))
       )
     );
     if (query.targetId)
