@@ -24,7 +24,12 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import type { CommunityKind, CommunityInput, ScreeningQuestion } from "../domain/expansion";
+import type {
+  CommunityKind,
+  CommunityInput,
+  CommunityMap,
+  ScreeningQuestion
+} from "../domain/expansion";
 import {
   communityFields,
   challengeFields,
@@ -212,10 +217,9 @@ function CommunityEditorContent() {
         )
       );
       return {
-        records: Object.fromEntries(kinds.map((k, i) => [k, values[i].items])) as Record<
-          string,
-          any[]
-        >,
+        records: Object.fromEntries(kinds.map((k, i) => [k, values[i].items])) as Partial<{
+          [K in CommunityKind]: CommunityMap[K][];
+        }>,
         pages: Object.fromEntries(
           kinds.map((k, i) => [
             k,
@@ -238,7 +242,7 @@ function CommunityEditorContent() {
     }
     if (dirty.current) return;
     if (id === "new") {
-      const initial: Record<string, any> = {
+      const initial: Record<string, unknown> = {
         title: "",
         summary: "",
         visibility: kind === "engagements" ? "private" : "public"
@@ -307,7 +311,7 @@ function CommunityEditorContent() {
       setForm(initial);
       dirty.current = false;
     } else if (state.data && !dirty.current) {
-      setForm(state.data as any);
+      setForm({ ...state.data });
       dirty.current = false;
     }
   }, [kind, id, entryType, state.data, person.id]);
@@ -457,8 +461,8 @@ function CommunityEditorContent() {
       // that arrived after this request began. They remain visibly unsaved.
       pageResources.get(`editor:${kind}:${saved.id}`).set(() => saved);
       setForm(current => {
-        if (!changedDuringSave) return saved as any;
-        const merged: Record<string, any> = { ...saved };
+        if (!changedDuringSave) return { ...saved };
+        const merged: Record<string, unknown> = { ...saved };
         for (const key of new Set([...Object.keys(submitted), ...Object.keys(current || {})]))
           if (JSON.stringify(current?.[key]) !== JSON.stringify(submitted[key])) {
             if (current?.[key] === undefined) delete merged[key];
