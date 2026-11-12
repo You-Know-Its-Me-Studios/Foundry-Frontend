@@ -57,6 +57,28 @@ function stateKindFromEntry(params: URLSearchParams) {
   const kind = params.get("sessionType") || params.get("kind");
   return kind === "challenge" ? kind : sessionTypeFromEntry(kind);
 }
+function textValue(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+function inputValue(value: unknown): string | number {
+  return typeof value === "string" || typeof value === "number" ? value : "";
+}
+function stringValues(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+function arrayValues(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+function moneyValue(value: unknown): { amount: number; currency: string } | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const amount = Reflect.get(value, "amount");
+  const currency = Reflect.get(value, "currency");
+  return typeof amount === "number" && typeof currency === "string"
+    ? { amount, currency }
+    : undefined;
+}
 export function CommunityEditor() {
   const { kind } = useParams();
   return kind === "alerts" ? (
@@ -119,7 +141,7 @@ function CommunityEditorContent() {
   const editRevision = useRef(0);
   const adoptingDraft = useRef<string | undefined>(undefined);
   const dirty = useRef(false),
-    [form, setForm] = useState<Record<string, any>>(),
+    [form, setForm] = useState<Record<string, unknown>>(),
     [notice, setNotice] = useState("");
   useUpgradeDraft(
     `community:${kind}:${id}`,
@@ -151,7 +173,7 @@ function CommunityEditorContent() {
     () =>
       readData("options", {
         collection: kind === "engagements" ? "accepted-offers" : "community",
-        projectId: form?.projectId || params.get("projectId") || undefined,
+        projectId: textValue(form?.projectId) || params.get("projectId") || undefined,
         page: optionsPage,
         pageSize: 20
       }),
@@ -209,7 +231,7 @@ function CommunityEditorContent() {
             mine: !["inventory", "contributions"].includes(k),
             page: relatedPages[k] || 1,
             pageSize: 20,
-            ...(k === "contributions" ? { projectId: form?.projectId } : {}),
+            ...(k === "contributions" ? { projectId: textValue(form?.projectId) } : {}),
             ...(kind === "sponsorships" && k === "sessions"
               ? { sessionGroup: "sessions" as const }
               : {})
@@ -453,7 +475,7 @@ function CommunityEditorContent() {
       const saved = await expansionServices.community.save(
         kind,
         submitted as CommunityInput<typeof kind>,
-        form?.id || (id === "new" ? undefined : id)
+        textValue(form?.id) || (id === "new" ? undefined : id)
       );
       const changedDuringSave = editRevision.current !== submittedRevision;
       dirty.current = changedDuringSave;
@@ -518,11 +540,14 @@ function CommunityEditorContent() {
     if (kind !== "resources") return false;
     if (key === "contents" || (key === "access" && form?.access === "plus")) return true;
     if (form?.format === "video" && ["sources", "files"].includes(key))
-      return key === "sources" ? !form?.files?.length : !form?.sources?.length;
+      return key === "sources"
+        ? !arrayValues(form?.files).length
+        : !arrayValues(form?.sources).length;
     if (form?.kind === "example") {
-      if (form?.objectives?.length && ["objectives", "deliverables"].includes(key)) return true;
+      if (arrayValues(form?.objectives).length && ["objectives", "deliverables"].includes(key))
+        return true;
       if (
-        !form?.objectives?.length &&
+        !arrayValues(form?.objectives).length &&
         form?.problem &&
         ["problem", "approach", "humanDecisions", "failures", "verification", "outcome"].includes(
           key
@@ -546,7 +571,10 @@ function CommunityEditorContent() {
             error={error}
             hint="Choose a software license for code, or a Creative Commons license for creative material."
           >
-            <select value={value || ""} onChange={event => update("license", event.target.value)}>
+            <select
+              value={textValue(value)}
+              onChange={event => update("license", event.target.value)}
+            >
               <option value="">No license selected</option>
               {["Software", "Creative work"].map(family => (
                 <optgroup key={family} label={family}>
@@ -559,11 +587,11 @@ function CommunityEditorContent() {
               ))}
             </select>
           </Field>
-          <ResourceLicense id={value} />
-          {form?.reuseTerms && (
+          <ResourceLicense id={textValue(value)} />
+          {!!textValue(form?.reuseTerms) && (
             <div className="resource-saved-terms">
               <h3>Previously Saved Reuse Terms</h3>
-              <FoundryRichText text={form.reuseTerms} />
+              <FoundryRichText text={textValue(form?.reuseTerms)} />
             </div>
           )}
         </div>
@@ -575,7 +603,7 @@ function CommunityEditorContent() {
       disabled?: boolean;
     }[] =
       kind === "resources" && f.key === "format"
-        ? resourceFormats(form?.format)
+        ? resourceFormats(textValue(form?.format))
         : (f.options || []).map(option => ({
             value: option,
             label: label(option)
@@ -585,7 +613,7 @@ function CommunityEditorContent() {
       options = (account.data?.taxCodeOptions || [])
         .filter(option => kind === "support" || option.id !== "txcd_90000001")
         .map(option => ({ value: option.id, label: option.label }));
-      if (value && !options.some(option => option.value === value))
+      if (typeof value === "string" && value && !options.some(option => option.value === value))
         options.push({ value, label: value });
     }
     if (["learningIds", "resourceIds"].includes(f.key))
@@ -596,7 +624,7 @@ function CommunityEditorContent() {
           options={(resources.data?.items || [])
             .filter(r => r.state === "published")
             .map(r => ({ value: r.id, label: r.title }))}
-          value={value || []}
+          value={stringValues(value)}
           onChange={v => update(f.key, v)}
           searchable
         />
@@ -609,7 +637,7 @@ function CommunityEditorContent() {
           options={(related.data?.records.contributions || [])
             .filter(r => r.projectId === form?.projectId && r.state === "published")
             .map(r => ({ value: r.id, label: r.title }))}
-          value={value || []}
+          value={stringValues(value)}
           onChange={v => update(f.key, v)}
           searchable
         />
@@ -619,7 +647,7 @@ function CommunityEditorContent() {
       return (
         <Field key={f.key} label={f.label}>
           <PersonSelect
-            value={value || ""}
+            value={textValue(value)}
             onChange={next => update(f.key, next)}
             exclude={
               ["buyerId", "mentorId", "subjectId", "sellerId"].includes(f.key)
@@ -652,7 +680,7 @@ function CommunityEditorContent() {
           key={f.key}
           label={f.label}
           error={error}
-          value={value || []}
+          value={stringValues(value)}
           onChange={v => update(f.key, v)}
         />
       );
@@ -663,7 +691,7 @@ function CommunityEditorContent() {
           label={f.label}
           error={error}
           options={categoryOptions}
-          value={value || []}
+          value={stringValues(value)}
           onChange={v => update(f.key, v)}
           searchable
         />
@@ -675,7 +703,7 @@ function CommunityEditorContent() {
           label={f.label}
           error={error}
           options={projects.map(p => ({ value: p.id, label: p.name }))}
-          value={value || []}
+          value={stringValues(value)}
           onChange={v => update(f.key, v)}
           searchable
         />
@@ -720,7 +748,7 @@ function CommunityEditorContent() {
             <TemplateControls
               content={{
                 kind: "screening",
-                questions: (value || []).map((row: ScreeningQuestion) => ({
+                questions: (Array.isArray(value) ? value : []).map((row: ScreeningQuestion) => ({
                   question: row.question || "",
                   rationale: row.rationale || "",
                   evidence: row.evidence || "",
@@ -740,7 +768,9 @@ function CommunityEditorContent() {
           )}
           <ArrayEditor
             type={f.type!}
-            value={value || []}
+            value={
+              Array.isArray(value) ? (value as Parameters<typeof ArrayEditor>[0]["value"]) : []
+            }
             onChange={v => update(f.key, v)}
             errors={fieldErrors}
             disabled={materialEditor && task.pending}
@@ -816,7 +846,7 @@ function CommunityEditorContent() {
           f.type || ""
         ) ||
         ["inventoryId", "targetId", "offerId", "sessionId"].includes(f.key) ? (
-          <select value={value || ""} onChange={e => update(f.key, e.target.value)}>
+          <select value={inputValue(value)} onChange={e => update(f.key, e.target.value)}>
             <option value="">Select…</option>
             {options.map(o => (
               <option key={o.value} value={o.value}>
@@ -825,7 +855,10 @@ function CommunityEditorContent() {
             ))}
           </select>
         ) : f.type === "select" ? (
-          <select value={value || f.options?.[0]} onChange={e => update(f.key, e.target.value)}>
+          <select
+            value={inputValue(value) || f.options?.[0]}
+            onChange={e => update(f.key, e.target.value)}
+          >
             {selectOptions.map(option => (
               <option key={option.value} value={option.value} disabled={option.disabled}>
                 {option.label}
@@ -834,14 +867,14 @@ function CommunityEditorContent() {
           </select>
         ) : f.type === "area" ? (
           <FoundryRichTextEditor
-            value={value || ""}
+            value={textValue(value)}
             onChange={value => update(f.key, value)}
             disabled={materialEditor && task.pending}
           />
         ) : f.type === "list" ? (
           <textarea
             rows={3}
-            value={(value || []).join("\n")}
+            value={stringValues(value).join("\n")}
             onChange={event => update(f.key, event.target.value.split("\n"))}
             aria-description="One entry per line"
           />
@@ -852,21 +885,22 @@ function CommunityEditorContent() {
             onChange={e => update(f.key, e.target.checked)}
           />
         ) : f.type === "money" ? (
-          <MoneyInput value={value} onChange={v => update(f.key, v)} />
+          <MoneyInput value={moneyValue(value)} onChange={v => update(f.key, v)} />
         ) : !isDemoMode && ["budget", "target", "unitPrice"].includes(f.key) ? (
           <MoneyInput
-            value={value === undefined ? undefined : { amount: value, currency: "usd" }}
+            value={typeof value === "number" ? { amount: value, currency: "usd" } : undefined}
             onChange={v => update(f.key, v.amount)}
           />
         ) : f.type === "date" ? (
           <input
             type="datetime-local"
             value={
-              value
+              inputValue(value)
                 ? isDemoMode
-                  ? new Date(value).toISOString().slice(0, 16)
+                  ? new Date(inputValue(value)).toISOString().slice(0, 16)
                   : new Date(
-                      new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000
+                      new Date(inputValue(value)).getTime() -
+                        new Date(inputValue(value)).getTimezoneOffset() * 60000
                     )
                       .toISOString()
                       .slice(0, 16)
@@ -886,7 +920,7 @@ function CommunityEditorContent() {
         ) : (
           <input
             type={f.type === "number" ? "number" : f.type === "url" ? "url" : "text"}
-            value={value ?? ""}
+            value={inputValue(value)}
             min={f.type === "number" ? 0 : undefined}
             step={f.type === "number" ? 1 : undefined}
             onChange={e =>
@@ -1139,7 +1173,7 @@ function CommunityEditorContent() {
                     <input
                       required={!materialEditor}
                       maxLength={180}
-                      value={form.title || ""}
+                      value={textValue(form.title)}
                       onChange={e => update("title", e.target.value)}
                     />
                   </Field>
@@ -1148,7 +1182,7 @@ function CommunityEditorContent() {
                       <textarea
                         rows={3}
                         maxLength={2000}
-                        value={form.summary || ""}
+                        value={textValue(form.summary)}
                         onChange={e => update("summary", e.target.value)}
                       />
                     </Field>
@@ -1168,7 +1202,7 @@ function CommunityEditorContent() {
                   {(isDemoMode || !["alerts", "engagements"].includes(kind)) && (
                     <Field label="Visibility" name="visibility" error={fieldErrors.visibility}>
                       <select
-                        value={form.visibility || "public"}
+                        value={textValue(form.visibility) || "public"}
                         onChange={e => update("visibility", e.target.value)}
                       >
                         {["public", "members", "private"].map(v => (
@@ -1184,8 +1218,8 @@ function CommunityEditorContent() {
                   <section className="panel">
                     <h2>{form.kind === "people" ? "People Search" : "Project Search"}</h2>
                     <div className="tags">
-                      {searchSummary(form.query || "").length ? (
-                        searchSummary(form.query || "").map(f => (
+                      {searchSummary(textValue(form.query)).length ? (
+                        searchSummary(textValue(form.query)).map(f => (
                           <span key={`${f.key}:${f.value}`}>{f.label}</span>
                         ))
                       ) : (
@@ -1194,7 +1228,7 @@ function CommunityEditorContent() {
                     </div>
                     <Link
                       className="text-link"
-                      to={`${form.kind === "people" ? "/people" : "/projects"}${form.query ? "?" + form.query : ""}`}
+                      to={`${form.kind === "people" ? "/people" : "/projects"}${textValue(form.query) ? "?" + textValue(form.query) : ""}`}
                     >
                       Edit Search Filters
                     </Link>
@@ -1213,7 +1247,7 @@ function CommunityEditorContent() {
                     )}
                   </section>
                 )}
-                {!isDemoMode && kind === "engagements" && form.offerId && (
+                {!isDemoMode && kind === "engagements" && !!form.offerId && (
                   <section className="panel">
                     <dl className="compact-definition">
                       <div>
@@ -1228,7 +1262,7 @@ function CommunityEditorContent() {
                   </section>
                 )}
                 {["resources", "sessions", "engagements"].includes(kind) &&
-                  Number(form.price?.amount) > 0 &&
+                  Number(moneyValue(form.price)?.amount) > 0 &&
                   (kind !== "resources" || form.access === "paid") && (
                     <section className="panel form-stack">
                       <h2>Creator Payment Setup</h2>
@@ -1306,10 +1340,10 @@ function CommunityEditorContent() {
                 {kind === "resources" && (
                   <details className="panel">
                     <summary>Preview Resource</summary>
-                    <h2>{form.title || "Untitled Resource"}</h2>
-                    <p>{form.summary}</p>
+                    <h2>{textValue(form.title) || "Untitled Resource"}</h2>
+                    <p>{textValue(form.summary)}</p>
                     <ul>
-                      {(form.contents || []).map((v: string, i: number) => (
+                      {stringValues(form.contents).map((v: string, i: number) => (
                         <li key={i}>{v}</li>
                       ))}
                     </ul>
