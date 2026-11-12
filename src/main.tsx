@@ -207,7 +207,7 @@ const MarketplaceStudio = React.lazy(() =>
   import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio }))
 );
 const MarketplaceEditor = React.lazy(() =>
-  import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceEditor }))
+  import("./pages/MarketplaceEditor").then(module => ({ default: module.MarketplaceEditor }))
 );
 const MarketplaceLibrary = React.lazy(() =>
   import("./pages/MarketplaceLibrary").then(module => ({ default: module.MarketplaceLibrary }))
