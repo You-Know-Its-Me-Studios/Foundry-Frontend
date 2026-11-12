@@ -110,9 +110,10 @@ export function AlloyTooltips() {
   }, []);
 
   useLayoutEffect(() => dismiss.current(), [location.key]);
+  const activeAnchor = active?.anchor;
   useLayoutEffect(() => {
-    if (!active || !surface.current) return;
-    const { anchor } = active, node = surface.current;
+    if (!activeAnchor || !surface.current) return;
+    const anchor = activeAnchor, node = surface.current;
     const describedBy = new Set((anchor.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
     describedBy.add(id); anchor.setAttribute("aria-describedby", [...describedBy].join(" "));
     function place() {
@@ -148,7 +149,7 @@ export function AlloyTooltips() {
       window.visualViewport?.removeEventListener("resize", place);
       window.visualViewport?.removeEventListener("scroll", place);
     };
-  }, [active?.anchor, id]);
+  }, [activeAnchor, id]);
   const host = active?.anchor.closest("dialog") || active?.anchor.closest(".alloy-app");
   return active && host ? createPortal(<div id={id} ref={surface} role="tooltip" className="alloy-tooltip">{active.label}</div>, host) : null;
 }
