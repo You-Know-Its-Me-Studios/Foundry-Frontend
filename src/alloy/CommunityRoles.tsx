@@ -7,7 +7,7 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { alloyApi, assignableRole, type Community, type Role } from "./api";
 import { useAction } from "./state";
 import { ErrorNotice, Field } from "./ui";
-import { useActivePage, useCommunityDraft } from "./Communities";
+import { useActivePage, useCommunityDraft } from "./communityShared";
 
 export const permissionLabels: Record<string, string> = {
   read: "Read Rooms",

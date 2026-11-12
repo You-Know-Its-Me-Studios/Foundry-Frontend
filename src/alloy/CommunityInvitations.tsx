@@ -3,7 +3,7 @@ import { Check, Copy, DotsThree, Plus } from "@phosphor-icons/react";
 import { alloyApi, assignableRole, type Community } from "./api";
 import { useAction, humanDate } from "./state";
 import { ErrorNotice, Field, Select } from "./ui";
-import { useActivePage, useCommunityDraft, invitationDate } from "./Communities";
+import { useActivePage, useCommunityDraft, invitationDate } from "./communityShared";
 import { permissionLabels } from "./CommunityRoles";
 import { ActionPopover } from "./ActionPopover";
 import { InlineLoader } from "../components/loading/Loaders";

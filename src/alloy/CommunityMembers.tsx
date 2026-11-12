@@ -22,7 +22,7 @@ import {
 } from "./api";
 import { useAction } from "./state";
 import { Avatar, Empty, ErrorNotice, Field, Select } from "./ui";
-import { useActivePage } from "./Communities";
+import { useActivePage } from "./communityShared";
 import { ActionPopover } from "./ActionPopover";
 
 export function TransferOwnership({

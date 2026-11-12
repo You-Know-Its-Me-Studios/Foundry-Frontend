@@ -50,7 +50,7 @@ import {
   invitationDate,
   detailsErrors,
   DetailsFields
-} from "./Communities";
+} from "./communityShared";
 function CommunityAppearanceForm({
   community,
   done

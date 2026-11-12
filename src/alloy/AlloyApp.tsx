@@ -38,7 +38,8 @@ import {
   spaceTypeLabel
 } from "./ui";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
-import { Communities, CommunitySetup } from "./Communities";
+import { Communities } from "./Communities";
+import { CommunitySetup } from "./CommunitySetup";
 import { CommunityScreen, CommunitySettings, InviteScreen } from "./CommunityManagement";
 import { SearchScreen } from "./Search";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
