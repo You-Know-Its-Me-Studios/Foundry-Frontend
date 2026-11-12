@@ -64,6 +64,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
   const moveLock = useRef(false),
     generation = useRef(0),
     currentKey = useRef(key);
+  const boardRoot = useRef<HTMLDivElement>(null);
   currentKey.current = key;
   const [filters, setFilters] = useState<HTMLButtonElement | null>(null),
     [boardMenu, setBoardMenu] = useState<HTMLButtonElement | null>(null);
@@ -140,7 +141,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
   const rows = (column: BoardColumn) => state.data?.columns[column]?.items || [];
   const focusRename = (column: BoardColumn) =>
     requestAnimationFrame(() =>
-      Array.from(document.querySelectorAll<HTMLElement>("[data-column-rename]"))
+      Array.from(boardRoot.current?.querySelectorAll<HTMLElement>("[data-column-rename]") || [])
         .find(element => element.dataset.columnRename === column)
         ?.focus()
     );
@@ -244,7 +245,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
       if (isCurrent() && restoreGrip)
         requestAnimationFrame(() => {
           if (document.querySelector('[role="dialog"]')) return;
-          Array.from(document.querySelectorAll<HTMLElement>("[data-task-grip]"))
+          Array.from(boardRoot.current?.querySelectorAll<HTMLElement>("[data-task-grip]") || [])
             .find(element => element.dataset.taskGrip === task.id)
             ?.focus();
         });
@@ -346,7 +347,11 @@ export function HubBoard({ communityId }: { communityId: string }) {
       : "backlog";
   return (
     <div className={`alloy-board${selectedTask ? " has-task-drawer" : ""}`}>
-      <div className="alloy-board-working alloy-page" inert={!!selectedTask && narrow}>
+      <div
+        className="alloy-board-working alloy-page"
+        ref={boardRoot}
+        inert={!!selectedTask && narrow}
+      >
         <header className="alloy-board-heading">
           <div>
             <h1>Kanban Board</h1>

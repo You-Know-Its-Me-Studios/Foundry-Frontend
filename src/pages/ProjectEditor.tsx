@@ -148,6 +148,7 @@ function Editor() {
   const allowLeave = useRef(false),
     alive = useRef(true),
     inputRevision = useRef(0);
+  const editorContentRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -192,7 +193,7 @@ function Editor() {
   useEffect(() => {
     if (!isDemoMode && previousStep.current !== step) {
       requestAnimationFrame(() => {
-        const heading = document.querySelector<HTMLElement>(".editor-content h2[tabindex]");
+        const heading = editorContentRef.current?.querySelector<HTMLElement>("h2[tabindex]");
         heading?.scrollIntoView({ block: "start" });
         heading?.focus({ preventScroll: true });
       });
@@ -212,7 +213,8 @@ function Editor() {
   });
   const set = (p: Partial<ProjectInput>) => {
     inputRevision.current++;
-    if (p.terms)
+    const terms = p.terms;
+    if (terms)
       setRoles(current =>
         current.map(r =>
           r.ownershipOverride === false
@@ -223,7 +225,7 @@ function Editor() {
                   ...Object.fromEntries(
                     ["ownership", "portfolioUse", "credit", "access", "departure"].map(k => [
                       k,
-                      p.terms![k as keyof typeof p.terms]
+                      terms[k as keyof typeof terms]
                     ])
                   )
                 }
@@ -233,11 +235,13 @@ function Editor() {
       );
     setInput(v => ({ ...v, ...p }));
   };
-  const setStep = (s: number) =>
+  const setStep = (s: number) => {
+    const returnTo = params.get("returnTo");
     setParams({
-      ...(params.get("returnTo") ? { returnTo: params.get("returnTo")! } : {}),
+      ...(returnTo ? { returnTo } : {}),
       step: String(s)
     });
+  };
   const model = {
     ...input,
     id: savedId || "draft-preview",
@@ -257,15 +261,15 @@ function Editor() {
     setFieldErrors(fields);
     requestAnimationFrame(() => {
       const key = Object.keys(fields)[0];
-      const region = document.querySelector<HTMLElement>(
-        `.editor-content [data-field="${key}"], .editor-content [data-workflow-field="${key}"]`
+      const region = editorContentRef.current?.querySelector<HTMLElement>(
+        `[data-field="${key}"], [data-workflow-field="${key}"]`
       );
       const fallbackLabel =
         key === "roles" ? "Add Open Role" : key === "evidence" ? "Add Evidence Artifact" : "";
       const fallback = fallbackLabel
-        ? Array.from(document.querySelectorAll<HTMLButtonElement>(".editor-content button")).find(
-            button => button.textContent?.trim() === fallbackLabel
-          )
+        ? Array.from(
+            editorContentRef.current?.querySelectorAll<HTMLButtonElement>("button") || []
+          ).find(button => button.textContent?.trim() === fallbackLabel)
         : undefined;
       (
         region?.querySelector<HTMLElement>("input, textarea, select, button") ||
@@ -614,7 +618,7 @@ function Editor() {
             </button>
           ))}
         </nav>
-        <div className="editor-content">
+        <div className="editor-content" ref={editorContentRef}>
           <form
             id="foundry-project-editor"
             className="form-stack"

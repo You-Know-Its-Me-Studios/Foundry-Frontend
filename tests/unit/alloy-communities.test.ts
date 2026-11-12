@@ -97,10 +97,8 @@ vi.mock("../../src/alloy/state", async (load) => ({
     },
   }),
 }));
-import {
-  Communities,
-  CommunitySetup,
-} from "../../src/alloy/Communities";
+import { Communities } from "../../src/alloy/Communities";
+import { CommunitySetup } from "../../src/alloy/CommunitySetup";
 import { CommunityScreen, CommunitySettings } from "../../src/alloy/CommunityManagement";
 
 let root: Root,

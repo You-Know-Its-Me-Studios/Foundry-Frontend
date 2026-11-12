@@ -243,8 +243,8 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     setParams(next);
     if (!value)
       requestAnimationFrame(() =>
-        document
-          .querySelector<HTMLElement>(`#alloy-message-${params.get("thread")}`)
+        historyNode.current
+          ?.querySelector<HTMLElement>(`#alloy-message-${params.get("thread")}`)
           ?.focus({ preventScroll: true })
       );
   }
@@ -618,15 +618,16 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           setReply(undefined);
           return;
         }
-        if (event.message) {
+        const incomingMessage = event.message;
+        if (incomingMessage) {
           setMatches(
             previous =>
               previous?.map(message =>
-                message.id === event.message!.id ? event.message! : message
+                message.id === incomingMessage.id ? incomingMessage : message
               ) || previous
           );
-          if (reply?.id === event.message.id)
-            setReply(event.message.deletedAt ? undefined : event.message);
+          if (reply?.id === incomingMessage.id)
+            setReply(incomingMessage.deletedAt ? undefined : incomingMessage);
         }
         if (event.type === "message.removed") {
           setMatches(
@@ -645,14 +646,16 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             JSON.stringify([event.conversation.roomPermissions, event.conversation.deniedRoleIds])
         )
           void state.refresh();
-        if (event.conversation)
+        const incomingConversation = event.conversation;
+        const incomingAuthor = event.author;
+        if (incomingConversation)
           state.setData(previous =>
             previous
               ? {
                   ...previous,
-                  conversation: event.conversation!,
-                  members: event.author
-                    ? [...previous.members.filter(p => p.id !== event.author!.id), event.author]
+                  conversation: incomingConversation,
+                  members: incomingAuthor
+                    ? [...previous.members.filter(p => p.id !== incomingAuthor.id), incomingAuthor]
                     : previous.members
                 }
               : previous
