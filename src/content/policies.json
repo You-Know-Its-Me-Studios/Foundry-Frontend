@@ -3,7 +3,7 @@
     "kind": "terms",
     "title": "Terms of Service",
     "version": "2026-11-11-platform-fee-1",
-    "effectiveAt": "2026-12-08T00:41:32.038Z",
+    "effectiveAt": "2026-12-11T00:00:00.000Z",
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
@@ -179,7 +179,7 @@
     "title": "Privacy Policy",
     "version": "2026-11-08-didit-account-1",
     "publicVersion": "3.14",
-    "effectiveAt": "2026-12-08T00:41:32.038Z",
+    "effectiveAt": "2026-12-11T00:00:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -343,7 +343,7 @@
     "title": "Foundry Commercial Access Agreement",
     "version": "2026-11-08-didit-account-1",
     "publicVersion": "1.12",
-    "effectiveAt": "2026-12-08T00:41:32.038Z",
+    "effectiveAt": "2026-12-11T00:00:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
