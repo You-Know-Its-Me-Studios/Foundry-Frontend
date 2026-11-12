@@ -1,6 +1,6 @@
 import { Link } from "./ApplicationNavigation";
 import type { Profile, ServiceError } from "../domain/models";
-import { Field, Modal, Avatar, ErrorBox, Pending } from "./ui";
+import { Modal, Avatar, ErrorBox, Pending } from "./ui";
 export const intentionOptions = [
   ["collaborate", "Collaborating on Projects"],
   ["recruit", "Recruiting Collaborators"],

@@ -16,7 +16,7 @@ import {
 } from "../domain/application";
 import { currentApplication } from "../services/application";
 import { alloyPath } from "../domain/origins";
-import { InlineLoader } from "../components/loading/Loaders";
+import { InlineLoader, PageLoader } from "../components/loading/Loaders";
 
 const permitted = new Set([
   "/onboarding",
@@ -34,9 +34,11 @@ const permitted = new Set([
 ]);
 
 export function OnboardingGate({ children }: { children: ReactNode }) {
-  const { account, application } = useApp(),
+  const { account, application, appLoading } = useApp(),
     location = useLocation();
   const path = location.pathname.replace(/\/+$/, "") || "/";
+  if (appLoading && !permitted.has(path) && /^\/(?:alloy|workspace|manage|moderation|administration)(?:\/|$)/.test(path))
+    return <PageLoader label="Loading Account…" />;
   if (
     account?.onboardingRequired &&
     !(application === "foundry" && path === "/") &&

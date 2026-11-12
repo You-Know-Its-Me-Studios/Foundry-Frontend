@@ -6,32 +6,17 @@ import {
   ProfileVisibility,
   ProfilePreview,
 } from "../components/JourneyControls";
-import {
-  DisciplineSelect,
-  WeeklyEditor,
-} from "../components/CollaborationFields";
-import { weeklyOf } from "../domain/collaboration";
-import { uiLabel } from "../domain/labels";
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
-import { categoryOptions, MultiSelect } from "../components/ProfileFeatures";
-import { OPENNESS_OPTIONS } from "../domain/labels";
-import type { ProjectCategory, OpennessKind } from "../domain/labels";
 import { useState } from "react";
 import { isLocalMockMode } from "../services/api";
 import { useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
-  Check,
-  Flask,
-  User,
-  Users,
-  ShieldCheck,
 } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
-import { COMPENSATION_KINDS, DISCIPLINES } from "../domain/validation";
 import {
   Avatar,
   Confirm,

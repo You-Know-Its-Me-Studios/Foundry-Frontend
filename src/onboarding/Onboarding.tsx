@@ -240,7 +240,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   const app = useApp(),
     setup = useOnboarding(),
     navigate = useNavigate(),
-    [params, setParams] = useSearchParams();
+    [params] = useSearchParams();
   const [input, setInput] = useState(initialState.input),
     [selected, setSelected] = useState<SetupStep>(initialState.activeStep);
   const [saving, setSaving] = useState(false),

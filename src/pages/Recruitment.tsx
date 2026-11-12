@@ -7,26 +7,13 @@ import { isDemoMode } from "../services/api";
 import { recruitmentPolicy } from "../domain/collaboration";
 import { enumLabel, uiLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
-import {
-  OpportunityEditor,
-  PreferenceSummary,
-} from "../components/ProfileFeatures";
+import { OpportunityEditor, PreferenceSummary } from "../components/ProfileFeatures";
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle,
-  FileText,
-} from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, CheckCircle, FileText } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
-import type {
-  Application,
-  Invitation,
-  Offer,
-  OfferInput,
-} from "../domain/models";
+import type { Application, Invitation, Offer, OfferInput } from "../domain/models";
 import {
   Avatar,
   Badge,
@@ -41,7 +28,7 @@ import {
   PageHead,
   Pending,
   TermsSummary,
-  Unavailable,
+  Unavailable
 } from "../components/ui";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 export function Recruitment() {
@@ -50,51 +37,40 @@ export function Recruitment() {
   const person = usePerson()!;
   const [params, setParams] = useSearchParams();
   const tab =
-    params.get("tab") === "incoming"
-      ? "applications"
-      : params.get("tab") || "applications";
+    params.get("tab") === "incoming" ? "applications" : params.get("tab") || "applications";
   const direction =
-    params.get("direction") ||
-    (params.get("tab") === "incoming" ? "incoming" : "outgoing");
+    params.get("direction") || (params.get("tab") === "incoming" ? "incoming" : "outgoing");
   const project = params.get("project") || "";
   const set = (key: string, value: string) =>
-    setParams((p) => {
-      const q = new URLSearchParams(p);
-      value ? q.set(key, value) : q.delete(key);
-      q.delete("page");
-      return q;
-    }, { preventScrollReset: true });
-  const owned = data.projects.filter((p) => p.ownerId === person.id);
+    setParams(
+      p => {
+        const q = new URLSearchParams(p);
+        value ? q.set(key, value) : q.delete(key);
+        q.delete("page");
+        return q;
+      },
+      { preventScrollReset: true }
+    );
+  const owned = data.projects.filter(p => p.ownerId === person.id);
   const applications = data.applications.filter(
-    (a) =>
+    a =>
       (!project || a.projectId === project) &&
       (direction === "all" ||
-        (direction === "outgoing"
-          ? a.applicantId === person.id
-          : a.applicantId !== person.id)),
+        (direction === "outgoing" ? a.applicantId === person.id : a.applicantId !== person.id))
   );
   const invitations = data.invitations.filter(
-    (i) =>
+    i =>
       (!project || i.projectId === project) &&
       (direction === "all" ||
-        (direction === "outgoing"
-          ? i.senderId === person.id
-          : i.recipientId === person.id)),
+        (direction === "outgoing" ? i.senderId === person.id : i.recipientId === person.id))
   );
   const offers = data.offers.filter(
-    (o) =>
+    o =>
       (!project || o.projectId === project) &&
       (direction === "all" ||
-        (direction === "outgoing"
-          ? o.senderId === person.id
-          : o.recipientId === person.id)),
+        (direction === "outgoing" ? o.senderId === person.id : o.recipientId === person.id))
   );
-  const items =
-    tab === "invitations"
-      ? invitations
-      : tab === "offers"
-        ? offers
-        : applications;
+  const items = tab === "invitations" ? invitations : tab === "offers" ? offers : applications;
   return (
     <div className="recruitment-page">
       <PageHead
@@ -102,19 +78,19 @@ export function Recruitment() {
         title="Recruitment"
         body="Submit a project bid or send interest, discuss the work, then review and accept an offer to join."
       />
-      <div className="actions"><Link className="button subtle small" to={`/workspace/shortlists${project ? `?project=${project}` : ""}`}>Shortlists · Pro</Link><Link to="/workspace/collaboration-history">Collaboration history</Link></div>
+      <div className="actions">
+        <Link
+          className="button subtle small"
+          to={`/workspace/shortlists${project ? `?project=${project}` : ""}`}
+        >
+          Shortlists · Pro
+        </Link>
+        <Link to="/workspace/collaboration-history">Collaboration history</Link>
+      </div>
       <div className="tab-bar" role="group" aria-label="Recruitment Type">
-        {["applications", "invitations", "offers", "interest"].map((t) => (
-          <button
-            type="button"
-            aria-pressed={tab === t}
-            key={t}
-            onClick={() => set("tab", t)}
-          >
-            {t === "interest"
-              ? "Interest Messages"
-              : controlLabel(t)}
-
+        {["applications", "invitations", "offers", "interest"].map(t => (
+          <button type="button" aria-pressed={tab === t} key={t} onClick={() => set("tab", t)}>
+            {t === "interest" ? "Interest Messages" : controlLabel(t)}
           </button>
         ))}
       </div>
@@ -129,15 +105,10 @@ export function Recruitment() {
       </p>
       <div className="recruitment-filters">
         <Field label="Direction">
-          <select
-            value={direction}
-            onChange={(e) => set("direction", e.target.value)}
-          >
+          <select value={direction} onChange={e => set("direction", e.target.value)}>
             <option value="all">All Activity</option>
             <option value="incoming">
-              {tab === "applications"
-                ? "Applicants to My Projects"
-                : "Received by Me"}
+              {tab === "applications" ? "Applicants to My Projects" : "Received by Me"}
             </option>
             <option value="outgoing">
               {tab === "applications" ? "My Applications" : "Sent by Me"}
@@ -145,25 +116,19 @@ export function Recruitment() {
           </select>
         </Field>
         <Field label="Project">
-          <select
-            value={project}
-            onChange={(e) => set("project", e.target.value)}
-          >
+          <select value={project} onChange={e => set("project", e.target.value)}>
             <option value="">All Projects</option>
             {Array.from(
               new Set([
-                ...owned.map((p) => p.id),
-                ...data.applications.map((a) => a.projectId),
-                ...data.expressionsOfInterest.map((e) => e.projectId),
-                ...data.invitations.map((i) => i.projectId),
-                ...data.offers.map((o) => o.projectId),
-              ]),
-            ).map((id) => (
+                ...owned.map(p => p.id),
+                ...data.applications.map(a => a.projectId),
+                ...data.expressionsOfInterest.map(e => e.projectId),
+                ...data.invitations.map(i => i.projectId),
+                ...data.offers.map(o => o.projectId)
+              ])
+            ).map(id => (
               <option key={id} value={id}>
-                {enumLabel(
-                  data.projects.find((p) => p.id === id)?.name ||
-                    "Unavailable project",
-                )}
+                {enumLabel(data.projects.find(p => p.id === id)?.name || "Unavailable project")}
               </option>
             ))}
           </select>
@@ -172,18 +137,71 @@ export function Recruitment() {
       {tab === "interest" ? (
         <InterestList projectId={project || undefined} direction={direction} />
       ) : items.length ? (
-        <div className="recruitment-table-wrap"><table className="recruitment-table"><thead><tr><th>{tab === "applications" ? "Applicant & Role" : "Person & Role"}</th><th>Project</th><th>Submitted</th><th>Status</th><th><span className="sr-only">Review</span></th></tr></thead><tbody>
-          {items.map(item => {
-            const applicant = "applicantId" in item;
-            const invitation = "message" in item && !applicant;
-            const senderId = applicant ? item.applicantId : (item as Invitation | Offer).senderId;
-            const recipientId = applicant ? data.projects.find(project => project.id === item.projectId)?.ownerId : (item as Invitation | Offer).recipientId;
-            const other = data.profiles.find(profile => profile.id === (senderId === person.id ? recipientId : senderId));
-            const role = data.roles.find(role => role.id === item.roleId);
-            const path = applicant ? "applications" : invitation ? "invitations" : "offers";
-            return <tr key={item.id}><td><div className="recruitment-person"><Avatar person={other} /><div><strong>{other?.name || "Private Profile"}</strong><span>{role?.title || "Unavailable Role"}</span></div></div></td><td>{data.projects.find(project => project.id === item.projectId)?.name || "Unavailable Project"}</td><td><DateLabel value={"createdAt" in item ? item.createdAt : item.revisions[0]?.createdAt} /></td><td><Badge tone={item.status === "accepted" ? "active" : "neutral"}>{enumLabel(item.status)}</Badge></td><td><Link className="button subtle small" to={`/workspace/${path}/${item.id}`}>Review<ArrowRight size={15} /></Link></td></tr>;
-          })}
-        </tbody></table></div>
+        <div className="recruitment-table-wrap">
+          <table className="recruitment-table">
+            <thead>
+              <tr>
+                <th>{tab === "applications" ? "Applicant & Role" : "Person & Role"}</th>
+                <th>Project</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>
+                  <span className="sr-only">Review</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map(item => {
+                const applicant = "applicantId" in item;
+                const invitation = "message" in item && !applicant;
+                const senderId = applicant
+                  ? item.applicantId
+                  : (item as Invitation | Offer).senderId;
+                const recipientId = applicant
+                  ? data.projects.find(project => project.id === item.projectId)?.ownerId
+                  : (item as Invitation | Offer).recipientId;
+                const other = data.profiles.find(
+                  profile => profile.id === (senderId === person.id ? recipientId : senderId)
+                );
+                const role = data.roles.find(role => role.id === item.roleId);
+                const path = applicant ? "applications" : invitation ? "invitations" : "offers";
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <div className="recruitment-person">
+                        <Avatar person={other} />
+                        <div>
+                          <strong>{other?.name || "Private Profile"}</strong>
+                          <span>{role?.title || "Unavailable Role"}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      {data.projects.find(project => project.id === item.projectId)?.name ||
+                        "Unavailable Project"}
+                    </td>
+                    <td>
+                      <DateLabel
+                        value={"createdAt" in item ? item.createdAt : item.revisions[0]?.createdAt}
+                      />
+                    </td>
+                    <td>
+                      <Badge tone={item.status === "accepted" ? "active" : "neutral"}>
+                        {enumLabel(item.status)}
+                      </Badge>
+                    </td>
+                    <td>
+                      <Link className="button subtle small" to={`/workspace/${path}/${item.id}`}>
+                        Review
+                        <ArrowRight size={15} />
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <Empty
           title={
@@ -201,19 +219,33 @@ export function Recruitment() {
                   : "Offers appear after an owner proposes explicit terms to an applicant or someone who has accepted an invitation conversation."
           }
           action={
-            <Link
-              className="button"
-              to={tab === "invitations" ? "/people" : "/projects"}
-            >
-              {controlLabel(
-                tab === "invitations" ? "Explore people" : "Explore projects",
-              )}
+            <Link className="button" to={tab === "invitations" ? "/people" : "/projects"}>
+              {controlLabel(tab === "invitations" ? "Explore people" : "Explore projects")}
               <ArrowRight size={17} />
             </Link>
           }
         />
-      )}      {tab !== "interest" && route.pages[tab] && <PageNavigation {...route.pages[tab]} pending={route.loading} onPage={page => setParams(previous => { const next = new URLSearchParams(previous); page > 1 ? next.set("page", String(page)) : next.delete("page"); return next; })} />}
-      <section className="recruitment-next-step"><h2>Next Step</h2><p>Review the work and discuss expectations before an offer is accepted. Applications and invitations do not create team membership.</p></section>
+      )}{" "}
+      {tab !== "interest" && route.pages[tab] && (
+        <PageNavigation
+          {...route.pages[tab]}
+          pending={route.loading}
+          onPage={page =>
+            setParams(previous => {
+              const next = new URLSearchParams(previous);
+              page > 1 ? next.set("page", String(page)) : next.delete("page");
+              return next;
+            })
+          }
+        />
+      )}
+      <section className="recruitment-next-step">
+        <h2>Next Step</h2>
+        <p>
+          Review the work and discuss expectations before an offer is accepted. Applications and
+          invitations do not create team membership.
+        </p>
+      </section>
     </div>
   );
 }
@@ -221,7 +253,7 @@ export function OfferEditor({
   application,
   invitation,
   offer,
-  onClose,
+  onClose
 }: {
   application?: Application;
   invitation?: Invitation;
@@ -232,40 +264,30 @@ export function OfferEditor({
   const navigate = useNavigate();
   const task = useTask();
   const role = data.roles.find(
-    (r) =>
-      r.id === (application?.roleId || invitation?.roleId || offer?.roleId),
+    r => r.id === (application?.roleId || invitation?.roleId || offer?.roleId)
   )!;
   const latest = offer?.revisions.at(-1);
-  const [compensation, setCompensation] = useState(
-    latest?.compensation || role.compensation,
-  );
+  const [compensation, setCompensation] = useState(latest?.compensation || role.compensation);
   const [terms, setTerms] = useState(latest?.terms || role.terms);
-  const [opportunities, setOpportunities] = useState(
-    latest?.opportunities || role.opportunities,
-  );
+  const [opportunities, setOpportunities] = useState(latest?.opportunities || role.opportunities);
   const [note, setNote] = useState(
     latest?.note ||
-      `Proposed scope for ${role.title}. Please review each part of the terms and flag anything that needs discussion.`,
+      `Proposed scope for ${role.title}. Please review each part of the terms and flag anything that needs discussion.`
   );
-  const recipientId =
-    application?.applicantId || invitation?.recipientId || offer!.recipientId;
+  const recipientId = application?.applicantId || invitation?.recipientId || offer!.recipientId;
   return (
     <Modal
-      title={
-        offer
-          ? `Revise offer · revision ${offer.revisions.length + 1}`
-          : "Propose an Offer"
-      }
+      title={offer ? `Revise offer · revision ${offer.revisions.length + 1}` : "Propose an Offer"}
       onClose={onClose}
       wide
     >
       <p className="muted">
-        {role.title} · {data.profiles.find((p) => p.id === recipientId)?.name}
+        {role.title} · {data.profiles.find(p => p.id === recipientId)?.name}
       </p>
       <form
         className="form-stack"
         noValidate
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           void task.run(
             async () => {
@@ -277,15 +299,13 @@ export function OfferEditor({
                 compensation,
                 terms,
                 opportunities,
-                note,
+                note
               };
               const o = await services.recruitment.offer(input, offer?.id);
               onClose();
               navigate(`/workspace/offers/${o.id}`);
             },
-            offer
-              ? "New offer revision sent."
-              : "Offer created for the recipient to review.",
+            offer ? "New offer revision sent." : "Offer created for the recipient to review."
           );
         }}
       >
@@ -294,11 +314,7 @@ export function OfferEditor({
         <h3 className="form-section-title">Work and Collaboration Terms</h3>
         <TermsEditor value={terms} onChange={setTerms} />
         <Field label="Offer Note" required>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={3}
-          />
+          <textarea value={note} onChange={e => setNote(e.target.value)} rows={3} />
         </Field>
         <ErrorBox error={task.error} />
         <div className="actions end">
@@ -313,7 +329,7 @@ export function OfferEditor({
                 "Send new revision"
               ) : (
                 "Send offer"
-              ),
+              )
             )}
             <ArrowRight size={17} />
           </button>
@@ -327,18 +343,18 @@ export function ApplicationDetail() {
   const { applicationId } = useParams();
   const { data, services } = useApp();
   const person = usePerson()!;
-  const a = data.applications.find((a) => a.id === applicationId);
+  const a = data.applications.find(a => a.id === applicationId);
   const task = useTask();
   const [compose, setCompose] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [showTrial, setShowTrial] = useState(false);
   const [trial, setTrial] = useState("");
   if (!a) return <Unavailable label="Application" />;
-  const p = data.projects.find((p) => p.id === a.projectId);
-  const r = data.roles.find((r) => r.id === a.roleId);
-  const applicant = data.profiles.find((p) => p.id === a.applicantId);
+  const p = data.projects.find(p => p.id === a.projectId);
+  const r = data.roles.find(r => r.id === a.roleId);
+  const applicant = data.profiles.find(p => p.id === a.applicantId);
   const owner = p?.ownerId === person.id;
-  const offers = data.offers.filter((o) => o.applicationId === a.id);
+  const offers = data.offers.filter(o => o.applicationId === a.id);
   const active = ["submitted", "shortlisted"].includes(a.status);
   return (
     <>
@@ -352,9 +368,7 @@ export function ApplicationDetail() {
         title={r?.title || "Application"}
         body={`${p?.name || "Unavailable project"} · submitted ${new Date(a.createdAt).toLocaleDateString()}`}
         actions={
-          <Badge tone={a.status === "accepted" ? "active" : "neutral"}>
-            {enumLabel(a.status)}
-          </Badge>
+          <Badge tone={a.status === "accepted" ? "active" : "neutral"}>{enumLabel(a.status)}</Badge>
         }
       />
       <div className="recruitment-detail">
@@ -366,10 +380,7 @@ export function ApplicationDetail() {
                 <h2>{applicant?.name || "Private Profile"}</h2>
                 <p>{applicant?.headline}</p>
                 {applicant && (
-                  <Link
-                    className="text-link small"
-                    to={`/people/${applicant.id}`}
-                  >
+                  <Link className="text-link small" to={`/people/${applicant.id}`}>
                     View Profile <ArrowRight size={15} />
                   </Link>
                 )}
@@ -381,15 +392,13 @@ export function ApplicationDetail() {
             <h3>Availability</h3>
             <p>{enumLabel(a.availability)}</p>
             <h3>Submitted Evidence</h3>
-            {a.portfolioIds.map((id) => {
-              const item = applicant?.portfolio.find((p) => p.id === id);
+            {a.portfolioIds.map(id => {
+              const item = applicant?.portfolio.find(p => p.id === id);
               return (
                 <div className="portfolio-item" key={id}>
                   <FileText size={20} />
                   <div>
-                    <strong>
-                      {item?.title || "Portfolio example no longer public"}
-                    </strong>
+                    <strong>{item?.title || "Portfolio example no longer public"}</strong>
                     <p>{item?.description}</p>
                     {item?.url && (
                       <a
@@ -401,12 +410,7 @@ export function ApplicationDetail() {
                         Read example <ArrowRight size={14} />
                       </a>
                     )}
-                    {item?.mediaId && (
-                      <MediaLink
-                        mediaId={item.mediaId}
-                        label="Open Attachment"
-                      />
-                    )}
+                    {item?.mediaId && <MediaLink mediaId={item.mediaId} label="Open Attachment" />}
                   </div>
                 </div>
               );
@@ -416,8 +420,8 @@ export function ApplicationDetail() {
                 <h3>Proposed Scoped Trial</h3>
                 <p>{a.trial}</p>
                 <p className="small muted">
-                  Discuss and agree on the scope and compensation before
-                  starting. This note is not acceptance.
+                  Discuss and agree on the scope and compensation before starting. This note is not
+                  acceptance.
                 </p>
               </div>
             )}
@@ -425,12 +429,8 @@ export function ApplicationDetail() {
           {offers.length > 0 && (
             <section className="panel">
               <h2>Offers for This Application</h2>
-              {offers.map((o) => (
-                <Link
-                  className="activity-row"
-                  key={o.id}
-                  to={`/workspace/offers/${o.id}`}
-                >
+              {offers.map(o => (
+                <Link className="activity-row" key={o.id} to={`/workspace/offers/${o.id}`}>
                   <div>
                     <h3>Offer Revision {o.revisions.length}</h3>
                     <span className="muted">{o.revisions.at(-1)?.note}</span>
@@ -455,9 +455,8 @@ export function ApplicationDetail() {
                         disabled={task.pending || a.status === "shortlisted"}
                         onClick={() => {
                           void task.run(
-                            () =>
-                              services.recruitment.review(a.id, "shortlisted"),
-                            "Applicant shortlisted.",
+                            () => services.recruitment.review(a.id, "shortlisted"),
+                            "Applicant shortlisted."
                           );
                         }}
                       >
@@ -476,31 +475,32 @@ export function ApplicationDetail() {
                       onClick={() => setCompose(true)}
                       disabled={
                         task.pending ||
-                        !(p && r && recruitmentPolicy(p, r, counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length).offer) ||
+                        !(
+                          p &&
+                          r &&
+                          recruitmentPolicy(
+                            p,
+                            r,
+                            counts?.[`role:${r.id}`] ??
+                              data.memberships.filter(member => member.roleId === r.id).length
+                          ).offer
+                        ) ||
                         r?.status !== "open"
                       }
                     >
                       Send Offer <ArrowRight size={17} />
                     </button>
-                    <button
-                      className="text-link"
-                      onClick={() => setShowTrial(!showTrial)}
-                    >
+                    <button className="text-link" onClick={() => setShowTrial(!showTrial)}>
                       Propose a Scoped Trial
                     </button>
                     {showTrial && (
                       <form
                         className="form-stack"
-                        onSubmit={(e) => {
+                        onSubmit={e => {
                           e.preventDefault();
                           void task.run(
-                            () =>
-                              services.recruitment.review(
-                                a.id,
-                                "shortlisted",
-                                trial,
-                              ),
-                            "Trial scope recorded for discussion.",
+                            () => services.recruitment.review(a.id, "shortlisted", trial),
+                            "Trial scope recorded for discussion."
                           );
                         }}
                       >
@@ -511,16 +511,13 @@ export function ApplicationDetail() {
                         >
                           <textarea
                             value={trial}
-                            onChange={(e) => setTrial(e.target.value)}
+                            onChange={e => setTrial(e.target.value)}
                             rows={5}
                             minLength={20}
                             required
                           />
                         </Field>
-                        <button
-                          className="button subtle"
-                          disabled={task.pending}
-                        >
+                        <button className="button subtle" disabled={task.pending}>
                           Record Proposed Trial
                         </button>
                       </form>
@@ -534,11 +531,7 @@ export function ApplicationDetail() {
                   onClick={() => {
                     void task.run(async () => {
                       await openAlloyConversation(() =>
-                        services.messaging.start(
-                          a.projectId,
-                          a.applicantId,
-                          a.roleId,
-                        ),
+                        services.messaging.start(a.projectId, a.applicantId, a.roleId)
                       );
                     });
                   }}
@@ -549,10 +542,7 @@ export function ApplicationDetail() {
             ) : (
               <>
                 {["submitted", "shortlisted", "offered"].includes(a.status) && (
-                  <button
-                    className="button subtle full"
-                    onClick={() => setConfirm(true)}
-                  >
+                  <button className="button subtle full" onClick={() => setConfirm(true)}>
                     Withdraw Application
                   </button>
                 )}
@@ -560,26 +550,19 @@ export function ApplicationDetail() {
             )}
             <ErrorBox error={task.error} />
             {p && r && (
-              <Link
-                className="text-link"
-                to={`/projects/${p.id}/roles/${r.id}`}
-              >
+              <Link className="text-link" to={`/projects/${p.id}/roles/${r.id}`}>
                 Read the Role <ArrowRight size={16} />
               </Link>
             )}
           </section>
         </aside>
       </div>
-      {compose && (
-        <OfferEditor application={a} onClose={() => setCompose(false)} />
-      )}{" "}
+      {compose && <OfferEditor application={a} onClose={() => setCompose(false)} />}{" "}
       {r && <FitPanel roleId={r.id} personId={a.applicantId} />}
       <ApplicationFeedback applicationId={a.id} owner={owner} />
       {confirm && (
         <Confirm
-          title={
-            owner ? "Decline This Application?" : "Withdraw Your Application?"
-          }
+          title={owner ? "Decline This Application?" : "Withdraw Your Application?"}
           body={
             owner
               ? "The applicant will see the decision and receive a notification."
@@ -604,14 +587,14 @@ export function InvitationDetail() {
   const person = usePerson()!;
   const task = useTask();
   const [compose, setCompose] = useState(false);
-  const i = data.invitations.find((i) => i.id === invitationId);
+  const i = data.invitations.find(i => i.id === invitationId);
   if (!i) return <Unavailable label="Invitation" />;
-  const p = data.projects.find((p) => p.id === i.projectId);
-  const r = data.roles.find((r) => r.id === i.roleId);
+  const p = data.projects.find(p => p.id === i.projectId);
+  const r = data.roles.find(r => r.id === i.roleId);
   const recipient = i.recipientId === person.id;
-  const sender = data.profiles.find((p) => p.id === i.senderId);
-  const to = data.profiles.find((p) => p.id === i.recipientId);
-  const offers = data.offers.filter((o) => o.invitationId === i.id);
+  const sender = data.profiles.find(p => p.id === i.senderId);
+  const to = data.profiles.find(p => p.id === i.recipientId);
+  const offers = data.offers.filter(o => o.invitationId === i.id);
   return (
     <>
       <Link className="back-link" to="/workspace/recruitment?tab=invitations">
@@ -641,12 +624,8 @@ export function InvitationDetail() {
               />
             </>
           )}
-          {offers.map((o) => (
-            <Link
-              className="activity-row"
-              to={`/workspace/offers/${o.id}`}
-              key={o.id}
-            >
+          {offers.map(o => (
+            <Link className="activity-row" to={`/workspace/offers/${o.id}`} key={o.id}>
               <span>Offer Revision {o.revisions.length}</span>
               <Badge>{enumLabel(o.status)}</Badge>
               <ArrowRight size={17} />
@@ -664,7 +643,7 @@ export function InvitationDetail() {
                 onClick={() => {
                   void task.run(async () => {
                     await openAlloyConversation(() =>
-                      services.recruitment.respondInvitation(i.id, true),
+                      services.recruitment.respondInvitation(i.id, true)
                     );
                   }, "Conversation invitation accepted.");
                 }}
@@ -677,7 +656,7 @@ export function InvitationDetail() {
                 onClick={() => {
                   void task.run(
                     () => services.recruitment.respondInvitation(i.id, false),
-                    "Invitation declined.",
+                    "Invitation declined."
                   );
                 }}
               >
@@ -697,8 +676,8 @@ export function InvitationDetail() {
                       services.messaging.start(
                         i.projectId,
                         recipient ? i.senderId : i.recipientId,
-                        i.roleId,
-                      ),
+                        i.roleId
+                      )
                     );
                   });
                 }}
@@ -706,17 +685,23 @@ export function InvitationDetail() {
                 Open Conversation
               </button>
               {!recipient &&
-                !offers.some((o) =>
-                  ["pending", "changes requested", "accepted"].includes(
-                    o.status,
-                  ),
+                !offers.some(o =>
+                  ["pending", "changes requested", "accepted"].includes(o.status)
                 ) && (
                   <button
                     className="button full"
                     onClick={() => setCompose(true)}
                     disabled={
-                      !(p && r && recruitmentPolicy(p, r, counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length).offer) ||
-                      r?.status !== "open"
+                      !(
+                        p &&
+                        r &&
+                        recruitmentPolicy(
+                          p,
+                          r,
+                          counts?.[`role:${r.id}`] ??
+                            data.memberships.filter(member => member.roleId === r.id).length
+                        ).offer
+                      ) || r?.status !== "open"
                     }
                   >
                     Propose an Offer
@@ -732,9 +717,7 @@ export function InvitationDetail() {
           )}
         </aside>
       </div>
-      {compose && (
-        <OfferEditor invitation={i} onClose={() => setCompose(false)} />
-      )}
+      {compose && <OfferEditor invitation={i} onClose={() => setCompose(false)} />}
     </>
   );
 }
@@ -743,7 +726,7 @@ export function OfferDetail() {
   const { offerId } = useParams();
   const { data, services } = useApp();
   const person = usePerson()!;
-  const o = data.offers.find((o) => o.id === offerId);
+  const o = data.offers.find(o => o.id === offerId);
   const task = useTask();
   const [revision, setRevision] = useState<number>();
   const [reviewed, setReviewed] = useState(false);
@@ -756,13 +739,19 @@ export function OfferDetail() {
   }, [o?.revisions.length]);
   if (!o) return <Unavailable label="Offer" />;
   const selected =
-    o.revisions.find((r) => r.revision === (revision || o.revisions.length)) ||
-    o.revisions.at(-1)!;
+    o.revisions.find(r => r.revision === (revision || o.revisions.length)) || o.revisions.at(-1)!;
   const latest = selected.revision === o.revisions.length;
-  const p = data.projects.find((p) => p.id === o.projectId);
-  const r = data.roles.find((r) => r.id === o.roleId);
+  const p = data.projects.find(p => p.id === o.projectId);
+  const r = data.roles.find(r => r.id === o.roleId);
   const recipient = o.recipientId === person.id;
-  const available = !!p && !!r && recruitmentPolicy(p, r, counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length).offer;
+  const available =
+    !!p &&
+    !!r &&
+    recruitmentPolicy(
+      p,
+      r,
+      counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length
+    ).offer;
   return (
     <div className="foundry-offer">
       <Link className="back-link" to="/workspace/recruitment?tab=offers">
@@ -774,9 +763,7 @@ export function OfferDetail() {
         title="Review Offer"
         body={`${r?.title || "Role"} · ${p?.name || "Unavailable Project"}`}
         actions={
-          <Badge tone={o.status === "accepted" ? "active" : "neutral"}>
-            {enumLabel(o.status)}
-          </Badge>
+          <Badge tone={o.status === "accepted" ? "active" : "neutral"}>{enumLabel(o.status)}</Badge>
         }
       />
       {o.status === "accepted" && (
@@ -786,52 +773,63 @@ export function OfferDetail() {
             <strong>Revision {o.acceptedRevision} accepted</strong>
             <p>
               Membership is recorded.{" "}
-              <Link to={`/manage/${o.projectId}/team`}>
-                View the Project Team
-              </Link>
-              .
+              <Link to={`/manage/${o.projectId}/team`}>View the Project Team</Link>.
             </p>
           </div>
         </div>
       )}
-      {o.status === "accepted" &&
-        selected.compensation.kinds.includes("cash") && (
-          <p>
-            <Link
-              className="button subtle"
-              to={`/workspace/editor/engagements/new?projectId=${o.projectId}&offerId=${o.id}&offerRevision=${o.acceptedRevision}&buyerId=${o.senderId}&sellerId=${o.recipientId}`}
-            >
-              Define a Paid Engagement
-              <ArrowRight size={16} />
-            </Link>
-          </p>
-        )}
+      {o.status === "accepted" && selected.compensation.kinds.includes("cash") && (
+        <p>
+          <Link
+            className="button subtle"
+            to={`/workspace/editor/engagements/new?projectId=${o.projectId}&offerId=${o.id}&offerRevision=${o.acceptedRevision}&buyerId=${o.senderId}&sellerId=${o.recipientId}`}
+          >
+            Define a Paid Engagement
+            <ArrowRight size={16} />
+          </Link>
+        </p>
+      )}
       {!available && o.status === "pending" && (
         <div className="info-box">
-          The project is not currently accepting this role. Acceptance stays
-          disabled until recruitment and the role are open.
+          The project is not currently accepting this role. Acceptance stays disabled until
+          recruitment and the role are open.
         </div>
       )}
       <div className="recruitment-detail">
         <div>
-          <section className="offer-current-summary">{p && <div className="offer-project-media"><ProjectMedia project={p} /></div>}<div><p className="eyebrow">{latest ? "Current Offer" : "Previous Revision"} · Revision {selected.revision}</p><h2>{r?.title || "Role"}</h2><p>{p?.name || "Unavailable Project"}</p><p className="small muted">From {data.profiles.find(profile => profile.id === o.senderId)?.name || "Project Owner"}</p></div></section>
+          <section className="offer-current-summary">
+            {p && (
+              <div className="offer-project-media">
+                <ProjectMedia project={p} />
+              </div>
+            )}
+            <div>
+              <p className="eyebrow">
+                {latest ? "Current Offer" : "Previous Revision"} · Revision {selected.revision}
+              </p>
+              <h2>{r?.title || "Role"}</h2>
+              <p>{p?.name || "Unavailable Project"}</p>
+              <p className="small muted">
+                From{" "}
+                {data.profiles.find(profile => profile.id === o.senderId)?.name || "Project Owner"}
+              </p>
+            </div>
+          </section>
           <section className="panel">
             <div className="section-heading">
               <h2>Offer Terms</h2>
               <Field label="Offer Revision">
                 <select
                   value={selected.revision}
-                  onChange={(e) => {
+                  onChange={e => {
                     setRevision(Number(e.target.value));
                     setReviewed(false);
                   }}
                 >
-                  {o.revisions.map((rev) => (
+                  {o.revisions.map(rev => (
                     <option key={rev.revision} value={rev.revision}>
                       Revision {enumLabel(rev.revision)}
-                      {enumLabel(
-                        rev.revision === o.revisions.length ? " · Current" : "",
-                      )}
+                      {enumLabel(rev.revision === o.revisions.length ? " · Current" : "")}
                     </option>
                   ))}
                 </select>
@@ -839,8 +837,7 @@ export function OfferDetail() {
             </div>
             {!latest && (
               <div className="info-box">
-                You’re reading a previous revision. Only the current revision
-                can be accepted.
+                You’re reading a previous revision. Only the current revision can be accepted.
               </div>
             )}
             <p className="preserve-lines">{selected.note}</p>
@@ -855,14 +852,12 @@ export function OfferDetail() {
           </section>
           <section className="panel">
             <h2>Revision History</h2>
-            {o.revisions.map((rev) => (
+            {o.revisions.map(rev => (
               <div className="revision-row" key={rev.revision}>
                 <span className="revision-number">{rev.revision}</span>
                 <div>
                   <strong>
-                    {rev.revision === 1
-                      ? "Initial Proposal"
-                      : `Revised Proposal ${rev.revision}`}
+                    {rev.revision === 1 ? "Initial Proposal" : `Revised Proposal ${rev.revision}`}
                   </strong>
                   <p>{rev.note}</p>
                   <DateLabel value={rev.createdAt} />
@@ -898,11 +893,11 @@ export function OfferDetail() {
                 <input
                   type="checkbox"
                   checked={reviewed}
-                  onChange={(e) => setReviewed(e.target.checked)}
+                  onChange={e => setReviewed(e.target.checked)}
                 />
                 <span>
-                  I’ve reviewed revision {selected.revision}, including the
-                  compensation conditions and contribution terms.
+                  I’ve reviewed revision {selected.revision}, including the compensation conditions
+                  and contribution terms.
                 </span>
               </label>
               <button
@@ -910,13 +905,8 @@ export function OfferDetail() {
                 disabled={task.pending || !reviewed || !latest || !available}
                 onClick={() => {
                   void task.run(
-                    () =>
-                      services.recruitment.respondOffer(
-                        o.id,
-                        selected.revision,
-                        "accept",
-                      ),
-                    "Offer accepted. Your team membership is recorded.",
+                    () => services.recruitment.respondOffer(o.id, selected.revision, "accept"),
+                    "Offer accepted. Your team membership is recorded."
                   );
                 }}
               >
@@ -925,27 +915,21 @@ export function OfferDetail() {
                     <Pending label="Accepting…" />
                   ) : (
                     `Accept revision ${selected.revision}`
-                  ),
+                  )
                 )}
               </button>
               <div className="actions wrap">
-                <button
-                  className="text-link"
-                  onClick={() => setRequest(!request)}
-                >
+                <button className="text-link" onClick={() => setRequest(!request)}>
                   Request Changes
                 </button>
-                <button
-                  className="text-link muted"
-                  onClick={() => setConfirm("decline")}
-                >
+                <button className="text-link muted" onClick={() => setConfirm("decline")}>
                   Decline Offer
                 </button>
               </div>
               {request && (
                 <form
                   className="form-stack"
-                  onSubmit={(e) => {
+                  onSubmit={e => {
                     e.preventDefault();
                     void task.run(
                       () =>
@@ -953,9 +937,9 @@ export function OfferDetail() {
                           o.id,
                           o.revisions.length,
                           "changes",
-                          note,
+                          note
                         ),
-                      "Change request recorded.",
+                      "Change request recorded."
                     );
                   }}
                 >
@@ -963,7 +947,7 @@ export function OfferDetail() {
                     <textarea
                       rows={4}
                       value={note}
-                      onChange={(e) => setNote(e.target.value)}
+                      onChange={e => setNote(e.target.value)}
                       minLength={10}
                       required
                     />
@@ -975,25 +959,32 @@ export function OfferDetail() {
               )}
             </>
           )}
-          {!recipient &&
-            ["pending", "changes requested"].includes(o.status) && (
-              <>
-                <button
-                  className="button full"
-                  onClick={() => setEdit(true)}
-                  disabled={!available}
-                >
-                  Edit and Send New Revision
-                </button>
-                <button
-                  className="text-link muted"
-                  onClick={() => setConfirm("withdraw")}
-                >
-                  Withdraw Offer
-                </button>
-              </>
-            )}
-          {p && r && <button className="button subtle full" disabled={task.pending} onClick={() => void task.run(async () => { await openAlloyConversation(() => services.messaging.start(p.id, recipient ? o.senderId : o.recipientId, r.id)); })}>Discuss in Alloy<ArrowRight size={16} /></button>}
+          {!recipient && ["pending", "changes requested"].includes(o.status) && (
+            <>
+              <button className="button full" onClick={() => setEdit(true)} disabled={!available}>
+                Edit and Send New Revision
+              </button>
+              <button className="text-link muted" onClick={() => setConfirm("withdraw")}>
+                Withdraw Offer
+              </button>
+            </>
+          )}
+          {p && r && (
+            <button
+              className="button subtle full"
+              disabled={task.pending}
+              onClick={() =>
+                void task.run(async () => {
+                  await openAlloyConversation(() =>
+                    services.messaging.start(p.id, recipient ? o.senderId : o.recipientId, r.id)
+                  );
+                })
+              }
+            >
+              Discuss in Alloy
+              <ArrowRight size={16} />
+            </button>
+          )}
           <ErrorBox error={task.error} />
           {p && (
             <Link className="text-link" to={`/projects/${p.id}`}>
@@ -1005,23 +996,13 @@ export function OfferDetail() {
       {edit && <OfferEditor offer={o} onClose={() => setEdit(false)} />}{" "}
       {confirm && (
         <Confirm
-          title={
-            confirm === "decline"
-              ? "Decline This Offer?"
-              : "Withdraw This Offer?"
-          }
+          title={confirm === "decline" ? "Decline This Offer?" : "Withdraw This Offer?"}
           body="The offer will close and the other persona will receive a notification. No team membership will be created."
-          confirmLabel={
-            confirm === "decline" ? "Decline offer" : "Withdraw offer"
-          }
+          confirmLabel={confirm === "decline" ? "Decline offer" : "Withdraw offer"}
           onClose={() => setConfirm(undefined)}
           onConfirm={() =>
             confirm === "decline"
-              ? services.recruitment.respondOffer(
-                  o.id,
-                  o.revisions.length,
-                  "decline",
-                )
+              ? services.recruitment.respondOffer(o.id, o.revisions.length, "decline")
               : services.recruitment.withdrawOffer(o.id)
           }
         />
@@ -1029,7 +1010,4 @@ export function OfferDetail() {
     </div>
   );
 }
-import {
-  ApplicationFeedback,
-  FitPanel,
-} from "../components/CollaborationExtras";
+import { ApplicationFeedback, FitPanel } from "../components/CollaborationExtras";

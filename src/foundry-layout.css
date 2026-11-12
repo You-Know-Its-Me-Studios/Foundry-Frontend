@@ -37,7 +37,7 @@
   align-items: start;
   gap: 24px;
 }
-.browse-grid > * {
+.browse-grid > :not(.foundry-loader):not(.foundry-loading-scope) {
   max-width: 400px;
 }
 .browse-results {

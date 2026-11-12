@@ -29,18 +29,22 @@ function GalleryHarness({ initialIds = [] }: { initialIds?: string[] }) {
   const [files, setFiles] = useState(records), [ids, setIds] = useState(initialIds);
   return createElement(CourseImageGalleryEditor, { courseId: "course", ids, files, onChange: next => { changed(next); setIds(next); }, persist: async next => { setIds(next); }, refresh: async () => setFiles(records), setBusy: busy });
 }
-function FilesHarness() {
-  const [files, setFiles] = useState(records), [data, setData] = useState<CourseData>({ schemaVersion: 2, materialIds: [], downloadIds: [], downloadNames: {}, outlineOrder: [], lessons: [], imageIds: [] } as unknown as CourseData);
+function FilesHarness({ initialIds = [] }: { initialIds?: string[] }) {
+  const [files, setFiles] = useState(records), [data, setData] = useState<CourseData>({ schemaVersion: 2, materialIds: initialIds, downloadIds: initialIds, downloadNames: {}, outlineOrder: [], lessons: [], imageIds: [] } as unknown as CourseData);
   const change = (update: (value: CourseData) => CourseData) => setData(previous => { const next = update(previous); changed(next.materialIds); return next; });
   return createElement(CourseFiles, { courseId: "course", data, change, persist: async update => change(update), files, refresh: async () => setFiles(records), onBusy: busy });
 }
 async function choose(files = [new File(["bytes"], "New.png", { type: "image/png" })], singleton = true) {
-  await act(async () => Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Upload File(s)")!.click());
+  await act(async () => Array.from(container.querySelectorAll("button")).find(button => button.textContent?.trim() === (singleton ? "Upload File(s)" : "Add Images"))!.click());
   const picker = uploadManager.getPicker("foundry", "owner")!;
-  expect(picker.hint).toContain(singleton ? "The first file becomes the thumbnail" : "Each image is added to the gallery");
+  expect(picker.hint).toContain(singleton ? "The first file becomes the thumbnail" : "The first image is the thumbnail");
   let failure: unknown;
   await act(async () => { try { await picker.choose(files); } catch (cause) { failure = cause; } });
   return failure;
+}
+async function openCourseFileUpload() {
+  await act(async () => Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent?.startsWith("Add Files"))!.click());
+  await act(async () => Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent === "Upload From Device")!.click());
 }
 async function inspect(id: string, status: Partial<CourseFile>) {
   await act(async () => {
@@ -133,26 +137,24 @@ it("counts inspecting gallery images toward the ten-image limit before accepting
   let failure: unknown;
   await act(async () => { try { await picker.choose([new File(["extra"], "Extra.png", { type: "image/png" })]); } catch (cause) { failure = cause; } });
   expect(String(failure)).toContain("Choose at most 0 more images"); expect(courseServices.beginUpload).toHaveBeenCalledTimes(1);
-  expect(container.querySelector<HTMLFieldSetElement>(".listing-image-upload")?.disabled).toBe(true);
+  expect(Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent === "Add Images")?.disabled).toBe(true);
 });
 
-it("keeps promotional uploads out of Course Files until explicitly attached and removes only the attachment", async () => {
+it("removes only the draft attachment while preserving the uploaded file", async () => {
   records = [previous, { ...previous, id: "material", name: "Workbook.zip", mime: "application/zip" }];
-  await act(async () => root.render(createElement(MemoryRouter, null, createElement(FilesHarness))));
-  expect(container.querySelector(".course-file-list")).toBeNull(); expect(container.textContent).toContain("No course files attached yet.");
-  const select = container.querySelector<HTMLSelectElement>('[data-course-path="downloadIds.existing"] select')!;
-  await act(async () => { select.value = "material"; select.dispatchEvent(new Event("change", { bubbles: true })); });
-  expect(changed).toHaveBeenLastCalledWith(["material"]); expect(container.querySelector(".course-file-list")?.textContent).toContain("Workbook.zip");
+  await act(async () => root.render(createElement(MemoryRouter, null, createElement(FilesHarness, { initialIds: ["material"] }))));
+  expect(container.querySelector(".course-file-list")?.textContent).toContain("Workbook.zip");
   expect(container.querySelector(".course-file-list")?.textContent).not.toContain("Original.png");
-  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Remove Workbook.zip from Course Files"]')!.click());
+  await act(async () => Array.from(container.querySelectorAll<HTMLButtonElement>(".course-file-list button")).find(button => button.textContent === "Remove From Course")!.click());
+  await act(async () => Array.from(container.querySelectorAll<HTMLButtonElement>("dialog button")).find(button => button.textContent === "Remove From Course")!.click());
   expect(changed).toHaveBeenLastCalledWith([]); expect(courseServices.removeFile).not.toHaveBeenCalled();
   expect(records.map(file => file.id)).toEqual(["previous", "material"]);
 });
 it("attaches all Course Files only after inspection and preserves batch selection order", async () => {
   await act(async () => root.render(createElement(MemoryRouter, null, createElement(FilesHarness))));
-  await act(async () => container.querySelector<HTMLButtonElement>('button')!.click());
+  await openCourseFileUpload();
   const picker = uploadManager.getPicker("foundry", "owner")!;
-  expect(picker.hint).toContain("Files attach to this course after inspection");
+  expect(picker.hint).toContain("inspected and then attached to this course");
   await act(async () => picker.choose([new File(["first"], "New.png", { type: "image/png" }), new File(["extra"], "Extra.png", { type: "image/png" })]));
   expect(changed).not.toHaveBeenCalled(); expect(container.querySelector(".course-file-list")).toBeNull();
   expect(uploadManager.getSnapshot().every(job => job.destination.key === "course:course:downloadIds" && job.destination.replace === false && !job.consumed)).toBe(true);
@@ -160,14 +162,14 @@ it("attaches all Course Files only after inspection and preserves batch selectio
   expect(changed).toHaveBeenLastCalledWith(["extra"]);
   await inspect("replacement", { state: "inspection_passed", inspectionState: "passed" });
   expect(changed).toHaveBeenLastCalledWith(["replacement", "extra"]);
-  expect(Array.from(container.querySelectorAll(".course-file-list li>a")).map(link => link.textContent)).toEqual(["New.png", "Extra.png"]);
+  expect(Array.from(container.querySelectorAll(".course-file-list .course-file-heading strong")).map(item => item.textContent)).toEqual(["New.png", "Extra.png"]);
   expect(uploadManager.getSnapshot().every(job => job.consumed)).toBe(true);
 });
 it("does not attach Course Files that require review or fail inspection", async () => {
   await act(async () => root.render(createElement(MemoryRouter, null, createElement(FilesHarness))));
-  await act(async () => container.querySelector<HTMLButtonElement>('button')!.click());
+  await openCourseFileUpload();
   await act(async () => uploadManager.getPicker("foundry", "owner")!.choose([new File(["file"], "New.png", { type: "image/png" })]));
   await inspect("replacement", { state: "review_required", inspectionState: "review_required", validationError: "Review this file." });
   expect(changed).not.toHaveBeenCalled(); expect(container.querySelector(".course-file-list")).toBeNull();
-  expect(container.textContent).toContain("The file has not been attached."); expect(records.some(file => file.id === "replacement")).toBe(true);
+  expect(container.textContent).toContain("Review Required"); expect(container.textContent).toContain("Review this file."); expect(records.some(file => file.id === "replacement")).toBe(true);
 });

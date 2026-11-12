@@ -6,7 +6,7 @@ import {
 } from "../components/ExpansionUI";
 describe("Expansion display and purchase inputs", () => {
   it("keeps explicit labels for financial and editorial states", () => {
-    expect(displayLabels["plus-annual"]).toBe("Plus Annual");
+    expect(displayLabels["plus-annual"]).toBe("Membership Annual");
     expect(displayLabels["needs-review"]).toBe("Needs Review");
     expect(displayLabels["one-year"]).toBe("One Year");
     expect(displayLabels["hosting-pending"]).toBe("Hosting Pending");

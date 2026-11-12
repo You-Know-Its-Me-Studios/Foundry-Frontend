@@ -123,7 +123,7 @@ it("retains a first-time editor's contextual activity and closes its disclosure 
   await mount();
   const trigger = button('[aria-controls="workspace-navigation-links"]');
   expect(trigger.textContent).toContain("Your Content");
-  expect(container.querySelector<HTMLSelectElement>('.workspace-area-chooser select')?.value).toBe('/workspace/creator');
+  expect(container.querySelector('#workspace-navigation-links a[href="/workspace/creator"]')?.getAttribute('aria-current')).toBe('page');
   expect(
     container.querySelector(
       '#workspace-navigation-links a[href="/workspace/storefront"]',
@@ -131,7 +131,6 @@ it("retains a first-time editor's contextual activity and closes its disclosure 
   ).toBeNull();
   await click(trigger);
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  expect(container.querySelector('.workspace-mobile-areas a[href="/workspace/creator"]')?.getAttribute('aria-current')).toBe('page');
   await act(async () =>
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),

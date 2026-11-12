@@ -1,4 +1,4 @@
-import { alloyPath, ALLOY_ORIGIN, browserHostname, isAlloyHostname } from "../domain/origins";
+import { alloyPath, ALLOY_ORIGIN } from "../domain/origins";
 import type { Conversation } from "./api";
 
 const origin = typeof window === "undefined" ? "https://joinfoundry.xyz" : window.location.origin;

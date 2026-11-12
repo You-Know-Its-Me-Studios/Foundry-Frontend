@@ -2,8 +2,6 @@ import type { OpennessKind, ProjectCategory } from "./labels";
 import { OPENNESS_OPTIONS, PROFICIENCIES, PROJECT_CATEGORIES } from "./labels";
 import {
   ServiceError,
-  type Compensation,
-  type Opportunity,
   type Profile,
 } from "./models";
 import { safeUrl } from "./validation";

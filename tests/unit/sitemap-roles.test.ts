@@ -5,10 +5,11 @@ const generation = "00000000-0000-4000-8000-000000000001", prefix = `public-disc
 function fixture(roleName?: string) {
   const body = new TextEncoder().encode('<urlset><url><loc>https://joinfoundry.xyz/projects/public/roles/open</loc></url></urlset>');
   const file = (name: string) => ({ key: prefix + name, path: `/sitemaps/${generation}/${name}`, sha256: hash, bytes: body.length });
-  const manifest = { version: 1, fence: 1, generation, generatedAt: "2026-11-02T12:00:00.000Z", index: { key: prefix + "index.xml", sha256: hash, bytes: body.length }, files: [file("pages.xml"), ...(roleName ? [file(roleName)] : [])] };
-  return { SITEMAPS: { get: async (key: string) => key.endsWith(".json") ? { size: 1000, json: async () => manifest } : { size: body.length, body, customMetadata: { sha256: hash }, httpEtag: '"fixture"', uploaded: new Date("2026-11-02T12:00:00.000Z") } } as unknown as R2Bucket };
+  const generatedAt = new Date().toISOString();
+  const manifest = { version: 1, fence: 1, generation, generatedAt, index: { key: prefix + "index.xml", sha256: hash, bytes: body.length }, files: [file("pages.xml"), ...(roleName ? [file(roleName)] : [])] };
+  return { SITEMAPS: { get: async (key: string) => key.endsWith(".json") ? { size: 1000, json: async () => manifest } : { size: body.length, body, customMetadata: { sha256: hash }, httpEtag: '"fixture"', uploaded: new Date(generatedAt) } } as unknown as R2Bucket };
 }
-it("accepts old complete generations and optional role pages without changing the v1 contract", async () => {
+it("serves the current complete generation and optional role pages", async () => {
   for (const env of [fixture(), fixture("roles-1.xml")]) {
     const response = await sitemapResource(new Request("https://joinfoundry.xyz/sitemap.xml"), env);
     expect(response?.status).toBe(200);

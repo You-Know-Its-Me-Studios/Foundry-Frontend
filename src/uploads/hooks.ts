@@ -22,7 +22,7 @@ export async function uploadFiles<T>(files: File[], upload: (file: File, index: 
 }
 export function useUploadDestination<T>(key: string, receive: (value: T, file: File, id: string, entry: UploadEntry) => void) {
   const { application, data } = useApp(), profileId = data.session.profileId, callback = useRef(receive); callback.current = receive;
-  useEffect(() => { if (profileId) return uploadManager.receive({ application, profileId, key, receive: (value, file, id, entry) => callback.current(value as T, file, id, entry) }); }, [application, profileId, key]);
+  useEffect(() => { if (profileId) return uploadManager.receive({ application, profileId, key, receive: (value, file, id, entry) => callback.current(value as T, file, id, entry) }); return undefined; }, [application, profileId, key]);
   return () => { if (profileId) uploadManager.supersede(application, profileId, key); };
 }
 export function useUploads() { return useSyncExternalStore(uploadManager.subscribe, uploadManager.getSnapshot, uploadManager.getSnapshot); }

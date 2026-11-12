@@ -1,80 +1,837 @@
-import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Plus, DotsThree, FileText, FolderSimple, Exam, CaretDown, MagnifyingGlass, ArrowUp, ArrowDown } from "@phosphor-icons/react";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode
+} from "react";
+import {
+  Plus,
+  DotsThree,
+  FileText,
+  FolderSimple,
+  Exam,
+  CaretDown,
+  MagnifyingGlass,
+  ArrowUp,
+  ArrowDown
+} from "@phosphor-icons/react";
 import { Field, Modal } from "../components/ui";
 import type { CourseData } from "../domain/courses";
 import { AppContext } from "../app/state";
 import { courseViewStorage } from "./courseEditorPosition";
-import { addLesson, duplicateOutlineEntry, insertOutline, moveOutline, moveSelectedOutline, moveToSection, outlineEntries, renameOutlineEntry, removeOutlineEntry, selectedOutlineEntries, type OutlineEntry } from "./courseOutline";
+import {
+  addLesson,
+  duplicateOutlineEntry,
+  insertOutline,
+  moveOutline,
+  moveSelectedOutline,
+  moveToSection,
+  outlineEntries,
+  renameOutlineEntry,
+  removeOutlineEntry,
+  selectedOutlineEntries,
+  type OutlineEntry
+} from "./courseOutline";
 import "./course-lesson-editor.css";
 
 type Change = (update: (data: CourseData) => CourseData) => void;
 type Select = (kind: "lesson" | "assessment", id: string) => void;
-const entryLabel = (item: OutlineEntry) => item.title || (item.kind === "section" ? "Untitled section" : item.kind === "lesson" ? "Untitled lesson" : "Untitled assessment");
+const entryLabel = (item: OutlineEntry) =>
+  item.title ||
+  (item.kind === "section"
+    ? "Untitled section"
+    : item.kind === "lesson"
+      ? "Untitled lesson"
+      : "Untitled assessment");
 
-function OutlineMenu({ label, children, text = false }: { label: string; children: ReactNode; text?: boolean }) {
+function OutlineMenu({
+  label,
+  children,
+  text = false
+}: {
+  label: string;
+  children: ReactNode;
+  text?: boolean;
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    const close = (event: Event) => { if (ref.current && !ref.current.contains(event.target as Node)) ref.current.open = false; };
-    const resize = () => { if (ref.current) ref.current.open = false; };
-    document.addEventListener("pointerdown", close); document.addEventListener("scroll", close, true); window.addEventListener("resize", resize);
-    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("scroll", close, true); window.removeEventListener("resize", resize); };
+    const close = (event: Event) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) ref.current.open = false;
+    };
+    const resize = () => {
+      if (ref.current) ref.current.open = false;
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("scroll", close, true);
+    window.addEventListener("resize", resize);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", resize);
+    };
   }, []);
-  return <details ref={ref} className={`lesson-outline-menu${text ? " lesson-outline-menu-labelled" : ""}`} onToggle={event => { if (!event.currentTarget.open) return; const menu = event.currentTarget.querySelector<HTMLDivElement>(":scope > div"), trigger = event.currentTarget.querySelector("summary"); if (!menu || !trigger) return; const anchor = trigger.getBoundingClientRect(), box = menu.getBoundingClientRect(); menu.style.left = `${Math.max(12, Math.min(window.innerWidth - box.width - 12, anchor.right - box.width))}px`; menu.style.top = `${Math.max(12, anchor.bottom + box.height + 8 <= window.innerHeight ? anchor.bottom + 4 : anchor.top - box.height - 4)}px`; }} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={event => { if (event.key === "Escape" && ref.current?.open) { event.stopPropagation(); ref.current.open = false; ref.current.querySelector("summary")?.focus(); } }}><summary aria-label={label}>{text && <span>{label}</span>}<DotsThree size={18} aria-hidden="true" /></summary><div onClick={event => { if ((event.target as HTMLElement).closest("button") && ref.current) ref.current.open = false; }}>{children}</div></details>;
+  return (
+    <details
+      ref={ref}
+      className={`lesson-outline-menu${text ? " lesson-outline-menu-labelled" : ""}`}
+      onToggle={event => {
+        if (!event.currentTarget.open) return;
+        const menu = event.currentTarget.querySelector<HTMLDivElement>(":scope > div"),
+          trigger = event.currentTarget.querySelector("summary");
+        if (!menu || !trigger) return;
+        const anchor = trigger.getBoundingClientRect(),
+          box = menu.getBoundingClientRect();
+        menu.style.left = `${Math.max(12, Math.min(window.innerWidth - box.width - 12, anchor.right - box.width))}px`;
+        menu.style.top = `${Math.max(12, anchor.bottom + box.height + 8 <= window.innerHeight ? anchor.bottom + 4 : anchor.top - box.height - 4)}px`;
+      }}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
+          event.currentTarget.open = false;
+      }}
+      onKeyDown={event => {
+        if (event.key === "Escape" && ref.current?.open) {
+          event.stopPropagation();
+          ref.current.open = false;
+          ref.current.querySelector("summary")?.focus();
+        }
+      }}
+    >
+      <summary aria-label={label}>
+        {text && <span>{label}</span>}
+        <DotsThree size={18} aria-hidden="true" />
+      </summary>
+      <div
+        onClick={event => {
+          if ((event.target as HTMLElement).closest("button") && ref.current)
+            ref.current.open = false;
+        }}
+      >
+        {children}
+      </div>
+    </details>
+  );
 }
-function InlineName({ item, done, change, disabled }: { item: OutlineEntry; done: () => void; change: Change; disabled: boolean }) {
-  const [value, setValue] = useState(item.title), finished = useRef(false);
-  const commit = () => { if (finished.current) return; finished.current = true; change(current => renameOutlineEntry(current, item.id, value)); done(); };
-  return <input className="lesson-outline-name" aria-label={`Rename ${item.kind}`} autoFocus value={value} maxLength={200} disabled={disabled} onFocus={event => event.target.select()} onChange={event => setValue(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); commit(); } if (event.key === "Escape") { event.preventDefault(); finished.current = true; done(); } }} />;
+function InlineName({
+  item,
+  done,
+  change,
+  disabled
+}: {
+  item: OutlineEntry;
+  done: () => void;
+  change: Change;
+  disabled: boolean;
+}) {
+  const [value, setValue] = useState(item.title),
+    finished = useRef(false);
+  const commit = () => {
+    if (finished.current) return;
+    finished.current = true;
+    change(current => renameOutlineEntry(current, item.id, value));
+    done();
+  };
+  return (
+    <input
+      className="lesson-outline-name"
+      aria-label={`Rename ${item.kind}`}
+      autoFocus
+      value={value}
+      maxLength={200}
+      disabled={disabled}
+      onFocus={event => event.target.select()}
+      onChange={event => setValue(event.target.value)}
+      onBlur={commit}
+      onKeyDown={event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          commit();
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          finished.current = true;
+          done();
+        }
+      }}
+    />
+  );
 }
-function EntryActions({ data, item, change, select, disabled, rename, created, labelled = false, addAfter }: { data: CourseData; item: OutlineEntry; change: Change; select: Select; disabled: boolean; rename: () => void; created?: (item: OutlineEntry, id: string) => void; labelled?: boolean; addAfter?: () => void }) {
-  const [moving, setMoving] = useState(false), [destination, setDestination] = useState(item.sectionId || ""), [removing, setRemoving] = useState(false), [deleteContents, setDeleteContents] = useState(false);
-  const siblings = outlineEntries(data).filter(value => value.sectionId === item.sectionId), index = siblings.findIndex(value => value.id === item.id);
-  function duplicate() { const id = crypto.randomUUID(); change(current => duplicateOutlineEntry(current, item, id).data); if (item.kind !== "section") select(item.kind, id); created?.(item, id); }
-  return <><OutlineMenu label={labelled ? "Lesson Actions" : `Actions for ${entryLabel(item)}`} text={labelled}>
-    <button type="button" disabled={disabled} onClick={rename}>Rename</button>{addAfter && <button type="button" disabled={disabled} onClick={addAfter}>Add Lesson After</button>}
-    <button type="button" disabled={disabled} onClick={duplicate}>Duplicate {item.kind === "section" ? "Section" : item.kind === "lesson" ? "Lesson" : "Assessment"}</button>
-    <button type="button" disabled={disabled || index <= 0} onClick={() => change(current => moveOutline(current, item.id, -1))}>Move Up</button><button type="button" disabled={disabled || index < 0 || index === siblings.length - 1} onClick={() => change(current => moveOutline(current, item.id, 1))}>Move Down</button>
-    {item.kind !== "section" && <button type="button" disabled={disabled} onClick={() => { setDestination(item.sectionId || ""); setMoving(true); }}>Move to Section</button>}<button type="button" className="danger-text" disabled={disabled} onClick={() => { setDeleteContents(false); setRemoving(true); }}>Delete {item.kind === "section" ? "Section" : item.kind === "lesson" ? "Lesson" : "Assessment"}</button>
-  </OutlineMenu>
-  {moving && <Modal title="Move Content" onClose={() => setMoving(false)}><Field label="Section"><select value={destination} disabled={disabled} onChange={event => setDestination(event.target.value)}><option value="">Outside Sections</option>{data.sections.map(section => <option key={section.id} value={section.id}>{section.title || "Untitled section"}</option>)}</select></Field><div className="actions"><button type="button" className="button" disabled={disabled} onClick={() => { change(current => moveToSection(current, item.id, destination || undefined)); setMoving(false); }}>Move</button><button type="button" className="button subtle" onClick={() => setMoving(false)}>Cancel</button></div></Modal>}
-  {removing && <Modal title={`Delete ${item.kind === "section" ? "Section" : item.kind === "lesson" ? "Lesson" : "Assessment"}`} onClose={() => setRemoving(false)}><p>Delete “{entryLabel(item)}” from this draft? Published versions and shared files remain unchanged.</p>{item.kind === "section" && <fieldset className="form-stack"><legend>Section contents</legend><label className="checkbox-row"><input type="radio" checked={!deleteContents} onChange={() => setDeleteContents(false)} />Keep its lessons and assessments outside the section</label><label className="checkbox-row"><input type="radio" checked={deleteContents} onChange={() => setDeleteContents(true)} />Delete its lessons and assessments from the draft</label></fieldset>}<div className="actions"><button type="button" className="button subtle" autoFocus onClick={() => setRemoving(false)}>Cancel</button><button type="button" className="button danger" disabled={disabled} onClick={() => { change(current => removeOutlineEntry(current, item, deleteContents)); setRemoving(false); }}>Delete</button></div></Modal>}</>;
+function EntryActions({
+  data,
+  item,
+  change,
+  select,
+  disabled,
+  rename,
+  created,
+  labelled = false,
+  addAfter
+}: {
+  data: CourseData;
+  item: OutlineEntry;
+  change: Change;
+  select: Select;
+  disabled: boolean;
+  rename: () => void;
+  created?: (item: OutlineEntry, id: string) => void;
+  labelled?: boolean;
+  addAfter?: () => void;
+}) {
+  const [moving, setMoving] = useState(false),
+    [destination, setDestination] = useState(item.sectionId || ""),
+    [removing, setRemoving] = useState(false),
+    [deleteContents, setDeleteContents] = useState(false);
+  const siblings = outlineEntries(data).filter(value => value.sectionId === item.sectionId),
+    index = siblings.findIndex(value => value.id === item.id);
+  function duplicate() {
+    const id = crypto.randomUUID();
+    change(current => duplicateOutlineEntry(current, item, id).data);
+    if (item.kind !== "section") select(item.kind, id);
+    created?.(item, id);
+  }
+  return (
+    <>
+      <OutlineMenu
+        label={labelled ? "Lesson Actions" : `Actions for ${entryLabel(item)}`}
+        text={labelled}
+      >
+        <button type="button" disabled={disabled} onClick={rename}>
+          Rename
+        </button>
+        {addAfter && (
+          <button type="button" disabled={disabled} onClick={addAfter}>
+            Add Lesson After
+          </button>
+        )}
+        <button type="button" disabled={disabled} onClick={duplicate}>
+          Duplicate{" "}
+          {item.kind === "section" ? "Section" : item.kind === "lesson" ? "Lesson" : "Assessment"}
+        </button>
+        <button
+          type="button"
+          disabled={disabled || index <= 0}
+          onClick={() => change(current => moveOutline(current, item.id, -1))}
+        >
+          Move Up
+        </button>
+        <button
+          type="button"
+          disabled={disabled || index < 0 || index === siblings.length - 1}
+          onClick={() => change(current => moveOutline(current, item.id, 1))}
+        >
+          Move Down
+        </button>
+        {item.kind !== "section" && (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => {
+              setDestination(item.sectionId || "");
+              setMoving(true);
+            }}
+          >
+            Move to Section
+          </button>
+        )}
+        <button
+          type="button"
+          className="danger-text"
+          disabled={disabled}
+          onClick={() => {
+            setDeleteContents(false);
+            setRemoving(true);
+          }}
+        >
+          Delete{" "}
+          {item.kind === "section" ? "Section" : item.kind === "lesson" ? "Lesson" : "Assessment"}
+        </button>
+      </OutlineMenu>
+      {moving && (
+        <Modal title="Move Content" onClose={() => setMoving(false)}>
+          <Field label="Section">
+            <select
+              value={destination}
+              disabled={disabled}
+              onChange={event => setDestination(event.target.value)}
+            >
+              <option value="">Outside Sections</option>
+              {data.sections.map(section => (
+                <option key={section.id} value={section.id}>
+                  {section.title || "Untitled section"}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <div className="actions">
+            <button
+              type="button"
+              className="button"
+              disabled={disabled}
+              onClick={() => {
+                change(current => moveToSection(current, item.id, destination || undefined));
+                setMoving(false);
+              }}
+            >
+              Move
+            </button>
+            <button type="button" className="button subtle" onClick={() => setMoving(false)}>
+              Cancel
+            </button>
+          </div>
+        </Modal>
+      )}
+      {removing && (
+        <Modal
+          title={`Delete ${item.kind === "section" ? "Section" : item.kind === "lesson" ? "Lesson" : "Assessment"}`}
+          onClose={() => setRemoving(false)}
+        >
+          <p>
+            Delete “{entryLabel(item)}” from this draft? Published versions and shared files remain
+            unchanged.
+          </p>
+          {item.kind === "section" && (
+            <fieldset className="form-stack">
+              <legend>Section contents</legend>
+              <label className="checkbox-row">
+                <input
+                  type="radio"
+                  checked={!deleteContents}
+                  onChange={() => setDeleteContents(false)}
+                />
+                Keep its lessons and assessments outside the section
+              </label>
+              <label className="checkbox-row">
+                <input
+                  type="radio"
+                  checked={deleteContents}
+                  onChange={() => setDeleteContents(true)}
+                />
+                Delete its lessons and assessments from the draft
+              </label>
+            </fieldset>
+          )}
+          <div className="actions">
+            <button
+              type="button"
+              className="button subtle"
+              autoFocus
+              onClick={() => setRemoving(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="button danger"
+              disabled={disabled}
+              onClick={() => {
+                change(current => removeOutlineEntry(current, item, deleteContents));
+                setRemoving(false);
+              }}
+            >
+              Delete
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
 }
-export function CourseLessonActions({ data, lessonId, change, selectLesson, rename, disabled = false }: { data: CourseData; lessonId: string; change: Change; selectLesson?: (id: string) => void; rename: () => void; disabled?: boolean }) {
+export function CourseLessonActions({
+  data,
+  lessonId,
+  change,
+  selectLesson,
+  rename,
+  disabled = false
+}: {
+  data: CourseData;
+  lessonId: string;
+  change: Change;
+  selectLesson?: (id: string) => void;
+  rename: () => void;
+  disabled?: boolean;
+}) {
   const lesson = data.lessons.find(item => item.id === lessonId);
-  return lesson ? <EntryActions data={data} item={{ ...lesson, kind: "lesson" }} change={change} select={(_, id) => selectLesson?.(id)} disabled={disabled} rename={rename} labelled /> : null;
+  return lesson ? (
+    <EntryActions
+      data={data}
+      item={{ ...lesson, kind: "lesson" }}
+      change={change}
+      select={(_, id) => selectLesson?.(id)}
+      disabled={disabled}
+      rename={rename}
+      labelled
+    />
+  ) : null;
 }
 
-export function CourseOutlineEditor({ courseId, data, change, selected, select, disabled = false }: { courseId?: string; data: CourseData; change: Change; selected?: string; select: Select; disabled?: boolean }) {
+export function CourseOutlineEditor({
+  courseId,
+  data,
+  change,
+  selected,
+  select,
+  disabled = false
+}: {
+  courseId?: string;
+  data: CourseData;
+  change: Change;
+  selected?: string;
+  select: Select;
+  disabled?: boolean;
+}) {
   const profileId = useContext(AppContext)?.data.session.profileId;
   const storage = useMemo(() => courseViewStorage(profileId, courseId), [profileId, courseId]);
-  const [position] = useState(() => { const raw = storage.read("outline"); return raw && typeof raw === "object" ? raw as { expanded?: unknown; search?: unknown; scrollTop?: unknown } : {}; });
-  const entries = outlineEntries(data), [expanded, setExpanded] = useState<string[]>(() => Array.isArray(position.expanded) ? position.expanded.filter((id): id is string => typeof id === "string") : data.sections.map(item => item.id));
-  const [renaming, setRenaming] = useState<string>(), [search, setSearch] = useState(() => typeof position.search === "string" ? position.search.slice(0, 200) : ""), [selecting, setSelecting] = useState(false), [chosen, setChosen] = useState<string[]>([]);
+  const [position] = useState(() => {
+    const raw = storage.read("outline");
+    return raw && typeof raw === "object"
+      ? (raw as { expanded?: unknown; search?: unknown; scrollTop?: unknown })
+      : {};
+  });
+  const entries = outlineEntries(data),
+    [expanded, setExpanded] = useState<string[]>(() =>
+      Array.isArray(position.expanded)
+        ? position.expanded.filter((id): id is string => typeof id === "string")
+        : data.sections.map(item => item.id)
+    );
+  const [renaming, setRenaming] = useState<string>(),
+    [search, setSearch] = useState(() =>
+      typeof position.search === "string" ? position.search.slice(0, 200) : ""
+    ),
+    [selecting, setSelecting] = useState(false),
+    [chosen, setChosen] = useState<string[]>([]);
   const list = useRef<HTMLUListElement>(null);
-  const [bulk, setBulk] = useState<"move" | "delete">(), [destination, setDestination] = useState(""), [deleteContents, setDeleteContents] = useState(false);
-  const searchId = useId(), query = search.trim().toLocaleLowerCase(), selectedItems = selectedOutlineEntries(data, chosen), usefulTools = entries.length >= 8 || selecting || !!search;
+  const [bulk, setBulk] = useState<"move" | "delete">(),
+    [destination, setDestination] = useState(""),
+    [deleteContents, setDeleteContents] = useState(false);
+  const searchId = useId(),
+    query = search.trim().toLocaleLowerCase(),
+    selectedItems = selectedOutlineEntries(data, chosen),
+    usefulTools = entries.length >= 8 || selecting || !!search;
   const selectedSection = entries.find(value => value.id === selected)?.sectionId;
-  useEffect(() => { if (selectedSection) setExpanded(current => current.includes(selectedSection) ? current : [...current, selectedSection]); }, [selected, selectedSection]);
-  useLayoutEffect(() => { if (list.current && typeof position.scrollTop === "number" && Number.isFinite(position.scrollTop)) list.current.scrollTop = Math.max(0, position.scrollTop); }, [position]);
-  useEffect(() => { storage.write("outline", { expanded, search, scrollTop: list.current?.scrollTop || 0 }); }, [storage, expanded, search]);
-  function createLesson(sectionId?: string, afterId?: string) { const id = crypto.randomUUID(); change(current => addLesson(current, sectionId, afterId, id).data); if (sectionId) setExpanded(current => [...new Set([...current, sectionId])]); select("lesson", id); }
-  function createSection() { const id = crypto.randomUUID(); change(current => insertOutline({ ...current, sections: [...current.sections, { id, title: "" }] }, id)); setExpanded(current => [...current, id]); setRenaming(id); }
-  function createTest(sectionId?: string) { const id = crypto.randomUUID(); change(current => insertOutline({ ...current, assessments: [...current.assessments, { id, title: "", kind: "test", questions: [], requiredForCompletion: false, sectionId }] }, id, sectionId)); select("assessment", id); }
-  const matches = (item?: OutlineEntry) => !query || !!item && entryLabel(item).toLocaleLowerCase().includes(query);
-  const roots = entries.filter(item => !item.sectionId && (matches(item) || item.kind === "section" && entries.some(child => child.sectionId === item.id && matches(child))));
-  const visible = entries.filter(item => matches(item) || !!item.sectionId && matches(entries.find(section => section.id === item.sectionId)));
-  function toggle(id: string) { setChosen(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]); }
-  function duplicateSelected() { const copies = selectedItems.map(item => ({ item, id: crypto.randomUUID() })); change(current => copies.reduce((next, copy) => duplicateOutlineEntry(next, copy.item, copy.id).data, current)); setExpanded(current => [...current, ...copies.filter(copy => copy.item.kind === "section").map(copy => copy.id)]); setChosen(copies.map(copy => copy.id)); }
-  const actions = (item: OutlineEntry) => <EntryActions data={data} item={item} change={change} select={select} disabled={disabled} rename={() => setRenaming(item.id)} created={(source, id) => { if (source.kind === "section") setExpanded(current => [...current, id]); }} addAfter={item.kind === "lesson" ? () => createLesson(item.sectionId, item.id) : undefined} />;
-  const selection = (item: OutlineEntry) => selecting && <input className="lesson-outline-check" type="checkbox" aria-label={`Select ${entryLabel(item)}`} checked={chosen.includes(item.id) || !!item.sectionId && chosen.includes(item.sectionId)} disabled={disabled || !!item.sectionId && chosen.includes(item.sectionId)} onChange={() => toggle(item.id)} />;
-  const row = (item: OutlineEntry) => <li key={item.id} className="lesson-outline-row">{selection(item)}{renaming === item.id ? <InlineName key={item.id} item={item} change={change} disabled={disabled} done={() => setRenaming(undefined)} /> : <button type="button" className="lesson-outline-link" aria-current={selected === item.id ? "page" : undefined} onClick={() => select(item.kind as "lesson" | "assessment", item.id)} onDoubleClick={() => setRenaming(item.id)}>{item.kind === "lesson" ? <FileText size={16} aria-hidden="true" /> : <Exam size={16} aria-hidden="true" />}<span>{entryLabel(item)}</span></button>}{actions(item)}</li>;
+  useEffect(() => {
+    if (selectedSection)
+      setExpanded(current =>
+        current.includes(selectedSection) ? current : [...current, selectedSection]
+      );
+  }, [selected, selectedSection]);
+  useLayoutEffect(() => {
+    if (
+      list.current &&
+      typeof position.scrollTop === "number" &&
+      Number.isFinite(position.scrollTop)
+    )
+      list.current.scrollTop = Math.max(0, position.scrollTop);
+  }, [position]);
+  useEffect(() => {
+    storage.write("outline", { expanded, search, scrollTop: list.current?.scrollTop || 0 });
+  }, [storage, expanded, search]);
+  function createLesson(sectionId?: string, afterId?: string) {
+    const id = crypto.randomUUID();
+    change(current => addLesson(current, sectionId, afterId, id).data);
+    if (sectionId) setExpanded(current => [...new Set([...current, sectionId])]);
+    select("lesson", id);
+  }
+  function createSection() {
+    const id = crypto.randomUUID();
+    change(current =>
+      insertOutline({ ...current, sections: [...current.sections, { id, title: "" }] }, id)
+    );
+    setExpanded(current => [...current, id]);
+    setRenaming(id);
+  }
+  function createTest(sectionId?: string) {
+    const id = crypto.randomUUID();
+    change(current =>
+      insertOutline(
+        {
+          ...current,
+          assessments: [
+            ...current.assessments,
+            { id, title: "", kind: "test", questions: [], requiredForCompletion: false, sectionId }
+          ]
+        },
+        id,
+        sectionId
+      )
+    );
+    select("assessment", id);
+  }
+  const matches = (item?: OutlineEntry) =>
+    !query || (!!item && entryLabel(item).toLocaleLowerCase().includes(query));
+  const roots = entries.filter(
+    item =>
+      !item.sectionId &&
+      (matches(item) ||
+        (item.kind === "section" &&
+          entries.some(child => child.sectionId === item.id && matches(child))))
+  );
+  const visible = entries.filter(
+    item =>
+      matches(item) ||
+      (!!item.sectionId && matches(entries.find(section => section.id === item.sectionId)))
+  );
+  function toggle(id: string) {
+    setChosen(current =>
+      current.includes(id) ? current.filter(value => value !== id) : [...current, id]
+    );
+  }
+  function duplicateSelected() {
+    const copies = selectedItems.map(item => ({ item, id: crypto.randomUUID() }));
+    change(current =>
+      copies.reduce((next, copy) => duplicateOutlineEntry(next, copy.item, copy.id).data, current)
+    );
+    setExpanded(current => [
+      ...current,
+      ...copies.filter(copy => copy.item.kind === "section").map(copy => copy.id)
+    ]);
+    setChosen(copies.map(copy => copy.id));
+  }
+  const actions = (item: OutlineEntry) => (
+    <EntryActions
+      data={data}
+      item={item}
+      change={change}
+      select={select}
+      disabled={disabled}
+      rename={() => setRenaming(item.id)}
+      created={(source, id) => {
+        if (source.kind === "section") setExpanded(current => [...current, id]);
+      }}
+      addAfter={item.kind === "lesson" ? () => createLesson(item.sectionId, item.id) : undefined}
+    />
+  );
+  const selection = (item: OutlineEntry) =>
+    selecting && (
+      <input
+        className="lesson-outline-check"
+        type="checkbox"
+        aria-label={`Select ${entryLabel(item)}`}
+        checked={chosen.includes(item.id) || (!!item.sectionId && chosen.includes(item.sectionId))}
+        disabled={disabled || (!!item.sectionId && chosen.includes(item.sectionId))}
+        onChange={() => toggle(item.id)}
+      />
+    );
+  const row = (item: OutlineEntry) => (
+    <li key={item.id} className="lesson-outline-row">
+      {selection(item)}
+      {renaming === item.id ? (
+        <InlineName
+          key={item.id}
+          item={item}
+          change={change}
+          disabled={disabled}
+          done={() => setRenaming(undefined)}
+        />
+      ) : (
+        <button
+          type="button"
+          className="lesson-outline-link"
+          aria-current={selected === item.id ? "page" : undefined}
+          onClick={() => select(item.kind as "lesson" | "assessment", item.id)}
+          onDoubleClick={() => setRenaming(item.id)}
+        >
+          {item.kind === "lesson" ? (
+            <FileText size={16} aria-hidden="true" />
+          ) : (
+            <Exam size={16} aria-hidden="true" />
+          )}
+          <span>{entryLabel(item)}</span>
+        </button>
+      )}
+      {actions(item)}
+    </li>
+  );
   if (!entries.length) return null;
-  return <section className="lesson-outline" aria-label="Course outline"><header className="lesson-outline-heading"><h2>Outline</h2><span>{data.lessons.length} {data.lessons.length === 1 ? "lesson" : "lessons"}</span><OutlineMenu label="Add to course outline"><button type="button" disabled={disabled} onClick={() => createLesson()}>Add Lesson</button><button type="button" disabled={disabled} onClick={createSection}>Add Section</button><button type="button" disabled={disabled} onClick={() => createTest()}>Add Test (Optional)</button></OutlineMenu></header>
-    {usefulTools && <div className="lesson-outline-tools"><label className="lesson-outline-search" htmlFor={searchId}><MagnifyingGlass size={15} aria-hidden="true" /><input id={searchId} type="search" placeholder="Find a lesson or section" aria-label="Search course outline" value={search} onChange={event => setSearch(event.target.value)} /></label><button type="button" className="text-link" onClick={() => { setSelecting(value => !value); setChosen([]); }}>{selecting ? "Done Selecting" : "Select"}</button></div>}
-    {selecting && <div className="lesson-outline-bulk"><label className="checkbox-row"><input type="checkbox" disabled={disabled || !visible.length} checked={visible.length > 0 && visible.every(item => chosen.includes(item.id) || !!item.sectionId && chosen.includes(item.sectionId))} onChange={event => setChosen(event.target.checked ? visible.map(item => item.id) : [])} />Select visible items</label>{selectedItems.length > 0 && <><p role="status">{selectedItems.length} selected</p><div className="lesson-outline-bulk-actions"><button type="button" className="icon-button" aria-label="Move selected items up" disabled={disabled} onClick={() => change(current => moveSelectedOutline(current, chosen, -1))}><ArrowUp size={16} /></button><button type="button" className="icon-button" aria-label="Move selected items down" disabled={disabled} onClick={() => change(current => moveSelectedOutline(current, chosen, 1))}><ArrowDown size={16} /></button><OutlineMenu label="Selected item actions">{selectedItems.every(item => item.kind !== "section") && <button type="button" disabled={disabled} onClick={() => { setDestination(""); setBulk("move"); }}>Move to Section</button>}<button type="button" disabled={disabled} onClick={duplicateSelected}>Duplicate Selected</button><button type="button" className="danger-text" disabled={disabled} onClick={() => { setDeleteContents(false); setBulk("delete"); }}>Delete Selected</button></OutlineMenu></div></>}</div>}
-    <ul ref={list} className="lesson-outline-list" onScroll={event => storage.write("outline", { expanded, search, scrollTop: event.currentTarget.scrollTop })}>{roots.map(item => item.kind !== "section" ? row(item) : <li key={item.id} className="lesson-outline-section"><div className="lesson-outline-section-heading">{selection(item)}<button type="button" className="lesson-outline-collapse" aria-label={`${expanded.includes(item.id) ? "Collapse" : "Expand"} ${entryLabel(item)}`} aria-expanded={!!query || expanded.includes(item.id)} aria-controls={`outline-${item.id}`} onClick={() => setExpanded(current => current.includes(item.id) ? current.filter(id => id !== item.id) : [...current, item.id])}><CaretDown size={15} data-expanded={!!query || expanded.includes(item.id)} /></button>{renaming === item.id ? <InlineName key={item.id} item={item} change={change} disabled={disabled} done={() => setRenaming(undefined)} /> : <button type="button" className="lesson-outline-section-name" onClick={() => setRenaming(item.id)}><FolderSimple size={15} aria-hidden="true" /><span>{entryLabel(item)}</span></button>}{actions(item)}</div>{(query || expanded.includes(item.id)) && <div id={`outline-${item.id}`} className="lesson-outline-children"><ul>{entries.filter(child => child.sectionId === item.id && (matches(item) || matches(child))).map(row)}</ul><button type="button" className="lesson-outline-context-add" disabled={disabled} onClick={() => createLesson(item.id)}><Plus size={14} />Add Lesson</button></div>}</li>)}</ul>
-    {!roots.length && <p className="lesson-outline-no-matches">No matching lessons or sections.</p>}<button type="button" className="lesson-outline-add" disabled={disabled} onClick={() => createLesson()}><Plus size={16} />Add Lesson</button>
-    {bulk === "move" && <Modal title="Move Selected Content" onClose={() => setBulk(undefined)}><Field label="Section"><select value={destination} onChange={event => setDestination(event.target.value)}><option value="">Outside Sections</option>{data.sections.map(item => <option key={item.id} value={item.id}>{item.title || "Untitled section"}</option>)}</select></Field><div className="actions"><button type="button" className="button" disabled={disabled} onClick={() => { change(current => selectedOutlineEntries(current, chosen).reduce((next, item) => moveToSection(next, item.id, destination || undefined), current)); if (destination) setExpanded(current => [...current, destination]); setBulk(undefined); }}>Move</button><button type="button" className="button subtle" onClick={() => setBulk(undefined)}>Cancel</button></div></Modal>}
-    {bulk === "delete" && <Modal title="Delete Selected Content" onClose={() => setBulk(undefined)}><p>Delete {selectedItems.length} selected {selectedItems.length === 1 ? "item" : "items"} from this draft? Published versions and shared files remain unchanged.</p>{selectedItems.some(item => item.kind === "section") && <label className="checkbox-row"><input type="checkbox" checked={deleteContents} onChange={event => setDeleteContents(event.target.checked)} />Also delete the lessons and assessments inside selected sections</label>}<div className="actions"><button type="button" className="button subtle" autoFocus onClick={() => setBulk(undefined)}>Cancel</button><button type="button" className="button danger" disabled={disabled} onClick={() => { change(current => selectedOutlineEntries(current, chosen).reduce((next, item) => removeOutlineEntry(next, item, deleteContents), current)); setChosen([]); setBulk(undefined); }}>Delete Selected</button></div></Modal>}
-  </section>;
+  return (
+    <section className="lesson-outline" aria-label="Course outline">
+      <header className="lesson-outline-heading">
+        <h2>Outline</h2>
+        <span>
+          {data.lessons.length} {data.lessons.length === 1 ? "lesson" : "lessons"}
+        </span>
+        <OutlineMenu label="Add to course outline">
+          <button type="button" disabled={disabled} onClick={() => createLesson()}>
+            Add Lesson
+          </button>
+          <button type="button" disabled={disabled} onClick={createSection}>
+            Add Section
+          </button>
+          <button type="button" disabled={disabled} onClick={() => createTest()}>
+            Add Test (Optional)
+          </button>
+        </OutlineMenu>
+      </header>
+      {usefulTools && (
+        <div className="lesson-outline-tools">
+          <label className="lesson-outline-search" htmlFor={searchId}>
+            <MagnifyingGlass size={15} aria-hidden="true" />
+            <input
+              id={searchId}
+              type="search"
+              placeholder="Find a lesson or section"
+              aria-label="Search course outline"
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => {
+              setSelecting(value => !value);
+              setChosen([]);
+            }}
+          >
+            {selecting ? "Done Selecting" : "Select"}
+          </button>
+        </div>
+      )}
+      {selecting && (
+        <div className="lesson-outline-bulk">
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              disabled={disabled || !visible.length}
+              checked={
+                visible.length > 0 &&
+                visible.every(
+                  item =>
+                    chosen.includes(item.id) ||
+                    (!!item.sectionId && chosen.includes(item.sectionId))
+                )
+              }
+              onChange={event =>
+                setChosen(event.target.checked ? visible.map(item => item.id) : [])
+              }
+            />
+            Select visible items
+          </label>
+          {selectedItems.length > 0 && (
+            <>
+              <p role="status">{selectedItems.length} selected</p>
+              <div className="lesson-outline-bulk-actions">
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Move selected items up"
+                  disabled={disabled}
+                  onClick={() => change(current => moveSelectedOutline(current, chosen, -1))}
+                >
+                  <ArrowUp size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Move selected items down"
+                  disabled={disabled}
+                  onClick={() => change(current => moveSelectedOutline(current, chosen, 1))}
+                >
+                  <ArrowDown size={16} />
+                </button>
+                <OutlineMenu label="Selected item actions">
+                  {selectedItems.every(item => item.kind !== "section") && (
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        setDestination("");
+                        setBulk("move");
+                      }}
+                    >
+                      Move to Section
+                    </button>
+                  )}
+                  <button type="button" disabled={disabled} onClick={duplicateSelected}>
+                    Duplicate Selected
+                  </button>
+                  <button
+                    type="button"
+                    className="danger-text"
+                    disabled={disabled}
+                    onClick={() => {
+                      setDeleteContents(false);
+                      setBulk("delete");
+                    }}
+                  >
+                    Delete Selected
+                  </button>
+                </OutlineMenu>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      <ul
+        ref={list}
+        className="lesson-outline-list"
+        onScroll={event =>
+          storage.write("outline", { expanded, search, scrollTop: event.currentTarget.scrollTop })
+        }
+      >
+        {roots.map(item =>
+          item.kind !== "section" ? (
+            row(item)
+          ) : (
+            <li key={item.id} className="lesson-outline-section">
+              <div className="lesson-outline-section-heading">
+                {selection(item)}
+                <button
+                  type="button"
+                  className="lesson-outline-collapse"
+                  aria-label={`${expanded.includes(item.id) ? "Collapse" : "Expand"} ${entryLabel(item)}`}
+                  aria-expanded={!!query || expanded.includes(item.id)}
+                  aria-controls={`outline-${item.id}`}
+                  onClick={() =>
+                    setExpanded(current =>
+                      current.includes(item.id)
+                        ? current.filter(id => id !== item.id)
+                        : [...current, item.id]
+                    )
+                  }
+                >
+                  <CaretDown size={15} data-expanded={!!query || expanded.includes(item.id)} />
+                </button>
+                {renaming === item.id ? (
+                  <InlineName
+                    key={item.id}
+                    item={item}
+                    change={change}
+                    disabled={disabled}
+                    done={() => setRenaming(undefined)}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className="lesson-outline-section-name"
+                    onClick={() => setRenaming(item.id)}
+                  >
+                    <FolderSimple size={15} aria-hidden="true" />
+                    <span>{entryLabel(item)}</span>
+                  </button>
+                )}
+                {actions(item)}
+              </div>
+              {(query || expanded.includes(item.id)) && (
+                <div id={`outline-${item.id}`} className="lesson-outline-children">
+                  <ul>
+                    {entries
+                      .filter(
+                        child => child.sectionId === item.id && (matches(item) || matches(child))
+                      )
+                      .map(row)}
+                  </ul>
+                  <button
+                    type="button"
+                    className="lesson-outline-context-add"
+                    disabled={disabled}
+                    onClick={() => createLesson(item.id)}
+                  >
+                    <Plus size={14} />
+                    Add Lesson
+                  </button>
+                </div>
+              )}
+            </li>
+          )
+        )}
+      </ul>
+      {!roots.length && (
+        <p className="lesson-outline-no-matches">No matching lessons or sections.</p>
+      )}
+      <button
+        type="button"
+        className="lesson-outline-add"
+        disabled={disabled}
+        onClick={() => createLesson()}
+      >
+        <Plus size={16} />
+        Add Lesson
+      </button>
+      {bulk === "move" && (
+        <Modal title="Move Selected Content" onClose={() => setBulk(undefined)}>
+          <Field label="Section">
+            <select value={destination} onChange={event => setDestination(event.target.value)}>
+              <option value="">Outside Sections</option>
+              {data.sections.map(item => (
+                <option key={item.id} value={item.id}>
+                  {item.title || "Untitled section"}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <div className="actions">
+            <button
+              type="button"
+              className="button"
+              disabled={disabled}
+              onClick={() => {
+                change(current =>
+                  selectedOutlineEntries(current, chosen).reduce(
+                    (next, item) => moveToSection(next, item.id, destination || undefined),
+                    current
+                  )
+                );
+                if (destination) setExpanded(current => [...current, destination]);
+                setBulk(undefined);
+              }}
+            >
+              Move
+            </button>
+            <button type="button" className="button subtle" onClick={() => setBulk(undefined)}>
+              Cancel
+            </button>
+          </div>
+        </Modal>
+      )}
+      {bulk === "delete" && (
+        <Modal title="Delete Selected Content" onClose={() => setBulk(undefined)}>
+          <p>
+            Delete {selectedItems.length} selected {selectedItems.length === 1 ? "item" : "items"}{" "}
+            from this draft? Published versions and shared files remain unchanged.
+          </p>
+          {selectedItems.some(item => item.kind === "section") && (
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={deleteContents}
+                onChange={event => setDeleteContents(event.target.checked)}
+              />
+              Also delete the lessons and assessments inside selected sections
+            </label>
+          )}
+          <div className="actions">
+            <button
+              type="button"
+              className="button subtle"
+              autoFocus
+              onClick={() => setBulk(undefined)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="button danger"
+              disabled={disabled}
+              onClick={() => {
+                change(current =>
+                  selectedOutlineEntries(current, chosen).reduce(
+                    (next, item) => removeOutlineEntry(next, item, deleteContents),
+                    current
+                  )
+                );
+                setChosen([]);
+                setBulk(undefined);
+              }}
+            >
+              Delete Selected
+            </button>
+          </div>
+        </Modal>
+      )}
+    </section>
+  );
 }

@@ -1,6 +1,5 @@
 import { profileTimeZones, profileTimeZoneLabel } from "../domain/profile-timezone";
 import { controlLabel } from "../components/ui";
-import { useNotificationRead } from "../components/useNotificationRead";
 import { AccountPage } from "../app/AccountLayout";
 import "./foundry-workspace.css";
 import { SectionNavigation } from "../components/SectionNavigation";
@@ -55,7 +54,6 @@ import {
   Modal,
   PageHead,
   Pending,
-  Unavailable,
 } from "../components/ui";
 import { InlineLoader } from "../components/loading/Loaders";
 export function WorkspaceProjects() {
@@ -287,18 +285,6 @@ export function Settings() {
     }
     return true;
   };
-  const addPortfolio = () =>
-    set({
-      portfolio: [
-        ...draft.portfolio,
-        {
-          id: `portfolio-${crypto.randomUUID()}`,
-          title: "",
-          description: "",
-          url: "",
-        },
-      ],
-    });
   const [savedSnapshot, setSavedSnapshot] = useState(() =>
     JSON.stringify({
       draft: person,

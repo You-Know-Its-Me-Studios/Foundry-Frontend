@@ -13,9 +13,36 @@ import {
   tool,
   useUpgradeDraft,
   type TemplateContent,
-  type WorkspaceTemplate,
+  type WorkspaceTemplate
 } from "../components/MembershipTools";
 import { PageLoader } from "../components/loading/Loaders";
+import type { Profile } from "../domain/models";
+
+type ShortlistStatus = { id: string; status: string };
+type ShortlistRow = {
+  id: string;
+  personId: string;
+  roleId?: string | null;
+  note: string;
+  revision: number;
+  person?: (Pick<Profile, "name"> & Partial<Profile>) | null;
+  applications?: ShortlistStatus[];
+  invitations?: ShortlistStatus[];
+  offers?: ShortlistStatus[];
+};
+type SavingsReport = {
+  productSales: number;
+  note: string;
+  comparisons: {
+    tier: string;
+    feeReduction: number;
+    additionalSubscription: number;
+    difference: number;
+    saves: boolean;
+    fullCharge: number;
+    annual: boolean;
+  }[];
+};
 export function Shortlists() {
   return (
     <>
@@ -41,41 +68,37 @@ function ShortlistManager() {
     [selected, setSelected] = useState<string[]>([]),
     task = useTask();
   const projects = useExpansion(`shortlist-projects:${projectsPage}`, () =>
-    tool<{ items: { id: string; name: string }[]; total: number }>(
-      `/projects?page=${projectsPage}`,
-    ),
+    tool<{ items: { id: string; name: string }[]; total: number }>(`/projects?page=${projectsPage}`)
   );
   const project = params.get("project") || projects.data?.items[0]?.id || "",
     role = params.get("role") || "";
   const loadShortlists = () =>
     tool<{
-      items: any[];
+      items: ShortlistRow[];
       roles: { id: string; title: string }[];
       total: number;
     }>(
-      `/projects/${project}/shortlists?${new URLSearchParams({ page: String(page), ...(role ? { roleId: role } : {}) })}`,
+      `/projects/${project}/shortlists?${new URLSearchParams({ page: String(page), ...(role ? { roleId: role } : {}) })}`
     );
-  const state = useExpansion(
-    `shortlists:${project}:${role}:${page}`,
-    loadShortlists,
-    { enabled: !!project },
-  );
+  const state = useExpansion(`shortlists:${project}:${role}:${page}`, loadShortlists, {
+    enabled: !!project
+  });
   const people = useExpansion(
     `shortlist-people:${query}`,
     () =>
       tool<{ items: { id: string; name: string; handle: string }[] }>(
-        `/people?q=${encodeURIComponent(query)}`,
+        `/people?q=${encodeURIComponent(query)}`
       ),
-    { enabled: query.trim().length >= 2 },
+    { enabled: query.trim().length >= 2 }
   );
   useUpgradeDraft(
     `shortlist:${project}:${role}`,
     { person, note },
-    (value) => {
+    value => {
       setPerson(value.person);
       setNote(value.note);
     },
-    !!project,
+    !!project
   );
   const update = (name: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -85,18 +108,14 @@ function ShortlistManager() {
     setNote("");
     setSelected([]);
   };
-  const compared =
-    state.data?.items.filter((row) => selected.includes(row.id)) || [];
+  const compared = state.data?.items.filter(row => selected.includes(row.id)) || [];
   return (
     <div className="content-stack">
       <div className="membership-report-filters">
         <Field label="Recruiting project">
-          <select
-            value={project}
-            onChange={(e) => update("project", e.target.value)}
-          >
+          <select value={project} onChange={e => update("project", e.target.value)}>
             <option value="">Choose a project</option>
-            {projects.data?.items.map((row) => (
+            {projects.data?.items.map(row => (
               <option key={row.id} value={row.id}>
                 {row.name}
               </option>
@@ -122,9 +141,9 @@ function ShortlistManager() {
           </>
         )}
         <Field label="Role">
-          <select value={role} onChange={(e) => update("role", e.target.value)}>
+          <select value={role} onChange={e => update("role", e.target.value)}>
             <option value="">Project shortlist</option>
-            {state.data?.roles.map((row) => (
+            {state.data?.roles.map(row => (
               <option key={row.id} value={row.id}>
                 {row.title}
               </option>
@@ -145,13 +164,13 @@ function ShortlistManager() {
             <summary>Add a Person</summary>
             <form
               className="panel form-stack"
-              onSubmit={(e) => {
+              onSubmit={e => {
                 e.preventDefault();
                 void task.run(async () => {
                   await tool(`/projects/${project}/shortlists`, "POST", {
                     personId: person,
                     ...(role ? { roleId: role } : {}),
-                    note,
+                    note
                   });
                   setNote("");
                   setPerson("");
@@ -163,23 +182,18 @@ function ShortlistManager() {
               <Field label="Find a published profile">
                 <input
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={e => setQuery(e.target.value)}
                   placeholder="Name or handle"
                 />
               </Field>
               <ErrorBox error={people.error} />
               <Field label="Person">
-                <select
-                  required
-                  value={person}
-                  onChange={(e) => setPerson(e.target.value)}
-                >
+                <select required value={person} onChange={e => setPerson(e.target.value)}>
                   <option value="">Choose a person</option>
-                  {person &&
-                    !people.data?.items.some((row) => row.id === person) && (
-                      <option value={person}>{person}</option>
-                    )}
-                  {people.data?.items.map((row) => (
+                  {person && !people.data?.items.some(row => row.id === person) && (
+                    <option value={person}>{person}</option>
+                  )}
+                  {people.data?.items.map(row => (
                     <option key={row.id} value={row.id}>
                       {row.name} (@{row.handle})
                     </option>
@@ -187,15 +201,11 @@ function ShortlistManager() {
                 </select>
               </Field>
               <Field label="Private recruiting note">
-                <textarea
-                  value={note}
-                  maxLength={6000}
-                  onChange={(e) => setNote(e.target.value)}
-                />
+                <textarea value={note} maxLength={6000} onChange={e => setNote(e.target.value)} />
               </Field>
               <p className="small muted">
-                Only you can read these notes. Saving a person does not contact
-                them or change their recruitment status.
+                Only you can read these notes. Saving a person does not contact them or change their
+                recruitment status.
               </p>
               <ErrorBox error={task.error} />
               <button className="button" disabled={task.pending}>
@@ -211,24 +221,19 @@ function ShortlistManager() {
           >
             {state.data?.items.length ? (
               <>
-                <p>
-                  Select up to three people to compare their published
-                  information.
-                </p>
-                {state.data.items.map((row) => (
+                <p>Select up to three people to compare their published information.</p>
+                {state.data.items.map(row => (
                   <div className="activity-row" key={row.id}>
                     <label>
                       <input
                         type="checkbox"
                         checked={selected.includes(row.id)}
-                        disabled={
-                          !selected.includes(row.id) && selected.length >= 3
-                        }
-                        onChange={(e) =>
+                        disabled={!selected.includes(row.id) && selected.length >= 3}
+                        onChange={e =>
                           setSelected(
                             e.target.checked
                               ? [...selected, row.id]
-                              : selected.filter((id) => id !== row.id),
+                              : selected.filter(id => id !== row.id)
                           )
                         }
                       />{" "}
@@ -236,25 +241,30 @@ function ShortlistManager() {
                     </label>
                     <span>
                       {row.roleId
-                        ? state.data?.roles.find((r) => r.id === row.roleId)
-                            ?.title
+                        ? state.data?.roles.find(r => r.id === row.roleId)?.title
                         : "Project"}
                     </span>
                     <CandidateNote
                       project={project}
                       row={row}
-                      saved={async (value) => {
-                        state.update(previous => previous && ({ ...previous, items: previous.items.map(item => item.id === row.id ? { ...item, ...value } : item) }));
+                      saved={async value => {
+                        state.update(
+                          previous =>
+                            previous && {
+                              ...previous,
+                              items: previous.items.map(item =>
+                                item.id === row.id ? { ...item, ...value } : item
+                              )
+                            }
+                        );
                         await state.refresh();
                       }}
                       loadSaved={async () => {
                         const next = await loadShortlists();
-                        const fresh = next.items.find(
-                          (item) => item.id === row.id,
-                        );
+                        const fresh = next.items.find(item => item.id === row.id);
                         if (!fresh)
                           throw new Error(
-                            "This saved note is no longer available. Your edit is retained.",
+                            "This saved note is no longer available. Your edit is retained."
                           );
                         state.update(next);
                         return fresh;
@@ -265,10 +275,7 @@ function ShortlistManager() {
                       disabled={task.pending}
                       onClick={() =>
                         void task.run(async () => {
-                          await tool(
-                            `/projects/${project}/shortlists/${row.id}`,
-                            "DELETE",
-                          );
+                          await tool(`/projects/${project}/shortlists/${row.id}`, "DELETE");
                           await state.refresh();
                         })
                       }
@@ -278,41 +285,32 @@ function ShortlistManager() {
                   </div>
                 ))}
                 <div className="candidate-comparison">
-                  {compared.map((row) => (
+                  {compared.map(row => (
                     <article key={row.id}>
                       <h2>{row.person?.name || "Profile unavailable"}</h2>
                       {row.person && (
                         <>
-                          <Link to={`/people/${row.person.id}`}>
-                            Published profile
-                          </Link>
+                          <Link to={`/people/${row.person.id}`}>Published profile</Link>
                           <h3>Skills</h3>
-                          <p>
-                            {row.person.skills?.join(", ") || "Not disclosed"}
-                          </p>
+                          <p>{row.person.skills?.join(", ") || "Not disclosed"}</p>
                           <h3>Availability</h3>
                           <p>
                             {typeof row.person.availability === "string"
                               ? row.person.availability
                               : "Not disclosed"}
-                            {row.person.hours
-                              ? ` · ${row.person.hours} hours`
-                              : ""}
+                            {row.person.hours ? ` · ${row.person.hours} hours` : ""}
                           </p>
                           <h3>Compensation preferences</h3>
                           <p>{readable(row.person.compensationPreferences)}</p>
                         </>
                       )}
                       <h3>Recruitment status</h3>
-                      {["applications", "invitations", "offers"].map((kind) => (
+                      {(["applications", "invitations", "offers"] as const).map(kind => (
                         <div key={kind}>
                           {kind}:{" "}
                           {row[kind]?.length
-                            ? row[kind].map((record: any) => (
-                                <Link
-                                  key={record.id}
-                                  to={`/workspace/${kind}/${record.id}`}
-                                >
+                            ? row[kind].map(record => (
+                                <Link key={record.id} to={`/workspace/${kind}/${record.id}`}>
                                   {record.status}{" "}
                                 </Link>
                               ))
@@ -325,10 +323,7 @@ function ShortlistManager() {
                   ))}
                 </div>
                 <div className="actions">
-                  <button
-                    disabled={page === 1}
-                    onClick={() => setPage(page - 1)}
-                  >
+                  <button disabled={page === 1} onClick={() => setPage(page - 1)}>
                     Previous
                   </button>
                   <button
@@ -349,8 +344,7 @@ function ShortlistManager() {
   );
 }
 function readable(value: unknown): string {
-  if (value === undefined || value === null || value === "")
-    return "Not disclosed";
+  if (value === undefined || value === null || value === "") return "Not disclosed";
   if (Array.isArray(value)) return value.map(readable).join(", ");
   if (typeof value === "object")
     return Object.entries(value)
@@ -366,7 +360,7 @@ const blankContent = (kind: TemplateContent["kind"]): TemplateContent =>
         title: "New role",
         description: "",
         responsibilities: "",
-        skills: [],
+        skills: []
       }
     : kind === "screening"
       ? {
@@ -378,18 +372,19 @@ const blankContent = (kind: TemplateContent["kind"]): TemplateContent =>
               evidence: "",
               strongAnswer: "",
               followUp: "",
-              qualification: "required",
-            },
-          ],
+              qualification: "required"
+            }
+          ]
         }
       : kind === "board"
         ? {
             kind,
             // Blank titles show the standard names as placeholders and save as those names.
-            columns: (["backlog", "in-progress", "in-review", "done"] as const).map(
-              (key) => ({ key, title: "" }),
-            ),
-            tasks: [],
+            columns: (["backlog", "in-progress", "in-review", "done"] as const).map(key => ({
+              key,
+              title: ""
+            })),
+            tasks: []
           }
         : {
             kind,
@@ -398,8 +393,8 @@ const blankContent = (kind: TemplateContent["kind"]): TemplateContent =>
               description: "",
               priority: "medium",
               labels: [],
-              checklist: [],
-            },
+              checklist: []
+            }
           };
 export function Templates() {
   return (
@@ -422,28 +417,24 @@ export function TemplateLibrary() {
     [title, setTitle] = useState(""),
     [content, setContent] = useState<TemplateContent>(blankContent("role")),
     [initial, setInitial] = useState(""),
-    [requested, setRequested] = useState<
-      WorkspaceTemplate | null | "close" | undefined
-    >(),
+    [requested, setRequested] = useState<WorkspaceTemplate | null | "close" | undefined>(),
     [deleting, setDeleting] = useState<WorkspaceTemplate>();
   const task = useTask(),
     focus = useRef<HTMLHeadingElement>(null),
     create = useRef<HTMLButtonElement>(null),
     choices = useRef(new Map<string, HTMLButtonElement>());
   const state = useExpansion(`templates:${page}`, () =>
-    tool<{ items: WorkspaceTemplate[]; total: number }>(
-      `/templates?page=${page}`,
-    ),
+    tool<{ items: WorkspaceTemplate[]; total: number }>(`/templates?page=${page}`)
   );
   const dirty = open && JSON.stringify({ title, content }) !== initial;
   const blocker = useBlocker(dirty || task.pending);
-  useBeforeUnload((event) => {
+  useBeforeUnload(event => {
     if (dirty || task.pending) {
       event.preventDefault();
       event.returnValue = "";
     }
   });
-  useUpgradeDraft("template-library", { title, content, editing }, (value) => {
+  useUpgradeDraft("template-library", { title, content, editing }, value => {
     setTitle(value.title);
     setContent(value.content);
     setEditing(value.editing);
@@ -454,7 +445,7 @@ export function TemplateLibrary() {
     setEditing(row || undefined);
     const next = {
       title: row?.title || "",
-      content: row?.content || blankContent("role"),
+      content: row?.content || blankContent("role")
     };
     setTitle(next.title);
     setContent(next.content);
@@ -474,7 +465,9 @@ export function TemplateLibrary() {
     setEditing(undefined);
     task.clearError();
     requestAnimationFrame(() =>
-      (returnId && choices.current.get(returnId) || create.current)?.focus({ preventScroll: true }),
+      ((returnId && choices.current.get(returnId)) || create.current)?.focus({
+        preventScroll: true
+      })
     );
   }
   useEffect(() => {
@@ -503,14 +496,15 @@ export function TemplateLibrary() {
         >
           {state.data?.items.length ? (
             <ul className="template-list">
-              {state.data.items.map((row) => (
+              {state.data.items.map(row => (
                 <li key={row.id}>
                   <button
-                    ref={(element) => { if (element) choices.current.set(row.id, element); else choices.current.delete(row.id); }}
+                    ref={element => {
+                      if (element) choices.current.set(row.id, element);
+                      else choices.current.delete(row.id);
+                    }}
                     className="template-choice"
-                    aria-current={
-                      open && editing?.id === row.id ? "true" : undefined
-                    }
+                    aria-current={open && editing?.id === row.id ? "true" : undefined}
                     disabled={task.pending}
                     onClick={() => select(row)}
                   >
@@ -521,7 +515,7 @@ export function TemplateLibrary() {
                           role: "Project Role",
                           screening: "Screening Questions",
                           task: "Task and Checklist",
-                          board: "Board Structure",
+                          board: "Board Structure"
                         }[row.content.kind]
                       }{" "}
                       · Revision {row.revision}
@@ -535,10 +529,7 @@ export function TemplateLibrary() {
           )}
           {state.data && state.data.total > 25 && (
             <div className="actions">
-              <button
-                disabled={page === 1 || task.pending}
-                onClick={() => setPage(page - 1)}
-              >
+              <button disabled={page === 1 || task.pending} onClick={() => setPage(page - 1)}>
                 Previous
               </button>
               <button
@@ -552,13 +543,10 @@ export function TemplateLibrary() {
         </DataState>
       </section>
       {open ? (
-        <section
-          className="template-edit-region"
-          aria-labelledby="template-editor-title"
-        >
+        <section className="template-edit-region" aria-labelledby="template-editor-title">
           <form
             className="form-stack"
-            onSubmit={(event) => {
+            onSubmit={event => {
               event.preventDefault();
               void task.run(async () => {
                 const saved = await tool<WorkspaceTemplate>(
@@ -567,18 +555,24 @@ export function TemplateLibrary() {
                   {
                     title,
                     content,
-                    ...(editing ? { revision: editing.revision } : {}),
-                  },
+                    ...(editing ? { revision: editing.revision } : {})
+                  }
                 );
                 setEditing(saved);
                 setTitle(saved.title);
                 setContent(saved.content);
                 setInitial(JSON.stringify({ title: saved.title, content: saved.content }));
-                state.update(previous => previous && ({
-                  ...previous,
-                  items: [saved, ...previous.items.filter(row => row.id !== saved.id)].slice(0, 25),
-                  total: previous.total + (editing ? 0 : 1),
-                }));
+                state.update(
+                  previous =>
+                    previous && {
+                      ...previous,
+                      items: [saved, ...previous.items.filter(row => row.id !== saved.id)].slice(
+                        0,
+                        25
+                      ),
+                      total: previous.total + (editing ? 0 : 1)
+                    }
+                );
                 await state.refresh();
               }, "Template saved.");
             }}
@@ -597,46 +591,58 @@ export function TemplateLibrary() {
               </button>
             </div>
             <fieldset className="collection-editor-fields" disabled={task.pending}>
-            <Field label="Template Name">
-              <input
-                required
-                maxLength={160}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </Field>
-            <Field label="Template Type">
-              <select
-                value={content.kind}
-                onChange={(e) =>
-                  setContent(
-                    blankContent(e.target.value as TemplateContent["kind"]),
-                  )
-                }
-              >
-                <option value="role">Project role</option>
-                <option value="screening">Screening questions</option>
-                <option value="task">Task and checklist</option>
-                <option value="board">Board structure</option>
-              </select>
-            </Field>
-            <TemplateEditor content={content} update={setContent} />
+              <Field label="Template Name">
+                <input
+                  required
+                  maxLength={160}
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                />
+              </Field>
+              <Field label="Template Type">
+                <select
+                  value={content.kind}
+                  onChange={e =>
+                    setContent(blankContent(e.target.value as TemplateContent["kind"]))
+                  }
+                >
+                  <option value="role">Project role</option>
+                  <option value="screening">Screening questions</option>
+                  <option value="task">Task and checklist</option>
+                  <option value="board">Board structure</option>
+                </select>
+              </Field>
+              <TemplateEditor content={content} update={setContent} />
             </fieldset>
             <details className="template-preview">
               <summary>Application Preview</summary>
               <TemplatePreview content={content} />
             </details>
             <p className="small muted">
-              People, messages, files, contracts, and financial records are
-              never copied.
+              People, messages, files, contracts, and financial records are never copied.
             </p>
             <ErrorBox error={task.error} />
             {task.error?.code === "CONFLICT" && editing && (
-              <button type="button" className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => {
-                const fresh = await tool<WorkspaceTemplate>(`/templates/${editing.id}`);
-                choose(fresh);
-                state.update(previous => previous && ({ ...previous, items: previous.items.map(row => row.id === fresh.id ? fresh : row) }));
-              })}>Reload Saved Template</button>
+              <button
+                type="button"
+                className="button subtle"
+                disabled={task.pending}
+                onClick={() =>
+                  void task.run(async () => {
+                    const fresh = await tool<WorkspaceTemplate>(`/templates/${editing.id}`);
+                    choose(fresh);
+                    state.update(
+                      previous =>
+                        previous && {
+                          ...previous,
+                          items: previous.items.map(row => (row.id === fresh.id ? fresh : row))
+                        }
+                    );
+                  })
+                }
+              >
+                Reload Saved Template
+              </button>
             )}
             <div className="actions">
               <button className="button" disabled={task.pending}>
@@ -702,7 +708,14 @@ export function TemplateLibrary() {
           onClose={() => setDeleting(undefined)}
           onConfirm={async () => {
             await tool(`/templates/${deleting.id}`, "DELETE");
-            state.update(previous => previous && ({ ...previous, items: previous.items.filter(row => row.id !== deleting.id), total: previous.total - 1 }));
+            state.update(
+              previous =>
+                previous && {
+                  ...previous,
+                  items: previous.items.filter(row => row.id !== deleting.id),
+                  total: previous.total - 1
+                }
+            );
             setDeleting(undefined);
             close();
             if (page > 1 && state.data?.items.length === 1) setPage(page - 1);
@@ -717,10 +730,10 @@ export function CandidateNote({
   project,
   row,
   saved,
-  loadSaved,
+  loadSaved
 }: {
   project: string;
-  row: any;
+  row: ShortlistRow;
   saved: (value: { note: string; revision: number }) => Promise<unknown>;
   loadSaved?: () => Promise<{ note: string; revision: number }>;
 }) {
@@ -729,7 +742,7 @@ export function CandidateNote({
     [revision, setRevision] = useState(row.revision),
     task = useTask(),
     button = useRef<HTMLButtonElement>(null);
-  useUpgradeDraft(`shortlist-note:${row.id}`, { note, revision }, (value) => {
+  useUpgradeDraft(`shortlist-note:${row.id}`, { note, revision }, value => {
     setRevision(value.revision);
     setNote(value.note);
     setOpen(true);
@@ -760,29 +773,27 @@ export function CandidateNote({
         <form
           className="form-stack"
           aria-label={`Private Note for ${row.person?.name || "Unavailable Profile"}`}
-          onSubmit={(event) => {
+          onSubmit={event => {
             event.preventDefault();
             void task.run(async () => {
               await tool(`/projects/${project}/shortlists`, "POST", {
                 personId: row.personId,
                 ...(row.roleId ? { roleId: row.roleId } : {}),
                 note,
-                revision,
+                revision
               });
               await saved({ note, revision: revision + 1 });
               close();
             }, "Private recruiting note saved.");
           }}
         >
-          <Field
-            label={`Private Note — ${row.person?.name || "Unavailable Profile"}`}
-          >
+          <Field label={`Private Note — ${row.person?.name || "Unavailable Profile"}`}>
             <textarea
               autoFocus
               disabled={task.pending}
               maxLength={6000}
               value={note}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={e => setNote(e.target.value)}
             />
           </Field>
           <small>Only you can read this note.</small>
@@ -807,12 +818,7 @@ export function CandidateNote({
             <button className="button" disabled={task.pending}>
               {task.pending ? <Pending /> : "Save Note"}
             </button>
-            <button
-              type="button"
-              className="button subtle"
-              disabled={task.pending}
-              onClick={close}
-            >
+            <button type="button" className="button subtle" disabled={task.pending} onClick={close}>
               Cancel
             </button>
           </div>
@@ -821,10 +827,46 @@ export function CandidateNote({
     </div>
   );
 }
-const CreatorInsights = lazy(() => import("../creator-insights/CreatorInsights").then(module => ({ default: module.CreatorAnalytics })));
-export function MembershipAnalytics() { return <><PageHead variant="operational" title="Analytics" /><FeatureGate feature="basic-analytics"><Suspense fallback={<PageLoader label="Loading creator insights…" />}><CreatorInsights /></Suspense></FeatureGate></>; }
+const CreatorInsights = lazy(() =>
+  import("../creator-insights/CreatorInsights").then(module => ({
+    default: module.CreatorAnalytics
+  }))
+);
+export function MembershipAnalytics() {
+  return (
+    <>
+      <PageHead variant="operational" title="Analytics" />
+      <FeatureGate feature="basic-analytics">
+        <Suspense fallback={<PageLoader label="Loading creator insights…" />}>
+          <CreatorInsights />
+        </Suspense>
+      </FeatureGate>
+    </>
+  );
+}
 export function SellerSavings({ annual }: { annual: boolean }) {
-  const state = useExpansion(`seller-savings:${annual}`, () => tool<any>(`/savings?annual=${annual}`));
+  const state = useExpansion(`seller-savings:${annual}`, () =>
+    tool<SavingsReport>(`/savings?annual=${annual}`)
+  );
   if (!state.data || !state.data.productSales) return null;
-  return <section className="commerce-commercial-copy"><h2>Your platform fee comparison</h2><p>Last 30 days: {dollars(state.data.productSales)} in recorded paid product sales.</p>{state.data.comparisons.map((row: any) => <p key={row.tier}>{row.tier.toUpperCase()}: {dollars(row.feeReduction)} less in platform fees on that sales volume, minus {dollars(row.additionalSubscription)} additional monthly-equivalent membership cost. {row.saves ? `Potential net saving: ${dollars(row.difference)}.` : "This sales volume does not cover the additional membership cost."} {row.annual ? `Annual charge: ${dollars(row.fullCharge)}, paid once.` : `Monthly charge: ${dollars(row.fullCharge)}.`}</p>)}<p className="small muted">{state.data.note}</p></section>;
+  return (
+    <section className="commerce-commercial-copy">
+      <h2>Your platform fee comparison</h2>
+      <p>Last 30 days: {dollars(state.data.productSales)} in recorded paid product sales.</p>
+      {state.data.comparisons.map(row => (
+        <p key={row.tier}>
+          {row.tier.toUpperCase()}: {dollars(row.feeReduction)} less in platform fees on that sales
+          volume, minus {dollars(row.additionalSubscription)} additional monthly-equivalent
+          membership cost.{" "}
+          {row.saves
+            ? `Potential net saving: ${dollars(row.difference)}.`
+            : "This sales volume does not cover the additional membership cost."}{" "}
+          {row.annual
+            ? `Annual charge: ${dollars(row.fullCharge)}, paid once.`
+            : `Monthly charge: ${dollars(row.fullCharge)}.`}
+        </p>
+      ))}
+      <p className="small muted">{state.data.note}</p>
+    </section>
+  );
 }

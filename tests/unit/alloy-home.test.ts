@@ -1,15 +1,25 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
+import { PageResourceCache } from "../../src/app/resources";
+let resources: PageResourceCache;
 const mocked = vi.hoisted(() => ({
   home: vi.fn(),
+  summary: vi.fn(),
   app: { data: { session: { profileId: "person" } }, appLoading: false },
 }));
-vi.mock("../../src/app/state", () => ({ useApp: () => mocked.app }));
-vi.mock("../../src/services/api", () => ({ isDemoMode: false }));
+vi.mock("../../src/app/state", () => ({ useApp: () => ({ ...mocked.app, resources, application: "alloy", account: null, refresh: vi.fn() }) }));
+vi.mock("../../src/services/api", async importOriginal => ({ ...await importOriginal<typeof import("../../src/services/api")>(), isDemoMode: false, isLocalMockMode: false, request: vi.fn(async () => ({ full: true, active: false })) }));
+vi.mock("../../src/services/application", async importOriginal => ({ ...await importOriginal<typeof import("../../src/services/application")>(), currentApplication: () => "alloy" }));
 vi.mock("../../src/alloy/live", () => ({ connectAlloyLive: vi.fn(() => vi.fn()) }));
-vi.mock("../../src/alloy/api", () => ({ alloyApi: { home: mocked.home } }));
+vi.mock("../../src/alloy/api", () => ({ alloyApi: {
+  bootstrap: vi.fn(async () => ({ profileId: "person", preferences: { revision: 1, appearance: { textSize: "standard", density: "comfortable" }, notifications: { messages: true, mentions: true, communities: {} } }, messageNotificationsEnabled: true, departedOverrideIds: [] })),
+  preferences: vi.fn(async () => ({ revision: 1, appearance: { textSize: "standard", density: "comfortable" }, notifications: { messages: true, mentions: true, communities: {} } })),
+  navigation: vi.fn(async (scope: string) => scope === "direct" ? { conversations: (await mocked.home()).conversations, communities: [] } : { conversations: [], communities: [], conversationRequests: [] }),
+  summary: mocked.summary,
+} }));
 import {
   AlloyUnreadBridge,
   useAlloy,
@@ -32,15 +42,13 @@ function Consumer() {
 }
 function render() {
   root.render(
-    createElement(AlloyUnreadBridge, {
-      children: [
-        createElement(Consumer, { key: "one" }),
-        createElement(Consumer, { key: "two" }),
-      ],
-    }),
+    createElement(MemoryRouter, { initialEntries: ["/alloy"], children: createElement(AlloyUnreadBridge, {
+      children: [createElement(Consumer, { key: "one" }), createElement(Consumer, { key: "two" })],
+    }) }),
   );
 }
 beforeEach(() => {
+  resources = new PageResourceCache();
   (
     globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -52,6 +60,7 @@ beforeEach(() => {
     profileId: "person",
     conversations: [{ id: "room", unread: 4, updatedAt: "first" }],
   });
+  mocked.summary.mockReset().mockResolvedValue({ profileId: "person", unread: 4, directUnread: 4, cursor: 0, messageNotificationsEnabled: true, alerts: [] });
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -70,26 +79,26 @@ it("shares one home request across consumers, refreshes mutations, and retains u
   expect(current!.home?.profileId).toBe("person");
   await act(async () => current!.refresh());
   expect(mocked.home).toHaveBeenCalledTimes(2);
-  mocked.home.mockRejectedValueOnce(new Error("Temporarily offline"));
+  mocked.summary.mockRejectedValueOnce(new Error("Temporarily offline"));
   await act(async () => current!.refresh());
   expect(error).toBe("Temporarily offline");
   expect(unread).toBe(4);
   expect(current!.home?.profileId).toBe("person");
 });
-it("does not poll and recovers snapshots on visibility or online events", async () => {
+it("does not poll or repeat snapshots on focus while live updates are connected", async () => {
   await act(async () => render());
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   await act(async () => vi.advanceTimersByTimeAsync(24000));
   expect(mocked.home).toHaveBeenCalledTimes(1);
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   await act(async () => document.dispatchEvent(new Event("visibilitychange")));
-  expect(mocked.home).toHaveBeenCalledTimes(2);
+  expect(mocked.summary).toHaveBeenCalledTimes(1);
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   await act(async () => vi.advanceTimersByTimeAsync(24000));
-  expect(mocked.home).toHaveBeenCalledTimes(2);
+  expect(mocked.summary).toHaveBeenCalledTimes(1);
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
   await act(async () => window.dispatchEvent(new Event("online")));
-  expect(mocked.home).toHaveBeenCalledTimes(3);
+  expect(mocked.summary).toHaveBeenCalledTimes(1);
 });
 it("requires device opt-in for explicit hidden alert refreshes without periodic polling", async () => {
   await act(async () => render());
@@ -100,10 +109,10 @@ it("requires device opt-in for explicit hidden alert refreshes without periodic 
     value: { request: vi.fn() },
   });
   await act(async () => current!.refresh());
-  expect(mocked.home).toHaveBeenCalledTimes(1);
+  expect(mocked.summary).toHaveBeenCalledTimes(1);
   localStorage.setItem(notificationPreferenceKey("person"), "enabled");
   await act(async () => current!.refresh());
-  expect(mocked.home).toHaveBeenCalledTimes(2);
+  expect(mocked.summary).toHaveBeenCalledTimes(2);
 });
 it("keeps device choices isolated by account and sends each eligible alert only once", async () => {
   writeDevicePreferences("person", {
@@ -144,24 +153,32 @@ it("keeps device choices isolated by account and sends each eligible alert only 
     ],
   });
   mocked.home.mockResolvedValue(home("old"));
+  const summary = (alertId: string, stamp = alertId, messageNotificationsEnabled = true) => ({
+    profileId: "person", unread: 1, directUnread: 1, cursor: 0,
+    messageNotificationsEnabled, alerts: home(alertId, stamp).conversations,
+  });
+  mocked.summary.mockResolvedValue(summary("old"));
   await act(async () => render());
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   mocked.home.mockResolvedValue(home("new"));
+  mocked.summary.mockResolvedValue(summary("new"));
   await act(async () => current!.refresh());
   expect(notices).toHaveBeenCalledTimes(1);
   mocked.home.mockResolvedValue(home("new", "changed-by-unrelated-message"));
+  mocked.summary.mockResolvedValue(summary("new", "changed-by-unrelated-message"));
   await act(async () => current!.refresh());
   expect(notices).toHaveBeenCalledTimes(1);
   mocked.home.mockResolvedValue({
     ...home("disabled"),
     messageNotificationsEnabled: false,
   });
+  mocked.summary.mockResolvedValue(summary("disabled", "disabled", false));
   await act(async () => current!.refresh());
   expect(notices).toHaveBeenCalledTimes(1);
   expect(unread).toBe(1);
   writeDevicePreferences("person", { browserNotifications: false });
   await act(async () => current!.refresh());
-  expect(mocked.home).toHaveBeenCalledTimes(4);
+  expect(mocked.home).toHaveBeenCalledTimes(5);
 });
 it("does not create or play audio until explicitly enabled, then plays a bounded notification tone", async () => {
   const start = vi.fn(),

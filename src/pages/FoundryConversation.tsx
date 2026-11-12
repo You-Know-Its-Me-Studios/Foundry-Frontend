@@ -1,24 +1,39 @@
 import { FoundryTranscript } from "../components/FoundryTranscript";
-import {
-  UpgradeLink,
-  useMembership,
-  useUpgradeDraft,
-} from "../components/MembershipTools";
-import { useRef, useState } from "react";
+import { UpgradeLink, useMembership, useUpgradeDraft } from "../components/MembershipTools";
+import { useRef, useState, type ComponentProps } from "react";
 import { useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { useApp, useTask } from "../app/state";
 import { request } from "../services/api";
 import { DataState } from "../components/ExpansionUI";
-import {
-  PageHead,
-  ErrorBox,
-  Field,
-  MediaLink,
-  UploadField,
-  Pending,
-} from "../components/ui";
+type TranscriptMessage = ComponentProps<typeof FoundryTranscript>["messages"][number];
+type ConversationPage = {
+  conversation: { subject: string };
+  messages: TranscriptMessage[];
+  nextBefore?: string;
+};
+type HistoryList = {
+  items: { id: string; title: string; cutoff: string }[];
+  next?: string;
+  note?: string;
+};
+type HistoryDetail = {
+  title: string;
+  cutoff: string;
+  items: TranscriptMessage[];
+  next?: string;
+  versions: {
+    id: string;
+    number?: number;
+    version?: number;
+    notes?: string;
+    mediaId?: string;
+    text?: string;
+  }[];
+};
+type MessagePage = { messages: TranscriptMessage[]; nextBefore?: string };
+import { PageHead, ErrorBox, Field, MediaLink, UploadField, Pending } from "../components/ui";
 export function FoundryConversation() {
   const { id } = useParams(),
     { resources } = useApp(),
@@ -29,16 +44,14 @@ export function FoundryConversation() {
     client = useRef(crypto.randomUUID()),
     reply = useRef<HTMLTextAreaElement>(null);
   const membership = useMembership();
-  useUpgradeDraft(`recruitment-reply:${id}`, { body, mediaIds }, (value) => {
+  useUpgradeDraft(`recruitment-reply:${id}`, { body, mediaIds }, value => {
     setBody(value.body);
     setMediaIds(value.mediaIds);
   });
-  const state = useExpansion(
-    `foundry-recruitment-chat:${id}:${before || ""}`,
-    () =>
-      request<any>(
-        `/recruitment/conversations/${encodeURIComponent(id || "")}${before ? `?before=${encodeURIComponent(before)}` : ""}`,
-      ),
+  const state = useExpansion(`foundry-recruitment-chat:${id}:${before || ""}`, () =>
+    request<ConversationPage>(
+      `/recruitment/conversations/${encodeURIComponent(id || "")}${before ? `?before=${encodeURIComponent(before)}` : ""}`
+    )
   );
   return (
     <>
@@ -56,41 +69,30 @@ export function FoundryConversation() {
       >
         {state.data && (
           <>
-            <FoundryTranscript
-              messages={state.data.messages}
-              participant="Project participant"
-            />
+            <FoundryTranscript messages={state.data.messages} participant="Project participant" />
             {state.data.nextBefore && (
-              <button
-                className="button subtle"
-                onClick={() => setBefore(state.data.nextBefore)}
-              >
+              <button className="button subtle" onClick={() => setBefore(state.data?.nextBefore)}>
                 Earlier messages
               </button>
             )}
             {before && (
-              <button
-                className="button subtle"
-                onClick={() => setBefore(undefined)}
-              >
+              <button className="button subtle" onClick={() => setBefore(undefined)}>
                 Latest messages
               </button>
             )}
             <form
               className="foundry-composer form-stack"
-              onSubmit={(e) => {
+              onSubmit={e => {
                 e.preventDefault();
                 void task.run(async () => {
-                  await request(
-                    `/recruitment/conversations/${id}/messages`,
-                    "POST",
-                    { body, mediaIds, clientId: client.current },
-                  );
+                  await request(`/recruitment/conversations/${id}/messages`, "POST", {
+                    body,
+                    mediaIds,
+                    clientId: client.current
+                  });
                   client.current = crypto.randomUUID();
                   setBody("");
-                  setMediaIds((previous) =>
-                    previous.filter((id) => !mediaIds.includes(id)),
-                  );
+                  setMediaIds(previous => previous.filter(id => !mediaIds.includes(id)));
                   resources.get(`foundry-recruitment-chat:${id}:`).invalidate();
                   setBefore(undefined);
                   if (!before) await state.refresh();
@@ -98,17 +100,14 @@ export function FoundryConversation() {
                 }, "Reply sent.");
               }}
             >
-              <fieldset
-                className="conversation-composer-fields"
-                disabled={task.pending}
-              >
+              <fieldset className="conversation-composer-fields" disabled={task.pending}>
                 <Field label="Reply">
                   <textarea
                     ref={reply}
                     required={!mediaIds.length}
                     maxLength={10000}
                     value={body}
-                    onChange={(e) => setBody(e.target.value)}
+                    onChange={e => setBody(e.target.value)}
                   />
                 </Field>
                 <UploadField
@@ -116,24 +115,17 @@ export function FoundryConversation() {
                   label="Attach files"
                   multiple
                   maxFiles={10 - mediaIds.length}
-                  onStored={(id) =>
-                    setMediaIds((previous) =>
-                      previous.includes(id) ? previous : [...previous, id],
-                    )
+                  onStored={id =>
+                    setMediaIds(previous => (previous.includes(id) ? previous : [...previous, id]))
                   }
                 />
                 {mediaIds.map((id, index) => (
                   <div key={id}>
-                    <MediaLink
-                      mediaId={id}
-                      label={`Attached file ${index + 1}`}
-                    />
+                    <MediaLink mediaId={id} label={`Attached file ${index + 1}`} />
                     <button
                       type="button"
                       className="text-link"
-                      onClick={() =>
-                        setMediaIds(mediaIds.filter((value) => value !== id))
-                      }
+                      onClick={() => setMediaIds(mediaIds.filter(value => value !== id))}
                     >
                       Remove attachment
                     </button>
@@ -146,19 +138,18 @@ export function FoundryConversation() {
               </button>
             </form>
             <p>
-              Alloy is included with Plus and Pro. Free members receive active
-              project collaboration access once an offer is accepted and the
-              resulting project membership is active. Buyer and seller support
-              stays in its existing support flow.
+              Alloy is included with Plus and Pro. Free members receive active project collaboration
+              access once an offer is accepted and the resulting project membership is active. Buyer
+              and seller support stays in its existing support flow.
             </p>
             <Link
               to="/alloy"
-              onClick={(event) => {
+              onClick={event => {
                 if (
                   !window.dispatchEvent(
                     new Event("foundry:preserve-upgrade-draft", {
-                      cancelable: true,
-                    }),
+                      cancelable: true
+                    })
                   )
                 )
                   event.preventDefault();
@@ -167,9 +158,7 @@ export function FoundryConversation() {
               Open Alloy
             </Link>
             {!membership.data?.features.alloy && (
-              <UpgradeLink feature="alloy">
-                Full Alloy workspace · Plus
-              </UpgradeLink>
+              <UpgradeLink feature="alloy">Full Alloy workspace · Plus</UpgradeLink>
             )}
           </>
         )}
@@ -182,17 +171,17 @@ export function CollaborationHistory() {
     [selected, setSelected] = useState(""),
     [before, setBefore] = useState<string>();
   const list = useExpansion(`collaboration-history:${after || ""}`, () =>
-    request<any>(
-      `/collaboration-history${after ? `?after=${encodeURIComponent(after)}` : ""}`,
-    ),
+    request<HistoryList>(
+      `/collaboration-history${after ? `?after=${encodeURIComponent(after)}` : ""}`
+    )
   );
   const detail = useExpansion(
     `collaboration-history-detail:${selected}:${before || ""}`,
     () =>
-      request<any>(
-        `/collaboration-history/${encodeURIComponent(selected)}${before ? `?before=${encodeURIComponent(before)}` : ""}`,
+      request<HistoryDetail>(
+        `/collaboration-history/${encodeURIComponent(selected)}${before ? `?before=${encodeURIComponent(before)}` : ""}`
       ),
-    { enabled: !!selected },
+    { enabled: !!selected }
   );
   return (
     <>
@@ -209,7 +198,7 @@ export function CollaborationHistory() {
         retry={() => void list.refresh()}
       >
         {list.data?.items.length ? (
-          list.data.items.map((row: any) => (
+          list.data.items.map(row => (
             <div className="activity-row" key={row.id}>
               <button
                 className="text-link"
@@ -225,13 +214,11 @@ export function CollaborationHistory() {
           ))
         ) : (
           <p>
-            No recorded collaboration history is available. Existing records are
-            preserved; older departures may lack a recorded room-access scope.
+            No recorded collaboration history is available. Existing records are preserved; older
+            departures may lack a recorded room-access scope.
           </p>
         )}
-        {list.data?.next && (
-          <button onClick={() => setAfter(list.data.next)}>More history</button>
-        )}
+        {list.data?.next && <button onClick={() => setAfter(list.data?.next)}>More history</button>}
         <p className="small muted">{list.data?.note}</p>
       </DataState>
       {selected && (
@@ -245,39 +232,24 @@ export function CollaborationHistory() {
             <section className="content-stack">
               <h2>{detail.data.title}</h2>
               <p>
-                History through {new Date(detail.data.cutoff).toLocaleString()}.
-                Later edits are excluded.
+                History through {new Date(detail.data.cutoff).toLocaleString()}. Later edits are
+                excluded.
               </p>
               <FoundryTranscript
                 messages={detail.data.items}
                 participant="Collaboration participant"
               />
               {detail.data.next && (
-                <button onClick={() => setBefore(detail.data.next)}>
-                  Earlier records
-                </button>
+                <button onClick={() => setBefore(detail.data?.next)}>Earlier records</button>
               )}
-              {before && (
-                <button onClick={() => setBefore(undefined)}>
-                  Latest records
-                </button>
-              )}
+              {before && <button onClick={() => setBefore(undefined)}>Latest records</button>}
               <h3>Previous contribution versions</h3>
-              {detail.data.versions.map((row: any) => (
+              {detail.data.versions.map(row => (
                 <details className="conversation-version" key={row.id}>
-                  <summary>
-                    Version {row.number || row.version || row.id}
-                  </summary>
+                  <summary>Version {row.number || row.version || row.id}</summary>
                   <p>{row.notes}</p>
-                  {row.mediaId && (
-                    <MediaLink
-                      mediaId={row.mediaId}
-                      label="Previous version file"
-                    />
-                  )}
-                  {row.text && (
-                    <pre style={{ whiteSpace: "pre-wrap" }}>{row.text}</pre>
-                  )}
+                  {row.mediaId && <MediaLink mediaId={row.mediaId} label="Previous version file" />}
+                  {row.text && <pre style={{ whiteSpace: "pre-wrap" }}>{row.text}</pre>}
                 </details>
               ))}
             </section>
@@ -295,12 +267,10 @@ export function SupportConversation({ caseId }: { caseId: string }) {
     [body, setBody] = useState(""),
     client = useRef(crypto.randomUUID()),
     reply = useRef<HTMLTextAreaElement>(null);
-  const state = useExpansion(
-    `foundry-support-chat:${caseId}:${before || ""}`,
-    () =>
-      request<any>(
-        `/marketplace/support/${encodeURIComponent(caseId)}/messages${before ? `?before=${encodeURIComponent(before)}` : ""}`,
-      ),
+  const state = useExpansion(`foundry-support-chat:${caseId}:${before || ""}`, () =>
+    request<MessagePage>(
+      `/marketplace/support/${encodeURIComponent(caseId)}/messages${before ? `?before=${encodeURIComponent(before)}` : ""}`
+    )
   );
   return (
     <section className="content-stack">
@@ -313,24 +283,15 @@ export function SupportConversation({ caseId }: { caseId: string }) {
         retry={() => void state.refresh()}
       >
         {state.data && (
-          <FoundryTranscript
-            messages={state.data.messages}
-            participant="Case participant"
-          />
+          <FoundryTranscript messages={state.data.messages} participant="Case participant" />
         )}
         {state.data?.nextBefore && (
-          <button
-            className="button subtle small"
-            onClick={() => setBefore(state.data.nextBefore)}
-          >
+          <button className="button subtle small" onClick={() => setBefore(state.data?.nextBefore)}>
             Earlier messages
           </button>
         )}
         {before && (
-          <button
-            className="button subtle small"
-            onClick={() => setBefore(undefined)}
-          >
+          <button className="button subtle small" onClick={() => setBefore(undefined)}>
             Latest messages
           </button>
         )}
@@ -338,14 +299,13 @@ export function SupportConversation({ caseId }: { caseId: string }) {
       {state.data && (
         <form
           className="foundry-composer form-stack"
-          onSubmit={(e) => {
+          onSubmit={e => {
             e.preventDefault();
             void task.run(async () => {
-              await request(
-                `/marketplace/support/${encodeURIComponent(caseId)}/messages`,
-                "POST",
-                { clientId: client.current, body },
-              );
+              await request(`/marketplace/support/${encodeURIComponent(caseId)}/messages`, "POST", {
+                clientId: client.current,
+                body
+              });
               client.current = crypto.randomUUID();
               setBody("");
               resources.get(`foundry-support-chat:${caseId}:`).invalidate();
@@ -362,7 +322,7 @@ export function SupportConversation({ caseId }: { caseId: string }) {
               required
               value={body}
               maxLength={10000}
-              onChange={(e) => setBody(e.target.value)}
+              onChange={e => setBody(e.target.value)}
             />
           </Field>
           <ErrorBox error={task.error} />

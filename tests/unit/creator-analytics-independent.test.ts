@@ -8,9 +8,9 @@ const state = vi.hoisted(() => ({ pro: false, error: false, calls: [] as { key: 
 vi.mock("../../src/components/MembershipTools", () => ({
   useMembership: () => ({ data: { features: { "advanced-reporting": state.pro } } }),
   UpgradeLink: () => "Explore Pro",
-  tool: vi.fn(),
+  tool: vi.fn(async () => ({ styles: {} })),
 }));
-vi.mock("../../src/app/state", () => ({ useTask: () => ({ pending: false, error: null, run: async (work: () => Promise<unknown>) => work() }) }));
+vi.mock("../../src/app/state", () => ({ usePerson: () => ({ id: "creator" }), useTask: () => ({ pending: false, error: null, run: async (work: () => Promise<unknown>) => work() }) }));
 vi.mock("../../src/creator-insights/InsightsChart", () => ({ AnalyticsChart: ({ title }: { title: string }) => createElement("div", { "data-chart-title": title }) }));
 vi.mock("../../src/app/expansion", () => ({
   useExpansion: (key: string, _load: unknown, options?: { enabled?: boolean }) => {

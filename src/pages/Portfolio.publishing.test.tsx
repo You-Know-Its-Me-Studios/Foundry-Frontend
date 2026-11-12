@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
+import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -20,6 +20,10 @@ vi.mock("../services", () => ({
     community: { list: calls.list, get: calls.get },
     commerce: { account: calls.account },
   },
+}));
+vi.mock("../components/MembershipTools", async importOriginal => ({
+  ...(await importOriginal<typeof import("../components/MembershipTools")>()),
+  FeatureGate: ({ children }: { children: ReactNode }) => children
 }));
 import { Publishing } from "./Portfolio";
 let root: Root,
@@ -127,9 +131,7 @@ it("does not generate a Foundry preview from profile content when the active des
   expect(host.textContent).not.toContain("Presentation Preview");
   expect(host.textContent).not.toContain("Selected Actual Work");
   expect(host.textContent).not.toContain("Preview your own work below");
-  expect(
-    host.querySelector('a[href="/workspace/portfolio/new"]'),
-  ).not.toBeNull();
+  expect(host.textContent).toContain("Choose one active portfolio destination.");
 });
 it("previews only an actual explicitly selected Foundry draft and its selected work, even while its public destination remains the profile", async () => {
   calls.list.mockResolvedValue({
@@ -154,6 +156,7 @@ it("previews only an actual explicitly selected Foundry draft and its selected w
   state.candidates = [draft];
   state.total = 1;
   await render(state);
+  await selectDraft();
   const preview = host.querySelector(".portfolio-preview")!;
   expect(preview.textContent).toContain("Actual Saved Draft");
   expect(preview.textContent).toContain("Selected Actual Work");
@@ -174,13 +177,7 @@ it("keeps retained drafts manageable in external mode without automatically pres
   state.total = 1;
   await render(state);
   expect(host.querySelector(".portfolio-preview")).toBeNull();
-  const select = Array.from(host.querySelectorAll("select")).find((item) =>
-    item.querySelector('option[value="saved-draft"]'),
-  )!;
-  await act(async () => {
-    select.value = draft.id;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  });
+  await selectDraft();
   expect(host.querySelector(".portfolio-preview")?.textContent).toContain(
     "Actual Saved Draft",
   );
@@ -189,3 +186,12 @@ it("keeps retained drafts manageable in external mode without automatically pres
     host.querySelector('a[href="/community/portfolios/saved-draft"]'),
   ).not.toBeNull();
 });
+async function selectDraft() {
+  const select = Array.from(host.querySelectorAll("select")).find(item =>
+    item.querySelector('option[value="saved-draft"]')
+  )!;
+  await act(async () => {
+    select.value = draft.id;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}

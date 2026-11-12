@@ -9,6 +9,7 @@ export type ThemeMode = "light" | "dark";
 const COOKIE = "foundry_theme", STORAGE = "foundry-theme", PARENT_DOMAIN = "joinfoundry.xyz";
 export const THEME_BACKGROUND: Record<ThemeMode, string> = { light: "#F5F2EB", dark: "#161A18" };
 const listeners = new Set<() => void>();
+type WindowWithCookieStore = Window & { cookieStore?: Pick<EventTarget, "addEventListener" | "removeEventListener"> };
 let current: ThemeMode | undefined;
 
 const valid = (value: unknown): value is ThemeMode => value === "light" || value === "dark";
@@ -59,7 +60,7 @@ function subscribe(listener: () => void) {
     window.addEventListener("storage", reread);
     window.addEventListener("focus", reread);
     document.addEventListener("visibilitychange", reread);
-    (window as any).cookieStore?.addEventListener?.("change", reread);
+    (window as WindowWithCookieStore).cookieStore?.addEventListener("change", reread);
   }
   return () => {
     listeners.delete(listener);
@@ -67,7 +68,7 @@ function subscribe(listener: () => void) {
     window.removeEventListener("storage", reread);
     window.removeEventListener("focus", reread);
     document.removeEventListener("visibilitychange", reread);
-    (window as any).cookieStore?.removeEventListener?.("change", reread);
+    (window as WindowWithCookieStore).cookieStore?.removeEventListener("change", reread);
   };
 }
 

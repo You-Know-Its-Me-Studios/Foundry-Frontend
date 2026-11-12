@@ -33,6 +33,6 @@ it("keeps unpublishing distinct and preserves the existing action revision", asy
   expect(Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Delete Course")?.disabled).toBe(true);
   await click("Unpublish Course"); expect(courseServices.action).not.toHaveBeenCalled();
   expect(container.textContent).toContain("Existing learners retain access.");
-  await click("Unpublish Course");
+  await act(async () => container.querySelector<HTMLButtonElement>('dialog .button.danger')!.click());
   expect(courseServices.action).toHaveBeenCalledWith("course", 7, "unpublish"); expect(refresh).toHaveBeenCalledOnce();
 });

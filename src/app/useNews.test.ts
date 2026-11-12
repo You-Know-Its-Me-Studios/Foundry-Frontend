@@ -2,18 +2,25 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { PageResourceCache } from "./resources";
+let resources: PageResourceCache;
 vi.mock("./state", () => ({
   useApp: () => ({
     data: { session: { profileId: null } },
     account: null,
+    application: "foundry",
+    appLoading: false,
+    resources,
   }),
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));
 import { useNews } from "./useNews";
 
 let root: Root, container: HTMLDivElement;
+let current: ReturnType<typeof useNews<string[]>>;
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  resources = new PageResourceCache();
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -26,6 +33,7 @@ afterEach(async () => {
 
 function Probe({ loader }: { loader: () => Promise<string[]> }) {
   const state = useNews("news:cache-check", loader);
+  current = state;
   return createElement(
     "div",
     {},
@@ -33,33 +41,26 @@ function Probe({ loader }: { loader: () => Promise<string[]> }) {
   );
 }
 
-it("replaces previously loaded stories when focus returns after reclassification", async () => {
+it("replaces previously loaded stories when the shared resource refreshes", async () => {
   const loader = vi
     .fn()
     .mockResolvedValueOnce(["Previously visible story"])
     .mockResolvedValue(["Eligible AI development story"]);
   await act(async () => root.render(createElement(Probe, { loader })));
   expect(container.textContent).toBe("Previously visible story");
-  await act(async () => window.dispatchEvent(new Event("focus")));
+  await act(async () => current.refresh({ background: true }));
   expect(container.textContent).toBe("Eligible AI development story");
   expect(loader).toHaveBeenCalledTimes(2);
 });
 
-it("deduplicates simultaneous return events, skips hidden tabs, and reports refresh errors", async () => {
-  const visible = vi
-    .spyOn(document, "visibilityState", "get")
-    .mockReturnValue("hidden");
+it("deduplicates simultaneous refreshes and reports errors", async () => {
   const loader = vi
     .fn()
     .mockResolvedValueOnce(["Stored article"])
     .mockRejectedValue(new Error("News could not load. Please retry."));
   await act(async () => root.render(createElement(Probe, { loader })));
-  await act(async () => document.dispatchEvent(new Event("visibilitychange")));
-  expect(loader).toHaveBeenCalledTimes(1);
-  visible.mockReturnValue("visible");
   await act(async () => {
-    window.dispatchEvent(new Event("focus"));
-    document.dispatchEvent(new Event("visibilitychange"));
+    await Promise.all([current.refresh({ background: true }), current.refresh({ background: true })]);
   });
   expect(loader).toHaveBeenCalledTimes(2);
   expect(container.textContent).toBe("News could not load. Please retry.");

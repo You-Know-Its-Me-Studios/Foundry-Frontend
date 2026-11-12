@@ -162,7 +162,7 @@ export function AlloyPreferencesProvider({
   }, [device.sounds, profileId]);
   // Once this account's settings are known they stay available while Alloy
   // reconciles its navigation, so the settings screen never empties or remounts.
-  const serverPreferences = bootstrap ? (
+  const serverPreferences = bootstrapError ? undefined : bootstrap ? (
     saved?.profileId === profileId &&
     saved.preferences.revision >= (bootstrap?.preferences?.revision ?? -1)
       ? saved.preferences

@@ -199,6 +199,7 @@ export interface RolePlan extends RecordBase {
   firstDeliverable: string;
   learningIds: string[];
   mentoring: boolean;
+  mentorConfirmed?: boolean;
   mentorId?: string;
   startingAbility: string;
   objectives: string[];

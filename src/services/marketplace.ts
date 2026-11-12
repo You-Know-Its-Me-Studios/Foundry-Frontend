@@ -61,8 +61,8 @@ export interface MarketAdministration {
   reports: MarketSupport[];
   reviews: import("../domain/marketplace").MarketReview[];
   orders: MarketOrder[];
-  refunds: any[];
-  audit: any[];
+  refunds: { id: string; state: string; amount: number; commissionState?: string }[];
+  audit: { id: string; action: string; targetId: string; at: string }[];
   statistics: {
     currency: string;
     paidProductVolume: number;
@@ -155,7 +155,7 @@ export interface MarketplaceServices {
   countries(): Promise<string[]>;
   sellerOrders(
     id: string, options?: MarketReadOptions,
-  ): Promise<{ orders: MarketOrder[]; ledger: any[]; financial: boolean; pages?: Record<string, MarketPageInfo> }>;
+  ): Promise<{ orders: MarketOrder[]; ledger: unknown[]; financial: boolean; pages?: Record<string, MarketPageInfo> }>;
   discounts(storeId: string, options?: MarketReadOptions): Promise<MarketPage<MarketDiscount>>;
   saveDiscount(
     storeId: string,
@@ -358,7 +358,7 @@ export class HttpMarketplace implements MarketplaceServices {
     request(`/marketplace/stores/${id}/payment-status`, "POST");
   countries = () => request<string[]>("/marketplace/countries");
   sellerOrders = (id: string, options: MarketReadOptions = {}) =>
-    request<{ orders: MarketOrder[]; ledger: any[]; financial: boolean; pages?: Record<string, MarketPageInfo> }>(
+    request<{ orders: MarketOrder[]; ledger: unknown[]; financial: boolean; pages?: Record<string, MarketPageInfo> }>(
       `/marketplace/stores/${id}/orders?${readQuery(options)}`,
     );
   discounts = (id: string, options: MarketReadOptions = {}) =>

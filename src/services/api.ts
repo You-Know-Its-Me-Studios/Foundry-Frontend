@@ -523,12 +523,12 @@ export class HttpFoundry implements FoundryServices {
     );
   }
   session: FoundryServices["session"] = {
-    enter: async (profileId) => {
+    enter: async () => {
 
       throw new ServiceError("PERMISSION", "Sign in with your account.");
     },
     leave: () => authClient.logout(),
-    register: async (input) => {
+    register: async () => {
 
       throw new ServiceError(
         "PERMISSION",
@@ -632,7 +632,7 @@ export class HttpFoundry implements FoundryServices {
       request(`/reports/${id}/resolve`, "POST", { outcome, note }),
   };
   preview: FoundryServices["preview"] = {
-    configure: async (input) => {
+    configure: async () => {
 
       throw new ServiceError("PERMISSION", "Preview controls are unavailable.");
     },

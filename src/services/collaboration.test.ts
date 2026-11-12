@@ -392,7 +392,7 @@ describe("recruitment policy and transitions", () => {
     expect(d.expressionsOfInterest[0].status).toBe("reviewed");
     expect(
       d.notifications.some((n) =>
-        n.title.includes("reviewed your introduction"),
+        n.title.includes("reviewed your interest"),
       ),
     ).toBe(true);
     expect(

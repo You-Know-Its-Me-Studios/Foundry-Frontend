@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import {
   connectionRecovery,
   isRequestCancelled,
-  subscribeRecoveryRetry,
+  subscribeRecoveryRetry
 } from "../services/connection";
 import { HttpExpansion } from "../services/expansion";
 import type { Profile } from "../domain/models";
@@ -13,7 +13,7 @@ import type { PortfolioSite } from "../domain/expansion";
 import type { PortfolioResolution } from "../services/portfolioDestination";
 import { publicRedirect } from "../domain/public-redirect";
 import { brandedTitle } from "../domain/page-title";
-import { Avatar, Badge, ErrorBox } from "../components/ui";
+import { Badge, ErrorBox } from "../components/ui";
 import { PageLoader } from "../components/loading/Loaders";
 
 // Custom domains do not initialize the Foundry session or call private APIs.
@@ -30,86 +30,125 @@ export function CustomPortfolio() {
     setError(undefined);
     new HttpExpansion()
       .customPortfolio(window.location.hostname, controller.signal)
-      .then((r) => {
+      .then(r => {
         if (!controller.signal.aborted) setData(r);
       })
-      .catch((e) => {
+      .catch(e => {
         if (!controller.signal.aborted && !isRequestCancelled(e)) setError(e);
       });
     return () => {
       controller.abort();
     };
   }, [retry]);
-  useEffect(() => subscribeRecoveryRetry(() => setRetry((n) => n + 1)), []);
+  useEffect(() => subscribeRecoveryRetry(() => setRetry(n => n + 1)), []);
   useEffect(() => {
     if (!data?.portfolio) return;
     document.title = brandedTitle(`${data.profile.name} — ${data.portfolio.title}`);
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute(
-        "content",
-        data.portfolio.description || data.profile.headline,
-      );
+      ?.setAttribute("content", data.portfolio.description || data.profile.headline);
   }, [data]);
-  useEffect(() => { if (error) document.title = brandedTitle("Portfolio Unavailable"); }, [error]);
+  useEffect(() => {
+    if (error) document.title = brandedTitle("Portfolio Unavailable");
+  }, [error]);
   const site = data?.portfolio,
     person = data?.profile;
-  const target = data?.destination && !site ? publicRedirect(data.destination.url, window.location.href) : undefined;
-  useEffect(() => { if (target) window.location.replace(target); }, [target]);
+  const target =
+    data?.destination && !site
+      ? publicRedirect(data.destination.url, window.location.href)
+      : undefined;
+  useEffect(() => {
+    if (target) window.location.replace(target);
+  }, [target]);
   return (
-    <main className="custom-portfolio-root"><PageFrame className={`foundry-public-portfolio ${site?.theme || "editorial"}`}>
-      {error ? (
-        <>
-          <h1>Portfolio Unavailable</h1>
-          <ErrorBox error={error} />
-          <button
-            className="button subtle"
-            onClick={() => {
-              if (!connectionRecovery.retry()) setRetry((n) => n + 1);
-            }}
-          >
-            Retry
-          </button>
-        </>
-      ) : data?.destination && !site ? (
-        <><h1>Portfolio Destination</h1>{target ? <><p>Continue to the current portfolio destination.</p><a className="button" href={target}>Open Portfolio Destination</a></> : <><p>This portfolio destination is unavailable.</p><a className="button" href="https://joinfoundry.xyz">Foundry Home</a></>}</>
-      ) : !site || !person ? (
-        <PageLoader label="Loading Portfolio…" />
-      ) : (
-        <>
-          <header className="portfolio-header"><p className="eyebrow">{person.name} · Portfolio</p><h1>{site.title}</h1><p>{site.summary}</p>{site.demo && <Badge>Demo</Badge>}<div className="actions"><a className="button" href={`https://joinfoundry.xyz/people/${person.id}`}>View Foundry Profile</a>{site.contactUrl && <a className="button subtle" href={site.contactUrl} rel="noreferrer" target="_blank">Contact</a>}</div></header>
-          <h2>Selected Work</h2>
-          <div className="portfolio-work-grid">
-            {site.selectedWorkIds
-              .map((id) => person.portfolio.find((w) => w.id === id))
-              .filter((w) => !!w)
-              .map((w) => (
-                <article key={w.id} className="portfolio-work">{w.mediaId && <PublicWorkMedia mediaId={w.mediaId} title={w.title}/>}
-                  <h3>{w.title}</h3>
-                  <p>{w.description}</p>
-                  {w.url && (
-                    <a
-                      className="text-link"
-                      href={w.url}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      Open Work
-                    </a>
-                  )}
-                  {w.aiContribution && (
-                    <details>
-                      <summary>AI and Human Contributions</summary>
-                      <p>{w.aiContribution}</p>
-                      <p>{w.humanContribution}</p>
-                      <p>{w.review}</p>
-                    </details>
-                  )}
-                </article>
-              ))}
-          </div>
-        </>
-      )}
-    </PageFrame></main>
+    <main className="custom-portfolio-root">
+      <PageFrame className={`foundry-public-portfolio ${site?.theme || "editorial"}`}>
+        {error ? (
+          <>
+            <h1>Portfolio Unavailable</h1>
+            <ErrorBox error={error} />
+            <button
+              className="button subtle"
+              onClick={() => {
+                if (!connectionRecovery.retry()) setRetry(n => n + 1);
+              }}
+            >
+              Retry
+            </button>
+          </>
+        ) : data?.destination && !site ? (
+          <>
+            <h1>Portfolio Destination</h1>
+            {target ? (
+              <>
+                <p>Continue to the current portfolio destination.</p>
+                <a className="button" href={target}>
+                  Open Portfolio Destination
+                </a>
+              </>
+            ) : (
+              <>
+                <p>This portfolio destination is unavailable.</p>
+                <a className="button" href="https://joinfoundry.xyz">
+                  Foundry Home
+                </a>
+              </>
+            )}
+          </>
+        ) : !site || !person ? (
+          <PageLoader label="Loading Portfolio…" />
+        ) : (
+          <>
+            <header className="portfolio-header">
+              <p className="eyebrow">{person.name} · Portfolio</p>
+              <h1>{site.title}</h1>
+              <p>{site.summary}</p>
+              {site.demo && <Badge>Demo</Badge>}
+              <div className="actions">
+                <a className="button" href={`https://joinfoundry.xyz/people/${person.id}`}>
+                  View Foundry Profile
+                </a>
+                {site.contactUrl && (
+                  <a
+                    className="button subtle"
+                    href={site.contactUrl}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    Contact
+                  </a>
+                )}
+              </div>
+            </header>
+            <h2>Selected Work</h2>
+            <div className="portfolio-work-grid">
+              {site.selectedWorkIds
+                .map(id => person.portfolio.find(w => w.id === id))
+                .filter(w => !!w)
+                .map(w => (
+                  <article key={w.id} className="portfolio-work">
+                    {w.mediaId && <PublicWorkMedia mediaId={w.mediaId} title={w.title} />}
+                    <h3>{w.title}</h3>
+                    <p>{w.description}</p>
+                    {w.url && (
+                      <a className="text-link" href={w.url} rel="noreferrer" target="_blank">
+                        Open Work
+                      </a>
+                    )}
+                    {w.aiContribution && (
+                      <details>
+                        <summary>AI and Human Contributions</summary>
+                        <p>{w.aiContribution}</p>
+                        <p>{w.humanContribution}</p>
+                        <p>{w.review}</p>
+                      </details>
+                    )}
+                  </article>
+                ))}
+            </div>
+          </>
+        )}
+      </PageFrame>
+    </main>
   );
 }

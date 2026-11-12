@@ -11,8 +11,6 @@ import type {
   ListResult,
   CommunityReadOptions,
   Order,
-  OrderKind,
-  Quote,
   PortfolioSite,
 } from "../domain/expansion";
 export class HttpExpansion implements ExpansionServices {

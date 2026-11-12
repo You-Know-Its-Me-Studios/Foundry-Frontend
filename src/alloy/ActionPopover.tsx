@@ -14,7 +14,7 @@ export function ActionPopover({
   align = "start",
   width: preferredWidth,
   className = "",
-  topLayer = false,
+  topLayer = false
 }: {
   anchor: HTMLButtonElement | null;
   title: string;
@@ -37,14 +37,22 @@ export function ActionPopover({
   const host = anchor?.closest(".alloy-app");
 
   useLayoutEffect(() => {
-    const node = surface.current, body = content.current, scroll = scroller.current;
+    const node = surface.current,
+      body = content.current,
+      scroll = scroller.current;
     if (!anchor || !node || !body || !scroll) return;
+    const trigger = anchor;
+    const mountedNode = node;
+    const mountedBody = body;
+    const mountedScroll = scroll;
     if (topLayer) node.showPopover();
     let restoreFocus = true;
     let focusInside = false;
-    function focusMoved(event: FocusEvent) { focusInside = node!.contains(event.target as Node); }
+    function focusMoved(event: FocusEvent) {
+      focusInside = mountedNode.contains(event.target as Node);
+    }
     function place() {
-      if (!anchor!.isConnected) {
+      if (!trigger.isConnected) {
         closeAction.current();
         return;
       }
@@ -54,24 +62,24 @@ export function ActionPopover({
       const maxX = minX + (viewport?.width || window.innerWidth) - 32;
       const maxY = minY + (viewport?.height || window.innerHeight) - 32;
       const width = Math.max(0, Math.min(preferredWidth ?? (menu ? 248 : 360), maxX - minX));
-      node!.style.width = `${width}px`;
-      const box = anchor!.getBoundingClientRect();
+      mountedNode.style.width = `${width}px`;
+      const box = trigger.getBoundingClientRect();
       const above = Math.max(0, box.top - 8 - minY);
       const below = Math.max(0, maxY - box.bottom - 8);
-      const fullHeight = body!.getBoundingClientRect().height + 2;
+      const fullHeight = mountedBody.getBoundingClientRect().height + 2;
       // Prefer above; flip only when it clips and the other side has more room.
       const useAbove = placement !== "bottom" && (fullHeight <= above || above >= below);
       const available = Math.min(maxY - minY, useAbove ? above : below);
       const height = Math.min(fullHeight, Math.max(0, available));
       const top = useAbove ? box.top - 8 - height : box.bottom + 8;
-      node!.style.left = `${Math.max(minX, Math.min(align === "end" ? box.right - width : box.left, maxX - width))}px`;
-      node!.style.top = `${Math.max(minY, Math.min(top, maxY - height))}px`;
-      scroll!.style.maxHeight = `${Math.max(0, available - 2)}px`;
+      mountedNode.style.left = `${Math.max(minX, Math.min(align === "end" ? box.right - width : box.left, maxX - width))}px`;
+      mountedNode.style.top = `${Math.max(minY, Math.min(top, maxY - height))}px`;
+      mountedScroll.style.maxHeight = `${Math.max(0, available - 2)}px`;
     }
     function outside(event: PointerEvent) {
       if (document.querySelector("dialog[open]")) return;
       const target = event.target as Node;
-      if (!node!.contains(target) && !anchor!.contains(target)) {
+      if (!mountedNode.contains(target) && !trigger.contains(target)) {
         restoreFocus = false;
         closeAction.current();
       }
@@ -83,21 +91,41 @@ export function ActionPopover({
       }
     }
     function menuKeys(event: KeyboardEvent) {
-      if (!menu || !node!.contains(event.target as Node) || event.defaultPrevented ||
-          event.isComposing || event.keyCode === 229 || hasCommandModifier(event)) return;
-      const items = [...node!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')];
+      if (
+        !menu ||
+        !mountedNode.contains(event.target as Node) ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229 ||
+        hasCommandModifier(event)
+      )
+        return;
+      const items = [
+        ...mountedNode.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
+      ];
       const index = items.indexOf(document.activeElement as HTMLButtonElement);
       if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
         event.preventDefault();
-        const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        const next =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? items.length - 1
+              : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
         items[next]?.focus();
       } else if (event.key === "Tab") {
-        anchor!.focus({ preventScroll: true });
+        trigger.focus({ preventScroll: true });
         closeAction.current();
       }
     }
     place();
-    node.querySelector<HTMLElement>(menu ? '[role="menuitem"]:not(:disabled)' : "input:not([disabled]), textarea:not([disabled]), [role=combobox]")?.focus({ preventScroll: true });
+    node
+      .querySelector<HTMLElement>(
+        menu
+          ? '[role="menuitem"]:not(:disabled)'
+          : "input:not([disabled]), textarea:not([disabled]), [role=combobox]"
+      )
+      ?.focus({ preventScroll: true });
     focusInside = node.contains(document.activeElement);
     const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(place);
     resize?.observe(body);
@@ -121,26 +149,35 @@ export function ActionPopover({
       window.visualViewport?.removeEventListener("resize", place);
       window.visualViewport?.removeEventListener("scroll", place);
       if (topLayer && node.matches(":popover-open")) node.hidePopover();
-      if (restoreFocus && focusInside && anchor.isConnected)
-        anchor.focus({ preventScroll: true });
+      if (restoreFocus && focusInside && anchor.isConnected) anchor.focus({ preventScroll: true });
     };
   }, [anchor, host, menu, placement, align, preferredWidth, topLayer]);
 
   if (!anchor || !host) return null;
   return createPortal(
-    <div ref={surface} popover={topLayer ? "manual" : undefined} className={`alloy-action-popover${menu ? " alloy-action-menu" : ""}${className ? ` ${className}` : ""}`} role={menu ? "menu" : "dialog"} aria-modal={menu ? undefined : false} aria-label={menu ? title : undefined} aria-labelledby={menu ? undefined : titleId}>
+    <div
+      ref={surface}
+      popover={topLayer ? "manual" : undefined}
+      className={`alloy-action-popover${menu ? " alloy-action-menu" : ""}${className ? ` ${className}` : ""}`}
+      role={menu ? "menu" : "dialog"}
+      aria-modal={menu ? undefined : false}
+      aria-label={menu ? title : undefined}
+      aria-labelledby={menu ? undefined : titleId}
+    >
       <div ref={scroller} className="alloy-action-popover-scroll">
         <div ref={content} className="alloy-action-popover-content">
-          {!menu && <header>
-            <h2 id={titleId}>{title}</h2>
-            <button type="button" className="alloy-icon" onClick={close} aria-label="Close">
-              <X size={18} />
-            </button>
-          </header>}
+          {!menu && (
+            <header>
+              <h2 id={titleId}>{title}</h2>
+              <button type="button" className="alloy-icon" onClick={close} aria-label="Close">
+                <X size={18} />
+              </button>
+            </header>
+          )}
           {children}
         </div>
       </div>
     </div>,
-    host,
+    host
   );
 }

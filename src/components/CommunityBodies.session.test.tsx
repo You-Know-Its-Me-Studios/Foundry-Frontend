@@ -63,7 +63,7 @@ async function render(overrides: Record<string, unknown> = {}) {
 }
 it("keeps an earlier cancellation/refund truthful while allowing deliberate new registration when authoritative booking is open", async () => {
   const perform = await render();
-  expect(host.textContent).toContain("Previous Registration Cancelled");
+  expect(host.textContent).toContain("Previous Registration Canceled");
   expect(host.textContent).toContain("refund is pending confirmation");
   const button = Array.from(host.querySelectorAll("button")).find(
     (item) => item.textContent === "Register Again Free",
@@ -79,7 +79,7 @@ it("does not offer re-registration for a host-cancelled event", async () => {
     booking: { state: "closed" },
   });
   expect(host.textContent).toContain(
-    "Bookings are closed because the host cancelled",
+    "Bookings are closed because the host canceled",
   );
   expect(host.textContent).not.toContain("Register Again Free");
 });

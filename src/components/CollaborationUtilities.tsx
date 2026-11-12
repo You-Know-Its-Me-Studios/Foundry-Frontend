@@ -4,40 +4,67 @@ import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { isLocalMockMode } from "../services/api";
-import { Badge, DateLabel, ErrorBox, Field, Pending } from "./ui";
+import { Badge, DateLabel, ErrorBox, Field } from "./ui";
 import { DataState, recordPath, label } from "./ExpansionUI";
-export function useEngagementTracking(
-  kind: "profile" | "project",
-  id?: string,
-) {
+export function useEngagementTracking(kind: "profile" | "project", id?: string) {
   const person = usePerson();
   useEffect(() => {
     if (!isLocalMockMode && id && person)
       void expansionServices.analytics.view(kind, id).catch(() => {});
   }, [kind, id, person?.id]);
 }
-export function Freshness({
-  personId,
-  projectId,
-}: {
-  personId?: string;
-  projectId?: string;
-}) {
-  const { data, refresh } = useApp(), person = usePerson(), task = useTask();
-  const record = personId ? data.profiles.find(p => p.id === personId) : data.projects.find(p => p.id === projectId);
+export function Freshness({ personId, projectId }: { personId?: string; projectId?: string }) {
+  const { data, refresh } = useApp(),
+    person = usePerson(),
+    task = useTask();
+  const record = personId
+    ? data.profiles.find(p => p.id === personId)
+    : data.projects.find(p => p.id === projectId);
   if (isLocalMockMode || !record) return null;
   const project = projectId ? data.projects.find(p => p.id === projectId) : undefined;
-  return <div className="freshness small">
-    {record.updatedAt && <span>Last Activity <DateLabel value={record.updatedAt} /></span>}
-    {project && <><span>Recruitment Reconfirmed {project.recruitmentConfirmedAt ? <DateLabel value={project.recruitmentConfirmedAt} /> : "Not Yet"}</span>{project.ownerId === person?.id && <button type="button" className="text-link" disabled={task.pending} onClick={() => void task.run(async () => { await expansionServices.collaboration.reconfirmProject(project.id); await refresh(); })}>Reconfirm Recruitment</button>}</>}
-    <ErrorBox error={task.error} />
-  </div>;
+  return (
+    <div className="freshness small">
+      {record.updatedAt && (
+        <span>
+          Last Activity <DateLabel value={record.updatedAt} />
+        </span>
+      )}
+      {project && (
+        <>
+          <span>
+            Recruitment Reconfirmed{" "}
+            {project.recruitmentConfirmedAt ? (
+              <DateLabel value={project.recruitmentConfirmedAt} />
+            ) : (
+              "Not Yet"
+            )}
+          </span>
+          {project.ownerId === person?.id && (
+            <button
+              type="button"
+              className="text-link"
+              disabled={task.pending}
+              onClick={() =>
+                void task.run(async () => {
+                  await expansionServices.collaboration.reconfirmProject(project.id);
+                  await refresh();
+                })
+              }
+            >
+              Reconfirm Recruitment
+            </button>
+          )}
+        </>
+      )}
+      <ErrorBox error={task.error} />
+    </div>
+  );
 }
 
 export function CommunityModeration() {
   const [page, setPage] = useState(1);
   const state = useExpansion(`community-moderation:${page}`, async () =>
-      isLocalMockMode ? undefined : expansionServices.moderation.list(page),
+      isLocalMockMode ? undefined : expansionServices.moderation.list(page)
     ),
     task = useTask(),
     [notes, setNotes] = useState<Record<string, string>>({});
@@ -45,16 +72,26 @@ export function CommunityModeration() {
   return (
     <section className="community-moderation">
       <h2>Learning, Products & Community Reports</h2>
-      <Link className="text-link" to="/moderation/courses">Course Reports</Link>
+      <Link className="text-link" to="/moderation/courses">
+        Course Reports
+      </Link>
       <DataState
-        loading={state.loading} hasData={state.data !== undefined}
+        loading={state.loading}
+        hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
         {state.data?.items.length ? (
-          state.data.items.map((r) => (
+          state.data.items.map(r => (
             <article className="panel" key={r.id}>
-              <Link className="text-link" to={r.kind === "courses" || r.kind === "courseReviews" ? `/moderation/courses/${encodeURIComponent(r.courseId || r.targetId)}?report=${encodeURIComponent(r.id)}` : recordPath(r.kind, r.targetId)}>
+              <Link
+                className="text-link"
+                to={
+                  r.kind === "courses" || r.kind === "courseReviews"
+                    ? `/moderation/courses/${encodeURIComponent(r.courseId || r.targetId)}?report=${encodeURIComponent(r.id)}`
+                    : recordPath(r.kind, r.targetId)
+                }
+              >
                 Open Reported Listing
               </Link>
               <Badge>{label(r.status)}</Badge>
@@ -66,29 +103,21 @@ export function CommunityModeration() {
                       minLength={10}
                       rows={3}
                       value={notes[r.id] || ""}
-                      onChange={(e) =>
-                        setNotes({ ...notes, [r.id]: e.target.value })
-                      }
+                      onChange={e => setNotes({ ...notes, [r.id]: e.target.value })}
                     />
                   </Field>
                   <div className="actions">
                     {[
                       ["dismissed", "Dismiss Report"],
-                      ["hidden", "Hide Listing"],
+                      ["hidden", "Hide Listing"]
                     ].map(([outcome, title]) => (
                       <button
                         className={`button ${outcome === "hidden" ? "danger" : "subtle"}`}
                         key={outcome}
-                        disabled={
-                          task.pending || (notes[r.id] || "").trim().length < 10
-                        }
+                        disabled={task.pending || (notes[r.id] || "").trim().length < 10}
                         onClick={() =>
                           void task.run(async () => {
-                            await expansionServices.moderation.resolve(
-                              r.id,
-                              outcome,
-                              notes[r.id],
-                            );
+                            await expansionServices.moderation.resolve(r.id, outcome, notes[r.id]);
                             await state.refresh();
                           })
                         }

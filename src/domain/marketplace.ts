@@ -518,6 +518,6 @@ export interface MarketLibrary {
     files: Pick<MarketFile, "id" | "name" | "size" | "platform" | "purpose">[];
   }[];
   orders: MarketOrder[];
-  legacyOrders: any[];
+  legacyOrders: { id: string; targetId: string; quote?: { title?: string } }[];
   demo: boolean;
 }

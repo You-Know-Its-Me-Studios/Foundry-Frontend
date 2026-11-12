@@ -7,7 +7,7 @@ const fixture=vi.hoisted(()=>({ready:false,countries:undefined as string[]|undef
 vi.mock("react-router-dom",()=>({useBeforeUnload:()=>{},useBlocker:()=>({state:"unblocked"})}));
 vi.mock("../app/state",()=>({useApp:()=>({data:{session:{profileId:"seller"}},application:"foundry"}),usePerson:()=>({id:"seller"}),useTask:()=>{
  const [pending,setPending]=useState(false),[error,setError]=useState<ServiceError>();const lock=useRef(false);
- return {pending,error,clearError:()=>setError(undefined),run:async(fn:()=>Promise<unknown>)=>{if(lock.current)return;lock.current=true;setPending(true);setError(undefined);try{return await fn();}catch(e){setError(e instanceof ServiceError?e:new ServiceError("STORAGE",String(e)));}finally{lock.current=false;setPending(false);}}};
+ return {pending,error,clearError:()=>setError(undefined),run:async(fn:()=>Promise<unknown>)=>{if(lock.current)return undefined;lock.current=true;setPending(true);setError(undefined);try{return await fn();}catch(e){setError(e instanceof ServiceError?e:new ServiceError("STORAGE",String(e)));}finally{lock.current=false;setPending(false);}return undefined;}};
 }}));
 vi.mock("../app/expansion",()=>({useExpansion:(key:string)=>key==="market-seller-countries"?{data:fixture.countries,loading:!fixture.countries&&!fixture.countryError,error:fixture.countryError,refresh:fixture.refresh}:{data:{ready:fixture.ready,identityReady:true,agreementReady:true,available:true,country:"",paymentStatus:"not-started"},loading:false,refresh:fixture.refresh}}));
 vi.mock("../services/marketplace",()=>({marketplaceServices:{saveStore:(...args:unknown[])=>fixture.save(...args),account:()=>fixture.account()}}));

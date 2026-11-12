@@ -2,23 +2,18 @@ import { ChallengeBody } from "../courses/ChallengeBody";
 import { LearningInstruction } from "../courses/LearningInstruction";
 import { FoundryRichText } from "./FoundryRichText";
 import { ResourceBody } from "../courses/ResourceReaderBody";
-import { PageNavigation } from "./PageNavigation";
-import { PricingCard } from "@/components/ui/bento-pricing";
 import { useState } from "react";
-import { isDemoMode } from "../services/api";
 import { Link, useNavigate } from "./ApplicationNavigation";
 import { ArrowRight, ArrowUpRight, CalendarBlank, Clock, Globe, Monitor, Tag } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
-import { expansionServices, useExpansion } from "../app/expansion";
+import { expansionServices } from "../app/expansion";
 import type { CommunityKind } from "../domain/expansion";
-import { Badge, DateLabel, Field } from "./ui";
+import { Badge, DateLabel } from "./ui";
 import {
   PurchaseButton,
   dollars,
   label,
   recordPath,
-  decimalCents,
-  DataState,
   ResourceCard,
 } from "./ExpansionUI";
 export function TextSection({
@@ -298,9 +293,6 @@ function ExtendedBody(props: any) {
     kind,
     r,
     own,
-    administrator,
-    open,
-    act,
     pending,
     button,
     perform,
@@ -309,8 +301,6 @@ function ExtendedBody(props: any) {
     app,
     navigate,
     task,
-    amount,
-    setAmount,
   } = props;
   if (kind === "crews")
     return (
@@ -732,11 +722,8 @@ function CommercialBody({
   own,
   administrator,
   button,
-  perform,
   task,
   pending,
-  amount,
-  setAmount,
 }: any) {
   if (kind === "campaigns")
     return (

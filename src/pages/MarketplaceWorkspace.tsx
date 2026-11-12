@@ -19,7 +19,6 @@ import {
 import type {
   MarketOrder,
   MarketSupport,
-  MarketProduct,
 } from "../domain/marketplace";
 import {
   PageHead,
@@ -36,8 +35,6 @@ import { DataState } from "../components/ExpansionUI";
 import {
   MarketAccess,
   MarketCapability,
-  MarketCard,
-  MarketLinks,
   marketLabel,
   money,
   marketFileSize,

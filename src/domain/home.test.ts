@@ -17,7 +17,7 @@ const project = (id: string, extra = {}) =>
     recruitment: "active",
     ...extra,
   }) as Project;
-it("selects one genuine public recruitment opportunity without leaking retained private, hidden or blocked-owner records", () => {
+it("selects genuine public recruitment opportunities with open seats", () => {
   const projects = [
     project("valid"),
     project("draft", { status: "draft" }),
@@ -34,15 +34,19 @@ it("selects one genuine public recruitment opportunity without leaking retained 
       id: `${p.id}-role`,
       projectId: p.id,
       status: "open",
+      seats: 1,
     })) as Role[];
   expect(
     homeProjects(projects, roles, ["blocked"]).map((p) => p.project.id),
-  ).toEqual(["valid"]);
+  ).toEqual(["valid", "interest"]);
   expect(
     homeProjects([project("interest", { recruitment: "interest" })], []).map(
       (p) => p.project.id,
     ),
-  ).toEqual(["interest"]);
+  ).toEqual([]);
+  expect(homeProjects([project("interest", { recruitment: "interest" })], [
+    { id: "interest-role", projectId: "interest", status: "open", seats: 1 },
+  ] as Role[]).map(({ project }) => project.id)).toEqual(["interest"]);
   expect(
     homeProjects([project("no-opening")], [
       { projectId: "no-opening", status: "closed" },

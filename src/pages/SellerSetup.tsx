@@ -8,7 +8,16 @@ import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market, type StoreInput } from "../services/marketplace";
 import type { MarketAccount, PublicMarketStore } from "../domain/marketplace";
 import { PageNavigation } from "../components/PageNavigation";
-import { Field, ErrorBox, Pending, DateLabel, Confirm, UploadField, MediaImage, Badge } from "../components/ui";
+import {
+  Field,
+  ErrorBox,
+  Pending,
+  DateLabel,
+  Confirm,
+  UploadField,
+  MediaImage,
+  Badge
+} from "../components/ui";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 
 const storeBlank: StoreInput = {
@@ -20,7 +29,7 @@ const storeBlank: StoreInput = {
   supportEmail: "",
   supportText: "",
   sellerDisclosure: "",
-  revision: 0,
+  revision: 0
 };
 export function StorefrontForm({
   store,
@@ -32,7 +41,7 @@ export function StorefrontForm({
   beforeSave,
   onPendingChange,
   fieldErrors = {},
-  setupError,
+  setupError
 }: {
   store?: PublicMarketStore;
   canCreate: boolean;
@@ -47,14 +56,25 @@ export function StorefrontForm({
 }) {
   const task = useTask(),
     [form, installForm] = useState<StoreInput>(storeBlank);
-  useEffect(() => { onPendingChange?.(task.pending); return () => onPendingChange?.(false); }, [task.pending, onPendingChange]);
+  useEffect(() => {
+    onPendingChange?.(task.pending);
+    return () => onPendingChange?.(false);
+  }, [task.pending, onPendingChange]);
   const dirty = useRef(false),
-    loadedId = useRef(store?.id), formElement = useRef<HTMLFormElement>(null), committed = useRef<PublicMarketStore | undefined>(store);
+    loadedId = useRef(store?.id),
+    formElement = useRef<HTMLFormElement>(null),
+    committed = useRef<PublicMarketStore | undefined>(store);
   const errors = { ...fieldErrors, ...(task.error?.fields || {}) };
-  const inlineFieldError = !!task.error && Object.keys(task.error.fields).length > 0 && Object.keys(task.error.fields).every(key => ["name", "handle"].includes(key));
+  const inlineFieldError =
+    !!task.error &&
+    Object.keys(task.error.fields).length > 0 &&
+    Object.keys(task.error.fields).every(key => ["name", "handle"].includes(key));
   useEffect(() => {
     const key = ["name", "handle"].find(key => task.error?.fields[key]);
-    if (key) formElement.current?.querySelector<HTMLElement>(`[data-field="${key}"] input, [data-field="${key}"] textarea`)?.focus();
+    if (key)
+      formElement.current
+        ?.querySelector<HTMLElement>(`[data-field="${key}"] input, [data-field="${key}"] textarea`)
+        ?.focus();
   }, [task.error]);
   const setForm = (value: SetStateAction<StoreInput>) => {
     dirty.current = true;
@@ -64,14 +84,17 @@ export function StorefrontForm({
       return next;
     });
   };
-  useEffect(() => { if (dirty.current) onDraftChange?.({ name: form.name, handle: form.handle }); }, [form.name, form.handle]);
+  useEffect(() => {
+    if (dirty.current) onDraftChange?.({ name: form.name, handle: form.handle });
+  }, [form.name, form.handle]);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      !onboarding && dirty.current &&
+      !onboarding &&
+      dirty.current &&
       (currentLocation.pathname !== nextLocation.pathname ||
-        currentLocation.search !== nextLocation.search),
+        currentLocation.search !== nextLocation.search)
   );
-  useBeforeUnload((e) => {
+  useBeforeUnload(e => {
     if (dirty.current) {
       e.preventDefault();
       e.returnValue = "";
@@ -95,9 +118,9 @@ export function StorefrontForm({
             supportText: store.supportText,
             sellerDisclosure: store.sellerDisclosure,
             revision: store.revision,
-            ...(onboarding ? initialDraft : {}),
+            ...(onboarding ? initialDraft : {})
           }
-        : { ...storeBlank, ...initialDraft },
+        : { ...storeBlank, ...initialDraft }
     );
   }, [store?.id, store?.revision]);
   if (!store && !canCreate) return null;
@@ -107,20 +130,34 @@ export function StorefrontForm({
         ref={formElement}
         id={onboarding ? "onboarding-storefront-form" : undefined}
         className="panel market-form"
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           void task.run(async () => {
             await beforeSave?.();
             let s: PublicMarketStore;
-            try { s = await market.saveStore({ ...form, revision: committed.current?.revision ?? form.revision }, committed.current?.id || store?.id); }
-            catch (cause) {
+            try {
+              s = await market.saveStore(
+                { ...form, revision: committed.current?.revision ?? form.revision },
+                committed.current?.id || store?.id
+              );
+            } catch (cause) {
               if (!onboarding || store) throw cause;
               // Validation/conflict responses are definite failures, not lost
               // creation responses. Preserve their field errors immediately.
-              if (cause instanceof ServiceError && !["STORAGE", "UNAVAILABLE"].includes(cause.code)) throw cause;
+              if (cause instanceof ServiceError && !["STORAGE", "UNAVAILABLE"].includes(cause.code))
+                throw cause;
               let current: MarketAccount;
-              try { current = await market.account(); } catch { throw cause; }
-              const committed = current.stores.find(candidate => candidate.permission === "owner" && candidate.handle === form.handle.trim() && candidate.name === form.name.trim());
+              try {
+                current = await market.account();
+              } catch {
+                throw cause;
+              }
+              const committed = current.stores.find(
+                candidate =>
+                  candidate.permission === "owner" &&
+                  candidate.handle === form.handle.trim() &&
+                  candidate.name === form.name.trim()
+              );
               if (!committed) throw cause;
               s = committed;
             }
@@ -130,9 +167,9 @@ export function StorefrontForm({
           });
         }}
       >
-        {!onboarding && <h2>
-          {store ? "Storefront Details" : "Your Storefront Name and Address"}
-        </h2>}
+        {!onboarding && (
+          <h2>{store ? "Storefront Details" : "Your Storefront Name and Address"}</h2>
+        )}
         <div className="form-grid">
           <Field label="Storefront Name" name="name" error={errors.name} required>
             <input
@@ -140,7 +177,7 @@ export function StorefrontForm({
               required
               minLength={2}
               maxLength={100}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={e => setForm({ ...form, name: e.target.value })}
             />
           </Field>
           <Field label="Storefront Handle" name="handle" error={errors.handle} required>
@@ -150,9 +187,7 @@ export function StorefrontForm({
               pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
               minLength={3}
               maxLength={60}
-              onChange={(e) =>
-                setForm({ ...form, handle: e.target.value.toLowerCase() })
-              }
+              onChange={e => setForm({ ...form, handle: e.target.value.toLowerCase() })}
             />
           </Field>
         </div>
@@ -166,9 +201,7 @@ export function StorefrontForm({
               <textarea
                 value={form.description}
                 maxLength={3000}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
+                onChange={e => setForm({ ...form, description: e.target.value })}
               />
             </Field>
             <div className="form-grid">
@@ -184,9 +217,7 @@ export function StorefrontForm({
                   destinationKey={`storefront-branding:${store?.id || "new"}`}
                   imageOnly
                   label="Storefront Branding"
-                  onStored={(id) =>
-                    setForm((v) => ({ ...v, brandingMediaId: id }))
-                  }
+                  onStored={id => setForm(v => ({ ...v, brandingMediaId: id }))}
                 />
                 <details>
                   <summary>Use an Image Link</summary>
@@ -194,9 +225,7 @@ export function StorefrontForm({
                     <input
                       value={form.brandingUrl}
                       type="url"
-                      onChange={(e) =>
-                        setForm({ ...form, brandingUrl: e.target.value })
-                      }
+                      onChange={e => setForm({ ...form, brandingUrl: e.target.value })}
                     />
                   </Field>
                 </details>
@@ -206,9 +235,7 @@ export function StorefrontForm({
                   value={form.website}
                   type="url"
                   placeholder="https://"
-                  onChange={(e) =>
-                    setForm({ ...form, website: e.target.value })
-                  }
+                  onChange={e => setForm({ ...form, website: e.target.value })}
                 />
               </Field>
               <Field
@@ -224,18 +251,14 @@ export function StorefrontForm({
                   type="email"
                   value={form.supportEmail}
                   required={store.visibility !== "private"}
-                  onChange={(e) =>
-                    setForm({ ...form, supportEmail: e.target.value })
-                  }
+                  onChange={e => setForm({ ...form, supportEmail: e.target.value })}
                 />
               </Field>
               <Field label="Support Arrangements">
                 <input
                   value={form.supportText}
                   maxLength={1500}
-                  onChange={(e) =>
-                    setForm({ ...form, supportText: e.target.value })
-                  }
+                  onChange={e => setForm({ ...form, supportText: e.target.value })}
                 />
               </Field>
             </div>
@@ -246,29 +269,47 @@ export function StorefrontForm({
               <textarea
                 value={form.sellerDisclosure}
                 maxLength={2000}
-                onChange={(e) =>
-                  setForm({ ...form, sellerDisclosure: e.target.value })
-                }
+                onChange={e => setForm({ ...form, sellerDisclosure: e.target.value })}
               />
             </Field>
           </>
         )}
-        <ErrorBox variant={onboarding ? "inline" : "section"} error={inlineFieldError || task.error?.message === setupError?.message ? undefined : task.error} />
-        {task.error && !Object.keys(task.error.fields).length && task.error.message !== setupError?.message && <button type="button" className="text-link" disabled={task.pending} onClick={() => {
-          if (task.error?.code === "CONFLICT") void task.run(async () => { const value = await market.account(); const current = value.stores.find(row => row.permission === "owner"); if (!current) throw new Error("Your storefront could not be loaded. Try again."); committed.current = current; installForm(previous => ({ ...previous, revision: current.revision })); });
-          else formElement.current?.requestSubmit();
-        }}>{task.error.code === "CONFLICT" ? "Reload Storefront" : "Retry"}</button>}
-        {!onboarding && <>
-        <button className="button" disabled={task.pending}>
-          {task.pending ? (
-            <Pending />
-          ) : store ? (
-            "Save Storefront Changes"
-          ) : (
-            "Create Storefront"
+        <ErrorBox
+          variant={onboarding ? "inline" : "section"}
+          error={
+            inlineFieldError || task.error?.message === setupError?.message ? undefined : task.error
+          }
+        />
+        {task.error &&
+          !Object.keys(task.error.fields).length &&
+          task.error.message !== setupError?.message && (
+            <button
+              type="button"
+              className="text-link"
+              disabled={task.pending}
+              onClick={() => {
+                if (task.error?.code === "CONFLICT")
+                  void task.run(async () => {
+                    const value = await market.account();
+                    const current = value.stores.find(row => row.permission === "owner");
+                    if (!current)
+                      throw new Error("Your storefront could not be loaded. Try again.");
+                    committed.current = current;
+                    installForm(previous => ({ ...previous, revision: current.revision }));
+                  });
+                else formElement.current?.requestSubmit();
+              }}
+            >
+              {task.error.code === "CONFLICT" ? "Reload Storefront" : "Retry"}
+            </button>
           )}
-        </button>
-        </>}
+        {!onboarding && (
+          <>
+            <button className="button" disabled={task.pending}>
+              {task.pending ? <Pending /> : store ? "Save Storefront Changes" : "Create Storefront"}
+            </button>
+          </>
+        )}
         {store && !onboarding && (
           <Link className="text-link" to={`/stores/${store.id}`}>
             View Storefront
@@ -291,37 +332,201 @@ export function StorefrontForm({
   );
 }
 
-export function SellerPaymentSetup({ readiness, beforeStart, application, profileId, onboarding = false, setupError }: { readiness: ReturnType<typeof useExpansion<Awaited<ReturnType<typeof market.sellerReadiness>>>>; beforeStart?: () => Promise<void>; application: string; profileId: string | null; onboarding?: boolean; setupError?: Error }) {
-  const countries = useExpansion("market-seller-countries", () => market.countries(), { maxAge: 3600000 });
+export function SellerPaymentSetup({
+  readiness,
+  beforeStart,
+  application,
+  profileId,
+  onboarding = false,
+  setupError
+}: {
+  readiness: ReturnType<typeof useExpansion<Awaited<ReturnType<typeof market.sellerReadiness>>>>;
+  beforeStart?: () => Promise<void>;
+  application: string;
+  profileId: string | null;
+  onboarding?: boolean;
+  setupError?: Error;
+}) {
+  const countries = useExpansion("market-seller-countries", () => market.countries(), {
+    maxAge: 3600000
+  });
   const [country, setCountry] = useState("");
-  const task = useTask(), scope = `${application}:${profileId}`, latestScope = useRef(scope);
+  const task = useTask(),
+    scope = `${application}:${profileId}`,
+    latestScope = useRef(scope);
   latestScope.current = scope;
-  useEffect(() => { latestScope.current = scope; const refresh = () => { if (document.visibilityState !== "hidden") void readiness.refresh({ background: true }); }; window.addEventListener("focus", refresh); document.addEventListener("visibilitychange", refresh); return () => { latestScope.current = ""; window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); }; }, [scope]);
-  const value = readiness.data, selectedCountry = value?.country || country;
+  useEffect(() => {
+    latestScope.current = scope;
+    const refresh = () => {
+      if (document.visibilityState !== "hidden") void readiness.refresh({ background: true });
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      latestScope.current = "";
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [scope]);
+  const value = readiness.data,
+    selectedCountry = value?.country || country;
   if (onboarding && value?.ready) return null;
-  return <section className="panel market-form">
-    {!onboarding && <><div className="section-heading"><h2>Payment Setup</h2>{value && <Badge>{value.paymentStatus === "ready" ? "Ready for Paid Products" : "Setup Required"}</Badge>}</div>
-    <p>Needed before you publish paid products. Free products don’t need payment setup.</p></>}
-    {readiness.loading && !value && <SectionLoader label="Checking Seller Setup…" />}
-    <ErrorBox variant={onboarding ? "inline" : "section"} error={readiness.error} retry={() => void readiness.refresh()} />
-    {value && <><ul><li>Identity: {value.identityReady ? "Verified" : "Verification Required"}</li><li>Seller agreement: {value.agreementReady ? "Current Agreement Signed" : "Acceptance Required"}</li><li>Payments: {value.paymentStatus === "ready" ? "Ready" : value.paymentStatus === "not-started" ? "Not Set Up" : value.paymentState === "pending-verification" ? "Pending Verification" : value.paymentState === "information-required" || value.paymentStatus === "restricted" ? "Information Required" : "Setup Incomplete"}</li></ul>
-      {!value.agreementReady && <p>Review and sign the current Marketplace Seller Agreement after verification.</p>}
-      {!value.ready && <>
-        {!value.available && <p className="info-box">Seller payment setup is currently unavailable. Your identity and agreement state are preserved; retry status later.</p>}
-        {!value.country && <Field label="Seller Country" required hint="Choose the country for the seller payment account."><select value={country} aria-busy={countries.loading} onChange={event => setCountry(event.target.value)} disabled={task.pending || countries.loading || !!countries.error || !countries.data?.length || !value.identityReady || !value.agreementReady || !value.available}><option value="">{countries.loading ? "Loading Countries…" : countries.error ? "Countries Unavailable" : "Select Country"}</option>{country && !countries.data?.includes(country) && <option value={country}>{new Intl.DisplayNames(["en"], { type: "region" }).of(country) || country}</option>}{countries.data?.map(code => <option key={code} value={code}>{new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code}</option>)}</select></Field>}
-        <ErrorBox variant={onboarding ? "inline" : "section"} error={countries.error} retry={() => void countries.refresh()} />
-        <button className="button" disabled={task.pending || !!readiness.error || !value.identityReady || !value.agreementReady || !value.available || (!value.country && (!!countries.error || !countries.data?.includes(selectedCountry))) || !selectedCountry} onClick={() => void task.run(async () => { const requestedScope = latestScope.current; await openStripeWindow(async () => { await beforeStart?.(); return market.setupSeller(selectedCountry); }, () => requestedScope === latestScope.current); void readiness.refresh({ background: true }); })}>{task.pending ? <Pending label="Opening Stripe…" /> : value.paymentStatus === "not-started" ? "Set Up Payments" : "Continue Setup"}</button>
-      </>}
-      <button className="button subtle" disabled={task.pending || readiness.loading} onClick={() => void readiness.refresh()}>Refresh Seller Setup Status</button>
-    </>}
-    <ErrorBox variant={onboarding ? "inline" : "section"} error={task.error?.message === setupError?.message ? undefined : task.error} />
-  </section>;
+  return (
+    <section className="panel market-form">
+      {!onboarding && (
+        <>
+          <div className="section-heading">
+            <h2>Payment Setup</h2>
+            {value && (
+              <Badge>
+                {value.paymentStatus === "ready" ? "Ready for Paid Products" : "Setup Required"}
+              </Badge>
+            )}
+          </div>
+          <p>Needed before you publish paid products. Free products don’t need payment setup.</p>
+        </>
+      )}
+      {readiness.loading && !value && <SectionLoader label="Checking Seller Setup…" />}
+      <ErrorBox
+        variant={onboarding ? "inline" : "section"}
+        error={readiness.error}
+        retry={() => void readiness.refresh()}
+      />
+      {value && (
+        <>
+          <ul>
+            <li>Identity: {value.identityReady ? "Verified" : "Verification Required"}</li>
+            <li>
+              Seller agreement:{" "}
+              {value.agreementReady ? "Current Agreement Signed" : "Acceptance Required"}
+            </li>
+            <li>
+              Payments:{" "}
+              {value.paymentStatus === "ready"
+                ? "Ready"
+                : value.paymentStatus === "not-started"
+                  ? "Not Set Up"
+                  : value.paymentState === "pending-verification"
+                    ? "Pending Verification"
+                    : value.paymentState === "information-required" ||
+                        value.paymentStatus === "restricted"
+                      ? "Information Required"
+                      : "Setup Incomplete"}
+            </li>
+          </ul>
+          {!value.agreementReady && (
+            <p>Review and sign the current Marketplace Seller Agreement after verification.</p>
+          )}
+          {!value.ready && (
+            <>
+              {!value.available && (
+                <p className="info-box">
+                  Seller payment setup is currently unavailable. Your identity and agreement state
+                  are preserved; retry status later.
+                </p>
+              )}
+              {!value.country && (
+                <Field
+                  label="Seller Country"
+                  required
+                  hint="Choose the country for the seller payment account."
+                >
+                  <select
+                    value={country}
+                    aria-busy={countries.loading}
+                    onChange={event => setCountry(event.target.value)}
+                    disabled={
+                      task.pending ||
+                      countries.loading ||
+                      !!countries.error ||
+                      !countries.data?.length ||
+                      !value.identityReady ||
+                      !value.agreementReady ||
+                      !value.available
+                    }
+                  >
+                    <option value="">
+                      {countries.loading
+                        ? "Loading Countries…"
+                        : countries.error
+                          ? "Countries Unavailable"
+                          : "Select Country"}
+                    </option>
+                    {country && !countries.data?.includes(country) && (
+                      <option value={country}>
+                        {new Intl.DisplayNames(["en"], { type: "region" }).of(country) || country}
+                      </option>
+                    )}
+                    {countries.data?.map(code => (
+                      <option key={code} value={code}>
+                        {new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              <ErrorBox
+                variant={onboarding ? "inline" : "section"}
+                error={countries.error}
+                retry={() => void countries.refresh()}
+              />
+              <button
+                className="button"
+                disabled={
+                  task.pending ||
+                  !!readiness.error ||
+                  !value.identityReady ||
+                  !value.agreementReady ||
+                  !value.available ||
+                  (!value.country &&
+                    (!!countries.error || !countries.data?.includes(selectedCountry))) ||
+                  !selectedCountry
+                }
+                onClick={() =>
+                  void task.run(async () => {
+                    const requestedScope = latestScope.current;
+                    await openStripeWindow(
+                      async () => {
+                        await beforeStart?.();
+                        return market.setupSeller(selectedCountry);
+                      },
+                      () => requestedScope === latestScope.current
+                    );
+                    void readiness.refresh({ background: true });
+                  })
+                }
+              >
+                {task.pending ? (
+                  <Pending label="Opening Stripe…" />
+                ) : value.paymentStatus === "not-started" ? (
+                  "Set Up Payments"
+                ) : (
+                  "Continue Setup"
+                )}
+              </button>
+            </>
+          )}
+          <button
+            className="button subtle"
+            disabled={task.pending || readiness.loading}
+            onClick={() => void readiness.refresh()}
+          >
+            Refresh Seller Setup Status
+          </button>
+        </>
+      )}
+      <ErrorBox
+        variant={onboarding ? "inline" : "section"}
+        error={task.error?.message === setupError?.message ? undefined : task.error}
+      />
+    </section>
+  );
 }
 export function SellerIdentity({
   account,
   onSaved,
   onboarding = false,
-  onPendingChange,
+  onPendingChange
 }: {
   account: MarketAccount;
   onSaved: () => Promise<void>;
@@ -332,75 +537,126 @@ export function SellerIdentity({
     task = useTask(),
     { account: sharedAccount } = useApp(),
     v = account.verification,
-    verified = account.demo
-      ? v.verified
-      : sharedAccount?.identityVerified === true,
+    verified = account.demo ? v.verified : sharedAccount?.identityVerified === true,
     eligible = verified && account.sellerEligibility?.allowed !== false;
-  useEffect(() => { onPendingChange?.(task.pending); return () => onPendingChange?.(false); }, [task.pending, onPendingChange]);
-  const sign = () => { if (task.pending || !eligible || !consent) return; void task.run(async () => { await market.sign(account.agreement, account.consent); setConsent(false); await onSaved(); }); };
+  useEffect(() => {
+    onPendingChange?.(task.pending);
+    return () => onPendingChange?.(false);
+  }, [task.pending, onPendingChange]);
+  const sign = () => {
+    if (task.pending || !eligible || !consent) return;
+    void task.run(async () => {
+      await market.sign(account.agreement, account.consent);
+      setConsent(false);
+      await onSaved();
+    });
+  };
   useEffect(() => {
     setConsent(false);
   }, [account.agreement.digest, sharedAccount?.identityStatus]);
   return (
-    <section className="panel market-form"><form id={onboarding ? "onboarding-seller-agreement" : undefined} onSubmit={event => { event.preventDefault(); sign(); }}>
-      {!onboarding && <h2>Seller Identity & Agreement</h2>}
-      <h3>{account.agreement.title}</h3>
-      <a className="text-link" href={market.agreementUrl()} download>
-        Download Seller Agreement
-      </a>
-      <p className="small">
-        Version {account.agreement.version} · Effective{" "}
-        <DateLabel value={account.agreement.effectiveAt} />
-      </p>
-      <p>
-        <Link
-          className="text-link"
-          to="/marketplace/seller-agreement"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Read the Seller Agreement
-        </Link>
-      </p>
-      {account.sellerEligibility?.allowed === false && (
-        <p className="info-box" role="status">
-          {account.sellerEligibility.reason}
-        </p>
-      )}
-      {!verified && (
+    <section className="panel market-form">
+      <form
+        id={onboarding ? "onboarding-seller-agreement" : undefined}
+        onSubmit={event => {
+          event.preventDefault();
+          sign();
+        }}
+      >
+        {!onboarding && <h2>Seller Identity & Agreement</h2>}
+        <h3>{account.agreement.title}</h3>
+        <a className="text-link" href={market.agreementUrl()} download>
+          Download Seller Agreement
+        </a>
         <p className="small">
-          Complete identity verification to sign the seller agreement.
+          Version {account.agreement.version} · Effective{" "}
+          <DateLabel value={account.agreement.effectiveAt} />
         </p>
-      )}
-      {!account.agreementSigned ? (
-        <>
-          <label className="checkbox-label market-consent">
-            <input
-              type="checkbox"
-              required={onboarding}
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              disabled={!eligible || task.pending}
-            />
-            {account.consent}
-          </label>
-          {!onboarding && <button type="button" className="button" disabled={task.pending || !eligible || !consent} onClick={sign}>{task.pending ? <Pending /> : "Sign Seller Agreement"}</button>}
-        </>
-      ) : (
-        <p className="info-box">Marketplace Seller Agreement Signed</p>
-      )}
-      {(account.signatures.length > 0 || !!account.pages?.signatures?.total) && <SignatureHistory />}
-      <ErrorBox variant={onboarding ? "inline" : "section"} error={task.error} />
-    </form></section>
+        <p>
+          <Link
+            className="text-link"
+            to="/marketplace/seller-agreement"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read the Seller Agreement
+          </Link>
+        </p>
+        {account.sellerEligibility?.allowed === false && (
+          <p className="info-box" role="status">
+            {account.sellerEligibility.reason}
+          </p>
+        )}
+        {!verified && (
+          <p className="small">Complete identity verification to sign the seller agreement.</p>
+        )}
+        {!account.agreementSigned ? (
+          <>
+            <label className="checkbox-label market-consent">
+              <input
+                type="checkbox"
+                required={onboarding}
+                checked={consent}
+                onChange={e => setConsent(e.target.checked)}
+                disabled={!eligible || task.pending}
+              />
+              {account.consent}
+            </label>
+            {!onboarding && (
+              <button
+                type="button"
+                className="button"
+                disabled={task.pending || !eligible || !consent}
+                onClick={sign}
+              >
+                {task.pending ? <Pending /> : "Sign Seller Agreement"}
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="info-box">Marketplace Seller Agreement Signed</p>
+        )}
+        {(account.signatures.length > 0 || !!account.pages?.signatures?.total) && (
+          <SignatureHistory />
+        )}
+        <ErrorBox variant={onboarding ? "inline" : "section"} error={task.error} />
+      </form>
+    </section>
   );
 }
 function SignatureHistory() {
-  const [open, setOpen] = useState(false), [page, setPage] = useState(1);
-  const state = useExpansion(`market-signatures:${page}`, () => market.account({ collection: "signatures", page, pageSize: 20 }), { enabled: open });
-  return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>Signed Seller Agreement History</summary>
-    <ErrorBox error={state.error} />{state.error && <button type="button" className="text-link" onClick={() => void state.refresh()}>Retry Agreements</button>}
-    {state.loading && <p><InlineLoader status label="Loading Agreements…" /></p>}
-    {state.data?.signatures.map(signature => <p key={signature.id}><a className="text-link" href={market.signatureUrl(signature.id)}>Download Version {signature.version}</a> <DateLabel value={signature.signedAt} /></p>)}
-    {state.data?.pages?.signatures && <PageNavigation {...state.data.pages.signatures} pending={state.loading} onPage={setPage} />}
-  </details>;
+  const [open, setOpen] = useState(false),
+    [page, setPage] = useState(1);
+  const state = useExpansion(
+    `market-signatures:${page}`,
+    () => market.account({ collection: "signatures", page, pageSize: 20 }),
+    { enabled: open }
+  );
+  return (
+    <details onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary>Signed Seller Agreement History</summary>
+      <ErrorBox error={state.error} />
+      {state.error && (
+        <button type="button" className="text-link" onClick={() => void state.refresh()}>
+          Retry Agreements
+        </button>
+      )}
+      {state.loading && (
+        <p>
+          <InlineLoader status label="Loading Agreements…" />
+        </p>
+      )}
+      {state.data?.signatures.map(signature => (
+        <p key={signature.id}>
+          <a className="text-link" href={market.signatureUrl(signature.id)}>
+            Download Version {signature.version}
+          </a>{" "}
+          <DateLabel value={signature.signedAt} />
+        </p>
+      ))}
+      {state.data?.pages?.signatures && (
+        <PageNavigation {...state.data.pages.signatures} pending={state.loading} onPage={setPage} />
+      )}
+    </details>
+  );
 }

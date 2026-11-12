@@ -1,9 +1,20 @@
 import { openStripeWindow } from "../services/stripe-window";
-import { FeatureGate, UpgradeLink, UsageWarnings, useMembership, useUpgradeDraft } from "../components/MembershipTools";
+import {
+  FeatureGate,
+  UpgradeLink,
+  UsageWarnings,
+  useMembership,
+  useUpgradeDraft
+} from "../components/MembershipTools";
 import { request } from "../services/api";
 import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { fileReady, inspectionFailed, inspectionNeedsReview, fileInspectionLabel } from "../domain/file-inspection";
+import {
+  fileReady,
+  inspectionFailed,
+  inspectionNeedsReview,
+  fileInspectionLabel
+} from "../domain/file-inspection";
 import { fileApi } from "../files/api";
 import { DotsThree, Storefront, Package } from "@phosphor-icons/react";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
@@ -15,7 +26,6 @@ import { StorefrontForm } from "./SellerSetup";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
 import { PersonSelect } from "../components/PersonSelect";
 import { mergeView } from "../app/data";
-import { buttonVariants } from "@/components/ui/button";
 import { StorePayouts } from "../components/StorePayouts";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -23,17 +33,14 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useIdentitySync } from "../app/identity";
-import {
-  marketplaceServices as market,
-  type MarketBilling,
-} from "../services/marketplace";
+import { marketplaceServices as market } from "../services/marketplace";
 import {
   MARKET_CATEGORIES,
   type MarketProductInput,
   type MarketProduct,
   type MarketRelease,
   type MarketDiscount,
-  type PublicMarketStore,
+  type PublicMarketStore
 } from "../domain/marketplace";
 import {
   PageHead,
@@ -44,27 +51,34 @@ import {
   Pending,
   DateLabel,
   Confirm,
-  Modal,
-  UploadField,
-  MediaImage,
+  MediaImage
 } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import {
-  MarketCheckout,
-  MarketLinks,
   MarketAccess,
   marketLabel,
   money,
   marketFileSize,
-  productPrice,
+  productPrice
 } from "../components/MarketplaceUI";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
+const dependencyKeys = new WeakMap<object, string>();
+function dependencyKey(dependency: object) {
+  let key = dependencyKeys.get(dependency);
+  if (!key) {
+    key = crypto.randomUUID();
+    dependencyKeys.set(dependency, key);
+  }
+  return key;
+}
+function editedDependency<T extends object>(current: T, next: T): T {
+  dependencyKeys.set(next, dependencyKey(current));
+  return next;
+}
 function localDateTime(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
-    ? new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16)
+    ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
     : "";
 }
 export function MarketplaceStudio() {
@@ -76,8 +90,8 @@ export function MarketplaceStudio() {
       () =>
         market.account({
           page: Math.max(1, Number(params.get("storePage")) || 1),
-          targetId: params.get("store") || undefined,
-        }),
+          targetId: params.get("store") || undefined
+        })
     ),
     task = useTask();
   useEffect(() => {
@@ -88,12 +102,11 @@ export function MarketplaceStudio() {
         await state.refresh();
       });
   }, [params.get("order")]);
-  const creating =
-    params.get("create") === "true" && !state.data?.storeSummary?.owned;
+  const creating = params.get("create") === "true" && !state.data?.storeSummary?.owned;
   const selected = creating
       ? undefined
       : state.data?.selectedStore ||
-        state.data?.stores.find((s) => s.id === params.get("store")) ||
+        state.data?.stores.find(s => s.id === params.get("store")) ||
         state.data?.stores[0],
     tab = params.get("tab") || (selected ? "products" : "setup");
   const select = (key: string, value: string) => {
@@ -128,22 +141,18 @@ export function MarketplaceStudio() {
             <Link className="button subtle" to="/marketplace">
               Browse Marketplace
             </Link>
-            {selected?.permission === "manager" &&
-              !state.data?.storeSummary?.owned && (
-                <Link className="text-link" to="/marketplace/sell">
-                  Start Your Own Storefront
-                </Link>
-              )}
+            {selected?.permission === "manager" && !state.data?.storeSummary?.owned && (
+              <Link className="text-link" to="/marketplace/sell">
+                Start Your Own Storefront
+              </Link>
+            )}
           </>
         }
       />
       {identitySync.error && (
         <p className="error-box" role="alert">
           {identitySync.error}{" "}
-          <button
-            className="text-link"
-            onClick={() => void identitySync.retry()}
-          >
+          <button className="text-link" onClick={() => void identitySync.retry()}>
             Retry Status Update
           </button>
         </p>
@@ -157,9 +166,7 @@ export function MarketplaceStudio() {
         {state.data && (
           <>
             {state.data.demo && (
-              <p className="demo-note">
-                Demo Storefront · Simulated Identity and Payments
-              </p>
+              <p className="demo-note">Demo Storefront · Simulated Identity and Payments</p>
             )}
             {selected && selected.permission !== "visitor" && (
               <header className="commerce-store-identity">
@@ -170,10 +177,7 @@ export function MarketplaceStudio() {
                       alt={`${selected.name} branding`}
                     />
                   ) : selected.brandingUrl ? (
-                    <img
-                      src={selected.brandingUrl}
-                      alt={`${selected.name} branding`}
-                    />
+                    <img src={selected.brandingUrl} alt={`${selected.name} branding`} />
                   ) : (
                     <Storefront size={38} />
                   )}
@@ -190,55 +194,45 @@ export function MarketplaceStudio() {
                     <p>Draft Storefront · Complete setup before publishing.</p>
                   )}
                 </div>
-                <Link
-                  className="button subtle"
-                  to={`/stores/${selected.handle}`}
-                >
+                <Link className="button subtle" to={`/stores/${selected.handle}`}>
                   {selected.visibility === "private"
                     ? "Preview Storefront"
                     : "View Public Storefront"}
                 </Link>
               </header>
             )}
-            {selected?.visibility === "private" &&
-              selected.permission === "owner" && (
-                <section className="panel">
-                  <h2>Complete Your Seller Setup</h2>
-                  <p>
-                    Add your storefront details, verify your identity and sign
-                    the seller agreement before publishing.
-                  </p>
-                  <button
-                    className="button"
-                    disabled={task.pending}
-                    onClick={() =>
-                      void task.run(async () => {
-                        await market.publishStore(selected.id);
-                        await state.refresh();
-                      })
-                    }
-                  >
-                    Publish Storefront
-                  </button>
-                </section>
-              )}
-            {(state.data.pages?.stores?.total || state.data.stores.length) >
-              1 && (
-              <Field label="Manage Storefront">
-                <select
-                  value={selected?.id || ""}
-                  onChange={(e) => select("store", e.target.value)}
+            {selected?.visibility === "private" && selected.permission === "owner" && (
+              <section className="panel">
+                <h2>Complete Your Seller Setup</h2>
+                <p>
+                  Add your storefront details, verify your identity and sign the seller agreement
+                  before publishing.
+                </p>
+                <button
+                  className="button"
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(async () => {
+                      await market.publishStore(selected.id);
+                      await state.refresh();
+                    })
+                  }
                 >
+                  Publish Storefront
+                </button>
+              </section>
+            )}
+            {(state.data.pages?.stores?.total || state.data.stores.length) > 1 && (
+              <Field label="Manage Storefront">
+                <select value={selected?.id || ""} onChange={e => select("store", e.target.value)}>
                   {[
                     ...new Map(
                       [
-                        ...(state.data.selectedStore
-                          ? [state.data.selectedStore]
-                          : []),
-                        ...state.data.stores,
-                      ].map((store) => [store.id, store]),
-                    ).values(),
-                  ].map((s) => (
+                        ...(state.data.selectedStore ? [state.data.selectedStore] : []),
+                        ...state.data.stores
+                      ].map(store => [store.id, store])
+                    ).values()
+                  ].map(s => (
                     <option value={s.id} key={s.id}>
                       {s.name} · {marketLabel(s.permission)}
                     </option>
@@ -250,27 +244,19 @@ export function MarketplaceStudio() {
               <PageNavigation
                 {...state.data.pages.stores}
                 pending={state.loading}
-                onPage={(value) => select("storePage", String(value))}
+                onPage={value => select("storePage", String(value))}
                 label="Storefront Choices"
               />
             )}
             {selected && selected.permission !== "visitor" && (
               <nav className="tab-bar" aria-label="Storefront Management">
-                {[
-                  "setup",
-                  "products",
-                  "team",
-                  "billing",
-                  "payouts",
-                  "discounts",
-                  "transactions",
-                ]
+                {["setup", "products", "team", "billing", "payouts", "discounts", "transactions"]
                   .filter(
-                    (t) =>
+                    t =>
                       !["billing", "setup", "payouts"].includes(t) ||
-                      selected.permission === "owner",
+                      selected.permission === "owner"
                   )
-                  .map((t) => (
+                  .map(t => (
                     <button
                       key={t}
                       className={tab === t ? "active" : ""}
@@ -285,7 +271,7 @@ export function MarketplaceStudio() {
                           billing: "Payments & Plan",
                           payouts: "Payouts",
                           discounts: "Discounts & Scheduled Sales",
-                          transactions: "Orders & Transactions",
+                          transactions: "Orders & Transactions"
                         }[t]
                       }
                     </button>
@@ -296,13 +282,11 @@ export function MarketplaceStudio() {
               <>
                 {(!selected || selected.permission === "owner") && (
                   <StorefrontForm
-                    store={
-                      selected?.permission === "owner" ? selected : undefined
-                    }
+                    store={selected?.permission === "owner" ? selected : undefined}
                     canCreate={!state.data.storeSummary?.owned}
-                    onSaved={async (id) => {
+                    onSaved={async id => {
                       await state.refresh();
-                      setParams((p) => {
+                      setParams(p => {
                         const q = new URLSearchParams(p);
                         q.delete("create");
                         q.set("store", id);
@@ -314,50 +298,41 @@ export function MarketplaceStudio() {
                 {selected?.permission === "owner" && <PaidSelling />}
               </>
             )}
-            {selected?.permission === "manager" &&
-              ["setup", "billing"].includes(tab) && (
-                <Empty
-                  title="Managed by the Storefront Owner"
-                  body="Storefront details, seller agreements, payment accounts and subscriptions are controlled by the owner."
-                  action={
-                    <Link
-                      className="button subtle"
-                      to={`/workspace/storefront?store=${selected.id}&tab=products`}
-                    >
-                      Manage Products
-                    </Link>
-                  }
-                />
-              )}
-            {selected &&
-              selected.permission !== "visitor" &&
-              tab === "products" && <StoreProducts store={selected} />}{" "}
-            {selected &&
-              selected.permission !== "visitor" &&
-              tab === "team" && (
-                <StoreTeam store={selected} onSaved={() => state.refresh()} />
-              )}{" "}
-            {selected &&
-              tab === "billing" &&
-              selected.permission === "owner" && (
-                <StoreBilling store={selected} />
-              )}{" "}
-            {selected &&
-              tab === "payouts" &&
-              selected.permission === "owner" && (
-                <StorePayouts key={selected.id} storeId={selected.id} />
-              )}
-            {selected &&
-              selected.permission !== "visitor" &&
-              tab === "discounts" && <StoreDiscounts store={selected} />}{" "}
-            {selected &&
-              selected.permission !== "visitor" &&
-              tab === "transactions" && (
-                <StoreTransactions store={selected} />
-              )}{" "}
+            {selected?.permission === "manager" && ["setup", "billing"].includes(tab) && (
+              <Empty
+                title="Managed by the Storefront Owner"
+                body="Storefront details, seller agreements, payment accounts and subscriptions are controlled by the owner."
+                action={
+                  <Link
+                    className="button subtle"
+                    to={`/workspace/storefront?store=${selected.id}&tab=products`}
+                  >
+                    Manage Products
+                  </Link>
+                }
+              />
+            )}
+            {selected && selected.permission !== "visitor" && tab === "products" && (
+              <StoreProducts store={selected} />
+            )}{" "}
+            {selected && selected.permission !== "visitor" && tab === "team" && (
+              <StoreTeam store={selected} onSaved={() => state.refresh()} />
+            )}{" "}
+            {selected && tab === "billing" && selected.permission === "owner" && (
+              <StoreBilling store={selected} />
+            )}{" "}
+            {selected && tab === "payouts" && selected.permission === "owner" && (
+              <StorePayouts key={selected.id} storeId={selected.id} />
+            )}
+            {selected && selected.permission !== "visitor" && tab === "discounts" && (
+              <StoreDiscounts store={selected} />
+            )}{" "}
+            {selected && selected.permission !== "visitor" && tab === "transactions" && (
+              <StoreTransactions store={selected} />
+            )}{" "}
             {state.data.stores
-              .filter((s) => s.permission === "visitor")
-              .map((s) => (
+              .filter(s => s.permission === "visitor")
+              .map(s => (
                 <section className="panel" key={s.id}>
                   <h2>{s.name}</h2>
                   <p>Storefront Management Invitation</p>
@@ -401,14 +376,9 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
   const listRoot = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const opened = () =>
-      Array.from(
-        listRoot.current?.querySelectorAll<HTMLDetailsElement>(
-          "details[open]",
-        ) || [],
-      );
+      Array.from(listRoot.current?.querySelectorAll<HTMLDetailsElement>("details[open]") || []);
     const outside = (event: PointerEvent) => {
-      for (const menu of opened())
-        if (!menu.contains(event.target as Node)) menu.open = false;
+      for (const menu of opened()) if (!menu.contains(event.target as Node)) menu.open = false;
     };
     const keyboard = (event: KeyboardEvent) => {
       const menu = opened()[0];
@@ -434,7 +404,7 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
   }, []);
   const [page, setPage] = useState(1),
     state = useExpansion(`market-own-products:${store.id}:${page}`, () =>
-      market.products(store.id, { page, pageSize: 20 }),
+      market.products(store.id, { page, pageSize: 20 })
     );
   return (
     <>
@@ -443,10 +413,7 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
           <h2>Your Products</h2>
           <p className="muted">Drafts stay private until published.</p>
         </div>
-        <Link
-          className="button"
-          to={`/workspace/marketplace/products/new?store=${store.id}`}
-        >
+        <Link className="button" to={`/workspace/marketplace/products/new?store=${store.id}`}>
           Create Product
         </Link>
       </div>
@@ -465,24 +432,26 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
             />
           ) : (
             <div className="commerce-studio-products" ref={listRoot}>
-              <div
-                className="commerce-studio-product-labels"
-                aria-hidden="true"
-              >
+              <div className="commerce-studio-product-labels" aria-hidden="true">
                 <span>Product</span>
                 <span>Price</span>
                 <span>Release</span>
                 <span>Status</span>
                 <span>Edit</span>
               </div>
-              {state.data.items.map((product) => {
-                const image = product.previews.find(
-                  (preview) => preview.kind === "image",
-                );
+              {state.data.items.map(product => {
+                const image = product.previews.find(preview => preview.kind === "image");
                 return (
                   <article className="commerce-studio-product" key={product.id}>
                     {image ? (
-                      <ResponsiveMedia mediaId={image.mediaId} media={image.media} src={image.url} alt={product.title} imageWidth={256} sizes="100px" />
+                      <ResponsiveMedia
+                        mediaId={image.mediaId}
+                        media={image.media}
+                        src={image.url}
+                        alt={product.title}
+                        imageWidth={256}
+                        sizes="100px"
+                      />
                     ) : (
                       <div className="commerce-studio-product-fallback">
                         <Package size={30} />
@@ -490,9 +459,7 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
                     )}
                     <div>
                       <h3>
-                        <Link
-                          to={`/workspace/marketplace/products/${product.id}`}
-                        >
+                        <Link to={`/workspace/marketplace/products/${product.id}`}>
                           {product.title}
                         </Link>
                       </h3>
@@ -507,13 +474,7 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
                     <span className="commerce-release-label">
                       {marketLabel(product.releaseState)}
                     </span>
-                    <Badge
-                      tone={
-                        product.state === "published"
-                          ? "commerce-published"
-                          : "neutral"
-                      }
-                    >
+                    <Badge tone={product.state === "published" ? "commerce-published" : "neutral"}>
                       {marketLabel(product.state)}
                     </Badge>
                     <div className="actions">
@@ -524,9 +485,8 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
                         Edit
                       </Link>
                       <details
-                        onToggle={(event) => {
-                          if (event.currentTarget.open)
-                            positionProductMenu(event.currentTarget);
+                        onToggle={event => {
+                          if (event.currentTarget.open) positionProductMenu(event.currentTarget);
                         }}
                       >
                         <summary
@@ -536,14 +496,10 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
                           <DotsThree size={24} />
                         </summary>
                         <div>
-                          <Link
-                            to={`/workspace/marketplace/products/${product.id}/preview`}
-                          >
+                          <Link to={`/workspace/marketplace/products/${product.id}/preview`}>
                             Preview Listing
                           </Link>
-                          <Link
-                            to={`/workspace/marketplace/products/${product.id}?stage=releases`}
-                          >
+                          <Link to={`/workspace/marketplace/products/${product.id}?stage=releases`}>
                             Manage Releases
                           </Link>
                           <Link
@@ -559,24 +515,12 @@ function StoreProducts({ store }: { store: PublicMarketStore }) {
               })}
             </div>
           ))}
-        {state.data && (
-          <PageNavigation
-            {...state.data}
-            pending={state.loading}
-            onPage={setPage}
-          />
-        )}
+        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
     </>
   );
 }
-function StoreTeam({
-  store,
-  onSaved,
-}: {
-  store: PublicMarketStore;
-  onSaved: () => Promise<void>;
-}) {
+function StoreTeam({ store, onSaved }: { store: PublicMarketStore; onSaved: () => Promise<void> }) {
   const { data: base } = useApp(),
     [personId, setPersonId] = useState(""),
     [page, setPage] = useState(1),
@@ -584,20 +528,19 @@ function StoreTeam({
   const state = useExpansion(
     `market-store-staff:${store.id}:${page}`,
     () => market.staffList(store.id, { page, pageSize: 20 }),
-    { enabled: store.permission === "owner" },
+    { enabled: store.permission === "owner" }
   );
   const data = mergeView(base, state.data?.related);
   return (
     <section className="panel">
       <h2>Storefront Team</h2>
       <p>
-        Managers can edit products and answer support. Financial controls remain
-        with the owner.
+        Managers can edit products and answer support. Financial controls remain with the owner.
       </p>
       {store.permission === "owner" && (
         <form
           className="form-stack"
-          onSubmit={(e) => {
+          onSubmit={e => {
             e.preventDefault();
             void task.run(async () => {
               await market.invite(store.id, personId);
@@ -619,11 +562,10 @@ function StoreTeam({
           </button>
         </form>
       )}
-      {state.data?.items.map((member) => (
+      {state.data?.items.map(member => (
         <div className="setting-row" key={member.profileId}>
           <Link className="text-link" to={`/people/${member.profileId}`}>
-            {data.profiles.find((p) => p.id === member.profileId)?.name ||
-              member.profileId}
+            {data.profiles.find(p => p.id === member.profileId)?.name || member.profileId}
           </Link>
           <Badge>{marketLabel(member.status)}</Badge>
           {store.permission === "owner" && member.status !== "revoked" && (
@@ -644,21 +586,11 @@ function StoreTeam({
       ))}
       <ErrorBox error={state.error} />
       {state.error && (
-        <button
-          type="button"
-          className="text-link"
-          onClick={() => void state.refresh()}
-        >
+        <button type="button" className="text-link" onClick={() => void state.refresh()}>
           Retry Team
         </button>
       )}
-      {state.data && (
-        <PageNavigation
-          {...state.data}
-          pending={state.loading}
-          onPage={setPage}
-        />
-      )}
+      {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       <ErrorBox error={task.error} />
     </section>
   );
@@ -666,45 +598,188 @@ function StoreTeam({
 function StoreBilling({ store }: { store: PublicMarketStore }) {
   const state = useExpansion(`market-billing:${store.id}`, () => market.billing(store.id));
   const countries = useExpansion(`market-countries:${store.id}`, () => market.countries());
-  const task = useTask(), stripeTask = useTask(), [country, setCountry] = useState("");
+  const task = useTask(),
+    stripeTask = useTask(),
+    [country, setCountry] = useState("");
   useEffect(() => {
-    const onReturn = () => { if (document.visibilityState !== "hidden") void task.run(async () => { await market.paymentStatus(store.id); await state.refresh(); }); };
-    window.addEventListener("focus", onReturn); return () => window.removeEventListener("focus", onReturn);
+    const onReturn = () => {
+      if (document.visibilityState !== "hidden")
+        void task.run(async () => {
+          await market.paymentStatus(store.id);
+          await state.refresh();
+        });
+    };
+    window.addEventListener("focus", onReturn);
+    return () => window.removeEventListener("focus", onReturn);
   }, [store.id]);
   const b = state.data;
-  return <DataState loading={state.loading} hasData={!!b} error={state.error} retry={() => void state.refresh()}>{b && <>
-    <section className="panel"><div className="section-heading"><h2>Payment Account</h2><Badge>{marketLabel(b.store.paymentStatus || "not-started")}</Badge></div>
-      {!b.paidAvailable && <p className="info-box">{b.reason} Free products do not require Stripe onboarding.</p>}
-      <Field label="Seller Country"><select value={country || b.store.country || ""} disabled={!!b.store.country && b.store.paymentStatus !== "not-started"} onChange={event => setCountry(event.target.value)}><option value="">Choose Seller Country</option>{countries.data?.map(value => <option value={value} key={value}>{new Intl.DisplayNames(["en"], { type: "region" }).of(value) || value}</option>)}</select></Field>
-      <div className="actions"><button className="button subtle" disabled={task.pending || stripeTask.pending || !b.paidAvailable || (!country && !b.store.country)} onClick={() => void stripeTask.run(() => openStripeWindow(() => market.onboard(store.id, country || b.store.country || undefined)))}>{stripeTask.pending ? <InlineLoader label="Opening Stripe…" /> : b.store.paymentStatus === "ready" ? "Update Payment Details" : "Continue Setup"}</button><button className="text-link" disabled={task.pending || stripeTask.pending} onClick={() => void task.run(async () => { await market.paymentStatus(store.id); await state.refresh(); })}>Refresh Payment Status</button></div>
-      <ErrorBox error={task.error || stripeTask.error} />
-    </section>
-    <section className="panel"><h2>Membership & Product Capacity</h2><Badge>{b.allowance.fullAccess ? "Complimentary Full Access" : b.allowance.membershipTier.toUpperCase()}</Badge><dl className="market-metrics"><div><dt>Active Paid Products</dt><dd>{b.allowance.consumed} / {b.allowance.allowance ?? "Unlimited"}</dd></div><div><dt>Foundry Platform Fee</dt><dd>{b.allowance.commissionBps / 100}%</dd></div></dl><p>Free products do not use paid-product capacity.</p><Link className="button subtle" to="/workspace/billing">Manage Membership</Link></section>
-  </>}</DataState>;
+  return (
+    <DataState
+      loading={state.loading}
+      hasData={!!b}
+      error={state.error}
+      retry={() => void state.refresh()}
+    >
+      {b && (
+        <>
+          <section className="panel">
+            <div className="section-heading">
+              <h2>Payment Account</h2>
+              <Badge>{marketLabel(b.store.paymentStatus || "not-started")}</Badge>
+            </div>
+            {!b.paidAvailable && (
+              <p className="info-box">{b.reason} Free products do not require Stripe onboarding.</p>
+            )}
+            <Field label="Seller Country">
+              <select
+                value={country || b.store.country || ""}
+                disabled={!!b.store.country && b.store.paymentStatus !== "not-started"}
+                onChange={event => setCountry(event.target.value)}
+              >
+                <option value="">Choose Seller Country</option>
+                {countries.data?.map(value => (
+                  <option value={value} key={value}>
+                    {new Intl.DisplayNames(["en"], { type: "region" }).of(value) || value}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <div className="actions">
+              <button
+                className="button subtle"
+                disabled={
+                  task.pending ||
+                  stripeTask.pending ||
+                  !b.paidAvailable ||
+                  (!country && !b.store.country)
+                }
+                onClick={() =>
+                  void stripeTask.run(() =>
+                    openStripeWindow(() =>
+                      market.onboard(store.id, country || b.store.country || undefined)
+                    )
+                  )
+                }
+              >
+                {stripeTask.pending ? (
+                  <InlineLoader label="Opening Stripe…" />
+                ) : b.store.paymentStatus === "ready" ? (
+                  "Update Payment Details"
+                ) : (
+                  "Continue Setup"
+                )}
+              </button>
+              <button
+                className="text-link"
+                disabled={task.pending || stripeTask.pending}
+                onClick={() =>
+                  void task.run(async () => {
+                    await market.paymentStatus(store.id);
+                    await state.refresh();
+                  })
+                }
+              >
+                Refresh Payment Status
+              </button>
+            </div>
+            <ErrorBox error={task.error || stripeTask.error} />
+          </section>
+          <section className="panel">
+            <h2>Membership & Product Capacity</h2>
+            <Badge>
+              {b.allowance.fullAccess
+                ? "Complimentary Full Access"
+                : b.allowance.membershipTier.toUpperCase()}
+            </Badge>
+            <dl className="market-metrics">
+              <div>
+                <dt>Active Paid Products</dt>
+                <dd>
+                  {b.allowance.consumed} / {b.allowance.allowance ?? "Unlimited"}
+                </dd>
+              </div>
+              <div>
+                <dt>Foundry Platform Fee</dt>
+                <dd>{b.allowance.commissionBps / 100}%</dd>
+              </div>
+            </dl>
+            <p>Free products do not use paid-product capacity.</p>
+            <Link className="button subtle" to="/workspace/billing">
+              Manage Membership
+            </Link>
+          </section>
+        </>
+      )}
+    </DataState>
+  );
 }
 
 function StoreDiscounts({ store }: { store: PublicMarketStore }) {
   const membership = useMembership();
-  return membership.data?.features["storefront-promotions"] ? <PremiumStoreDiscounts store={store} /> : <><FeatureGate feature="storefront-promotions"><PremiumStoreDiscounts store={store} /></FeatureGate><PromotionWithdrawal storeId={store.id} /></>;
+  return membership.data?.features["storefront-promotions"] ? (
+    <PremiumStoreDiscounts store={store} />
+  ) : (
+    <>
+      <FeatureGate feature="storefront-promotions">
+        <PremiumStoreDiscounts store={store} />
+      </FeatureGate>
+      <PromotionWithdrawal storeId={store.id} />
+    </>
+  );
 }
 function PromotionWithdrawal({ storeId }: { storeId: string }) {
-  const state = useExpansion(`promotion-status:${storeId}`, () => request<{ items: { id: string; kind: string; startsAt: string; endsAt: string }[] }>(`/marketplace/stores/${storeId}/promotion-status`)), task = useTask();
-  return <DataState loading={state.loading} hasData={!!state.data} error={state.error} retry={() => void state.refresh()}>{state.data?.items.map(row => <div className="setting-row" key={row.id}><span>Published {row.kind === "sale" ? "sale" : "discount"} · {row.startsAt.slice(0, 10)} to {row.endsAt.slice(0, 10)}</span><button className="button subtle small" disabled={task.pending} onClick={() => void task.run(async () => { await request(`/marketplace/stores/${storeId}/discounts/${row.id}/pause`, "POST", {}); await state.refresh(); }, "Promotion paused. Existing orders are preserved.")}>Pause promotion</button></div>)}<ErrorBox error={task.error} /></DataState>;
+  const state = useExpansion(`promotion-status:${storeId}`, () =>
+      request<{ items: { id: string; kind: string; startsAt: string; endsAt: string }[] }>(
+        `/marketplace/stores/${storeId}/promotion-status`
+      )
+    ),
+    task = useTask();
+  return (
+    <DataState
+      loading={state.loading}
+      hasData={!!state.data}
+      error={state.error}
+      retry={() => void state.refresh()}
+    >
+      {state.data?.items.map(row => (
+        <div className="setting-row" key={row.id}>
+          <span>
+            Published {row.kind === "sale" ? "sale" : "discount"} · {row.startsAt.slice(0, 10)} to{" "}
+            {row.endsAt.slice(0, 10)}
+          </span>
+          <button
+            className="button subtle small"
+            disabled={task.pending}
+            onClick={() =>
+              void task.run(async () => {
+                await request(
+                  `/marketplace/stores/${storeId}/discounts/${row.id}/pause`,
+                  "POST",
+                  {}
+                );
+                await state.refresh();
+              }, "Promotion paused. Existing orders are preserved.")
+            }
+          >
+            Pause promotion
+          </button>
+        </div>
+      ))}
+      <ErrorBox error={task.error} />
+    </DataState>
+  );
 }
 function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
   const [page, setPage] = useState(1),
     [productPage, setProductPage] = useState(1);
   const state = useExpansion(`market-discounts:${store.id}:${page}`, () =>
-      market.discounts(store.id, { page, pageSize: 20 }),
+      market.discounts(store.id, { page, pageSize: 20 })
     ),
-    products = useExpansion(
-      `discount-products:${store.id}:${productPage}`,
-      () => market.products(store.id, { page: productPage, pageSize: 20 }),
+    products = useExpansion(`discount-products:${store.id}:${productPage}`, () =>
+      market.products(store.id, { page: productPage, pageSize: 20 })
     ),
     task = useTask(),
-    [form, setForm] = useState<
-      Omit<MarketDiscount, "id" | "storefrontId" | "uses">
-    >({
+    [form, setForm] = useState<Omit<MarketDiscount, "id" | "storefrontId" | "uses">>({
       kind: "code",
       code: "",
       percent: 10,
@@ -713,7 +788,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
       productIds: [],
       maximumUses: null,
       perBuyer: 1,
-      active: true,
+      active: true
     }),
     [editing, setEditing] = useState<string>();
   return (
@@ -725,11 +800,10 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {state.data?.items.map((d) => (
+        {state.data?.items.map(d => (
           <div className="setting-row" key={d.id}>
             <span>
-              {d.kind === "sale" ? "Scheduled Sale" : d.code} · {d.percent}% ·{" "}
-              {d.uses} Uses
+              {d.kind === "sale" ? "Scheduled Sale" : d.code} · {d.percent}% · {d.uses} Uses
             </span>
             <span>
               <DateLabel value={d.startsAt} /> – <DateLabel value={d.endsAt} />
@@ -747,7 +821,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
                   productIds: d.productIds,
                   maximumUses: d.maximumUses,
                   perBuyer: d.perBuyer,
-                  active: d.active,
+                  active: d.active
                 });
               }}
             >
@@ -755,17 +829,11 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
             </button>
           </div>
         ))}
-        {state.data && (
-          <PageNavigation
-            {...state.data}
-            pending={state.loading}
-            onPage={setPage}
-          />
-        )}
+        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
       <form
         className="market-form"
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           void task.run(async () => {
             await market.saveDiscount(store.id, form, editing);
@@ -779,9 +847,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
           <Field label="Discount Type">
             <select
               value={form.kind}
-              onChange={(e) =>
-                setForm({ ...form, kind: e.target.value as "code" | "sale" })
-              }
+              onChange={e => setForm({ ...form, kind: e.target.value as "code" | "sale" })}
             >
               <option value="code">Discount Code</option>
               <option value="sale">Scheduled Sale</option>
@@ -793,9 +859,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
                 value={form.code}
                 required
                 pattern="[A-Z0-9_-]+"
-                onChange={(e) =>
-                  setForm({ ...form, code: e.target.value.toUpperCase() })
-                }
+                onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })}
               />
             </Field>
           )}
@@ -806,9 +870,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
               max={100}
               step={1}
               value={form.percent}
-              onChange={(e) =>
-                setForm({ ...form, percent: Number(e.target.value) })
-              }
+              onChange={e => setForm({ ...form, percent: Number(e.target.value) })}
             />
           </Field>
           <Field label="Maximum Uses">
@@ -817,10 +879,10 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
               min={1}
               value={form.maximumUses ?? ""}
               placeholder="Unlimited"
-              onChange={(e) =>
+              onChange={e =>
                 setForm({
                   ...form,
-                  maximumUses: e.target.value ? Number(e.target.value) : null,
+                  maximumUses: e.target.value ? Number(e.target.value) : null
                 })
               }
             />
@@ -831,19 +893,17 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
               min={1}
               max={100}
               value={form.perBuyer}
-              onChange={(e) =>
-                setForm({ ...form, perBuyer: Number(e.target.value) })
-              }
+              onChange={e => setForm({ ...form, perBuyer: Number(e.target.value) })}
             />
           </Field>
           <Field label="Starts At">
             <input
               type="datetime-local"
               value={localDateTime(form.startsAt)}
-              onChange={(e) =>
+              onChange={e =>
                 setForm({
                   ...form,
-                  startsAt: new Date(e.target.value).toISOString(),
+                  startsAt: new Date(e.target.value).toISOString()
                 })
               }
             />
@@ -852,10 +912,10 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
             <input
               type="datetime-local"
               value={localDateTime(form.endsAt)}
-              onChange={(e) =>
+              onChange={e =>
                 setForm({
                   ...form,
-                  endsAt: new Date(e.target.value).toISOString(),
+                  endsAt: new Date(e.target.value).toISOString()
                 })
               }
             />
@@ -863,17 +923,17 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
         </div>
         <fieldset>
           <legend>Eligible Products · Leave Clear for All</legend>
-          {products.data?.items.map((p) => (
+          {products.data?.items.map(p => (
             <label className="checkbox-label market-consent" key={p.id}>
               <input
                 type="checkbox"
                 checked={form.productIds.includes(p.id)}
-                onChange={(e) =>
+                onChange={e =>
                   setForm({
                     ...form,
                     productIds: e.target.checked
                       ? [...form.productIds, p.id]
-                      : form.productIds.filter((id) => id !== p.id),
+                      : form.productIds.filter(id => id !== p.id)
                   })
                 }
               />
@@ -885,13 +945,13 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
           <input
             type="checkbox"
             checked={form.active}
-            onChange={(e) => setForm({ ...form, active: e.target.checked })}
+            onChange={e => setForm({ ...form, active: e.target.checked })}
           />
           Active
         </label>
         <p className="small muted">
-          Codes and sales do not stack. The greatest eligible single discount
-          applies. Times are stored in UTC.
+          Codes and sales do not stack. The greatest eligible single discount applies. Times are
+          stored in UTC.
         </p>
         <ErrorBox error={products.error} />
         {products.data && (
@@ -913,7 +973,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
 function StoreTransactions({ store }: { store: PublicMarketStore }) {
   const [page, setPage] = useState(1);
   const state = useExpansion(`market-store-orders:${store.id}:${page}`, () =>
-    market.sellerOrders(store.id, { page, pageSize: 20, collection: "orders" }),
+    market.sellerOrders(store.id, { page, pageSize: 20, collection: "orders" })
   );
   return (
     <section className="panel">
@@ -927,10 +987,10 @@ function StoreTransactions({ store }: { store: PublicMarketStore }) {
         {!state.data?.orders.length ? (
           <p>No product orders yet.</p>
         ) : (
-          state.data.orders.map((o) => (
+          state.data.orders.map(o => (
             <article className="market-order" key={o.id}>
               <div className="section-heading">
-                <h3>{o.lines.map((l) => l.title).join(", ")}</h3>
+                <h3>{o.lines.map(l => l.title).join(", ")}</h3>
                 <Badge>{marketLabel(o.state)}</Badge>
               </div>
               <p>
@@ -955,17 +1015,12 @@ function StoreTransactions({ store }: { store: PublicMarketStore }) {
                   <div>
                     <dt>Seller Proceeds</dt>
                     <dd>
-                      {o.sellerProceeds === null
-                        ? "Pending Settlement"
-                        : money(o.sellerProceeds)}
+                      {o.sellerProceeds === null ? "Pending Settlement" : money(o.sellerProceeds)}
                     </dd>
                   </div>
                 </dl>
               )}
-              <Link
-                className="text-link"
-                to={`/workspace/marketplace-support?order=${o.id}`}
-              >
+              <Link className="text-link" to={`/workspace/marketplace-support?order=${o.id}`}>
                 Order Support & Refunds
               </Link>
             </article>
@@ -975,10 +1030,7 @@ function StoreTransactions({ store }: { store: PublicMarketStore }) {
           <PageNavigation
             page={page}
             pageSize={20}
-            total={Math.max(
-              0,
-              ...Object.values(state.data.pages).map((value) => value.total),
-            )}
+            total={Math.max(0, ...Object.values(state.data.pages).map(value => value.total))}
             pending={state.loading}
             onPage={setPage}
           />
@@ -1005,8 +1057,8 @@ const blankProduct = (): MarketProductInput => ({
       minimum: 0,
       upstreamName: "",
       upstreamText: "",
-      attribution: "",
-    },
+      attribution: ""
+    }
   ],
   updatePolicy: { kind: "purchased-release", majorVersion: "" },
   refundPolicyId: "before-access:1.0",
@@ -1022,7 +1074,7 @@ const blankProduct = (): MarketProductInput => ({
   releaseDate: null,
   bundleProductIds: [],
   freePlay: "members",
-  demoPlay: "anonymous",
+  demoPlay: "anonymous"
 });
 export function MarketplaceEditor() {
   const [discard, setDiscard] = useState(false),
@@ -1033,17 +1085,14 @@ export function MarketplaceEditor() {
     [params, setParams] = useSearchParams(),
     person = usePerson()!,
     state = useExpansion(`market-editor:${id}`, () =>
-      id === "new" ? Promise.resolve(null) : market.product(id, true),
+      id === "new" ? Promise.resolve(null) : market.product(id, true)
     ),
     account = useExpansion(
       `market-editor-account:${person.id}:${state.data?.product.storefrontId || params.get("store") || ""}`,
       () =>
         market.account({
-          targetId:
-            state.data?.product.storefrontId ||
-            params.get("store") ||
-            undefined,
-        }),
+          targetId: state.data?.product.storefrontId || params.get("store") || undefined
+        })
     ),
     navigate = useNavigate(),
     task = useTask(),
@@ -1057,19 +1106,23 @@ export function MarketplaceEditor() {
   const editRevision = useRef(0);
   const acknowledgedRevision = useRef<{ id: string; revision: number } | undefined>(undefined);
   const [saveNotice, setSaveNotice] = useState("");
-  const galleryUpload = useRef({ record: id, savedId: "", key: `marketplace-images:${crypto.randomUUID()}` });
+  const galleryUpload = useRef({
+    record: id,
+    savedId: "",
+    key: `marketplace-images:${crypto.randomUUID()}`
+  });
   if (galleryUpload.current.record !== id) {
-    if (galleryUpload.current.savedId !== id) galleryUpload.current.key = `marketplace-images:${crypto.randomUUID()}`;
+    if (galleryUpload.current.savedId !== id)
+      galleryUpload.current.key = `marketplace-images:${crypto.randomUUID()}`;
     galleryUpload.current.record = id;
   }
   const shop =
       account.data?.selectedStore ||
       state.data?.store ||
       account.data?.stores.find(
-        (s) =>
-          s.id === (state.data?.product.storefrontId || params.get("store")),
+        s => s.id === (state.data?.product.storefrontId || params.get("store"))
       ) ||
-      account.data?.stores.find((s) => s.permission === "owner"),
+      account.data?.stores.find(s => s.permission === "owner"),
     [bundlePage, setBundlePage] = useState(1),
     all = useExpansion(
       `market-bundle-products:${shop?.id}:${bundlePage}`,
@@ -1077,11 +1130,9 @@ export function MarketplaceEditor() {
         shop
           ? market.products(shop.id, { page: bundlePage, pageSize: 20 })
           : Promise.resolve(undefined),
-      { enabled: !!shop },
+      { enabled: !!shop }
     );
-  const [policyCollection, setPolicyCollection] = useState<
-      "licenses" | "refunds"
-    >("licenses"),
+  const [policyCollection, setPolicyCollection] = useState<"licenses" | "refunds">("licenses"),
     [policyPage, setPolicyPage] = useState(1);
   const policyChoices = useExpansion(
     `market-policy-choices:${policyCollection}:${policyPage}`,
@@ -1089,28 +1140,35 @@ export function MarketplaceEditor() {
       market.configuration({
         collection: policyCollection,
         page: policyPage,
-        pageSize: 20,
+        pageSize: 20
       }),
-    { enabled: policyPage > 1 },
+    { enabled: policyPage > 1 }
   );
   const licenseTemplates = [
     ...new Map(
       [
         ...(state.data?.selectedPolicies?.licenses || []),
-        ...(policyChoices.data?.licenses || account.data?.licenses || []),
-      ].map((policy) => [`${policy.id}@${policy.version}`, policy]),
-    ).values(),
+        ...(policyChoices.data?.licenses || account.data?.licenses || [])
+      ].map(policy => [`${policy.id}@${policy.version}`, policy])
+    ).values()
   ];
   const refundPolicies = [
     ...new Map(
       [
         ...(state.data?.selectedPolicies?.refunds || []),
-        ...(policyChoices.data?.refunds || account.data?.refunds || []),
-      ].map((policy) => [policy.id, policy]),
-    ).values(),
+        ...(policyChoices.data?.refunds || account.data?.refunds || [])
+      ].map(policy => [policy.id, policy])
+    ).values()
   ];
   useEffect(() => {
-    if (state.data && !dirty && !(acknowledgedRevision.current?.id === state.data.product.id && state.data.product.revision < acknowledgedRevision.current.revision)) {
+    if (
+      state.data &&
+      !dirty &&
+      !(
+        acknowledgedRevision.current?.id === state.data.product.id &&
+        state.data.product.revision < acknowledgedRevision.current.revision
+      )
+    ) {
       const p = state.data.product;
       setForm({
         revision: p.revision,
@@ -1138,11 +1196,19 @@ export function MarketplaceEditor() {
         demoPlay: p.demoPlay,
         releaseDate: p.releaseDate,
         bundleProductIds: p.bundleProductIds,
-        portfolioId: p.portfolioId,
+        portfolioId: p.portfolioId
       });
     }
   }, [state.data?.product.id, state.data?.product.revision, formReset]);
-  useUpgradeDraft(`market-product:${id}:${state.data?.product.revision || 0}`, form, value => { setForm(value); setDirty(true); }, id === "new" || !!state.data);
+  useUpgradeDraft(
+    `market-product:${id}:${state.data?.product.revision || 0}`,
+    form,
+    value => {
+      setForm(value);
+      setDirty(true);
+    },
+    id === "new" || !!state.data
+  );
   useEffect(() => {
     const guard = (e: BeforeUnloadEvent) => {
       if (dirty) {
@@ -1159,7 +1225,7 @@ export function MarketplaceEditor() {
     ["dependencies", "Dependencies"],
     ["pricing", "Price & Licenses"],
     ["listing", "Listing Status"],
-    ["releases", "Releases & Files"],
+    ["releases", "Releases & Files"]
   ] as const;
   const editorStage = productStages.some(([key]) => key === params.get("stage"))
     ? params.get("stage")!
@@ -1167,7 +1233,11 @@ export function MarketplaceEditor() {
   const observedEditorStage = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (observedEditorStage.current === editorStage) return;
-    trackWorkflow("marketplace-publish", editorStage, observedEditorStage.current === undefined ? "enter" : "step");
+    trackWorkflow(
+      "marketplace-publish",
+      editorStage,
+      observedEditorStage.current === undefined ? "enter" : "step"
+    );
     observedEditorStage.current = editorStage;
   }, [editorStage]);
   const selectStage = (stage: string) => {
@@ -1176,7 +1246,8 @@ export function MarketplaceEditor() {
     setParams(next);
   };
   const change = (value: Partial<MarketProductInput>) => {
-    editRevision.current++; setSaveNotice("");
+    editRevision.current++;
+    setSaveNotice("");
     setForm(current => ({ ...current, ...value }));
     setDirty(true);
   };
@@ -1189,10 +1260,7 @@ export function MarketplaceEditor() {
         actions={
           <>
             {id !== "new" && (
-              <Link
-                className="button subtle"
-                to={`/workspace/marketplace/products/${id}/preview`}
-              >
+              <Link className="button subtle" to={`/workspace/marketplace/products/${id}/preview`}>
                 Preview Listing
               </Link>
             )}
@@ -1234,10 +1302,7 @@ export function MarketplaceEditor() {
         ) : (
           <div className="commerce-editor-layout">
             <aside>
-              <nav
-                className="commerce-editor-navigation"
-                aria-label="Product Editor Steps"
-              >
+              <nav className="commerce-editor-navigation" aria-label="Product Editor Steps">
                 {productStages.map(([key, label], index) => (
                   <button
                     key={key}
@@ -1256,24 +1321,26 @@ export function MarketplaceEditor() {
                 className="panel market-form"
                 id="market-product-form"
                 hidden={editorStage === "releases"}
-                onSubmit={(e) => {
+                onSubmit={e => {
                   e.preventDefault();
                   void task.run(async () => {
                     const submittedRevision = editRevision.current;
                     const p = await market.saveProduct(
                       shop.id,
                       form,
-                      id === "new" ? undefined : id,
+                      id === "new" ? undefined : id
                     );
                     acknowledgedRevision.current = { id: p.id, revision: p.revision };
                     const changedDuringSave = editRevision.current !== submittedRevision;
                     setDirty(changedDuringSave);
                     setForm(current => ({ ...current, revision: p.revision }));
-                    setSaveNotice(changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved.");
+                    setSaveNotice(
+                      changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved."
+                    );
                     galleryUpload.current.savedId = p.id;
                     if (id === "new")
                       navigate(`/workspace/marketplace/products/${p.id}`, {
-                        replace: true,
+                        replace: true
                       });
                     else if (!changedDuringSave) await state.refresh();
                   });
@@ -1286,14 +1353,13 @@ export function MarketplaceEditor() {
                       <Field label="Category">
                         <select
                           value={form.category}
-                          onChange={(e) =>
+                          onChange={e =>
                             change({
-                              category: e.target
-                                .value as MarketProductInput["category"],
+                              category: e.target.value as MarketProductInput["category"]
                             })
                           }
                         >
-                          {MARKET_CATEGORIES.map((c) => (
+                          {MARKET_CATEGORIES.map(c => (
                             <option key={c.value} value={c.value}>
                               {c.label}
                             </option>
@@ -1303,20 +1369,15 @@ export function MarketplaceEditor() {
                       <Field label="Release State">
                         <select
                           value={form.releaseState}
-                          onChange={(e) =>
+                          onChange={e =>
                             change({
-                              releaseState: e.target
-                                .value as MarketProductInput["releaseState"],
+                              releaseState: e.target.value as MarketProductInput["releaseState"]
                             })
                           }
                         >
                           <option value="finished">Finished</option>
-                          <option value="early-access">
-                            Early Access · Usable Build
-                          </option>
-                          <option value="preorder">
-                            Preorder · Not Available Yet
-                          </option>
+                          <option value="early-access">Early Access · Usable Build</option>
+                          <option value="preorder">Preorder · Not Available Yet</option>
                         </select>
                       </Field>
                     </div>
@@ -1325,14 +1386,14 @@ export function MarketplaceEditor() {
                         value={form.title}
                         required
                         maxLength={120}
-                        onChange={(e) => change({ title: e.target.value })}
+                        onChange={e => change({ title: e.target.value })}
                       />
                     </Field>
                     <Field label="Short Description">
                       <input
                         value={form.summary}
                         maxLength={280}
-                        onChange={(e) => change({ summary: e.target.value })}
+                        onChange={e => change({ summary: e.target.value })}
                       />
                     </Field>
                     <Field label="Description">
@@ -1340,41 +1401,33 @@ export function MarketplaceEditor() {
                         value={form.description}
                         rows={6}
                         maxLength={15000}
-                        onChange={(e) =>
-                          change({ description: e.target.value })
-                        }
+                        onChange={e => change({ description: e.target.value })}
                       />
                     </Field>
                     <Field label="Deliverables">
                       <textarea
                         value={form.deliverables}
                         maxLength={5000}
-                        onChange={(e) =>
-                          change({ deliverables: e.target.value })
-                        }
+                        onChange={e => change({ deliverables: e.target.value })}
                       />
                     </Field>
                     <Field label="Compatibility & Requirements">
                       <textarea
                         value={form.compatibility}
                         maxLength={4000}
-                        onChange={(e) =>
-                          change({ compatibility: e.target.value })
-                        }
+                        onChange={e => change({ compatibility: e.target.value })}
                       />
                     </Field>
                     <div className="form-grid">
                       <Field label="Related Portfolio Work">
                         <select
                           value={form.portfolioId || ""}
-                          onChange={(e) =>
-                            change({ portfolioId: e.target.value || undefined })
-                          }
+                          onChange={e => change({ portfolioId: e.target.value || undefined })}
                         >
                           <option value="">No Portfolio Entry Linked</option>
                           {core.profiles
-                            .find((p) => p.id === shop.ownerId)
-                            ?.portfolio.map((w) => (
+                            .find(p => p.id === shop.ownerId)
+                            ?.portfolio.map(w => (
                               <option value={w.id} key={w.id}>
                                 {w.title}
                               </option>
@@ -1386,12 +1439,12 @@ export function MarketplaceEditor() {
                       <input
                         value={form.platforms.join(", ")}
                         placeholder="Windows, macOS, Linux, Browser"
-                        onChange={(e) =>
+                        onChange={e =>
                           change({
                             platforms: e.target.value
                               .split(",")
-                              .map((s) => s.trim())
-                              .filter(Boolean),
+                              .map(s => s.trim())
+                              .filter(Boolean)
                           })
                         }
                       />
@@ -1401,13 +1454,11 @@ export function MarketplaceEditor() {
                         <input
                           type="date"
                           value={form.releaseDate?.slice(0, 10) || ""}
-                          onChange={(e) =>
+                          onChange={e =>
                             change({
                               releaseDate: e.target.value
-                                ? new Date(
-                                    e.target.value + "T23:59:59Z",
-                                  ).toISOString()
-                                : null,
+                                ? new Date(e.target.value + "T23:59:59Z").toISOString()
+                                : null
                             })
                           }
                         />
@@ -1418,7 +1469,11 @@ export function MarketplaceEditor() {
                 {editorStage === productStages[1][0] && (
                   <>
                     <h3>Product Previews</h3>
-                    <MarketplacePreviewEditor value={form.previews} onChange={previews => change({ previews })} destinationKey={galleryUpload.current.key} />
+                    <MarketplacePreviewEditor
+                      value={form.previews}
+                      onChange={previews => change({ previews })}
+                      destinationKey={galleryUpload.current.key}
+                    />
                   </>
                 )}
                 {editorStage === productStages[2][0] && (
@@ -1427,23 +1482,17 @@ export function MarketplaceEditor() {
                       <Field label="Ecosystem">
                         <select
                           value={form.ecosystem}
-                          onChange={(e) =>
+                          onChange={e =>
                             change({
-                              ecosystem: e.target
-                                .value as MarketProductInput["ecosystem"],
+                              ecosystem: e.target.value as MarketProductInput["ecosystem"]
                             })
                           }
                         >
                           <option value="standalone">Standalone Product</option>
-                          <option value="independent">
-                            Independent Ecosystem
-                          </option>
-                          <option value="open-source">
-                            Open-Source Ecosystem
-                          </option>
+                          <option value="independent">Independent Ecosystem</option>
+                          <option value="open-source">Open-Source Ecosystem</option>
                           <option value="corporate">
-                            Major Corporate Plugin Ecosystem · Outside Launch
-                            Scope
+                            Major Corporate Plugin Ecosystem · Outside Launch Scope
                           </option>
                         </select>
                       </Field>
@@ -1451,9 +1500,7 @@ export function MarketplaceEditor() {
                         <input
                           type="url"
                           value={form.documentationUrl}
-                          onChange={(e) =>
-                            change({ documentationUrl: e.target.value })
-                          }
+                          onChange={e => change({ documentationUrl: e.target.value })}
                         />
                       </Field>
                     </div>
@@ -1462,22 +1509,20 @@ export function MarketplaceEditor() {
                         value={form.aiDisclosure}
                         maxLength={4000}
                         placeholder="What AI contributed and what you reviewed, changed or created yourself. State if none was used."
-                        onChange={(e) =>
-                          change({ aiDisclosure: e.target.value })
-                        }
+                        onChange={e => change({ aiDisclosure: e.target.value })}
                       />
                     </Field>
                     <h3>Dependencies & Notices</h3>
                     {form.dependencies.map((dep, i) => (
-                      <div className="market-editor-row" key={i}>
+                      <div className="market-editor-row" key={dependencyKey(dep)}>
                         <Field label="Dependency">
                           <input
                             value={dep.name}
-                            onChange={(e) =>
+                            onChange={e =>
                               change({
                                 dependencies: form.dependencies.map((v, n) =>
-                                  n === i ? { ...v, name: e.target.value } : v,
-                                ),
+                                  n === i ? editedDependency(v, { ...v, name: e.target.value }) : v
+                                )
                               })
                             }
                           />
@@ -1486,11 +1531,11 @@ export function MarketplaceEditor() {
                           <input
                             type="url"
                             value={dep.url}
-                            onChange={(e) =>
+                            onChange={e =>
                               change({
                                 dependencies: form.dependencies.map((v, n) =>
-                                  n === i ? { ...v, url: e.target.value } : v,
-                                ),
+                                  n === i ? editedDependency(v, { ...v, url: e.target.value }) : v
+                                )
                               })
                             }
                           />
@@ -1498,13 +1543,11 @@ export function MarketplaceEditor() {
                         <Field label="License / Notice">
                           <textarea
                             value={dep.license}
-                            onChange={(e) =>
+                            onChange={e =>
                               change({
                                 dependencies: form.dependencies.map((v, n) =>
-                                  n === i
-                                    ? { ...v, license: e.target.value }
-                                    : v,
-                                ),
+                                  n === i ? editedDependency(v, { ...v, license: e.target.value }) : v
+                                )
                               })
                             }
                           />
@@ -1514,9 +1557,7 @@ export function MarketplaceEditor() {
                           className="text-link"
                           onClick={() =>
                             change({
-                              dependencies: form.dependencies.filter(
-                                (_, n) => n !== i,
-                              ),
+                              dependencies: form.dependencies.filter((_, n) => n !== i)
                             })
                           }
                         >
@@ -1529,10 +1570,7 @@ export function MarketplaceEditor() {
                       className="button subtle"
                       onClick={() =>
                         change({
-                          dependencies: [
-                            ...form.dependencies,
-                            { name: "", url: "", license: "" },
-                          ],
+                          dependencies: [...form.dependencies, { name: "", url: "", license: "" }]
                         })
                       }
                     >
@@ -1549,10 +1587,10 @@ export function MarketplaceEditor() {
                     >
                       <select
                         value={form.taxCode || ""}
-                        onChange={(e) => change({ taxCode: e.target.value })}
+                        onChange={e => change({ taxCode: e.target.value })}
                       >
                         <option value="">Not Selected</option>
-                        {account.data?.taxCodes.map((t) => (
+                        {account.data?.taxCodes.map(t => (
                           <option value={t.id} key={t.id}>
                             {t.label}
                           </option>
@@ -1562,28 +1600,25 @@ export function MarketplaceEditor() {
                     <Field label="Pricing">
                       <select
                         value={form.pricing}
-                        onChange={(e) => {
-                          const pricing = e.target
-                            .value as MarketProductInput["pricing"];
+                        onChange={e => {
+                          const pricing = e.target.value as MarketProductInput["pricing"];
                           change({
                             pricing,
                             ...(pricing === "free"
                               ? {
-                                  licenses: form.licenses.map((l) => ({
+                                  licenses: form.licenses.map(l => ({
                                     ...l,
                                     price: 0,
-                                    minimum: 0,
-                                  })),
+                                    minimum: 0
+                                  }))
                                 }
-                              : {}),
+                              : {})
                           });
                         }}
                       >
                         <option value="free">Free</option>
                         <option value="fixed">Fixed Price</option>
-                        <option value="pay-what-you-want">
-                          Pay What You Want
-                        </option>
+                        <option value="pay-what-you-want">Pay What You Want</option>
                       </select>
                     </Field>
                     <ErrorBox error={policyChoices.error} />
@@ -1593,7 +1628,7 @@ export function MarketplaceEditor() {
                         {...(policyChoices.data?.policyPages?.licenses ||
                           account.data!.policyPages!.licenses)}
                         pending={policyChoices.loading}
-                        onPage={(value) => {
+                        onPage={value => {
                           setPolicyCollection("licenses");
                           setPolicyPage(value);
                         }}
@@ -1610,28 +1645,22 @@ export function MarketplaceEditor() {
                                   ? "upstream"
                                   : `${l.kind}@${l.templateVersion || "1.0"}`
                               }
-                              onChange={(e) =>
+                              onChange={e =>
                                 change({
                                   licenses: form.licenses.map((v, n) =>
                                     n === i
                                       ? {
                                           ...v,
-                                          kind: e.target.value.split(
-                                            "@",
-                                          )[0] as typeof v.kind,
-                                          templateVersion:
-                                            e.target.value.split("@")[1],
+                                          kind: e.target.value.split("@")[0] as typeof v.kind,
+                                          templateVersion: e.target.value.split("@")[1]
                                         }
-                                      : v,
-                                  ),
+                                      : v
+                                  )
                                 })
                               }
                             >
-                              {licenseTemplates.map((t) => (
-                                <option
-                                  value={`${t.id}@${t.version}`}
-                                  key={`${t.id}@${t.version}`}
-                                >
+                              {licenseTemplates.map(t => (
+                                <option value={`${t.id}@${t.version}`} key={`${t.id}@${t.version}`}>
                                   {t.title} · {t.version}
                                 </option>
                               ))}
@@ -1641,9 +1670,7 @@ export function MarketplaceEditor() {
                           {form.pricing !== "free" && (
                             <Field
                               label={
-                                form.pricing === "fixed"
-                                  ? "Price (USD)"
-                                  : "Suggested Price (USD)"
+                                form.pricing === "fixed" ? "Price (USD)" : "Suggested Price (USD)"
                               }
                             >
                               <input
@@ -1651,18 +1678,16 @@ export function MarketplaceEditor() {
                                 min={0}
                                 step="0.01"
                                 value={l.price / 100}
-                                onChange={(e) =>
+                                onChange={e =>
                                   change({
                                     licenses: form.licenses.map((v, n) =>
                                       n === i
                                         ? {
                                             ...v,
-                                            price: Math.round(
-                                              Number(e.target.value) * 100,
-                                            ),
+                                            price: Math.round(Number(e.target.value) * 100)
                                           }
-                                        : v,
-                                    ),
+                                        : v
+                                    )
                                   })
                                 }
                               />
@@ -1675,18 +1700,16 @@ export function MarketplaceEditor() {
                                 min={0}
                                 step="0.01"
                                 value={l.minimum / 100}
-                                onChange={(e) =>
+                                onChange={e =>
                                   change({
                                     licenses: form.licenses.map((v, n) =>
                                       n === i
                                         ? {
                                             ...v,
-                                            minimum: Math.round(
-                                              Number(e.target.value) * 100,
-                                            ),
+                                            minimum: Math.round(Number(e.target.value) * 100)
                                           }
-                                        : v,
-                                    ),
+                                        : v
+                                    )
                                   })
                                 }
                               />
@@ -1698,13 +1721,11 @@ export function MarketplaceEditor() {
                             <Field label="Upstream License Name">
                               <input
                                 value={l.upstreamName}
-                                onChange={(e) =>
+                                onChange={e =>
                                   change({
                                     licenses: form.licenses.map((v, n) =>
-                                      n === i
-                                        ? { ...v, upstreamName: e.target.value }
-                                        : v,
-                                    ),
+                                      n === i ? { ...v, upstreamName: e.target.value } : v
+                                    )
                                   })
                                 }
                               />
@@ -1713,13 +1734,11 @@ export function MarketplaceEditor() {
                               <textarea
                                 value={l.upstreamText}
                                 rows={5}
-                                onChange={(e) =>
+                                onChange={e =>
                                   change({
                                     licenses: form.licenses.map((v, n) =>
-                                      n === i
-                                        ? { ...v, upstreamText: e.target.value }
-                                        : v,
-                                    ),
+                                      n === i ? { ...v, upstreamText: e.target.value } : v
+                                    )
                                   })
                                 }
                               />
@@ -1729,13 +1748,11 @@ export function MarketplaceEditor() {
                         <Field label="Required Attribution">
                           <textarea
                             value={l.attribution}
-                            onChange={(e) =>
+                            onChange={e =>
                               change({
                                 licenses: form.licenses.map((v, n) =>
-                                  n === i
-                                    ? { ...v, attribution: e.target.value }
-                                    : v,
-                                ),
+                                  n === i ? { ...v, attribution: e.target.value } : v
+                                )
                               })
                             }
                           />
@@ -1746,9 +1763,7 @@ export function MarketplaceEditor() {
                             type="button"
                             onClick={() =>
                               change({
-                                licenses: form.licenses.filter(
-                                  (_, n) => n !== i,
-                                ),
+                                licenses: form.licenses.filter((_, n) => n !== i)
                               })
                             }
                           >
@@ -1771,9 +1786,9 @@ export function MarketplaceEditor() {
                               minimum: 0,
                               upstreamName: "",
                               upstreamText: "",
-                              attribution: "",
-                            },
-                          ],
+                              attribution: ""
+                            }
+                          ]
                         })
                       }
                     >
@@ -1783,38 +1798,34 @@ export function MarketplaceEditor() {
                       <Field label="Update Entitlement">
                         <select
                           value={form.updatePolicy.kind}
-                          onChange={(e) =>
+                          onChange={e =>
                             change({
                               updatePolicy: {
                                 ...form.updatePolicy,
-                                kind: e.target
-                                  .value as MarketProductInput["updatePolicy"]["kind"],
-                              },
+                                kind: e.target.value as MarketProductInput["updatePolicy"]["kind"]
+                              }
                             })
                           }
                         >
-                          {[
-                            "purchased-release",
-                            "one-year",
-                            "all-updates",
-                            "major-version",
-                          ].map((v) => (
-                            <option value={v} key={v}>
-                              {marketLabel(v)}
-                            </option>
-                          ))}
+                          {["purchased-release", "one-year", "all-updates", "major-version"].map(
+                            v => (
+                              <option value={v} key={v}>
+                                {marketLabel(v)}
+                              </option>
+                            )
+                          )}
                         </select>
                       </Field>
                       {form.updatePolicy.kind === "major-version" && (
                         <Field label="Covered Major Version">
                           <input
                             value={form.updatePolicy.majorVersion}
-                            onChange={(e) =>
+                            onChange={e =>
                               change({
                                 updatePolicy: {
                                   ...form.updatePolicy,
-                                  majorVersion: e.target.value,
-                                },
+                                  majorVersion: e.target.value
+                                }
                               })
                             }
                           />
@@ -1823,11 +1834,9 @@ export function MarketplaceEditor() {
                       <Field label="Refund Policy">
                         <select
                           value={form.refundPolicyId}
-                          onChange={(e) =>
-                            change({ refundPolicyId: e.target.value })
-                          }
+                          onChange={e => change({ refundPolicyId: e.target.value })}
                         >
-                          {refundPolicies.map((r) => (
+                          {refundPolicies.map(r => (
                             <option value={r.id} key={r.id}>
                               {r.title}
                             </option>
@@ -1841,7 +1850,7 @@ export function MarketplaceEditor() {
                         {...(policyChoices.data?.policyPages?.refunds ||
                           account.data!.policyPages!.refunds)}
                         pending={policyChoices.loading}
-                        onPage={(value) => {
+                        onPage={value => {
                           setPolicyCollection("refunds");
                           setPolicyPage(value);
                         }}
@@ -1850,13 +1859,7 @@ export function MarketplaceEditor() {
                     )}
                     <details>
                       <summary>Selected Refund Policy</summary>
-                      <p>
-                        {
-                          refundPolicies.find(
-                            (r) => r.id === form.refundPolicyId,
-                          )?.text
-                        }
-                      </p>
+                      <p>{refundPolicies.find(r => r.id === form.refundPolicyId)?.text}</p>
                     </details>
                   </>
                 )}
@@ -1865,30 +1868,29 @@ export function MarketplaceEditor() {
                     <fieldset>
                       <legend>Same-Storefront Bundle</legend>
                       <UsageWarnings metric="products" />
-                      {!promotionMembership.data?.features["storefront-promotions"] && <p>Create and edit product bundles with Pro. Published bundles and buyer rights are preserved. <UpgradeLink feature="storefront-promotions" /></p>}
+                      {!promotionMembership.data?.features["storefront-promotions"] && (
+                        <p>
+                          Create and edit product bundles with Pro. Published bundles and buyer
+                          rights are preserved. <UpgradeLink feature="storefront-promotions" />
+                        </p>
+                      )}
                       {all.data?.items
                         .filter(
-                          (p) =>
-                            p.id !== id &&
-                            p.state === "published" &&
-                            !p.bundleProductIds.length,
+                          p => p.id !== id && p.state === "published" && !p.bundleProductIds.length
                         )
-                        .map((p) => (
-                          <label
-                            className="checkbox-label market-consent"
-                            key={p.id}
-                          >
+                        .map(p => (
+                          <label className="checkbox-label market-consent" key={p.id}>
                             <input
                               type="checkbox"
-                              disabled={!promotionMembership.data?.features["storefront-promotions"]}
+                              disabled={
+                                !promotionMembership.data?.features["storefront-promotions"]
+                              }
                               checked={form.bundleProductIds.includes(p.id)}
-                              onChange={(e) =>
+                              onChange={e =>
                                 change({
                                   bundleProductIds: e.target.checked
                                     ? [...form.bundleProductIds, p.id]
-                                    : form.bundleProductIds.filter(
-                                        (v) => v !== p.id,
-                                      ),
+                                    : form.bundleProductIds.filter(v => v !== p.id)
                                 })
                               }
                             />
@@ -1909,10 +1911,9 @@ export function MarketplaceEditor() {
                       <Field label="Free Browser Play">
                         <select
                           value={form.freePlay}
-                          onChange={(e) =>
+                          onChange={e =>
                             change({
-                              freePlay: e.target.value as
-                                "anonymous" | "members",
+                              freePlay: e.target.value as "anonymous" | "members"
                             })
                           }
                         >
@@ -1923,10 +1924,9 @@ export function MarketplaceEditor() {
                       <Field label="Playable Demo Access">
                         <select
                           value={form.demoPlay}
-                          onChange={(e) =>
+                          onChange={e =>
                             change({
-                              demoPlay: e.target.value as
-                                "anonymous" | "members",
+                              demoPlay: e.target.value as "anonymous" | "members"
                             })
                           }
                         >
@@ -1939,12 +1939,10 @@ export function MarketplaceEditor() {
                       <input
                         type="checkbox"
                         checked={form.rightsConfirmed}
-                        onChange={(e) =>
-                          change({ rightsConfirmed: e.target.checked })
-                        }
+                        onChange={e => change({ rightsConfirmed: e.target.checked })}
                       />
-                      I Have the Distribution Rights and Have Included Required
-                      Upstream Licenses and Notices
+                      I Have the Distribution Rights and Have Included Required Upstream Licenses
+                      and Notices
                     </label>
                   </>
                 )}
@@ -1952,7 +1950,11 @@ export function MarketplaceEditor() {
                 <ErrorBox error={task.error} />
                 <div className="commerce-editor-footer">
                   <span className="small muted" role="status">
-                    {dirty ? "Unsaved Changes" : id === "new" ? "Product Draft Not Saved" : "Saved Product Details"}
+                    {dirty
+                      ? "Unsaved Changes"
+                      : id === "new"
+                        ? "Product Draft Not Saved"
+                        : "Saved Product Details"}
                   </span>
                   <button
                     className="button subtle"
@@ -1989,10 +1991,7 @@ export function MarketplaceEditor() {
                   title="Save Your Product First"
                   body="Create the product draft before adding release files."
                   action={
-                    <button
-                      className="button"
-                      onClick={() => selectStage("details")}
-                    >
+                    <button className="button" onClick={() => selectStage("details")}>
                       Product Details
                     </button>
                   }
@@ -2008,73 +2007,63 @@ export function MarketplaceEditor() {
                   />
                 </div>
               )}{" "}
-              {editorStage === "listing" &&
-                state.data?.product.state === "published" && (
-                  <section className="panel">
-                    <h2>Listing Status</h2>
-                    <Link
-                      className="text-link"
-                      to={`/workspace/editor/campaigns/new?targetKind=product&targetId=${id}&returnTo=${encodeURIComponent(`/workspace/marketplace/products/${id}`)}`}
-                    >
-                      Promote Product
-                    </Link>
-                    <div className="actions">
-                      <button
-                        className="button subtle"
-                        onClick={() => setConfirm("delist")}
-                      >
-                        Delist Product
-                      </button>
-                      {state.data.product.releaseState === "preorder" && (
-                        <button
-                          className="text-link"
-                          onClick={() => setConfirm("abandon")}
-                        >
-                          Abandon Preorder
-                        </button>
-                      )}
-                    </div>
+              {editorStage === "listing" && state.data?.product.state === "published" && (
+                <section className="panel">
+                  <h2>Listing Status</h2>
+                  <Link
+                    className="text-link"
+                    to={`/workspace/editor/campaigns/new?targetKind=product&targetId=${id}&returnTo=${encodeURIComponent(`/workspace/marketplace/products/${id}`)}`}
+                  >
+                    Promote Product
+                  </Link>
+                  <div className="actions">
+                    <button className="button subtle" onClick={() => setConfirm("delist")}>
+                      Delist Product
+                    </button>
                     {state.data.product.releaseState === "preorder" && (
-                      <form
-                        className="form-stack"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          void task.run(async () => {
-                            await market.productAction(id, "delay", {
-                              date: new Date(date + "T23:59:59Z").toISOString(),
-                              reason,
-                            });
-                            await state.refresh();
-                          });
-                        }}
-                      >
-                        <h3>Announce a Release Delay</h3>
-                        <Field label="New Release Date" required>
-                          <input
-                            type="date"
-                            value={date}
-                            required
-                            onChange={(e) => setDate(e.target.value)}
-                          />
-                        </Field>
-                        <Field label="Reason" required>
-                          <textarea
-                            value={reason}
-                            required
-                            minLength={10}
-                            onChange={(e) => setReason(e.target.value)}
-                          />
-                        </Field>
-                        <button
-                          className="button subtle"
-                          disabled={task.pending}
-                        >
-                          Notify Preorder Buyers
-                        </button>
-                      </form>
+                      <button className="text-link" onClick={() => setConfirm("abandon")}>
+                        Abandon Preorder
+                      </button>
                     )}
-                  </section>
-                )}
+                  </div>
+                  {state.data.product.releaseState === "preorder" && (
+                    <form
+                      className="form-stack"
+                      onSubmit={e => {
+                        e.preventDefault();
+                        void task.run(async () => {
+                          await market.productAction(id, "delay", {
+                            date: new Date(date + "T23:59:59Z").toISOString(),
+                            reason
+                          });
+                          await state.refresh();
+                        });
+                      }}
+                    >
+                      <h3>Announce a Release Delay</h3>
+                      <Field label="New Release Date" required>
+                        <input
+                          type="date"
+                          value={date}
+                          required
+                          onChange={e => setDate(e.target.value)}
+                        />
+                      </Field>
+                      <Field label="Reason" required>
+                        <textarea
+                          value={reason}
+                          required
+                          minLength={10}
+                          onChange={e => setReason(e.target.value)}
+                        />
+                      </Field>
+                      <button className="button subtle" disabled={task.pending}>
+                        Notify Preorder Buyers
+                      </button>
+                    </form>
+                  )}
+                </section>
+              )}
             </div>
           </div>
         )}
@@ -2088,7 +2077,7 @@ export function MarketplaceEditor() {
           onConfirm={async () => {
             if (id === "new") setForm(blankProduct());
             setDirty(false);
-            setFormReset((value) => value + 1);
+            setFormReset(value => value + 1);
             setDiscard(false);
           }}
         />
@@ -2118,17 +2107,31 @@ export function MarketplaceEditor() {
           }
           onClose={() => setConfirm(undefined)}
           onConfirm={async () => {
-            try { await market.productAction(id, confirm); }
-            catch (cause) {
+            try {
+              await market.productAction(id, confirm);
+            } catch (cause) {
               // Paid products open Selling Requirements; the product stays as saved.
-              if (confirm === "publish" && sellingRequirementsOf(cause)) { setConfirm(undefined); setSellingOpen(true); return; }
+              if (confirm === "publish" && sellingRequirementsOf(cause)) {
+                setConfirm(undefined);
+                setSellingOpen(true);
+                return;
+              }
               throw cause;
             }
             await state.refresh();
           }}
         />
       )}
-      {sellingOpen && <SellingRequirements scope="marketplace" close={() => setSellingOpen(false)} resume={async () => { await market.productAction(id, "publish"); await state.refresh(); }} />}
+      {sellingOpen && (
+        <SellingRequirements
+          scope="marketplace"
+          close={() => setSellingOpen(false)}
+          resume={async () => {
+            await market.productAction(id, "publish");
+            await state.refresh();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -2136,7 +2139,7 @@ function ReleaseManager({
   product,
   detail: initialDetail,
   onSaved,
-  onPendingChange,
+  onPendingChange
 }: {
   product: MarketProduct;
   detail: Awaited<ReturnType<typeof market.product>>;
@@ -2155,7 +2158,7 @@ function ReleaseManager({
     [notes, setNotes] = useState(""),
     [when, setWhen] = useState(""),
     [targetState, setTargetState] = useState<"finished" | "early-access">(
-      product.releaseState === "early-access" ? "early-access" : "finished",
+      product.releaseState === "early-access" ? "early-access" : "finished"
     ),
     [platform, setPlatform] = useState(product.platforms[0] || "Windows"),
     [purpose, setPurpose] = useState<"full" | "demo" | "browser">("full"),
@@ -2179,23 +2182,20 @@ function ReleaseManager({
         collection: list,
         page: list === "files" ? filePage : releasePage,
         pageSize: 20,
-        targetId: release?.id,
+        targetId: release?.id
       }),
-    { enabled: !!release || releasePage > 1 },
+    { enabled: !!release || releasePage > 1 }
   );
   const detail = details.data || initialDetail;
   const loadedRelease =
-    detail.selectedRelease ||
-    detail.releases.find((item) => item.id === release?.id);
+    detail.selectedRelease || detail.releases.find(item => item.id === release?.id);
   const selected =
     release &&
     (!loadedRelease ||
-      (loadedRelease.id === release.id &&
-        (release.revision ?? 0) > (loadedRelease.revision ?? 0)))
+      (loadedRelease.id === release.id && (release.revision ?? 0) > (loadedRelease.revision ?? 0)))
       ? release
       : loadedRelease || release;
-  const files =
-    detail.files?.filter((file) => file.releaseId === selected?.id) || [];
+  const files = detail.files?.filter(file => file.releaseId === selected?.id) || [];
   const [discardRelease, setDiscardRelease] = useState<{
     next?: MarketRelease;
   }>();
@@ -2206,9 +2206,7 @@ function ReleaseManager({
     when !== (release?.availableAt ? localDateTime(release.availableAt) : "") ||
     targetState !==
       (release?.productState ||
-        (product.releaseState === "early-access"
-          ? "early-access"
-          : "finished"));
+        (product.releaseState === "early-access" ? "early-access" : "finished"));
   const chooseRelease = (next?: MarketRelease) => {
     setFilePage(1);
     setList("files");
@@ -2218,8 +2216,7 @@ function ReleaseManager({
     setNotes(next?.changelog || "");
     setWhen(next?.availableAt ? localDateTime(next.availableAt) : "");
     setTargetState(
-      next?.productState ||
-        (product.releaseState === "early-access" ? "early-access" : "finished"),
+      next?.productState || (product.releaseState === "early-access" ? "early-access" : "finished")
     );
   };
   const requestRelease = (next?: MarketRelease) =>
@@ -2238,16 +2235,14 @@ function ReleaseManager({
     <section className="commerce-release-layout">
       <div className="commerce-release-main">
         <h2>Releases & Files</h2>
-        <p className="muted">
-          Manage the next release, upload its files, and keep a changelog.
-        </p>
+        <p className="muted">Manage the next release, upload its files, and keep a changelog.</p>
         <ErrorBox error={details.error} />
         {publicationConflict && (
           <div className="notice" role="status">
             <p>
-              The saved release changed before publication. Your editor text is
-              preserved. Reload its current saved files and revision, review
-              them, and choose Publish or Schedule again.
+              The saved release changed before publication. Your editor text is preserved. Reload
+              its current saved files and revision, review them, and choose Publish or Schedule
+              again.
             </p>
             <button
               className="button subtle"
@@ -2265,25 +2260,19 @@ function ReleaseManager({
           </div>
         )}
         {details.error && (
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => void details.refresh()}
-          >
+          <button type="button" className="text-link" onClick={() => void details.refresh()}>
             Retry Release Details
           </button>
         )}
         <Field label="Release">
           <select
             value={release?.id || ""}
-            onChange={(event) =>
-              requestRelease(
-                detail.releases.find((item) => item.id === event.target.value),
-              )
+            onChange={event =>
+              requestRelease(detail.releases.find(item => item.id === event.target.value))
             }
           >
             <option value="">New Draft Release</option>
-            {detail.releases.map((item) => (
+            {detail.releases.map(item => (
               <option key={item.id} value={item.id}>
                 {marketLabel(item.state)} v{item.version}
               </option>
@@ -2293,10 +2282,9 @@ function ReleaseManager({
         <form
           id="market-release-form"
           className="form-stack"
-          onSubmit={(e) => {
+          onSubmit={e => {
             e.preventDefault();
-            if (task.pending || (selected && selected.state !== "draft"))
-              return;
+            if (task.pending || (selected && selected.state !== "draft")) return;
             void task.run(async () => {
               const r = await market.saveRelease(
                 product.id,
@@ -2308,9 +2296,9 @@ function ReleaseManager({
                   changelog: notes,
                   availableAt: when ? new Date(when).toISOString() : null,
                   files: selected?.files || [],
-                  demoFiles: selected?.demoFiles || [],
+                  demoFiles: selected?.demoFiles || []
                 },
-                selected?.state === "draft" ? selected.id : undefined,
+                selected?.state === "draft" ? selected.id : undefined
               );
               setRelease(r);
               await onSaved();
@@ -2319,8 +2307,8 @@ function ReleaseManager({
         >
           {selected && selected.state !== "draft" && (
             <p className="info-box">
-              This published release retains its recorded version and files.
-              Select New Draft Release to prepare another version.
+              This published release retains its recorded version and files. Select New Draft
+              Release to prepare another version.
             </p>
           )}
           <fieldset
@@ -2333,7 +2321,7 @@ function ReleaseManager({
                   value={version}
                   required
                   maxLength={40}
-                  onChange={(e) => setVersion(e.target.value)}
+                  onChange={e => setVersion(e.target.value)}
                 />
               </Field>
               <Field label="Major Version" required>
@@ -2341,29 +2329,19 @@ function ReleaseManager({
                   value={major}
                   required
                   maxLength={30}
-                  onChange={(e) => setMajor(e.target.value)}
+                  onChange={e => setMajor(e.target.value)}
                 />
               </Field>
               <Field label="Scheduled Availability">
-                <input
-                  type="datetime-local"
-                  value={when}
-                  onChange={(e) => setWhen(e.target.value)}
-                />
+                <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)} />
               </Field>
               <Field label="Product State After Release">
                 <select
                   value={targetState}
-                  onChange={(e) =>
-                    setTargetState(
-                      e.target.value as "finished" | "early-access",
-                    )
-                  }
+                  onChange={e => setTargetState(e.target.value as "finished" | "early-access")}
                 >
                   <option value="finished">Finished</option>
-                  <option value="early-access">
-                    Early Access · Usable Build
-                  </option>
+                  <option value="early-access">Early Access · Usable Build</option>
                 </select>
               </Field>
             </div>
@@ -2373,7 +2351,7 @@ function ReleaseManager({
                 minLength={10}
                 maxLength={5000}
                 required
-                onChange={(e) => setNotes(e.target.value)}
+                onChange={e => setNotes(e.target.value)}
               />
             </Field>
           </fieldset>
@@ -2382,21 +2360,20 @@ function ReleaseManager({
           <>
             <h3>Upload Release Files</h3>
             <p className="small muted">
-              5 GB Total per Downloadable Release · 500 MB Extracted per Browser
-              Build
+              5 GB Total per Downloadable Release · 500 MB Extracted per Browser Build
             </p>
             <div className="commerce-upload-controls">
               <Field label="Platform">
                 <input
                   value={platform}
                   maxLength={60}
-                  onChange={(e) => setPlatform(e.target.value)}
+                  onChange={e => setPlatform(e.target.value)}
                 />
               </Field>
               <Field label="File Purpose">
                 <select
                   value={purpose}
-                  onChange={(e) => setPurpose(e.target.value as typeof purpose)}
+                  onChange={e => setPurpose(e.target.value as typeof purpose)}
                 >
                   <option value="full">Full Product Download</option>
                   <option value="browser">Full Browser Build · ZIP</option>
@@ -2415,12 +2392,14 @@ function ReleaseManager({
                         ? ".zip"
                         : ".zip,.exe,.msi,.dmg,.pkg,.appimage,.deb,.rpm,.apk,.aab,.wasm,.json,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.blend,.fbx,.gltf,.glb,.obj,.wav,.mp3,.ogg,.flac,.mp4,.webm,.js,.ts,.py,.unitypackage,.godot,.pck,.cs,.cpp,.h,.uplugin,.uproject,.csv,.yaml,.yml,.toml,.html,.css",
                     hint: "Files are added to this release for the selected platform and purpose.",
-                    choose: (files) =>
+                    choose: files =>
                       selectUploadFiles(task.run, async () => {
-                        await uploadFiles(files, file => market.upload(product.id, selected.id, file, platform, purpose));
+                        await uploadFiles(files, file =>
+                          market.upload(product.id, selected.id, file, platform, purpose)
+                        );
                         await details.refresh();
                         await onSaved();
-                      }),
+                      })
                   })
                 }
               >
@@ -2429,11 +2408,11 @@ function ReleaseManager({
             </div>
             {detail.inspectionAvailable === false && (
               <p className="info-box">
-                File inspection is currently unavailable. Uploads remain private
-                until inspection completes; retry failed inspections from My Files.
+                File inspection is currently unavailable. Uploads remain private until inspection
+                completes; retry failed inspections from My Files.
               </p>
             )}
-            {files.map((file) => (
+            {files.map(file => (
               <article className="market-file" key={file.id}>
                 <div className="section-heading">
                   <h4>{file.name}</h4>
@@ -2450,13 +2429,28 @@ function ReleaseManager({
                 {(file.validationError || file.scan?.reason) && (
                   <p className="error-box">{file.validationError || file.scan?.reason}</p>
                 )}
-                {inspectionFailed(file) && <button type="button" className="text-link" disabled={task.pending} onClick={() => void task.run(async () => { await fileApi.retryInspection({ source: "market", id: file.id }); await details.refresh(); })}>Retry Inspection</button>}
-                {inspectionNeedsReview(file) && <Link className="text-link" to="/help">Help &amp; Support</Link>}
-                {fileReady(file) && (
+                {inspectionFailed(file) && (
                   <button
+                    type="button"
                     className="text-link"
-                    onClick={() => setPreview(file)}
+                    disabled={task.pending}
+                    onClick={() =>
+                      void task.run(async () => {
+                        await fileApi.retryInspection({ source: "market", id: file.id });
+                        await details.refresh();
+                      })
+                    }
                   >
+                    Retry Inspection
+                  </button>
+                )}
+                {inspectionNeedsReview(file) && (
+                  <Link className="text-link" to="/help">
+                    Help &amp; Support
+                  </Link>
+                )}
+                {fileReady(file) && (
+                  <button className="text-link" onClick={() => setPreview(file)}>
                     {file.purpose === "browser" ? "Preview Build" : "Download"}
                   </button>
                 )}
@@ -2473,12 +2467,10 @@ function ReleaseManager({
                           majorVersion: selected.majorVersion,
                           changelog: selected.changelog,
                           availableAt: selected.availableAt,
-                          files: selected.files.filter((id) => id !== file.id),
-                          demoFiles: selected.demoFiles.filter(
-                            (id) => id !== file.id,
-                          ),
+                          files: selected.files.filter(id => id !== file.id),
+                          demoFiles: selected.demoFiles.filter(id => id !== file.id)
                         },
-                        selected.id,
+                        selected.id
                       );
                       await market.removeFile(file.id);
                       setRelease(r);
@@ -2505,21 +2497,17 @@ function ReleaseManager({
               </button>
               <button
                 className="button"
-                disabled={
-                  task.pending || publicationConflict || !selected.files.length
-                }
+                disabled={task.pending || publicationConflict || !selected.files.length}
                 onClick={() =>
                   setConfirm({
                     id: selected.id,
                     expectedRevision: selected.revision ?? 0,
                     scheduled:
-                      !!selected.availableAt &&
-                      Date.parse(selected.availableAt) > Date.now(),
+                      !!selected.availableAt && Date.parse(selected.availableAt) > Date.now()
                   })
                 }
               >
-                {selected.availableAt &&
-                Date.parse(selected.availableAt) > Date.now()
+                {selected.availableAt && Date.parse(selected.availableAt) > Date.now()
                   ? "Schedule Release"
                   : "Publish Full Release"}
               </button>
@@ -2534,7 +2522,7 @@ function ReleaseManager({
               !details.error &&
               details.data &&
               (files.length ? (
-                files.map((file) => (
+                files.map(file => (
                   <article className="market-file" key={file.id}>
                     <strong>{file.name}</strong>
                     <p>
@@ -2542,13 +2530,8 @@ function ReleaseManager({
                     </p>
                     <Badge>{fileInspectionLabel(file)}</Badge>
                     {fileReady(file) && (
-                      <button
-                        className="text-link"
-                        onClick={() => setPreview(file)}
-                      >
-                        {file.purpose === "browser"
-                          ? "Preview Build"
-                          : "Download"}
+                      <button className="text-link" onClick={() => setPreview(file)}>
+                        {file.purpose === "browser" ? "Preview Build" : "Download"}
                       </button>
                     )}
                   </article>
@@ -2562,7 +2545,7 @@ function ReleaseManager({
           <PageNavigation
             {...detail.pages.files}
             pending={details.loading}
-            onPage={(value) => {
+            onPage={value => {
               setList("files");
               setFilePage(value);
             }}
@@ -2572,7 +2555,11 @@ function ReleaseManager({
         <ErrorBox error={task.error} />
         <footer className="commerce-editor-footer">
           <span className="small muted" role="status">
-            {releaseDirty ? "Unsaved Changes" : release ? "Saved Release Details" : "New Release Not Saved"}
+            {releaseDirty
+              ? "Unsaved Changes"
+              : release
+                ? "Saved Release Details"
+                : "New Release Not Saved"}
           </span>
           <button
             className="button subtle"
@@ -2585,9 +2572,7 @@ function ReleaseManager({
           <button
             className="button"
             form="market-release-form"
-            disabled={
-              task.pending || (!!selected && selected.state !== "draft")
-            }
+            disabled={task.pending || (!!selected && selected.state !== "draft")}
           >
             {task.pending ? <Pending /> : "Save Draft Release"}
           </button>
@@ -2606,30 +2591,23 @@ function ReleaseManager({
         )}
         {confirm && (
           <Confirm
-            title={
-              confirm.scheduled
-                ? "Schedule This Release?"
-                : "Publish This Full Release?"
-            }
+            title={confirm.scheduled ? "Schedule This Release?" : "Publish This Full Release?"}
             body={
               product.releaseState === "preorder"
                 ? "This must fulfil the promised product. Publishing the full release begins eligible preorder charging; demos and placeholders cannot fulfil commitments."
                 : "Validated files become available to eligible buyers under their purchased update policy."
             }
-            confirmLabel={
-              confirm.scheduled ? "Schedule Release" : "Publish Full Release"
-            }
+            confirmLabel={confirm.scheduled ? "Schedule Release" : "Publish Full Release"}
             onClose={() => setConfirm(undefined)}
             onConfirm={async () => {
               try {
                 await market.publishRelease(
                   confirm.id,
                   confirm.scheduled,
-                  confirm.expectedRevision,
+                  confirm.expectedRevision
                 );
               } catch (error) {
-                if ((error as { code?: string }).code === "CONFLICT")
-                  setPublicationConflict(true);
+                if ((error as { code?: string }).code === "CONFLICT") setPublicationConflict(true);
                 throw error;
               }
               await onSaved();
@@ -2648,7 +2626,7 @@ function ReleaseManager({
       </div>
       <aside className="commerce-existing-releases">
         <h3>Existing Releases</h3>
-        {detail.releases.map((item) => (
+        {detail.releases.map(item => (
           <button
             className="commerce-release-choice"
             key={item.id}
@@ -2668,14 +2646,12 @@ function ReleaseManager({
           </button>
         ))}
         {!detail.releases.length && <p>No saved releases yet.</p>}
-        <p className="small muted">
-          Published releases retain their recorded files and version.
-        </p>
+        <p className="small muted">Published releases retain their recorded files and version.</p>
         {detail.pages?.releases && (
           <PageNavigation
             {...detail.pages.releases}
             pending={details.loading}
-            onPage={(value) => {
+            onPage={value => {
               setList("releases");
               setReleasePage(value);
             }}
@@ -2690,10 +2666,23 @@ function ReleaseManager({
 /** Free products need nothing more. This opens the same workflow a paid publish would. */
 function PaidSelling() {
   const [open, setOpen] = useState(false);
-  return <section className="panel market-form">
-    <h2>Paid Selling</h2>
-    <p>Before your first paid product: verify your identity, sign the Marketplace Seller Agreement and set up payments.</p>
-    <button type="button" className="button subtle" onClick={() => setOpen(true)}>Review Selling Requirements</button>
-    {open && <SellingRequirements scope="marketplace" close={() => setOpen(false)} resume={async () => undefined} />}
-  </section>;
+  return (
+    <section className="panel market-form">
+      <h2>Paid Selling</h2>
+      <p>
+        Before your first paid product: verify your identity, sign the Marketplace Seller Agreement
+        and set up payments.
+      </p>
+      <button type="button" className="button subtle" onClick={() => setOpen(true)}>
+        Review Selling Requirements
+      </button>
+      {open && (
+        <SellingRequirements
+          scope="marketplace"
+          close={() => setOpen(false)}
+          resume={async () => undefined}
+        />
+      )}
+    </section>
+  );
 }

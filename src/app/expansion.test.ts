@@ -4,6 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ServiceError } from "../domain/models";
 import { captureReadOptions } from "../services/connection";
+import { PageResourceCache } from "./resources";
+let resources: PageResourceCache;
 const state = vi.hoisted(() => ({
   profileId: null as string | null,
 }));
@@ -11,6 +13,9 @@ vi.mock("./state", () => ({
   useApp: () => ({
     data: { session: { profileId: state.profileId } },
     account: null,
+    application: "foundry",
+    appLoading: false,
+    resources,
   }),
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));
@@ -39,6 +44,7 @@ function Probe({
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   state.profileId = null;
+  resources = new PageResourceCache();
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -55,7 +61,7 @@ function deferred() {
   });
   return { promise, resolve };
 }
-it("cancels obsolete scopes and ignores their late results", async () => {
+it("retains obsolete scopes without installing their late results into the current view", async () => {
   const old = deferred();
   let signal: AbortSignal | undefined;
   const loader = () => {
@@ -68,7 +74,7 @@ it("cancels obsolete scopes and ignores their late results", async () => {
       createElement(Probe, { scope: "two", loader: async () => "Current" }),
     ),
   );
-  expect(signal?.aborted).toBe(true);
+  expect(signal?.aborted).toBe(false);
   await act(async () => old.resolve("Obsolete"));
   expect(view.data).toBe("Current");
 });
@@ -109,7 +115,7 @@ it("supersedes a pending read after a successful mutation", async () => {
     })
     .mockResolvedValue("After Mutation");
   await act(async () => root.render(createElement(Probe, { scope: "catalog:projects", loader })));
-  await act(async () => { window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "/projects/one" } })); });
+  await act(async () => { await resources.invalidate(key => key === "catalog:projects", false, true, undefined, true); });
   expect(oldSignal?.aborted).toBe(true);
   await act(async () => stale.resolve("Before Mutation"));
   expect(view.data).toBe("After Mutation");

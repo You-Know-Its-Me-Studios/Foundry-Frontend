@@ -3,7 +3,7 @@ import { FoundryRichText } from "../components/FoundryRichText";
 import { mergeView, useRelatedData } from "../app/data";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { useApp, usePerson } from "../app/state";
+import { useApp } from "../app/state";
 import {
   PageHead,
   Empty,
@@ -17,7 +17,6 @@ import { weeklyLabel, recruitmentPolicy } from "../domain/collaboration";
 import { useExpansion, expansionServices } from "../app/expansion";
 export function OpportunityComparison() {
   const { data: base } = useApp(),
-    person = usePerson()!,
     [params, setParams] = useSearchParams();
   const selectedRecords = useRelatedData({ projectIds: params.get("projects")?.split(",").slice(0, 3).join(",") });
   const data = mergeView(base, selectedRecords.data),

@@ -13,7 +13,7 @@ import { usePerson, useTask } from "../app/state";
 import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
 
-import { Badge, DateLabel, ErrorBox, Modal, Pending } from "./ui";
+import { DateLabel, ErrorBox, Modal, Pending } from "./ui";
 import {
   BrowseMedia,
   BrowseCardTitle,

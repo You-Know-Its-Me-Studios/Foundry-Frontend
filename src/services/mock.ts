@@ -23,7 +23,6 @@ import { emptyProfessionalProfile } from "./migrations";
 import {
   ServiceError,
   type Application,
-  type Conversation,
   type DomainData,
   type Id,
   type Offer,
@@ -736,7 +735,7 @@ export class MockFoundry implements FoundryServices {
           updatedAt: now(),
           termsHistory: current?.termsHistory || [],
         };
-        const nextRoles: Role[] = roles.map((r, i) => ({
+        const nextRoles: Role[] = roles.map((r) => ({
           ...structuredClone(r),
           id: r.id || id("role"),
           projectId: p.id,

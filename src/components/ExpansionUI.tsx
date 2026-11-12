@@ -15,7 +15,7 @@ import { isDemoMode } from "../services/api";
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { resourceTypeLabel } from "../domain/learning";
-import { ArrowRight, ArrowUpRight, Check, Plus } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type {
@@ -25,9 +25,7 @@ import type {
   Quote,
 } from "../domain/expansion";
 import {
-  Badge,
   ContentLoading,
-  DateLabel,
   ErrorBox,
   Modal,
   Pending,

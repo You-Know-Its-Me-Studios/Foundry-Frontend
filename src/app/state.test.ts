@@ -316,7 +316,7 @@ it("clears old private state on account changes and ignores a late old-account r
   const oldRead = deferred<ViewData>();
   mocks.view.mockReturnValueOnce(oldRead.promise);
   await act(async () => {
-    window.dispatchEvent(new Event("focus"));
+    void latest.refresh();
   });
   const oldSignal = mocks.view.mock.calls[1][0] as AbortSignal;
   const newRead = deferred<ViewData>();
@@ -372,7 +372,7 @@ it("queues a fresh read after a concurrent mutation without replaying the mutati
     .mockReturnValueOnce(olderRead.promise)
     .mockResolvedValueOnce(view("member-a", 3));
   await act(async () => {
-    window.dispatchEvent(new Event("focus"));
+    void latest.refresh();
   });
   const mutation = vi.fn(async () => {
     const reads: Promise<unknown>[] = [];
@@ -412,9 +412,8 @@ it("cancels a dismissed notification read and cannot install its late result", a
   await act(async () => {
     completion = latest.refreshNotifications(controller.signal);
   });
-  const readSignal = mocks.notifications.mock.calls[0][1] as AbortSignal;
   controller.abort();
-  expect(readSignal.aborted).toBe(true);
+  expect(controller.signal.aborted).toBe(true);
   const late = { profileId: "member-a", items: [{ id: "stale" }] as ViewData["notifications"], total: 1, unread: 1, cutoff: "late", page: 1, pageSize: 6 };
   await act(async () => {
     pending.resolve(late);

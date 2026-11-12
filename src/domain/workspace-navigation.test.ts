@@ -45,7 +45,7 @@ describe("workspace context", () => {
     expect(workspaceContext("/projects/real-id")).toBeUndefined();
   });
   it("keeps matching alerts out of Learning and preserves safe discovery filters", () => {
-    expect(editorReturn("alerts").to).toBe("/workspace/searches");
+    expect(editorReturn("alerts").to).toBe("/workspace/saved?tab=searches");
     expect(
       safeReturnPath(
         "/people?disciplines=Programming&search=Test",

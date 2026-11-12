@@ -12,7 +12,7 @@ vi.mock("../app/state", async () => {
     useApp: () => ({ application: "foundry", refresh: mock.refresh, providers: [], appLoading: false, data: { session: { profileId: null }, profiles: [] } }),
     useTask: () => {
       const [error, setError] = useState<Error>(), [pending, setPending] = useState(false);
-      return { error, pending, clearError: () => setError(undefined), run: async (work: () => Promise<unknown>) => { setError(undefined); setPending(true); try { return await work(); } catch (error) { setError(error as Error); } finally { setPending(false); } } };
+      return { error, pending, clearError: () => setError(undefined), run: async (work: () => Promise<unknown>) => { setError(undefined); setPending(true); try { return await work(); } catch (error) { setError(error as Error); } finally { setPending(false); } return undefined; } };
     },
   };
 });

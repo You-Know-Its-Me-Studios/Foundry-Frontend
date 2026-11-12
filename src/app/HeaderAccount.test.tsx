@@ -6,7 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AppContext, type AppState } from "./state";
 import { HeaderAccount } from "./HeaderAccount";
 import { authClient } from "../services/api";
-import type { Profile, ViewData } from "../domain/models";
+import type { Profile } from "../domain/models";
+import { emptyPublicView } from "./publicSnapshot";
 
 vi.mock("../components/NotificationMenu", () => ({ NotificationMenu: () => <button>Notifications</button> }));
 vi.mock("../services/api", async original => {
@@ -28,7 +29,7 @@ beforeEach(() => {
   vi.mocked(authClient.logout).mockReset().mockResolvedValue(undefined);
   vi.mocked(authClient.logoutAll).mockReset().mockResolvedValue(undefined);
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
-  app = { application: "foundry", data: { profiles: [person], session: { profileId: person.id } } as ViewData, appLoading: false, account: null, act: async task => task() } as AppState;
+  app = { application: "foundry", data: { ...emptyPublicView(), profiles: [person], session: { profileId: person.id } }, appLoading: false, account: null, act: async task => task() } as AppState;
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
 
@@ -42,7 +43,7 @@ it("opens from the avatar without navigating and exposes only the approved ident
   expect(avatar().getAttribute("aria-controls")).toBe(menu()?.id);
   expect(menu()?.querySelector(".header-account-identity")?.textContent).toContain("Avery Studio@averyView Profile");
   expect([...menu()!.querySelectorAll("a")].map(link => [link.querySelector(".header-account-identity-copy")?.textContent || link.textContent, link.getAttribute("href")])).toEqual([
-    ["Avery Studio@averyView Profile", "/people/member"], ["Workspace", "/workspace"], ["Bookmarks", "/workspace/saved"], ["My Files", "/workspace/files"], ["Your Library", "/workspace/library"], ["Billing & Introductions", "/workspace/billing"], ["Profile & Account", "/workspace/settings"], ["Help & Support", "/help"],
+    ["Avery Studio@averyView Profile", "/people/member"], ["Workspace", "/workspace"], ["Bookmarks", "/workspace/saved"], ["My Files", "/workspace/files"], ["Your Library", "/workspace/library"], ["Billing & Project Bids", "/workspace/billing"], ["Profile & Account", "/workspace/settings"], ["Help & Support", "/help"],
   ]);
   expect(menu()?.querySelector('[href="/workspace/notifications/preferences"]')).toBeNull();
 });

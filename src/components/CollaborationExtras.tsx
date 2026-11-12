@@ -7,31 +7,49 @@ import { Link } from "./ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { isLocalMockMode, isDemoMode } from "../services/api";
+import { isLocalMockMode } from "../services/api";
 import { weeklyLabel } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
-import { Badge, DateLabel, ErrorBox, Field, Pending } from "./ui";
+import { DateLabel, ErrorBox, Field, Pending } from "./ui";
 import { MultiSelect } from "./ProfileFeatures";
 import { LinkedRecords, label, recordPath } from "./ExpansionUI";
 import { InlineLoader } from "./loading/Loaders";
 export function useProjectBidBalance(enabled = true) {
   const person = usePerson();
-  return useExpansion(`project-bid-balance:${person?.id}:${enabled}`, async () => person && enabled && !isLocalMockMode ? expansionServices.commerce.projectBids() : undefined);
+  return useExpansion(`project-bid-balance:${person?.id}:${enabled}`, async () =>
+    person && enabled && !isLocalMockMode ? expansionServices.commerce.projectBids() : undefined
+  );
 }
 export function ProjectBidCost() {
   const state = useProjectBidBalance();
   if (isLocalMockMode) return null;
   if (state.error) return <ErrorBox error={state.error} retry={() => void state.refresh()} />;
-  if (!state.data) return <p><InlineLoader status label="Loading project bid balance…" /></p>;
-  return <div className="project-bid-cost"><UsageWarnings metric="project-bids" /><strong>{state.data.unlimited ? "Project bids included with your existing full access" : "1 project bid on successful submission"}</strong>{!state.data.unlimited && <span>{state.data.remaining} project bids available</span>}<p>Failed submissions and retries are not charged. Editing, replies, negotiation and messages use no additional project bids.</p>{!state.data.unlimited && state.data.remaining < 1 && <Link to="/workspace/billing">Review project bids and memberships</Link>}</div>;
+  if (!state.data)
+    return (
+      <p>
+        <InlineLoader status label="Loading project bid balance…" />
+      </p>
+    );
+  return (
+    <div className="project-bid-cost">
+      <UsageWarnings metric="project-bids" />
+      <strong>
+        {state.data.unlimited
+          ? "Project bids included with your existing full access"
+          : "1 project bid on successful submission"}
+      </strong>
+      {!state.data.unlimited && <span>{state.data.remaining} project bids available</span>}
+      <p>
+        Failed submissions and retries are not charged. Editing, replies, negotiation and messages
+        use no additional project bids.
+      </p>
+      {!state.data.unlimited && state.data.remaining < 1 && (
+        <Link to="/workspace/billing">Review project bids and memberships</Link>
+      )}
+    </div>
+  );
 }
-export function RolePlanPanel({
-  projectId,
-  roleId,
-}: {
-  projectId: string;
-  roleId: string;
-}) {
+export function RolePlanPanel({ projectId, roleId }: { projectId: string; roleId: string }) {
   const { data: base } = useApp(),
     person = usePerson(),
     task = useTask();
@@ -40,14 +58,13 @@ export function RolePlanPanel({
       ? undefined
       : expansionServices.community.list("rolePlans", {
           projectId,
-          pageSize: 30,
-        }),
+          pageSize: 30
+        })
   );
   const data = mergeView(base, state.data?.related);
   if (isLocalMockMode) return null;
-  const plan = state.data?.items.find((p) => p.roleId === roleId) as any,
-    owner =
-      data.projects.find((p) => p.id === projectId)?.ownerId === person?.id;
+  const plan = state.data?.items.find(p => p.roleId === roleId),
+    owner = data.projects.find(p => p.id === projectId)?.ownerId === person?.id;
   if (!plan)
     return owner ? (
       <p>
@@ -63,20 +80,20 @@ export function RolePlanPanel({
   return (
     <section className="detail-section role-plan-summary">
       <h2>First Contribution</h2>
-      <FoundryRichText text={plan.firstDeliverable || "Discuss the first deliverable before accepting."} />
+      <FoundryRichText
+        text={plan.firstDeliverable || "Discuss the first deliverable before accepting."}
+      />
       {plan.milestoneId && (
         <p className="small">
-          Milestone:{" "}
-          {data.milestones.find((m) => m.id === plan.milestoneId)?.title}
+          Milestone: {data.milestones.find(m => m.id === plan.milestoneId)?.title}
         </p>
       )}
       {plan.mentoring && (
         <>
           <h3>Mentoring</h3>
           <p>
-            {data.profiles.find((p) => p.id === plan.mentorId)?.name ||
-              "Named Mentor"}{" "}
-            · {plan.mentorConfirmed ? "Confirmed" : "Awaiting Confirmation"}
+            {data.profiles.find(p => p.id === plan.mentorId)?.name || "Named Mentor"} ·{" "}
+            {plan.mentorConfirmed ? "Confirmed" : "Awaiting Confirmation"}
           </p>
           {plan.startingAbility && <FoundryRichText text={plan.startingAbility} />}
           {plan.supportAvailability && <FoundryRichText text={plan.supportAvailability} />}
@@ -93,11 +110,7 @@ export function RolePlanPanel({
               disabled={task.pending}
               onClick={() =>
                 void task.run(async () => {
-                  await expansionServices.community.action(
-                    "rolePlans",
-                    plan.id,
-                    "confirm-mentor",
-                  );
+                  await expansionServices.community.action("rolePlans", plan.id, "confirm-mentor");
                   await state.refresh();
                 })
               }
@@ -110,10 +123,12 @@ export function RolePlanPanel({
       {plan.requirements.length > 0 && (
         <>
           <h3>Working Setup</h3>
-          {plan.requirements.map((r: any, i: number) => (
+          {plan.requirements.map((r, i) => (
             <div key={i}>
-              <p><strong>{r.name}</strong> · {r.provided ? "Provided" : "Required"}{" "}
-                · Usage Costs: {label(r.costPayer)}</p>
+              <p>
+                <strong>{r.name}</strong> · {r.provided ? "Provided" : "Required"} · Usage Costs:{" "}
+                {label(r.costPayer)}
+              </p>
               {r.details && <FoundryRichText text={r.details} />}
             </div>
           ))}
@@ -145,17 +160,9 @@ export function RolePlanPanel({
     </section>
   );
 }
-export function FitPanel({
-  roleId,
-  personId,
-}: {
-  roleId: string;
-  personId?: string;
-}) {
+export function FitPanel({ roleId, personId }: { roleId: string; personId?: string }) {
   const state = useExpansion(`fit:${roleId}:${personId}`, async () =>
-    personId && !isLocalMockMode
-      ? expansionServices.collaboration.fit(roleId, personId)
-      : undefined,
+    personId && !isLocalMockMode ? expansionServices.collaboration.fit(roleId, personId) : undefined
   );
   if (isLocalMockMode || !personId || !state.data) return null;
   const f = state.data;
@@ -166,15 +173,15 @@ export function FitPanel({
         <dt>Relevant Declared Skills</dt>
         <dd>
           {f.skills
-            .filter((s: any) => s.declared)
-            .map((s: any) => s.skill)
+            .filter(s => s.declared)
+            .map(s => s.skill)
             .join(", ") || "No Exact Skill Matches Stated"}
         </dd>
         <dt>Skills to Discuss</dt>
         <dd>
           {f.skills
-            .filter((s: any) => !s.declared)
-            .map((s: any) => s.skill)
+            .filter(s => !s.declared)
+            .map(s => s.skill)
             .join(", ") || "None From This Role's Skill List"}
         </dd>
         <dt>Weekly Commitment</dt>
@@ -192,10 +199,9 @@ export function FitPanel({
         </dd>
         <dt>Compensation Preferences</dt>
         <dd>
-          {f.compensation.map((c: any) => (
+          {f.compensation.map(c => (
             <span className="fit-term" key={c.kind}>
-              {enumLabel(c.kind)} ·{" "}
-              {c.acceptable ? "Listed as Acceptable" : "Discuss Terms"}
+              {enumLabel(c.kind)} · {c.acceptable ? "Listed as Acceptable" : "Discuss Terms"}
             </span>
           ))}
         </dd>
@@ -203,7 +209,7 @@ export function FitPanel({
       {f.evidence.length > 0 && (
         <div>
           <h3>Portfolio Evidence</h3>
-          {f.evidence.slice(0, 3).map((e: any) => (
+          {f.evidence.slice(0, 3).map(e => (
             <p key={e.id}>
               {e.url ? (
                 <a href={e.url} target="_blank" rel="noreferrer">
@@ -244,24 +250,22 @@ export function ProfileExtras({ personId }: { personId: string }) {
 }
 export function ApplicationFeedback({
   applicationId,
-  owner,
+  owner
 }: {
   applicationId: string;
   owner: boolean;
 }) {
   const [resourcePage, setResourcePage] = useState(1);
-  const state = useExpansion(
-      `application-feedback:${applicationId}`,
+  const state = useExpansion(`application-feedback:${applicationId}`, async () =>
+      isLocalMockMode ? undefined : expansionServices.collaboration.feedback(applicationId)
+    ),
+    resources = useExpansion(
+      `feedback-resource-options:${resourcePage}`,
       async () =>
         isLocalMockMode
           ? undefined
-          : expansionServices.collaboration.feedback(applicationId),
-    ),
-    resources = useExpansion(`feedback-resource-options:${resourcePage}`, async () =>
-      isLocalMockMode
-        ? undefined
-        : expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
-      { enabled: owner && !isLocalMockMode },
+          : expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
+      { enabled: owner && !isLocalMockMode }
     ),
     task = useTask(),
     [text, setText] = useState(""),
@@ -294,14 +298,10 @@ export function ApplicationFeedback({
       {owner && (
         <form
           className="form-stack"
-          onSubmit={(e) => {
+          onSubmit={e => {
             e.preventDefault();
             void task.run(async () => {
-              await expansionServices.collaboration.saveFeedback(
-                applicationId,
-                text,
-                selected,
-              );
+              await expansionServices.collaboration.saveFeedback(applicationId, text, selected);
               await state.refresh();
             });
           }}
@@ -309,7 +309,7 @@ export function ApplicationFeedback({
           <Field label="Feedback to the Applicant">
             <textarea
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={e => setText(e.target.value)}
               required
               minLength={15}
               rows={4}
@@ -318,14 +318,21 @@ export function ApplicationFeedback({
           <MultiSelect
             label="Suggested Resources or Practice Briefs"
             options={(resources.data?.items || [])
-              .filter((r) => r.state === "published")
-              .map((r) => ({ value: r.id, label: r.title }))}
+              .filter(r => r.state === "published")
+              .map(r => ({ value: r.id, label: r.title }))}
             value={selected}
             onChange={setSelected}
             searchable
           />
           <ErrorBox error={resources.error} />
-          {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Suggested Resource Choices" />}
+          {resources.data && (
+            <PageNavigation
+              {...resources.data}
+              pending={resources.loading}
+              onPage={setResourcePage}
+              label="Suggested Resource Choices"
+            />
+          )}
           <ErrorBox error={task.error} />
           <button className="button subtle" disabled={task.pending}>
             {task.pending ? <Pending /> : "Share Feedback"}

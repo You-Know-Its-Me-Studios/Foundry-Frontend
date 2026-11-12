@@ -69,7 +69,6 @@ export function ProfilePhotoEditor({ onSave, onClose }: { onSave: (file: File) =
     update(current => { const scale = guide * current.zoom / fit; return { ...current, x: current.x - dx / scale, y: current.y - dy / scale }; });
   };
   const zoomTo = (zoom: number) => update(current => ({ ...current, zoom }));
-  const zoomBy = (factor: number) => update(current => ({ ...current, zoom: current.zoom * factor }));
 
   // Wheel zoom needs a non-passive listener so the page does not scroll underneath the editor.
   useEffect(() => {

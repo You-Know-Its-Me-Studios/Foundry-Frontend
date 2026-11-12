@@ -14,7 +14,6 @@ import {
   validateOpportunities,
   validateProfessionalProfile,
 } from "../domain/profile-validation";
-import type { Profile } from "../domain/models";
 describe("non-destructive schema migration", () => {
   it("preserves user projects, edits, IDs, recruitment and messages without guessing a software category", () => {
     const old: any = structuredClone(makeSeed());
@@ -146,11 +145,11 @@ describe("categories, professional records and openness through contracts", () =
     expect(matches.items.some((p) => p.id === "threadline")).toBe(false);
     const restricted = await api.catalog.projects({
       categories: ["games", "developer-tools"],
-      stage: "beta",
+      stage: "prototype",
       pageSize: 50,
     });
-    expect(restricted.items.every((p) => p.stage === "beta")).toBe(true);
-    expect(restricted.items.map((p) => p.id)).toContain("orbit-salvage");
+    expect(restricted.items.every((p) => p.stage === "prototype")).toBe(true);
+    expect(restricted.items.map((p) => p.id)).toContain("relay");
   });
   it("persists multiple project categories when saving and reloading", async () => {
     await api.session.enter("morgan");
@@ -248,7 +247,7 @@ describe("categories, professional records and openness through contracts", () =
     expect(p.portfolio[0].review).toContain("focus behavior");
   });
   it("filters discipline and the proficiency of the matching tool", async () => {
-    const p = (await api.view()).profiles.find((p) => p.id === "avery")!;
+    await api.view();
     await api.profiles.update({
       technologyExperience: [
         {

@@ -3,15 +3,15 @@ export function headerNeedsCollapse(header: HTMLElement) {
   const inner = header.querySelector<HTMLElement>(".site-header-inner");
   const navigation = header.querySelector<HTMLElement>("#app-navigation");
   const brand = header.querySelector<HTMLElement>(".brand");
-  const account = header.querySelector<HTMLElement>(".header-actions") || header.querySelector<HTMLElement>(".header-account-slot");
+  const account =
+    header.querySelector<HTMLElement>(".header-actions") ||
+    header.querySelector<HTMLElement>(".header-account-slot");
   if (!inner || !navigation || !brand) return false;
   const probe = navigation.cloneNode(true) as HTMLElement;
   probe.removeAttribute("id");
   probe.dataset.open = "false";
   probe.querySelectorAll("details[open]").forEach(child => child.removeAttribute("open"));
-  probe
-    .querySelectorAll("[id]")
-    .forEach((child) => child.removeAttribute("id"));
+  probe.querySelectorAll("[id]").forEach(child => child.removeAttribute("id"));
   probe.className = "site-navigation site-navigation-measure";
   probe.setAttribute("aria-hidden", "true");
   probe.inert = true;
@@ -22,9 +22,7 @@ export function headerNeedsCollapse(header: HTMLElement) {
     (account?.getBoundingClientRect().width || 0);
   const style = getComputedStyle(inner);
   const available =
-    inner.clientWidth -
-    parseFloat(style.paddingLeft) -
-    parseFloat(style.paddingRight);
+    inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const gaps = parseFloat(style.columnGap || "24") * 2;
   probe.remove();
   return required + gaps > available;

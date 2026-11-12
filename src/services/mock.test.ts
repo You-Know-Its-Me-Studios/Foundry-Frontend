@@ -6,8 +6,6 @@ import {
   ServiceError,
   type Application,
   type OfferInput,
-  type ProjectInput,
-  type RoleInput,
 } from "../domain/models";
 let store: MemoryPersistence;
 let api: MockFoundry;
@@ -313,10 +311,11 @@ describe("invitations, paused recruitment and moderation", () => {
         message: "Please discuss the interface scope with us.",
       }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
-    await api.session.enter("avery");
+    await api.session.enter("ines");
     await expect(
-      api.recruitment.apply(applicationInput()),
+      api.recruitment.apply({ ...applicationInput(), portfolioIds: [] }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await api.session.enter("avery");
     await expect(
       api.recruitment.respondOffer(offer.id, 1, "accept"),
     ).rejects.toMatchObject({ code: "CONFLICT" });

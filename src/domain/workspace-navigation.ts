@@ -27,7 +27,7 @@ export function workspaceContext(path: string): string | undefined {
   if (path === "/workspace/following" || path === "/workspace/searches")
     return "/workspace/saved";
   const kind = path.match(/^\/workspace\/editor\/([^/]+)\//)?.[1];
-  if (!kind) return;
+  if (!kind) return undefined;
   if (["sessions", "submissions"].includes(kind))
     return "/workspace/learning";
   if (["resources", "campaigns", "sponsorships"].includes(kind))
@@ -46,6 +46,7 @@ export function workspaceContext(path: string): string | undefined {
     ].includes(kind)
   )
     return "/workspace/projects";
+  return undefined;
 }
 export function publicDestination(path: string) {
   if (path === "/" || path.startsWith("/workspace")) return "/";
@@ -59,4 +60,5 @@ export function publicDestination(path: string) {
   )
     return "/learning";
   if (path === "/news") return "/news";
+  return undefined;
 }

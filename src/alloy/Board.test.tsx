@@ -3,6 +3,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { PageResourceCache } from "../app/resources";
+let resources: PageResourceCache;
 
 const mocks = vi.hoisted(() => ({
   page: {} as any,
@@ -27,6 +29,11 @@ vi.mock("./state", () => ({
     requestGeneration: () => 0,
   }),
 }));
+vi.mock("../app/state", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../app/state")>()),
+  usePerson: () => ({ id: "me", name: "Member", handle: "member" }),
+  useApp: () => ({ resources, application: "alloy", appLoading: false, data: { session: { profileId: "me" } }, refresh: vi.fn(async () => {}) }),
+}));
 vi.mock("./boardApi", async (original) => {
   const module = await original<typeof import("./boardApi")>();
   return { ...module, boardApi: { ...module.boardApi, move: mocks.move, save: mocks.save } };
@@ -50,6 +57,7 @@ const task = {
   checklist: { total: 0, done: 0 },
 };
 beforeEach(() => {
+  resources = new PageResourceCache();
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   mocks.page = {
     canWrite: true,
@@ -149,9 +157,9 @@ it("opens a contextual drawer and preserves unsaved input when saving fails", as
   await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
   expect(container.querySelector(".alloy-task-drawer")).not.toBeNull();
   expect(container.querySelector("dialog")).toBeNull();
-  const title = container.querySelector<HTMLTextAreaElement>('[data-task-field="title"]')!;
+  const title = container.querySelector<HTMLInputElement>('[data-task-field="title"]')!;
   await act(() => {
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(title, "Edited task title");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(title, "Edited task title");
     title.dispatchEvent(new Event("input", { bubbles: true }));
   });
   mocks.save.mockRejectedValueOnce(new Error("Controlled save failure"));
@@ -169,9 +177,9 @@ it("opens a contextual drawer and preserves unsaved input when saving fails", as
 it("guards browser Back and route changes until dirty edits are explicitly discarded", async () => {
   await mount();
   await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
-  const title = container.querySelector<HTMLTextAreaElement>('[data-task-field="title"]')!;
+  const title = container.querySelector<HTMLInputElement>('[data-task-field="title"]')!;
   await act(() => {
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(title, "Keep my task edits");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(title, "Keep my task edits");
     title.dispatchEvent(new Event("input", { bubbles: true }));
   });
   const beforeUnload = new Event("beforeunload", { cancelable: true });
@@ -192,9 +200,9 @@ it("guards browser Back and route changes until dirty edits are explicitly disca
 it("does not permit leaving during a pending save and rearms the guard after saving", async () => {
   await mount();
   await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
-  const title = container.querySelector<HTMLTextAreaElement>('[data-task-field="title"]')!;
+  const title = container.querySelector<HTMLInputElement>('[data-task-field="title"]')!;
   const change = async (value: string) => act(() => {
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(title, value);
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(title, value);
     title.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await change("Saved task edit");

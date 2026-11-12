@@ -20,7 +20,6 @@ import {
   MarketWishlistButton,
   MarketCapability,
   MarketCheckout,
-  marketLabel,
   money,
 } from "../components/MarketplaceUI";
 import { useExpansion } from "../app/expansion";

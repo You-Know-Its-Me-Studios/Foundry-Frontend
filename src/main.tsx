@@ -1,32 +1,36 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
 import { Agreements } from "./pages/Agreements";
 import { IdentityComplete } from "./pages/IdentityComplete";
-import { isAlloyHostname, isAdminHostname, alloyPath } from "./domain/origins";
+import { isAlloyHostname, isAdminHostname } from "./domain/origins";
 import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
 import type { RouteObject } from "react-router-dom";
-import { Shortlists, Templates, MembershipAnalytics } from "./pages/MembershipWorkspace";
-import { FoundryConversation, CollaborationHistory } from "./pages/FoundryConversation";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
 import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
-import { MyFiles } from "./files/MyFiles";
 import { News } from "./pages/News";
 import { Security, MfaChallenge } from "./pages/Security";
-import { PortfolioWizard } from "./pages/PortfolioWizard";
 import { LearningStart } from "./pages/BeginLearning";
 import { NotificationPreferences } from "./pages/NotificationPreferences";
 import { StartSelling } from "./pages/StartSelling";
 import { CreatorInvitation } from "./pages/CreatorInvitation";
 import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
-import { AlloyApp, AlloyUnreadBridge } from "./alloy/AlloyApp";
+import { AlloyUnreadBridge } from "./alloy/state";
 import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
 import { isFoundryHost } from "./domain/site-hosts";
 import ReactDOM from "react-dom/client";
-import { createBrowserRouter, RouterProvider, useRouteError, Outlet, useParams, useLocation, useMatch } from "react-router-dom";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  useRouteError,
+  Outlet,
+  useParams,
+  useLocation,
+  useMatch
+} from "react-router-dom";
 import { Link, Navigate } from "./components/ApplicationNavigation";
 import "./fonts.css";
-import "./styles/tailwind.css";
+import "./styles/ui-primitives.css";
 import "./styles.css";
 import "./account-refinements.css";
 import "./expansion.css";
@@ -41,57 +45,27 @@ import { Discovery } from "./pages/Discovery";
 import { ProjectDetail, RoleDetail, PersonDetail } from "./pages/Details";
 import { Information, Help } from "./pages/Information";
 import { SignIn as DemoSignIn, Onboarding, Preview } from "./pages/Account";
-import {
-  WorkspaceProjects,
-  Saved,
-  Following,
-  Notifications,
-  Settings,
-} from "./pages/Workspace";
-import {
-  Recruitment,
-  ApplicationDetail,
-  InvitationDetail,
-  OfferDetail,
-} from "./pages/Recruitment";
+import { WorkspaceProjects, Saved, Following, Notifications, Settings } from "./pages/Workspace";
+import { Recruitment, ApplicationDetail, InvitationDetail, OfferDetail } from "./pages/Recruitment";
 
 import { Manage, Moderation } from "./pages/Manage";
-import { Unavailable, RequireSession } from "./components/ui";
-import { Learning } from "./pages/Learning";
-import { CourseCatalog, CourseLibrary, LearningHome } from "./courses/CourseCatalog";
-import { CourseOverview } from "./courses/CourseOverview";
-import { CourseReader } from "./courses/CourseReader";
-
-
-
+import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
 
 import { OnboardingGate } from "./onboarding/Gate";
 import { RequiredOnboarding } from "./onboarding/Onboarding";
 import { Pricing } from "./pages/Pricing";
 import { Billing } from "./pages/Billing";
 import { WorkHub } from "./pages/WorkHub";
-import { CommunityEditor } from "./pages/CommunityEditor";
-import { CommunityDetail } from "./pages/CommunityDetail";
-import { PublicPortfolio, Publishing } from "./pages/Portfolio";
 import { CustomPortfolio } from "./pages/CustomPortfolio";
 
-import {
-  OpportunityComparison,
-} from "./pages/OpportunityComparison";
+import { OpportunityComparison } from "./pages/OpportunityComparison";
 import {
   Authentication,
   EmailVerification,
   PasswordRecovery,
-  AccountSettings,
+  AccountSettings
 } from "./pages/Authentication";
 import { isDemoMode } from "./services/api";
-import {
-  Marketplace,
-  MarketplaceProduct,
-  MarketplaceStore,
-  MarketplaceCart,
-} from "./pages/Marketplace";
-
 
 import "./marketplace.css";
 import "./journeys.css";
@@ -111,11 +85,19 @@ import "./theme-dark.css";
 const browserSignals = import("./app/browserSignals").catch(() => null);
 function reportBrowserEvent(event: "view" | "page-error" | "script-error" | "unhandled-rejection") {
   void browserSignals.then(module => {
-    try { module?.reportBrowserEvent(event); } catch { /* Optional diagnostics cannot interrupt a page. */ }
+    try {
+      module?.reportBrowserEvent(event);
+    } catch {
+      /* Optional diagnostics cannot interrupt a page. */
+    }
   });
 }
 void browserSignals.then(module => {
-  try { module?.installErrorReporting(); } catch { /* Optional diagnostics cannot interrupt startup. */ }
+  try {
+    module?.installErrorReporting();
+  } catch {
+    /* Optional diagnostics cannot interrupt startup. */
+  }
 });
 document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 function AlloyRoute() {
@@ -128,9 +110,16 @@ function AlloyRoute() {
         <a href={ALLOY_PRODUCTION_URL}>Open Alloy on Foundry</a>
       </div>
     );
-  return <AlloyApp />;
+  return (
+    <React.Suspense fallback={<ContentLoading variant="page" label="Opening Alloy…" />}>
+      <AlloyApp />
+    </React.Suspense>
+  );
 }
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
+const AlloyApp = React.lazy(() =>
+  import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
+);
 function LegacyProduct() {
   const { id } = useParams();
   return <Navigate replace to={`/marketplace/products/${id}`} />;
@@ -147,8 +136,7 @@ function ExistingCommunityRoute() {
 }
 function ExistingEditorRoute() {
   const { kind, id } = useParams();
-  if (kind === "portfolios")
-    return <Navigate replace to={`/workspace/portfolio/${id}`} />;
+  if (kind === "portfolios") return <Navigate replace to={`/workspace/portfolio/${id}`} />;
   return kind === "products" ? (
     <Navigate replace to={`/workspace/marketplace/products/${id}`} />
   ) : kind === "partners" ? (
@@ -159,18 +147,109 @@ function ExistingEditorRoute() {
 }
 // Independently entered working tools retain the shared shell and resource owner.
 // Layout and AdminShell own the persistent Suspense boundary for these.
-const ProjectEditor = React.lazy(() => import("./pages/ProjectEditor").then(module => ({ default: module.ProjectEditor })));
-const CourseEditor = React.lazy(() => import("./courses/CourseEditor").then(module => ({ default: module.CourseEditor })));
-const CourseManage = React.lazy(() => import("./courses/CourseManage").then(module => ({ default: module.CourseManage })));
-const CourseDashboard = React.lazy(() => import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard })));
-const CourseModeration = React.lazy(() => import("./courses/CourseModeration").then(module => ({ default: module.CourseModeration })));
-const StatusAdministration = React.lazy(() => import("./prelaunch/StatusAdministration").then(module => ({ default: module.StatusAdministration })));
-const Administration = React.lazy(() => import("./pages/Administration").then(module => ({ default: module.Administration })));
-const MarketplaceStudio = React.lazy(() => import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio })));
-const MarketplaceEditor = React.lazy(() => import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceEditor })));
-const MarketplaceLibrary = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceLibrary })));
-const MarketplaceSupport = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceSupport })));
-const MarketplaceAdministration = React.lazy(() => import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceAdministration })));
+const ProjectEditor = React.lazy(() =>
+  import("./pages/ProjectEditor").then(module => ({ default: module.ProjectEditor }))
+);
+const CourseEditor = React.lazy(() =>
+  import("./courses/CourseEditor").then(module => ({ default: module.CourseEditor }))
+);
+const CourseManage = React.lazy(() =>
+  import("./courses/CourseManage").then(module => ({ default: module.CourseManage }))
+);
+const CourseDashboard = React.lazy(() =>
+  import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard }))
+);
+const CourseModeration = React.lazy(() =>
+  import("./courses/CourseModeration").then(module => ({ default: module.CourseModeration }))
+);
+const StatusAdministration = React.lazy(() =>
+  import("./prelaunch/StatusAdministration").then(module => ({
+    default: module.StatusAdministration
+  }))
+);
+const Administration = React.lazy(() =>
+  import("./pages/Administration").then(module => ({ default: module.Administration }))
+);
+const MarketplaceStudio = React.lazy(() =>
+  import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio }))
+);
+const MarketplaceEditor = React.lazy(() =>
+  import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceEditor }))
+);
+const MarketplaceLibrary = React.lazy(() =>
+  import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceLibrary }))
+);
+const MarketplaceSupport = React.lazy(() =>
+  import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceSupport }))
+);
+const MarketplaceAdministration = React.lazy(() =>
+  import("./pages/MarketplaceWorkspace").then(module => ({
+    default: module.MarketplaceAdministration
+  }))
+);
+const Shortlists = React.lazy(() =>
+  import("./pages/MembershipWorkspace").then(module => ({ default: module.Shortlists }))
+);
+const Templates = React.lazy(() =>
+  import("./pages/MembershipWorkspace").then(module => ({ default: module.Templates }))
+);
+const MembershipAnalytics = React.lazy(() =>
+  import("./pages/MembershipWorkspace").then(module => ({ default: module.MembershipAnalytics }))
+);
+const MyFiles = React.lazy(() =>
+  import("./files/MyFiles").then(module => ({ default: module.MyFiles }))
+);
+const PortfolioWizard = React.lazy(() =>
+  import("./pages/PortfolioWizard").then(module => ({ default: module.PortfolioWizard }))
+);
+const CourseCatalog = React.lazy(() =>
+  import("./courses/CourseCatalog").then(module => ({ default: module.CourseCatalog }))
+);
+const CourseLibrary = React.lazy(() =>
+  import("./courses/CourseCatalog").then(module => ({ default: module.CourseLibrary }))
+);
+const LearningHome = React.lazy(() =>
+  import("./courses/CourseCatalog").then(module => ({ default: module.LearningHome }))
+);
+const CourseOverview = React.lazy(() =>
+  import("./courses/CourseOverview").then(module => ({ default: module.CourseOverview }))
+);
+const CourseReader = React.lazy(() =>
+  import("./courses/CourseReader").then(module => ({ default: module.CourseReader }))
+);
+const FoundryConversation = React.lazy(() =>
+  import("./pages/FoundryConversation").then(module => ({ default: module.FoundryConversation }))
+);
+const CollaborationHistory = React.lazy(() =>
+  import("./pages/FoundryConversation").then(module => ({ default: module.CollaborationHistory }))
+);
+const Learning = React.lazy(() =>
+  import("./pages/Learning").then(module => ({ default: module.Learning }))
+);
+const CommunityEditor = React.lazy(() =>
+  import("./pages/CommunityEditor").then(module => ({ default: module.CommunityEditor }))
+);
+const CommunityDetail = React.lazy(() =>
+  import("./pages/CommunityDetail").then(module => ({ default: module.CommunityDetail }))
+);
+const PublicPortfolio = React.lazy(() =>
+  import("./pages/Portfolio").then(module => ({ default: module.PublicPortfolio }))
+);
+const Publishing = React.lazy(() =>
+  import("./pages/Portfolio").then(module => ({ default: module.Publishing }))
+);
+const Marketplace = React.lazy(() =>
+  import("./pages/Marketplace").then(module => ({ default: module.Marketplace }))
+);
+const MarketplaceProduct = React.lazy(() =>
+  import("./pages/Marketplace").then(module => ({ default: module.MarketplaceProduct }))
+);
+const MarketplaceStore = React.lazy(() =>
+  import("./pages/Marketplace").then(module => ({ default: module.MarketplaceStore }))
+);
+const MarketplaceCart = React.lazy(() =>
+  import("./pages/Marketplace").then(module => ({ default: module.MarketplaceCart }))
+);
 function RouteError() {
   useRouteError();
   React.useEffect(() => reportBrowserEvent("page-error"), []);
@@ -178,7 +257,8 @@ function RouteError() {
     <div className="container narrow section content-stack">
       <h1>This View Couldn't Open</h1>
       <p role="alert">
-        Something interrupted this page. Changes already saved will remain available. Reload to try again, or return home.
+        Something interrupted this page. Changes already saved will remain available. Reload to try
+        again, or return home.
       </p>
       <div className="actions">
         <button className="button" onClick={() => window.location.reload()}>
@@ -193,8 +273,11 @@ function RouteError() {
 }
 let initialPublicSnapshot = readPublicSnapshot();
 function NavigationTelemetry() {
-  const location = useLocation(), { data, appLoading } = useApp();
-  React.useEffect(() => { if (!appLoading) reportBrowserEvent("view"); }, [location.pathname, data.session.profileId, appLoading]);
+  const location = useLocation(),
+    { data, appLoading } = useApp();
+  React.useEffect(() => {
+    if (!appLoading) reportBrowserEvent("view");
+  }, [location.pathname, data.session.profileId, appLoading]);
   return null;
 }
 function ApplicationRoot() {
@@ -202,221 +285,381 @@ function ApplicationRoot() {
   const application = resolveApplication(location.pathname, location.search);
   // Workspace overlays inherit Alloy appearance from its persistent shell.
   // Authentication and onboarding keep their application-level hosts.
-  const alloyRoute = useMatch("/alloy/*"), alloyOnboarding = useMatch("/alloy/onboarding");
-  const alloyWorkspace = application === "alloy" && !alloyOnboarding && location.pathname !== "/onboarding" && !/^\/(?:sign-in|register|verify-email|forgot-password|reset-password)(?:\/|$)/.test(location.pathname);
-  const presentation = React.useRef(initialPublicSnapshot), initialApplication = React.useRef(application);
+  const alloyOnboarding = useMatch("/alloy/onboarding");
+  const alloyWorkspace =
+    application === "alloy" &&
+    !alloyOnboarding &&
+    location.pathname !== "/onboarding" &&
+    !/^\/(?:sign-in|register|verify-email|forgot-password|reset-password)(?:\/|$)/.test(
+      location.pathname
+    );
+  const presentation = React.useRef(initialPublicSnapshot),
+    initialApplication = React.useRef(application);
   if (application !== initialApplication.current) presentation.current = undefined;
-  React.useEffect(() => { initialPublicSnapshot = undefined; }, []);
-  return <AppProvider key={application} application={application} publicSnapshot={presentation.current}><AlloyUnreadBridge><NavigationTelemetry /><UploadSessionGuard /><Outlet />{!alloyWorkspace && <><UsageLimitNotice /><UploadManagerHost /></>}</AlloyUnreadBridge></AppProvider>;
+  React.useEffect(() => {
+    initialPublicSnapshot = undefined;
+  }, []);
+  return (
+    <AppProvider key={application} application={application} publicSnapshot={presentation.current}>
+      <AlloyUnreadBridge>
+        <NavigationTelemetry />
+        <UploadSessionGuard />
+        <Outlet />
+        {!alloyWorkspace && (
+          <>
+            <UsageLimitNotice />
+            <UploadManagerHost />
+          </>
+        )}
+      </AlloyUnreadBridge>
+    </AppProvider>
+  );
 }
-const routes: RouteObject[] = [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
-  { path: "alloy/onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },
-  { path: "alloy/*", element: <OnboardingGate><AlloyRoute /></OnboardingGate>, errorElement: <RouteError /> },
+const routes: RouteObject[] = [
   {
-    element: <OnboardingGate><Layout /></OnboardingGate>,
+    element: <ApplicationRoot />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <Home /> },
-      { path: "news", element: <News /> },
-      { path: "projects", element: <Discovery /> },
-      { path: "people", element: <Discovery people /> },
-      { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
-      { path: "projects/new", errorElement: <RouteError />, element: <ProjectEditor /> },
-      { path: "projects/:projectId/edit", errorElement: <RouteError />, element: <ProjectEditor /> },
-      { path: "projects/:projectId", element: <ProjectDetail /> },
-      { path: "projects/:projectId/roles/:roleId", element: <RoleDetail /> },
-      { path: "people/:personId", element: <PersonDetail /> },
-      { path: "learning", element: <LearningHome /> },
-      { path: "learning/courses", element: <CourseCatalog /> },
-      { path: "learning/courses/:courseId", element: <CourseOverview /> },
-      { path: "learning/courses/:courseId/lessons/:lessonId", element: <CourseReader /> },
-      { path: "learning/courses/:courseId/tests/:testId", element: <CourseReader test /> },
-      { path: "learning/resources", element: <Learning /> },
-      { path: "learning/sessions", element: <Learning kind="sessions" /> },
-      { path: "learning/challenges", element: <Learning kind="sessions" challenges /> },
       {
-        path: "learning/sessions/:id",
-        element: <CommunityDetail kind="sessions" />,
-      },
-      {
-        path: "learning/tools",
+        path: "alloy/onboarding",
         element: (
-          <Navigate replace to="/marketplace?categories=tools-utilities" />
+          <OnboardingGate>
+            <Layout />
+          </OnboardingGate>
         ),
+        children: [{ index: true, element: <RequiredOnboarding /> }]
       },
-      { path: "marketplace", element: <Marketplace /> },
-      { path: "marketplace/sell", element: <StartSelling /> },
-      { path: "creators/invitation", element: <CreatorInvitation /> },
-      { path: "marketplace/products/:id", errorElement: <RouteError />, element: <MarketplaceProduct /> },
-      { path: "stores/:id", element: <MarketplaceStore /> },
       {
-        path: "marketplace/cart",
+        path: "alloy/*",
         element: (
-          <RequireSession>
-            <MarketplaceCart />
-          </RequireSession>
+          <OnboardingGate>
+            <AlloyRoute />
+          </OnboardingGate>
         ),
+        errorElement: <RouteError />
       },
       {
-        path: "workspace/marketplace/products/:id/preview",
         element: (
-          <RequireSession>
-            <MarketplaceProduct preview />
-          </RequireSession>
+          <OnboardingGate>
+            <Layout />
+          </OnboardingGate>
         ),
-      },
-      { path: "learning/start/:path", element: <LearningStart /> },
-      { path: "learning/:id", element: <CommunityDetail kind="resources" /> },
-      { path: "products/:id", element: <LegacyProduct /> },
-      { path: "crews", element: <Learning kind="crews" /> },
-      { path: "crews/:id", element: <CommunityDetail kind="crews" /> },
-      { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
-      { path: "portfolio/:personId", element: <PublicPortfolio /> },
-      { path: "pricing", element: <Pricing /> },
-      {
-        path: "administration",
         errorElement: <RouteError />,
-        element: (
-          <RequireSession>
-            <Administration />
-          </RequireSession>
-        ),
-      },
-      {
-        path: "administration/marketplace",
-        errorElement: <RouteError />,
-        element: (
-          <RequireSession>
-            <MarketplaceAdministration />
-          </RequireSession>
-        ),
-      },
-      ...[
-        "how-it-works",
-        "about",
-        "guidelines",
-        "terms",
-        "privacy",
-        "commercial-access-agreement",
-      ].map((page) => ({ path: page, element: <Information page={page} /> })),
-      { path: "help", element: <Help /> },
-      { path: "sign-in", element: <SignIn /> },
-      { path: "sign-in/mfa", element: <MfaChallenge /> },
-      { path: "register", element: <SignIn register /> },
-      { path: "onboarding", element: isDemoMode ? <Onboarding /> : <RequiredOnboarding /> },
-      ...(isDemoMode ? [{ path: "preview", element: <Preview /> }] : []),
-      { path: "verify-email", element: <EmailVerification /> },
-      { path: "forgot-password", element: <PasswordRecovery /> },
-      { path: "reset-password", element: <PasswordRecovery reset /> },
-      {
-        path: "workspace",
-        element: <WorkspaceLayout />,
         children: [
-          { index: true, element: <Navigate replace to="/workspace/notifications" /> },
-          { path: "projects", element: <WorkspaceProjects /> },
-          { path: "recruitment", element: <Recruitment /> },
-          { path: "shortlists", element: <Shortlists /> },
-          { path: "templates", element: <Templates /> },
-          { path: "recruitment/conversations/:id", element: <FoundryConversation /> },
-          { path: "collaboration-history", element: <CollaborationHistory /> },
+          { index: true, element: <Home /> },
+          { path: "news", element: <News /> },
+          { path: "projects", element: <Discovery /> },
+          { path: "people", element: <Discovery people /> },
+          { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
+          { path: "projects/new", errorElement: <RouteError />, element: <ProjectEditor /> },
           {
-            path: "applications/:applicationId",
-            element: <ApplicationDetail />,
+            path: "projects/:projectId/edit",
+            errorElement: <RouteError />,
+            element: <ProjectEditor />
           },
-          { path: "invitations/:invitationId", element: <InvitationDetail /> },
-          { path: "offers/:offerId", element: <OfferDetail /> },
-          { path: "saved", element: <Saved /> },
-          { path: "following", element: <Navigate replace to="/workspace/saved?tab=following" /> },
-          { path: "searches", element: <Navigate replace to="/workspace/saved?tab=searches" /> },
-          { path: "updates", element: <Following /> },
-          { path: "notifications", element: <Notifications /> },
-          { path: "files", element: <MyFiles /> },
+          { path: "projects/:projectId", element: <ProjectDetail /> },
+          { path: "projects/:projectId/roles/:roleId", element: <RoleDetail /> },
+          { path: "people/:personId", element: <PersonDetail /> },
+          { path: "learning", element: <LearningHome /> },
+          { path: "learning/courses", element: <CourseCatalog /> },
+          { path: "learning/courses/:courseId", element: <CourseOverview /> },
+          { path: "learning/courses/:courseId/lessons/:lessonId", element: <CourseReader /> },
+          { path: "learning/courses/:courseId/tests/:testId", element: <CourseReader test /> },
+          { path: "learning/resources", element: <Learning /> },
+          { path: "learning/sessions", element: <Learning kind="sessions" /> },
+          { path: "learning/challenges", element: <Learning kind="sessions" challenges /> },
           {
-            element: <AccountLayout />,
+            path: "learning/sessions/:id",
+            element: <CommunityDetail kind="sessions" />
+          },
+          {
+            path: "learning/tools",
+            element: <Navigate replace to="/marketplace?categories=tools-utilities" />
+          },
+          { path: "marketplace", element: <Marketplace /> },
+          { path: "marketplace/sell", element: <StartSelling /> },
+          { path: "creators/invitation", element: <CreatorInvitation /> },
+          {
+            path: "marketplace/products/:id",
+            errorElement: <RouteError />,
+            element: <MarketplaceProduct />
+          },
+          { path: "stores/:id", element: <MarketplaceStore /> },
+          {
+            path: "marketplace/cart",
+            element: (
+              <RequireSession>
+                <MarketplaceCart />
+              </RequireSession>
+            )
+          },
+          {
+            path: "workspace/marketplace/products/:id/preview",
+            element: (
+              <RequireSession>
+                <MarketplaceProduct preview />
+              </RequireSession>
+            )
+          },
+          { path: "learning/start/:path", element: <LearningStart /> },
+          { path: "learning/:id", element: <CommunityDetail kind="resources" /> },
+          { path: "products/:id", element: <LegacyProduct /> },
+          { path: "crews", element: <Learning kind="crews" /> },
+          { path: "crews/:id", element: <CommunityDetail kind="crews" /> },
+          { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
+          { path: "portfolio/:personId", element: <PublicPortfolio /> },
+          { path: "pricing", element: <Pricing /> },
+          {
+            path: "administration",
+            errorElement: <RouteError />,
+            element: (
+              <RequireSession>
+                <Administration />
+              </RequireSession>
+            )
+          },
+          {
+            path: "administration/marketplace",
+            errorElement: <RouteError />,
+            element: (
+              <RequireSession>
+                <MarketplaceAdministration />
+              </RequireSession>
+            )
+          },
+          ...[
+            "how-it-works",
+            "about",
+            "guidelines",
+            "terms",
+            "privacy",
+            "commercial-access-agreement"
+          ].map(page => ({ path: page, element: <Information page={page} /> })),
+          { path: "help", element: <Help /> },
+          { path: "sign-in", element: <SignIn /> },
+          { path: "sign-in/mfa", element: <MfaChallenge /> },
+          { path: "register", element: <SignIn register /> },
+          { path: "onboarding", element: isDemoMode ? <Onboarding /> : <RequiredOnboarding /> },
+          ...(isDemoMode ? [{ path: "preview", element: <Preview /> }] : []),
+          { path: "verify-email", element: <EmailVerification /> },
+          { path: "forgot-password", element: <PasswordRecovery /> },
+          { path: "reset-password", element: <PasswordRecovery reset /> },
+          {
+            path: "workspace",
+            element: <WorkspaceLayout />,
             children: [
-              { path: "settings", element: <Settings /> },
-              { path: "account", element: <AccountSettings /> },
-              { path: "agreements", element: <Agreements /> },
-              { path: "security", element: <Security /> },
+              { index: true, element: <Navigate replace to="/workspace/notifications" /> },
+              { path: "projects", element: <WorkspaceProjects /> },
+              { path: "recruitment", element: <Recruitment /> },
+              { path: "shortlists", element: <Shortlists /> },
+              { path: "templates", element: <Templates /> },
+              { path: "recruitment/conversations/:id", element: <FoundryConversation /> },
+              { path: "collaboration-history", element: <CollaborationHistory /> },
               {
-                path: "notifications/preferences",
-                element: <NotificationPreferences />,
+                path: "applications/:applicationId",
+                element: <ApplicationDetail />
               },
-              { path: "billing", element: <Billing /> },
-              { path: "publishing", element: <Publishing /> },
-              { path: "portfolio/:id", element: <PortfolioWizard /> },
-            ],
+              { path: "invitations/:invitationId", element: <InvitationDetail /> },
+              { path: "offers/:offerId", element: <OfferDetail /> },
+              { path: "saved", element: <Saved /> },
+              {
+                path: "following",
+                element: <Navigate replace to="/workspace/saved?tab=following" />
+              },
+              {
+                path: "searches",
+                element: <Navigate replace to="/workspace/saved?tab=searches" />
+              },
+              { path: "updates", element: <Following /> },
+              { path: "notifications", element: <Notifications /> },
+              { path: "files", element: <MyFiles /> },
+              {
+                element: <AccountLayout />,
+                children: [
+                  { path: "settings", element: <Settings /> },
+                  { path: "account", element: <AccountSettings /> },
+                  { path: "agreements", element: <Agreements /> },
+                  { path: "security", element: <Security /> },
+                  {
+                    path: "notifications/preferences",
+                    element: <NotificationPreferences />
+                  },
+                  { path: "billing", element: <Billing /> },
+                  { path: "publishing", element: <Publishing /> },
+                  { path: "portfolio/:id", element: <PortfolioWizard /> }
+                ]
+              },
+              { path: "learning", element: <WorkHub /> },
+              { path: "learning/courses", element: <CourseLibrary /> },
+              { path: "courses", element: <CourseCatalog mine /> },
+              {
+                path: "courses/:courseId",
+                errorElement: <RouteError />,
+                element: <CourseManage />
+              },
+              {
+                path: "courses/:courseId/dashboard",
+                errorElement: <RouteError />,
+                element: <CourseDashboard />
+              },
+              {
+                path: "courses/:courseId/edit",
+                errorElement: <RouteError />,
+                element: <CourseEditor />
+              },
+              { path: "courses/:courseId/preview", element: <CourseOverview preview /> },
+              {
+                path: "courses/:courseId/preview/lessons/:lessonId",
+                element: <CourseReader preview />
+              },
+              {
+                path: "courses/:courseId/preview/tests/:testId",
+                element: <CourseReader preview test />
+              },
+              { path: "creator", element: <WorkHub creator /> },
+              { path: "teams", element: <WorkHub section="teams" /> },
+              { path: "storefront", errorElement: <RouteError />, element: <MarketplaceStudio /> },
+              {
+                path: "marketplace/products/:id",
+                errorElement: <RouteError />,
+                element: <MarketplaceEditor />
+              },
+              { path: "library", errorElement: <RouteError />, element: <MarketplaceLibrary /> },
+              {
+                path: "marketplace-support",
+                errorElement: <RouteError />,
+                element: <MarketplaceSupport />
+              },
+              { path: "editor/:kind/:id", element: <ExistingEditorRoute /> },
+              { path: "compare", element: <OpportunityComparison /> },
+              { path: "analytics", element: <MembershipAnalytics /> }
+            ]
           },
-          { path: "learning", element: <WorkHub /> },
-          { path: "learning/courses", element: <CourseLibrary /> },
-          { path: "courses", element: <CourseCatalog mine /> },
-          { path: "courses/:courseId", errorElement: <RouteError />, element: <CourseManage /> },
-          { path: "courses/:courseId/dashboard", errorElement: <RouteError />, element: <CourseDashboard /> },
-          { path: "courses/:courseId/edit", errorElement: <RouteError />, element: <CourseEditor /> },
-          { path: "courses/:courseId/preview", element: <CourseOverview preview /> },
-          { path: "courses/:courseId/preview/lessons/:lessonId", element: <CourseReader preview /> },
-          { path: "courses/:courseId/preview/tests/:testId", element: <CourseReader preview test /> },
-          { path: "creator", element: <WorkHub creator /> },
-          { path: "teams", element: <WorkHub section="teams" /> },
-          { path: "storefront", errorElement: <RouteError />, element: <MarketplaceStudio /> },
-          { path: "marketplace/products/:id", errorElement: <RouteError />, element: <MarketplaceEditor /> },
-          { path: "library", errorElement: <RouteError />, element: <MarketplaceLibrary /> },
-          { path: "marketplace-support", errorElement: <RouteError />, element: <MarketplaceSupport /> },
-          { path: "editor/:kind/:id", element: <ExistingEditorRoute /> },
-          { path: "compare", element: <OpportunityComparison /> },
-          { path: "analytics", element: <MembershipAnalytics /> },
-        ],
-      },
-      { path: "manage/:projectId/:tab?", element: <Manage /> },
-      { path: "moderation", element: <Moderation /> },
-      { path: "moderation/courses", errorElement: <RouteError />, element: <RequireSession><CourseModeration /></RequireSession> },
-      { path: "moderation/courses/:courseId", errorElement: <RouteError />, element: <RequireSession><CourseModeration /></RequireSession> },
-      { path: "*", element: <Unavailable /> },
-    ],
-  },
-]}];
-const accountRoutes: RouteObject[] = [
-  { path: "sign-in", element: <SignIn /> }, { path: "sign-in/mfa", element: <MfaChallenge /> },
-  { path: "register", element: <SignIn register /> }, { path: "verify-email", element: <EmailVerification /> },
-  { path: "forgot-password", element: <PasswordRecovery /> }, { path: "reset-password", element: <PasswordRecovery reset /> },
+          { path: "manage/:projectId/:tab?", element: <Manage /> },
+          { path: "moderation", element: <Moderation /> },
+          {
+            path: "moderation/courses",
+            errorElement: <RouteError />,
+            element: (
+              <RequireSession>
+                <CourseModeration />
+              </RequireSession>
+            )
+          },
+          {
+            path: "moderation/courses/:courseId",
+            errorElement: <RouteError />,
+            element: (
+              <RequireSession>
+                <CourseModeration />
+              </RequireSession>
+            )
+          },
+          { path: "*", element: <Unavailable /> }
+        ]
+      }
+    ]
+  }
 ];
-const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname) ? [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
-  { element: <Layout />, children: accountRoutes },
-  { path: "onboarding", element: <OnboardingGate><Layout /></OnboardingGate>, children: [{ index: true, element: <RequiredOnboarding /> }] },
-  { path: "*", element: <OnboardingGate><AlloyRoute /></OnboardingGate> },
-] }] : isAdminHostname(window.location.hostname) ? [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [
-  { element: <AdminAuthShell />, children: accountRoutes },
-  { element: <AdminShell />, children: [
-    { index: true, element: <Administration /> },
-    { path: "marketplace", element: <MarketplaceAdministration /> },
-    { path: "moderation", element: <Moderation /> },
-    { path: "moderation/courses", element: <CourseModeration /> },
-    { path: "moderation/courses/:courseId", element: <CourseModeration /> },
-    { path: "status", element: <StatusAdministration /> },
-    { path: "*", element: <Unavailable /> },
-  ] },
-] }] : routes;
-const router = createBrowserRouter([{ path: "/identity/complete", element: <IdentityComplete />, errorElement: <RouteError /> }, ...hostRoutes]);
+const accountRoutes: RouteObject[] = [
+  { path: "sign-in", element: <SignIn /> },
+  { path: "sign-in/mfa", element: <MfaChallenge /> },
+  { path: "register", element: <SignIn register /> },
+  { path: "verify-email", element: <EmailVerification /> },
+  { path: "forgot-password", element: <PasswordRecovery /> },
+  { path: "reset-password", element: <PasswordRecovery reset /> }
+];
+const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname)
+  ? [
+      {
+        element: <ApplicationRoot />,
+        errorElement: <RouteError />,
+        children: [
+          { element: <Layout />, children: accountRoutes },
+          {
+            path: "onboarding",
+            element: (
+              <OnboardingGate>
+                <Layout />
+              </OnboardingGate>
+            ),
+            children: [{ index: true, element: <RequiredOnboarding /> }]
+          },
+          {
+            path: "*",
+            element: (
+              <OnboardingGate>
+                <AlloyRoute />
+              </OnboardingGate>
+            )
+          }
+        ]
+      }
+    ]
+  : isAdminHostname(window.location.hostname)
+    ? [
+        {
+          element: <ApplicationRoot />,
+          errorElement: <RouteError />,
+          children: [
+            { element: <AdminAuthShell />, children: accountRoutes },
+            {
+              element: <AdminShell />,
+              children: [
+                { index: true, element: <Administration /> },
+                { path: "marketplace", element: <MarketplaceAdministration /> },
+                { path: "moderation", element: <Moderation /> },
+                { path: "moderation/courses", element: <CourseModeration /> },
+                { path: "moderation/courses/:courseId", element: <CourseModeration /> },
+                { path: "status", element: <StatusAdministration /> },
+                { path: "*", element: <Unavailable /> }
+              ]
+            }
+          ]
+        }
+      ]
+    : routes;
+const router = createBrowserRouter([
+  { path: "/identity/complete", element: <IdentityComplete />, errorElement: <RouteError /> },
+  ...hostRoutes
+]);
 let brandedLocation: string | undefined;
 const applyBranding = (pathname: string, search: string) => {
   const identity = pathname + search;
   if (brandedLocation === identity) return;
-  const initial = brandedLocation === undefined && document.querySelector("title")?.getAttribute("data-foundry-path") === pathname;
+  const initial =
+    brandedLocation === undefined &&
+    document.querySelector("title")?.getAttribute("data-foundry-path") === pathname;
   brandedLocation = identity;
-  (window as Window & { applyApplicationBranding?: (path: string, target: Document, title?: string) => void }).applyApplicationBranding?.(resolveApplication(pathname, search) === "alloy" ? "/alloy" : pathname, document, initial ? undefined : brandedTitle(foundryPageLabel(pathname, search)));
+  (
+    window as Window & {
+      applyApplicationBranding?: (path: string, target: Document, title?: string) => void;
+    }
+  ).applyApplicationBranding?.(
+    resolveApplication(pathname, search) === "alloy" ? "/alloy" : pathname,
+    document,
+    initial ? undefined : brandedTitle(foundryPageLabel(pathname, search))
+  );
 };
 applyBranding(router.state.location.pathname, router.state.location.search);
-router.subscribe((state) => applyBranding(state.location.pathname, state.location.search));
+router.subscribe(state => applyBranding(state.location.pathname, state.location.search));
 
 installInputModality();
 installAutocompletePolicy();
-try { sessionStorage.removeItem("email-sign-in-offer:foundry"); sessionStorage.removeItem("email-sign-in-offer:alloy"); } catch { /* Optional browser storage is not required. */ }
-ReactDOM.createRoot(document.getElementById("root")!).render(
+try {
+  sessionStorage.removeItem("email-sign-in-offer:foundry");
+  sessionStorage.removeItem("email-sign-in-offer:alloy");
+} catch {
+  /* Optional browser storage is not required. */
+}
+const root = document.getElementById("root");
+if (!root) throw new Error("Foundry could not find its application root.");
+ReactDOM.createRoot(root).render(
   <React.StrictMode>
     {!isFoundryHost(window.location.hostname) ? (
       <CustomPortfolio />
     ) : (
       <RouterProvider router={router} />
     )}
-  </React.StrictMode>,
+  </React.StrictMode>
 );

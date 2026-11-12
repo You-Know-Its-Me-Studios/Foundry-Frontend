@@ -25,6 +25,7 @@ export function textIssue(
   if (!value.trim()) return required ? `${label} is required.` : undefined;
   if (required && value.trim().length < min)
     return `${label} must be at least ${min} characters.`;
+  return undefined;
 }
 export function profileIssues(
   profile: Pick<

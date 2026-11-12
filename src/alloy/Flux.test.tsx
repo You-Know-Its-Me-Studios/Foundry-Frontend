@@ -6,7 +6,7 @@ import { FluxAnswer } from "./Flux";
 it("formats assistant text without executing HTML or turning untrusted model URLs into links",()=>{
   const html=renderToStaticMarkup(<MemoryRouter><FluxAnswer body={'# Handover\n\n- **Working:** stable saves\n- Use `bed.id`\n\n[Contribution](/alloy/messages/room?artifact=work)\n\n[Unsafe](javascript:alert(1))\n<script>alert(1)</script>\n[External](https://untrusted.example/work)'} /></MemoryRouter>);
   expect(html).toContain('<h2>Handover</h2>');expect(html).toContain('<strong>Working:</strong>');expect(html).toContain('<code>bed.id</code>');
-  expect(html).toContain('href="/alloy/messages/room?artifact=work"');expect(html).toContain('&lt;script&gt;');expect(html).not.toContain('<script>');
+  expect(html).toContain('href="https://alloy.joinfoundry.xyz/messages/room?artifact=work"');expect(html).toContain('&lt;script&gt;');expect(html).not.toContain('<script>');
   expect(html).not.toContain('href="javascript:');expect(html).not.toContain('href="https://untrusted.example');
 });
 

@@ -6,9 +6,21 @@ import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Badge, ErrorBox, Modal } from "../components/ui";
 import { ServiceError } from "../domain/models";
-import type { CourseArea, CourseChecklist, CourseData, CourseFile, CourseIssue } from "../domain/courses";
+import type {
+  CourseArea,
+  CourseChecklist,
+  CourseData,
+  CourseFile,
+  CourseIssue
+} from "../domain/courses";
 import { courseServices } from "../services/courses";
-import { courseChecklistForForm, courseErrorPath, courseIssueText, courseFieldMessage, courseFormError } from "./courseFormErrors";
+import {
+  courseChecklistForForm,
+  courseErrorPath,
+  courseIssueText,
+  courseFieldMessage,
+  courseFormError
+} from "./courseFormErrors";
 import { useCourseDraft } from "./useCourseDraft";
 import { CourseFiles, CourseMaterialPicker } from "./CourseFiles";
 import { CoursePageFields, CourseEditorPendingContext } from "./CourseEditorFields";
@@ -29,132 +41,977 @@ import { SellingRequirements, sellingRequirementsOf } from "../components/Sellin
 import { trackWorkflow } from "../app/siteActivity";
 import { InlineLoader, PageLoader } from "../components/loading/Loaders";
 
-const areas = [{ id: "lessons", label: "Lessons", icon: BookOpen }, { id: "course-page", label: "Course Page", icon: Browser }, { id: "publish", label: "Publish", icon: RocketLaunch }] as const;
-const areaFor = (path: string): CourseArea => /^(lessons|sections|exercises|assessments|outlineOrder|materialIds|downloadIds|downloadNames)\b/.test(path) ? "lessons" : /^(pricing|reuse|attribution|rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(path) ? "publish" : "course-page";
-export function CourseEditor(){const {courseId=""}=useParams();const {data}=useApp();return <CourseEditorBody key={`${data.session.profileId}:${courseId}`} id={courseId} profileId={data.session.profileId || ""}/>;}
-function CourseEditorBody({id,profileId}:{id:string;profileId:string}){
- const editor=useCourseDraft(id),navigate=useNavigate(),location=useLocation(),[query,setQuery]=useSearchParams();
- const options=useExpansion("course-options",()=>courseServices.options());
- const requestedArea = query.get("area");
- const oldArea: Record<string, CourseArea> = { details: "course-page", pricing: "publish", review: "publish" };
- const oldStage: CourseArea[] = ["course-page", "lessons", "lessons", "publish", "publish"];
- const area: CourseArea = areas.some(item => item.id === requestedArea) ? requestedArea as CourseArea : oldArea[requestedArea || ""] || (query.has("stage") ? oldStage[Number(query.get("stage"))] : undefined) || "lessons";
- const observedArea=useRef<CourseArea | undefined>(undefined);
- useEffect(()=>{if(observedArea.current===area)return;trackWorkflow("course-publish",area,observedArea.current===undefined?"enter":"step");observedArea.current=area;},[area]);
- const [files,setFiles]=useState<CourseFile[]>([]),[uploads,setUploads]=useState<Set<string>>(()=>new Set());
- const [checklist,setChecklist]=useState<CourseChecklist>(),[issues,setIssues]=useState<CourseIssue[]>([]),[error,setError]=useState<Error>(),[checkError,setCheckError]=useState<Error>(),[checking,setChecking]=useState(false),[pending,setPending]=useState(false),[publishing,setPublishing]=useState(false),[replacing,setReplacing]=useState(false),[notice,setNotice]=useState("");
- const [focus,setFocus]=useState<{path:string;request:number}>(),[removeAssessment,setRemoveAssessment]=useState<string>(),[discard,setDiscard]=useState(false),[recoveryOpen,setRecoveryOpen]=useState(false),[deleteOpen,setDeleteOpen]=useState(false);
- const [picker,setPicker]=useState<{kind:CourseMediaKind;resolve:(id?:string|string[])=>void}>();
- const allowLeave=useRef(false),alive=useRef(true),lock=useRef(false),form=useRef<HTMLDivElement>(null),validation=useRef(0),latest=useRef(editor.form),pickerRef=useRef(picker);
- latest.current=editor.form;pickerRef.current=picker;
- const uploading=uploads.size>0, editingLocked=publishing||replacing;
- const setBusy=useCallback((key:string,value:boolean)=>setUploads(current=>{const next=new Set(current);if(value)next.add(key);else next.delete(key);return next;}),[]);
- const onBusy=useCallback((value:boolean)=>setBusy("materials",value),[setBusy]);
- const onPickerBusy=useCallback((value:boolean)=>setBusy("material-picker",value),[setBusy]);
- const refresh=useCallback(async()=>{const result=await courseServices.uploads(id);if(alive.current)setFiles(result.files);},[id]);
- const validateForm=useCallback(async(input:CourseData,visible=input)=>{try{return courseChecklistForForm(await courseServices.validate(id,input),visible);}catch(cause){throw courseFormError(cause,visible);}},[id]);
- useEffect(()=>{alive.current=true;void refresh().catch(value=>setError(value as Error));return()=>{alive.current=false;pickerRef.current?.resolve(undefined);};},[refresh]);
- useEffect(()=>{if(editor.checklist)setChecklist(editor.checklist);},[editor.checklist]);
- useEffect(()=>{if(!editor.form)return;setChecking(true);const run=++validation.current,input=editor.form;const timer=setTimeout(()=>{void validateForm(input).then(result=>{if(alive.current&&run===validation.current){setChecklist(result);setCheckError(undefined);setChecking(false);setIssues(current=>current.filter(issue=>result.issues.some(item=>item.path===issue.path)).map(issue=>result.issues.find(item=>item.path===issue.path)!));}},value=>{if(alive.current&&run===validation.current){setCheckError(value as Error);setChecking(false);}});},650);return()=>{clearTimeout(timer);validation.current++;};},[validateForm,editor.form]);
- useEffect(()=>{if(query.has("stage")||(requestedArea&&requestedArea!==area)){const next=new URLSearchParams(query);next.delete("stage");next.set("area",area);setQuery(next,{replace:true,preventScrollReset:true});}},[area,query,requestedArea,setQuery]);
- useLayoutEffect(()=>{const root=form.current,header=root?.querySelector<HTMLElement>(".course-workspace-header");if(!root||!header)return;const measure=()=>{root.style.setProperty("--course-workspace-header-height",`${header.getBoundingClientRect().height}px`);root.style.setProperty("--course-editor-toolbar-top","calc(var(--site-header-height, 60px) + var(--course-workspace-header-height))");};measure();const observer=new ResizeObserver(measure);observer.observe(header);return()=>observer.disconnect();},[editor.loading,options.loading]);
- const positionKey=`foundry:course-position:${profileId}:${id}`;
- useLayoutEffect(()=>{
-  if(editor.loading||options.loading||!editor.form||!form.current)return;
-  let frame=0;
-  try{const raw=sessionStorage.getItem(positionKey);if(raw){const saved=JSON.parse(raw);if(saved.url===location.pathname+location.search&&Number.isFinite(saved.y)){
-   frame=requestAnimationFrame(()=>{window.scrollTo({top:saved.y,behavior:"instant"});sessionStorage.removeItem(positionKey);});
-  }}}catch{/* Position recovery is optional; course recovery is handled separately. */}
-  return()=>cancelAnimationFrame(frame);
- },[editor.loading,options.loading,!!editor.form,positionKey,location.pathname,location.search]);
- const change=(fn:(data:CourseData)=>CourseData)=>{setError(undefined);setNotice("");editor.update(fn);};
- const select=(kind:"lesson"|"assessment",selected:string)=>{const next=new URLSearchParams(query);next.set("area","lessons");next.delete(kind==="lesson"?"assessment":"lesson");next.set(kind,selected);setQuery(next,{replace:true,preventScrollReset:true});};
- const setArea=(value:CourseArea)=>{const next=new URLSearchParams(query);next.set("area",value);setQuery(next,{replace:true,preventScrollReset:true});};
- const selectedLesson=editor.form?.lessons.find(item=>item.id===query.get("lesson"))?.id||editor.form?.lessons[0]?.id;
- const selectedAssessment=editor.form?.assessments.find(item=>item.id===query.get("assessment"))?.id;
- function jump(path:string){
-  const next=new URLSearchParams(query);next.set("area",areaFor(path));const data=latest.current;
-  const lesson=/^lessons\.(\d+)/.exec(path),exercise=/^exercises\.(\d+)/.exec(path),assessment=/^assessments\.(\d+)/.exec(path);
-  if(lesson||exercise){const value=lesson?data?.lessons[Number(lesson[1])]?.id:data?.exercises[Number(exercise![1])]?.lessonId;if(value)next.set("lesson",value);next.delete("assessment");}
-  if(assessment){const value=data?.assessments[Number(assessment[1])]?.id;if(value)next.set("assessment",value);next.delete("lesson");}
-  setQuery(next,{replace:true,preventScrollReset:true});setFocus(current=>({path,request:(current?.request||0)+1}));
- }
- useLayoutEffect(()=>{
-  if(!focus||pending||/^lessons\.\d+\.body\./.test(focus.path))return;const timer=setTimeout(()=>{let path=focus.path==="thumbnailId"?"imageIds":focus.path;let target:HTMLElement|null|undefined;
-   while(path&&!target){target=form.current?.querySelector<HTMLElement>(`[data-course-path="${CSS.escape(path)}"]`);path=path.includes(".")?path.slice(0,path.lastIndexOf(".")):"";}
-   if(!target)return;let details=target.closest("details");while(details){details.open=true;details=details.parentElement?.closest("details")||null;}
-   const control=target.querySelector<HTMLElement>('[contenteditable="true"],input,select,textarea,button')||target;if(control===target)control.tabIndex=-1;control.focus({preventScroll:true});control.scrollIntoView({block:"center",behavior:"smooth"});
-  },80);return()=>clearTimeout(timer);
- },[focus,area,selectedLesson,selectedAssessment,pending]);
- const blocker=useBlocker(({currentLocation,nextLocation})=>!allowLeave.current&&(editor.hasUnsaved()||uploading)&&currentLocation.pathname!==nextLocation.pathname);
- useEffect(()=>{if(!uploading)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[uploading]);
- async function run(action:()=>Promise<void>){if(lock.current)return;lock.current=true;setPending(true);setError(undefined);try{await action();}catch(value){if(alive.current&&!(value instanceof DOMException&&value.name==="AbortError")){const failure=courseFormError(value);setError(failure);if(failure instanceof ServiceError){const entries=Object.entries(failure.fields).map(([path,message])=>({path:courseErrorPath(path),message:courseFieldMessage(message)}));setIssues(entries);if(entries[0])jump(entries[0].path);}}}finally{lock.current=false;if(alive.current)setPending(false);}}
- async function saveDraft(){await editor.flush();}
- function createFirstLesson(){const lessonId=crypto.randomUUID();change(current=>addLesson(current,undefined,undefined,lessonId).data);select("lesson",lessonId);}
- async function preview(kind:"course"|"listing"|"lesson"|"assessment",contentId?:string){
-  await editor.flush();if(editor.hasUnsaved())throw new Error("Save your latest changes before previewing.");
-  const returnTo=location.pathname+location.search;
-  try{sessionStorage.setItem(positionKey,JSON.stringify({url:returnTo,y:window.scrollY}));}catch{/* Position recovery does not affect the saved draft. */}
-  const url=coursePath(id,{preview:true,lessonId:kind==="lesson"?contentId:undefined,testId:kind==="assessment"?contentId:undefined,returnTo});
-  navigate(kind==="listing"?`${url}${url.includes("?")?"&":"?"}listing=true`:url);
- }
- // A paid course opens Selling Requirements instead of a generic error; the draft stays saved.
- const [sellingOpen,setSellingOpen]=useState(false);
- async function publishCourse(){setPublishing(true);try{if(uploading)throw new Error("Wait for the current files to finish uploading and attaching.");const saved=await editor.flush();const result=await validateForm(saved.data,latest.current||saved.data);setChecklist(result);setIssues(result.issues);if(result.issues.length){jump(result.issues[0].path);return;}try{await courseServices.publish(id,saved.revision,saved.data.updateMessage);}catch(cause){if(sellingRequirementsOf(cause)){setSellingOpen(true);return;}throw cause;}await editor.reload(true);setNotice("Course published. Learners now see this version.");}finally{setPublishing(false);}}
- function requestMedia(kind:CourseMediaKind){return new Promise<string|string[]|undefined>(resolve=>{pickerRef.current?.resolve(undefined);setPicker({kind,resolve});});}
- function closePicker(fileId?:string|string[]){picker?.resolve(fileId);setPicker(undefined);}
- if(editor.loading||options.loading)return <div className="course-editor-opening"><PageLoader label="Opening Course Workspace…" /></div>;
- if(!editor.form||!editor.course||!options.data)return <div className="course-editor-opening"><ErrorBox error={editor.error||options.error}/><button className="button subtle" onClick={()=>{void editor.reload().catch(()=>undefined);void options.refresh();}}>Retry</button></div>;
- const data=editor.form,course=editor.course;
- const failure=error||(editor.error?courseFormError(editor.error):undefined);
- const fields=Object.fromEntries([...issues.map(issue=>[issue.path,courseFieldMessage(issue.message)]),...(failure instanceof ServiceError?Object.entries(failure.fields).map(([path,message])=>[courseErrorPath(path),courseFieldMessage(message)]):[])]);
- const fieldError=(path:string):string|undefined=>fields[path]||Object.entries(fields).find(([key])=>key.startsWith(`${path}.`))?.[1];
- const props={data,change,files,options:options.data,error:fieldError};
- const status=editor.saving?"Saving":editor.error?"Save Failed":editor.dirty?"Unsaved Changes":editor.lastSavedAt?"Saved":"Draft ready";
- const publication=course.state==="published"?(editor.hasDraft||editor.dirty?"Published With Unpublished Changes":"Published"):course.publishedVersion?"Unpublished":"Draft";
- const previewKind=area==="lessons"?(selectedAssessment?"assessment":selectedLesson?"lesson":"course"):"course";
- const previewLabel=area==="lessons"?(selectedAssessment?"Preview Assessment":selectedLesson?"Preview Lesson":"Preview Course"):area==="course-page"?"Preview Course Page":"Preview Course";
- return <div ref={form} className="course-editor course-operational operational-page course-authoring-workspace" data-area={area}>
-  <header className="course-workspace-header">
-   <div className="course-workspace-identity">
-    <label className="course-workspace-title"><span className="sr-only">Course title, required to publish</span><input aria-required="true" aria-invalid={!!fields.title||undefined} aria-describedby={fields.title?"workspace-title-error":undefined} maxLength={200} placeholder="New course" value={data.title} disabled={editingLocked} onChange={event=>change(current=>({...current,title:event.target.value}))}/><PencilSimple size={16} aria-hidden="true"/><span className="required" aria-hidden="true">*</span></label>
-    {fields.title&&<span id="workspace-title-error" className="sr-only">{fields.title}</span>}
-    <div className="course-workspace-status"><Badge>{publication}</Badge><span role="status" aria-live="polite" className={editor.error?"is-error":undefined}>{status}</span>{editor.error&&!editor.conflict&&<button type="button" className="text-link" disabled={pending||editor.saving} onClick={()=>void run(saveDraft)}>Retry</button>}{editor.dirty&&data.title!==editor.draft?.data.title&&<span>Title awaiting save</span>}</div>
-   </div>
-   <div className="course-workspace-header-actions">
-    <div className="course-preview-control"><button type="button" className="button subtle" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(()=>preview(previewKind,selectedAssessment||selectedLesson))}><Eye size={17} aria-hidden="true"/>{previewLabel}</button><CourseWorkspaceMenu label="Other preview options" compact><button type="button" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(()=>preview("course"))}>Preview Full Course</button><button type="button" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(()=>preview("listing"))}>Preview Listing Card</button></CourseWorkspaceMenu></div>
-    <button type="button" className="button primary" disabled={pending||editor.saving||!!editor.conflict} onClick={()=>void run(saveDraft)}>{editor.saving?<InlineLoader label="Saving…" />:"Save Draft"}</button>
-   </div>
-  </header>
-  <div className="course-workspace-layout">
-   <aside className="course-workspace-sidebar" inert={editingLocked}>
-    <nav className="course-workspace-areas" aria-label="Course authoring areas">{areas.map(({id:areaId,label,icon:Icon})=><button key={areaId} type="button" aria-current={area===areaId?"page":undefined} onClick={()=>setArea(areaId)}><Icon size={19} aria-hidden="true"/><span>{label}</span></button>)}</nav>
-    {area==="lessons"&&<CourseOutlineEditor courseId={id} data={data} change={change} selected={selectedAssessment||selectedLesson} select={select} disabled={editingLocked}/>}
-    <CourseFiles courseId={id} data={data} change={change} persist={editor.persist} files={files} refresh={refresh} onBusy={onBusy} error={fieldError("materialIds")||fieldError("downloadIds")} fieldError={fieldError} onSelectLesson={lesson=>select("lesson",lesson)}/>
-    <div className="course-workspace-course-actions"><CourseWorkspaceMenu label="Course Actions">{!!course.publishedVersion&&(editor.hasDraft||editor.dirty)&&<button type="button" disabled={pending||editor.saving||uploading} onClick={()=>setDiscard(true)}>Discard Unpublished Changes</button>}<button type="button" className="danger-text" disabled={pending||editor.saving||uploading} onClick={()=>setDeleteOpen(true)}>Delete Course</button></CourseWorkspaceMenu></div>
-   </aside>
-   <main className="course-workspace-main">
-    <div className="course-workspace-feedback">
-     <p className="course-required-note">* Required to publish. Save an unfinished draft at any time.</p>
-     {notice&&<p className="notice" role="status">{notice}{notice.startsWith("Course published")&&<> <Link to={`/learning/courses/${encodeURIComponent(id)}`}>View Course</Link></>}</p>}
-     {editor.recoveryNotice&&<p className="notice" role="status">{editor.recoveryNotice}</p>}{editor.recoveryError&&<p role="alert" className="field-error">{editor.recoveryError}</p>}
-     {editor.conflict&&<div className="notice" role="alert">A newer revision was saved in another session. Your work is kept on this device. <button type="button" className="text-link" onClick={()=>setRecoveryOpen(true)}>Review Saved and Local Work</button></div>}
-     {issues.length>0&&<div className="error-box course-validation-summary" role="alert"><strong>Check these fields. Your work is still here.</strong><ul>{issues.map((issue,index)=><li key={`${issue.path}:${index}`}><button type="button" className="text-link" onClick={()=>jump(issue.path)}>{courseIssueText(issue,data,files)}</button></li>)}</ul></div>}
-     <ErrorBox error={failure} hideFields/>
+const areas = [
+  { id: "lessons", label: "Lessons", icon: BookOpen },
+  { id: "course-page", label: "Course Page", icon: Browser },
+  { id: "publish", label: "Publish", icon: RocketLaunch }
+] as const;
+const areaFor = (path: string): CourseArea =>
+  /^(lessons|sections|exercises|assessments|outlineOrder|materialIds|downloadIds|downloadNames)\b/.test(
+    path
+  )
+    ? "lessons"
+    : /^(pricing|reuse|attribution|rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(
+          path
+        )
+      ? "publish"
+      : "course-page";
+export function CourseEditor() {
+  const { courseId = "" } = useParams();
+  const { data } = useApp();
+  return (
+    <CourseEditorBody
+      key={`${data.session.profileId}:${courseId}`}
+      id={courseId}
+      profileId={data.session.profileId || ""}
+    />
+  );
+}
+function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) {
+  const editor = useCourseDraft(id),
+    navigate = useNavigate(),
+    location = useLocation(),
+    [query, setQuery] = useSearchParams();
+  const options = useExpansion("course-options", () => courseServices.options());
+  const requestedArea = query.get("area");
+  const oldArea: Record<string, CourseArea> = {
+    details: "course-page",
+    pricing: "publish",
+    review: "publish"
+  };
+  const oldStage: CourseArea[] = ["course-page", "lessons", "lessons", "publish", "publish"];
+  const area: CourseArea = areas.some(item => item.id === requestedArea)
+    ? (requestedArea as CourseArea)
+    : oldArea[requestedArea || ""] ||
+      (query.has("stage") ? oldStage[Number(query.get("stage"))] : undefined) ||
+      "lessons";
+  const observedArea = useRef<CourseArea | undefined>(undefined);
+  useEffect(() => {
+    if (observedArea.current === area) return;
+    trackWorkflow("course-publish", area, observedArea.current === undefined ? "enter" : "step");
+    observedArea.current = area;
+  }, [area]);
+  const [files, setFiles] = useState<CourseFile[]>([]),
+    [uploads, setUploads] = useState<Set<string>>(() => new Set());
+  const [checklist, setChecklist] = useState<CourseChecklist>(),
+    [issues, setIssues] = useState<CourseIssue[]>([]),
+    [error, setError] = useState<Error>(),
+    [checkError, setCheckError] = useState<Error>(),
+    [checking, setChecking] = useState(false),
+    [pending, setPending] = useState(false),
+    [publishing, setPublishing] = useState(false),
+    [replacing, setReplacing] = useState(false),
+    [notice, setNotice] = useState("");
+  const [focus, setFocus] = useState<{ path: string; request: number }>(),
+    [removeAssessment, setRemoveAssessment] = useState<string>(),
+    [discard, setDiscard] = useState(false),
+    [recoveryOpen, setRecoveryOpen] = useState(false),
+    [deleteOpen, setDeleteOpen] = useState(false);
+  const [picker, setPicker] = useState<{
+    kind: CourseMediaKind;
+    resolve: (id?: string | string[]) => void;
+  }>();
+  const allowLeave = useRef(false),
+    alive = useRef(true),
+    lock = useRef(false),
+    form = useRef<HTMLDivElement>(null),
+    validation = useRef(0),
+    latest = useRef(editor.form),
+    pickerRef = useRef(picker);
+  latest.current = editor.form;
+  pickerRef.current = picker;
+  const uploading = uploads.size > 0,
+    editingLocked = publishing || replacing;
+  const setBusy = useCallback(
+    (key: string, value: boolean) =>
+      setUploads(current => {
+        const next = new Set(current);
+        if (value) next.add(key);
+        else next.delete(key);
+        return next;
+      }),
+    []
+  );
+  const onBusy = useCallback((value: boolean) => setBusy("materials", value), [setBusy]);
+  const onPickerBusy = useCallback(
+    (value: boolean) => setBusy("material-picker", value),
+    [setBusy]
+  );
+  const refresh = useCallback(async () => {
+    const result = await courseServices.uploads(id);
+    if (alive.current) setFiles(result.files);
+  }, [id]);
+  const validateForm = useCallback(
+    async (input: CourseData, visible = input) => {
+      try {
+        return courseChecklistForForm(await courseServices.validate(id, input), visible);
+      } catch (cause) {
+        throw courseFormError(cause, visible);
+      }
+    },
+    [id]
+  );
+  useEffect(() => {
+    alive.current = true;
+    void refresh().catch(value => setError(value as Error));
+    return () => {
+      alive.current = false;
+      pickerRef.current?.resolve(undefined);
+    };
+  }, [refresh]);
+  useEffect(() => {
+    if (editor.checklist) setChecklist(editor.checklist);
+  }, [editor.checklist]);
+  useEffect(() => {
+    if (!editor.form) return;
+    setChecking(true);
+    const run = ++validation.current,
+      input = editor.form;
+    const timer = setTimeout(() => {
+      void validateForm(input).then(
+        result => {
+          if (alive.current && run === validation.current) {
+            setChecklist(result);
+            setCheckError(undefined);
+            setChecking(false);
+            setIssues(current =>
+              current
+                .filter(issue => result.issues.some(item => item.path === issue.path))
+                .map(issue => result.issues.find(item => item.path === issue.path)!)
+            );
+          }
+        },
+        value => {
+          if (alive.current && run === validation.current) {
+            setCheckError(value as Error);
+            setChecking(false);
+          }
+        }
+      );
+    }, 650);
+    return () => {
+      clearTimeout(timer);
+      validation.current++;
+    };
+  }, [validateForm, editor.form]);
+  useEffect(() => {
+    if (query.has("stage") || (requestedArea && requestedArea !== area)) {
+      const next = new URLSearchParams(query);
+      next.delete("stage");
+      next.set("area", area);
+      setQuery(next, { replace: true, preventScrollReset: true });
+    }
+  }, [area, query, requestedArea, setQuery]);
+  useLayoutEffect(() => {
+    const root = form.current,
+      header = root?.querySelector<HTMLElement>(".course-workspace-header");
+    if (!root || !header) return;
+    const measure = () => {
+      root.style.setProperty(
+        "--course-workspace-header-height",
+        `${header.getBoundingClientRect().height}px`
+      );
+      root.style.setProperty(
+        "--course-editor-toolbar-top",
+        "calc(var(--site-header-height, 60px) + var(--course-workspace-header-height))"
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [editor.loading, options.loading]);
+  const positionKey = `foundry:course-position:${profileId}:${id}`;
+  useLayoutEffect(() => {
+    if (editor.loading || options.loading || !editor.form || !form.current) return;
+    let frame = 0;
+    try {
+      const raw = sessionStorage.getItem(positionKey);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved.url === location.pathname + location.search && Number.isFinite(saved.y)) {
+          frame = requestAnimationFrame(() => {
+            window.scrollTo({ top: saved.y, behavior: "instant" });
+            sessionStorage.removeItem(positionKey);
+          });
+        }
+      }
+    } catch {
+      /* Position recovery is optional; course recovery is handled separately. */
+    }
+    return () => cancelAnimationFrame(frame);
+  }, [
+    editor.loading,
+    options.loading,
+    !!editor.form,
+    positionKey,
+    location.pathname,
+    location.search
+  ]);
+  const change = (fn: (data: CourseData) => CourseData) => {
+    setError(undefined);
+    setIssues([]);
+    setNotice("");
+    editor.update(fn);
+  };
+  const select = (kind: "lesson" | "assessment", selected: string) => {
+    const next = new URLSearchParams(query);
+    next.set("area", "lessons");
+    next.delete(kind === "lesson" ? "assessment" : "lesson");
+    next.set(kind, selected);
+    setQuery(next, { replace: true, preventScrollReset: true });
+  };
+  const setArea = (value: CourseArea) => {
+    const next = new URLSearchParams(query);
+    next.set("area", value);
+    setQuery(next, { replace: true, preventScrollReset: true });
+  };
+  const selectedLesson =
+    editor.form?.lessons.find(item => item.id === query.get("lesson"))?.id ||
+    editor.form?.lessons[0]?.id;
+  const selectedAssessment = editor.form?.assessments.find(
+    item => item.id === query.get("assessment")
+  )?.id;
+  function jump(path: string) {
+    const next = new URLSearchParams(query);
+    next.set("area", areaFor(path));
+    const data = latest.current;
+    const lesson = /^lessons\.(\d+)/.exec(path),
+      exercise = /^exercises\.(\d+)/.exec(path),
+      assessment = /^assessments\.(\d+)/.exec(path);
+    if (lesson || exercise) {
+      const value = lesson
+        ? data?.lessons[Number(lesson[1])]?.id
+        : data?.exercises[Number(exercise![1])]?.lessonId;
+      if (value) next.set("lesson", value);
+      next.delete("assessment");
+    }
+    if (assessment) {
+      const value = data?.assessments[Number(assessment[1])]?.id;
+      if (value) next.set("assessment", value);
+      next.delete("lesson");
+    }
+    setQuery(next, { replace: true, preventScrollReset: true });
+    setFocus(current => ({ path, request: (current?.request || 0) + 1 }));
+  }
+  useLayoutEffect(() => {
+    if (!focus || pending || /^lessons\.\d+\.body\./.test(focus.path)) return;
+    const timer = setTimeout(() => {
+      let path = focus.path === "thumbnailId" ? "imageIds" : focus.path;
+      let target: HTMLElement | null | undefined;
+      while (path && !target) {
+        target = form.current?.querySelector<HTMLElement>(
+          `[data-course-path="${CSS.escape(path)}"]`
+        );
+        path = path.includes(".") ? path.slice(0, path.lastIndexOf(".")) : "";
+      }
+      if (!target) return;
+      let details = target.closest("details");
+      while (details) {
+        details.open = true;
+        details = details.parentElement?.closest("details") || null;
+      }
+      const control =
+        target.querySelector<HTMLElement>(
+          '[contenteditable="true"],input,select,textarea,button'
+        ) || target;
+      if (control === target) control.tabIndex = -1;
+      control.focus({ preventScroll: true });
+      control.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [focus, area, selectedLesson, selectedAssessment, pending]);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      !allowLeave.current &&
+      (editor.hasUnsaved() || uploading) &&
+      currentLocation.pathname !== nextLocation.pathname
+  );
+  useEffect(() => {
+    if (!uploading) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]);
+  async function run(action: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true;
+    setPending(true);
+    setError(undefined);
+    try {
+      await action();
+    } catch (value) {
+      if (alive.current && !(value instanceof DOMException && value.name === "AbortError")) {
+        const failure = courseFormError(value);
+        setError(failure);
+        if (failure instanceof ServiceError) {
+          const entries = Object.entries(failure.fields).map(([path, message]) => ({
+            path: courseErrorPath(path),
+            message: courseFieldMessage(message)
+          }));
+          setIssues(entries);
+          if (entries[0]) jump(entries[0].path);
+        }
+      }
+    } finally {
+      lock.current = false;
+      if (alive.current) setPending(false);
+    }
+  }
+  async function saveDraft() {
+    await editor.flush();
+  }
+  function createFirstLesson() {
+    const lessonId = crypto.randomUUID();
+    change(current => addLesson(current, undefined, undefined, lessonId).data);
+    select("lesson", lessonId);
+  }
+  async function preview(kind: "course" | "listing" | "lesson" | "assessment", contentId?: string) {
+    await editor.flush();
+    if (editor.hasUnsaved()) throw new Error("Save your latest changes before previewing.");
+    const returnTo = location.pathname + location.search;
+    try {
+      sessionStorage.setItem(positionKey, JSON.stringify({ url: returnTo, y: window.scrollY }));
+    } catch {
+      /* Position recovery does not affect the saved draft. */
+    }
+    const url = coursePath(id, {
+      preview: true,
+      lessonId: kind === "lesson" ? contentId : undefined,
+      testId: kind === "assessment" ? contentId : undefined,
+      returnTo
+    });
+    navigate(kind === "listing" ? `${url}${url.includes("?") ? "&" : "?"}listing=true` : url);
+  }
+  // A paid course opens Selling Requirements instead of a generic error; the draft stays saved.
+  const [sellingOpen, setSellingOpen] = useState(false);
+  async function publishCourse() {
+    setPublishing(true);
+    try {
+      if (uploading)
+        throw new Error("Wait for the current files to finish uploading and attaching.");
+      const saved = await editor.flush();
+      const result = await validateForm(saved.data, latest.current || saved.data);
+      setChecklist(result);
+      setIssues(result.issues);
+      if (result.issues.length) {
+        jump(result.issues[0].path);
+        return;
+      }
+      try {
+        await courseServices.publish(id, saved.revision, saved.data.updateMessage);
+      } catch (cause) {
+        if (sellingRequirementsOf(cause)) {
+          setSellingOpen(true);
+          return;
+        }
+        throw cause;
+      }
+      await editor.reload(true);
+      setNotice("Course published. Learners now see this version.");
+    } finally {
+      setPublishing(false);
+    }
+  }
+  function requestMedia(kind: CourseMediaKind) {
+    return new Promise<string | string[] | undefined>(resolve => {
+      pickerRef.current?.resolve(undefined);
+      setPicker({ kind, resolve });
+    });
+  }
+  function closePicker(fileId?: string | string[]) {
+    picker?.resolve(fileId);
+    setPicker(undefined);
+  }
+  if (editor.loading || options.loading)
+    return (
+      <div className="course-editor-opening">
+        <PageLoader label="Opening Course Workspace…" />
+      </div>
+    );
+  if (!editor.form || !editor.course || !options.data)
+    return (
+      <div className="course-editor-opening">
+        <ErrorBox error={editor.error || options.error} />
+        <button
+          className="button subtle"
+          onClick={() => {
+            void editor.reload().catch(() => undefined);
+            void options.refresh();
+          }}
+        >
+          Retry
+        </button>
+      </div>
+    );
+  const data = editor.form,
+    course = editor.course;
+  const failure = error || (editor.error ? courseFormError(editor.error) : undefined);
+  const fields = Object.fromEntries([
+    ...issues.map(issue => [issue.path, courseFieldMessage(issue.message)]),
+    ...(failure instanceof ServiceError
+      ? Object.entries(failure.fields).map(([path, message]) => [
+          courseErrorPath(path),
+          courseFieldMessage(message)
+        ])
+      : [])
+  ]);
+  const fieldError = (path: string): string | undefined =>
+    fields[path] || Object.entries(fields).find(([key]) => key.startsWith(`${path}.`))?.[1];
+  const props = { data, change, files, options: options.data, error: fieldError };
+  const status = editor.saving
+    ? "Saving"
+    : editor.error
+      ? "Save Failed"
+      : editor.dirty
+        ? "Unsaved Changes"
+        : editor.lastSavedAt
+          ? "Saved"
+          : "Draft ready";
+  const publication =
+    course.state === "published"
+      ? editor.hasDraft || editor.dirty
+        ? "Published With Unpublished Changes"
+        : "Published"
+      : course.publishedVersion
+        ? "Unpublished"
+        : "Draft";
+  const previewKind =
+    area === "lessons"
+      ? selectedAssessment
+        ? "assessment"
+        : selectedLesson
+          ? "lesson"
+          : "course"
+      : "course";
+  const previewLabel =
+    area === "lessons"
+      ? selectedAssessment
+        ? "Preview Assessment"
+        : selectedLesson
+          ? "Preview Lesson"
+          : "Preview Course"
+      : area === "course-page"
+        ? "Preview Course Page"
+        : "Preview Course";
+  return (
+    <div
+      ref={form}
+      className="course-editor course-operational operational-page course-authoring-workspace"
+      data-area={area}
+    >
+      <header className="course-workspace-header">
+        <div className="course-workspace-identity">
+          <label className="course-workspace-title">
+            <span className="sr-only">Course title, required to publish</span>
+            <input
+              aria-required="true"
+              aria-invalid={!!fields.title || undefined}
+              aria-describedby={fields.title ? "workspace-title-error" : undefined}
+              maxLength={200}
+              placeholder="New course"
+              value={data.title}
+              disabled={editingLocked}
+              onChange={event => change(current => ({ ...current, title: event.target.value }))}
+            />
+            <PencilSimple size={16} aria-hidden="true" />
+            <span className="required" aria-hidden="true">
+              *
+            </span>
+          </label>
+          {fields.title && (
+            <span id="workspace-title-error" className="sr-only">
+              {fields.title}
+            </span>
+          )}
+          <div className="course-workspace-status">
+            <Badge>{publication}</Badge>
+            <span
+              role="status"
+              aria-live="polite"
+              className={editor.error ? "is-error" : undefined}
+            >
+              {status}
+            </span>
+            {editor.error && !editor.conflict && (
+              <button
+                type="button"
+                className="text-link"
+                disabled={pending || editor.saving}
+                onClick={() => void run(saveDraft)}
+              >
+                Retry
+              </button>
+            )}
+            {editor.dirty && data.title !== editor.draft?.data.title && (
+              <span>Title awaiting save</span>
+            )}
+          </div>
+        </div>
+        <div className="course-workspace-header-actions">
+          <div className="course-preview-control">
+            <button
+              type="button"
+              className="button subtle"
+              disabled={pending || uploading || !!editor.conflict}
+              onClick={() =>
+                void run(() => preview(previewKind, selectedAssessment || selectedLesson))
+              }
+            >
+              <Eye size={17} aria-hidden="true" />
+              {previewLabel}
+            </button>
+            <CourseWorkspaceMenu label="Other preview options" compact>
+              <button
+                type="button"
+                disabled={pending || uploading || !!editor.conflict}
+                onClick={() => void run(() => preview("course"))}
+              >
+                Preview Full Course
+              </button>
+              <button
+                type="button"
+                disabled={pending || uploading || !!editor.conflict}
+                onClick={() => void run(() => preview("listing"))}
+              >
+                Preview Listing Card
+              </button>
+            </CourseWorkspaceMenu>
+          </div>
+          <button
+            type="button"
+            className="button primary"
+            disabled={pending || editor.saving || !!editor.conflict}
+            onClick={() => void run(saveDraft)}
+          >
+            {editor.saving ? <InlineLoader label="Saving…" /> : "Save Draft"}
+          </button>
+        </div>
+      </header>
+      <div className="course-workspace-layout">
+        <aside className="course-workspace-sidebar" inert={editingLocked}>
+          <nav className="course-workspace-areas" aria-label="Course authoring areas">
+            {areas.map(({ id: areaId, label, icon: Icon }) => (
+              <button
+                key={areaId}
+                type="button"
+                aria-current={area === areaId ? "page" : undefined}
+                onClick={() => setArea(areaId)}
+              >
+                <Icon size={19} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+          {area === "lessons" && (
+            <CourseOutlineEditor
+              courseId={id}
+              data={data}
+              change={change}
+              selected={selectedAssessment || selectedLesson}
+              select={select}
+              disabled={editingLocked}
+            />
+          )}
+          <CourseFiles
+            courseId={id}
+            data={data}
+            change={change}
+            persist={editor.persist}
+            files={files}
+            refresh={refresh}
+            onBusy={onBusy}
+            error={fieldError("materialIds") || fieldError("downloadIds")}
+            fieldError={fieldError}
+            onSelectLesson={lesson => select("lesson", lesson)}
+          />
+          <div className="course-workspace-course-actions">
+            <CourseWorkspaceMenu label="Course Actions">
+              {!!course.publishedVersion && (editor.hasDraft || editor.dirty) && (
+                <button
+                  type="button"
+                  disabled={pending || editor.saving || uploading}
+                  onClick={() => setDiscard(true)}
+                >
+                  Discard Unpublished Changes
+                </button>
+              )}
+              <button
+                type="button"
+                className="danger-text"
+                disabled={pending || editor.saving || uploading}
+                onClick={() => setDeleteOpen(true)}
+              >
+                Delete Course
+              </button>
+            </CourseWorkspaceMenu>
+          </div>
+        </aside>
+        <main className="course-workspace-main">
+          <div className="course-workspace-feedback">
+            <p className="course-required-note">
+              * Required to publish. Save an unfinished draft at any time.
+            </p>
+            {notice && (
+              <p className="notice" role="status">
+                {notice}
+                {notice.startsWith("Course published") && (
+                  <>
+                    {" "}
+                    <Link to={`/learning/courses/${encodeURIComponent(id)}`}>View Course</Link>
+                  </>
+                )}
+              </p>
+            )}
+            {editor.recoveryNotice && (
+              <p className="notice" role="status">
+                {editor.recoveryNotice}
+              </p>
+            )}
+            {editor.recoveryError && (
+              <p role="alert" className="field-error">
+                {editor.recoveryError}
+              </p>
+            )}
+            {editor.conflict && (
+              <div className="notice" role="alert">
+                A newer revision was saved in another session. Your work is kept on this device.{" "}
+                <button type="button" className="text-link" onClick={() => setRecoveryOpen(true)}>
+                  Review Saved and Local Work
+                </button>
+              </div>
+            )}
+            {issues.length > 0 && (
+              <div className="error-box course-validation-summary" role="alert">
+                <strong>Check these fields. Your work is still here.</strong>
+                <ul>
+                  {issues.map((issue, index) => (
+                    <li key={`${issue.path}:${index}`}>
+                      <button type="button" className="text-link" onClick={() => jump(issue.path)}>
+                        {courseIssueText(issue, data, files)}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <ErrorBox error={failure} hideFields />
+          </div>
+          <CourseEditorPendingContext.Provider value={editingLocked}>
+            <fieldset disabled={editingLocked} className="course-workspace-fields">
+              {area === "course-page" && (
+                <CoursePageFields
+                  {...props}
+                  courseId={id}
+                  refresh={refresh}
+                  setBusy={setBusy}
+                  persist={editor.persist}
+                />
+              )}
+              {area === "lessons" &&
+                (selectedAssessment ? (
+                  <CourseAssessmentFields
+                    key={selectedAssessment}
+                    {...props}
+                    selectedId={selectedAssessment}
+                    onRemove={setRemoveAssessment}
+                  />
+                ) : selectedLesson ? (
+                  <CourseLessonsFields
+                    {...props}
+                    courseId={id}
+                    lessonId={selectedLesson}
+                    selectLesson={value => select("lesson", value)}
+                    selectAssessment={value => select("assessment", value)}
+                    requestMedia={requestMedia}
+                    issuePath={focus?.path}
+                    issueRequest={focus?.request}
+                    disabled={editingLocked}
+                  />
+                ) : (
+                  <section className="course-first-lesson" data-course-path="lessons">
+                    <BookOpen size={34} weight="light" aria-hidden="true" />
+                    <h1>Start with your first lesson.</h1>
+                    <button type="button" className="button primary" onClick={createFirstLesson}>
+                      <Plus size={17} aria-hidden="true" />
+                      Add Lesson
+                    </button>
+                    {fields.lessons && (
+                      <p role="alert" className="field-error">
+                        {fields.lessons}
+                      </p>
+                    )}
+                  </section>
+                ))}
+              {area === "publish" && (
+                <CoursePublish
+                  {...props}
+                  course={course}
+                  checklist={checklist}
+                  checking={checking}
+                  checkError={checkError ? courseFormError(checkError) : undefined}
+                  pending={publishing}
+                  blocked={
+                    uploading
+                      ? "Wait for files to finish uploading and attaching."
+                      : editor.conflict
+                        ? "Resolve the draft conflict before publishing."
+                        : undefined
+                  }
+                  retry={() =>
+                    void run(async () => {
+                      const input = latest.current!;
+                      setChecking(true);
+                      try {
+                        const result = await validateForm(input);
+                        if (input === latest.current) {
+                          setChecklist(result);
+                          setCheckError(undefined);
+                        }
+                      } finally {
+                        setChecking(false);
+                      }
+                    })
+                  }
+                  openIssue={issue => {
+                    setIssues(checklist?.issues || [issue]);
+                    jump(issue.path);
+                  }}
+                  publish={() => void run(publishCourse)}
+                />
+              )}
+            </fieldset>
+          </CourseEditorPendingContext.Provider>
+        </main>
+      </div>
+      {deleteOpen && (
+        <CourseDeleteDialog
+          courseId={id}
+          title={courseAuthoringTitle(data.title)}
+          onClose={() => setDeleteOpen(false)}
+          onDeleted={() => {
+            allowLeave.current = true;
+            editor.forgetRecovery();
+            navigate("/workspace/courses", {
+              replace: true,
+              state: { deletedCourse: courseAuthoringTitle(data.title) }
+            });
+          }}
+        />
+      )}
+      {sellingOpen && (
+        <SellingRequirements
+          scope="learning"
+          close={() => setSellingOpen(false)}
+          resume={publishCourse}
+        />
+      )}
+      {picker && (
+        <CourseMaterialPicker
+          courseId={id}
+          files={files}
+          kind={picker.kind}
+          refresh={refresh}
+          persist={editor.persist}
+          onChoose={fileId => closePicker(fileId)}
+          onClose={() => closePicker()}
+          onBusy={onPickerBusy}
+          data={data}
+        />
+      )}
+      {removeAssessment && (
+        <Modal title="Delete Assessment" onClose={() => setRemoveAssessment(undefined)}>
+          <p>
+            Remove this assessment and its placements from the working draft? Published versions and
+            previous learner records remain unchanged until publication.
+          </p>
+          <div className="actions">
+            <button
+              className="button subtle"
+              autoFocus
+              onClick={() => setRemoveAssessment(undefined)}
+            >
+              Cancel
+            </button>
+            <button
+              className="button danger"
+              onClick={() => {
+                change(current => ({
+                  ...current,
+                  assessments: current.assessments.filter(item => item.id !== removeAssessment),
+                  outlineOrder: current.outlineOrder.filter(value => value !== removeAssessment),
+                  lessons: current.lessons.map(item => ({
+                    ...item,
+                    body: removeDocumentNode(
+                      item.body,
+                      "courseAssessment",
+                      "assessmentId",
+                      removeAssessment
+                    )
+                  }))
+                }));
+                setRemoveAssessment(undefined);
+                const next = new URLSearchParams(query);
+                next.delete("assessment");
+                setQuery(next, { replace: true, preventScrollReset: true });
+              }}
+            >
+              Delete Assessment
+            </button>
+          </div>
+        </Modal>
+      )}
+      {discard && (
+        <Modal
+          title="Discard Unpublished Changes"
+          onClose={() => setDiscard(false)}
+          dismissible={!pending}
+        >
+          <p>
+            Replace the working draft with the currently published course? Published lessons and
+            learner records will remain available.
+          </p>
+          <ErrorBox error={failure} hideFields />
+          <div className="actions">
+            <button
+              className="button subtle"
+              autoFocus
+              disabled={pending}
+              onClick={() => setDiscard(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="button danger"
+              disabled={pending}
+              onClick={() =>
+                void run(async () => {
+                  if (uploading)
+                    throw new Error(
+                      "Wait for files to finish attaching before discarding changes."
+                    );
+                  setReplacing(true);
+                  try {
+                    const saved = await editor.flush();
+                    await courseServices.discard(id, saved.revision);
+                    await editor.reload(true);
+                    setDiscard(false);
+                  } finally {
+                    setReplacing(false);
+                  }
+                })
+              }
+            >
+              Discard Changes
+            </button>
+          </div>
+        </Modal>
+      )}
+      {recoveryOpen && (
+        <Modal
+          title="Review Conflicting Drafts"
+          onClose={() => setRecoveryOpen(false)}
+          dismissible={!pending}
+        >
+          <p>
+            Your local work: <strong>{courseAuthoringTitle(data.title)}</strong>,{" "}
+            {data.lessons.length} lessons.
+          </p>
+          <p>
+            Newer saved draft:{" "}
+            <strong>{courseAuthoringTitle(editor.remoteDraft?.data.title)}</strong>,{" "}
+            {editor.remoteDraft?.data.lessons.length ?? "—"} lessons. Saving local work replaces
+            that reviewed revision and keeps published content unchanged.
+          </p>
+          <ErrorBox error={failure} hideFields />
+          <div className="actions">
+            <button
+              className="button subtle"
+              autoFocus
+              disabled={pending}
+              onClick={() => setRecoveryOpen(false)}
+            >
+              Keep Reviewing
+            </button>
+            <button
+              className="button subtle"
+              disabled={pending || !editor.remoteDraft}
+              onClick={() =>
+                void run(async () => {
+                  setReplacing(true);
+                  try {
+                    await editor.resolveRecovery("saved");
+                    setRecoveryOpen(false);
+                  } finally {
+                    setReplacing(false);
+                  }
+                })
+              }
+            >
+              Use Saved Draft
+            </button>
+            <button
+              className="button"
+              disabled={pending || !editor.remoteDraft}
+              onClick={() =>
+                void run(async () => {
+                  setReplacing(true);
+                  try {
+                    await editor.resolveRecovery("local");
+                    setRecoveryOpen(false);
+                  } finally {
+                    setReplacing(false);
+                  }
+                })
+              }
+            >
+              Save Local Work
+            </button>
+          </div>
+        </Modal>
+      )}
+      {blocker.state === "blocked" && (
+        <Modal title="Save Before Leaving?" onClose={() => blocker.reset()} dismissible={!pending}>
+          <p>
+            {uploading
+              ? "Files are still uploading or attaching. Stay here until they finish."
+              : "Your latest work has not been saved to the server. A recovery copy is kept on this device when available."}
+          </p>
+          <ErrorBox error={failure} hideFields />
+          <div className="actions">
+            <button
+              className="button subtle"
+              autoFocus
+              disabled={pending}
+              onClick={() => blocker.reset()}
+            >
+              Stay
+            </button>
+            <button
+              className="button"
+              disabled={pending || uploading || !!editor.conflict}
+              onClick={() =>
+                void run(async () => {
+                  await editor.flush();
+                  blocker.proceed();
+                })
+              }
+            >
+              Save &amp; Leave
+            </button>
+            <button
+              className="button subtle"
+              disabled={pending || uploading}
+              onClick={() => blocker.proceed()}
+            >
+              Leave Without Saving
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
-    <CourseEditorPendingContext.Provider value={editingLocked}><fieldset disabled={editingLocked} className="course-workspace-fields">
-     {area==="course-page"&&<CoursePageFields {...props} courseId={id} refresh={refresh} setBusy={setBusy} persist={editor.persist}/>}
-     {area==="lessons"&&(selectedAssessment?<CourseAssessmentFields key={selectedAssessment} {...props} selectedId={selectedAssessment} onRemove={setRemoveAssessment}/>:selectedLesson?<CourseLessonsFields {...props} courseId={id} lessonId={selectedLesson} selectLesson={value=>select("lesson",value)} selectAssessment={value=>select("assessment",value)} requestMedia={requestMedia} issuePath={focus?.path} issueRequest={focus?.request} disabled={editingLocked}/>:<section className="course-first-lesson" data-course-path="lessons"><BookOpen size={34} weight="light" aria-hidden="true"/><h1>Start with your first lesson.</h1><button type="button" className="button primary" onClick={createFirstLesson}><Plus size={17} aria-hidden="true"/>Add Lesson</button>{fields.lessons&&<p role="alert" className="field-error">{fields.lessons}</p>}</section>)}
-     {area==="publish"&&<CoursePublish {...props} course={course} checklist={checklist} checking={checking} checkError={checkError?courseFormError(checkError):undefined} pending={publishing} blocked={uploading?"Wait for files to finish uploading and attaching.":editor.conflict?"Resolve the draft conflict before publishing.":undefined} retry={()=>void run(async()=>{const input=latest.current!;setChecking(true);try{const result=await validateForm(input);if(input===latest.current){setChecklist(result);setCheckError(undefined);}}finally{setChecking(false);}})} openIssue={issue=>{setIssues(checklist?.issues||[issue]);jump(issue.path);}} publish={()=>void run(publishCourse)}/>}
-    </fieldset></CourseEditorPendingContext.Provider>
-   </main>
-  </div>
-  {deleteOpen&&<CourseDeleteDialog courseId={id} title={courseAuthoringTitle(data.title)} onClose={()=>setDeleteOpen(false)} onDeleted={()=>{allowLeave.current=true;editor.forgetRecovery();navigate("/workspace/courses",{replace:true,state:{deletedCourse:courseAuthoringTitle(data.title)}});}}/>}
-  {sellingOpen&&<SellingRequirements scope="learning" close={()=>setSellingOpen(false)} resume={publishCourse}/>}
-  {picker&&<CourseMaterialPicker courseId={id} files={files} kind={picker.kind} refresh={refresh} persist={editor.persist} onChoose={fileId=>closePicker(fileId)} onClose={()=>closePicker()} onBusy={onPickerBusy} data={data}/>}
-  {removeAssessment&&<Modal title="Delete Assessment" onClose={()=>setRemoveAssessment(undefined)}><p>Remove this assessment and its placements from the working draft? Published versions and previous learner records remain unchanged until publication.</p><div className="actions"><button className="button subtle" autoFocus onClick={()=>setRemoveAssessment(undefined)}>Cancel</button><button className="button danger" onClick={()=>{change(current=>({...current,assessments:current.assessments.filter(item=>item.id!==removeAssessment),outlineOrder:current.outlineOrder.filter(value=>value!==removeAssessment),lessons:current.lessons.map(item=>({...item,body:removeDocumentNode(item.body,"courseAssessment","assessmentId",removeAssessment)}))}));setRemoveAssessment(undefined);const next=new URLSearchParams(query);next.delete("assessment");setQuery(next,{replace:true,preventScrollReset:true});}}>Delete Assessment</button></div></Modal>}
-  {discard&&<Modal title="Discard Unpublished Changes" onClose={()=>setDiscard(false)} dismissible={!pending}><p>Replace the working draft with the currently published course? Published lessons and learner records will remain available.</p><ErrorBox error={failure} hideFields/><div className="actions"><button className="button subtle" autoFocus disabled={pending} onClick={()=>setDiscard(false)}>Cancel</button><button className="button danger" disabled={pending} onClick={()=>void run(async()=>{if(uploading)throw new Error("Wait for files to finish attaching before discarding changes.");setReplacing(true);try{const saved=await editor.flush();await courseServices.discard(id,saved.revision);await editor.reload(true);setDiscard(false);}finally{setReplacing(false);}})}>Discard Changes</button></div></Modal>}
-  {recoveryOpen&&<Modal title="Review Conflicting Drafts" onClose={()=>setRecoveryOpen(false)} dismissible={!pending}><p>Your local work: <strong>{courseAuthoringTitle(data.title)}</strong>, {data.lessons.length} lessons.</p><p>Newer saved draft: <strong>{courseAuthoringTitle(editor.remoteDraft?.data.title)}</strong>, {editor.remoteDraft?.data.lessons.length??"—"} lessons. Saving local work replaces that reviewed revision and keeps published content unchanged.</p><ErrorBox error={failure} hideFields/><div className="actions"><button className="button subtle" autoFocus disabled={pending} onClick={()=>setRecoveryOpen(false)}>Keep Reviewing</button><button className="button subtle" disabled={pending||!editor.remoteDraft} onClick={()=>void run(async()=>{setReplacing(true);try{await editor.resolveRecovery("saved");setRecoveryOpen(false);}finally{setReplacing(false);}})}>Use Saved Draft</button><button className="button" disabled={pending||!editor.remoteDraft} onClick={()=>void run(async()=>{setReplacing(true);try{await editor.resolveRecovery("local");setRecoveryOpen(false);}finally{setReplacing(false);}})}>Save Local Work</button></div></Modal>}
-  {blocker.state==="blocked"&&<Modal title="Save Before Leaving?" onClose={()=>blocker.reset()} dismissible={!pending}><p>{uploading?"Files are still uploading or attaching. Stay here until they finish.":"Your latest work has not been saved to the server. A recovery copy is kept on this device when available."}</p><ErrorBox error={failure} hideFields/><div className="actions"><button className="button subtle" autoFocus disabled={pending} onClick={()=>blocker.reset()}>Stay</button><button className="button" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(async()=>{await editor.flush();blocker.proceed();})}>Save &amp; Leave</button><button className="button subtle" disabled={pending||uploading} onClick={()=>blocker.proceed()}>Leave Without Saving</button></div></Modal>}
- </div>;
+  );
 }

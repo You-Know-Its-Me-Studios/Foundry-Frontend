@@ -1,10 +1,25 @@
 import { StorageRetention } from "./StorageRetention";
 import { UsageWarnings } from "../components/MembershipTools";
-import { fileReady, inspectionPending, inspectionFailed, inspectionNeedsReview, inspectionBlocked, fileInspectionLabel, fileInspectionMessage } from "../domain/file-inspection";
+import {
+  fileReady,
+  inspectionPending,
+  inspectionFailed,
+  inspectionNeedsReview,
+  inspectionBlocked,
+  fileInspectionLabel,
+  fileInspectionMessage
+} from "../domain/file-inspection";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
-import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type DragEvent,
+  type ReactNode
+} from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import {
@@ -25,7 +40,7 @@ import {
   PencilSimple,
   CalendarBlank,
   FileImage,
-  FileText,
+  FileText
 } from "@phosphor-icons/react";
 import { useApp, useTask } from "../app/state";
 import { Modal, Field, ErrorBox, RequireSession } from "../components/ui";
@@ -50,13 +65,11 @@ const fileViews = [
   { id: "files", label: "My Files", icon: Folder },
   { id: "recent", label: "Recent", icon: Clock },
   { id: "kept", label: "Kept", icon: ShieldCheck },
-  { id: "bin", label: "Bin", icon: Trash },
+  { id: "bin", label: "Bin", icon: Trash }
 ];
 function useNarrowFileLayout(maxWidth = 760) {
   const [narrow, setNarrow] = useState(
-    () =>
-      typeof matchMedia === "function" &&
-      matchMedia(`(max-width: ${maxWidth}px)`).matches,
+    () => typeof matchMedia === "function" && matchMedia(`(max-width: ${maxWidth}px)`).matches
   );
   useEffect(() => {
     if (typeof matchMedia !== "function") return;
@@ -70,12 +83,10 @@ function useNarrowFileLayout(maxWidth = 760) {
 }
 function FilesContent() {
   const browseSearch = useRef<HTMLInputElement>(null);
-  const { services, data, resources } = useApp(),
+  const { services, resources } = useApp(),
     location = useLocation(),
     [params, setParams] = useSearchParams();
-  const view = ["files", "recent", "kept", "bin"].includes(
-      params.get("view") || "",
-    )
+  const view = ["files", "recent", "kept", "bin"].includes(params.get("view") || "")
       ? params.get("view")!
       : "files",
     folder = params.get("folder") || "",
@@ -85,17 +96,11 @@ function FilesContent() {
     direction = params.get("direction") || "asc";
   const key = JSON.stringify({ view, folder, search, page, sort, direction });
   const state = useResource(
-    (signal) =>
-      fileApi.list(
-        { view, ...(folder ? { folder } : {}), search, page, sort, direction },
-        signal,
-      ),
-    `my-files:${key}`,
+    signal =>
+      fileApi.list({ view, ...(folder ? { folder } : {}), search, page, sort, direction }, signal),
+    `my-files:${key}`
   );
-  const [selected, setSelected] = useSessionSelection(
-      `file-selection:${key}`,
-      new Set<string>(),
-    ),
+  const [selected, setSelected] = useSessionSelection(`file-selection:${key}`, new Set<string>()),
     [grid, setGrid] = useSessionSelection("file-layout", false),
     [action, setAction] = useState<Action>(),
     [newFolder, setNewFolder] = useState(false),
@@ -113,24 +118,21 @@ function FilesContent() {
     const next = new URLSearchParams(params);
     next.delete("page");
     Object.entries(values).forEach(([name, value]) =>
-      value ? next.set(name, value) : next.delete(name),
+      value ? next.set(name, value) : next.delete(name)
     );
     setParams(next, {
-      replace:
-        Object.keys(values).length === 1 && Object.hasOwn(values, "search"),
+      replace: Object.keys(values).length === 1 && Object.hasOwn(values, "search")
     });
   };
   const rows = state.data?.items || [],
-    chosen = rows.filter((row) => selected.has(row.key));
-  const detail = rows.find((row) => row.key === detailKey);
+    chosen = rows.filter(row => selected.has(row.key));
+  const detail = rows.find(row => row.key === detailKey);
   useEffect(() => {
     setDetailKey(undefined);
   }, [key]);
   const closeDetails = () => {
     setDetailKey(undefined);
-    requestAnimationFrame(() =>
-      detailTrigger.current?.focus({ preventScroll: true }),
-    );
+    requestAnimationFrame(() => detailTrigger.current?.focus({ preventScroll: true }));
   };
   const clearSelection = () => {
     setSelected(new Set());
@@ -144,11 +146,7 @@ function FilesContent() {
       if (chosen.length) clearSelection();
       await state.refresh();
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause
-          : new Error("This change could not be saved."),
-      );
+      setError(cause instanceof Error ? cause : new Error("This change could not be saved."));
       await state.refresh();
     } finally {
       setBusy(false);
@@ -156,10 +154,16 @@ function FilesContent() {
   };
   const upload = (files: FileList | File[]) => {
     if (view === "bin") return;
-    return uploadFiles(Array.from(files), file => services.media.upload(file, {
-      folderId: folder || null,
-      destination: { key: `my-files:${folder || "root"}`, label: state.data?.folder?.name || "My Files", href: location.pathname + location.search },
-    })).finally(() => state.refresh());
+    return uploadFiles(Array.from(files), file =>
+      services.media.upload(file, {
+        folderId: folder || null,
+        destination: {
+          key: `my-files:${folder || "root"}`,
+          label: state.data?.folder?.name || "My Files",
+          href: location.pathname + location.search
+        }
+      })
+    ).finally(() => state.refresh());
   };
   const drop = (event: DragEvent) => {
     event.preventDefault();
@@ -168,38 +172,46 @@ function FilesContent() {
       openPicker({
         destination: state.data?.folder?.name || "My Files",
         choose: upload,
-        initialFiles: Array.from(event.dataTransfer.files),
+        initialFiles: Array.from(event.dataTransfer.files)
       });
   };
   const open = (row: FileRow, imagePreview = false) => {
     if (row.kind === "folder") change({ folder: row.id, search: null });
     else {
       detailTrigger.current = document.activeElement as HTMLElement;
-      void fileApi.open(row).then(() => resources.invalidate(key => key.startsWith("my-files:") && key.includes("view=recent") || key.startsWith("my-files:") && key.includes('"view":"recent"'))).catch(cause => setError(cause));
+      void fileApi
+        .open(row)
+        .then(() =>
+          resources.invalidate(
+            key =>
+              (key.startsWith("my-files:") && key.includes("view=recent")) ||
+              (key.startsWith("my-files:") && key.includes('"view":"recent"'))
+          )
+        )
+        .catch(cause => setError(cause));
       if (imagePreview) setPreview(row);
-      else { setDetailKey(row.key); setSelected(new Set([row.key])); }
+      else {
+        setDetailKey(row.key);
+        setSelected(new Set([row.key]));
+      }
     }
   };
   return (
     <div
       data-application="foundry"
       className={`my-files${dragging ? " is-dragging" : ""}${detail ? " has-file-details" : ""}`}
-      onDragOver={(event) => {
+      onDragOver={event => {
         if (view !== "bin" && event.dataTransfer.types.includes("Files")) {
           event.preventDefault();
           setDragging(true);
         }
       }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-          setDragging(false);
+      onDragLeave={event => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
       }}
       onDrop={drop}
     >
-      <div
-        className="my-files-main"
-        inert={compactDetails && !!detail ? true : undefined}
-      >
+      <div className="my-files-main" inert={compactDetails && !!detail ? true : undefined}>
         <UsageWarnings metric="storage" />
         <StorageRetention />
         <header className="my-files-heading">
@@ -210,11 +222,7 @@ function FilesContent() {
           <div className="my-files-actions">
             {view !== "bin" && (
               <>
-                <button
-                  type="button"
-                  className="button subtle"
-                  onClick={() => setNewFolder(true)}
-                >
+                <button type="button" className="button subtle" onClick={() => setNewFolder(true)}>
                   <Plus size={17} />
                   New Folder
                 </button>
@@ -224,8 +232,8 @@ function FilesContent() {
                   onClick={() =>
                     openPicker({
                       destination: state.data?.folder?.name || "My Files",
-                                    choose: upload,
-                      hint: "Images, PDF, ZIP, text or Markdown. Up to 10 MB per file.",
+                      choose: upload,
+                      hint: "Images, PDF, ZIP, text or Markdown. Up to 10 MB per file."
                     })
                   }
                 >
@@ -239,7 +247,7 @@ function FilesContent() {
         <div className="my-files-layout">
           {!narrow && (
             <aside className="my-files-sidebar" aria-label="File Views">
-              {fileViews.map((item) => (
+              {fileViews.map(item => (
                 <button
                   type="button"
                   className={view === item.id ? "selected" : ""}
@@ -249,7 +257,7 @@ function FilesContent() {
                     change({
                       view: item.id === "files" ? null : item.id,
                       folder: null,
-                      search: null,
+                      search: null
                     })
                   }
                 >
@@ -259,8 +267,8 @@ function FilesContent() {
               ))}
               {view === "files" &&
                 rows
-                  .filter((row) => row.kind === "folder")
-                  .map((row) => (
+                  .filter(row => row.kind === "folder")
+                  .map(row => (
                     <button
                       type="button"
                       className="my-files-tree-folder"
@@ -281,18 +289,15 @@ function FilesContent() {
                   View
                   <select
                     value={view}
-                    onChange={(event) =>
+                    onChange={event =>
                       change({
-                        view:
-                          event.target.value === "files"
-                            ? null
-                            : event.target.value,
+                        view: event.target.value === "files" ? null : event.target.value,
                         folder: null,
-                        search: null,
+                        search: null
                       })
                     }
                   >
-                    {fileViews.map((item) => (
+                    {fileViews.map(item => (
                       <option key={item.id} value={item.id}>
                         {item.label}
                       </option>
@@ -304,10 +309,10 @@ function FilesContent() {
                     Go to Folder
                     <select
                       value={folder}
-                      onChange={(event) =>
+                      onChange={event =>
                         change({
                           folder: event.target.value || null,
-                          search: null,
+                          search: null
                         })
                       }
                     >
@@ -316,10 +321,10 @@ function FilesContent() {
                         ...new Map(
                           [
                             ...(state.data?.breadcrumbs || []),
-                            ...rows.filter((row) => row.kind === "folder"),
-                          ].map((item) => [item.id, item]),
-                        ).values(),
-                      ].map((item) => (
+                            ...rows.filter(row => row.kind === "folder")
+                          ].map(item => [item.id, item])
+                        ).values()
+                      ].map(item => (
                         <option key={item.id} value={item.id}>
                           {item.name}
                         </option>
@@ -329,95 +334,103 @@ function FilesContent() {
                 )}
               </div>
             )}
-            {chosen.length === 0 && <div className="my-files-toolbar">
-              <nav aria-label="Folder Breadcrumbs">
-                <button
-                  type="button"
-                  onClick={() => change({ folder: null, search: null })}
-                >
-                  {view === "bin"
-                    ? "Bin"
-                    : view === "recent"
-                      ? "Recent"
-                      : view === "kept"
-                        ? "Kept"
-                        : "My Files"}
-                </button>
-                {state.data?.breadcrumbs.map((item) => (
-                  <span key={item.id}>
-                    <CaretRight size={13} />
+            {chosen.length === 0 && (
+              <div className="my-files-toolbar">
+                <nav aria-label="Folder Breadcrumbs">
+                  <button type="button" onClick={() => change({ folder: null, search: null })}>
+                    {view === "bin"
+                      ? "Bin"
+                      : view === "recent"
+                        ? "Recent"
+                        : view === "kept"
+                          ? "Kept"
+                          : "My Files"}
+                  </button>
+                  {state.data?.breadcrumbs.map(item => (
+                    <span key={item.id}>
+                      <CaretRight size={13} />
+                      <button
+                        type="button"
+                        onClick={() => change({ folder: item.id, search: null })}
+                      >
+                        {item.name}
+                      </button>
+                    </span>
+                  ))}
+                </nav>
+                <label className="my-files-search">
+                  <span className="sr-only">Search Files</span>
+                  <input
+                    ref={browseSearch}
+                    type="search"
+                    placeholder="Search Files"
+                    value={search}
+                    onChange={event => change({ search: event.target.value || null })}
+                    maxLength={120}
+                  />
+                </label>
+                {!narrow && (
+                  <div className="my-files-view">
                     <button
                       type="button"
-                      onClick={() => change({ folder: item.id, search: null })}
+                      aria-label="List View"
+                      aria-pressed={!grid}
+                      onClick={() => setGrid(false)}
                     >
-                      {item.name}
+                      <List size={19} />
                     </button>
-                  </span>
-                ))}
-              </nav>
-              <label className="my-files-search">
-                <span className="sr-only">Search Files</span>
-                <input
-                  ref={browseSearch}
-                  type="search"
-                  placeholder="Search Files"
-                  value={search}
-                  onChange={(event) =>
-                    change({ search: event.target.value || null })
-                  }
-                  maxLength={120}
-                />
-              </label>
-              {!narrow && (
-                <div className="my-files-view">
-                  <button
-                    type="button"
-                    aria-label="List View"
-                    aria-pressed={!grid}
-                    onClick={() => setGrid(false)}
-                  >
-                    <List size={19} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Grid View"
-                    aria-pressed={grid}
-                    onClick={() => setGrid(true)}
-                  >
-                    <SquaresFour size={19} />
-                  </button>
-                </div>
-              )}
-            </div>}
-            <ErrorBox error={error || state.error} retry={state.error ? () => void state.refresh() : undefined} />
+                    <button
+                      type="button"
+                      aria-label="Grid View"
+                      aria-pressed={grid}
+                      onClick={() => setGrid(true)}
+                    >
+                      <SquaresFour size={19} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            <ErrorBox
+              error={error || state.error}
+              retry={state.error ? () => void state.refresh() : undefined}
+            />
             {chosen.length > 0 && (
-              <div
-                className="my-files-bulk"
-                role="toolbar"
-                aria-label="Selected File Actions"
-              >
+              <div className="my-files-bulk" role="toolbar" aria-label="Selected File Actions">
                 <strong aria-live="polite">{chosen.length} Selected</strong>
-                <button type="button" disabled={busy} onClick={clearSelection}>Clear Selection</button>
-                <button type="button" disabled={busy || chosen.length === rows.length} onClick={() => setSelected(new Set(rows.map(row => row.key)))}>Select Page</button>
-                {(folder || view !== "files") && <span className="my-files-selection-context small muted">{state.data?.breadcrumbs.length ? state.data.breadcrumbs.map(item => item.name).join(" / ") : fileViews.find(item => item.id === view)?.label}</span>}
-                {search && <span className="my-files-selection-context small muted">Search: {search}</span>}
+                <button type="button" disabled={busy} onClick={clearSelection}>
+                  Clear Selection
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || chosen.length === rows.length}
+                  onClick={() => setSelected(new Set(rows.map(row => row.key)))}
+                >
+                  Select Page
+                </button>
+                {(folder || view !== "files") && (
+                  <span className="my-files-selection-context small muted">
+                    {state.data?.breadcrumbs.length
+                      ? state.data.breadcrumbs.map(item => item.name).join(" / ")
+                      : fileViews.find(item => item.id === view)?.label}
+                  </span>
+                )}
+                {search && (
+                  <span className="my-files-selection-context small muted">Search: {search}</span>
+                )}
                 {view === "bin" ? (
                   <>
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() =>
-                        void run(() => fileApi.change(chosen, "restore"))
-                      }
+                      onClick={() => void run(() => fileApi.change(chosen, "restore"))}
                     >
                       Restore
                     </button>
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() =>
-                        setAction({ kind: "delete", rows: chosen })
-                      }
+                      onClick={() => setAction({ kind: "delete", rows: chosen })}
                     >
                       Delete Permanently
                     </button>
@@ -431,15 +444,15 @@ function FilesContent() {
                     >
                       Move
                     </button>
-                    {chosen.some(row => row.kind === "file") && <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() =>
-                        setKept(chosen, true, setError)
-                      }
-                    >
-                      Keep
-                    </button>}
+                    {chosen.some(row => row.kind === "file") && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setKept(chosen, true, setError)}
+                      >
+                        Keep
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={busy}
@@ -451,7 +464,9 @@ function FilesContent() {
                 )}
               </div>
             )}
-            {state.loading && !state.data && <SectionLoader label={`Loading ${view === "bin" ? "Bin" : "Files"}…`} />}
+            {state.loading && !state.data && (
+              <SectionLoader label={`Loading ${view === "bin" ? "Bin" : "Files"}…`} />
+            )}
             {state.data && !state.error && !state.loading && !rows.length && (
               <div className="my-files-empty">
                 <Folder size={30} />
@@ -462,78 +477,66 @@ function FilesContent() {
                       ? "Bin Is Empty"
                       : view === "kept"
                         ? "No Kept Files"
-                        : view === "recent" ? "No Recently Opened Files" : "No Files Here"}
+                        : view === "recent"
+                          ? "No Recently Opened Files"
+                          : "No Files Here"}
                 </h2>
                 {view === "files" && (
                   <p>
-                    Upload files here or from the place you want to use them.
-                    Existing Course and Marketplace files keep their original
-                    upload requirements.
+                    Upload files here or from the place you want to use them. Existing Course and
+                    Marketplace files keep their original upload requirements.
                   </p>
                 )}
               </div>
             )}
             {rows.length > 0 && narrow && (
               <>
-                {chosen.length === 0 && <div className="my-files-mobile-list-controls">
-                  <label className="my-files-mobile-select">
-                    <input
-                      type="checkbox"
-                      aria-label="Select This Page"
-                      checked={rows.every((row) => selected.has(row.key))}
-                      onChange={(event) =>
-                        setSelected(
-                          event.target.checked
-                            ? new Set(rows.map((row) => row.key))
-                            : new Set(),
-                        )
-                      }
-                    />
-                    Select Page
-                  </label>
-                  <label>
-                    Sort Files
-                    <select
-                      value={`${sort}:${direction}`}
-                      onChange={(event) => {
-                        const [nextSort, nextDirection] =
-                          event.target.value.split(":");
-                        change({ sort: nextSort, direction: nextDirection });
-                      }}
-                    >
-                      <option value="name:asc">Name · A to Z</option>
-                      <option value="name:desc">Name · Z to A</option>
-                      <option value="size:asc">Size · Smallest First</option>
-                      <option value="size:desc">Size · Largest First</option>
-                      <option value="modified:desc">
-                        Modified · Newest First
-                      </option>
-                      <option value="modified:asc">
-                        Modified · Oldest First
-                      </option>
-                    </select>
-                  </label>
-                </div>}
-                <ul
-                  className="my-files-mobile-cards"
-                  aria-label="Files and Folders"
-                >
-                  {rows.map((row) => (
-                    <li
-                      key={row.key}
-                      data-selected={selected.has(row.key) || undefined}
-                    >
+                {chosen.length === 0 && (
+                  <div className="my-files-mobile-list-controls">
+                    <label className="my-files-mobile-select">
+                      <input
+                        type="checkbox"
+                        aria-label="Select This Page"
+                        checked={rows.every(row => selected.has(row.key))}
+                        onChange={event =>
+                          setSelected(
+                            event.target.checked ? new Set(rows.map(row => row.key)) : new Set()
+                          )
+                        }
+                      />
+                      Select Page
+                    </label>
+                    <label>
+                      Sort Files
+                      <select
+                        value={`${sort}:${direction}`}
+                        onChange={event => {
+                          const [nextSort, nextDirection] = event.target.value.split(":");
+                          change({ sort: nextSort, direction: nextDirection });
+                        }}
+                      >
+                        <option value="name:asc">Name · A to Z</option>
+                        <option value="name:desc">Name · Z to A</option>
+                        <option value="size:asc">Size · Smallest First</option>
+                        <option value="size:desc">Size · Largest First</option>
+                        <option value="modified:desc">Modified · Newest First</option>
+                        <option value="modified:asc">Modified · Oldest First</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+                <ul className="my-files-mobile-cards" aria-label="Files and Folders">
+                  {rows.map(row => (
+                    <li key={row.key} data-selected={selected.has(row.key) || undefined}>
                       <label className="my-files-mobile-check">
                         <input
                           type="checkbox"
                           aria-label={`Select ${row.name}`}
                           checked={selected.has(row.key)}
-                          onChange={(event) =>
-                            setSelected((previous) => {
+                          onChange={event =>
+                            setSelected(previous => {
                               const next = new Set(previous);
-                              event.target.checked
-                                ? next.add(row.key)
-                                : next.delete(row.key);
+                              event.target.checked ? next.add(row.key) : next.delete(row.key);
                               return next;
                             })
                           }
@@ -545,16 +548,10 @@ function FilesContent() {
                         className="my-files-mobile-open"
                         onClick={() => open(row)}
                       >
-                        {row.kind === "folder" ? (
-                          <Folder size={24} />
-                        ) : (
-                          <FileIcon size={24} />
-                        )}
+                        {row.kind === "folder" ? <Folder size={24} /> : <FileIcon size={24} />}
                         <span>
                           {row.name}
-                          <small>
-                            {fileType(row)}
-                          </small>
+                          <small>{fileType(row)}</small>
                         </span>
                       </button>
                       <FileActions
@@ -565,16 +562,16 @@ function FilesContent() {
                         onAction={setAction}
                       />
                       <div className="my-files-mobile-meta">
-                        <span>
-                          {row.kind === "file"
-                            ? fileSize(row.size || 0)
-                            : "Folder"}
-                        </span>
+                        <span>{row.kind === "file" ? fileSize(row.size || 0) : "Folder"}</span>
                         <time
                           dateTime={view === "recent" ? row.lastOpenedAt : row.modifiedAt}
-                          title={new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleString()}
+                          title={new Date(
+                            view === "recent" ? row.lastOpenedAt! : row.modifiedAt
+                          ).toLocaleString()}
                         >
-                          {new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
+                          {new Date(
+                            view === "recent" ? row.lastOpenedAt! : row.modifiedAt
+                          ).toLocaleDateString()}
                         </time>
                         <KeepToggle row={row} onError={setError} />
                       </div>
@@ -585,24 +582,17 @@ function FilesContent() {
             )}
             {rows.length > 0 && !narrow && (
               <div className={grid ? "my-files-grid" : "my-files-table-wrap"}>
-                <table
-                  className={grid ? "my-files-grid-table" : "my-files-table"}
-                >
+                <table className={grid ? "my-files-grid-table" : "my-files-table"}>
                   <thead>
                     <tr>
                       <th>
                         <input
                           type="checkbox"
                           aria-label="Select This Page"
-                          checked={
-                            rows.length > 0 &&
-                            rows.every((row) => selected.has(row.key))
-                          }
-                          onChange={(event) =>
+                          checked={rows.length > 0 && rows.every(row => selected.has(row.key))}
+                          onChange={event =>
                             setSelected(
-                              event.target.checked
-                                ? new Set(rows.map((row) => row.key))
-                                : new Set(),
+                              event.target.checked ? new Set(rows.map(row => row.key)) : new Set()
                             )
                           }
                         />
@@ -611,8 +601,8 @@ function FilesContent() {
                         { key: "name", label: "Name" },
                         ...(!grid ? [{ key: "type", label: "Type" }] : []),
                         { key: "size", label: "Size" },
-                        { key: "modified", label: view === "recent" ? "Last Opened" : "Modified" },
-                      ].map((column) => (
+                        { key: "modified", label: view === "recent" ? "Last Opened" : "Modified" }
+                      ].map(column => (
                         <th key={column.key}>
                           {column.key === "type" ? (
                             "Type"
@@ -623,18 +613,12 @@ function FilesContent() {
                                 change({
                                   sort: column.key,
                                   direction:
-                                    sort === column.key && direction === "asc"
-                                      ? "desc"
-                                      : "asc",
+                                    sort === column.key && direction === "asc" ? "desc" : "asc"
                                 })
                               }
                             >
                               {column.label}
-                              {sort === column.key
-                                ? direction === "asc"
-                                  ? " ↑"
-                                  : " ↓"
-                                : ""}
+                              {sort === column.key ? (direction === "asc" ? " ↑" : " ↓") : ""}
                             </button>
                           )}
                         </th>
@@ -643,22 +627,17 @@ function FilesContent() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((row) => (
-                      <tr
-                        key={row.key}
-                        data-selected={selected.has(row.key) || undefined}
-                      >
+                    {rows.map(row => (
+                      <tr key={row.key} data-selected={selected.has(row.key) || undefined}>
                         <td>
                           <input
                             type="checkbox"
                             aria-label={`Select ${row.name}`}
                             checked={selected.has(row.key)}
-                            onChange={(event) =>
-                              setSelected((previous) => {
+                            onChange={event =>
+                              setSelected(previous => {
                                 const next = new Set(previous);
-                                event.target.checked
-                                  ? next.add(row.key)
-                                  : next.delete(row.key);
+                                event.target.checked ? next.add(row.key) : next.delete(row.key);
                                 return next;
                               })
                             }
@@ -666,30 +645,58 @@ function FilesContent() {
                         </td>
                         <td>
                           <div className="my-files-name">
-                            <button type="button" className="file-thumbnail-action" aria-label={row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/") ? `Preview ${row.name}` : `Open ${row.name}`} onClick={() => open(row, !!(row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/")))}><FileGlyph row={row} size={grid ? 144 : 72} /></button>
-                            <button type="button" className="file-name-action" onClick={() => open(row)}>
+                            <button
+                              type="button"
+                              className="file-thumbnail-action"
+                              aria-label={
+                                row.kind === "file" &&
+                                readyFile(row) &&
+                                row.mime?.startsWith("image/")
+                                  ? `Preview ${row.name}`
+                                  : `Open ${row.name}`
+                              }
+                              onClick={() =>
+                                open(
+                                  row,
+                                  !!(
+                                    row.kind === "file" &&
+                                    readyFile(row) &&
+                                    row.mime?.startsWith("image/")
+                                  )
+                                )
+                              }
+                            >
+                              <FileGlyph row={row} size={grid ? 144 : 72} />
+                            </button>
+                            <button
+                              type="button"
+                              className="file-name-action"
+                              onClick={() => open(row)}
+                            >
                               <span title={row.name}>
                                 {row.name}
-                                {grid && (
-                                  <small>
-                                    {fileType(row)}
-                                  </small>
-                                )}
+                                {grid && <small>{fileType(row)}</small>}
                               </span>
                             </button>
                             <KeepToggle row={row} onError={setError} />
                           </div>
                         </td>
-                        {!grid && <td className="my-files-type" title={row.mime || fileType(row)}>{fileType(row)}</td>}
-                        <td>
-                          {row.kind === "file" ? fileSize(row.size || 0) : "—"}
-                        </td>
+                        {!grid && (
+                          <td className="my-files-type" title={row.mime || fileType(row)}>
+                            {fileType(row)}
+                          </td>
+                        )}
+                        <td>{row.kind === "file" ? fileSize(row.size || 0) : "—"}</td>
                         <td>
                           <time
                             dateTime={view === "recent" ? row.lastOpenedAt : row.modifiedAt}
-                            title={new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleString()}
+                            title={new Date(
+                              view === "recent" ? row.lastOpenedAt! : row.modifiedAt
+                            ).toLocaleString()}
                           >
-                            {new Date(view === "recent" ? row.lastOpenedAt! : row.modifiedAt).toLocaleDateString()}
+                            {new Date(
+                              view === "recent" ? row.lastOpenedAt! : row.modifiedAt
+                            ).toLocaleDateString()}
                           </time>
                         </td>
                         <td>
@@ -766,7 +773,7 @@ function FilesContent() {
           submit="Create Folder"
           initial=""
           close={() => setNewFolder(false)}
-          save={async (name) => {
+          save={async name => {
             await fileApi.folder(name, folder || null);
             setNewFolder(false);
             await state.refresh();
@@ -779,7 +786,7 @@ function FilesContent() {
           submit="Save Name"
           initial={action.rows[0].name}
           close={() => setAction(undefined)}
-          save={async (name) => {
+          save={async name => {
             await fileApi.change(action.rows, "rename", { name });
             setAction(undefined);
             await state.refresh();
@@ -789,10 +796,8 @@ function FilesContent() {
       {action?.kind === "move" && (
         <FolderChooser
           close={() => setAction(undefined)}
-          excluded={action.rows
-            .filter((row) => row.kind === "folder")
-            .map((row) => row.id)}
-          select={async (target) => {
+          excluded={action.rows.filter(row => row.kind === "folder").map(row => row.id)}
+          select={async target => {
             await fileApi.change(action.rows, "move", { target });
             setAction(undefined);
             await state.refresh();
@@ -816,9 +821,16 @@ function FilesContent() {
 }
 /** Keep choices show immediately and save in the background. Saves for one file
  * run in order so the last choice wins; a failed save reverts that file. */
-const keepChoices = new Map<string, boolean>(), keepListeners = new Set<() => void>(), keepSaves = new Map<string, Promise<unknown>>();
+const keepChoices = new Map<string, boolean>(),
+  keepListeners = new Set<() => void>(),
+  keepSaves = new Map<string, Promise<unknown>>();
 const notifyKeep = () => keepListeners.forEach(listener => listener());
-const subscribeKeep = (listener: () => void) => { keepListeners.add(listener); return () => { keepListeners.delete(listener); }; };
+const subscribeKeep = (listener: () => void) => {
+  keepListeners.add(listener);
+  return () => {
+    keepListeners.delete(listener);
+  };
+};
 function useKept(row: FileRow) {
   const choice = useSyncExternalStore(subscribeKeep, () => keepChoices.get(row.key));
   return choice ?? !!row.keep;
@@ -830,31 +842,51 @@ function setKept(rows: FileRow[], keep: boolean, onError: (error: Error) => void
   files.forEach(row => keepChoices.set(row.key, keep));
   notifyKeep();
   const keys = files.map(row => row.key);
-  const save = Promise.all(keys.map(key => keepSaves.get(key))).catch(() => undefined).then(() => fileApi.keep(files, keep));
+  const save = Promise.all(keys.map(key => keepSaves.get(key)))
+    .catch(() => undefined)
+    .then(() => fileApi.keep(files, keep));
   keys.forEach(key => keepSaves.set(key, save));
-  save.catch(cause => {
-    // Revert only files whose latest choice is still this one.
-    let reverted = false;
-    for (const key of keys) if (keepChoices.get(key) === keep) { keepChoices.set(key, previous.get(key)!); reverted = true; }
-    if (reverted) notifyKeep();
-    onError(cause instanceof Error ? cause : new Error("Your Keep choice couldn’t be saved. Try again."));
-  }).finally(() => keys.forEach(key => { if (keepSaves.get(key) === save) keepSaves.delete(key); }));
+  save
+    .catch(cause => {
+      // Revert only files whose latest choice is still this one.
+      let reverted = false;
+      for (const key of keys)
+        if (keepChoices.get(key) === keep) {
+          keepChoices.set(key, previous.get(key)!);
+          reverted = true;
+        }
+      if (reverted) notifyKeep();
+      onError(
+        cause instanceof Error ? cause : new Error("Your Keep choice couldn’t be saved. Try again.")
+      );
+    })
+    .finally(() =>
+      keys.forEach(key => {
+        if (keepSaves.get(key) === save) keepSaves.delete(key);
+      })
+    );
 }
 /** Kept files are retained first if storage goes over the allowance. Folders have no storage of their own. */
 function KeepToggle({ row, onError }: { row: FileRow; onError: (error: Error) => void }) {
   const kept = useKept(row);
   if (row.kind !== "file" || row.source === "folder") return null;
-  return <button
-    type="button"
-    className="my-files-keep"
-    aria-pressed={kept}
-    aria-label={`Keep ${row.name}`}
-    title={kept ? "Kept: this file won’t be removed if you go over your storage." : "Keep this file if you go over your storage."}
-    onClick={() => setKept([row], !kept, onError)}
-  >
-    <ShieldCheck size={16} weight={kept ? "fill" : "regular"} aria-hidden="true" />
-    <span>{kept ? "Kept" : "Keep"}</span>
-  </button>;
+  return (
+    <button
+      type="button"
+      className="my-files-keep"
+      aria-pressed={kept}
+      aria-label={`Keep ${row.name}`}
+      title={
+        kept
+          ? "Kept: this file won’t be removed if you go over your storage."
+          : "Keep this file if you go over your storage."
+      }
+      onClick={() => setKept([row], !kept, onError)}
+    >
+      <ShieldCheck size={16} weight={kept ? "fill" : "regular"} aria-hidden="true" />
+      <span>{kept ? "Kept" : "Keep"}</span>
+    </button>
+  );
 }
 function fileType(row: FileRow) {
   if (row.kind === "folder") return "Folder";
@@ -868,7 +900,16 @@ function fileType(row: FileRow) {
   if (row.mime?.startsWith("video/")) return "Video";
   if (row.mime?.startsWith("model/")) return "3D Model";
   if (row.mime?.startsWith("font/")) return "Font";
-  if (["application/zip", "application/x-zip-compressed", "application/x-7z-compressed", "application/gzip", "application/x-tar"].includes(row.mime || "")) return "Archive";
+  if (
+    [
+      "application/zip",
+      "application/x-zip-compressed",
+      "application/x-7z-compressed",
+      "application/gzip",
+      "application/x-tar"
+    ].includes(row.mime || "")
+  )
+    return "Archive";
   if (row.mime === "application/json") return "JSON Document";
   if (row.mime === "application/wasm") return "WebAssembly File";
   return "File";
@@ -883,17 +924,62 @@ function FileGlyph({ row, size }: { row: FileRow; size: number }) {
           ? FileText
           : FileIcon;
   const [failed, setFailed] = useState(false);
-  const mediaId = row.source === "media" && row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/") ? row.id : undefined;
+  const mediaId =
+    row.source === "media" &&
+    row.kind === "file" &&
+    readyFile(row) &&
+    row.mime?.startsWith("image/")
+      ? row.id
+      : undefined;
   const image = row.kind === "file" && readyFile(row) && row.mime?.startsWith("image/");
   const preview = useMediaSource(mediaId, image ? fileApi.content(row) : undefined, 256);
   useEffect(() => setFailed(false), [row.key]);
-  return image && preview.src && !failed ? <img className="file-thumbnail" src={preview.src} width={size} height={size} loading="lazy" alt="" onError={() => setFailed(true)} /> : <Icon size={size} data-folder={row.kind === "folder" || undefined} />;
+  return image && preview.src && !failed ? (
+    <img
+      className="file-thumbnail"
+      src={preview.src}
+      width={size}
+      height={size}
+      loading="lazy"
+      alt=""
+      onError={() => setFailed(true)}
+    />
+  ) : (
+    <Icon size={size} data-folder={row.kind === "folder" || undefined} />
+  );
 }
 function FileValidationRecovery({ row, after }: { row: FileRow; after?: () => Promise<void> }) {
-  const task = useTask(), [notice, setNotice] = useState("");
+  const task = useTask(),
+    [notice, setNotice] = useState("");
   if (row.kind !== "file" || fileReady(row) || row.binnedAt || row.deletionPending) return null;
   const canRetry = inspectionFailed(row);
-  return <div className="form-stack"><p role="status">{notice || fileInspectionMessage(row)}</p>{canRetry && <button type="button" className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { const file = await fileApi.retryInspection(row); setNotice(fileInspectionMessage(file)); await after?.(); })}>{task.pending ? <InlineLoader label="Requesting Inspection…" /> : "Retry Inspection"}</button>}{inspectionNeedsReview(row) && <Link className="text-link" to="/help">Help &amp; Support</Link>}<ErrorBox error={task.error} /></div>;
+  return (
+    <div className="form-stack">
+      <p role="status">{notice || fileInspectionMessage(row)}</p>
+      {canRetry && (
+        <button
+          type="button"
+          className="button subtle"
+          disabled={task.pending}
+          onClick={() =>
+            void task.run(async () => {
+              const file = await fileApi.retryInspection(row);
+              setNotice(fileInspectionMessage(file));
+              await after?.();
+            })
+          }
+        >
+          {task.pending ? <InlineLoader label="Requesting Inspection…" /> : "Retry Inspection"}
+        </button>
+      )}
+      {inspectionNeedsReview(row) && (
+        <Link className="text-link" to="/help">
+          Help &amp; Support
+        </Link>
+      )}
+      <ErrorBox error={task.error} />
+    </div>
+  );
 }
 function FileDetails({
   row,
@@ -904,7 +990,7 @@ function FileDetails({
   run,
   onAction,
   preview,
-  onKeepError,
+  onKeepError
 }: {
   row: FileRow;
   onKeepError: (error: Error) => void;
@@ -925,7 +1011,11 @@ function FileDetails({
     root.current?.focus({ preventScroll: true });
   }, [row.key]);
   const ready = readyFile(row);
-  const image = useMediaSource(ready && row.source === "media" && row.mime?.startsWith("image/") ? row.id : undefined, fileApi.content(row), 512);
+  const image = useMediaSource(
+    ready && row.source === "media" && row.mime?.startsWith("image/") ? row.id : undefined,
+    fileApi.content(row),
+    512
+  );
   return (
     <aside
       className="my-files-details"
@@ -934,30 +1024,32 @@ function FileDetails({
       aria-modal={narrow || undefined}
       ref={root}
       tabIndex={-1}
-      onKeyDown={(event) => {
+      onKeyDown={event => {
         if (shouldDismissOnEscape(event.nativeEvent, event.currentTarget)) {
           event.preventDefault();
-          const menu =
-            event.currentTarget.querySelector<HTMLDetailsElement>(
-              "details[open]",
-            );
+          const menu = event.currentTarget.querySelector<HTMLDetailsElement>("details[open]");
           if (menu) {
             menu.open = false;
             menu.querySelector("summary")?.focus();
           } else close();
         }
-        if (narrow && event.key === "Tab" && !event.defaultPrevented && !event.nativeEvent.isComposing && !hasCommandModifier(event)) {
+        if (
+          narrow &&
+          event.key === "Tab" &&
+          !event.defaultPrevented &&
+          !event.nativeEvent.isComposing &&
+          !hasCommandModifier(event)
+        ) {
           const controls = [
             ...event.currentTarget.querySelectorAll<HTMLElement>(
-              "button:not(:disabled),a[href],summary",
-            ),
-          ].filter((element) => element.getClientRects().length > 0);
+              "button:not(:disabled),a[href],summary"
+            )
+          ].filter(element => element.getClientRects().length > 0);
           const first = controls[0],
             last = controls.at(-1);
           if (
             event.shiftKey &&
-            (document.activeElement === first ||
-              document.activeElement === root.current)
+            (document.activeElement === first || document.activeElement === root.current)
           ) {
             event.preventDefault();
             last?.focus();
@@ -970,13 +1062,7 @@ function FileDetails({
     >
       <header>
         <h2 id="my-files-details-title">File details</h2>
-        <FileActions
-          row={row}
-          view={view}
-          busy={busy}
-          run={run}
-          onAction={onAction}
-        />
+        <FileActions row={row} view={view} busy={busy} run={run} onAction={onAction} />
         <button
           type="button"
           className="my-files-detail-close"
@@ -990,33 +1076,25 @@ function FileDetails({
       <div className="my-files-detail-preview">
         {!ready ? (
           <p role="status">
-            {row.deletionPending
-              ? "Deletion is pending."
-              : fileInspectionMessage(row)}
+            {row.deletionPending ? "Deletion is pending." : fileInspectionMessage(row)}
           </p>
         ) : failed ? (
           <div className="my-files-preview-unavailable" role="status">
             <FileImage size={36} />
-            <p>
-              This preview could not load. You can still try Download if you
-              have access.
-            </p>
+            <p>This preview could not load. You can still try Download if you have access.</p>
             <button
               type="button"
               className="button subtle"
               disabled={attempt >= 2}
               onClick={() => {
-                setAttempt((value) => value + 1);
+                setAttempt(value => value + 1);
                 setFailed(false);
               }}
             >
               Retry Preview
             </button>
             {attempt >= 2 && (
-              <small>
-                Preview is still unavailable. Try again after reopening this
-                file.
-              </small>
+              <small>Preview is still unavailable. Try again after reopening this file.</small>
             )}
           </div>
         ) : row.mime?.startsWith("image/") ? (
@@ -1040,11 +1118,7 @@ function FileDetails({
             />
           </button>
         ) : (
-          <button
-            type="button"
-            className="my-files-format-preview"
-            onClick={preview}
-          >
+          <button type="button" className="my-files-format-preview" onClick={preview}>
             <FileText size={60} />
             <span>Open Preview</span>
           </button>
@@ -1062,7 +1136,7 @@ function FileDetails({
             {new Date(row.createdAt).toLocaleDateString(undefined, {
               month: "short",
               day: "numeric",
-              year: "numeric",
+              year: "numeric"
             })}
           </time>
         </span>
@@ -1109,7 +1183,7 @@ function FileActions({
   view,
   busy,
   run,
-  onAction,
+  onAction
 }: {
   row: FileRow;
   view: string;
@@ -1123,9 +1197,7 @@ function FileActions({
     if (root.current) root.current.open = false;
     setExpanded(false);
     if (restore)
-      root.current
-        ?.querySelector<HTMLElement>("summary")
-        ?.focus({ preventScroll: true });
+      root.current?.querySelector<HTMLElement>("summary")?.focus({ preventScroll: true });
   };
   useEffect(() => {
     if (!expanded) return;
@@ -1154,9 +1226,11 @@ function FileActions({
       ref={root}
       className="my-files-row-menu"
       data-shortcut-boundary
-      onToggle={(event) => setExpanded(event.currentTarget.open)}
+      onToggle={event => setExpanded(event.currentTarget.open)}
     >
-      <summary aria-label="File Actions" title="File Actions"><DotsThree size={22} weight="bold" /></summary>
+      <summary aria-label="File Actions" title="File Actions">
+        <DotsThree size={22} weight="bold" />
+      </summary>
       <div>
         {row.kind === "file" && readyFile(row) && (
           <a
@@ -1180,28 +1254,16 @@ function FileActions({
             >
               Restore
             </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => choose("delete")}
-            >
+            <button type="button" disabled={busy} onClick={() => choose("delete")}>
               Delete Permanently
             </button>
           </>
         ) : (
           <>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => choose("rename")}
-            >
+            <button type="button" disabled={busy} onClick={() => choose("rename")}>
               Rename
             </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => choose("move")}
-            >
+            <button type="button" disabled={busy} onClick={() => choose("move")}>
               Move
             </button>
             <button type="button" disabled={busy} onClick={() => choose("bin")}>
@@ -1218,7 +1280,7 @@ function NameDialog({
   submit,
   initial,
   close,
-  save,
+  save
 }: {
   title: string;
   submit: string;
@@ -1232,17 +1294,13 @@ function NameDialog({
   return (
     <Modal title={title} onClose={close}>
       <form
-        onSubmit={(event) => {
+        onSubmit={event => {
           event.preventDefault();
           setBusy(true);
           setError(undefined);
           void save(value.trim())
-            .catch((cause) =>
-              setError(
-                cause instanceof Error
-                  ? cause
-                  : new Error("This name could not be saved."),
-              ),
+            .catch(cause =>
+              setError(cause instanceof Error ? cause : new Error("This name could not be saved."))
             )
             .finally(() => setBusy(false));
         }}
@@ -1253,7 +1311,7 @@ function NameDialog({
             value={value}
             maxLength={200}
             required
-            onChange={(event) => setValue(event.target.value)}
+            onChange={event => setValue(event.target.value)}
           />
         </Field>
         <ErrorBox error={error} />
@@ -1272,7 +1330,7 @@ function NameDialog({
 function FolderChooser({
   close,
   select,
-  excluded = [],
+  excluded = []
 }: {
   close: () => void;
   select: (id: string | null) => Promise<void>;
@@ -1283,18 +1341,18 @@ function FolderChooser({
     [busy, setBusy] = useState(false),
     [error, setError] = useState<Error>();
   const state = useResource(
-    (signal) =>
+    signal =>
       fileApi.list(
         {
           view: "files",
           kind: "folder",
           ...(folder ? { folder } : {}),
           page,
-          pageSize: 50,
+          pageSize: 50
         },
-        signal,
+        signal
       ),
-    `file-folder-picker:${folder || "root"}:${page}`,
+    `file-folder-picker:${folder || "root"}:${page}`
   );
   return (
     <Modal title="Move to Folder" onClose={close}>
@@ -1310,7 +1368,7 @@ function FolderChooser({
           >
             My Files
           </button>
-          {state.data?.breadcrumbs.map((row) => (
+          {state.data?.breadcrumbs.map(row => (
             <button
               type="button"
               key={row.id}
@@ -1328,8 +1386,8 @@ function FolderChooser({
         <ErrorBox error={error || state.error} />
         {state.loading && <SectionLoader label="Loading Folders…" />}
         {state.data?.items
-          .filter((row) => row.kind === "folder")
-          .map((row) => (
+          .filter(row => row.kind === "folder")
+          .map(row => (
             <button
               type="button"
               key={row.id}
@@ -1346,20 +1404,12 @@ function FolderChooser({
             </button>
           ))}
         {page > 1 && (
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => setPage(page - 1)}
-          >
+          <button type="button" className="text-link" onClick={() => setPage(page - 1)}>
             Previous Folders
           </button>
         )}
         {state.data && page * 50 < state.data.total && (
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => setPage(page + 1)}
-          >
+          <button type="button" className="text-link" onClick={() => setPage(page + 1)}>
             More Folders
           </button>
         )}
@@ -1374,12 +1424,10 @@ function FolderChooser({
             onClick={() => {
               setBusy(true);
               void select(folder || null)
-                .catch((cause) =>
+                .catch(cause =>
                   setError(
-                    cause instanceof Error
-                      ? cause
-                      : new Error("The items could not be moved."),
-                  ),
+                    cause instanceof Error ? cause : new Error("The items could not be moved.")
+                  )
                 )
                 .finally(() => setBusy(false));
             }}
@@ -1394,7 +1442,7 @@ function FolderChooser({
 function DestructiveDialog({
   action,
   close,
-  done,
+  done
 }: {
   action: Action;
   close: () => void;
@@ -1409,8 +1457,7 @@ function DestructiveDialog({
     controller.current = current;
     return () => current.abort();
   }, []);
-  const [references, setReferences] =
-      useState<{ row: FileRow; uses: FileReferences }[]>(),
+  const [references, setReferences] = useState<{ row: FileRow; uses: FileReferences }[]>(),
     [error, setError] = useState<Error>(),
     [busy, setBusy] = useState(false),
     [retry, setRetry] = useState(0);
@@ -1418,27 +1465,25 @@ function DestructiveDialog({
     let active = true;
     void Promise.all(
       action.rows
-        .filter((row) => row.kind === "file")
-        .map(async (row) => ({ row, uses: await fileApi.references(row) })),
+        .filter(row => row.kind === "file")
+        .map(async row => ({ row, uses: await fileApi.references(row) }))
     ).then(
-      (value) => {
+      value => {
         if (active) setReferences(value);
       },
-      (cause) => {
+      cause => {
         if (active)
           setError(
-            cause instanceof Error
-              ? cause
-              : new Error("File references could not be checked."),
+            cause instanceof Error ? cause : new Error("File references could not be checked.")
           );
-      },
+      }
     );
     return () => {
       active = false;
     };
   }, [action, retry]);
   const deleting = action.kind === "delete",
-    blocked = deleting && references?.some((item) => item.uses.used);
+    blocked = deleting && references?.some(item => item.uses.used);
   return (
     <Modal
       title={deleting ? "Delete Permanently?" : "Move to Bin?"}
@@ -1452,7 +1497,7 @@ function DestructiveDialog({
             : "Files in Bin stay available to existing attachments and published content. You can restore them later."}
         </p>
         <ul className="file-reference-list">
-          {action.rows.map((row) => (
+          {action.rows.map(row => (
             <li key={row.key}>
               <strong>{row.name}</strong>
               {row.kind === "folder" && (
@@ -1463,45 +1508,30 @@ function DestructiveDialog({
                 </small>
               )}
               {references
-                ?.find((item) => item.row.key === row.key)
+                ?.find(item => item.row.key === row.key)
                 ?.uses.items.map((item, index) => (
                   <small key={index}>
-                    {item.href ? (
-                      <Link to={item.href}>{item.label}</Link>
-                    ) : (
-                      item.label
-                    )}
+                    {item.href ? <Link to={item.href}>{item.label}</Link> : item.label}
                   </small>
                 ))}
             </li>
           ))}
         </ul>
-        {!references && !error && (
-          <p role="status">Checking Where Files Are Used…</p>
-        )}
+        {!references && !error && <p role="status">Checking Where Files Are Used…</p>}
         {blocked && (
           <p>
-            Remove editable references first. Published versions and shared
-            history retain their files.
+            Remove editable references first. Published versions and shared history retain their
+            files.
           </p>
         )}
         <ErrorBox error={error} />
         {error && !references && (
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => setRetry((value) => value + 1)}
-          >
+          <button type="button" className="text-link" onClick={() => setRetry(value => value + 1)}>
             Retry Reference Check
           </button>
         )}
         <div className="actions end">
-          <button
-            type="button"
-            className="button subtle"
-            disabled={busy}
-            onClick={close}
-          >
+          <button type="button" className="button subtle" disabled={busy} onClick={close}>
             Cancel
           </button>
           <button
@@ -1515,8 +1545,8 @@ function DestructiveDialog({
                 if (!deleting) await fileApi.change(action.rows, "bin");
                 else
                   for (const row of [
-                    ...action.rows.filter((row) => row.kind === "file"),
-                    ...action.rows.filter((row) => row.kind === "folder"),
+                    ...action.rows.filter(row => row.kind === "file"),
+                    ...action.rows.filter(row => row.kind === "folder")
                   ]) {
                     if (removed.current.has(row.key)) continue;
                     if (
@@ -1524,24 +1554,24 @@ function DestructiveDialog({
                       applicationProfile(application) !== ownerId
                     )
                       throw new Error(
-                        "The account changed. Reopen My Files before deleting more files.",
+                        "The account changed. Reopen My Files before deleting more files."
                       );
                     await fileApi.remove(row, {
                       application,
-                      signal: controller.current.signal,
+                      signal: controller.current.signal
                     });
                     removed.current.add(row.key);
                   }
                 await done();
               })()
-                .catch((cause) =>
+                .catch(cause =>
                   setError(
                     cause instanceof Error
                       ? cause
                       : new Error(
-                          "Some items could not be changed. Refresh My Files before retrying.",
-                        ),
-                  ),
+                          "Some items could not be changed. Refresh My Files before retrying."
+                        )
+                  )
                 )
                 .finally(() => setBusy(false));
             }}
@@ -1553,15 +1583,18 @@ function DestructiveDialog({
     </Modal>
   );
 }
-const readyFile = (row: FileRow) =>
-  !row.deletionPending && !row.binnedAt && fileReady(row);
+const readyFile = (row: FileRow) => !row.deletionPending && !row.binnedAt && fileReady(row);
 function Preview({ row, close }: { row: FileRow; close: () => void }) {
   const src = fileApi.content(row),
     mime = row.mime || "";
   const [failed, setFailed] = useState<string>(),
     [loadedPreview, setLoadedPreview] = useState<string>(),
     [attempt, setAttempt] = useState(0);
-  const image = useMediaSource(readyFile(row) && row.source === "media" && mime.startsWith("image/") ? row.id : undefined, src, 1920);
+  const image = useMediaSource(
+    readyFile(row) && row.source === "media" && mime.startsWith("image/") ? row.id : undefined,
+    src,
+    1920
+  );
   const previewKey = `${src}:${attempt}`,
     unavailable = failed === previewKey;
   const mediaEvents = { onError: () => setFailed(previewKey) };
@@ -1569,22 +1602,22 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
     return (
       <Modal title={row.name} onClose={close}>
         <FileValidationRecovery key={row.key} row={row} />
-        <p>
-          {row.deletionPending
-            ? "Deletion is pending."
-            : fileInspectionMessage(row)}
-        </p>
+        <p>{row.deletionPending ? "Deletion is pending." : fileInspectionMessage(row)}</p>
       </Modal>
     );
   return (
     <Modal title={row.name} onClose={close} wide>
       <div className="my-files-preview">
-        {!unavailable && mime.startsWith("image/") && loadedPreview !== previewKey && <p className="file-preview-loading"><InlineLoader status label="Loading Preview…" /></p>}
+        {!unavailable && mime.startsWith("image/") && loadedPreview !== previewKey && (
+          <p className="file-preview-loading">
+            <InlineLoader status label="Loading Preview…" />
+          </p>
+        )}
         {unavailable ? (
           <ErrorBox
             error="This preview could not load. Try again, or use Download if you still have access to the file."
             retry={() => {
-              setAttempt((value) => value + 1);
+              setAttempt(value => value + 1);
               setFailed(undefined);
             }}
           />
@@ -1649,7 +1682,7 @@ export function ExistingFilePicker({
   accept,
   source = "media",
   busy = false,
-  feedback,
+  feedback
 }: {
   close: () => void;
   choose: (row: FileRow) => void;
@@ -1662,7 +1695,7 @@ export function ExistingFilePicker({
     [search, setSearch] = useState(""),
     [page, setPage] = useState(1);
   const state = useResource(
-    (signal) =>
+    signal =>
       fileApi.list(
         {
           view: "files",
@@ -1670,14 +1703,20 @@ export function ExistingFilePicker({
           ...(folder ? { folder } : {}),
           search,
           page,
-          pageSize: 40,
+          pageSize: 40
         },
-        signal,
+        signal
       ),
-    `existing-files:${source}:${folder || ""}:${search}:${page}`,
+    `existing-files:${source}:${folder || ""}:${search}:${page}`
   );
   return (
-    <Modal title="Choose From My Files" onClose={() => { if (!busy) close(); }} dismissible={!busy}>
+    <Modal
+      title="Choose From My Files"
+      onClose={() => {
+        if (!busy) close();
+      }}
+      dismissible={!busy}
+    >
       <div className="file-existing-picker">
         <label>
           Search Files
@@ -1686,7 +1725,7 @@ export function ExistingFilePicker({
             disabled={busy}
             value={search}
             maxLength={120}
-            onChange={(event) => {
+            onChange={event => {
               setSearch(event.target.value);
               setPage(1);
             }}
@@ -1708,26 +1747,25 @@ export function ExistingFilePicker({
         <ErrorBox error={state.error} />
         {feedback}
         {state.loading && <SectionLoader label="Loading Files…" />}
-        {state.data?.items.map((row) => (
+        {state.data?.items.map(row => (
           <button
             type="button"
             key={row.key}
             className="file-existing-option"
             disabled={
-              busy || row.kind === "file" &&
-              (!readyFile(row) || !accept.some(type => type === "*" || type === row.mime || type.endsWith("/*") && row.mime?.startsWith(type.slice(0,-1))))
+              busy ||
+              (row.kind === "file" &&
+                (!readyFile(row) ||
+                  !accept.some(
+                    type =>
+                      type === "*" ||
+                      type === row.mime ||
+                      (type.endsWith("/*") && row.mime?.startsWith(type.slice(0, -1)))
+                  )))
             }
-            onClick={() =>
-              row.kind === "folder"
-                ? (setFolder(row.id), setPage(1))
-                : choose(row)
-            }
+            onClick={() => (row.kind === "folder" ? (setFolder(row.id), setPage(1)) : choose(row))}
           >
-            {row.kind === "folder" ? (
-              <Folder size={18} />
-            ) : (
-              <FileIcon size={18} />
-            )}
+            {row.kind === "folder" ? <Folder size={18} /> : <FileIcon size={18} />}
             <span title={row.name}>{row.name}</span>
             {row.kind === "file" && (
               <small>
