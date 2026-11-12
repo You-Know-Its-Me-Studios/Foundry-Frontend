@@ -93,7 +93,7 @@ export function RoomSidebarProvider({
       { pathname: location.pathname, search: next.size ? `?${next}` : "", hash: location.hash },
       { replace: true, preventScrollReset: true }
     );
-  }, [legacy]);
+  }, [legacy, params, navigate, location.pathname, location.hash]);
   const open = persistent || drawer;
   const toggleAnchors = useCallback(() => {
     if (persistent) {
