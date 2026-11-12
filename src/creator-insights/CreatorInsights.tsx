@@ -104,7 +104,7 @@ export function CreatorAnalytics() {
   const needsPro = tabs.find(tab => tab.id === activeTab)?.pro === true;
   const pro = useExpansion(`creator-analytics-pro:${query}`, () => tool<ProReport>(`/reports?${visualQuery}`), { enabled: isPro && needsPro });
   const task = useTask();
-  const setTab = (tab: Tab) => { const next = new URLSearchParams(params); next.set("tab", tab); setParams(next); };
+  const setTab = (tab: Tab) => { const next = new URLSearchParams(params); next.set("tab", tab); setParams(next, { preventScrollReset: true }); };
   const applyRange = (event: FormEvent) => {
     event.preventDefault();
     const first = new Date(`${draftFrom}T00:00:00Z`), last = new Date(`${draftTo}T00:00:00Z`);
