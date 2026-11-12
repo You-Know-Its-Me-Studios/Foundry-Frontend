@@ -16,9 +16,13 @@ export function workbenchReturn(conversation: Conversation, candidate?: string |
     url.pathname = alloyPath(url.pathname);
     if (url.pathname === fallback) {
       for (const key of [...url.searchParams.keys()]) if (!["message", "thread", "panel", "request"].includes(key)) url.searchParams.delete(key);
-      if (url.searchParams.has("panel") && !["pins", "members", "request"].includes(url.searchParams.get("panel")!)) url.searchParams.delete("panel");
+      const panel = url.searchParams.get("panel");
+      if (panel !== null && !["pins", "members", "request"].includes(panel)) url.searchParams.delete("panel");
       if (url.searchParams.get("panel") !== "request") url.searchParams.delete("request");
-      else if (!url.searchParams.get("request") || url.searchParams.get("request")!.length > 200) { url.searchParams.delete("panel"); url.searchParams.delete("request"); }
+      else {
+        const request = url.searchParams.get("request");
+        if (!request || request.length > 200) { url.searchParams.delete("panel"); url.searchParams.delete("request"); }
+      }
       return url.pathname + url.search + url.hash;
     }
     if (conversation.kind === "room" && conversation.communityId && url.pathname === alloyPath(`/alloy/communities/${encodeURIComponent(conversation.communityId)}`) && (!url.search || url.searchParams.get("view") === "work")) {

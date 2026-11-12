@@ -18,6 +18,7 @@ it("retains supported Workbench search and Room context while dropping unrelated
 it("returns a related contribution to its same-Room work request without accepting unrelated arguments", () => {
   expect(workbenchReturn(room, "/alloy/messages/worktable?panel=request&request=request-1&artifact=other")).toBe("/alloy/messages/worktable?panel=request&request=request-1");
   expect(workbenchReturn(room, "/alloy/messages/worktable?panel=pins&request=request-1")).toBe("/alloy/messages/worktable?panel=pins");
+  expect(workbenchReturn(room, "/alloy/messages/worktable?panel=&request=request-1")).toBe("/alloy/messages/worktable");
   expect(workbenchReturn(room, `/alloy/messages/worktable?panel=request&request=${"x".repeat(201)}`)).toBe("/alloy/messages/worktable");
 });
 it.each(["https://evil.test/alloy/messages/worktable", "//evil.test/", "javascript:alert(1)", "/alloy/messages/other", "/workspace/settings", "https://user:password@joinfoundry.xyz/alloy/messages/worktable"])("rejects unrelated return destinations: %s", candidate => {
