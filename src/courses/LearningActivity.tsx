@@ -10,6 +10,7 @@ import { DataState, label, recordPath } from "../components/ExpansionUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { workspaceServices } from "../services/workspace";
 import { CourseLibrary } from "./CourseCatalog";
+import type { MemberSession } from "../domain/expansion";
 import "./foundry-learning.css";
 
 const tabs = [
@@ -116,7 +117,7 @@ export function LearningActivity() {
                   <LearningEvents
                     filtered={activity === "hosting"}
                     title="Upcoming Sessions"
-                    rows={current.filter(row => "kind" in row && row.kind !== "challenge")}
+                    rows={current.filter((row): row is MemberSession => "startsAt" in row)}
                   />
                   <ChallengeActivity
                     filtered={activity === "hosting"}
@@ -128,7 +129,9 @@ export function LearningActivity() {
                   {past.length > 0 && (
                     <details className="learning-past-activity">
                       <summary>Past Activity</summary>
-                      <LearningEvents rows={past} />
+                      <LearningEvents
+                        rows={past.filter((row): row is MemberSession => "startsAt" in row)}
+                      />
                     </details>
                   )}
                   <SavedSessions />
@@ -187,7 +190,7 @@ function LearningEvents({
   filtered = false
 }: {
   title?: string;
-  rows: any[];
+  rows: (MemberSession & { viewerRegistration?: MemberSession["registrations"][number] })[];
   filtered?: boolean;
 }) {
   const person = usePerson()!;
@@ -199,7 +202,7 @@ function LearningEvents({
           {rows.map(row => {
             const registration =
                 row.viewerRegistration ||
-                row.registrations?.find((item: any) => item.personId === person.id),
+                row.registrations?.find(item => item.personId === person.id),
               cancelled = !!row.cancelledAt,
               status = cancelled
                 ? "Canceled"

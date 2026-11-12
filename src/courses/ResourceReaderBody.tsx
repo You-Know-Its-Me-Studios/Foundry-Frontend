@@ -10,17 +10,44 @@ import {
 import { PricingCard } from "../components/ui/bento-pricing";
 import { PurchaseButton, dollars } from "../components/ExpansionUI";
 import { expansionServices } from "../app/expansion";
+import type { FileVersion } from "../domain/expansion";
 import type { useTask } from "../app/state";
 import { LearningInstruction } from "./LearningInstruction";
 import "./foundry-learning.css";
 import { ResourceLicense } from "../components/ResourceLicense";
+
+type ResourceBodyRecord = {
+  id: string;
+  kind: string;
+  contents: string[];
+  files: FileVersion[];
+  price: { amount: number };
+  accessGranted?: boolean;
+  summary?: string;
+  prerequisites?: string;
+  setupInstructions?: string;
+  license?: string;
+  objectives?: string[];
+  constraints?: string;
+  deliverables?: string;
+  problem?: string;
+  approach?: string;
+  humanDecisions?: string;
+  failures?: string;
+  verification?: string;
+  outcome?: string;
+  sources?: string[];
+  aiInvolvement?: string;
+  plusIncluded?: boolean;
+  reuseTerms?: string;
+};
 
 export function ResourceBody({
   r,
   task,
   fullAccess
 }: {
-  r: any;
+  r: ResourceBodyRecord;
   task: ReturnType<typeof useTask>;
   fullAccess: boolean;
 }) {
@@ -37,7 +64,7 @@ export function ResourceBody({
       <h2>Related Files</h2>
       <p>Provided by the author for this resource.</p>
       <ul>
-        {r.files.map((file: any) => (
+        {r.files.map(file => (
           <li key={file.id}>
             <FileText size={19} aria-hidden="true" />
             <div>
@@ -106,12 +133,12 @@ export function ResourceBody({
         )}
         {r.accessGranted ? (
           <>
-            {r.kind === "example" && r.objectives.length > 0 && (
+            {r.kind === "example" && !!r.objectives?.length && (
               <>
                 <section className="resource-section">
                   <h2>Objectives</h2>
                   <ul>
-                    {r.objectives.map((item: string, index: number) => (
+                    {r.objectives?.map((item, index) => (
                       <li key={index}>{item}</li>
                     ))}
                   </ul>
@@ -120,7 +147,7 @@ export function ResourceBody({
                 {section("Deliverables", r.deliverables)}
               </>
             )}
-            {r.kind === "example" && r.objectives.length > 0 && (
+            {r.kind === "example" && !!r.objectives?.length && (
               <Link
                 className="button"
                 to={`/workspace/editor/submissions/new?resourceId=${encodeURIComponent(r.id)}&returnTo=${encodeURIComponent(`/learning/${r.id}`)}`}
@@ -130,14 +157,16 @@ export function ResourceBody({
               </Link>
             )}
             {r.kind === "example" &&
-              Object.entries({
-                problem: "Problem",
-                approach: "Approach",
-                humanDecisions: "Human Decisions",
-                failures: "Failures and Changes",
-                verification: "Verification",
-                outcome: "Outcome"
-              }).map(([key, title]) => section(title, r[key]))}
+              (
+                [
+                  ["problem", "Problem"],
+                  ["approach", "Approach"],
+                  ["humanDecisions", "Human Decisions"],
+                  ["failures", "Failures and Changes"],
+                  ["verification", "Verification"],
+                  ["outcome", "Outcome"]
+                ] as const
+              ).map(([key, title]) => section(title, r[key]))}
             {!!r.sources?.filter(Boolean).length && (
               <section className="resource-section">
                 <h2>Sources</h2>
