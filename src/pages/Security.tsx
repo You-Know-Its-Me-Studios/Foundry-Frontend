@@ -63,7 +63,7 @@ export function MfaChallenge() {
     setExpired(remaining <= 0);
     const timer = setTimeout(() => setExpired(true), Math.max(0, remaining));
     return () => clearTimeout(timer);
-  }, [mfaChallenge]);
+  }, [mfaChallenge, application]);
   if (data.session.profileId)
     return (
       <Navigate
