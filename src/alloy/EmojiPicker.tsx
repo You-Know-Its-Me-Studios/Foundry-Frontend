@@ -14,9 +14,9 @@ export function EmojiPicker({ anchor, close, select, title = "Add Emoji" }: { an
   return <ActionPopover anchor={anchor} title={title} close={close}>
     <div className="alloy-emoji-grid" ref={grid} role="group" aria-label={title} onKeyDown={event => {
       if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || hasCommandModifier(event)) return;
-      const items = [...grid.current!.querySelectorAll<HTMLButtonElement>("button")];
+      const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
       const current = items.indexOf(document.activeElement as HTMLButtonElement);
-      const columns = getComputedStyle(grid.current!).gridTemplateColumns.split(" ").filter(Boolean).length;
+      const columns = getComputedStyle(event.currentTarget).gridTemplateColumns.split(" ").filter(Boolean).length;
       const movement: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns };
       if (event.key in movement || event.key === "Home" || event.key === "End") {
         event.preventDefault();

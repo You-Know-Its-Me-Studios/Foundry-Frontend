@@ -378,7 +378,7 @@ function Shell() {
   useEffect(() => {
     const query = new URLSearchParams(location.search);
     setRoomsOpen(!!current?.communityId && !query.has("artifact") && !query.has("uploadWork"));
-  }, [current?.id, communityId, location.search]);
+  }, [current?.id, current?.communityId, communityId, location.search]);
   const privateConversation = !!conversationId && conversationId !== "new";
   const privateHub = !!spaceRoute?.params.communityId && spaceRoute.params.communityId !== "new";
   const contextResolved = privateConversation
@@ -411,9 +411,11 @@ function Shell() {
                 : location.pathname.startsWith(alloyPath("/alloy/communities"))
                   ? "Hubs"
                   : "Home Base";
+  const navigationWasOpen = useRef(navigationOpen);
+  navigationWasOpen.current = navigationOpen;
   useEffect(() => {
     setNavigationOpen(false);
-    if (navigationOpen) requestAnimationFrame(() => main.current?.focus());
+    if (navigationWasOpen.current) requestAnimationFrame(() => main.current?.focus());
   }, [location.key, communityId]);
   useEffect(() => {
     if (!navigationOpen) return;
@@ -1043,8 +1045,10 @@ function HomeScreen() {
   }, [requestedInvitation, loading]);
   if (loading && !home) return <Loading page label="Opening Home…" />;
   if (!home) return null;
-  const alerts = conversations.filter(
-    conversation => conversation.alert && conversation.requestState !== "pending"
+  const alerts = conversations.flatMap(conversation =>
+    conversation.alert && conversation.requestState !== "pending"
+      ? [{ conversation, alert: conversation.alert }]
+      : []
   );
   const radarCount = attentionCount + alerts.length;
   const radarRows: ReactNode[] = [
@@ -1129,12 +1133,12 @@ function HomeScreen() {
         <ArrowRight size={18} />
       </Link>
     )),
-    ...alerts.map(conversation => (
+    ...alerts.map(({ conversation, alert }) => (
       <Link
         key={`alert:${conversation.id}`}
         className="alloy-radar-row"
         to={alloyPath(
-          `/alloy/messages/${conversation.id}?message=${encodeURIComponent(conversation.alert!.id)}`
+          `/alloy/messages/${conversation.id}?message=${encodeURIComponent(alert.id)}`
         )}
       >
         <span className="alloy-radar-dot" />
@@ -1146,7 +1150,7 @@ function HomeScreen() {
               ? communities.find(hub => hub.id === conversation.communityId)?.name || "Hub Room"
               : "Direct Message"}
           </small>
-          <span>{conversation.alert!.body}</span>
+          <span>{alert.body}</span>
         </span>
         <ArrowRight size={18} />
       </Link>

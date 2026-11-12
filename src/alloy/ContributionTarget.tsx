@@ -22,6 +22,7 @@ export function ContributionTarget({
     { roomId: conversationId }
   );
   const artifacts = state.data?.artifacts || [];
+  const next = state.data?.next;
   const options = [
     ...new Map(
       [...artifacts, ...(selected.current ? [selected.current] : [])].map(row => [row.id, row])
@@ -67,11 +68,11 @@ export function ContributionTarget({
             Previous Contributions
           </button>
         )}
-        {state.data?.next && (
+        {next && (
           <button
             type="button"
             className="alloy-text-action"
-            onClick={() => setCursors(current => [...current, state.data!.next!])}
+            onClick={() => setCursors(current => [...current, next])}
           >
             More Contributions
           </button>
