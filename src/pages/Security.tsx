@@ -413,9 +413,10 @@ function SecuritySettings() {
       window.removeEventListener("focus", reload);
     };
   }, [load]);
+  const confirmationId = status?.emailConfirmation?.confirmationId;
+  const confirmationExpiresAt = status?.emailConfirmation?.expiresAt;
   useEffect(() => {
-    const confirmation = status?.emailConfirmation;
-    if (!confirmation) {
+    if (!confirmationId || !confirmationExpiresAt) {
       setEmailCode("");
       return;
     }
@@ -424,7 +425,7 @@ function SecuritySettings() {
       () => {
         setEmailCode("");
         setStatus(current =>
-          current?.emailConfirmation?.confirmationId === confirmation.confirmationId
+          current?.emailConfirmation?.confirmationId === confirmationId
             ? { ...current, emailConfirmation: undefined }
             : current
         );
@@ -432,10 +433,10 @@ function SecuritySettings() {
           new Error("Your email confirmation expired. Confirm with your connected account again.")
         );
       },
-      Math.max(0, Date.parse(confirmation.expiresAt) - Date.now())
+      Math.max(0, Date.parse(confirmationExpiresAt) - Date.now())
     );
     return () => clearTimeout(timeout);
-  }, [status?.emailConfirmation?.confirmationId, status?.emailConfirmation?.expiresAt]);
+  }, [confirmationId, confirmationExpiresAt]);
   async function run(task: () => Promise<void>) {
     if (locked.current) return;
     locked.current = true;

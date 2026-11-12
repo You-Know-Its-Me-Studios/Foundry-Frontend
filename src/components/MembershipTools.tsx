@@ -185,9 +185,10 @@ export function useUpgradeDraft<T>(
     latest = useRef({ value, restore }),
     restored = useRef("");
   latest.current = { value, restore };
-  const storageKey = `membership-draft:${person?.id}:${key}`;
+  const personId = person?.id;
+  const storageKey = `membership-draft:${personId}:${key}`;
   useEffect(() => {
-    if (!ready || !person || restored.current === storageKey) return;
+    if (!ready || !personId || restored.current === storageKey) return;
     restored.current = storageKey;
     try {
       const saved = sessionStorage.getItem(storageKey);
@@ -200,9 +201,9 @@ export function useUpgradeDraft<T>(
         "Upgrade draft recovery is unavailable in this tab. Save work before navigating away."
       );
     }
-  }, [storageKey, ready, person?.id]);
+  }, [storageKey, ready, personId]);
   useEffect(() => {
-    if (!ready || !person) return;
+    if (!ready || !personId) return;
     const preserve = (event: Event) => {
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(latest.current.value));
@@ -212,7 +213,7 @@ export function useUpgradeDraft<T>(
     };
     window.addEventListener("foundry:preserve-upgrade-draft", preserve);
     return () => window.removeEventListener("foundry:preserve-upgrade-draft", preserve);
-  }, [storageKey, ready, person?.id]);
+  }, [storageKey, ready, personId]);
 }
 /** Standard Kanban column names. A board template column left blank uses its standard name. */
 export const BOARD_COLUMN_TITLES = {
