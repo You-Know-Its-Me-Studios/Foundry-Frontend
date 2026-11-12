@@ -5,8 +5,9 @@ import {
   ChalkboardTeacher,
   ShoppingBag,
   Storefront,
-  type Icon,
+  type Icon
 } from "@phosphor-icons/react";
+import { SellerSetup, SetupProfile } from "./OnboardingSteps";
 import { Modal, Field } from "../components/ui";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { TimeZoneOptions } from "./TimeZoneOptions";
@@ -18,36 +19,18 @@ import {
   useState,
   type Dispatch,
   type SetStateAction,
-  type ReactNode,
+  type ReactNode
 } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  Link,
-  Navigate,
-  useNavigate,
-} from "../components/ApplicationNavigation";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
-import {
-  Avatar,
-  ErrorBox,
-  PageHead,
-  Pending,
-  RequireSession,
-} from "../components/ui";
-import { ProfilePhotoField } from "../components/ProfilePhotoField";
+import { ErrorBox, PageHead, Pending, RequireSession } from "../components/ui";
 import { focusProfileField } from "../components/ProfileBasics";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
 import { currentApplication } from "../services/application";
 import { safeAuthenticationDestination } from "../domain/authentication";
-import { marketplaceServices } from "../services/marketplace";
-import {
-  clearSetupReturn,
-  restoredSetupNext,
-  rememberSetupReturn,
-} from "../services/setupReturn";
-import { useExpansion } from "../app/expansion";
-import { StorefrontForm } from "../pages/SellerSetup";
+import { clearSetupReturn, restoredSetupNext, rememberSetupReturn } from "../services/setupReturn";
 import {
   setupServices,
   useOnboarding,
@@ -55,58 +38,45 @@ import {
   type SetupInput,
   type SetupSave,
   type SetupState,
-  type SetupStep,
+  type SetupStep
 } from "./state";
 import { InlineLoader, PageLoader, SectionLoader } from "../components/loading/Loaders";
 import "./onboarding.css";
 
-const editable = (step: SetupStep) =>
-  ["goals", "profile", "storefront"].includes(step);
+const editable = (step: SetupStep) => ["goals", "profile", "storefront"].includes(step);
 /** Longer forms keep draft saving. Goals are a short checklist held locally and
  * saved once by Continue. */
 const savesDrafts = (step: SetupStep) => editable(step) && step !== "goals";
-const stepIds: SetupStep[] = [
-  "goals",
-  "email",
-  "profile",
-  "storefront",
-  "finish",
-];
+const stepIds: SetupStep[] = ["goals", "email", "profile", "storefront", "finish"];
 const descriptions: Record<SetupStep, string> = {
   email: "Confirm the address you use to sign in.",
   goals: "Choose what you want to do here.",
   profile: "Choose how people see you.",
   storefront: "Name the storefront you’ll share products from.",
-  finish: "You are ready to get started.",
+  finish: "You are ready to get started."
 };
 const fields = (
   step: SetupStep,
-  input: SetupInput,
+  input: SetupInput
 ): Pick<SetupSave, "goals" | "profile" | "storefront"> =>
   step === "goals"
     ? {
-        goals: [...input.goals].sort(),
+        goals: [...input.goals].sort()
       }
     : step === "profile"
       ? { profile: input.profile }
       : step === "storefront"
-          ? { storefront: input.storefront || { name: "", handle: "" } }
-          : {};
+        ? { storefront: input.storefront || { name: "", handle: "" } }
+        : {};
 function destinationFor(
   state: SetupState | undefined,
   requested: string | null | undefined,
-  application: "foundry" | "alloy",
+  application: "foundry" | "alloy"
 ) {
-  if (
-    requested &&
-    safeAuthenticationDestination(requested, application) === requested
-  )
+  if (requested && safeAuthenticationDestination(requested, application) === requested)
     return requested;
-  if (application === "alloy")
-    return safeAuthenticationDestination(undefined, application);
-  const goal = state?.options.find((option) =>
-    state.input.goals.includes(option.id),
-  );
+  if (application === "alloy") return safeAuthenticationDestination(undefined, application);
+  const goal = state?.options.find(option => state.input.goals.includes(option.id));
   return goal?.href || "/people";
 }
 export function RequiredOnboarding() {
@@ -114,10 +84,7 @@ export function RequiredOnboarding() {
     navigate = useNavigate();
   if (appLoading && currentApplication() === "foundry")
     return (
-      <FoundrySetupFrame
-        title="Account Setup"
-        onClose={() => navigate("/", { replace: true })}
-      >
+      <FoundrySetupFrame title="Account Setup" onClose={() => navigate("/", { replace: true })}>
         <div className="setup-modal-body">
           <h1 id="setup-step-heading">Account Setup</h1>
           <SectionLoader label="Loading account setup…" />
@@ -146,63 +113,40 @@ function SetupContent() {
   const application = currentApplication();
   const enteredRequired = useRef(account?.onboardingRequired === true);
   const [recovered] = useState(() => restoredSetupNext(application, person.id));
-  const destination = destinationFor(
-    state.data,
-    params.get("next") || recovered,
-    application,
-  );
+  const destination = destinationFor(state.data, params.get("next") || recovered, application);
   useEffect(() => {
     if (!account?.onboardingRequired) return;
     const requested = params.get("next");
-    if (
-      requested &&
-      safeAuthenticationDestination(requested, application) === requested
-    )
+    if (requested && safeAuthenticationDestination(requested, application) === requested)
       rememberSetupReturn(
         `${application === "alloy" ? "/alloy/onboarding" : "/onboarding"}?app=${application}&next=${encodeURIComponent(requested)}`,
         application,
-        person.id,
+        person.id
       );
     if (!params.has("next") && recovered)
       setParams(
-        (previous) => {
+        previous => {
           const next = new URLSearchParams(previous);
           next.set("app", application);
           next.set("next", recovered);
           return next;
         },
-        { replace: true },
+        { replace: true }
       );
-  }, [
-    account?.onboardingRequired,
-    application,
-    person.id,
-    recovered,
-    params,
-    setParams,
-  ]);
+  }, [account?.onboardingRequired, application, person.id, recovered, params, setParams]);
   if (!account?.onboardingRequired && !enteredRequired.current)
     return (
-      <Navigate
-        replace
-        to={destination.startsWith("/onboarding") ? "/workspace" : destination}
-      />
+      <Navigate replace to={destination.startsWith("/onboarding") ? "/workspace" : destination} />
     );
   if (!state.data)
     return application === "foundry" ? (
-      <FoundrySetupFrame
-        title="Account Setup"
-        onClose={() => navigate("/", { replace: true })}
-      >
+      <FoundrySetupFrame title="Account Setup" onClose={() => navigate("/", { replace: true })}>
         <div className="setup-modal-body">
           <h1 id="setup-step-heading">Account Setup</h1>
           {state.error ? (
             <div className="setup-inline-error" role="alert">
               <span>Couldn’t load account setup.</span>
-              <button
-                className="button subtle"
-                onClick={() => void state.refresh()}
-              >
+              <button className="button subtle" onClick={() => void state.refresh()}>
                 Retry
               </button>
             </div>
@@ -222,10 +166,7 @@ function SetupContent() {
         <PageHead title="Set Up Your Account" />
         <ErrorBox error={state.error} />
         {state.error ? (
-          <button
-            className="button subtle"
-            onClick={() => void state.refresh()}
-          >
+          <button className="button subtle" onClick={() => void state.refresh()}>
             Retry
           </button>
         ) : (
@@ -265,12 +206,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
     flight = useRef<Promise<SetupState> | undefined>(undefined),
     pending = useRef<SetupSave | undefined>(undefined);
   const saved = useRef(
-    new Map(
-      stepIds.map((step) => [
-        step,
-        JSON.stringify(fields(step, initialState.input)),
-      ]),
-    ),
+    new Map(stepIds.map(step => [step, JSON.stringify(fields(step, initialState.input))]))
   );
   current.current = input;
   if (setup.data && setup.data.revision >= confirmed.current.revision)
@@ -278,44 +214,35 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   const authoritative = confirmed.current;
   if (!authoritative.complete) lastIncomplete.current = authoritative;
   const state = authoritative.complete ? lastIncomplete.current : authoritative,
-    selectedStep = state.steps.find((step) => step.id === selected);
+    selectedStep = state.steps.find(step => step.id === selected);
   const resume =
     state.activeStep === "finish" && application === "foundry"
       ? [...state.steps]
           .reverse()
-          .find(
-            (item) =>
-              ["profile", "storefront"].includes(item.id) && item.available,
-          )?.id || "profile"
+          .find(item => ["profile", "storefront"].includes(item.id) && item.available)?.id ||
+        "profile"
       : state.activeStep;
   const step =
-    selectedStep?.available &&
-    !(application === "foundry" && selected === "finish")
+    selectedStep?.available && !(application === "foundry" && selected === "finish")
       ? selected
       : resume;
   presented.current.add(step);
   const visibleSteps = state.steps.filter(
-    (item) =>
+    item =>
       item.id !== "finish" &&
-      (["goals", "profile"].includes(item.id) ||
-        !item.complete ||
-        presented.current.has(item.id)),
+      (["goals", "profile"].includes(item.id) || !item.complete || presented.current.has(item.id))
   );
-  const stepIndex = visibleSteps.findIndex((item) => item.id === step);
+  const stepIndex = visibleSteps.findIndex(item => item.id === step);
   const last = stepIndex === visibleSteps.length - 1;
-  const dirty =
-    editable(step) &&
-    JSON.stringify(fields(step, input)) !== saved.current.get(step);
+  const dirty = editable(step) && JSON.stringify(fields(step, input)) !== saved.current.get(step);
   const firstDirty = state.steps.findIndex(
-    (item) =>
-      editable(item.id) &&
-      JSON.stringify(fields(item.id, input)) !== saved.current.get(item.id),
+    item =>
+      editable(item.id) && JSON.stringify(fields(item.id, input)) !== saved.current.get(item.id)
   );
   const next = destinationFor(
     state,
-    params.get("next") ||
-      restoredSetupNext(application, app.data.session.profileId),
-    application,
+    params.get("next") || restoredSetupNext(application, app.data.session.profileId),
+    application
   );
   useEffect(() => {
     alive.current = true;
@@ -337,14 +264,12 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       const operation: Promise<SetupState> = (async () => {
         if (previous) await previous;
         while (true) {
-          if (!alive.current)
-            throw new DOMException("Setup was closed.", "AbortError");
+          if (!alive.current) throw new DOMException("Setup was closed.", "AbortError");
           if (blocked) throw new Error("Reload saved setup before continuing.");
           if (
             !pending.current &&
             action === "draft" &&
-            JSON.stringify(fields(at, current.current)) ===
-              saved.current.get(at)
+            JSON.stringify(fields(at, current.current)) === saved.current.get(at)
           )
             return confirmed.current;
           const request = pending.current || {
@@ -352,17 +277,14 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
             requestId: crypto.randomUUID(),
             action,
             step: at,
-            ...structuredClone(fields(at, current.current)),
+            ...structuredClone(fields(at, current.current))
           };
           pending.current = request;
           const result = await setupServices.save(request, application);
           revision.current = result.revision;
           confirmed.current = result;
           pending.current = undefined;
-          saved.current.set(
-            request.step,
-            JSON.stringify(fields(request.step, result.input)),
-          );
+          saved.current.set(request.step, JSON.stringify(fields(request.step, result.input)));
           if (alive.current) {
             setup.update(result);
             setFeedback(request.action === "draft" ? "Progress saved." : "");
@@ -379,23 +301,19 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           if (
             savedStep === at &&
             savedAction === action &&
-            JSON.stringify(fields(at, current.current)) ===
-              JSON.stringify(snapshot)
+            JSON.stringify(fields(at, current.current)) === JSON.stringify(snapshot)
           )
             return result;
         }
       })()
-        .catch((cause) => {
+        .catch(cause => {
           if (cause instanceof ServiceError && cause.code !== "STORAGE") {
             pending.current = undefined;
-            if (cause.code === "CONFLICT" && !Object.keys(cause.fields).length)
-              setBlocked(true);
+            if (cause.code === "CONFLICT" && !Object.keys(cause.fields).length) setBlocked(true);
           }
           if (alive.current) {
             setError(
-              cause instanceof Error
-                ? cause
-                : new Error("Setup could not be saved. Try again."),
+              cause instanceof Error ? cause : new Error("Setup could not be saved. Try again.")
             );
             if (action === "draft" && !continuing.current && !closing.current)
               retryOperation.current = () => {
@@ -407,7 +325,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
               Object.keys(cause.fields).length
             )
               focusProfileField(Object.keys(cause.fields)[0], {
-                preventScroll: true,
+                preventScroll: true
               });
           }
           throw cause;
@@ -423,7 +341,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       setError(undefined);
       return operation;
     },
-    [setup.update, blocked, application],
+    [setup.update, blocked, application]
   );
   useEffect(() => {
     if (
@@ -441,23 +359,12 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       void persist("draft", step).catch(() => undefined);
     }, 800);
     return () => clearTimeout(timer);
-  }, [
-    input,
-    dirty,
-    blocked,
-    autosavePaused,
-    saving,
-    submitting,
-    error,
-    step,
-    persist,
-  ]);
+  }, [input, dirty, blocked, autosavePaused, saving, submitting, error, step, persist]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       if (
         savesDrafts(step) &&
-        JSON.stringify(fields(step, current.current)) !==
-          saved.current.get(step)
+        JSON.stringify(fields(step, current.current)) !== saved.current.get(step)
       ) {
         event.preventDefault();
         event.returnValue = "";
@@ -468,20 +375,19 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   }, [step]);
   const changeStep = async (target: SetupStep) => {
     retryOperation.current = () => void changeStep(target);
-    const targetIndex = state.steps.findIndex((item) => item.id === target);
+    const targetIndex = state.steps.findIndex(item => item.id === target);
     if (
       continuing.current ||
       closing.current ||
       childBusy ||
-      !state.steps.some((item) => item.id === target && item.available) ||
+      !state.steps.some(item => item.id === target && item.available) ||
       (firstDirty >= 0 && targetIndex > firstDirty)
     )
       return;
     continuing.current = true;
     setSubmitting(true);
     try {
-      if (savesDrafts(step) && (dirty || flight.current))
-        await persist("draft", step);
+      if (savesDrafts(step) && (dirty || flight.current)) await persist("draft", step);
       setSelected(target);
       setError(undefined);
       setFeedback("");
@@ -494,8 +400,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   };
   const advance = async () => {
     retryOperation.current = () => void advance();
-    if (photoUploading || blocked || continuing.current || closing.current)
-      return;
+    if (photoUploading || blocked || continuing.current || closing.current) return;
     continuing.current = true;
     setSubmitting(true);
     try {
@@ -503,15 +408,8 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
         await persist("draft", step);
       let result = authoritative.complete
         ? authoritative
-        : await persist(
-            "continue",
-            pending.current?.step === "finish" ? "finish" : step,
-          );
-      if (
-        application === "foundry" &&
-        !result.complete &&
-        result.activeStep === "finish"
-      )
+        : await persist("continue", pending.current?.step === "finish" ? "finish" : step);
+      if (application === "foundry" && !result.complete && result.activeStep === "finish")
         result = await persist("continue", "finish");
       if (!alive.current) return;
       setAutosavePaused(false);
@@ -519,9 +417,8 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
         setCompleting(true);
         const target = destinationFor(
           result,
-          params.get("next") ||
-            restoredSetupNext(application, app.data.session.profileId),
-          application,
+          params.get("next") || restoredSetupNext(application, app.data.session.profileId),
+          application
         );
         await app.refreshAccount();
         if (application === "alloy") await app.refresh();
@@ -533,11 +430,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       } else setSelected(result.activeStep);
     } catch (cause) {
       if (alive.current)
-        setError(
-          cause instanceof Error
-            ? cause
-            : new Error("Setup could not be completed."),
-        );
+        setError(cause instanceof Error ? cause : new Error("Setup could not be completed."));
     } finally {
       continuing.current = false;
       if (alive.current) {
@@ -548,8 +441,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   };
   const close = async () => {
     retryOperation.current = () => void close();
-    if (closing.current || !alive.current || continuing.current || childBusy)
-      return;
+    if (closing.current || !alive.current || continuing.current || childBusy) return;
     closing.current = true;
     setSubmitting(true);
     try {
@@ -560,7 +452,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       requestAnimationFrame(() =>
         document
           .querySelector<HTMLAnchorElement>('header a[href="/"]')
-          ?.focus({ preventScroll: true }),
+          ?.focus({ preventScroll: true })
       );
     } catch {
       closing.current = false;
@@ -578,34 +470,30 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       if (local.profile) {
         const changes = Object.fromEntries(
           Object.entries(local.profile).filter(
-            ([key, value]) =>
-              JSON.stringify(value) !== JSON.stringify(before.profile?.[key]),
-          ),
+            ([key, value]) => JSON.stringify(value) !== JSON.stringify(before.profile?.[key])
+          )
         );
         merged.profile = { ...value.input.profile, ...changes };
       } else if (local.storefront) {
         const changes = Object.fromEntries(
           Object.entries(local.storefront).filter(
-            ([key, value]) =>
-              JSON.stringify(value) !==
-              JSON.stringify(before.storefront?.[key]),
-          ),
+            ([key, value]) => JSON.stringify(value) !== JSON.stringify(before.storefront?.[key])
+          )
         );
         merged.storefront = {
           name: "",
           handle: "",
           ...value.input.storefront,
-          ...changes,
+          ...changes
         };
       } else {
         Object.assign(
           merged,
           Object.fromEntries(
             Object.entries(local).filter(
-              ([key, value]) =>
-                JSON.stringify(value) !== JSON.stringify(before[key]),
-            ),
-          ),
+              ([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key])
+            )
+          )
         );
       }
       revision.current = value.revision;
@@ -613,31 +501,22 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       pending.current = undefined;
       setBlocked(false);
       saved.current = new Map(
-        stepIds.map((item) => [
-          item,
-          JSON.stringify(fields(item, value.input)),
-        ]),
+        stepIds.map(item => [item, JSON.stringify(fields(item, value.input))])
       );
       setInput(merged);
       setSelected(
-        value.steps.some((item) => item.id === step && item.available)
-          ? step
-          : value.activeStep,
+        value.steps.some(item => item.id === step && item.available) ? step : value.activeStep
       );
       setAutosavePaused(true);
-      setReloadGeneration((previous) => previous + 1);
+      setReloadGeneration(previous => previous + 1);
       setup.update(value);
       setError(undefined);
       setFeedback("Saved changes reloaded. Review your entries and continue.");
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause
-          : new Error("Saved setup could not be loaded."),
-      );
+      setError(cause instanceof Error ? cause : new Error("Saved setup could not be loaded."));
     }
   };
-  const stepComplete = state.steps.find((item) => item.id === step)?.complete;
+  const stepComplete = state.steps.find(item => item.id === step)?.complete;
   const canAdvance =
     step === "goals"
       ? input.goals.length > 0
@@ -647,8 +526,8 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       ? Object.fromEntries(
           Object.entries(error.fields).map(([key, value]) => [
             key.replace(/^(?:profile|storefront)\./, ""),
-            value,
-          ]),
+            value
+          ])
         )
       : {};
   if (application === "foundry")
@@ -675,11 +554,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           const previous = visibleSteps
             .slice(0, stepIndex)
             .reverse()
-            .find(
-              (item) =>
-                ["goals", "profile", "storefront"].includes(item.id) &&
-                item.available,
-            );
+            .find(item => ["goals", "profile", "storefront"].includes(item.id) && item.available);
           if (previous) void changeStep(previous.id);
         }}
         retry={() => {
@@ -687,9 +562,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           else if (retryOperation.current) retryOperation.current();
           else void advance();
         }}
-        beforeStoreSave={() =>
-          persist("draft", "storefront").then(() => undefined)
-        }
+        beforeStoreSave={() => persist("draft", "storefront").then(() => undefined)}
         refresh={() => setup.refresh({ background: true, reportError: true })}
         onChildBusy={setChildBusy}
       />
@@ -710,8 +583,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       <div className="setup-layout">
         <nav className="setup-steps" aria-label="Account Setup Steps">
           <p className="setup-mobile-progress">
-            Step {state.steps.findIndex((item) => item.id === step) + 1} of{" "}
-            {state.steps.length}
+            Step {state.steps.findIndex(item => item.id === step) + 1} of {state.steps.length}
           </p>
           {state.steps.map((item, index) => (
             <button
@@ -738,16 +610,14 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
         </nav>
         <section className="setup-stage" aria-labelledby="setup-step-heading">
           <h2 id="setup-step-heading" tabIndex={-1}>
-            {state.steps.find((item) => item.id === step)?.label}
+            {state.steps.find(item => item.id === step)?.label}
           </h2>
           <p className="setup-stage-description">{descriptions[step]}</p>
           {step === "goals" && (
             <>
               <fieldset className="setup-goals" data-field="goals">
-                <legend>
-                  What Would You Like to Do? Choose All That Apply.
-                </legend>
-                {state.options.map((goal) => (
+                <legend>What Would You Like to Do? Choose All That Apply.</legend>
+                {state.options.map(goal => (
                   <label
                     className={`setup-goal${input.goals.includes(goal.id) ? " is-selected" : ""}`}
                     key={goal.id}
@@ -755,13 +625,13 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
                     <input
                       type="checkbox"
                       checked={input.goals.includes(goal.id)}
-                      onChange={(event) => {
+                      onChange={event => {
                         const checked = event.target.checked;
-                        setInput((previous) => ({
+                        setInput(previous => ({
                           ...previous,
                           goals: checked
                             ? [...previous.goals, goal.id]
-                            : previous.goals.filter((id) => id !== goal.id),
+                            : previous.goals.filter(id => id !== goal.id)
                         }));
                       }}
                     />
@@ -792,11 +662,8 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
                     void authClient
                       .resend(next)
                       .then(
-                        () =>
-                          setFeedback(
-                            "Verification email accepted for delivery.",
-                          ),
-                        (cause) => setError(cause),
+                        () => setFeedback("Verification email accepted for delivery."),
+                        cause => setError(cause)
                       )
                       .finally(() => setSaving(false));
                   }}
@@ -823,10 +690,10 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           {step === "profile" && (
             <SetupProfile
               value={input.profile}
-              onChange={(patch) =>
-                setInput((previous) => ({
+              onChange={patch =>
+                setInput(previous => ({
                   ...previous,
-                  profile: { ...previous.profile, ...patch },
+                  profile: { ...previous.profile, ...patch }
                 }))
               }
               errors={errors}
@@ -837,21 +704,15 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           {step === "storefront" && (
             <SellerSetup
               draft={input.storefront}
-              onDraft={(storefront) =>
-                setInput((previous) => ({ ...previous, storefront }))
-              }
-              beforeSave={() =>
-                persist("draft", "storefront").then(() => undefined)
-              }
-              refresh={() =>
-                setup.refresh({ background: true, reportError: true })
-              }
+              onDraft={storefront => setInput(previous => ({ ...previous, storefront }))}
+              beforeSave={() => persist("draft", "storefront").then(() => undefined)}
+              refresh={() => setup.refresh({ background: true, reportError: true })}
             />
           )}
           {step === "finish" && (
             <p>
-              Your details are ready. Finish setup to get started. Your home
-              page has optional suggestions based on your goals.
+              Your details are ready. Finish setup to get started. Your home page has optional
+              suggestions based on your goals.
             </p>
           )}
           <ErrorBox error={error || setup.error} />
@@ -862,16 +723,12 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           {savesDrafts(step) && saving ? <InlineLoader label="Saving…" /> : feedback}
         </div>
         <div className="actions">
-          {state.steps.findIndex((item) => item.id === step) > 0 && (
+          {state.steps.findIndex(item => item.id === step) > 0 && (
             <button
               className="button subtle"
               disabled={saving || photoUploading}
               onClick={() =>
-                void changeStep(
-                  state.steps[
-                    state.steps.findIndex((item) => item.id === step) - 1
-                  ].id,
-                )
+                void changeStep(state.steps[state.steps.findIndex(item => item.id === step) - 1].id)
               }
             >
               Back
@@ -888,13 +745,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
               aria-busy={submitting || undefined}
               onClick={() => void advance()}
             >
-              {submitting ? (
-                <Pending />
-              ) : step === "finish" ? (
-                "Finish Setup"
-              ) : (
-                "Continue"
-              )}
+              {submitting ? <Pending /> : step === "finish" ? "Finish Setup" : "Continue"}
             </button>
           )}
           {dirty && !blocked && savesDrafts(step) && (
@@ -917,12 +768,12 @@ const goalIcons: Record<string, Icon> = {
   learn: BookOpen,
   "publish-learning": ChalkboardTeacher,
   buy: ShoppingBag,
-  sell: Storefront,
+  sell: Storefront
 };
 function FoundrySetupFrame({
   title,
   onClose,
-  children,
+  children
 }: {
   title: string;
   onClose: () => void;
@@ -969,7 +820,7 @@ function FoundrySetupView({
   retry,
   beforeStoreSave,
   refresh,
-  onChildBusy,
+  onChildBusy
 }: {
   state: SetupState;
   complete: boolean;
@@ -1003,19 +854,16 @@ function FoundrySetupView({
   const heading =
     step === "goals"
       ? "What Would You Like to Do?"
-      : state.steps.find((item) => item.id === step)?.label ||
-        "Set Up Your Profile";
+      : state.steps.find(item => item.id === step)?.label || "Set Up Your Profile";
   useEffect(() => {
     body.current?.scrollTo({ top: 0 });
-    document
-      .getElementById("setup-step-heading")
-      ?.focus({ preventScroll: true });
+    document.getElementById("setup-step-heading")?.focus({ preventScroll: true });
   }, [step]);
   const profile = input.profile;
   const changeProfile = (patch: Partial<SetupDraft>) =>
-    setInput((previous) => ({
+    setInput(previous => ({
       ...previous,
-      profile: { ...previous.profile, ...patch },
+      profile: { ...previous.profile, ...patch }
     }));
   const form = complete
     ? undefined
@@ -1024,8 +872,8 @@ function FoundrySetupView({
       : step === "profile"
         ? "onboarding-profile-form"
         : undefined;
-  const hasFieldError = Object.keys(errors).some((key) =>
-    ["name", "handle", "timezone", "visibility", "goals"].includes(key),
+  const hasFieldError = Object.keys(errors).some(key =>
+    ["name", "handle", "timezone", "visibility", "goals"].includes(key)
   );
   return (
     <FoundrySetupFrame title={heading} onClose={close}>
@@ -1053,7 +901,7 @@ function FoundrySetupView({
                 aria-describedby={errors.goals ? "setup-goal-error" : undefined}
                 disabled={saving}
               >
-                {state.options.map((goal) => {
+                {state.options.map(goal => {
                   const Icon = goalIcons[goal.id];
                   return (
                     <label
@@ -1065,15 +913,15 @@ function FoundrySetupView({
                       <input
                         type="checkbox"
                         checked={input.goals.includes(goal.id)}
-                        onChange={(event) => {
+                        onChange={event => {
                           const checked = event.target.checked;
-                          setInput((previous) => ({
+                          setInput(previous => ({
                             ...previous,
                             goals: checked
                               ? previous.goals.includes(goal.id)
                                 ? previous.goals
                                 : [...previous.goals, goal.id]
-                              : previous.goals.filter((id) => id !== goal.id),
+                              : previous.goals.filter(id => id !== goal.id)
                           }));
                         }}
                       />
@@ -1093,35 +941,23 @@ function FoundrySetupView({
               id="onboarding-profile-form"
               noValidate
               autoComplete="off"
-              onSubmit={(event) => {
+              onSubmit={event => {
                 event.preventDefault();
                 advance();
               }}
             >
               <div className="setup-modal-profile">
-                <Field
-                  label="Display Name"
-                  name="name"
-                  error={errors.name}
-                  required
-                >
+                <Field label="Display Name" name="name" error={errors.name} required>
                   <input
                     autoComplete="off"
                     value={profile.name}
                     minLength={2}
                     maxLength={80}
                     disabled={saving}
-                    onChange={(event) =>
-                      changeProfile({ name: event.target.value })
-                    }
+                    onChange={event => changeProfile({ name: event.target.value })}
                   />
                 </Field>
-                <Field
-                  label="Username"
-                  name="handle"
-                  error={errors.handle}
-                  required
-                >
+                <Field label="Username" name="handle" error={errors.handle} required>
                   <input
                     autoComplete="off"
                     autoCapitalize="none"
@@ -1131,41 +967,28 @@ function FoundrySetupView({
                     maxLength={30}
                     pattern="[a-z0-9_]{3,30}"
                     disabled={saving}
-                    onChange={(event) =>
-                      changeProfile({ handle: event.target.value })
-                    }
+                    onChange={event => changeProfile({ handle: event.target.value })}
                   />
                 </Field>
-                <Field
-                  label="Time Zone"
-                  name="timezone"
-                  error={errors.timezone}
-                >
+                <Field label="Time Zone" name="timezone" error={errors.timezone}>
                   <select
                     className="onboarding-timezone-select"
                     autoComplete="off"
                     value={profile.timezone || ""}
                     disabled={saving}
-                    onChange={(event) =>
-                      changeProfile({ timezone: event.target.value })
-                    }
+                    onChange={event => changeProfile({ timezone: event.target.value })}
                   >
                     <TimeZoneOptions value={profile.timezone} />
                   </select>
                 </Field>
-                <Field
-                  label="Profile Visibility"
-                  name="visibility"
-                  error={errors.visibility}
-                >
+                <Field label="Profile Visibility" name="visibility" error={errors.visibility}>
                   <select
                     autoComplete="off"
                     value={profile.visibility}
                     disabled={saving}
-                    onChange={(event) =>
+                    onChange={event =>
                       changeProfile({
-                        visibility: event.target
-                          .value as SetupDraft["visibility"],
+                        visibility: event.target.value as SetupDraft["visibility"]
                       })
                     }
                   >
@@ -1181,9 +1004,7 @@ function FoundrySetupView({
                     type="checkbox"
                     checked={profile.showTimezone === true}
                     disabled={saving}
-                    onChange={(event) =>
-                      changeProfile({ showTimezone: event.target.checked })
-                    }
+                    onChange={event => changeProfile({ showTimezone: event.target.checked })}
                   />
                   <span>Show Time Zone on My Profile</span>
                 </label>
@@ -1209,7 +1030,7 @@ function FoundrySetupView({
                       .resend(params.get("next") || undefined)
                       .then(
                         () => setEmailSent(true),
-                        () => setEmailError(true),
+                        () => setEmailError(true)
                       )
                       .finally(() => setChecking(false));
                   }}
@@ -1255,9 +1076,7 @@ function FoundrySetupView({
             <SellerSetup
               key={reloadGeneration}
               draft={input.storefront}
-              onDraft={(storefront) =>
-                setInput((previous) => ({ ...previous, storefront }))
-              }
+              onDraft={storefront => setInput(previous => ({ ...previous, storefront }))}
               beforeSave={beforeStoreSave}
               refresh={refresh}
               onContinue={advance}
@@ -1274,12 +1093,7 @@ function FoundrySetupView({
                 ? "Your setup changed in another window. Reload your saved setup."
                 : error.message}
             </span>
-            <button
-              type="button"
-              className="button subtle"
-              disabled={saving}
-              onClick={retry}
-            >
+            <button type="button" className="button subtle" disabled={saving} onClick={retry}>
               {blocked ? "Reload Saved Setup" : "Retry"}
             </button>
           </div>
@@ -1308,201 +1122,5 @@ function FoundrySetupView({
         </button>
       </footer>
     </FoundrySetupFrame>
-  );
-}
-function SetupProfile({
-  value,
-  onChange,
-  errors,
-  disabled,
-  onUploading,
-}: {
-  value: SetupDraft;
-  onChange: (patch: Partial<SetupDraft>) => void;
-  errors: Record<string, string>;
-  disabled: boolean;
-  onUploading: (value: boolean) => void;
-}) {
-  const person = usePerson()!,
-    preview = {
-      ...person,
-      ...value,
-      timezone: value.timezone ?? person.timezone,
-      showTimezone: value.showTimezone ?? person.showTimezone,
-      avatarMediaId: value.avatarMediaId || undefined,
-    };
-  return (
-    <div className="setup-profile-layout">
-      <div className="setup-profile-fields">
-        <p className="muted">
-          Your display name and profile are shared across Foundry and Alloy.
-          Your private legal name is collected separately only if you choose to
-          sell.
-        </p>
-        <ProfilePhotoField
-          profile={preview}
-          onChange={(avatarMediaId) => onChange({ avatarMediaId })}
-          disabled={disabled}
-          onUploading={onUploading}
-          error={errors.avatarMediaId}
-        />
-        <label data-field="name">
-          Display Name
-          <input
-            value={value.name}
-            maxLength={80}
-            disabled={disabled}
-            onChange={(event) => onChange({ name: event.target.value })}
-            aria-invalid={!!errors.name}
-          />
-          {errors.name && <small className="field-error">{errors.name}</small>}
-        </label>
-        <label data-field="handle">
-          Username
-          <input
-            value={value.handle}
-            maxLength={30}
-            autoCapitalize="none"
-            spellCheck={false}
-            disabled={disabled}
-            onChange={(event) => onChange({ handle: event.target.value })}
-            aria-invalid={!!errors.handle}
-          />
-          <small>3–30 lowercase letters, numbers, or underscores.</small>
-          {errors.handle && (
-            <small className="field-error">{errors.handle}</small>
-          )}
-        </label>
-
-        <label data-field="headline">
-          Headline <span className="muted">(Optional)</span>
-          <input
-            value={value.headline}
-            maxLength={200}
-            disabled={disabled}
-            onChange={(event) => onChange({ headline: event.target.value })}
-            aria-invalid={!!errors.headline}
-          />
-          {errors.headline && (
-            <small className="field-error">{errors.headline}</small>
-          )}
-        </label>
-        <label data-field="bio">
-          About You <span className="muted">(Optional)</span>
-          <textarea
-            value={value.bio}
-            maxLength={12000}
-            rows={4}
-            disabled={disabled}
-            onChange={(event) => onChange({ bio: event.target.value })}
-            aria-invalid={!!errors.bio}
-          />
-          {errors.bio && <small className="field-error">{errors.bio}</small>}
-        </label>
-        <label>
-          Who Can See Your Profile?
-          <select
-            value={value.visibility}
-            disabled={disabled}
-            onChange={(event) =>
-              onChange({
-                visibility: event.target.value as SetupDraft["visibility"],
-              })
-            }
-          >
-            <option value="private">Private</option>
-            <option value="members">Members — signed-in members</option>
-            <option value="public">Public — anyone</option>
-          </select>
-        </label>
-        <p className="muted small">
-          You can add work samples and more profile details later.
-        </p>
-      </div>
-      {
-        <aside className="setup-profile-preview" aria-label="Profile Preview">
-          <Avatar person={preview} />
-          <h3>{value.name || "Your Display Name"}</h3>
-          <p className="muted">@{value.handle || "username"}</p>
-          {value.headline && <p>{value.headline}</p>}
-          {value.bio && <p>{value.bio}</p>}
-          <small>
-            {value.visibility === "private"
-              ? "Private Profile"
-              : value.visibility === "members"
-                ? "Visible to Members"
-                : "Public Profile"}
-          </small>
-        </aside>
-      }
-    </div>
-  );
-}
-/** The storefront step: a storefront for free products. Paid selling is set up later, on demand. */
-function SellerSetup({
-  draft,
-  onDraft,
-  beforeSave,
-  refresh,
-  onContinue,
-  onPendingChange,
-  errors,
-  error,
-}: {
-  draft?: { name: string; handle: string };
-  onDraft: (value: { name: string; handle: string }) => void;
-  beforeSave: () => Promise<void>;
-  refresh: () => Promise<unknown>;
-  onContinue?: () => void | Promise<void>;
-  onPendingChange?: (pending: boolean) => void;
-  errors?: Record<string, string>;
-  error?: Error;
-}) {
-  const person = usePerson()!,
-    state = useExpansion(`onboarding-seller:${person.id}:storefront`, () =>
-      marketplaceServices.account(),
-    );
-  useEffect(() => {
-    onPendingChange?.(!state.data && !state.error);
-    return () => onPendingChange?.(false);
-  }, [!!state.data, !!state.error, onPendingChange]);
-  if (!state.data)
-    return (
-      <>
-        <ErrorBox
-          variant="inline"
-          error={state.error ? "Couldn’t load seller setup." : undefined}
-        />
-        {state.error ? (
-          <button
-            className="button subtle"
-            onClick={() => void state.refresh()}
-          >
-            Retry
-          </button>
-        ) : (
-          <SectionLoader label="Loading Seller Setup…" />
-        )}
-      </>
-    );
-  return (
-    <StorefrontForm
-      onboarding
-      store={state.data.stores.find((store) => store.permission === "owner")}
-      canCreate={
-        !state.data.stores.some((store) => store.permission === "owner")
-      }
-      initialDraft={draft}
-      onDraftChange={onDraft}
-      beforeSave={beforeSave}
-      fieldErrors={errors}
-      setupError={error}
-      onPendingChange={onPendingChange}
-      onSaved={async () => {
-        await state.refresh();
-        await refresh();
-        await onContinue?.();
-      }}
-    />
   );
 }
