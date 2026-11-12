@@ -1,0 +1,373 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { Link } from "../ApplicationNavigation";
+import { useApp, useTask } from "../../app/state";
+import type { Id, MediaAttachment } from "../../domain/models";
+import { MY_FILES_DESTINATION } from "../../domain/uploads";
+import {
+  fileReady,
+  inspectionPending,
+  inspectionFailed,
+  inspectionNeedsReview,
+  inspectionBlocked,
+  fileInspectionLabel,
+  fileInspectionMessage
+} from "../../domain/file-inspection";
+import { isLocalMockMode } from "../../services/api";
+import {
+  useUploadDestination,
+  useUploadPicker,
+  selectUploadFiles,
+  uploadFiles,
+  useUploads
+} from "../../uploads/hooks";
+import { uploadStatusLabel, uploadManager } from "../../uploads/manager";
+import { ExistingFilePicker } from "../../files/MyFiles";
+import { Field, useFieldControl } from "./field";
+import { ErrorBox } from "./errors";
+
+function UploadAction({ pending, open }: { pending: boolean; open: () => void }) {
+  const { "aria-required": _required, ...control } = useFieldControl() || {};
+  return (
+    <button type="button" {...control} className="button subtle" disabled={pending} onClick={open}>
+      Upload File(s)
+    </button>
+  );
+}
+export function UploadField({
+  onStored,
+  destinationKey,
+  archive = false,
+  imageOnly = false,
+  label = "Upload Supporting Material",
+  name: fieldName,
+  error,
+  initialMediaId,
+  onRemove,
+  multiple = false,
+  maxFiles,
+  onSelection,
+  required = false
+}: {
+  onStored: (mediaId: Id, name: string, selectionIndex?: number, batchId?: string) => void;
+  destinationKey: string;
+  archive?: boolean;
+  imageOnly?: boolean;
+  label?: string;
+  name?: string;
+  error?: string;
+  initialMediaId?: string;
+  onRemove?: () => void;
+  multiple?: boolean;
+  maxFiles?: number;
+  onSelection?: (batchId: string) => void;
+  required?: boolean;
+}) {
+  const { services, application, data } = useApp(),
+    task = useTask(),
+    location = useLocation(),
+    openPicker = useUploadPicker();
+  const scope = `${application}:${data.session.profileId || ""}:${destinationKey}`;
+  const [existing, setExisting] = useState(false),
+    [upload, setUpload] = useState<{
+      scope: string;
+      media: MediaAttachment;
+      index?: number;
+      batchId?: string;
+    }>(),
+    [statusError, setStatusError] = useState("");
+  const [pollAttempt, setPollAttempt] = useState(0);
+  const selectionRevision = useRef(0);
+  const latestScope = useRef(scope);
+  latestScope.current = scope;
+  const attached = useRef(initialMediaId),
+    onStoredRef = useRef(onStored);
+  onStoredRef.current = onStored;
+  const delivered = useRef(new Set<string>()),
+    capacity = useRef(maxFiles),
+    selectionStart = useRef(onSelection);
+  capacity.current = maxFiles;
+  selectionStart.current = onSelection;
+  const jobs = useUploads().filter(
+    job =>
+      job.application === application &&
+      job.profileId === data.session.profileId &&
+      job.destination.key === destinationKey
+  );
+  const media = upload?.scope === scope ? upload.media : undefined;
+  const waiting = !!media && inspectionPending(media);
+  const acceptMedia = (item: MediaAttachment, index = 0, batchId = "existing") => {
+    const ready = fileReady(item);
+    const deliveryKey = `${batchId}:${item.id}`;
+    if (
+      ready &&
+      !delivered.current.has(deliveryKey) &&
+      (multiple || attached.current !== item.id)
+    ) {
+      onStoredRef.current(item.id, item.name, index, batchId);
+      delivered.current.add(deliveryKey);
+      attached.current = item.id;
+    }
+    if (!ready || !multiple || item.id === initialMediaId)
+      setUpload({ scope, media: item, index, batchId });
+    else if (!initialMediaId) setUpload(undefined);
+    setStatusError("");
+  };
+  const receive = useRef(acceptMedia);
+  receive.current = acceptMedia;
+  useEffect(() => {
+    setUpload(undefined);
+    setStatusError("");
+    setExisting(false);
+    attached.current = initialMediaId;
+    delivered.current.clear();
+  }, [scope]);
+  const supersedeUpload = useUploadDestination<MediaAttachment>(
+    destinationKey,
+    (item, _file, _id, entry) => {
+      task.clearError();
+      receive.current(item, entry.destination.selectionIndex, entry.destination.batchId);
+    }
+  );
+  useEffect(() => {
+    if (!initialMediaId) return;
+    const controller = new AbortController(),
+      selection = selectionRevision.current;
+    attached.current = initialMediaId;
+    void services.media.status(initialMediaId, controller.signal).then(
+      item => {
+        if (
+          !controller.signal.aborted &&
+          latestScope.current === scope &&
+          selectionRevision.current === selection
+        )
+          setUpload({ scope, media: item });
+      },
+      () => {
+        if (!controller.signal.aborted && selectionRevision.current === selection)
+          setStatusError("Could not check the attached file. Check its status again.");
+      }
+    );
+    return () => controller.abort();
+  }, [initialMediaId, scope, services]);
+  useEffect(() => {
+    if (!media || !waiting) return;
+    const controller = new AbortController(),
+      started = Date.now(),
+      selection = selectionRevision.current;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const next = await services.media.status(media.id, controller.signal);
+        if (
+          controller.signal.aborted ||
+          latestScope.current !== scope ||
+          selectionRevision.current !== selection
+        )
+          return;
+        receive.current(next, upload?.index, upload?.batchId);
+        if (!inspectionPending(next)) return;
+      } catch {
+        if (!controller.signal.aborted && selectionRevision.current === selection) {
+          setStatusError(
+            "Could not check inspection. Your upload is saved; check its status again."
+          );
+          return;
+        }
+      }
+      if (controller.signal.aborted) return;
+      if (Date.now() - started >= 300000) {
+        setStatusError(
+          "Inspection has not completed. Your upload is saved; check its status again."
+        );
+        return;
+      }
+      timer = setTimeout(() => void poll(), 2000);
+    };
+    void poll();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [media?.id, waiting, scope, services, pollAttempt]);
+  const remainingFiles = () => {
+    const outstanding = uploadManager
+      .forDestination(application, data.session.profileId, destinationKey)
+      .filter(
+        job =>
+          !job.consumed && !["Cancelled", "Threat Detected", "Review Required"].includes(job.status)
+      ).length;
+    return Math.max(0, (capacity.current ?? Infinity) - outstanding);
+  };
+  const types = imageOnly
+    ? ["image/png", "image/jpeg", "image/webp"]
+    : [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif",
+        "application/pdf",
+        "text/plain",
+        "text/markdown",
+        ...(archive ? ["application/zip"] : [])
+      ];
+  const hint = `${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${10} MB per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`;
+  const failed = !!media && inspectionFailed(media),
+    blocked = !!media && inspectionBlocked(media),
+    review = !!media && inspectionNeedsReview(media);
+  return (
+    <div className="upload-field">
+      <Field required={required} label={label} hint={hint} name={fieldName} error={error}>
+        <UploadAction
+          pending={task.pending}
+          open={() =>
+            openPicker({
+              destination: label,
+              accept: (imageOnly
+                ? types
+                : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]
+              ).join(","),
+              hint,
+              choose: files => {
+                const remaining = remainingFiles();
+                if (multiple && files.length > remaining)
+                  throw new Error(
+                    `You can add ${remaining} more file${remaining === 1 ? "" : "s"} here. Select fewer files or remove an existing attachment.`
+                  );
+                const selection = ++selectionRevision.current,
+                  batchId = crypto.randomUUID();
+                selectionStart.current?.(batchId);
+                return selectUploadFiles(task.run, () =>
+                  uploadFiles(files, async (file, index) => {
+                    const attach = multiple || index === 0;
+                    const item = await services.media.upload(file, {
+                      destination: attach
+                        ? {
+                            key: destinationKey,
+                            label,
+                            href: location.pathname + location.search,
+                            replace: !multiple,
+                            batchId,
+                            selectionIndex: index
+                          }
+                        : MY_FILES_DESTINATION
+                    });
+                    // The manager delivers inspected uploads, including background completion and retries.
+                    // Local adapters do not use that queue, so deliver their ready result here.
+                    if (
+                      attach &&
+                      isLocalMockMode &&
+                      latestScope.current === scope &&
+                      (multiple || selectionRevision.current === selection)
+                    )
+                      receive.current(item, index, batchId);
+                  })
+                );
+              }
+            })
+          }
+        />
+      </Field>
+      {media && (!multiple || initialMediaId || !fileReady(media)) && (
+        <div className="attachment-preview">
+          <span>
+            {media.name} · {fileReady(media) ? "Attached · Ready" : fileInspectionLabel(media)}
+          </span>
+        </div>
+      )}
+      {jobs
+        .filter(job => !job.consumed)
+        .map(job => (
+          <p key={job.id} className="hint" role="status">
+            {job.name} ·{" "}
+            {job.status === "Processing" ? "Inspecting file…" : uploadStatusLabel(job.status)}
+            {job.error && ` · ${job.error}`}
+          </p>
+        ))}
+      {(media || statusError) && (
+        <p
+          className={blocked || statusError ? "inline-error" : "hint"}
+          role={blocked || statusError ? "alert" : "status"}
+        >
+          {statusError || (media && fileInspectionMessage(media))}
+        </p>
+      )}
+      {review && (
+        <Link className="text-link" to="/help">
+          Help &amp; Support
+        </Link>
+      )}
+      {(failed || statusError) && (
+        <button
+          type="button"
+          className="text-link"
+          disabled={task.pending}
+          onClick={() =>
+            void task.run(async () => {
+              const id = media?.id || initialMediaId;
+              if (!id) return;
+              const result = await (failed
+                ? services.media.retryValidation(id)
+                : services.media.status(id));
+              if (latestScope.current !== scope) return;
+              receive.current(result, upload?.index, upload?.batchId);
+              setPollAttempt(value => value + 1);
+            })
+          }
+        >
+          {failed ? "Retry Inspection" : "Check Inspection Status"}
+        </button>
+      )}
+      <ErrorBox error={task.error} />
+      <div className="upload-field-actions">
+        <button
+          type="button"
+          className="text-link"
+          disabled={task.pending}
+          onClick={() => setExisting(true)}
+        >
+          Choose From My Files
+        </button>
+        {onRemove && (media || initialMediaId) && (
+          <button
+            type="button"
+            className="text-link"
+            disabled={task.pending}
+            onClick={() => {
+              selectionRevision.current++;
+              supersedeUpload();
+              setUpload(undefined);
+              setStatusError("");
+              attached.current = undefined;
+              onRemove();
+            }}
+          >
+            Remove Image
+          </button>
+        )}
+      </div>
+      {existing && (
+        <ExistingFilePicker
+          accept={types}
+          close={() => setExisting(false)}
+          choose={row => {
+            const selection = ++selectionRevision.current,
+              batchId = crypto.randomUUID();
+            selectionStart.current?.(batchId);
+            if (!multiple) supersedeUpload();
+            void task.run(async () => {
+              if (multiple && remainingFiles() < 1)
+                throw new Error(
+                  "Existing and uploading files fill this destination. Remove an attachment before adding another."
+                );
+              const result = await services.media.status(row.id);
+              if (latestScope.current !== scope || selectionRevision.current !== selection) return;
+              receive.current(result, 0, batchId);
+              setExisting(false);
+            });
+          }}
+        />
+      )}
+    </div>
+  );
+}
