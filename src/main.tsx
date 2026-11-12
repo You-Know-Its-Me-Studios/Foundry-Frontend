@@ -177,13 +177,13 @@ const MarketplaceEditor = React.lazy(() =>
   import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceEditor }))
 );
 const MarketplaceLibrary = React.lazy(() =>
-  import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceLibrary }))
+  import("./pages/MarketplaceLibrary").then(module => ({ default: module.MarketplaceLibrary }))
 );
 const MarketplaceSupport = React.lazy(() =>
-  import("./pages/MarketplaceWorkspace").then(module => ({ default: module.MarketplaceSupport }))
+  import("./pages/MarketplaceSupport").then(module => ({ default: module.MarketplaceSupport }))
 );
 const MarketplaceAdministration = React.lazy(() =>
-  import("./pages/MarketplaceWorkspace").then(module => ({
+  import("./pages/MarketplaceAdministration").then(module => ({
     default: module.MarketplaceAdministration
   }))
 );
