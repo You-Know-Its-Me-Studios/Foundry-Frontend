@@ -89,7 +89,9 @@ it("keeps the header, workspace navigation and workspace frame mounted while rou
   expect(header()).toBe(shell.header);
   expect(workspaceNavigation()).toBe(shell.navigation);
   expect(frame()).toBe(shell.frame);
-  const placeholder = frame()!.querySelector('.foundry-loader-page[role="status"][aria-busy="true"]');
+  // One page loader covers the content area; the frame stays mounted beneath it.
+  expect(container.querySelectorAll('main [role="status"][aria-busy="true"]')).toHaveLength(1);
+  const placeholder = container.querySelector('main .foundry-loader-page[role="status"][aria-busy="true"]');
   expect(placeholder?.textContent).toMatch(/^Loading .+…$/);
   expect(container.querySelector("main h1")).toBeNull();
   await act(async () => read.resolve({ projects: [project("Orbit Salvage")], pages: {} }));

@@ -43,6 +43,7 @@ import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { FeedbackButton } from "../platform/FeedbackButton";
+import { PageLoadingScope } from "../components/loading/Loaders";
 export function Layout() {
   return <RouteDataProvider><OnboardingProvider><FoundryLayout /></OnboardingProvider></RouteDataProvider>;
 }
@@ -212,9 +213,11 @@ function FoundryLayout() {
           {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
           {account?.onboardingRequired && application === "alloy" && location.pathname !== "/onboarding" && <div className="container setup-return-navigation"><Link className="text-link" to={setupReturnDestination(location.state, application, data.session.profileId) || "/onboarding"}>Back to Account Setup</Link></div>}
           {/* One persistent boundary: a router transition into a lazily loaded tool keeps the current page visible until it is ready. */}
+          <PageLoadingScope resetKey={location.pathname} label={`Loading ${pageLabel}…`}>
           <Suspense fallback={<ContentLoading variant="page" label={`Loading ${pageLabel}…`} />}>
             {isHome ? <Outlet /> : isAuthenticationPath(location.pathname) || location.pathname === "/onboarding" || account?.onboardingRequired ? <Outlet key={data.session.profileId || "public"} /> : initializing ? <PageFrame className="operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <ContentLoading variant="page" label={`Loading ${pendingTitle(location.pathname)}…`} />}</PageFrame> : workspaceRoute ? <Outlet key={data.session.profileId || "public"} /> : <RouteContent><Outlet key={data.session.profileId || "public"} /><div className="container"><RoutePages /></div></RouteContent>}
           </Suspense>
+          </PageLoadingScope>
         </main>
         {location.pathname !== "/" && (
           <FoundryFooter alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"} demoContent={isDemoMode} previewLinks={<>{account && !isDemoMode && <FeedbackButton />}{isDemoMode && <Link to="/preview">About This Preview</Link>}</>} />

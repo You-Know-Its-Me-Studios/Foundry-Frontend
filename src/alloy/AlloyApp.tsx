@@ -74,6 +74,7 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
+import { PageLoadingScope } from "../components/loading/Loaders";
 
 export { useAlloyUnread, AlloyUnreadBridge } from "./state";
 /** Foundry owns files, templates, analytics and account management. Older Alloy
@@ -411,6 +412,7 @@ function Shell() {
           <ErrorNotice error={routeContext?.error || error} retry={() => void refresh()} />
         </div>
         <main id="alloy-main" className="alloy-main" tabIndex={-1} aria-busy={routePending || undefined}>
+          <PageLoadingScope resetKey={location.pathname}>
           {content || <Routes>
             <Route index element={<HomeScreen />} />
             <Route path="flux" element={<FluxScreen />} />
@@ -458,6 +460,7 @@ function Shell() {
               }
             />
           </Routes>}
+          </PageLoadingScope>
         </main>
       </div>
       <UsageLimitNotice />

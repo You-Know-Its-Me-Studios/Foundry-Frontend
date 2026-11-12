@@ -18,6 +18,23 @@
   .foundry-loader-wide { display: none; }
   .foundry-loader-narrow { display: flex; }
 }
+/* Page loading scope: no box of its own once the page is shown. While covered,
+ * the page keeps its width (so charts and layouts measure correctly) but is
+ * invisible, unclickable and adds no scroll height. */
+.foundry-loading-scope {
+  display: contents;
+}
+.foundry-loading-scope[data-covered] {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
 /* In a card grid, a section loader stands in for the whole grid, not one card. */
 .browse-grid > .foundry-loader {
   grid-column: 1 / -1;

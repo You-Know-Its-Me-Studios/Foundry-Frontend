@@ -469,7 +469,7 @@ export function RequireSession({
   const location = useLocation();
   const Frame = application === "alloy" ? "div" : PageFrame;
   const frameClass = application === "alloy" ? "container narrow section" : "access-state-frame";
-  if (appLoading) return null;
+  if (appLoading) return <PageLoader label="Loading page…" />;
   if (!person || mfaChallenge)
     return (
       <Frame className={frameClass}>
