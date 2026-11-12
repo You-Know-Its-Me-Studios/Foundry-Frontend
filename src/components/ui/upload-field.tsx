@@ -121,7 +121,7 @@ export function UploadField({
     setExisting(false);
     attached.current = initialMediaId;
     delivered.current.clear();
-  }, [scope]);
+  }, [scope, initialMediaId]);
   const supersedeUpload = useUploadDestination<MediaAttachment>(
     destinationKey,
     (item, _file, _id, entry) => {
@@ -150,22 +150,25 @@ export function UploadField({
     );
     return () => controller.abort();
   }, [initialMediaId, scope, services]);
+  const mediaId = media?.id;
+  const uploadIndex = upload?.index;
+  const uploadBatchId = upload?.batchId;
   useEffect(() => {
-    if (!media || !waiting) return;
+    if (!mediaId || !waiting) return;
     const controller = new AbortController(),
       started = Date.now(),
       selection = selectionRevision.current;
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       try {
-        const next = await services.media.status(media.id, controller.signal);
+        const next = await services.media.status(mediaId, controller.signal);
         if (
           controller.signal.aborted ||
           latestScope.current !== scope ||
           selectionRevision.current !== selection
         )
           return;
-        receive.current(next, upload?.index, upload?.batchId);
+        receive.current(next, uploadIndex, uploadBatchId);
         if (!inspectionPending(next)) return;
       } catch {
         if (!controller.signal.aborted && selectionRevision.current === selection) {
@@ -189,7 +192,7 @@ export function UploadField({
       controller.abort();
       clearTimeout(timer);
     };
-  }, [media?.id, waiting, scope, services, pollAttempt]);
+  }, [mediaId, waiting, scope, services, pollAttempt, uploadIndex, uploadBatchId]);
   const remainingFiles = () => {
     const outstanding = uploadManager
       .forDestination(application, data.session.profileId, destinationKey)
