@@ -47,18 +47,28 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
         typeof window === "undefined" ? undefined : window.location.href
       )
     : undefined;
+  const destinationMode = destination?.mode;
+  const destinationUrl = destination?.url;
+  const hasSite = !!site;
   useEffect(() => {
-    if (!destination || (destination.mode === "foundry" && site)) return;
+    if (!destinationMode || (destinationMode === "foundry" && hasSite)) return;
     if (!destinationTarget) return;
-    if (custom || destination.mode === "external") window.location.replace(destinationTarget);
-    else navigate(destination.url, { replace: true });
-  }, [destination?.mode, destination?.url, destinationTarget, !!site, custom, navigate]);
+    if (custom || destinationMode === "external") window.location.replace(destinationTarget);
+    else if (destinationUrl !== undefined) navigate(destinationUrl, { replace: true });
+  }, [destinationMode, destinationUrl, destinationTarget, hasSite, custom, navigate]);
+  const siteId = site?.id;
+  const siteDescription = site?.description;
+  const profileId = profile?.id;
+  const profileHeadline = profile?.headline;
   useEffect(() => {
-    if (!site || !profile) return;
+    if (!siteId || !profileId) return;
     const description = document.querySelector('meta[name="description"]');
-    description?.setAttribute("content", site.description || profile.headline);
-    void expansionServices.analytics.view("portfolio", site.id).catch(() => {});
-  }, [site?.id, profile?.id]);
+    description?.setAttribute("content", siteDescription || profileHeadline || "");
+  }, [siteId, siteDescription, profileId, profileHeadline]);
+  useEffect(() => {
+    if (!siteId || !profileId) return;
+    void expansionServices.analytics.view("portfolio", siteId).catch(() => {});
+  }, [siteId, profileId]);
   if (state.data && !profile) return <Unavailable label="Portfolio" />;
   if (destination && (destination.mode !== "foundry" || !site))
     return (
