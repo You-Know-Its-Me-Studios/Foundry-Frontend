@@ -47,7 +47,7 @@ export function MarketplaceStore() {
   const filterKey = new URLSearchParams({
     ...(q ? { q } : {}),
     ...(category ? { category } : {}),
-    ...(sort !== "recent" ? { sort: sort! } : {}),
+    ...(sort !== "recent" ? { sort } : {}),
   }).toString();
   const state = useExpansion(
     `market-store:${id}:${person?.id}:${page}${filterKey ? `:${filterKey}` : ""}`,

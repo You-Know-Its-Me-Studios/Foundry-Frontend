@@ -38,10 +38,10 @@ export function useMediaSource(
       active = false;
     };
   }, [legacy, mediaId, app?.services, identity]);
-  const path = (pixels: number) =>
+  const path = (id: string, pixels: number) =>
     publicImage
-      ? `/presentation-images/${encodeURIComponent(mediaId!)}/${encodeURIComponent(image.version)}/${pixels}.webp`
-      : `${apiBase}/media/${encodeURIComponent(mediaId!)}/image/${pixels}?app=${application}`;
+      ? `/presentation-images/${encodeURIComponent(id)}/${encodeURIComponent(image.version)}/${pixels}.webp`
+      : `${apiBase}/media/${encodeURIComponent(id)}/image/${pixels}?app=${application}`;
   const candidates = image?.variants
     .filter(item => item.width > 0)
     .sort((a, b) => a.width - b.width);
@@ -54,10 +54,10 @@ export function useMediaSource(
         ? resolved?.identity === identity
           ? resolved.url
           : undefined
-        : path(selected?.width || width),
+        : path(mediaId, selected?.width || width),
     srcSet:
       mediaId && !legacy && candidates?.length
-        ? candidates.map(item => `${path(item.width)} ${item.width}w`).join(", ")
+        ? candidates.map(item => `${path(mediaId, item.width)} ${item.width}w`).join(", ")
         : undefined,
     width: image?.width,
     height: image?.height,
