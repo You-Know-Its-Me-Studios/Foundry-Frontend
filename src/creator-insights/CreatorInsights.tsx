@@ -8,7 +8,8 @@ import { tool, UpgradeLink, useMembership } from "../components/MembershipTools"
 import { MARKET_CATEGORIES } from "../domain/marketplace";
 import { useTask } from "../app/state";
 import { AnalyticsChart } from "./InsightsChart";
-import { MetricCardProvider, MetricCard as Metric } from "./MetricCard";
+import { MetricCard, MetricChartDataProvider } from "./MetricCard";
+import { MetricCardProvider } from "./MetricPreferences";
 import "./creator-insights.css";
 
 type Interval = "day" | "week" | "month";
@@ -28,6 +29,7 @@ type Visual = {
   funnels: Funnel[];
   trafficSources: { source: string; count: number }[];
   marketplace: { trend: MarketRow[]; previousTrend?: MarketRow[]; current: MarketTotals; previous: MarketTotals };
+  metricCardCharts?: Record<string, { categories: { label: string; value: number }[] }>;
   advanced?: {
     retention: { cohorts: { week: string; visitors: number; returningByWeek: number[] }[]; available: boolean; paidCustomers?: number; repeatCustomers?: number; note: string };
     learning: { courses: { id: string; title: string; enrollments: number; completions: number; version: number | null; lessons: { id: string; title: string; started: number | null; completed: number }[]; tests: { id: string; title?: string | null; attempts: number; passed: number }[] }[]; returningLearners?: number | null; versionComparisons?: { courseId: string; title: string; version: number; enrollments: number; completions: number }[]; note: string };
@@ -36,6 +38,7 @@ type Visual = {
     segment: { productViews: { productId: string; audience: "signed-in" | "anonymous"; views: number }[]; available: boolean; note: string };
   };
 };
+const Metric = MetricCard;
 type PlusReport = { visual: Visual; profileViews: number; projectViews: number; note?: string };
 type ProReport = { visual: Visual; note?: string; rows?: unknown[] };
 type Tab = "overview" | "audience" | "content" | "marketplace" | "recruitment" | "learning" | "advanced" | "charts";
@@ -111,7 +114,7 @@ export function CreatorAnalytics() {
   });
   const visual = needsPro ? pro.data?.visual : plus.data?.visual;
   const state = needsPro ? pro : plus;
-  return <section className="creator-analytics">
+  return <MetricCardProvider><section className="creator-analytics">
     <div className="creator-analytics-actions"><button type="button" className="button subtle small" disabled={state.refreshing} onClick={() => void state.refresh()}>Refresh</button>{isPro && <button type="button" className="button subtle small" disabled={task.pending} onClick={exportCsv}>Export CSV</button>}</div>
     <form className="creator-analytics-filters" onSubmit={applyRange}>
       <label>From <input type="date" value={draftFrom} max={draftTo} onChange={event => setDraftFrom(event.target.value)} required /></label>
@@ -126,12 +129,12 @@ export function CreatorAnalytics() {
     <DataState loading={state.loading} hasData={!!state.data} error={state.error} retry={() => void state.refresh()} loadingLabel="Loading creator analytics…">
       {visual && <AnalyticsContent tab={activeTab} visual={visual} />}
     </DataState>}
-  </section>;
+  </section></MetricCardProvider>;
 }
 
 function AnalyticsContent({ tab, visual }: { tab: Tab; visual: Visual }) {
   const audience = visual.audience;
-  return <MetricCardProvider><div className="creator-analytics-body">
+  return <MetricChartDataProvider categories={visual.metricCardCharts || {}} audienceBuckets={visual.audience.trend.map(row => row.bucket)} marketBuckets={visual.marketplace.trend.map(row => row.bucket)} interval={visual.interval} since={{ "overview:product-views": visual.coverage.measures.productViews?.since || null, "audience:unique-visitors": visual.coverage.measures.productUniqueVisitors?.since || null, "audience:storefront-views": visual.coverage.measures.storefrontViews?.since || null }}><div className="creator-analytics-body">
     <div className="creator-analytics-period">{visual.period.from.slice(0, 10)} to {new Date(Date.parse(visual.period.to) - 1).toISOString().slice(0, 10)} · Compared with the preceding equal period</div>
     {tab === "overview" && <>
       <div className="creator-analytics-metrics"><Metric id="overview:profile-views" label="Profile views" current={audience.current.profileViews} previous={audience.previous.profileViews} trend={audience.trend.map(row => row.profileViews)} /><Metric id="overview:project-views" label="Project views" current={audience.current.projectViews} previous={audience.previous.projectViews} trend={audience.trend.map(row => row.projectViews)} /><Metric id="overview:product-views" label="Product views" current={audience.current.productViews} previous={audience.previous.productViews} trend={audience.trend.map(row => row.productViews)} /><Metric id="overview:paid-orders" label="Paid orders" current={visual.marketplace.current.orders} previous={visual.marketplace.previous.orders} trend={visual.marketplace.trend.map(row => row.orders)} /><Metric id="overview:gross-sales" label="Gross product sales" current={visual.marketplace.current.grossCents} previous={visual.marketplace.previous.grossCents} trend={visual.marketplace.trend.map(row => row.grossCents)} currency /></div>
@@ -143,7 +146,7 @@ function AnalyticsContent({ tab, visual }: { tab: Tab; visual: Visual }) {
     {tab === "recruitment" && visual.advanced && <RecruitmentSection visual={visual} />}
     {tab === "learning" && visual.advanced && <LearningSection visual={visual} />}
     {tab === "advanced" && visual.advanced && <AdvancedSection visual={visual} />}
-  </div></MetricCardProvider>;
+  </div></MetricChartDataProvider>;
 }
 
 function AudienceTrend({ visual }: { visual: Visual }) {
