@@ -206,11 +206,12 @@ export function MoneyInput({
   onChange: (v: { amount: number; currency: "usd" }) => void;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
   const fieldControl = useFieldControl();
-  const [raw, setRaw] = useState(value ? String(value.amount / 100) : ""),
+  const amount = value?.amount;
+  const [raw, setRaw] = useState(amount === undefined ? "" : String(amount / 100)),
     focused = useRef(false);
   useEffect(() => {
-    if (!focused.current) setRaw(value ? String(value.amount / 100) : "");
-  }, [value?.amount]);
+    if (!focused.current) setRaw(amount === undefined ? "" : String(amount / 100));
+  }, [amount]);
   return (
     <input
       {...(!isDemoMode ? attributes : {})}

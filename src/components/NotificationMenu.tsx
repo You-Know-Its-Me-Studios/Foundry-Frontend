@@ -111,7 +111,7 @@ export function NotificationMenu() {
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, [open, filter]);
 
   return (
     <div

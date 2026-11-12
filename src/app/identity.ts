@@ -5,7 +5,7 @@ import { isDemoMode } from "../services/api";
 /** Watches only identity-dependent screens. Provider reconciliation is bounded and
  * pauses in hidden tabs; focus/return checks also catch work on another device. */
 export function useIdentitySync(enabled = true) {
-  const person = usePerson(),
+  const personId = usePerson()?.id,
     { account, refreshAccount } = useApp();
   const current = useRef(account),
     inFlight = useRef(false);
@@ -13,7 +13,7 @@ export function useIdentitySync(enabled = true) {
   const [error, setError] = useState<string>();
   const retry = useCallback(
     async (reconcile = true) => {
-      if (inFlight.current || !person || isDemoMode || !enabled) return;
+      if (inFlight.current || !personId || isDemoMode || !enabled) return;
       inFlight.current = true;
       try {
         await refreshAccount(reconcile);
@@ -28,11 +28,11 @@ export function useIdentitySync(enabled = true) {
         inFlight.current = false;
       }
     },
-    [person?.id, enabled, refreshAccount],
+    [personId, enabled, refreshAccount],
   );
   useEffect(() => {
     setError(undefined);
-    if (!person || isDemoMode || !enabled) return;
+    if (!personId || isDemoMode || !enabled) return;
     let cancelled = false,
       timer: ReturnType<typeof setTimeout> | undefined,
       startedAt = Date.now();
@@ -62,6 +62,6 @@ export function useIdentitySync(enabled = true) {
       window.removeEventListener("focus", focus);
       document.removeEventListener("visibilitychange", focus);
     };
-  }, [person?.id, enabled, retry]);
+  }, [personId, enabled, retry]);
   return { error: error || account?.identityError, retry };
 }
