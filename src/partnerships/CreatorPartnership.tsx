@@ -17,6 +17,7 @@ import {
   type CreatorOverview,
   type Submission
 } from "./api";
+import "../pages/foundry-workspace.css";
 
 export function termsRows(terms: AgreementTerms): [string, string][] {
   return [

@@ -8,6 +8,7 @@ import { courseServices, courseFileUrl } from "../services/courses";
 import type { CourseData } from "../domain/courses";
 import { usePublicApiBase } from "../app/publicPresentation";
 import { SectionLoader } from "../components/loading/Loaders";
+import "./courseLearner.css";
 export function useCourseFileSource() {
   const apiBase = usePublicApiBase();
   return (courseId: string, fileId: string, version?: number, preview = false) =>

@@ -12,6 +12,7 @@ import { CourseDeleteDialog } from "./CourseDeleteDialog";
 import { InlineLoader } from "../components/loading/Loaders";
 import "./courses.css";
 import "./courseLearner.css";
+import "./foundry-learning.css";
 export function CourseManage() {
   const { courseId = "" } = useParams();
   return <Manage key={courseId} courseId={courseId} />;

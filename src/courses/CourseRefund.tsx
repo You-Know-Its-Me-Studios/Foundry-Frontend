@@ -5,6 +5,7 @@ import { ErrorBox, Field } from "../components/ui";
 import { courseOperations } from "./courseOperations";
 import { useCourseAction } from "./useCourseAction";
 import { InlineLoader } from "../components/loading/Loaders";
+import "./courseLearner.css";
 export function CourseRefund({ orderId }: { orderId: string }) {
   const state = useExpansion(`course-refund:${orderId}`, () =>
       courseOperations.refundStatus(orderId)

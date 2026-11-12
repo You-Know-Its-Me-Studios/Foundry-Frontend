@@ -17,6 +17,7 @@ import {
 } from "../components/MembershipTools";
 import { PageLoader } from "../components/loading/Loaders";
 import type { Profile } from "../domain/models";
+import "../foundry-commerce.css";
 
 type ShortlistStatus = { id: string; status: string };
 type ShortlistRow = {

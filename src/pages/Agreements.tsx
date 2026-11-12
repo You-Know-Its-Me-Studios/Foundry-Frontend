@@ -4,6 +4,7 @@ import { DataState } from "../components/ExpansionUI";
 import { request, API_BASE } from "../services/api";
 import { applicationUrl } from "../services/application";
 import { useState } from "react";
+import "./foundry-workspace.css";
 type Copy = {
   id: string;
   policyId?: string;

@@ -23,6 +23,7 @@ import {
 import { ErrorBox, Field, Modal, useFieldControl } from "./ui";
 import { foundryTextLink, readFoundryText, sanitizeFoundryPaste } from "./foundry-rich-text-format";
 import "./foundry-rich-text.css";
+import "../courses/course-lesson-editor.css";
 
 // Keep Foundry's established in-page heading levels when old content is reopened.
 const FoundryHeading = Heading.extend({

@@ -40,6 +40,7 @@ import {
   type RefundIntent
 } from "../services/refundIntent";
 import { openStripeWindow } from "../services/stripe-window";
+import "../courses/courseLearner.css";
 export function Billing() {
   const { application, toast } = useApp();
   const [params, setParams] = useSearchParams();
