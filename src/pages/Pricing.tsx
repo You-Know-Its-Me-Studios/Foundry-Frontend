@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { SellerSavings } from "./MembershipWorkspace";
+import "../foundry-commerce.css";
 import { UsageWarnings, safeTaskReturn, MembershipChangeButton } from "../components/MembershipTools";
 import { useState } from "react";
 import { Link } from "../components/ApplicationNavigation";
