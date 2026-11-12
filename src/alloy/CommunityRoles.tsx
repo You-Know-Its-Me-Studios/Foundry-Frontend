@@ -41,6 +41,7 @@ export function RolesPanel({
   const currentRoles = useRef(community.roles);
   currentRoles.current = community.roles;
   const role = community.roles.find(role => role.id === selected?.id) || selected;
+  const editableRole = creating ? undefined : role || undefined;
   const roles = [...community.roles].sort(
     (a, b) => Number(assignableRole(a)) - Number(assignableRole(b))
   );
@@ -137,9 +138,9 @@ export function RolesPanel({
           ) : (
             (creating || role) && (
               <RoleEditor
-                key={creating ? "new" : role!.id}
+                key={editableRole?.id || "new"}
                 communityId={community.id}
-                role={creating ? undefined : role!}
+                role={editableRole}
                 nameInput={nameInput}
                 pending={pending}
                 setPending={setPending}
