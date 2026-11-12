@@ -6,6 +6,7 @@ import { DataState } from "./ExpansionUI";
 import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { Empty, ErrorBox, Field, Modal, Pending } from "./ui";
+import { SectionLoader } from "./loading/Loaders";
 
 export function SaveSearchButton({
   kind,
@@ -134,7 +135,7 @@ export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "peopl
         </div>
       )}
       {saved.loading && !saved.data && (
-        <p role="status">Loading saved searches…</p>
+        <SectionLoader label="Loading saved searches…" />
       )}
 
       {searches.map((s) => (

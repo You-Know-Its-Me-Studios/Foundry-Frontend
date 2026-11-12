@@ -42,6 +42,7 @@ import {
   money,
   marketFileSize,
 } from "../components/MarketplaceUI";
+import { SectionLoader } from "../components/loading/Loaders";
 export function MarketplaceLibrary() {
   const [params, setParams] = useSearchParams();
   const collection =
@@ -795,7 +796,7 @@ export function MarketplaceSupport() {
             />
           ) : null}
           {library.loading || (productId && productContext.loading) ? (
-            <Pending label="Loading Product Context…" />
+            <SectionLoader label="Loading Product Context…" />
           ) : library.error ||
             (productId &&
               productContext.error &&

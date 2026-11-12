@@ -9,6 +9,7 @@ import { courseServices } from "../services/courses";
 import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
 import { CourseDeleteDialog } from "./CourseDeleteDialog";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./courses.css";
 import "./courseLearner.css";
 export function CourseManage() {
@@ -41,7 +42,7 @@ function Manage({ courseId }: { courseId: string }) {
     {action === "unpublish" && <Modal title="Unpublish Course" onClose={closeAction} dismissible={!pending}>
       <p>Unpublish <strong>{title}</strong>? It will leave the public catalogue. Existing learners retain access.</p>
       <ErrorBox error={error} />
-      <div className="actions end"><button ref={cancelAction} type="button" className="button subtle" autoFocus disabled={pending} onClick={closeAction}>Cancel</button><button type="button" className="button danger" disabled={pending} onClick={() => void execute()}>{pending ? "Unpublishing…" : "Unpublish Course"}</button></div>
+      <div className="actions end"><button ref={cancelAction} type="button" className="button subtle" autoFocus disabled={pending} onClick={closeAction}>Cancel</button><button type="button" className="button danger" disabled={pending} onClick={() => void execute()}>{pending ? <InlineLoader label="Unpublishing…" /> : "Unpublish Course"}</button></div>
     </Modal>}
   </>}</DataState></div>;
 }
@@ -57,5 +58,5 @@ function CourseSale({ course, refresh }: { course: Course; refresh: () => void }
     catch (e) { setError(e instanceof Error ? e : new Error("The sale could not be saved. Retry.")); }
     finally { busy.current = false; setPending(false); }
   };
-  return <section className="course-secondary-actions"><h2>Temporary Sale</h2><p>Regular price: {dollars(course.price?.amount || 0)}</p><form className="form-stack" onSubmit={event => { event.preventDefault(); void save(); }}><div className="form-grid"><Field label="Sale Price (USD)" required><MoneyInput value={{ amount, currency: "usd" }} onChange={value => setAmount(value.amount)} required disabled={pending} /></Field><Field label="Starts" required><input type="datetime-local" required value={startsAt} disabled={pending} onChange={event => setStarts(event.target.value)} /></Field><Field label="Ends" required><input type="datetime-local" required value={endsAt} disabled={pending} onChange={event => setEnds(event.target.value)} /></Field></div><ErrorBox error={error} />{saved && <p role="status">Sale Updated</p>}<div className="actions"><button className="button" disabled={pending}>{pending ? "Saving…" : "Save Sale"}</button>{course.sale && <button type="button" className="button subtle" disabled={pending} onClick={() => void save(true)}>Remove Sale</button>}</div></form></section>;
+  return <section className="course-secondary-actions"><h2>Temporary Sale</h2><p>Regular price: {dollars(course.price?.amount || 0)}</p><form className="form-stack" onSubmit={event => { event.preventDefault(); void save(); }}><div className="form-grid"><Field label="Sale Price (USD)" required><MoneyInput value={{ amount, currency: "usd" }} onChange={value => setAmount(value.amount)} required disabled={pending} /></Field><Field label="Starts" required><input type="datetime-local" required value={startsAt} disabled={pending} onChange={event => setStarts(event.target.value)} /></Field><Field label="Ends" required><input type="datetime-local" required value={endsAt} disabled={pending} onChange={event => setEnds(event.target.value)} /></Field></div><ErrorBox error={error} />{saved && <p role="status">Sale Updated</p>}<div className="actions"><button className="button" disabled={pending}>{pending ? <InlineLoader label="Saving…" /> : "Save Sale"}</button>{course.sale && <button type="button" className="button subtle" disabled={pending} onClick={() => void save(true)}>Remove Sale</button>}</div></form></section>;
 }

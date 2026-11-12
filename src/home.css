@@ -252,8 +252,15 @@
   align-items: center;
   gap: 4px;
 }
+/* Loading state: same footprint as the carousel, without the panel fill. */
+.foundry-loader.foundry-home-loading {
+  min-height: 460px;
+  display: grid;
+  align-content: center;
+}
 @media (max-width: 800px) {
-  .foundry-home-load-state {
+  .foundry-home-load-state,
+  .foundry-loader.foundry-home-loading {
     min-height: 280px;
   }
 }

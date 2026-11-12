@@ -4,6 +4,7 @@ import { useApp, usePerson } from "../app/state";
 import { PageHead } from "../components/ui";
 import { useEffect, useState } from "react";
 import { request, isDemoMode } from "../services/api";
+import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 import "./creator-program.css";
 
 type ProgramStatus = {
@@ -81,7 +82,7 @@ export function StartSelling() {
       {!isDemoMode && <section className="panel seller-creator-program" aria-labelledby="seller-program-title">
         <h2 id="seller-program-title">Founding Creators</h2>
         {!person ? <p>Foundry is accepting creator interest. <Link className="text-link" to="/sign-in?next=%2Fmarketplace%2Fsell">Sign in</Link> to apply.</p>
-          : loading ? <p role="status">Loading your creator status…</p>
+          : loading ? <SectionLoader label="Loading your creator status…" />
           : program ? <>
             {program.creator ? <p>Your creator status is <strong>{program.creator.status}</strong>{program.creator.promotion?.endsAt ? ` · promotional access ends ${new Date(program.creator.promotion.endsAt).toLocaleDateString()}` : ""}.</p>
               : program.application ? <p>Your application status is <strong>{program.application.status}</strong>.</p>
@@ -93,7 +94,7 @@ export function StartSelling() {
               <label className="field">What do you plan to make?<textarea value={pitch} onChange={event => setPitch(event.target.value)} required minLength={20} maxLength={3000} rows={4} /></label>
               <label className="field">Portfolio links (one URL per line, optional)<textarea value={links} onChange={event => setLinks(event.target.value)} rows={2} /></label>
               <label className="field">Categories (comma separated, optional)<input value={categories} onChange={event => setCategories(event.target.value)} /></label>
-              <button className="button" type="submit" disabled={submitting}>{submitting ? "Sending…" : "Apply to Be a Creator"}</button>
+              <button className="button" type="submit" disabled={submitting}>{submitting ? <InlineLoader label="Sending…" /> : "Apply to Be a Creator"}</button>
             </form>}
             {!program.applicationsOpen && !program.creator && <p>Creator applications are currently closed.</p>}
           </> : null}

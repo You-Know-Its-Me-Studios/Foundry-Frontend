@@ -58,6 +58,7 @@ import {
   marketFileSize,
   productPrice,
 } from "../components/MarketplaceUI";
+import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 function localDateTime(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
@@ -675,7 +676,7 @@ function StoreBilling({ store }: { store: PublicMarketStore }) {
     <section className="panel"><div className="section-heading"><h2>Payment Account</h2><Badge>{marketLabel(b.store.paymentStatus || "not-started")}</Badge></div>
       {!b.paidAvailable && <p className="info-box">{b.reason} Free products do not require Stripe onboarding.</p>}
       <Field label="Seller Country"><select value={country || b.store.country || ""} disabled={!!b.store.country && b.store.paymentStatus !== "not-started"} onChange={event => setCountry(event.target.value)}><option value="">Choose Seller Country</option>{countries.data?.map(value => <option value={value} key={value}>{new Intl.DisplayNames(["en"], { type: "region" }).of(value) || value}</option>)}</select></Field>
-      <div className="actions"><button className="button subtle" disabled={task.pending || stripeTask.pending || !b.paidAvailable || (!country && !b.store.country)} onClick={() => void stripeTask.run(() => openStripeWindow(() => market.onboard(store.id, country || b.store.country || undefined)))}>{stripeTask.pending ? "Opening Stripe…" : b.store.paymentStatus === "ready" ? "Update Payment Details" : "Continue Setup"}</button><button className="text-link" disabled={task.pending || stripeTask.pending} onClick={() => void task.run(async () => { await market.paymentStatus(store.id); await state.refresh(); })}>Refresh Payment Status</button></div>
+      <div className="actions"><button className="button subtle" disabled={task.pending || stripeTask.pending || !b.paidAvailable || (!country && !b.store.country)} onClick={() => void stripeTask.run(() => openStripeWindow(() => market.onboard(store.id, country || b.store.country || undefined)))}>{stripeTask.pending ? <InlineLoader label="Opening Stripe…" /> : b.store.paymentStatus === "ready" ? "Update Payment Details" : "Continue Setup"}</button><button className="text-link" disabled={task.pending || stripeTask.pending} onClick={() => void task.run(async () => { await market.paymentStatus(store.id); await state.refresh(); })}>Refresh Payment Status</button></div>
       <ErrorBox error={task.error || stripeTask.error} />
     </section>
     <section className="panel"><h2>Membership & Product Capacity</h2><Badge>{b.allowance.fullAccess ? "Complimentary Full Access" : b.allowance.membershipTier.toUpperCase()}</Badge><dl className="market-metrics"><div><dt>Active Paid Products</dt><dd>{b.allowance.consumed} / {b.allowance.allowance ?? "Unlimited"}</dd></div><div><dt>Foundry Platform Fee</dt><dd>{b.allowance.commissionBps / 100}%</dd></div></dl><p>Free products do not use paid-product capacity.</p><Link className="button subtle" to="/workspace/billing">Manage Membership</Link></section>
@@ -2528,7 +2529,7 @@ function ReleaseManager({
         {selected && selected.state !== "draft" && (
           <section className="commerce-published-files">
             <h3>Recorded Release Files</h3>
-            {details.loading && <p role="status">Loading recorded files...</p>}
+            {details.loading && <SectionLoader label="Loading recorded files…" />}
             {!details.loading &&
               !details.error &&
               details.data &&

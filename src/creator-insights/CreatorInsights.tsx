@@ -10,6 +10,7 @@ import { useTask } from "../app/state";
 import { AnalyticsChart } from "./InsightsChart";
 import { MetricCard, MetricChartDataProvider } from "./MetricCard";
 import { MetricCardProvider } from "./MetricPreferences";
+import { SectionLoader } from "../components/loading/Loaders";
 import "./creator-insights.css";
 
 type Interval = "day" | "week" | "month";
@@ -125,7 +126,7 @@ export function CreatorAnalytics() {
     {validation && <p role="alert" className="creator-analytics-error">{validation}</p>}
     <ErrorBox error={task.error} />
     <nav className="creator-analytics-tabs" aria-label="Analytics sections">{tabs.filter(tab => tab.id === activeTab || !["recruitment", "learning"].includes(tab.id) || !plus.data || plus.data.visual.content.items.some(item => tab.id === "recruitment" ? item.kind === "project" : item.kind === "course")).map(tab => <button type="button" key={tab.id} className={activeTab === tab.id ? "active" : ""} aria-current={activeTab === tab.id ? "page" : undefined} onClick={() => setTab(tab.id)}>{tab.title}{tab.pro && !isPro ? <small>Pro</small> : null}</button>)}</nav>
-    {activeTab === "charts" ? <Suspense fallback={<p role="status">Loading your chart workspace…</p>}><ChartsGraphsTab inheritedRange={{ from, to, interval }} /></Suspense> : needsPro && !isPro ? <section className="creator-analytics-lock"><h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Pro</h3><UpgradeLink feature="advanced-reporting" /></section> :
+    {activeTab === "charts" ? <Suspense fallback={<SectionLoader label="Loading your chart workspace…" />}><ChartsGraphsTab inheritedRange={{ from, to, interval }} /></Suspense> : needsPro && !isPro ? <section className="creator-analytics-lock"><h3>{tabs.find(tab => tab.id === activeTab)?.title} is included with Pro</h3><UpgradeLink feature="advanced-reporting" /></section> :
     <DataState loading={state.loading} hasData={!!state.data} error={state.error} retry={() => void state.refresh()} loadingLabel="Loading creator analytics…">
       {visual && <AnalyticsContent tab={activeTab} visual={visual} />}
     </DataState>}

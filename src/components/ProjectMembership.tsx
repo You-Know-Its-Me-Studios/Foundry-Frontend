@@ -18,6 +18,7 @@ import {
 } from "./ui";
 import { PersonSelect } from "./PersonSelect";
 import { PageNavigation } from "./PageNavigation";
+import { SectionLoader } from "./loading/Loaders";
 
 const preserved =
   "Contributions, credits, accepted agreements and membership history are preserved. This does not cancel paid commitments or erase obligations.";
@@ -161,7 +162,7 @@ export function OwnershipTransfers() {
       <h2>Project Ownership Proposals</h2>
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
       {state.loading && !state.data && (
-        <Pending label="Loading Ownership Proposals…" />
+        <SectionLoader label="Loading Ownership Proposals…" />
       )}
       {state.data?.items.map((item) => (
         <article className="record-row" key={item.id}>
@@ -291,7 +292,7 @@ export function ProjectMembershipHistory({
       </p>
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
       {state.loading && !state.data && (
-        <Pending label="Loading Membership History…" />
+        <SectionLoader label="Loading Membership History…" />
       )}
       {state.data?.items.map((item) => (
         <article className="record-row" key={item.id}>

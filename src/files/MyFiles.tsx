@@ -36,6 +36,7 @@ import { fileSize } from "../uploads/UploadManager";
 import "./files.css";
 import "./foundry-files.css";
 import { applicationProfile } from "../services/api";
+import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 
 export function MyFiles() {
   return (
@@ -892,7 +893,7 @@ function FileValidationRecovery({ row, after }: { row: FileRow; after?: () => Pr
   const task = useTask(), [notice, setNotice] = useState("");
   if (row.kind !== "file" || fileReady(row) || row.binnedAt || row.deletionPending) return null;
   const canRetry = inspectionFailed(row);
-  return <div className="form-stack"><p role="status">{notice || fileInspectionMessage(row)}</p>{canRetry && <button type="button" className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { const file = await fileApi.retryInspection(row); setNotice(fileInspectionMessage(file)); await after?.(); })}>{task.pending ? "Requesting Inspection…" : "Retry Inspection"}</button>}{inspectionNeedsReview(row) && <Link className="text-link" to="/help">Help &amp; Support</Link>}<ErrorBox error={task.error} /></div>;
+  return <div className="form-stack"><p role="status">{notice || fileInspectionMessage(row)}</p>{canRetry && <button type="button" className="button subtle" disabled={task.pending} onClick={() => void task.run(async () => { const file = await fileApi.retryInspection(row); setNotice(fileInspectionMessage(file)); await after?.(); })}>{task.pending ? <InlineLoader label="Requesting Inspection…" /> : "Retry Inspection"}</button>}{inspectionNeedsReview(row) && <Link className="text-link" to="/help">Help &amp; Support</Link>}<ErrorBox error={task.error} /></div>;
 }
 function FileDetails({
   row,
@@ -1325,7 +1326,7 @@ function FolderChooser({
           ))}
         </nav>
         <ErrorBox error={error || state.error} />
-        {state.loading && <p role="status">Loading Folders…</p>}
+        {state.loading && <SectionLoader label="Loading Folders…" />}
         {state.data?.items
           .filter((row) => row.kind === "folder")
           .map((row) => (
@@ -1578,7 +1579,7 @@ function Preview({ row, close }: { row: FileRow; close: () => void }) {
   return (
     <Modal title={row.name} onClose={close} wide>
       <div className="my-files-preview">
-        {!unavailable && mime.startsWith("image/") && loadedPreview !== previewKey && <p className="file-preview-loading" role="status">Loading Preview…</p>}
+        {!unavailable && mime.startsWith("image/") && loadedPreview !== previewKey && <p className="file-preview-loading"><InlineLoader status label="Loading Preview…" /></p>}
         {unavailable ? (
           <ErrorBox
             error="This preview could not load. Try again, or use Download if you still have access to the file."
@@ -1706,7 +1707,7 @@ export function ExistingFilePicker({
         </button>
         <ErrorBox error={state.error} />
         {feedback}
-        {state.loading && <p role="status">Loading Files…</p>}
+        {state.loading && <SectionLoader label="Loading Files…" />}
         {state.data?.items.map((row) => (
           <button
             type="button"

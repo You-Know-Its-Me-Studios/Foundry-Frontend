@@ -9,6 +9,7 @@ import { ActionPopover } from "./ActionPopover";
 import { alloyApi, type Conversation, type ConversationSection, type Person, type Pin } from "./api";
 import { useAction, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading } from "./ui";
+import { InlineLoader } from "../components/loading/Loaders";
 
 export type RoomSidebarView = "members" | "anchors";
 type RoomSidebarState = {
@@ -115,7 +116,7 @@ export function AnchorList({ conversation, members, compact = false }: { convers
     {pins.loading && !pins.data ? <Loading label="Loading Anchors…" /> : <>
       {rows.map(pin => <AnchorRow key={pin.id} pin={pin} conversation={conversation} members={members} compact={compact} pending={remove.pending} remove={() => void remove.run(() => alloyApi.deletePin(pin.id))} />)}
       {pins.data && !rows.length && !pins.error && <p className="alloy-sidebar-empty">{conversation.kind === "room" ? "Anchor important messages and content from this room to find them here." : "Anchor important messages and content from this conversation to find them here."}</p>}
-      {next && <button type="button" className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => pins.loadMore(signal => alloyApi.conversationSection(conversation.id, "pins", next, signal), (previous, page) => ({ ...page, pins: [...new Map([...(previous?.pins || []), ...(page.pins || [])].map(item => [item.id, item])).values()] })))}>{more.pending ? "Loading…" : "More Anchors"}</button>}
+      {next && <button type="button" className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => pins.loadMore(signal => alloyApi.conversationSection(conversation.id, "pins", next, signal), (previous, page) => ({ ...page, pins: [...new Map([...(previous?.pins || []), ...(page.pins || [])].map(item => [item.id, item])).values()] })))}>{more.pending ? <InlineLoader label="Loading…" /> : "More Anchors"}</button>}
     </>}
   </div>;
 }
@@ -133,7 +134,7 @@ function RoomMembers({ conversation }: { conversation: Conversation }) {
         <Link to={`/people/${encodeURIComponent(member.id)}`} target="_blank" rel="noopener noreferrer"><strong>{member.name}</strong>{member.handle && <small>@{member.handle}</small>}<span className="sr-only"> (opens profile in a new tab)</span></Link>
       </li>)}</ul>
       {members.data && !rows.length && !members.error && <p className="alloy-sidebar-empty">No one else can read this room yet.</p>}
-      {next && <button type="button" className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => members.loadMore(signal => alloyApi.conversationSection(conversation.id, "members", next, signal), (previous, page) => ({ ...page, members: [...new Map([...(previous?.members || []), ...(page.members || [])].map(item => [item.id, item])).values()] })))}>{more.pending ? "Loading…" : "More Members"}</button>}
+      {next && <button type="button" className="alloy-secondary" disabled={more.pending} onClick={() => void more.run(() => members.loadMore(signal => alloyApi.conversationSection(conversation.id, "members", next, signal), (previous, page) => ({ ...page, members: [...new Map([...(previous?.members || []), ...(page.members || [])].map(item => [item.id, item])).values()] })))}>{more.pending ? <InlineLoader label="Loading…" /> : "More Members"}</button>}
     </>}
   </div>;
 }

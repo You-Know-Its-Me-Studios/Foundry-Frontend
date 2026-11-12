@@ -16,6 +16,7 @@ import {
 } from "../domain/application";
 import { currentApplication } from "../services/application";
 import { alloyPath } from "../domain/origins";
+import { InlineLoader } from "../components/loading/Loaders";
 
 const permitted = new Set([
   "/onboarding",
@@ -105,7 +106,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
             disabled={pending}
             onClick={() => void logout()}
           >
-            {pending ? "Signing Out…" : "Sign Out"}
+            {pending ? <InlineLoader label="Signing Out…" /> : "Sign Out"}
           </button>
           <button
             className="text-link"

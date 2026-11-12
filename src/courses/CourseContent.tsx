@@ -9,6 +9,7 @@ import type { CourseDocument, CourseFile } from "../domain/courses";
 import { useCourseFileSource } from "./CourseMedia";
 import { LearningCodeBlock } from "./LearningInstruction";
 import { readCourseMedia, type CourseMediaAttributes } from "./course-content";
+import { InlineLoader } from "../components/loading/Loaders";
 
 export type CourseMediaDelivery = { scope: string; source: (id: string) => string; file: (id: string) => Promise<Pick<CourseFile, "id" | "name" | "mime" | "size">> };
 type MediaContext = { courseId: string; version?: number; preview?: boolean; files?: CourseFile[]; downloadNames?: Record<string, string>; downloadsAvailable?: boolean; mediaDelivery?: CourseMediaDelivery };
@@ -24,7 +25,7 @@ export function CourseMediaContent({ attrs, courseId, version, preview = false, 
   return <figure className={`course-content-media course-content-media-${attrs.kind}`} data-align={attrs.alignment} style={{ width: `${attrs.width}%` }}>
     {attrs.kind === "image" ? <ResponsiveMedia src={source} alt={attrs.decorative ? "" : attrs.alt} loading="lazy" /> : attrs.kind === "download" && !downloadsAvailable ? <p className="course-inline-download">Enroll to access this download.</p> : attrs.kind === "download" ? <>
       {file && <a href={source} className="course-inline-download" download>{label}<small>{fileType && `${fileType} · `}{new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(file.size / 1024)} KB</small></a>}
-      {!file && !metadata.error && <span role="status">Loading File…</span>}
+      {!file && !metadata.error && <InlineLoader status label="Loading File…" />}
       {!known && <><ErrorBox error={metadata.error} />{metadata.error && <button type="button" className="text-link" onClick={() => void metadata.refresh()}>Retry File</button>}</>}
     </> : <>
       {attrs.kind === "video" ? <video key={`${source}:${attempt}`} src={source} controls preload="metadata" crossOrigin={mediaCrossOrigin(source)} aria-label={attrs.caption || "Lesson Video"} onError={() => setFailed(true)} onLoadedData={() => setFailed(false)} /> : <audio key={`${source}:${attempt}`} src={source} controls preload="metadata" crossOrigin={mediaCrossOrigin(source)} aria-label={attrs.caption || "Lesson Audio"} onError={() => setFailed(true)} onLoadedData={() => setFailed(false)} />}

@@ -9,6 +9,7 @@ import { marketplaceServices as market, type StoreInput } from "../services/mark
 import type { MarketAccount, PublicMarketStore } from "../domain/marketplace";
 import { PageNavigation } from "../components/PageNavigation";
 import { Field, ErrorBox, Pending, DateLabel, Confirm, UploadField, MediaImage, Badge } from "../components/ui";
+import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 
 const storeBlank: StoreInput = {
   handle: "",
@@ -301,7 +302,7 @@ export function SellerPaymentSetup({ readiness, beforeStart, application, profil
   return <section className="panel market-form">
     {!onboarding && <><div className="section-heading"><h2>Payment Setup</h2>{value && <Badge>{value.paymentStatus === "ready" ? "Ready for Paid Products" : "Setup Required"}</Badge>}</div>
     <p>Needed before you publish paid products. Free products don’t need payment setup.</p></>}
-    {readiness.loading && !value && <Pending label="Checking Seller Setup…" />}
+    {readiness.loading && !value && <SectionLoader label="Checking Seller Setup…" />}
     <ErrorBox variant={onboarding ? "inline" : "section"} error={readiness.error} retry={() => void readiness.refresh()} />
     {value && <><ul><li>Identity: {value.identityReady ? "Verified" : "Verification Required"}</li><li>Seller agreement: {value.agreementReady ? "Current Agreement Signed" : "Acceptance Required"}</li><li>Payments: {value.paymentStatus === "ready" ? "Ready" : value.paymentStatus === "not-started" ? "Not Set Up" : value.paymentState === "pending-verification" ? "Pending Verification" : value.paymentState === "information-required" || value.paymentStatus === "restricted" ? "Information Required" : "Setup Incomplete"}</li></ul>
       {!value.agreementReady && <p>Review and sign the current Marketplace Seller Agreement after verification.</p>}
@@ -398,7 +399,7 @@ function SignatureHistory() {
   const state = useExpansion(`market-signatures:${page}`, () => market.account({ collection: "signatures", page, pageSize: 20 }), { enabled: open });
   return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>Signed Seller Agreement History</summary>
     <ErrorBox error={state.error} />{state.error && <button type="button" className="text-link" onClick={() => void state.refresh()}>Retry Agreements</button>}
-    {state.loading && <p role="status">Loading Agreements...</p>}
+    {state.loading && <p><InlineLoader status label="Loading Agreements…" /></p>}
     {state.data?.signatures.map(signature => <p key={signature.id}><a className="text-link" href={market.signatureUrl(signature.id)}>Download Version {signature.version}</a> <DateLabel value={signature.signedAt} /></p>)}
     {state.data?.pages?.signatures && <PageNavigation {...state.data.pages.signatures} pending={state.loading} onPage={setPage} />}
   </details>;

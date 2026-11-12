@@ -11,6 +11,7 @@ import { useAlloyAccess } from "./access";
 import { alloyApi } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import { InlineLoader } from "../components/loading/Loaders";
 
 export type FluxQuote = {
   enabled: boolean;
@@ -270,7 +271,7 @@ export function FluxScreen() {
       <FluxMembershipNotice />
       <div className="alloy-actions alloy-flux-intro-actions">
         <button type="button" className="alloy-primary" disabled={flux.pending} aria-busy={flux.pending || undefined} onClick={flux.open}>
-          {flux.pending ? "Opening…" : "Talk to Flux"}
+          {flux.pending ? <InlineLoader label="Opening…" /> : "Talk to Flux"}
         </button>
         {flux.existing && (
           <Link className="alloy-secondary" to={alloyPath(`/alloy/messages/${flux.existing}`)}>
@@ -332,7 +333,7 @@ export function FluxBillingScreen() {
       <UsageWarnings metric="flux" />
       <ErrorNotice error={state.error} retry={() => void state.refresh()} />
       {state.loading && !billing ? (
-        <Loading />
+        <Loading label="Loading Flux Billing…" />
       ) : billing ? (
         <>
           <section className="alloy-flux-section">
@@ -486,7 +487,7 @@ export function FluxBillingScreen() {
           disabled={flux.pending}
           onClick={flux.open}
         >
-          {flux.pending ? "Opening…" : "Talk to Flux"}{" "}
+          {flux.pending ? <InlineLoader label="Opening…" /> : "Talk to Flux"}{" "}
           <ArrowRight size={16} />
         </button>
       </div>

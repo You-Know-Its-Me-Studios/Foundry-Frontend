@@ -63,6 +63,7 @@ import {
 import { RoomAccessFields, validateRoomAccess, type RoomAccess } from "./RoomAccess";
 import { ActionPopover } from "./ActionPopover";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./hubs.css";
 
 type DraftValue = string | number | boolean | string[];
@@ -223,7 +224,7 @@ export function Communities() {
     await results.loadMore(signal => alloyApi.navigation(collection, { ...filters, after: results.data?.next }, signal), (previous, page) => previous ? { ...page, communities: [...new Map([...previous.communities, ...page.communities].map(hub => [hub.id, hub])).values()] } : page);
   }
   const hubs = results.data?.communities || [];
-  if (entry.loading) return <div className="alloy-page alloy-hub-directory"><PageTitle title="Hubs" /><Loading label="Opening Hubs…" /></div>;
+  if (entry.loading) return <div className="alloy-page alloy-hub-directory"><PageTitle title="Hubs" /><Loading page label="Opening Hubs…" /></div>;
   return (
     <div className="alloy-page alloy-hub-directory">
       <PageTitle title={scope === "joined" ? "Your Hubs" : "Explore Hubs"} description="Find the people and spaces you want to build with.">
@@ -601,7 +602,7 @@ function SpaceCreation() {
             ? selectedTemplate.name
             : createdId
               ? "Your created hub"
-              : "Loading hub types…"}
+              : <InlineLoader label="Loading hub types…" />}
       </p>}
       <ol className="alloy-creation-progress" aria-label="Creation Progress">
         {activeSteps.map((item, index) => (
@@ -972,8 +973,8 @@ function SpaceCreation() {
             <button className="alloy-primary" disabled={action.pending}>
               {action.pending
                 ? createdId
-                  ? "Opening Hub…"
-                  : "Creating Hub…"
+                  ? <InlineLoader label="Opening Hub…" />
+                  : <InlineLoader label="Creating Hub…" />
                 : createdId
                   ? "Continue to Hub"
                   : "Create Hub"}
@@ -1098,7 +1099,7 @@ function CommunityAppearanceForm({
             className="alloy-primary"
             disabled={action.pending}
           >
-            {action.pending ? "Saving…" : "Save Changes"}
+            {action.pending ? <InlineLoader label="Saving…" /> : "Save Changes"}
           </button>
           <Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}`)}>
             Back to Hub
@@ -1147,7 +1148,7 @@ function CommunityWorkspace() {
     await state.refresh();
     await global.refresh();
   });
-  if (state.loading && !state.data) return <Loading />;
+  if (state.loading && !state.data) return <Loading page label="Opening Hub…" />;
   if (!state.data)
     return (
       <div className="alloy-page">
@@ -1226,7 +1227,7 @@ function CommunityWorkspace() {
                 <dt>Purpose</dt>
                 <dd>
                   {purposeLabel ||
-                    (global.loading ? "Loading purpose…" : "Purpose unavailable")}
+                    (global.loading ? <InlineLoader label="Loading purpose…" /> : "Purpose unavailable")}
                 </dd>
               </div>
             )}
@@ -1290,7 +1291,7 @@ export function CommunitySettings() {
     await state.refresh();
     await global.refresh();
   };
-  if (state.loading && !state.data) return <Loading />;
+  if (state.loading && !state.data) return <Loading page label="Opening Hub Settings…" />;
   if (!state.data)
     return (
       <div className="alloy-page">
@@ -1580,7 +1581,7 @@ function RoomEditor({
         }))} />
         {community.permissions?.owner && <label className="alloy-room-flux-setting alloy-toggle"><span><strong>Allow Flux AI in This Room</strong><small>Owner only.</small></span><input type="checkbox" role="switch" checked={draft.value.fluxEnabled === true} onChange={event => draft.update(current => ({ ...current, fluxEnabled: event.target.checked }))} /></label>}
       </fieldset>
-      <footer className="alloy-hub-drawer-footer"><button type="button" className="alloy-secondary" disabled={action.pending} onClick={close}>Cancel</button><button className="alloy-primary" disabled={action.pending}>{action.pending ? "Creating…" : "Create Room"}</button></footer>
+      <footer className="alloy-hub-drawer-footer"><button type="button" className="alloy-secondary" disabled={action.pending} onClick={close}>Cancel</button><button className="alloy-primary" disabled={action.pending}>{action.pending ? <InlineLoader label="Creating…" /> : "Create Room"}</button></footer>
     </form>
   );
 }
@@ -1773,7 +1774,7 @@ function InviteCreator({
           <p className="alloy-hub-role-explanation">People accepting this link receive these roles and their permissions.</p>
         </fieldset>
       )}
-      <footer className="alloy-hub-drawer-footer"><button type="button" className="alloy-secondary" disabled={action.pending} onClick={close}>{url ? "Done" : "Cancel"}</button>{!url && <button className="alloy-primary" disabled={action.pending}>{action.pending ? "Creating…" : "Create Invitation"}</button>}</footer>
+      <footer className="alloy-hub-drawer-footer"><button type="button" className="alloy-secondary" disabled={action.pending} onClick={close}>{url ? "Done" : "Cancel"}</button>{!url && <button className="alloy-primary" disabled={action.pending}>{action.pending ? <InlineLoader label="Creating…" /> : "Create Invitation"}</button>}</footer>
     </form>
   );
 }
@@ -1814,7 +1815,7 @@ function TransferOwnership({ community, members, profiles, done }: {
         <button type="button" className="alloy-secondary" disabled={action.pending} onClick={() => setReview(false)}>Change Member</button>
       </div>}
       <div className="alloy-actions">
-        <button className="alloy-primary" disabled={!recipient || action.pending}>{action.pending ? "Transferring…" : review ? "Transfer Ownership" : "Review Transfer"}</button>
+        <button className="alloy-primary" disabled={!recipient || action.pending}>{action.pending ? <InlineLoader label="Transferring…" /> : review ? "Transfer Ownership" : "Review Transfer"}</button>
         <Link className="alloy-secondary" aria-disabled={action.pending || undefined} onClick={event => { if (action.pending) event.preventDefault(); }} to={alloyPath(`/alloy/communities/${community.id}/settings`)}>Cancel</Link>
       </div>
     </form>}
@@ -1839,7 +1840,7 @@ function MembersPanel({ community, members, profiles, canManage, query, search, 
     <h3>Members · {current.length}</h3>
     <div className="alloy-hub-member-list">{current.map(member => {
       const profile = profiles.find(profile => profile.id === member.profileId), isOwner = member.profileId === community.ownerId;
-      return <div className="alloy-hub-member-row" data-editing={editing === member.profileId} key={member.profileId}>{identity(member)}{editing === member.profileId ? <div className="alloy-hub-member-role-editor"><div className="alloy-role-options">{community.roles.filter(assignableRole).map(role => <label className="alloy-check" key={role.id}><input type="checkbox" disabled={action.pending} checked={roles.includes(role.id)} onChange={event => setRoles(previous => event.target.checked ? [...previous, role.id] : previous.filter(id => id !== role.id))} />{role.name}</label>)}</div><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(async () => { await alloyApi.communityAction(community.id, "set-roles", { profileId: member.profileId, roleIds: roles }); setEditing(null); })}>{action.pending ? "Saving…" : "Save Roles"}</button><button className="alloy-secondary" disabled={action.pending} onClick={() => setEditing(null)}>Cancel</button></div> : <><div className="alloy-hub-member-role-chips">{isOwner ? <span className="alloy-hub-type">Owner</span> : member.roleIds.map(id => community.roles.find(role => role.id === id)).filter((role): role is Role => !!role).map(role => <span className="alloy-hub-type" key={role.id}>{role.name}</span>)}</div>{<MemberMenu profileId={member.profileId} name={profile?.name || "Member"} pending={action.pending} edit={person.id === community.ownerId && !isOwner ? () => { setEditing(member.profileId); setRoles(member.roleIds.filter(id => community.roles.some(role => role.id === id && assignableRole(role)))); } : undefined} remove={canManage && !isOwner && person.id !== member.profileId ? () => void action.run(() => alloyApi.communityAction(community.id, "remove-member", { profileId: member.profileId })) : undefined} />}</>}</div>;
+      return <div className="alloy-hub-member-row" data-editing={editing === member.profileId} key={member.profileId}>{identity(member)}{editing === member.profileId ? <div className="alloy-hub-member-role-editor"><div className="alloy-role-options">{community.roles.filter(assignableRole).map(role => <label className="alloy-check" key={role.id}><input type="checkbox" disabled={action.pending} checked={roles.includes(role.id)} onChange={event => setRoles(previous => event.target.checked ? [...previous, role.id] : previous.filter(id => id !== role.id))} />{role.name}</label>)}</div><button className="alloy-primary" disabled={action.pending} onClick={() => void action.run(async () => { await alloyApi.communityAction(community.id, "set-roles", { profileId: member.profileId, roleIds: roles }); setEditing(null); })}>{action.pending ? <InlineLoader label="Saving…" /> : "Save Roles"}</button><button className="alloy-secondary" disabled={action.pending} onClick={() => setEditing(null)}>Cancel</button></div> : <><div className="alloy-hub-member-role-chips">{isOwner ? <span className="alloy-hub-type">Owner</span> : member.roleIds.map(id => community.roles.find(role => role.id === id)).filter((role): role is Role => !!role).map(role => <span className="alloy-hub-type" key={role.id}>{role.name}</span>)}</div>{<MemberMenu profileId={member.profileId} name={profile?.name || "Member"} pending={action.pending} edit={person.id === community.ownerId && !isOwner ? () => { setEditing(member.profileId); setRoles(member.roleIds.filter(id => community.roles.some(role => role.id === id && assignableRole(role)))); } : undefined} remove={canManage && !isOwner && person.id !== member.profileId ? () => void action.run(() => alloyApi.communityAction(community.id, "remove-member", { profileId: member.profileId })) : undefined} />}</>}</div>;
     })}</div>
     {!matching.length && <Empty title={query ? "No Members Match This Search" : "No Members to Display"} />}
   </section>;
@@ -2031,7 +2032,7 @@ function RoleEditor({
       </fieldset>)}
       <div className="alloy-actions">
         <button className="alloy-primary" disabled={pending || action.pending}>
-          {pending ? "Saving…" : role ? "Save Role" : "Create Role"}
+          {pending ? <InlineLoader label="Saving…" /> : role ? "Save Role" : "Create Role"}
         </button>
         {(
           <button
@@ -2059,7 +2060,7 @@ export function InviteScreen() {
   const state = useResource(() => alloyApi.inviteInfo(inviteId), `alloy-invite:${inviteId}`),
     action = useAction();
   useAlloyBreadcrumbs(state.data ? [{ label: "Invitation" }, { label: state.data.community.name }] : undefined);
-  if (state.loading && !state.data) return <Loading label="Opening Invitation…" />;
+  if (state.loading && !state.data) return <Loading page label="Opening Invitation…" />;
   return (
     <div className="alloy-page alloy-hub-invite-page">
       <ErrorNotice
@@ -2090,7 +2091,7 @@ export function InviteScreen() {
             {Date.parse(state.data.invite.expiresAt) < Date.now()
               ? "Invitation Expired"
               : action.pending
-                ? "Joining…"
+                ? <InlineLoader label="Joining…" />
                 : "Join Hub"}
           </button>
           <Link className="alloy-secondary" to={alloyPath("/alloy")}>Cancel</Link></div><p className="alloy-muted">You’ll gain access to this Hub’s Rooms after joining.</p></section>

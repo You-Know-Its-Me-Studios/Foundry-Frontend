@@ -5,6 +5,7 @@ import { Confirm, ErrorBox } from "../components/ui";
 import { CustomReportBuilder } from "./CustomReportBuilder";
 import { ReportChart } from "./custom-report-chart";
 import type { ChartConfig, DashboardLayout, PreviewResult, SavedReport } from "./custom-report-types";
+import { SectionLoader } from "../components/loading/Loaders";
 import "./charts-graphs-tab.css";
 
 type Range = { from: string; to: string; interval: "day" | "week" | "month" };
@@ -80,7 +81,7 @@ function SavedChart({ report, item, pageRange, usePageRange, canExportData, busy
       </div>
     </header>
     {error && <ErrorBox error={error} retry={() => setRefreshId(value => value + 1)} />}
-    {loading && <div className="charts-dashboard-chart-state" role="status">Loading recorded data…</div>}
+    {loading && <SectionLoader className="charts-dashboard-chart-state" label="Loading recorded data…" />}
     {!loading && !error && result && !containsValues && <div className="charts-dashboard-chart-state"><strong>No recorded results for this report</strong><span>{result.coverage.note || "Change the selected dates or report fields to inspect another period."}</span></div>}
     {!loading && !error && result && containsValues && <>
       <ReportChart config={config} preview={result} title={report.name} height={item.width === "full" ? item.height === "large" ? 570 : 440 : item.height === "large" ? 460 : 340} allowImageExport showTitle={false} />
@@ -173,7 +174,7 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
     <header className="charts-graphs-intro"><div><span className="charts-graphs-eyebrow">YOUR ANALYTICS WORKSPACE</span><h2>Charts &amp; Graphs</h2><p>Build reports around the work and outcomes you want to track.</p></div><button type="button" className="button charts-graphs-create" onClick={() => { setEditing(undefined); setBuilding(true); }}><Plus size={18} /> Create Chart</button></header>
     <div className="charts-graphs-toolbar"><label><input type="checkbox" checked={usePageRange} onChange={event => setUsePageRange(event.target.checked)} /> Use page dates and grouping for dashboard charts</label><button type="button" className="charts-text-button" disabled={loading} onClick={() => setRevision(value => value + 1)}><RotateCw size={16} /> Refresh library</button></div>
     <ErrorBox error={actionError} />{notice && <p className="charts-graphs-notice" role="status">{notice}</p>}
-    {loading && <div className="charts-dashboard-chart-state" role="status">Loading your saved reports…</div>}
+    {loading && <SectionLoader className="charts-dashboard-chart-state" label="Loading your saved reports…" />}
     {!loading && loadError && <ErrorBox error={loadError} retry={() => setRevision(value => value + 1)} />}
     {!loading && !loadError && <>
       <section className="charts-graphs-dashboard" aria-label="Personal chart dashboard"><div className="charts-graphs-section-heading"><div><span>PERSONAL DASHBOARD</span><h3>Your charts</h3></div><small>{cards.length} displayed</small></div>

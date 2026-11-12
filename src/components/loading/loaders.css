@@ -1,0 +1,64 @@
+/* Foundry loading states. Transparent on purpose: no background, border or shadow. */
+.foundry-loader {
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+.foundry-loader-wide {
+  display: flex;
+  justify-content: center;
+}
+.foundry-loader-narrow {
+  display: none;
+  justify-content: center;
+}
+/* Below this the horizontal loader would drop under ~320px; use the icon. */
+@container (max-width: 339px) {
+  .foundry-loader-wide { display: none; }
+  .foundry-loader-narrow { display: flex; }
+}
+/* In a card grid, a section loader stands in for the whole grid, not one card. */
+.browse-grid > .foundry-loader {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+.foundry-loader-page {
+  display: grid;
+  align-content: center;
+  min-height: min(60vh, 520px);
+  padding: 32px 0;
+}
+.foundry-loader-section {
+  padding: 20px 0;
+}
+.foundry-loader-block {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
+/* Centres a loader over a region that already holds its size (e.g. a chart
+ * canvas being drawn), so nothing moves when it disappears. */
+.foundry-loader-overlay-host {
+  position: relative;
+}
+.foundry-loader-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  pointer-events: none;
+}
+.foundry-loader-overlay > .foundry-loader-section {
+  padding: 0;
+}
+.foundry-loader-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  vertical-align: middle;
+}
+.foundry-loader-glyph {
+  display: inline-flex;
+  flex: none;
+}

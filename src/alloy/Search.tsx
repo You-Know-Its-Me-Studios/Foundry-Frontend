@@ -6,6 +6,7 @@ import { ArrowUpRight, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { alloyApi, type SearchResult } from "./api";
 import { humanDate, useResource, useAction } from "./state";
 import { Avatar, ConversationRow, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./search.css";
 
 const categories=[{id:"all",label:"All"},{id:"messages",label:"Messages"},{id:"artifacts",label:"Contributions"},{id:"conversations",label:"Conversations"},{id:"communities",label:"Hubs"},{id:"people",label:"People"}];
@@ -34,7 +35,7 @@ export function SearchScreen() {
       {visible("communities")&&!!result.communities?.length&&<section><h2>Hubs</h2>{result.communities.map(hub=><Link className="alloy-search-simple-row" key={hub.id} to={alloyPath(`/alloy/communities/${hub.id}`)}><span><strong>{hub.name}</strong><small>{hub.description}</small></span><ArrowUpRight size={20} /></Link>)}</section>}
       {visible("people")&&!!result.people.length&&<section><h2>People</h2>{result.people.map(person=><Link className="alloy-search-simple-row" key={person.id} to={alloyPath(`/alloy/messages/new?to=${encodeURIComponent(person.id)}`)}><Avatar person={person} /><span><strong>{person.name}</strong><small>{person.service==="flux"?"AI assistant":person.handle?`@${person.handle}`:""}</small></span><ArrowUpRight size={20} /></Link>)}</section>}
       {!total&&!state.error&&<Empty title="No Matches"><p>Try a different name or phrase.</p></Empty>}
-      {result.next&&<div className="alloy-search-more"><button className="alloy-primary" disabled={paging.pending} onClick={()=>void paging.run(more)}>{paging.pending?"Loading…":"Load More"}</button></div>}
+      {result.next&&<div className="alloy-search-more"><button className="alloy-primary" disabled={paging.pending} onClick={()=>void paging.run(more)}>{paging.pending?<InlineLoader label="Loading…" />:"Load More"}</button></div>}
     </div>}
   </div>;
 }

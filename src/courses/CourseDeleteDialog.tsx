@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ErrorBox, Modal, Pending } from "../components/ui";
 import { courseServices } from "../services/courses";
+import { InlineLoader } from "../components/loading/Loaders";
 
 export function CourseDeleteDialog({ courseId, title, onClose, onDeleted }: { courseId: string; title: string; onClose: () => void; onDeleted: () => void }) {
   const [managed, setManaged] = useState<Awaited<ReturnType<typeof courseServices.manage>>>();
@@ -23,6 +24,6 @@ export function CourseDeleteDialog({ courseId, title, onClose, onDeleted }: { co
     {!managed && !error && <Pending label="Checking course deletion…" />}
     {managed && !managed.deletion.canDelete && <p className="notice" role="status">{managed.deletion.reason || "This course cannot be deleted because its learner or purchase history must be retained."}</p>}
     <ErrorBox error={error} />
-    <div className="actions end"><button type="button" className="button subtle" autoFocus disabled={pending} onClick={onClose}>Cancel</button>{error && <button type="button" className="button subtle" disabled={pending} onClick={() => { setManaged(undefined); setRetry(value => value + 1); }}>Check Again</button>}<button type="button" className="button danger" disabled={pending || !managed?.deletion.canDelete} onClick={() => void remove()}>{pending ? "Deleting…" : "Permanently Delete Course"}</button></div>
+    <div className="actions end"><button type="button" className="button subtle" autoFocus disabled={pending} onClick={onClose}>Cancel</button>{error && <button type="button" className="button subtle" disabled={pending} onClick={() => { setManaged(undefined); setRetry(value => value + 1); }}>Check Again</button>}<button type="button" className="button danger" disabled={pending || !managed?.deletion.canDelete} onClick={() => void remove()}>{pending ? <InlineLoader label="Deleting…" /> : "Permanently Delete Course"}</button></div>
   </Modal>;
 }

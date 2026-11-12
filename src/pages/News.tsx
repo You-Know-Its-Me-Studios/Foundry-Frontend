@@ -3,9 +3,10 @@ import { useNews } from "../app/useNews";
 import { newsService } from "../services/news";
 import { NEWS_TOPICS, newsQuery, type NewsTopic } from "../domain/news";
 import { NewsStory } from "../components/News";
-import { ErrorBox, Pending } from "../components/ui";
+import { ErrorBox } from "../components/ui";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
+import { SectionLoader } from "../components/loading/Loaders";
 import "../news.css";
 export function News() {
   const [params, setParams] = useSearchParams(),
@@ -58,9 +59,7 @@ export function News() {
         ))}
       </div>
       {state.loading && !result && (
-        <p role="status">
-          <Pending label="Loading News…" />
-        </p>
+        <SectionLoader label="Loading News…" />
       )}
       <ErrorBox error={state.error} />
       {state.error && (

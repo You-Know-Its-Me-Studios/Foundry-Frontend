@@ -7,6 +7,7 @@ import { request } from "../services/api";
 import { safeApplicationDestination } from "../domain/application";
 import type { UsageLimit, UsageMetric } from "../domain/usage-limits";
 import { parseUsageLimit, type LimitEvent } from "./events";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./usage.css";
 
 function amount(value: number, unit?: string) {
@@ -66,8 +67,8 @@ export function UsageLimitNotice() {
         const url = new URL(destination, window.location.origin); url.searchParams.set("returnTo", entry.returnTo);
         return <div key={action.label}><a className="button subtle" href={url.pathname + url.search + url.hash} target="_blank" rel="noopener noreferrer">{action.label}</a>{action.detail && <small>{action.detail}</small>}</div>;
       })}</div></>}
-      {!current.actions.length && current.blocked && <p role={checking ? "status" : undefined}>{emptyOptions}</p>}
-      <div className="usage-limit-footer"><button type="button" className="button subtle" disabled={checking} onClick={() => setRevision(value => value + 1)}>{checking ? "Checking…" : "Check Availability"}</button><button type="button" className="button" onClick={close}>Close</button></div>
+      {!current.actions.length && current.blocked && <p role={checking ? "status" : undefined}>{checking ? <InlineLoader label="Checking available options…" /> : emptyOptions}</p>}
+      <div className="usage-limit-footer"><button type="button" className="button subtle" disabled={checking} onClick={() => setRevision(value => value + 1)}>{checking ? <InlineLoader label="Checking…" /> : "Check Availability"}</button><button type="button" className="button" onClick={close}>Close</button></div>
       {error && <p className="field-error" role="alert">{error}</p>}</section>
     </div>
   </Modal>;

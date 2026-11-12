@@ -57,6 +57,7 @@ import {
   type SetupState,
   type SetupStep,
 } from "./state";
+import { InlineLoader, PageLoader, SectionLoader } from "../components/loading/Loaders";
 import "./onboarding.css";
 
 const editable = (step: SetupStep) =>
@@ -244,7 +245,7 @@ function SetupContent() {
             Retry
           </button>
         ) : (
-          <Pending label="Loading Setup…" />
+          <PageLoader label="Loading Setup…" />
         )}
       </div>
     );
@@ -874,7 +875,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       </div>
       <footer className="setup-save-footer">
         <div className="setup-feedback small muted" role="status">
-          {savesDrafts(step) && saving ? "Saving…" : feedback}
+          {savesDrafts(step) && saving ? <InlineLoader label="Saving…" /> : feedback}
         </div>
         <div className="actions">
           {state.steps.findIndex((item) => item.id === step) > 0 && (
@@ -1310,7 +1311,7 @@ function FoundrySetupView({
           Back
         </button>
         <span className="sr-only" role="status">
-          {saving ? "Saving…" : feedback}
+          {saving ? <InlineLoader label="Saving…" /> : feedback}
         </span>
         <button
           className="button"
@@ -1496,7 +1497,7 @@ function SellerSetup({
             Retry
           </button>
         ) : (
-          <Pending label="Loading Seller Setup…" />
+          <SectionLoader label="Loading Seller Setup…" />
         )}
       </>
     );

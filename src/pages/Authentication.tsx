@@ -10,6 +10,7 @@ import { ServiceError } from "../domain/models";
 import { ErrorBox, Field, Pending } from "../components/ui";
 import { AuthenticationFrame, AuthenticationPassword } from "../components/AuthenticationFrame";
 import { authenticationPath, authenticationResultDestination, onboardingPath, safeApplicationDestination } from "../domain/application";
+import { InlineLoader } from "../components/loading/Loaders";
 const providerErrors: Record<string, string> = {
   "oauth-state": "Your sign-in request expired. Please try again.",
   "oauth-cancelled": "Sign-in was canceled.",
@@ -89,13 +90,13 @@ export function Authentication({ register = false }: { register?: boolean }) {
       <button className="button full" disabled={task.pending || appLoading || register && !terms}>{task.pending ? <Pending /> : register ? "Create Account" : "Sign In"}</button>
     </form>
     {application === "alloy" && providerControls}
-    {appLoading && !loadError && <p role="status" className="small muted">Loading Sign-In Options…</p>}
+    {appLoading && !loadError && <p className="small muted"><InlineLoader status label="Loading Sign-In Options…" /></p>}
     {loadError && <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry Sign-In Options</button></>}
     <p className="authentication-alternative">{register ? "Already have an account?" : "New here?"} <Link to={authenticationPath(register ? "/sign-in" : "/register", application, application === "foundry" ? requestedNext : next)}>{register ? "Sign In" : "Create an Account"}</Link></p>
     {application === "foundry" && !register && <details className="authentication-sso-disclosure"><summary>Already Signed In to Alloy?</summary>{ssoControl}</details>}
     {register && <div className="authentication-consent">
       <p>Accounts are for adults aged 18 and older. {terms && terms.statement.split(/(Terms of Service|Community Guidelines)/).map((part, index) => part === "Terms of Service" ? <Link key={index} to={terms.url}>{part}</Link> : part === "Community Guidelines" ? <Link key={index} to="/guidelines">{part}</Link> : part)} See our <Link to="/privacy">Privacy Policy</Link>.</p>
-      {!terms && !termsError && <p role="status">Loading the Terms of Service…</p>}
+      {!terms && !termsError && <p><InlineLoader status label="Loading the Terms of Service…" /></p>}
       {termsError && <><ErrorBox error={termsError} /><button type="button" className="button subtle" onClick={reloadTerms}>Retry Terms of Service</button></>}
     </div>}
   </AuthenticationFrame>;

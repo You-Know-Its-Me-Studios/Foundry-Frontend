@@ -7,6 +7,7 @@ import { ErrorBox } from "../components/ui";
 import { courseServices, courseFileUrl } from "../services/courses";
 import type { CourseData } from "../domain/courses";
 import { usePublicApiBase } from "../app/publicPresentation";
+import { SectionLoader } from "../components/loading/Loaders";
 export function useCourseFileSource() { const apiBase = usePublicApiBase(); return (courseId: string, fileId: string, version?: number, preview = false) => courseFileUrl(courseId, fileId, version, preview, apiBase); }
 export const difficultyLabel = (value?: CourseData["difficulty"]) => value === "beginner" ? "Beginner" : value === "intermediate" ? "Intermediate" : value === "advanced" ? "Advanced" : undefined;
 export function CourseThumbnail({
@@ -35,7 +36,7 @@ export function CourseDownloads({ courseId, ids, version, preview = false, title
   const fileSource = useCourseFileSource();
   const state = useExpansion(`course-downloads:${courseId}:${version}:${preview}:${ids.join(",")}`, () => Promise.all(ids.map(id => courseServices.file(courseId, id, version, preview))));
   if (!ids.length) return null;
-  return <section className="course-downloads"><h3>{title}</h3><ErrorBox error={state.error} />{state.error && <button className="text-link" onClick={() => void state.refresh()}>Retry</button>}{state.loading && !state.data && <p role="status">Loading Files…</p>}<ul>{state.data?.filter(file => includeVideos || !file.mime.startsWith("video/")).map(file => <li key={file.id}><a href={fileSource(courseId, file.id, version, preview)}><File size={18} aria-hidden="true" /><span>{names[file.id] || file.name}</span></a><span className="muted small">{new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(file.size / (file.size >= 1_000_000 ? 1_000_000 : file.size >= 1_000 ? 1_000 : 1))} {file.size >= 1_000_000 ? "MB" : file.size >= 1_000 ? "KB" : "B"}</span><a href={fileSource(courseId, file.id, version, preview)} className="icon-button" aria-label={`Download ${names[file.id] || file.name}`}><DownloadSimple size={17} aria-hidden="true" /></a></li>)}</ul></section>;
+  return <section className="course-downloads"><h3>{title}</h3><ErrorBox error={state.error} />{state.error && <button className="text-link" onClick={() => void state.refresh()}>Retry</button>}{state.loading && !state.data && <SectionLoader label="Loading Files…" />}<ul>{state.data?.filter(file => includeVideos || !file.mime.startsWith("video/")).map(file => <li key={file.id}><a href={fileSource(courseId, file.id, version, preview)}><File size={18} aria-hidden="true" /><span>{names[file.id] || file.name}</span></a><span className="muted small">{new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(file.size / (file.size >= 1_000_000 ? 1_000_000 : file.size >= 1_000 ? 1_000 : 1))} {file.size >= 1_000_000 ? "MB" : file.size >= 1_000 ? "KB" : "B"}</span><a href={fileSource(courseId, file.id, version, preview)} className="icon-button" aria-label={`Download ${names[file.id] || file.name}`}><DownloadSimple size={17} aria-hidden="true" /></a></li>)}</ul></section>;
 }
 export function CourseVideo({ courseId, fileId, version, preview = false, label }: { courseId: string; fileId: string; version: number; preview?: boolean; label: string }) {
   const fileSource = useCourseFileSource();

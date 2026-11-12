@@ -193,6 +193,13 @@
   background: var(--nav);
   border-radius: 8px;
 }
+/* Holds the preview's space while it loads, without the frame's fill. */
+.work-sample-image.work-sample-loading,
+.portfolio-work .work-sample-image.work-sample-loading {
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
 .portfolio-work h3 {
   font-size: 24px;
   margin-top: 16px;

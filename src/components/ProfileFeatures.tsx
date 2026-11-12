@@ -43,6 +43,7 @@ import {
   Tags,
   UploadField,
 } from "./ui";
+import { LoadingIcon } from "./loading/Loaders";
 export const categoryOptions = PROJECT_CATEGORIES.map(([value, label]) => ({
   value,
   label,
@@ -1228,7 +1229,7 @@ export function WorkSampleMedia({ item }: { item: PortfolioItem }) {
   const data = mergeView(base, related.data);
   if (!item.mediaId) return null;
   const media = data.media.find(m => m.id === item.mediaId);
-  if (!media) return related.error ? <ErrorBox error={related.error} retry={() => void related.refresh()} /> : <span className="work-sample-image" role="status" aria-busy={related.loading || !related.data}>{related.loading || !related.data ? "Loading preview…" : "Preview unavailable"}</span>;
+  if (!media) return related.error ? <ErrorBox error={related.error} retry={() => void related.refresh()} /> : related.loading || !related.data ? <span className="work-sample-image work-sample-loading" role="status" aria-busy="true"><LoadingIcon size={64} /><span className="sr-only">Loading preview…</span></span> : <span className="work-sample-image" role="status">Preview unavailable</span>;
   return media.mime.startsWith("image/") ? (
     <MediaImage
       mediaId={item.mediaId}

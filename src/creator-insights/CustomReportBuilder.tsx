@@ -10,6 +10,7 @@ import type {
   CatalogFilter, ChartConfig, DatasetCatalog, PreviewResult, ReportAggregation,
   ReportCatalog, ReportFilter, ReportInterval, ReportVisualization, SavedReport,
 } from "./custom-report-types";
+import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 import "./custom-report-builder.css";
 
 type BuilderProps = {
@@ -217,13 +218,13 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
     })} /><span>{value.label}</span></label>)}</div> :
     <input aria-label={`Filter ${index + 1} values`} value={filter.values.join(", ")} onChange={event => changeFilter(index, row => ({ ...row, values: event.target.value.split(",").map(value => value.trim()).filter(Boolean) }))} placeholder="Value" />;
 
-  if (catalogLoading) return <p role="status" className="custom-report-state">Loading report builder…</p>;
+  if (catalogLoading) return <SectionLoader label="Loading report builder…" />;
   if (catalogError) return <div role="alert" className="custom-report-state">{catalogError} <button type="button" className="button subtle small" onClick={() => setCatalogRevision(value => value + 1)}>Retry</button></div>;
   if (!catalog || !dataset || !config) return <p className="custom-report-state">No report datasets are available.</p>;
   return <form className="custom-report-builder" onSubmit={event => void save(event)}>
     <div className="custom-report-builder-top">
       <div><span className="custom-report-eyebrow">CUSTOM REPORT</span><h2>{initial ? "Edit report" : "Create chart"}</h2></div>
-      <div className="custom-report-top-actions"><button type="button" className="button subtle" onClick={onCancel}>Cancel</button><button type="submit" className="button" disabled={saving || !!issue || !name.trim()}>{saving ? "Saving…" : initial ? "Save changes" : "Save report"}</button></div>
+      <div className="custom-report-top-actions"><button type="button" className="button subtle" onClick={onCancel}>Cancel</button><button type="submit" className="button" disabled={saving || !!issue || !name.trim()}>{saving ? <InlineLoader label="Saving…" /> : initial ? "Save changes" : "Save report"}</button></div>
     </div>
     {saveError && <p role="alert" className="custom-report-error">{saveError}</p>}
     <div className="custom-report-builder-grid">

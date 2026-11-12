@@ -8,6 +8,7 @@ import { readData, type DataPage, type DataQuery, type DataScope } from "../serv
 import { workspaceServices } from "../services/workspace";
 import { AppContext, useApp } from "./state";
 import { useExpansion } from "./expansion";
+import { PageLoader } from "../components/loading/Loaders";
 
 const arrays = ["profiles", "projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "notifications", "media", "reports", "blockedPeople"] as const;
 export function mergeView(base: ViewData, related?: Partial<ViewData>): ViewData {
@@ -78,7 +79,7 @@ export function ScopedData({ scope, query = {}, enabled = true, children, wait =
   const error = active ? state.error : undefined, pages = scoped?.pages, counts = scoped?.counts;
   const route = useMemo(() => ({ loading, refreshing, hasData: scoped !== undefined, error, refresh, pages: pages || {}, counts }), [loading, refreshing, scoped, error, refresh, pages, counts]);
   return <AppContext.Provider value={value}><DataContext.Provider value={route}>
-    {wait && active && !scoped ? <div className="container section" aria-busy={state.loading}><p role={state.error ? "alert" : "status"}>{state.error?.message || "Loading…"}</p>{state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}</div> : children}
+    {wait && active && !scoped ? <div className="container section" aria-busy={state.loading}>{state.error ? <p role="alert">{state.error.message}</p> : <PageLoader label="Loading page…" />}{state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}</div> : children}
   </DataContext.Provider></AppContext.Provider>;
 }
 

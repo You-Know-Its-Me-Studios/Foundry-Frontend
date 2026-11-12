@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { request } from "../services/api";
 import { routePattern } from "../app/activityRoute";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./feedback.css";
 
 type FeedbackKind = "bug" | "usability" | "feature";
@@ -65,7 +66,7 @@ export function FeedbackButton() {
         {error && <p role="alert" className="feedback-error">{error}</p>}
         <div className="feedback-dialog-actions">
           <button type="button" onClick={() => setOpen(false)} disabled={busy}>Cancel</button>
-          <button type="submit" disabled={busy}>{busy ? "Sending…" : "Send Feedback"}</button>
+          <button type="submit" disabled={busy}>{busy ? <InlineLoader label="Sending…" /> : "Send Feedback"}</button>
         </div>
       </form>
     </dialog>

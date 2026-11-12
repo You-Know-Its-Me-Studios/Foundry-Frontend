@@ -4,6 +4,7 @@ import { ErrorBox } from "../components/ui";
 import { CheckField, TextField, type EditorFields } from "./CourseEditorFields";
 import { CoursePricingFields } from "./CoursePricingFields";
 import { courseIssueText } from "./courseFormErrors";
+import { InlineLoader } from "../components/loading/Loaders";
 
 const confirmations = new Set(["rightsAttested", "testedAttested", "outcomeCompleteAttested", "updateMessage"]);
 
@@ -27,6 +28,6 @@ export function CoursePublish({ course, checklist, checking, checkError, retry, 
       <CheckField path="outcomeCompleteAttested" label="The promised instruction and learning outcomes are complete." required checked={data.outcomeCompleteAttested} change={outcomeCompleteAttested => change(current => ({ ...current, outcomeCompleteAttested }))} error={error("outcomeCompleteAttested")} />
       {!!course.publishedVersion && <TextField path="updateMessage" label="What Changed" required area hint="Tell existing learners what changed in this version." value={data.updateMessage} change={updateMessage => change(current => ({ ...current, updateMessage }))} error={error("updateMessage")} />}
     </section>
-    <div className="course-publish-action"><button type="button" className="button primary" disabled={pending || !!blocked} onClick={publish}>{pending ? "Publishing…" : course.publishedVersion ? "Publish Changes" : "Publish Course"}<ArrowRight size={17} aria-hidden="true" /></button>{blocked && <p className="small muted" role="status">{blocked}</p>}</div>
+    <div className="course-publish-action"><button type="button" className="button primary" disabled={pending || !!blocked} onClick={publish}>{pending ? <InlineLoader label="Publishing…" /> : course.publishedVersion ? "Publish Changes" : "Publish Course"}<ArrowRight size={17} aria-hidden="true" /></button>{blocked && <p className="small muted" role="status">{blocked}</p>}</div>
   </div>;
 }

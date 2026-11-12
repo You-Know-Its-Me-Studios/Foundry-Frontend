@@ -10,6 +10,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import type { Project } from "../domain/models";
 import { enumLabel } from "../domain/labels";
 import { Badge, Empty, ErrorBox, Field, Modal, Pending } from "./ui";
+import { SectionLoader } from "./loading/Loaders";
 
 export function InterestAction({ project, autoOpen = true }: { project: Project; autoOpen?: boolean }) {
   const { services } = useApp(),
@@ -93,7 +94,7 @@ function InterestListBody({ projectId, direction = "all", onPage }: { projectId?
           ? e.personId === person.id
           : e.personId !== person.id)),
   );
-  if (state.loading) return <p role="status">Loading Expressions of Interest...</p>;
+  if (state.loading) return <SectionLoader label="Loading Expressions of Interest…" />;
   if (state.error && !items.length) return <><ErrorBox error={state.error} /><button type="button" className="button subtle" onClick={() => void state.refresh()}>Retry Expressions of Interest</button></>;
   if (!items.length)
     return (

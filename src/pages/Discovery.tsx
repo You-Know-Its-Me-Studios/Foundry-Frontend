@@ -61,6 +61,7 @@ import {
   PersonCard,
   ProjectCard,
 } from "../components/ui";
+import { InlineLoader } from "../components/loading/Loaders";
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
   const [params, setParams] = useSearchParams();
@@ -550,7 +551,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
             <div className="browse-result-count">
               <span>
                 {pending
-                  ? "Finding matches…"
+                  ? <InlineLoader size={18} label="Finding matches…" />
                   : result
                     ? `${result.total} ${isDemoMode ? (people ? "people" : "projects") : people ? (result?.total === 1 ? "Person" : "People") : result?.total === 1 ? "Project" : "Projects"}`
                     : ""}

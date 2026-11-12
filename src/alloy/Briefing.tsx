@@ -45,7 +45,7 @@ export function HubBriefing({ community, controls, purpose, visitId }: { communi
   return <section className="alloy-briefing" aria-labelledby="hub-briefing-heading">
     <header className="alloy-briefing-heading"><div><h1 id="hub-briefing-heading">Briefing</h1><p className="alloy-briefing-lead">What’s moving, what’s blocked, and where your help matters.</p>{purpose && <p>{purpose}</p>}</div>{controls}</header>
     <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-    {state.loading && !state.data ? <Loading label="Opening Briefing…" /> : state.data && <>
+    {state.loading && !state.data ? <Loading page label="Opening Briefing…" /> : state.data && <>
       <div className="alloy-briefing-grid">{sections.map(([key, title, empty]) => {
         const entries = key === "catchUp" ? catchUp.data?.sections.catchUp || [] : state.data!.sections[key];
         const showAll = expanded.includes(key), visible = showAll ? entries : entries.slice(0, 3);

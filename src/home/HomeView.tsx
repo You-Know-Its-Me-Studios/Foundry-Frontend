@@ -22,6 +22,7 @@ import {
   Pause,
   Stack,
 } from "@phosphor-icons/react";
+import { SectionLoader } from "../components/loading/Loaders";
 
 /** Owned example audio and illustrative feedback, never a live member workspace. */
 function CollaborationExample() {
@@ -189,7 +190,7 @@ export type HomePeopleState =
   | { status: "error"; retry?: () => void }
   | { status: "populated"; content: ReactNode };
 export function HomePeople({ state }: { state: HomePeopleState }) {
-  if (state.status === "loading") return <p role="status">Loading People…</p>;
+  if (state.status === "loading") return <SectionLoader label="Loading People…" />;
   if (state.status === "empty")
     return (
       <p>

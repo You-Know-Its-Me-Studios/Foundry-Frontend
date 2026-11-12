@@ -75,6 +75,7 @@ import {
   TermsSummary,
   Unavailable,
 } from "../components/ui";
+import { SectionLoader } from "../components/loading/Loaders";
 export function ProjectDetail() {
   const { projectId } = useParams();
   const { data } = useApp();
@@ -647,7 +648,7 @@ function InviteForm({ person, onClose, onPage }: { person: Profile; onClose: () 
   const [message, setMessage] = useState("");
   const selectedRoleId = roles.some(role => role.id === roleId) ? roleId : roles[0]?.id || "";
   const selected = roles.find((r) => r.id === selectedRoleId);
-  if (state.loading || state.error) return <Modal title={`Invite ${person.name.split(" ")[0]} to a Project`} onClose={onClose} wide><ErrorBox error={state.error} />{state.loading && <p role="status">Loading Project Choices...</p>}{state.error && <button type="button" className="button subtle" onClick={() => void state.refresh()}>Retry Project Choices</button>}</Modal>;
+  if (state.loading || state.error) return <Modal title={`Invite ${person.name.split(" ")[0]} to a Project`} onClose={onClose} wide><ErrorBox error={state.error} />{state.loading && <SectionLoader label="Loading Project Choices…" />}{state.error && <button type="button" className="button subtle" onClick={() => void state.refresh()}>Retry Project Choices</button>}</Modal>;
   return (
     <Modal
       title={`Invite ${person.name.split(" ")[0]} to a Project`}

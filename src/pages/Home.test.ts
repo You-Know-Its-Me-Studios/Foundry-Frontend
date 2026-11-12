@@ -264,6 +264,12 @@ it("keeps the actual server people markup identical to the initial client state"
   const server = document.createElement("div");
   server.innerHTML = renderToString(createElement(MemoryRouter, {}, createElement(HomeDocument)));
   await render();
-  expect(container.querySelector(".foundry-home-people")?.innerHTML).toBe(server.querySelector(".foundry-home-people")?.innerHTML);
+  // The loading artwork's clip-path ids come from useId, which differs between a
+  // server render and a fresh (non-hydrating) client root; hydration reuses them.
+  // The DOM and the server also serialize inline styles with different spacing.
+  const markup = (html?: string) => html
+    ?.replace(/(flh-|foundry-rock-)[A-Za-z0-9_]+/g, "$1id")
+    .replace(/style="([^"]*)"/g, (_, style: string) => `style="${style.replace(/\s+/g, "").replace(/;$/, "")}"`);
+  expect(markup(container.querySelector(".foundry-home-people")?.innerHTML)).toBe(markup(server.querySelector(".foundry-home-people")?.innerHTML));
   expect(container.querySelector(".foundry-home-people [role=status]")?.textContent).toBe("Loading People…");
 });

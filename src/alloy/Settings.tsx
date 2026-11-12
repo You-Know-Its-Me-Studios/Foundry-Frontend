@@ -18,6 +18,7 @@ import {
 } from "./state";
 import { Avatar, ErrorNotice, Loading, PageTitle, Select } from "./ui";
 import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./settings.css";
 
 export type SettingsSection =
@@ -70,7 +71,7 @@ function ProfileSettings() {
           <p>Your name and photo in Alloy and on Foundry.</p>
         </div>
         <p className="alloy-settings-status" role="status">
-          {busy ? "Saving…" : saved && <><CheckCircle size={19} weight="fill" />{saved}</>}
+          {busy ? <InlineLoader label="Saving…" /> : saved && <><CheckCircle size={19} weight="fill" />{saved}</>}
         </p>
       </header>
       <ProfilePhotoField
@@ -104,7 +105,7 @@ function ProfileSettings() {
           onChange={(event) => { setName(event.target.value); setNameError(""); setSaved(""); }}
         />
         <button className="alloy-primary" disabled={busy || next.length < 2 || next === person.name} aria-busy={save.pending || undefined}>
-          {save.pending ? "Saving…" : "Save Display Name"}
+          {save.pending ? <InlineLoader label="Saving…" /> : "Save Display Name"}
         </button>
         {nameError && <p id="alloy-profile-name-error" className="alloy-field-error" role="alert">{nameError}</p>}
       </form>
@@ -326,7 +327,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
         }}
       />
       {!settings.ready ? (
-        !settings.error && <Loading label="Loading Your Alloy Settings…" />
+        !settings.error && <Loading page label="Loading Your Alloy Settings…" />
       ) : (
         <>
           {section === "appearance" && (

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SectionLoader } from "../components/loading/Loaders";
 
 type ChartOption = Record<string, unknown>;
 type ChartInstance = {
@@ -84,6 +85,6 @@ export function AnalyticsChart({ title, description, option, onSelect, height = 
   return <figure className="creator-chart" aria-label={title}>
     <figcaption><strong>{title}</strong><span className="sr-only">{description}</span></figcaption>
     {failure ? <div className="creator-analytics-chart-failure" role="alert"><p>{failure}</p><button type="button" className="button subtle small" onClick={() => { setReady(false); setFailure(""); setAttempt(value => value + 1); }}>Retry chart</button></div> :
-      <><div ref={host} style={{ height }} role="img" aria-label={`${title}. ${description}`} />{!ready && <p className="creator-analytics-chart-loading" role="status">Loading chart…</p>}</>}
+      <div className="foundry-loader-overlay-host"><div ref={host} style={{ height }} role="img" aria-label={`${title}. ${description}`} />{!ready && <div className="foundry-loader-overlay"><SectionLoader label="Loading chart…" /></div>}</div>}
   </figure>;
 }

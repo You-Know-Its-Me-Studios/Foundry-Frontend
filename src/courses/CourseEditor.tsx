@@ -4,7 +4,7 @@ import { useBlocker, useLocation, useParams, useSearchParams } from "react-route
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
-import { Badge, ErrorBox, Modal, Pending } from "../components/ui";
+import { Badge, ErrorBox, Modal } from "../components/ui";
 import { ServiceError } from "../domain/models";
 import type { CourseArea, CourseChecklist, CourseData, CourseFile, CourseIssue } from "../domain/courses";
 import { courseServices } from "../services/courses";
@@ -27,6 +27,7 @@ import "./foundry-learning.css";
 import "./course-authoring.css";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
 import { trackWorkflow } from "../app/siteActivity";
+import { InlineLoader, PageLoader } from "../components/loading/Loaders";
 
 const areas = [{ id: "lessons", label: "Lessons", icon: BookOpen }, { id: "course-page", label: "Course Page", icon: Browser }, { id: "publish", label: "Publish", icon: RocketLaunch }] as const;
 const areaFor = (path: string): CourseArea => /^(lessons|sections|exercises|assessments|outlineOrder|materialIds|downloadIds|downloadNames)\b/.test(path) ? "lessons" : /^(pricing|reuse|attribution|rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(path) ? "publish" : "course-page";
@@ -102,7 +103,7 @@ function CourseEditorBody({id,profileId}:{id:string;profileId:string}){
  async function publishCourse(){setPublishing(true);try{if(uploading)throw new Error("Wait for the current files to finish uploading and attaching.");const saved=await editor.flush();const result=await validateForm(saved.data,latest.current||saved.data);setChecklist(result);setIssues(result.issues);if(result.issues.length){jump(result.issues[0].path);return;}try{await courseServices.publish(id,saved.revision,saved.data.updateMessage);}catch(cause){if(sellingRequirementsOf(cause)){setSellingOpen(true);return;}throw cause;}await editor.reload(true);setNotice("Course published. Learners now see this version.");}finally{setPublishing(false);}}
  function requestMedia(kind:CourseMediaKind){return new Promise<string|string[]|undefined>(resolve=>{pickerRef.current?.resolve(undefined);setPicker({kind,resolve});});}
  function closePicker(fileId?:string|string[]){picker?.resolve(fileId);setPicker(undefined);}
- if(editor.loading||options.loading)return <div className="course-editor-opening"><Pending label="Opening Course Workspace…"/></div>;
+ if(editor.loading||options.loading)return <div className="course-editor-opening"><PageLoader label="Opening Course Workspace…" /></div>;
  if(!editor.form||!editor.course||!options.data)return <div className="course-editor-opening"><ErrorBox error={editor.error||options.error}/><button className="button subtle" onClick={()=>{void editor.reload().catch(()=>undefined);void options.refresh();}}>Retry</button></div>;
  const data=editor.form,course=editor.course;
  const failure=error||(editor.error?courseFormError(editor.error):undefined);
@@ -122,7 +123,7 @@ function CourseEditorBody({id,profileId}:{id:string;profileId:string}){
    </div>
    <div className="course-workspace-header-actions">
     <div className="course-preview-control"><button type="button" className="button subtle" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(()=>preview(previewKind,selectedAssessment||selectedLesson))}><Eye size={17} aria-hidden="true"/>{previewLabel}</button><CourseWorkspaceMenu label="Other preview options" compact><button type="button" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(()=>preview("course"))}>Preview Full Course</button><button type="button" disabled={pending||uploading||!!editor.conflict} onClick={()=>void run(()=>preview("listing"))}>Preview Listing Card</button></CourseWorkspaceMenu></div>
-    <button type="button" className="button primary" disabled={pending||editor.saving||!!editor.conflict} onClick={()=>void run(saveDraft)}>{editor.saving?"Saving…":"Save Draft"}</button>
+    <button type="button" className="button primary" disabled={pending||editor.saving||!!editor.conflict} onClick={()=>void run(saveDraft)}>{editor.saving?<InlineLoader label="Saving…" />:"Save Draft"}</button>
    </div>
   </header>
   <div className="course-workspace-layout">

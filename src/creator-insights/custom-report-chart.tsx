@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChartConfig, PreviewResult, PreviewSeries } from "./custom-report-types";
+import { SectionLoader } from "../components/loading/Loaders";
 
 type ChartInstance = {
   setOption(option: Record<string, unknown>, notMerge?: boolean): void;
@@ -240,7 +241,7 @@ export function ReportChart({ config, preview, title, height = 440, allowImageEx
     {(showTitle || allowImageExport && ready && hasValues && !error) && <figcaption>{showTitle && <strong>{title}</strong>}{allowImageExport && ready && hasValues && !error && <button type="button" className="button subtle small" onClick={exportImage}>Export PNG</button>}</figcaption>}
     {error ? <div className="custom-report-chart-message" role="alert">{error} <button type="button" className="button subtle small" onClick={() => { setReady(false); setError(""); setRetry(value => value + 1); }}>Retry</button></div>
       : preview.coverage.status === "unavailable" || !hasValues ? <p className="custom-report-chart-message">{preview.coverage.note || "No recorded results for this report."}</p>
-      : <><div ref={host} style={{ height }} role="img" aria-label={description} />{!ready && <p role="status" className="custom-report-chart-message">Loading chart…</p>}</>}
+      : <div className="foundry-loader-overlay-host"><div ref={host} style={{ height }} role="img" aria-label={description} />{!ready && <div className="foundry-loader-overlay"><SectionLoader label="Loading chart…" /></div>}</div>}
     {separatePrevious && preview.comparison && <div className="custom-report-comparison"><ReportChart
       config={{ ...config, comparison: "none" }}
       preview={{ categories: preview.comparison.categories, categoryKeys: preview.comparison.categoryKeys, series: preview.comparison.series,

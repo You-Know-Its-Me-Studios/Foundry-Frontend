@@ -57,6 +57,7 @@ import {
   Pending,
   Unavailable,
 } from "../components/ui";
+import { InlineLoader } from "../components/loading/Loaders";
 export function WorkspaceProjects() {
   const { data } = useApp();
   const person = usePerson()!;
@@ -327,7 +328,7 @@ export function Settings() {
       return saved;
     }, "Profile saved.");
   const saveFooter = tab !== "account" ? <div className="account-save-footer">
-    <span className="muted small" role="status">{task.pending ? "Saving profile…" : profileDirty ? "Unsaved changes" : "All changes saved"}</span>
+    <span className="muted small" role="status">{task.pending ? <InlineLoader label="Saving profile…" /> : profileDirty ? "Unsaved changes" : "All changes saved"}</span>
     <div className="actions">
       {params.get("returnTo") && <Link className="text-link" to={safeReturnPath(params.get("returnTo"), "/workspace")}>{/^\/projects\/[^/]+\/roles\/[^/?#]+/.test(params.get("returnTo") || "") ? "Return to Your Application" : "Return to Your Task"}</Link>}
       <Link className="text-link" to={`/people/${person.id}`}>View Profile</Link>

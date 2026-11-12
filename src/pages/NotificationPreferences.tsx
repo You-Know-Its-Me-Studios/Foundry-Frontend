@@ -9,6 +9,7 @@ import {
 import { DataState } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
 import { AccountPage } from "../app/AccountLayout";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./foundry-workspace.css";
 
 const groups = [
@@ -170,7 +171,7 @@ export function PreferencesForm({
             className="notification-save-button"
             disabled={pending || !dirty}
           >
-            {pending ? "Saving…" : "Save preferences"}
+            {pending ? <InlineLoader label="Saving…" /> : "Save preferences"}
           </button>
         </div>
       </footer>

@@ -9,6 +9,7 @@ import {
 } from "../services/portfolioDestination";
 import { Badge, Confirm, ErrorBox, Field, Pending } from "./ui";
 import { PageNavigation } from "./PageNavigation";
+import { SectionLoader } from "./loading/Loaders";
 
 export function PortfolioDestination({
   onSaved,
@@ -83,7 +84,7 @@ export function PortfolioDestination({
         </p>
       )}
       {state.loading && !value && (
-        <Pending label="Loading Portfolio Destination…" />
+        <SectionLoader label="Loading Portfolio Destination…" />
       )}
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
       {value && (

@@ -20,6 +20,7 @@ import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
 import { Learning } from "../pages/Learning";
 import { RESOURCE_TYPES } from "../domain/learning";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
@@ -180,7 +181,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
               disabled={pending}
               onClick={() => void create()}
             >
-              {pending ? "Creating…" : "Create Course"}
+              {pending ? <InlineLoader label="Creating…" /> : "Create Course"}
             </button>
           </>
         }

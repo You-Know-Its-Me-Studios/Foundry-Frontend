@@ -14,6 +14,7 @@ import type { PortfolioResolution } from "../services/portfolioDestination";
 import { publicRedirect } from "../domain/public-redirect";
 import { brandedTitle } from "../domain/page-title";
 import { Avatar, Badge, ErrorBox } from "../components/ui";
+import { PageLoader } from "../components/loading/Loaders";
 
 // Custom domains do not initialize the Foundry session or call private APIs.
 export function CustomPortfolio() {
@@ -73,7 +74,7 @@ export function CustomPortfolio() {
       ) : data?.destination && !site ? (
         <><h1>Portfolio Destination</h1>{target ? <><p>Continue to the current portfolio destination.</p><a className="button" href={target}>Open Portfolio Destination</a></> : <><p>This portfolio destination is unavailable.</p><a className="button" href="https://joinfoundry.xyz">Foundry Home</a></>}</>
       ) : !site || !person ? (
-        <p role="status">Loading Portfolio…</p>
+        <PageLoader label="Loading Portfolio…" />
       ) : (
         <>
           <header className="portfolio-header"><p className="eyebrow">{person.name} · Portfolio</p><h1>{site.title}</h1><p>{site.summary}</p>{site.demo && <Badge>Demo</Badge>}<div className="actions"><a className="button" href={`https://joinfoundry.xyz/people/${person.id}`}>View Foundry Profile</a>{site.contactUrl && <a className="button subtle" href={site.contactUrl} rel="noreferrer" target="_blank">Contact</a>}</div></header>

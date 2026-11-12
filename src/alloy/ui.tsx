@@ -26,6 +26,7 @@ import { useState } from "react";
 import type { Community, Conversation, Home, Person } from "./api";
 import { humanDate } from "./state";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { PageLoader, SectionLoader } from "../components/loading/Loaders";
 import { hasCommandModifier } from "../app/keyboardShortcuts";
 
 export function Status({ value }: { value: string }) {
@@ -402,13 +403,10 @@ export function ErrorNotice({
     </div>
   ) : null;
 }
-export function Loading({ label = "Opening Alloy…" }: { label?: string }) {
-  return (
-    <div className="alloy-empty" role="status">
-      <span className="alloy-loading" />
-      {label}
-    </div>
-  );
+/** `page` when a whole screen is loading; otherwise a section-sized loader
+ * that falls back to the icon in narrow spaces such as the room sidebar. */
+export function Loading({ label = "Opening Alloy…", page = false }: { label?: string; page?: boolean }) {
+  return page ? <PageLoader label={label} /> : <SectionLoader label={label} />;
 }
 /** A content-area placeholder sized like a page, used while the screen's own
  * context is not yet known. Navigation around it stays usable. */

@@ -26,6 +26,7 @@ import {
   PageHead,
   Pending,
 } from "../components/ui";
+import { InlineLoader } from "../components/loading/Loaders";
 
 type Draft = Pick<
   PortfolioSite,
@@ -180,7 +181,7 @@ function PortfolioEditor() {
     <AccountPage title={id === "new" ? "Create Your Portfolio" : "Edit Your Portfolio"} body="Build and refine your public portfolio, then review and choose when to publish." className="portfolio-editor" actions={<Badge>{state.data?.draft ? "Unpublished Changes" : state.data?.state || "New Draft"}</Badge>} footer={form ? (
             <div className="portfolio-save-footer">
               <button className="button subtle" disabled={task.pending || !!sample || step === 0} onClick={() => void save(step - 1)}>Previous</button>
-              <span className="muted small" role="status">{task.pending ? "Saving…" : changed ? "Unsaved changes" : "All changes saved"}</span>
+              <span className="muted small" role="status">{task.pending ? <InlineLoader label="Saving…" /> : changed ? "Unsaved changes" : "All changes saved"}</span>
               <button
                 className="button subtle"
                 disabled={task.pending || !!sample}

@@ -13,6 +13,7 @@ import { HomeHero } from "../home/HomeHero";
 import { NextSteps } from "../onboarding/NextSteps";
 import { isDemoMode } from "../services/api";
 import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
+import { SectionLoader } from "../components/loading/Loaders";
 
 export function Home() {
   const { data, services, mfaChallenge } = useApp(),
@@ -95,9 +96,7 @@ export function Home() {
             </button>
           </div>
         ) : route.loading && !featured.length ? (
-          <p className="foundry-home-load-state" role="status">
-            Loading Projects…
-          </p>
+          <SectionLoader className="foundry-home-loading" label="Loading Projects…" />
         ) : featured.length ? (
           <Carousel
             className="foundry-project-carousel"

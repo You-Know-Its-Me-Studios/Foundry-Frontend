@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useExpansion } from "../app/expansion";
 import { readData } from "../services/data";
 import { useFieldControl } from "./ui";
+import { InlineLoader } from "./loading/Loaders";
 
 /** Bounded member lookup; opening a form does not download the member directory. */
 export function PersonSelect({ value, onChange, exclude, required = false, disabled = false }: { value: string; onChange: (id: string) => void; exclude?: string; required?: boolean; disabled?: boolean }) {
@@ -18,7 +19,7 @@ export function PersonSelect({ value, onChange, exclude, required = false, disab
       <option value="">Choose a Member</option>{[...choices.values()].map(person => <option key={person.id} value={person.id}>{person.name} · @{person.handle}</option>)}
     </select>
     {(state.error || selected.error) && <><p role="alert">{(state.error || selected.error)?.message}</p><button type="button" className="text-link" onClick={() => void state.refresh()}>Retry Member Search</button></>}
-    {state.loading && <p role="status">Loading Members...</p>}
+    {state.loading && <p><InlineLoader status label="Loading Members…" /></p>}
     {pagination && pagination.total > pagination.pageSize && <div className="actions"><button type="button" className="text-link" disabled={state.loading || page <= 1} onClick={() => setPage(page - 1)}>Previous Members</button><span>Page {page} of {Math.ceil(pagination.total / pagination.pageSize)}</span><button type="button" className="text-link" disabled={state.loading || page * pagination.pageSize >= pagination.total} onClick={() => setPage(page + 1)}>More Members</button></div>}
   </div>;
 }

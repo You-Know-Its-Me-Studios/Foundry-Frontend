@@ -73,6 +73,7 @@ import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
+import { InlineLoader } from "../components/loading/Loaders";
 
 export { useAlloyUnread, AlloyUnreadBridge } from "./state";
 /** Foundry owns files, templates, analytics and account management. Older Alloy
@@ -165,7 +166,7 @@ function HubSelector({ hubs, selected, next, loading, loadMore }: { hubs: Commun
   const choices = [...new Map([...hubs, ...(selected && selected.joined !== false ? [selected] : [])].map(hub => [hub.id, hub])).values()];
   return <div className="alloy-hub-selector">
     <button type="button" className="alloy-hub-trigger" aria-label={selected ? `Switch Hub: ${selected.name}` : "Switch Hub"} aria-haspopup="menu" aria-expanded={!!anchor} onClick={event => { const trigger = event.currentTarget; setAnchor(current => current ? null : trigger); }} onKeyDown={event => { if (event.key === "ArrowDown") { event.preventDefault(); setAnchor(event.currentTarget); } }}><Stack size={20} /><span>{selected?.name || "Your Hubs"}</span>{!!selected?.unread && <span className="alloy-hub-unread" aria-label={`${selected.unread} Unread`}>{selected.unread > 99 ? "99+" : selected.unread}</span>}<CaretDown size={16} /></button>
-    <ActionPopover anchor={anchor} title="Your Hubs" close={() => setAnchor(null)} menu placement="bottom" width={310} className="alloy-hub-menu" topLayer><h2>Your Hubs</h2><nav aria-label="Switch Hub">{choices.map(hub => <Link key={hub.id} role="menuitem" tabIndex={-1} to={alloyPath(`/alloy/communities/${hub.id}`)} aria-current={hub.id === selected?.id ? "page" : undefined}><span><strong>{hub.name}</strong><small>{spaceTypeLabel(hub.template)}</small></span>{!!hub.unread && <span className="alloy-hub-unread" aria-label={`${hub.unread} Unread`}>{hub.unread > 99 ? "99+" : hub.unread}</span>}</Link>)}</nav>{!choices.length && <p>{loading ? "Loading Hubs…" : "No Joined Hubs"}</p>}{next && <button type="button" role="menuitem" tabIndex={-1} className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(loadMore)}>{action.pending ? "Loading…" : "More Hubs"}</button>}<ErrorNotice error={action.error} /><div className="alloy-hub-menu-actions"><Link role="menuitem" tabIndex={-1} to={alloyPath("/alloy/communities")}><UsersThree size={16} />Explore Hubs</Link><Link role="menuitem" tabIndex={-1} to={alloyPath("/alloy/communities/new")}><Plus size={16} />Create a Hub</Link></div></ActionPopover>
+    <ActionPopover anchor={anchor} title="Your Hubs" close={() => setAnchor(null)} menu placement="bottom" width={310} className="alloy-hub-menu" topLayer><h2>Your Hubs</h2><nav aria-label="Switch Hub">{choices.map(hub => <Link key={hub.id} role="menuitem" tabIndex={-1} to={alloyPath(`/alloy/communities/${hub.id}`)} aria-current={hub.id === selected?.id ? "page" : undefined}><span><strong>{hub.name}</strong><small>{spaceTypeLabel(hub.template)}</small></span>{!!hub.unread && <span className="alloy-hub-unread" aria-label={`${hub.unread} Unread`}>{hub.unread > 99 ? "99+" : hub.unread}</span>}</Link>)}</nav>{!choices.length && (loading ? <p><InlineLoader status label="Loading Hubs…" /></p> : <p>No Joined Hubs</p>)}{next && <button type="button" role="menuitem" tabIndex={-1} className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(loadMore)}>{action.pending ? <InlineLoader label="Loading…" /> : "More Hubs"}</button>}<ErrorNotice error={action.error} /><div className="alloy-hub-menu-actions"><Link role="menuitem" tabIndex={-1} to={alloyPath("/alloy/communities")}><UsersThree size={16} />Explore Hubs</Link><Link role="menuitem" tabIndex={-1} to={alloyPath("/alloy/communities/new")}><Plus size={16} />Create a Hub</Link></div></ActionPopover>
   </div>;
 }
 function Shell() {
@@ -373,7 +374,7 @@ function Shell() {
               <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)} className={params.get("view") === "board" ? "active" : undefined} aria-current={params.get("view") === "board" ? "page" : undefined}><Kanban size={20} /><span>Kanban Board</span></Link>
               <button type="button" className="alloy-rooms-trigger" aria-expanded={roomsOpen} aria-controls="alloy-context-rooms" onClick={() => { setRoomsOpen(open => !open); if (!Object.hasOwn(home?.pages || {}, `rooms:${community.id}`)) void paging.run(() => loadPage("rooms", community.id)); }}><ChatCircle size={20} /><span>Rooms</span><CaretDown size={16} /></button>
               {roomsOpen && <div id="alloy-context-rooms" className="alloy-context-rooms">{home?.conversations.filter(room => room.communityId === community.id).map(room => <NavLink key={room.id} to={alloyPath(`/alloy/messages/${room.id}`)}><Hash size={18} /><span className="alloy-room-label"><span>{room.subject}</span>{room.fluxEnabled && <img src={FLUX_AVATAR} className="alloy-room-flux" width={16} height={16} alt="Flux Enabled" />}</span>{room.unread > 0 && <span className="alloy-sidebar-unread">{room.unread > 99 ? "99+" : room.unread}</span>}</NavLink>)}
-                {paging.pending && <p role="status">Loading Rooms…</p>}{home?.pages?.[`rooms:${community.id}`] && <button type="button" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("rooms", community.id, home.pages?.[`rooms:${community.id}`]))}>More Rooms</button>}{community.permissions?.manageRooms && <Link to={alloyPath(`/alloy/communities/${community.id}/settings/rooms`)}><Plus size={18} />Manage Rooms</Link>}
+                {paging.pending && <p><InlineLoader status label="Loading Rooms…" /></p>}{home?.pages?.[`rooms:${community.id}`] && <button type="button" disabled={paging.pending} onClick={() => void paging.run(() => loadPage("rooms", community.id, home.pages?.[`rooms:${community.id}`]))}>More Rooms</button>}{community.permissions?.manageRooms && <Link to={alloyPath(`/alloy/communities/${community.id}/settings/rooms`)}><Plus size={18} />Manage Rooms</Link>}
               </div>}
             </nav>}
             <ErrorNotice error={paging.error} />
@@ -481,7 +482,7 @@ function AlloyAccountMenu() {
       onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setAnchor(event.currentTarget); } }}><GearSix size={18} /></button>
     <ActionPopover anchor={anchor} title="Account Menu" close={() => setAnchor(null)} menu align="end" width={230} className="alloy-account-actions" topLayer>
       <Link role="menuitem" tabIndex={-1} to={alloyPath("/alloy/settings")} onClick={() => setAnchor(null)}>Settings</Link>
-      <button type="button" role="menuitem" tabIndex={-1} disabled={pending} onClick={() => void logout(false)}>{pending ? "Signing Out…" : "Sign Out"}</button>
+      <button type="button" role="menuitem" tabIndex={-1} disabled={pending} onClick={() => void logout(false)}>{pending ? <InlineLoader label="Signing Out…" /> : "Sign Out"}</button>
       <button type="button" role="menuitem" tabIndex={-1} disabled={pending} onClick={() => void logout(true)}>Sign Out of Both Apps</button>
       {error && <p role="alert">{error}</p>}
     </ActionPopover>
@@ -530,7 +531,7 @@ function HomeScreen() {
     if (loading || !requestedInvitation) return;
     focusConversationRequest(requestedInvitation);
   }, [requestedInvitation, loading]);
-  if (loading && !home) return <Loading />;
+  if (loading && !home) return <Loading page label="Opening Home…" />;
   if (!home) return null;
   const alerts = conversations.filter(conversation => conversation.alert && conversation.requestState !== "pending");
   const radarCount = attentionCount + alerts.length;
@@ -564,7 +565,7 @@ function HomeScreen() {
 
 function LiveScreen() {
   const { home, loading } = useAlloy();
-  if (loading && !home) return <Loading />;
+  if (loading && !home) return <Loading page label="Opening Live…" />;
   return (
     <div className="alloy-page">
       <PageTitle title="Live" />

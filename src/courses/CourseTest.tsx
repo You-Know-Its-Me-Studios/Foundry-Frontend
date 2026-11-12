@@ -4,13 +4,14 @@ import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { CheckCircle, Circle, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
-import { ErrorBox, Pending } from "../components/ui";
+import { ErrorBox } from "../components/ui";
 import type { CourseAttempt, LearnerAssessment } from "../domain/courses";
 import { courseServices } from "../services/courses";
 import { courseAssessmentApi, type TestResult, type TestStatus } from "./courseAssessmentApi";
 import { useCourseAttempt } from "./useCourseAttempt";
 import type { Answers } from "./attemptRecovery";
 import { coursePath } from "./coursePaths";
+import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 import "./course-tests.css";
 
 type Props = { courseId: string; version: number; assessmentId: string; preview?: boolean; embedded?: boolean; onProgress?: () => void };
@@ -31,13 +32,13 @@ function TestBody({ courseId, version, assessmentId, preview = false, embedded =
     catch (error) { if (alive.current) setError(error as Error); }
     finally { lock.current = false; if (alive.current) setPending(false); }
   }
-  if (!status) return <section className="course-test"><ErrorBox error={error} />{error ? <button className="button subtle" onClick={() => void load().catch(() => undefined)}>Retry</button> : <Pending label="Opening Test…" />}</section>;
+  if (!status) return <section className="course-test"><ErrorBox error={error} />{error ? <button className="button subtle" onClick={() => void load().catch(() => undefined)}>Retry</button> : <SectionLoader label="Opening Test…" />}</section>;
   const completed = () => { onProgress?.(); void load().catch(() => undefined); };
   return <section className={`course-test${embedded ? " course-test-embedded" : ""}`} aria-label={status.assessment.title}><ErrorBox error={error} />
     {preview ? <PreviewTest courseId={courseId} assessment={status.assessment} /> : <>
       {status.attempt && <AttemptForm key={status.attempt.id} profileId={profileId} initial={status.attempt} assessment={status.assessment} reload={load} onSubmitted={completed} />}
       {status.attempt?.state !== "open" && <div className="course-test-start"><p>{status.assessment.passingScore === undefined ? "No passing score is required. " : `Passing Score: ${status.assessment.passingScore}%. `}{status.assessment.requiredForCompletion ? "Required for course completion. " : "Optional for course completion. "}{status.attempt ? `${status.attemptsRemaining} ${status.attemptsRemaining === 1 ? "attempt" : "attempts"} available.` : "Three submitted attempts, followed by a 24-hour cooldown."}</p>
-        {status.cooldownUntil ? <p>Next Attempt: <time dateTime={status.cooldownUntil}>{new Date(status.cooldownUntil).toLocaleString()}</time> <button type="button" className="text-link" onClick={() => void load().catch(() => undefined)}>Refresh</button></p> : <button type="button" className="button primary" disabled={pending} onClick={() => void start()}>{pending ? "Opening Test…" : status.attempt ? "New Attempt" : "Start Test"}</button>}
+        {status.cooldownUntil ? <p>Next Attempt: <time dateTime={status.cooldownUntil}>{new Date(status.cooldownUntil).toLocaleString()}</time> <button type="button" className="text-link" onClick={() => void load().catch(() => undefined)}>Refresh</button></p> : <button type="button" className="button primary" disabled={pending} onClick={() => void start()}>{pending ? <InlineLoader label="Opening Test…" /> : status.attempt ? "New Attempt" : "Start Test"}</button>}
       </div>}
     </>}
   </section>;
@@ -59,13 +60,13 @@ function AttemptForm({ profileId, initial, assessment, reload, onSubmitted }: { 
   if (attempt.attempt.state === "submitted") return <Result courseId={initial.courseId} version={initial.version} result={{ score: attempt.attempt.score!, total: attempt.attempt.total!, passed: attempt.attempt.passed!, passingScore: assessment.passingScore, revisitLessonIds: attempt.attempt.revisitLessonIds || [] }} />;
   return <form onSubmit={event => { event.preventDefault(); void attempt.submit(); }}>
     <Questions assessment={assessment} answers={attempt.answers} disabled={attempt.submitting || attempt.conflict} change={attempt.change} />
-    <div className="course-test-save" role="status">{attempt.saving ? "Saving Answers…" : attempt.error || attempt.conflict ? "Answers Not Saved" : "Answers Save Automatically"}</div>
+    <div className="course-test-save" role="status">{attempt.saving ? <InlineLoader label="Saving Answers…" /> : attempt.error || attempt.conflict ? "Answers Not Saved" : "Answers Save Automatically"}</div>
     <ErrorBox error={attempt.error || recoveryError} />{attempt.recoveryError && <p role="alert">{attempt.recoveryError}</p>}
-    {attempt.conflict ? <div className="course-test-conflict"><p>This attempt changed in another view. Choose which answers to continue with.</p><div className="actions"><button type="button" className="button subtle" disabled={recovering} onClick={() => void recover(false)}>Use Saved Answers</button><button type="button" className="button subtle" disabled={recovering} onClick={() => void recover(true)}>Keep My Answers</button></div></div> : <div className="actions">{attempt.error && <button type="button" className="button subtle" disabled={attempt.saving || attempt.submitting} onClick={() => void attempt.save().catch(() => undefined)}>Retry Save</button>}<button type="submit" className="button primary" disabled={attempt.submitting}>{attempt.submitting ? "Submitting…" : "Submit Test"}</button></div>}
+    {attempt.conflict ? <div className="course-test-conflict"><p>This attempt changed in another view. Choose which answers to continue with.</p><div className="actions"><button type="button" className="button subtle" disabled={recovering} onClick={() => void recover(false)}>Use Saved Answers</button><button type="button" className="button subtle" disabled={recovering} onClick={() => void recover(true)}>Keep My Answers</button></div></div> : <div className="actions">{attempt.error && <button type="button" className="button subtle" disabled={attempt.saving || attempt.submitting} onClick={() => void attempt.save().catch(() => undefined)}>Retry Save</button>}<button type="submit" className="button primary" disabled={attempt.submitting}>{attempt.submitting ? <InlineLoader label="Submitting…" /> : "Submit Test"}</button></div>}
   </form>;
 }
 function PreviewTest({ courseId, assessment }: { courseId: string; assessment: LearnerAssessment }) {
   const [answers, setAnswers] = useState<Answers>({}), [result, setResult] = useState<TestResult>(), [error, setError] = useState<Error>(), [pending, setPending] = useState(false), lock = useRef(false);
   async function submit() { if (lock.current) return; lock.current = true; setPending(true); setError(undefined); try { setResult(await courseAssessmentApi.preview(courseId, assessment.id, answers)); } catch (error) { setError(error as Error); } finally { lock.current = false; setPending(false); } }
-  return <form onSubmit={event => { event.preventDefault(); void submit(); }}><p className="muted">Learner Preview. No attempt or progress will be recorded.</p>{result ? <><Result courseId={courseId} version={0} preview result={result} /><button type="button" className="button subtle" onClick={() => { setResult(undefined); setAnswers({}); }}>Try Again</button></> : <><Questions assessment={assessment} answers={answers} disabled={pending} change={(id, value) => setAnswers(current => ({ ...current, [id]: value }))} /><ErrorBox error={error} /><button className="button primary" disabled={pending}>{pending ? "Checking…" : "Submit Preview"}</button></>}</form>;
+  return <form onSubmit={event => { event.preventDefault(); void submit(); }}><p className="muted">Learner Preview. No attempt or progress will be recorded.</p>{result ? <><Result courseId={courseId} version={0} preview result={result} /><button type="button" className="button subtle" onClick={() => { setResult(undefined); setAnswers({}); }}>Try Again</button></> : <><Questions assessment={assessment} answers={answers} disabled={pending} change={(id, value) => setAnswers(current => ({ ...current, [id]: value }))} /><ErrorBox error={error} /><button className="button primary" disabled={pending}>{pending ? <InlineLoader label="Checking…" /> : "Submit Preview"}</button></>}</form>;
 }

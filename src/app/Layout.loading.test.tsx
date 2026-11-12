@@ -45,7 +45,10 @@ const workspaceNavigation = () => container.querySelector('nav[aria-label="Works
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 1; });
+  // Synchronous for one-off callbacks; a callback that requests another frame (an
+  // animation loop such as the loading artwork) is not re-entered, as no browser would.
+  let inFrame = false;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { if (inFrame) return 1; inFrame = true; try { callback(0); } finally { inFrame = false; } return 1; });
   vi.stubGlobal("cancelAnimationFrame", () => {});
   Object.defineProperty(document, "fonts", { configurable: true, value: { ready: Promise.resolve() } });
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});

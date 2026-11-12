@@ -48,8 +48,8 @@ import {
   MagnifyingGlass,
   BookOpen,
   Plus,
-  CircleNotch,
 } from "@phosphor-icons/react";
+import { InlineLoader, LoadingIcon } from "./loading/Loaders";
 import type {
   CollaborationTerms,
   Compensation,
@@ -213,19 +213,14 @@ export function ErrorBox({
   );
 }
 export function Pending({ label = "Saving…" }: { label?: string }) {
-  return (
-    <span className="pending">
-      <CircleNotch className="spin" size={18} />
-      {label}
-    </span>
-  );
+  return <InlineLoader label={label} className="pending" />;
 }
 /** Background read of content that stays visible. A zero-size float, so it
  * appears over the start of its section without moving the content. */
 export function RefreshIndicator({ label = "Updating…" }: { label?: string }) {
   return (
     <span className="refresh-indicator" role="status">
-      <span><CircleNotch className="spin" size={14} aria-hidden="true" />{label}</span>
+      <span><LoadingIcon size={22} /><span className="sr-only">{label}</span></span>
     </span>
   );
 }
@@ -594,7 +589,7 @@ export function SaveButton({
       >
         {controlLabel(
           task.pending ? (
-            <CircleNotch className="spin" size={19} />
+            <LoadingIcon size={20} />
           ) : (
             <BookmarkSimple size={19} weight={saved ? "fill" : "regular"} />
           ),
@@ -940,7 +935,7 @@ export function MediaLink({
       <Arrow up />
     </a>
   ) : (
-    <span className="muted">Loading attachment…</span>
+    <InlineLoader className="muted" label="Loading attachment…" />
   );
 }
 function UploadAction({ pending, open }: { pending: boolean; open: () => void }) {

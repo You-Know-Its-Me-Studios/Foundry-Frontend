@@ -85,6 +85,7 @@ import { ActionPopover } from "./ActionPopover";
 import { AnchorList, RoomSidebar, RoomSidebarProvider, useRoomSidebar } from "./RoomSidebar";
 import { workbenchReturn } from "./workbenchNavigation";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./conversations.css";
 
 export function Conversations() {
@@ -95,7 +96,7 @@ export function Conversations() {
   const requests = conversations.filter(conversation => conversation.requestState === "pending" && conversation.requestBy !== actor.id);
   const invitations = (home?.conversationRequests || []).filter(isDirectConversation);
   const requestTab = params.get("tab") === "requests", requestCount = requests.length + invitations.length;
-  if (loading && !home) return <Loading />;
+  if (loading && !home) return <Loading page label="Opening Messages…" />;
   if (!home) return <div className="alloy-page"><ErrorNotice error={error || "Direct messages could not load."} retry={() => void refresh()} /></div>;
   return <div className="alloy-page alloy-dm-inbox">
     <PageTitle title="Direct Messages" description="Conversations with people and assistants."><Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}><Plus size={20} />New Conversation</Link></PageTitle>
@@ -111,7 +112,7 @@ export function NewConversationScreen() {
   const { home, loading, error, refresh } = useAlloy();
   // Flux has its own entry page; an older link never shows this composer on the way there.
   if (params.get("to") === "flux-ai") return <Navigate replace to={alloyPath("/alloy/flux")} />;
-  if (loading && !home) return <Loading />;
+  if (loading && !home) return <Loading page label="Opening New Message…" />;
   if (!home)
     return (
       <div className="alloy-page">
@@ -144,7 +145,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
       <section className="alloy-recipient-list"><h2>People</h2>{results.loading && <Loading label="Loading People…" />}{people.map(person => <label className="alloy-recipient-row" key={person.id}><input type="checkbox" checked={selectedPeople.some(selected => selected.id === person.id)} onChange={event => setSelectedPeople(previous => event.target.checked ? [...previous.filter(selected => selected.id !== person.id),person] : previous.filter(selected => selected.id !== person.id))} /><Avatar person={person} /><span><strong>{person.name}</strong><small>{person.handle && `@${person.handle}`}</small></span></label>)}{results.loaded && !people.length && !results.error && <p className="alloy-muted">{search ? "No people match this search." : "No other people are discoverable right now."}</p>}{results.data?.next && <button className="alloy-secondary" disabled={action.pending} onClick={() => void action.run(() => results.loadMore(signal => alloyApi.directory(search,results.data!.next,signal),(previous,page) => ({...page,people:[...new Map([...(previous?.people || []),...page.people].map(person => [person.id,person])).values()]})))}>More People</button>}</section>
       {!!results.data?.bots.length && <section className="alloy-recipient-bots"><h2>System Assistants</h2>{results.data.bots.map(bot => <div className="alloy-recipient-row" key={bot.id}><Avatar person={bot} /><span><strong>{bot.name}<span className="alloy-status">AI assistant</span></strong><small>Private text conversation</small></span><button type="button" className="alloy-secondary" disabled={action.pending || bot.service !== "flux"} onClick={() => void openFlux()}>Open Chat</button></div>)}</section>}
       <p className="alloy-recipient-count">{selectedPeople.length + 1} {selectedPeople.length ? "people in this conversation, including you" : "person selected: you"}</p>
-      <div className="alloy-actions"><button type="button" className="alloy-primary" disabled={!selectedPeople.length || action.pending} onClick={() => void action.run(async () => {const conversation = await alloyApi.createConversation({kind:selectedPeople.length === 1 ? "dm" : "group",participantIds:selectedPeople.map(person => person.id),subject:"",clientId:clientId.current});if(mounted())navigate(alloyPath(`/alloy/messages/${conversation.id}`));await refresh();})}>{action.pending ? "Opening…" : "Open Conversation"}</button><Link to={alloyPath("/alloy/messages")}>Cancel</Link></div>
+      <div className="alloy-actions"><button type="button" className="alloy-primary" disabled={!selectedPeople.length || action.pending} onClick={() => void action.run(async () => {const conversation = await alloyApi.createConversation({kind:selectedPeople.length === 1 ? "dm" : "group",participantIds:selectedPeople.map(person => person.id),subject:"",clientId:clientId.current});if(mounted())navigate(alloyPath(`/alloy/messages/${conversation.id}`));await refresh();})}>{action.pending ? <InlineLoader label="Opening…" /> : "Open Conversation"}</button><Link to={alloyPath("/alloy/messages")}>Cancel</Link></div>
     </div>
   </div>;
 }
@@ -486,7 +487,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       setParams(next);
     }
   }
-  if (state.loading && !state.data) return <Loading label="Opening Conversation…" />;
+  if (state.loading && !state.data) return <Loading page label="Opening Conversation…" />;
   if (!detail || !conversation)
     return (
       <div className="alloy-page">
@@ -504,7 +505,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   if (selectedArtifact) return <Worktable id={selectedArtifact} conversation={conversation} members={detail.members} related={detail.artifacts} close={closeContribution} backLabel={backLabel} />;
   if ((composePopover?.kind === "share" || uploadWork) && canSend && !support) return <ArtifactCreator conversationId={id} backLabel={returnTo.includes("?view=work") ? "Back to Workbench" : conversation.kind === "room" ? "Back to Room" : "Back to Conversation"} open roomName={conversation.kind === "room" ? conversation.subject : undefined} initialKind={uploadWork as Artifact["kind"] | undefined} anchor={composePopover?.anchor || null} close={() => { setComposePopover(null); if(returnTo.includes("?view=work")){navigate(returnTo);return;} const next=new URLSearchParams(params);next.delete("uploadWork");setParams(next,{replace:true}); }} done={artifact => { setComposePopover(null);const next=new URLSearchParams(params);next.delete("uploadWork");next.set("artifact",artifact.id);setParams(next);void global.refresh(); }} />;
   if (panel === "request") return <WorkRequestPage conversation={conversation} members={detail.members} id={params.get("request") || ""} close={() => setPanel(null)} />;
-  if (panel === "members" && extras.loading) return <Loading />;
+  if (panel === "members" && extras.loading) return <Loading label="Loading Members…" />;
   if (panel && ["pins", "members", "menu"].includes(panel))
     return (
       <div
@@ -1029,7 +1030,7 @@ function MessageRow({
           <MessageTime date={message.createdAt} />
           {message.editedAt && <small>Edited</small>}
           {message.work && <small className="alloy-work-marker">{message.work.kind === "blocker" ? "Blocker" : "Task"} · {message.work.state === "in-progress" ? "In Progress" : message.work.state === "resolved" ? "Resolved" : "Open"}</small>}
-          {message.delivery && <small role="status">{message.delivery === "pending" ? "Sending…" : message.delivery === "rejected" ? "Not Sent" : "Connection Interrupted"}</small>}
+          {message.delivery && <small role="status">{message.delivery === "pending" ? <InlineLoader size={18} label="Sending…" /> : message.delivery === "rejected" ? "Not Sent" : "Connection Interrupted"}</small>}
           {pinned && <Anchor size={14} weight="fill" color="var(--alloy-accent)" aria-label="Anchored" />}
         </div>
         {message.replyToId && !implicitPrompt && (
@@ -1344,7 +1345,7 @@ function ReportPanel({
             />
           </Field>
           <button className="alloy-primary" disabled={action.pending || reasons.loading || !reasons.data}>
-            {action.pending ? "Submitting…" : "Submit Report"}
+            {action.pending ? <InlineLoader label="Submitting…" /> : "Submit Report"}
           </button>
         </form>
       )}
@@ -1553,7 +1554,7 @@ function RoomPermissions({
         retry={() => void state.refresh()}
       />
       {state.loading ? (
-        <Loading />
+        <Loading label="Loading Room Permissions…" />
       ) : (
         state.data && (
           <form
@@ -1756,7 +1757,7 @@ function WorkRequestPage({ id, conversation, members, close }: { id: string; con
   const state = useResource(() => alloyApi.workRequest(id), `work-request:${id}`);
   return <TaskPage title={state.data?.title || "Work Request"} close={close} fullWidth backLabel={conversation.kind === "room" ? "Back to Room" : "Back to Conversation"} className="alloy-work-request-page">
     <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-    {state.loading ? <Loading /> : state.data?.conversationId === conversation.id ? <RequestCard item={state.data} refresh={state.refresh} members={members} standalone canManage={conversation.permissions.owner || state.data.authorId === person.id} /> : <p>This request is unavailable here.</p>}
+    {state.loading ? <Loading label="Opening Work Request…" /> : state.data?.conversationId === conversation.id ? <RequestCard item={state.data} refresh={state.refresh} members={members} standalone canManage={conversation.permissions.owner || state.data.authorId === person.id} /> : <p>This request is unavailable here.</p>}
   </TaskPage>;
 }
 function RequestCard({ item,refresh,canManage,standalone=false,members=[] }: {item:WorkRequest;refresh:()=>Promise<void>;canManage:boolean;standalone?:boolean;members?:Person[]}) {
@@ -1847,7 +1848,7 @@ function RequestCreator({
         <div className="alloy-popover-actions">
           <button type="button" className="alloy-secondary" onClick={close}>Cancel</button>
           <button className="alloy-primary" disabled={action.pending || kind === "review" && !artifactId}>
-            {action.pending ? "Posting…" : "Post Request"}
+            {action.pending ? <InlineLoader label="Posting…" /> : "Post Request"}
           </button>
         </div>
       </form>

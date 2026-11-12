@@ -6,9 +6,10 @@ import { notificationServices } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { NotificationEventIcon, notificationAge } from "../components/NotificationMenu";
-import { Empty, ErrorBox, PageHead } from "../components/ui";
+import { Empty, ErrorBox, PageHead, RefreshIndicator } from "../components/ui";
 import "./foundry-notifications.css";
 import { isDemoMode } from "../services/api";
+import { SectionLoader } from "../components/loading/Loaders";
 
 export function Notifications() {
   const read = useNotificationRead();
@@ -57,7 +58,7 @@ export function Notifications() {
       </div>
       <ErrorBox error={state.error} />
       {state.error && <button className="button subtle" onClick={() => void state.refresh()}>Retry</button>}
-      {state.loading && <p role="status">Loading Notifications...</p>}
+      {state.loading && (state.data ? <RefreshIndicator label="Loading Notifications…" /> : <SectionLoader label="Loading Notifications…" />)}
       <ErrorBox error={read.error} retry={() => void read.retry()} />
       {items.length ? (
         <div className="notification-center-groups">{groups.filter(group => group.items.length).map(group => <section key={group.title} aria-label={group.title}><h2>{group.title}</h2><div className="notification-list">{group.items.map(n => {

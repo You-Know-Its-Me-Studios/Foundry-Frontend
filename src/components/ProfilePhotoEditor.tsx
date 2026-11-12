@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { Modal } from "./ui";
+import { InlineLoader } from "./loading/Loaders";
 import "./profile-photo.css";
 
 export const PROFILE_PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
@@ -176,7 +177,7 @@ export function ProfilePhotoEditor({ onSave, onClose }: { onSave: (file: File) =
       {problem && <p id={problemId} className="field-error" role="alert">{problem}</p>}
       <div className="actions end">
         <button type="button" className="button subtle" disabled={saving} onClick={onClose}>Cancel</button>
-        <button type="button" className="button" disabled={!source || saving || !stageSize} onClick={() => { void save(); }}>{saving ? "Saving…" : "Save Photo"}</button>
+        <button type="button" className="button" disabled={!source || saving || !stageSize} onClick={() => { void save(); }}>{saving ? <InlineLoader label="Saving…" /> : "Save Photo"}</button>
       </div>
       {saving && <p className="sr-only" role="status">Saving your profile photo…</p>}
     </div>

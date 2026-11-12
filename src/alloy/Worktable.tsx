@@ -58,6 +58,7 @@ import { contributionPath, workbenchReturn } from "./workbenchNavigation";
 import { submitMessageOnEnter } from "./messageKeyboard";
 import "./workbench.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import { InlineLoader } from "../components/loading/Loaders";
 
 const intentLabels = {
   "just-sharing": "Take a Look",
@@ -244,9 +245,9 @@ export function ArtifactCreator({
             }
           >
             {upload.pending
-              ? "Uploading…"
+              ? <InlineLoader label="Uploading…" />
               : action.pending
-                ? "Adding to Workbench…"
+                ? <InlineLoader label="Adding to Workbench…" />
                 : "Add to Workbench"}
           </button>
         </div>
@@ -1006,7 +1007,7 @@ function AnchorContribution({ conversationId, artifactId, title }: { conversatio
     });
   };
   return <>
-    <button type="button" className="alloy-secondary" aria-haspopup="menu" aria-expanded={!!anchor} disabled={action.pending} onClick={event => { const trigger = event.currentTarget; setAnchor(current => current ? null : trigger); }}><AnchorIcon size={18} />{action.pending ? "Anchoring…" : "Anchor"}</button>
+    <button type="button" className="alloy-secondary" aria-haspopup="menu" aria-expanded={!!anchor} disabled={action.pending} onClick={event => { const trigger = event.currentTarget; setAnchor(current => current ? null : trigger); }}><AnchorIcon size={18} />{action.pending ? <InlineLoader label="Anchoring…" /> : "Anchor"}</button>
     <ActionPopover title="Anchor Contribution" anchor={anchor} close={() => setAnchor(null)} menu align="end">
       <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose("reference", "Reference")}>Anchor as Reference</button>
       <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose("decision", "Decision")}>Anchor as Decision</button>

@@ -48,6 +48,7 @@ import {
   recordPath,
   dollars,
 } from "../components/ExpansionUI";
+import { InlineLoader } from "../components/loading/Loaders";
 export function Learning({
   kind = "resources",
   challenges = false,
@@ -226,7 +227,7 @@ export function Learning({
     <section aria-live="polite">
       <div className={publicBrowse ? "browse-toolbar" : "results-toolbar"}>
         <p className={publicBrowse ? "browse-result-count" : undefined}>
-          {state.data?.total ?? (state.loading ? "Loading…" : "")}{" "}
+          {state.data?.total ?? (state.loading ? <InlineLoader text={false} size={18} label="Loading results" /> : "")}{" "}
           {kind === "sessions"
             ? challenges
               ? state.data?.total === 1

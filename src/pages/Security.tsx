@@ -15,6 +15,7 @@ import {
   type MfaEnrollment,
   type MfaStatus,
 } from "../services/api";
+import { SectionLoader } from "../components/loading/Loaders";
 import "./security.css";
 
 const asError = (error: unknown) =>
@@ -599,7 +600,7 @@ function SecuritySettings() {
             </button>
           </div>
         ) : (
-          <p>Loading security settings…</p>
+          <SectionLoader label="Loading security settings…" />
         )
       ) : (
         <>

@@ -9,6 +9,7 @@ import { openStripeWindow } from "../services/stripe-window";
 import { AccountIdentity } from "./AccountIdentity";
 import { ErrorBox, Modal, Pending } from "./ui";
 import { SellerIdentity, SellerPaymentSetup } from "../pages/SellerSetup";
+import { SectionLoader } from "./loading/Loaders";
 
 export type SellingScope = "marketplace" | "learning";
 type Requirement = { id: "account" | "identity" | "agreement" | "payments"; complete: boolean; message?: string };
@@ -32,7 +33,7 @@ export function SellingRequirements({ scope, close, resume }: { scope: SellingSc
     <div className="selling-requirements form-stack">
       <p>Your draft is saved. Complete these to publish paid content, then continue where you left off.</p>
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
-      {state.loading && !value && <Pending label="Checking Selling Requirements…" />}
+      {state.loading && !value && <SectionLoader label="Checking Selling Requirements…" />}
       {value && <ol className="selling-requirements-steps">
         {value.requirements.map(item => <li key={item.id} data-complete={item.complete} aria-current={item === current ? "step" : undefined}>
           {item.complete ? <CheckCircle size={20} weight="fill" aria-hidden="true" /> : <Circle size={20} aria-hidden="true" />}
@@ -58,7 +59,7 @@ export function SellingRequirements({ scope, close, resume }: { scope: SellingSc
 function SellerAgreementStep({ done }: { done: () => Promise<unknown> }) {
   const { data } = useApp();
   const account = useExpansion(`market-account:selling:${data.session.profileId}`, () => market.account());
-  if (!account.data) return <><ErrorBox error={account.error} retry={() => void account.refresh()} />{account.loading && <Pending label="Loading the Seller Agreement…" />}</>;
+  if (!account.data) return <><ErrorBox error={account.error} retry={() => void account.refresh()} />{account.loading && <SectionLoader label="Loading the Seller Agreement…" />}</>;
   return <SellerIdentity account={account.data} onSaved={async () => { await account.refresh(); await done(); }} />;
 }
 

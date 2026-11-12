@@ -8,6 +8,7 @@ import { alloyApi, type Person } from "./api";
 import { personMessageDestination } from "./conversations";
 import { useAction, useAlloy, useResource, useTaskScope } from "./state";
 import { Avatar, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
+import { InlineLoader } from "../components/loading/Loaders";
 import "./people.css";
 
 export function PeopleDirectory() {
@@ -45,11 +46,11 @@ export function PeopleDirectory() {
       <p className="sr-only" role="status">{query ? `Results for “${query}”` : "Browse your directory"}{results.refreshing ? " · Updating…" : ""}</p>
       {bots.length > 0 && <section className="alloy-directory-section" aria-labelledby="alloy-directory-bots"><h2 id="alloy-directory-bots">System Assistants</h2><ul className="alloy-directory-list">{bots.map(bot => <li className="alloy-directory-row alloy-directory-bot" key={bot.id}>
         <div className="alloy-directory-identity"><Avatar person={bot} /><div><span className="alloy-directory-name-line"><strong className="alloy-directory-name">{bot.name}</strong><span className="alloy-status">AI assistant</span></span><span className="alloy-directory-meta">Private text conversation</span></div></div>
-        <button className="alloy-primary" type="button" disabled={opening.pending || bot.service !== "flux"} onClick={() => openBot(bot)}>{opening.pending ? "Opening…" : "Open Chat"}<span className="sr-only"> with {bot.name}</span></button>
+        <button className="alloy-primary" type="button" disabled={opening.pending || bot.service !== "flux"} onClick={() => openBot(bot)}>{opening.pending ? <InlineLoader label="Opening…" /> : "Open Chat"}<span className="sr-only"> with {bot.name}</span></button>
       </li>)}</ul></section>}
       <section className="alloy-directory-section" aria-labelledby="alloy-directory-users"><h2 id="alloy-directory-users">People</h2>{people.length ? <ul className="alloy-directory-list">{people.map(userRow)}</ul> : <p className="alloy-muted">{query ? "No people match this search." : "No other people are currently discoverable by this account."}</p>}</section>
       <ErrorNotice error={paging.error} />
-      {results.data?.next && <div className="alloy-directory-more"><button className="alloy-secondary" type="button" disabled={paging.pending} onClick={() => void paging.run(() => results.loadMore(signal => alloyApi.directory(query, results.data!.next, signal), (previous, page) => ({ ...page, bots: previous?.bots || page.bots, people: [...new Map([...(previous?.people || []), ...page.people].map(person => [person.id, person])).values()] })))}>{paging.pending ? "Loading More…" : "Load More"}</button></div>}
+      {results.data?.next && <div className="alloy-directory-more"><button className="alloy-secondary" type="button" disabled={paging.pending} onClick={() => void paging.run(() => results.loadMore(signal => alloyApi.directory(query, results.data!.next, signal), (previous, page) => ({ ...page, bots: previous?.bots || page.bots, people: [...new Map([...(previous?.people || []), ...page.people].map(person => [person.id, person])).values()] })))}>{paging.pending ? <InlineLoader label="Loading More…" /> : "Load More"}</button></div>}
     </>}
   </div>;
 }

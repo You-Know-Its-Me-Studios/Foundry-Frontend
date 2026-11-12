@@ -1492,19 +1492,6 @@ fieldset > p {
   margin-top: var(--space-6);
   flex-wrap: wrap;
 }
-.pending {
-  display: inline-flex;
-  gap: 9px;
-  align-items: center;
-}
-.spin {
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 dialog {
   color: var(--text);
   background: var(--bg);
@@ -4419,8 +4406,7 @@ dialog > .actions {
 .data-state-page[aria-busy="true"] .content-skeleton i { height: 64px; width: 100%; }
 .data-state-page[aria-busy="true"] .content-skeleton i:first-child { height: 40px; width: min(420px, 60%); margin-bottom: 8px; }
 .refresh-indicator { float: right; position: relative; z-index: 3; width: 0; height: 0; margin: 0; overflow: visible; }
-.refresh-indicator > span { position: absolute; top: 4px; right: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 13px; line-height: 1.4; white-space: nowrap; box-shadow: 0 1px 4px rgb(0 0 0 / 8%); pointer-events: none; }
-html[data-theme="dark"] .refresh-indicator > span { box-shadow: 0 1px 4px var(--theme-shadow); }
+.refresh-indicator > span { position: absolute; top: 4px; right: 0; display: inline-flex; pointer-events: none; }
 .data-state h2 { font: 600 20px/1.4 var(--body); }
 .panel > .error-box:first-child, .panel > .data-state:first-child { margin-top: 0; }
 .alloy-app { --focus-ring: var(--alloy-primary, #F5F2EB); --control-radius: var(--alloy-control-radius, 5px); --type-meta-size: var(--alloy-meta-size, 12px); --type-help-size: var(--alloy-body-size, 13px); }

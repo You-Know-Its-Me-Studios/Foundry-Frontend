@@ -1131,15 +1131,6 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   font-family: "IBM Plex Mono",monospace;
   font-size: var(--alloy-meta-size);
 }
-.alloy-app .alloy-loading {
-  display: inline-block;
-  width: 25px;
-  height: 25px;
-  border: 2px solid var(--alloy-border);
-  border-top-color: var(--alloy-accent);
-  border-radius: 50%;
-  animation: alloy-spin 1s linear infinite;
-}
 .alloy-app .alloy-sr {
   position: absolute;
   width: 1px;
@@ -1730,11 +1721,6 @@ html[data-theme="dark"] .alloy-modal {
   .alloy-app .alloy-space-overview-details > div + div > dt { margin-top: 12px; }
 }
 
-@keyframes alloy-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @media (max-width: 1439px) {
   .alloy-app .alloy-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1844,7 +1830,7 @@ html[data-theme="dark"] .alloy-modal {
 .alloy-app .alloy-attachment-details > span { display: block; overflow-wrap: anywhere; margin-top: 2px; }
 .alloy-app .alloy-attachment-file figcaption { grid-template-columns: 24px minmax(0, 1fr) 28px; }
 .alloy-app .alloy-attachment-download { width: 28px; height: 28px; min-height: 28px; padding: 0; background: transparent; }
-.alloy-app .alloy-attachment .alloy-error, .alloy-app .alloy-attachment .alloy-loading { margin: 8px; }
+.alloy-app .alloy-attachment .alloy-error { margin: 8px; }
 .alloy-app .alloy-emoji-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .alloy-app .alloy-emoji-grid button { display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 4px; font-size: 24px; }
 .alloy-app .alloy-emoji-grid button:hover, .alloy-app .alloy-emoji-grid button:focus-visible { background: var(--alloy-raised); }
