@@ -24,7 +24,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import type { CommunityKind, CommunityInput } from "../domain/expansion";
+import type { CommunityKind, CommunityInput, ScreeningQuestion } from "../domain/expansion";
 import {
   communityFields,
   challengeFields,
@@ -716,7 +716,7 @@ function CommunityEditorContent() {
             <TemplateControls
               content={{
                 kind: "screening",
-                questions: (value || []).map((row: any) => ({
+                questions: (value || []).map((row: ScreeningQuestion) => ({
                   question: row.question || "",
                   rationale: row.rationale || "",
                   evidence: row.evidence || "",

@@ -89,9 +89,16 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
         record?.sellerId,
         record?.mentorId,
         ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key =>
-          (Array.isArray(record?.[key]) ? record[key] : []).map((member: any) =>
-            typeof member === "string" ? member : member.profileId || member.personId
-          )
+          (Array.isArray(record?.[key]) ? record[key] : []).map((member: unknown) => {
+            if (typeof member === "string") return member;
+            if (!member || typeof member !== "object") return undefined;
+            const ids = member as { profileId?: unknown; personId?: unknown };
+            return typeof ids.profileId === "string"
+              ? ids.profileId
+              : typeof ids.personId === "string"
+                ? ids.personId
+                : undefined;
+          })
         )
       ]
         .filter(Boolean)
