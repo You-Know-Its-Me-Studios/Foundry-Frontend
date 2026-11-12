@@ -120,15 +120,7 @@ export function RequiredOnboarding() {
       >
         <div className="setup-modal-body">
           <h1 id="setup-step-heading">Account Setup</h1>
-          <div
-            className="content-skeleton"
-            aria-label="Loading account setup"
-            role="status"
-          >
-            <i />
-            <i />
-            <i />
-          </div>
+          <SectionLoader label="Loading account setup…" />
         </div>
         <footer className="setup-modal-footer">
           <span />
@@ -215,15 +207,7 @@ function SetupContent() {
               </button>
             </div>
           ) : (
-            <div
-              className="content-skeleton"
-              aria-label="Loading account setup"
-              role="status"
-            >
-              <i />
-              <i />
-              <i />
-            </div>
+            <SectionLoader label="Loading account setup…" />
           )}
         </div>
         <footer className="setup-modal-footer">

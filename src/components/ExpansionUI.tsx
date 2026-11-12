@@ -26,7 +26,7 @@ import type {
 } from "../domain/expansion";
 import {
   Badge,
-  ContentSkeleton,
+  ContentLoading,
   DateLabel,
   ErrorBox,
   Modal,
@@ -293,7 +293,7 @@ export function DataState({
       </section>
     );
   if (!error && loading && !hasData)
-    return <ContentSkeleton variant={variant} label={loadingLabel} />;
+    return <ContentLoading variant={variant} label={loadingLabel} />;
   // One stable shape: an error or refresh appearing beside retained content
   // must not remount it and discard its local state.
   const visible = !error || hasData && (retainContent || ("code" in error && error.code === "STORAGE"));

@@ -870,21 +870,6 @@ html[data-input-mode="keyboard"] .search-input:has(input:focus-visible) {
   max-width: 460px;
   margin: 0 auto 24px;
 }
-.skeleton-grid {
-  display: grid;
-  gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-}
-.skeleton {
-  background: var(--panel);
-  aspect-ratio: 1.25;
-  animation: skeleton 1.5s infinite alternate;
-}
-@keyframes skeleton {
-  to {
-    opacity: 0.35;
-  }
-}
 .error-box {
   display: flex;
   align-items: flex-start;
@@ -2728,9 +2713,6 @@ dialog > .actions {
   .empty p {
     font-size: 13px;
   }
-  .skeleton-grid {
-    gap: 20px;
-  }
   .detail-top {
     padding-top: 25px;
     padding-bottom: 27px;
@@ -3438,9 +3420,6 @@ dialog > .actions {
   }
   .people-grid {
     gap: 20px;
-  }
-  .skeleton {
-    aspect-ratio: 1.5;
   }
   .project-sidebar {
     display: flex;
@@ -4401,10 +4380,6 @@ dialog > .actions {
 .data-state-inline { padding: 10px 12px; background: transparent; }
 .data-state-page { max-width: 760px; margin: 32px auto; padding: 28px; }
 /* A page placeholder occupies the page column, so arriving content does not pull the footer up and back. */
-.data-state-page[aria-busy="true"] { max-width: none; margin: 0; padding: 32px 0; border: 0; background: transparent; min-height: min(70vh, 720px); }
-.data-state-page[aria-busy="true"] .content-skeleton { gap: 16px; }
-.data-state-page[aria-busy="true"] .content-skeleton i { height: 64px; width: 100%; }
-.data-state-page[aria-busy="true"] .content-skeleton i:first-child { height: 40px; width: min(420px, 60%); margin-bottom: 8px; }
 .refresh-indicator { float: right; position: relative; z-index: 3; width: 0; height: 0; margin: 0; overflow: visible; }
 .refresh-indicator > span { position: absolute; top: 4px; right: 0; display: inline-flex; pointer-events: none; }
 .data-state h2 { font: 600 20px/1.4 var(--body); }

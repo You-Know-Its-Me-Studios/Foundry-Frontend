@@ -451,7 +451,7 @@ function FilesContent() {
                 )}
               </div>
             )}
-            {state.loading && !state.data && <div className="content-skeleton" role="status"><span>Loading {view === "bin" ? "Bin" : "Files"}…</span><i /><i /><i /></div>}
+            {state.loading && !state.data && <SectionLoader label={`Loading ${view === "bin" ? "Bin" : "Files"}…`} />}
             {state.data && !state.error && !state.loading && !rows.length && (
               <div className="my-files-empty">
                 <Folder size={30} />

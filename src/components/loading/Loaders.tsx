@@ -23,7 +23,7 @@ function Wide({ label, width, narrowSize, className }: Required<Omit<WideProps, 
   // Both variants are rendered; a container query shows exactly one, so the
   // horizontal loader is never squeezed below its readable width.
   return (
-    <div className={className} role="status">
+    <div className={className} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
       <span className="foundry-loader-wide" aria-hidden="true"><FoundryLoadingHorizontal width={width} style={{ width }} label={label} /></span>
       <span className="foundry-loader-narrow" aria-hidden="true"><FoundryLoadingIcon size={narrowSize} label={label} /></span>
@@ -44,7 +44,7 @@ export function SectionLoader({ label, width = "min(440px, 100%)", narrowSize = 
 /** A small block (sidebar group, list, small card) that is too narrow for the horizontal loader. */
 export function BlockLoader({ label, size = 56, className = "" }: { label: string; size?: number; className?: string }) {
   return (
-    <div className={`foundry-loader-block ${className}`.trim()} role="status">
+    <div className={`foundry-loader-block ${className}`.trim()} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
       <span aria-hidden="true"><FoundryLoadingIcon size={size} label={label} /></span>
     </div>

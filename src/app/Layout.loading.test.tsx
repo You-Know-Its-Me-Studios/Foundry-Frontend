@@ -89,7 +89,7 @@ it("keeps the header, workspace navigation and workspace frame mounted while rou
   expect(header()).toBe(shell.header);
   expect(workspaceNavigation()).toBe(shell.navigation);
   expect(frame()).toBe(shell.frame);
-  const placeholder = frame()!.querySelector('.data-state-page[role="status"][aria-busy="true"]');
+  const placeholder = frame()!.querySelector('.foundry-loader-page[role="status"][aria-busy="true"]');
   expect(placeholder?.textContent).toMatch(/^Loading .+…$/);
   expect(container.querySelector("main h1")).toBeNull();
   await act(async () => read.resolve({ projects: [project("Orbit Salvage")], pages: {} }));
@@ -109,7 +109,7 @@ it("keeps retained route content visible during a background refresh with an inl
   expect(mocks.readData).toHaveBeenCalledTimes(2);
   expect(container.querySelector("ul")).toBe(list);
   expect(container.querySelector("li")?.textContent).toBe("Orbit Salvage");
-  expect(container.querySelector(".content-skeleton")).toBeNull();
+  expect(container.querySelector(".foundry-loader")).toBeNull();
   expect(frame()!.querySelector('.refresh-indicator[role="status"]')?.textContent).toBe("Updating…");
   await act(async () => refresh.resolve({ projects: [project("Orbit Salvage Revised")], pages: {} }));
   expect(container.querySelector(".refresh-indicator")).toBeNull();
@@ -160,7 +160,7 @@ it("shows a page-sized placeholder inside the content area when a lazy tool is e
   const Editor = lazy(() => new Promise<{ default: ComponentType }>(resolve => { finish = () => resolve({ default: () => <h1>Project Editor</h1> }); }));
   await mount("/projects/new", Editor);
   expect(header()).not.toBeNull();
-  expect(container.querySelector('main .data-state-page[aria-busy="true"]')).not.toBeNull();
+  expect(container.querySelector('main .foundry-loader-page[aria-busy="true"]')).not.toBeNull();
   await act(async () => finish());
   expect(container.querySelector('main [aria-busy="true"]')).toBeNull();
   expect(container.querySelector("main h1")?.textContent).toBe("Project Editor");

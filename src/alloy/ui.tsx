@@ -412,9 +412,8 @@ export function Loading({ label = "Opening Alloy…", page = false }: { label?: 
  * context is not yet known. Navigation around it stays usable. */
 export function PagePending({ label }: { label: string }) {
   return (
-    <div className="alloy-page alloy-page-pending" role="status" aria-busy="true">
-      <span className="alloy-sr">{label}</span>
-      <div className="alloy-skeleton" aria-hidden="true"><i /><i /><i /><i /></div>
+    <div className="alloy-page alloy-page-pending" aria-busy="true">
+      <PageLoader label={label} />
     </div>
   );
 }

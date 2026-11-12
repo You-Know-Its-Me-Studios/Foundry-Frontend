@@ -30,7 +30,7 @@ function typeDraft(text: string) {
 it("keeps loaded content visible with a small inline indicator during a background refresh", async () => {
   await act(() => root.render(<DataState loading={false} refreshing hasData retry={() => {}}><p>Saved projects</p></DataState>));
   expect(host.textContent).toContain("Saved projects");
-  expect(host.querySelector(".content-skeleton")).toBeNull();
+  expect(host.querySelector(".foundry-loader")).toBeNull();
   const indicator = host.querySelector(".refresh-indicator");
   expect(indicator?.getAttribute("role")).toBe("status");
   expect(indicator?.textContent).toBe("Updating…");
@@ -41,7 +41,7 @@ it("keeps loaded content visible with a small inline indicator during a backgrou
 
 it("uses a placeholder only while initial content is genuinely unavailable", async () => {
   await act(() => root.render(<DataState loading hasData={false} refreshing retry={() => {}}><p>Saved projects</p></DataState>));
-  expect(host.querySelector('[role="status"][aria-busy="true"] .content-skeleton')).not.toBeNull();
+  expect(host.querySelector('.foundry-loader[role="status"]')).not.toBeNull();
   expect(host.querySelector(".refresh-indicator")).toBeNull();
   expect(host.textContent).not.toContain("Saved projects");
 });

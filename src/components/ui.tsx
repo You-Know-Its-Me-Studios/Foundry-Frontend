@@ -49,7 +49,7 @@ import {
   BookOpen,
   Plus,
 } from "@phosphor-icons/react";
-import { InlineLoader, LoadingIcon } from "./loading/Loaders";
+import { InlineLoader, LoadingIcon, PageLoader, SectionLoader } from "./loading/Loaders";
 import type {
   CollaborationTerms,
   Compensation,
@@ -224,14 +224,11 @@ export function RefreshIndicator({ label = "Updating…" }: { label?: string }) 
     </span>
   );
 }
-/** Stands in for content that has not loaded yet, at roughly its size. */
-export function ContentSkeleton({ label, variant = "section" }: { label: string; variant?: "inline" | "section" | "page" }) {
-  return (
-    <div className={`data-state data-state-${variant}`} role="status" aria-busy="true">
-      <span className="sr-only">{label}</span>
-      <div className="content-skeleton" aria-hidden="true">{variant === "page" ? <><i /><i /><i /><i /><i /></> : <><i /><i /><i /></>}</div>
-    </div>
-  );
+/** Stands in for content that has not loaded yet, sized to the space it fills. */
+export function ContentLoading({ label, variant = "section" }: { label: string; variant?: "inline" | "section" | "page" }) {
+  if (variant === "page") return <PageLoader label={label} />;
+  if (variant === "inline") return <InlineLoader status label={label} />;
+  return <SectionLoader label={label} />;
 }
 export function Empty({
   title,
@@ -259,12 +256,7 @@ export function Empty({
 }
 export function Loading() {
   return (
-    <div className="skeleton-grid" aria-label="Loading Results" role="status">
-      {[1, 2, 3].map((x) => (
-        <div className="skeleton" key={x} />
-      ))}
-      <span className="sr-only">Loading…</span>
-    </div>
+    <SectionLoader label="Loading Results…" />
   );
 }
 export function PageHead({

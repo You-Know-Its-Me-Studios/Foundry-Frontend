@@ -31,7 +31,7 @@ import {
   CaretDown,
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
-import { RequireSession, ErrorBox, Pending, ContentSkeleton } from "../components/ui";
+import { RequireSession, ErrorBox, Pending, ContentLoading } from "../components/ui";
 import { editorTitles } from "../domain/live-ux";
 import type { CommunityKind } from "../domain/expansion";
 import { isDemoMode } from "../services/api";
@@ -212,8 +212,8 @@ function FoundryLayout() {
           {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
           {account?.onboardingRequired && application === "alloy" && location.pathname !== "/onboarding" && <div className="container setup-return-navigation"><Link className="text-link" to={setupReturnDestination(location.state, application, data.session.profileId) || "/onboarding"}>Back to Account Setup</Link></div>}
           {/* One persistent boundary: a router transition into a lazily loaded tool keeps the current page visible until it is ready. */}
-          <Suspense fallback={<ContentSkeleton variant="page" label={`Loading ${pageLabel}…`} />}>
-            {isHome ? <Outlet /> : isAuthenticationPath(location.pathname) || location.pathname === "/onboarding" || account?.onboardingRequired ? <Outlet key={data.session.profileId || "public"} /> : initializing ? <PageFrame className="operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <div role="status"><span className="sr-only">Loading {pendingTitle(location.pathname)}</span><div className="content-skeleton" aria-hidden="true"><i /><i /><i /></div></div>}</PageFrame> : workspaceRoute ? <Outlet key={data.session.profileId || "public"} /> : <RouteContent><Outlet key={data.session.profileId || "public"} /><div className="container"><RoutePages /></div></RouteContent>}
+          <Suspense fallback={<ContentLoading variant="page" label={`Loading ${pageLabel}…`} />}>
+            {isHome ? <Outlet /> : isAuthenticationPath(location.pathname) || location.pathname === "/onboarding" || account?.onboardingRequired ? <Outlet key={data.session.profileId || "public"} /> : initializing ? <PageFrame className="operational-page app-initialization" aria-busy={!loadError}><header className="page-head page-head-operational"><h1>{pendingTitle(location.pathname)}</h1></header>{loadError ? <><ErrorBox error={loadError} /><button className="button subtle" onClick={() => void refresh()}>Retry</button></> : <ContentLoading variant="page" label={`Loading ${pendingTitle(location.pathname)}…`} />}</PageFrame> : workspaceRoute ? <Outlet key={data.session.profileId || "public"} /> : <RouteContent><Outlet key={data.session.profileId || "public"} /><div className="container"><RoutePages /></div></RouteContent>}
           </Suspense>
         </main>
         {location.pathname !== "/" && (
