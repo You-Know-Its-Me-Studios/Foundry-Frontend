@@ -17,7 +17,7 @@ function loadLibrary(): Promise<ChartLibrary> {
   const ready = library();
   if (ready) return Promise.resolve(ready);
   if (loading) return loading;
-  loading = new Promise((resolve, reject) => {
+  const pending = new Promise<ChartLibrary>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = `${import.meta.env.BASE_URL}vendor/echarts/echarts.min.js`;
     script.async = true;
@@ -26,7 +26,8 @@ function loadLibrary(): Promise<ChartLibrary> {
     script.onerror = () => reject(new Error("Charts could not load."));
     document.head.appendChild(script);
   }).catch(error => { loading = undefined; document.querySelector('script[data-report-charts="true"]')?.remove(); throw error; });
-  return loading;
+  loading = pending;
+  return pending;
 }
 
 const chartColor = (key: string, fallback: string) => {
