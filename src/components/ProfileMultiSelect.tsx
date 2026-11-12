@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { X } from "@phosphor-icons/react";
 import { isDemoMode } from "../services/api";
 import { enumLabel, uiLabel } from "../domain/labels";
@@ -42,9 +42,11 @@ export function MultiSelect({
     else groups.set(group, [option]);
   }
   const [selected, setSelected] = useState<readonly string[]>(value);
-  const selectionKey = value.join("|");
+  const selectionKey = JSON.stringify(value);
+  const externalValue = useRef(value);
+  externalValue.current = value;
   useEffect(() => {
-    setSelected(value);
+    setSelected(externalValue.current);
   }, [selectionKey]);
   const choose = (next: string[]) => {
     setSelected(next);
