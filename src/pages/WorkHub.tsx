@@ -8,7 +8,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import type { CommunityKind } from "../domain/expansion";
+import type { CommunityKind, CommunityMap, Crew } from "../domain/expansion";
 import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
 import { DataState, label, recordPath } from "../components/ExpansionUI";
 import { LearningActivity } from "../courses/LearningActivity";
@@ -251,7 +251,7 @@ function LegacyWorkHub({
             />
           ) : (
             <div className={section === "teams" ? "foundry-hub-list" : "managed-records"}>
-              {state.data.items.map((r: any) => section === "teams" ? <FoundryHubCard key={r.id} hub={r} editable={r.ownerId === person.id} /> : (
+              {state.data.items.map((r: CommunityMap[CommunityKind]) => section === "teams" ? <FoundryHubCard key={r.id} hub={r as Crew} editable={r.ownerId === person.id} /> : (
                 <article className="managed-record" key={r.id}>
                   <div>
                     <Badge>{label(r.state)}</Badge>

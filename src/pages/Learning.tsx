@@ -38,7 +38,18 @@ import type {
   CommunityKind,
   CommunityFilters,
   LearningResource,
+  Crew,
+  LearningSession,
+  Money,
+  RecordBase,
 } from "../domain/expansion";
+type DirectoryRecord = RecordBase & {
+  kind?: string;
+  status?: string;
+  price?: Money;
+  tool?: string;
+  startsAt?: string;
+};
 import { categoryOptions } from "../components/ProfileFeatures";
 import { Field, PageHead, DateLabel } from "../components/ui";
 import {
@@ -281,15 +292,15 @@ export function Learning({
           ) : (
             <>
               <div className={kind === "crews" ? "hub-directory-list" : publicBrowse ? "browse-grid learning-catalog-grid" : "directory-list"}>
-                {state.data.items.map((r: any) =>
-                  kind === "crews" ? <FoundryHubCard key={r.id} hub={r} /> : kind === "resources" ? (
+                {state.data.items.map((r: DirectoryRecord) =>
+                  kind === "crews" ? <FoundryHubCard key={r.id} hub={r as Crew} /> : kind === "resources" ? (
                     <ResourceCard
                       browse
                       key={r.id}
                       resource={r as LearningResource}
                     />
                   ) : kind === "sessions" ? (
-                    <SessionCard browse session={r} key={r.id} />
+                    <SessionCard browse session={r as LearningSession} key={r.id} />
                   ) : (
                     <article key={r.id} className="record-row">
                       <div>
