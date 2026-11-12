@@ -3,7 +3,7 @@ import { HubBoard } from "./Board";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { HubBriefing } from "./Briefing";
 import { HubWorkbenchCollection } from "./Worktable";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
@@ -222,7 +222,10 @@ function CommunityWorkspace() {
     person = usePerson()!,
     global = useAlloy();
   const { resources } = useApp();
-  const briefingVisitId = useMemo(() => crypto.randomUUID(), [communityId]);
+  const visit = useRef<{ communityId: string; id: string } | null>(null);
+  if (!visit.current || visit.current.communityId !== communityId)
+    visit.current = { communityId, id: crypto.randomUUID() };
+  const briefingVisitId = visit.current.id;
   const briefingPage = resources.selection(`briefing-pages:${communityId}`, {
     cursors: [""],
     page: 0
@@ -1801,6 +1804,9 @@ function RolesPanel({ community, done }: { community: Community; done: () => Pro
   const [creating, setCreating] = useState(params.get("role") === "new");
   const [pending, setPending] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
+  const selectedRoleId = params.get("role");
+  const currentRoles = useRef(community.roles);
+  currentRoles.current = community.roles;
   const role = community.roles.find(role => role.id === selected?.id) || selected;
   const roles = [...community.roles].sort(
     (a, b) => Number(assignableRole(a)) - Number(assignableRole(b))
@@ -1809,17 +1815,17 @@ function RolesPanel({ community, done }: { community: Community; done: () => Pro
     if (creating) nameInput.current?.focus();
   }, [creating]);
   useEffect(() => {
-    const id = params.get("role");
+    const id = selectedRoleId;
     setCreating(id === "new");
     if (id !== "new") {
       const current =
-        community.roles.find(item => item.id === id) ||
+        currentRoles.current.find(item => item.id === id) ||
         (!id
-          ? community.roles.find(item => !assignableRole(item)) || community.roles[0]
+          ? currentRoles.current.find(item => !assignableRole(item)) || currentRoles.current[0]
           : undefined);
       if (current) setSelected(current);
     }
-  }, [params.get("role")]);
+  }, [selectedRoleId]);
   function selectRole(id: string) {
     setParams(
       current => {
