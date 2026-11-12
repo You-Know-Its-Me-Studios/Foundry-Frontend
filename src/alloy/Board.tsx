@@ -1178,9 +1178,11 @@ function TaskDialog({
       current.get("view") !== next.get("view")
     );
   });
+  const blockerState = blocker.state;
+  const resetBlocker = blocker.reset;
   useEffect(() => {
-    if (blocker.state === "blocked" && !dirty && !pending) blocker.reset();
-  }, [blocker.state, dirty, pending]);
+    if (blockerState === "blocked" && !dirty && !pending) resetBlocker?.();
+  }, [blockerState, resetBlocker, dirty, pending]);
   useBeforeUnload(event => {
     if (dirty || pending) {
       event.preventDefault();
