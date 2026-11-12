@@ -35,7 +35,7 @@ function useCoveredByPageScope(label: string) {
  * the next one is ready. */
 export function PageLoadingScope({ label = "Loading page…", resetKey, children }: { label?: string; resetKey?: string; children: ReactNode }) {
   const pending = useRef<string[]>([]);
-  const [, setTick] = useState(0);
+  const [tick, setTick] = useState(0);
   const [phase, setPhase] = useState<"checking" | "loading" | "ready">("checking");
   const [seenKey, setSeenKey] = useState(resetKey);
   if (seenKey !== resetKey) {
@@ -63,7 +63,7 @@ export function PageLoadingScope({ label = "Loading page…", resetKey, children
     if (phase === "ready") return;
     if (pending.current.length === 0) setPhase("ready");
     else if (phase === "checking") setPhase("loading");
-  });
+  }, [phase, tick]);
   useEffect(() => {
     if (phase !== "loading") return;
     const cap = setTimeout(() => setPhase("ready"), MAX_HOLD_MS);

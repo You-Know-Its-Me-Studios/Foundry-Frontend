@@ -26,16 +26,17 @@ export function SponsoredSlot({
     ref = useRef<HTMLElement>(null),
     recorded = useRef<string>("");
   const p = state.data?.[0];
+  const ticket = p?.ticket;
   useEffect(() => {
-    if (!p || !ref.current) return;
+    if (!ticket || !ref.current) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && recorded.current !== p.ticket) {
+        if (entries[0].isIntersecting && recorded.current !== ticket) {
           timer = setTimeout(() => {
-            recorded.current = p.ticket;
+            recorded.current = ticket;
             void expansionServices.promotion
-              .event(p.ticket, "impression")
+              .event(ticket, "impression")
               .catch(() => {});
           }, 1000);
         } else if (timer) clearTimeout(timer);
@@ -47,7 +48,7 @@ export function SponsoredSlot({
       observer.disconnect();
       if (timer) clearTimeout(timer);
     };
-  }, [p?.ticket]);
+  }, [ticket]);
   if (!p) return null;
   return (
     <aside ref={ref} className="sponsored-slot">

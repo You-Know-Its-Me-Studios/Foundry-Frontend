@@ -7,11 +7,11 @@ import { isLocalMockMode } from "../services/api";
 import { Badge, DateLabel, ErrorBox, Field } from "./ui";
 import { DataState, recordPath, label } from "./ExpansionUI";
 export function useEngagementTracking(kind: "profile" | "project", id?: string) {
-  const person = usePerson();
+  const personId = usePerson()?.id;
   useEffect(() => {
-    if (!isLocalMockMode && id && person)
+    if (!isLocalMockMode && id && personId)
       void expansionServices.analytics.view(kind, id).catch(() => {});
-  }, [kind, id, person?.id]);
+  }, [kind, id, personId]);
 }
 export function Freshness({ personId, projectId }: { personId?: string; projectId?: string }) {
   const { data, refresh } = useApp(),
