@@ -6,7 +6,8 @@ import { portfolioDestination } from "../services/portfolioDestination";
 import type { PortfolioItem, Profile } from "../domain/models";
 import { enumLabel } from "../domain/labels";
 import { Link } from "./ApplicationNavigation";
-import { ErrorBox, Field, MediaImage, MediaLink, UploadField } from "./ui";
+import { ErrorBox, Field, MediaImage, MediaLink } from "./ui";
+import { UploadField } from "./ui/upload-field";
 import { LoadingIcon } from "./loading/Loaders";
 export function WorkSampleFields({
   value: x,

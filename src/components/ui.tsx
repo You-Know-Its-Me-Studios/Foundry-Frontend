@@ -396,7 +396,6 @@ export function Unavailable({ label = "Page" }: { label?: string }) {
 
 export { MediaLink } from "./ui/media";
 
-export { UploadField } from "./ui/upload-field";
 export function ReportButton({ kind, targetId }: { kind: "project" | "person"; targetId: string }) {
   const person = usePerson();
   const { services } = useApp();

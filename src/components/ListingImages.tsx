@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Trash } from "@phosphor-icons/react";
 import type { MediaAttachment } from "../domain/models";
 import { ResponsiveMedia } from "./ResponsiveMedia";
-import { UploadField } from "./ui";
+import { UploadField } from "./ui/upload-field";
 import "./listing-images.css";
 
 export const LISTING_IMAGE_LIMIT = 10;

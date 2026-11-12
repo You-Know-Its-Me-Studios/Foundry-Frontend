@@ -47,9 +47,9 @@ import {
   Pending,
   ProjectMedia,
   RequireSession,
-  Unavailable,
-  UploadField
+  Unavailable
 } from "../components/ui";
+import { UploadField } from "../components/ui/upload-field";
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 import { isDemoMode } from "../services/api";

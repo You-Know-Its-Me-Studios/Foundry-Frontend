@@ -33,7 +33,8 @@ type HistoryDetail = {
   }[];
 };
 type MessagePage = { messages: TranscriptMessage[]; nextBefore?: string };
-import { PageHead, ErrorBox, Field, MediaLink, UploadField, Pending } from "../components/ui";
+import { PageHead, ErrorBox, Field, MediaLink, Pending } from "../components/ui";
+import { UploadField } from "../components/ui/upload-field";
 export function FoundryConversation() {
   const { id } = useParams(),
     { resources } = useApp(),

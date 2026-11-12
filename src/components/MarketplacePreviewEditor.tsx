@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Trash } from "@phosphor-icons/react";
 import type { MarketProductInput } from "../domain/marketplace";
-import { Field, UploadField } from "./ui";
+import { Field } from "./ui";
+import { UploadField } from "./ui/upload-field";
 import { uploadBatchPosition } from "./ListingImages";
 import { ResponsiveMedia } from "./ResponsiveMedia";
 import "./listing-images.css";

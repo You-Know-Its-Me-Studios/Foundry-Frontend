@@ -9,9 +9,9 @@ vi.mock("../components/ui", () => ({
       {label}
       {children}
     </label>
-  ),
-  UploadField: () => null
+  )
 }));
+vi.mock("../components/ui/upload-field", () => ({ UploadField: () => null }));
 vi.mock("../components/FoundryRichTextEditor", () => ({ FoundryRichTextEditor: () => null }));
 vi.mock("../components/ListingImages", () => ({ uploadBatchPosition: () => 0 }));
 vi.mock("../components/ExpansionUI", () => ({ label: (value: string) => value }));

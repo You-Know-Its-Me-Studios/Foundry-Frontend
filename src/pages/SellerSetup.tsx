@@ -14,10 +14,10 @@ import {
   Pending,
   DateLabel,
   Confirm,
-  UploadField,
   MediaImage,
   Badge
 } from "../components/ui";
+import { UploadField } from "../components/ui/upload-field";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 
 const storeBlank: StoreInput = {
