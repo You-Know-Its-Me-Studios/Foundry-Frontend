@@ -132,9 +132,9 @@ it("shows the seller fee rate recorded on the server quote", async () => {
     subtotal: 999,
     discount: 0,
     total: 999,
-    platformFee: 80,
-    platformFeeBps: 800,
-    sellerProceeds: 919,
+    platformFee: 30,
+    platformFeeBps: 300,
+    sellerProceeds: 969,
     sellerId: "seller",
     tax: "pending",
     currency: "usd",
@@ -142,6 +142,6 @@ it("shows the seller fee rate recorded on the server quote", async () => {
   });
   await render();
   const rows = Array.from(container.querySelectorAll(".price-breakdown div")).map((row) => row.textContent);
-  expect(rows).toContain("Platform Fee (8%)$0.80");
-  expect(rows).toContain("Seller Proceeds$9.19");
+  expect(rows).toContain("Platform Fee (3%)$0.30");
+  expect(rows).toContain("Seller Proceeds$9.69");
 });

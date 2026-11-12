@@ -2,7 +2,7 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-11-prelaunch-editorial-1",
+    "version": "2026-11-11-platform-fee-1",
     "effectiveAt": "2026-12-08T00:41:32.038Z",
     "operator": {
       "name": "You Know Its Me Studios",
@@ -134,7 +134,7 @@
         "paragraphs": [
           "Marketplace products are acquired through a Foundry account and delivered through Foundry. Free claims do not require a payment card. Product listings identify the seller, release state, deliverables, compatibility, AI involvement, license, update entitlement and refund policy. A preorder is a commitment to a future charge after the promised usable product is available; a demo or placeholder does not fulfil that promise. Buyers may cancel before release charging, receive delay notices and retain the agreed terms. Payment recovery does not grant access before a successful payment.",
           "Identity-verified adults may operate one owned storefront after expressly signing the separate Marketplace Seller Agreement. Invited verified staff can manage products and support; only the storefront owner controls payment accounts, subscriptions, billing and refund decisions. One recipient receives proceeds and handles collaborator distributions. Sellers must hold distribution rights, preserve upstream licenses and notices, describe AI involvement honestly, and avoid malicious or misleading files and manipulated reviews. Plugins for major corporate ecosystems are outside the launch scope; standalone games made with commercial engines are permitted.",
-          "New memberships include Foundry and Alloy under the current access rules. Free includes 5 active paid products and a 10% Foundry platform fee. Plus includes 25 active paid products and an 8% Foundry platform fee. Pro includes unlimited active paid products and a 5% Foundry platform fee. The Foundry platform fee is deducted from each paid product sale to operate the platform and provide its current hosting and delivery services. Payment-processing costs and applicable taxes are separate. Free products do not count toward the paid-product allowance. Existing seller subscriptions, published catalogs, purchased allowances, orders and acquired buyer rights retain their established terms; the new memberships do not silently reprice or cancel them.",
+          "New memberships include Foundry and Alloy under the current access rules. Free includes 5 active paid products and a 5% Foundry platform fee. Plus includes 25 active paid products and a 3% Foundry platform fee. Pro includes unlimited active paid products and a 1% Foundry platform fee. The Foundry platform fee is deducted from each paid product sale to operate the platform and provide its current hosting and delivery services. Payment-processing costs and applicable taxes are separate. Free products do not count toward the paid-product allowance. Existing seller subscriptions, published catalogs, purchased allowances, orders and acquired buyer rights retain their established terms; the new memberships do not silently reprice or cancel them.",
           "Commission is calculated on the product amount after discounts and before separately collected tax. Processing and applicable account or payout costs are separate seller expenses; transaction records distinguish them from Foundry fees. Seller-specific checkouts preserve accepted prices and policies. Paid transactions require the displayed payment capability and applicable provider and tax requirements. No unavailable payment workflow or undisclosed retroactive fee is imposed.",
           "The selected versioned license and update policy remain attached to an acquisition. Ordinary delisting stops new acquisitions while preserving entitled access. Security, rights or legal removals can suspend affected files with a support path. Contact the seller first for ordinary product support; an unanswered request is eligible for Foundry escalation after seven calendar days. An automated acknowledgment is not a substantive response. Fraud, safety, security and rights reports can go directly to Foundry.",
           "Foundry refund templates distinguish a 14-day change-of-mind window before full-product access from individually reviewed exceptions after access. The post-delivery window does not run while waiting for a preorder. Nondelivery, faults, misrepresentation, duplicate charges and mandatory consumer rights are separate. Any legally applicable loss of withdrawal rights requires explicit consent to immediate digital delivery and acknowledgment before delivery begins. Downloading alone is not a universal waiver. Foundry cannot measure offline playtime, stop copying or erase local files. Foundry returns its Foundry platform fee proportionally on completed product refunds; processing costs may not be recoverable. Pending or failed refunds do not constitute completed returns."
@@ -168,10 +168,10 @@
         ]
       }
     ],
-    "publicVersion": "3.6",
+    "publicVersion": "3.7",
     "revision": {
       "kind": "routine",
-      "previousId": "terms:2026-11-06-project-bids-storage-1"
+      "previousId": "$latest"
     }
   },
   {

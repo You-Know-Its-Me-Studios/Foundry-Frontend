@@ -5,7 +5,7 @@ import type { Course, CourseData } from "../domain/courses";
 import type { CourseOptions } from "./CourseEditorFields";
 import { CoursePricingFields } from "./CoursePricingFields";
 
-const pricing = vi.hoisted(() => ({ calls: [] as { key: string; enabled?: boolean }[], fee: 800 as number | undefined }));
+const pricing = vi.hoisted(() => ({ calls: [] as { key: string; enabled?: boolean }[], fee: 300 as number | undefined }));
 vi.mock("../app/expansion", () => ({
   expansionServices: { commerce: { pricing: vi.fn() } },
   useExpansion: (key: string, _loader: unknown, options: { enabled?: boolean } = {}) => {
@@ -16,10 +16,10 @@ vi.mock("../app/expansion", () => ({
 const course = { id: "course", state: "draft" } as Course;
 const options = { reuse: [] } as unknown as CourseOptions;
 const render = (mode: "free" | "paid") => renderToStaticMarkup(<MemoryRouter><CoursePricingFields course={course} options={options} files={[]} change={vi.fn()} error={() => undefined} data={{ pricing: { mode, amount: mode === "paid" ? 999 : 0 }, reuse: "code-commercial", attribution: "" } as CourseData} /></MemoryRouter>);
-beforeEach(() => { pricing.calls = []; pricing.fee = 800; });
+beforeEach(() => { pricing.calls = []; pricing.fee = 300; });
 
 it("shows the creator's current server-provided platform fee for a paid course", () => {
-  expect(render("paid")).toContain("Your current membership&#x27;s 8% Foundry platform fee is deducted from each sale");
+  expect(render("paid")).toContain("Your current membership&#x27;s 3% Foundry platform fee is deducted from each sale");
   expect(pricing.calls).toContainEqual({ key: "pricing", enabled: true });
 });
 it("does not request or show a fee for free enrollment", () => {
