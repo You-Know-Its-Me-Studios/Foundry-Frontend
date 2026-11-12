@@ -32,6 +32,8 @@ export function CourseLessonsFields({
   disabled?: boolean;
 }) {
   const selected = data.lessons.find(item => item.id === lessonId) || data.lessons[0];
+  const selectedId = selected?.id,
+    selectedTitle = selected?.title;
   const [exerciseId, setExerciseId] = useState<string>(),
     [removeExercise, setRemoveExercise] = useState<string>();
   const titleControl = useRef<HTMLTextAreaElement>(null),
@@ -44,12 +46,12 @@ export function CourseLessonsFields({
     }
   }, [selected?.id, selected?.title]);
   useEffect(() => {
-    if (selected?.id === lastLesson.current) return;
-    lastLesson.current = selected?.id;
+    if (selectedId === lastLesson.current) return;
+    lastLesson.current = selectedId;
     setExerciseId(undefined);
-    if (selected && !selected.title && !disabled)
+    if (selectedId && !selectedTitle && !disabled)
       titleControl.current?.focus({ preventScroll: true });
-  }, [selected?.id, disabled]);
+  }, [selectedId, selectedTitle, disabled]);
   useEffect(() => {
     const match = /^exercises\.(\d+)/.exec(issuePath || "");
     if (match) {
