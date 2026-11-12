@@ -59,57 +59,57 @@ export function HubBriefing({
   const person = (id?: string) =>
     state.data?.people.find(person => person.id === id) ||
     catchUp.data?.people.find(person => person.id === id);
-  const render = (item: BriefingEntry, section: string) => (
-    <li key={item.id}>
-      <Link className="alloy-briefing-item" to={item.href}>
-        <span className="alloy-briefing-item-icon" aria-hidden="true">
-          {section === "decisions" ? (
-            <BookmarkSimple size={24} />
-          ) : item.kind.includes("artifact") || item.iteration !== undefined ? (
-            <Cube size={26} />
-          ) : (
-            <ChatCircle size={26} />
-          )}
-        </span>
-        <div className="alloy-briefing-item-heading">
-          <strong>
-            {item.title}
-            {item.iteration !== undefined && !item.title.includes(`Iteration ${item.iteration}`)
-              ? ` · Iteration ${item.iteration}`
-              : ""}
-          </strong>
-          {item.status && <Status value={item.status} />}
-        </div>
-        {(section === "problems" || section === "work") &&
-          (person(item.ownerId) || person(item.authorId)) && (
+  const render = (item: BriefingEntry, section: string) => {
+    const owner = person(item.ownerId) || person(item.authorId);
+    return (
+      <li key={item.id}>
+        <Link className="alloy-briefing-item" to={item.href}>
+          <span className="alloy-briefing-item-icon" aria-hidden="true">
+            {section === "decisions" ? (
+              <BookmarkSimple size={24} />
+            ) : item.kind.includes("artifact") || item.iteration !== undefined ? (
+              <Cube size={26} />
+            ) : (
+              <ChatCircle size={26} />
+            )}
+          </span>
+          <div className="alloy-briefing-item-heading">
+            <strong>
+              {item.title}
+              {item.iteration !== undefined && !item.title.includes(`Iteration ${item.iteration}`)
+                ? ` · Iteration ${item.iteration}`
+                : ""}
+            </strong>
+            {item.status && <Status value={item.status} />}
+          </div>
+          {(section === "problems" || section === "work") && owner && (
             <span className="alloy-briefing-owner">
-              <Avatar small person={person(item.ownerId) || person(item.authorId)} />
-              <span>{(person(item.ownerId) || person(item.authorId))?.name}</span>
+              <Avatar small person={owner} />
+              <span>{owner.name}</span>
             </span>
           )}
-        {section === "problems" && item.room && (
-          <span className="alloy-briefing-room">#{item.room.name}</span>
-        )}
-        {item.excerpt && item.excerpt !== item.title && <p>{item.excerpt}</p>}
-        <div
-          className={`alloy-briefing-meta${section === "problems" || section === "work" ? " sr-only" : ""}`}
-        >
-          {item.room ? <span>#{item.room.name}</span> : <span>Kanban Board</span>}
-          <span>{item.kind}</span>
-          {item.iteration !== undefined && <span>Iteration {item.iteration}</span>}
-          {person(item.ownerId) ? (
-            <span>{person(item.ownerId)!.name}</span>
-          ) : (
-            person(item.authorId) && <span>{person(item.authorId)!.name}</span>
+          {section === "problems" && item.room && (
+            <span className="alloy-briefing-room">#{item.room.name}</span>
           )}
-          <time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>
-            {humanDate(item.at)}
-          </time>
-        </div>
-        <ArrowSquareOut className="alloy-briefing-open" size={20} aria-label="Open Source" />
-      </Link>
-    </li>
-  );
+          {item.excerpt && item.excerpt !== item.title && <p>{item.excerpt}</p>}
+          <div
+            className={`alloy-briefing-meta${section === "problems" || section === "work" ? " sr-only" : ""}`}
+          >
+            {item.room ? <span>#{item.room.name}</span> : <span>Kanban Board</span>}
+            <span>{item.kind}</span>
+            {item.iteration !== undefined && <span>Iteration {item.iteration}</span>}
+            {owner && <span>{owner.name}</span>}
+            <time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>
+              {humanDate(item.at)}
+            </time>
+          </div>
+          <ArrowSquareOut className="alloy-briefing-open" size={20} aria-label="Open Source" />
+        </Link>
+      </li>
+    );
+  };
+  const briefing = state.data;
+  const nextCursor = briefing?.next;
   return (
     <section className="alloy-briefing" aria-labelledby="hub-briefing-heading">
       <header className="alloy-briefing-heading">
@@ -126,14 +126,12 @@ export function HubBriefing({
       {state.loading && !state.data ? (
         <Loading page label="Opening Briefing…" />
       ) : (
-        state.data && (
+        briefing && (
           <>
             <div className="alloy-briefing-grid">
               {sections.map(([key, title, empty]) => {
                 const entries =
-                  key === "catchUp"
-                    ? catchUp.data?.sections.catchUp || []
-                    : state.data!.sections[key];
+                  key === "catchUp" ? catchUp.data?.sections.catchUp || [] : briefing.sections[key];
                 const showAll = expanded.includes(key),
                   visible = showAll ? entries : entries.slice(0, 3);
                 return (
@@ -206,16 +204,16 @@ export function HubBriefing({
                 );
               })}
             </div>
-            {(page > 0 || state.data.next) && (
+            {(page > 0 || nextCursor) && (
               <nav className="alloy-actions" aria-label="Briefing Pages">
                 <button disabled={!page} onClick={() => changePage({ cursors, page: page - 1 })}>
                   Previous Rooms
                 </button>
-                {state.data.next && (
+                {nextCursor && (
                   <button
                     onClick={() => {
                       changePage({
-                        cursors: [...cursors.slice(0, page + 1), state.data!.next!],
+                        cursors: [...cursors.slice(0, page + 1), nextCursor],
                         page: page + 1
                       });
                     }}
