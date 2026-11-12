@@ -45,17 +45,11 @@ import { Discovery } from "./pages/Discovery";
 import { ProjectDetail, RoleDetail, PersonDetail } from "./pages/Details";
 import { Information, Help } from "./pages/Information";
 import { SignIn as DemoSignIn, Onboarding, Preview } from "./pages/Account";
-import { WorkspaceProjects, Saved, Following, Notifications, Settings } from "./pages/Workspace";
-import { Recruitment, ApplicationDetail, InvitationDetail, OfferDetail } from "./pages/Recruitment";
-
-import { Manage, Moderation } from "./pages/Manage";
 import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
 
 import { OnboardingGate } from "./onboarding/Gate";
 import { RequiredOnboarding } from "./onboarding/Onboarding";
 import { Pricing } from "./pages/Pricing";
-import { Billing } from "./pages/Billing";
-import { WorkHub } from "./pages/WorkHub";
 import { CustomPortfolio } from "./pages/CustomPortfolio";
 
 import { OpportunityComparison } from "./pages/OpportunityComparison";
@@ -147,6 +141,45 @@ function ExistingEditorRoute() {
 }
 // Independently entered working tools retain the shared shell and resource owner.
 // Layout and AdminShell own the persistent Suspense boundary for these.
+const WorkspaceProjects = React.lazy(() =>
+  import("./pages/Workspace").then(module => ({ default: module.WorkspaceProjects }))
+);
+const Saved = React.lazy(() =>
+  import("./pages/Workspace").then(module => ({ default: module.Saved }))
+);
+const Following = React.lazy(() =>
+  import("./pages/Workspace").then(module => ({ default: module.Following }))
+);
+const Notifications = React.lazy(() =>
+  import("./pages/Workspace").then(module => ({ default: module.Notifications }))
+);
+const Settings = React.lazy(() =>
+  import("./pages/Workspace").then(module => ({ default: module.Settings }))
+);
+const Recruitment = React.lazy(() =>
+  import("./pages/Recruitment").then(module => ({ default: module.Recruitment }))
+);
+const ApplicationDetail = React.lazy(() =>
+  import("./pages/Recruitment").then(module => ({ default: module.ApplicationDetail }))
+);
+const InvitationDetail = React.lazy(() =>
+  import("./pages/Recruitment").then(module => ({ default: module.InvitationDetail }))
+);
+const OfferDetail = React.lazy(() =>
+  import("./pages/Recruitment").then(module => ({ default: module.OfferDetail }))
+);
+const Manage = React.lazy(() =>
+  import("./pages/Manage").then(module => ({ default: module.Manage }))
+);
+const Moderation = React.lazy(() =>
+  import("./pages/Manage").then(module => ({ default: module.Moderation }))
+);
+const Billing = React.lazy(() =>
+  import("./pages/Billing").then(module => ({ default: module.Billing }))
+);
+const WorkHub = React.lazy(() =>
+  import("./pages/WorkHub").then(module => ({ default: module.WorkHub }))
+);
 const ProjectEditor = React.lazy(() =>
   import("./pages/ProjectEditor").then(module => ({ default: module.ProjectEditor }))
 );
