@@ -18,8 +18,8 @@ export function coursePath(
       : "";
   const query = new URLSearchParams();
   if (options.version && !options.preview) query.set("version", String(options.version));
-  if (options.preview && safeCourseReturn(id, options.returnTo))
-    query.set("returnTo", options.returnTo!);
+  const returnTo = options.preview ? safeCourseReturn(id, options.returnTo) : undefined;
+  if (returnTo) query.set("returnTo", returnTo);
   return `${base}${suffix}${query.size ? `?${query}` : ""}`;
 }
 export const courseVersion = (params: URLSearchParams) => {

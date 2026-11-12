@@ -151,7 +151,8 @@ export function CourseContent({
   const pending = [document as import("@tiptap/core").JSONContent];
   let hasContent = false;
   while (pending.length && !hasContent) {
-    const node = pending.pop()!;
+    const node = pending.pop();
+    if (!node) break;
     hasContent =
       !!node.text?.trim() ||
       ["courseMedia", "courseExercise", "courseAssessment"].includes(node.type || "");

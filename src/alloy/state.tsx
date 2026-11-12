@@ -708,14 +708,18 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
         messaging.receive(event);
         if (event.conversation) {
           liveChanges.current.set(event.conversation.id, event.conversation);
-          if (liveChanges.current.size > 500)
-            liveChanges.current.delete(liveChanges.current.keys().next().value!);
+          if (liveChanges.current.size > 500) {
+            const oldest = liveChanges.current.keys().next().value;
+            if (oldest !== undefined) liveChanges.current.delete(oldest);
+          }
           revoked.current.delete(event.conversation.id);
         }
         if (event.type === "conversation.revoked" && event.conversationId) {
           revoked.current.add(event.conversationId);
-          if (revoked.current.size > 500)
-            revoked.current.delete(revoked.current.values().next().value!);
+          if (revoked.current.size > 500) {
+            const oldest = revoked.current.values().next().value;
+            if (oldest !== undefined) revoked.current.delete(oldest);
+          }
           liveChanges.current.delete(event.conversationId);
         }
         if (

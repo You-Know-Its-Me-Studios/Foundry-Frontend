@@ -87,14 +87,20 @@ function receive(value: unknown) {
     seen.has(message.id)
   )
     return;
+  const applications = message.applications;
+  const reason = message.type;
+  if (!applications || !reason) return;
   seen.add(message.id);
-  if (seen.size > 100) seen.delete(seen.values().next().value!);
-  const affected = new Set<Application>(message.type === "logout" ? message.applications : []);
+  if (seen.size > 100) {
+    const oldest = seen.values().next().value;
+    if (oldest !== undefined) seen.delete(oldest);
+  }
+  const affected = new Set<Application>(reason === "logout" ? applications : []);
   controlListeners.forEach(listener =>
     listener(
-      message.applications!,
-      message.type === "security-revoked" ? message.profileId : undefined,
-      message.type!
+      applications,
+      reason === "security-revoked" ? message.profileId : undefined,
+      reason
     ).forEach(application => affected.add(application))
   );
   for (const application of affected) {
