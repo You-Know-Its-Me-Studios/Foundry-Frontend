@@ -1,13 +1,27 @@
 import { SOFTWARE_ARTWORK } from "./project-artwork";
-import { ServiceError, type DomainData, type Profile } from "../domain/models";
+import {
+  ServiceError,
+  type DomainData,
+  type Profile,
+  type WeeklyCommitment
+} from "../domain/models";
 import type { OpennessKind } from "../domain/labels";
+type LegacyProfile = Omit<Profile, "aiWorkflow"> & {
+  aiWorkflow: string[] | string | undefined;
+  interests?: Profile["legacyInterests"];
+  opennessMatch?: unknown;
+};
+type LegacyDomain = Omit<DomainData, "profiles"> & {
+  profiles: LegacyProfile[];
+  follows?: unknown;
+};
 export const DATA_SCHEMA_VERSION = 6;
 export const legacyOpenness = (values: string[] = []) =>
   Array.from(
     new Set(
       values
         .map(
-          (value) =>
+          value =>
             (
               ({
                 cash: "paid-work",
@@ -15,13 +29,13 @@ export const legacyOpenness = (values: string[] = []) =>
                 "profit share": "profit-share",
                 equity: "equity-ownership",
                 unpaid: "hobby-collaboration",
-                "skill exchange": "skill-exchange",
+                "skill exchange": "skill-exchange"
               }) as Record<string, OpennessKind>
-            )[value],
+            )[value]
         )
-        .filter(Boolean),
-    ),
-  ).map((kind) => ({ kind }));
+        .filter(Boolean)
+    )
+  ).map(kind => ({ kind }));
 export function emptyProfessionalProfile(): Pick<
   Profile,
   | "technologyExperience"
@@ -37,7 +51,7 @@ export function emptyProfessionalProfile(): Pick<
     shippedWork: [],
     education: [],
     openness: [],
-    projectInterests: [],
+    projectInterests: []
   };
 }
 /** Additive v1 → v2 migration. Unknown and user-created fields/records are retained. */
@@ -45,19 +59,26 @@ export function migrateDomain(raw: unknown): DomainData {
   if (!raw || typeof raw !== "object")
     throw new ServiceError(
       "STORAGE",
-      "Saved demo data is unreadable. Use Preview to restore the sample deliberately.",
+      "Saved demo data is unreadable. Use Preview to restore the sample deliberately."
     );
-  const d = structuredClone(raw) as Record<string, any>;
+  const d = structuredClone(raw) as LegacyDomain;
   if (![1, 2, 3, 4, 5, 6].includes(d.schemaVersion))
     throw new ServiceError(
       "STORAGE",
-      "This saved demo uses an unsupported data version. Reset it from Preview only if you want to remove those changes.",
+      "This saved demo uses an unsupported data version. Reset it from Preview only if you want to remove those changes."
     );
   delete d.follows;
-  d.notifications = (d.notifications || []).filter((item: any) => !(item.kind === "updates" && /^\/projects\/[^/?#]+(?:#updates)?$/.test(item.href || "") && !item.id?.startsWith("market:")));
+  d.notifications = (d.notifications || []).filter(
+    item =>
+      !(
+        item.kind === "updates" &&
+        /^\/projects\/[^/?#]+(?:#updates)?$/.test(item.href || "") &&
+        !item.id?.startsWith("market:")
+      )
+  );
   d.expressionsOfInterest ??= [];
   d.savedSearches ??= [];
-  const migrateHours = (record: any) => {
+  const migrateHours = (record: { hours: number; weeklyCommitment?: WeeklyCommitment }) => {
     record.weeklyCommitment ??= { min: 0, max: record.hours, flexible: false };
   };
   for (const p of d.projects || []) {
@@ -72,11 +93,7 @@ export function migrateDomain(raw: unknown): DomainData {
       art &&
       p.category === "software" &&
       ["threadline", "relay", "software"].includes(p.preview) &&
-      [
-        "/media/threadline.webp",
-        "/media/relay.webp",
-        "/media/software.webp",
-      ].includes(p.cover)
+      ["/media/threadline.webp", "/media/relay.webp", "/media/software.webp"].includes(p.cover)
     ) {
       p.cover = art.cover;
       p.coverAlt = art.alt;
@@ -90,14 +107,12 @@ export function migrateDomain(raw: unknown): DomainData {
   for (const p of d.profiles || []) {
     if (!Array.isArray(p.aiWorkflow))
       p.aiWorkflow =
-        typeof p.aiWorkflow === "string" && p.aiWorkflow.trim()
-          ? [p.aiWorkflow.trim()]
-          : [];
+        typeof p.aiWorkflow === "string" && p.aiWorkflow.trim() ? [p.aiWorkflow.trim()] : [];
     migrateHours(p);
     const missingOpenness = !Array.isArray(p.openness);
     const defaults = emptyProfessionalProfile();
     for (const key of Object.keys(defaults) as (keyof typeof defaults)[])
-      if (p[key] === undefined) p[key] = defaults[key];
+      if (p[key] === undefined) Object.assign(p, { [key]: defaults[key] });
     if (!p.legacyInterests && Array.isArray(p.interests)) {
       p.legacyInterests = [...p.interests];
       if (p.interests.includes("game") && !p.projectInterests.length)
@@ -117,9 +132,9 @@ export function migrateDomain(raw: unknown): DomainData {
     }
   // v5 removes matching rules while retaining each selected arrangement.
   for (const p of d.profiles || []) {
-    p.openness = Array.from(
-      new Set((p.openness || []).map((item: any) => item.kind)),
-    ).map((kind) => ({ kind }));
+    p.openness = Array.from(new Set((p.openness || []).map(item => item.kind))).map(kind => ({
+      kind
+    }));
     delete p.opennessMatch;
   }
   for (const saved of d.savedSearches || []) {

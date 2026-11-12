@@ -1,4 +1,13 @@
-import { applicationHeaders, applicationRequestScope, broadcastLogout, broadcastSecurityRevocation, currentApplication, dispatchAccountEvent, subscribeSessionControl, type Application } from "./application";
+import {
+  applicationHeaders,
+  applicationRequestScope,
+  broadcastLogout,
+  broadcastSecurityRevocation,
+  currentApplication,
+  dispatchAccountEvent,
+  subscribeSessionControl,
+  type Application
+} from "./application";
 import { safeApplicationDestination } from "../domain/application";
 import { clearApplicationSetupReturns, clearSetupReturn } from "./setupReturn";
 import { clearAccountRefundIntents } from "./refundIntent";
@@ -13,14 +22,18 @@ import {
   captureReadOptions,
   fetchJsonWithRecovery,
   withReadScope,
-  type RequestOptions,
+  type RequestOptions
 } from "./connection";
 export { API_ROOT } from "./connection";
 export const isLocalMockMode = import.meta.env.VITE_DATA_SOURCE === "mock";
 export const API_BASE = API_ROOT;
 export const isDemoMode = isLocalMockMode;
 export type RegistrationTermsInput = { policyId: string; digest: string; statement: string };
-export type RegistrationTerms = RegistrationTermsInput & { version: string; publicVersion?: string; url: string };
+export type RegistrationTerms = RegistrationTermsInput & {
+  version: string;
+  publicVersion?: string;
+  url: string;
+};
 export type Account = AccountIdentity & {
   email: string;
   emailVerified: boolean;
@@ -67,19 +80,32 @@ type SessionFlight = {
   controller: AbortController;
   users: number;
 };
-type ApplicationSession = { profileId?: string | null; csrfToken?: string; epoch: number; initialization?: SessionFlight };
-const sessions: Record<Application, ApplicationSession> = { foundry: { epoch: 0 }, alloy: { epoch: 0 } };
+type ApplicationSession = {
+  profileId?: string | null;
+  csrfToken?: string;
+  epoch: number;
+  initialization?: SessionFlight;
+};
+const sessions: Record<Application, ApplicationSession> = {
+  foundry: { epoch: 0 },
+  alloy: { epoch: 0 }
+};
 type MediaFlight = { promise: Promise<string>; controller: AbortController; users: number };
-const mediaReferences: Record<Application, Map<string, { url: string; expires: number }>> = { foundry: new Map(), alloy: new Map() };
-const mediaFlights: Record<Application, Map<string, MediaFlight>> = { foundry: new Map(), alloy: new Map() };
+const mediaReferences: Record<Application, Map<string, { url: string; expires: number }>> = {
+  foundry: new Map(),
+  alloy: new Map()
+};
+const mediaFlights: Record<Application, Map<string, MediaFlight>> = {
+  foundry: new Map(),
+  alloy: new Map()
+};
 function clearMediaReferences(application: Application) {
   mediaReferences[application].clear();
   for (const flight of mediaFlights[application].values()) flight.controller.abort();
   mediaFlights[application].clear();
 }
 export const applicationProfile = (application: Application) => sessions[application].profileId;
-const abortSession = () =>
-  new DOMException("The account request was superseded.", "AbortError");
+const abortSession = () => new DOMException("The account request was superseded.", "AbortError");
 function clearSession(application = currentApplication()) {
   const state = sessions[application];
   state.epoch++;
@@ -89,11 +115,19 @@ function clearSession(application = currentApplication()) {
   state.initialization = undefined;
 }
 subscribeSessionControl((applications, profileId, reason) => {
-  applications.forEach(application => profileId ? clearSetupReturn(application, profileId) : clearApplicationSetupReturns(application));
+  applications.forEach(application =>
+    profileId ? clearSetupReturn(application, profileId) : clearApplicationSetupReturns(application)
+  );
   applications.forEach(application => clearAccountRefundIntents(application, profileId));
-  const affected = applications.filter(application => !profileId || sessions[application].profileId === profileId);
+  const affected = applications.filter(
+    application => !profileId || sessions[application].profileId === profileId
+  );
   if (reason === "logout" && affected.includes("alloy") && sessions.alloy.profileId) {
-    try { sessionStorage.removeItem(`foundry:alloy:account-edit:${sessions.alloy.profileId}`); } catch { /* No persisted draft can be read when browser storage is unavailable. */ }
+    try {
+      sessionStorage.removeItem(`foundry:alloy:account-edit:${sessions.alloy.profileId}`);
+    } catch {
+      /* No persisted draft can be read when browser storage is unavailable. */
+    }
   }
   affected.forEach(clearSession);
   return affected;
@@ -103,13 +137,11 @@ function validSession(value: unknown, application: Application): value is AuthSe
   const s = value as Partial<AuthSession>;
   if (
     s.application !== application ||
-    !Array.isArray(s.providers) || !s.providers.every(provider => provider === "google" || provider === "github") ||
+    !Array.isArray(s.providers) ||
+    !s.providers.every(provider => provider === "google" || provider === "github") ||
     typeof s.csrfToken !== "string" ||
     !s.csrfToken ||
-    !(
-      s.profileId === null ||
-      (typeof s.profileId === "string" && !!s.profileId)
-    )
+    !(s.profileId === null || (typeof s.profileId === "string" && !!s.profileId))
   )
     return false;
   if (
@@ -129,14 +161,13 @@ function validSession(value: unknown, application: Application): value is AuthSe
     return false;
   return true;
 }
-async function session(
-  signal?: AbortSignal,
-  supplied?: RequestOptions,
-): Promise<AuthSession> {
-  const application = supplied?.application || currentApplication(), state = sessions[application];
+async function session(signal?: AbortSignal, supplied?: RequestOptions): Promise<AuthSession> {
+  const application = supplied?.application || currentApplication(),
+    state = sessions[application];
   const options = captureReadOptions({
-    ...supplied, application,
-    signal: signal || supplied?.signal,
+    ...supplied,
+    application,
+    signal: signal || supplied?.signal
   });
   if (options.signal?.aborted) throw options.signal.reason || abortSession();
   if (!state.initialization) {
@@ -150,18 +181,20 @@ async function session(
           {
             credentials: "include",
             cache: "no-store",
-            headers: applicationHeaders(application),
+            headers: applicationHeaders(application)
           },
-          { ...options, signal: appScope.signal },
+          { ...options, signal: appScope.signal }
         );
         if (!response.ok || !validSession(data, application))
           throw new ServiceError(
             "STORAGE",
-            `${application === "alloy" ? "Alloy" : "Foundry"} could not open your session. Please retry.`,
+            `${application === "alloy" ? "Alloy" : "Foundry"} could not open your session. Please retry.`
           );
-        if (epoch !== state.epoch || appScope.signal.aborted)
-          throw abortSession();
-        if (state.profileId !== undefined && state.profileId !== data.profileId) { state.epoch++; clearMediaReferences(application); }
+        if (epoch !== state.epoch || appScope.signal.aborted) throw abortSession();
+        if (state.profileId !== undefined && state.profileId !== data.profileId) {
+          state.epoch++;
+          clearMediaReferences(application);
+        }
         state.csrfToken = data.csrfToken;
         state.profileId = data.profileId;
         return data;
@@ -189,39 +222,57 @@ async function session(
       if (error) reject(error);
       else resolve(value!);
     };
-    const abort = () =>
-      finish(undefined, options.signal?.reason || abortSession());
+    const abort = () => finish(undefined, options.signal?.reason || abortSession());
     options.signal?.addEventListener("abort", abort, { once: true });
     flight.promise.then(
-      (value) => finish(value),
-      (error) => finish(undefined, error),
+      value => finish(value),
+      error => finish(undefined, error)
     );
     if (options.signal?.aborted) abort();
   });
 }
 async function ready(options?: RequestOptions) {
-  if (!sessions[options?.application || currentApplication()].csrfToken) await session(options?.signal, options);
+  if (!sessions[options?.application || currentApplication()].csrfToken)
+    await session(options?.signal, options);
+}
+function responseError(value: unknown) {
+  if (!value || typeof value !== "object" || !("error" in value)) return;
+  const error = value.error;
+  if (!error || typeof error !== "object") return;
+  const fields =
+    "fields" in error && error.fields && typeof error.fields === "object"
+      ? Object.fromEntries(
+          Object.entries(error.fields).filter(
+            (entry): entry is [string, string] => typeof entry[1] === "string"
+          )
+        )
+      : {};
+  return {
+    code: "code" in error && typeof error.code === "string" ? error.code : undefined,
+    message: "message" in error && typeof error.message === "string" ? error.message : undefined,
+    fields,
+    usageLimit: "usageLimit" in error ? error.usageLimit : undefined
+  };
 }
 export async function request<T = void>(
   path: string,
   method = "GET",
   body?: unknown,
-  supplied: RequestOptions = {},
+  supplied: RequestOptions = {}
 ): Promise<T> {
   const inherited = captureReadOptions(supplied);
   const application = inherited.application || currentApplication();
   const options = { ...inherited, application };
   if (!options.scope && (method.toUpperCase() === "GET" || options.safeRead))
-    return withReadScope(options.signal, () =>
-      request<T>(path, method, body, options),
-    );
+    return withReadScope(options.signal, () => request<T>(path, method, body, options));
   if (method.toUpperCase() === "GET" || options.safeRead) options.scope?.onRead?.(path);
   const appScope = applicationRequestScope(application, options.signal);
   try {
     const captured = { ...options, signal: appScope.signal };
     await ready(captured);
-    const epoch = sessions[application].epoch, profileId = sessions[application].profileId;
-    const { response, data } = await fetchJsonWithRecovery<any>(
+    const epoch = sessions[application].epoch,
+      profileId = sessions[application].profileId;
+    const { response, data } = await fetchJsonWithRecovery<unknown>(
       `${API_BASE}${path}`,
       {
         method,
@@ -231,26 +282,28 @@ export async function request<T = void>(
           ...(body instanceof FormData || body === undefined
             ? {}
             : { "Content-Type": "application/json" }),
-          ...(method === "GET" ? {} : { "X-CSRF-Token": sessions[application].csrfToken! }),
+          ...(method === "GET" ? {} : { "X-CSRF-Token": sessions[application].csrfToken! })
         },
         ...(body === undefined
           ? {}
-          : { body: body instanceof FormData ? body : JSON.stringify(body) }),
+          : { body: body instanceof FormData ? body : JSON.stringify(body) })
       },
-      captured,
+      captured
     );
     if (appScope.signal.aborted || epoch !== sessions[application].epoch) throw abortSession();
     if (!response.ok) {
-      const error = data?.error;
+      const error = responseError(data);
       if (response.status === 401 && error?.code !== "NO_SSO_SESSION") {
         clearSession(application);
         dispatchAccountEvent("foundry-session-expired", application);
       }
-      if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-onboarding-required", application);
-      const uncertain =
-        method !== "GET" && [408, 502, 503, 504].includes(response.status);
-      const usageLimit = error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
-      if (usageLimit && profileId) announceUsageLimit({ application, profileId, notice: usageLimit });
+      if (error?.code === "ONBOARDING_REQUIRED")
+        dispatchAccountEvent("foundry-onboarding-required", application);
+      const uncertain = method !== "GET" && [408, 502, 503, 504].includes(response.status);
+      const usageLimit =
+        error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
+      if (usageLimit && profileId)
+        announceUsageLimit({ application, profileId, notice: usageLimit });
       throw new ServiceError(
         (error?.code || "STORAGE") as ErrorCode,
         error?.message ||
@@ -258,34 +311,58 @@ export async function request<T = void>(
             ? "The request outcome could not be confirmed. Check whether it completed before trying again."
             : "The request failed. Please retry."),
         error?.fields || {},
-        usageLimit,
+        usageLimit
       );
     }
     if (
       method !== "GET" &&
       /^\/auth\/(?:login|sso|register|logout|logout-all|reset-password|password|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
-        path,
+        path
       )
     )
       clearSession(application);
-    if (method !== "GET" && /^\/auth\/(?:mfa\/(?:enrollment\/confirm|recovery-codes|disable)|alloy\/email\/confirm)$/.test(path)) broadcastSecurityRevocation(profileId);
+    if (
+      method !== "GET" &&
+      /^\/auth\/(?:mfa\/(?:enrollment\/confirm|recovery-codes|disable)|alloy\/email\/confirm)$/.test(
+        path
+      )
+    )
+      broadcastSecurityRevocation(profileId);
     if (method.toUpperCase() !== "GET" && !options.safeRead) {
-      if (/^\/(?:media|files)(?:\/|$)/.test(path)) { clearMediaReferences("foundry"); clearMediaReferences("alloy"); }
+      if (/^\/(?:media|files)(?:\/|$)/.test(path)) {
+        clearMediaReferences("foundry");
+        clearMediaReferences("alloy");
+      }
       const reads: Promise<unknown>[] = [];
-      window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application, path, method, waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
+      window.dispatchEvent(
+        new CustomEvent("foundry-data-mutated", {
+          detail: {
+            application,
+            path,
+            method,
+            waitUntil: (read: Promise<unknown>) => reads.push(read)
+          }
+        })
+      );
       await Promise.all(reads);
     }
     return data as T;
-  } finally { appScope.dispose(); }
+  } finally {
+    appScope.dispose();
+  }
 }
 /** Deduplicate URL lookup only. Protected byte endpoints still authorize every read. */
 async function resolveMediaUrl(id: string): Promise<string> {
-  const options = captureReadOptions(), application = options.application || currentApplication();
+  const options = captureReadOptions(),
+    application = options.application || currentApplication();
   options.scope?.onRead?.(`/media/${id}/url`);
   await ready({ ...options, application });
-  const epoch = sessions[application].epoch, profile = sessions[application].profileId;
-  const valid = () => epoch === sessions[application].epoch && profile === sessions[application].profileId;
-  const cache = mediaReferences[application], flights = mediaFlights[application];
+  const epoch = sessions[application].epoch,
+    profile = sessions[application].profileId;
+  const valid = () =>
+    epoch === sessions[application].epoch && profile === sessions[application].profileId;
+  const cache = mediaReferences[application],
+    flights = mediaFlights[application];
   const key = `${epoch}:${profile || "anonymous"}:${id}`;
   const cached = cache.get(key);
   if (options.signal?.aborted) throw options.signal.reason || abortSession();
@@ -295,16 +372,31 @@ async function resolveMediaUrl(id: string): Promise<string> {
   if (!flight) {
     const controller = new AbortController();
     const next: MediaFlight = { controller, users: 0, promise: Promise.resolve("") };
-    next.promise = withReadScope(controller.signal, () => request<{ url: string; expiresAt?: string }>(`/media/${encodeURIComponent(id)}/url`, "GET", undefined, { application, signal: controller.signal }), () => {}).then(result => {
-      if (!valid() || controller.signal.aborted) throw abortSession();
-      const expires = result.expiresAt ? Date.parse(result.expiresAt) - 10_000 : 0;
-      if (Number.isFinite(expires) && expires > Date.now()) {
-        if (cache.size >= 256) cache.delete(cache.keys().next().value!);
-        cache.set(key, { url: result.url, expires: Math.min(expires, Date.now() + 290_000) });
-      }
-      return result.url;
-    }).finally(() => { if (flights.get(key) === next) flights.delete(key); });
-    flights.set(key, next); flight = next;
+    next.promise = withReadScope(
+      controller.signal,
+      () =>
+        request<{ url: string; expiresAt?: string }>(
+          `/media/${encodeURIComponent(id)}/url`,
+          "GET",
+          undefined,
+          { application, signal: controller.signal }
+        ),
+      () => {}
+    )
+      .then(result => {
+        if (!valid() || controller.signal.aborted) throw abortSession();
+        const expires = result.expiresAt ? Date.parse(result.expiresAt) - 10_000 : 0;
+        if (Number.isFinite(expires) && expires > Date.now()) {
+          if (cache.size >= 256) cache.delete(cache.keys().next().value!);
+          cache.set(key, { url: result.url, expires: Math.min(expires, Date.now() + 290_000) });
+        }
+        return result.url;
+      })
+      .finally(() => {
+        if (flights.get(key) === next) flights.delete(key);
+      });
+    flights.set(key, next);
+    flight = next;
   }
   const active = flight;
   active.users++;
@@ -312,13 +404,23 @@ async function resolveMediaUrl(id: string): Promise<string> {
     let complete = false;
     const finish = (url?: string, error?: unknown) => {
       if (complete) return;
-      complete = true; options.signal?.removeEventListener("abort", abort); active.users--;
-      if (!active.users && flights.get(key) === active) { flights.delete(key); active.controller.abort(); }
-      if (error) reject(error); else if (!valid()) reject(abortSession()); else resolve(url!);
+      complete = true;
+      options.signal?.removeEventListener("abort", abort);
+      active.users--;
+      if (!active.users && flights.get(key) === active) {
+        flights.delete(key);
+        active.controller.abort();
+      }
+      if (error) reject(error);
+      else if (!valid()) reject(abortSession());
+      else resolve(url!);
     };
     const abort = () => finish(undefined, options.signal?.reason || abortSession());
     options.signal?.addEventListener("abort", abort, { once: true });
-    active.promise.then(url => finish(url), error => finish(undefined, error));
+    active.promise.then(
+      url => finish(url),
+      error => finish(undefined, error)
+    );
     if (options.signal?.aborted) abort();
   });
 }
@@ -331,70 +433,148 @@ const reinitialize = async (application = currentApplication()) => {
   return value;
 };
 /** Upload bodies stay in an app-session scope, independent of route read scopes. */
-export async function uploadBody<T>(path: string, file: File, clientId: string, application: Application, profileId: string, signal: AbortSignal, progress: (loaded: number, total: number) => void, processing: () => void): Promise<T> {
+export async function uploadBody<T>(
+  path: string,
+  file: File,
+  clientId: string,
+  application: Application,
+  profileId: string,
+  signal: AbortSignal,
+  progress: (loaded: number, total: number) => void,
+  processing: () => void
+): Promise<T> {
   await ready({ application, signal });
   if (sessions[application].profileId !== profileId) throw abortSession();
-  const epoch = sessions[application].epoch, scope = applicationRequestScope(application, signal);
+  const epoch = sessions[application].epoch,
+    scope = applicationRequestScope(application, signal);
   try {
     return await new Promise<T>((resolve, reject) => {
-      const xhr = new XMLHttpRequest(), abort = () => xhr.abort();
+      const xhr = new XMLHttpRequest(),
+        abort = () => xhr.abort();
       const finish = () => scope.signal.removeEventListener("abort", abort);
       scope.signal.addEventListener("abort", abort, { once: true });
-      xhr.open("POST", `${API_BASE}${path}`); xhr.withCredentials = true;
-      xhr.setRequestHeader("X-Foundry-App", application); xhr.setRequestHeader("X-CSRF-Token", sessions[application].csrfToken!); xhr.setRequestHeader("X-Upload-Id", clientId);
-      xhr.upload.onprogress = event => { if (event.lengthComputable) progress(event.loaded, event.total); };
+      xhr.open("POST", `${API_BASE}${path}`);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader("X-Foundry-App", application);
+      xhr.setRequestHeader("X-CSRF-Token", sessions[application].csrfToken!);
+      xhr.setRequestHeader("X-Upload-Id", clientId);
+      xhr.upload.onprogress = event => {
+        if (event.lengthComputable) progress(event.loaded, event.total);
+      };
       xhr.upload.onload = () => processing();
-      xhr.onabort = () => { finish(); reject(scope.signal.reason || new DOMException("Upload canceled.", "AbortError")); };
-      xhr.onerror = () => { finish(); reject(new Error("Connection lost. Retry the upload.")); };
+      xhr.onabort = () => {
+        finish();
+        reject(scope.signal.reason || new DOMException("Upload canceled.", "AbortError"));
+      };
+      xhr.onerror = () => {
+        finish();
+        reject(new Error("Connection lost. Retry the upload."));
+      };
       xhr.onload = () => {
         finish();
-        if (scope.signal.aborted || sessions[application].epoch !== epoch) { reject(abortSession()); return; }
-        let data: { error?: { code?: ErrorCode; message?: string; fields?: Record<string, string>; usageLimit?: unknown } };
-        try { data = JSON.parse(xhr.responseText); } catch { reject(new Error("Upload confirmation could not be read. Retry to recover the result.")); return; }
+        if (scope.signal.aborted || sessions[application].epoch !== epoch) {
+          reject(abortSession());
+          return;
+        }
+        let data: {
+          error?: {
+            code?: ErrorCode;
+            message?: string;
+            fields?: Record<string, string>;
+            usageLimit?: unknown;
+          };
+        };
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch {
+          reject(new Error("Upload confirmation could not be read. Retry to recover the result."));
+          return;
+        }
         if (xhr.status >= 200 && xhr.status < 300) resolve(data as T);
         else {
           const error = data.error;
-          if (xhr.status === 401) { clearSession(application); dispatchAccountEvent("foundry-session-expired", application); }
-          if (error?.code === "ONBOARDING_REQUIRED") dispatchAccountEvent("foundry-onboarding-required", application);
-          const usageLimit = error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
+          if (xhr.status === 401) {
+            clearSession(application);
+            dispatchAccountEvent("foundry-session-expired", application);
+          }
+          if (error?.code === "ONBOARDING_REQUIRED")
+            dispatchAccountEvent("foundry-onboarding-required", application);
+          const usageLimit =
+            error?.code === "USAGE_LIMIT" ? parseUsageLimit(error.usageLimit) : undefined;
           if (usageLimit) announceUsageLimit({ application, profileId, notice: usageLimit });
-          reject(new ServiceError(error?.code || "STORAGE", error?.message || "This file could not be uploaded.", error?.fields, usageLimit));
+          reject(
+            new ServiceError(
+              error?.code || "STORAGE",
+              error?.message || "This file could not be uploaded.",
+              error?.fields,
+              usageLimit
+            )
+          );
         }
       };
-      if (scope.signal.aborted) { finish(); reject(scope.signal.reason); return; }
-      const body = new FormData(); body.set("file", file); xhr.send(body);
+      if (scope.signal.aborted) {
+        finish();
+        reject(scope.signal.reason);
+        return;
+      }
+      const body = new FormData();
+      body.set("file", file);
+      xhr.send(body);
     });
-  } finally { scope.dispose(); }
+  } finally {
+    scope.dispose();
+  }
 }
-export type DevicePage = { items: { id: string; current: boolean; savedSignIn?: boolean; applications: string[]; browser?: string; os?: string; ip?: string; signedInAt?: string; lastActivityAt?: string }[]; page: number; nextPage?: number; activityIntervalMinutes: number };
+export type DevicePage = {
+  items: {
+    id: string;
+    current: boolean;
+    savedSignIn?: boolean;
+    applications: string[];
+    browser?: string;
+    os?: string;
+    ip?: string;
+    signedInAt?: string;
+    lastActivityAt?: string;
+  }[];
+  page: number;
+  nextPage?: number;
+  activityIntervalMinutes: number;
+};
 export const authClient = {
   names: (name: string, handle: string) =>
     request<{ name: boolean; handle: boolean }>(
-      `/auth/names?${new URLSearchParams({ name, handle })}`,
+      `/auth/names?${new URLSearchParams({ name, handle })}`
     ),
-  registration: () =>
-    request<{ name: string; next: string }>("/auth/registration"),
-  registrationTerms: (signal?: AbortSignal) => request<RegistrationTerms>("/auth/registration-terms", "GET", undefined, { signal }),
+  registration: () => request<{ name: string; next: string }>("/auth/registration"),
+  registrationTerms: (signal?: AbortSignal) =>
+    request<RegistrationTerms>("/auth/registration-terms", "GET", undefined, { signal }),
   async completeRegistration(name: string, handle: string, terms: RegistrationTermsInput) {
     const application = currentApplication();
     const result = await request<{ next: string }>(
       "/auth/registration",
       "POST",
-      { name, handle, terms }, { application },
+      { name, handle, terms },
+      { application }
     );
     await reinitialize(application);
     return result;
   },
-  session: (signal?: AbortSignal, application = currentApplication()) => session(signal, { application }),
-  reconcileIdentity: () =>
-    request<AccountIdentity>("/auth/identity/reconcile", "POST"),
+  session: (signal?: AbortSignal, application = currentApplication()) =>
+    session(signal, { application }),
+  reconcileIdentity: () => request<AccountIdentity>("/auth/identity/reconcile", "POST"),
   async login(email: string, password: string, next?: string) {
     const application = currentApplication();
-    const value = await request<LoginResult>("/auth/login", "POST", {
-      email,
-      password,
-      ...(next ? { next: safeApplicationDestination(next, application) } : {}),
-    }, { application });
+    const value = await request<LoginResult>(
+      "/auth/login",
+      "POST",
+      {
+        email,
+        password,
+        ...(next ? { next: safeApplicationDestination(next, application) } : {})
+      },
+      { application }
+    );
     await reinitialize(application);
     return value;
   },
@@ -417,7 +597,14 @@ export const authClient = {
   },
   async sso(next?: string) {
     const application = currentApplication();
-    const value = await request<LoginResult>("/auth/sso", "POST", next || application === "alloy" ? { next: safeApplicationDestination(next, application) } : {}, { application });
+    const value = await request<LoginResult>(
+      "/auth/sso",
+      "POST",
+      next || application === "alloy"
+        ? { next: safeApplicationDestination(next, application) }
+        : {},
+      { application }
+    );
     await reinitialize(application);
     return value;
   },
@@ -433,23 +620,40 @@ export const authClient = {
   },
   devices: (page = 1) => request<DevicePage>(`/auth/devices?page=${page}`),
   async signOutDevice(id: string) {
-    const result = await request<{ current: boolean }>(`/auth/devices/${encodeURIComponent(id)}/logout`, "POST");
+    const result = await request<{ current: boolean }>(
+      `/auth/devices/${encodeURIComponent(id)}/logout`,
+      "POST"
+    );
     if (result.current) broadcastLogout([currentApplication()]);
     return result;
   },
   async signOutAllDevices() {
     const profileId = sessions[currentApplication()].profileId;
-    const result = await request<{ current: boolean }>("/auth/devices/logout-all", "POST", { confirmed: true });
+    const result = await request<{ current: boolean }>("/auth/devices/logout-all", "POST", {
+      confirmed: true
+    });
     broadcastSecurityRevocation(profileId);
     return result;
   },
-  verify: (token: string) => request<{ verified: true; next: string }>("/auth/verify", "POST", { token }),
-  resend: (next?: string) => request("/auth/verification", "POST", { ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) }),
+  verify: (token: string) =>
+    request<{ verified: true; next: string }>("/auth/verify", "POST", { token }),
+  resend: (next?: string) =>
+    request("/auth/verification", "POST", {
+      ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {})
+    }),
   forgot: (email: string, next?: string) =>
-    request<{ message: string }>("/auth/forgot-password", "POST", { email, ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) }),
+    request<{ message: string }>("/auth/forgot-password", "POST", {
+      email,
+      ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {})
+    }),
   async reset(token: string, password: string) {
     const application = currentApplication();
-    const result = await request<{ reset: true; next: string }>("/auth/reset-password", "POST", { token, password }, { application });
+    const result = await request<{ reset: true; next: string }>(
+      "/auth/reset-password",
+      "POST",
+      { token, password },
+      { application }
+    );
     broadcastSecurityRevocation();
     return result;
   },
@@ -461,13 +665,15 @@ export const authClient = {
   },
   settings: (emailNotifications: boolean) =>
     request("/auth/settings", "PATCH", { emailNotifications }),
-  reauthenticate: (password: string) =>
-    request("/auth/reauthenticate", "POST", { password }),
+  reauthenticate: (password: string) => request("/auth/reauthenticate", "POST", { password }),
   link: (provider: "google" | "github") =>
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) })}`,
-  reauthenticationURL: (provider: "google" | "github", next: "/workspace/security" | "/workspace/account" = "/workspace/security") =>
+  reauthenticationURL: (
+    provider: "google" | "github",
+    next: "/workspace/security" | "/workspace/account" = "/workspace/security"
+  ) =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), reauth: "true", next: safeApplicationDestination(next, currentApplication()) })}`,
   mfa: {
     status: () => request<MfaStatus>("/auth/mfa"),
@@ -477,13 +683,13 @@ export const authClient = {
     confirmEmail: (confirmationId: string, code: string) =>
       request<{ confirmed: true }>("/auth/mfa/confirmation/email", "POST", {
         confirmationId,
-        code,
+        code
       }),
     async confirm(enrollmentId: string, code: string) {
       const result = await request<{ recoveryCodes: string[] }>(
         "/auth/mfa/enrollment/confirm",
         "POST",
-        { enrollmentId, code },
+        { enrollmentId, code }
       );
       return result;
     },
@@ -491,7 +697,7 @@ export const authClient = {
       const result = await request<{ recoveryCodes: string[] }>(
         "/auth/mfa/recovery-codes",
         "POST",
-        { code },
+        { code }
       );
       return result;
     },
@@ -502,7 +708,7 @@ export const authClient = {
       const result = await request<{ profileId: string; next: string }>(
         "/auth/mfa/challenge",
         "POST",
-        { code },
+        { code }
       );
       return result;
     },
@@ -510,42 +716,31 @@ export const authClient = {
       const application = currentApplication();
       await request("/auth/mfa/cancel", "POST", undefined, { application });
       await reinitialize(application);
-    },
-  },
+    }
+  }
 };
 export class HttpFoundry implements FoundryServices {
   async view(signal?: AbortSignal) {
-    return request<Awaited<ReturnType<FoundryServices["view"]>>>(
-      "/view",
-      "GET",
-      undefined,
-      { signal },
-    );
+    return request<Awaited<ReturnType<FoundryServices["view"]>>>("/view", "GET", undefined, {
+      signal
+    });
   }
   session: FoundryServices["session"] = {
     enter: async () => {
-
       throw new ServiceError("PERMISSION", "Sign in with your account.");
     },
     leave: () => authClient.logout(),
     register: async () => {
-
-      throw new ServiceError(
-        "PERMISSION",
-        "Create an account with an email address.",
-      );
-    },
+      throw new ServiceError("PERMISSION", "Create an account with an email address.");
+    }
   };
   catalog: FoundryServices["catalog"] = {
-    projects: (f) =>
-      request("/catalog/projects", "POST", f || {}, { safeRead: true }),
-    people: (f) =>
-      request("/catalog/people", "POST", f || {}, { safeRead: true }),
+    projects: f => request("/catalog/projects", "POST", f || {}, { safeRead: true }),
+    people: f => request("/catalog/people", "POST", f || {}, { safeRead: true })
   };
   profiles: FoundryServices["profiles"] = {
-    update: (b) => request("/profiles/me", "PATCH", b),
-    block: (id, blocked) =>
-      request(`/profiles/${id}/block`, "POST", { blocked }),
+    update: b => request("/profiles/me", "PATCH", b),
+    block: (id, blocked) => request(`/profiles/${id}/block`, "POST", { blocked })
   };
   projects: FoundryServices["projects"] = {
     save: (input, roles, id, advanceTo, expectedRevision) =>
@@ -553,92 +748,117 @@ export class HttpFoundry implements FoundryServices {
         input,
         roles,
         ...(advanceTo === undefined ? {} : { advanceTo }),
-        ...(expectedRevision === undefined ? {} : { expectedRevision }),
+        ...(expectedRevision === undefined ? {} : { expectedRevision })
       }),
-    publish: (id) => request(`/projects/${id}/publish`, "POST"),
-    setRecruitment: (id, state) =>
-      request(`/projects/${id}/recruitment`, "PATCH", { state }),
-    archive: (id) => request(`/projects/${id}/archive`, "POST"),
+    publish: id => request(`/projects/${id}/publish`, "POST"),
+    setRecruitment: (id, state) => request(`/projects/${id}/recruitment`, "PATCH", { state }),
+    archive: id => request(`/projects/${id}/archive`, "POST"),
     setRoleStatus: (id, state) => request(`/roles/${id}`, "PATCH", { state }),
-    updateTerms: (id, b) => request(`/projects/${id}/terms`, "POST", b),
+    updateTerms: (id, b) => request(`/projects/${id}/terms`, "POST", b)
   };
   recruitment: FoundryServices["recruitment"] = {
-    expressInterest: (b) => request("/interest", "POST", b),
-    reviewInterest: (id, action) =>
-      request(`/interest/${id}`, "PATCH", { action }),
-    apply: (b) => request("/applications", "POST", b),
-    review: (id, status, trial) =>
-      request(`/applications/${id}`, "PATCH", { status, trial }),
-    withdraw: (id) => request(`/applications/${id}/withdraw`, "POST"),
-    invite: (b) => request("/invitations", "POST", b),
-    respondInvitation: (id, accept) =>
-      request(`/invitations/${id}/respond`, "POST", { accept }),
-    offer: (b, id) =>
-      request(`/offers${id ? `/${id}/revisions` : ""}`, "POST", b),
+    expressInterest: b => request("/interest", "POST", b),
+    reviewInterest: (id, action) => request(`/interest/${id}`, "PATCH", { action }),
+    apply: b => request("/applications", "POST", b),
+    review: (id, status, trial) => request(`/applications/${id}`, "PATCH", { status, trial }),
+    withdraw: id => request(`/applications/${id}/withdraw`, "POST"),
+    invite: b => request("/invitations", "POST", b),
+    respondInvitation: (id, accept) => request(`/invitations/${id}/respond`, "POST", { accept }),
+    offer: (b, id) => request(`/offers${id ? `/${id}/revisions` : ""}`, "POST", b),
     respondOffer: (id, revision, action, note) =>
       request(`/offers/${id}/respond`, "POST", { revision, action, note }),
-    withdrawOffer: (id) => request(`/offers/${id}/withdraw`, "POST"),
+    withdrawOffer: id => request(`/offers/${id}/withdraw`, "POST")
   };
   progress: FoundryServices["progress"] = {
     saveUpdate: (pid, b, id) =>
-      request(
-        `/projects/${pid}/updates${id ? `/${id}` : ""}`,
-        id ? "PATCH" : "POST",
-        b,
-      ),
+      request(`/projects/${pid}/updates${id ? `/${id}` : ""}`, id ? "PATCH" : "POST", b),
     milestone: (pid, b, id) =>
-      request(
-        `/projects/${pid}/milestones${id ? `/${id}` : ""}`,
-        id ? "PATCH" : "POST",
-        b,
-      ),
+      request(`/projects/${pid}/milestones${id ? `/${id}` : ""}`, id ? "PATCH" : "POST", b)
   };
   messaging: FoundryServices["messaging"] = {
     start: (projectId, personId, roleId) =>
-      request("/conversations", "POST", { projectId, personId, roleId }),
+      request("/conversations", "POST", { projectId, personId, roleId })
   };
   library: FoundryServices["library"] = {
-    saveSearch: (b) => request("/saved-searches", "POST", b),
-    removeSearch: (id) => request(`/saved-searches/${id}`, "DELETE"),
-    save: (kind, targetId, saved) =>
-      request("/saved", "POST", { kind, targetId, saved }),
+    saveSearch: b => request("/saved-searches", "POST", b),
+    removeSearch: id => request(`/saved-searches/${id}`, "DELETE"),
+    save: (kind, targetId, saved) => request("/saved", "POST", { kind, targetId, saved })
   };
   notifications: FoundryServices["notifications"] = {
-    read: (id) => request("/notifications/read", "POST", { id }),
-    readAll: (ids) => request("/notifications/read-all", "POST", { ids }),
+    read: id => request("/notifications/read", "POST", { id }),
+    readAll: ids => request("/notifications/read-all", "POST", { ids })
   };
   media: FoundryServices["media"] = {
     upload: async (file, options) => {
-      const application = currentApplication(), expected = sessions[application].profileId, destination = { ...(options?.destination || { key: `route:${window.location.pathname}`, label: "Attachments", href: window.location.pathname + window.location.search }) };
+      const application = currentApplication(),
+        expected = sessions[application].profileId,
+        destination = {
+          ...(options?.destination || {
+            key: `route:${window.location.pathname}`,
+            label: "Attachments",
+            href: window.location.pathname + window.location.search
+          })
+        };
       const auth = await session(undefined, { application });
       if (!auth.profileId) throw new ServiceError("PERMISSION", "Sign in before uploading a file.");
       if (expected && expected !== auth.profileId) throw abortSession();
-      return uploadManager.enqueue<MediaAttachment>(file, application, auth.profileId, destination, async transfer => {
-        const media = await uploadBody<MediaAttachment>("/media", file, transfer.clientId, application, auth.profileId!, transfer.signal, transfer.progress, transfer.processing);
-        clearMediaReferences("foundry"); clearMediaReferences("alloy");
-        if (options?.folderId) await request("/files/actions", "POST", { items: [{ source: "media", id: media.id }], action: "move", target: options.folderId }, { signal: transfer.signal, application });
-        if (destination.key.startsWith("my-files:")) uploadManager.acknowledge(transfer.clientId);
-        return media;
-      }, (media, signal, retry) => request<MediaAttachment>(`/media/${encodeURIComponent(media.id)}/${retry ? "validation/retry" : "status"}`, retry ? "POST" : "GET", undefined, { application, signal }));
+      return uploadManager.enqueue<MediaAttachment>(
+        file,
+        application,
+        auth.profileId,
+        destination,
+        async transfer => {
+          const media = await uploadBody<MediaAttachment>(
+            "/media",
+            file,
+            transfer.clientId,
+            application,
+            auth.profileId!,
+            transfer.signal,
+            transfer.progress,
+            transfer.processing
+          );
+          clearMediaReferences("foundry");
+          clearMediaReferences("alloy");
+          if (options?.folderId)
+            await request(
+              "/files/actions",
+              "POST",
+              {
+                items: [{ source: "media", id: media.id }],
+                action: "move",
+                target: options.folderId
+              },
+              { signal: transfer.signal, application }
+            );
+          if (destination.key.startsWith("my-files:")) uploadManager.acknowledge(transfer.clientId);
+          return media;
+        },
+        (media, signal, retry) =>
+          request<MediaAttachment>(
+            `/media/${encodeURIComponent(media.id)}/${retry ? "validation/retry" : "status"}`,
+            retry ? "POST" : "GET",
+            undefined,
+            { application, signal }
+          )
+      );
     },
     url: resolveMediaUrl,
-    status: (id, signal) => request(`/media/${encodeURIComponent(id)}/status`, "GET", undefined, { signal }),
+    status: (id, signal) =>
+      request(`/media/${encodeURIComponent(id)}/status`, "GET", undefined, { signal }),
     retryValidation: id => request(`/media/${encodeURIComponent(id)}/validation/retry`, "POST"),
-    remove: (id) => request(`/media/${id}`, "DELETE"),
+    remove: id => request(`/media/${id}`, "DELETE")
   };
   moderation: FoundryServices["moderation"] = {
-    report: (b) => request("/reports", "POST", b),
-    resolve: (id, outcome, note) =>
-      request(`/reports/${id}/resolve`, "POST", { outcome, note }),
+    report: b => request("/reports", "POST", b),
+    resolve: (id, outcome, note) => request(`/reports/${id}/resolve`, "POST", { outcome, note })
   };
   preview: FoundryServices["preview"] = {
     configure: async () => {
-
       throw new ServiceError("PERMISSION", "Preview controls are unavailable.");
     },
     reset: async () => {
-
       throw new ServiceError("PERMISSION", "Reset is unavailable.");
-    },
+    }
   };
 }
