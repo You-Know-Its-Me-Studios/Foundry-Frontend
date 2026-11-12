@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { usePerson, useTask } from "../app/state";
@@ -30,18 +30,18 @@ export function PortfolioDestination({
     `portfolio:destination:owner:${person.id}:${page}`,
     () => portfolioDestination.owner(page),
   );
-  const install = (value: PortfolioDestinationState) => {
+  const install = useCallback((value: PortfolioDestinationState) => {
     setMode(value.selection?.mode || "");
     setPortfolioId(value.selection?.portfolioId || "");
     setExternalUrl(value.externalUrl);
     revision.current = value.revision;
     setDirty(false);
     onSaved?.(value);
-  };
+  }, [onSaved]);
   useEffect(() => {
     if (state.data && revision.current !== state.data.revision && !dirty)
       install(state.data);
-  }, [state.data]);
+  }, [state.data, dirty, install]);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       dirty && currentLocation.pathname !== nextLocation.pathname,

@@ -2,7 +2,7 @@ import { PageFrame } from "../components/PageFrame";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { PageHead } from "../components/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { request, isDemoMode } from "../services/api";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 import "./creator-program.css";
@@ -18,6 +18,8 @@ type ProgramStatus = {
 export function StartSelling() {
   const person = usePerson(),
     { workspace, account } = useApp();
+  const personId = person?.id,
+    personName = person?.name;
   const owned = !!workspace?.ownedStoreCount,
     managed = !!workspace?.managedStoreCount;
   const [program, setProgram] = useState<ProgramStatus | null>(null);
@@ -29,11 +31,16 @@ export function StartSelling() {
   const [categories, setCategories] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => { if (person?.name) setName(person.name); }, [person?.id]);
+  const nameAccount = useRef<string | undefined>(undefined);
 
   useEffect(() => {
-    if (!person || isDemoMode) return;
+    if (!personId || nameAccount.current === personId) return;
+    nameAccount.current = personId;
+    if (personName) setName(personName);
+  }, [personId, personName]);
+
+  useEffect(() => {
+    if (!personId || isDemoMode) return;
     let active = true;
     setLoading(true);
     request<ProgramStatus>("/creator-program/me").then(value => {
@@ -42,7 +49,7 @@ export function StartSelling() {
       if (active) setProgramError(error instanceof Error ? error.message : "Creator status could not be loaded.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [person?.id]);
+  }, [personId]);
 
   async function apply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

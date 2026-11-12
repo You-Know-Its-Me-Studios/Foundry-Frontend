@@ -50,7 +50,7 @@ export function ProfileNames({
       active = false;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, name, handle, data.profiles, data.session.profileId]);
   const current = check?.query === query ? check : undefined;
   return (
     <div className="form-row">

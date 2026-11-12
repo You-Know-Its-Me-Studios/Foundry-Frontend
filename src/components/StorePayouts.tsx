@@ -43,6 +43,9 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
     scope = `${person?.id}:${storeId}`,
     scopeRef = useRef(scope);
   scopeRef.current = scope;
+  const refresh = state.refresh;
+  const runTask = useRef(task.run);
+  runTask.current = task.run;
   useEffect(() => {
     setPage(1);
     setDetail(undefined);
@@ -51,7 +54,7 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
   }, [scope]);
   useEffect(() => {
     const onFocus = () =>
-      void state.refresh({
+      void refresh({
         background: true,
         reportError: true,
         automatic: true,
@@ -60,13 +63,13 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
     // Return URLs only request reconciliation; they never establish payment.
     if (repayment && handledReturn.current !== `${scope}:${repayment}`) {
       handledReturn.current = `${scope}:${repayment}`;
-      void task.run(async () => {
+      void runTask.current(async () => {
         await market.reconcilePayouts(storeId, repayment);
-        await state.refresh();
+        await refresh();
       });
     }
     return () => window.removeEventListener("focus", onFocus);
-  }, [storeId, repayment, scope]);
+  }, [storeId, repayment, scope, refresh]);
   const data = state.data;
   if (data && data.hasHistory === false && !data.paymentReady) return <section className="panel"><h2>Payment Setup Incomplete</h2><p>Continue payment setup before receiving payouts.</p><Link className="button subtle" to={storeId ? `/workspace/storefront?store=${storeId}&tab=billing` : "/workspace/billing?tab=creator"}>Continue Setup</Link></section>;
   return (
