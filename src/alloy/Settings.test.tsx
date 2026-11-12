@@ -56,7 +56,7 @@ vi.mock("./state", async importOriginal => ({
     }
   })
 }));
-import { CommunitySettings } from "./Communities";
+import { CommunitySettings } from "./CommunityManagement";
 import { alloyApi } from "./api";
 import { AlloySettings, type SettingsSection } from "./Settings";
 import { PageResourceCache } from "../app/resources";

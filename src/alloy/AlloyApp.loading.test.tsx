@@ -24,7 +24,8 @@ vi.mock("./MembershipAccess", () => ({ AlloyMembershipBoundary: ({ children }: {
 vi.mock("./Tooltips", () => ({ AlloyTooltips: () => null }));
 vi.mock("./api", () => ({ alloyApi: {} }));
 vi.mock("./Conversation", () => ({ Conversations: () => <h1>Direct Messages</h1>, NewConversationScreen: () => null, ConversationScreen: () => <h1>Conversation Screen</h1> }));
-vi.mock("./Communities", () => ({ Communities: () => null, CommunitySetup: () => null, CommunityScreen: () => <h1>Hub Screen</h1>, CommunitySettings: () => null, InviteScreen: () => null }));
+vi.mock("./Communities", () => ({ Communities: () => null, CommunitySetup: () => null }));
+vi.mock("./CommunityManagement", () => ({ CommunityScreen: () => <h1>Hub Screen</h1>, CommunitySettings: () => null, InviteScreen: () => null }));
 vi.mock("./Flux", () => ({ FluxScreen: () => null, FluxBillingScreen: () => null }));
 vi.mock("./Settings", () => ({ AlloySettings: () => <h1>Alloy Settings</h1> }));
 vi.mock("./People", () => ({ PeopleDirectory: () => null }));

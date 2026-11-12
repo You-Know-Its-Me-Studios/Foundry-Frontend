@@ -99,10 +99,9 @@ vi.mock("../../src/alloy/state", async (load) => ({
 }));
 import {
   Communities,
-  CommunityScreen,
-  CommunitySettings,
   CommunitySetup,
 } from "../../src/alloy/Communities";
+import { CommunityScreen, CommunitySettings } from "../../src/alloy/CommunityManagement";
 
 let root: Root,
   container: HTMLDivElement,

@@ -47,11 +47,13 @@ import {
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import {
   Communities,
+  CommunitySetup
+} from "./Communities";
+import {
   CommunityScreen,
-  CommunitySetup,
   CommunitySettings,
   InviteScreen
-} from "./Communities";
+} from "./CommunityManagement";
 import { SearchScreen } from "./Search";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { FluxBillingScreen, FluxScreen } from "./Flux";
