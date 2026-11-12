@@ -144,6 +144,7 @@ export interface Crew extends RecordBase {
     status: "invited" | "active";
     at: string;
   }[];
+  viewerMembership?: Crew["members"][number] | null;
 }
 export interface MemberSession extends RecordBase {
   mediaIds?: string[];

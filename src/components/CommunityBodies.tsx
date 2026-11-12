@@ -70,7 +70,8 @@ export function CommunityBody({
     [amount, setAmount] = useState("5.00");
   const projectId = "projectId" in r && typeof r.projectId === "string" ? r.projectId : undefined;
   const project = kind === "products" ? undefined : app.projects.find(p => p.id === projectId),
-    memberName = (id: string) => app.profiles.find(p => p.id === id)?.name || "Member";
+    memberName = (id?: string) =>
+      (id ? app.profiles.find(p => p.id === id)?.name : undefined) || "Member";
   const button = (action: string, title: string) => (
     <button className="button subtle" disabled={pending} onClick={() => open(action)}>
       {title}
@@ -227,7 +228,7 @@ export function CommunityBody({
     );
   return (
     <ExtendedBody
-      {...{
+      {...({
         kind,
         r,
         own,
@@ -246,7 +247,7 @@ export function CommunityBody({
         part: sessionPart,
         amount,
         setAmount
-      }}
+      } as ExtendedBodyProps)}
     />
   );
 }
@@ -271,7 +272,27 @@ function Feedback({
     </article>
   );
 }
-function ExtendedBody(props: any) {
+type ExtendedKind = Exclude<
+  CommunityKind,
+  "resources" | "products" | "contributions" | "submissions" | "references"
+>;
+type ExtendedBodyProps = {
+  own: boolean;
+  administrator: boolean;
+  open: (action: string, personId?: string) => void;
+  pending: boolean;
+  button: (action: string, title: string) => ReactNode;
+  perform: (action: string, input?: Record<string, unknown>) => void;
+  memberName: (id?: string) => string;
+  person?: Profile;
+  app: ReturnType<typeof useApp>["data"];
+  navigate: ReturnType<typeof useNavigate>;
+  task: ReturnType<typeof useTask>;
+  retry?: () => void;
+  part?: "content" | "booking";
+} & { [K in ExtendedKind]: { kind: K; r: CommunityMap[K] } }[ExtendedKind];
+
+function ExtendedBody(props: ExtendedBodyProps) {
   const { kind, r, own, pending, button, perform, memberName, person, app, navigate, task } = props;
   if (kind === "crews")
     return (
@@ -332,7 +353,23 @@ function ExtendedBody(props: any) {
         )}
       </>
     );
-  if (kind === "sessions") return <SessionBody {...props} />;
+  if (kind === "sessions")
+    return r.kind === "challenge" ? (
+      <ChallengeBody challenge={r} task={task} />
+    ) : (
+      <SessionBody
+        r={r}
+        person={person}
+        button={button}
+        perform={perform}
+        memberName={memberName}
+        own={own}
+        pending={pending}
+        open={props.open}
+        retry={props.retry}
+        part={props.part}
+      />
+    );
   if (kind === "engagements") return <EngagementBody {...props} />;
   if (kind === "rolePlans")
     return (
@@ -464,6 +501,7 @@ function ExtendedBody(props: any) {
         )}
       </>
     );
+  if (kind === "support") return null;
   return <CommercialBody {...props} />;
 }
 function SessionTextSection({ title, text }: { title: string; text?: string }) {
