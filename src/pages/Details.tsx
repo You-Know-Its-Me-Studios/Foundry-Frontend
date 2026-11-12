@@ -812,6 +812,7 @@ function InviteForm({
     );
   const [roleId, setRoleId] = useState(roles[0]?.id || "");
   const [message, setMessage] = useState("");
+  const draftProject = data.projects.find(p => p.ownerId === actor?.id && p.status === "draft");
   const selectedRoleId = roles.some(role => role.id === roleId) ? roleId : roles[0]?.id || "";
   const selected = roles.find(r => r.id === selectedRoleId);
   if (state.loading || state.error)
@@ -836,9 +837,7 @@ function InviteForm({
             <Link
               className="button"
               to={
-                (data.projects.find(p => p.ownerId === actor?.id && p.status === "draft")
-                  ? `/projects/${data.projects.find(p => p.ownerId === actor?.id && p.status === "draft")!.id}/edit`
-                  : "/projects/new") +
+                (draftProject ? `/projects/${draftProject.id}/edit` : "/projects/new") +
                 `?returnTo=${encodeURIComponent(`/people/${person.id}?invite=1`)}`
               }
             >

@@ -111,88 +111,71 @@ export function MarketplaceLibrary() {
                 />
               ) : (
                 <div className="market-library-grid">
-                  {state.data.items.map(item => (
-                    <article
-                      className="market-library-item commerce-library-card"
-                      key={item.entitlement.id}
-                    >
-                      <div className="commerce-library-media">
-                        {item.product.previews.find(preview => preview.kind === "image") ? (
-                          <ResponsiveMedia
-                            mediaId={
-                              item.product.previews.find(preview => preview.kind === "image")
-                                ?.mediaId
-                            }
-                            media={
-                              item.product.previews.find(preview => preview.kind === "image")?.media
-                            }
-                            imageWidth={768}
-                            sizes="(max-width: 760px) calc(100vw - 48px), 360px"
-                            src={
-                              item.product.previews.find(preview => preview.kind === "image")!.url
-                            }
-                            alt={item.product.title}
-                          />
-                        ) : (
-                          <ShoppingBag size={38} aria-hidden="true" />
-                        )}
-                      </div>
-                      <div className="commerce-library-content">
-                        <h2>
-                          <Link to={`/marketplace/products/${item.product.id}`}>
-                            {item.product.title}
-                          </Link>
-                        </h2>
-                        <div className="commerce-library-status">
-                          <Badge tone={item.available ? "active" : "neutral"}>
-                            {item.available
-                              ? "Available"
-                              : item.entitlement.state === "revoked"
-                                ? "Refunded Access"
-                                : "Access Unavailable"}
-                          </Badge>
-                          <Badge>{item.entitlement.license.title}</Badge>
+                  {state.data.items.map(item => {
+                    const imagePreview = item.product.previews.find(
+                      preview => preview.kind === "image"
+                    );
+                    return (
+                      <article
+                        className="market-library-item commerce-library-card"
+                        key={item.entitlement.id}
+                      >
+                        <div className="commerce-library-media">
+                          {imagePreview ? (
+                            <ResponsiveMedia
+                              mediaId={imagePreview.mediaId}
+                              media={imagePreview.media}
+                              imageWidth={768}
+                              sizes="(max-width: 760px) calc(100vw - 48px), 360px"
+                              src={imagePreview.url}
+                              alt={item.product.title}
+                            />
+                          ) : (
+                            <ShoppingBag size={38} aria-hidden="true" />
+                          )}
                         </div>
-                        <p>
-                          {item.release
-                            ? `Latest Covered Version: ${item.release.version}`
-                            : "No Covered Build Available"}
-                        </p>
-                        {item.entitlement.updatesUntil && (
+                        <div className="commerce-library-content">
+                          <h2>
+                            <Link to={`/marketplace/products/${item.product.id}`}>
+                              {item.product.title}
+                            </Link>
+                          </h2>
+                          <div className="commerce-library-status">
+                            <Badge tone={item.available ? "active" : "neutral"}>
+                              {item.available
+                                ? "Available"
+                                : item.entitlement.state === "revoked"
+                                  ? "Refunded Access"
+                                  : "Access Unavailable"}
+                            </Badge>
+                            <Badge>{item.entitlement.license.title}</Badge>
+                          </div>
                           <p>
-                            Updates Through <DateLabel value={item.entitlement.updatesUntil} />
+                            {item.release
+                              ? `Latest Covered Version: ${item.release.version}`
+                              : "No Covered Build Available"}
                           </p>
-                        )}
-                        <details>
-                          <summary>Purchased License & Rights</summary>
-                          <p>{item.entitlement.license.text}</p>
-                          <p>{marketLabel(item.entitlement.updatePolicy.kind)}</p>
-                          <p>
-                            Acquired <DateLabel value={item.entitlement.acquiredAt} />
-                          </p>
-                        </details>
-                        {item.available ? (
-                          item.files.map(file => (
-                            <div className="market-file" key={file.id}>
-                              <strong>{file.name}</strong>
-                              <p className="small">
-                                {file.platform} · {marketFileSize(file.size)}
-                              </p>
-                              <div className="actions">
-                                <button
-                                  className="button"
-                                  disabled={!config.data?.deliveryAvailable || !!config.error}
-                                  onClick={() =>
-                                    setAccess({
-                                      file,
-                                      paid: !!item.order?.productAmount,
-                                      kind: "download"
-                                    })
-                                  }
-                                >
-                                  Download
-                                </button>
-                                {file.purpose === "browser" && (
+                          {item.entitlement.updatesUntil && (
+                            <p>
+                              Updates Through <DateLabel value={item.entitlement.updatesUntil} />
+                            </p>
+                          )}
+                          <details>
+                            <summary>Purchased License & Rights</summary>
+                            <p>{item.entitlement.license.text}</p>
+                            <p>{marketLabel(item.entitlement.updatePolicy.kind)}</p>
+                            <p>
+                              Acquired <DateLabel value={item.entitlement.acquiredAt} />
+                            </p>
+                          </details>
+                          {item.available ? (
+                            item.files.map(file => (
+                              <div className="market-file" key={file.id}>
+                                <strong>{file.name}</strong>
+                                <p className="small">
+                                  {file.platform} · {marketFileSize(file.size)}
+                                </p>
+                                <div className="actions">
                                   <button
                                     className="button"
                                     disabled={!config.data?.deliveryAvailable || !!config.error}
@@ -200,36 +183,51 @@ export function MarketplaceLibrary() {
                                       setAccess({
                                         file,
                                         paid: !!item.order?.productAmount,
-                                        kind: "play"
+                                        kind: "download"
                                       })
                                     }
                                   >
-                                    Play in Browser
+                                    Download
                                   </button>
-                                )}
+                                  {file.purpose === "browser" && (
+                                    <button
+                                      className="button"
+                                      disabled={!config.data?.deliveryAvailable || !!config.error}
+                                      onClick={() =>
+                                        setAccess({
+                                          file,
+                                          paid: !!item.order?.productAmount,
+                                          kind: "play"
+                                        })
+                                      }
+                                    >
+                                      Play in Browser
+                                    </button>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          ))
-                        ) : (
-                          <p>Contact support about unavailable access.</p>
-                        )}
-                        {item.available && (
-                          <MarketCapability
-                            kind="delivery"
-                            available={config.data?.deliveryAvailable}
-                            error={config.error}
-                            retry={() => void config.refresh()}
-                          />
-                        )}
-                        <Link
-                          className="text-link"
-                          to={`/workspace/marketplace-support?product=${item.product.id}&order=${item.entitlement.orderId}`}
-                        >
-                          Product Support
-                        </Link>
-                      </div>
-                    </article>
-                  ))}
+                            ))
+                          ) : (
+                            <p>Contact support about unavailable access.</p>
+                          )}
+                          {item.available && (
+                            <MarketCapability
+                              kind="delivery"
+                              available={config.data?.deliveryAvailable}
+                              error={config.error}
+                              retry={() => void config.refresh()}
+                            />
+                          )}
+                          <Link
+                            className="text-link"
+                            to={`/workspace/marketplace-support?product=${item.product.id}&order=${item.entitlement.orderId}`}
+                          >
+                            Product Support
+                          </Link>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               ))}
             {collection === "orders" && (
