@@ -22,11 +22,29 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import type { CommunityKind } from "../domain/expansion";
+import type { CommunityKind, CommunityMap, RecordBase } from "../domain/expansion";
 import { DateLabel, ErrorBox, Field, Modal, PageHead, Pending, Avatar } from "../components/ui";
 import { DataState, PurchaseButton, dollars, label, recordPath } from "../components/ExpansionUI";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { CommunityBody } from "../components/CommunityBodies";
+
+type CommunityRecord = CommunityMap[CommunityKind];
+type CommunityRecordKeys<T> = T extends unknown ? keyof T : never;
+type CommunityRecordValue<T, K extends PropertyKey> = T extends unknown
+  ? K extends keyof T
+    ? T[K]
+    : never
+  : never;
+type CommunityViewRecord = RecordBase & {
+  [K in Exclude<CommunityRecordKeys<CommunityRecord>, keyof RecordBase>]?: CommunityRecordValue<
+    CommunityRecord,
+    K
+  >;
+};
+type CommunityDetailRecord = {
+  [K in CommunityKind]: { kind: K; record: CommunityMap[K] };
+}[CommunityKind];
+
 export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const [search, setSearch] = useSearchParams();
   const page = Math.max(1, Number(search.get("page")) || 1),
@@ -78,7 +96,8 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     () => expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
     { enabled: dialog === "respond" && kind === "submissions" }
   );
-  const record = state.data as any;
+  const detail = state.data ? ({ kind, record: state.data } as CommunityDetailRecord) : undefined;
+  const record = detail?.record as CommunityViewRecord | undefined;
   const joined = useRelatedData(
     {
       profileIds: [
@@ -88,7 +107,9 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
         record?.buyerId,
         record?.sellerId,
         record?.mentorId,
-        ...["confirmations", "corrections", "feedback", "submissions", "members"].flatMap(key =>
+        ...(
+          ["confirmations", "corrections", "feedback", "submissions", "members"] as const
+        ).flatMap(key =>
           (Array.isArray(record?.[key]) ? record[key] : []).map((member: unknown) => {
             if (typeof member === "string") return member;
             if (!member || typeof member !== "object") return undefined;
@@ -286,10 +307,10 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       </Link>
                     )}
                     <div className="resource-byline">
-                      {kind === "resources" && (
+                      {detail?.kind === "resources" && (
                         <>
-                          <span>{resourceTypeLabel(r.kind)}</span>
-                          <span>{label(r.difficulty)}</span>
+                          <span>{resourceTypeLabel(detail.record.kind)}</span>
+                          <span>{label(detail.record.difficulty)}</span>
                         </>
                       )}
                       {r.authorKind === "foundry" ? (
@@ -332,19 +353,20 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   ) : kind === "sessions" && !challenge ? (
                     <SessionArtwork />
                   ) : null}
-                  <CommunityBody
-                    kind={kind}
-                    sessionPart={kind === "sessions" && !challenge ? "content" : undefined}
-                    record={r}
-                    own={own}
-                    administrator={administrator}
-                    fullAccess={account.data?.entitlements.fullAccess === true}
-                    open={open}
-                    act={act}
-                    pending={task.pending}
-                    task={task}
-                    retry={() => void state.refresh()}
-                  />
+                  {detail && (
+                    <CommunityBody
+                      {...detail}
+                      sessionPart={detail.kind === "sessions" && !challenge ? "content" : undefined}
+                      own={own}
+                      administrator={administrator}
+                      fullAccess={account.data?.entitlements.fullAccess === true}
+                      open={open}
+                      act={act}
+                      pending={task.pending}
+                      task={task}
+                      retry={() => void state.refresh()}
+                    />
+                  )}
                   {kind === "sessions" && !challenge && author && (
                     <section className="learning-session-facilitator">
                       <h2>Your Facilitator</h2>
@@ -371,8 +393,8 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                         : "amount"
                     }
                     titleBadge={
-                      kind === "resources"
-                        ? resourceFormatLabel(r.format)
+                      detail?.kind === "resources"
+                        ? resourceFormatLabel(detail.record.format)
                         : kind === "products"
                           ? "Digital Product"
                           : kind === "sessions"
@@ -385,24 +407,32 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       challenge
                         ? r.access === "free"
                           ? "Free"
-                          : dollars(r.price.amount)
+                          : r.price
+                            ? dollars(r.price.amount)
+                            : "Price unavailable"
                         : kind === "resources"
                           ? r.access === "free"
                             ? "Free"
                             : r.plusIncluded
-                              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
-                              : dollars(r.price.amount)
+                              ? `${r.price && r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
+                              : r.price
+                                ? dollars(r.price.amount)
+                                : "Price unavailable"
                           : kind === "products"
-                            ? dollars(r.price.amount)
+                            ? r.price
+                              ? dollars(r.price.amount)
+                              : "Price unavailable"
                             : undefined
                     }
                   >
-                    {challenge && <ChallengeAccess challenge={r} />}
-                    {kind === "sessions" && !challenge && (
+                    {detail?.kind === "sessions" && detail.record.kind === "challenge" && (
+                      <ChallengeAccess challenge={detail.record} />
+                    )}
+                    {detail?.kind === "sessions" && !challenge && (
                       <CommunityBody
-                        kind={kind}
+                        kind="sessions"
                         sessionPart="booking"
-                        record={r}
+                        record={detail.record}
                         own={own}
                         administrator={administrator}
                         fullAccess={account.data?.entitlements.fullAccess === true}
@@ -444,11 +474,11 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                             : "Save Session"}
                       </button>
                     )}
-                    {kind === "resources" ? (
+                    {detail?.kind === "resources" ? (
                       <>
                         <div className="tags">
-                          <span>{label(r.difficulty)}</span>
-                          {r.tools.map((t: string) => (
+                          <span>{label(detail.record.difficulty)}</span>
+                          {detail.record.tools.map(t => (
                             <span key={t}>{t}</span>
                           ))}
                         </div>
