@@ -1,0 +1,548 @@
+import { useEffect, useState } from "react";
+import { useExpansion } from "../app/expansion";
+import { useTask } from "../app/state";
+import { Link } from "../components/ApplicationNavigation";
+import { MarketAccess, marketFileSize, marketLabel } from "../components/MarketplaceUI";
+import { PageNavigation } from "../components/PageNavigation";
+import { SectionLoader } from "../components/loading/Loaders";
+import { Badge, Confirm, DateLabel, ErrorBox, Field, Pending } from "../components/ui";
+import {
+  fileInspectionLabel,
+  fileReady,
+  inspectionFailed,
+  inspectionNeedsReview
+} from "../domain/file-inspection";
+import type { MarketProduct, MarketRelease } from "../domain/marketplace";
+import { fileApi } from "../files/api";
+import { marketplaceServices as market } from "../services/marketplace";
+import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hooks";
+import { localDateTime } from "./MarketplaceStoreManagement";
+
+export function ReleaseManager({
+  product,
+  detail: initialDetail,
+  onSaved,
+  onPendingChange
+}: {
+  product: MarketProduct;
+  detail: Awaited<ReturnType<typeof market.product>>;
+  onSaved: () => Promise<void>;
+  onPendingChange: (pending: boolean) => void;
+}) {
+  const openPicker = useUploadPicker();
+  const [releasePage, setReleasePage] = useState(1),
+    [filePage, setFilePage] = useState(1),
+    [list, setList] = useState<"releases" | "files">("releases");
+  const [publicationConflict, setPublicationConflict] = useState(false);
+  const task = useTask(),
+    [release, setRelease] = useState<MarketRelease>(),
+    [version, setVersion] = useState(""),
+    [major, setMajor] = useState("1"),
+    [notes, setNotes] = useState(""),
+    [when, setWhen] = useState(""),
+    [targetState, setTargetState] = useState<"finished" | "early-access">(
+      product.releaseState === "early-access" ? "early-access" : "finished"
+    ),
+    [platform, setPlatform] = useState(product.platforms[0] || "Windows"),
+    [purpose, setPurpose] = useState<"full" | "demo" | "browser">("full"),
+    [confirm, setConfirm] = useState<{
+      id: string;
+      scheduled: boolean;
+      expectedRevision: number;
+    }>(),
+    [preview, setPreview] = useState<{
+      id: string;
+      name: string;
+      purpose: string;
+    }>();
+  useEffect(() => {
+    onPendingChange(task.pending);
+  }, [task.pending, onPendingChange]);
+  const details = useExpansion(
+    `market-release-manager:${product.id}:${release?.id || ""}:${releasePage}:${filePage}:${list}`,
+    () =>
+      market.product(product.id, true, {
+        collection: list,
+        page: list === "files" ? filePage : releasePage,
+        pageSize: 20,
+        targetId: release?.id
+      }),
+    { enabled: !!release || releasePage > 1 }
+  );
+  const detail = details.data || initialDetail;
+  const loadedRelease =
+    detail.selectedRelease || detail.releases.find(item => item.id === release?.id);
+  const selected =
+    release &&
+    (!loadedRelease ||
+      (loadedRelease.id === release.id && (release.revision ?? 0) > (loadedRelease.revision ?? 0)))
+      ? release
+      : loadedRelease || release;
+  const files = detail.files?.filter(file => file.releaseId === selected?.id) || [];
+  const [discardRelease, setDiscardRelease] = useState<{
+    next?: MarketRelease;
+  }>();
+  const releaseDirty =
+    version !== (release?.version || "") ||
+    major !== (release?.majorVersion || "1") ||
+    notes !== (release?.changelog || "") ||
+    when !== (release?.availableAt ? localDateTime(release.availableAt) : "") ||
+    targetState !==
+      (release?.productState ||
+        (product.releaseState === "early-access" ? "early-access" : "finished"));
+  const chooseRelease = (next?: MarketRelease) => {
+    setFilePage(1);
+    setList("files");
+    setRelease(next);
+    setVersion(next?.version || "");
+    setMajor(next?.majorVersion || "1");
+    setNotes(next?.changelog || "");
+    setWhen(next?.availableAt ? localDateTime(next.availableAt) : "");
+    setTargetState(
+      next?.productState || (product.releaseState === "early-access" ? "early-access" : "finished")
+    );
+  };
+  const requestRelease = (next?: MarketRelease) =>
+    releaseDirty ? setDiscardRelease({ next }) : chooseRelease(next);
+  useEffect(() => {
+    const guard = (event: BeforeUnloadEvent) => {
+      if (releaseDirty) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [releaseDirty]);
+  return (
+    <section className="commerce-release-layout">
+      <div className="commerce-release-main">
+        <h2>Releases & Files</h2>
+        <p className="muted">Manage the next release, upload its files, and keep a changelog.</p>
+        <ErrorBox error={details.error} />
+        {publicationConflict && (
+          <div className="notice" role="status">
+            <p>
+              The saved release changed before publication. Your editor text is preserved. Reload
+              its current saved files and revision, review them, and choose Publish or Schedule
+              again.
+            </p>
+            <button
+              className="button subtle"
+              disabled={task.pending}
+              onClick={() =>
+                void task.run(async () => {
+                  await details.refresh();
+                  await onSaved();
+                  setPublicationConflict(false);
+                })
+              }
+            >
+              Reload Saved Release for Review
+            </button>
+          </div>
+        )}
+        {details.error && (
+          <button type="button" className="text-link" onClick={() => void details.refresh()}>
+            Retry Release Details
+          </button>
+        )}
+        <Field label="Release">
+          <select
+            value={release?.id || ""}
+            onChange={event =>
+              requestRelease(detail.releases.find(item => item.id === event.target.value))
+            }
+          >
+            <option value="">New Draft Release</option>
+            {detail.releases.map(item => (
+              <option key={item.id} value={item.id}>
+                {marketLabel(item.state)} v{item.version}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <form
+          id="market-release-form"
+          className="form-stack"
+          onSubmit={e => {
+            e.preventDefault();
+            if (task.pending || (selected && selected.state !== "draft")) return;
+            void task.run(async () => {
+              const r = await market.saveRelease(
+                product.id,
+                {
+                  version,
+                  revision: selected?.revision ?? 0,
+                  productState: targetState,
+                  majorVersion: major,
+                  changelog: notes,
+                  availableAt: when ? new Date(when).toISOString() : null,
+                  files: selected?.files || [],
+                  demoFiles: selected?.demoFiles || []
+                },
+                selected?.state === "draft" ? selected.id : undefined
+              );
+              setRelease(r);
+              await onSaved();
+            });
+          }}
+        >
+          {selected && selected.state !== "draft" && (
+            <p className="info-box">
+              This published release retains its recorded version and files. Select New Draft
+              Release to prepare another version.
+            </p>
+          )}
+          <fieldset
+            className="commerce-release-fields"
+            disabled={!!selected && selected.state !== "draft"}
+          >
+            <div className="form-grid">
+              <Field label="Version" required>
+                <input
+                  value={version}
+                  required
+                  maxLength={40}
+                  onChange={e => setVersion(e.target.value)}
+                />
+              </Field>
+              <Field label="Major Version" required>
+                <input
+                  value={major}
+                  required
+                  maxLength={30}
+                  onChange={e => setMajor(e.target.value)}
+                />
+              </Field>
+              <Field label="Scheduled Availability">
+                <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)} />
+              </Field>
+              <Field label="Product State After Release">
+                <select
+                  value={targetState}
+                  onChange={e => setTargetState(e.target.value as "finished" | "early-access")}
+                >
+                  <option value="finished">Finished</option>
+                  <option value="early-access">Early Access · Usable Build</option>
+                </select>
+              </Field>
+            </div>
+            <Field label="Changelog" required>
+              <textarea
+                value={notes}
+                minLength={10}
+                maxLength={5000}
+                required
+                onChange={e => setNotes(e.target.value)}
+              />
+            </Field>
+          </fieldset>
+        </form>
+        {selected?.state === "draft" && (
+          <>
+            <h3>Upload Release Files</h3>
+            <p className="small muted">
+              5 GB Total per Downloadable Release · 500 MB Extracted per Browser Build
+            </p>
+            <div className="commerce-upload-controls">
+              <Field label="Platform">
+                <input
+                  value={platform}
+                  maxLength={60}
+                  onChange={e => setPlatform(e.target.value)}
+                />
+              </Field>
+              <Field label="File Purpose">
+                <select
+                  value={purpose}
+                  onChange={e => setPurpose(e.target.value as typeof purpose)}
+                >
+                  <option value="full">Full Product Download</option>
+                  <option value="browser">Full Browser Build · ZIP</option>
+                  <option value="demo">Optional Demo</option>
+                </select>
+              </Field>
+              <button
+                type="button"
+                className="button subtle"
+                disabled={task.pending || !detail.uploadAvailable}
+                onClick={() =>
+                  openPicker({
+                    destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : purpose === "browser" ? "Browser Build" : "Release Files"}`,
+                    accept:
+                      purpose === "browser"
+                        ? ".zip"
+                        : ".zip,.exe,.msi,.dmg,.pkg,.appimage,.deb,.rpm,.apk,.aab,.wasm,.json,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.blend,.fbx,.gltf,.glb,.obj,.wav,.mp3,.ogg,.flac,.mp4,.webm,.js,.ts,.py,.unitypackage,.godot,.pck,.cs,.cpp,.h,.uplugin,.uproject,.csv,.yaml,.yml,.toml,.html,.css",
+                    hint: "Files are added to this release for the selected platform and purpose.",
+                    choose: files =>
+                      selectUploadFiles(task.run, async () => {
+                        await uploadFiles(files, file =>
+                          market.upload(product.id, selected.id, file, platform, purpose)
+                        );
+                        await details.refresh();
+                        await onSaved();
+                      })
+                  })
+                }
+              >
+                Upload File(s)
+              </button>
+            </div>
+            {detail.inspectionAvailable === false && (
+              <p className="info-box">
+                File inspection is currently unavailable. Uploads remain private until inspection
+                completes; retry failed inspections from My Files.
+              </p>
+            )}
+            {files.map(file => (
+              <article className="market-file" key={file.id}>
+                <div className="section-heading">
+                  <h4>{file.name}</h4>
+                  <Badge>{fileInspectionLabel(file)}</Badge>
+                </div>
+                <p>
+                  {marketFileSize(file.size)} · {file.platform} ·{" "}
+                  {file.purpose === "demo"
+                    ? "Demo"
+                    : file.purpose === "browser"
+                      ? "Browser Build"
+                      : "Full Product"}
+                </p>
+                {(file.validationError || file.scan?.reason) && (
+                  <p className="error-box">{file.validationError || file.scan?.reason}</p>
+                )}
+                {inspectionFailed(file) && (
+                  <button
+                    type="button"
+                    className="text-link"
+                    disabled={task.pending}
+                    onClick={() =>
+                      void task.run(async () => {
+                        await fileApi.retryInspection({ source: "market", id: file.id });
+                        await details.refresh();
+                      })
+                    }
+                  >
+                    Retry Inspection
+                  </button>
+                )}
+                {inspectionNeedsReview(file) && (
+                  <Link className="text-link" to="/help">
+                    Help &amp; Support
+                  </Link>
+                )}
+                {fileReady(file) && (
+                  <button className="text-link" onClick={() => setPreview(file)}>
+                    {file.purpose === "browser" ? "Preview Build" : "Download"}
+                  </button>
+                )}
+                <button
+                  className="text-link"
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(async () => {
+                      const r = await market.saveRelease(
+                        product.id,
+                        {
+                          version: selected.version,
+                          revision: selected.revision ?? 0,
+                          majorVersion: selected.majorVersion,
+                          changelog: selected.changelog,
+                          availableAt: selected.availableAt,
+                          files: selected.files.filter(id => id !== file.id),
+                          demoFiles: selected.demoFiles.filter(id => id !== file.id)
+                        },
+                        selected.id
+                      );
+                      await market.removeFile(file.id);
+                      setRelease(r);
+                      await onSaved();
+                    })
+                  }
+                >
+                  Remove from Draft
+                </button>
+              </article>
+            ))}
+            <div className="actions">
+              <button
+                className="button subtle"
+                disabled={task.pending}
+                onClick={() =>
+                  void task.run(async () => {
+                    await details.refresh();
+                    await onSaved();
+                  })
+                }
+              >
+                Refresh Validation
+              </button>
+              <button
+                className="button"
+                disabled={task.pending || publicationConflict || !selected.files.length}
+                onClick={() =>
+                  setConfirm({
+                    id: selected.id,
+                    expectedRevision: selected.revision ?? 0,
+                    scheduled:
+                      !!selected.availableAt && Date.parse(selected.availableAt) > Date.now()
+                  })
+                }
+              >
+                {selected.availableAt && Date.parse(selected.availableAt) > Date.now()
+                  ? "Schedule Release"
+                  : "Publish Full Release"}
+              </button>
+            </div>
+          </>
+        )}
+        {selected && selected.state !== "draft" && (
+          <section className="commerce-published-files">
+            <h3>Recorded Release Files</h3>
+            {details.loading && <SectionLoader label="Loading recorded files…" />}
+            {!details.loading &&
+              !details.error &&
+              details.data &&
+              (files.length ? (
+                files.map(file => (
+                  <article className="market-file" key={file.id}>
+                    <strong>{file.name}</strong>
+                    <p>
+                      {file.platform} · {marketFileSize(file.size)}
+                    </p>
+                    <Badge>{fileInspectionLabel(file)}</Badge>
+                    {fileReady(file) && (
+                      <button className="text-link" onClick={() => setPreview(file)}>
+                        {file.purpose === "browser" ? "Preview Build" : "Download"}
+                      </button>
+                    )}
+                  </article>
+                ))
+              ) : (
+                <p>No recorded files are available.</p>
+              ))}
+          </section>
+        )}
+        {selected && detail.pages?.files && (
+          <PageNavigation
+            {...detail.pages.files}
+            pending={details.loading}
+            onPage={value => {
+              setList("files");
+              setFilePage(value);
+            }}
+            label="Release File Pages"
+          />
+        )}
+        <ErrorBox error={task.error} />
+        <footer className="commerce-editor-footer">
+          <span className="small muted" role="status">
+            {releaseDirty
+              ? "Unsaved Changes"
+              : release
+                ? "Saved Release Details"
+                : "New Release Not Saved"}
+          </span>
+          <button
+            className="button subtle"
+            type="button"
+            disabled={!releaseDirty || task.pending}
+            onClick={() => setDiscardRelease({ next: release })}
+          >
+            Discard Changes
+          </button>
+          <button
+            className="button"
+            form="market-release-form"
+            disabled={task.pending || (!!selected && selected.state !== "draft")}
+          >
+            {task.pending ? <Pending /> : "Save Draft Release"}
+          </button>
+        </footer>
+        {discardRelease && (
+          <Confirm
+            title="Discard Release Changes?"
+            body="Unsaved version details will be discarded. Uploaded files and previously saved releases remain unchanged."
+            confirmLabel="Discard Changes"
+            onClose={() => setDiscardRelease(undefined)}
+            onConfirm={async () => {
+              chooseRelease(discardRelease.next);
+              setDiscardRelease(undefined);
+            }}
+          />
+        )}
+        {confirm && (
+          <Confirm
+            title={confirm.scheduled ? "Schedule This Release?" : "Publish This Full Release?"}
+            body={
+              product.releaseState === "preorder"
+                ? "This must fulfil the promised product. Publishing the full release begins eligible preorder charging; demos and placeholders cannot fulfil commitments."
+                : "Validated files become available to eligible buyers under their purchased update policy."
+            }
+            confirmLabel={confirm.scheduled ? "Schedule Release" : "Publish Full Release"}
+            onClose={() => setConfirm(undefined)}
+            onConfirm={async () => {
+              try {
+                await market.publishRelease(
+                  confirm.id,
+                  confirm.scheduled,
+                  confirm.expectedRevision
+                );
+              } catch (error) {
+                if ((error as { code?: string }).code === "CONFLICT") setPublicationConflict(true);
+                throw error;
+              }
+              await onSaved();
+            }}
+          />
+        )}
+        {preview && (
+          <MarketAccess
+            file={preview}
+            kind={preview.purpose === "browser" ? "play" : "download"}
+            paid={false}
+            preview
+            onClose={() => setPreview(undefined)}
+          />
+        )}
+      </div>
+      <aside className="commerce-existing-releases">
+        <h3>Existing Releases</h3>
+        {detail.releases.map(item => (
+          <button
+            className="commerce-release-choice"
+            key={item.id}
+            onClick={() => requestRelease(item)}
+            aria-pressed={release?.id === item.id}
+          >
+            <strong>v{item.version}</strong>
+            <span>
+              {marketLabel(item.state)}
+              {item.publishedAt && (
+                <>
+                  {" "}
+                  · <DateLabel value={item.publishedAt} />
+                </>
+              )}
+            </span>
+          </button>
+        ))}
+        {!detail.releases.length && <p>No saved releases yet.</p>}
+        <p className="small muted">Published releases retain their recorded files and version.</p>
+        {detail.pages?.releases && (
+          <PageNavigation
+            {...detail.pages.releases}
+            pending={details.loading}
+            onPage={value => {
+              setList("releases");
+              setReleasePage(value);
+            }}
+            label="Release Pages"
+          />
+        )}
+      </aside>
+    </section>
+  );
+}
+
