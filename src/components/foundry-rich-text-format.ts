@@ -86,7 +86,9 @@ export function sanitizeFoundryPaste(html: string): string {
     .reverse()
     .map(node => ({ node, parent: clean }));
   while (pending.length) {
-    const { node, parent } = pending.pop()!;
+    const next = pending.pop();
+    if (!next) break;
+    const { node, parent } = next;
     if (defaultTreeAdapter.isTextNode(node)) {
       defaultTreeAdapter.insertText(parent, node.value);
       continue;

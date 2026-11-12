@@ -175,9 +175,10 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             setCheckError(undefined);
             setChecking(false);
             setIssues(current =>
-              current
-                .filter(issue => result.issues.some(item => item.path === issue.path))
-                .map(issue => result.issues.find(item => item.path === issue.path)!)
+              current.flatMap(issue => {
+                const updated = result.issues.find(item => item.path === issue.path);
+                return updated ? [updated] : [];
+              })
             );
           }
         },

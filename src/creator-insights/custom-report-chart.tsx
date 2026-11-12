@@ -22,8 +22,11 @@ function loadLibrary(): Promise<ChartLibrary> {
     script.src = `${import.meta.env.BASE_URL}vendor/echarts/echarts.min.js`;
     script.async = true;
     script.dataset.reportCharts = "true";
-    script.onload = () =>
-      library() ? resolve(library()!) : reject(new Error("Charts could not load."));
+    script.onload = () => {
+      const loaded = library();
+      if (loaded) resolve(loaded);
+      else reject(new Error("Charts could not load."));
+    };
     script.onerror = () => reject(new Error("Charts could not load."));
     document.head.appendChild(script);
   }).catch(error => {

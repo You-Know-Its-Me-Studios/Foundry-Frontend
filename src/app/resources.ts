@@ -353,7 +353,10 @@ export class PageResourceCache {
     if (next) {
       this.positions.delete(key);
       this.positions.set(key, next);
-      if (this.positions.size > 100) this.positions.delete(this.positions.keys().next().value!);
+      if (this.positions.size > 100) {
+        const oldest = this.positions.keys().next().value;
+        if (oldest !== undefined) this.positions.delete(oldest);
+      }
     }
     return this.positions.get(key);
   }
@@ -363,7 +366,10 @@ export class PageResourceCache {
   select(key: string, next: unknown) {
     this.selections.delete(key);
     this.selections.set(key, next);
-    if (this.selections.size > 100) this.selections.delete(this.selections.keys().next().value!);
+    if (this.selections.size > 100) {
+      const oldest = this.selections.keys().next().value;
+      if (oldest !== undefined) this.selections.delete(oldest);
+    }
   }
   private trim(except?: PageResource) {
     let bytes = [...this.entries.values()].reduce((sum, entry) => sum + entry.bytes, 0);

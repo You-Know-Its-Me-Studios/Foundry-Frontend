@@ -220,7 +220,8 @@ async function session(signal?: AbortSignal, supplied?: RequestOptions): Promise
         flight.controller.abort(abortSession());
       }
       if (error) reject(error);
-      else resolve(value!);
+      else if (value) resolve(value);
+      else reject(new Error("The authentication session could not be initialized."));
     };
     const abort = () => finish(undefined, options.signal?.reason || abortSession());
     options.signal?.addEventListener("abort", abort, { once: true });
@@ -387,7 +388,10 @@ async function resolveMediaUrl(id: string): Promise<string> {
         if (!valid() || controller.signal.aborted) throw abortSession();
         const expires = result.expiresAt ? Date.parse(result.expiresAt) - 10_000 : 0;
         if (Number.isFinite(expires) && expires > Date.now()) {
-          if (cache.size >= 256) cache.delete(cache.keys().next().value!);
+          if (cache.size >= 256) {
+            const oldest = cache.keys().next().value;
+            if (oldest !== undefined) cache.delete(oldest);
+          }
           cache.set(key, { url: result.url, expires: Math.min(expires, Date.now() + 290_000) });
         }
         return result.url;
@@ -413,7 +417,8 @@ async function resolveMediaUrl(id: string): Promise<string> {
       }
       if (error) reject(error);
       else if (!valid()) reject(abortSession());
-      else resolve(url!);
+      else if (url) resolve(url);
+      else reject(new Error("The requested media URL is unavailable."));
     };
     const abort = () => finish(undefined, options.signal?.reason || abortSession());
     options.signal?.addEventListener("abort", abort, { once: true });
