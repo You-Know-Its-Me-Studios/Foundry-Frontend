@@ -1,5 +1,6 @@
 .creator-analytics { display: grid; gap: 22px; min-width: 0; }
 .creator-analytics-top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.creator-analytics-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .creator-analytics-top h2 { margin: 3px 0 5px; font-size: clamp(1.35rem, 2vw, 1.8rem); }
 .creator-analytics-top p { margin: 0; color: var(--muted); }
 .creator-analytics-eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .16em; color: var(--accent) !important; }
