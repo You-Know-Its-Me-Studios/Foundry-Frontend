@@ -78,11 +78,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
   const closeFilters = () => {
     setShowFilters(false);
   };
-  const workingKey = [
-    params.get("workingStart"),
-    params.get("workingEnd"),
-    params.get("workingTimezone"),
-  ].join("|");
   const viewer = data.profiles.find((p) => p.id === data.session.profileId);
   const preferredWindow =
     params.has("overlap") && !params.has("workingStart")
@@ -94,13 +89,14 @@ export function Discovery({ people = false }: { people?: boolean }) {
             end: "17:00",
             timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           };
-  const defaultWindow = {
-    start: params.get("workingStart") || preferredWindow.start,
-    end: params.get("workingEnd") || preferredWindow.end,
-    timeZone: params.get("workingTimezone") || preferredWindow.timeZone,
-  };
+  const defaultStart = params.get("workingStart") || preferredWindow.start;
+  const defaultEnd = params.get("workingEnd") || preferredWindow.end;
+  const defaultTimeZone = params.get("workingTimezone") || preferredWindow.timeZone;
+  const defaultWindow = { start: defaultStart, end: defaultEnd, timeZone: defaultTimeZone };
   const [windowDraft, setWindowDraft] = useState(defaultWindow);
-  useEffect(() => setWindowDraft(defaultWindow), [workingKey]);
+  useEffect(() => {
+    setWindowDraft({ start: defaultStart, end: defaultEnd, timeZone: defaultTimeZone });
+  }, [defaultStart, defaultEnd, defaultTimeZone]);
   const setOverlap = (hours: string, window = windowDraft) => {
     const next = new URLSearchParams(params);
     next.delete("page");
