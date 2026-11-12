@@ -119,10 +119,17 @@
   line-height: 1.5;
   margin: 6px 0 0;
 }
+/* Cover first, then the inspectable work as a grid, so a long list never leaves an
+ * empty column beside a short cover image. */
 .project-evidence-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.project-detail-page .project-evidence-layout .evidence-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 8px 28px;
 }
 .project-detail-page .project-cover {
   margin: 0;
@@ -691,4 +698,8 @@
   .person-detail .profile-availability dd + dt {
     margin-top: 10px;
   }
+}
+/* Separate the skills section from the work-sample cards above it. */
+.person-detail .profile-body .detail-section.profile-skills {
+  margin-top: 28px;
 }

@@ -3,6 +3,8 @@ import { ResponsiveMedia } from "../ResponsiveMedia";
 import { BrowseLink } from "../BrowseReturn";
 import { ImageSquare } from "@phosphor-icons/react";
 import type { MediaAttachment } from "../../domain/models";
+// Cards also appear outside browse pages (profile sidebars, home), so they bring their own styles.
+import "./browse.css";
 
 /** Presentation only. Callers retain their existing media authorization and actions. */
 export function BrowseMedia({

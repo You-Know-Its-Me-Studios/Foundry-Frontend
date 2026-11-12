@@ -236,3 +236,7 @@
     flex-wrap: wrap;
   }
 }
+/* Keep Suggested Next Steps from butting against the recent messages above it. */
+.alloy-app .alloy-home-recent {
+  margin-bottom: 28px;
+}

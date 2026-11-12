@@ -426,3 +426,24 @@
     min-width: 44px;
   }
 }
+/* Touch screens: every navigation link and icon control gets a 44px target
+   (WCAG 2.5.5 / platform guidance). Alloy applies the same rule in alloy.css. */
+@media (pointer: coarse) {
+  .site-header .brand,
+  .site-navigation a,
+  .primary-navigation a,
+  .secondary-navigation a,
+  .foundry-footer a,
+  .back-link,
+  .browse-card-title a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .icon-button,
+  .save-button,
+  .browse-card .save-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

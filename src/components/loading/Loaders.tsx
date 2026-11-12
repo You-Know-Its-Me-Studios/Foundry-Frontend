@@ -28,7 +28,7 @@ const LoadingScopeContext = createContext<Scope | null>(null);
 
 /** Never hold a page longer than this for one slow widget; any loader still
  * running after it shows in place. */
-const MAX_HOLD_MS = 12000;
+const MAX_HOLD_MS = 8000;
 
 /** True while an enclosing page scope is covering this spot with its loader;
  * the caller then renders nothing and is counted as still loading. */
@@ -93,6 +93,18 @@ export function PageLoadingScope({
     return () => clearTimeout(cap);
   }, [phase]);
   const covering = phase !== "ready";
+  // While a page is covered, the footer is hidden (see loaders.css) so it is not
+  // drawn under the loader and then pushed down when the page appears.
+  useLayoutEffect(() => {
+    if (!covering) return;
+    const root = document.documentElement;
+    root.dataset.pageLoading = String(Number(root.dataset.pageLoading || 0) + 1);
+    return () => {
+      const remaining = Number(root.dataset.pageLoading || 1) - 1;
+      if (remaining > 0) root.dataset.pageLoading = String(remaining);
+      else delete root.dataset.pageLoading;
+    };
+  }, [covering]);
   return (
     <LoadingScopeContext.Provider value={scope}>
       {covering && (

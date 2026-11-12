@@ -24,9 +24,11 @@ export function AccountEmailChange() {
   const state = usePageResource(
     `account-email-change:${account?.email || ""}`,
     async signal => {
+      // Changing the sign-in email requires a verified current email (requireVerified),
+      // so an unverified account has no pending change to read.
       const [status, email] = await Promise.all([
         authClient.mfa.status(),
-        emailApi.pending(signal)
+        account?.emailVerified === false ? Promise.resolve({ pending: null }) : emailApi.pending(signal)
       ]);
       return { status, pending: email.pending };
     },

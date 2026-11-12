@@ -39,6 +39,10 @@
   visibility: hidden;
   pointer-events: none;
 }
+/* Keep the footer out of view until the covered page appears, so it does not jump. */
+html[data-page-loading] .foundry-footer {
+  display: none;
+}
 /* In a card grid, a section loader stands in for the whole grid, not one card. */
 .browse-grid > .foundry-loader {
   grid-column: 1 / -1;

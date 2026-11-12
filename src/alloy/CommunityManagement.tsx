@@ -366,14 +366,10 @@ function CommunityWorkspace() {
         <section className="alloy-section alloy-stack alloy-space-overview">
           <div>
             <p className="alloy-eyebrow">{typeLabel}</p>
-            <h2>Briefing</h2>
+            <h1>{community.name}</h1>
           </div>
           {community.description && <p>{community.description}</p>}
           <dl className="alloy-space-overview-details">
-            <div>
-              <dt>Name</dt>
-              <dd>{community.name}</dd>
-            </div>
             {community.purpose && (
               <div>
                 <dt>Purpose</dt>

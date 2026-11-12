@@ -16,3 +16,6 @@ public/sitemaps/
 
 .local/
 *.backup.enc
+
+# Local ESLint run output
+.eslint*.log

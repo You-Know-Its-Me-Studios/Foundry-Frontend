@@ -232,7 +232,6 @@ export function ProjectExtras({ projectId }: { projectId: string }) {
     <>
       <LinkedRecords kind="contributions" projectId={projectId} />
       <LinkedRecords kind="wrapUps" projectId={projectId} />
-      <LinkedRecords kind="products" projectId={projectId} />
       <LinkedRecords kind="sessions" projectId={projectId} />
     </>
   );
@@ -244,7 +243,6 @@ export function ProfileExtras({ personId }: { personId: string }) {
       <LinkedRecords kind="contributions" ownerId={personId} />
       <LinkedRecords kind="references" subjectId={personId} />
       <LinkedRecords kind="resources" ownerId={personId} />
-      <LinkedRecords kind="products" ownerId={personId} />
     </>
   );
 }

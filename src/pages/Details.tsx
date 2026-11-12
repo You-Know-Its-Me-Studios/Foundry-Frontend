@@ -191,7 +191,10 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             {recruitment.state === "interest" ? (
               <InterestAction project={p} />
             ) : (
-              recruitment.href && (
+              // Each listed role already carries its own bid action; the general
+              // button is only needed when no role is listed here.
+              recruitment.href &&
+              !recruitment.openRoles.length && (
                 <Link className="button full" to={recruitment.href}>
                   {recruitment.action}
                 </Link>
@@ -350,7 +353,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             </section>
           )}
           {["overview", "evidence"].includes(selectedSection) && (
-            <details className="detail-section project-ai-disclosure">
+            <details className="detail-section project-ai-disclosure" open>
               <summary>How AI Fits into the Work</summary>
               <dl className="editorial-dl">
                 <dt>Tools</dt>
@@ -932,8 +935,10 @@ export function PersonDetail() {
         <div className="profile-heading">
           <h1>{profile.name}</h1>
           <p className="lede">{profile.headline}</p>
-          <span className="muted">@{profile.handle}</span>
-          {profile.demo && <Badge>Demo</Badge>}
+          <span className="inline-badges">
+            <span className="muted">@{profile.handle}</span>
+            {profile.demo && <Badge>Demo</Badge>}
+          </span>
         </div>
         <div
           className="actions profile-contact-actions"
@@ -1040,10 +1045,14 @@ export function PersonDetail() {
             afterWork={
               <>
                 {(profile.skills.length > 0 || profile.disciplines.length > 0) && (
-                  <section className="detail-section">
+                  <section className="detail-section profile-skills">
                     <h2>Skills & Disciplines</h2>
                     <Tags items={profile.skills} />
-                    <p className="small muted">{profile.disciplines.map(enumLabel).join(" / ")}</p>
+                    {profile.disciplines.length > 0 && (
+                      <p className="small muted">
+                        <strong>Disciplines:</strong> {profile.disciplines.map(enumLabel).join(" · ")}
+                      </p>
+                    )}
                   </section>
                 )}
                 <section className="detail-section" id="overview">
@@ -1064,7 +1073,7 @@ export function PersonDetail() {
             <section className="detail-section">
               <h2>Foundry Projects</h2>
               {memberProjects.length ? (
-                <div className="project-grid two">
+                <div className="project-grid">
                   {memberProjects.map(p => (
                     <ProjectCard project={p} key={p.id} compact />
                   ))}

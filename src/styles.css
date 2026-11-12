@@ -5624,3 +5624,13 @@ dialog > .actions {
   flex-wrap: wrap;
   gap: 12px;
 }
+/* Text (a handle or heading) followed by badges, on one line with a gap. */
+.inline-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.inline-badges > h1 {
+  margin: 0;
+}

@@ -88,10 +88,10 @@ export function MarketplaceStore() {
                 )}
               </div>
               <div>
-                <h1>
-                  {s.name}
+                <div className="inline-badges">
+                  <h1>{s.name}</h1>
                   {s.demo && <Badge>Demo</Badge>}
-                </h1>
+                </div>
                 <p>{s.description}</p>
                 <div className="commerce-store-links">
                   <span>

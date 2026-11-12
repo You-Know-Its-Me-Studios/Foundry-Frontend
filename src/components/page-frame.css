@@ -222,3 +222,19 @@
 .custom-portfolio-root {
   padding-inline: clamp(16px, 3vw, 32px);
 }
+/* Non-image work samples: a document tile in the preview slot, not an empty box. */
+.work-sample-document {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 140px;
+  padding: 16px;
+  color: var(--muted);
+  text-align: center;
+}
+.work-sample-document-type {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}

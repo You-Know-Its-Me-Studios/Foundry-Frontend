@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight, FileText } from "@phosphor-icons/react";
 import { mergeView, useRelatedData } from "../app/data";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
@@ -137,6 +137,20 @@ export function WorkSampleMedia({ item }: { item: PortfolioItem }) {
       className="work-sample-image"
     />
   ) : (
-    <MediaLink mediaId={item.mediaId} label="Open Attachment" />
+    <span className="work-sample-document">
+      <FileText size={36} weight="thin" aria-hidden="true" />
+      <span className="work-sample-document-type">{documentType(media.name, media.mime)}</span>
+      <MediaLink mediaId={item.mediaId} label="Open Attachment" />
+    </span>
   );
+}
+
+const DOCUMENT_TYPES: Record<string, string> = {
+  md: "Markdown document", markdown: "Markdown document", pdf: "PDF document", txt: "Text file",
+  zip: "ZIP archive", html: "HTML file", htm: "HTML file", json: "JSON file", csv: "CSV file",
+};
+/** A readable file type for a non-image work sample, from its name or MIME type. */
+function documentType(name: string | undefined, mime: string) {
+  const extension = name?.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
+  return DOCUMENT_TYPES[extension] || (extension ? `${extension.toUpperCase()} file` : mime === "application/pdf" ? "PDF document" : "Attached file");
 }
