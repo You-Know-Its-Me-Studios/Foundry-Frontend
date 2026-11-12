@@ -96,8 +96,10 @@ export function Options({
           className="alloy-secondary"
           disabled={!state.data?.next}
           onClick={() => {
+            const next = state.data?.next;
+            if (!next) return;
             setHistory([...history, after]);
-            setAfter(state.data!.next);
+            setAfter(next);
           }}
         >
           Next

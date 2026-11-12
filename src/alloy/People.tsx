@@ -29,6 +29,7 @@ export function PeopleDirectory() {
     currentTask = useTaskScope(`directory:${query}`);
   const people = results.data?.people || [],
     bots = results.data?.bots || [];
+  const nextCursor = results.data?.next;
   const available = people.length + bots.length;
   function openBot(bot: Person) {
     if (bot.service !== "flux") return;
@@ -183,7 +184,7 @@ export function PeopleDirectory() {
             )}
           </section>
           <ErrorNotice error={paging.error} />
-          {results.data?.next && (
+          {nextCursor && (
             <div className="alloy-directory-more">
               <button
                 className="alloy-secondary"
@@ -192,7 +193,7 @@ export function PeopleDirectory() {
                 onClick={() =>
                   void paging.run(() =>
                     results.loadMore(
-                      signal => alloyApi.directory(query, results.data!.next, signal),
+                      signal => alloyApi.directory(query, nextCursor, signal),
                       (previous, page) => ({
                         ...page,
                         bots: previous?.bots || page.bots,

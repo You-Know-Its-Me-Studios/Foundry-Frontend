@@ -261,6 +261,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
       if (mounted()) navigate(alloyPath(`/alloy/messages/${conversation.id}`));
       await refresh();
     });
+  const nextCursor = results.data?.next;
   return (
     <div className="alloy-page alloy-compose-page">
       <Link className="alloy-back-link" to={alloyPath("/alloy/messages")}>
@@ -345,14 +346,14 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
                 : "No other people are discoverable right now."}
             </p>
           )}
-          {results.data?.next && (
+          {nextCursor && (
             <button
               className="alloy-secondary"
               disabled={action.pending}
               onClick={() =>
                 void action.run(() =>
                   results.loadMore(
-                    signal => alloyApi.directory(search, results.data!.next, signal),
+                    signal => alloyApi.directory(search, nextCursor, signal),
                     (previous, page) => ({
                       ...page,
                       people: [
