@@ -1,17 +1,10 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
-import { Agreements } from "./pages/Agreements";
-import { IdentityComplete } from "./pages/IdentityComplete";
 import { isAlloyHostname, isAdminHostname } from "./domain/origins";
 import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
 import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
-import { Security, MfaChallenge } from "./pages/Security";
-import { LearningStart } from "./pages/BeginLearning";
-import { NotificationPreferences } from "./pages/NotificationPreferences";
-import { StartSelling } from "./pages/StartSelling";
-import { CreatorInvitation } from "./pages/CreatorInvitation";
 import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
 import { AlloyUnreadBridge } from "./alloy/state";
@@ -40,20 +33,9 @@ import { installInputModality } from "./app/inputModality";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
 import { Home } from "./pages/Home";
-import { Information, Help } from "./pages/Information";
-import { SignIn as DemoSignIn, Onboarding, Preview } from "./pages/Account";
 import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
 
 import { OnboardingGate } from "./onboarding/Gate";
-import { RequiredOnboarding } from "./onboarding/Onboarding";
-import { CustomPortfolio } from "./pages/CustomPortfolio";
-
-import {
-  Authentication,
-  EmailVerification,
-  PasswordRecovery,
-  AccountSettings
-} from "./pages/Authentication";
 import { isDemoMode } from "./services/api";
 
 import "./marketplace.css";
@@ -63,7 +45,6 @@ import "./shell.css";
 import "./home.css";
 import "./collections.css";
 import "./components/notifications.css";
-import { SellerAgreement } from "./pages/SellerAgreement";
 import "./mobile.css";
 import "./operational.css";
 import "./foundry-theme.css";
@@ -105,7 +86,69 @@ function AlloyRoute() {
     </React.Suspense>
   );
 }
+const DemoSignIn = React.lazy(() =>
+  import("./pages/Account").then(module => ({ default: module.SignIn }))
+);
+const Authentication = React.lazy(() =>
+  import("./pages/Authentication").then(module => ({ default: module.Authentication }))
+);
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
+const Agreements = React.lazy(() =>
+  import("./pages/Agreements").then(module => ({ default: module.Agreements }))
+);
+const IdentityComplete = React.lazy(() =>
+  import("./pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
+);
+const Security = React.lazy(() =>
+  import("./pages/Security").then(module => ({ default: module.Security }))
+);
+const MfaChallenge = React.lazy(() =>
+  import("./pages/Security").then(module => ({ default: module.MfaChallenge }))
+);
+const LearningStart = React.lazy(() =>
+  import("./pages/BeginLearning").then(module => ({ default: module.LearningStart }))
+);
+const NotificationPreferences = React.lazy(() =>
+  import("./pages/NotificationPreferences").then(module => ({
+    default: module.NotificationPreferences
+  }))
+);
+const StartSelling = React.lazy(() =>
+  import("./pages/StartSelling").then(module => ({ default: module.StartSelling }))
+);
+const CreatorInvitation = React.lazy(() =>
+  import("./pages/CreatorInvitation").then(module => ({ default: module.CreatorInvitation }))
+);
+const Information = React.lazy(() =>
+  import("./pages/Information").then(module => ({ default: module.Information }))
+);
+const Help = React.lazy(() =>
+  import("./pages/Information").then(module => ({ default: module.Help }))
+);
+const Onboarding = React.lazy(() =>
+  import("./pages/Account").then(module => ({ default: module.Onboarding }))
+);
+const Preview = React.lazy(() =>
+  import("./pages/Account").then(module => ({ default: module.Preview }))
+);
+const RequiredOnboarding = React.lazy(() =>
+  import("./onboarding/Onboarding").then(module => ({ default: module.RequiredOnboarding }))
+);
+const CustomPortfolio = React.lazy(() =>
+  import("./pages/CustomPortfolio").then(module => ({ default: module.CustomPortfolio }))
+);
+const EmailVerification = React.lazy(() =>
+  import("./pages/Authentication").then(module => ({ default: module.EmailVerification }))
+);
+const PasswordRecovery = React.lazy(() =>
+  import("./pages/Authentication").then(module => ({ default: module.PasswordRecovery }))
+);
+const AccountSettings = React.lazy(() =>
+  import("./pages/Authentication").then(module => ({ default: module.AccountSettings }))
+);
+const SellerAgreement = React.lazy(() =>
+  import("./pages/SellerAgreement").then(module => ({ default: module.SellerAgreement }))
+);
 const AlloyApp = React.lazy(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
 );
@@ -669,7 +712,15 @@ const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname)
       ]
     : routes;
 const router = createBrowserRouter([
-  { path: "/identity/complete", element: <IdentityComplete />, errorElement: <RouteError /> },
+  {
+    path: "/identity/complete",
+    element: (
+      <React.Suspense fallback={<ContentLoading variant="page" label="Opening identity…" />}>
+        <IdentityComplete />
+      </React.Suspense>
+    ),
+    errorElement: <RouteError />
+  },
   ...hostRoutes
 ]);
 let brandedLocation: string | undefined;
@@ -706,7 +757,9 @@ if (!root) throw new Error("Foundry could not find its application root.");
 ReactDOM.createRoot(root).render(
   <React.StrictMode>
     {!isFoundryHost(window.location.hostname) ? (
-      <CustomPortfolio />
+      <React.Suspense fallback={<ContentLoading variant="page" label="Opening portfolio…" />}>
+        <CustomPortfolio />
+      </React.Suspense>
     ) : (
       <RouterProvider router={router} />
     )}

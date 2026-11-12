@@ -108,7 +108,9 @@ export function AdminAuthShell() {
   return (
     <main className="admin-auth">
       <a href="https://admin.joinfoundry.xyz">Foundry Administration</a>
-      <Outlet />
+      <Suspense fallback={<ContentLoading variant="page" label="Opening account…" />}>
+        <Outlet />
+      </Suspense>
     </main>
   );
 }
