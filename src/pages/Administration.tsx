@@ -54,8 +54,9 @@ export function Administration() {
     [profileId, setProfileId] = useState(""),
     [amount, setAmount] = useState(0);
   const [spendId, setSpendId] = useState("");
-  const [search, setSearch] = useState(params.get("q") || "");
-  useEffect(() => setSearch(params.get("q") || ""), [params.get("q")]);
+  const query = params.get("q") || "";
+  const [search, setSearch] = useState(query);
+  useEffect(() => setSearch(query), [query]);
   const [refundRequestId, setRefundRequestId] = useState("");
 
   const selectPage = (value: number) => {

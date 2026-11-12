@@ -91,3 +91,16 @@ it("uses the full-page creator and type-appropriate editor without requiring a f
   expect(container.querySelector("dialog")).toBeNull();
   expect(container.querySelector("textarea[required]")).not.toBeNull();
 });
+it("keeps a manual contribution type until the requested initial type changes", async () => {
+  const renderCreator = (initialKind: "text" | "code") =>
+    root.render(<MemoryRouter><div className="alloy-app"><ArtifactCreator conversationId="room" anchor={null} open initialKind={initialKind} roomName="review-room" close={vi.fn()} done={vi.fn()} /></div></MemoryRouter>);
+  await act(() => renderCreator("text"));
+  const select = container.querySelector<HTMLButtonElement>(".alloy-contribution-fields [role=combobox]")!;
+  await act(() => select.click());
+  await act(() => [...document.querySelectorAll<HTMLElement>("[role=option]")].find(option => option.textContent === "Image")!.click());
+  expect(select.textContent).toContain("Image");
+  await act(() => renderCreator("text"));
+  expect(select.textContent).toContain("Image");
+  await act(() => renderCreator("code"));
+  expect(select.textContent).toContain("Code");
+});

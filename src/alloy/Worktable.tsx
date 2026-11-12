@@ -392,7 +392,10 @@ export function ArtifactCreator({
   const openPicker = useUploadPicker();
   const uploadDestination = `artifact:new:${conversationId}:${kind}`;
   const [existingFiles, setExistingFiles] = useState(false);
+  const previousInitialKind = useRef(initialKind);
   useEffect(() => {
+    if (previousInitialKind.current === initialKind) return;
+    previousInitialKind.current = initialKind;
     if (
       initialKind &&
       initialKind !== kind &&
@@ -401,7 +404,7 @@ export function ArtifactCreator({
       setMedia(undefined);
       setKind(initialKind);
     }
-  }, [initialKind]);
+  }, [initialKind, kind]);
   const supersedeUpload = useUploadDestination<MediaAttachment>(uploadDestination, media => {
     setMedia({ id: media.id, name: media.name });
     if (!title) setTitle(media.name.slice(0, 100));
