@@ -1,6 +1,5 @@
 import { AlloyAppearanceContext } from "../alloy/appearance";
 import { createPortal } from "react-dom";
-import { useRecruitment } from "./useRecruitment";
 import {
   fileReady,
   inspectionPending,
@@ -11,14 +10,9 @@ import {
   fileInspectionMessage
 } from "../domain/file-inspection";
 import { PageFrame } from "./PageFrame";
-import { projectCoverMediaId } from "../domain/project-media";
-import { BrowseLink } from "./BrowseReturn";
 import { PROFILE_FIELD_LABELS } from "../domain/profile-publication";
-import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { isDemoMode, isLocalMockMode } from "../services/api";
 import { interfaceLabel } from "../domain/live-ux";
-import { weeklyLabel, recruitmentPolicy } from "../domain/collaboration";
-import { OpportunitySummary } from "./ProfileFeatures";
 import { enumLabel, uiLabel } from "../domain/labels";
 import {
   Children,
@@ -37,10 +31,7 @@ import {
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "./ApplicationNavigation";
 import {
-  ArrowRight,
-  BookmarkSimple,
   X,
-  ArrowUpRight,
   WarningCircle,
   FileText,
   Users,
@@ -53,17 +44,7 @@ import {
   Plus
 } from "@phosphor-icons/react";
 import { InlineLoader, LoadingIcon, PageLoader, SectionLoader } from "./loading/Loaders";
-import type {
-  CollaborationTerms,
-  Compensation,
-  Id,
-  MediaAttachment,
-  Opportunity,
-  Profile,
-  Project,
-  ServiceError
-} from "../domain/models";
-import { compensationLabel } from "../domain/validation";
+import type { Id, MediaAttachment, ServiceError } from "../domain/models";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
 import { MY_FILES_DESTINATION } from "../domain/uploads";
 import {
@@ -75,9 +56,17 @@ import {
 } from "../uploads/hooks";
 import { uploadStatusLabel, uploadManager } from "../uploads/manager";
 import { ExistingFilePicker } from "../files/MyFiles";
-import { ResponsiveMedia } from "./ResponsiveMedia";
-export const Arrow = ({ up = false }: { up?: boolean }) =>
-  up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
+export { MediaImage } from "./ui/media";
+import { Arrow, controlLabel } from "./ui/cards";
+export {
+  Arrow,
+  Avatar,
+  SaveButton,
+  ProjectMedia,
+  ProjectCard,
+  PersonCard,
+  controlLabel
+} from "./ui/cards";
 const FieldControlContext = createContext<
   | {
       id: string;
@@ -367,40 +356,6 @@ export function Tags({ items }: { items: string[] }) {
     </div>
   );
 }
-export function Avatar({
-  person,
-  size = "medium"
-}: {
-  person?: Pick<Profile, "name"> & Partial<Pick<Profile, "avatarMediaId" | "avatar">>;
-  size?: string;
-}) {
-  const fallback = (
-    <span className={`avatar initials ${size}`} aria-hidden="true">
-      {person?.name
-        .split(" ")
-        .map(s => s[0])
-        .slice(0, 2)
-        .join("") || "?"}
-    </span>
-  );
-  return person?.avatarMediaId || person?.avatar ? (
-    <ResponsiveMedia
-      mediaId={person.avatarMediaId}
-      src={person.avatar}
-      imageWidth={128}
-      sizes={size === "portrait" ? "56px" : size === "large" || size === "hero" ? "96px" : "40px"}
-      className={`avatar ${size}`}
-      alt=""
-      width={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40}
-      height={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40}
-      fallback={fallback}
-      retryable={false}
-    />
-  ) : (
-    fallback
-  );
-}
-
 export function DateLabel({ value }: { value: string }) {
   return (
     <time className="date-label" dateTime={value}>
@@ -610,524 +565,10 @@ export function Unavailable({ label = "Page" }: { label?: string }) {
     </Frame>
   );
 }
-export function SaveButton({
-  kind,
-  targetId,
-  compact = false
-}: {
-  kind: "project" | "person";
-  targetId: Id;
-  compact?: boolean;
-}) {
-  const { data, services } = useApp();
-  const person = usePerson();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const task = useTask();
-  const saved = data.saved.some(s => s.targetId === targetId && s.kind === kind);
-  const target = kind === "person" ? data.profiles.find(row => row.id === targetId) : undefined;
-  if (
-    !saved &&
-    kind === "person" &&
-    (person?.id === targetId ||
-      person?.blockedIds.includes(targetId) ||
-      target?.blockedIds?.includes(person?.id || "") ||
-      target?.moderationHidden)
-  )
-    return null;
-  return (
-    <span className="save-control">
-      <button
-        className={compact ? "icon-button save-button" : `button subtle ${saved ? "selected" : ""}`}
-        aria-label={`${saved ? "Unsave" : "Save"} ${kind}`}
-        aria-pressed={saved}
-        disabled={task.pending}
-        onClick={() => {
-          if (!person) {
-            navigate(
-              `/sign-in?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`
-            );
-            return;
-          }
-          void task.run(
-            () => services.library.save(kind, targetId, !saved),
-            saved ? "Removed from saved items." : "Added to saved items."
-          );
-        }}
-      >
-        {controlLabel(
-          task.pending ? (
-            <LoadingIcon size={20} />
-          ) : (
-            <BookmarkSimple size={19} weight={saved ? "fill" : "regular"} />
-          )
-        )}
-        {controlLabel(!compact && (task.pending ? "Saving…" : saved ? "Saved" : "Save"))}
-      </button>
-      {task.error && (
-        <span className="inline-error" role="alert">
-          {task.error.message}
-        </span>
-      )}
-    </span>
-  );
-}
-export function ProjectMedia({
-  project,
-  large = false,
-  retryable = true
-}: {
-  project: Project;
-  large?: boolean;
-  retryable?: boolean;
-}) {
-  const mediaId = projectCoverMediaId(project);
-  const [failedCover, setFailedCover] = useState<string>();
-  if (mediaId)
-    return (
-      <MediaImage
-        mediaId={mediaId}
-        alt={project.coverAlt || `${project.name} cover`}
-        className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`}
-        retryable={retryable}
-      />
-    );
-  if (
-    project.cover &&
-    failedCover !== project.cover &&
-    (project.preview === "image" || project.preview === "product")
-  )
-    return (
-      <img
-        className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`}
-        src={project.cover}
-        alt={project.coverAlt || `${project.name} environment reference`}
-        loading={large ? "eager" : "lazy"}
-        onError={() => setFailedCover(project.cover)}
-      />
-    );
-  return (
-    <div className="project-evidence-preview">
-      <span>{project.name}</span>
-      <p>{project.tagline}</p>
-    </div>
-  );
-}
-export function ProjectCard({
-  project,
-  compact = false,
-  variant,
-  loading = "eager"
-}: {
-  project: Project;
-  loading?: "eager" | "lazy";
-  compact?: boolean;
-  browse?: boolean;
-  /** "spotlight" is the larger homepage presentation with recruitment details. */
-  variant?: "gallery" | "compact" | "spotlight";
-}) {
-  return variant === "spotlight" ? (
-    <ProjectSpotlightCard project={project} />
-  ) : (
-    <ProjectBrowseCard
-      project={project}
-      compact={compact || variant === "compact"}
-      gallery={variant === "gallery"}
-      loading={loading}
-    />
-  );
-}
-function ProjectBrowseCard({
-  project,
-  compact,
-  gallery,
-  loading
-}: {
-  project: Project;
-  compact: boolean;
-  gallery: boolean;
-  loading: "eager" | "lazy";
-}) {
-  const { data } = useApp();
-  const roles = data.roles.filter(r => r.projectId === project.id && r.status === "open");
-  const recruitment = useRecruitment(project);
-  const policy = recruitmentPolicy(project);
-  const openRoleCount = recruitment.roleCount;
-  const roleTitles = project.openRoleTitles ?? recruitment.openRoles.map(role => role.title);
-  const displayedRoles = roleTitles.slice(0, 2);
-  const compensationKinds = project.compensationKinds ?? [
-    ...new Set(roles.flatMap(role => role.compensation.kinds))
-  ];
-  return (
-    <article
-      className={`browse-card${compact ? " browse-card-compact" : gallery ? " browse-card-gallery" : ""}`}
-    >
-      <BrowseMedia
-        to={`/projects/${project.id}`}
-        mediaId={projectCoverMediaId(project)}
-        loading={loading}
-        src={
-          project.preview === "image" || project.preview === "product" ? project.cover : undefined
-        }
-        alt={project.coverAlt || ""}
-        kind={project.preview === "product" ? "product" : "image"}
-        badge={project.demo ? "Demo" : undefined}
-      />
-      <BrowseCardTitle
-        to={`/projects/${project.id}`}
-        title={project.name}
-        action={<SaveButton kind="project" targetId={project.id} compact />}
-      />
-      <p className="browse-card-description">{project.tagline}</p>
-      {project.recruitment === "active" && openRoleCount > 0 && displayedRoles.length > 0 && (
-        <p className="browse-card-contributions">
-          <strong>Seeking:</strong> {displayedRoles.join(" · ")}
-          {openRoleCount > displayedRoles.length &&
-            ` · +${openRoleCount - displayedRoles.length} more`}
-        </p>
-      )}
-      <p className="browse-card-secondary">
-        {enumLabel(project.stage)}
-        {project.earlyAccess && " · Early Access"}
-      </p>
-      <BrowseMetadata>
-        <span>
-          {policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label}
-        </span>
-        {project.recruitment === "active" && openRoleCount > 0 && (
-          <span>
-            {openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}
-          </span>
-        )}
-        {compensationKinds.map(kind => (
-          <span key={kind}>{enumLabel(kind)}</span>
-        ))}
-      </BrowseMetadata>
-    </article>
-  );
-}
+export { TermsSummary } from "./ui/TermsSummary";
 
-/** Only facts the project's own records supply. Missing details are omitted, never filled in. */
-function ProjectSpotlightCard({ project }: { project: Project }) {
-  const recruitment = useRecruitment(project);
-  const recruiting = project.recruitment === "active" || project.recruitment === "interest";
-  const roles = recruitment.openRoles;
-  const roleTitles = project.openRoleTitles ?? roles.map(role => role.title);
-  const skills = [...new Set(roles.flatMap(role => role.skills || []))].slice(0, 5);
-  const commitments = [
-    ...new Set(
-      roles
-        .filter(
-          role =>
-            role.terms && (role.terms.weeklyCommitment?.max !== undefined || role.terms.hours > 0)
-        )
-        .map(role => weeklyLabel(role.terms))
-    )
-  ].slice(0, 2);
-  const openings = recruiting ? recruitment.roleCount : 0;
-  return (
-    <article className="browse-card project-spotlight-card">
-      <BrowseMedia
-        to={`/projects/${project.id}`}
-        mediaId={projectCoverMediaId(project)}
-        src={
-          project.preview === "image" || project.preview === "product" ? project.cover : undefined
-        }
-        alt={project.coverAlt || ""}
-        kind={project.preview === "product" ? "product" : "image"}
-        badge={project.demo ? "Demo" : undefined}
-        fallback={
-          <span className="project-spotlight-initials">
-            {project.name.slice(0, 2).toUpperCase()}
-          </span>
-        }
-      />
-      <div className="project-spotlight-body">
-        <BrowseCardTitle to={`/projects/${project.id}`} title={project.name} />
-        {project.tagline && <p className="browse-card-description">{project.tagline}</p>}
-        <dl className="project-spotlight-facts">
-          {project.stage && (
-            <div>
-              <dt>Stage</dt>
-              <dd>
-                {enumLabel(project.stage)}
-                {project.earlyAccess && " · Early Access"}
-              </dd>
-            </div>
-          )}
-          {openings > 0 && (
-            <div>
-              <dt>Openings</dt>
-              <dd>
-                {openings} {openings === 1 ? "Open Role" : "Open Roles"}
-              </dd>
-            </div>
-          )}
-          {roleTitles.length > 0 && (
-            <div>
-              <dt>Roles</dt>
-              <dd>
-                {roleTitles.slice(0, 3).join(" · ")}
-                {roleTitles.length > 3 && ` · +${roleTitles.length - 3}`}
-              </dd>
-            </div>
-          )}
-          {skills.length > 0 && (
-            <div>
-              <dt>Skills</dt>
-              <dd>{skills.join(" · ")}</dd>
-            </div>
-          )}
-          {commitments.length > 0 && (
-            <div>
-              <dt>Commitment</dt>
-              <dd>{commitments.join(" or ")}</dd>
-            </div>
-          )}
-        </dl>
-        <Link className="button subtle project-spotlight-action" to={`/projects/${project.id}`}>
-          View Project Details
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
-    </article>
-  );
-}
+export { MediaLink } from "./ui/media";
 
-export function PersonCard({
-  person,
-  compact = false,
-  variant
-}: {
-  person: Profile;
-  compact?: boolean;
-  browse?: boolean;
-  variant?: "gallery" | "compact";
-}) {
-  compact = compact || variant === "compact";
-  const actor = usePerson();
-  const blocked = actor?.blockedIds.includes(person.id);
-  const work = person.workSummary ?? person.portfolio ?? [];
-  return (
-    <article
-      className={`browse-card browse-person-card${compact ? " browse-card-compact" : ""}${variant === "gallery" ? " browse-card-gallery" : ""}`}
-    >
-      <header className="browse-person-header">
-        <BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true">
-          <Avatar person={person} size="portrait" />
-        </BrowseLink>
-        <h2>
-          <BrowseLink to={`/people/${person.id}`}>{person.name}</BrowseLink>
-        </h2>
-        <SaveButton kind="person" targetId={person.id} compact />
-      </header>
-      {person.headline && <p className="browse-card-description">{person.headline}</p>}
-      {!!person.disciplines.length && (
-        <BrowseMetadata>
-          {person.disciplines.slice(0, 3).map(discipline => (
-            <span key={discipline}>{enumLabel(discipline)}</span>
-          ))}
-        </BrowseMetadata>
-      )}
-      {person.skills?.length > 0 && (
-        <p className="browse-person-skills">
-          {person.skills.slice(0, 4).join(" · ")}
-          {person.skills.length > 4 && ` · +${person.skills.length - 4}`}
-        </p>
-      )}
-      {work.length > 0 && (
-        <div className="browse-person-work">
-          <span className="small muted">Selected Work</span>
-          {work.slice(0, 2).map(work => (
-            <Link key={work.id} to={`/people/${person.id}#work-${encodeURIComponent(work.id)}`}>
-              {work.title}
-            </Link>
-          ))}
-        </div>
-      )}
-      <div className="browse-person-signals">
-        <span className="browse-person-availability" data-availability={person.availability}>
-          {person.availability === "open"
-            ? "Open to Projects"
-            : person.availability === "limited"
-              ? "Limited Availability"
-              : person.availability === "unset"
-                ? "Availability Not Set"
-                : "Unavailable"}
-        </span>
-        {person.demo && <span className="browse-person-demo">Demo</span>}
-      </div>
-      <div className="browse-card-actions">
-        <Link className="text-link" to={`/people/${person.id}`}>
-          View Profile <Arrow />
-        </Link>
-        {actor?.id !== person.id && !blocked && (
-          <Link
-            className="text-link"
-            to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}
-          >
-            Message <Arrow up />
-          </Link>
-        )}
-      </div>
-    </article>
-  );
-}
-
-export function TermsSummary({
-  compensation,
-  terms,
-  opportunities = []
-}: {
-  compensation: Compensation;
-  terms: CollaborationTerms;
-  opportunities?: Opportunity[];
-}) {
-  const c = compensation;
-  return (
-    <div className="terms-summary">
-      <h3>{compensationLabel(c)}</h3>
-      <div className="tags">
-        <span>{c.kinds.includes("cash") ? "Guaranteed Cash Included" : "No Guaranteed Cash"}</span>
-        {c.negotiable && <span>Stated terms negotiable</span>}
-      </div>
-      <dl>
-        {c.kinds.includes("cash") && (
-          <>
-            <dt>Cash Schedule</dt>
-            <dd>{c.paymentSchedule}</dd>
-          </>
-        )}
-        {c.kinds.includes("revenue share") && (
-          <>
-            <dt>Revenue Basis</dt>
-            <dd>{c.revenueBasis}</dd>
-            <dt>Deductions</dt>
-            <dd>{c.revenueDeductions}</dd>
-            <dt>Share Duration</dt>
-            <dd>{c.revenueDuration}</dd>
-          </>
-        )}
-        {c.kinds.includes("profit share") && (
-          <>
-            <dt>Profit Expense Basis</dt>
-            <dd>{c.profitExpenses}</dd>
-          </>
-        )}
-        {c.kinds.includes("equity") && (
-          <>
-            <dt>Proposed Vesting</dt>
-            <dd>{c.vesting}</dd>
-          </>
-        )}
-        {c.kinds.includes("deferred cash") && (
-          <>
-            <dt>Conditional Payment</dt>
-            <dd>{c.deferredTrigger}</dd>
-          </>
-        )}
-        {c.kinds.includes("skill exchange") && (
-          <>
-            <dt>Your Scope</dt>
-            <dd>{c.exchangeScope}</dd>
-            <dt>In Return</dt>
-            <dd>{c.reciprocalObligations}</dd>
-          </>
-        )}
-        {c.kinds.includes("unpaid") && (
-          <>
-            <dt>Unpaid Contribution & Credit</dt>
-            <dd>{c.unpaidCredit}</dd>
-          </>
-        )}
-        <dt>Commitment</dt>
-        <dd>
-          {weeklyLabel(terms)} · {terms.duration}
-        </dd>
-        <dt>Deliverables</dt>
-        <dd>{terms.deliverables}</dd>
-        <dt>Review Process</dt>
-        <dd>{terms.review}</dd>
-      </dl>
-      <details>
-        <summary>Ownership, Credit & Departure</summary>
-        <dl>
-          {(["ownership", "portfolioUse", "credit", "access", "departure"] as const).map(k => (
-            <div key={k}>
-              <dt>
-                {k === "portfolioUse" ? "Portfolio Use" : k.charAt(0).toUpperCase() + k.slice(1)}
-              </dt>
-              <dd>{terms[k]}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-      <OpportunitySummary items={opportunities} />
-    </div>
-  );
-}
-export function MediaLink({ mediaId, label }: { mediaId: string; label: string }) {
-  const { services } = useApp();
-  const [url, setUrl] = useState("");
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let alive = true;
-    let objectUrl = "";
-    void services.media
-      .url(mediaId)
-      .then(u => {
-        objectUrl = u;
-        if (alive) setUrl(u);
-        else URL.revokeObjectURL(u);
-      })
-      .catch(e => {
-        if (alive) setError(e.message);
-      });
-    return () => {
-      alive = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [mediaId, services]);
-  return error ? (
-    <span role="alert" className="inline-error">
-      {error}
-    </span>
-  ) : url ? (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="text-link"
-      onClick={
-        isDemoMode
-          ? undefined
-          : event => {
-              event.preventDefault();
-              const popup = window.open("about:blank", "_blank");
-              if (popup) popup.opener = null;
-              void services.media
-                .url(mediaId)
-                .then(fresh => {
-                  setUrl(fresh);
-                  if (popup) popup.location.href = fresh;
-                })
-                .catch(e => {
-                  popup?.close();
-                  setError(e.message);
-                });
-            }
-      }
-    >
-      {label}
-      <Arrow up />
-    </a>
-  ) : (
-    <InlineLoader className="muted" label="Loading attachment…" />
-  );
-}
 function UploadAction({ pending, open }: { pending: boolean; open: () => void }) {
   const { "aria-required": _required, ...control } = useFieldControl() || {};
   return (
@@ -1563,39 +1004,5 @@ export function AddLink({ to, children }: { to: string; children: ReactNode }) {
       <Plus size={17} />
       {children}
     </Link>
-  );
-}
-
-export function controlLabel(value: ReactNode): ReactNode {
-  return typeof value === "string" ? uiLabel(value) : value;
-}
-
-export function MediaImage({
-  mediaId,
-  alt,
-  className,
-  retryable = true,
-  media,
-  loading = "eager",
-  sizes = "(max-width: 768px) calc(100vw - 48px), 768px"
-}: {
-  mediaId: string;
-  alt: string;
-  className?: string;
-  retryable?: boolean;
-  media?: MediaAttachment;
-  loading?: "eager" | "lazy";
-  sizes?: string;
-}) {
-  return (
-    <ResponsiveMedia
-      mediaId={mediaId}
-      media={media}
-      alt={alt}
-      className={className}
-      retryable={retryable}
-      loading={loading}
-      sizes={sizes}
-    />
   );
 }

@@ -1,0 +1,423 @@
+import { useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, BookmarkSimple } from "@phosphor-icons/react";
+import { useRecruitment } from "../useRecruitment";
+import { projectCoverMediaId } from "../../domain/project-media";
+import { BrowseLink } from "../BrowseReturn";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../browse/BrowseCard";
+import { weeklyLabel, recruitmentPolicy } from "../../domain/collaboration";
+import { enumLabel, uiLabel } from "../../domain/labels";
+import { Link, useNavigate } from "../ApplicationNavigation";
+import { LoadingIcon } from "../loading/Loaders";
+import type { Id, Profile, Project } from "../../domain/models";
+import { useApp, usePerson, useTask } from "../../app/state";
+import { ResponsiveMedia } from "../ResponsiveMedia";
+import { MediaImage } from "./media";
+
+export const Arrow = ({ up = false }: { up?: boolean }) =>
+  up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
+
+export function Avatar({
+  person,
+  size = "medium"
+}: {
+  person?: Pick<Profile, "name"> & Partial<Pick<Profile, "avatarMediaId" | "avatar">>;
+  size?: string;
+}) {
+  const fallback = (
+    <span className={`avatar initials ${size}`} aria-hidden="true">
+      {person?.name
+        .split(" ")
+        .map(s => s[0])
+        .slice(0, 2)
+        .join("") || "?"}
+    </span>
+  );
+  return person?.avatarMediaId || person?.avatar ? (
+    <ResponsiveMedia
+      mediaId={person.avatarMediaId}
+      src={person.avatar}
+      imageWidth={128}
+      sizes={size === "portrait" ? "56px" : size === "large" || size === "hero" ? "96px" : "40px"}
+      className={`avatar ${size}`}
+      alt=""
+      width={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40}
+      height={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40}
+      fallback={fallback}
+      retryable={false}
+    />
+  ) : (
+    fallback
+  );
+}
+
+export function SaveButton({
+  kind,
+  targetId,
+  compact = false
+}: {
+  kind: "project" | "person";
+  targetId: Id;
+  compact?: boolean;
+}) {
+  const { data, services } = useApp();
+  const person = usePerson();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const task = useTask();
+  const saved = data.saved.some(s => s.targetId === targetId && s.kind === kind);
+  const target = kind === "person" ? data.profiles.find(row => row.id === targetId) : undefined;
+  if (
+    !saved &&
+    kind === "person" &&
+    (person?.id === targetId ||
+      person?.blockedIds.includes(targetId) ||
+      target?.blockedIds?.includes(person?.id || "") ||
+      target?.moderationHidden)
+  )
+    return null;
+  return (
+    <span className="save-control">
+      <button
+        className={compact ? "icon-button save-button" : `button subtle ${saved ? "selected" : ""}`}
+        aria-label={`${saved ? "Unsave" : "Save"} ${kind}`}
+        aria-pressed={saved}
+        disabled={task.pending}
+        onClick={() => {
+          if (!person) {
+            navigate(
+              `/sign-in?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`
+            );
+            return;
+          }
+          void task.run(
+            () => services.library.save(kind, targetId, !saved),
+            saved ? "Removed from saved items." : "Added to saved items."
+          );
+        }}
+      >
+        {controlLabel(
+          task.pending ? (
+            <LoadingIcon size={20} />
+          ) : (
+            <BookmarkSimple size={19} weight={saved ? "fill" : "regular"} />
+          )
+        )}
+        {controlLabel(!compact && (task.pending ? "Saving…" : saved ? "Saved" : "Save"))}
+      </button>
+      {task.error && (
+        <span className="inline-error" role="alert">
+          {task.error.message}
+        </span>
+      )}
+    </span>
+  );
+}
+export function ProjectMedia({
+  project,
+  large = false,
+  retryable = true
+}: {
+  project: Project;
+  large?: boolean;
+  retryable?: boolean;
+}) {
+  const mediaId = projectCoverMediaId(project);
+  const [failedCover, setFailedCover] = useState<string>();
+  if (mediaId)
+    return (
+      <MediaImage
+        mediaId={mediaId}
+        alt={project.coverAlt || `${project.name} cover`}
+        className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`}
+        retryable={retryable}
+      />
+    );
+  if (
+    project.cover &&
+    failedCover !== project.cover &&
+    (project.preview === "image" || project.preview === "product")
+  )
+    return (
+      <img
+        className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`}
+        src={project.cover}
+        alt={project.coverAlt || `${project.name} environment reference`}
+        loading={large ? "eager" : "lazy"}
+        onError={() => setFailedCover(project.cover)}
+      />
+    );
+  return (
+    <div className="project-evidence-preview">
+      <span>{project.name}</span>
+      <p>{project.tagline}</p>
+    </div>
+  );
+}
+export function ProjectCard({
+  project,
+  compact = false,
+  variant,
+  loading = "eager"
+}: {
+  project: Project;
+  loading?: "eager" | "lazy";
+  compact?: boolean;
+  browse?: boolean;
+  /** "spotlight" is the larger homepage presentation with recruitment details. */
+  variant?: "gallery" | "compact" | "spotlight";
+}) {
+  return variant === "spotlight" ? (
+    <ProjectSpotlightCard project={project} />
+  ) : (
+    <ProjectBrowseCard
+      project={project}
+      compact={compact || variant === "compact"}
+      gallery={variant === "gallery"}
+      loading={loading}
+    />
+  );
+}
+function ProjectBrowseCard({
+  project,
+  compact,
+  gallery,
+  loading
+}: {
+  project: Project;
+  compact: boolean;
+  gallery: boolean;
+  loading: "eager" | "lazy";
+}) {
+  const { data } = useApp();
+  const roles = data.roles.filter(r => r.projectId === project.id && r.status === "open");
+  const recruitment = useRecruitment(project);
+  const policy = recruitmentPolicy(project);
+  const openRoleCount = recruitment.roleCount;
+  const roleTitles = project.openRoleTitles ?? recruitment.openRoles.map(role => role.title);
+  const displayedRoles = roleTitles.slice(0, 2);
+  const compensationKinds = project.compensationKinds ?? [
+    ...new Set(roles.flatMap(role => role.compensation.kinds))
+  ];
+  return (
+    <article
+      className={`browse-card${compact ? " browse-card-compact" : gallery ? " browse-card-gallery" : ""}`}
+    >
+      <BrowseMedia
+        to={`/projects/${project.id}`}
+        mediaId={projectCoverMediaId(project)}
+        loading={loading}
+        src={
+          project.preview === "image" || project.preview === "product" ? project.cover : undefined
+        }
+        alt={project.coverAlt || ""}
+        kind={project.preview === "product" ? "product" : "image"}
+        badge={project.demo ? "Demo" : undefined}
+      />
+      <BrowseCardTitle
+        to={`/projects/${project.id}`}
+        title={project.name}
+        action={<SaveButton kind="project" targetId={project.id} compact />}
+      />
+      <p className="browse-card-description">{project.tagline}</p>
+      {project.recruitment === "active" && openRoleCount > 0 && displayedRoles.length > 0 && (
+        <p className="browse-card-contributions">
+          <strong>Seeking:</strong> {displayedRoles.join(" · ")}
+          {openRoleCount > displayedRoles.length &&
+            ` · +${openRoleCount - displayedRoles.length} more`}
+        </p>
+      )}
+      <p className="browse-card-secondary">
+        {enumLabel(project.stage)}
+        {project.earlyAccess && " · Early Access"}
+      </p>
+      <BrowseMetadata>
+        <span>
+          {policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label}
+        </span>
+        {project.recruitment === "active" && openRoleCount > 0 && (
+          <span>
+            {openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}
+          </span>
+        )}
+        {compensationKinds.map(kind => (
+          <span key={kind}>{enumLabel(kind)}</span>
+        ))}
+      </BrowseMetadata>
+    </article>
+  );
+}
+
+/** Only facts the project's own records supply. Missing details are omitted, never filled in. */
+function ProjectSpotlightCard({ project }: { project: Project }) {
+  const recruitment = useRecruitment(project);
+  const recruiting = project.recruitment === "active" || project.recruitment === "interest";
+  const roles = recruitment.openRoles;
+  const roleTitles = project.openRoleTitles ?? roles.map(role => role.title);
+  const skills = [...new Set(roles.flatMap(role => role.skills || []))].slice(0, 5);
+  const commitments = [
+    ...new Set(
+      roles
+        .filter(
+          role =>
+            role.terms && (role.terms.weeklyCommitment?.max !== undefined || role.terms.hours > 0)
+        )
+        .map(role => weeklyLabel(role.terms))
+    )
+  ].slice(0, 2);
+  const openings = recruiting ? recruitment.roleCount : 0;
+  return (
+    <article className="browse-card project-spotlight-card">
+      <BrowseMedia
+        to={`/projects/${project.id}`}
+        mediaId={projectCoverMediaId(project)}
+        src={
+          project.preview === "image" || project.preview === "product" ? project.cover : undefined
+        }
+        alt={project.coverAlt || ""}
+        kind={project.preview === "product" ? "product" : "image"}
+        badge={project.demo ? "Demo" : undefined}
+        fallback={
+          <span className="project-spotlight-initials">
+            {project.name.slice(0, 2).toUpperCase()}
+          </span>
+        }
+      />
+      <div className="project-spotlight-body">
+        <BrowseCardTitle to={`/projects/${project.id}`} title={project.name} />
+        {project.tagline && <p className="browse-card-description">{project.tagline}</p>}
+        <dl className="project-spotlight-facts">
+          {project.stage && (
+            <div>
+              <dt>Stage</dt>
+              <dd>
+                {enumLabel(project.stage)}
+                {project.earlyAccess && " · Early Access"}
+              </dd>
+            </div>
+          )}
+          {openings > 0 && (
+            <div>
+              <dt>Openings</dt>
+              <dd>
+                {openings} {openings === 1 ? "Open Role" : "Open Roles"}
+              </dd>
+            </div>
+          )}
+          {roleTitles.length > 0 && (
+            <div>
+              <dt>Roles</dt>
+              <dd>
+                {roleTitles.slice(0, 3).join(" · ")}
+                {roleTitles.length > 3 && ` · +${roleTitles.length - 3}`}
+              </dd>
+            </div>
+          )}
+          {skills.length > 0 && (
+            <div>
+              <dt>Skills</dt>
+              <dd>{skills.join(" · ")}</dd>
+            </div>
+          )}
+          {commitments.length > 0 && (
+            <div>
+              <dt>Commitment</dt>
+              <dd>{commitments.join(" or ")}</dd>
+            </div>
+          )}
+        </dl>
+        <Link className="button subtle project-spotlight-action" to={`/projects/${project.id}`}>
+          View Project Details
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+export function PersonCard({
+  person,
+  compact = false,
+  variant
+}: {
+  person: Profile;
+  compact?: boolean;
+  browse?: boolean;
+  variant?: "gallery" | "compact";
+}) {
+  compact = compact || variant === "compact";
+  const actor = usePerson();
+  const blocked = actor?.blockedIds.includes(person.id);
+  const work = person.workSummary ?? person.portfolio ?? [];
+  return (
+    <article
+      className={`browse-card browse-person-card${compact ? " browse-card-compact" : ""}${variant === "gallery" ? " browse-card-gallery" : ""}`}
+    >
+      <header className="browse-person-header">
+        <BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true">
+          <Avatar person={person} size="portrait" />
+        </BrowseLink>
+        <h2>
+          <BrowseLink to={`/people/${person.id}`}>{person.name}</BrowseLink>
+        </h2>
+        <SaveButton kind="person" targetId={person.id} compact />
+      </header>
+      {person.headline && <p className="browse-card-description">{person.headline}</p>}
+      {!!person.disciplines.length && (
+        <BrowseMetadata>
+          {person.disciplines.slice(0, 3).map(discipline => (
+            <span key={discipline}>{enumLabel(discipline)}</span>
+          ))}
+        </BrowseMetadata>
+      )}
+      {person.skills?.length > 0 && (
+        <p className="browse-person-skills">
+          {person.skills.slice(0, 4).join(" · ")}
+          {person.skills.length > 4 && ` · +${person.skills.length - 4}`}
+        </p>
+      )}
+      {work.length > 0 && (
+        <div className="browse-person-work">
+          <span className="small muted">Selected Work</span>
+          {work.slice(0, 2).map(work => (
+            <Link key={work.id} to={`/people/${person.id}#work-${encodeURIComponent(work.id)}`}>
+              {work.title}
+            </Link>
+          ))}
+        </div>
+      )}
+      <div className="browse-person-signals">
+        <span className="browse-person-availability" data-availability={person.availability}>
+          {person.availability === "open"
+            ? "Open to Projects"
+            : person.availability === "limited"
+              ? "Limited Availability"
+              : person.availability === "unset"
+                ? "Availability Not Set"
+                : "Unavailable"}
+        </span>
+        {person.demo && <span className="browse-person-demo">Demo</span>}
+      </div>
+      <div className="browse-card-actions">
+        <Link className="text-link" to={`/people/${person.id}`}>
+          View Profile <Arrow />
+        </Link>
+        {actor?.id !== person.id && !blocked && (
+          <Link
+            className="text-link"
+            to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}
+          >
+            Message <Arrow up />
+          </Link>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export function controlLabel(value: ReactNode): ReactNode {
+  return typeof value === "string" ? uiLabel(value) : value;
+}
