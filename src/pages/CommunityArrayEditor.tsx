@@ -5,6 +5,7 @@ import { uploadBatchPosition } from "../components/ListingImages";
 import { Field, UploadField } from "../components/ui";
 import { label } from "../components/ExpansionUI";
 import { isDemoMode } from "../services/api";
+type EditorEntry = { id?: string; [field: string]: string | number | boolean | undefined };
 export function ArrayEditor({
   type,
   value,
@@ -13,8 +14,8 @@ export function ArrayEditor({
   disabled = false
 }: {
   type: string;
-  value: any[];
-  onChange: (v: any[]) => void;
+  value: EditorEntry[];
+  onChange: (v: EditorEntry[]) => void;
   errors?: Record<string, string>;
   disabled?: boolean;
 }) {
@@ -65,12 +66,29 @@ export function ArrayEditor({
   change.current = onChange;
   const batches = useRef(new Map<string, Map<number, string>>());
   const activeBatches = useRef(new Map<string, string>());
-  const commit = (next: any[]) => {
+  const localIds = useRef(new WeakMap<object, string>());
+  const entryKey = (entry: { id?: string }) => {
+    if (entry.id) return entry.id;
+    let key = localIds.current.get(entry);
+    if (!key) {
+      key = crypto.randomUUID();
+      localIds.current.set(entry, key);
+    }
+    return key;
+  };
+  const commit = (next: EditorEntry[]) => {
     current.current = next;
     change.current(next);
   };
   const update = (id: string | number, patch: object) =>
-    commit(current.current.map((v, index) => ((v.id ?? index) === id ? { ...v, ...patch } : v)));
+    commit(
+      current.current.map((v, index) => {
+        if ((v.id ?? index) !== id && entryKey(v) !== id) return v;
+        const next = { ...v, ...patch };
+        if (!next.id) localIds.current.set(next, entryKey(v));
+        return next;
+      })
+    );
   const attach = (
     anchorId: string,
     mediaId: string,
@@ -81,7 +99,7 @@ export function ArrayEditor({
     const key = `${anchorId}:${batchId}`,
       batch = batches.current.get(key) || new Map<number, string>();
     if (batch.has(index)) return;
-    const anchor = current.current.find(v => v.id === anchorId);
+    const anchor = current.current.find(v => entryKey(v) === anchorId);
     if (!anchor)
       throw new Error(
         "This file-version entry was removed. Your uploaded file remains in My Files."
@@ -115,7 +133,7 @@ export function ArrayEditor({
     const next = [...current.current];
     next.splice(
       uploadBatchPosition(
-        next.map(v => v.id),
+        next.map(v => entryKey(v)),
         peers,
         index
       ),
@@ -144,7 +162,7 @@ export function ArrayEditor({
     <div className="array-editor">
       {value.map((item, i) => (
         <details
-          key={item.id || i}
+          key={entryKey(item)}
           className={`editor-record${Object.keys(errors).some(path => path.startsWith(`${type}.${i}.`)) ? " editor-record-invalid" : ""}`}
           data-resource-field={`${type}.${i}`}
           open={
@@ -214,7 +232,7 @@ export function ArrayEditor({
             >
               {f.options ? (
                 <select
-                  value={item[f.key] || f.options[0]}
+                  value={String(item[f.key] || f.options[0])}
                   onChange={e => update(item.id ?? i, { [f.key]: e.target.value })}
                 >
                   {f.options.map(v => (
@@ -225,14 +243,14 @@ export function ArrayEditor({
                 </select>
               ) : f.type === "area" && f.key !== "question" ? (
                 <FoundryRichTextEditor
-                  value={item[f.key] || ""}
+                  value={String(item[f.key] || "")}
                   onChange={value => update(item.id ?? i, { [f.key]: value })}
                   disabled={disabled}
                 />
               ) : f.type === "area" ? (
                 <textarea
                   rows={3}
-                  value={item[f.key] || ""}
+                  value={String(item[f.key] || "")}
                   onChange={e => update(item.id ?? i, { [f.key]: e.target.value })}
                 />
               ) : f.type === "boolean" ? (
@@ -244,7 +262,7 @@ export function ArrayEditor({
               ) : (
                 <input
                   type={f.type || "text"}
-                  value={item[f.key] ?? ""}
+                  value={String(item[f.key] ?? "")}
                   min={f.type === "number" ? 1 : undefined}
                   max={f.type === "number" ? 100 : undefined}
                   step={f.type === "number" ? 1 : undefined}
@@ -267,14 +285,14 @@ export function ArrayEditor({
                 archive
                 multiple
                 maxFiles={1 + Math.max(0, 30 - value.length)}
-                onSelection={batchId => activeBatches.current.set(item.id, batchId)}
+                onSelection={batchId => activeBatches.current.set(entryKey(item), batchId)}
                 name={`${type}.${i}.mediaId`}
                 error={errors[`${type}.${i}.mediaId`]}
-                initialMediaId={item.mediaId}
+                initialMediaId={typeof item.mediaId === "string" ? item.mediaId : undefined}
                 required
                 label={!isDemoMode ? "File" : undefined}
                 onStored={(mediaId, name, index, batchId) =>
-                  attach(item.id, mediaId, name, index, batchId)
+                  attach(entryKey(item), mediaId, name, index, batchId)
                 }
               />
             </>
